@@ -14,6 +14,7 @@ internal static class ShippedHeroes
     public static DefinitionId Fizz { get; } = new("auntie_fizz");
     public static DefinitionId Ursha { get; } = new("warmother_ursha");
     public static DefinitionId Skarn { get; } = new("skarn_one_drum");
+    public static DefinitionId Vexarra { get; } = new("vexarra");
     public static DefinitionId Skitch { get; } = new("skitch");
     public static DefinitionId SwitchRoom { get; } = new("switch_room");
     public static DefinitionId BlastDock { get; } = new("blast_dock");
@@ -23,6 +24,7 @@ internal static class ShippedHeroes
     public static DefinitionId BangHut { get; } = new("bang_hut");
     public static DefinitionId TuskHall { get; } = new("tusk_hall");
     public static DefinitionId GreatDrum { get; } = new("great_drum");
+    public static DefinitionId VolcanoNest { get; } = new("volcano_nest");
     public static DefinitionId TaxVault { get; } = new("tax_vault");
     public static DefinitionId FieldTurret { get; } = new("field_turret");
 }

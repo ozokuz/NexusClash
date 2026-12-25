@@ -61,7 +61,8 @@ internal static class ShippedData
         {
             // Without the Map's: the Raw resources of an Environment are no Faction's own.
             MatchDefinitions used = shipped.ReachableBy([faction.Id], []);
-            BuildingRecord[] ownBuildings = [.. used.Buildings.Where(building => buildings.Add(building.Id))];
+            // From the whole catalogue: a match narrows a building's crew to its own Factions.
+            BuildingRecord[] ownBuildings = [.. shipped.Buildings.Where(building => used.Buildings.Any(other => other.Id == building.Id) && buildings.Add(building.Id))];
             factions.Add(new ShippedFaction(
                 faction,
                 [.. used.Goods.Where(good => goods.Add(good.Id))],

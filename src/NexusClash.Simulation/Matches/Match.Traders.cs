@@ -157,8 +157,8 @@ public sealed partial class Match
     private TraderVisit? DrawTrader(TradersRecord rules, int round)
     {
         int landing = EventRandom.Next(0, _landings.Count);
-        DefinitionId[] wanted = GoodsForDeals();
-        DefinitionId[] brought = GoodsFromAfar();
+        DefinitionId[] wanted = InReach(GoodsForDeals(), rules.LeastWorth, rules.MostWorth);
+        DefinitionId[] brought = InReach(GoodsFromAfar(), rules.LeastWorth, rules.MostWorth);
         bool wants = EventRandom.Next(0, 1000) < rules.WantsPerMille;
         wants = brought.Length == 0 || (wants && wanted.Length > 0);
         DefinitionId[] goods = wants ? wanted : brought;
@@ -173,7 +173,7 @@ public sealed partial class Match
         Credits each = wants
             ? OfferedPrice(now > normal ? now : normal, EventRandom.Next(rules.LeastPaidPerMille, rules.MostPaidPerMille + 1))
             : OfferedPrice(now < normal ? now : normal, EventRandom.Next(rules.LeastAskedPerMille, rules.MostAskedPerMille + 1));
-        int amount = AmountWorth(good, EventRandom.Next(rules.LeastWorth, rules.MostWorth + 1));
+        int amount = DrawAmount(good, rules.LeastWorth, rules.MostWorth);
         if (!wants)
         {
             _broughtGood = good.Id;

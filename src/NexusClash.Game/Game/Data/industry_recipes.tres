@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RecipeCatalogResource" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="RecipeCatalogResource" load_steps=48 format=3]
 
 [ext_resource type="Script" path="res://Game/Data/RecipeCatalogResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
@@ -83,6 +83,126 @@ Modes = PackedStringArray("short_economy")
 script = ExtResource("2")
 Id = "smelter_sulphur_economy"
 Factory = "smelter"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "sulphur": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="metal_factory_coal_economy"]
+script = ExtResource("2")
+Id = "metal_factory_coal_economy"
+Factory = "metal_factory"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "coal": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="metal_factory_gas_economy"]
+script = ExtResource("2")
+Id = "metal_factory_gas_economy"
+Factory = "metal_factory"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="metal_factory_sulphur_economy"]
+script = ExtResource("2")
+Id = "metal_factory_sulphur_economy"
+Factory = "metal_factory"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "sulphur": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="forge_coal_economy"]
+script = ExtResource("2")
+Id = "forge_coal_economy"
+Factory = "forge"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "coal": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="forge_gas_economy"]
+script = ExtResource("2")
+Id = "forge_gas_economy"
+Factory = "forge"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="forge_sulphur_economy"]
+script = ExtResource("2")
+Id = "forge_sulphur_economy"
+Factory = "forge"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "sulphur": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="melting_pit_coal_economy"]
+script = ExtResource("2")
+Id = "melting_pit_coal_economy"
+Factory = "melting_pit"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "coal": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="melting_pit_gas_economy"]
+script = ExtResource("2")
+Id = "melting_pit_gas_economy"
+Factory = "melting_pit"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="melting_pit_sulphur_economy"]
+script = ExtResource("2")
+Id = "melting_pit_sulphur_economy"
+Factory = "melting_pit"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "sulphur": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="wax_smelter_coal_economy"]
+script = ExtResource("2")
+Id = "wax_smelter_coal_economy"
+Factory = "wax_smelter"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "coal": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="wax_smelter_gas_economy"]
+script = ExtResource("2")
+Id = "wax_smelter_gas_economy"
+Factory = "wax_smelter"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"ore": 2, "gas": 1})
+CycleSeconds = 6.0
+Modes = PackedStringArray("short_economy")
+
+[sub_resource type="Resource" id="wax_smelter_sulphur_economy"]
+script = ExtResource("2")
+Id = "wax_smelter_sulphur_economy"
+Factory = "wax_smelter"
 OutputGood = "metal"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"ore": 2, "sulphur": 1})
@@ -335,4 +455,4 @@ Modes = PackedStringArray("short_economy", "long_combined")
 
 [resource]
 script = ExtResource("1")
-Recipes = Array[Resource]([SubResource("smelter_vent"), SubResource("smelter_wood"), SubResource("smelter_coal"), SubResource("smelter_gas"), SubResource("smelter_sulphur"), SubResource("smelter_coal_economy"), SubResource("smelter_gas_economy"), SubResource("smelter_sulphur_economy"), SubResource("sawmill"), SubResource("sawmill_economy"), SubResource("brickworks"), SubResource("brickworks_sawdust"), SubResource("brickworks_slag_coal"), SubResource("brickworks_slag_gas"), SubResource("brickworks_slag_sulphur"), SubResource("toolmaker"), SubResource("glassworks_coal"), SubResource("glassworks_gas"), SubResource("glassworks_sulphur"), SubResource("instrument_maker"), SubResource("parts_workshop"), SubResource("steelworks_coal"), SubResource("steelworks_gas"), SubResource("steelworks_sulphur"), SubResource("engine_works"), SubResource("engine_works_coal_economy"), SubResource("engine_works_gas_economy"), SubResource("engine_works_sulphur_economy"), SubResource("core_foundry"), SubResource("core_foundry_economy"), SubResource("ice_melter"), SubResource("gas_rig"), SubResource("stone_saw")])
+Recipes = Array[Resource]([SubResource("smelter_vent"), SubResource("smelter_wood"), SubResource("smelter_coal"), SubResource("smelter_gas"), SubResource("smelter_sulphur"), SubResource("smelter_coal_economy"), SubResource("smelter_gas_economy"), SubResource("smelter_sulphur_economy"), SubResource("metal_factory_coal_economy"), SubResource("metal_factory_gas_economy"), SubResource("metal_factory_sulphur_economy"), SubResource("forge_coal_economy"), SubResource("forge_gas_economy"), SubResource("forge_sulphur_economy"), SubResource("melting_pit_coal_economy"), SubResource("melting_pit_gas_economy"), SubResource("melting_pit_sulphur_economy"), SubResource("wax_smelter_coal_economy"), SubResource("wax_smelter_gas_economy"), SubResource("wax_smelter_sulphur_economy"), SubResource("sawmill"), SubResource("sawmill_economy"), SubResource("brickworks"), SubResource("brickworks_sawdust"), SubResource("brickworks_slag_coal"), SubResource("brickworks_slag_gas"), SubResource("brickworks_slag_sulphur"), SubResource("toolmaker"), SubResource("glassworks_coal"), SubResource("glassworks_gas"), SubResource("glassworks_sulphur"), SubResource("instrument_maker"), SubResource("parts_workshop"), SubResource("steelworks_coal"), SubResource("steelworks_gas"), SubResource("steelworks_sulphur"), SubResource("engine_works"), SubResource("engine_works_coal_economy"), SubResource("engine_works_gas_economy"), SubResource("engine_works_sulphur_economy"), SubResource("core_foundry"), SubResource("core_foundry_economy"), SubResource("ice_melter"), SubResource("gas_rig"), SubResource("stone_saw")])

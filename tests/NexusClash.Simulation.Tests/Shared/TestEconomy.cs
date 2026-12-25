@@ -45,9 +45,12 @@ internal static class TestEconomy
     /// <summary>How a mode with <paramref name="economy"/> is won: by buyouts when it has the rules for them.</summary>
     public static VictoryRuleKind VictoryOf(EconomyRecord? economy) => economy?.Buyouts != null ? VictoryRuleKind.Buyout : VictoryRuleKind.HqDestruction;
 
-    public static Match OnFlatGround(EconomyRecord? economy = null, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne) => new(
+    public static Match OnFlatGround(EconomyRecord? economy = null, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne) =>
+        OnFlatGround(Definitions(economy), fogOfWar, format);
+
+    public static Match OnFlatGround(MatchDefinitions definitions, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne) => new(
         new MatchStartSettings(format, 7) { Mode = Mode.Id, MapSize = new(32f, 32f), FogOfWar = fogOfWar },
-        Definitions(economy),
+        definitions,
         TestMaps.FlatPathfinder(32, 32));
 
     public static OrderRejection Buy(Match match, DefinitionId good, int amount, SideId side = SideId.Cyan) =>

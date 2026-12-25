@@ -17,7 +17,7 @@ public sealed partial class MatchDefinitions
     /// <paramref name="mapGoods"/>, the Goods its Charters cost, and with a Market every Good that can be traded, which can then be gathered
     /// too though nobody here makes or uses it. A recipe for a Deposit of a Good the Map has none of goes, with what only it uses. So does every Match mode and Environment. What a Bot plan names besides is
     /// dropped from the plan, and a Raw resource only a Worker's gathering names is dropped from its gathering.
-    /// A Faction's Upkeep only counts in a <paramref name="mode"/> with an economy, and is dropped in any other when nothing else needs its Good.
+    /// A Faction's Upkeep only counts in a <paramref name="mode"/> with an economy, and is dropped in any other when nothing else needs its Goods.
     /// Of the recipes only those of <paramref name="mode"/> stay (the default mode when null), and a factory that has recipes but none in that
     /// mode and on that Map can't be placed. A Unit that nobody can have is dropped from the crews that would take it.
     /// </summary>
@@ -48,6 +48,7 @@ public sealed partial class MatchDefinitions
         {
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(factions)));
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.Good : null);
+            AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.OtherGood : null);
         }
 
         foreach (DefinitionId building in chosen.Buildings)
@@ -128,7 +129,7 @@ public sealed partial class MatchDefinitions
             DefinitionId[] offered = [.. faction.Buildings.Where(HasWork)];
             return faction with
             {
-                Upkeep = faction.Upkeep is UpkeepRecord upkeep && Goods.Contains(upkeep.Good) ? upkeep : null,
+                Upkeep = faction.Upkeep is UpkeepRecord upkeep && Goods.Contains(upkeep.Good) && (upkeep.OtherGood is not DefinitionId other || Goods.Contains(other)) ? upkeep : null,
                 Buildings = [.. offered],
                 BotPlan = plan with
                 {

@@ -1,3 +1,5 @@
+using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
@@ -37,6 +39,22 @@ public sealed class UpkeepTests
         Assert.Equal(38, match.Market.ShelfOf(ShippedGoods.Wood));
     }
 
+    /// <summary>What there is of the second Good fills in for the first, and what lacks of both is bought of the first.</summary>
+    [Fact]
+    public void UpkeepTakesItsOtherGoodBeforeAnythingIsBought()
+    {
+        MatchDefinitions definitions = TestEconomy.Definitions()
+            .WithFaction(faction => faction with { Upkeep = new UpkeepRecord(ShippedGoods.Wood, 1) { OtherGood = ShippedGoods.Ore } });
+        Match match = WithWorkers(TestEconomy.OnFlatGround(definitions), 6);
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 1, ore: 3));
+        Credits cost = match.Market!.CostOf(ShippedGoods.Wood, 2);
+
+        TestEconomy.RunToSettlement(match);
+
+        Assert.Equal(ShippedGoods.Of(), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(Credits.Of(500) - cost, match.BooksOf(SideId.Cyan)!.Credits);
+    }
+
     /// <summary>A Side that can't pay goes below zero, and one that needs more than the Shelf holds gets the rest from outside; then it can't buy until it has earned.</summary>
     [Fact]
     public void ASideAlwaysPaysItsUpkeepAndGoesBelowZeroWhenItMust()
@@ -54,9 +72,46 @@ public sealed class UpkeepTests
         Assert.Equal(OrderRejection.None, TestEconomy.Sell(match, ShippedGoods.Ore, 1));
     }
 
-    private static Match WithWorkers(int count, EconomyRecord? economy = null)
+    /// <summary>On any Map, as a Farm needs no Deposit: a Farm and a Cookhouse feed their own crew and at least twice as many Units besides.</summary>
+    [Fact]
+    public void AFarmAndACookhouseFeedFarMoreUnitsThanWorkInThem()
     {
-        Match match = TestEconomy.OnFlatGround(economy);
+        DefinitionId mode = new("short_economy");
+        DefinitionId rations = new("rations");
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchDefinitions definitions = shipped.PlayedIn(shipped.ModeOrDefault(mode)).ReachableBy([ShippedElarans.Id], [], mode);
+        Match match = new(
+            new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = mode, MapSize = new(48f, 48f), FogOfWar = false, Factions = [ShippedElarans.Id, ShippedElarans.Id] },
+            definitions, TestMaps.FlatPathfinder(48, 48));
+        Crewed("farm", new(-10f, 0f, 0f));
+        EntityId cookhouse = Crewed("cookhouse", new(10f, 0f, 0f));
+        int crew = match.UnitCountOf(SideId.Cyan);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SwitchRecipe(SideId.Cyan, cookhouse, new DefinitionId("cookhouse_grain"))).Succeeded);
+        UpkeepRecord upkeep = definitions.Factions[0].Upkeep!;
+
+        // The first minute is for walking in, switching from Berries to Grain and the first harvest.
+        TestLand.RunSeconds(match, 60);
+        TestMatches.SetGoods(match, SideId.Cyan, []);
+        TestLand.RunSeconds(match, 55);
+
+        Assert.Equal(rations, upkeep.Good);
+        int cooked = TestMatches.GoodsOf(match, SideId.Cyan)[rations];
+        Assert.True(cooked >= upkeep.AmountFor(3 * crew), $"{cooked} Rations a minute don't feed three times {crew} Units.");
+
+        EntityId Crewed(string building, Vector3 at)
+        {
+            EntityId id = match.AddBuilding(SideId.Cyan, new DefinitionId(building), at);
+            int places = definitions.GetBuilding(new DefinitionId(building)).Places;
+            EntityId[] workers = [.. Enumerable.Range(0, places).Select(i => match.SpawnUnit(SideId.Cyan, ShippedElarans.Worker, at + new Vector3(5f, 0f, i - 1f)))];
+            Assert.True(TestOrders.For(match, MatchOrderKind.Crew, workers, id).Succeeded);
+            return id;
+        }
+    }
+
+    private static Match WithWorkers(int count, EconomyRecord? economy = null) => WithWorkers(TestEconomy.OnFlatGround(economy), count);
+
+    private static Match WithWorkers(Match match, int count)
+    {
         for (int i = 0; i < count; i++)
         {
             match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new(-6f + (i * 2f), 0f, 0f));

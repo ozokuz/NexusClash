@@ -24,6 +24,11 @@ public sealed partial class MatchDefinitions
             }
 
             RequireGood(upkeep.Good, $"the Upkeep of Faction \"{faction.Id}\"");
+            if (upkeep.OtherGood is DefinitionId other)
+            {
+                RequireGood(other, $"the Upkeep of Faction \"{faction.Id}\"");
+            }
+
             if (upkeep.UnitsPerGood < 1)
             {
                 throw new ArgumentException($"the Upkeep of Faction \"{faction.Id}\" is for no Units.");

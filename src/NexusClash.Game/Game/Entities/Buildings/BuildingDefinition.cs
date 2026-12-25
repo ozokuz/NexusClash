@@ -68,10 +68,14 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool TakesStolenGoods { get; set; }
 
     [Export] public bool IsAutomaticFactory { get; set; }
+    /// <summary>True for a factory of what people eat, wear and enjoy, which the build bar keeps apart from the others.</summary>
+    [Export] public bool IsHousehold { get; set; }
     /// <summary>True when its smoke slows buildings beside it that mind smoke, in a Match mode with that rule.</summary>
     [Export] public bool HasChimney { get; set; }
     /// <summary>True for a factory of food, cloth or medicine, which smoke slows.</summary>
     [Export] public bool MindsSmoke { get; set; }
+    /// <summary>The field an automatic factory's cycles tire; null when they tire nothing.</summary>
+    [Export] public FieldDefinition? Field { get; set; }
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
     [Export] public string[] Produces { get; set; } = [];
     public bool IsProductionBuilding => Produces.Length > 0;
@@ -124,6 +128,12 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>True for a Hero building.</summary>
     public bool IsHeroHome => Hero.Length > 0;
 
+    /// <summary>Where the build bar puts it when it has groups.</summary>
+    public BuildGroup Group => StationGoodId != null ? BuildGroup.Stations
+        : !IsAutomaticFactory ? BuildGroup.Base
+        : IsHousehold ? BuildGroup.Household
+        : BuildGroup.Industry;
+
     public bool IsFactory => IsAutomaticFactory || IsProductionBuilding;
     [Export] public Texture2D? PreviewIcon { get; set; }
     [Export] public PackedScene? Scene { get; set; }
@@ -155,6 +165,7 @@ public sealed partial class BuildingDefinition : Resource
         IsAutomaticFactory = IsAutomaticFactory,
         HasChimney = HasChimney,
         MindsSmoke = MindsSmoke,
+        Field = Field?.ToRecord(),
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),
         Places = Places,

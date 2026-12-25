@@ -18,7 +18,7 @@
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "scrap": 28 },
     "UnitCap": 32,
     "Wreckage": { "Good": "scrap", "Range": 10, "BuildingShare": 0.25, "UnitShare": 0.5, "UnitMinimum": 2, "Seconds": 120 },
-    "Upkeep": { "Good": "wood", "UnitsPerGood": 2 },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
     "BotPlan": {
       "Opening": ["goblin_wood_station", "goblin_ore_station", "fight_pit", "scrap_workshop", "goblin_crystal_station"],
       "Expansions": [

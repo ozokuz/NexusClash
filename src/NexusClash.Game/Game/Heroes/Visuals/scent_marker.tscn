@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/ScentMarker.cs" id="1"]
+
+[node name="ScentMarker" type="Node3D" node_paths=PackedStringArray("_good", "_name")]
+script = ExtResource("1")
+_good = NodePath("Good")
+_name = NodePath("Name")
+
+[node name="Good" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, 0)
+pixel_size = 0.026
+billboard = 1
+no_depth_test = true
+render_priority = 1
+
+[node name="Name" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.012
+billboard = 1
+no_depth_test = true
+render_priority = 1
+outline_render_priority = 0
+text = "Smells Ore"
+font_size = 48
+outline_size = 14

@@ -15,7 +15,8 @@
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/ability_areas.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Piles/piles.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://Game/Systems/Combat/explosions.tscn" id="16"]
-[ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/scent_markers.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="stakes"]
 [ext_resource type="PackedScene" path="res://Game/World/Traders/trader_landings.tscn" id="traders"]
 
 [node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer")]
@@ -69,10 +70,13 @@ _matchController = NodePath("../MatchController")
 [node name="AbilityAreas" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("14")]
 _matchController = NodePath("../MatchController")
 
+[node name="ScentMarkers" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("17")]
+_matchController = NodePath("../MatchController")
+
 [node name="Piles" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("15")]
 _matchController = NodePath("../MatchController")
 
-[node name="ClaimStakes" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("17")]
+[node name="ClaimStakes" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("stakes")]
 _matchController = NodePath("../MatchController")
 
 [node name="TraderLandings" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("traders")]

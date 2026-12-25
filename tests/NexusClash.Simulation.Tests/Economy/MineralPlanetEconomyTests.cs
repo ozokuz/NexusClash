@@ -45,6 +45,9 @@ public sealed class MineralPlanetEconomyTests
         Assert.Equal(OrderRejection.None, TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Rejection);
         Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan)[_gas] > 0, 60f));
 
+        // It never runs out, however much is taken.
+        Assert.Equal((DepositKind.Steady, vent.MaxYield), (vent.Kind, vent.RemainingYield));
+
         Credits before = TestLand.CreditsOf(match, SideId.Cyan);
         Assert.Equal(OrderRejection.None, TestEconomy.Sell(match, _gas, TestMatches.GoodsOf(match, SideId.Cyan)[_gas]));
         Assert.True(TestLand.CreditsOf(match, SideId.Cyan) > before);

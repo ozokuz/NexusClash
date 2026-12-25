@@ -15,6 +15,7 @@ using NexusClash.Tools;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.BuildBar;
+using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Kit;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
 using static GdUnit4.Assertions;
@@ -32,6 +33,7 @@ public sealed class HudLayoutTests
     private const int LayoutFrames = 4;
 
     private static readonly DefinitionId _clankers = new("clankers");
+    private static readonly DefinitionId _shortEconomy = new("short_economy");
     private Vector2I _windowSize;
     private Node3D? _host;
 
@@ -101,6 +103,51 @@ public sealed class HudLayoutTests
 
     [TestCase(1f)]
     [TestCase(1.5f)]
+    public async Task EveryPageOfTheBuildBarFitsInShortEconomy(float uiScale)
+    {
+        NavSceneRoot nav = Start(_clankers, uiScale, _shortEconomy);
+        nav.Arena!.PlayerInput.Selection.SelectSingleBuilding(nav.MatchController.PlayerHq!);
+        BuildBarView bar = nav.Hud!.BuildBar;
+        nav.Hud.RefreshBuildMenuVisuals();
+        AssertThat(bar.Tabs.Count).IsGreater(1);
+
+        for (int page = 0; page < bar.Tabs.Count; page++)
+        {
+            bar.Tabs[page].InvokeClick();
+            await AssertCardsAndPanelFit(nav, $"the HQ over page {page + 1}");
+            foreach (UiButton tab in bar.Tabs)
+            {
+                AssertInside(bar.Panel.GetGlobalRect(), tab, $"tab {tab.Text}");
+            }
+        }
+    }
+
+    /// <summary>Combhold brings Honey, which makes the longest list of Goods there is.</summary>
+    [TestCase]
+    public async Task TheMarketShowsAllItsGoodsAtOnce()
+    {
+        NavSceneRoot nav = Start(new DefinitionId("combhold"), 1f, _shortEconomy);
+        nav.MatchController.RunTicks(1);
+        MarketPanelView market = nav.Hud!.Market;
+        market.Refresh();
+        await LayOut();
+
+        Rect2 screen = Screen();
+        AssertThat(market.Rows.Count).IsGreaterEqual(31);
+        ScrollContainer list = UiTestHelper.FindAllOfType<ScrollContainer>(market.Panel).First();
+        foreach (MarketRow row in market.Rows)
+        {
+            AssertInside(screen, row, $"row {row.Name}");
+            AssertInside(list.GetGlobalRect(), row, $"row {row.Name}");
+        }
+
+        // One more Good would still fit.
+        float pitch = market.Rows[1].GlobalPosition.Y - market.Rows[0].GlobalPosition.Y;
+        AssertThat(market.Panel.GetGlobalRect().End.Y + pitch).IsLessEqual(market.Panel.GetParentControl().GetGlobalRect().End.Y);
+    }
+
+    [TestCase(1f)]
+    [TestCase(1.5f)]
     public async Task TheControlsOverlayKeepsItsTitleAndCloseButtonOnScreen(float uiScale)
     {
         _host = new Node3D();
@@ -124,9 +171,10 @@ public sealed class HudLayoutTests
         AssertThat(overlay.Scroll.GetGlobalRect().End.Y).IsLessEqual(overlay.CloseButton.GetGlobalRect().Position.Y);
     }
 
-    private NavSceneRoot Start(DefinitionId cyan, float uiScale)
+    private NavSceneRoot Start(DefinitionId cyan, float uiScale, DefinitionId? mode = null)
     {
-        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Factions = [cyan, _clankers] });
+        MatchSettings settings = MatchSettings.Default with { Factions = [cyan, _clankers] };
+        SceneRoutes.UseMatchSettings(mode is DefinitionId named ? settings with { Mode = named } : settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);
@@ -150,7 +198,7 @@ public sealed class HudLayoutTests
         Control panel = hud.SelectionView.Panel;
         AssertThat(hud.SelectionView.IsVisible).IsTrue();
         AssertInside(screen, panel, $"the panel of {selected}");
-        foreach (BuildCard card in hud.BuildBar.Cards)
+        foreach (BuildCard card in hud.BuildBar.Cards.Where(card => card.Button.IsVisibleInTree()))
         {
             AssertInside(screen, card.Button, $"card {card.Type}");
             AssertInside(card.Button.GetGlobalRect(), card.CostRow, $"the cost of card {card.Type}");

@@ -54,8 +54,8 @@ public sealed partial class BuildCard : Node
     public bool IsAvailable { get; private set; } = true;
     public bool IsActive { get; private set; }
 
-    /// <summary>Binds the preview, hotkey (its place in the bar's <paramref name="roster"/>) and tooltip of the card's building.</summary>
-    public void Bind(BuildingDefinition building, IReadOnlyList<DefinitionId> roster, Func<GoodAmounts?> available)
+    /// <summary>Binds the preview, last hotkey in <paramref name="menu"/> and tooltip of the card's building.</summary>
+    public void Bind(BuildingDefinition building, BuildMenu menu, Func<GoodAmounts?> available)
     {
         Type = building.DefinitionId;
         Texture2D? texture = building.PreviewIcon;
@@ -63,7 +63,7 @@ public sealed partial class BuildCard : Node
         _preview.Visible = texture != null;
         _fallbackName.Visible = texture == null;
         _fallbackName.Text = building.DisplayName;
-        Key hotkey = ControlBindings.PickBuildingKey(Type, roster);
+        Key hotkey = menu.KeyOf(Type);
         _badge.Visible = hotkey != Key.None;
         _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;
         Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(Type, available(), this));

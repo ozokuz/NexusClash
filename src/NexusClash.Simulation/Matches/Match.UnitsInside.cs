@@ -122,7 +122,7 @@ public sealed partial class Match
         HandInStolen(unit, new GoodsContext(building.Id, building.Position));
         if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId cargo } job)
         {
-            Deliver(building, [new GoodAmount(cargo, job.CargoAmount)]);
+            HandIn(building, cargo, job.CargoAmount);
             job.CargoAmount = 0;
             job.CargoType = null;
         }

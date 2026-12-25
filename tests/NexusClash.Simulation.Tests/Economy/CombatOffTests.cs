@@ -144,4 +144,30 @@ public sealed class CombatOffTests
 
         Assert.Equal(OrderRejection.NotCastable, TestHeroes.Cast(match, hero, AbilitySlot.Support).Rejection);
     }
+
+    /// <summary>Without a Hoard she keeps one size; her nose and the Airlift, which takes what a Deposit holds, are work.</summary>
+    [Fact]
+    public void VexarraFetchesAndSmellsButNeitherBurnsNorFlies()
+    {
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { MapSize = new(48f, 48f), Factions = [ShippedCinderhoard.Id, TestFactions.Clankers], FogOfWar = false };
+        Match match = new(settings, ShippedDefinitions.Create().With(modes: [TestEconomy.Mode]), TestMaps.FlatPathfinder(48, 48));
+        EntityId hero = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Vexarra, new(0f, 0f, 0f));
+        EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, new System.Numerics.Vector3(-12f, 0f, 0f));
+        EntityId wood = match.AddDeposit(ShippedGoods.Wood, new System.Numerics.Vector3(-17f, 0f, 0f), 100);
+        EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new(-15f, 0f, 3f));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 30, ore: 60));
+
+        Assert.Equal(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.FirstCombat, new(3f, 0f, 0f)).Rejection);
+        Assert.Equal(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.SecondCombat, new(3f, 0f, 0f)).Rejection);
+        Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
+        TestMatches.RunTicks(match, 45 * TickRate.TicksPerSecond);
+        Assert.Equal(ShippedGoods.Wood, Assert.Single(match.GetUnit(hero).Hero!.Scents).Good);
+        Assert.Equal(ShippedDefinitions.Unit(ShippedHeroes.Vexarra).MaxHp, match.GetUnit(hero).MaxHp);
+
+        int left = match.GetDeposit(wood).RemainingYield;
+        TestHeroes.MustCast(match, hero, AbilitySlot.Support, target: wood);
+        Assert.True(match.GetDeposit(wood).RemainingYield < left - 10);
+        Assert.True(TestMatches.RunUntil(match, () => match.TryGetUnit(hero, out _), 10f));
+        Assert.NotNull(TestHeroes.HeroOf(match));
+    }
 }

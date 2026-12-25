@@ -49,9 +49,24 @@ public sealed partial class Match
     /// <summary>What <paramref name="side"/> has besides its Goods; null when the mode has no economy. A Branch has the books of its owner.</summary>
     public SideBooks? BooksOf(SideId side) => Array.Find(_books, books => books.Side == OwnerOf(side));
 
-    /// <summary>What <paramref name="side"/> would use up if Upkeep were due now.</summary>
-    public GoodAmounts UpkeepOf(SideId side) =>
-        FactionOf(side).Upkeep is UpkeepRecord upkeep ? [new GoodAmount(upkeep.Good, upkeep.AmountFor(UnitCountOf(side)))] : [];
+    /// <summary>What <paramref name="side"/> would use up if Upkeep were due now: as much of its other Good as it has in place of what its Stockpile lacks.</summary>
+    public GoodAmounts UpkeepOf(SideId side)
+    {
+        if (FactionOf(side).Upkeep is not UpkeepRecord upkeep)
+        {
+            return [];
+        }
+
+        int due = upkeep.AmountFor(UnitCountOf(side));
+        if (upkeep.OtherGood is not DefinitionId other)
+        {
+            return [new GoodAmount(upkeep.Good, due)];
+        }
+
+        int lacking = SimMath.Max(0, due - Goods.Available(side, GoodsContext.SideWide, upkeep.Good));
+        int instead = SimMath.Min(lacking, Goods.Available(side, GoodsContext.SideWide, other));
+        return [new GoodAmount(upkeep.Good, due - instead), new GoodAmount(other, instead)];
+    }
 
     /// <summary>Opens the Market with full Shelves and gives every Side its opening Credits.</summary>
     private void OpenEconomy()

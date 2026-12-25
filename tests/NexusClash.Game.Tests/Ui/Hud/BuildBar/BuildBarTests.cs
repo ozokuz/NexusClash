@@ -1,6 +1,7 @@
 using System.IO;
 using GdUnit4;
 using Godot;
+using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
@@ -178,6 +179,45 @@ public sealed class BuildBarTests
         finally
         {
             UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+    }
+
+    /// <summary>Short Economy has more buildings than there are keys, so B is followed by the number of a page.</summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public void WithMoreBuildingsThanKeysBThenAPageThenAKeyPicksOne()
+    {
+        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Mode = new DefinitionId("short_economy") });
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
+        try
+        {
+            MatchController match = nav.MatchController;
+            nav.Hud!.RefreshBuildMenuVisuals();
+            BuildBarView bar = nav.Hud.BuildBar;
+            HumanPlayerInput input = nav.Arena!.PlayerInput;
+            var glassworks = new DefinitionId("glassworks");
+            BuildCard card = bar.CardFor(glassworks)!;
+            AssertThat(card.Button.Visible).IsFalse();
+            string[] keys = card.Tooltip.GetContent()!.Hotkey!.Split(' ');
+            AssertThat(keys.Length).IsEqual(3);
+
+            AssertThat(input.HandleHotkey(ControlBindings.BuildMenu, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(OS.FindKeycodeFromString(keys[1]), false, match)).IsTrue();
+            AssertThat(card.Button.Visible).IsTrue();
+            AssertThat(bar.CardFor(BuildingIds.Hq)!.Button.Visible).IsFalse();
+            AssertThat(nav.Arena.PlacementController.IsPlacing).IsFalse();
+            AssertThat(input.HandleHotkey(OS.FindKeycodeFromString(keys[2]), false, match)).IsTrue();
+            AssertThat(nav.Arena.PlacementController.ActiveBuildingType).IsEqual(glassworks);
+
+            // The page that shows doesn't matter to the keys.
+            bar.Tabs[0].InvokeClick();
+            AssertThat(bar.CardFor(BuildingIds.Hq)!.Button.Visible).IsTrue();
+            AssertThat(card.Tooltip.GetContent()!.Hotkey).IsEqual(string.Join(' ', keys));
+        }
+        finally
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
+            TestSceneRoutes.Reset();
         }
     }
 }

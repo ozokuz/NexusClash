@@ -6,6 +6,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Factions;
 using NexusClash.Factions.Rules;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
@@ -62,6 +63,9 @@ public sealed partial class MatchConfig
 
         return buildable;
     }
+
+    /// <summary>What <paramref name="side"/> can place, with the keys that pick it.</summary>
+    public BuildMenu BuildMenuOf(SideId side) => BuildMenu.Of(BuildableBy(side), id => Buildings.Find(id)!.Group);
 
     /// <summary>
     /// The Units <paramref name="side"/> can have, in catalogue order: those its Faction opens with and

@@ -1,14 +1,9 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/smelter.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Smelter/smelter.tscn" id="3"]
-[ext_resource type="Script" path="res://Game/Entities/Buildings/CrewMemberDefinition.cs" id="4"]
-
-[sub_resource type="Resource" id="crew_human_worker"]
-script = ExtResource("4")
-Unit = "human_worker"
-Speed = 0.5
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
@@ -24,6 +19,6 @@ FootprintCells = Vector2i(4, 4)
 IsAutomaticFactory = true
 HasChimney = true
 Places = 3
-CrewMembers = Array[Resource]([SubResource("crew_human_worker")])
+SharedCrew = ExtResource("4")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

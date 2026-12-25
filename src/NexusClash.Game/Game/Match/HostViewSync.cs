@@ -248,8 +248,12 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>Draws the buildings and Units as <paramref name="view"/> shows them, outside any tick and its deaths.</summary>
-    public void DrawView(MatchView? view) => Draw(view, new HashSet<EntityId>());
+    /// <summary>Draws the Deposits, buildings and Units as <paramref name="view"/> shows them, outside any tick and its deaths.</summary>
+    public void DrawView(MatchView? view)
+    {
+        DrawDeposits(view);
+        Draw(view, new HashSet<EntityId>());
+    }
 
     /// <summary>A node the view made for building <paramref name="shown"/> draws the match's building: it binds to it.</summary>
     private void AdoptBuilding(Building building, BuildingView shown)
@@ -324,7 +328,8 @@ internal sealed class HostViewSync
     /// restore (a new view epoch) also spawns views the match holds but no node draws and frees
     /// views of Deposits the match no longer holds.
     /// </summary>
-    public void DrawDeposits()
+    /// <param name="view">What the local viewer sees and remembers of them; one it hasn't found, or all without a view, draw from the match.</param>
+    public void DrawDeposits(MatchView? view)
     {
         if (_drawnViewEpoch != _simulation.ViewEpoch)
         {
@@ -334,7 +339,16 @@ internal sealed class HostViewSync
 
         foreach (Deposit deposit in _nodes.Deposits)
         {
-            if (deposit.IsBound && GodotObject.IsInstanceValid(deposit))
+            if (!deposit.IsBound || !GodotObject.IsInstanceValid(deposit))
+            {
+                continue;
+            }
+
+            if (view != null && view.TryGetDeposit(deposit.Id, out DepositView shown))
+            {
+                deposit.ShowView(shown);
+            }
+            else
             {
                 deposit.SyncView();
             }
@@ -388,7 +402,7 @@ internal sealed class HostViewSync
     /// </summary>
     public void ResyncAfterRestore()
     {
-        DrawDeposits();
+        DrawDeposits(null);
         foreach (SideEntity entity in CollectViewsGone())
         {
             _nodes.Entities.Remove(entity);

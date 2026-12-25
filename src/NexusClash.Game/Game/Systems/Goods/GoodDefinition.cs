@@ -20,6 +20,8 @@ public sealed partial class GoodDefinition : Resource
     [Export] public Color BarColor { get; set; } = Colors.White;
     [Export] public PackedScene? DepositScene { get; set; }
     [Export] public int DepositYield { get; set; }
+    /// <summary>What becomes of its Deposits in the Match modes where they grow; in the others all run out.</summary>
+    [Export] public DepositKind DepositKind { get; set; }
     /// <summary>How much one of it adds to the Hoard of a Side that has one: 1 for a Good that is gathered or made in plenty, more for a scarce one.</summary>
     [Export] public int HoardWeight { get; set; } = 1;
     /// <summary>What one costs at the Exchange with <see cref="NormalShelf"/> of them there, in Credits; 0 for a Good that isn't traded.</summary>
@@ -32,5 +34,5 @@ public sealed partial class GoodDefinition : Resource
     /// <summary><see cref="Id"/> as a definition id; throws when it is empty or malformed.</summary>
     public DefinitionId GoodId => new(Id);
 
-    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, HoardWeight = HoardWeight, Price = Price, NormalShelf = NormalShelf };
+    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, DepositKind = DepositKind, HoardWeight = HoardWeight, Price = Price, NormalShelf = NormalShelf };
 }

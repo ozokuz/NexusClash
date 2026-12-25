@@ -38,6 +38,11 @@ public sealed partial class Match
             return OrderRejection.TargetNotVisible;
         }
 
+        if (!IsGatherable(deposit))
+        {
+            return OrderRejection.InvalidTarget;
+        }
+
         Vector3 edge = ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, hero.Position);
         target = new CastTarget(id, deposit.Position, UnitMover.FlatDistance(edge, hero.Position));
         return OrderRejection.None;
@@ -139,6 +144,8 @@ public sealed partial class Match
                 return OrderRejection.None;
             case (CallBuilders call, { Building: BuildingState building }):
                 return SendBuilders(hero, call, building);
+            case (FetchFromDeposit fetch, { Unit: null, Building: null }):
+                return FlyOffTo(hero, fetch, GetDeposit(target.Id));
             default:
                 Vector3 point = target.Position;
                 return CastAt(hero, ability, ref point, chosen);

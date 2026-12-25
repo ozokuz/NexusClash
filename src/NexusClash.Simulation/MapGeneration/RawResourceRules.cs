@@ -32,6 +32,9 @@ public sealed record RawResourceRules
     /// </summary>
     public float GatherSpeed { get; init; } = 1f;
 
+    /// <summary>True when its Deposits are dead here, such as petrified trees: they never grow back, even if the Good's own do.</summary>
+    public bool IsLifeless { get; init; }
+
     /// <summary>The width and depth, in cells, of the building that must fit over each of its Deposits; 0 when none stands on them.</summary>
     public int SiteCells { get; init; }
 }

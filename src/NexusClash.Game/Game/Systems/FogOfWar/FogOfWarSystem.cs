@@ -256,7 +256,7 @@ public sealed partial class FogOfWarSystem : Node3D
         for (int i = 0; i < deposits.Count; i++)
         {
             Deposit deposit = deposits[i];
-            if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsDepleted)
+            if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsShownDepleted)
             {
                 continue;
             }

@@ -179,6 +179,38 @@ public sealed class BuyoutTests
         Assert.Equal(OrderRejection.IsBranch, TestMatches.Order(match, SideId.Cyan, borrow).Rejection);
     }
 
+    /// <summary>A Hero is one of the Side's people like any other: one that is away at a Deposit comes back to the Branch, with what it fetched, and obeys the owner.</summary>
+    [Fact]
+    public void AHeroThatIsAwayComesBackToTheBranch()
+    {
+        MatchStartSettings settings = new(MatchFormat.FreeForAllThree, 7)
+        {
+            Mode = TestEconomy.Mode.Id,
+            MapSize = new(48f, 48f),
+            Factions = [TestFactions.Clankers, ShippedCinderhoard.Id, TestFactions.Clankers],
+            FogOfWar = false,
+        };
+        EconomyRecord economy = TestBuyouts.Economy with { SettlementSeconds = 1000 };
+        Match match = new(settings, ShippedDefinitions.Create().With(modes: TestEconomy.Definitions(economy).Modes), TestMaps.FlatPathfinder(48, 48));
+        foreach (SideId side in MatchFormats.Sides(MatchFormat.FreeForAllThree))
+        {
+            TestDebt.Give(match, side, 5000, []);
+        }
+
+        TestLand.RunSeconds(match, 1);
+        EntityId hero = match.SpawnUnit(SideId.Orange, ShippedHeroes.Vexarra, Vector3.Zero);
+        EntityId wood = match.AddDeposit(ShippedGoods.Wood, new Vector3(12f, 0f, 0f), 100);
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 6);
+        TestLand.RunSeconds(match, TestBuyouts.FinalCallSeconds - 1);
+        TestHeroes.MustCast(match, hero, AbilitySlot.Support, target: wood);
+        Assert.True(TestMatches.RunUntil(match, () => match.IsBranch(SideId.Orange), 2f));
+        Assert.False(match.TryGetUnit(hero, out _));
+
+        Assert.True(TestMatches.RunUntil(match, () => match.TryGetUnit(hero, out _), 10f));
+        Assert.Equal(100 - match.GetDeposit(wood).RemainingYield, TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Wood]);
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Move, SideId.Orange, [hero]) with { Point = new Vector3(3f, 0f, 0f) }).Succeeded);
+    }
+
     /// <summary>During a Final Call giving up hands everything to the buyer; at any other time the base goes, and so does the Side from everybody's Shares. An HQ decides nothing.</summary>
     [Fact]
     public void WhoSurrendersInAFinalCallIsBoughtAtOnce()

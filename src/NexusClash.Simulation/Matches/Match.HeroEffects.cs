@@ -144,7 +144,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>One tick of the Hero part of <paramref name="unit"/>: its cooldowns, taking a site apart, hauling Raw resources and taking Piles.</summary>
+    /// <summary>One tick of the Hero part of <paramref name="unit"/>: its cooldowns, taking a site apart, hauling Raw resources, smelling deliveries and taking Piles.</summary>
     private void TickHero(UnitState unit, HeroState hero)
     {
         hero.Tick(TickRate.TickSeconds);
@@ -153,6 +153,11 @@ public sealed partial class Match
         {
             DropHaul(unit, hero, hauling);
             PickUpHaul(unit, hero, hauling);
+        }
+
+        if (HeroRecordOf(unit).EffectOf<DeliveryScent>() is DeliveryScent nose && hero.AdvanceNose(TickRate.TickSeconds, nose.EverySeconds))
+        {
+            hero.Smell(StrongestScents(unit.Side, nose));
         }
 
         if (HeroRecordOf(unit).EffectOf<PileArmour>() is PileArmour armour && !unit.Forced.IsLeap)
@@ -175,7 +180,7 @@ public sealed partial class Match
                 && (IsHq(building) || (TryGetStationGood(building, out DefinitionId good) && good == cargo))
                 && DistanceToEdge(building, unit.Position) <= hauling.DropRange)
             {
-                Deliver(building, [new GoodAmount(cargo, hero.CargoAmount)]);
+                HandIn(building, cargo, hero.CargoAmount);
                 hero.Unload();
                 return;
             }
@@ -190,9 +195,9 @@ public sealed partial class Match
             return;
         }
 
-        if (hero.AdvanceHauling(TickRate.TickSeconds, hauling.SecondsPerGood))
+        if (hero.AdvanceHauling(TickRate.TickSeconds, hauling.SecondsPerGood) && Extract(deposit, 1) is > 0 and int extracted)
         {
-            hero.Load(deposit.Good, Extract(deposit, 1));
+            hero.Load(deposit.Good, extracted);
         }
     }
 

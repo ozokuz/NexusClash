@@ -41,6 +41,13 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Puts <paramref name="amount"/> of <paramref name="good"/> that a Unit brought to <paramref name="building"/> into its Side's Goods, with the Freight and the scent of it.</summary>
+    private void HandIn(BuildingState building, DefinitionId good, int amount)
+    {
+        Deliver(building, [new GoodAmount(good, amount)]);
+        LeaveScent(building.Id, good, amount);
+    }
+
     private SideWays WaysOf(SideId side)
     {
         List<NavFootprint> stores = [];

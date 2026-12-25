@@ -16,6 +16,9 @@ public sealed class SharedCatalogueTests
     private static readonly DefinitionId _glass = new("glass");
     private static readonly DefinitionId _coalStation = new("coal_station");
     private static readonly DefinitionId _waterStation = new("water_station");
+    private static readonly DefinitionId _shortEconomy = new("short_economy");
+    private static readonly DefinitionId _smelter = new("smelter");
+    private static readonly DefinitionId _sawmill = new("sawmill");
     private static readonly DefinitionId[] _raw = [ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal];
     private static readonly DefinitionId[] _clankers = [TestFactions.Clankers];
 
@@ -61,6 +64,22 @@ public sealed class SharedCatalogueTests
         Assert.All(withCoal.Factions, faction => Assert.False(faction.CanPlace(_waterStation)));
         Assert.All(Catalogue().ReachableBy(both, _raw, TestEconomy.Mode.Id).Factions, faction => Assert.False(faction.CanPlace(_coalStation)));
         Assert.All(Catalogue().ReachableBy(both, [.. _raw, _coal]).Factions, faction => Assert.False(faction.CanPlace(_coalStation)));
+    }
+
+    /// <summary>Two buildings for one Good would only be a riddle in the build bar.</summary>
+    [Fact]
+    public void ASharedFactoryIsNotOfferedToAFactionThatHasItsOwnForTheSameGood()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchModeRecord mode = TestEconomy.Mode with { Id = _shortEconomy, Buildings = [_smelter, _sawmill] };
+        MatchDefinitions played = shipped.With(modes: [TestMatches.ShortCombat, mode])
+            .ReachableBy([TestFactions.Clankers, ShippedElarans.Id, ShippedSnaggletooths.Id], _raw, _shortEconomy);
+        played = played.PlayedIn(played.ModeOrDefault(_shortEconomy));
+
+        Assert.All(played.Factions, faction => Assert.True(faction.CanPlace(_sawmill)));
+        Assert.False(played.GetFaction(TestFactions.Clankers).CanPlace(_smelter));
+        Assert.True(played.GetFaction(ShippedElarans.Id).CanPlace(_smelter));
+        Assert.True(played.GetFaction(ShippedSnaggletooths.Id).CanPlace(_smelter));
     }
 
     [Fact]

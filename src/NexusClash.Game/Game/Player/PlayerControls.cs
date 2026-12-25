@@ -240,12 +240,22 @@ public static class ControlBindings
     /// <summary>The key that makes choice <paramref name="number"/>, from 1; none past the last digit.</summary>
     public static Key ChoiceKey(int number) => number < CommandGroup.Length ? CommandGroup[number] : Key.None;
 
-    /// <summary>The full key sequence that picks <paramref name="type"/>, e.g. "B 1", or empty when it has none.</summary>
-    public static string PickBuildingLabel(DefinitionId type, IReadOnlyList<DefinitionId> buildable)
+    /// <summary>
+    /// The full key sequence that picks <paramref name="type"/> from the <paramref name="buildable"/> ones, e.g. "B 1", or empty when it has none.
+    /// With them on a <paramref name="page"/> of the build menu, that one's key comes first: "B 3 1".
+    /// </summary>
+    public static string PickBuildingLabel(DefinitionId type, IReadOnlyList<DefinitionId> buildable, int? page = null)
     {
         Key key = PickBuildingKey(type, buildable);
-        return key == Key.None ? string.Empty : $"{KeyLabel(BuildMenu)} {KeyLabel(key)}";
+        string before = page is int index ? $"{KeyLabel(BuildPageKey(index))} " : string.Empty;
+        return key == Key.None ? string.Empty : $"{KeyLabel(BuildMenu)} {before}{KeyLabel(key)}";
     }
+
+    /// <summary>The key that opens page <paramref name="page"/> of the build menu, from 0, after B.</summary>
+    public static Key BuildPageKey(int page) => page < PickBuilding.Length ? PickBuilding[page] : Key.None;
+
+    /// <summary>The page of the build menu that <paramref name="key"/> opens after B, or -1.</summary>
+    public static int BuildPageForKey(Key key) => Array.IndexOf(PickBuilding, key);
 
     /// <summary>The key that picks <paramref name="type"/> after B: its place among the <paramref name="buildable"/> ones.</summary>
     public static Key PickBuildingKey(DefinitionId type, IReadOnlyList<DefinitionId> buildable) => KeyFor(PickBuilding, type, buildable);
@@ -316,6 +326,7 @@ public static class ControlBindings
         new ControlsSection("Building",
             new ControlsEntry("Pick a building to place",
                 KeyLabel(BuildMenu), $"{KeyLabel(PickBuilding[0])} – {KeyLabel(PickBuilding[8])}", KeyLabel(PickBuilding[9]), KeyLabel(PickBuilding[10])),
+            new ControlsEntry("With groups in the build bar: the group first", KeyLabel(BuildMenu), KeyLabel(BuildPageKey(0)), KeyLabel(PickBuilding[0])),
             new ControlsEntry("Place building", "LMB"),
             new ControlsEntry("Place and keep placing", "Shift", "LMB"),
             new ControlsEntry("Rotate building 90°", KeyLabel(RotatePlacement)),

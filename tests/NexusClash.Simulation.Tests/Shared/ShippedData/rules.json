@@ -4,16 +4,16 @@
     { "Id": "stone", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
     { "Id": "clay", "DepositYield": 200 },
     { "Id": "coal", "DepositYield": 200, "Price": 8, "NormalShelf": 50 },
-    { "Id": "berries", "DepositYield": 150, "Price": 9, "NormalShelf": 40 },
-    { "Id": "meat" },
-    { "Id": "herbs", "DepositYield": 100, "Price": 15, "NormalShelf": 30 },
-    { "Id": "water", "DepositYield": 300 },
+    { "Id": "berries", "DepositYield": 150, "DepositKind": "Renewable", "Price": 9, "NormalShelf": 40 },
+    { "Id": "meat", "DepositKind": "Renewable" },
+    { "Id": "herbs", "DepositYield": 100, "DepositKind": "Renewable", "Price": 15, "NormalShelf": 30 },
+    { "Id": "water", "DepositYield": 300, "DepositKind": "Steady" },
     { "Id": "grain", "Price": 8, "NormalShelf": 50 },
     { "Id": "fibre", "Price": 8, "NormalShelf": 40 },
     { "Id": "ice", "DepositYield": 200, "Price": 8, "NormalShelf": 40 },
     { "Id": "salt", "DepositYield": 150, "Price": 10, "NormalShelf": 30 },
     { "Id": "sulphur", "DepositYield": 100, "Price": 12, "NormalShelf": 30 },
-    { "Id": "gas", "DepositYield": 150, "Price": 12, "NormalShelf": 40 },
+    { "Id": "gas", "DepositYield": 150, "DepositKind": "Steady", "Price": 12, "NormalShelf": 40 },
     { "Id": "petrified_wood", "DepositYield": 200, "Price": 8, "NormalShelf": 40 },
     { "Id": "planks", "HoardWeight": 2, "Price": 15, "NormalShelf": 40 },
     { "Id": "bricks", "HoardWeight": 2 },
@@ -190,6 +190,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": {
         "Members": [
@@ -211,6 +212,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -232,6 +234,8 @@
       "WidthCells": 6,
       "DepthCells": 6,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
+      "Field": { "CyclesUntilTired": 25, "RestSeconds": 240, "TiredOutput": 0.5 },
       "Places": 4,
       "Crew": {
         "Members": [
@@ -253,6 +257,7 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -274,6 +279,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -295,6 +301,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -316,6 +323,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 3,
       "Crew": {
         "Members": [
@@ -337,6 +345,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": {
         "Members": [
@@ -379,6 +388,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -421,6 +431,7 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 4,
       "Crew": {
         "Members": [
@@ -442,6 +453,7 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 4,
       "Crew": {
         "Members": [
@@ -505,6 +517,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -579,6 +592,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -717,6 +731,102 @@
     {
       "Id": "smelter_sulphur_economy",
       "Factory": "smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "metal_factory_coal_economy",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "metal_factory_gas_economy",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "metal_factory_sulphur_economy",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "forge_coal_economy",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "forge_gas_economy",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "forge_sulphur_economy",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "melting_pit_coal_economy",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "melting_pit_gas_economy",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "melting_pit_sulphur_economy",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "wax_smelter_coal_economy",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "wax_smelter_gas_economy",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "wax_smelter_sulphur_economy",
+      "Factory": "wax_smelter",
       "Outputs": { "metal": 2 },
       "Inputs": { "ore": 2, "sulphur": 1 },
       "CycleSeconds": 6,
@@ -1140,10 +1250,37 @@
       "Victory": "Buyout",
       "Logistics": "FreightedStockpile",
       "RecipeSwitchSeconds": 40,
+      "DepositGrowth": {
+        "HealthyShare": 0.33,
+        "RefillSeconds": 180,
+        "SlowRefillSeconds": 240,
+        "ReturnSeconds": 240,
+        "ReturnShare": 0.1,
+        "SteadySeconds": 150
+      },
       "IsCombatOff": true,
       "Buildings": [
         "warehouse",
         "brokers_office",
+        "sawmill",
+        "smelter",
+        "toolmaker",
+        "glassworks",
+        "parts_workshop",
+        "instrument_maker",
+        "engine_works",
+        "core_foundry",
+        "stone_saw",
+        "gas_rig",
+        "farm",
+        "cookhouse",
+        "weaver",
+        "apothecary",
+        "paste_vats",
+        "hothouse",
+        "still",
+        "fizz_works",
+        "jeweller",
         "stone_station",
         "coal_station",
         "berries_station",
@@ -1232,7 +1369,20 @@
         "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 }
       }
     },
-    { "Id": "long_combined", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 }
+    {
+      "Id": "long_combined",
+      "Victory": "HqDestruction",
+      "Logistics": "SideStockpile",
+      "RecipeSwitchSeconds": 20,
+      "DepositGrowth": {
+        "HealthyShare": 0.33,
+        "RefillSeconds": 600,
+        "SlowRefillSeconds": 900,
+        "ReturnSeconds": 900,
+        "ReturnShare": 0.1,
+        "SteadySeconds": 300
+      }
+    }
   ],
   "Environments": [
     {
@@ -1253,7 +1403,8 @@
           "ClusterRadius": 6.6,
           "FormsStarterClusters": true,
           "DefaultClusters": 12,
-          "GatherSpeed": 0.5
+          "GatherSpeed": 0.5,
+          "IsLifeless": true
         },
         { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true },

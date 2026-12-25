@@ -27,6 +27,7 @@ public static class OrderRejectionText
     public const string PileGone = "That pile is gone";
 
     public const string OutOfCastRange = "Out of range";
+    public const string TargetNotVisible = "Target not visible";
     public const string HeroNotAllowed = "That ability doesn't work on a Hero";
     public const string NoOathToChange = "You have sworn no Oath to change";
     public const string OathAlreadyChanged = "This Oath was already changed once";
@@ -74,7 +75,7 @@ public static class OrderRejectionText
             OrderRejection.ShareNotHeld => "That Share has just changed hands",
             OrderRejection.ShareWait => "Wait before you buy another Share of that Side",
             OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,
-            OrderRejection.TargetNotVisible => "Target not visible",
+            OrderRejection.TargetNotVisible => TargetNotVisible,
             OrderRejection.TargetUnreachable => "Target unreachable",
             OrderRejection.DestinationUnreachable => "Destination unreachable",
             // A point off the map (or no number at all) is invalid; to the player a Move there just can't be reached.

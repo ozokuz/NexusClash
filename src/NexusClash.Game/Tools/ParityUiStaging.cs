@@ -210,6 +210,8 @@ public static class ParityUiStaging
             case MarketStaging.WorthShot:
             case MarketStaging.DealsShot:
             case MarketStaging.TraderShot:
+            case MarketStaging.IndustryShot:
+            case MarketStaging.HouseholdShot:
                 focus = MarketStaging.Stage(arena, shotId);
                 break;
 
@@ -348,6 +350,8 @@ public static class ParityUiStaging
             case MarketStaging.WorthShot:
             case MarketStaging.DealsShot:
             case MarketStaging.TraderShot:
+            case MarketStaging.IndustryShot:
+            case MarketStaging.HouseholdShot:
                 MarketStaging.Settle(navRoot, shotId);
                 break;
 

@@ -11,6 +11,16 @@ public sealed class ProductionWebTests
     private static readonly DefinitionId _nexusCores = new("nexus_cores");
     private static readonly DefinitionId _parts = new("parts");
 
+    /// <summary>What the "Short Economy" column of docs/ideas/modes/production-chains.md makes.</summary>
+    private static readonly DefinitionId[] _chainGoods =
+    [
+        .. new[]
+        {
+            "planks", "metal", "tools", "grain", "fibre", "rations", "clothes", "glass", "medicine", "parts", "engines", "instruments", "nexus_cores", "paste",
+            "brandy", "fizz", "jewels",
+        }.Select(good => new DefinitionId(good)),
+    ];
+
     /// <summary>Both worlds in each Match mode that has the shared buildings.</summary>
     public static TheoryData<string, string> WorldsAndModes()
     {
@@ -56,14 +66,38 @@ public sealed class ProductionWebTests
                 foreach (FactionRecord faction in shipped.Factions)
                 {
                     DefinitionId[] raw = [.. TestBuilders.RawResourcesOf(world)];
-                    MatchDefinitions played = shipped.ReachableBy([faction.Id], raw, mode.Id);
-                    problems.AddRange(new ProductionWeb(played, played.Factions[0], raw).Problems().Select(problem => $"{faction.Id} on {world.Id} in {mode.Id}: {problem}"));
+                    MatchDefinitions played = shipped.PlayedIn(shipped.ModeOrDefault(mode.Id)).ReachableBy([faction.Id], raw, mode.Id);
+                    problems.AddRange(new ProductionWeb(played, played.Factions[0], [.. raw, .. BoughtRaw(played, mode)]).Problems().Select(problem => $"{faction.Id} on {world.Id} in {mode.Id}: {problem}"));
                 }
             }
         }
 
         Assert.Empty(problems);
     }
+
+    /// <summary>With the Raw resources given, whoever plays Short Economy can make every Good of its chains, and all that the buildings it may place are for.</summary>
+    [Fact]
+    public void EveryShippedFactionCanMakeEachGoodOfShortEconomyFromRawResources()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchModeRecord mode = shipped.ModeOrDefault(new DefinitionId("short_economy"));
+        foreach (EnvironmentRecord world in shipped.Environments)
+        {
+            foreach (FactionRecord faction in shipped.Factions)
+            {
+                DefinitionId[] raw = [.. TestBuilders.RawResourcesOf(world)];
+                MatchDefinitions played = shipped.PlayedIn(mode).ReachableBy([faction.Id], raw, mode.Id);
+                ProductionWeb web = new(played, played.Factions[0], [.. raw, .. BoughtRaw(played, mode)]);
+
+                Assert.Empty(_chainGoods.Except(web.Goods));
+                Assert.Empty(played.Recipes.Where(recipe => played.Factions[0].CanPlace(recipe.Factory)).SelectMany(recipe => recipe.Outputs).Select(output => output.Good).Except(web.Goods));
+            }
+        }
+    }
+
+    /// <summary>The Raw resources that a Map may lack but the Exchange of <paramref name="mode"/> sells.</summary>
+    private static IEnumerable<DefinitionId> BoughtRaw(MatchDefinitions played, MatchModeRecord mode) =>
+        mode.Economy == null ? [] : played.Goods.Where(good => good.IsOnMarket && good.DepositYield > 0).Select(good => good.Id);
 
     private static EnvironmentRecord[] Worlds => [TestBuilders.Forest, TestBuilders.MineralPlanet];
 
