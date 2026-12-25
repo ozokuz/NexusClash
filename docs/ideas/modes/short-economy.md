@@ -111,13 +111,13 @@ An FFA with three Sides in the Forest World: Clankers, Elarans and the Gilded Mi
 
 **11:00 to 14:00.** The Elarans now lead with Glass. They sign a contract: 30 Glass by 14:00, at 45 Credits each. It would pay 1,350. Both rivals can read it. The Clankers buy most of the Coal on the Market, and the toads buy the rest a second later. The price of Coal doubles, then doubles again. The Elarans have only 19 Glass at 14:00 and pay the penalty of 675. They go into Debt.
 
-**18:50.** The Clankers are worth 7,470 and have 1,870 Credits. The Elarans have become cheap: 3,600 in assets, 800 Debt, so a Worth of 2,000. The Clankers buy the four open Shares for 1,080 in all, then two that the Gilded Mire had held since minute 12, for 640 each. The toads get half of that and thank them. It is 20:05, the Clankers hold six Shares, and the **Final Call** begins.
+**18:50.** The Clankers are worth 7,470 and have 1,870 Credits. The Elarans have become cheap: 3,600 in assets, 1,200 Debt, so a Worth of 1,200. The Clankers buy the four open Shares for 900 in all, then two that the Gilded Mire had held since minute 12, for 600 each. The toads get half of that and thank them. It is 20:05, the Clankers hold six Shares, and the **Final Call** begins.
 
-**20:46.** The Elarans borrow 640 and buy one Share back. Their Debt is now 1,440, and their Worth drops to 720. The next Share costs only 230. At 21:00 the Clankers take it back. The clock starts again with half the time, and at 21:30 the Elaran flag comes down.
+**20:46.** The Elarans borrow 600, all they still can, and buy one Share back. Their Debt is now 1,800, half of what they own, and their Worth drops to nothing. The next Share costs only 40. At 21:00 the Clankers take it back. The clock starts again with half the time, and at 21:30 the Elaran flag comes down.
 
-**21:30.** The Clankers now own two bases, and 1,325 of Elaran Debt on top of their own 400. Worth: 5,750. They have no Credits. The toads have held three of their Shares for fourteen minutes and have been paid by them all that time.
+**21:30.** The Clankers now own two bases, and 1,780 of Elaran Debt against 30 Credits of their own. Worth: 5,700. The toads have held three of their Shares for fourteen minutes and have been paid by them all that time.
 
-**22:50.** The Gilded Mire buys the three open Clanker Shares, fifteen seconds apart, for 748, 805 and 863. The Clankers do what the Elarans did: they borrow, take one back, and become cheaper. The toads take it again for 662. At 25:05 there is one Side left. It never owned more than eleven buildings.
+**22:50.** The Gilded Mire buys the three open Clanker Shares, fifteen seconds apart, for 998, 1,140 and 1,283. The Clankers do what the Elarans did: they borrow 2,850, take one back, and are worth nothing. The toads take it again for 40. At 25:05 there is one Side left. It never owned more than eleven buildings.
 
 ## The Market
 
@@ -312,7 +312,7 @@ What a Side is worth if it were sold today.
 
 Every Side is split into ten. You start with four of your own. Six are **open**: they belong to nobody.
 
-- **Rule:** the price of one Share is a tenth of the Worth, plus 25% for each Share above four that is no longer open. So six open Shares cost about what the whole Side is worth. The least one can cost is 20. The first try was 10%, and between Bots matches then took only about 16 minutes. The example match above and the worked example below still count with 10%.
+- **Rule:** the price of one Share is a tenth of the Worth, plus 25% for each Share above four that is no longer open. So six open Shares cost about what the whole Side is worth. The least one can cost is 20. The first try was 10%, and between Bots matches then took only about 16 minutes.
 - **A moving price:** the Worth changes every second. Your click names the most you will pay, 5% above the price you saw, and you pay the price of the moment it counts. If someone else bought the Share first, the next one costs more than that 5%, so you are refused instead of paying for their speed.
 - **Open Shares:** you pay the price. The Credits leave the match.
 - **Shares that someone holds:** you pay **twice** the price, and the holder can't refuse. They get half of it, and the other half leaves the match. This also works on the owner's own four.
@@ -359,15 +359,15 @@ The Elarans have 1,100 in Claims, 1,900 in buildings, 600 in Goods and a Debt of
 | Step | What happens | Price | Clankers have paid | Elaran Worth |
 | --- | --- | --- | --- | --- |
 | 1 | Clankers buy the first open Share | 220 | 220 | 2,200 |
-| 2 | The second | 242 | 462 | 2,200 |
-| 3 | The third | 264 | 726 | 2,200 |
-| 4 | The Elarans borrow 286 and take the fourth | 286 | 726 | 1,628 |
-| 5 | Clankers take the fifth | 228 | 954 | 1,628 |
-| 6 | Clankers take the last open one. They hold five | 244 | 1,198 | 1,628 |
-| 7 | Clankers take one from the Elarans, at double | 521 | 1,719 | about 2,150 |
+| 2 | The second | 275 | 495 | 2,200 |
+| 3 | The third | 330 | 825 | 2,200 |
+| 4 | The Elarans borrow 385 and take the fourth | 385 | 825 | 1,430 |
+| 5 | Clankers take the fifth | 286 | 1,111 | 1,430 |
+| 6 | Clankers take the last open one. They hold five | 322 | 1,432 | 1,430 |
+| 7 | Clankers take one from the Elarans, at double | 715 | 2,147 | about 2,150 |
 
-- **Without step 4** the six Shares would have cost 1,650. By borrowing 286, the Elarans made their own buyout only 69 Credits dearer. That is a bad trade.
-- **It goes on:** the Clankers now hold six. The Elarans borrow 688, take one back, and stop the clock. Their Worth falls to 774, so the Clankers take it again for 248. Half a minute later they own the base and its Debt.
+- **Without step 4** the six Shares would have cost 2,145. By borrowing 385, the Elarans made their own buyout only 2 Credits dearer. That is a bad trade.
+- **It goes on:** the Clankers now hold six. The Elarans borrow 1,072, take one back, and stop the clock. That is all they can borrow, and it leaves them worth nothing, so the Clankers take it again for 40. Half a minute later they own the base and its Debt.
 - **Better:** sell the Goods at step 4 and pay off Debt. The Goods bring the 600 they count for. The Debt drops to 100 and the Worth rises to 2,800. Every Share left costs 27% more, and the Clankers may not have it.
 - **Best:** do that at minute 15, when nobody is asking.
 
