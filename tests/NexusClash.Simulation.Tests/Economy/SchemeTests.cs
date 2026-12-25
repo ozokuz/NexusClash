@@ -211,12 +211,17 @@ public sealed class SchemeTests
     [Fact]
     public void TheCrewOfAStoppedBuildingCantBeSentElsewhere()
     {
-        Match match = TestSchemes.OnFlatGround();
-        EntityId factory = TestSchemes.Factory(match, SideId.Orange, _spot);
-        Hit(match, SideId.Cyan, factory);
+        MatchDefinitions crewed = TestCrews.With(TestRetraining.With(TestLand.Definitions(economy: TestSchemes.Economy)));
+        Match match = TestLand.OnFlatGround(definitions: crewed, factions: [TestRetraining.Village, TestFactions.Clankers]);
+        EntityId bloomery = match.AddBuilding(SideId.Cyan, TestCrews.Bloomery, Vector3.Zero);
+        TestCrews.CrewWith(match, bloomery, TestRetraining.Villager, 1);
+        Hit(match, SideId.Orange, bloomery);
         TestLand.RunSeconds(match, TestSchemes.NoticeSeconds);
 
-        Assert.Equal(OrderRejection.CrewHeld, TestMatches.Order(match, SideId.Orange, MatchOrder.ReleaseCrew(SideId.Orange, factory, [])).Rejection);
+        Assert.Equal(OrderRejection.CrewHeld, TestCrews.Release(match, bloomery).Rejection);
+
+        TestLand.RunSeconds(match, TestSchemes.StopSeconds);
+        Assert.Equal(OrderRejection.None, TestCrews.Release(match, bloomery).Rejection);
     }
 
     /// <summary>Whoever owns the victim now finds the Tell in its place, unless that is the sender: then nobody is left to tell.</summary>
