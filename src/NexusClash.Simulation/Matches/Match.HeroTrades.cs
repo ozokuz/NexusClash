@@ -124,7 +124,7 @@ public sealed partial class Match
         bool isRivals = false;
         foreach (BuildingState building in _buildings)
         {
-            if (!building.IsAlive || building.Side == SideId.Neutral || !Fog.HasDiscovered(side, building.Id) || !IsAt(building, deposit, half))
+            if (!building.IsAlive || building.Side == SideId.Neutral || !IsAt(building, deposit, half) || !Fog.HasDiscovered(side, building.Id))
             {
                 continue;
             }

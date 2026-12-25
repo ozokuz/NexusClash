@@ -209,14 +209,14 @@ public sealed partial class Match
         float best = range;
         foreach (DepositState deposit in _deposits)
         {
-            if (!IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good) || (HeroRules != null && !MayFetchFairly(unit.Side, deposit)))
+            if (!IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
             {
                 continue;
             }
 
             Vector3 edge = ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, unit.Position);
             float distance = Movement.UnitMover.FlatDistance(edge, unit.Position);
-            if (distance <= best && (nearest == null || distance < best))
+            if (distance <= best && (nearest == null || distance < best) && (HeroRules == null || MayFetchFairly(unit.Side, deposit)))
             {
                 best = distance;
                 nearest = deposit;
