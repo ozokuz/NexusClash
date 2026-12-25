@@ -1,8 +1,8 @@
 """Every model that tools/export_models.py exports, and how each is fitted to the game.
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
-with the Faction's. A model from another .blend names it. Add a line per model to MODELS; its target is relative to
-src/NexusClash.Game/Game, without the ending.
+with the Faction's. A model from another .blend names that file. Add a line per model to MODELS; its
+target is relative to src/NexusClash.Game/Game, without the ending.
 """
 
 from __future__ import annotations

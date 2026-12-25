@@ -181,7 +181,7 @@ A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha*
 _Avoid_: Honour, fame, points, score
 
 **Stockpile**:
-A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
+A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, and what doesn’t fit is sold at once.
 
 **Deposit**:
 A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. It is finite, except that in Short Economy and Long Combined living Deposits (**Wood**, Berries, Herbs and Meat) grow back unless they are emptied.
@@ -205,6 +205,28 @@ _Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
 **Starter Cluster**:
 A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them: **Wood** and **Ore**, but not **Crystal**.
 _Avoid_: Home Cluster
+
+## Market
+
+**Market**:
+The trade in **Goods** that every **Side** of a match shares, in a **Match mode** that has one. Each Good has one price for everybody. The more of it is on its **Shelf**, the cheaper it is.
+_Avoid_: Shop, bazaar, stock market
+
+**Credits**:
+The money of the **Market**. A **Side** gets them by selling **Goods** and pays with them. Only **Upkeep** can take a Side below zero. They are counted in hundredths and are not a Good.
+_Avoid_: Gold, coins, cash
+
+**Exchange**:
+The building near the middle of the **Map** where the **Market** is. It belongs to nobody, can't be damaged, and everyone knows where it stands. It keeps a small share of every sale.
+_Avoid_: Market (when meaning the building), trading post
+
+**Shelf**:
+How many of one **Good** the **Exchange** has. Buying takes from it and selling adds to it. A Shelf drifts back towards its normal amount, where the Good has its normal price.
+_Avoid_: Stock, supply, inventory, **Stockpile** (that is a **Side**'s own)
+
+**Upkeep**:
+The **Goods** a **Side**'s **Units** use up once a minute in a **Match mode** with a **Market**. What its **Stockpile** lacks is bought at the current price, even when the Side can't pay.
+_Avoid_: Maintenance, wages, food
 
 ## Units
 

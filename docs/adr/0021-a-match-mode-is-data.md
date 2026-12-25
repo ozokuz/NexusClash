@@ -18,4 +18,5 @@ A match has one mode, fixed when it is created. A match that names none plays th
 - A rule that differs between modes becomes a field on the mode's definition. New behaviour, such as another Victory rule, is a new kind that the definition names.
 - The mode is part of the **Match settings**. It is saved in **Match presets** and **Replays** and sent to **Guests**. A Guest whose game lacks the mode is turned away with the reason.
 - The mode's name, its description and whether it is offered belong to the game, not the simulation. **Match setup** lists only offered modes. Tests and the debug menu can start any of them.
-- Until their own rules exist, Short Economy and Long Combined play by Short Combat's rules and aren't offered.
+- Until their own rules exist, Short Economy and Long Combined aren't offered. Long Combined plays by Short Combat's rules. Short Economy has its **Market** and no combat, but is still won by Short Combat's Victory rule.
+- A mode without combat plays the shared definitions with every weapon, fighter and building only for fighting taken out, so no system asks whether it may fight.

@@ -2,7 +2,22 @@
   "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai"],
   "Modes": [
     { "Id": "short_combat", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 },
-    { "Id": "short_economy", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 40 },
+    {
+      "Id": "short_economy",
+      "Victory": "HqDestruction",
+      "Logistics": "SideStockpile",
+      "RecipeSwitchSeconds": 40,
+      "IsCombatOff": true,
+      "Economy": {
+        "OpeningCredits": 500,
+        "StockpileRoom": 60,
+        "SettlementSeconds": 60,
+        "SaleFeePerMille": 50,
+        "ShelfDriftPerMille": 100,
+        "ExchangeCells": 6,
+        "ExchangeClearCells": 2
+      }
+    },
     { "Id": "long_combined", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 }
   ],
   "Rules": {

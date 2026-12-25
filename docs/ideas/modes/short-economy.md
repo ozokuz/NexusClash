@@ -137,7 +137,7 @@ The left third of the screen is the Market, and it never closes. The Map is in t
 
 ### How prices move
 
-Every Good has a shelf at the Exchange. Buying takes from it, selling puts something on it. An emptier shelf means a higher price.
+Every Good has a shelf at the Exchange. Buying takes from it, selling puts something on it. An emptier shelf means a higher price. Prices and Credits are counted in hundredths of a Credit, so a small price still moves with every piece. A purchase happens whole or not at all: it is refused when the shelf, your Credits or the room in your Stockpile is too small.
 
 - **You see:** the shelf as a bar with a mark at the normal amount. At the mark, the Good costs its usual price. At a quarter of normal it costs double. At four times normal it costs half.
 - **You decide:** when to sell, and how much at once. Ten Glass sold together earn less than ten sold one by one, because each piece makes the next one cheaper. The Exchange also keeps 5% of every sale, so buying and selling in a circle loses money.
@@ -145,7 +145,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 ### Upkeep
 
-Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste. Factions without mouths pay in their own way, such as Credits for power. If your Stockpile has no food, it is bought for you at today's price, even into Debt.
+Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste. Factions without mouths pay in their own way, such as Credits for power. If your Stockpile has no food, it is bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
 
 - **You see:** a small line at the top: "9 Rations, next in 0:22".
 - **You decide:** make your own food and spend a Claim on it, or trust the Market.
@@ -258,6 +258,7 @@ A Deposit can run out, and a good spot can turn bad. You can take a building dow
 Your Stockpile holds 60 of each Good. A Warehouse adds 60 more, and Freight is measured to it.
 
 - **Rule:** what doesn't fit is sold at once, at whatever the Market pays.
+- **Rule:** nothing that costs more than 60 of one Good can be built without a Warehouse. A second HQ is such a building.
 - **You decide:** a Claim that makes nothing, but lets you wait for a price or empty a shelf completely.
 - **Rival's answer:** anyone can count the crates through the open front. A full Warehouse is a warning that a lot of something is coming.
 

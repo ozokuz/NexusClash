@@ -17,6 +17,7 @@
     "OpeningUnits": [{ "Unit": "worker", "Count": 4 }],
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "ammo": 24 },
     "UnitCap": 24,
+    "Upkeep": { "Good": "wood", "UnitsPerGood": 2 },
     "BotPlan": {
       "Opening": ["wood_station", "ore_station", "metal_factory", "crystal_station", "robot_factory", "munitions_factory"],
       "Expansions": [
@@ -35,11 +36,11 @@
     }
   },
   "Goods": [
-    { "Id": "wood", "DepositYield": 200 },
-    { "Id": "ore", "DepositYield": 200 },
-    { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3 },
-    { "Id": "metal", "HoardWeight": 3 },
-    { "Id": "ammo" }
+    { "Id": "wood", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
+    { "Id": "ore", "DepositYield": 200, "Price": 12, "NormalShelf": 40 },
+    { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3, "Price": 30, "NormalShelf": 20 },
+    { "Id": "metal", "HoardWeight": 3, "Price": 30, "NormalShelf": 30 },
+    { "Id": "ammo", "Price": 4, "NormalShelf": 80 }
   ],
   "Units": [
     {
