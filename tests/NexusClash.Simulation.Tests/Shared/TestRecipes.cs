@@ -33,7 +33,11 @@ internal static class TestRecipes
         MatchDefinitions from = TestMatches.Definitions();
         FactoryRecipeRecord plain = new()
         {
-            Id = Plain, Factory = Works, Inputs = ShippedGoods.Of(ore: 2), Outputs = ShippedGoods.Of(metal: 1), CycleSeconds = 4f,
+            Id = Plain,
+            Factory = Works,
+            Inputs = ShippedGoods.Of(ore: 2),
+            Outputs = ShippedGoods.Of(metal: 1),
+            CycleSeconds = 4f,
         };
         return from.With(
             buildings: [.. from.Buildings, from.GetBuilding(TestMatches.MetalFactory) with { Id = Works, SightRange = 8f }],

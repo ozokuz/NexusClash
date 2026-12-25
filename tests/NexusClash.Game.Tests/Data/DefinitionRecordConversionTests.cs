@@ -216,7 +216,8 @@ public sealed class DefinitionRecordConversionTests
 
         AssertThat(recipe.ToRecord()).IsEqual(new FactoryRecipeRecord
         {
-            Id = new DefinitionId("munitions_factory"), Factory = new DefinitionId("munitions_factory"),
+            Id = new DefinitionId("munitions_factory"),
+            Factory = new DefinitionId("munitions_factory"),
             Outputs = [new GoodAmount(_ammo, 12), new GoodAmount(_ore, 3)],
             Inputs = [new GoodAmount(_crystal, 2), new GoodAmount(_metal, 1)],
             CycleSeconds = 6f,

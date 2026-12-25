@@ -246,7 +246,8 @@ public sealed class MatchDefinitionsTests
 
     private static FactoryRecipeRecord MetalRecipe() => new()
     {
-        Id = _metalFactory, Factory = _metalFactory,
+        Id = _metalFactory,
+        Factory = _metalFactory,
         Outputs = [new GoodAmount(_metal, 2)],
         Inputs = [new GoodAmount(_wood, 1), new GoodAmount(_ore, 2)],
         CycleSeconds = 6f,
