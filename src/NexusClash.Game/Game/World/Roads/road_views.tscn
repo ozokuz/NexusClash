@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Roads/RoadViews.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/road_layer.tscn" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="planned"]
+transparency = 1
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.62, 0.84, 1, 0.55)
+
+[sub_resource type="StandardMaterial3D" id="torn_up"]
+transparency = 1
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.25, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="affordable"]
+transparency = 1
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.22, 0.86, 0.56, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="too_dear"]
+transparency = 1
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.95, 0.7, 0.24, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="refused"]
+transparency = 1
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.92, 0.28, 0.25, 0.6)
+
+[node name="Roads" type="Node3D" node_paths=PackedStringArray("_laid", "_planned", "_tornUp", "_drawn", "_refused")]
+script = ExtResource("1")
+_laid = NodePath("Laid")
+_planned = NodePath("Planned")
+_tornUp = NodePath("TornUp")
+_drawn = NodePath("Drawn")
+_refused = NodePath("Refused")
+_affordableLook = SubResource("affordable")
+_tooDearLook = SubResource("too_dear")
+
+[node name="Laid" parent="." instance=ExtResource("2")]
+_lift = 0.005
+
+[node name="Planned" parent="." instance=ExtResource("2")]
+_look = SubResource("planned")
+_lift = 0.02
+
+[node name="TornUp" parent="." instance=ExtResource("2")]
+_look = SubResource("torn_up")
+_lift = 0.02
+
+[node name="Drawn" parent="." instance=ExtResource("2")]
+_look = SubResource("affordable")
+_lift = 0.03
+
+[node name="Refused" parent="." instance=ExtResource("2")]
+_look = SubResource("refused")
+_lift = 0.03

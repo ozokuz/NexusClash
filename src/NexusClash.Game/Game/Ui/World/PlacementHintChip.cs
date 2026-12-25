@@ -20,6 +20,7 @@ public sealed partial class PlacementHintChip : Node
     public const string ScenePath = "res://Game/Ui/World/placement_hint_chip.tscn";
     public const float TopOffset = 70f;
     public const string ReadyText = "Left-click to place";
+    public const string DrawText = "Drag to draw, right-click to stop";
     public const string StakeText = "Left-click to set a stake";
 
     [Export] private UiPanel _panel = null!;
@@ -73,6 +74,19 @@ public sealed partial class PlacementHintChip : Node
         {
             _panel.Visible = true;
         }
+    }
+
+    /// <summary>Shows the road tool in hand and, as <paramref name="road"/>, what letting go would lay.</summary>
+    public void ShowRoad(string tool, string missing, string road)
+    {
+        _buildingName = tool;
+        _missingGoods = missing;
+        UiKit.SetText(_buildingNameLabel, tool);
+        UiKit.SetText(_actionLabel, missing.Length > 0 ? $"needs {missing} more" : DrawText);
+        UiKit.SetText(_detailLabel, road);
+        _detailLabel.Visible = road.Length > 0;
+        _actionLabel.ThemeTypeVariation = (missing.Length > 0 ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
+        _panel.Visible = true;
     }
 
     /// <summary>Makes it as wide as it needs to be, up to <paramref name="width"/>: the second line wraps, and the keys go when even the first line is too long.</summary>

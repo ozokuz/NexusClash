@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://Game/Match/RoadsDefinition.cs" id="roads"]
 [ext_resource type="Script" path="res://Game/Match/RoadKindDefinition.cs" id="road_kind"]
 [ext_resource type="Script" path="res://Game/Match/RoadPriceDefinition.cs" id="road_price"]
+[ext_resource type="Script" path="res://Game/Match/RoadToolDefinition.cs" id="road_tool"]
 
 [sub_resource type="Resource" id="deposit_growth"]
 script = ExtResource("2")
@@ -51,7 +52,7 @@ Cells = 1
 [sub_resource type="Resource" id="dirt"]
 script = ExtResource("road_kind")
 DisplayName = "Dirt road"
-Description = "Everyone walks a little faster on it, enemies too."
+Description = "Everyone walks {FootSpeed:%} faster on it, enemies too."
 DigSeconds = 1.0
 FootSpeed = 1.25
 CartSpeed = 1.0
@@ -59,7 +60,7 @@ CartSpeed = 1.0
 [sub_resource type="Resource" id="paved"]
 script = ExtResource("road_kind")
 DisplayName = "Paved road"
-Description = "Everyone walks faster on it, enemies too, and Carts go half as fast again."
+Description = "Everyone walks {FootSpeed:%} faster on it, enemies too."
 Prices = Array[Resource]([SubResource("pay_stone"), SubResource("pay_bricks")])
 DigSeconds = 2.0
 FootSpeed = 1.5
@@ -68,17 +69,23 @@ CartSpeed = 1.5
 [sub_resource type="Resource" id="rail_bed"]
 script = ExtResource("road_kind")
 DisplayName = "Rail-bed"
-Description = "Carts go three times as fast. Nobody can walk across, except at a crossing: draw a road over it."
+Description = "For Carts only. Nobody can walk across it, except at a crossing: draw a road straight over it."
 Prices = Array[Resource]([SubResource("pay_steel")])
 DigSeconds = 3.0
 FootSpeed = 1.0
 CartSpeed = 3.0
+
+[sub_resource type="Resource" id="tear_up"]
+script = ExtResource("road_tool")
+DisplayName = "Tear up"
+Description = "Workers tear up any road or Rail-bed you see, yours or not. Nothing comes back but the Goods of what isn't laid yet."
 
 [sub_resource type="Resource" id="roads"]
 script = ExtResource("roads")
 Dirt = SubResource("dirt")
 Paved = SubResource("paved")
 RailBed = SubResource("rail_bed")
+TearUp = SubResource("tear_up")
 Crossing = SubResource("pay_crossing")
 TearUpSeconds = 1.0
 DoorReach = 1.5

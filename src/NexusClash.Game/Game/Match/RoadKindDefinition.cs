@@ -4,15 +4,10 @@ using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Match;
 
-/// <summary>Editor-authored kind of road: how the build bar shows it, what it costs and how fast one goes there.</summary>
+/// <summary>Editor-authored kind of road: what it costs and how fast one goes there.</summary>
 [GlobalClass]
-public sealed partial class RoadKindDefinition : Resource
+public sealed partial class RoadKindDefinition : RoadToolDefinition
 {
-    [Export] public string DisplayName { get; set; } = string.Empty;
-
-    /// <summary>What it is good for and its catch, for the tooltip in the build bar.</summary>
-    [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
-
     /// <summary>What it may be paid with: the first one the Side can pay is taken. None when it is free.</summary>
     [Export] public RoadPriceDefinition[] Prices { get; set; } = [];
 

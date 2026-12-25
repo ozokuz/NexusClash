@@ -184,6 +184,13 @@ public static class OrderRejectionText
             OrderRejection.TakesNoGoods => "Goods can't be brought there",
             OrderRejection.NoRoomForGoods => "It has all it needs",
             OrderRejection.NoRoomForCargo => "Nowhere has room for what they carry",
+            OrderRejection.NoRoad => "No road joins the two buildings",
+            OrderRejection.NoRoomForRoad => "No room for a road there",
+            OrderRejection.RoadOutOfSight => "In fog of war",
+            OrderRejection.RoadIsThere => "There is a road already",
+            OrderRejection.RailShutsIn => "Would shut a building or a Deposit in: leave a gap, or draw a road across",
+            OrderRejection.NoRoadThere => "No road to tear up there",
+            OrderRejection.NoRoadWork => "No road to work on there",
             OrderRejection.HasNoTrays => "That building has no trays",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

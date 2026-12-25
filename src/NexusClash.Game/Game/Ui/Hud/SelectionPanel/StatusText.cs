@@ -39,6 +39,7 @@ public static class StatusText
             UnitActivityKind.BringingGoods => cargo != null && subject != null ? $"Carrying {cargo} to {subject}" : "Carrying Goods",
             UnitActivityKind.MovingToBuild => subject != null ? $"Moving to build {subject}" : "Moving to build",
             UnitActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
+            UnitActivityKind.WorkingOnRoad => "Working on the road",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
             UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood, config?.Goods),

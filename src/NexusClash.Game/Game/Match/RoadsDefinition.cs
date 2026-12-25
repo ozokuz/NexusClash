@@ -14,6 +14,9 @@ public sealed partial class RoadsDefinition : Resource
 
     [Export] public RoadKindDefinition? RailBed { get; set; }
 
+    /// <summary>How the build bar shows the tool that tears roads up.</summary>
+    [Export] public RoadToolDefinition? TearUp { get; set; }
+
     /// <summary>What a crossing costs on top of the Rail-bed it lies in.</summary>
     [Export] public RoadPriceDefinition? Crossing { get; set; }
 
