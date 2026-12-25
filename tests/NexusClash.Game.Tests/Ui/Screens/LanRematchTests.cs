@@ -201,7 +201,7 @@ public sealed class LanRematchTests
         flow.VictoryBackToMatchSetupButton!.InvokeClick();
         Pump(() => _standIn!.Phase == LanSessionPhase.InMatchSetup);
         MatchSetupPanel again = OpenTitle().MatchSetup;
-        AssertThat(again.FactionRow(SideId.Orange).SelectedText).IsEqual("Homesteaders");
+        AssertThat(again.FactionField(SideId.Orange).SelectedText).IsEqual("Homesteaders");
 
         MatchController rematch = MatchOf(HostStartsMatch(again));
         AssertThat(rematch.Config.FactionOf(SideId.Cyan).Id).IsEqual(SecondFaction.Clankers);

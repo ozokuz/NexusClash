@@ -147,6 +147,9 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiButton/pressed.tres" id="145_kbe06"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiLineEdit/focus.tres" id="146_iwnwi"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/UiLineEdit/normal.tres" id="147_7527o"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/list_row.tres" id="lr_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/list_row_hover.tres" id="lr_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/list_row_marked.tres" id="lr_marked"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/normal.tres" id="sd_normal"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/hover.tres" id="sd_hover"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/pressed.tres" id="sd_pressed"]
@@ -399,6 +402,12 @@ Minimap/colors/visible_ground = Color(0.1882353, 0.25490198, 0.3019608, 1)
 Minimap/colors/visible_obstacle = Color(0.3764706, 0.44705883, 0.49019608, 1)
 NoticePanel/base_type = &"PanelContainer"
 NoticePanel/styles/panel = ExtResource("80_jxjne")
+ListRow/base_type = &"PanelContainer"
+ListRow/styles/panel = ExtResource("lr_normal")
+ListRowHover/base_type = &"PanelContainer"
+ListRowHover/styles/panel = ExtResource("lr_hover")
+ListRowMarked/base_type = &"PanelContainer"
+ListRowMarked/styles/panel = ExtResource("lr_marked")
 OpaqueCardPanel/base_type = &"PanelContainer"
 OpaqueCardPanel/styles/panel = ExtResource("81_qdatm")
 PageBodyLabel/base_type = &"Label"

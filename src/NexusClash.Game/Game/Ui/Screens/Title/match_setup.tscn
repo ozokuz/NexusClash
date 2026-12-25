@@ -16,9 +16,10 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/preset_name_dialog.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/host_address_row.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/lan_roster_view.tscn" id="17"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_dropdown.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_field.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_picker.tscn" id="19"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_cyanFactionRow", "_orangeFactionRow", "_limeFactionRow", "_magentaFactionRow", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -28,6 +29,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"Backdrop"
 script = ExtResource("1")
+_center = NodePath("Center")
+_card = NodePath("Center/Card")
 _cyanSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/CyanRow/CyanSeat")
 _orangeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OrangeSeat")
 _opponentStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus")
@@ -41,10 +44,10 @@ _limeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/Lim
 _magentaSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow/MagentaSeat")
 _limeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow")
 _magentaSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow")
-_cyanFactionRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow/Faction")
-_orangeFactionRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow/Faction")
-_limeFactionRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow/Faction")
-_magentaFactionRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction")
+_cyanFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow/Faction")
+_orangeFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow/Faction")
+_limeFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow/Faction")
+_magentaFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction")
 _startingResourcesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow")
 _depositYieldRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow")
 _startButton = NodePath("Center/Card/Margin/Content/Actions/StartButton")
@@ -63,9 +66,11 @@ _matchPresetRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/M
 _mapPresetRow = NodePath("Center/Card/Margin/Content/Columns/MapSection/MapPresetRow")
 _nameDialog = NodePath("PresetNameDialog")
 _lanRoster = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LanRoster")
+_factionPicker = NodePath("FactionPicker")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
+pivot_offset_ratio = Vector2(0.5, 0.5)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -330,32 +335,48 @@ layout_mode = 2
 OptionName = "Cyan Seat"
 ItemNames = PackedStringArray("Host", "Bot", "Guest")
 
+[node name="Name" parent="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow"]
+custom_minimum_size = Vector2(98, 22)
+
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow" instance=ExtResource("18")]
 layout_mode = 2
+size_flags_stretch_ratio = 1.9
 
 [node name="OrangeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Orange Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
 
+[node name="Name" parent="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow"]
+custom_minimum_size = Vector2(98, 22)
+
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow" instance=ExtResource("18")]
 layout_mode = 2
+size_flags_stretch_ratio = 1.9
 
 [node name="LimeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Lime Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
 
+[node name="Name" parent="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow"]
+custom_minimum_size = Vector2(98, 22)
+
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow" instance=ExtResource("18")]
 layout_mode = 2
+size_flags_stretch_ratio = 1.9
 
 [node name="MagentaSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Magenta Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
 
+[node name="Name" parent="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow"]
+custom_minimum_size = Vector2(98, 22)
+
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow" instance=ExtResource("18")]
 layout_mode = 2
+size_flags_stretch_ratio = 1.9
 
 [node name="StartingResourcesRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
@@ -540,6 +561,9 @@ _starterClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection
 _clusterSpreadRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ClusterSpreadRow")
 _highGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/HighGroundRow")
 
+[node name="FactionPicker" parent="." instance=ExtResource("19")]
+layout_mode = 1
+
 [node name="PresetNameDialog" parent="." instance=ExtResource("15")]
 
 [node name="ConfirmDialog" parent="." instance=ExtResource("7")]
@@ -548,10 +572,10 @@ _highGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/High
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow" to="." method="OnOrangeSeatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow" to="." method="OnLimeSeatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow" to="." method="OnMagentaSeatChosen"]
-[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow/Faction" to="." method="OnCyanFactionChosen"]
-[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow/Faction" to="." method="OnOrangeFactionChosen"]
-[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow/Faction" to="." method="OnLimeFactionChosen"]
-[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction" to="." method="OnMagentaFactionChosen"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow/Faction" to="." method="OnCyanFactionPressed"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow/Faction" to="." method="OnOrangeFactionPressed"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow/Faction" to="." method="OnLimeFactionPressed"]
+[connection signal="pressed" from="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction" to="." method="OnMagentaFactionPressed"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/FormatRow" to="." method="OnFormatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow" to="." method="OnStartingResourcesChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow" to="." method="OnDepositYieldChosen"]
@@ -563,6 +587,10 @@ _highGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/High
 [connection signal="pressed" from="Center/Card/Margin/Content/Actions/CancelButton" to="." method="Cancel"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow/CopyAddressButton" to="." method="CopyHostAddress"]
 
+[connection signal="resized" from="." to="." method="FitCard"]
+[connection signal="resized" from="Center/Card" to="." method="FitCard"]
+[connection signal="FactionPicked" from="FactionPicker" to="." method="OnFactionPicked"]
+[connection signal="CancelRequested" from="FactionPicker" to="." method="CloseFactionPicker"]
 [connection signal="CancelRequested" from="ConfirmDialog" to="." method="DismissConfirm"]
 [connection signal="ConfirmRequested" from="ConfirmDialog" to="." method="ConfirmPending"]
 
@@ -571,3 +599,7 @@ _highGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/High
 [editable path="Center/Card/Margin/Content/Actions/StartButton"]
 [editable path="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton"]
 [editable path="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/CopyButton"]
+[editable path="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow"]
+[editable path="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow"]
+[editable path="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow"]
+[editable path="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow"]

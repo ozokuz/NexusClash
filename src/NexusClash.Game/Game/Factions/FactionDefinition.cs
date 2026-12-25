@@ -18,6 +18,15 @@ public sealed partial class FactionDefinition : Resource
     [Export] public string Id { get; set; } = string.Empty;
     [Export] public string DisplayName { get; set; } = string.Empty;
 
+    /// <summary>Who its Units are, in a word or a few ("Humans"), for the Faction picker.</summary>
+    [Export] public string People { get; set; } = string.Empty;
+
+    /// <summary>The one thing that makes it play differently, as one sentence for the Faction picker.</summary>
+    [Export] public string Rule { get; set; } = string.Empty;
+
+    /// <summary>The names of its two Heroes for the Faction picker, in the order <see cref="Buildings"/> lists their buildings.</summary>
+    [Export] public string[] Heroes { get; set; } = [];
+
     /// <summary>The id of the HQ its Sides start with.</summary>
     [Export] public string Hq { get; set; } = string.Empty;
 
