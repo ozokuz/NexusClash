@@ -112,6 +112,7 @@ public sealed partial class HumanPlayerInput : Node
         _selection.PruneDeadEntities(ActiveMatch);
         PruneSelectionToView();
         KeepAimWhileItCanBeCast();
+        KeepSchemeWhileItIsHeld();
         ShowAimCursor();
 
         if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
@@ -149,7 +150,7 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (HandleAimInput(@event))
+        if (HandleSchemeInput(@event) || HandleAimInput(@event))
         {
             GetViewport()?.SetInputAsHandled();
             return;
@@ -205,6 +206,12 @@ public sealed partial class HumanPlayerInput : Node
         if (match == null || match.HasMatchEnded || match.IsSpectating)
         {
             return false;
+        }
+
+        // Before all else, and it ends nothing: a building stays in hand, and the build menu open.
+        if (key == ControlBindings.Bid)
+        {
+            return Bid(match);
         }
 
         if (ChoosingAbility != null && ControlBindings.ChoiceForKey(key) is int choice and > 0)
@@ -489,6 +496,11 @@ public sealed partial class HumanPlayerInput : Node
 
     public void PerformClickSelection(Vector2 screenPos, bool shiftHeld)
     {
+        if (_mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? clicked, out _) && TryClickTell(clicked))
+        {
+            return;
+        }
+
         // A click on something of another Side the player has gives Orders for that one from now on.
         if (!shiftHeld && _mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _)
             && PlayerWorldPicking.FindAncestor<SideEntity>(hit) is { IsAlive: true } entity)

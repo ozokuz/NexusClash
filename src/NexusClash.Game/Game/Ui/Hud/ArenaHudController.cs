@@ -201,6 +201,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindMarket(match);
         _rivals.Bind(match);
         BindFences(match);
+        BindCardNews(match);
+        BindAuctionNews(match);
         _deals.Bind(match);
         _theftNotice.Bind(match);
         BindBuyouts(match);
@@ -300,6 +302,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
             UnbindRetrainJobs();
             UnbindHero();
+            UnbindSchemes();
         }
 
         _boundInput = input;
@@ -316,6 +319,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             BindCrewReleases();
             BindRetrainJobs();
             BindHero();
+            BindSchemes();
         }
 
         _idleFinder.Bind(_boundMatch, _boundInput);

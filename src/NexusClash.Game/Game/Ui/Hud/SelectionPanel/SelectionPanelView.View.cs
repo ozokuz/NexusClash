@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
@@ -40,6 +41,7 @@ public sealed partial class SelectionPanelView
                 _crankBar.Clear();
                 _landBar.Clear();
                 _neighbourhoodBar.Clear();
+                _cardBar.Clear();
                 _recipeList.Clear();
                 _paidArrivalBar.Clear();
                 _storeBar.Clear();
@@ -69,6 +71,7 @@ public sealed partial class SelectionPanelView
             RefreshHeroHome(isWorking ? building : null);
             _recipeList.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side, StockpileAmounts(), Goods);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _cardBar.Refresh(building, _match);
             _neighbourhoodBar.Refresh(building, _match);
             _landBar.Refresh(building, _match);
             _paidArrivalBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
@@ -85,6 +88,7 @@ public sealed partial class SelectionPanelView
         _crankBar.Clear();
         _landBar.Clear();
         _neighbourhoodBar.Clear();
+        _cardBar.Clear();
         _recipeList.Clear();
         _paidArrivalBar.Clear();
         _storeBar.Clear();
@@ -178,6 +182,7 @@ public sealed partial class SelectionPanelView
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
             ValueList<FactoryRecipeRecord> recipes = _match?.Definitions?.RecipesOf(building.Definition) ?? [];
+            recipes = [.. recipes.Select(recipe => SideCards.RecipeFor(view, ModeRules?.Economy, building.Side, recipe))];
             int times = building.Bigger is { IsClosed: false } ? ModeRules?.Economy?.Bigger?.Times ?? 1 : 1;
             FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
             if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)

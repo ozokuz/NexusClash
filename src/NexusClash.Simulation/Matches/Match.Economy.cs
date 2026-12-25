@@ -84,6 +84,8 @@ public sealed partial class Match
         OpenShares();
         OpenLand();
         OpenBrokerage();
+        OpenBackMarket();
+        OpenAuctionHouse();
     }
 
     /// <summary>Stands the Exchange on <paramref name="map"/>, once the HQs and Deposits are there.</summary>
@@ -118,23 +120,41 @@ public sealed partial class Match
     }
 
     /// <summary>Puts a trade on the ticker when it is large enough.</summary>
-    private void Report(SideId side, DefinitionId good, int amount, bool isPurchase)
+    /// <param name="isByHand">Whether a player asked for it, who may have somebody else do it (<see cref="HideTrades"/>).</param>
+    private void Report(SideId side, DefinitionId good, int amount, bool isPurchase, bool isByHand = false)
     {
-        if (amount >= Mode.Economy!.LargeTrade)
+        if (amount < Mode.Economy!.LargeTrade)
         {
-            _ticker!.Add(new GoodTraded(_tick, side, good, amount, isPurchase));
+            return;
+        }
+
+        bool isDisguised = isByHand && HidesTrades(side);
+        _ticker!.Add(new GoodTraded(_tick, side, good, amount, isPurchase) { IsDisguised = isDisguised });
+        if (isDisguised)
+        {
+            CountHiddenTrade(side);
         }
     }
 
     private OrderOutcome SubmitTrade(SideId issuer, MatchOrder order, OrderTag tag)
     {
+        Credits before = BooksOf(issuer)?.Credits ?? default;
         OrderRejection rejection = order.Value < 1 ? OrderRejection.InvalidOrder
             : order.Definition is not DefinitionId good || _market?.Trades(good) != true ? OrderRejection.NotOnMarket
-            : order.Kind == MatchOrderKind.BuyGood ? Buy(issuer, _market, good, order.Value) : Sell(issuer, _market, good, order.Value);
-        return OrderOutcome.Of(tag, order.Kind, rejection);
+            : order.Kind == MatchOrderKind.BuyGood ? BuyByHand(issuer, _market, good, order.Value, order.Price)
+            : _market.EarnedBy(good, order.Value) < order.Price ? OrderRejection.PriceChanged
+            : Sell(issuer, _market, good, order.Value, isByHand: true);
+        return OrderOutcome.Of(tag, order.Kind, rejection) with { Sum = SumSince(issuer, before) };
     }
 
-    private OrderRejection Buy(SideId side, Market market, DefinitionId good, int amount)
+    /// <summary>By how much the Credits of <paramref name="side"/> changed since it had <paramref name="before"/>.</summary>
+    private Credits SumSince(SideId side, Credits before) => BooksOf(side) is not SideBooks books ? default : books.Credits > before ? books.Credits - before : before - books.Credits;
+
+    /// <summary>Buys for no more than <paramref name="most"/> in all, 0 for whatever it costs: who saw another price, true or not, is asked again.</summary>
+    private OrderRejection BuyByHand(SideId side, Market market, DefinitionId good, int amount, Credits most) =>
+        most > default(Credits) && amount <= market.ShelfOf(good) && market.CostOf(good, amount) > most ? OrderRejection.PriceChanged : Buy(side, market, good, amount, isByHand: true);
+
+    private OrderRejection Buy(SideId side, Market market, DefinitionId good, int amount, bool isByHand = false)
     {
         if (amount > market.ShelfOf(good))
         {
@@ -153,12 +173,12 @@ public sealed partial class Match
         }
 
         market.Take(good, amount);
-        Report(side, good, amount, isPurchase: true);
+        Report(side, good, amount, isPurchase: true, isByHand);
         Goods.Deposit(side, GoodsContext.SideWide, good, amount);
         return OrderRejection.None;
     }
 
-    private OrderRejection Sell(SideId side, Market market, DefinitionId good, int amount)
+    private OrderRejection Sell(SideId side, Market market, DefinitionId good, int amount, bool isByHand = false)
     {
         if (!Goods.TryCharge(side, GoodsContext.SideWide, good, amount))
         {
@@ -166,14 +186,14 @@ public sealed partial class Match
         }
 
         BooksOf(side)!.ReceiveForGoods(market.Put(good, amount));
-        Report(side, good, amount, isPurchase: false);
+        Report(side, good, amount, isPurchase: false, isByHand);
         return OrderRejection.None;
     }
 
     /// <summary>
-    /// Settles the economy for this tick, after its Orders and its production. In order: contracts and loans that are due are settled; the Trader takes a bill; every Side
+    /// Settles the economy for this tick, after its Orders and its production. In order: contracts and loans that are due are settled; the Trader takes a bill; the Auction House sells its lot and opens the next, then licences are paid; every Side
     /// sells what its Stockpile has no room for; the automatic lines trade; trades over the fence that can't go on end; at a settlement every Side pays its Upkeep, then every
-    /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted; Final Calls run out and the Closing Bell rings. Sides go in Seat order, Goods in their authored order.
+    /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted; Final Calls run out and the Closing Bell rings; the Back Market fills its stall; cards that are over go. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
     {
@@ -185,6 +205,8 @@ public sealed partial class Match
         TickContracts();
         TickBrokerage();
         TickTraders();
+        TickAuctions();
+        TickLicences();
         foreach (SideId side in _sides)
         {
             SellWhatDoesNotFit(side, market);
@@ -205,12 +227,18 @@ public sealed partial class Match
 
             ChargeInterest();
             PayDividends();
+            foreach (SideBooks books in _books)
+            {
+                books.ShowPlayed();
+            }
         }
 
         market.Drift(TicksPerSettlement);
         _priceHistory!.Tick(_tick + 1, market);
         TickWorths();
         TickBuyouts();
+        TickBackMarket();
+        TickCards();
     }
 
     private void SellWhatDoesNotFit(SideId side, Market market)
@@ -256,7 +284,7 @@ public sealed partial class Match
             return amount;
         }
 
-        Credits room = BooksOf(side)!.Credits + DebtLimitOf(OwnerOf(side));
+        Credits room = SpendableOf(side) + DebtLimitOf(OwnerOf(side));
         while (amount > 0 && market.CostOf(good, amount) > room)
         {
             amount--;
@@ -265,7 +293,7 @@ public sealed partial class Match
         return amount;
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks, the Back Market, the Auction House, and the cards in play. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -288,5 +316,10 @@ public sealed partial class Match
         WalkContracts(walker);
         WalkTraders(walker);
         WalkBrokerage(walker);
+
+        // What Schemes do to prices is worked out from the cards, so those come first.
+        WalkCards(walker);
+        WalkSchemes(walker);
+        WalkPatents(walker);
     }
 }

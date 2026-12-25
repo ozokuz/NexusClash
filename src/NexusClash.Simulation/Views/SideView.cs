@@ -39,6 +39,9 @@ public sealed record SideView(
     /// <summary>What it has going with its broker; null when hidden, and in a Match mode without a Broker's Office.</summary>
     public BrokerView? Broker { get; init; }
 
+    /// <summary>The Schemes it holds and what the next one costs it; null when hidden, for a Branch, and in a Match mode without a Back Market.</summary>
+    public PocketView? Pocket { get; init; }
+
     /// <summary>Its automatic lines on the Market, for each Good that has one, which a rival's Broker's Office may read; null when hidden, and in a Match mode without an economy.</summary>
     public ValueList<GoodLines>? MarketLines { get; init; }
 }

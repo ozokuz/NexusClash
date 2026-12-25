@@ -132,6 +132,36 @@ public enum MatchOrderKind : byte
     /// <summary>The Side sends Credits to a partner on its Team, who gets them less a fee.</summary>
     SendCredits = 91,
 
+    /// <summary>The Side buys a Scheme off the stall of the Back Market.</summary>
+    BuyScheme = 100,
+
+    /// <summary>The Side uses up a Scheme it holds on a target.</summary>
+    PlayScheme = 101,
+
+    /// <summary>The Side looks into a Tell it found: everyone reads who sent the Scheme.</summary>
+    ExposeScheme = 102,
+
+    /// <summary>The Side pays to end at once what a Scheme does to one of its buildings.</summary>
+    BuyOffScheme = 103,
+
+    /// <summary>The Side looks into a piece of news on the ticker: when a Scheme spread it, everyone reads who did.</summary>
+    LookIntoNews = 110,
+
+    /// <summary>The Side lets everybody read its Stockpile for a while, which ends a Scheme that lives on what they believe of it.</summary>
+    OpenBooks = 111,
+
+    /// <summary>The Side bids for the lot under the hammer, for the price it names.</summary>
+    Bid = 130,
+
+    /// <summary>The Side offers a rival a licence for its Patent, for a price each time.</summary>
+    OfferLicence = 131,
+
+    /// <summary>The Side takes a licence it was offered.</summary>
+    TakeLicence = 132,
+
+    /// <summary>The Side ends a licence it gave or has, takes its offer back, or turns one down.</summary>
+    EndLicence = 133,
+
     /// <summary>Workers fetch Goods at one of their Side's buildings and bring them to another, trip by trip, until there is no more to bring.</summary>
     Carry = 160,
 
@@ -154,7 +184,8 @@ public static class MatchOrderKinds
 {
     /// <summary>True for an Order that names a price, which only then is saved, sent and hashed with it.</summary>
     public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine
-        or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits;
+        or MatchOrderKind.BuyGood or MatchOrderKind.SellGood or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits
+        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence;
 
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>

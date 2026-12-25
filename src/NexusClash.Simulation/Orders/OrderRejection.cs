@@ -329,6 +329,61 @@ public enum OrderRejection : ushort
     /// <summary>The Side is a Branch: it can't build anything new, raise a Charter, trade Shares or surrender.</summary>
     IsBranch = 250,
 
+    // Schemes.
+
+    /// <summary>What lay there on the stall was sold, or never was there.</summary>
+    SchemeGone = 300,
+
+    /// <summary>The Side holds as many Schemes as it can.</summary>
+    PocketFull = 301,
+
+    /// <summary>The Side doesn't hold that Scheme.</summary>
+    SchemeNotHeld = 302,
+
+    /// <summary>A Scheme hit the building too short a time ago.</summary>
+    BuildingHitLately = 303,
+
+    /// <summary>The Side the building belongs to got the same Scheme too short a time ago.</summary>
+    SideHitLately = 304,
+
+    /// <summary>There is no such Tell for the Side to look into, or no longer.</summary>
+    TellGone = 305,
+
+    /// <summary>The crew can't leave while a Scheme stops its building.</summary>
+    CrewHeld = 306,
+
+    /// <summary>A Scheme moved the price of the Good too short a time ago.</summary>
+    GoodHitLately = 310,
+
+    /// <summary>There is nothing behind that news for the Side to find, or no longer.</summary>
+    NewsHolds = 311,
+
+    // Auctions and Patents.
+
+    /// <summary>That auction is over.</summary>
+    AuctionOver = 330,
+
+    /// <summary>Somebody else bid that much first.</summary>
+    Outbid = 331,
+
+    /// <summary>The Side or its partner leads the auction already.</summary>
+    AlreadyLeading = 332,
+
+    /// <summary>The Side doesn't own the Patent.</summary>
+    NotYourPatent = 333,
+
+    /// <summary>The Patent has a licence that has to end first.</summary>
+    PatentLicensed = 334,
+
+    /// <summary>A licence can only be offered to a rival that is in the match and no Branch.</summary>
+    LicenceForRivalsOnly = 335,
+
+    /// <summary>A licence may not cost that much.</summary>
+    LicenceTooDear = 336,
+
+    /// <summary>There is no such licence or offer, or no longer.</summary>
+    LicenceGone = 337,
+
     // Trays and Depots.
 
     /// <summary>The Unit is no Worker, or nothing is carried in this Match mode.</summary>

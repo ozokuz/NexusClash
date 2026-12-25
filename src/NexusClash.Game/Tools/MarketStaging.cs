@@ -29,6 +29,12 @@ internal static class MarketStaging
     public const string WorthShot = "hud_worth";
     public const string DealsShot = "hud_deals";
     public const string TraderShot = "hud_trader";
+    public const string StrikeShot = "hud_strike";
+    public const string BackMarketShot = "hud_back_market";
+    public const string LiesShot = "hud_lies";
+    public const string LiesSpectatorShot = "hud_lies_spectator";
+    public const string AuctionShot = "hud_auction";
+    public const string PatentShot = "hud_patent";
     public const string IndustryShot = "hud_build_industry";
     public const string HouseholdShot = "hud_build_household";
 
@@ -38,13 +44,16 @@ internal static class MarketStaging
     private const int TradedGoods = 10;
     private const float SecondsBetweenTrades = 5f;
 
-    public static readonly string[] Shots = [OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, IndustryShot, HouseholdShot];
+    public static readonly string[] Shots =
+    [
+        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, BackMarketShot, LiesShot, LiesSpectatorShot, AuctionShot, PatentShot, IndustryShot, HouseholdShot,
+    ];
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
     {
         MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy"));
-        if (shotId == SpectatorShot)
+        if (shotId is SpectatorShot or LiesSpectatorShot)
         {
             settings = settings with
             {
@@ -58,7 +67,7 @@ internal static class MarketStaging
             settings = settings with { Factions = [new DefinitionId("combhold"), new DefinitionId("clankers")] };
         }
 
-        if (shotId is WorthShot or DealsShot)
+        if (shotId is WorthShot or DealsShot or StrikeShot or BackMarketShot or LiesShot or AuctionShot or PatentShot)
         {
             settings = settings with
             {
@@ -96,6 +105,21 @@ internal static class MarketStaging
             return DealsStaging.Stage(arena, sides[0], sides[1], lookAtLanding: shotId == TraderShot);
         }
 
+        if (shotId is StrikeShot or BackMarketShot)
+        {
+            return SchemesStaging.Stage(arena, sides[0], sides[1], lookAtStall: shotId == BackMarketShot);
+        }
+
+        if (shotId is LiesShot or LiesSpectatorShot)
+        {
+            return SchemesStaging.StageLies(arena, sides[0], sides[1], sides[2]);
+        }
+
+        if (shotId is AuctionShot or PatentShot)
+        {
+            return AuctionStaging.Stage(arena, sides[0], sides[1], isBidding: shotId == AuctionShot);
+        }
+
         if (shotId is IndustryShot or HouseholdShot)
         {
             arena.PlayerInput.Selection.SelectSingleBuilding(arena.PlayerHq);
@@ -131,9 +155,13 @@ internal static class MarketStaging
         {
             nav.Hud!.Market.Pick(StagedGoods.Ore);
         }
-        else if (shotId == TraderShot)
+        else if (shotId is TraderShot or StrikeShot or BackMarketShot or LiesShot or LiesSpectatorShot)
         {
             nav.Hud!.Deals.Refresh();
+        }
+        else if (shotId is AuctionShot or PatentShot)
+        {
+            AuctionStaging.Settle(nav, isBidding: shotId == AuctionShot);
         }
         else if (shotId is IndustryShot or HouseholdShot)
         {

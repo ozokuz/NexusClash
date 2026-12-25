@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Victory;
 
@@ -28,6 +29,10 @@ public static class TickEventCodec
         FinalCallStopped = 16,
         SideBoughtOut = 17,
         BatchSpoiled = 18,
+        CardStarted = 19,
+        SchemeExposed = 20,
+        AuctionOpened = 21,
+        AuctionClosed = 22,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -130,6 +135,26 @@ public static class TickEventCodec
                 writer.Write(spoiled.Good);
                 writer.Write(spoiled.Amount);
                 break;
+            case CardStarted card:
+                writer.Write(card.Building);
+                writer.Write(card.Card);
+                break;
+            case SchemeExposed exposed:
+                writer.Write(exposed.Sender);
+                writer.Write(exposed.Scheme);
+                writer.Write(exposed.Paid.Hundredths);
+                writer.Write(exposed.WasCaught);
+                break;
+            case AuctionOpened opened:
+                writer.Write((byte)opened.Lot);
+                writer.WriteOptional(opened.Patent);
+                break;
+            case AuctionClosed closed:
+                writer.Write((byte)closed.Lot);
+                writer.WriteOptional(closed.Patent);
+                writer.Write(closed.Paid.Hundredths);
+                writer.Write(closed.Share.Hundredths);
+                break;
             case AbilityBlast blast:
                 writer.Write(blast.Caster);
                 writer.Write(blast.From);
@@ -170,6 +195,11 @@ public static class TickEventCodec
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
             Kind.GoodsStolen => new GoodsStolen(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.BatchSpoiled => new BatchSpoiled(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
+            Kind.CardStarted => new CardStarted(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId()),
+            Kind.SchemeExposed => new SchemeExposed(tick, side, position, reader.ReadSide(), reader.ReadDefinitionId(), new Economy.Credits(reader.ReadInt64()), reader.ReadBool()),
+            Kind.AuctionOpened => new AuctionOpened(tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId()),
+            Kind.AuctionClosed => new AuctionClosed(
+                tick, side, position, reader.ReadEnum<LotKind>(), reader.ReadOptionalDefinitionId(), new Economy.Credits(reader.ReadInt64()), new Economy.Credits(reader.ReadInt64())),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
             Kind.AbilityCast => new AbilityCast(
                 tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId(), reader.ReadBool()),
@@ -196,6 +226,10 @@ public static class TickEventCodec
         FinalCallStopped => Kind.FinalCallStopped,
         SideBoughtOut => Kind.SideBoughtOut,
         BatchSpoiled => Kind.BatchSpoiled,
+        CardStarted => Kind.CardStarted,
+        SchemeExposed => Kind.SchemeExposed,
+        AuctionOpened => Kind.AuctionOpened,
+        AuctionClosed => Kind.AuctionClosed,
         AbilityBlast => Kind.AbilityBlast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };

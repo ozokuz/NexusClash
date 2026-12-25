@@ -84,6 +84,25 @@ public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, Entit
 public sealed record BatchSpoiled(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Good, int Amount)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>Card <paramref name="Card"/> begins to work on <paramref name="Side"/>'s <paramref name="Building"/>: the notice its own Team gets. It doesn't say who played it.</summary>
+public sealed record CardStarted(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Card)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// <paramref name="Sender"/> was exposed: it played <paramref name="Scheme"/> on <paramref name="Side"/>, or that found out about one that was on nobody more than others, and pays it <paramref name="Paid"/>. Everybody hears it, so it names no place.
+/// </summary>
+/// <param name="WasCaught">True when a guard caught it and it did nothing.</param>
+public sealed record SchemeExposed(long Tick, SideId Side, Vector3 Position, SideId Sender, DefinitionId Scheme, Economy.Credits Paid, bool WasCaught)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>The bell rings: an auction for a Claim, or for <paramref name="Patent"/>, begins. It is nobody's, and everybody hears it.</summary>
+public sealed record AuctionOpened(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> paid <paramref name="Paid"/> for a Claim, or for <paramref name="Patent"/>, and each of its rivals got <paramref name="Share"/>. Everybody hears it.</summary>
+public sealed record AuctionClosed(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent, Economy.Credits Paid, Economy.Credits Share)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
 public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);

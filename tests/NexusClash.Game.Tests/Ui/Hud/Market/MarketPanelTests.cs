@@ -59,7 +59,10 @@ public sealed class MarketPanelTests
         AssertThat(market.GoodPanel.Panel.Visible).IsFalse();
         row.EmitSignal(BaseButton.SignalName.Pressed);
         AssertThat(market.GoodPanel.Panel.Visible).IsTrue();
+        long credits = match.Simulation!.BooksOf(match.LocalSide)!.Credits.Hundredths;
         market.GoodPanel.BuyManyButton.InvokeClick();
+        Play(nav, 1);
+        AssertThat(market.GoodPanel.SlipText).IsEqual($"Bought 10 Wood for {CreditsText.Exact(new Credits(credits - match.Simulation.BooksOf(match.LocalSide)!.Credits.Hundredths))}");
         market.GoodPanel.SellFewButton.InvokeClick();
         Play(nav, 1);
 

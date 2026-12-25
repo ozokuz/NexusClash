@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Buyouts;
 using NexusClash.Ui.Kit;
@@ -26,6 +28,13 @@ public sealed partial class RivalsPanelView : Node
     private MatchController? _match;
     private MatchView? _shown;
     private SideId? _open;
+    private bool _ownSharesAreDown;
+
+    /// <summary>Told of a Side clicked; when it answers true, the click was for a Scheme that waits for its Side.</summary>
+    public Func<SideId, bool>? AimedAt { get; set; }
+
+    /// <summary>Raised when something makes the player's own Shares cheaper than their Worth.</summary>
+    public event Action? OwnSharesFell;
 
     public Control Panel => _panel;
 
@@ -67,9 +76,17 @@ public sealed partial class RivalsPanelView : Node
             _rows[i].Shares.ShowSide(sides[i], player is SideId own ? _shown!.SideOf(own) : null, EconomyOf(match));
             _rows[i].ShowBuyouts(sides[i], _shown!, player, isOwn ? match.LocalSide : null);
             ShowSends(_rows[i], sides[i], match);
+            _rows[i].ShowBooks(sides[i], match, isOwn);
         }
 
         ShowBell(match);
+        bool isDown = match?.ControlledSeat is SideId seat && _shown?.SideOf(seat)?.Shares?.PricePerMille < RivalRow.UsualPerMille;
+        if (isDown && !_ownSharesAreDown)
+        {
+            OwnSharesFell?.Invoke();
+        }
+
+        _ownSharesAreDown = isDown;
     }
 
     /// <summary>Opens the lines of <paramref name="side"/>'s Worth, or closes them when they are open.</summary>
@@ -99,6 +116,7 @@ public sealed partial class RivalsPanelView : Node
             row.TakeShareAsked += holder => BuyShare(index, holder);
             row.PlayAsAsked += PlayAs;
             row.SendAsked += SendCredits;
+            row.OpenBooksAsked += OpenBooks;
             row.Shares.SaleAsked += holder => SellShare(index, holder);
             _rows.Add(row);
         }
@@ -106,10 +124,23 @@ public sealed partial class RivalsPanelView : Node
 
     private void Click(int index)
     {
+        if (SideAt(index) is SideView aimed && AimedAt?.Invoke(aimed.Side) == true)
+        {
+            return;
+        }
+
         if (SideAt(index) is { Worth.Parts: not null } side)
         {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             Toggle(side.Side);
+        }
+    }
+
+    private void OpenBooks()
+    {
+        if (_match?.ControlledSeat is SideId player)
+        {
+            Give(MatchOrder.OpenBooks(player));
         }
     }
 

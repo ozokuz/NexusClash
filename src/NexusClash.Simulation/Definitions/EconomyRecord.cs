@@ -83,4 +83,13 @@ public sealed record EconomyRecord
 
     /// <summary>What a Broker's Office does; null when there are none.</summary>
     public BrokerageRecord? Brokerage { get; init; }
+
+    /// <summary>The Back Market and the Schemes it sells; null when there are none.</summary>
+    public SchemesRecord? Schemes { get; init; }
+
+    /// <summary>The Auction House and the Patents it sells; null when there is none.</summary>
+    public PatentsRecord? Patents { get; init; }
+
+    /// <summary>The card <paramref name="id"/>, wherever it comes from; null when there is none. The one place that knows every catalogue.</summary>
+    public CardRecord? FindCard(DefinitionId id) => Schemes?.Find(id)?.Card ?? Patents?.Find(id);
 }

@@ -1,0 +1,41 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>The stall of the Back Market.</summary>
+public sealed record BackMarketView(ValueList<StallSlotView> Slots);
+
+/// <summary>One place on the stall.</summary>
+/// <param name="Offer">What an Order to buy it names; none while the place is empty.</param>
+/// <param name="Scheme">The Scheme there; null while the place is empty.</param>
+/// <param name="SecondsToNext">How long an empty place stays so.</param>
+public readonly record struct StallSlotView(EntityId Offer, DefinitionId? Scheme, float SecondsToNext);
+
+/// <summary>What only the Side itself and Spectators know of its dealings at the Back Market.</summary>
+/// <param name="Held">The Schemes it holds, in the order it got them.</param>
+/// <param name="PricePerMille">What it pays for a Scheme now, in thousandths of the price.</param>
+public sealed record PocketView(ValueList<DefinitionId> Held, int PricePerMille);
+
+/// <summary>A card at work, or about to be, where the viewer sees it.</summary>
+/// <param name="StartsInSeconds">How long until it begins to work; 0 while it does.</param>
+/// <param name="SecondsLeft">How long it still works, counted from now; null for one that something has to end.</param>
+public sealed record CardView(EntityId Id, DefinitionId Card, CardTarget Target, float StartsInSeconds, float? SecondsLeft)
+{
+    /// <summary>How often it still does something before that ends it; 0 for a card that doesn't count.</summary>
+    public int UsesLeft { get; init; }
+
+    /// <summary>How many of its Good it keeps from sale: only for Spectators, never for a player.</summary>
+    public int Hidden { get; init; }
+
+    public bool IsWorking => StartsInSeconds <= 0f;
+}
+
+/// <summary>What a Scheme left behind that gives its sender away.</summary>
+/// <param name="Id">What an Order to look into it names.</param>
+/// <param name="Victim">The Side it hit, which gives that Order; for one that anybody may look into the viewer's own, or null for a Spectator.</param>
+/// <param name="Building">The building at which it is to be found; none for one that isn't at any.</param>
+/// <param name="SecondsLeft">How long it is still there.</param>
+/// <param name="Sender">Who it gives away: only for Spectators, never for a player.</param>
+public sealed record TellView(EntityId Id, DefinitionId Scheme, SideId? Victim, TellPlace Place, EntityId Building, float SecondsLeft, SideId? Sender);

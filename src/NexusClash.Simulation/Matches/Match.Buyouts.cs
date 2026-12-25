@@ -174,6 +174,7 @@ public sealed partial class Match
         SideBooks purse = BooksOf(buyer)!;
         List<SideId> group = GroupOf(side);
         EndDealsOf(group);
+        EndCardsOn(side);
         Credits plain = SharePricesOf(side)!.Value.Open;
         foreach (SideId holder in _sides)
         {
@@ -198,6 +199,8 @@ public sealed partial class Match
         }
 
         purse.TakeOver(BooksOf(side)!);
+        PassSchemes(side, buyer);
+        PassPatents(side, buyer);
         if (LandOf(side) is SideLand land)
         {
             LandOf(buyer)!.AddClaims(land.Claims);
@@ -238,7 +241,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Ends what the Sides of <paramref name="group"/> have going with others before they change hands: a loan is brought back at once, a contract is off without a penalty, trades over
-    /// the fence stop and their Workers leave the queue at a Trader.
+    /// the fence stop, its bid falls, licences end and their Workers leave the queue at a Trader.
     /// </summary>
     private void EndDealsOf(List<SideId> group)
     {
@@ -258,6 +261,8 @@ public sealed partial class Match
             _fences.RemoveAll(trade => trade.IsBetween(side));
         }
 
+        DropBidOf(group);
+        EndLicencesOf(group);
         foreach (RaceEntry entry in _racers.ToArray())
         {
             if (_unitsById.TryGetValue(entry.Unit, out UnitState? unit) && group.Contains(unit.Side))
@@ -278,6 +283,7 @@ public sealed partial class Match
             return;
         }
 
+        EndCardsOn(side);
         SideShares own = SharesOf(side)!;
         foreach (SideId holder in _sides)
         {

@@ -74,7 +74,7 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        Credits has = BooksOf(side)!.Credits;
+        Credits has = SpendableOf(side);
         return cost <= has ? OrderRejection.None
             : Mode.Economy?.Debt == null ? OrderRejection.NotEnoughCredits
             : cost > has + DebtLimitOf(side, goods) ? OrderRejection.DebtLimitReached
@@ -96,11 +96,19 @@ public sealed partial class Match
                 continue;
             }
 
-            Credits room = DebtLimitOf(books.Side) - books.Debt;
-            if (room > default(Credits))
+            Credits limit = DebtLimitOf(books.Side);
+            Credits interest = InterestOn(books.Debt);
+
+            // Interest on what nobody may know of would tell of it.
+            if (books.HeldBack > default(Credits))
             {
-                books.Owe(new Credits(SimMath.Min(room.Hundredths, Lowered(books.Debt, CostPerMilleOf(books.Side, LoweredCost.Interest)).Hundredths * rules.InterestPerMille / 1000)));
+                books.HoldBack(interest - InterestOn(books.DebtInPublic));
             }
+
+            books.Owe(interest);
+
+            Credits InterestOn(Credits debt) =>
+                new(SimMath.Clamp(Lowered(debt, CostPerMilleOf(books.Side, LoweredCost.Interest)).Hundredths * rules.InterestPerMille / 1000, 0, SimMath.Max(0, (limit - debt).Hundredths)));
         }
     }
 

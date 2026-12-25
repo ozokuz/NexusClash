@@ -61,7 +61,7 @@ public sealed record MatchOrder(
     /// <summary>Who a BuyShare order takes the Share from; null for the open pile.</summary>
     public SideId? ShareHolder => Value >> HolderShift is > 0 and int holder ? (SideId)(holder - 1) : null;
 
-    /// <summary>The partner a SendGoods or SendCredits order is for.</summary>
+    /// <summary>The partner a SendGoods or SendCredits order is for, or the rival an OfferLicence order is for.</summary>
     public SideId Receiver => (SideId)(Value & ((1 << HolderShift) - 1));
 
     /// <summary>How many of its Good a SendGoods order sends.</summary>
@@ -130,13 +130,13 @@ public sealed record MatchOrder(
     public static MatchOrder Choose(SideId side, DefinitionId choice) =>
         new(MatchOrderKind.Choose, side, Array.Empty<EntityId>(), Definition: choice);
 
-    /// <summary><paramref name="side"/> buys <paramref name="amount"/> of <paramref name="good"/> at the Exchange.</summary>
-    public static MatchOrder BuyGood(SideId side, DefinitionId good, int amount) =>
-        new(MatchOrderKind.BuyGood, side, Array.Empty<EntityId>(), Value: amount, Definition: good);
+    /// <summary><paramref name="side"/> buys <paramref name="amount"/> of <paramref name="good"/> at the Exchange, for no more than <paramref name="most"/> in all; 0 for whatever they cost.</summary>
+    public static MatchOrder BuyGood(SideId side, DefinitionId good, int amount, Credits most = default) =>
+        new(MatchOrderKind.BuyGood, side, Array.Empty<EntityId>(), Value: amount, Definition: good) { Price = most };
 
-    /// <summary><paramref name="side"/> sells <paramref name="amount"/> of <paramref name="good"/> at the Exchange.</summary>
-    public static MatchOrder SellGood(SideId side, DefinitionId good, int amount) =>
-        new(MatchOrderKind.SellGood, side, Array.Empty<EntityId>(), Value: amount, Definition: good);
+    /// <summary><paramref name="side"/> sells <paramref name="amount"/> of <paramref name="good"/> at the Exchange, for no less than <paramref name="least"/> in all.</summary>
+    public static MatchOrder SellGood(SideId side, DefinitionId good, int amount, Credits least = default) =>
+        new(MatchOrderKind.SellGood, side, Array.Empty<EntityId>(), Value: amount, Definition: good) { Price = least };
 
     /// <summary><paramref name="side"/> keeps <paramref name="keep"/> of <paramref name="good"/> and sells the rest while its price is above <paramref name="above"/>.</summary>
     public static MatchOrder SetSellLine(SideId side, DefinitionId good, int keep, Credits above) =>
@@ -179,6 +179,49 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> puts a Share of <paramref name="of"/> back on the open pile, at the price of then if that is at <paramref name="least"/> this.</summary>
     public static MatchOrder SellShare(SideId side, SideId of, Credits least) =>
         new(MatchOrderKind.SellShare, side, Array.Empty<EntityId>(), Value: (int)of) { Price = least };
+
+    /// <summary><paramref name="side"/> buys what lies on the stall of the Back Market as <paramref name="offer"/>.</summary>
+    public static MatchOrder BuyScheme(SideId side, EntityId offer) => ForBuilding(MatchOrderKind.BuyScheme, side, offer);
+
+    /// <summary><paramref name="side"/> plays <paramref name="scheme"/>, which it holds, on <paramref name="building"/>.</summary>
+    public static MatchOrder PlayScheme(SideId side, DefinitionId scheme, EntityId building) =>
+        new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), building, Definition: scheme);
+
+    /// <summary><paramref name="side"/> uses up <paramref name="scheme"/> on the Good that is number <paramref name="good"/> on the Market, in its order.</summary>
+    public static MatchOrder PlaySchemeOnGood(SideId side, DefinitionId scheme, int good) =>
+        new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), Value: good, Definition: scheme);
+
+    /// <summary><paramref name="side"/> uses up <paramref name="scheme"/> on <paramref name="target"/>, a rival or itself.</summary>
+    public static MatchOrder PlaySchemeOnSide(SideId side, DefinitionId scheme, SideId target) =>
+        new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), Value: (int)target, Definition: scheme);
+
+    /// <summary><paramref name="side"/> looks into the news of tick <paramref name="tick"/>.</summary>
+    public static MatchOrder LookIntoNews(SideId side, long tick) =>
+        new(MatchOrderKind.LookIntoNews, side, Array.Empty<EntityId>(), Value: (int)tick);
+
+    /// <summary><paramref name="side"/> opens its Stockpile to everybody to end what a Scheme makes them believe.</summary>
+    public static MatchOrder OpenBooks(SideId side) => new(MatchOrderKind.OpenBooks, side, Array.Empty<EntityId>());
+
+    /// <summary><paramref name="side"/> looks into <paramref name="tell"/>, the Tell of a Scheme that hit it.</summary>
+    public static MatchOrder ExposeScheme(SideId side, EntityId tell) => ForBuilding(MatchOrderKind.ExposeScheme, side, tell);
+
+    /// <summary><paramref name="side"/> pays to end what a Scheme does to its <paramref name="building"/>.</summary>
+    public static MatchOrder BuyOffScheme(SideId side, EntityId building) => ForBuilding(MatchOrderKind.BuyOffScheme, side, building);
+
+    /// <summary><paramref name="side"/> bids <paramref name="amount"/> in <paramref name="auction"/>.</summary>
+    public static MatchOrder Bid(SideId side, EntityId auction, Credits amount) => ForBuilding(MatchOrderKind.Bid, side, auction) with { Price = amount };
+
+    /// <summary><paramref name="side"/> offers <paramref name="rival"/> a licence for its <paramref name="patent"/>, for <paramref name="each"/> every time.</summary>
+    public static MatchOrder OfferLicence(SideId side, DefinitionId patent, SideId rival, Credits each) =>
+        new(MatchOrderKind.OfferLicence, side, Array.Empty<EntityId>(), Value: (int)rival, Definition: patent) { Price = each };
+
+    /// <summary><paramref name="side"/> takes the licence for <paramref name="patent"/> it was offered for <paramref name="each"/> every time.</summary>
+    public static MatchOrder TakeLicence(SideId side, DefinitionId patent, Credits each) =>
+        new(MatchOrderKind.TakeLicence, side, Array.Empty<EntityId>(), Definition: patent) { Price = each };
+
+    /// <summary><paramref name="side"/> ends the licence for <paramref name="patent"/> it gave or has, or the offer of one.</summary>
+    public static MatchOrder EndLicence(SideId side, DefinitionId patent) =>
+        new(MatchOrderKind.EndLicence, side, Array.Empty<EntityId>(), Definition: patent);
 
     public static MatchOrder ClearSellLine(SideId side, DefinitionId good) =>
         new(MatchOrderKind.ClearSellLine, side, Array.Empty<EntityId>(), Definition: good);

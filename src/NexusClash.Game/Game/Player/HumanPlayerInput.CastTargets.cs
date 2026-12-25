@@ -139,9 +139,10 @@ public sealed partial class HumanPlayerInput
         return ability.Effect is FlyToPointDefinition && ActiveMatch?.FogOfWar?.IsVisibleToPlayer(point) == false ? OrderRejectionText.TargetNotVisible : null;
     }
 
-    /// <summary>The pointer to show at <paramref name="screenPos"/>: a cross over what an aimed ability can be cast on, a barred one elsewhere, the usual one when none is aimed.</summary>
+    /// <summary>The pointer to show at <paramref name="screenPos"/>: a cross over what an aimed ability or Scheme can be used on, a barred one elsewhere, the usual one when none is aimed.</summary>
     public Input.CursorShape CursorAt(Vector2 screenPos) =>
-        Aim is not var (hero, ability) ? Input.CursorShape.Arrow
+        AimedScheme != null ? (WhyNoSchemeTarget(BuildingAt(screenPos)) == null ? Input.CursorShape.Cross : Input.CursorShape.Forbidden)
+            : Aim is not var (hero, ability) ? Input.CursorShape.Arrow
             : TryAim(ability, screenPos, out Node3D? target, out Vector3 point) && WhyNoTarget(hero, ability, target, point) == null ? Input.CursorShape.Cross
             : Input.CursorShape.Forbidden;
 
@@ -214,7 +215,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>Gives the pointer the shape for what is under it; the HUD's controls keep their own.</summary>
     private void ShowAimCursor()
     {
-        Input.CursorShape shape = Aim == null ? Input.CursorShape.Arrow : CursorAt(GetViewport().GetMousePosition());
+        Input.CursorShape shape = Aim == null && AimedScheme == null ? Input.CursorShape.Arrow : CursorAt(GetViewport().GetMousePosition());
         if (shape != _shownCursor)
         {
             _shownCursor = shape;

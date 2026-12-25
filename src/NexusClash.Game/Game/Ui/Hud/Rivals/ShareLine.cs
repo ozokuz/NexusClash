@@ -8,19 +8,23 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Market;
+using NexusClash.Ui.Hud.Schemes;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Rivals;
 
 /// <summary>
 /// The ten Shares of one Side in the rivals panel, authored in rival_row.tscn: a <see cref="ShareBox"/> each, the Side's own first, then those of the others in Seat
-/// order, the open ones last. Behind them stands how long the player has to wait before the next one.
+/// order and the grey ones that a gentleman holds, the open ones last. Behind them stands how long the player has to wait before the next one.
 /// </summary>
 public sealed partial class ShareLine : HBoxContainer
 {
     [Export] private Container _list = null!;
     [Export] private Label _wait = null!;
     [Export] private PackedScene _boxScene = null!;
+
+    /// <summary>What a price is in thousandths of itself while nothing moves it.</summary>
+    private const int Usual = 1000;
 
     private readonly List<ShareBox> _boxes = [];
     private SideView? _side;
@@ -80,11 +84,16 @@ public sealed partial class ShareLine : HBoxContainer
 
         bool isOwn = holder != null && holder == _player?.Side;
         string name = SideNames.Of(side.Side);
-        string who = holder is SideId held ? isOwn ? "you" : SideNames.Of(held) : "nobody";
+        string who = holder is SideId held ? isOwn ? "you" : SideNames.OfHolder(held) : "nobody";
         Credits price = holder == null ? shares.Prices.Open : shares.Prices.Held;
         string body = holder == null ? $"Open. It costs {CreditsText.Exact(price)} Credits."
             : isOwn ? $"Held by you. It sells for {CreditsText.Exact(shares.Prices.Sale)} Credits."
-            : $"Held by {who}. Taking it costs {CreditsText.Exact(price)} Credits. {who} gets {CreditsText.Exact(new Credits(price.Hundredths * rules.HolderPerMille / 1000))} of them and can't refuse.";
+            : $"Held by {who}. Taking it costs {CreditsText.Exact(price)} Credits. {SchemesText.Sentence(who)} gets {CreditsText.Exact(new Credits(price.Hundredths * rules.HolderPerMille / 1000))} of them and can't refuse.";
+        if (shares.PricePerMille != Usual)
+        {
+            body += $" That is {System.Math.Abs(shares.PricePerMille - Usual) / 10f:0.#}% {(shares.PricePerMille < Usual ? "less" : "more")} than its Worth makes it.";
+        }
+
         if (holder != null && holder != side.Side)
         {
             body += $" A rival who holds it gets {rules.DividendPerMille / 10f:0.#}% of what {name} sells, every {_settlementSeconds} s.";
