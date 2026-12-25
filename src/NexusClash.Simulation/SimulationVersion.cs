@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 62;
+    public const int Current = 63;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -60,5 +60,6 @@ public static class SimulationVersion
         "60: the Cinderhoard, whose Bot keeps a Hoard for its next attack (#107)",
         "61: Heroes may hit harder each time, lay hidden traps, spend Goods on armour, tax buildings and make Retraining cheaper (#109)",
         "62: the Combhold; Units may fight better near their buildings, and a Station may limit the loads brought to it (#119)",
+        "63: Queen Amberlyn IV and The Queen Cell; a building always takes a least share of damage whatever its neighbours save it (#120)",
     ];
 }

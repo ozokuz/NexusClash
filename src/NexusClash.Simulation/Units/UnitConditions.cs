@@ -41,6 +41,21 @@ public sealed class UnitConditions
         }
     }
 
+    /// <summary>How far it sees at most, in metres; null when nothing limits that. Of two limits the shorter counts.</summary>
+    public float? SightLimit
+    {
+        get
+        {
+            float? least = null;
+            foreach (Entry entry in _entries)
+            {
+                least = entry.Kind == UnitConditionKind.SightLimit && entry.IsActive && !(entry.Strength >= least) ? entry.Strength : least;
+            }
+
+            return least;
+        }
+    }
+
     /// <summary>The damage it can still take before it loses HP.</summary>
     public int Armour
     {
@@ -112,6 +127,9 @@ public sealed class UnitConditions
     }
 
     internal void EndChallenge() => _entries.RemoveAll(static entry => entry.Kind == UnitConditionKind.Challenged);
+
+    /// <summary>Its strike would kill it now: true when it lives through that, which it does once.</summary>
+    internal bool SurviveStrike() => _entries.RemoveAll(static entry => entry.Kind == UnitConditionKind.SurvivesStrike && entry.IsActive) > 0;
 
     /// <summary>Takes all its armour away.</summary>
     internal void DropArmour() => _entries.RemoveAll(static entry => entry.Kind == UnitConditionKind.Armour);
@@ -255,7 +273,13 @@ public sealed class UnitConditions
                 return false;
             }
 
-            bool isFactor = Kind is not (UnitConditionKind.Armour or UnitConditionKind.Stunned or UnitConditionKind.Silenced or UnitConditionKind.BlocksShots or UnitConditionKind.Undying);
+            if (Kind == UnitConditionKind.SightLimit)
+            {
+                return Strength <= other.Strength;
+            }
+
+            bool isFactor = Kind is not (UnitConditionKind.Armour or UnitConditionKind.Stunned or UnitConditionKind.Silenced or UnitConditionKind.BlocksShots or UnitConditionKind.Undying
+                or UnitConditionKind.SurvivesStrike or UnitConditionKind.Enlarged);
             return isFactor && other.Strength < 1f ? Strength <= other.Strength : Strength >= other.Strength;
         }
     }

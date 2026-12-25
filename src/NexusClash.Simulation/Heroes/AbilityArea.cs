@@ -6,7 +6,7 @@ namespace NexusClash.Simulation.Heroes;
 
 /// <summary>
 /// Where an ability works for a while: a <see cref="DamageStorm"/>, one of the two mouths of a <see cref="PortalPair"/>,
-/// whose <see cref="Exit"/> is the other, a <see cref="StickyBomb"/> on its Unit,
+/// whose <see cref="Exit"/> is the other, a <see cref="StickyBomb"/> or a <see cref="SwarmUnit"/> on its Unit,
 /// a <see cref="RollingBarrel"/> or a trap (<see cref="LayTrap"/>), which lies there without end. It outlives its Hero.
 /// </summary>
 public sealed class AbilityArea
@@ -44,7 +44,7 @@ public sealed class AbilityArea
     public DefinitionId Ability => _ability;
     public Vector3 Position => _position;
 
-    /// <summary>The Unit a <see cref="StickyBomb"/> sticks to, on the ground or inside a building; none once that is dead, and for any other area.</summary>
+    /// <summary>The Unit a <see cref="StickyBomb"/> sticks to or a <see cref="SwarmUnit"/> follows, on the ground or inside a building; none once that is dead, and for any other area.</summary>
     public EntityId Carrier => new(_carrier);
 
     /// <summary>Where a portal leads or a barrel stops at the latest; its own <see cref="Position"/> for any other area.</summary>

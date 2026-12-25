@@ -67,6 +67,15 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It fights better, as a building of its Side is near. Only its own Team is told: an enemy may not know of that building.</summary>
     OnHomeGround = 1 << 23,
+
+    /// <summary>It sees no further than its view says.</summary>
+    SeesLess = 1 << 24,
+
+    /// <summary>It lives through its next strike, which would kill it.</summary>
+    SurvivesStrike = 1 << 25,
+
+    /// <summary>It is drawn larger.</summary>
+    Enlarged = 1 << 26,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>
@@ -92,6 +101,9 @@ public enum BuildingConditionFlags : byte
 
     /// <summary>An enemy Hero takes this Construction site apart.</summary>
     Stripped = 32,
+
+    /// <summary>It counts as touching more neighbours than it does.</summary>
+    ExtraNeighbours = 64,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>
@@ -139,8 +151,8 @@ public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero,
 /// </summary>
 public sealed record HeroHomeView(bool IsHeroAlive, float RespawnSeconds, GoodAmounts? ReviveCost);
 
-/// <summary>A storm, a portal's mouth or a barrel (<see cref="AbilityArea"/>) the viewer's Team made or sees, a trap it laid, or a bomb it sees.</summary>
-/// <param name="Carrier">The Unit a bomb sticks to; none for one that lies on the ground, and for any other.</param>
+/// <summary>A storm, a portal's mouth or a barrel (<see cref="AbilityArea"/>) the viewer's Team made or sees, a trap it laid, or a bomb or swarm it sees.</summary>
+/// <param name="Carrier">The Unit a bomb sticks to or a swarm follows; none for one that lies on the ground, and for any other.</param>
 /// <param name="SecondsUntilReady">How long nothing sets off a trap yet; 0 for any other.</param>
 public sealed record AbilityAreaView(
     EntityId Id, SideId Side, DefinitionId Ability, Vector3 Position, float SecondsLeft, EntityId Carrier = default, float SecondsUntilReady = 0f);

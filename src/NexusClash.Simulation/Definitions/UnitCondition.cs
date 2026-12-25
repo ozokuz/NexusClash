@@ -35,6 +35,15 @@ public enum UnitConditionKind
 
     /// <summary>It can only attack its opponent, which only a <see cref="ChallengeUnit"/> gives it.</summary>
     Challenged = 10,
+
+    /// <summary>It sees no further than so many metres.</summary>
+    SightLimit = 11,
+
+    /// <summary>It lives through the next strike of a weapon that would kill it (<see cref="WeaponRecord.KillsUser"/>), which uses this up.</summary>
+    SurvivesStrike = 12,
+
+    /// <summary>It is drawn larger, and nothing else.</summary>
+    Enlarged = 13,
 }
 
 /// <summary>

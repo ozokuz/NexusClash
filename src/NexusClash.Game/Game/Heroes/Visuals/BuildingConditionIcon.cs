@@ -10,6 +10,7 @@ public sealed partial class BuildingConditionIcon : Sprite3D
     [Export] private Texture2D _brace = null!;
     [Export] private Texture2D _crank = null!;
     [Export] private Texture2D _strip = null!;
+    [Export] private Texture2D _neighbours = null!;
     [Export] private Color _restingTint = new(0.45f, 0.45f, 0.5f);
 
     /// <summary>Shows what works on <paramref name="view"/>, or hides the icon when nothing does or the viewer can't see it now.</summary>
@@ -20,7 +21,7 @@ public sealed partial class BuildingConditionIcon : Sprite3D
         bool isCranked = (conditions & (BuildingConditionFlags.Cranked | BuildingConditionFlags.Kicked)) != 0;
         bool isBraced = conditions.HasFlag(BuildingConditionFlags.Braced);
         bool isStripped = conditions.HasFlag(BuildingConditionFlags.Stripped);
-        Texture = isStripped ? _strip : isCranked ? _crank : isBraced ? _brace : _burst;
+        Texture = isStripped ? _strip : isCranked ? _crank : isBraced ? _brace : conditions.HasFlag(BuildingConditionFlags.ExtraNeighbours) ? _neighbours : _burst;
         Modulate = !isStripped && !isCranked && !isBraced && conditions.HasFlag(BuildingConditionFlags.Resting) ? _restingTint : Colors.White;
     }
 }

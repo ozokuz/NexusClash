@@ -9,8 +9,8 @@ using NexusClash.World;
 namespace NexusClash.Heroes.Visuals;
 
 /// <summary>
-/// Draws the storms, portal mouths, bombs, barrels and traps the local viewer's <see cref="MatchView"/> holds: a visual for each, made with the first
-/// view that has it and taken away with the first that doesn't. A bomb stays on its Unit, and a barrel glides from view to view.
+/// Draws the storms, portal mouths, bombs, swarms, barrels and traps the local viewer's <see cref="MatchView"/> holds: a visual for each, made with the first
+/// view that has it and taken away with the first that doesn't. A bomb or a swarm stays on its Unit, and a barrel glides from view to view.
 /// </summary>
 public sealed partial class AbilityAreas : Node3D
 {

@@ -123,6 +123,11 @@ public sealed partial class Match
             case (StickyBomb bomb, { Unit: UnitState unit }):
                 AddArea(hero, ability.Id, unit.Position, unit.Position, bomb.Seconds, unit.Id);
                 return OrderRejection.None;
+            case (SwarmUnit swarm, { Unit: UnitState unit }):
+                AddArea(hero, ability.Id, unit.Position, unit.Position, swarm.Seconds, unit.Id);
+                return OrderRejection.None;
+            case (ExtraNeighbours extra, { Building: BuildingState building }):
+                return AddNeighbours(building, extra);
             case (StripSite, { Building: BuildingState { IsUnderConstruction: true } site }):
                 StartStripping(hero, site);
                 return OrderRejection.None;

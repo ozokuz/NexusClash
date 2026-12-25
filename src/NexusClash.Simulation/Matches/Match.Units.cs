@@ -143,6 +143,7 @@ public sealed partial class Match
         {
             TickAuras();
             TickDrums();
+            TickGuards();
             WeakenOathbreakers();
         }
 
