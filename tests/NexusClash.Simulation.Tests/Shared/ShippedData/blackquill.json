@@ -19,7 +19,7 @@
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "shinies": 6 },
     "UnitCap": 32,
     "UnusedGoodsBecome": "shinies",
-    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 3, "OtherGood": "paste" },
     "BotPlan": {
       "Opening": ["crow_wood_station", "crow_ore_station", "boarding_school", "smithy", "fences_stall", "crow_crystal_station"],
       "Expansions": [{ "Building": "crows_nest", "MaxCount": 6, "MinStockpile": { "wood": 100 } }],

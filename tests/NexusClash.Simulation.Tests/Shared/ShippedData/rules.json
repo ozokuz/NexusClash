@@ -33,8 +33,8 @@
     { "Id": "slag" },
     { "Id": "sawdust" },
     { "Id": "manure" },
-    { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 10 },
-    { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 10 },
+    { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 20 },
+    { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 20 },
     { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 }
   ],
   "Buildings": [
@@ -1364,7 +1364,7 @@
         "Shares": {
           "OpeningOwn": 4,
           "WorthPerMille": 100,
-          "StepPerMille": 100,
+          "StepPerMille": 250,
           "LeastPrice": 20,
           "HeldPricePerMille": 2000,
           "LatePrices": [{ "FromSeconds": 1500, "HeldPricePerMille": 1500 }, { "FromSeconds": 1680, "HeldPricePerMille": 1000 }],

@@ -146,7 +146,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 ### Upkeep
 
-Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units, or half as many once its field is tired. Factions without mouths pay in their own way: the Clankers use up Wood. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt, but not past your Debt limit: what you can't pay for you go without, and nobody dies of it. If the shelf is empty too, the rest comes from outside at the price of the last piece.
+Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units, or half as many once its field is tired. Factions without mouths pay in their own way: the Clankers use up Wood. The Blackquill eat less than others: one Rations for three Units instead of two. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt, but not past your Debt limit: what you can't pay for you go without, and nobody dies of it. If the shelf is empty too, the rest comes from outside at the price of the last piece.
 
 - **You see:** a small line at the top: "9 Rations, next in 0:22".
 - **You decide:** make your own food and spend a Claim on it, or trust the Market.
@@ -311,7 +311,7 @@ What a Side is worth if it were sold today.
 
 Every Side is split into ten. You start with four of your own. Six are **open**: they belong to nobody.
 
-- **Rule:** the price of one Share is a tenth of the Worth, plus 10% for each Share above four that is no longer open. The least it can cost is 20.
+- **Rule:** the price of one Share is a tenth of the Worth, plus 25% for each Share above four that is no longer open. So six open Shares cost about what the whole Side is worth. The least one can cost is 20. The first try was 10%, and between Bots matches then took only about 16 minutes. The example match above and the worked example below still count with 10%.
 - **A moving price:** the Worth changes every second. Your click names the most you will pay, 5% above the price you saw, and you pay the price of the moment it counts. If someone else bought the Share first, the next one costs more than that 5%, so you are refused instead of paying for their speed.
 - **Open Shares:** you pay the price. The Credits leave the match.
 - **Shares that someone holds:** you pay **twice** the price, and the holder can't refuse. They get half of it, and the other half leaves the match. This also works on the owner's own four.
