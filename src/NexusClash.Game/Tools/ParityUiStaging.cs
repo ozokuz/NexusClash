@@ -114,6 +114,11 @@ public static partial class ParityUiStaging
             MineralPlanetStaging.ChooseEnvironment();
         }
 
+        if (LongBuildStaging.IsLongBuildShot(shotId))
+        {
+            LongBuildStaging.ChooseMode(shotId);
+        }
+
         if (HeroStaging.IsHeroShot(shotId))
         {
             HeroStaging.ChooseFaction(shotId);
@@ -224,6 +229,10 @@ public static partial class ParityUiStaging
 
             case var _ when MarketStaging.IsMarketShot(shotId):
                 focus = MarketStaging.Stage(arena, shotId);
+                break;
+
+            case var _ when LongBuildStaging.IsLongBuildShot(shotId):
+                focus = LongBuildStaging.Stage(arena);
                 break;
 
             case var _ when BuyoutStaging.IsBuyoutShot(shotId):
@@ -363,6 +372,10 @@ public static partial class ParityUiStaging
 
             case var _ when MarketStaging.IsMarketShot(shotId) || shotId == BuyoutStaging.PartnersShot:
                 MarketStaging.Settle(navRoot, shotId);
+                break;
+
+            case var _ when LongBuildStaging.IsLongBuildShot(shotId):
+                LongBuildStaging.Settle(navRoot, shotId);
                 break;
 
             case "hud_notice_line":
