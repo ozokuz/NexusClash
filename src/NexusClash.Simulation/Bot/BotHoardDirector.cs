@@ -18,13 +18,16 @@ internal sealed class BotHoardDirector
     /// <summary>The Hoard the Bot doesn't spend.</summary>
     public int Kept { get; private set; }
 
-    /// <summary>True while the Hoard is above its highest level: more Goods add nothing to it, so fewer Workers gather and more fight.</summary>
+    /// <summary>
+    /// True while the Hoard is above its highest level: more Goods add nothing to it, so fewer Workers gather and more
+    /// fight. Not before its Hero building stands: those fighters would use up the Metal it takes.
+    /// </summary>
     public bool WantsFighters { get; private set; }
 
     public void Tick(BotWorld w, BotCombatDirector combat)
     {
         Kept = 0;
-        WantsFighters = w.Roster.Faction.Hoard is HoardRecord { } full && w.Match.HoardOf(w.Side) > full.MaxLevel * full.WeightPerLevel;
+        WantsFighters = w.Roster.Faction.Hoard is HoardRecord { } full && (w.Roster.HeroHome == null || w.HasHeroBuilding()) && w.Match.HoardOf(w.Side) > full.MaxLevel * full.WeightPerLevel;
         if (w.Roster.Faction.Hoard is HoardRecord rule && combat.HqThreat.IsNone && !combat.IsHqRecallActive
             && BotEconomyDirector.HasOpening(w))
         {

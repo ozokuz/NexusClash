@@ -21,7 +21,10 @@
     "Hoard": { "WeightPerLevel": 40, "MaxLevel": 6, "DamagePerLevel": 0.05, "ProtectionPerLevel": 0.04 },
     "BotPlan": {
       "Opening": ["kobold_wood_station", "kobold_ore_station", "melting_pit", "kobold_crystal_station", "drill_cave", "ember_shrine"],
-      "Expansions": [{ "Building": "warren_hole", "MaxCount": 6, "MinStockpile": { "wood": 40 } }],
+      "Expansions": [
+        { "Building": "melting_pit", "MaxCount": 2, "MinStockpile": { "wood": 100, "ore": 100 }, "WhileSaving": true },
+        { "Building": "warren_hole", "MaxCount": 6, "MinStockpile": { "wood": 40 } }
+      ],
       "StockedFighterCosts": 2,
       "SpareHousing": 4,
       "CrewReleaseStock": 3,
@@ -49,29 +52,29 @@
     },
     {
       "Id": "spearling",
-      "MaxHp": 75,
+      "MaxHp": 65,
       "Speed": 3.6,
       "SightRange": 10,
-      "Weapon": { "Damage": 9, "Interval": 1, "Range": 1.6, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Weapon": { "Damage": 7, "Interval": 1, "Range": 1.6, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
       "InteractionReach": 1.25
     },
     {
       "Id": "ember_priest",
-      "MaxHp": 80,
+      "MaxHp": 60,
       "Speed": 3,
       "SightRange": 12,
-      "Weapon": { "Damage": 19, "Interval": 2, "Range": 7, "PicksTargets": true, "Magazine": { "Capacity": 10, "Good": "embers" } },
+      "Weapon": { "Damage": 14, "Interval": 2, "Range": 7, "PicksTargets": true, "Magazine": { "Capacity": 10, "Good": "embers" } },
       "InteractionReach": 1.25
     },
     {
       "Id": "vexarra",
-      "MaxHp": 300,
+      "MaxHp": 250,
       "Speed": 3.2,
       "SightRange": 12,
-      "Weapon": { "Damage": 18, "Interval": 1.4, "Range": 5, "PicksTargets": true, "FiresFreely": true },
+      "Weapon": { "Damage": 15, "Interval": 1.4, "Range": 5, "PicksTargets": true, "FiresFreely": true },
       "Hero": {
         "Abilities": [
-          { "Id": "greed", "Effect": { "$type": "HoardHealth", "HpPerLevel": 25 } },
+          { "Id": "greed", "Effect": { "$type": "HoardHealth", "HpPerLevel": 15 } },
           {
             "Id": "dragonfire",
             "Kind": "Castable",
@@ -81,10 +84,10 @@
               "$type": "BurningLine",
               "Width": 1.5,
               "Length": 8,
-              "Damage": 30,
+              "Damage": 20,
               "Seconds": 5,
               "PulseSeconds": 1,
-              "PulseDamage": 6
+              "PulseDamage": 4
             }
           },
           {
@@ -93,7 +96,7 @@
             "Targeting": "Point",
             "CooldownSeconds": 30,
             "CastRange": 14,
-            "Effect": { "$type": "FlyToPoint", "Speed": 14, "BlastRadius": 2.5, "Damage": 25 }
+            "Effect": { "$type": "FlyToPoint", "Speed": 14, "BlastRadius": 2.5, "Damage": 15 }
           },
           { "Id": "dragons_nose", "Effect": { "$type": "DeliveryScent", "EverySeconds": 10, "WindowSeconds": 60 } },
           {
@@ -110,13 +113,13 @@
     },
     {
       "Id": "skitch",
-      "MaxHp": 280,
+      "MaxHp": 230,
       "Speed": 3.4,
       "SightRange": 12,
-      "Weapon": { "Damage": 12, "Interval": 0.8, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Weapon": { "Damage": 10, "Interval": 0.8, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
       "Hero": {
         "Abilities": [
-          { "Id": "late_fees", "Effect": { "$type": "GrowingHits", "BonusPerHit": 3, "MaxBonus": 15, "ResetSeconds": 4 } },
+          { "Id": "late_fees", "Effect": { "$type": "GrowingHits", "BonusPerHit": 2, "MaxBonus": 8, "ResetSeconds": 4 } },
           {
             "Id": "trapwork",
             "Kind": "Castable",
@@ -128,7 +131,7 @@
               "Radius": 1.2,
               "ArmSeconds": 2,
               "MaxTraps": 3,
-              "Damage": 40,
+              "Damage": 25,
               "Conditions": [{ "Kind": "Stunned", "Seconds": 1.5, "Strength": 1 }]
             }
           },
@@ -141,7 +144,7 @@
               "$type": "SpendForArmour",
               "Radius": 10,
               "ArmourPerHoard": 1.5,
-              "MaxArmour": 60,
+              "MaxArmour": 40,
               "Seconds": 12,
               "Units": ["kobold_worker", "spearling", "ember_priest", "skitch"]
             }
@@ -203,7 +206,7 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "Housing": 4,
-      "Arrivals": { "Unit": "kobold_worker", "Seconds": 45 }
+      "Arrivals": { "Unit": "kobold_worker", "Seconds": 60 }
     },
     {
       "Id": "drill_cave",
@@ -275,12 +278,12 @@
       "DepthCells": 4,
       "IsHq": true,
       "Housing": 8,
-      "Arrivals": { "Unit": "kobold_worker", "Seconds": 40 }
+      "Arrivals": { "Unit": "kobold_worker", "Seconds": 50 }
     },
     {
       "Id": "volcano_nest",
       "Buildable": true,
-      "Cost": { "wood": 50, "ore": 25, "metal": 10, "crystal": 6 },
+      "Cost": { "wood": 50, "ore": 25, "metal": 15, "crystal": 6 },
       "ConstructionSeconds": 20,
       "MaxHp": 300,
       "SightRange": 12,
@@ -292,7 +295,7 @@
     {
       "Id": "tax_vault",
       "Buildable": true,
-      "Cost": { "wood": 50, "ore": 25, "metal": 10, "crystal": 6 },
+      "Cost": { "wood": 50, "ore": 25, "metal": 15, "crystal": 6 },
       "ConstructionSeconds": 20,
       "MaxHp": 300,
       "SightRange": 12,

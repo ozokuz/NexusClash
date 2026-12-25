@@ -88,6 +88,12 @@ public sealed record BotExpansionRecord
 
     /// <summary>What the Stockpile must hold before the Bot adds one, besides its cost.</summary>
     public GoodAmounts MinStockpile { get; init; } = [];
+
+    /// <summary>
+    /// True when the Bot adds it even while it saves for its Hero building or a second HQ: for a factory of a Good those
+    /// take and its fighters keep using up, or the saving might never end.
+    /// </summary>
+    public bool WhileSaving { get; init; }
 }
 
 /// <summary>A Raw resource that is scarce while the Stockpile holds less of it than <see cref="Below"/>.</summary>
