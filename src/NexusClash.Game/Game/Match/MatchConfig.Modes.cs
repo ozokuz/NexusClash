@@ -71,6 +71,9 @@ public sealed partial class MatchConfig
 
     private readonly Dictionary<(AbilityDefinition Ability, float Cooldown), AbilityDefinition> _slowed = [];
 
+    /// <summary>Whether each Match mode allows an ability in a slot, once asked: the HUD asks every frame.</summary>
+    private readonly Dictionary<(MatchModeDefinition Mode, AbilityDefinition Ability, AbilitySlot Slot), bool> _allowed = [];
+
     /// <summary>
     /// The ability <paramref name="hero"/> has in <paramref name="slot"/> in this match, as it is in its Match mode; null for none, and for one the mode leaves out.
     /// </summary>
@@ -83,7 +86,13 @@ public sealed partial class MatchConfig
         }
 
         ability = played.CombatOff ? ability.WithoutCombat ?? ability : ability;
-        if (!played.ToRecord().Allows(ability.ToRecord(), slot))
+        if (!_allowed.TryGetValue((played, ability, slot), out bool isAllowed))
+        {
+            isAllowed = played.ToRecord().Allows(ability.ToRecord(), slot);
+            _allowed.Add((played, ability, slot), isAllowed);
+        }
+
+        if (!isAllowed)
         {
             return null;
         }

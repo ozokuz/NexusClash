@@ -280,7 +280,7 @@ public sealed partial class BuildBarView : Node
 
     /// <summary>"Heroes come at 3:00" for a Hero building that nobody may build yet, or null.</summary>
     private static string? TooEarlyWarning(MatchController match, DefinitionId type) =>
-        match.Config.Buildings.Find(type) is { IsHeroHome: true } && match.Config.HeroRules is { } rules && match.LastView is { } view && rules.ToRecord().IsTooEarly(view.Tick)
+        match.Config.Buildings.Find(type) is { IsHeroHome: true } && match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Heroes is { } rules && match.LastView is { } view && rules.IsTooEarly(view.Tick)
             ? $"Heroes come at {TickerText.Span(rules.FromSeconds)}"
             : null;
 
