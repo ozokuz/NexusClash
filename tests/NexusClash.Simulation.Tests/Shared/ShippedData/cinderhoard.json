@@ -21,7 +21,10 @@
     "Hoard": { "WeightPerLevel": 40, "MaxLevel": 6, "DamagePerLevel": 0.05, "ProtectionPerLevel": 0.04 },
     "BotPlan": {
       "Opening": ["kobold_wood_station", "kobold_ore_station", "melting_pit", "kobold_crystal_station", "drill_cave", "ember_shrine"],
-      "Expansions": [{ "Building": "warren_hole", "MaxCount": 6, "MinStockpile": { "wood": 40 } }],
+      "Expansions": [
+        { "Building": "melting_pit", "MaxCount": 2, "MinStockpile": { "wood": 100, "ore": 100 }, "WhileSaving": true },
+        { "Building": "warren_hole", "MaxCount": 6, "MinStockpile": { "wood": 40 } }
+      ],
       "StockedFighterCosts": 2,
       "SpareHousing": 4,
       "CrewReleaseStock": 3,

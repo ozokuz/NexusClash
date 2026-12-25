@@ -76,6 +76,17 @@ public sealed class BotHoardTests
         }
     }
 
+    [Fact]
+    public void WhileItSavesForItsHeroItStillAddsTheFactoryOfTheMetalItLacks()
+    {
+        Stage stage = Staged(ShippedGoods.Of(wood: 200, ore: 200, crystal: 20), workers: 2, spearlings: 0);
+
+        stage.Run(1f);
+
+        Assert.Equal(2, stage.Match.Buildings.Count(building => building.Side == SideId.Cyan && building.Definition == ShippedCinderhoard.MeltingPit));
+        Assert.DoesNotContain(stage.Match.Buildings, building => stage.Match.Definitions.GetBuilding(building.Definition).HeroHome != null);
+    }
+
     /// <summary>A Stockpile of <paramref name="weight"/> that pays for any fighter.</summary>
     private static GoodAmounts Hoard(int weight) => ShippedGoods.Of(wood: weight - 60, metal: 10, crystal: 10);
 
