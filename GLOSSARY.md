@@ -74,6 +74,10 @@ _Avoid_: Gorrakai (when meaning one Orc), greenskin, brute
 The rules a match is played by: how it is won, and how **Goods** are stored and moved. The modes are Short Combat, Short Economy and Long Combined. The **Host** chooses one in **Match setup** from those that are offered.
 _Avoid_: Game mode, Format (that is how many **Sides** play)
 
+**Environment**:
+The world a match takes place in, such as the Forest World. It decides which **Raw resources** the **Map** has, how many **Elevation levels** it can have, and how it looks. The **Host** chooses one in **Match setup**.
+_Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
 _Avoid_: Mode, game mode (see **Match mode**)
@@ -109,14 +113,14 @@ The screen before every match, where the **Host** chooses the **Match settings**
 _Avoid_: Lobby, pre-game
 
 **Match settings**:
-The choices that shape a match before it starts: its **Match mode**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
+The choices that shape a match before it starts: its **Match mode**, its **Environment**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
 _Avoid_: Options, game settings (those are the player's own settings such as graphics and audio)
 
 **Map settings**:
 The **Match settings** that shape the generated **Map**: its shape and size, **Elevation levels**, **Obstacles** and **Clusters**.
 
 **Map preset**:
-A named set of **Map settings**. Some come with the game and can't be changed; the **Host** can save their own.
+A named set of **Map settings**. It works in every **Environment** and doesn't name one. Some come with the game and can't be changed; the **Host** can save their own.
 
 **Match preset**:
 A named set of the **Match settings** other than the **Map settings**, **Format**, **Seats** and **Map seed**. It names the **Map preset** to use with it. The **Host** can save their own.
@@ -154,7 +158,7 @@ Any item that can sit in a building's inventory and be carried by a **Unit**.
 _Avoid_: Item, resource (when meaning any good), material
 
 **Raw resource**:
-A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The match rules say which ones a map has.
+A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The **Environment** says which ones a **Map** has.
 _Avoid_: Natural resource, raw material
 
 **Wood**:
@@ -203,7 +207,7 @@ A group of **Deposits** of one **Raw resource** placed slightly apart from each 
 _Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
 
 **Starter Cluster**:
-A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them: **Wood** and **Ore**, but not **Crystal**.
+A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them. In the Forest World those are **Wood** and **Ore**, but not **Crystal**.
 _Avoid_: Home Cluster
 
 ## Units

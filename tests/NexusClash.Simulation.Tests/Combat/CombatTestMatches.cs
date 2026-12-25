@@ -28,7 +28,8 @@ internal static class CombatTestMatches
             shipped.Buildings,
             [],
             shipped.Factions,
-            shipped.Modes);
+            shipped.Modes,
+            shipped.Environments);
         return new Match(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map, FogOfWar = fogOfWar }, definitions, TestMaps.Pathfinder(map.Terrain));
     }
 

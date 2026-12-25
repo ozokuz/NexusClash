@@ -1,5 +1,7 @@
+using System;
 using Godot;
 using NexusClash.App;
+using NexusClash.World.Environments;
 
 namespace NexusClash.World;
 
@@ -14,24 +16,14 @@ public sealed class ArenaEnvironmentResult
 }
 
 /// <summary>
-/// Builds the shared lighting, environment, and post-processing rig matched to
-/// Unity's NavScene + SampleSceneProfile 1.asset + PC_RPAsset / PC_Renderer:
-/// - WorldEnvironment with ProceduralSkyMaterial ambient (Unity default skybox),
-///   SSAO, Glow (Bloom), and Filmic tonemapping (matching URP Neutral).
-/// - One DirectionalLight3D with 4-cascade soft shadows over 160 m and matching direction.
-/// - Full-screen Vignette post overlay on CanvasLayer 0 (above 3D world, below HUD).
+/// Builds the lighting and post-processing rig of an arena or the title diorama in the look of an Environment:
+/// its atmosphere, one shadow-casting sun with 4-cascade soft shadows, and a full-screen vignette on
+/// CanvasLayer 0 (above the 3D world, below the HUD).
 /// </summary>
-/// <summary>Creates the shared sky environment, shadow-casting directional light, and vignette post-process overlay.</summary>
 public static class ArenaEnvironmentBuilder
 {
     public const string VignetteShaderPath = "res://Game/World/vignette_overlay.gdshader";
     public const int VignetteCanvasLayer = 0;
-
-    // Matches Unity NavScene's 50° elevation and 10 o'clock screen-space shadow direction
-    // (accounting for Godot's right-handed -Z light forward vs Unity's left-handed +Z).
-    public static readonly Vector3 SunRotationDegrees = new(-50f, -60f, 0f);
-    public static readonly Color SunColor = new(1.0f, 0.965f, 0.915f, 1.0f); // ~5000K warm-neutral sunlight
-    public const float SunEnergy = 1.45f;
 
     // Unity PC_RPAsset shadow config
     public const float ShadowMaxDistance = 160f;
@@ -43,9 +35,11 @@ public static class ArenaEnvironmentBuilder
     public const float VignetteIntensity = 0.25f;
     public const float VignetteSmoothness = 0.40f;
 
-    public static ArenaEnvironmentResult Build(Node parent)
+    public static ArenaEnvironmentResult Build(Node parent, EnvironmentLook look)
     {
-        Godot.Environment env = CreateEnvironment();
+        ArgumentNullException.ThrowIfNull(look);
+        // A copy, as the graphics quality changes it (ApplyQuality).
+        var env = (Godot.Environment)(look.Atmosphere ?? throw new ArgumentException("The look has no Atmosphere.", nameof(look))).Duplicate();
         WorldEnvironment worldEnv = new()
         {
             Name = "WorldEnvironment",
@@ -53,7 +47,7 @@ public static class ArenaEnvironmentBuilder
         };
         parent.AddChild(worldEnv);
 
-        DirectionalLight3D sun = CreateDirectionalLight();
+        DirectionalLight3D sun = CreateDirectionalLight(look);
         parent.AddChild(sun);
 
         EnvironmentQualityBinder qualityBinder = new() { Name = "EnvironmentQualityBinder" };
@@ -158,59 +152,14 @@ public static class ArenaEnvironmentBuilder
         }
     }
 
-    public static Godot.Environment CreateEnvironment()
-    {
-        ProceduralSkyMaterial skyMat = new()
-        {
-            // Matched to Unity's default Procedural Skybox hemisphere ambient
-            SkyTopColor = new Color(0.385f, 0.454f, 0.550f, 1.0f),
-            SkyHorizonColor = new Color(0.646f, 0.656f, 0.670f, 1.0f),
-            GroundBottomColor = new Color(0.200f, 0.169f, 0.133f, 1.0f),
-            GroundHorizonColor = new Color(0.646f, 0.656f, 0.670f, 1.0f),
-            SkyEnergyMultiplier = 1.0f
-        };
-
-        Sky sky = new() { SkyMaterial = skyMat };
-
-        return new Godot.Environment
-        {
-            BackgroundMode = Godot.Environment.BGMode.Color,
-            BackgroundColor = ArenaBuilder.BackgroundColor,
-            Sky = sky,
-            AmbientLightSource = Godot.Environment.AmbientSource.Sky,
-            AmbientLightSkyContribution = 1.0f,
-            AmbientLightEnergy = 0.85f,
-
-            // Tonemapping matched to Unity URP Neutral (mode = 1)
-            TonemapMode = Godot.Environment.ToneMapper.Filmic,
-            TonemapExposure = 1.0f,
-            TonemapWhite = 1.0f,
-
-            // SSAO matched to Unity PC_Renderer ScreenSpaceAmbientOcclusion
-            SsaoEnabled = true,
-            SsaoRadius = 0.5f,
-            SsaoIntensity = 1.2f,
-            SsaoPower = 1.5f,
-            SsaoLightAffect = 0.25f,
-
-            // Glow standing in for Unity URP Bloom (threshold 1.0, intensity 1.0)
-            GlowEnabled = true,
-            GlowHdrThreshold = 1.0f,
-            GlowIntensity = 0.5f,
-            GlowStrength = 0.8f,
-            GlowBloom = 0.12f,
-            GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Additive
-        };
-    }
-
-    public static DirectionalLight3D CreateDirectionalLight()
+    public static DirectionalLight3D CreateDirectionalLight(EnvironmentLook look)
     {
         return new DirectionalLight3D
         {
             Name = "DirectionalLight",
-            LightColor = SunColor,
-            LightEnergy = SunEnergy,
-            RotationDegrees = SunRotationDegrees,
+            LightColor = look.SunColor,
+            LightEnergy = look.SunEnergy,
+            RotationDegrees = look.SunRotationDegrees,
             ShadowEnabled = true,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits,
             DirectionalShadowMaxDistance = ShadowMaxDistance,

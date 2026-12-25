@@ -20,6 +20,9 @@ public sealed record RawResourceRules
     /// </summary>
     public bool FormsStarterClusters { get; init; }
 
+    /// <summary>How many Clusters Map settings made for another Environment get of it (<see cref="EnvironmentRecord.Fit"/>).</summary>
+    public int DefaultClusters { get; init; }
+
     /// <summary>True when its Clusters go on High ground first while <see cref="MapSettings.PreferHighGround"/> is on.</summary>
     public bool PrefersHighGround { get; init; }
 }

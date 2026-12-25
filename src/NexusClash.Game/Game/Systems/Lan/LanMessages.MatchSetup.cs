@@ -12,7 +12,7 @@ public static partial class LanMessages
 {
     /// <summary>
     /// Host → Guest: the Host's current Match settings, sent on join and after every change. They
-    /// carry the Match mode, each Seat's Faction, Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
+    /// carry the Match mode, the Environment, each Seat's Faction, Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
     /// and generates the same Map (ADR 0008).
     /// </summary>
     public const string MatchSettingsUpdate = "NexusClash.MatchSettings";
@@ -81,6 +81,7 @@ public static partial class LanMessages
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(settings);
         writer.Write(settings.Mode);
+        writer.Write(settings.Environment);
         writer.Write((byte)settings.Format);
         SeatOccupant[] seats = settings.Seats.ToArray();
         writer.Write((byte)seats.Length);
@@ -146,14 +147,16 @@ public static partial class LanMessages
 
     /// <summary>
     /// Reads settings written by <see cref="WriteMatchSettings"/>; throws on an unknown level. Without
-    /// <paramref name="hasMode"/> they are from a build before Match modes, and in Short Combat.
+    /// <paramref name="hasMode"/> they are from a build before Match modes, and in Short Combat; without
+    /// <paramref name="hasEnvironment"/> from one before Environments, and in the Forest World.
     /// </summary>
-    public static MatchSettings ReadMatchSettings(PacketReader reader, bool hasMode = true)
+    public static MatchSettings ReadMatchSettings(PacketReader reader, bool hasMode = true, bool hasEnvironment = true)
     {
         ArgumentNullException.ThrowIfNull(reader);
         // Read in wire order before constructing: the Map comes last on the wire but is a constructor
         // argument, and supplying it keeps decoding free of the match rules.
         DefinitionId mode = hasMode ? reader.ReadDefinitionId() : MatchSettings.ShortCombat;
+        DefinitionId environment = hasEnvironment ? reader.ReadDefinitionId() : MatchSettings.ForestWorld;
         MatchFormat format = ReadLevel<MatchFormat>(reader);
         int seatCount = reader.ReadByte();
         if (seatCount != MatchFormats.SideCount(format))
@@ -189,6 +192,7 @@ public static partial class LanMessages
         return new MatchSettings(startingResources, depositYield, map)
         {
             Mode = mode,
+            Environment = environment,
             Format = format,
             Seats = MatchSeats.Of(seats),
             Factions = [.. factions],
