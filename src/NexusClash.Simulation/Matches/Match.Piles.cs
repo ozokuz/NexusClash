@@ -21,6 +21,14 @@ public sealed partial class Match
     /// <summary>Everything lying on the ground, in entity-id order.</summary>
     public IReadOnlyList<GroundPile> Piles => _piles;
 
+    /// <summary>Puts a Pile of <paramref name="good"/> on the ground at <paramref name="position"/> (staging and tests).</summary>
+    public EntityId AddPile(DefinitionId good, Vector3 position, int amount, float seconds)
+    {
+        GroundPile pile = new(AllocateId(), Definitions.GetGood(good).Id, position with { Y = GroundHeightAt(position) }, SimMath.Max(1, amount), seconds);
+        _piles.Add(pile);
+        return pile.Id;
+    }
+
     public bool TryGetPile(EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out GroundPile? pile)
     {
         pile = _piles.Find(candidate => candidate.Id == id);

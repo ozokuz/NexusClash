@@ -172,6 +172,8 @@ public sealed partial class Match
         job.Station = EntityId.None;
         job.StationAfterUnload = EntityId.None;
         job.Deposit = EntityId.None;
+        job.Pile = EntityId.None;
+        job.PileGround = Vector3.Zero;
         job.IsOneTimeDelivery = false;
         job.Phase = GatheringPhase.Idle;
         job.GatherUnitTimer = 0f;
@@ -223,7 +225,13 @@ public sealed partial class Match
             return WorkerOrderRejection.EnemyStation;
         }
 
-        if (!TryGetStationGood(building, out stationGood))
+        bool isStation = TryGetStationGood(building, out stationGood);
+        if (requireCargo && Definitions.GetBuilding(building.Definition).DeliveryGood is DefinitionId delivered
+            && (!isStation || worker.Gathering.CargoType == delivered))
+        {
+            stationGood = delivered;
+        }
+        else if (!isStation)
         {
             return WorkerOrderRejection.NotAStation;
         }
@@ -270,8 +278,7 @@ public sealed partial class Match
         float closest = float.PositiveInfinity;
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.Side != worker.Side || !candidate.IsOperational
-                || !TryGetStationGood(candidate, out DefinitionId good) || good != cargoType)
+            if (candidate.Side != worker.Side || !candidate.IsOperational || !TakesDeliveryOf(candidate, cargoType))
             {
                 continue;
             }

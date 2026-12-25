@@ -18,6 +18,8 @@ public sealed partial class Match
         const float dt = TickRate.TickSeconds;
         switch (unit.Gathering?.Phase)
         {
+            case GatheringPhase.MovingToDeposit when !unit.Gathering.Pile.IsNone: TickMovingToPile(unit); break;
+            case GatheringPhase.Gathering when !unit.Gathering.Pile.IsNone: TickGatheringPile(unit, dt); break;
             case GatheringPhase.MovingToDeposit: TickMovingToDeposit(unit); break;
             case GatheringPhase.Gathering: TickGathering(unit, dt); break;
             case GatheringPhase.MovingToStation: TickMovingToStation(unit); break;
@@ -163,7 +165,7 @@ public sealed partial class Match
             {
                 worker.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.WorkerStopDistance);
             }
-            else if (job.IsOneTimeDelivery || !job.StationAfterUnload.IsNone)
+            else if (job.IsOneTimeDelivery || !job.StationAfterUnload.IsNone || !job.Pile.IsNone)
             {
                 HandleStationLost(worker);
             }
@@ -199,9 +201,9 @@ public sealed partial class Match
             return;
         }
 
-        if (job.CargoAmount > 0 && TryGetStationGood(station, out DefinitionId stationGood) && job.CargoType == stationGood)
+        if (job.HasCargo && job.CargoType is DefinitionId cargo && TakesDeliveryOf(station, cargo))
         {
-            Goods.Deposit(worker.Side, new GoodsContext(station.Id, station.Position), stationGood, job.CargoAmount);
+            Goods.Deposit(worker.Side, new GoodsContext(station.Id, station.Position), cargo, job.CargoAmount);
             job.CargoAmount = 0;
         }
 
@@ -210,6 +212,12 @@ public sealed partial class Match
         {
             ClearWork(worker);
             worker.Mover.Stop(this);
+            return;
+        }
+
+        if (!job.Pile.IsNone)
+        {
+            ReturnToPile(worker);
             return;
         }
 
@@ -331,6 +339,12 @@ public sealed partial class Match
 
     private void HandleStationLost(UnitState worker)
     {
+        if (worker.Gathering is { Pile.IsNone: false })
+        {
+            BringPileCargoHome(worker);
+            return;
+        }
+
         ClearWork(worker);
         worker.Mover.Stop(this);
     }

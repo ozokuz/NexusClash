@@ -25,6 +25,7 @@ public static class OrderRejections
         WorkerOrderRejection.InvalidConstructionSite => OrderRejection.InvalidConstructionSite,
         WorkerOrderRejection.AlreadyComplete => OrderRejection.AlreadyComplete,
         WorkerOrderRejection.ConstructionSiteUnreachable => OrderRejection.ConstructionSiteUnreachable,
+        WorkerOrderRejection.PileUnreachable => OrderRejection.TargetUnreachable,
         _ => OrderRejection.InvalidOrder,
     };
 

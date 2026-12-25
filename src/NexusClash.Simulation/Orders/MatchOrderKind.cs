@@ -41,6 +41,9 @@ public enum MatchOrderKind : byte
 
     /// <summary>A Hero building brings its Side's dead Hero back at once, for what that costs now.</summary>
     ReviveHero = 26,
+
+    /// <summary>Workers carry a Pile off to the buildings of their Side that take its Good.</summary>
+    GatherPile = 27,
 }
 
 /// <summary>

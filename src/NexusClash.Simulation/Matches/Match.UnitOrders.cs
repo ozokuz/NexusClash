@@ -218,6 +218,10 @@ public sealed partial class Match
             UnitOrderKind.Move or UnitOrderKind.AttackMove => QueueRejection.None,
             UnitOrderKind.Attack => job.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when job.Gathering == null => QueueRejection.CannotGather,
+            UnitOrderKind.GatherPile when job.Gathering == null => QueueRejection.CannotGather,
+            UnitOrderKind.GatherPile when TryGetPile(order.Target, out GroundPile? pile) && !job.Gathering!.Gathers(pile.Good) => QueueRejection.CannotGatherGood,
+            UnitOrderKind.GatherPile => QueueRejection.None,
+            UnitOrderKind.DeliverCargo when TakesPiles(order.Target) => QueueRejection.None,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when !TryGetStationGood(order.Target, out _) => QueueRejection.NotAStation,
             UnitOrderKind.AssignWorker when job.Gathering != null && TryGetStationGood(order.Target, out DefinitionId good)
                 && !job.Gathering.Gathers(good) => QueueRejection.CannotGatherGood,
@@ -306,6 +310,8 @@ public sealed partial class Match
                 return Build(id, order.Target) == WorkerOrderRejection.None;
             case UnitOrderKind.DeliverCargo:
                 return DeliverCargo(id, order.Target) == WorkerOrderRejection.None;
+            case UnitOrderKind.GatherPile:
+                return GatherPile(id, order.Target) == WorkerOrderRejection.None;
             case UnitOrderKind.Attack:
                 return Attack(id, order.Target) == CombatOrderRejection.None;
             case UnitOrderKind.Rearm:
