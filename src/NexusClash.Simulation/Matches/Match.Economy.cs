@@ -155,7 +155,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Settles the economy for this tick, after its Orders and its production. In order: contracts that are due are settled; every Side sells what its Stockpile
+    /// Settles the economy for this tick, after its Orders and its production. In order: contracts that are due are settled; the Trader takes a bill; every Side sells what its Stockpile
     /// has no room for; the automatic lines trade; at a settlement every Side pays its Upkeep; the Shelves drift and the prices are remembered. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
@@ -166,6 +166,7 @@ public sealed partial class Match
         }
 
         TickContracts();
+        TickTraders();
         foreach (SideBooks books in _books)
         {
             SellWhatDoesNotFit(books, market);
@@ -219,7 +220,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order, then their lines, the ticker, the past prices and the contracts. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines, the ticker, the past prices, the contracts, and the landings, the Trader and who races to it. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -233,5 +234,6 @@ public sealed partial class Match
         _ticker?.Walk(walker);
         _priceHistory?.Walk(walker);
         WalkContracts(walker);
+        WalkTraders(walker);
     }
 }

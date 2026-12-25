@@ -132,6 +132,9 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> signs <paramref name="contract"/> on the board.</summary>
     public static MatchOrder SignContract(SideId side, EntityId contract) => ForBuilding(MatchOrderKind.SignContract, side, contract);
 
+    /// <summary><paramref name="units"/> go to <paramref name="place"/>, such as an announced Trader, and wait their turn.</summary>
+    public static MatchOrder JoinRace(SideId side, IReadOnlyList<EntityId> units, EntityId place) => ForUnits(MatchOrderKind.JoinRace, side, units, place);
+
     /// <summary><paramref name="side"/> hands over what its contract asks for.</summary>
     public static MatchOrder DeliverContract(SideId side) => new(MatchOrderKind.DeliverContract, side, Array.Empty<EntityId>());
 

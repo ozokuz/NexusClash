@@ -26,6 +26,7 @@ public enum TickerEntryKind : byte
     ContractSigned = 20,
     ContractKept = 21,
     ContractFailed = 22,
+    TraderAnnounced = 23,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -67,6 +68,14 @@ public abstract record ContractNews(long Tick, SideId? Side, DefinitionId Good, 
         TickerEntryKind.ContractFailed => new ContractFailed(tick, side, good, amount),
         _ => null,
     };
+}
+
+/// <summary>A Trader is on its way that <paramref name="Wants"/> <paramref name="Amount"/> of <paramref name="Good"/>, or brings them. It is nobody's doing.</summary>
+public sealed record TraderAnnounced(long Tick, DefinitionId Good, int Amount, bool Wants) : TickerEntry(Tick, null)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.TraderAnnounced;
 }
 
 /// <summary>The newest <see cref="EconomyRecord.TickerLength"/> pieces of news of a match, with every name.</summary>
@@ -131,6 +140,15 @@ public sealed class MarketTicker
                 walker.Walk(ref asked);
                 walker.Walk(ref pieces);
                 return entry ?? ContractNews.Of((TickerEntryKind)kind, tick, who, new DefinitionId(asked), pieces)!;
+            case TickerEntryKind.TraderAnnounced:
+                var trader = entry as TraderAnnounced;
+                string dealt = trader?.Good.Value ?? string.Empty;
+                int load = trader?.Amount ?? 0;
+                bool wants = trader?.Wants ?? false;
+                walker.Walk(ref dealt);
+                walker.Walk(ref load);
+                walker.Walk(ref wants);
+                return entry ?? new TraderAnnounced(tick, new DefinitionId(dealt), load, wants);
             case TickerEntryKind.GoodTraded:
                 var trade = entry as GoodTraded;
                 string good = trade?.Good.Value ?? string.Empty;

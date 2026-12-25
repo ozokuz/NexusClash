@@ -28,6 +28,31 @@ internal static class TestDeals
         PenaltyPerMille = 500,
     };
 
+    /// <summary>Two bills fill a Trader's hold at most a few times over; it comes after 12 s and stays for 20.</summary>
+    public static TradersRecord Traders { get; } = new()
+    {
+        Times = new EventTimesRecord { FirstAtSeconds = 12, EverySeconds = 40, NoticeSeconds = 10, StaySeconds = 20 },
+        Landings = new EventGroundsRecord { Count = 3, Cells = 4, ClearCells = 1, UnfairPerMille = 250, LeastSpacing = 10 },
+        QueueReach = 3f,
+        GoodsPerBill = 5,
+        BillSeconds = 1f,
+        WantsPerMille = 1000,
+        LeastWorth = 100,
+        MostWorth = 120,
+        LeastPaidPerMille = 1500,
+        MostPaidPerMille = 1800,
+        LeastAskedPerMille = 500,
+        MostAskedPerMille = 700,
+    };
+
+    /// <summary>The same with Traders instead of contracts, and nothing else that moves Credits for a long time.</summary>
+    public static MatchDefinitions WithTraders(System.Func<TradersRecord, TradersRecord>? edit = null) => Definitions(economy => economy with
+    {
+        Contracts = null,
+        SettlementSeconds = 1000,
+        Traders = (edit ?? (same => same))(Traders),
+    });
+
     public static MatchDefinitions Definitions(System.Func<EconomyRecord, EconomyRecord>? edit = null)
     {
         MatchDefinitions from = TestLand.Definitions();
@@ -47,6 +72,11 @@ internal static class TestDeals
         match.AddDeposit(ShippedGoods.Wood, new Vector3(18f, 0f, 18f), 100);
         match.AddDeposit(ShippedGoods.Ore, new Vector3(-18f, 0f, 18f), 100);
         match.AddDeposit(ShippedGoods.Crystal, new Vector3(18f, 0f, -18f), 100);
+        if (match.Mode.Economy!.Traders != null)
+        {
+            match.AddLanding(default);
+        }
+
         return match;
     }
 

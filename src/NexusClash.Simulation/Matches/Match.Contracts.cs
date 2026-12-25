@@ -102,7 +102,9 @@ public sealed partial class Match
             return;
         }
 
+        // What a Trader brought was there for everybody.
         DefinitionId[] goods = GoodsForDeals();
+        goods = _broughtGood is DefinitionId brought && !goods.Contains(brought) ? [.. goods, brought] : goods;
         for (; open < rules.Offers && goods.Length > 0; open++)
         {
             _contracts.Add(DrawContract(rules, goods));

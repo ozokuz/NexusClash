@@ -263,4 +263,7 @@ public enum OrderRejection : byte
 
     /// <summary>The Side has signed no contract.</summary>
     NoContract = 222,
+
+    /// <summary>The Unit is no Worker, and only those can be sent to a Trader.</summary>
+    CannotRace = 223,
 }

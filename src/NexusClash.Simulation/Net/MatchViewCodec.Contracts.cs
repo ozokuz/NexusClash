@@ -4,7 +4,7 @@ using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Net;
 
-/// <summary>The contract board on the wire.</summary>
+/// <summary>The contract board and the Traders on the wire.</summary>
 public static partial class MatchViewCodec
 {
     private static void WriteContracts(PacketWriter writer, ValueList<Contract> contracts)
@@ -39,4 +39,50 @@ public static partial class MatchViewCodec
 
         return [.. contracts];
     }
+
+    private static void WriteTraders(PacketWriter writer, MarketView market)
+    {
+        writer.WriteCount(market.Landings.Count);
+        foreach (Landing landing in market.Landings)
+        {
+            writer.Write(landing.Position);
+            writer.Write(landing.Footprint);
+        }
+
+        writer.Write(market.Trader != null);
+        if (market.Trader is TraderVisit trader)
+        {
+            writer.Write(trader.Id);
+            writer.Write(trader.Landing);
+            writer.Write(trader.Wants);
+            writer.Write(trader.Good);
+            writer.Write(trader.Left);
+            writer.Write(trader.Each.Hundredths);
+            writer.Write(trader.LandsAt);
+            writer.Write(trader.LeavesAt);
+        }
+    }
+
+    private static ValueList<Landing> ReadLandings(PacketReader reader)
+    {
+        var landings = new Landing[reader.ReadCount()];
+        for (int i = 0; i < landings.Length; i++)
+        {
+            landings[i] = new Landing(reader.ReadVector3(), reader.ReadVector2());
+        }
+
+        return [.. landings];
+    }
+
+    private static TraderVisit? ReadTrader(PacketReader reader) => reader.ReadBool()
+        ? new TraderVisit(
+            reader.ReadEntityId(),
+            reader.ReadInt32(),
+            reader.ReadBool(),
+            reader.ReadDefinitionId(),
+            reader.ReadInt32(),
+            new Credits(reader.ReadInt64()),
+            reader.ReadInt64(),
+            reader.ReadInt64())
+        : null;
 }

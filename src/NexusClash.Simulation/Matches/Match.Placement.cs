@@ -200,8 +200,8 @@ public sealed partial class Match
 
     private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, System.Func<EntityId, bool> counts)
     {
-        // Everyone knows where the Exchange stands.
-        if (_exchange?.Overlaps(center, halfX, halfZ) == true)
+        // Everyone knows where the Exchange and the landings are.
+        if (_exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ)))
         {
             return true;
         }

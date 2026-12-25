@@ -455,6 +455,11 @@ public static partial class Observer
             return atStake;
         }
 
+        if (match.RaceOf(unit.Id) is Events.RaceEntry race)
+        {
+            return new UnitActivity(race.HasArrived ? UnitActivityKind.WaitingInLine : UnitActivityKind.Racing);
+        }
+
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
         {
             DefinitionId? pileGood = match.TryGetPile(gathering.Pile, out GroundPile? pile) ? pile.Good : null;

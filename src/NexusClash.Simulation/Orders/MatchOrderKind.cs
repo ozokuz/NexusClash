@@ -98,6 +98,9 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side hands over all the Goods its contract asks for.</summary>
     DeliverContract = 61,
+
+    /// <summary>Units walk to a place where there is something to be had and wait their turn there, first come first served.</summary>
+    JoinRace = 62,
 }
 
 /// <summary>

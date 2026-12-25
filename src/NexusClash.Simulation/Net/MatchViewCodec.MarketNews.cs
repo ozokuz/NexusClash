@@ -52,6 +52,11 @@ public static partial class MatchViewCodec
                     writer.Write(trade.Amount);
                     writer.Write(trade.IsPurchase);
                     break;
+                case TraderAnnounced trader:
+                    writer.Write(trader.Good);
+                    writer.Write(trader.Amount);
+                    writer.Write(trader.Wants);
+                    break;
                 case ContractNews contract:
                     writer.Write(contract.Good);
                     writer.Write(contract.Amount);
@@ -73,6 +78,7 @@ public static partial class MatchViewCodec
             entries[i] = kind switch
             {
                 TickerEntryKind.GoodTraded => new GoodTraded(tick, side, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
+                TickerEntryKind.TraderAnnounced => new TraderAnnounced(tick, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
                 TickerEntryKind.ContractSigned or TickerEntryKind.ContractKept or TickerEntryKind.ContractFailed =>
                     ContractNews.Of(kind, tick, side, reader.ReadDefinitionId(), reader.ReadInt32())!,
                 _ => throw new InvalidDataException($"Unknown ticker entry {kind}."),
