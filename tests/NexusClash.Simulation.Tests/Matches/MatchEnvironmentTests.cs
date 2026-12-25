@@ -51,6 +51,22 @@ public sealed class MatchEnvironmentTests
     }
 
     [Fact]
+    public void AMatchModeMayHaveRawResourcesOfItsOwnInAnEnvironment()
+    {
+        DefinitionId colony = new("test_colony");
+        RawResourceRules wood = new() { Good = ShippedGoods.Wood, Deposits = new DepositCountRange(1, 1), ClusterRadius = 1f };
+        RawResourceRules slowOre = wood with { Good = ShippedGoods.Ore, GatherSpeed = 0.5f };
+        EnvironmentRecord world = _other with { RawResources = [wood], Modes = [new EnvironmentModeRecord { Mode = colony, RawResources = [slowOre] }] };
+        MatchDefinitions both = TestMatches.Definitions().With(modes: [TestMatches.ShortCombat, TestMatches.ShortCombat with { Id = colony }], environments: [world]);
+
+        Match Played(DefinitionId? mode) => new(new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = mode, MapSize = new(32f, 32f) }, both, TestMaps.FlatPathfinder(32, 32));
+
+        Assert.Equal([wood], Played(null).Environment.RawResources);
+        Assert.Equal([slowOre], Played(colony).Environment.RawResources);
+        Assert.Throws<ArgumentException>(() => TestMatches.Definitions().With(environments: [world]));
+    }
+
+    [Fact]
     public void NobodyGathersFromADepositThatIsOnlyAPlaceToBuildOn()
     {
         Match match = WithWoodWorker(0f, out EntityId worker, out EntityId station);

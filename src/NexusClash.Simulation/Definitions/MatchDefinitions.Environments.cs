@@ -41,6 +41,15 @@ public sealed partial class MatchDefinitions
             {
                 throw new ArgumentException($"Environment \"{environment.Id}\" allows {environment.MaxElevationLevels} Elevation levels; a Map has 0 to {MapSettings.MaxElevationLevels}.");
             }
+
+            HashSet<DefinitionId> modes = [];
+            foreach (EnvironmentModeRecord own in environment.Modes)
+            {
+                if (!_modesById.ContainsKey(own.Mode) || !modes.Add(own.Mode))
+                {
+                    throw new ArgumentException($"Environment \"{environment.Id}\" has Raw resources for a Match mode \"{own.Mode}\", which doesn't exist or already has some.");
+                }
+            }
         }
     }
 }

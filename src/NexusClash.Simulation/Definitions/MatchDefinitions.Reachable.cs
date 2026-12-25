@@ -13,7 +13,8 @@ public sealed partial class MatchDefinitions
     /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
     /// they open with, place, make, bring, Retrain into, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
-    /// Map's Deposits hold, whoever uses them. A recipe for a Deposit of any other Good goes, with what only it uses. So does every Match mode and Environment. What a Bot plan names besides is
+    /// Map's Deposits hold, whoever uses them, and what the <paramref name="mode"/> adds: its buildings, which every one of those Factions
+    /// can then place, but a Resource Station only for the <paramref name="mapGoods"/>. A recipe for a Deposit of any other Good goes, with what only it uses. So does every Match mode and Environment. What a Bot plan names besides is
     /// dropped from the plan, and a Raw resource only a Worker's gathering names is dropped from its gathering.
     /// Of the recipes only those of <paramref name="mode"/> stay (the default mode when null), and a factory that has recipes but none in that
     /// mode and on that Map can't be placed. A Unit that nobody can have is dropped from the crews that would take it.
@@ -22,7 +23,8 @@ public sealed partial class MatchDefinitions
     {
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
-        Reach reach = new(this, ModeOrDefault(mode), [.. mapGoods]);
+        MatchModeRecord chosen = ModeOrDefault(mode);
+        Reach reach = new(this, chosen, [.. mapGoods]);
         foreach (DefinitionId good in reach.MapGoods)
         {
             RequireGood(good, "the Map");
@@ -35,6 +37,15 @@ public sealed partial class MatchDefinitions
             reach.AddFaction(HasFaction(id) ? GetFaction(id) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(factions)));
         }
 
+        chosen = chosen with
+        {
+            Buildings = [.. chosen.Buildings.Where(id => reach.HasWork(id) && (GetBuilding(id).StationGood is not DefinitionId good || reach.MapGoods.Contains(good)))],
+        };
+        foreach (DefinitionId building in chosen.Buildings)
+        {
+            reach.AddBuilding(building);
+        }
+
         return new MatchDefinitions(
             Rules,
             BotTuning,
@@ -42,10 +53,13 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.IsPlayed(recipe))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.TrimFaction)],
-            Modes,
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.TrimFaction).Select(faction => faction with { Buildings = [.. faction.Buildings.Union(chosen.Buildings)] })],
+            [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }
+
+    /// <summary>A <paramref name="mode"/> the match isn't played in, without the content only it uses.</summary>
+    private static MatchModeRecord WithoutContent(MatchModeRecord mode) => mode with { Buildings = [] };
 
     /// <summary>
     /// The ids found so far. A Unit or building found adds every id its record names, so that the narrowed
@@ -131,7 +145,7 @@ public sealed partial class MatchDefinitions
         }
 
         /// <summary>False for a factory whose every recipe belongs to other modes or needs a Deposit the Map hasn't.</summary>
-        private bool HasWork(DefinitionId building) => all.RecipesOf(building) is not { Count: > 0 } recipes || recipes.Any(IsPlayed);
+        public bool HasWork(DefinitionId building) => all.RecipesOf(building) is not { Count: > 0 } recipes || recipes.Any(IsPlayed);
 
         private void AddUnit(DefinitionId id)
         {
@@ -163,7 +177,7 @@ public sealed partial class MatchDefinitions
             }
         }
 
-        private void AddBuilding(DefinitionId id)
+        public void AddBuilding(DefinitionId id)
         {
             if (!Buildings.Add(id))
             {

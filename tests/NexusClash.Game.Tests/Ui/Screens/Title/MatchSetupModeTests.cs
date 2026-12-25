@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Kit;
@@ -75,6 +76,30 @@ public sealed class MatchSetupModeTests
         setup.Open(MatchSettings.Default with { Mode = _longCombined });
 
         AssertThat(setup.Settings.Mode).IsEqual(MatchSettings.ShortCombat);
+    }
+
+    [TestCase]
+    public void TheMapControlsAndThePreviewFollowThePickedModeAndGoBackToThePreset()
+    {
+        using OfferedModes all = new();
+        DefinitionId clay = new("clay");
+        MatchSetupPanel setup = OpenMatchSetup();
+        MapSettings usual = setup.Settings.Map;
+
+        setup.ModeRow.Pick(2);
+        setup.Preview.WaitForMap();
+
+        AssertThat(setup.Preview.Map!.Clusters.Count(cluster => cluster.Good == clay)).IsEqual(setup.Settings.Map.ClustersOf(clay));
+        AssertThat(setup.MapControls.ClustersRow(clay).IsVisibleInTree()).IsTrue();
+
+        setup.EnvironmentRow.Pick(1);
+        setup.Preview.WaitForMap();
+        AssertThat(setup.Preview.Map!.Clusters.Any(cluster => cluster.Good == clay)).IsFalse();
+        AssertThat(setup.Preview.Map.Clusters.Select(cluster => cluster.Good)).Contains(new DefinitionId("salt"));
+
+        setup.EnvironmentRow.Pick(0);
+        setup.ModeRow.Pick(0);
+        AssertThat(setup.Settings.Map).IsEqual(usual);
     }
 
     [TestCase]
