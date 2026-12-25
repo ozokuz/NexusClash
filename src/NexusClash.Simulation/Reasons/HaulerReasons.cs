@@ -1,0 +1,129 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Reasons;
+
+/// <summary>Why the haulers of a Depot leave the Good where it is. Both ends are in its circle.</summary>
+internal static class HaulerReasons
+{
+    public static IReadOnlyList<ReasonRule> Rules { get; } =
+    [
+        new(QuestionKind.NotCarried, DepotFull),
+        new(QuestionKind.NotCarried, NoHaulersWanted),
+        new(QuestionKind.NotCarried, NoHaulers),
+        new(QuestionKind.NotCarried, NoWayThere),
+        new(QuestionKind.NotCarried, HaulersBusy),
+        new(QuestionKind.NotCarried, WaitsForLoad),
+        new(QuestionKind.NotCarried, HaulerComes),
+    ];
+
+    private static Answer? DepotFull(ReasonSearch search, Question question) =>
+        search.Stores.At(question.At)?.Depot is GoodsStore store && store.RoomFor(0) <= 0
+            ? new Answer(new ReasonStep(ReasonKind.DepotFull, question.At) { Amount = store.TotalHeld(), OutOf = store.Room })
+            : null;
+
+    private static Answer? NoHaulersWanted(ReasonSearch search, Question question)
+    {
+        BuildingStores depot = DepotOf(search, question);
+        return depot.Haulers > 0 ? null : new Answer(new ReasonStep(ReasonKind.NoHaulersWanted, depot.Building)) { Helps = [OneMore(search, depot)] };
+    }
+
+    private static Answer? NoHaulers(ReasonSearch search, Question question)
+    {
+        BuildingStores depot = DepotOf(search, question);
+        if (search.Stores.HasHaulers(depot.Building))
+        {
+            return null;
+        }
+
+        // Whoever stands idle in the circle is taken by itself, so only one from outside helps.
+        float reach = search.Match.Mode.Stores!.DepotReach;
+        EntityId worker = search.NearestIdle(depot.Position, unit => ReasonSearch.IsWorker(unit) && !search.Match.IsHauler(unit.Id) && UnitMover.FlatDistance(unit.Position, depot.Position) > reach);
+        return new Answer(new ReasonStep(ReasonKind.NoHaulers, depot.Building) { Amount = depot.Haulers })
+        {
+            Helps = [worker.IsNone || SpotBeside(search, depot, worker) is not System.Numerics.Vector3 spot ? null : MatchOrder.GroupMove(MatchOrderKind.Move, search.Side, [worker], spot, 0f, 0.4f)],
+        };
+    }
+
+    private static Answer? NoWayThere(ReasonSearch search, Question question)
+    {
+        foreach (EntityId end in new[] { question.From, question.At })
+        {
+            if (search.Stores.At(end) is BuildingStores at && search.Match.Tick < at.UnreachableUntil)
+            {
+                return new Answer(new ReasonStep(ReasonKind.NoWayThere, end));
+            }
+        }
+
+        return null;
+    }
+
+    private static Answer? HaulersBusy(ReasonSearch search, Question question)
+    {
+        BuildingStores depot = DepotOf(search, question);
+        List<EntityId> haulers = search.Stores.HaulersOf(depot.Building);
+        EntityId? goal = null;
+        foreach (EntityId hauler in haulers)
+        {
+            if (search.Stores.HaulOf(hauler) is not Haul haul)
+            {
+                return null;
+            }
+
+            goal = goal is EntityId same && same != haul.To ? EntityId.None : haul.To;
+        }
+
+        return new Answer(new ReasonStep(ReasonKind.HaulersBusy, depot.Building) { Amount = haulers.Count, Other = goal ?? EntityId.None })
+        {
+            Helps = [OneMore(search, depot), FirstCall(search, question)],
+        };
+    }
+
+    /// <summary>The rule of <see cref="LocalStores.NextJob"/> that a walk with a few Goods to a tray that is half full isn't worth it.</summary>
+    private static Answer? WaitsForLoad(ReasonSearch search, Question question)
+    {
+        LocalStores stores = search.Stores;
+        int good = stores.IndexOf(question.Good!.Value);
+        LocalStoresRecord rules = search.Match.Mode.Stores!;
+        if (stores.At(question.At)?.InTray is not GoodsStore tray || stores.FirstCallOf(search.Side) == question.At || tray.LimitOf(good) <= 0)
+        {
+            return null;
+        }
+
+        int room = tray.RoomFor(good);
+        int fetchable = stores.FetchableAt(question.From, question.Good.Value);
+        return 1f - (room / (float)tray.LimitOf(good)) >= rules.LowTrayShare && SimMath.Min(room, fetchable) < rules.HandLoad
+            ? new Answer(new ReasonStep(ReasonKind.WaitsForLoad, question.From) { Good = question.Good, Amount = fetchable }) { Helps = [FirstCall(search, question)] }
+            : null;
+    }
+
+    private static Answer? HaulerComes(ReasonSearch search, Question question) =>
+        new Answer(new ReasonStep(ReasonKind.HaulerComes, DepotOf(search, question).Building) { Good = question.Good }, Weight: StandstillWeight.Passing);
+
+    private static BuildingStores DepotOf(ReasonSearch search, Question question) => CircleReasons.DepotOf(search, question.From)!;
+
+    private static MatchOrder? OneMore(ReasonSearch search, BuildingStores depot) =>
+        depot.Haulers < search.Match.Mode.Stores!.MaxHaulers ? MatchOrder.SetHaulers(search.Side, depot.Building, depot.Haulers + 1) : null;
+
+    private static MatchOrder? FirstCall(ReasonSearch search, Question question) =>
+        search.Stores.At(question.At) is { Depot: null } && search.Stores.FirstCallOf(search.Side) != question.At ? MatchOrder.SetFirstCall(search.Side, question.At, true) : null;
+
+    /// <summary>A place in front of the Depot on the side <paramref name="worker"/> comes from.</summary>
+    private static System.Numerics.Vector3? SpotBeside(ReasonSearch search, BuildingStores depot, EntityId worker)
+    {
+        if (search.BuildingAt(depot.Building) is not BuildingState building || !search.Match.TryGetUnit(worker, out UnitState unit))
+        {
+            return null;
+        }
+
+        System.Numerics.Vector3 way = unit.Position - depot.Position;
+        float half = (SimMath.Max(building.Footprint.X, building.Footprint.Y) * 0.5f) + 1.5f;
+        return depot.Position + (SimMath.Normalize(way with { Y = 0f }) * half * SimMath.Sqrt(2f));
+    }
+}
