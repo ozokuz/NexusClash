@@ -33,6 +33,12 @@ public sealed record BotPlanRecord
     public int CrewReleaseStock { get; init; }
 
     /// <summary>
+    /// How long into a match the Bot goes all in: it keeps no Reserve, sends waves twice as strong, no longer calls its attacks
+    /// back to its HQ, and its Hero no longer goes home to heal, so that a match nobody is winning ends. Null for never.
+    /// </summary>
+    public float? AllInAfterSeconds { get; init; }
+
+    /// <summary>
     /// The Raw resources whose Stations get their first Worker before the others', in this order. The
     /// rest follow in the order of the Faction's Stations.
     /// </summary>

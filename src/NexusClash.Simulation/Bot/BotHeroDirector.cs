@@ -65,7 +65,7 @@ internal sealed partial class BotHeroDirector
         _enemyBuildings.RemoveAll(building => !w.IsDefensive(building));
 
         float hpShare = unit.Hp / (float)unit.MaxHp;
-        _isRetreating = !combat.IsLastPush && hpShare < (_isRetreating ? w.Tuning.HeroHealedHpShare : w.Tuning.HeroRetreatHpShare);
+        _isRetreating = !combat.IsLastPush && !combat.IsAllIn && hpShare < (_isRetreating ? w.Tuning.HeroHealedHpShare : w.Tuning.HeroRetreatHpShare);
         if (hero.IsWall)
         {
             if (_isRetreating || !ShouldStandAsWall(w, unit))

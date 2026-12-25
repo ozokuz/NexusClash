@@ -47,6 +47,7 @@ Expansions = Array[Resource]([SubResource("more_scrap"), SubResource("spare_good
 StockedFighterCosts = 4
 CrewReleaseStock = 4
 SpareHousing = 7
+AllInAfterSeconds = 900.0
 StaffFirst = PackedStringArray("crystal")
 ScarceGoods = Array[Resource]([SubResource("scarce_wood"), SubResource("scarce_crystal")])
 UnderstaffedDonorPenalty = 200.0

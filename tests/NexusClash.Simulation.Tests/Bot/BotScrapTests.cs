@@ -170,16 +170,43 @@ public sealed class BotScrapTests
         Assert.Equal(builds, match.Buildings.Count(building => building.Definition == ShippedSnaggletooths.Hovel) > 2);
     }
 
+    /// <summary>Late in a long match both sides would otherwise keep calling their attacks home for ever: sixteen Stabbers are one wave of eight whole Units then, and no Reserve.</summary>
+    [Theory]
+    [InlineData("none", 8, 0, true)]
+    [InlineData("none", 15, 1, true)]
+    [InlineData("0", 15, 0, false)]
+    [InlineData("0", 16, 1, false)]
+    public void AfterTheTimeInItsPlanTheBotSendsAllItHasInLargeWavesAndLeavesThemOut(string allInAfter, int stabbers, int waves, bool recalled)
+    {
+        Match match = Staged(workers: 4, scrap: 0, $"factions.snaggletooths.BotPlan.AllInAfterSeconds={allInAfter}");
+        for (int i = 0; i < stabbers; i++)
+        {
+            match.SpawnUnit(SideId.Cyan, ShippedSnaggletooths.Stabber, new Vector3(-16f + (i % 5), 0f, 6f + (i / 5)));
+        }
+
+        MatchBot bot = new(SideId.Cyan);
+        MatchRunner runner = new(match, [bot], record: false);
+        runner.Run(3 * TickRate.TicksPerSecond);
+        BuildingState hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan));
+        EntityId raider = match.SpawnUnit(SideId.Orange, ShippedSnaggletooths.Stabber, _hq + new Vector3(0f, 0f, -3f));
+        TestOrders.For(match, MatchOrderKind.Attack, [raider], hq.Id);
+        runner.Run(2 * TickRate.TicksPerSecond);
+
+        Assert.True(hq.Hp < hq.MaxHp);
+        Assert.Equal(waves, bot.LaunchCount);
+        Assert.Equal(recalled, bot.IsHqRecallActive);
+    }
+
     private static int CountOf(Match match, DefinitionId unit) => match.Units.Count(each => each.Side == SideId.Cyan && each.Definition == unit);
 
     private static IEnumerable<BuildingState> StationsOf(Match match) =>
         match.Buildings.Where(building => building.Side == SideId.Cyan && match.Definitions.GetBuilding(building.Definition).StationGood != null);
 
-    /// <summary>The Snaggletooths' HQ with a Wood and an Ore Station on flat ground, and <paramref name="workers"/> Workers; plenty of all but Scrap.</summary>
-    private static Match Staged(int workers, int scrap)
+    /// <summary>The Snaggletooths' HQ with a Wood and an Ore Station on flat ground, and <paramref name="workers"/> Workers; plenty of all but Scrap. <paramref name="changes"/> change numbers (<see cref="DefinitionOverrides"/>).</summary>
+    private static Match Staged(int workers, int scrap, params string[] changes)
     {
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(80f, 64f), Factions = [ShippedSnaggletooths.Id, ShippedSnaggletooths.Id] };
-        Match match = new(settings, ShippedDefinitions.For(settings.Factions), TestMaps.FlatPathfinder(80, 64));
+        Match match = new(settings, DefinitionOverrides.With(ShippedDefinitions.For(settings.Factions), changes), TestMaps.FlatPathfinder(80, 64));
         match.AddBuilding(SideId.Cyan, ShippedSnaggletooths.Hq, _hq);
         match.AddBuilding(SideId.Orange, ShippedSnaggletooths.Hq, new Vector3(34f, 0f, 26f));
         AddStation(match, ShippedSnaggletooths.WoodStation, ShippedGoods.Wood, new Vector3(-32f, 0f, 6f));

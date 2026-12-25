@@ -425,6 +425,7 @@ public sealed class DefinitionRecordConversionTests
                 ],
                 UnderstaffedDonorPenalty = 7f,
                 CargoDonorPenalty = 3f,
+                AllInAfterSeconds = 900f,
             },
         };
 
@@ -450,6 +451,7 @@ public sealed class DefinitionRecordConversionTests
                 ],
                 UnderstaffedDonorPenalty = 7f,
                 CargoDonorPenalty = 3f,
+                AllInAfterSeconds = 900f,
             },
         });
     }

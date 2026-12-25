@@ -44,6 +44,9 @@ internal sealed partial class BotCombatDirector
     /// <summary>True once the Side has a Hero, a free fighter that always comes back, and can make no other: it then holds nobody back, or the match might never end.</summary>
     public bool IsLastPush { get; private set; }
 
+    /// <summary>True once its plan's time to go all in has come: no Reserve, waves twice as strong, no attack called back, and no Hero that goes home to heal.</summary>
+    public bool IsAllIn { get; private set; }
+
     /// <summary>The enemy the last decision found threatening the HQ; none when there was none.</summary>
     public EntityId HqThreat { get; private set; }
 
@@ -68,6 +71,7 @@ internal sealed partial class BotCombatDirector
         _lastHqDamagedTime = -100f;
         HqThreat = EntityId.None;
         IsLastPush = false;
+        IsAllIn = false;
         NoteWave(null);
     }
 
@@ -92,6 +96,11 @@ internal sealed partial class BotCombatDirector
 
     public void OnHqDamaged(BotWorld w, BuildingState hq, float matchElapsedSeconds)
     {
+        if (IsAllIn)
+        {
+            return;
+        }
+
         IsHqRecallActive = true;
         _hqThreatClearTimer = 0f;
         _lastHqDamagedTime = matchElapsedSeconds;
@@ -105,8 +114,10 @@ internal sealed partial class BotCombatDirector
         BotTuningRecord tuning = w.Tuning;
         BuildingState ownHq = w.Hq!;
         IsLastPush = w.Match.HeroOf(w.Side).IsAlive && !w.CanEverMakeFighters();
+        IsAllIn = matchElapsedSeconds >= w.Roster.Plan.AllInAfterSeconds;
+        IsHqRecallActive &= !IsAllIn;
         int requiredReserve = RequiredReserveCount(tuning);
-        if (IsLastPush)
+        if (IsLastPush || IsAllIn)
         {
             requiredReserve = 0;
             _reserveUnits.Clear();
@@ -335,8 +346,10 @@ internal sealed partial class BotCombatDirector
             _readyAttackersBuffer.Add(r.Id);
         }
 
-        int normalThreshold = IsLastPush ? 1 : SimMath.Max(1, tuning.AttackLaunchCount);
-        int fallbackThreshold = SimMath.Max(1, tuning.FallbackLaunchCount);
+        // All in, small waves have failed for long enough: the next ones are twice as strong.
+        int strength = IsAllIn ? 2 : 1;
+        int normalThreshold = IsLastPush ? 1 : SimMath.Max(1, tuning.AttackLaunchCount * strength);
+        int fallbackThreshold = SimMath.Max(1, tuning.FallbackLaunchCount * strength);
         float fallbackWait = SimMath.Max(1f, tuning.FallbackWaitSeconds);
 
         // A small fighter counts for the half place it takes, so a wave of them is as strong as one of whole Units.

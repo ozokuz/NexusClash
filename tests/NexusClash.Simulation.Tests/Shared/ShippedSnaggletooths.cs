@@ -43,6 +43,7 @@ internal static class ShippedSnaggletooths
             StockedFighterCosts = 4,
             CrewReleaseStock = 4,
             SpareHousing = 7,
+            AllInAfterSeconds = 900f,
             Expansions =
             [
                 new BotExpansionRecord { Building = ScrapWorkshop, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 50, ore: 40) },

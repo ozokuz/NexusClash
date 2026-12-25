@@ -35,7 +35,7 @@ internal static class BalanceMatches
     /// <summary>One Side of a match that ended.</summary>
     private sealed record SideReport(
         string Faction, string[] Heroes, int HeroDeaths, int Waves, float FirstWaveSeconds, Dictionary<string, int> Orders,
-        Dictionary<string, int> Casts, Dictionary<string, int> Goods, int[] FightersByMinute, int[] UnitsByMinute);
+        Dictionary<string, int> Casts, Dictionary<string, int> Goods, int[] FightersByMinute, int[] UnitsByMinute, int[] HqHpByMinute);
 
     private sealed record Result(string Variant, int Seed, int? WinningSeat, long Seconds, SideReport[] Sides);
 
@@ -121,6 +121,7 @@ internal static class BalanceMatches
         private readonly Dictionary<string, int> _casts = [];
         private readonly List<int> _fighters = [];
         private readonly List<int> _units = [];
+        private readonly List<int> _hqHp = [];
         private int _heroDeaths;
         private bool _heroWasAlive;
 
@@ -154,6 +155,7 @@ internal static class BalanceMatches
             {
                 UnitRecord[] alive = [.. match.Units.Where(unit => unit.IsAlive && unit.Side == side).Select(unit => match.Definitions.GetUnit(unit.Definition))];
                 _units.Add(alive.Length);
+                _hqHp.Add(match.Buildings.Where(building => building.IsAlive && building.Side == side && match.Definitions.GetBuilding(building.Definition).IsHq).Sum(hq => hq.Hp));
                 _fighters.Add(alive.Where(unit => unit is { Hero: null, Weapon.PicksTargets: true }).Sum(unit => unit.HalfPlaces) / 2);
             }
         }
@@ -161,7 +163,7 @@ internal static class BalanceMatches
         public SideReport Report(Match match, MatchBot bot) => new(
             match.FactionOf(bot.Side).Id.Value, [.. _heroes], _heroDeaths, bot.LaunchCount, bot.FirstAttackLaunchSeconds, _orders, _casts,
             match.Goods.Available(bot.Side, NexusClash.Simulation.Goods.GoodsContext.SideWide).ToDictionary(amount => amount.Good.Value, amount => amount.Amount),
-            [.. _fighters], [.. _units]);
+            [.. _fighters], [.. _units], [.. _hqHp]);
 
         private static void Count(Dictionary<string, int> counts, string key) => counts[key] = counts.GetValueOrDefault(key) + 1;
     }

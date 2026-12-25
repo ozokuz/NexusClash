@@ -57,6 +57,20 @@ public sealed class BotHeroTests
     }
 
     [Fact]
+    public void ABotThatGoesAllInDoesNotSendItsHurtHeroHome()
+    {
+        BotHeroStage stage = new(
+            ShippedSnaggletooths.Id, ShippedHeroes.BangHut,
+            DefinitionOverrides.With(ShippedDefinitions.Create(), ["factions.snaggletooths.BotPlan.AllInAfterSeconds=1"]));
+        stage.Run(2f);
+        TestDamage.Deal(stage.Match, stage.Hero.Id, stage.Hero.MaxHp * 4 / 5);
+
+        stage.Run(5f);
+
+        Assert.True(stage.Hero.Inside.IsNone);
+    }
+
+    [Fact]
     public void ItRevivesItsHeroOnlyWithPlentyInTheStockpile()
     {
         BotHeroStage stage = new(TestHeroes.Clankers, ShippedHeroes.SwitchRoom);
