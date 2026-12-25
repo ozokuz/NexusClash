@@ -46,7 +46,8 @@ public sealed partial class LocalStores
         return _circleOf.GetValueOrDefault(building);
     }
 
-    internal EntityId FirstCallOf(SideId side) => _firstCalls[IndexOf(side)];
+    /// <summary>The building of <paramref name="side"/> with First call; none without one, and for what is neutral.</summary>
+    internal EntityId FirstCallOf(SideId side) => side == SideId.Neutral ? EntityId.None : _firstCalls[IndexOf(side)];
 
     internal void SetFirstCall(SideId side, EntityId building) => _firstCalls[IndexOf(side)] = building;
 

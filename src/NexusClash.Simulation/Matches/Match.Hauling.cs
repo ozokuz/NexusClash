@@ -118,6 +118,28 @@ public sealed partial class Match
     /// <summary>True for a Unit that hauls for an HQ or a Depot, also while it waits for something to carry.</summary>
     internal bool IsHauler(EntityId unit) => _stores != null && !_stores.DepotOfHauler(unit).IsNone;
 
+    /// <summary>
+    /// <paramref name="hauler"/> found no way to <paramref name="end"/>: haulers leave that building alone for a while. One that can't get to
+    /// its own HQ or Depot either is shut in itself. It hauls no more, so that somebody else takes its place and no building is given up for it.
+    /// </summary>
+    private void NoteNoWay(UnitState hauler, EntityId end)
+    {
+        EntityId depot = _stores!.DepotOfHauler(hauler.Id);
+        if (depot.IsNone)
+        {
+            return;
+        }
+
+        if (end != depot && TryPlanWalkTo(hauler, _buildingsById[depot], out _, out _))
+        {
+            _stores.At(end)!.UnreachableUntil = _tick + (long)(Mode.Stores!.UnreachableSeconds * TickRate.TicksPerSecond);
+        }
+        else
+        {
+            _stores.Release(hauler.Id);
+        }
+    }
+
     /// <summary>A hauler that is done with a trip leaves when its Side wants fewer; true when it did.</summary>
     private bool LeaveWhenTooMany(UnitState hauler, EntityId depot)
     {
