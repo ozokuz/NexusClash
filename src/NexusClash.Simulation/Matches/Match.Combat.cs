@@ -486,9 +486,10 @@ public sealed partial class Match
 
         combat.ShotCooldown = combat.ShotInterval;
         NoteStrike(unit, target);
+        int damage = combat.DamagePerShot + TakeHitBonus(unit, target);
         if (!combat.IsRanged)
         {
-            DealDamage(target, combat.DamagePerShot, unit.Id);
+            DealDamage(target, damage, unit.Id);
             DrainMagazine(unit.Id, target);
             DieByOwnStrike(unit);
             return;
@@ -499,7 +500,7 @@ public sealed partial class Match
             combat.Ammo--;
         }
 
-        ResolveShot(unit.Id, unit.Side, unit.Position, unit.Position + _unitMuzzle, target, shape.Center + _unitAim, combat.DamagePerShot,
+        ResolveShot(unit.Id, unit.Side, unit.Position, unit.Position + _unitMuzzle, target, shape.Center + _unitAim, damage,
             Definitions.GetUnit(unit.Definition).Weapon?.Blast);
     }
 }

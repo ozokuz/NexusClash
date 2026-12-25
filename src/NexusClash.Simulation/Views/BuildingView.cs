@@ -38,7 +38,7 @@ public sealed record RecipeSwitchView(DefinitionId Recipe, float SecondsLeft);
 /// takes at their pace (0 when done or nobody builds), its factory, Turret and arrivals, and who is
 /// inside (<see cref="Interior"/>; null when no Unit can go in). <see cref="HeroHome"/> is null for any but a Hero
 /// building, <see cref="SecondsLeft"/> for one that doesn't leave by itself, and <see cref="Neighbours"/> unless it is
-/// finished and its Faction's buildings help those they touch.
+/// finished and its Faction's buildings help those they touch. <see cref="RetrainDiscount"/> is the share a Hero takes off its Retraining now.
 /// </summary>
 public sealed record BuildingDetail(
     int Builders,
@@ -51,7 +51,8 @@ public sealed record BuildingDetail(
     InteriorView? Interior = null,
     HeroHomeView? HeroHome = null,
     float? SecondsLeft = null,
-    NeighbourBonus? Neighbours = null);
+    NeighbourBonus? Neighbours = null,
+    float RetrainDiscount = 0f);
 
 /// <summary>
 /// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:

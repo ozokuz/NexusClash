@@ -33,7 +33,7 @@ public sealed partial class AbilityButton : Node
     /// <summary>The seconds left on the cooldown as shown, or "-18" while 18 Goods are missing; empty when it can be used.</summary>
     public string CooldownText => _seconds.Visible ? _seconds.Text : string.Empty;
 
-    /// <summary>"+20%" while a cast would be that much stronger; empty otherwise.</summary>
+    /// <summary>"+20%" while a cast would be that much stronger, "+9" while the next hit does that much more; empty otherwise.</summary>
     public string BonusText => _bonus.Visible ? _bonus.Text : string.Empty;
 
     /// <summary>True while the ring shows that the ability is aimed or on.</summary>
@@ -76,6 +76,16 @@ public sealed partial class AbilityButton : Node
         if (isShown)
         {
             UiKit.SetText(_bonus, $"+{Mathf.RoundToInt(bonus * 100f)}%");
+        }
+    }
+
+    /// <summary>Shows on a Passive ability how much more the Hero's next hit does for the ones before it; nothing for 0.</summary>
+    public void ShowHitBonus(int damage)
+    {
+        UiKit.SetActive(_bonus, damage > 0);
+        if (damage > 0)
+        {
+            UiKit.SetText(_bonus, $"+{damage}");
         }
     }
 

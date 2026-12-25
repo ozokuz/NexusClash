@@ -83,8 +83,7 @@ public sealed partial class LanSession
             if (status == MultiplayerPeer.ConnectionStatus.Connected && _lastGuestStatus != MultiplayerPeer.ConnectionStatus.Connected)
             {
                 _lastGuestStatus = status;
-                ENetPacketPeer? hostPacketPeer = _peer.GetPeer((int)HostPeerId);
-                hostPacketPeer?.SetTimeout(32, 3000, 5000);
+                ApplyPeerTimeout((int)HostPeerId);
                 if (_phase == LanSessionPhase.Connecting)
                 {
                     SetPhase(LanSessionPhase.Connecting, "Connected to Host. Joining Match setup...");
@@ -431,10 +430,39 @@ public sealed partial class LanSession
         SendNamedPacket(targetPeerId, messageName, writer.ToArray());
     }
 
+    /// <summary>
+    /// How long each peer may stay silent before ENet drops it. Loading an arena blocks a computer's main
+    /// thread, so that may take far longer than a player who left a running match should go unnoticed.
+    /// </summary>
+    private void ApplyPeerTimeouts()
+    {
+        if (_mode == NetworkRole.LanHost)
+        {
+            foreach (ulong guest in GuestPeerIds)
+            {
+                ApplyPeerTimeout((int)guest);
+            }
+        }
+        else if (_mode == NetworkRole.LanGuest && _lastGuestStatus == MultiplayerPeer.ConnectionStatus.Connected)
+        {
+            ApplyPeerTimeout((int)HostPeerId);
+        }
+    }
+
+    private void ApplyPeerTimeout(int peerId)
+    {
+        bool loading = _phase == LanSessionPhase.LoadingArena;
+        _peer?.GetPeer(peerId)?.SetTimeout(
+            32,
+            loading ? LoadingPeerTimeoutMs : PeerTimeoutMinMs,
+            loading ? LoadingPeerTimeoutMs : PeerTimeoutMaxMs);
+    }
+
     private void SetPhase(LanSessionPhase nextPhase, string message)
     {
         _phase = nextPhase;
         _statusMessage = message ?? string.Empty;
+        ApplyPeerTimeouts();
         StateChanged?.Invoke(_phase, _statusMessage);
     }
 

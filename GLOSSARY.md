@@ -276,6 +276,10 @@ A **Hero** ability triggered once by an **Order** and then unavailable until its
 **Active ability**:
 A **Hero** ability toggled on and off by an **Order**, keeping its effect until turned off.
 
+**Trap**:
+What a **Hero** such as **Skitch the Taxman** lays on the ground for the first enemy **Unit** that comes near. Only its **Team** sees it until it goes off.
+_Avoid_: Mine, bomb (that sticks to a **Unit**)
+
 **Condition**:
 Something done to a **Unit** for a while: a change of its move speed, attack speed, damage dealt or damage taken, or being stunned, silenced, marked or armoured. Of two of the same kind the stronger counts; different kinds combine.
 
@@ -580,6 +584,9 @@ The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**
 
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
+
+**The Tax Vault**:
+The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.
 
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.

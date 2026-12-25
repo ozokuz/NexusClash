@@ -181,6 +181,8 @@ public sealed partial class Match
                 DealDamage(building.Id, building.Hp, EntityId.None);
             }
         }
+
+        RemoveTrapsOf(side);
     }
 
     /// <summary>Walks the outcome: over, winner, Draw, end reason, final tick, the defeat groups, then the HQ losses and Surrenders not yet evaluated.</summary>
