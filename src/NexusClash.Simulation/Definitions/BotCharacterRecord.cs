@@ -41,6 +41,9 @@ public sealed record BotCharacterRecord
     /// <summary>The most of its purse it spends to stop a rival from buying another, in thousandths.</summary>
     public int RescuePerMille { get; init; }
 
+    /// <summary>How often it stops others from buying the same Side before it lets them.</summary>
+    public int MostRescues { get; init; }
+
     /// <summary>The least a contract has to bring over what it takes, in thousandths of what it pays.</summary>
     public int ContractGainPerMille { get; init; }
 

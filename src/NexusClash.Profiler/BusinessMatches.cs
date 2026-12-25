@@ -55,6 +55,11 @@ internal static class BusinessMatches
                 tally.Note(match);
             }
 
+            if (job.Trace && match.Tick % TicksPerMinute == TicksPerMinute - 1)
+            {
+                Console.Error.WriteLine("   before settling: " + string.Join("; ", sides.Select(side => $"{side} sold for {match.BooksOf(side)!.Sales.Hundredths / 100}, has {match.BooksOf(side)!.Credits.Hundredths / 100}")));
+            }
+
             if (job.Trace && match.Tick % TicksPerMinute == 0)
             {
                 Console.Error.WriteLine(Trace.Of(match, sides));

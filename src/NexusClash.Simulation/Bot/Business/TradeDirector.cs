@@ -155,13 +155,13 @@ internal sealed class TradeDirector
         const int Lot = 5;
         GoodRecord good = world.Outlook.Market.Goods[index];
         int missing = need.UpTo - home.StockOf(index);
-        if (missing <= 0 || world.Cash > 0d || world.BasePurse <= 0d || BusinessWorld.ToDouble(world.Outlook.Market.PriceOf(good.Id)) > need.Price)
+        if (missing <= 0 || world.Cash > 0d || world.InputPurse <= 0d || BusinessWorld.ToDouble(world.Outlook.Market.PriceOf(good.Id)) > need.Price)
         {
             return;
         }
 
         int amount = SimMath.Min(SimMath.Min(Lot, missing), world.Outlook.Market.ShelfOf(good.Id));
-        if (amount > 0 && world.Outlook.CostOf(index, amount) <= world.BasePurse)
+        if (amount > 0 && world.Outlook.CostOf(index, amount) <= world.InputPurse)
         {
             world.Submit(MatchOrder.BuyGood(home.Side, good.Id, amount));
         }
@@ -170,7 +170,6 @@ internal sealed class TradeDirector
     /// <summary>Sells what it can do without while it owes more than it likes to, and whatever it has while it owes all it may.</summary>
     private static void PayOff(BusinessWorld world)
     {
-        const double NearLimit = 0.97d;
         double limit = world.DebtLimit;
         double owed = -world.Cash;
         if (owed <= 0d)
@@ -178,14 +177,15 @@ internal sealed class TradeDirector
             return;
         }
 
-        if (owed >= limit * NearLimit)
-        {
-            world.SellUntil(-limit * 0.9d, everything: true);
-        }
-
         if (owed > world.BaseDebtShare * limit)
         {
             world.SellUntil(-world.BaseDebtShare * limit, everything: false);
+        }
+
+        // Only what it may not even buy is worth less to it than Credits: anything else it would have to buy back.
+        if (-world.Cash >= limit)
+        {
+            world.SellUntil(-limit * 0.95d, everything: true);
         }
     }
 }

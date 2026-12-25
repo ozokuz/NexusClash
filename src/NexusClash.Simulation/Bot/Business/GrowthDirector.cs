@@ -22,6 +22,8 @@ internal sealed class GrowthDirector
     private readonly List<Project> _projects = [];
     private readonly Dictionary<Idea, double> _unlucky = [];
     private readonly Appraiser _appraiser = new();
+    private readonly List<Pace> _always = [];
+    private int[] _appetite = [];
     private int _next;
     private bool _hasLooked;
     private Idea? _best;
@@ -73,10 +75,53 @@ internal sealed class GrowthDirector
             return;
         }
 
-        _appraiser.Open(world, always, _projects);
+        CountAppetite(world, always);
+        _appraiser.Open(world, _always, _projects);
         for (int i = 0; i < world.Rules.IdeasPerDecision && _next < _ideas.Count; i++, _next++)
         {
             Weigh(world, _ideas[_next]);
+        }
+    }
+
+    /// <summary>
+    /// Adds what growing itself uses up to <paramref name="always"/>, by what everything it could build next takes on average. What it gathers of that it need not
+    /// buy, from Shelves that everybody who grows empties.
+    /// </summary>
+    private void CountAppetite(BusinessWorld world, IReadOnlyList<Pace> always)
+    {
+        const double SitesPerMinute = 1.5d;
+        _always.Clear();
+        _always.AddRange(always);
+        if (world.SecondsLeft < world.Character.PaybackSeconds)
+        {
+            return;
+        }
+
+        Array.Resize(ref _appetite, world.Outlook.Count);
+        Array.Clear(_appetite);
+        int counted = 0;
+        foreach (Idea idea in _ideas)
+        {
+            // Stations first: they come first, and nobody builds everything else.
+            if (idea is { Kind: IdeaKind.Build, Building: { } building } && (building.StationGood != null || building.Housing > 0))
+            {
+                counted++;
+                foreach (GoodAmount amount in building.Cost)
+                {
+                    if (world.Outlook.IndexOf(amount.Good) is >= 0 and int index)
+                    {
+                        _appetite[index] += amount.Amount;
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < _appetite.Length; i++)
+        {
+            if (_appetite[i] > 0)
+            {
+                _always.Add(new Pace(i, -_appetite[i] * SitesPerMinute / counted));
+            }
         }
     }
 

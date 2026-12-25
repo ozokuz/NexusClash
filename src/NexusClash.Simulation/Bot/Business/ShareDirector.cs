@@ -13,6 +13,7 @@ namespace NexusClash.Simulation.Bot.Business;
 /// </summary>
 internal sealed class ShareDirector
 {
+    private readonly Dictionary<SideId, int> _rescues = [];
     private SideId? _target;
     private double _nextLookAt;
 
@@ -101,6 +102,7 @@ internal sealed class ShareDirector
 
     private void Attack(BusinessWorld world, ShareRecord shares, BuyoutRecord buyouts)
     {
+        const double SmallShare = 0.12d;
         double purse = world.FightPurse + (world.SpareGoodsValue() * 0.85d) - world.PutAside;
         if (_target is SideId old && (world.Match.IsBranch(old) || world.Match.IsDefeated(old) || CostOfBuyout(world, shares, buyouts, old) > purse))
         {
@@ -129,7 +131,8 @@ internal sealed class ShareDirector
         double next = BusinessWorld.ToDouble(held.Open > 0 && need > 0 ? prices.Open : prices.Held);
         // During the Final Call it keeps enough to take back what the rival takes.
         world.PutAside += need > 0 ? CostOfBuyout(world, shares, buyouts, target) : next;
-        if (need <= 0 || world.Match.ShareWaitOf(world.Seat, target) > 0)
+        // While the clock runs it goes on buying what costs it little, so that one Share taken back doesn't stop it.
+        if ((need <= 0 && next > world.FightPurse * SmallShare) || world.Match.ShareWaitOf(world.Seat, target) > 0)
         {
             return;
         }
@@ -181,12 +184,13 @@ internal sealed class ShareDirector
     }
 
     /// <summary>Takes a Share of somebody else from a rival that is about to buy them out, when that costs little of what it has.</summary>
-    private static void Rescue(BusinessWorld world, ShareRecord shares, BuyoutRecord buyouts)
+    private void Rescue(BusinessWorld world, ShareRecord shares, BuyoutRecord buyouts)
     {
         const double LastSeconds = 8d;
         foreach (FinalCall call in world.FinalCalls())
         {
             if (world.Match.AreAllies(call.Side, world.Seat) || world.Match.AreAllies(call.Buyer, world.Seat)
+                || _rescues.GetValueOrDefault(call.Side) >= world.Character.MostRescues || world.Match.WorthOf(call.Side) is not { Worth.Hundredths: > 0 }
                 || TickRate.SecondsOf(call.EndsAt - world.Match.Tick) > LastSeconds + shares.WaitSeconds
                 || world.Match.SharesOf(call.Side) is not SideShares held || world.HeldByTeam(held, call.Buyer) > buyouts.SharesNeeded
                 || world.Match.SharePricesOf(call.Side) is not SharePrices prices)
@@ -196,6 +200,7 @@ internal sealed class ShareDirector
 
             if (BusinessWorld.ToDouble(prices.Held) <= (world.Cash - world.PutAside) * world.Character.RescuePerMille / 1000d && MostHolding(world, held, call.Buyer) is SideId holder)
             {
+                _rescues[call.Side] = _rescues.GetValueOrDefault(call.Side) + 1;
                 BuyShare(world, call.Side, holder, prices.Held);
                 return;
             }

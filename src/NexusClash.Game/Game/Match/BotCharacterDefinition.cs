@@ -51,6 +51,9 @@ public sealed partial class BotCharacterDefinition : Resource
     /// <summary>The most of its purse it spends to stop a rival from buying another, in thousandths.</summary>
     [Export] public int RescuePerMille { get; set; }
 
+    /// <summary>How often it stops others from buying the same Side before it lets them.</summary>
+    [Export] public int MostRescues { get; set; }
+
     /// <summary>The least a contract has to bring over what it takes, in thousandths of what it pays.</summary>
     [Export] public int ContractGainPerMille { get; set; }
 
@@ -84,6 +87,7 @@ public sealed partial class BotCharacterDefinition : Resource
         RivalSharesBySeconds = RivalSharesBySeconds,
         OwnShares = OwnShares,
         RescuePerMille = RescuePerMille,
+        MostRescues = MostRescues,
         ContractGainPerMille = ContractGainPerMille,
         ContractHopePerMille = ContractHopePerMille,
         SignsLargest = SignsLargest,

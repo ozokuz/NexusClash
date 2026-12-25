@@ -80,6 +80,9 @@ internal sealed class BusinessWorld
     /// <summary>What its projects still have to pay for.</summary>
     public double Committed { get; set; }
 
+    /// <summary>What it lets itself spend on inputs and food, which earn more than the Debt for them costs, short of the limit.</summary>
+    public double InputPurse => Cash + (Rules.QuickDebtPerMille / 1000d * DebtLimit);
+
     /// <summary>What it lets itself spend on <paramref name="idea"/>: more than usual when that soon pays for itself, as paying off Debt first would only cost it.</summary>
     public double PurseFor(Idea idea)
     {

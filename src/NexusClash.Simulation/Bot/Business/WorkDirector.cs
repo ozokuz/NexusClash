@@ -258,6 +258,12 @@ internal sealed class WorkDirector
             }
 
             double lost = Now.GainOf(_jobs[from], -1);
+            if (lost > most && !worker.Inside.IsNone)
+            {
+                // Its work uses up more than it makes.
+                (moved, target, most) = (worker, -1, lost);
+            }
+
             for (int i = 0; i < _jobs.Count; i++)
             {
                 if (_jobs[i].Side == home.Side && !_jobs[i].RunsItself && Now.Hands[i] < _plan.Hands[i])
