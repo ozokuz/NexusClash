@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 67;
+    public const int Current = 68;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -65,5 +65,6 @@ public static class SimulationVersion
         "65: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
         "66: Sides may set lines that trade a Good by themselves, and the Market remembers its prices and large trades (#148)",
         "67: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
+        "68: in a Match mode that says so neighbours save input or smoke, Sides trade over the fence, and a building can be made Bigger once (#150)",
     ];
 }

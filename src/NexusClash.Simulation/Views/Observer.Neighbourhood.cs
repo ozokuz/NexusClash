@@ -1,14 +1,24 @@
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Views;
 
-/// <summary>What a viewer knows of trades over the fence: the two Sides their own, Spectators all of them, nobody else any.</summary>
+/// <summary>What neighbours do in a Match mode, and what a viewer knows of trades over the fence: the two Sides their own, Spectators all of them, nobody else any.</summary>
 public static partial class Observer
 {
+    private static BiggerView? BiggerOf(BuildingState building) => building.Works.IsEnlarged ? new BiggerView(building.Works.SecondsClosed) : null;
+
+    private static NeighbourhoodView? NeighbourhoodOf(Match match, BuildingState building)
+    {
+        ValueList<GoodNeighbour> good = match.GoodNeighboursOf(building);
+        bool smoked = match.IsSmoked(building);
+        return good.Count == 0 && !smoked ? null : new NeighbourhoodView(good, match.BatchesToFreeOf(building, good), smoked);
+    }
+
     private static ValueList<FenceView> FencesOf(Match match, SideId? viewer)
     {
         IEnumerable<FenceTrade> known = viewer is SideId side

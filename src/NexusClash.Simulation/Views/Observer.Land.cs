@@ -22,7 +22,7 @@ public static partial class Observer
             [.. match.ForSale.Select(offer =>
             {
                 BuildingState building = match.GetBuilding(offer.Building);
-                return new OfferView(building.Id, building.Side, building.Definition, building.Position, offer.Price);
+                return new OfferView(building.Id, building.Side, building.Definition, building.Position, offer.Price, building.Works.IsEnlarged);
             })]);
 
     private static SideLandView? LandViewOf(Match match, SideId side) => match.Mode.Economy == null

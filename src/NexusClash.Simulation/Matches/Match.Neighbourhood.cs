@@ -21,6 +21,10 @@ public sealed partial class Match
             ? GoodNeighbours.Among(MadeBesides(building), recipe.Inputs, rule.MostGoodNeighbours)
             : [];
 
+    /// <summary>How many batches from now <paramref name="building"/> gets its free one, 1 for the next; 0 without a neighbour in <paramref name="good"/>.</summary>
+    internal int BatchesToFreeOf(BuildingState building, ValueList<GoodNeighbour> good) =>
+        good.Count == 0 ? 0 : SimMath.Max(1, NeighbourhoodRules!.FreeBatchEvery - building.Works.Batches);
+
     /// <summary>True while a chimney beside <paramref name="building"/>, whoever owns it, slows its work.</summary>
     internal bool IsSmoked(BuildingState building)
     {

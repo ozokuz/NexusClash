@@ -348,6 +348,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, building.DeconstructProgress);
         writer.Write((byte)building.Conditions);
         WriteSwitch(writer, building.Switching);
+        WriteOptional(writer, building.Bigger?.SecondsLeft);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -371,6 +372,7 @@ public static partial class MatchViewCodec
             WriteHeroHome(writer, detail.HeroHome);
             WriteOptional(writer, detail.SecondsLeft);
             WriteNeighbours(writer, detail.Neighbours);
+            WriteNeighbourhood(writer, detail.Neighbourhood);
         }
     }
 
@@ -391,6 +393,7 @@ public static partial class MatchViewCodec
         float? deconstructProgress = ReadOptionalFloat(reader);
         var conditions = (BuildingConditionFlags)reader.ReadByte();
         RecipeSwitchView? switching = ReadSwitch(reader);
+        BiggerView? bigger = ReadOptionalFloat(reader) is float closed ? new BiggerView(closed) : null;
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -403,12 +406,12 @@ public static partial class MatchViewCodec
                 : null;
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
-                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader));
+                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), ReadNeighbourhood(reader));
         }
 
         return new BuildingView(
             id, side, definition, position, yaw, footprint, remembered, hp, maxHp,
-            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching);
+            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, bigger);
     }
 
     private static void WriteFactory(PacketWriter writer, FactoryView? factory)

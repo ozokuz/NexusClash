@@ -1,6 +1,7 @@
 using NexusClash.Simulation.Buildings;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
@@ -10,7 +11,7 @@ namespace NexusClash.Simulation.Views;
 /// <summary>
 /// A building the viewer sees now, or an enemy one its Team found earlier and remembers
 /// (<see cref="IsRemembered"/>): a remembered building shows only what never changes (what and
-/// where it is); its HP and progress are null. <see cref="Switching"/> is null while it isn't switching recipes. <see cref="Detail"/> is null for another Team's building.
+/// where it is); its HP and progress are null. <see cref="Switching"/> is null while it isn't switching recipes, and <see cref="Bigger"/> for one that was never made Bigger or is only remembered. <see cref="Detail"/> is null for another Team's building.
 /// </summary>
 public sealed record BuildingView(
     EntityId Id,
@@ -28,17 +29,30 @@ public sealed record BuildingView(
     float? DeconstructProgress,
     BuildingDetail? Detail,
     BuildingConditionFlags Conditions = BuildingConditionFlags.None,
-    RecipeSwitchView? Switching = null);
+    RecipeSwitchView? Switching = null,
+    BiggerView? Bigger = null);
 
 /// <summary>What everyone who sees a factory that is switching recipes sees: which <see cref="Recipe"/> it gets ready for, and how long that still takes.</summary>
 public sealed record RecipeSwitchView(DefinitionId Recipe, float SecondsLeft);
+
+/// <summary>What everyone who sees a building that was made Bigger sees: how long it is still closed for that, 0 once it works.</summary>
+public sealed record BiggerView(float SecondsLeft)
+{
+    public bool IsClosed => SecondsLeft > 0f;
+}
+
+/// <summary>What the neighbours of a finished factory do for it and to it in a Match mode that says so.</summary>
+/// <param name="GoodNeighbours">Its good neighbours, with what each saves it.</param>
+/// <param name="BatchesToFree">How many batches from now the free one is, 1 for the next; 0 without good neighbours.</param>
+/// <param name="IsSmoked">True while a chimney beside it slows it.</param>
+public sealed record NeighbourhoodView(ValueList<GoodNeighbour> GoodNeighbours, int BatchesToFree, bool IsSmoked);
 
 /// <summary>
 /// What only the building's Team (or a spectator) knows: its builders, how long construction
 /// takes at their pace (0 when done or nobody builds), its factory, Turret and arrivals, and who is
 /// inside (<see cref="Interior"/>; null when no Unit can go in). <see cref="HeroHome"/> is null for any but a Hero
 /// building, <see cref="SecondsLeft"/> for one that doesn't leave by itself, and <see cref="Neighbours"/> unless it is
-/// finished and its Faction's buildings help those they touch.
+/// finished and its Faction's buildings help those they touch. <see cref="Neighbourhood"/> is null for one no such rule does anything to now.
 /// </summary>
 public sealed record BuildingDetail(
     int Builders,
@@ -51,7 +65,8 @@ public sealed record BuildingDetail(
     InteriorView? Interior = null,
     HeroHomeView? HeroHome = null,
     float? SecondsLeft = null,
-    NeighbourBonus? Neighbours = null);
+    NeighbourBonus? Neighbours = null,
+    NeighbourhoodView? Neighbourhood = null);
 
 /// <summary>
 /// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:
