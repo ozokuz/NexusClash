@@ -4,9 +4,12 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Economy;
@@ -136,8 +139,7 @@ public sealed class BuyoutTests
         Match match = TestBuyouts.OnFlatGround(MatchFormat.FreeForAllFour);
         EntityId hq = match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(12f, 0f, 12f));
         match.AddBuilding(SideId.Lime, TestLand.Warehouse, new Vector3(-12f, 0f, 12f));
-        match.DealDamage(hq, match.GetBuilding(hq).Hp, EntityId.None);
-        TestMatches.RunTicks(match, 1);
+        Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.DebugDestroy(SideId.Orange, hq)).Succeeded);
         Assert.Equal(0, match.CountFinishedHqs(SideId.Orange));
         Assert.False(match.IsDefeated(SideId.Orange));
 
@@ -182,4 +184,73 @@ public sealed class BuyoutTests
         Assert.Equal([SideId.Cyan, SideId.Orange], match.Outcome.DefeatGroups.Select(group => Assert.Single(group)));
         Assert.Equal(40 * TickRate.TicksPerSecond, match.Tick);
     }
+
+    /// <summary>The owner sees with its Branch and knows its Goods, over the wire too. Whoever was bought watches as a Spectator.</summary>
+    [Fact]
+    public void AnOwnerIsSentWhatItsBranchSeesAndHas()
+    {
+        Match match = TestBuyouts.OnFlatGround(fogOfWar: true);
+        var place = new Vector3(18f, 0f, 18f);
+        EntityId warehouse = match.AddBuilding(SideId.Orange, TestLand.Warehouse, place);
+        EntityId visitor = match.SpawnUnit(SideId.Lime, TestMatches.Worker, place - new Vector3(4f, 0f, 0f));
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, -place);
+        match.SpawnUnit(SideId.Orange, TestMatches.Worker, place - new Vector3(0f, 0f, 4f));
+        TestMatches.RunTicks(match, 1);
+        MatchView before = Decoded(match, SideId.Cyan);
+        Assert.False(before.TryGetBuilding(warehouse, out _));
+        Assert.Null(before.SideOf(SideId.Orange)!.Goods);
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 6);
+        FinalCall call = Assert.Single(Decoded(match, SideId.Lime).Buyouts!.FinalCalls);
+        Assert.Equal((SideId.Orange, SideId.Cyan), (call.Side, call.Buyer));
+
+        TestLand.RunSeconds(match, TestBuyouts.FinalCallSeconds);
+
+        MatchView owner = Decoded(match, SideId.Cyan);
+        SideView branch = owner.SideOf(SideId.Orange)!;
+        Assert.Equal((SideId.Cyan, new TeamId(0), true), (branch.Owner, branch.Team, branch.IsDefeated));
+        Assert.Equal(TestMatches.GoodsOf(match, SideId.Orange), branch.Goods);
+        Assert.Equal([SideId.Cyan, SideId.Orange], owner.Controlled);
+        Assert.True(owner.TryGetBuilding(warehouse, out BuildingView building) && !building.IsRemembered);
+        Assert.True(owner.TryGetUnit(visitor, out _));
+        Assert.Equal((SideId.Orange, SideId.Cyan), Assert.Single(owner.Buyouts!.Done.Select(buyout => (buyout.Side, buyout.Buyer))));
+        Assert.Null(Decoded(match, SideId.Lime).SideOf(SideId.Orange)!.Goods);
+        Assert.True(Decoded(match, SideId.Orange).Viewer.IsSpectator);
+    }
+
+    /// <summary>A Replay gives each Order from the Seat that gave it, so an owner's Orders for its Branch play again.</summary>
+    [Fact]
+    public void AReplayPlaysTheOrdersAnOwnerGaveForItsBranch()
+    {
+        EconomyRecord rich = TestBuyouts.Economy with { OpeningCredits = 5000 };
+        Match match = Fresh();
+        ReplayRecorder recorder = new(match);
+        while (!match.IsBranch(SideId.Orange))
+        {
+            if (match.ShareWaitOf(SideId.Cyan, SideId.Orange) == 0 && match.SharesOf(SideId.Orange)!.HeldBy(SideId.Cyan) < 6)
+            {
+                match.Submit(SideId.Cyan, MatchOrder.BuyShare(SideId.Cyan, SideId.Orange, null, Credits.Of(5000)));
+            }
+
+            recorder.Record(match.Step());
+            Assert.True(match.Tick < 60 * TickRate.TicksPerSecond);
+        }
+
+        match.Submit(SideId.Cyan, MatchOrder.SetSellLine(SideId.Orange, ShippedGoods.Wood, 5, Credits.Of(1)));
+        recorder.Record(match.Step());
+        Replay replay = ReplayCodec.Decode(ReplayCodec.Encode(recorder.Finish(new ReplayHeader(1, 1, "test", 0, [], match.Tick, false, null, MatchEndReason.None))));
+
+        Match again = Fresh();
+        var orders = new RecordedOrderSource(replay);
+        while (again.Tick < match.Tick)
+        {
+            again.Step([orders]);
+        }
+
+        Assert.NotNull(again.MarketLinesOf(SideId.Orange)!.Of(ShippedGoods.Wood).Sell);
+        Assert.Equal(match.ComputeStateHash(), again.ComputeStateHash());
+
+        Match Fresh() => TestLand.OnFlatGround(definitions: TestLand.Definitions(economy: rich), format: MatchFormat.FreeForAllThree);
+    }
+
+    private static MatchView Decoded(Match match, SideId viewer) => MatchSnapshot.Decode(MatchSnapshot.Encode(Observer.Observe(match, Viewer.Of(viewer)), [])).View;
 }
