@@ -393,7 +393,7 @@ public sealed class ForcedMoveTests
     private static void AssertOutside(Match match, EntityId building, UnitState unit)
     {
         BuildingState state = match.GetBuilding(building);
-        Vector3 off = Vector3.Abs(unit.Position - state.Position);
+        var off = Vector3.Abs(unit.Position - state.Position);
         Assert.True(off.X >= (state.Footprint.X / 2f) - 0.01f || off.Z >= (state.Footprint.Y / 2f) - 0.01f, $"{unit.Position} is inside {state.Position}.");
     }
 
