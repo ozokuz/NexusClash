@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/hold_the_door.svg" id="3"]
 [ext_resource type="Texture2D" path="res://Game/Entities/Buildings/Icons/crank.svg" id="4"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/stripped.svg" id="5"]
-[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/royal_decree.svg" id="6"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/decreed.svg" id="6"]
 
 [node name="ConditionIcon" type="Sprite3D"]
 visible = false
