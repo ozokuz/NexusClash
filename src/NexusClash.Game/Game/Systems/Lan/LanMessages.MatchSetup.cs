@@ -12,7 +12,7 @@ public static partial class LanMessages
 {
     /// <summary>
     /// Host → Guest: the Host's current Match settings, sent on join and after every change. They
-    /// carry the Match mode, the Environment, each Seat's Faction, Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
+    /// carry the Match mode, the Environment, each Seat's Faction and Bot character, Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
     /// and generates the same Map (ADR 0008).
     /// </summary>
     public const string MatchSettingsUpdate = "NexusClash.MatchSettings";
@@ -96,6 +96,12 @@ public static partial class LanMessages
             writer.Write(faction);
         }
 
+        writer.Write((byte)settings.Characters.Count);
+        foreach (DefinitionId? character in settings.Characters)
+        {
+            writer.WriteOptional(character);
+        }
+
         writer.Write((byte)settings.StartingResources);
         writer.Write((byte)settings.DepositYield);
         writer.Write(settings.HiddenMap);
@@ -148,9 +154,10 @@ public static partial class LanMessages
     /// <summary>
     /// Reads settings written by <see cref="WriteMatchSettings"/>; throws on an unknown level. Without
     /// <paramref name="hasMode"/> they are from a build before Match modes, and in Short Combat; without
-    /// <paramref name="hasEnvironment"/> from one before Environments, and in the Forest World.
+    /// <paramref name="hasEnvironment"/> from one before Environments, and in the Forest World; without
+    /// <paramref name="hasCharacters"/> from one before Bots had characters.
     /// </summary>
-    public static MatchSettings ReadMatchSettings(PacketReader reader, bool hasMode = true, bool hasEnvironment = true)
+    public static MatchSettings ReadMatchSettings(PacketReader reader, bool hasMode = true, bool hasEnvironment = true, bool hasCharacters = true)
     {
         ArgumentNullException.ThrowIfNull(reader);
         // Read in wire order before constructing: the Map comes last on the wire but is a constructor
@@ -182,6 +189,18 @@ public static partial class LanMessages
             factions[i] = reader.ReadDefinitionId();
         }
 
+        int characterCount = hasCharacters ? reader.ReadByte() : 0;
+        if (characterCount > seatCount)
+        {
+            throw new InvalidDataException($"{characterCount} Bot characters don't fit {seatCount} Seats.");
+        }
+
+        var characters = new DefinitionId?[characterCount];
+        for (int i = 0; i < characterCount; i++)
+        {
+            characters[i] = reader.ReadOptionalDefinitionId();
+        }
+
         StartingResourcesLevel startingResources = ReadLevel<StartingResourcesLevel>(reader);
         DepositYieldLevel depositYield = ReadLevel<DepositYieldLevel>(reader);
         bool hiddenMap = reader.ReadBool();
@@ -196,6 +215,7 @@ public static partial class LanMessages
             Format = format,
             Seats = MatchSeats.Of(seats),
             Factions = [.. factions],
+            Characters = [.. characters],
             HiddenMap = hiddenMap,
             MapPresetName = mapPresetName,
             MatchPresetName = matchPresetName,

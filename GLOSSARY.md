@@ -175,6 +175,10 @@ A player who joins the **Host**'s **LAN match**, either taking a **Seat** or spe
 A computer-controlled **Side**. It plays by the same rules, buildings and **Units** as a human.
 _Avoid_: AI, mirrored AI, CPU, computer
 
+**Character**:
+How a **Bot** plays a **Match mode** that is won on the **Market**: how much **Debt** it dares, when it buys rivals out and what it signs. The **Host** picks one for each Bot's **Seat** in **Match setup** or leaves it to chance, and everyone sees its name: Miller, Shark, Gambler or Gossip.
+_Avoid_: Personality, difficulty, profile
+
 **Surrender**:
 Conceding defeat for one's own **Side**. Leaving a **LAN match** while playing a **Seat** counts as a surrender. During a **Final Call** on the Side it completes the **Buyout** at once.
 _Avoid_: Forfeit, concede, resign

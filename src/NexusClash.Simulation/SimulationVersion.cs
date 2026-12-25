@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 80;
+    public const int Current = 81;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -78,5 +78,6 @@ public static class SimulationVersion
         "78: a Match mode may have a contract board, Traders that land for a while and a Broker's Office that lends Goods (#154)",
         "79: a Match mode offers no shared factory to a Faction with its own for the same Good, Upkeep may take a second Good, and deals keep to their worth (#128)",
         "80: a Seat may give Orders for several Sides, and a Side may be bought out, live on as a Branch of its buyer, and win when it is the last or at the Closing Bell (#153)",
+        "81: Bots play Short Economy, each as a character that Match settings over LAN and Replays carry (#156)",
     ];
 }

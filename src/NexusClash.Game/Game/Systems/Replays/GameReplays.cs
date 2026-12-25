@@ -31,7 +31,7 @@ public static class GameReplays
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(sidesKnowingEnemyHqs);
         using PacketWriter writer = new(128);
-        LanMessages.WriteMatchSettings(writer, settings);
+        LanMessages.WriteMatchSettings(writer, settings.WithCharactersDrawn());
         writer.WriteCount(sidesKnowingEnemyHqs.Count);
         foreach (SideId side in sidesKnowingEnemyHqs)
         {
@@ -78,9 +78,12 @@ public static class GameReplays
         return sides;
     }
 
-    /// <summary>Reads the Match settings at the start of the header's own; a header that names no Match mode or no Environment is from before they held one.</summary>
+    /// <summary>The first <see cref="SimulationVersion"/> whose Replays carry the characters of the Bots.</summary>
+    private const int CharactersSince = 81;
+
+    /// <summary>Reads the Match settings at the start of the header's own; a header that names no Match mode or no Environment is from before they held one, as is one from before <see cref="CharactersSince"/>.</summary>
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) =>
-        LanMessages.ReadMatchSettings(reader, hasMode: header.Mode != null, hasEnvironment: header.Environment != null);
+        LanMessages.ReadMatchSettings(reader, hasMode: header.Mode != null, hasEnvironment: header.Environment != null, hasCharacters: header.SimulationVersion >= CharactersSince);
 
     /// <summary>The build that recorded the Replay, as players see it: "v2.0.0+sim2 (Map generator 4)".</summary>
     public static string VersionOf(ReplayHeader header)
@@ -103,6 +106,6 @@ public static class GameReplays
         MatchSettings recorded = replay.Header.MatchSettings();
         var bots = new SeatOccupant[recorded.Seats.Count];
         Array.Fill(bots, SeatOccupant.Bot);
-        return recorded with { Seats = MatchSeats.Of(bots), Factions = replay.Header.Factions };
+        return recorded with { Seats = MatchSeats.Of(bots), Factions = replay.Header.Factions, AreCharactersDrawn = true };
     }
 }

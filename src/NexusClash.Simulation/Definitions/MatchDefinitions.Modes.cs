@@ -59,6 +59,29 @@ public sealed partial class MatchDefinitions
             ValidateLand(mode);
             ValidateNeighbourhood(mode);
             ValidateDeals(mode);
+            ValidateBusinessBot(mode);
+        }
+    }
+
+    private static void ValidateBusinessBot(MatchModeRecord mode)
+    {
+        if (mode.BusinessBot is not { } bot)
+        {
+            return;
+        }
+
+        if (mode.Economy == null || bot.Characters.Count == 0 || !(bot.DecisionSeconds > 0f))
+        {
+            throw new ArgumentException($"The Bots of Match mode \"{mode.Id}\" need a Market, a character and a time between decisions.");
+        }
+
+        HashSet<DefinitionId> named = [];
+        foreach (BotCharacterRecord character in bot.Characters)
+        {
+            if (!named.Add(character.Id))
+            {
+                throw new ArgumentException($"Match mode \"{mode.Id}\" has two Bot characters \"{character.Id}\".");
+            }
         }
     }
 }

@@ -54,6 +54,9 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The Faction each Side plays, in Seat order; empty when every Side plays the default one.</summary>
     public IReadOnlyList<DefinitionId> SideFactions = [];
 
+    /// <summary>The character of the Bot in each Seat, in Side order; null for a Seat without one. Empty in a Match mode whose Bots have none.</summary>
+    public IReadOnlyList<DefinitionId?> Characters = [];
+
     /// <summary>Starting resources Match setting: multiplies each Faction's opening Goods.</summary>
     public float StartingResourcesMultiplier = 1f;
 
