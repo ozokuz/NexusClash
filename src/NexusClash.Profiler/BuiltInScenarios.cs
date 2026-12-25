@@ -21,7 +21,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Profiler;
 
 /// <summary>Built-in headless benchmark scenarios covering core simulation systems and stress cases.</summary>
-public static class BuiltInScenarios
+public static partial class BuiltInScenarios
 {
     private const int HashIntervalTicks = StateHashLog.DefaultIntervalTicks;
 
@@ -64,6 +64,7 @@ public static class BuiltInScenarios
             DefaultTicks: 900,
             DefaultSeed: 303,
             Run: (ticks, warmup, seed) => RunEconomyWorkers(ticks, warmup, seed)),
+        .. LongMatches(),
     ];
 
     private static ScenarioReport RunBotMatch(
@@ -334,7 +335,8 @@ public static class BuiltInScenarios
             liveUnits,
             liveBuildings,
             finalHash,
-            snapshot);
+            snapshot) with
+        { States = MeasureStates(runner, viewer) };
     }
 
     private static (Match Match, double MapGenMs, double NavInitMs) CreateStandardMatch(int seed, MatchFormat format)

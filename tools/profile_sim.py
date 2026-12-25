@@ -120,6 +120,15 @@ def format_report(report: dict[str, Any]) -> str:
             f"map_gen={scenario['mapGenMs']:.1f}ms  nav_init={scenario['navMeshInitMs']:.1f}ms  "
             f"hash={scenario['finalStateHash']}"
         )
+        if st := scenario.get("states"):
+            lines.append(
+                f"keyframe={st['keyframeMs']:.2f}ms ({format_bytes(st['keyframeBytes'])})  "
+                f"compress={st['compressMs']:.1f}ms ({format_bytes(st['compressedBytes'])})  "
+                f"restore={st['restoreMs']:.1f}ms  "
+                f"encode_view={st['encodeViewMs']:.2f}ms ({format_bytes(st['viewBytes'])})  "
+                f"navmesh_change={st['navmeshChangeMs']:.1f}ms  "
+                f"tick_after={st['tickAfterNavmeshChangeMs']:.1f}ms"
+            )
         sections = sorted(
             scenario["sections"],
             key=lambda s: float(s["totalMs"]),
