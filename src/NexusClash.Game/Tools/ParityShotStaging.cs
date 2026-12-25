@@ -81,6 +81,11 @@ public static class ParityShotStaging
         ElaranStaging.FightShot,
         SnaggletoothStaging.BaseShot,
         SnaggletoothStaging.FightShot,
+        GrizzikStaging.AimShot,
+        GrizzikStaging.RocketsShot,
+        GrizzikStaging.OnFootShot,
+        GrizzikStaging.KickShot,
+        GrizzikStaging.ShedShot,
         HeroStaging.ForemanShot,
         HeroStaging.BulwarkShot,
         HeroStaging.MarenShot,
@@ -101,7 +106,8 @@ public static class ParityShotStaging
         "screen_defeat",
         "screen_settings",
         "screen_controls",
-        "screen_field_guide"
+        "screen_field_guide",
+        "screen_field_guide_heroes"
     };
 
     // Open ground candidates for close-ups, away from HQs, ridges and Deposit zones.

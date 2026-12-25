@@ -27,8 +27,8 @@ internal static class SnaggletoothStaging
     private static readonly DefinitionId _stabber = new("stabber");
     private static readonly DefinitionId _boomer = new("boomer");
 
-    /// <summary>True when <see cref="Stage"/> stages <paramref name="shotId"/>, in a match set up with <see cref="ChooseFactions"/>.</summary>
-    public static bool IsSnaggletoothShot(string shotId) => shotId is BaseShot or FightShot;
+    /// <summary>True when <paramref name="shotId"/> needs a match set up with <see cref="ChooseFactions"/>.</summary>
+    public static bool IsSnaggletoothShot(string shotId) => shotId is BaseShot or FightShot || GrizzikStaging.IsGrizzikShot(shotId);
 
     /// <summary>Has the next match scene pit the Snaggletooths, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>

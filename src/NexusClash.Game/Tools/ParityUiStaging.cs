@@ -10,6 +10,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
+using NexusClash.Ui.Dialogs.FieldGuide;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Kit;
@@ -58,6 +59,7 @@ public static class ParityUiStaging
             case "screen_settings":
             case "screen_controls":
             case "screen_field_guide":
+            case "screen_field_guide_heroes":
                 return StageTitle(parent, shotId);
         }
 
@@ -187,6 +189,10 @@ public static class ParityUiStaging
         {
             focus = HeroStaging.Stage(arena, shotId);
         }
+        else if (GrizzikStaging.IsGrizzikShot(shotId))
+        {
+            focus = GrizzikStaging.Stage(arena, shotId);
+        }
 
         arena.CameraController.CenterOn(focus);
         arena.FogOfWar?.RefreshVisibility();
@@ -293,6 +299,15 @@ public static class ParityUiStaging
                 break;
             case "screen_field_guide":
                 title.OpenFieldGuide();
+                break;
+            case "screen_field_guide_heroes":
+                title.OpenFieldGuide();
+                FieldGuide guide = FieldGuide.Find(title)!;
+                while (guide.PageTitleLabel.Text != "Heroes" && guide.PageIndex < guide.PageCount - 1)
+                {
+                    guide.NextButton.InvokeClick();
+                }
+
                 break;
         }
 
