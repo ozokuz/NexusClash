@@ -8,6 +8,7 @@
 script = ExtResource("1")
 Id = "ore"
 DisplayName = "Ore"
+Step = 0
 Use = "Used in construction and refined into Metal."
 Icon = ExtResource("2")
 MapColor = Color(0.9490196, 0.7019608, 0.23921569, 1)

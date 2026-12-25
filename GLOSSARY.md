@@ -35,7 +35,7 @@ To choose one of the **Oaths** on offer. A **Side** has at most one sworn Oath a
 _Avoid_: Accept, pick, activate
 
 **Hoard**:
-The **Goods** a **Side** leaves unspent in its **Stockpile**, added up by what each one weighs: 1 for most, 3 for scarce ones such as **Metal** and **Crystal**. Only a **Faction** with this **Rule** gains from it. Goods being carried or already paid for don't count. What is in it is private, but its **Hoard level** isn't.
+The **Goods** a **Side** leaves unspent in its **Stockpile**, added up by what each one weighs. A Good weighs more the more goes into it: a **Raw resource** 1, **Metal** and **Crystal** 3, and a Nexus Core most of all. Only a **Faction** with this **Rule** gains from it. Goods being carried or already paid for don't count. What is in it is private, but its **Hoard level** isn't.
 _Avoid_: Treasury, bank, savings, wealth, treasure (that is only how it looks around the **HQ**)
 
 **Hoard level**:
@@ -158,8 +158,20 @@ Any item that can sit in a building's inventory and be carried by a **Unit**.
 _Avoid_: Item, resource (when meaning any good), material
 
 **Raw resource**:
-A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The **Environment** says which ones a **Map** has.
+A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The **Environment** says which ones a **Map** has. The others are Stone, Clay, Coal, Berries, Herbs, Water, Ice, Salt, Sulphur, Gas and Petrified Wood, which have Deposits, and Meat, Grain and Fibre, which have none yet. No **Faction** needs them by itself, so they are only in a match whose **Environment** or mode brings them.
 _Avoid_: Natural resource, raw material
+
+**Step**:
+How far a **Good** is from the ground: a **Raw resource**, then Simple, Skilled and Fine Goods, each made from those before it, and last a Wonder. **By-products**, **Luxuries** and the Goods of a single **Faction** each stand beside these. The **Stockpile** at the top of the screen is grouped by it when it shows many Goods.
+_Avoid_: Tier, level, stage
+
+**By-product**:
+A **Good** that a building makes beside the one it is run for: Slag, Sawdust or Manure.
+_Avoid_: Waste, side product, secondary output
+
+**Luxury**:
+A **Good** that nothing needs, made to please or to trade: Brandy, Fizz or Jewels.
+_Avoid_: Treat, delicacy
 
 **Wood**:
 A **Raw resource** used in construction and as fuel to refine **Metal**. The **Elarans** also use it to **Retrain** **Guards**.
@@ -395,7 +407,7 @@ The starting building and storage for a side, where idle friendly **Units** can 
 _Avoid_: Base, headquarters, main base
 
 **Resource Station**:
-A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**. A **Faction** may have its own of each.
+A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all.
 
 **Gathering around a Deposit**:
 How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but once it is gone the gathering there stops.

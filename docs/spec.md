@@ -63,6 +63,8 @@ On the Standard preset in 1v1 the Clusters are:
 | Ore | Two Starter Clusters per Side, plus eight contested | 2–3 | 200 |
 | Crystal | Six contested | 1–3 | 75 |
 
+The game also has 14 more Raw resources and the Goods made from them, such as Stone, Bricks and Clothes, but no Match mode or Environment uses them yet. A match holds only the Goods its Factions and its Map use.
+
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
 A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). Every Faction starts with one HQ, and all but the Gorrakai with 40 Wood, 20 Ore and 8 Crystal. The Clankers also have four Workers and 24 Ammo, the Elarans five Workers and 24 Mana, and the Snaggletooths four Workers and 28 Scrap. The Gorrakai have four Workers, 50 Wood, 30 Ore and 6 Glory. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
@@ -384,7 +386,7 @@ Path markers show where the player's selected Units are heading: the path of the
 
 ## HUD
 
-- The HUD always shows the Stockpile count of each Good the player's Faction uses, the match time, the build bar and the Minimap. The build bar holds what the Faction can place. The Minimap is turned in quarter turns to roughly match the Start heading, and clicking it centers the camera.
+- The HUD always shows the Stockpile count of each Good the player's Faction uses or has held (more than eight are grouped by Step), the match time, the build bar and the Minimap. The build bar holds what the Faction can place. The Minimap is turned in quarter turns to roughly match the Start heading, and clicking it centers the camera.
 - For a Faction whose Rule has something going on, such as Oaths, a panel at the top left shows it with its progress and time left, and offers what the player may choose. What other Sides have going on in public stands in a second panel.
 - The selection panel shows health and activity, counts for a group, a single Worker's cargo, the shots left in a single Combat unit's Magazine, and Deconstruct and Demolish for the player's own buildings. Demolish needs a second press to confirm.
 - An HQ or House shows its Housing and the time to the next Worker, and a Barracks who is inside and how far their Retraining is.
