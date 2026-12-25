@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Headless simulation profiler CLI invoked by tools/profile_sim.py.
+    Headless simulation CLI invoked by tools/profile_sim.py (benchmarks) and tools/balance.py (Bot matches).
     References only NexusClash.Simulation (no Godot).
   -->
   <PropertyGroup>
@@ -17,5 +17,6 @@
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/Shipped*.cs" LinkBase="Linked" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapRules.cs" Link="Linked/TestMapRules.cs" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapSettings.cs" Link="Linked/TestMapSettings.cs" />
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/DefinitionOverrides.cs" Link="Linked/DefinitionOverrides.cs" />
   </ItemGroup>
 </Project>

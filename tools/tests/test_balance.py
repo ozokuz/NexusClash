@@ -1,0 +1,83 @@
+"""Unit tests for what tools/balance.py plays and how it counts the results."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+from typing import Any
+
+TOOLS_DIR = Path(__file__).resolve().parents[1]
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import balance  # noqa: E402
+
+
+def match(winning_seat: int | None, *factions: str, seconds: int = 600) -> dict[str, Any]:
+    sides = [
+        {"faction": faction, "heroes": ["boss"], "casts": {"kick": 2}, "orders": {"Move": 3}}
+        for faction in factions
+    ]
+    return {
+        "variant": "now",
+        "seed": 7,
+        "winningSeat": winning_seat,
+        "seconds": seconds,
+        "sides": sides,
+    }
+
+
+class PlanTests(unittest.TestCase):
+    def test_every_version_plays_each_opponent_from_both_seats(self) -> None:
+        jobs = balance.plan_jobs("x", ["clankers"], [1, 2], {"a": [], "b": ["units.y.MaxHp=1"]})
+
+        self.assertEqual(8, len(jobs))
+        self.assertEqual(4, sum(job["factions"] == ["x", "clankers"] for job in jobs))
+        self.assertEqual({"units.y.MaxHp=1"}, {s for job in jobs for s in job["set"]})
+
+    def test_the_mirror_match_and_the_one_of_all_three_take_fewer_seeds(self) -> None:
+        jobs = balance.plan_jobs("x", ["self", "all"], balance.SEEDS, {"a": []})
+
+        line_ups = [tuple(job["factions"]) for job in jobs]
+        self.assertEqual(4, line_ups.count(("x", "x")))
+        self.assertEqual(3, line_ups.count(("x", "clankers", "elarans")))
+
+    def test_a_version_has_the_shared_changes_and_its_own(self) -> None:
+        self.assertEqual({"now": ["a=1"]}, balance.parse_variants([], ["a=1"]))
+        self.assertEqual(
+            {"dear": ["a=1", "b=2", "c=3"]}, balance.parse_variants(["dear=b=2; c=3"], ["a=1"])
+        )
+
+
+class ReportTests(unittest.TestCase):
+    def test_wins_are_counted_by_seat_and_a_match_without_a_winner_is_named(self) -> None:
+        report = balance.format_report(
+            [
+                match(0, "x", "clankers", seconds=400),
+                match(0, "clankers", "x"),
+                match(None, "clankers", "x", seconds=3600),
+                match(1, "x", "clankers"),
+            ],
+            "x",
+        )
+
+        row = report.splitlines()[2].split()
+        self.assertEqual(["now", "clankers", "1/2", "0/2", "1/4", "(25%)", "outside"], row[:7])
+        self.assertEqual(["400", "1300", "3600", "1"], row[7:])
+        self.assertIn("No winner: now, seed 7, clankers / x", report)
+
+    def test_a_mirror_match_has_no_win_rate(self) -> None:
+        row = balance.format_report([match(1, "x", "x")], "x").splitlines()[2]
+
+        self.assertEqual(["now", "itself", "0/1", "1/1", "600", "600", "600", "0"], row.split())
+
+    def test_what_the_bot_did_counts_only_its_own_side(self) -> None:
+        play = balance.format_play([match(0, "x", "clankers"), match(1, "x", "clankers")], "x")
+
+        self.assertIn("boss won 1/2", play)
+        self.assertIn("kick 4", play)
+
+
+if __name__ == "__main__":
+    unittest.main()
