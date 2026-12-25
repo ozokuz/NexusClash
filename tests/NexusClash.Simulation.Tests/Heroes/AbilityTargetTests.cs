@@ -19,9 +19,9 @@ public sealed class AbilityTargetTests
     private static readonly DefinitionId _hq = new("hq");
     private static readonly EntityId _unused = new(9_999);
 
-    private static readonly AbilityRecord _onFriend = TestCaster.Cast(TestCaster.Haste, AbilityTargeting.FriendlyUnit, AbilityTargetLimits.NoHeroes);
-    private static readonly AbilityRecord _onEnemy = TestCaster.Cast(TestCaster.Drag, AbilityTargeting.EnemyUnit, AbilityTargetLimits.NoHeroes);
-    private static readonly AbilityRecord _onEnemyBuilding = TestCaster.Cast(TestCaster.Halt, AbilityTargeting.EnemyBuilding);
+    private static readonly AbilityRecord _onFriend = TargetCaster.Cast(TargetCaster.Haste, AbilityTargeting.FriendlyUnit, AbilityTargetLimits.NoHeroes);
+    private static readonly AbilityRecord _onEnemy = TargetCaster.Cast(TargetCaster.Drag, AbilityTargeting.EnemyUnit, AbilityTargetLimits.NoHeroes);
+    private static readonly AbilityRecord _onEnemyBuilding = TargetCaster.Cast(TargetCaster.Halt, AbilityTargeting.EnemyBuilding);
 
     [Fact]
     public void ACastOnAFriendlyUnitReachesThatUnitAlone()
@@ -33,8 +33,8 @@ public sealed class AbilityTargetTests
         AbilityCast cast = MustCast(match, hero, named);
 
         Assert.Equal((named, match.GetUnit(named).Position), (cast.Target, cast.Point));
-        Assert.True(match.GetUnit(named).Conditions.IsOverclocked);
-        Assert.False(match.GetUnit(other).Conditions.IsOverclocked);
+        Assert.True(match.GetUnit(named).Conditions.HasFactor(UnitConditionKind.MoveSpeed, above: true));
+        Assert.False(match.GetUnit(other).Conditions.HasFactor(UnitConditionKind.MoveSpeed, above: true));
         Assert.True(hero.Hero!.CooldownOf(AbilitySlot.FirstCombat) > 0f);
     }
 
@@ -47,8 +47,32 @@ public sealed class AbilityTargetTests
 
         MustCast(match, hero, named);
 
-        Assert.Equal(hero.Id, match.GetUnit(named).Conditions.PulledBy);
-        Assert.Equal(EntityId.None, match.GetUnit(other).Conditions.PulledBy);
+        Assert.Equal(hero.Id, match.GetUnit(named).Forced.Puller);
+        Assert.Equal(EntityId.None, match.GetUnit(other).Forced.Puller);
+    }
+
+    [Fact]
+    public void ConditionsAndAPushReachTheNamedUnitAlone()
+    {
+        AffectUnits stunAndPush = new(AffectedUnits.Enemies, 8f, [], [new UnitCondition(UnitConditionKind.Stunned, 2f)], PushMetres: 3f, PushSpeed: 10f);
+        (Match match, UnitState hero) = Stage(TargetCaster.Cast(stunAndPush, AbilityTargeting.EnemyUnit));
+        EntityId named = match.SpawnUnit(SideId.Orange, _robot, new Vector3(4f, 0f, 0f));
+        EntityId other = match.SpawnUnit(SideId.Orange, _robot, new Vector3(4f, 0f, 3f));
+
+        MustCast(match, hero, named);
+
+        Assert.True(match.GetUnit(named).Conditions.IsStunned);
+        Assert.False(match.GetUnit(other).Conditions.IsStunned);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        Assert.InRange(match.GetUnit(named).Position.X, 6.5f, 7.5f);
+    }
+
+    [Fact]
+    public void ConditionsForSomeKindsOfUnitRefuseAnother()
+    {
+        AffectUnits forWorkers = new(AffectedUnits.Enemies, 0f, [TestMatches.Worker], [new UnitCondition(UnitConditionKind.Stunned, 2f)]);
+        (Match match, UnitState hero) = Stage(TargetCaster.Cast(forWorkers, AbilityTargeting.EnemyUnit));
+        AssertRefused(match, hero, match.SpawnUnit(SideId.Orange, _robot, new Vector3(4f, 0f, 0f)), OrderRejection.InvalidTarget);
     }
 
     [Fact]
@@ -65,7 +89,7 @@ public sealed class AbilityTargetTests
     [Fact]
     public void AnEffectThatWorksAtAPointWorksWhereItsTargetStands()
     {
-        (Match match, UnitState hero) = Stage(TestCaster.Cast(new DamageStorm(2f, 3f, 0.5f, 5), AbilityTargeting.EnemyUnit));
+        (Match match, UnitState hero) = Stage(TargetCaster.Cast(new DamageStorm(2f, 3f, 0.5f, 5), AbilityTargeting.EnemyUnit));
         EntityId named = match.SpawnUnit(SideId.Orange, _robot, new Vector3(6f, 0f, 0f));
 
         MustCast(match, hero, named);
@@ -77,7 +101,7 @@ public sealed class AbilityTargetTests
     public void ACastWithoutARangeReachesADepositAnywhereInSightOfTheTeam()
     {
         (Match match, UnitState hero) = Stage(
-            TestCaster.Cast(new DamageStorm(2f, 3f, 0.5f, 5), AbilityTargeting.Deposit) with { CastRange = 0f }, fogOfWar: true);
+            TargetCaster.Cast(new DamageStorm(2f, 3f, 0.5f, 5), AbilityTargeting.Deposit) with { CastRange = 0f }, fogOfWar: true);
         EntityId far = match.AddDeposit(ShippedGoods.Wood, new Vector3(24f, 0f, -24f), 50);
         match.Fog.Refresh();
         AssertRefused(match, hero, far, OrderRejection.TargetNotVisible);
@@ -97,7 +121,7 @@ public sealed class AbilityTargetTests
     public void ATargetBeyondTheRangeIsRefused(AbilityTargeting targeting)
     {
         (Match match, UnitState hero) = Stage(OfKind(targeting));
-        AssertRefused(match, hero, Target(match, targeting, new Vector3(TestCaster.Range + 4f, 0f, 0f)), OrderRejection.OutOfCastRange);
+        AssertRefused(match, hero, Target(match, targeting, new Vector3(TargetCaster.Range + 4f, 0f, 0f)), OrderRejection.OutOfCastRange);
     }
 
     [Theory]
@@ -130,7 +154,7 @@ public sealed class AbilityTargetTests
 
         MustCast(match, hero, enemy);
 
-        Assert.Equal(hero.Id, match.GetUnit(enemy).Conditions.PulledBy);
+        Assert.Equal(hero.Id, match.GetUnit(enemy).Forced.Puller);
     }
 
     /// <summary>The answer to an id the Side can't see is the one to an id nothing has, so it tells nothing of what the fog hides.</summary>
@@ -209,16 +233,16 @@ public sealed class AbilityTargetTests
     [Fact]
     public void AnAbilityMayLeaveOutTheBuildingsOfAnAlly()
     {
-        AbilityRecord onOwn = TestCaster.Cast(TestCaster.Halt, AbilityTargeting.Building, AbilityTargetLimits.OnlyOwnSide);
+        AbilityRecord onOwn = TargetCaster.Cast(TargetCaster.Halt, AbilityTargeting.Building, AbilityTargetLimits.OnlyOwnSide);
         MatchStartSettings settings = new(MatchFormat.TwoVsTwo, 7)
         {
             FogOfWar = false,
             MapSize = new Vector2(64f, 64f),
             Factions = [TestHeroes.Clankers, TestHeroes.Clankers, TestHeroes.Clankers, TestHeroes.Clankers],
         };
-        Match match = new(settings, TestCaster.With(onOwn), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(settings, TargetCaster.With(onOwn), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
         SideId ally = MatchFormats.AlliesOf(settings.Format, SideId.Cyan).Single(side => side != SideId.Cyan);
-        UnitState hero = match.GetUnit(match.SpawnUnit(SideId.Cyan, TestCaster.Id, Vector3.Zero));
+        UnitState hero = match.GetUnit(match.SpawnUnit(SideId.Cyan, TargetCaster.Id, Vector3.Zero));
 
         AssertRefused(match, hero, match.AddBuilding(ally, _factory, new Vector3(6f, 0f, 0f)), OrderRejection.InvalidTarget);
         MustCast(match, hero, match.AddBuilding(SideId.Cyan, _factory, new Vector3(-6f, 0f, 0f)));
@@ -253,8 +277,8 @@ public sealed class AbilityTargetTests
 
     private static (Match Match, UnitState Hero) Stage(AbilityRecord cast, bool fogOfWar = false)
     {
-        Match match = TestHeroes.Match(TestHeroes.Clankers, fogOfWar: fogOfWar, definitions: TestCaster.With(cast));
-        return (match, match.GetUnit(match.SpawnUnit(SideId.Cyan, TestCaster.Id, Vector3.Zero)));
+        Match match = TestHeroes.Match(TestHeroes.Clankers, fogOfWar: fogOfWar, definitions: TargetCaster.With(cast));
+        return (match, match.GetUnit(match.SpawnUnit(SideId.Cyan, TargetCaster.Id, Vector3.Zero)));
     }
 
     private static OrderOutcome Cast(Match match, UnitState hero, EntityId target) => TestHeroes.Cast(match, hero.Id, AbilitySlot.FirstCombat, target: target);

@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Tests.Heroes;
 /// <summary>A cast that comes with a choice: here, to spend a quarter, half or all of 12 Mana on a line.</summary>
 public sealed class AbilityChoiceTests
 {
-    private static readonly AbilityRecord _spend = TestCaster.Cast(
+    private static readonly AbilityRecord _spend = TargetCaster.Cast(
         new PiercingLine(1f, 20, 8f, ShippedGoods.Mana, 12, 3f, 0f), AbilityTargeting.Direction) with
     { Choices = [0.25f, 0.5f, 1f] };
 
@@ -60,19 +60,19 @@ public sealed class AbilityChoiceTests
     [Fact]
     public void DefinitionsRefuseAChoiceOfOneAndLimitsOnWhatIsNotNamed()
     {
-        Assert.Throws<ArgumentException>(() => TestCaster.With(_spend with { Choices = [1f] }));
-        Assert.Throws<ArgumentException>(() => TestCaster.With(_spend with { TargetLimits = AbilityTargetLimits.NoHeroes }));
-        Assert.Throws<ArgumentException>(() => TestCaster.With(
-            TestCaster.Cast(TestCaster.Drag, AbilityTargeting.EnemyUnit, AbilityTargetLimits.NoHeroes | AbilityTargetLimits.NoHqs)));
-        Assert.Throws<ArgumentException>(() => TestCaster.With(
-            TestCaster.Cast(TestCaster.Halt, AbilityTargeting.EnemyBuilding, AbilityTargetLimits.OnlyOwnSide)));
+        Assert.Throws<ArgumentException>(() => TargetCaster.With(_spend with { Choices = [1f] }));
+        Assert.Throws<ArgumentException>(() => TargetCaster.With(_spend with { TargetLimits = AbilityTargetLimits.NoHeroes }));
+        Assert.Throws<ArgumentException>(() => TargetCaster.With(
+            TargetCaster.Cast(TargetCaster.Drag, AbilityTargeting.EnemyUnit, AbilityTargetLimits.NoHeroes | AbilityTargetLimits.NoHqs)));
+        Assert.Throws<ArgumentException>(() => TargetCaster.With(
+            TargetCaster.Cast(TargetCaster.Halt, AbilityTargeting.EnemyBuilding, AbilityTargetLimits.OnlyOwnSide)));
     }
 
     private static (Match Match, UnitState Hero, EntityId Enemy) Stage(AbilityRecord cast)
     {
-        Match match = TestHeroes.Match(ShippedElarans.Id, definitions: TestCaster.With(cast));
+        Match match = TestHeroes.Match(ShippedElarans.Id, definitions: TargetCaster.With(cast));
         TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(ShippedGoods.Mana, 40)]);
-        UnitState hero = match.GetUnit(match.SpawnUnit(SideId.Cyan, TestCaster.Id, Vector3.Zero));
+        UnitState hero = match.GetUnit(match.SpawnUnit(SideId.Cyan, TargetCaster.Id, Vector3.Zero));
         // On the line, but out of reach of the caster's own weapon.
         return (match, hero, match.SpawnUnit(SideId.Orange, ShippedHeroes.Bulwark, new Vector3(7.8f, 0f, 0f)));
     }

@@ -75,7 +75,7 @@ public sealed class HeroViewTests
         Assert.True(enemy.TryGetUnit(hero.Id, out UnitView theirs));
         Assert.Null(theirs.Detail);
         Assert.True(enemy.TryGetUnit(robot, out UnitView overclocked));
-        Assert.Equal(UnitConditionFlags.Overclocked, overclocked.Conditions);
+        Assert.Equal(UnitConditionFlags.MovesFaster | UnitConditionFlags.AttacksFaster, overclocked.Conditions);
     }
 
     [Fact]

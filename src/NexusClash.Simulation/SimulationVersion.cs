@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 44;
+    public const int Current = 45;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -41,6 +41,7 @@ public static class SimulationVersion
         "41: Units crew buildings, which work at the speed of who is inside; the Elarans open with a fifth Worker (#79)",
         "42: Heroes, one per Side, from Hero buildings of their own, with five abilities each and a respawn timer; the Bot plays them (#80)",
         "43: a match holds only the Goods and other content its Sides' Factions can reach, so Stockpiles count fewer Goods (#90)",
-        "44: casts may name a Unit, an enemy building or a Deposit, and carry a choice (#92)",
+        "44: Units hold a list of conditions and a forced movement, which Overclock, Shield Wall and Magnet Pulse use (#93)",
+        "45: casts may name a Unit, an enemy building or a Deposit, and carry a choice (#92)",
     ];
 }

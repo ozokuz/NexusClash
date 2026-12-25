@@ -19,10 +19,10 @@ public sealed class CastReplayTests
 
     private static readonly AbilityRecord[] _casts =
     [
-        TestCaster.Cast(TestCaster.Haste, AbilityTargeting.FriendlyUnit, AbilityTargetLimits.NoHeroes),
-        TestCaster.Cast(TestCaster.Drag, AbilityTargeting.EnemyUnit),
-        TestCaster.Cast(TestCaster.Halt, AbilityTargeting.EnemyBuilding),
-        TestCaster.Cast(new PiercingLine(1f, 20, 8f, ShippedGoods.Mana, 12, 3f, 0f), AbilityTargeting.EnemyUnit) with { Choices = [0.25f, 0.5f, 1f] },
+        TargetCaster.Cast(TargetCaster.Haste, AbilityTargeting.FriendlyUnit, AbilityTargetLimits.NoHeroes),
+        TargetCaster.Cast(TargetCaster.Drag, AbilityTargeting.EnemyUnit),
+        TargetCaster.Cast(TargetCaster.Halt, AbilityTargeting.EnemyBuilding),
+        TargetCaster.Cast(new PiercingLine(1f, 20, 8f, ShippedGoods.Mana, 12, 3f, 0f), AbilityTargeting.EnemyUnit) with { Choices = [0.25f, 0.5f, 1f] },
     ];
 
     [Theory]
@@ -54,9 +54,9 @@ public sealed class CastReplayTests
     /// <summary>A caster with something of each kind around it, the same each time, and the Order that casts on what <paramref name="cast"/> takes.</summary>
     private static (Match Match, MatchOrder Order) Stage(AbilityRecord cast)
     {
-        Match match = TestHeroes.Match(ShippedElarans.Id, definitions: TestCaster.With(cast));
+        Match match = TestHeroes.Match(ShippedElarans.Id, definitions: TargetCaster.With(cast));
         match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, [new GoodAmount(ShippedGoods.Mana, 40)]);
-        EntityId hero = match.SpawnUnit(SideId.Cyan, TestCaster.Id, Vector3.Zero);
+        EntityId hero = match.SpawnUnit(SideId.Cyan, TargetCaster.Id, Vector3.Zero);
         EntityId friend = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, new Vector3(-3f, 0f, 0f));
         EntityId enemy = match.SpawnUnit(SideId.Orange, ShippedHeroes.Bulwark, new Vector3(6f, 0f, 0f));
         EntityId building = match.AddBuilding(SideId.Orange, new DefinitionId("metal_factory"), new Vector3(0f, 0f, 7f));

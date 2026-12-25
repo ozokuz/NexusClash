@@ -96,18 +96,26 @@ public sealed partial class Match
         switch (ability.Effect, target)
         {
             case (OverclockBurst burst, { Unit: UnitState unit }):
-                unit.Conditions.Overclock(burst);
+                unit.Conditions.Overclock(burst, hero.Side);
                 return OrderRejection.None;
             case (BlockShots block, { Unit: UnitState unit }):
-                unit.Conditions.Block(block);
+                GiveBlock(unit, block, hero.Side);
                 return OrderRejection.None;
             case (MagnetPull pull, { Unit: UnitState unit }):
-                if (unit.Hero is { IsWall: true })
+                if (!unit.CanBeForced)
                 {
                     return OrderRejection.NothingToAffect;
                 }
 
-                unit.Conditions.Pull(hero.Id, pull);
+                unit.Forced.Drag(hero.Id, pull.Speed, pull.Seconds);
+                return OrderRejection.None;
+            case (AffectUnits affect, { Unit: UnitState unit }):
+                if (affect.Units.Count > 0 && !affect.Units.Contains(unit.Definition))
+                {
+                    return OrderRejection.InvalidTarget;
+                }
+
+                AffectOne(unit, affect, hero.Side, hero.Position);
                 return OrderRejection.None;
             case (WorkBurst burst, { Building: BuildingState building }):
                 if (!building.IsOperational || !DoesWork(building) || building.Conditions.IsBursting || building.Conditions.IsResting)

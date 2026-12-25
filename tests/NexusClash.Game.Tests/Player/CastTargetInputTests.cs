@@ -68,7 +68,7 @@ public sealed class CastTargetInputTests
         _input.ConfirmAim(near, Vector3.Zero, Vector2.Zero);
         _match.RunTicks(1);
         AssertThat(_input.AimedAbility).IsNull();
-        AssertThat(ViewOf(near).Conditions.HasFlag(UnitConditionFlags.Overclocked)).IsTrue();
+        AssertThat(ViewOf(near).Conditions.HasFlag(UnitConditionFlags.MovesFaster)).IsTrue();
     }
 
     [TestCase]

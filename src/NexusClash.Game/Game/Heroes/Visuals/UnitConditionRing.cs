@@ -17,8 +17,8 @@ public sealed partial class UnitConditionRing : MeshInstance3D
     {
         Material? material = conditions.HasFlag(UnitConditionFlags.Pulled) ? _pulled
             : conditions.HasFlag(UnitConditionFlags.Blocking) ? _blocking
-            : conditions.HasFlag(UnitConditionFlags.Overclocked) ? _overclocked
-            : conditions.HasFlag(UnitConditionFlags.Tired) ? _tired
+            : conditions.HasFlag(UnitConditionFlags.MovesFaster | UnitConditionFlags.AttacksFaster) ? _overclocked
+            : conditions.HasFlag(UnitConditionFlags.MovesSlower | UnitConditionFlags.AttacksSlower) ? _tired
             : conditions.HasFlag(UnitConditionFlags.Mustered) ? _mustered
             : null;
         Visible = material != null;

@@ -79,3 +79,22 @@ public sealed record DamageStorm(float Radius, float Seconds, float PulseSeconds
 /// <param name="ExitRings">How far from the other mouth it may come out, in metres, nearest first.</param>
 /// <param name="ExitSteps">How many places round each ring it may come out at.</param>
 public sealed record PortalPair(float Radius, float Seconds, ValueList<float> ExitRings, int ExitSteps) : AbilityEffect;
+
+/// <summary>
+/// Cast on or around the Hero, or at a point: <paramref name="Conditions"/> on every Unit it works on, which it also
+/// pushes <paramref name="PushMetres"/> straight away from the middle when that is more than 0. Cast on a Unit, it
+/// works on that one alone, whatever <paramref name="Affected"/> and <paramref name="Radius"/> say, and pushes it away from the Hero.
+/// </summary>
+/// <param name="Units">The kinds of Unit it works on; all of them when empty.</param>
+/// <param name="PushSpeed">How fast a pushed Unit goes, in metres per second.</param>
+public sealed record AffectUnits(
+    AffectedUnits Affected, float Radius, ValueList<DefinitionId> Units, ValueList<UnitCondition> Conditions, float PushMetres = 0f, float PushSpeed = 0f) : AbilityEffect;
+
+/// <summary>
+/// Cast at a point: the Hero leaps there over any Unit, and lands on the nearest free ground. It can't act on the way.
+/// One whose way leads over what it can't cross is refused.
+/// </summary>
+/// <param name="Speed">Metres per second.</param>
+/// <param name="OverBuildings">Whether it also crosses buildings and Deposits.</param>
+/// <param name="OverCliffs">Whether it also crosses Cliffs.</param>
+public sealed record LeapToPoint(float Speed, bool OverBuildings, bool OverCliffs) : AbilityEffect;

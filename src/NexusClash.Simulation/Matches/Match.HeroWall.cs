@@ -28,7 +28,7 @@ public sealed partial class Match
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Mover.Stop(this);
-        unit.Conditions.EndPull();
+        unit.Forced.End();
         if (NearestVisibleEnemyUnit(unit.Side, unit.Position, Definitions.GetUnit(unit.Definition).SightRange, fightersOnly: false) is UnitState enemy)
         {
             FaceUnit(unit.Id, enemy.Position);
@@ -45,7 +45,7 @@ public sealed partial class Match
     {
         foreach (UnitState unit in _units)
         {
-            if (unit != hero && unit.IsAlive && DistanceToWall(wall, unit.Position) < 0.01f
+            if (unit != hero && unit.IsAlive && !unit.Forced.IsLeap && DistanceToWall(wall, unit.Position) < 0.01f
                 && Pathfinder.TryFindNearestPoint(unit.Position, out Vector3 beside))
             {
                 unit.Position = new Vector3(beside.X, GroundHeightAt(beside), beside.Z);

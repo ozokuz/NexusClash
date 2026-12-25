@@ -21,7 +21,7 @@ public sealed class BotCastTargetTests
     [Fact]
     public void ItHelpsItsSturdiestFighterInAFightOnly()
     {
-        Match match = Stage(TestCaster.Cast(TestCaster.Haste, AbilityTargeting.FriendlyUnit, AbilityTargetLimits.NoHeroes));
+        Match match = Stage(TargetCaster.Cast(TargetCaster.Haste, AbilityTargeting.FriendlyUnit, AbilityTargetLimits.NoHeroes));
         EntityId hurt = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, _hero + new Vector3(2f, 0f, 0f));
         EntityId whole = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, _hero + new Vector3(2f, 0f, 2f));
         TestDamage.Deal(match, hurt, 20);
@@ -35,7 +35,7 @@ public sealed class BotCastTargetTests
     [Fact]
     public void ItCastsOnAnEnemyFighterThatIsNoHero()
     {
-        Match match = Stage(TestCaster.Cast(TestCaster.Drag, AbilityTargeting.EnemyUnit, AbilityTargetLimits.NoHeroes));
+        Match match = Stage(TargetCaster.Cast(TargetCaster.Drag, AbilityTargeting.EnemyUnit, AbilityTargetLimits.NoHeroes));
         match.SpawnUnit(SideId.Orange, ShippedHeroes.Bulwark, _hero + new Vector3(5f, 0f, 0f));
         match.SpawnUnit(SideId.Orange, TestMatches.Worker, _hero + new Vector3(5f, 0f, 2f));
         EntityId robot = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, _hero + new Vector3(5f, 0f, -2f));
@@ -46,7 +46,7 @@ public sealed class BotCastTargetTests
     [Fact]
     public void ItCastsOnTheNearestEnemyBuildingTheAbilityTakes()
     {
-        Match match = Stage(TestCaster.Cast(TestCaster.Halt, AbilityTargeting.EnemyBuilding, AbilityTargetLimits.OnlyGoodsFactories));
+        Match match = Stage(TargetCaster.Cast(TargetCaster.Halt, AbilityTargeting.EnemyBuilding, AbilityTargetLimits.OnlyGoodsFactories));
         match.AddBuilding(SideId.Orange, new DefinitionId("wood_station"), _hero + new Vector3(0f, 0f, 5f));
         EntityId factory = match.AddBuilding(SideId.Orange, _factory, _hero + new Vector3(7f, 0f, 0f));
 
@@ -59,7 +59,7 @@ public sealed class BotCastTargetTests
     [InlineData(0, 0)] // Too little for any: it keeps what it has.
     public void ItSpendsAsLargeAShareAsItsStockpileAllows(int mana, int choice)
     {
-        Match match = Stage(TestCaster.Cast(
+        Match match = Stage(TargetCaster.Cast(
             new PiercingLine(1f, 20, 8f, ShippedGoods.Mana, 12, 3f, 0f), AbilityTargeting.Direction) with
         { Choices = [0.25f, 0.5f, 1f] }, ShippedElarans.Id);
         TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(ShippedGoods.Mana, mana)]);
@@ -71,8 +71,8 @@ public sealed class BotCastTargetTests
 
     private static Match Stage(AbilityRecord cast, DefinitionId? faction = null)
     {
-        Match match = TestHeroes.Match(faction ?? TestHeroes.Clankers, definitions: TestCaster.With(cast));
-        match.SpawnUnit(SideId.Cyan, TestCaster.Id, _hero);
+        Match match = TestHeroes.Match(faction ?? TestHeroes.Clankers, definitions: TargetCaster.With(cast));
+        match.SpawnUnit(SideId.Cyan, TargetCaster.Id, _hero);
         return match;
     }
 

@@ -1,49 +1,94 @@
+using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
-/// A test-only Hero, Foreman-01 with other casts, for what an ability may name when it is cast. Its
-/// abilities do what shipped ones do, so a test sees that the cast reached its target.
+/// A test-only Hero whose three casts are whatever effects a test gives it, ready again at once. Both
+/// Sides have it, so a test can turn what one of them casts on the other.
 /// </summary>
 internal static class TestCaster
 {
     public static readonly DefinitionId Id = new("test_caster");
 
-    /// <summary>The seconds every cast of the caster is unavailable after it went off.</summary>
-    public const float Cooldown = 10f;
-
-    /// <summary>How far every targeted cast of the caster reaches, in metres.</summary>
-    public const float Range = 8f;
-
-    /// <summary>What a friendly Unit named by a cast gets: four seconds at twice its speed.</summary>
-    public static readonly OverclockBurst Haste = new(0f, 4f, 2f, 2f, 1f, []);
-
-    /// <summary>What an enemy Unit named by a cast gets: dragged to the Hero.</summary>
-    public static readonly MagnetPull Drag = new(0f, 1f, 4f);
-
-    /// <summary>What an enemy building named by a cast gets: it does no work for four seconds.</summary>
-    public static readonly BraceBuilding Halt = new(4f);
-
-    /// <summary>The shipped definitions with the caster among the Units, its first combat ability being <paramref name="cast"/>.</summary>
-    public static MatchDefinitions With(AbilityRecord cast)
+    /// <summary>A 1v1 of Clankers on 64 m of flat ground, or on <paramref name="map"/>, in which <see cref="Id"/> casts <paramref name="casts"/> from the first castable slot on.</summary>
+    public static Match Match(IReadOnlyList<AbilityEffect> casts, GeneratedMap? map = null, bool fogOfWar = false)
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        UnitRecord foreman = shipped.GetUnit(ShippedHeroes.Foreman);
-        AbilityRecord[] abilities = [.. foreman.Hero!.Abilities.Select(ability => ability with { Id = new DefinitionId($"test_{ability.Id}") })];
-        abilities[(int)AbilitySlot.FirstCombat] = cast;
-        return shipped.With(units: [.. shipped.Units, foreman with { Id = Id, Hero = new HeroRecord([.. abilities]) }]);
+        MatchDefinitions definitions = shipped.With(units: [.. shipped.Units, Record(casts)]);
+        if (map == null)
+        {
+            return TestHeroes.Match(TestHeroes.Clankers, fogOfWar: fogOfWar, definitions: definitions);
+        }
+
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { Map = map, FogOfWar = fogOfWar, Factions = [TestHeroes.Clankers, TestHeroes.Clankers] };
+        return new Match(settings, TestDamage.WithAttackers(definitions), new DotRecastPathfinder(map.Terrain));
     }
 
-    public static AbilityRecord Cast(AbilityEffect effect, AbilityTargeting targeting, AbilityTargetLimits limits = AbilityTargetLimits.None) => new()
+    /// <summary>Spawns the Hero for <paramref name="side"/>.</summary>
+    public static UnitState Spawn(Match match, Vector3 at, SideId side = SideId.Cyan) => match.GetUnit(match.SpawnUnit(side, Id, at));
+
+    /// <summary>Spawns a Combat robot with a full Magazine: 10 damage a second up to 7 m away.</summary>
+    public static EntityId Shooter(Match match, SideId side, Vector3 at)
     {
-        Id = new DefinitionId("test_cast"),
-        Kind = AbilityKind.Castable,
-        CooldownSeconds = Cooldown,
-        Targeting = targeting,
-        TargetLimits = limits,
-        CastRange = Range,
-        Effect = effect,
-    };
+        EntityId robot = match.SpawnUnit(side, TestMatches.CombatRobot, at);
+        match.SetAmmo(robot, 24);
+        return robot;
+    }
+
+    /// <summary>Gives every enemy within 8 m <paramref name="conditions"/>.</summary>
+    public static AffectUnits OnEnemies(params UnitCondition[] conditions) => new(AffectedUnits.Enemies, 8f, [], [.. conditions]);
+
+    /// <summary>The damage of each hit <paramref name="attacker"/> lands on <paramref name="target"/> in <paramref name="seconds"/> of an Attack.</summary>
+    public static int[] HitsOf(Match match, EntityId attacker, EntityId target, float seconds)
+    {
+        SideId side = match.GetUnit(attacker).Side;
+        match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.Attack, side, [attacker], target));
+        return HitsBy(match, attacker, seconds);
+    }
+
+    /// <summary>The damage of each hit <paramref name="attacker"/> lands in the next <paramref name="seconds"/>.</summary>
+    public static int[] HitsBy(Match match, EntityId attacker, float seconds)
+    {
+        List<int> hits = [];
+        for (int i = 0; i < seconds * TickRate.TicksPerSecond; i++)
+        {
+            hits.AddRange(ScenarioKeyframes.Step(match).Events.OfType<EntityDamaged>().Where(hit => hit.Source == attacker).Select(hit => hit.Amount));
+        }
+
+        return [.. hits];
+    }
+
+    private static UnitRecord Record(IReadOnlyList<AbilityEffect> casts)
+    {
+        AbilityRecord Cast(int slot) => new()
+        {
+            Id = new DefinitionId($"test_cast_{slot}"),
+            Kind = AbilityKind.Castable,
+            Targeting = casts.ElementAtOrDefault(slot) is LeapToPoint ? AbilityTargeting.Point : AbilityTargeting.Self,
+            CastRange = 30f,
+            Effect = casts.ElementAtOrDefault(slot) ?? new AffectUnits(AffectedUnits.Self, 0f, [], [new UnitCondition(UnitConditionKind.MoveSpeed, 1f)]),
+        };
+
+        static AbilityRecord Passive(string id) => new() { Id = new DefinitionId(id), Effect = new RetrainSpeed(1f) };
+
+        return new UnitRecord
+        {
+            Id = Id,
+            MaxHp = 300,
+            Speed = 3f,
+            SightRange = 12f,
+            InteractionReach = 1.25f,
+            Radius = 0.375f,
+            Weapon = new WeaponRecord { Damage = 10, Interval = 1f, Range = 1.4f },
+            Hero = new HeroRecord([Passive("test_passive_0"), Cast(0), Cast(1), Passive("test_passive_1"), Cast(2)]),
+        };
+    }
 }

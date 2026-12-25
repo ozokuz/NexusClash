@@ -175,6 +175,24 @@ A **Hero** ability triggered once by an **Order** and then unavailable until its
 
 **Active ability**:
 A **Hero** ability toggled on and off by an **Order**, keeping its effect until turned off.
+
+**Condition**:
+Something done to a **Unit** for a while: a change of its move speed, attack speed, damage dealt or damage taken, or being stunned, silenced, marked or armoured. Of two of the same kind the stronger counts; different kinds combine.
+
+**Stunned**:
+A **Condition** in which a **Unit** can't move, attack, work or use abilities.
+
+**Silenced**:
+A **Condition** in which a **Unit** can't use abilities.
+
+**Marked**:
+A **Condition** in which a **Unit** takes more damage from the **Side** that marked it.
+
+**Armour**:
+A **Condition** that takes damage in place of the **Unit**'s HP until it is used up.
+
+**Forced movement**:
+A push, a drag or a leap: movement that isn't a **Unit**'s own walk. Its **Order** waits meanwhile.
 _Avoid_: Toggle, stance
 
 **Worker**:

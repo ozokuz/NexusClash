@@ -149,9 +149,15 @@ public enum OrderRejection : byte
     /// <summary>The Hero has all its HP, so it has nothing to go into its Hero building for.</summary>
     HeroUnhurt = 147,
 
+    /// <summary>The Hero is stunned: it can't cast until that ends.</summary>
+    Stunned = 148,
+
+    /// <summary>The Hero is silenced: it can't cast until that ends.</summary>
+    Silenced = 149,
+
     /// <summary>The ability is for ordinary Units, and its target is a Hero.</summary>
-    HeroNotAllowed = 148,
+    HeroNotAllowed = 150,
 
     /// <summary>The cast names no choice where the ability needs one, or one it doesn't offer.</summary>
-    InvalidChoice = 149,
+    InvalidChoice = 151,
 }
