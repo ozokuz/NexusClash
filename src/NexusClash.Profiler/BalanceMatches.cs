@@ -31,8 +31,20 @@ internal static class BalanceMatches
 
     private static readonly JsonSerializerOptions _json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-    /// <summary>A match to play: its Map seed, the Faction in each Seat, and the numbers to change for it (<see cref="DefinitionOverrides"/>).</summary>
-    private sealed record Job(string Variant, int Seed, string[] Factions, string[] Set);
+    /// <summary>
+    /// A match to play: its Map seed, the Faction in each Seat, and the numbers to change for it (<see cref="DefinitionOverrides"/>). In a
+    /// <paramref name="Mode"/> that is won on the Market it is played by <see cref="BusinessMatches"/>, with the Bots' <paramref name="Characters"/> in Seat order.
+    /// </summary>
+    internal sealed record Job(
+        string Variant, int Seed, string[] Factions, string[] Set, string? Mode = null, string? Environment = null, bool Teams = false, string[]? Characters = null, bool Trace = false)
+    {
+        public MatchFormat Format => Factions.Length switch
+        {
+            2 => MatchFormat.OneVsOne,
+            3 => MatchFormat.FreeForAllThree,
+            _ => Teams ? MatchFormat.TwoVsTwo : MatchFormat.FreeForAllFour,
+        };
+    }
 
     /// <summary>One Side of a match that ended.</summary>
     private sealed record SideReport(
@@ -66,7 +78,7 @@ internal static class BalanceMatches
             new ParallelOptions { MaxDegreeOfParallelism = parallel },
             job =>
             {
-                string line = JsonSerializer.Serialize(Play(job), _json);
+                string line = job.Mode != null ? JsonSerializer.Serialize(BusinessMatches.Play(job), _json) : JsonSerializer.Serialize(Play(job), _json);
                 lock (_json)
                 {
                     Console.WriteLine(line);
@@ -77,14 +89,9 @@ internal static class BalanceMatches
 
     private static Result Play(Job job)
     {
-        MatchFormat format = job.Factions.Length switch
-        {
-            2 => MatchFormat.OneVsOne,
-            3 => MatchFormat.FreeForAllThree,
-            _ => MatchFormat.FreeForAllFour,
-        };
+        MatchFormat format = job.Format;
         MatchBot[] bots = [.. MatchFormats.Sides(format).Select(side => new MatchBot(side))];
-        MatchRunner runner = new(CreateMatch(job, format), bots, record: false);
+        MatchRunner runner = new(CreateMatch(job), bots, record: false);
         Match match = runner.Match;
         Tally[] tallies = [.. bots.Select(_ => new Tally())];
         for (int tick = 0; tick < MaxMinutes * TicksPerMinute && !match.Outcome.IsOver; tick++)
@@ -103,17 +110,28 @@ internal static class BalanceMatches
     }
 
     /// <summary>The match the game would start: a Standard Map with Fog of war, and Bots that know the enemy starting HQs.</summary>
-    private static Match CreateMatch(Job job, MatchFormat format)
+    internal static Match CreateMatch(Job job)
     {
+        MatchFormat format = job.Format;
         DefinitionId[] factions = [.. job.Factions.Select(faction => new DefinitionId(faction))];
-        MapGenerationRules rules = TestMapRules.Shipped() with { Format = format };
-        MapSettings settings = format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128);
+        DefinitionId? environment = job.Environment is string place ? new DefinitionId(place) : null;
+        MatchDefinitions all = DefinitionOverrides.With(ShippedDefinitions.Create(), job.Set);
+        MatchModeRecord mode = all.ModeOrDefault(job.Mode is string id ? new DefinitionId(id) : null);
+        EnvironmentRecord world = all.EnvironmentOrDefault(environment);
+        MapGenerationRules rules = world.PlayedIn(mode.Id).ApplyTo(TestMapRules.Shipped()) with { Format = format };
+        MapSettings settings = world.Fit(format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128), mode.Id);
         GeneratedMap map = MapGenerator.Generate(settings, job.Seed, rules).Map
             ?? throw new InvalidOperationException($"Seed {job.Seed} made no {format} Map.");
-        MatchStartSettings start = new(format, job.Seed) { Map = map, Factions = factions, SidesKnowingEnemyHqs = MatchFormats.Sides(format) };
-        MatchDefinitions definitions = DefinitionOverrides.With(ShippedDefinitions.Create(), job.Set)
-            .ReachableBy(factions, rules.RawResources.Select(resource => resource.Good));
-        return new Match(start, definitions, new DotRecastPathfinder(map.Terrain));
+        MatchStartSettings start = new(format, job.Seed)
+        {
+            Map = map,
+            Factions = factions,
+            SidesKnowingEnemyHqs = MatchFormats.Sides(format),
+            Mode = mode.Id,
+            Environment = environment,
+            EventSeed = job.Seed,
+        };
+        return new Match(start, all.ReachableBy(factions, rules.RawResources.Select(resource => resource.Good), mode.Id), new DotRecastPathfinder(map.Terrain));
     }
 
     /// <summary>What one Side did, counted while its match runs.</summary>

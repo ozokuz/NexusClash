@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+
+namespace NexusClash.Simulation.Bot.Business;
+
+/// <summary>
+/// The daily trade of a Bot in business. Its lines sell what a base has no use for and buy what its factories and people lack, each up to the price that
+/// is still worth it. In Debt, when lines buy nothing, it buys by hand, and it sells by hand to pay off what it doesn't want to owe.
+/// </summary>
+internal sealed class TradeDirector
+{
+    private readonly List<Pace> _upkeep = [];
+    private readonly Dictionary<SideId, Need[]> _needs = [];
+
+    /// <summary>What everybody the Bot feeds uses up a minute, in the cheaper of what they take.</summary>
+    public IReadOnlyList<Pace> Upkeep => _upkeep;
+
+    /// <summary>What a base wants to have of a Good, and the most it pays for one to get there.</summary>
+    private readonly record struct Need(int UpTo, double Price);
+
+    public void CountUpkeep(BusinessWorld world)
+    {
+        _upkeep.Clear();
+        foreach (OwnBase home in world.Bases)
+        {
+            if (home.Faction.Upkeep is UpkeepRecord upkeep && FoodOf(world, upkeep) is >= 0 and int food)
+            {
+                _upkeep.Add(new Pace(food, -upkeep.AmountFor(world.Match.UnitCountOf(home.Side)) * 60d / world.Economy.SettlementSeconds));
+            }
+        }
+    }
+
+    /// <summary>Works out what each base has to keep for its factories and its people, and pays that much heed to it for the rest of the decision.</summary>
+    public void Prepare(BusinessWorld world, WorkPlan now)
+    {
+        foreach (OwnBase home in world.Bases)
+        {
+            if (!_needs.TryGetValue(home.Side, out Need[]? needs))
+            {
+                needs = new Need[world.Outlook.Count];
+                _needs.Add(home.Side, needs);
+            }
+
+            Array.Clear(needs);
+            for (int i = 0; i < now.Jobs.Count; i++)
+            {
+                if (now.Jobs[i].Side == home.Side && now.Hands[i] > 0)
+                {
+                    NeedInputs(world, home, now.Jobs[i], now.Hands[i], needs);
+                }
+            }
+
+            if (home.Faction.Upkeep is UpkeepRecord upkeep && FoodOf(world, upkeep) is >= 0 and int food)
+            {
+                int meals = upkeep.AmountFor(world.Match.UnitCountOf(home.Side)) * world.Rules.UpkeepSettlements;
+                double price = world.Outlook.Market.Goods[food].Price * world.Rules.FoodPricePerMille / 1000d;
+                needs[food] = new Need(needs[food].UpTo + meals, SimMath.Max(needs[food].Price, price));
+                home.Keep(food, meals);
+            }
+        }
+    }
+
+    public void Tick(BusinessWorld world)
+    {
+        PayOff(world);
+        foreach (OwnBase home in world.Bases)
+        {
+            MarketLines lines = world.Match.MarketLinesOf(home.Side)!;
+            Need[] needs = _needs[home.Side];
+            for (int i = 0; i < world.Outlook.Count; i++)
+            {
+                SetLines(world, home, lines.Of(world.Outlook.Market.Goods[i].Id), i, needs[i]);
+                BuyOnDebt(world, home, i, needs[i]);
+            }
+        }
+    }
+
+    /// <summary>The cheaper of the Goods that <paramref name="upkeep"/> takes; -1 when none is traded.</summary>
+    private static int FoodOf(BusinessWorld world, UpkeepRecord upkeep)
+    {
+        int first = world.Outlook.IndexOf(upkeep.Good);
+        int other = upkeep.OtherGood is DefinitionId good ? world.Outlook.IndexOf(good) : -1;
+        return first >= 0 && other >= 0 && world.Outlook.Market.PriceOf(upkeep.OtherGood!.Value) < world.Outlook.Market.PriceOf(upkeep.Good) ? other
+            : first >= 0 ? first : other;
+    }
+
+    /// <summary>What <paramref name="hands"/> at <paramref name="job"/> use up for a while; a piece may cost what the job still earns something with.</summary>
+    private static void NeedInputs(BusinessWorld world, OwnBase home, Job job, int hands, Need[] needs)
+    {
+        const double LeastMargin = 0.95d;
+        const double DearestTimes = 3d;
+        double costs = 0d;
+        double brings = 0d;
+        foreach (Pace pace in job.Paces)
+        {
+            double value = pace.PerMinute * BusinessWorld.ToDouble(world.Outlook.Market.PriceOf(world.Outlook.Market.Goods[pace.Good].Id));
+            costs -= SimMath.Min(0d, value);
+            brings += SimMath.Max(0d, value);
+        }
+
+        if (costs <= 0d)
+        {
+            return;
+        }
+
+        double worth = brings * LeastMargin / costs;
+        foreach (Pace pace in job.Paces)
+        {
+            if (pace.PerMinute >= 0d)
+            {
+                continue;
+            }
+
+            GoodRecord good = world.Outlook.Market.Goods[pace.Good];
+            int amount = SimMath.Max(4, (int)SimMath.Ceiling(-pace.PerMinute * hands * world.Rules.InputSeconds / 60d));
+            double price = SimMath.Min(good.Price * DearestTimes, BusinessWorld.ToDouble(world.Outlook.Market.PriceOf(good.Id)) * worth);
+            needs[pace.Good] = new Need(SimMath.Min(home.Room, needs[pace.Good].UpTo + amount), SimMath.Max(needs[pace.Good].Price, price));
+            home.Keep(pace.Good, amount);
+        }
+    }
+
+    /// <summary>Sets the lines on the Good at <paramref name="index"/> when they are off by enough to matter.</summary>
+    private static void SetLines(BusinessWorld world, OwnBase home, GoodLines lines, int index, Need need)
+    {
+        GoodRecord good = world.Outlook.Market.Goods[index];
+        int keep = home.KeepOf(index);
+        bool isFull = home.StockOf(index) > keep + ((home.Room - keep) * 2 / 3);
+        double floor = isFull ? 0d : good.Price * world.Character.PatiencePerMille / 1000d;
+        if (lines.Sell == null || IsOff(lines.Sell.Keep, keep) || IsOff(BusinessWorld.ToDouble(lines.Sell.Above), floor))
+        {
+            world.Submit(MatchOrder.SetSellLine(home.Side, good.Id, keep, BusinessWorld.ToCredits(floor)));
+        }
+
+        if (need.UpTo <= 0)
+        {
+            if (lines.Buy != null)
+            {
+                world.Submit(MatchOrder.ClearBuyLine(home.Side, good.Id));
+            }
+        }
+        else if (lines.Buy == null || IsOff(lines.Buy.UpTo, need.UpTo) || IsOff(BusinessWorld.ToDouble(lines.Buy.Below), need.Price))
+        {
+            world.Submit(MatchOrder.SetBuyLine(home.Side, good.Id, need.UpTo, BusinessWorld.ToCredits(need.Price)));
+        }
+    }
+
+    private static bool IsOff(double now, double wanted) => SimMath.Abs(now - wanted) > SimMath.Max(0.01d, wanted * 0.15d);
+
+    private static void BuyOnDebt(BusinessWorld world, OwnBase home, int index, Need need)
+    {
+        const int Lot = 5;
+        GoodRecord good = world.Outlook.Market.Goods[index];
+        int missing = need.UpTo - home.StockOf(index);
+        if (missing <= 0 || world.Cash > 0d || world.BasePurse <= 0d || BusinessWorld.ToDouble(world.Outlook.Market.PriceOf(good.Id)) > need.Price)
+        {
+            return;
+        }
+
+        int amount = SimMath.Min(SimMath.Min(Lot, missing), world.Outlook.Market.ShelfOf(good.Id));
+        if (amount > 0 && world.Outlook.CostOf(index, amount) <= world.BasePurse)
+        {
+            world.Submit(MatchOrder.BuyGood(home.Side, good.Id, amount));
+        }
+    }
+
+    /// <summary>Sells what it can do without while it owes more than it likes to, and whatever it has while it owes all it may.</summary>
+    private static void PayOff(BusinessWorld world)
+    {
+        const double NearLimit = 0.97d;
+        double limit = world.DebtLimit;
+        double owed = -world.Cash;
+        if (owed <= 0d)
+        {
+            return;
+        }
+
+        if (owed >= limit * NearLimit)
+        {
+            world.SellUntil(-limit * 0.9d, everything: true);
+        }
+
+        if (owed > world.BaseDebtShare * limit)
+        {
+            world.SellUntil(-world.BaseDebtShare * limit, everything: false);
+        }
+    }
+}

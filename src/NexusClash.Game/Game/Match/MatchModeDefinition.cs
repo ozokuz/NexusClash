@@ -43,6 +43,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How living Deposits grow back and steady ones give; null when every Deposit runs out.</summary>
     [Export] public DepositGrowthDefinition? DepositGrowth { get; set; }
 
+    /// <summary>How Bots play it when it is won on the Market; null when they fight.</summary>
+    [Export] public BusinessBotDefinition? BusinessBot { get; set; }
+
     public MatchModeRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
@@ -53,5 +56,6 @@ public sealed partial class MatchModeDefinition : Resource
         Economy = Economy?.ToRecord(),
         Buildings = AuthoredIds.ToIds(Buildings),
         DepositGrowth = DepositGrowth?.ToRecord(),
+        BusinessBot = BusinessBot?.ToRecord(),
     };
 }

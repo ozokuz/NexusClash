@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BusinessBotDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Match/BusinessBotDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/BotCharacterDefinition.cs" id="2"]
+
+[sub_resource type="Resource" id="miller"]
+script = ExtResource("2")
+Id = "miller"
+DisplayName = "Miller"
+Description = "Builds whole chains, sells patiently, pays off its Debt early and buys its own Shares."
+EarlyDebtPerMille = 500
+EarlyUntilSeconds = 360
+FightDebtPerMille = 600
+PaybackSeconds = 420
+PatiencePerMille = 500
+AttackFromSeconds = 600
+AttackPursePerMille = 1300
+RivalShares = 1
+RivalSharesBySeconds = 900
+OwnShares = 6
+RescuePerMille = 150
+ContractGainPerMille = 250
+ContractHopePerMille = 500
+MostRunners = 3
+
+[sub_resource type="Resource" id="shark"]
+script = ExtResource("2")
+Id = "shark"
+DisplayName = "Shark"
+Description = "Keeps its base small and its purse full, and buys rivals out as soon as it can."
+EarlyDebtPerMille = 300
+EarlyUntilSeconds = 240
+FightDebtPerMille = 700
+PaybackSeconds = 240
+PatiencePerMille = 400
+AttackFromSeconds = 420
+AttackPursePerMille = 1050
+RivalShares = 2
+RivalSharesBySeconds = 480
+OwnShares = 4
+RescuePerMille = 300
+ContractGainPerMille = 200
+ContractHopePerMille = 500
+MostRunners = 3
+
+[sub_resource type="Resource" id="gambler"]
+script = ExtResource("2")
+Id = "gambler"
+DisplayName = "Gambler"
+Description = "Lives on Debt from the first minute, signs the largest contracts and bets on a buyout."
+EarlyDebtPerMille = 900
+EarlyUntilSeconds = 1800
+LateDebtPerMille = 900
+FightDebtPerMille = 950
+PaybackSeconds = 360
+PatiencePerMille = 350
+AttackFromSeconds = 480
+AttackPursePerMille = 1000
+RivalShares = 1
+RivalSharesBySeconds = 600
+OwnShares = 4
+RescuePerMille = 400
+ContractHopePerMille = 900
+SignsLargest = true
+MostRunners = 4
+
+[sub_resource type="Resource" id="gossip"]
+script = ExtResource("2")
+Id = "gossip"
+DisplayName = "Gossip"
+Description = "Buys what others will soon need, never misses a Trader and keeps out of trouble."
+EarlyDebtPerMille = 400
+EarlyUntilSeconds = 300
+LateDebtPerMille = 150
+FightDebtPerMille = 700
+PaybackSeconds = 360
+PatiencePerMille = 450
+AttackFromSeconds = 540
+AttackPursePerMille = 1200
+RivalShares = 1
+RivalSharesBySeconds = 600
+OwnShares = 5
+RescuePerMille = 350
+ContractGainPerMille = 120
+ContractHopePerMille = 600
+MostRunners = 6
+RumourCredits = 250
+RumourSeconds = 75
+
+[resource]
+script = ExtResource("1")
+DecisionSeconds = 0.5
+OutlookMinutes = 6.0
+InputSeconds = 30.0
+UpkeepSettlements = 2
+FoodPricePerMille = 1100
+WorkersPerDeposit = 2
+SettleInSeconds = 15.0
+MoveGain = 15
+IdeasPerDecision = 6
+PlacesPerDecision = 2
+Reach = 45.0
+ScoutUntilSeconds = 300
+SellSharesBeforeBellSeconds = 20
+Characters = Array[Resource]([SubResource("miller"), SubResource("shark"), SubResource("gambler"), SubResource("gossip")])
