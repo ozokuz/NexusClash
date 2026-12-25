@@ -12,3 +12,5 @@ Use = "Sewn from Cloth and dyed with Herbs. A comfort, and warm enough for a col
 Icon = ExtResource("2")
 BarColor = Color(0.4352941, 0.6078431, 0.8156863, 1)
 HoardWeight = 6
+Price = 60
+NormalShelf = 16

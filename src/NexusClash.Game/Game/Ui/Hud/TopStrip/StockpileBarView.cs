@@ -171,7 +171,7 @@ public sealed partial class StockpileBarView : Node
         }
 
         _shown.Clear();
-        _shown.UnionWith(definitions.GoodsUsedBy(_match.Config.FactionOf(_side.Side)));
+        _shown.UnionWith(definitions.GoodsUsedBy(definitions.GetFaction(_match.Config.FactionOf(_side.Side).Id), _match.Config.IsCombatOff));
         _shown.ExceptWith(_onMarket);
         Arrange();
     }

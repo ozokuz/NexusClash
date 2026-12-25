@@ -74,7 +74,7 @@ public sealed partial class MatchFlowController
             ? _boundMatch.LastView?.SideOf(_boundMatch.LocalSide)?.Goods
             : null;
         IReadOnlyCollection<DefinitionId> used = _boundMatch is { HoldsSeat: true, Definitions: MatchDefinitions definitions } match
-            ? definitions.GoodsUsedBy(match.Config.FactionOf(match.LocalSide))
+            ? definitions.GoodsUsedBy(definitions.GetFaction(match.Config.FactionOf(match.LocalSide).Id), match.Config.IsCombatOff)
             : [];
         MatchEndReason reason = _boundMatch?.EndReason ?? MatchEndReason.HqDestroyed;
         SideId? losingSide = _boundMatch?.LosingSide;

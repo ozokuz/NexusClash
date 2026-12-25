@@ -33,7 +33,7 @@
       "CargoDonorPenalty": 50
     }
   },
-  "Goods": [{ "Id": "mana", "Price": 6, "NormalShelf": 60 }],
+  "Goods": [{ "Id": "mana" }],
   "Units": [
     {
       "Id": "human_worker",

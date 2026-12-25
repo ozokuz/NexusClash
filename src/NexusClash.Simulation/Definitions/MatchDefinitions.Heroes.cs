@@ -26,7 +26,7 @@ public sealed partial class MatchDefinitions
         return IndexById(abilities, ability => ability.Id, "ability");
     }
 
-    private void AddGoodsOfHeroHome(HashSet<DefinitionId> used, BuildingRecord building)
+    private void AddGoodsOfHeroHome(HashSet<DefinitionId> used, BuildingRecord building, bool isCombatOff)
     {
         if (building.HeroHome is not HeroHomeRecord home)
         {
@@ -34,9 +34,12 @@ public sealed partial class MatchDefinitions
         }
 
         AddGoods(used, home.ReviveCost);
-        foreach (AbilityRecord ability in GetUnit(home.Hero).Hero?.Abilities ?? [])
+        foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
         {
-            used.UnionWith(GoodsNamedBy(ability.Effect));
+            if (GetUnit(home.Hero).Hero?.AbilityIn(slot) is AbilityRecord ability && !(isCombatOff && ability.IsForCombat(slot)))
+            {
+                used.UnionWith(GoodsNamedBy(ability.Effect));
+            }
         }
     }
 

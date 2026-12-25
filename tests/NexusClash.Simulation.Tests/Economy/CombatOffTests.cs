@@ -31,6 +31,23 @@ public sealed class CombatOffTests
         Assert.Null(TestHoarders.AddTo(all).PlayedIn(TestEconomy.Mode).GetFaction(TestHoarders.Hoarders).Hoard);
     }
 
+    /// <summary>Ammo and Mana: without a fight nobody uses them, and the Market doesn't take them.</summary>
+    [Fact]
+    public void WhatIsOnlyFiredIsNeitherMadeNorHeld()
+    {
+        MatchDefinitions priced = ShippedDefinitions.Create();
+        priced = priced.With(goods: [.. priced.Goods.Select(good => good.Id == ShippedGoods.Mana ? good with { Price = 6, NormalShelf = 60 } : good.Id == ShippedGoods.Ammo ? good with { Price = 0, NormalShelf = 0 } : good)]);
+
+        MatchDefinitions peaceful = priced.With(modes: [TestEconomy.Mode]).PlayedIn(TestEconomy.Mode).ReachableBy([TestFactions.Clankers, ShippedElarans.Id], []);
+
+        Assert.DoesNotContain(TestMatches.MunitionsFactory, peaceful.Factions[0].Buildings);
+        Assert.Contains(TestMatches.MetalFactory, peaceful.Factions[0].Buildings);
+        Assert.DoesNotContain(peaceful.Goods, good => good.Id == ShippedGoods.Ammo);
+
+        // Unless it can be sold.
+        Assert.Contains(ShippedElarans.ManaWell, peaceful.Factions[1].Buildings);
+    }
+
     [Fact]
     public void NoUnitCanAttackAndNothingIsHurt()
     {

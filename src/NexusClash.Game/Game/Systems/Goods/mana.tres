@@ -10,5 +10,3 @@ DisplayName = "Mana"
 Step = 2
 Use = "Made from Crystal. Consumed when Mages and Arcane Towers fire."
 Icon = ExtResource("2")
-Price = 6
-NormalShelf = 60

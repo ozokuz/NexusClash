@@ -23,6 +23,9 @@ public sealed record MatchModeRecord
     /// <summary>True when nobody can fight: no Unit or building has a weapon, nobody steals, and what is only for fighting isn't there (<see cref="MatchDefinitions.PlayedIn"/>).</summary>
     public bool IsCombatOff { get; init; }
 
+    /// <summary>What every Side may place besides its own Faction's buildings. A Resource Station among them is only offered where the Map has its Raw resource (<see cref="MatchDefinitions.ReachableBy"/>).</summary>
+    public ValueList<DefinitionId> SharedBuildings { get; init; } = [];
+
     /// <summary>The Market and the Credits of each Side; null when the mode has neither.</summary>
     public EconomyRecord? Economy { get; init; }
 }

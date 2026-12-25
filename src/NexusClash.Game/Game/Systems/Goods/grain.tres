@@ -11,3 +11,5 @@ Step = 0
 Use = "Grown on a farm. Baked into Bread, cooked into Rations or fed to boars."
 Icon = ExtResource("2")
 BarColor = Color(0.8784314, 0.6627451, 0.2352941, 1)
+Price = 8
+NormalShelf = 50

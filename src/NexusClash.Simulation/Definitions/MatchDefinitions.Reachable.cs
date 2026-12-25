@@ -15,6 +15,8 @@ public sealed partial class MatchDefinitions
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
     /// Map's Deposits hold, whoever uses them. So does every Match mode and Environment. What a Bot plan names besides is
     /// dropped from the plan, and a Raw resource only a Worker's gathering names is dropped from its gathering.
+    /// In a <paramref name="mode"/> with a Market every Good that can be traded stays as well, and so can be gathered, though nobody here makes or uses it.
+    /// Each Faction may also place the mode's shared buildings, the Resource Stations among them only for the <paramref name="mapGoods"/>.
     /// A Faction's Upkeep only counts in a <paramref name="mode"/> with an economy, and is dropped in any other when nothing else needs its Good.
     /// </summary>
     public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods, DefinitionId? mode = null)
@@ -22,13 +24,26 @@ public sealed partial class MatchDefinitions
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
         Reach reach = new(this);
-        foreach (DefinitionId good in mapGoods)
+        HashSet<DefinitionId> onMap = [.. mapGoods];
+        foreach (DefinitionId good in onMap)
         {
             RequireGood(good, "the Map");
             reach.Goods.Add(good);
         }
 
-        bool hasEconomy = ModeOrDefault(mode).Economy != null;
+        MatchModeRecord playedMode = ModeOrDefault(mode);
+        bool hasEconomy = playedMode.Economy != null;
+        if (hasEconomy)
+        {
+            reach.Goods.UnionWith(Goods.Where(good => good.IsOnMarket).Select(good => good.Id));
+        }
+
+        DefinitionId[] shared = [.. playedMode.SharedBuildings.Where(id => GetBuilding(id).StationGood is not DefinitionId good || onMap.Contains(good))];
+        foreach (DefinitionId building in shared)
+        {
+            reach.AddBuilding(building);
+        }
+
         HashSet<DefinitionId> played = [.. factions.Count > 0 ? factions : [Factions[0].Id]];
         foreach (DefinitionId id in played)
         {
@@ -43,8 +58,8 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id))],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.Trim)],
-            Modes,
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.Trim).Select(faction => faction with { Buildings = [.. faction.Buildings.Union(shared)] })],
+            [.. Modes.Select(one => one with { SharedBuildings = [.. one.SharedBuildings.Where(reach.Buildings.Contains)] })],
             Environments);
     }
 
@@ -138,7 +153,7 @@ public sealed partial class MatchDefinitions
             }
         }
 
-        private void AddBuilding(DefinitionId id)
+        public void AddBuilding(DefinitionId id)
         {
             if (!Buildings.Add(id))
             {

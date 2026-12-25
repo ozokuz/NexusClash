@@ -15,3 +15,5 @@ MapColor = Color(1, 1, 1, 1)
 BarColor = Color(0.9647059, 0.945098, 0.9254902, 1)
 DepositScene = ExtResource("3")
 DepositYield = 150
+Price = 10
+NormalShelf = 30

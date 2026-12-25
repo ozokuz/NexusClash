@@ -12,3 +12,5 @@ Use = "Cut from Crystal and set in Metal. For your people, or as a gift to neutr
 Icon = ExtResource("2")
 BarColor = Color(1, 0.372549, 0.5607843, 1)
 HoardWeight = 12
+Price = 130
+NormalShelf = 8

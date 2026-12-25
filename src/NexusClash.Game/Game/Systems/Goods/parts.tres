@@ -12,3 +12,5 @@ Use = "Made from Metal and Crystal. Used for Engines and to repair Robots."
 Icon = ExtResource("2")
 BarColor = Color(0.8196078, 0.5411765, 0.2901961, 1)
 HoardWeight = 4
+Price = 42
+NormalShelf = 24
