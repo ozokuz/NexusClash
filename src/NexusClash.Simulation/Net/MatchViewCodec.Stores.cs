@@ -31,8 +31,9 @@ public static partial class MatchViewCodec
         return [.. stores];
     }
 
-    private static void WriteHauling(PacketWriter writer, BuildingDetail detail)
+    private static void WriteStoresDetail(PacketWriter writer, BuildingDetail detail)
     {
+        WriteOptional(writer, (int?)detail.TraySize);
         writer.Write(detail.Haulers != null);
         if (detail.Haulers is HaulersView haulers)
         {
@@ -72,4 +73,12 @@ public static partial class MatchViewCodec
 
         return System.Enum.IsDefined((TraySize)size) ? (TraySize)size : throw new System.IO.InvalidDataException($"{size} is no size of trays.");
     }
+
+    private static BuildingDetail ReadStoresDetail(PacketReader reader, BuildingDetail detail) => detail with
+    {
+        TraySize = ReadTraySize(reader),
+        Haulers = reader.ReadBool() ? new HaulersView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null,
+        Hauling = reader.ReadBool() ? new HaulingView(reader.ReadEntityId(), reader.ReadEnum<HaulingState>()) : null,
+        HasFirstCall = reader.ReadBool(),
+    };
 }

@@ -39,6 +39,10 @@ stand-ins were measured again on the same day.
 Each Depot looks for idle Workers and jobs twice a second, in a tick of its own, and a hauler that arrives gets its next job at once. Real
 haulers stay in their circle and walk short ways, so they look for fewer paths.
 
+Drawing it (`tools/measure_long_match_drawing.py`, 12 s for each speed) took 5.9 ms a frame paused, 9.0 at 1x and 18.5 at 4x. Without the
+circles, marks and carried parcels of #168 the same stage took 5.8, 9.0 and 17.9, so most of what it adds to the 14.7 of version 89 comes
+from the 24 extra buildings and the pallets of #167.
+
 ## What was measured
 
 `long_4` is the stage `LargeLongMatch` of the scenario catalogue: Long Combined on a raised 192 x 192 m Forest World, four Sides with 30

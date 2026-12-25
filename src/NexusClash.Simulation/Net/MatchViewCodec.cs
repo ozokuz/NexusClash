@@ -403,8 +403,7 @@ public static partial class MatchViewCodec
             WriteNeighbours(writer, detail.Neighbours);
             writer.Write(detail.RetrainDiscount);
             WriteNeighbourhood(writer, detail.Neighbourhood);
-            WriteOptional(writer, (int?)detail.TraySize);
-            WriteHauling(writer, detail);
+            WriteStoresDetail(writer, detail);
         }
     }
 
@@ -439,13 +438,8 @@ public static partial class MatchViewCodec
                 : null;
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
-                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader))
-            {
-                TraySize = ReadTraySize(reader),
-                Haulers = reader.ReadBool() ? new HaulersView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null,
-                Hauling = reader.ReadBool() ? new HaulingView(reader.ReadEntityId(), reader.ReadEnum<HaulingState>()) : null,
-                HasFirstCall = reader.ReadBool(),
-            };
+                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
+            detail = ReadStoresDetail(reader, detail);
         }
 
         return new BuildingView(
