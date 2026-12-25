@@ -64,6 +64,9 @@ public sealed partial class Match
             // Then the opening Units, Side by Side in Seat order.
             SpawnOpeningUnits();
         }
+
+        // A view taken before the first tick shows what each Team sees from the start.
+        Fog.Refresh();
     }
 
     public MatchStartSettings Settings { get; }
