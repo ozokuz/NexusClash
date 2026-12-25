@@ -45,7 +45,7 @@ Game features live in `src/NexusClash.Game/Game/`. C# uses project-wide nullable
 
 - **Tooling** uses whatever fits the job: Python via `uv run tools/<script>.py` (project-wide `pyproject.toml` + `uv.lock`, Python 3.14, Ruff for linting) and GDScript tool scenes where the Godot engine is needed.
 - `tools/generate_assets.py` runs every asset generator (`uv run tools/generate_assets.py`) and locates Godot through `GODOT_BIN`.
-- `tools/run_lan_loopback.py` runs two-process headless ENet verification (`--scenario movement|disconnect|result|version`).
+- `tools/run_lan_loopback.py` runs two-process headless ENet verification (`--scenario movement|disconnect|result|version|factions`).
 - `tools/capture_parity.py` captures the 1280×720 visual parity screenshot set into `build/parity/` for UI changes.
 - `tools/setup_worktree.py` prepares a fresh worktree: it copies the main checkout's `.godot` caches, runs the Godot import and builds. T3 Code runs it on worktree creation, and the scripts that launch Godot run its import steps themselves when a worktree has no `.godot` yet.
 - `.venv/` contains a `.gdignore` file (ensured by `tools/check.py`, `tools/run_tests.py`, and `tools/generate_assets.py`) so Godot does not import the Python virtual environment.
@@ -76,6 +76,8 @@ uv run tools/run_tests.py --suite simulation --filter "Category=Soak"
 ```
 
 Multi-minute whole-match Bot tests are **Soak** tests (`[Trait("Category", "Soak")]`). `check.py` always leaves them out. `run_tests.py` leaves them out too unless its `--filter` picks by Category (`--filter "Category=Soak"` runs only them) or you pass `--soak` (everything). Plain `dotnet test` runs them. To test a stage of a match, stage it with the Scenario Builder in `tests/NexusClash.Simulation.Tests/Shared/Scenarios/` (`StageScenarios`) rather than playing minutes to reach it. `StageScenarios.All` is the catalogue a profiler plays.
+
+`MatchTraceTests` compares fixed scenarios with committed baselines, to show that a refactor left play unchanged. If it fails after a refactor, fix the refactor. `uv run tools/update_match_traces.py` records new baselines; run it only for an intended gameplay change (see [CODING_STANDARDS.md](CODING_STANDARDS.md#tests)).
 
 Or run `dotnet test` directly (the solution runs both suites):
 

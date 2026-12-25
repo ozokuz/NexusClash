@@ -16,7 +16,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Playback/playback_bar.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/IdleFinder/idle_finder.tscn" id="15"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -29,6 +29,7 @@ _placementHint = NodePath("ArenaHUD/PlacementHint/PlacementHintLogic")
 _selectionView = NodePath("ArenaHUD/SelectionPanel/SelectionPanelLogic")
 _minimapView = NodePath("ArenaHUD/Minimap/Content/Markers")
 _cursorMessage = NodePath("ArenaHUD/CursorMessage/CursorMessageLogic")
+_cursorHint = NodePath("ArenaHUD/CursorHint/CursorMessageLogic")
 _notice = NodePath("ArenaHUD/NoticeLine/NoticeLineLogic")
 _hqAlertPanel = NodePath("ArenaHUD/HqAlertBanner")
 _hqAlertText = NodePath("ArenaHUD/HqAlertBanner/Margin/Content/AlertText")
@@ -140,6 +141,14 @@ vertical_alignment = 1
 visible = false
 layout_mode = 0
 
+[node name="CursorHint" parent="ArenaHUD" instance=ExtResource("8")]
+visible = false
+layout_mode = 0
+theme_type_variation = &"PillPanel"
+
+[node name="Text" parent="ArenaHUD/CursorHint/Margin/Content" index="0"]
+theme_type_variation = &"SmallBoldLabel"
+
 [node name="NoticeLine" parent="ArenaHUD" instance=ExtResource("9")]
 layout_mode = 1
 
@@ -185,4 +194,5 @@ theme_type_variation = &"SelectionBox"
 [editable path="ArenaHUD/TopLeftButtons/HudPauseButton"]
 [editable path="ArenaHUD/TopLeftButtons/HudControlsButton"]
 [editable path="ArenaHUD/MatchTimer"]
+[editable path="ArenaHUD/CursorHint"]
 [editable path="ArenaHUD/MatchResultBanner"]

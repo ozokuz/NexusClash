@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.MapGeneration;
 /// <summary>
 /// Whether a Resource Station fits beside a Cluster (#114): level ground on the Cluster's own
 /// Elevation level, centred a little inside a Station's reach of one of its Deposits, off and
-/// clear of Ramps, a Robot's width from Cliffs, unwalkable ground and every Deposit.
+/// clear of Ramps, a Unit's width from Cliffs, unwalkable ground and every Deposit.
 /// </summary>
 internal static class StationRoom
 {

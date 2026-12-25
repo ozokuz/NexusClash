@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 
 namespace NexusClash.Tests.Shared;
@@ -17,7 +18,7 @@ internal static class VerifierPlacement
     public static Building PlaceNear(
         MatchController match,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 preferred,
         string what,
         float maxRadius = 6f)

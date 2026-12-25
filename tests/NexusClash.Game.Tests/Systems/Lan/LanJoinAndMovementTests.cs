@@ -1,11 +1,11 @@
+using NexusClash.Simulation.Definitions;
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
 using NexusClash.Simulation.Orders;
 using NexusClash.Data;
-using NexusClash.Entities.Robots.CombatRobot;
-using NexusClash.Entities.Robots.Worker;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
+using NexusClash.Entities.Units.Worker;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Net;
@@ -19,7 +19,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Screens.Title;
 using static GdUnit4.Assertions;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Tests.Systems.Lan;
 
@@ -145,9 +145,9 @@ public sealed class LanJoinAndMovementTests
     [RequireGodotRuntime]
     public void OpeningStockpilesAndStockpilePrivacyAcrossLanMatches()
     {
-        GoodAmounts opening = new(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24);
-        GoodAmounts hostPrivateGoods = new(wood: 50, ore: 60, crystal: 70, metal: 80, ammo: 90);
-        GoodAmounts guestRemaining = new(wood: 20, ore: 10, crystal: 4);
+        GoodAmounts opening = ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24);
+        GoodAmounts hostPrivateGoods = ShippedGoods.Of(wood: 50, ore: 60, crystal: 70, metal: 80, ammo: 90);
+        GoodAmounts guestRemaining = ShippedGoods.Of(wood: 20, ore: 10, crystal: 4);
 
         for (int matchNumber = 1; matchNumber <= 2; matchNumber++)
         {
@@ -172,7 +172,7 @@ public sealed class LanJoinAndMovementTests
                 byte[]? spentBytes = null;
                 if (matchNumber == 1)
                 {
-                    AssertThat(host.TrySpendGoods(SideId.Orange, new GoodAmounts(wood: 20, ore: 10, crystal: 4, ammo: 24))).IsTrue();
+                    AssertThat(host.TrySpendGoods(SideId.Orange, ShippedGoods.Of(wood: 20, ore: 10, crystal: 4, ammo: 24))).IsTrue();
                     spentBytes = LanTestHelper.SerializeGuestSnapshot(host.LanSync!);
                 }
 
@@ -214,16 +214,16 @@ public sealed class LanJoinAndMovementTests
 
             MatchView snap = sync.BuildGuestView();
 
-            int guestRobots = 0, enemyRobots = 0;
-            foreach (RobotView r in snap.Robots)
+            int guestUnits = 0, enemyUnits = 0;
+            foreach (UnitView r in snap.Units)
             {
                 if (r.Side == SideId.Orange)
                 {
-                    guestRobots++;
+                    guestUnits++;
                 }
                 else
                 {
-                    enemyRobots++;
+                    enemyUnits++;
                 }
             }
             int guestBuildings = 0, enemyBuildings = 0;
@@ -239,19 +239,19 @@ public sealed class LanJoinAndMovementTests
                 }
             }
 
-            AssertThat(guestRobots).IsEqual(4);
-            AssertThat(enemyRobots).IsEqual(0);
+            AssertThat(guestUnits).IsEqual(4);
+            AssertThat(enemyUnits).IsEqual(0);
             AssertThat(guestBuildings).IsEqual(1);
             AssertThat(enemyBuildings).IsEqual(0);
 
-            Robot hostWorker = match.GetRobots(SideId.Cyan)[0];
-            EntityId guestWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
+            Unit hostWorker = match.GetUnits(SideId.Cyan)[0];
+            EntityId guestWorker = TestUnits.Of(match, SideId.Orange)[0].Id;
             Vector3 originalHostPos = hostWorker.GlobalPosition;
 
-            LanTestHelper.WarpRobot(hostWorker, TestRobots.PositionOf(match, guestWorker) + new Vector3(-3f, 0f, -3f));
+            LanTestHelper.WarpUnit(hostWorker, TestUnits.PositionOf(match, guestWorker) + new Vector3(-3f, 0f, -3f));
             snap = sync.BuildGuestView();
             int visibleEnemies = 0;
-            foreach (RobotView r in snap.Robots)
+            foreach (UnitView r in snap.Units)
             {
                 if (r.Side == SideId.Cyan)
                 {
@@ -260,10 +260,10 @@ public sealed class LanJoinAndMovementTests
             }
             AssertThat(visibleEnemies).IsEqual(1);
 
-            LanTestHelper.WarpRobot(hostWorker, originalHostPos);
+            LanTestHelper.WarpUnit(hostWorker, originalHostPos);
             snap = sync.BuildGuestView();
             visibleEnemies = 0;
-            foreach (RobotView r in snap.Robots)
+            foreach (UnitView r in snap.Units)
             {
                 if (r.Side == SideId.Cyan)
                 {
@@ -292,9 +292,9 @@ public sealed class LanJoinAndMovementTests
     private static void AssertStockpileBar(StockpileBarView bar, GoodAmounts amounts)
     {
         bar.Refresh();
-        foreach (GoodType good in GoodCatalog.All)
+        foreach (DefinitionId good in GoodCatalog.All)
         {
-            AssertThat(bar.AmountText(good)).IsEqual(amounts.Get(good).ToString());
+            AssertThat(bar.AmountText(good)).IsEqual(amounts[good].ToString());
         }
     }
 }

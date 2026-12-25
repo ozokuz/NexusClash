@@ -21,7 +21,7 @@ internal sealed class LanSnapshotSync
     private readonly List<TickEvent> _pendingEvents = new();
     private readonly Dictionary<int, MatchView> _lastViewByViewer = new();
     private readonly Dictionary<int, byte[]> _payloadByViewer = new();
-    private readonly List<EntityId> _lastReceivedEnemyRobotIds = new();
+    private readonly List<EntityId> _lastReceivedEnemyUnitIds = new();
     private readonly List<EntityId> _lastReceivedEnemyBuildingIds = new();
     private readonly List<EntityId> _lastReceivedDepositIds = new();
     private long _lastReceivedTick = -1;
@@ -29,11 +29,11 @@ internal sealed class LanSnapshotSync
     public int SnapshotsSent { get; private set; }
     public int SnapshotsReceived { get; private set; }
     public int LastSnapshotBytes { get; private set; }
-    public int LastReceivedFriendlyRobotCount { get; private set; }
-    public int LastReceivedEnemyRobotCount { get; private set; }
+    public int LastReceivedFriendlyUnitCount { get; private set; }
+    public int LastReceivedEnemyUnitCount { get; private set; }
     public int LastReceivedEnemyBuildingCount { get; private set; }
     public int LastReceivedDepositCount { get; private set; }
-    public IReadOnlyList<EntityId> LastReceivedEnemyRobotIds => _lastReceivedEnemyRobotIds;
+    public IReadOnlyList<EntityId> LastReceivedEnemyUnitIds => _lastReceivedEnemyUnitIds;
     public IReadOnlyList<EntityId> LastReceivedEnemyBuildingIds => _lastReceivedEnemyBuildingIds;
     public IReadOnlyList<EntityId> LastReceivedDepositIds => _lastReceivedDepositIds;
     public GoodAmounts LastReceivedGuestStockpile { get; private set; }
@@ -141,16 +141,16 @@ internal sealed class LanSnapshotSync
         LastReceivedGuestStockpile = own is SideId side && view.SideOf(side)?.Goods is GoodAmounts goods ? goods : default;
 
         int friendly = 0;
-        _lastReceivedEnemyRobotIds.Clear();
-        foreach (RobotView robot in view.Robots)
+        _lastReceivedEnemyUnitIds.Clear();
+        foreach (UnitView unit in view.Units)
         {
-            if (own == null || match.AreAllies(robot.Side, own.Value))
+            if (own == null || match.AreAllies(unit.Side, own.Value))
             {
                 friendly++;
             }
             else
             {
-                _lastReceivedEnemyRobotIds.Add(robot.Id);
+                _lastReceivedEnemyUnitIds.Add(unit.Id);
             }
         }
 
@@ -169,8 +169,8 @@ internal sealed class LanSnapshotSync
             _lastReceivedDepositIds.Add(deposit.Id);
         }
 
-        LastReceivedFriendlyRobotCount = friendly;
-        LastReceivedEnemyRobotCount = _lastReceivedEnemyRobotIds.Count;
+        LastReceivedFriendlyUnitCount = friendly;
+        LastReceivedEnemyUnitCount = _lastReceivedEnemyUnitIds.Count;
         LastReceivedEnemyBuildingCount = _lastReceivedEnemyBuildingIds.Count;
         LastReceivedDepositCount = view.Deposits.Count;
         match.ShowGuestSnapshot(snapshot);

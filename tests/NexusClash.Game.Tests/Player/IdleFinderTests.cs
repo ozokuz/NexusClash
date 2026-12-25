@@ -4,7 +4,8 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
+using NexusClash.Tools;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -15,13 +16,13 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Player;
 
-/// <summary>I cycles through Idle Robots one at a time and centers the camera; Shift+I selects all of them.</summary>
+/// <summary>I cycles through Idle Units one at a time and centers the camera; Shift+I selects all of them.</summary>
 [TestSuite]
 public sealed class IdleFinderTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public async Task ICyclesIdleRobotsAndCentersCamera()
+    public async Task ICyclesIdleUnitsAndCentersCamera()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
         Node3D root = new() { Name = "IdleFinderRoot" };
@@ -34,23 +35,23 @@ public sealed class IdleFinderTests
             HumanPlayerInput input = arena.PlayerInput;
             SelectionManager selection = input.Selection;
             RtsCameraController camera = arena.CameraController;
-            (Robot a, Robot b) = SpawnTwoIdleCombatRobots(match);
+            (Unit a, Unit b) = SpawnTwoIdleCombatRobots(match);
 
-            AssertThat(input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(selection.SelectedRobots.Count).IsEqual(1);
-            AssertThat(selection.SelectedRobots[0]).IsEqual(a);
+            AssertThat(selection.SelectedUnits.Count).IsEqual(1);
+            AssertThat(selection.SelectedUnits[0]).IsEqual(a);
             AssertThat(camera.FocusPoint.X).IsEqualApprox(a.GlobalPosition.X, 0.01f);
             AssertThat(camera.FocusPoint.Z).IsEqualApprox(a.GlobalPosition.Z, 0.01f);
 
-            input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: false, match);
+            input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: false, match);
             match.RunTicks(1);
-            AssertThat(selection.SelectedRobots[0]).IsEqual(b);
+            AssertThat(selection.SelectedUnits[0]).IsEqual(b);
             AssertThat(camera.FocusPoint.X).IsEqualApprox(b.GlobalPosition.X, 0.01f);
 
-            input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: false, match);
+            input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: false, match);
             match.RunTicks(1);
-            AssertThat(selection.SelectedRobots[0]).IsEqual(a);
+            AssertThat(selection.SelectedUnits[0]).IsEqual(a);
         }
         finally
         {
@@ -60,7 +61,7 @@ public sealed class IdleFinderTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public async Task ShiftISelectsAllIdleRobots()
+    public async Task ShiftISelectsAllIdleUnits()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
         Node3D root = new() { Name = "IdleFinderRoot" };
@@ -72,13 +73,13 @@ public sealed class IdleFinderTests
             MatchController match = arena.MatchController;
             HumanPlayerInput input = arena.PlayerInput;
             SelectionManager selection = input.Selection;
-            (Robot a, Robot b) = SpawnTwoIdleCombatRobots(match);
+            (Unit a, Unit b) = SpawnTwoIdleCombatRobots(match);
 
-            AssertThat(input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: true, match)).IsTrue();
+            AssertThat(input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: true, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(selection.SelectedRobots.Count).IsEqual(2);
-            AssertThat(selection.SelectedRobots.Contains(a)).IsTrue();
-            AssertThat(selection.SelectedRobots.Contains(b)).IsTrue();
+            AssertThat(selection.SelectedUnits.Count).IsEqual(2);
+            AssertThat(selection.SelectedUnits.Contains(a)).IsTrue();
+            AssertThat(selection.SelectedUnits.Contains(b)).IsTrue();
         }
         finally
         {
@@ -88,7 +89,7 @@ public sealed class IdleFinderTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public async Task IWithNoIdleRobotsKeepsSelection()
+    public async Task IWithNoIdleUnitsKeepsSelection()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "TestScene" });
         Node3D root = new() { Name = "IdleFinderRoot" };
@@ -99,14 +100,14 @@ public sealed class IdleFinderTests
             ArenaBuildResult arena = await StartMatchAsync(runner, root);
             MatchController match = arena.MatchController;
             HumanPlayerInput input = arena.PlayerInput;
-            KeepStartingRobotsBusy(match);
-            input.Selection.SelectSingleRobot(match.GetRobots(SideId.Cyan)[0]);
+            KeepStartingUnitsBusy(match);
+            input.Selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
 
-            AssertThat(input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: false, match)).IsFalse();
+            AssertThat(input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: false, match)).IsFalse();
             match.RunTicks(1);
-            AssertThat(input.HandleHotkey(ControlBindings.FindIdleRobots, shiftHeld: true, match)).IsFalse();
+            AssertThat(input.HandleHotkey(ControlBindings.FindIdleUnits, shiftHeld: true, match)).IsFalse();
             match.RunTicks(1);
-            AssertThat(input.Selection.SelectedRobots.Count).IsEqual(1);
+            AssertThat(input.Selection.SelectedUnits.Count).IsEqual(1);
         }
         finally
         {
@@ -114,19 +115,19 @@ public sealed class IdleFinderTests
         }
     }
 
-    /// <summary>Sends the starting Robots on a long walk, then spawns two Idle Combat robots away from the HQ.</summary>
-    private static (Robot A, Robot B) SpawnTwoIdleCombatRobots(MatchController match)
+    /// <summary>Sends the starting Units on a long walk, then spawns two Idle Combat robots away from the HQ.</summary>
+    private static (Unit A, Unit B) SpawnTwoIdleCombatRobots(MatchController match)
     {
-        KeepStartingRobotsBusy(match);
-        Robot a = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(10f, 0f, 20f));
-        Robot b = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, new Vector3(16f, 0f, 26f));
+        KeepStartingUnitsBusy(match);
+        Unit a = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, new Vector3(10f, 0f, 20f));
+        Unit b = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, new Vector3(16f, 0f, 26f));
         return (a, b);
     }
 
-    private static void KeepStartingRobotsBusy(MatchController match)
+    private static void KeepStartingUnitsBusy(MatchController match)
     {
-        List<Robot> starting = new(match.GetRobots(SideId.Cyan));
-        RobotCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
+        List<Unit> starting = new(match.GetUnits(SideId.Cyan));
+        UnitCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
         match.RunTicks(1);
     }
 

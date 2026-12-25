@@ -11,7 +11,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Combat;
 
 /// <summary>
-/// Auto-rearm (#136): a Combat robot with Auto-rearm on goes to Rearm by itself when its Magazine
+/// Auto-rearm (#136): a Combat unit with Auto-rearm on goes to Rearm by itself when its Magazine
 /// runs empty, then carries on with its Orders; with it off (the default) it stops and waits; with
 /// no Munitions Factory to go to it stops and drops its queue. The setting is match state.
 /// </summary>
@@ -20,17 +20,17 @@ public sealed class AutoRearmTests
     private static readonly Vector3 _base = new(-8f, 0f, -4f);
 
     [Fact]
-    public void WithAutoRearmOnARobotRearmsMidAttackMoveThenFinishesIt()
+    public void WithAutoRearmOnAUnitRearmsMidAttackMoveThenFinishesIt()
     {
         Match match = TestMatches.OnFlatGround();
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 100);
         match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, _base + new Vector3(-4f, 0f, 6f));
-        EntityId attacker = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _base);
+        EntityId attacker = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, _base);
         match.SetAmmo(attacker, 2);
-        Assert.False(match.GetRobot(attacker).Combat!.AutoRearm);
+        Assert.False(match.GetUnit(attacker).Weapon!.AutoRearm);
         ulong offHash = match.ComputeStateHash();
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [attacker], true)).Succeeded);
-        Assert.True(match.GetRobot(attacker).Combat!.AutoRearm);
+        Assert.True(match.GetUnit(attacker).Weapon!.AutoRearm);
         Assert.NotEqual(offHash, match.ComputeStateHash());
 
         EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _base + new Vector3(8f, 0f, 3f));
@@ -44,8 +44,8 @@ public sealed class AutoRearmTests
         {
             TickResult result = ScenarioKeyframes.Step(match);
             destroyed |= result.Events.OfType<EntityDestroyed>().Any(e => e.Entity == station);
-            rearmed |= match.GetRobot(attacker).Combat!.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
-            if (destroyed && match.GetRobot(attacker).Combat!.Order == CombatOrder.Idle && !IsMoving(match, attacker))
+            rearmed |= match.GetUnit(attacker).Weapon!.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
+            if (destroyed && match.GetUnit(attacker).Weapon!.Order == CombatOrder.Idle && !IsMoving(match, attacker))
             {
                 break;
             }
@@ -53,15 +53,15 @@ public sealed class AutoRearmTests
 
         Assert.True(rearmed);
         Assert.True(destroyed);
-        Assert.True(Horizontal(match.GetRobot(attacker).Position, point) <= 2.5f);
-        Assert.Equal(CombatOrder.Idle, match.GetRobot(attacker).Combat!.Order);
+        Assert.True(Horizontal(match.GetUnit(attacker).Position, point) <= 2.5f);
+        Assert.Equal(CombatOrder.Idle, match.GetUnit(attacker).Weapon!.Order);
     }
 
     [Fact]
-    public void WithNoMunitionsFactoryAnAutoRearmRobotStopsAndDropsItsQueue()
+    public void WithNoMunitionsFactoryAnAutoRearmUnitStopsAndDropsItsQueue()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId attacker = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _base);
+        EntityId attacker = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, _base);
         match.SetAmmo(attacker, 1);
         match.AddBuilding(SideId.Orange, TestMatches.Station, _base + new Vector3(6f, 0f, 3f));
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [attacker], true)).Succeeded);
@@ -79,48 +79,48 @@ public sealed class AutoRearmTests
             events.AddRange(result.Events);
         }
 
-        Assert.Equal(0, match.GetRobot(attacker).Combat!.Ammo);
-        Assert.Empty(match.GetRobot(attacker).Queue.Entries);
-        Assert.Equal(CombatOrder.Idle, match.GetRobot(attacker).Combat!.Order);
+        Assert.Equal(0, match.GetUnit(attacker).Weapon!.Ammo);
+        Assert.Empty(match.GetUnit(attacker).Queue.Entries);
+        Assert.Equal(CombatOrder.Idle, match.GetUnit(attacker).Weapon!.Order);
         Assert.False(IsMoving(match, attacker));
-        Assert.True(Horizontal(match.GetRobot(attacker).Position, point) > 2.5f);
-        Assert.True(Horizontal(match.GetRobot(attacker).Position, after) > 2.5f);
-        Assert.Contains(events.OfType<CombatStopped>(), stopped => stopped.Robot == attacker && stopped.Reason == CombatStop.NoReachableMunitionsFactory);
+        Assert.True(Horizontal(match.GetUnit(attacker).Position, point) > 2.5f);
+        Assert.True(Horizontal(match.GetUnit(attacker).Position, after) > 2.5f);
+        Assert.Contains(events.OfType<CombatStopped>(), stopped => stopped.Unit == attacker && stopped.Reason == CombatStop.NoReachableMunitionsFactory);
     }
 
     [Fact]
-    public void AnIdleRobotThatEmptiesItsMagazineRearmsOnlyWithAutoRearmOn()
+    public void AnIdleUnitThatEmptiesItsMagazineRearmsOnlyWithAutoRearmOn()
     {
         Match match = TestMatches.OnFlatGround();
         CombatTestMatches.AddAmmo(match, SideId.Cyan, 100);
         match.AddBuilding(SideId.Cyan, TestMatches.MunitionsFactory, _base + new Vector3(-4f, 0f, 6f));
-        EntityId off = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _base);
-        EntityId on = match.SpawnRobot(SideId.Cyan, TestMatches.CombatRobot, _base + new Vector3(0f, 0f, -2f));
+        EntityId off = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, _base);
+        EntityId on = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, _base + new Vector3(0f, 0f, -2f));
         match.SetAmmo(off, 1);
         match.SetAmmo(on, 1);
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SetAutoRearm(SideId.Cyan, [on], true)).Succeeded);
-        match.SpawnRobot(SideId.Orange, TestMatches.CombatRobot, _base + new Vector3(4f, 0f, -1f));
+        match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, _base + new Vector3(4f, 0f, -1f));
 
         bool offRearmed = false;
         bool onRearmed = false;
         for (int tick = 0; tick < 3 * TickRate.TicksPerSecond; tick++)
         {
             ScenarioKeyframes.Step(match);
-            offRearmed |= match.GetRobot(off).Combat!.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
-            onRearmed |= match.GetRobot(on).Combat!.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
+            offRearmed |= match.GetUnit(off).Weapon!.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
+            onRearmed |= match.GetUnit(on).Weapon!.Order is CombatOrder.Rearming or CombatOrder.WaitingForAmmo;
         }
 
-        Assert.Equal(0, match.GetRobot(off).Combat!.Ammo);
+        Assert.Equal(0, match.GetUnit(off).Weapon!.Ammo);
         Assert.False(offRearmed);
-        Assert.Equal(CombatOrder.Idle, match.GetRobot(off).Combat!.Order);
+        Assert.Equal(CombatOrder.Idle, match.GetUnit(off).Weapon!.Order);
         Assert.True(onRearmed);
     }
 
-    private static MatchOrder AttackMove(EntityId robot, Vector3 point) =>
-        MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [robot], point, -1f, 0.5f);
+    private static MatchOrder AttackMove(EntityId unit, Vector3 point) =>
+        MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [unit], point, -1f, 0.5f);
 
-    private static bool IsMoving(Match match, EntityId robot) =>
-        Observer.Observe(match, Viewer.Spectator).TryGetRobot(robot, out RobotView view) && view.IsMoving;
+    private static bool IsMoving(Match match, EntityId unit) =>
+        Observer.Observe(match, Viewer.Spectator).TryGetUnit(unit, out UnitView view) && view.IsMoving;
 
     private static float Horizontal(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.X, a.Z), new Vector2(b.X, b.Z));
 }

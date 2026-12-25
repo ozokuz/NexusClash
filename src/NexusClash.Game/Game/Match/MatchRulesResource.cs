@@ -10,29 +10,24 @@ using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Match;
 
-/// <summary>Editor-authored match-wide rules: map generator tuning, built-in Map presets, opening roster, Stockpile, cap, navigation, recovery, recipes, Deposit clusters, Bot tuning, and catalogs.</summary>
+/// <summary>Editor-authored match-wide rules: map generator tuning, built-in Map presets, navigation, recovery, recipes, Deposit clusters, Bot tuning, and catalogs.</summary>
 [GlobalClass]
 public sealed partial class MatchRulesResource : Resource
 {
     [Export] public GoodCatalogResource? GoodCatalog { get; set; }
     [Export] public BuildingCatalogResource? BuildingCatalog { get; set; }
-    [Export] public RobotCatalogResource? RobotCatalog { get; set; }
+    [Export] public UnitCatalogResource? UnitCatalog { get; set; }
+
+    /// <summary>The Factions a Side may play, the default one first; null takes the shipped ones.</summary>
+    [Export] public FactionCatalogResource? FactionCatalog { get; set; }
 
     [Export] public MapGenerationDefinition? MapGeneration { get; set; }
 
     /// <summary>The built-in Map presets, in order; the first is Standard, whose Map settings are the default.</summary>
     [Export] public MapPresetDefinition[] BuiltInMapPresets { get; set; } = [];
 
-    [Export] public int StartingWorkers { get; set; }
-    [Export] public int MaxRobotsPerSide { get; set; }
-
-    /// <summary>How many Robots may wait behind a Robot Factory's active build.</summary>
-    [Export] public int MaxWaitingRobots { get; set; }
-    [Export] public int StartingWood { get; set; }
-    [Export] public int StartingOre { get; set; }
-    [Export] public int StartingCrystal { get; set; }
-    [Export] public int StartingMetal { get; set; }
-    [Export] public int StartingAmmo { get; set; }
+    /// <summary>How many Units may wait behind a Production building's active build.</summary>
+    [Export] public int MaxWaitingUnits { get; set; }
 
     [Export] public int MovingAvoidancePriority { get; set; }
     [Export] public int IdleAvoidancePriority { get; set; }
@@ -43,30 +38,30 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float AvoidanceFootprintWallSlack { get; set; }
     [Export] public float AvoidancePairClearanceShare { get; set; }
     [Export] public int AvoidanceMaxNeighbours { get; set; }
-    /// <summary>A moving Robot slower than this share of its speed is held up: a teammate it presses into steps aside for it, and a Robot stepping aside gives up (#53).</summary>
+    /// <summary>A moving Unit slower than this share of its speed is held up: a teammate it presses into steps aside for it, and a Unit stepping aside gives up (#53).</summary>
     [Export] public float StepAsideHeldUpShare { get; set; }
-    /// <summary>How much further apart than touching, in metres, a held-up teammate counts as pressing into a Robot that stands on its path.</summary>
+    /// <summary>How much further apart than touching, in metres, a held-up teammate counts as pressing into a Unit that stands on its path.</summary>
     [Export] public float StepAsideContactMargin { get; set; }
-    /// <summary>How much further apart than touching, in metres, still counts as touching: a Robot touching a held-up teammate is in its way wherever it stands, as it can pin the teammate against a wall.</summary>
+    /// <summary>How much further apart than touching, in metres, still counts as touching: a Unit touching a held-up teammate is in its way wherever it stands, as it can pin the teammate against a wall.</summary>
     [Export] public float StepAsideTouchingMargin { get; set; }
-    /// <summary>How far, in metres beyond touching, a place to step aside to keeps clear of other Robots, where moving ones are going, and the paths of moving teammates.</summary>
+    /// <summary>How far, in metres beyond touching, a place to step aside to keeps clear of other Units, where moving ones are going, and the paths of moving teammates.</summary>
     [Export] public float StepAsideClearance { get; set; }
-    /// <summary>How far, in metres, a Robot stepping aside looks for moving teammates whose paths its place must keep clear of.</summary>
+    /// <summary>How far, in metres, a Unit stepping aside looks for moving teammates whose paths its place must keep clear of.</summary>
     [Export] public float StepAsideLookout { get; set; }
-    /// <summary>How far, in metres, a Robot stops short of the place it steps aside to.</summary>
+    /// <summary>How far, in metres, a Unit stops short of the place it steps aside to.</summary>
     [Export] public float StepAsideStoppingDistance { get; set; }
     /// <summary>How far, in metres, open ground must reach from a place to step aside to on at least one side of every heading: a one-cell gap, walled on two opposite sides, is no place to stand.</summary>
     [Export] public float StepAsideOpenReach { get; set; }
     /// <summary>How many times longer than straight the walk to a place to step aside to may be.</summary>
     [Export] public float StepAsideDetour { get; set; }
-    /// <summary>How many headings round each ring a Robot tries when looking for a place to step aside to.</summary>
+    /// <summary>How many headings round each ring a Unit tries when looking for a place to step aside to.</summary>
     [Export] public int StepAsideAngleSteps { get; set; }
-    /// <summary>How far away, in metres, a Robot looks for a place to step aside to, one ring at a time, nearest first.</summary>
+    /// <summary>How far away, in metres, a Unit looks for a place to step aside to, one ring at a time, nearest first.</summary>
     [Export] public float[] StepAsideRings { get; set; } = [];
-    /// <summary>How close, in metres, a Robot gets to a path waypoint before heading for the next.</summary>
+    /// <summary>How close, in metres, a Unit gets to a path waypoint before heading for the next.</summary>
     [Export] public float WaypointReachDistance { get; set; } = 0.5f;
-    /// <summary>The avoidance radius of a Robot whose mover has no radius set, in metres.</summary>
-    [Export] public float FallbackRobotRadius { get; set; } = 0.25f;
+    /// <summary>The avoidance radius of a Unit whose mover has no radius set, in metres.</summary>
+    [Export] public float FallbackUnitRadius { get; set; } = 0.25f;
 
     [Export] public float ResourceStationDepositRange { get; set; }
     [Export] public float ConstructionSiteSightRange { get; set; }
@@ -74,20 +69,24 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float ConstructionAdditionalBuilderDecay { get; set; } = 0.5f;
 
     [Export] public float PlacementBoundsMargin { get; set; } = 0.5f;
-    [Export] public float PlacementRobotClearancePadding { get; set; } = 0.12f;
+    [Export] public float PlacementUnitClearancePadding { get; set; } = 0.12f;
     [Export] public float PlacementDepositClearancePadding { get; set; } = 0.2f;
     [Export] public float PlacementObstacleClearancePadding { get; set; } = 0.1f;
 
     [Export] public float RecoveryDelaySeconds { get; set; }
     [Export] public float BuildingRegenFractionPerSecond { get; set; }
-    [Export] public float RobotHqHealPerSecond { get; set; }
+    [Export] public float UnitHqHealPerSecond { get; set; }
     /// <summary>Share of a building's cost a finished Deconstruct puts back into the Stockpile.</summary>
     [Export] public float DeconstructRefundFraction { get; set; }
     /// <summary>Share of a building's construction time (or a Construction site's progress) a Deconstruct takes.</summary>
     [Export] public float DeconstructDurationFraction { get; set; }
     /// <summary>Seconds after enemy damage during which a building can't start a Deconstruct or Demolish, and a running Deconstruct pauses.</summary>
     [Export] public float RemovalUnderAttackSeconds { get; set; }
-    [Export] public float RobotHqHealRange { get; set; }
+    [Export] public float UnitHqHealRange { get; set; }
+    /// <summary>The share of its HP below which a building lets the Units inside out at once.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float EvacuateBelowHpShare { get; set; }
+    /// <summary>The share of its HP above which a building that let its Units out takes them in again.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float ReopenAboveHpShare { get; set; }
 
     [Export(PropertyHint.Range, "0,1,0.01")] public float UphillMissChance { get; set; } = 0.3f;
     [Export] public float HighGroundRevealSeconds { get; set; } = 2f;
@@ -96,15 +95,6 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float[] PlaybackSpeeds { get; set; } = [1f];
 
     [Export] public FactoryRecipeDefinition[] AutomaticRecipes { get; set; } = [];
-
-    [Export] public int WoodDepositsPerClusterMin { get; set; }
-    [Export] public int WoodDepositsPerClusterMax { get; set; }
-
-    [Export] public int OreDepositsPerClusterMin { get; set; }
-    [Export] public int OreDepositsPerClusterMax { get; set; }
-
-    [Export] public int CrystalDepositsPerClusterMin { get; set; }
-    [Export] public int CrystalDepositsPerClusterMax { get; set; }
 
     [Export] public BotTuningDefinition? BotTuning { get; set; }
 
@@ -118,15 +108,19 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float OpeningWorkerSpacing { get; set; }
     /// <summary>How far from its spot an opening Worker may be moved onto the navmesh, in metres.</summary>
     [Export] public float OpeningWorkerSampleDistance { get; set; }
-    /// <summary>Seconds a Combat robot chasing a target or a rearm point waits before it paths again.</summary>
+    /// <summary>Seconds a Combat unit chasing a target or a rearm point waits before it paths again.</summary>
     [Export] public float CombatRepathSeconds { get; set; }
-    /// <summary>How close, in metres, a Combat robot stops to the point it was sent to.</summary>
+    /// <summary>How close, in metres, a Combat unit stops to the point it was sent to.</summary>
     [Export] public float CombatStoppingDistance { get; set; }
-    /// <summary>How close, in metres, a Robot given a Move or Attack-move order stops to its point unless the order says otherwise.</summary>
+    /// <summary>How close, in metres, a Unit given a Move or Attack-move order stops to its point unless the order says otherwise.</summary>
     [Export] public float MoveStoppingDistance { get; set; }
     /// <summary>Slack, in metres, past a weapon's range within which a target still counts as in range.</summary>
     [Export] public float WeaponRangeTolerance { get; set; }
-    /// <summary>Slack, in metres, past a Combat robot's rearm reach within which it can rearm.</summary>
+    /// <summary>Slack, in metres, past a melee weapon's range within which a strike still lands.</summary>
+    [Export] public float MeleeRangeTolerance { get; set; }
+    /// <summary>How many enemies one scan of a charging Unit looks for a path to, best first; its next scan goes on with those after them.</summary>
+    [Export] public int ChargeScanPaths { get; set; }
+    /// <summary>Slack, in metres, past a Combat unit's rearm reach within which it can rearm.</summary>
     [Export] public float RearmReachTolerance { get; set; }
     /// <summary>How close, in metres, a Worker stops to the Deposit, Station or site point it was sent to.</summary>
     [Export] public float WorkerStopDistance { get; set; }
@@ -136,13 +130,13 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float WorkerRepathSeconds { get; set; }
     /// <summary>How far, in metres, a path may end from its goal and still count as reaching it.</summary>
     [Export] public float PathEndpointTolerance { get; set; }
-    /// <summary>The shortest a Robot build or automatic factory cycle runs, in seconds.</summary>
+    /// <summary>The shortest a Unit build or automatic factory cycle runs, in seconds.</summary>
     [Export] public float MinimumProductionSeconds { get; set; }
-    /// <summary>How far past a Robot Factory's footprint each ring of spawn spots lies, in metres, nearest first.</summary>
+    /// <summary>How far past a Production building's footprint each ring of spawn spots lies, in metres, nearest first.</summary>
     [Export] public float[] SpawnRingMargins { get; set; } = [];
-    /// <summary>How many spawn spots each ring round a Robot Factory has.</summary>
+    /// <summary>How many spawn spots each ring round a Production building has.</summary>
     [Export] public int SpawnRingSteps { get; set; }
-    /// <summary>The closest any two Robots of a group Order are sent to each other, in metres.</summary>
+    /// <summary>The closest any two Units of a group Order are sent to each other, in metres.</summary>
     [Export] public float MinimumGroupSpacing { get; set; }
     /// <summary>The closest two Order points picked for one group are to each other, in metres.</summary>
     [Export] public float OrderPointSeparation { get; set; }
@@ -177,29 +171,13 @@ public sealed partial class MatchRulesResource : Resource
         return level >= 0 && level < values.Length ? values[level] : fallback;
     }
 
-    /// <summary>Each side's starting Stockpile at <paramref name="level"/>: every Good scaled, rounded down.</summary>
-    public GoodAmounts GetStartingStockpile(StartingResourcesLevel level)
-    {
-        float multiplier = GetStartingResourcesMultiplier(level);
-        GoodAmounts start = GetStartingStockpile();
-        return new GoodAmounts(
-            wood: MatchSettings.Scale(start.Wood, multiplier),
-            ore: MatchSettings.Scale(start.Ore, multiplier),
-            crystal: MatchSettings.Scale(start.Crystal, multiplier),
-            metal: MatchSettings.Scale(start.Metal, multiplier),
-            ammo: MatchSettings.Scale(start.Ammo, multiplier));
-    }
-
     /// <summary>
     /// The match rules as a simulation record, with the same fallbacks the match config applies.
     /// Catalogs, recipes, Bot tuning and the Map generator's tuning convert separately.
     /// </summary>
     public MatchRulesRecord ToRecord() => new()
     {
-        StartingWorkers = StartingWorkers,
-        MaxRobotsPerSide = MaxRobotsPerSide,
-        MaxWaitingRobots = MaxWaitingRobots,
-        StartingStockpile = DefinitionIds.AmountsOf(GetStartingStockpile()),
+        MaxWaitingUnits = MaxWaitingUnits,
         MovingAvoidancePriority = MovingAvoidancePriority,
         IdleAvoidancePriority = IdleAvoidancePriority,
         GroupDestinationSpacing = GroupDestinationSpacing,
@@ -220,31 +198,27 @@ public sealed partial class MatchRulesResource : Resource
         StepAsideAngleSteps = StepAsideAngleSteps,
         StepAsideRings = ValueList.Create<float>(StepAsideRings),
         WaypointReachDistance = WaypointReachDistance,
-        FallbackRobotRadius = FallbackRobotRadius,
+        FallbackUnitRadius = FallbackUnitRadius,
         ResourceStationDepositRange = ResourceStationDepositRange,
         ConstructionSiteSightRange = ConstructionSiteSightRange,
         ConstructionMaxSpeedMultiplier = EffectiveConstructionMaxSpeedMultiplier,
         ConstructionAdditionalBuilderDecay = EffectiveConstructionAdditionalBuilderDecay,
         PlacementBoundsMargin = PlacementBoundsMargin,
-        PlacementRobotClearancePadding = PlacementRobotClearancePadding,
+        PlacementUnitClearancePadding = PlacementUnitClearancePadding,
         PlacementDepositClearancePadding = PlacementDepositClearancePadding,
         PlacementObstacleClearancePadding = PlacementObstacleClearancePadding,
         RecoveryDelaySeconds = RecoveryDelaySeconds,
         BuildingRegenFractionPerSecond = BuildingRegenFractionPerSecond,
-        RobotHqHealPerSecond = RobotHqHealPerSecond,
+        UnitHqHealPerSecond = UnitHqHealPerSecond,
         DeconstructRefundFraction = DeconstructRefundFraction,
         DeconstructDurationFraction = DeconstructDurationFraction,
         RemovalUnderAttackSeconds = RemovalUnderAttackSeconds,
-        RobotHqHealRange = RobotHqHealRange,
+        UnitHqHealRange = UnitHqHealRange,
+        EvacuateBelowHpShare = EvacuateBelowHpShare,
+        ReopenAboveHpShare = ReopenAboveHpShare,
         UphillMissChance = EffectiveUphillMissChance,
         HighGroundRevealSeconds = EffectiveHighGroundRevealSeconds,
         PlaybackSpeeds = ValueList.Create<float>([.. GetPlaybackSpeeds()]),
-        ClusterDeposits =
-        [
-            new ClusterDepositCount(DefinitionIds.Of(GoodType.Wood), WoodDepositsPerClusterMin, WoodDepositsPerClusterMax),
-            new ClusterDepositCount(DefinitionIds.Of(GoodType.Ore), OreDepositsPerClusterMin, OreDepositsPerClusterMax),
-            new ClusterDepositCount(DefinitionIds.Of(GoodType.Crystal), CrystalDepositsPerClusterMin, CrystalDepositsPerClusterMax),
-        ],
         StartingResourcesMultipliers = ValueList.Create<float>(StartingResourcesMultipliers),
         DepositYieldMultipliers = ValueList.Create<float>(DepositYieldMultipliers),
         OpeningWorkerSpacing = OpeningWorkerSpacing,
@@ -253,6 +227,8 @@ public sealed partial class MatchRulesResource : Resource
         CombatStoppingDistance = CombatStoppingDistance,
         MoveStoppingDistance = MoveStoppingDistance,
         WeaponRangeTolerance = WeaponRangeTolerance,
+        MeleeRangeTolerance = MeleeRangeTolerance,
+        ChargeScanPaths = ChargeScanPaths,
         RearmReachTolerance = RearmReachTolerance,
         WorkerStopDistance = WorkerStopDistance,
         MeleeStopDistance = MeleeStopDistance,
@@ -266,14 +242,4 @@ public sealed partial class MatchRulesResource : Resource
         OrderPointRings = OrderPointRings,
         OrderPointAngleSteps = OrderPointAngleSteps,
     };
-
-    public GoodAmounts GetStartingStockpile()
-    {
-        return new GoodAmounts(
-            wood: StartingWood,
-            ore: StartingOre,
-            crystal: StartingCrystal,
-            metal: StartingMetal,
-            ammo: StartingAmmo);
-    }
 }

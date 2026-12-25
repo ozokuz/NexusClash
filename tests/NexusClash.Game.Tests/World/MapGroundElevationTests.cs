@@ -13,7 +13,7 @@ using NexusClash.Simulation.Navigation;
 namespace NexusClash.Tests.World;
 
 /// <summary>
-/// The baked navmesh follows a stepped Map: Robots climb between levels only over Ramps and
+/// The baked navmesh follows a stepped Map: Units climb between levels only over Ramps and
 /// never across a Cliff. Uses <see cref="ElevationTestMaps.TwoLevelMap"/>.
 /// </summary>
 [TestSuite]

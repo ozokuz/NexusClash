@@ -6,7 +6,7 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The fixed look of every Side, in Seat order (Cyan, Orange, Lime, Magenta), authored in
-/// side_palette.tres (ADR 0006). Robots, buildings, tracers and Match setup all read it.
+/// side_palette.tres (ADR 0006). Units, buildings, tracers and Match setup all read it.
 /// </summary>
 [GlobalClass]
 public sealed partial class SidePaletteResource : Resource

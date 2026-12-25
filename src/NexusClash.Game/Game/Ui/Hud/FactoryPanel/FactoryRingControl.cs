@@ -3,7 +3,7 @@ using Godot;
 namespace NexusClash.Ui.Hud.FactoryPanel;
 
 /// <summary>
-/// Custom 2D control that draws the circular progress ring for RobotFactoryPanelView,
+/// Custom 2D control that draws the circular progress ring for ProductionBuildingPanelView,
 /// in the colours of the FactoryRing theme type.
 /// </summary>
 public sealed partial class FactoryRingControl : Control

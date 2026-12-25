@@ -1,7 +1,8 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -414,12 +415,7 @@ public sealed partial class MinimapView : Control
 
             Vector3 pos = deposit.IsInsideTree() ? deposit.GlobalPosition : deposit.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
-            Color tint = deposit.ResourceType switch
-            {
-                RawResourceType.Wood => MapColor("wood"),
-                RawResourceType.Ore => MapColor("ore"),
-                _ => MapColor("crystal")
-            };
+            Color tint = GoodCatalog.GetMapColor(deposit.Good);
             if (!fullReveal && deposit.PlayerVisibility == VisibilityState.Explored)
             {
                 tint.A = 160f / 255f;
@@ -462,12 +458,7 @@ public sealed partial class MinimapView : Control
                 continue;
             }
 
-            Color tint = deposit.Good switch
-            {
-                RawResourceType.Wood => MapColor("wood"),
-                RawResourceType.Ore => MapColor("ore"),
-                _ => MapColor("crystal")
-            };
+            Color tint = GoodCatalog.GetMapColor(deposit.Good);
             if (node != null ? node.PlayerVisibility == VisibilityState.Explored : !deposit.IsVisible)
             {
                 tint.A = 160f / 255f;
@@ -491,11 +482,11 @@ public sealed partial class MinimapView : Control
                 }
             }
 
-            foreach (RobotView robot in view.Robots)
+            foreach (UnitView unit in view.Units)
             {
-                if (_match.AreAllies(robot.Side, localSide) == allies && DrawsFromView(view, robot.Id))
+                if (_match.AreAllies(unit.Side, localSide) == allies && DrawsFromView(view, unit.Id))
                 {
-                    DrawCircle(NormToLocal(WorldToNormalizedMapPoint(robot.Position.ToGodot()), size), 2.4f, allies ? player : enemy);
+                    DrawCircle(NormToLocal(WorldToNormalizedMapPoint(unit.Position.ToGodot()), size), 2.4f, allies ? player : enemy);
                 }
             }
         }
@@ -520,14 +511,14 @@ public sealed partial class MinimapView : Control
             DrawRect(new Rect2(pt - new Vector2(3.5f, 3.5f), new Vector2(7f, 7f)), tint, true);
         }
 
-        foreach (Robot robot in _match.GetRobots(side))
+        foreach (Unit unit in _match.GetUnits(side))
         {
-            if (!CanDraw(robot))
+            if (!CanDraw(unit))
             {
                 continue;
             }
 
-            Vector3 pos = robot.IsInsideTree() ? robot.GlobalPosition : robot.Position;
+            Vector3 pos = unit.IsInsideTree() ? unit.GlobalPosition : unit.Position;
             Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(pos), size);
             DrawCircle(pt, 2.4f, tint);
         }
@@ -541,7 +532,7 @@ public sealed partial class MinimapView : Control
         view.Viewer.Side == null && _match?.FogOfWar?.SpectatorView is { IsFullReveal: false };
 
     /// <summary>
-    /// Whether the minimap draws Robot or building <paramref name="id"/> that <paramref name="view"/>
+    /// Whether the minimap draws Unit or building <paramref name="id"/> that <paramref name="view"/>
     /// holds: always, unless a Spectator watches one fog view, which shows it only when its node is
     /// shown, as the fog overlay decides.
     /// </summary>

@@ -1,0 +1,126 @@
+using System.Numerics;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>A live Unit the viewer sees now. <see cref="Detail"/> is null for another Team's Unit.</summary>
+public sealed record UnitView(
+    EntityId Id,
+    SideId Side,
+    DefinitionId Definition,
+    Vector3 Position,
+    float Yaw,
+    int Hp,
+    int MaxHp,
+    bool IsMoving,
+    UnitDetail? Detail);
+
+/// <summary>
+/// What only the Unit's Team (or a spectator) knows: its Order state, cargo, Magazine and, for the
+/// viewer's own Side, where its Orders lead.
+/// </summary>
+/// <param name="Gathering">Where it is in its gathering Order; null when it can't gather.</param>
+/// <param name="Cargo">The Raw resource it carries, or carried last; null before its first cargo.</param>
+/// <param name="CargoAmount">How much it carries.</param>
+/// <param name="Building">Where it is in its Build Order; null when it can't build.</param>
+/// <param name="CombatOrder">Its weapon's Order; null when it can't attack.</param>
+/// <param name="Stop">Why its weapon last stopped.</param>
+/// <param name="Ammo">What its Magazine holds; null without one.</param>
+/// <param name="MagazineCapacity">Its Magazine's size; 0 without one.</param>
+/// <param name="AutoRearm">Its Auto-rearm setting; false without a Magazine.</param>
+/// <param name="QueuedOrders">How many Orders wait in its queue.</param>
+/// <param name="Activity">What it is doing now, for the UI to put into words.</param>
+/// <param name="Route">Where its Orders lead; null unless it is the viewer's own Side's (or a spectator's view).</param>
+/// <param name="Targets">What its Order works on, by id, naming only what the viewer may know.</param>
+/// <param name="IsIdle">True when it is Idle: no Order, an empty queue, not firing by itself and not recovering at an HQ.</param>
+/// <param name="EndsWithLoopingOrder">True when its last Order never ends by itself (Assign to Station, Crew), so nothing can be queued after it.</param>
+/// <param name="IsOneTimeDelivery">True while it delivers its cargo once instead of working a Station.</param>
+/// <param name="IsBuildingInReach">True while it stands in reach of its Construction site and builds it.</param>
+/// <param name="JobAfterOrders">The Unit it will be once its Orders are done, when one of them is to Retrain; null otherwise.</param>
+public sealed record UnitDetail(
+    GatheringPhase? Gathering,
+    DefinitionId? Cargo,
+    int CargoAmount,
+    BuilderPhase? Building,
+    CombatOrder? CombatOrder,
+    CombatStop Stop,
+    int? Ammo,
+    int MagazineCapacity,
+    bool AutoRearm,
+    int QueuedOrders,
+    RouteView? Route,
+    UnitActivity Activity,
+    OrderTargets Targets,
+    bool IsIdle,
+    bool EndsWithLoopingOrder,
+    bool IsOneTimeDelivery,
+    bool IsBuildingInReach,
+    DefinitionId? JobAfterOrders = null)
+{
+    /// <summary>True when it has a Magazine to Rearm.</summary>
+    public bool HasMagazine => MagazineCapacity > 0;
+}
+
+/// <summary>
+/// What a Unit's Order works on, by id, so a view can find the views of them: its Station,
+/// Deposit and Construction site, the Unit or building it attacks, and the building it Rearms
+/// at. An id the viewer may not know (a Unit it does not see now, a building or Deposit its
+/// Team never found) is <see cref="EntityId.None"/>.
+/// </summary>
+public readonly record struct OrderTargets(
+    EntityId Station,
+    EntityId Deposit,
+    EntityId ConstructionSite,
+    EntityId Attack,
+    EntityId RearmStation);
+
+/// <summary>What a Unit is doing, as the HUD names it.</summary>
+public enum UnitActivityKind
+{
+    Idle = 0,
+    Moving = 1,
+    AttackMoving = 2,
+    MovingToDeposit = 3,
+    Gathering = 4,
+    ReturningCargo = 5,
+    DeliveringCargo = 6,
+    Unloading = 7,
+    MovingToBuild = 8,
+    Building = 9,
+    Attacking = 10,
+    Rearming = 11,
+    WaitingForAmmo = 12,
+
+    /// <summary>On its way to a building to Retrain.</summary>
+    MovingToRetrain = 13,
+
+    /// <summary>At the building, until a place is free and its Side can pay.</summary>
+    WaitingToRetrain = 14,
+
+    /// <summary>On its way to a building to crew it.</summary>
+    MovingToCrew = 15,
+}
+
+/// <summary>
+/// A Unit's activity with what it works on: <see cref="Subject"/> is the Definition of the building
+/// or Unit it heads for, builds, unloads at or attacks (null when none or hidden from the viewer);
+/// <see cref="Good"/> the Raw resource of the Deposit it gathers from or the cargo it delivers;
+/// <see cref="Job"/> the Unit it Retrains into.
+/// </summary>
+public readonly record struct UnitActivity(UnitActivityKind Kind, DefinitionId? Subject = null, DefinitionId? Good = null, DefinitionId? Job = null);
+
+/// <summary>One point on a Unit's route: the kind of Order and where it leads.</summary>
+public readonly record struct RoutePoint(MatchOrderKind Kind, Vector3 Point);
+
+/// <summary>
+/// Where a Unit's Orders lead: its current Order's point, where it walks now (with the waypoints
+/// left on its navigation path), and each queued Order's point.
+/// </summary>
+public sealed record RouteView(RoutePoint? Current, Vector3? Destination, ValueList<Vector3> Path, ValueList<RoutePoint> Queued)
+{
+    public bool IsEmpty => Current == null && Destination == null && Queued.Count == 0;
+}

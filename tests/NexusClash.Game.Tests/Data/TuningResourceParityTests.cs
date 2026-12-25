@@ -1,12 +1,15 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tests.Shared;
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.World;
 using NexusClash.World.MapGeneration;
@@ -19,14 +22,16 @@ namespace NexusClash.Tests.Data;
 /// <summary>
 /// Table-driven parity tests asserting that editor-authored Definition Resources,
 /// catalogs in Game/Data/, and Game/Match/match_rules.tres match pre-refactor v2.0.0 values.
+/// They cover the Clankers and what the Factions share, which come first in each catalogue;
+/// <see cref="ShippedDefinitionsTests"/> covers every shipped value of every Faction.
 /// </summary>
 [TestSuite]
 public sealed class TuningResourceParityTests
 {
-    private readonly record struct ExpectedGood(GoodType Type, string DisplayName, string Use);
+    private readonly record struct ExpectedGood(DefinitionId Id, string DisplayName, string Use);
 
     private readonly record struct ExpectedBuilding(
-        BuildingType Type,
+        DefinitionId Type,
         string DisplayName,
         string Description,
         bool Buildable,
@@ -38,15 +43,15 @@ public sealed class TuningResourceParityTests
         float FootprintX,
         float FootprintY,
         bool IsResourceStation,
-        RawResourceType StationResource,
+        string StationGood,
         bool IsAutomaticFactory,
-        bool IsRobotFactory,
+        bool IsProductionBuilding,
         int WeaponDamage,
         float ShotInterval,
         float WeaponRange);
 
-    private readonly record struct ExpectedRobot(
-        RobotType Type,
+    private readonly record struct ExpectedUnit(
+        DefinitionId Type,
         string DisplayName,
         string Description,
         int CrystalCost,
@@ -66,30 +71,43 @@ public sealed class TuningResourceParityTests
 
     private static readonly ExpectedGood[] _expectedGoods =
     {
-        new(GoodType.Wood, "Wood", "Used in construction and as fuel in the Metal Factory."),
-        new(GoodType.Ore, "Ore", "Used in construction and refined into Metal."),
-        new(GoodType.Crystal, "Crystal", "Used to manufacture Robots. Scarcer than Wood and Ore."),
-        new(GoodType.Metal, "Metal", "Refined from Ore. Used to manufacture Robots and Ammo."),
-        new(GoodType.Ammo, "Ammo", "Made from Metal. Consumed when Combat robots and Turrets fire.")
+        new(ShippedGoods.Wood, "Wood", "Used in construction and as fuel to refine Metal. Elarans also Retrain Guards with it."),
+        new(ShippedGoods.Ore, "Ore", "Used in construction and refined into Metal."),
+        new(ShippedGoods.Crystal, "Crystal", "Used for Robots, Mages and Mana. Scarcer than Wood and Ore."),
+        new(ShippedGoods.Metal, "Metal", "Refined from Ore. Used for Robots, Ammo, Guards and Mages."),
+        new(ShippedGoods.Ammo, "Ammo", "Made from Metal. Consumed when Combat robots and Turrets fire.")
     };
 
     private static readonly ExpectedBuilding[] _expectedBuildings =
     {
-        new(BuildingType.WoodStation, "Wood Station", "Workers deliver Wood from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, RawResourceType.Wood, false, false, 0, 0f, 0f),
-        new(BuildingType.OreStation, "Ore Station", "Workers deliver Ore from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, RawResourceType.Ore, false, false, 0, 0f, 0f),
-        new(BuildingType.CrystalStation, "Crystal Station", "Workers deliver Crystal from nearby Deposits into the Stockpile.", true, 30, 15, 8f, 160, 10f, 3f, 3f, true, RawResourceType.Crystal, false, false, 0, 0f, 0f),
-        new(BuildingType.MetalFactory, "Metal Factory", "Refines Ore into Metal, burning Wood as fuel.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, RawResourceType.Wood, true, false, 0, 0f, 0f),
-        new(BuildingType.RobotFactory, "Robot Factory", "Manufactures Robots from Metal and Crystal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, RawResourceType.Wood, false, true, 0, 0f, 0f),
-        new(BuildingType.MunitionsFactory, "Munitions Factory", "Manufactures Ammo from Metal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, RawResourceType.Wood, true, false, 0, 0f, 0f),
-        new(BuildingType.Turret, "Turret", "Stationary defense. Consumes Ammo to fire.", true, 30, 20, 10f, 200, 12f, 2f, 2f, false, RawResourceType.Wood, false, false, 12, 1.2f, 9f),
-        new(BuildingType.HQ, "HQ", "Your starting building and storage. You may build one more; lose every HQ and you lose the match.", true, 120, 80, 40f, 800, 18f, 4f, 4f, false, RawResourceType.Wood, false, false, 0, 0f, 0f)
+        new(BuildingIds.WoodStation, "Wood Station", "Workers deliver Wood from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, "wood", false, false, 0, 0f, 0f),
+        new(BuildingIds.OreStation, "Ore Station", "Workers deliver Ore from nearby Deposits into the Stockpile.", true, 20, 10, 6f, 160, 10f, 3f, 3f, true, "ore", false, false, 0, 0f, 0f),
+        new(BuildingIds.CrystalStation, "Crystal Station", "Workers deliver Crystal from nearby Deposits into the Stockpile.", true, 30, 15, 8f, 160, 10f, 3f, 3f, true, "crystal", false, false, 0, 0f, 0f),
+        new(BuildingIds.MetalFactory, "Metal Factory", "Refines Ore into Metal, burning Wood as fuel.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, "", true, false, 0, 0f, 0f),
+        new(BuildingIds.RobotFactory, "Robot Factory", "Manufactures Robots from Metal and Crystal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, "", false, true, 0, 0f, 0f),
+        new(BuildingIds.MunitionsFactory, "Munitions Factory", "Manufactures Ammo from Metal.", true, 40, 25, 12f, 240, 10f, 4f, 4f, false, "", true, false, 0, 0f, 0f),
+        new(BuildingIds.Turret, "Turret", "Stationary defense. Consumes Ammo to fire.", true, 30, 20, 10f, 200, 12f, 2f, 2f, false, "", false, false, 12, 1.2f, 9f),
+        new(BuildingIds.Hq, "HQ", "Your starting building and storage. You may build one more; lose every HQ and you lose the match.", true, 120, 80, 40f, 800, 18f, 4f, 4f, false, "", false, false, 0, 0f, 0f)
     };
 
-    private static readonly ExpectedRobot[] _expectedRobots =
+    private static readonly ExpectedUnit[] _expectedUnits =
     {
-        new(RobotType.Worker, "Worker", "Works nearby Deposits and carries output to its Resource Station.", 2, 4, 15f, 80, 3.5f, 10f, 10, 8f, 1f, 5, 1f, 1.25f, 0, 1.25f),
-        new(RobotType.CombatRobot, "Combat robot", "Shoots enemy Robots and buildings. Uses Ammo from its Magazine.", 4, 8, 24f, 120, 3f, 12f, 0, 0f, 0f, 10, 1f, 7f, 24, 1.25f)
+        new(UnitIds.Worker, "Worker", "Works nearby Deposits and carries output to its Resource Station.", 2, 4, 15f, 80, 3.5f, 10f, 10, 8f, 1f, 5, 1f, 1.25f, 0, 1.25f),
+        new(UnitIds.CombatRobot, "Combat robot", "Shoots enemy Units and buildings. Uses Ammo from its Magazine.", 4, 8, 24f, 120, 3f, 12f, 0, 0f, 0f, 10, 1f, 7f, 24, 1.25f)
     };
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void EachRawResourceTakesItsMapAndCargoBarColoursFromItsDefinition()
+    {
+        AssertThat(GoodCatalog.GetMapColor(ShippedGoods.Wood)).IsEqual(Color.Color8(118, 195, 106));
+        AssertThat(GoodCatalog.GetMapColor(ShippedGoods.Ore)).IsEqual(Color.Color8(242, 179, 61));
+        AssertThat(GoodCatalog.GetMapColor(ShippedGoods.Crystal)).IsEqual(Color.Color8(180, 140, 255));
+        AssertThat(GoodCatalog.GetBarColor(ShippedGoods.Wood)).IsEqual(Color.Color8(192, 138, 85));
+        AssertThat(GoodCatalog.GetBarColor(ShippedGoods.Ore)).IsEqual(Color.Color8(208, 106, 63));
+        AssertThat(GoodCatalog.GetBarColor(ShippedGoods.Crystal)).IsEqual(Color.Color8(180, 140, 255));
+        AssertThat(GoodCatalog.GetBarColor(null)).IsEqual(Colors.White);
+    }
 
     [TestCase]
     [RequireGodotRuntime]
@@ -97,21 +115,21 @@ public sealed class TuningResourceParityTests
     {
         GoodCatalogResource? catalog = ResourceLoader.Load<GoodCatalogResource>("res://Game/Data/good_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Goods.Length).IsEqual(_expectedGoods.Length);
+        AssertThat(catalog!.Goods.Length).IsGreaterEqual(_expectedGoods.Length);
 
         for (int i = 0; i < _expectedGoods.Length; i++)
         {
             ExpectedGood expected = _expectedGoods[i];
             GoodDefinition def = catalog.Goods[i];
             AssertThat(def).IsNotNull();
-            AssertThat(def.Type).IsEqual(expected.Type);
+            AssertThat(def.GoodId).IsEqual(expected.Id);
             AssertThat(def.DisplayName).IsEqual(expected.DisplayName);
             AssertThat(def.Use).IsEqual(expected.Use);
             AssertThat(def.Icon).IsNotNull();
 
-            AssertThat(GoodCatalog.All[i]).IsEqual(expected.Type);
-            AssertThat(GoodCatalog.GetDisplayName(expected.Type)).IsEqual(expected.DisplayName);
-            AssertThat(GoodCatalog.GetUse(expected.Type)).IsEqual(expected.Use);
+            AssertThat(GoodCatalog.All[i]).IsEqual(expected.Id);
+            AssertThat(GoodCatalog.GetDisplayName(expected.Id)).IsEqual(expected.DisplayName);
+            AssertThat(MatchGoods.Shipped.GetUse(expected.Id)).IsEqual(expected.Use);
         }
     }
 
@@ -121,29 +139,29 @@ public sealed class TuningResourceParityTests
     {
         BuildingCatalogResource? catalog = ResourceLoader.Load<BuildingCatalogResource>("res://Game/Data/building_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Buildings.Length).IsEqual(_expectedBuildings.Length);
+        AssertThat(catalog!.Buildings.Length).IsGreaterEqual(_expectedBuildings.Length);
 
         MatchConfig config = new();
-        List<BuildingType> expectedBuildable = new();
+        List<DefinitionId> expectedBuildable = new();
 
         for (int i = 0; i < _expectedBuildings.Length; i++)
         {
             ExpectedBuilding expected = _expectedBuildings[i];
             BuildingDefinition def = catalog.Buildings[i];
             AssertThat(def).IsNotNull();
-            AssertThat(def.Type).IsEqual(expected.Type);
+            AssertThat(def.DefinitionId).IsEqual(expected.Type);
             AssertThat(def.DisplayName).IsEqual(expected.DisplayName);
             AssertThat(def.Description).IsEqual(expected.Description);
             AssertThat(def.Buildable).IsEqual(expected.Buildable);
-            AssertThat(def.WoodCost).IsEqual(expected.WoodCost);
-            AssertThat(def.OreCost).IsEqual(expected.OreCost);
+            AssertThat(def.GetCost().Wood).IsEqual(expected.WoodCost);
+            AssertThat(def.GetCost().Ore).IsEqual(expected.OreCost);
             AssertThat(def.ConstructionSeconds).IsEqualApprox(expected.ConstructionSeconds, 0.001f);
             AssertThat(def.MaxHp).IsEqual(expected.MaxHp);
             AssertThat(def.SightRange).IsEqualApprox(expected.SightRange, 0.001f);
             AssertThat(def.FootprintSize).IsEqual(new Vector2(expected.FootprintX, expected.FootprintY));
             AssertThat(def.IsResourceStation).IsEqual(expected.IsResourceStation);
             AssertThat(def.IsAutomaticFactory).IsEqual(expected.IsAutomaticFactory);
-            AssertThat(def.IsRobotFactory).IsEqual(expected.IsRobotFactory);
+            AssertThat(def.IsProductionBuilding).IsEqual(expected.IsProductionBuilding);
             AssertThat(def.WeaponDamage).IsEqual(expected.WeaponDamage);
             AssertThat(def.ShotInterval).IsEqualApprox(expected.ShotInterval, 0.001f);
             AssertThat(def.WeaponRange).IsEqualApprox(expected.WeaponRange, 0.001f);
@@ -155,53 +173,48 @@ public sealed class TuningResourceParityTests
                 expectedBuildable.Add(expected.Type);
             }
 
-            AssertThat(BuildingCatalog.GetDisplayName(expected.Type)).IsEqual(expected.DisplayName);
-            AssertThat(BuildingCatalog.GetDescription(expected.Type)).IsEqual(expected.Description);
-            AssertThat(BuildingCatalog.GetFootprintSize(expected.Type)).IsEqual(new Vector2(expected.FootprintX, expected.FootprintY));
-            AssertThat(BuildingCatalog.IsResourceStation(expected.Type)).IsEqual(expected.IsResourceStation);
-            AssertThat(BuildingCatalog.IsAutomaticFactory(expected.Type)).IsEqual(expected.IsAutomaticFactory);
-            AssertThat(BuildingCatalog.IsRobotFactory(expected.Type)).IsEqual(expected.IsRobotFactory);
-            AssertThat(BuildingCatalog.TryGetStationResourceType(expected.Type, out RawResourceType raw)).IsEqual(expected.IsResourceStation);
+            AssertThat(BuildingCatalog.Default.GetDisplayName(expected.Type)).IsEqual(expected.DisplayName);
+            AssertThat(BuildingCatalog.Default.Find(expected.Type)!.Description).IsEqual(expected.Description);
+            AssertThat(BuildingCatalog.Default.Find(expected.Type)!.FootprintSize).IsEqual(new Vector2(expected.FootprintX, expected.FootprintY));
+            AssertThat(BuildingCatalog.Default.Find(expected.Type)!.IsResourceStation).IsEqual(expected.IsResourceStation);
+            AssertThat(BuildingCatalog.Default.Find(expected.Type)!.IsAutomaticFactory).IsEqual(expected.IsAutomaticFactory);
+            AssertThat(BuildingCatalog.Default.Find(expected.Type)!.IsProductionBuilding).IsEqual(expected.IsProductionBuilding);
             if (expected.IsResourceStation)
             {
-                AssertThat(raw).IsEqual(expected.StationResource);
+                AssertThat(def.StationGood).IsEqual(expected.StationGood);
             }
 
-            BuildingTuning tuning = config.GetBuildingTuning(expected.Type);
-            AssertThat(tuning.WoodCost).IsEqual(expected.WoodCost);
-            AssertThat(tuning.OreCost).IsEqual(expected.OreCost);
-            AssertThat(tuning.ConstructionSeconds).IsEqualApprox(expected.ConstructionSeconds, 0.001f);
-            AssertThat(tuning.MaxHp).IsEqual(expected.MaxHp);
-            AssertThat(tuning.SightRange).IsEqualApprox(expected.SightRange, 0.001f);
+            AssertThat(config.Buildings.Find(expected.Type)).IsSame(def);
+            AssertThat(config.GetBuildingCost(expected.Type)).IsEqual(ShippedGoods.Of(wood: expected.WoodCost, ore: expected.OreCost));
         }
 
-        AssertThat(BuildingCatalog.BuildableTypes.Length).IsEqual(expectedBuildable.Count);
+        AssertThat(BuildingCatalog.Default.Buildable.Length).IsGreaterEqual(expectedBuildable.Count);
         for (int i = 0; i < expectedBuildable.Count; i++)
         {
-            AssertThat(BuildingCatalog.BuildableTypes[i]).IsEqual(expectedBuildable[i]);
+            AssertThat(BuildingCatalog.Default.Buildable[i]).IsEqual(expectedBuildable[i]);
         }
     }
 
     [TestCase]
     [RequireGodotRuntime]
-    public void RobotCatalogResourceAndLookupMatchPreRefactorValues()
+    public void UnitCatalogResourceAndLookupMatchPreRefactorValues()
     {
-        RobotCatalogResource? catalog = ResourceLoader.Load<RobotCatalogResource>("res://Game/Data/robot_catalog.tres");
+        UnitCatalogResource? catalog = ResourceLoader.Load<UnitCatalogResource>("res://Game/Data/unit_catalog.tres");
         AssertThat(catalog).IsNotNull();
-        AssertThat(catalog!.Robots.Length).IsEqual(_expectedRobots.Length);
+        AssertThat(catalog!.Units.Length).IsGreaterEqual(_expectedUnits.Length);
 
         MatchConfig config = new();
 
-        for (int i = 0; i < _expectedRobots.Length; i++)
+        for (int i = 0; i < _expectedUnits.Length; i++)
         {
-            ExpectedRobot expected = _expectedRobots[i];
-            RobotDefinition def = catalog.Robots[i];
+            ExpectedUnit expected = _expectedUnits[i];
+            UnitDefinition def = catalog.Units[i];
             AssertThat(def).IsNotNull();
-            AssertThat(def.Type).IsEqual(expected.Type);
+            AssertThat(def.DefinitionId).IsEqual(expected.Type);
             AssertThat(def.DisplayName).IsEqual(expected.DisplayName);
             AssertThat(def.Description).IsEqual(expected.Description);
-            AssertThat(def.CrystalCost).IsEqual(expected.CrystalCost);
-            AssertThat(def.MetalCost).IsEqual(expected.MetalCost);
+            AssertThat(def.GetBuildCost().Crystal).IsEqual(expected.CrystalCost);
+            AssertThat(def.GetBuildCost().Metal).IsEqual(expected.MetalCost);
             AssertThat(def.BuildSeconds).IsEqualApprox(expected.BuildSeconds, 0.001f);
             AssertThat(def.MaxHp).IsEqual(expected.MaxHp);
             AssertThat(def.Speed).IsEqualApprox(expected.Speed, 0.001f);
@@ -217,13 +230,13 @@ public sealed class TuningResourceParityTests
             AssertThat(def.Icon).IsNotNull();
             AssertThat(def.Scene).IsNotNull();
 
-            AssertThat(BuildingCatalog.GetRobotDisplayName(expected.Type)).IsEqual(expected.DisplayName);
-            AssertThat(BuildingCatalog.GetRobotDescription(expected.Type)).IsEqual(expected.Description);
+            AssertThat(UnitCatalog.Default.GetDisplayName(expected.Type)).IsEqual(expected.DisplayName);
+            AssertThat(UnitCatalog.Default.Find(expected.Type)!.Description).IsEqual(expected.Description);
 
-            GoodAmounts cost = config.GetRobotBuildCost(expected.Type);
+            GoodAmounts cost = config.GetUnitBuildCost(expected.Type);
             AssertThat(cost.Crystal).IsEqual(expected.CrystalCost);
             AssertThat(cost.Metal).IsEqual(expected.MetalCost);
-            AssertThat(config.GetRobotBuildSeconds(expected.Type)).IsEqualApprox(expected.BuildSeconds, 0.001f);
+            AssertThat(config.Units.Find(expected.Type)).IsSame(def);
         }
     }
 
@@ -235,16 +248,15 @@ public sealed class TuningResourceParityTests
         AssertThat(rules).IsNotNull();
         AssertThat(rules!.GoodCatalog).IsNotNull();
         AssertThat(rules.BuildingCatalog).IsNotNull();
-        AssertThat(rules.RobotCatalog).IsNotNull();
+        AssertThat(rules.UnitCatalog).IsNotNull();
         AssertThat(rules.BotTuning).IsNotNull();
 
         MatchConfig config = new();
         AssertThat(config.MapGeneration.RetryBudget).IsEqual(16);
         AssertThat(config.MapSettings).IsEqual(MatchSettings.Default.Map);
-        AssertThat(config.StartingWorkers).IsEqual(4);
-        AssertThat(config.MaxRobotsPerSide).IsEqual(24);
-        AssertThat(rules.MaxWaitingRobots).IsEqual(24);
-        AssertThat(config.StartingStockpile).IsEqual(new GoodAmounts(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
+        AssertThat(config.DefaultFaction.UnitCap).IsEqual(24);
+        AssertThat(rules.MaxWaitingUnits).IsEqual(24);
+        AssertThat(config.DefaultFaction.OpeningGoods).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
         AssertThat(config.MovingAvoidancePriority).IsEqual(40);
         AssertThat(config.IdleAvoidancePriority).IsEqual(60);
         AssertThat(config.GroupDestinationSpacing).IsEqualApprox(1.6f, 0.001f);
@@ -252,37 +264,26 @@ public sealed class TuningResourceParityTests
         AssertThat(config.ConstructionSiteSightRange).IsEqualApprox(6f, 0.001f);
         AssertThat(config.RecoveryDelaySeconds).IsEqualApprox(5f, 0.001f);
         AssertThat(config.BuildingRegenFractionPerSecond).IsEqualApprox(0.025f, 0.0001f);
-        AssertThat(config.RobotHqHealPerSecond).IsEqualApprox(5f, 0.001f);
-        AssertThat(config.RobotHqHealRange).IsEqualApprox(8f, 0.001f);
+        AssertThat(config.UnitHqHealPerSecond).IsEqualApprox(5f, 0.001f);
+        AssertThat(config.UnitHqHealRange).IsEqualApprox(8f, 0.001f);
         AssertThat(config.DeconstructRefundFraction).IsEqualApprox(0.5f, 0.001f);
         AssertThat(config.DeconstructDurationFraction).IsEqualApprox(0.5f, 0.001f);
 
-        AssertThat(config.TurretDamage).IsEqual(12);
-        AssertThat(config.TurretShotInterval).IsEqualApprox(1.2f, 0.001f);
-        AssertThat(config.TurretRange).IsEqualApprox(9f, 0.001f);
-
-        AssertThat(config.TryGetAutomaticRecipe(BuildingType.MetalFactory, out FactoryRecipeTuning metal)).IsTrue();
-        AssertThat(metal.OutputGood).IsEqual(GoodType.Metal);
+        AssertThat(config.TryGetAutomaticRecipe(BuildingIds.MetalFactory, out FactoryRecipeTuning metal)).IsTrue();
+        AssertThat(metal.OutputGood).IsEqual(ShippedGoods.Metal);
         AssertThat(metal.OutputAmount).IsEqual(2);
-        AssertThat(metal.InputCost).IsEqual(new GoodAmounts(wood: 1, ore: 2));
+        AssertThat(metal.InputCost).IsEqual(ShippedGoods.Of(wood: 1, ore: 2));
         AssertThat(metal.CycleSeconds).IsEqualApprox(6f, 0.001f);
 
-        AssertThat(config.TryGetAutomaticRecipe(BuildingType.MunitionsFactory, out FactoryRecipeTuning ammo)).IsTrue();
-        AssertThat(ammo.OutputGood).IsEqual(GoodType.Ammo);
+        AssertThat(config.TryGetAutomaticRecipe(BuildingIds.MunitionsFactory, out FactoryRecipeTuning ammo)).IsTrue();
+        AssertThat(ammo.OutputGood).IsEqual(ShippedGoods.Ammo);
         AssertThat(ammo.OutputAmount).IsEqual(12);
-        AssertThat(ammo.InputCost).IsEqual(new GoodAmounts(wood: 0, ore: 0, crystal: 0, metal: 1));
+        AssertThat(ammo.InputCost).IsEqual(ShippedGoods.Of(wood: 0, ore: 0, crystal: 0, metal: 1));
         AssertThat(ammo.CycleSeconds).IsEqualApprox(6f, 0.001f);
 
-        // Verified pre-refactor v2.0.0 Deposit counts per Cluster (Wood 3-6, Ore 2-3, Crystal 1-3)
-        AssertThat(config.WoodDepositsPerClusterMin).IsEqual(3);
-        AssertThat(config.WoodDepositsPerClusterMax).IsEqual(6);
-        AssertThat(GoodCatalog.GetDefinition(GoodType.Wood)!.DepositYield).IsEqual(200);
-        AssertThat(config.OreDepositsPerClusterMin).IsEqual(2);
-        AssertThat(config.OreDepositsPerClusterMax).IsEqual(3);
-        AssertThat(GoodCatalog.GetDefinition(GoodType.Ore)!.DepositYield).IsEqual(200);
-        AssertThat(config.CrystalDepositsPerClusterMin).IsEqual(1);
-        AssertThat(config.CrystalDepositsPerClusterMax).IsEqual(3);
-        AssertThat(GoodCatalog.GetDefinition(GoodType.Crystal)!.DepositYield).IsEqual(75);
+        AssertThat(GoodCatalog.GetDefinition(ShippedGoods.Wood)!.DepositYield).IsEqual(200);
+        AssertThat(GoodCatalog.GetDefinition(ShippedGoods.Ore)!.DepositYield).IsEqual(200);
+        AssertThat(GoodCatalog.GetDefinition(ShippedGoods.Crystal)!.DepositYield).IsEqual(75);
 
         // Bot thresholds and tactical tuning
         AssertThat(config.BotReserveCount).IsEqual(2);
@@ -301,15 +302,6 @@ public sealed class TuningResourceParityTests
         AssertThat(bot.RegroupRadius).IsEqualApprox(14f, 0.001f);
         AssertThat(bot.PreferredBuildingSeparation).IsEqualApprox(2.0f, 0.001f);
         AssertThat(bot.PlacementThreatRadius).IsEqualApprox(14f, 0.001f);
-        AssertThat(bot.MaxMetalFactories).IsEqual(2);
-        AssertThat(bot.SecondMetalFactoryWoodThreshold).IsEqual(50);
-        AssertThat(bot.SecondMetalFactoryOreThreshold).IsEqual(35);
-        AssertThat(bot.MaxMunitionsFactories).IsEqual(2);
-        AssertThat(bot.SecondMunitionsFactoryMetalThreshold).IsEqual(6);
-        AssertThat(bot.SecondMunitionsFactoryWoodThreshold).IsEqual(60);
-        AssertThat(bot.SecondMunitionsFactoryOreThreshold).IsEqual(40);
-        AssertThat(bot.MaxRobotFactories).IsEqual(2);
-        AssertThat(bot.SecondRobotFactoryCostMultiplier).IsEqual(2);
         AssertThat(bot.MinDonorStationWorkers).IsEqual(2);
         AssertThat(bot.OpeningDesiredWorkersMin).IsEqual(4);
         AssertThat(bot.PostOpeningDesiredWorkersMin).IsEqual(5);
@@ -319,12 +311,10 @@ public sealed class TuningResourceParityTests
         AssertThat(bot.WaveStoppingDistance).IsEqualApprox(2f, 0.001f);
 
         // Mutable test configuration isolation
-        config.MaxRobotsPerSide = 1;
-        config.StartingWorkers = 0;
+        config.WithDefaultFaction(faction => faction with { UnitCap = 1 });
         config.BotReserveCount = 9;
         MatchConfig fresh = new();
-        AssertThat(fresh.MaxRobotsPerSide).IsEqual(24);
-        AssertThat(fresh.StartingWorkers).IsEqual(4);
+        AssertThat(fresh.DefaultFaction.UnitCap).IsEqual(24);
         AssertThat(fresh.BotReserveCount).IsEqual(2);
     }
 
@@ -346,9 +336,12 @@ public sealed class TuningResourceParityTests
         AssertThat(rules.RampLandingCells).IsEqual(2);
         AssertThat(rules.BuildableEdgeClearance).IsEqual(1f);
         AssertThat(rules.BuildableDepositClearance).IsEqual(2f);
-        AssertThat(rules.WoodClusterRadius).IsEqual(6.6f);
-        AssertThat(rules.OreClusterRadius).IsEqual(5f);
-        AssertThat(rules.CrystalClusterRadius).IsEqual(3.8f);
+        AssertThat(rules.RawResources).IsEqual(ValueList.Create<RawResourceRules>(
+        [
+            new() { Good = ShippedGoods.Wood, Deposits = new DepositCountRange(3, 6), ClusterRadius = 6.6f, FormsStarterClusters = true },
+            new() { Good = ShippedGoods.Ore, Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, FormsStarterClusters = true },
+            new() { Good = ShippedGoods.Crystal, Deposits = new DepositCountRange(1, 3), ClusterRadius = 3.8f, PrefersHighGround = true },
+        ]));
         AssertThat(rules.DepositSpacingInCluster).IsEqual(3f);
         AssertThat(rules.DepositSpacingBetweenClusters).IsEqual(4.6f);
         AssertThat(rules.DepositHqClearance).IsEqual(7.5f);
@@ -368,8 +361,8 @@ public sealed class TuningResourceParityTests
         var config = MatchConfig.LoadDefault();
         var rules = MapGenerationRules.FromConfig(config);
 
-        AssertThat(rules.InteractionReach).IsEqual(config.WorkerInteractionReach);
-        foreach (GoodType raw in new[] { GoodType.Wood, GoodType.Ore, GoodType.Crystal })
+        AssertThat(rules.InteractionReach).IsEqual(config.Units.Worker.InteractionReach);
+        foreach (DefinitionId raw in new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal })
         {
             Deposit deposit = GoodCatalog.GetDepositDefinition(raw)!.Value.Scene.Instantiate<Deposit>();
             AssertThat(deposit.FootprintSize).IsEqual(rules.DepositFootprint.ToGodot());

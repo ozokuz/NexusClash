@@ -1,69 +1,130 @@
 using System;
-using System.Collections.Frozen;
+using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.Goods;
 
-/// <summary>Immutable value bundle of quantities for all five Goods.</summary>
-[Serializable]
-public struct GoodAmounts
+/// <summary>
+/// Immutable amounts of any number of Goods, each named by its definition id: a cost, a Stockpile
+/// or a shortage. A Good it does not list counts as 0, and equality ignores the order they are
+/// listed in. Build one with a collection expression: amounts of the same Good add up, and Goods
+/// that come to 0 are left out.
+/// </summary>
+[CollectionBuilder(typeof(GoodAmounts), nameof(Create))]
+public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<GoodAmount>
 {
-    private static readonly FrozenDictionary<DefinitionId, GoodType> _goodsById = new Dictionary<DefinitionId, GoodType>
-    {
-        [new DefinitionId("wood")] = GoodType.Wood,
-        [new DefinitionId("ore")] = GoodType.Ore,
-        [new DefinitionId("crystal")] = GoodType.Crystal,
-        [new DefinitionId("metal")] = GoodType.Metal,
-        [new DefinitionId("ammo")] = GoodType.Ammo,
-    }.ToFrozenDictionary();
+    /// <summary>One entry per Good, none of them 0; null when empty.</summary>
+    private readonly GoodAmount[]? _entries;
 
-    public int Wood;
-    public int Ore;
-    public int Crystal;
-    public int Metal;
-    public int Ammo;
-
-    public GoodAmounts(int wood, int ore, int crystal = 0, int metal = 0, int ammo = 0)
+    private GoodAmounts(GoodAmount[] entries)
     {
-        this.Wood = wood;
-        this.Ore = ore;
-        this.Crystal = crystal;
-        this.Metal = metal;
-        this.Ammo = ammo;
+        _entries = entries;
     }
 
-    /// <summary>The amounts a definition record lists, summed per Good; an unknown Good id throws.</summary>
-    public static GoodAmounts From(ValueList<GoodAmount> amounts)
+    public int Count => Entries.Length;
+
+    public bool IsEmpty => Count == 0;
+
+    /// <summary>The entry at <paramref name="index"/>, in the order the Goods were listed.</summary>
+    public GoodAmount this[int index] => Entries[index];
+
+    /// <summary>How much of <paramref name="good"/> there is; 0 when it is not listed.</summary>
+    public int this[DefinitionId good]
     {
-        int[] counts = new int[5];
-        foreach (GoodAmount amount in amounts)
+        get
         {
-            if (!_goodsById.TryGetValue(amount.Good, out GoodType good))
+            foreach (GoodAmount entry in Entries)
             {
-                throw new ArgumentException($"Unknown Good \"{amount.Good}\".", nameof(amounts));
+                if (entry.Good == good)
+                {
+                    return entry.Amount;
+                }
             }
 
-            counts[(int)good] += amount.Amount;
+            return 0;
+        }
+    }
+
+    private ReadOnlySpan<GoodAmount> Entries => _entries;
+
+    public static GoodAmounts Create(ReadOnlySpan<GoodAmount> amounts)
+    {
+        List<GoodAmount> entries = new(amounts.Length);
+        foreach (GoodAmount amount in amounts)
+        {
+            int index = entries.FindIndex(e => e.Good == amount.Good);
+            if (index < 0)
+            {
+                entries.Add(amount);
+            }
+            else
+            {
+                entries[index] = entries[index] with { Amount = entries[index].Amount + amount.Amount };
+            }
         }
 
-        return new GoodAmounts(counts[0], counts[1], counts[2], counts[3], counts[4]);
+        entries.RemoveAll(e => e.Amount == 0);
+        return entries.Count == 0 ? default : new GoodAmounts([.. entries]);
     }
 
     /// <summary>True when these amounts hold at least <paramref name="cost"/> of every Good.</summary>
-    public readonly bool Covers(GoodAmounts cost) =>
-        Wood >= cost.Wood && Ore >= cost.Ore && Crystal >= cost.Crystal && Metal >= cost.Metal && Ammo >= cost.Ammo;
-
-    public int Get(GoodType good)
+    public bool Covers(GoodAmounts cost)
     {
-        return good switch
+        foreach (GoodAmount entry in cost)
         {
-            GoodType.Wood => Wood,
-            GoodType.Ore => Ore,
-            GoodType.Crystal => Crystal,
-            GoodType.Metal => Metal,
-            GoodType.Ammo => Ammo,
-            _ => 0
-        };
+            if (this[entry.Good] < entry.Amount)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
+
+    public bool Equals(GoodAmounts other)
+    {
+        if (Count != other.Count)
+        {
+            return false;
+        }
+
+        foreach (GoodAmount entry in Entries)
+        {
+            if (other[entry.Good] != entry.Amount)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public override bool Equals(object? obj) => obj is GoodAmounts other && Equals(other);
+
+    public override int GetHashCode()
+    {
+        // A sum, so that the order of the entries does not matter.
+        int hash = 0;
+        foreach (GoodAmount entry in Entries)
+        {
+            hash = unchecked(hash + entry.GetHashCode());
+        }
+
+        return hash;
+    }
+
+    public override string ToString() => IsEmpty ? "nothing" : string.Join(", ", _entries!);
+
+    /// <summary>The Goods listed, without allocating.</summary>
+    public ReadOnlySpan<GoodAmount>.Enumerator GetEnumerator() => Entries.GetEnumerator();
+
+    IEnumerator<GoodAmount> IEnumerable<GoodAmount>.GetEnumerator() => ((IEnumerable<GoodAmount>)(_entries ?? [])).GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => (_entries ?? []).GetEnumerator();
+
+    public static bool operator ==(GoodAmounts left, GoodAmounts right) => left.Equals(right);
+
+    public static bool operator !=(GoodAmounts left, GoodAmounts right) => !left.Equals(right);
 }

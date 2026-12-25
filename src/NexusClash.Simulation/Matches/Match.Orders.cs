@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Profiling;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -11,9 +11,9 @@ namespace NexusClash.Simulation.Matches;
 /// The one way in for orders (ADR 0009): local input and LAN Guests (through the Host, which only says
 /// which Side a peer controls) queue through <see cref="Submit"/>; Bots and Replays give theirs as
 /// order sources inside the tick. Every order is checked (the match has not ended, the issuer is not
-/// Defeated, owns every Robot and building it names, sees its target, can afford it, may place there)
+/// Defeated, owns every Unit and building it names, sees its target, can afford it, may place there)
 /// when it applies, and answered with a tagged <see cref="OrderOutcome"/>. Applied orders and every outcome are collected for the tick's
-/// <see cref="TickResult"/>. Orders a Robot later takes off its own queue follow from the queued
+/// <see cref="TickResult"/>. Orders a Unit later takes off its own queue follow from the queued
 /// order already applied, so they are never submitted again.
 /// </summary>
 public sealed partial class Match
@@ -48,7 +48,7 @@ public sealed partial class Match
     {
         OrderRejection rejection = ValidateIssuer(issuer, order);
         OrderOutcome outcome = rejection != OrderRejection.None
-            ? OrderOutcome.Refuse(tag, order.Kind, rejection, order.Robots.Count)
+            ? OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count)
             : ValidateAndApply(issuer, order, tag);
         _orderOutcomes.Add(outcome);
         if (outcome.Applied)
@@ -68,7 +68,7 @@ public sealed partial class Match
     {
         ArgumentNullException.ThrowIfNull(order);
 
-        // A queued order goes to the Robots' Order queues, which refuse a Surrender.
+        // A queued order goes to the Units' Order queues, which refuse a Surrender.
         return order.Kind == MatchOrderKind.Surrender && !order.IsQueued && ValidateIssuer(issuer, order) == OrderRejection.None;
     }
 
@@ -109,7 +109,7 @@ public sealed partial class Match
 
     private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        if (order.IsQueued)
+        if (order.IsQueued && order.Kind != MatchOrderKind.Crew)
         {
             return SubmitQueued(issuer, order, tag);
         }
@@ -120,10 +120,13 @@ public sealed partial class Match
             MatchOrderKind.AssignWorker or MatchOrderKind.DeliverCargo or MatchOrderKind.Build => SubmitWorkerOrder(issuer, order, tag),
             MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
             MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
+            MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
+            MatchOrderKind.Crew => SubmitCrew(issuer, order, tag),
+            MatchOrderKind.ReleaseCrew => SubmitReleaseCrew(issuer, order, tag),
             MatchOrderKind.SetAutoRearm => SubmitSetAutoRearm(issuer, order, tag),
             MatchOrderKind.PlaceBuilding => SubmitPlaceBuilding(issuer, order, tag),
-            MatchOrderKind.EnqueueRobot or MatchOrderKind.CancelWaitingRobot
-                or MatchOrderKind.PauseRobotFactory or MatchOrderKind.PauseAutomaticFactory => SubmitFactoryOrder(issuer, order, tag),
+            MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit
+                or MatchOrderKind.PauseProductionBuilding or MatchOrderKind.PauseAutomaticFactory => SubmitFactoryOrder(issuer, order, tag),
             MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
 
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
@@ -139,40 +142,40 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The live Robots <paramref name="order"/> names, each once, in order; <see cref="OrderRejection.NotOwned"/>
-    /// when any of them is another Side's Robot the issuer sees, <see cref="OrderRejection.NoRobots"/> when none is left.
-    /// Dead, unknown and unseen ids are skipped: a Robot may die between the order and its tick.
+    /// The live Units <paramref name="order"/> names, each once, in order; <see cref="OrderRejection.NotOwned"/>
+    /// when any of them is another Side's Unit the issuer sees, <see cref="OrderRejection.NoUnits"/> when none is left.
+    /// Dead, unknown and unseen ids are skipped: a Unit may die between the order and its tick.
     /// </summary>
-    private OrderRejection ResolveOwnRobots(SideId issuer, MatchOrder order, out List<RobotState> robots)
+    private OrderRejection ResolveOwnUnits(SideId issuer, MatchOrder order, out List<UnitState> units)
     {
-        robots = new List<RobotState>(order.Robots.Count);
-        HashSet<EntityId> named = new(order.Robots.Count);
-        foreach (EntityId id in order.Robots)
+        units = new List<UnitState>(order.Units.Count);
+        HashSet<EntityId> named = new(order.Units.Count);
+        foreach (EntityId id in order.Units)
         {
-            // A Robot the issuer can't see counts as no Robot, so the answer never tells what the fog hides.
-            if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive
-                || (robot.Side != issuer && !Fog.IsVisibleTo(issuer, robot.Id)))
+            // A Unit the issuer can't see counts as no Unit, so the answer never tells what the fog hides.
+            if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive
+                || (unit.Side != issuer && !Fog.IsVisibleTo(issuer, unit.Id)))
             {
                 continue;
             }
 
-            if (robot.Side != issuer)
+            if (unit.Side != issuer)
             {
                 return OrderRejection.NotOwned;
             }
 
             // The set only answers "named before?"; the list keeps the order's own order.
-            if (named.Add(robot.Id))
+            if (named.Add(unit.Id))
             {
-                robots.Add(robot);
+                units.Add(unit);
             }
         }
 
-        return robots.Count > 0 ? OrderRejection.None : OrderRejection.NoRobots;
+        return units.Count > 0 ? OrderRejection.None : OrderRejection.NoUnits;
     }
 
-    /// <summary>Counts each Robot's answer into one outcome: the last refusal is the reason given.</summary>
-    private sealed class RobotTally(OrderTag tag, MatchOrderKind kind)
+    /// <summary>Counts each Unit's answer into one outcome: the last refusal is the reason given.</summary>
+    private sealed class UnitTally(OrderTag tag, MatchOrderKind kind)
     {
         private int _accepted;
         private int _refused;

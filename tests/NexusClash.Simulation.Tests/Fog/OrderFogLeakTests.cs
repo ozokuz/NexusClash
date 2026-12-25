@@ -25,7 +25,7 @@ public sealed class OrderFogLeakTests
     private static readonly EntityId _unused = new(9_999);
 
     private static readonly MatchOrderKind[] _buildingOrders =
-        [MatchOrderKind.Deconstruct, MatchOrderKind.PauseAutomaticFactory, MatchOrderKind.EnqueueRobot, MatchOrderKind.Demolish];
+        [MatchOrderKind.Deconstruct, MatchOrderKind.PauseAutomaticFactory, MatchOrderKind.EnqueueUnit, MatchOrderKind.Demolish];
 
     private static readonly MatchOrderKind[] _workerOrders =
         [MatchOrderKind.AssignWorker, MatchOrderKind.DeliverCargo, MatchOrderKind.Build];
@@ -98,7 +98,7 @@ public sealed class OrderFogLeakTests
     private static Match RememberedStation(out EntityId scout, out EntityId station)
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        scout = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _lookout);
+        scout = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _lookout);
         station = match.AddBuilding(SideId.Orange, TestMatches.Station, _stationSpot);
         match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(12f, 0f, 12f));
         TestMatches.RunTicks(match, 1);
@@ -136,9 +136,9 @@ public sealed class OrderFogLeakTests
             new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = true },
             TestMatches.Definitions(),
             new DotRecastPathfinder(map.Terrain));
-        scout = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, new Vector3(-6f, 0f, 15f));
+        scout = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-6f, 0f, 15f));
         match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(20f, MapTerrain.LevelHeight, -20f));
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
         TestMatches.RunTicks(match, 1);
         return match;
     }

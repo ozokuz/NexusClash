@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.MapGeneration;
@@ -11,7 +12,7 @@ public static partial class LanMessages
 {
     /// <summary>
     /// Host → Guest: the Host's current Match settings, sent on join and after every change. They
-    /// carry Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
+    /// carry each Seat's Faction, Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
     /// and generates the same Map (ADR 0008).
     /// </summary>
     public const string MatchSettingsUpdate = "NexusClash.MatchSettings";
@@ -87,6 +88,12 @@ public static partial class LanMessages
             writer.Write((byte)occupant);
         }
 
+        writer.Write((byte)settings.Factions.Count);
+        foreach (DefinitionId faction in settings.Factions)
+        {
+            writer.Write(faction);
+        }
+
         writer.Write((byte)settings.StartingResources);
         writer.Write((byte)settings.DepositYield);
         writer.Write(settings.HiddenMap);
@@ -96,12 +103,16 @@ public static partial class LanMessages
         writer.Write((byte)settings.Map.Shape);
         writer.Write(settings.Map.Width);
         writer.Write(settings.Map.Depth);
-        writer.Write(settings.Map.WoodClusters);
-        writer.Write(settings.Map.OreClusters);
-        writer.Write(settings.Map.CrystalClusters);
+        writer.Write((byte)settings.Map.Clusters.Count);
+        foreach (ClusterCount clusters in settings.Map.Clusters)
+        {
+            writer.Write(clusters.Good);
+            writer.Write(clusters.Count);
+        }
+
         writer.Write(settings.Map.StarterClustersPerSide);
         writer.Write(settings.Map.ClusterSpread);
-        writer.Write(settings.Map.CrystalPrefersHighGround);
+        writer.Write(settings.Map.PreferHighGround);
         writer.Write(settings.Map.ElevationLevels);
         writer.Write(settings.Map.ElevationCoverage);
         writer.Write(settings.Map.ObstacleDensity);
@@ -151,6 +162,18 @@ public static partial class LanMessages
             seats[i] = ReadLevel<SeatOccupant>(reader);
         }
 
+        int factionCount = reader.ReadByte();
+        if (factionCount > seatCount)
+        {
+            throw new InvalidDataException($"{factionCount} Factions don't fit {seatCount} Seats.");
+        }
+
+        var factions = new DefinitionId[factionCount];
+        for (int i = 0; i < factionCount; i++)
+        {
+            factions[i] = reader.ReadDefinitionId();
+        }
+
         StartingResourcesLevel startingResources = ReadLevel<StartingResourcesLevel>(reader);
         DepositYieldLevel depositYield = ReadLevel<DepositYieldLevel>(reader);
         bool hiddenMap = reader.ReadBool();
@@ -162,6 +185,7 @@ public static partial class LanMessages
         {
             Format = format,
             Seats = MatchSeats.Of(seats),
+            Factions = [.. factions],
             HiddenMap = hiddenMap,
             MapPresetName = mapPresetName,
             MatchPresetName = matchPresetName,
@@ -173,17 +197,26 @@ public static partial class LanMessages
     {
         return new MapSettings(ReadLevel<MapShape>(reader), reader.ReadInt32(), reader.ReadInt32())
         {
-            WoodClusters = reader.ReadInt32(),
-            OreClusters = reader.ReadInt32(),
-            CrystalClusters = reader.ReadInt32(),
+            Clusters = ReadClusters(reader),
             StarterClustersPerSide = reader.ReadInt32(),
             ClusterSpread = reader.ReadSingle(),
-            CrystalPrefersHighGround = reader.ReadBool(),
+            PreferHighGround = reader.ReadBool(),
             ElevationLevels = reader.ReadInt32(),
             ElevationCoverage = reader.ReadInt32(),
             ObstacleDensity = reader.ReadInt32(),
             ObstacleBias = reader.ReadInt32()
         };
+    }
+
+    private static ValueList<ClusterCount> ReadClusters(PacketReader reader)
+    {
+        var clusters = new ClusterCount[reader.ReadByte()];
+        for (int i = 0; i < clusters.Length; i++)
+        {
+            clusters[i] = new ClusterCount(reader.ReadDefinitionId(), reader.ReadInt32());
+        }
+
+        return [.. clusters];
     }
 
     private static T ReadLevel<T>(PacketReader reader) where T : struct, Enum

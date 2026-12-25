@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -17,13 +17,13 @@ using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Tests.Systems.Lan;
 
-/// <summary>A LAN Guest sees the Path markers (#138) of its own selected Robots, sent in the Host's snapshot.</summary>
+/// <summary>A LAN Guest sees the Path markers (#138) of its own selected Units, sent in the Host's snapshot.</summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class LanPathMarkersTests
 {
     [TestCase]
-    public void AGuestSeesTheCurrentOrderLineAndQueuedChainOfItsOwnSelectedRobot()
+    public void AGuestSeesTheCurrentOrderLineAndQueuedChainOfItsOwnSelectedUnit()
     {
         Node3D? hostRoot = null;
         Node3D? guestRoot = null;
@@ -32,12 +32,12 @@ public sealed class LanPathMarkersTests
             NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             LanMatchSync hostSync = hostMatch.LanSync!;
-            EntityId guestWorker = TestRobots.Of(hostMatch, SideId.Orange)[0].Id;
+            EntityId guestWorker = TestUnits.Of(hostMatch, SideId.Orange)[0].Id;
             int workerId = guestWorker.Value;
-            Vector3[] points = OrderQueueTests.ThreePointsNear(hostMatch, TestRobots.PositionOf(hostMatch, guestWorker));
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, TestRobots.Queued(MatchOrderKind.Move, SideId.Orange, [guestWorker], EntityId.None, points[0])).Succeeded).IsTrue();
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, TestRobots.Queued(MatchOrderKind.Move, SideId.Orange, [guestWorker], EntityId.None, points[1])).Succeeded).IsTrue();
-            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, TestRobots.Queued(MatchOrderKind.Move, SideId.Orange, [guestWorker], EntityId.None, points[2])).Succeeded).IsTrue();
+            Vector3[] points = OrderQueueTests.ThreePointsNear(hostMatch, TestUnits.PositionOf(hostMatch, guestWorker));
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, TestUnits.Queued(MatchOrderKind.Move, SideId.Orange, [guestWorker], EntityId.None, points[0])).Succeeded).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, TestUnits.Queued(MatchOrderKind.Move, SideId.Orange, [guestWorker], EntityId.None, points[1])).Succeeded).IsTrue();
+            AssertThat(LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, TestUnits.Queued(MatchOrderKind.Move, SideId.Orange, [guestWorker], EntityId.None, points[2])).Succeeded).IsTrue();
             hostMatch.RunTicks(2);
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostSync);
             LanTestHelper.CleanupLanAndUi(hostRoot);
@@ -47,12 +47,12 @@ public sealed class LanPathMarkersTests
             MatchController guestMatch = guestNav.Arena!.MatchController;
             HumanPlayerInput input = guestNav.Arena.PlayerInput;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
-            AssertThat(guestMatch.TryGetRobot(new EntityId(workerId), out Robot? proxy)).IsTrue();
+            AssertThat(guestMatch.TryGetUnit(new EntityId(workerId), out Unit? proxy)).IsTrue();
 
             var markers = PathMarkers.Instantiate();
             guestRoot.AddChild(markers);
             markers.Bind(input, guestMatch);
-            input.Selection.SelectSingleRobot(proxy!);
+            input.Selection.SelectSingleUnit(proxy!);
             markers.Refresh();
 
             AssertThat(markers.Routes.Count).IsEqual(1);

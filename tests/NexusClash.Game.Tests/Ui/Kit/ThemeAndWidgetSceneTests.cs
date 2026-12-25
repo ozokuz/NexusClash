@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GdUnit4;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -91,14 +92,14 @@ public sealed class ThemeAndWidgetSceneTests
 
             UiBarRow bar = UiKit.BarRow(panel.Content, "Bar");
             AssertThat(bar.SceneFilePath).IsEqual("res://Game/Ui/Kit/ui_bar_row.tscn");
-            bar.Set(0.5f, "5/10", UiStyles.BarFill(GoodType.Wood));
+            bar.Set(0.5f, "5/10", UiStyles.BarFillGood, GoodCatalog.GetBarColor(ShippedGoods.Wood));
             AssertThat(bar.FillColor).IsEqual(Color.Color8(192, 138, 85));
 
             UiCostRow cost = UiKit.CostRow(panel.Content, "Cost");
             AssertThat(cost.SceneFilePath).IsEqual("res://Game/Ui/Kit/ui_cost_row.tscn");
-            cost.SetCost(new GoodAmounts(20, 10), new GoodAmounts(5, 10));
-            AssertThat(cost.AmountColor(GoodType.Wood)).IsEqual(Color.Color8(239, 90, 90));
-            AssertThat(cost.AmountColor(GoodType.Ore)).IsEqual(Color.Color8(240, 247, 250));
+            cost.SetCost(ShippedGoods.Of(20, 10), ShippedGoods.Of(5, 10));
+            AssertThat(cost.AmountColor(ShippedGoods.Wood)).IsEqual(Color.Color8(239, 90, 90));
+            AssertThat(cost.AmountColor(ShippedGoods.Ore)).IsEqual(Color.Color8(240, 247, 250));
 
             UiHotkeyBadge badge = UiKit.HotkeyBadge(panel.Content, "Shift");
             AssertThat(badge.SceneFilePath).IsEqual("res://Game/Ui/Kit/ui_hotkey_badge.tscn");
@@ -131,8 +132,8 @@ public sealed class ThemeAndWidgetSceneTests
                 Title = "Wood Station",
                 Hotkey = "1",
                 Body = "Workers deliver Wood from nearby Deposits into the Stockpile.",
-                Cost = new GoodAmounts(20, 10),
-                Available = new GoodAmounts(5, 10),
+                Cost = ShippedGoods.Of(20, 10),
+                Available = ShippedGoods.Of(5, 10),
                 Warning = "Need 15 more Wood"
             });
 

@@ -1,12 +1,14 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Views;
 
 /// <summary>
-/// One Side as a viewer knows it. Everyone knows a Side's Team and whether it is Defeated; only the
-/// Side itself (or a spectator) knows its Goods and Robot count.
+/// One Side as a viewer knows it. Everyone knows a Side's Team, its Faction and whether it is Defeated; only the
+/// Side itself (or a spectator) knows its Goods and Unit count.
 /// </summary>
+/// <param name="Faction">The Faction it plays.</param>
 /// <param name="Goods">Its side-wide Goods; null when hidden.</param>
-/// <param name="RobotCount">What counts against its Robot cap; null when hidden.</param>
-/// <param name="RobotCap">The match's Robot cap per Side.</param>
-public sealed record SideView(SideId Side, TeamId Team, bool IsDefeated, GoodAmounts? Goods, int? RobotCount, int RobotCap);
+/// <param name="UnitCount">What counts against its Unit cap; null when hidden.</param>
+/// <param name="UnitCap">Its Unit cap. With Housing this follows what the Side has built, so another Side sees its Faction's maximum instead.</param>
+public sealed record SideView(SideId Side, TeamId Team, DefinitionId Faction, bool IsDefeated, GoodAmounts? Goods, int? UnitCount, int UnitCap);

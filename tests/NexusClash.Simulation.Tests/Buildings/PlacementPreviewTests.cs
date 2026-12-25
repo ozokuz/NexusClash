@@ -35,14 +35,14 @@ public sealed class PlacementPreviewTests
     }
 
     [Fact]
-    public void ASeenRobotOrBuildingBlocksByName()
+    public void ASeenUnitOrBuildingBlocksByName()
     {
         Match match = Seen();
-        match.SpawnRobot(SideId.Orange, TestMatches.Worker, _west + new Vector3(4f, 0f, 0f));
+        match.SpawnUnit(SideId.Orange, TestMatches.Worker, _west + new Vector3(4f, 0f, 0f));
         match.AddBuilding(SideId.Cyan, TestMatches.Station, _west + new Vector3(0f, 0f, -6f));
         TestMatches.RunTicks(match, 1);
 
-        AssertAgrees(match, _west + new Vector3(4f, 0f, 0f), PlacementRejection.BlockedByRobot);
+        AssertAgrees(match, _west + new Vector3(4f, 0f, 0f), PlacementRejection.BlockedByUnit);
         AssertAgrees(match, _west + new Vector3(0f, 0f, -6f), PlacementRejection.BlockedByBuilding);
     }
 
@@ -61,38 +61,38 @@ public sealed class PlacementPreviewTests
     {
         Match match = Seen();
         Vector3 hidden = new(10f, 0f, -10f);
-        match.SpawnRobot(SideId.Orange, TestMatches.Worker, hidden);
+        match.SpawnUnit(SideId.Orange, TestMatches.Worker, hidden);
         TestMatches.RunTicks(match, 1);
 
         PlacementCheck preview = Preview(match, hidden);
 
-        Assert.NotEqual(PlacementRejection.BlockedByRobot, preview.Rejection);
+        Assert.NotEqual(PlacementRejection.BlockedByUnit, preview.Rejection);
     }
 
     [Fact]
-    public void YourIdleRobotIsToMoveAndABusyOneBlocksAsTheMatchSays()
+    public void YourIdleUnitIsToMoveAndABusyOneBlocksAsTheMatchSays()
     {
         Match match = Seen();
         Vector3 spot = _west + new Vector3(0f, 0f, 5f);
-        EntityId idle = match.SpawnRobot(SideId.Cyan, TestMatches.Worker, spot);
+        EntityId idle = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, spot);
         TestMatches.RunTicks(match, 1);
 
         AssertAgrees(match, spot, PlacementRejection.None);
-        Assert.Equal([idle], match.CheckPlacement(SideId.Cyan, TestMatches.Station, spot).RobotsToMove);
-        Assert.Equal([idle], Preview(match, spot).RobotsToMove);
+        Assert.Equal([idle], match.CheckPlacement(SideId.Cyan, TestMatches.Station, spot).UnitsToMove);
+        Assert.Equal([idle], Preview(match, spot).UnitsToMove);
 
         Assert.True(TestOrders.Move(match, [idle], spot + new Vector3(0f, 0f, 8f)).Succeeded);
 
-        AssertAgrees(match, spot, PlacementRejection.BlockedByRobot);
-        Assert.Empty(Preview(match, spot).RobotsToMove);
+        AssertAgrees(match, spot, PlacementRejection.BlockedByUnit);
+        Assert.Empty(Preview(match, spot).UnitsToMove);
     }
 
     /// <summary>A match in which Cyan's Worker sees the ground around <see cref="_west"/>, with Goods to build.</summary>
     private static Match Seen()
     {
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, _west);
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(500, 500, 500, 500, 500));
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, _west);
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
         TestMatches.RunTicks(match, 1);
         return match;
     }

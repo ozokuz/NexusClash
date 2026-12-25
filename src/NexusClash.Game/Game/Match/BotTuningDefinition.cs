@@ -23,15 +23,6 @@ public sealed class BotTuningValues
 
     /// <summary>A building site near the HQ is skipped when the walk to it is longer than this many times the straight line.</summary>
     public float MaxBuildDetourFactor { get; set; }
-    public int MaxMetalFactories { get; set; }
-    public int SecondMetalFactoryWoodThreshold { get; set; }
-    public int SecondMetalFactoryOreThreshold { get; set; }
-    public int MaxMunitionsFactories { get; set; }
-    public int SecondMunitionsFactoryMetalThreshold { get; set; }
-    public int SecondMunitionsFactoryWoodThreshold { get; set; }
-    public int SecondMunitionsFactoryOreThreshold { get; set; }
-    public int MaxRobotFactories { get; set; }
-    public int SecondRobotFactoryCostMultiplier { get; set; }
     public int MinDonorStationWorkers { get; set; }
     public int OpeningDesiredWorkersMin { get; set; }
     public int PostOpeningDesiredWorkersMin { get; set; }
@@ -52,7 +43,7 @@ public sealed class BotTuningValues
     /// <summary>Meters between those rings.</summary>
     public float SecondHqRingStep { get; set; }
 
-    /// <summary>How close to its Attack-move point a wave's Combat robots stop, in meters.</summary>
+    /// <summary>How close to its Attack-move point a wave's Combat units stop, in meters.</summary>
     public float WaveStoppingDistance { get; set; }
 
     public BotTuningValues Clone()
@@ -80,15 +71,6 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float PreferredBuildingSeparation { get; set; }
     [Export] public float PlacementThreatRadius { get; set; }
     [Export] public float MaxBuildDetourFactor { get; set; }
-    [Export] public int MaxMetalFactories { get; set; }
-    [Export] public int SecondMetalFactoryWoodThreshold { get; set; }
-    [Export] public int SecondMetalFactoryOreThreshold { get; set; }
-    [Export] public int MaxMunitionsFactories { get; set; }
-    [Export] public int SecondMunitionsFactoryMetalThreshold { get; set; }
-    [Export] public int SecondMunitionsFactoryWoodThreshold { get; set; }
-    [Export] public int SecondMunitionsFactoryOreThreshold { get; set; }
-    [Export] public int MaxRobotFactories { get; set; }
-    [Export] public int SecondRobotFactoryCostMultiplier { get; set; }
     [Export] public int MinDonorStationWorkers { get; set; }
     [Export] public int OpeningDesiredWorkersMin { get; set; }
     [Export] public int PostOpeningDesiredWorkersMin { get; set; }
@@ -119,15 +101,6 @@ public sealed partial class BotTuningDefinition : Resource
             PreferredBuildingSeparation = PreferredBuildingSeparation,
             PlacementThreatRadius = PlacementThreatRadius,
             MaxBuildDetourFactor = MaxBuildDetourFactor,
-            MaxMetalFactories = MaxMetalFactories,
-            SecondMetalFactoryWoodThreshold = SecondMetalFactoryWoodThreshold,
-            SecondMetalFactoryOreThreshold = SecondMetalFactoryOreThreshold,
-            MaxMunitionsFactories = MaxMunitionsFactories,
-            SecondMunitionsFactoryMetalThreshold = SecondMunitionsFactoryMetalThreshold,
-            SecondMunitionsFactoryWoodThreshold = SecondMunitionsFactoryWoodThreshold,
-            SecondMunitionsFactoryOreThreshold = SecondMunitionsFactoryOreThreshold,
-            MaxRobotFactories = MaxRobotFactories,
-            SecondRobotFactoryCostMultiplier = SecondRobotFactoryCostMultiplier,
             MinDonorStationWorkers = MinDonorStationWorkers,
             OpeningDesiredWorkersMin = OpeningDesiredWorkersMin,
             PostOpeningDesiredWorkersMin = PostOpeningDesiredWorkersMin,
@@ -158,15 +131,6 @@ public sealed partial class BotTuningDefinition : Resource
         PreferredBuildingSeparation = PreferredBuildingSeparation,
         PlacementThreatRadius = PlacementThreatRadius,
         MaxBuildDetourFactor = MaxBuildDetourFactor,
-        MaxMetalFactories = MaxMetalFactories,
-        SecondMetalFactoryWoodThreshold = SecondMetalFactoryWoodThreshold,
-        SecondMetalFactoryOreThreshold = SecondMetalFactoryOreThreshold,
-        MaxMunitionsFactories = MaxMunitionsFactories,
-        SecondMunitionsFactoryMetalThreshold = SecondMunitionsFactoryMetalThreshold,
-        SecondMunitionsFactoryWoodThreshold = SecondMunitionsFactoryWoodThreshold,
-        SecondMunitionsFactoryOreThreshold = SecondMunitionsFactoryOreThreshold,
-        MaxRobotFactories = MaxRobotFactories,
-        SecondRobotFactoryCostMultiplier = SecondRobotFactoryCostMultiplier,
         MinDonorStationWorkers = MinDonorStationWorkers,
         OpeningDesiredWorkersMin = OpeningDesiredWorkersMin,
         PostOpeningDesiredWorkersMin = PostOpeningDesiredWorkersMin,

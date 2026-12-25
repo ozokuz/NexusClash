@@ -7,14 +7,14 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 
 /// <summary>
 /// The staging steps <see cref="ScenarioBuilder"/> declares, done on a match before its first tick.
 /// Buildings go only where <see cref="Match.CheckPlacement"/> finds room, on their HQ's level and a
-/// gap clear of every other building, so Workers and Robots can still walk between them. Staging
+/// gap clear of every other building, so Workers and Units can still walk between them. Staging
 /// sees through Fog of war and pays nothing, so a spot refused only for fog or cost still counts
 /// when nothing hidden stands in the way.
 /// </summary>
@@ -24,7 +24,7 @@ internal static class ScenarioStaging
     private const float BuildingGap = 2f;
     private const float RingStep = 1f;
     private const int AngleSteps = 24;
-    private const float RobotSpacing = 1.4f;
+    private const float UnitSpacing = 1.4f;
 
     public static void SetGoods(Match match, SideId side, GoodAmounts goods)
     {
@@ -45,7 +45,7 @@ internal static class ScenarioStaging
         return match.AddBuilding(side, building, spot, underConstruction: !finished);
     }
 
-    public static EntityId AddStation(Match match, SideId side, RawResourceType good, int workers)
+    public static EntityId AddStation(Match match, SideId side, DefinitionId good, int workers)
     {
         BuildingState hq = HqOf(match, side);
         DefinitionId station = StationFor(match, good);
@@ -66,13 +66,13 @@ internal static class ScenarioStaging
         throw new InvalidOperationException($"No room for {side}'s {station} by any {good} Deposit on its level.");
     }
 
-    public static IReadOnlyList<EntityId> SpawnNearHq(Match match, SideId side, DefinitionId robot, int count, bool loaded, SideId besideHqOf)
+    public static IReadOnlyList<EntityId> SpawnNearHq(Match match, SideId side, DefinitionId unit, int count, bool loaded, SideId besideHqOf)
     {
         BuildingState hq = HqOf(match, besideHqOf);
         Vector3 forward = TowardCentre(hq.Position);
         float start = (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + 2f;
         List<EntityId> spawned = new();
-        for (float radius = start; spawned.Count < count && radius < start + 30f; radius += RobotSpacing)
+        for (float radius = start; spawned.Count < count && radius < start + 30f; radius += UnitSpacing)
         {
             foreach (Vector3 point in Ring(hq.Position, radius, forward))
             {
@@ -88,11 +88,11 @@ internal static class ScenarioStaging
 
                 sampled.Y = match.GroundHeightAt(sampled);
                 if (MathF.Abs(sampled.Y - match.GroundHeightAt(hq.Position)) < 0.1f
-                    && !match.Robots.Any(r => r.IsAlive && Horizontal(r.Position, sampled) < RobotSpacing))
+                    && !match.Units.Any(r => r.IsAlive && Horizontal(r.Position, sampled) < UnitSpacing))
                 {
-                    float yaw = MathF.Atan2(forward.X, forward.Z);
-                    EntityId id = match.SpawnRobot(side, robot, sampled, yaw);
-                    if (loaded && match.GetRobot(id).Combat is { } combat)
+                    float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
+                    EntityId id = match.SpawnUnit(side, unit, sampled, yaw);
+                    if (loaded && match.GetUnit(id).Weapon is { } combat)
                     {
                         match.SetAmmo(id, combat.MagazineCapacity);
                     }
@@ -104,7 +104,7 @@ internal static class ScenarioStaging
 
         if (spawned.Count < count)
         {
-            throw new InvalidOperationException($"No room for {count} of {side}'s {robot} in front of its HQ.");
+            throw new InvalidOperationException($"No room for {count} of {side}'s {unit} in front of its HQ.");
         }
 
         return spawned;
@@ -121,9 +121,9 @@ internal static class ScenarioStaging
             return;
         }
 
-        HashSet<EntityId> taken = [.. match.PendingOrders.SelectMany(order => order.Order.Robots)];
-        List<EntityId> workers = [.. match.Robots
-            .Where(r => r.IsAlive && r.Side == side && r.Worker != null && !taken.Contains(r.Id) && match.IsRobotIdle(r.Id))
+        HashSet<EntityId> taken = [.. match.PendingOrders.SelectMany(order => order.Order.Units)];
+        List<EntityId> workers = [.. match.Units
+            .Where(r => r.IsAlive && r.Side == side && r.Gathering != null && !taken.Contains(r.Id) && match.IsUnitIdle(r.Id))
             .OrderBy(r => r.Id.Value)
             .Select(r => r.Id)
             .Take(count)];
@@ -132,7 +132,7 @@ internal static class ScenarioStaging
             workers.AddRange(SpawnNearHq(match, side, WorkerDefinition(match), count - workers.Count, loaded: false, side));
         }
 
-        match.Submit(side, MatchOrder.ForRobots(MatchOrderKind.AssignWorker, side, workers, station));
+        match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.AssignWorker, side, workers, station));
     }
 
     /// <summary>
@@ -161,15 +161,20 @@ internal static class ScenarioStaging
         return null;
     }
 
+    /// <summary>
+    /// The points of a ring, from the <paramref name="preferred"/> direction round both ways. Its angles
+    /// go through <see cref="SimMath"/>'s double functions: MathF's round differently between C library
+    /// versions, which would stage a match differently on CI than on a developer's machine.
+    /// </summary>
     private static IEnumerable<Vector3> Ring(Vector3 around, float radius, Vector3 preferred)
     {
-        float baseAngle = preferred.LengthSquared() > 0.01f ? MathF.Atan2(preferred.Z, preferred.X) : 0f;
+        float baseAngle = preferred.LengthSquared() > 0.01f ? (float)SimMath.Atan2(preferred.Z, preferred.X) : 0f;
         for (int i = 0; i < AngleSteps; i++)
         {
             // 0, +1, -1, +2, -2, … steps from the preferred direction.
             int step = (i + 1) / 2 * (i % 2 == 1 ? 1 : -1);
             float angle = baseAngle + (step * MathF.Tau / AngleSteps);
-            yield return around + new Vector3(MathF.Cos(angle) * radius, 0f, MathF.Sin(angle) * radius);
+            yield return around + new Vector3((float)SimMath.Cos(angle) * radius, 0f, (float)SimMath.Sin(angle) * radius);
         }
     }
 
@@ -194,7 +199,7 @@ internal static class ScenarioStaging
     }
 
     /// <summary>
-    /// No Robot, Deposit or Obstacle within the footprint and the placement padding: what
+    /// No Unit, Deposit or Obstacle within the footprint and the placement padding: what
     /// <see cref="Match.CheckPlacement"/> checks past the fog, here for everything, seen or not.
     /// </summary>
     private static bool HasRoom(Match match, BuildingRecord record, Vector3 at)
@@ -203,7 +208,7 @@ internal static class ScenarioStaging
         float halfX = record.WidthCells * 0.5f;
         float halfZ = record.DepthCells * 0.5f;
         Vector2 deposit = match.Settings.DepositFootprint;
-        return !match.Robots.Any(r => r.IsAlive && Within(r.Position, at, halfX + rules.PlacementRobotClearancePadding + 0.5f, halfZ + rules.PlacementRobotClearancePadding + 0.5f))
+        return !match.Units.Any(r => r.IsAlive && Within(r.Position, at, halfX + rules.PlacementUnitClearancePadding + 0.5f, halfZ + rules.PlacementUnitClearancePadding + 0.5f))
             && !match.Deposits.Any(d => !d.IsDepleted
                 && Within(d.Position, at, halfX + (deposit.X * 0.5f) + rules.PlacementDepositClearancePadding, halfZ + (deposit.Y * 0.5f) + rules.PlacementDepositClearancePadding))
             && !(match.Map?.Obstacles.Any(o => Within(o.GroundCenter, at,
@@ -215,10 +220,10 @@ internal static class ScenarioStaging
 
     private static BuildingState HqOf(Match match, SideId side) => match.GetBuilding(match.StartingHqOf(side));
 
-    private static DefinitionId StationFor(Match match, RawResourceType good) =>
+    private static DefinitionId StationFor(Match match, DefinitionId good) =>
         match.Definitions.Buildings.First(b => b.StationGood == new DefinitionId(good.ToString().ToLowerInvariant())).Id;
 
-    private static DefinitionId WorkerDefinition(Match match) => match.Definitions.Robots.First(r => r.IsWorker).Id;
+    private static DefinitionId WorkerDefinition(Match match) => match.Definitions.Units.First(r => r.Gathering != null).Id;
 
     private static Vector3 TowardCentre(Vector3 from) => new(-from.X, 0f, -from.Z);
 

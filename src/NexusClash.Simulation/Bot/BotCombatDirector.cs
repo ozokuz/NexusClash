@@ -5,18 +5,19 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>Manages the Bot's Reserve, attack wave launches, fallback timer, HQ recall, and target selection.</summary>
 internal sealed partial class BotCombatDirector
 {
-    private readonly List<EntityId> _reserveRobots = new();
+    private readonly List<EntityId> _reserveUnits = new();
     private readonly List<EntityId> _attackGroup = new();
-    private readonly List<RobotState> _visibleEnemyRobotsBuffer = new();
+    private readonly List<UnitState> _visibleEnemyUnitsBuffer = new();
     private readonly List<BuildingState> _visibleEnemyBuildingsBuffer = new();
     private readonly List<EntityId> _readyAttackersBuffer = new();
     private readonly List<EntityId> _groupMoveBuffer = new();
@@ -25,7 +26,7 @@ internal sealed partial class BotCombatDirector
     private float _hqThreatClearTimer;
     private float _lastHqDamagedTime = -100f;
 
-    public IReadOnlyList<EntityId> ReserveRobots => _reserveRobots;
+    public IReadOnlyList<EntityId> ReserveUnits => _reserveUnits;
     public IReadOnlyList<EntityId> AttackGroup => _attackGroup;
     public float FirstAttackLaunchSeconds { get; private set; } = -1f;
     public int LaunchCount { get; private set; }
@@ -36,8 +37,9 @@ internal sealed partial class BotCombatDirector
 
     public void Reset()
     {
-        _reserveRobots.Clear();
+        _reserveUnits.Clear();
         _attackGroup.Clear();
+        _calmSeconds.Clear();
         FirstAttackLaunchSeconds = -1f;
         LaunchCount = 0;
         _hasEverHadFullReserve = false;
@@ -57,10 +59,11 @@ internal sealed partial class BotCombatDirector
         }
     }
 
+    /// <summary>Takes the Units that no longer fight out of the Reserve and the attack group.</summary>
     public void PruneDead(BotWorld w)
     {
-        w.PruneDeadRobots(_reserveRobots);
-        w.PruneDeadRobots(_attackGroup);
+        w.KeepLiveFighters(_reserveUnits);
+        w.KeepLiveFighters(_attackGroup);
     }
 
     public bool HasFullReserve(BotWorld w) => CountFullyLoadedReserve(w) >= RequiredReserveCount(w.Tuning);
@@ -75,11 +78,14 @@ internal sealed partial class BotCombatDirector
 
     public void TickCombatAndDefense(BotWorld w, float deltaTime, float matchElapsedSeconds)
     {
+        // The economy may have sent a fighter off to Retrain in this very decision.
+        PruneDead(w);
         BotTuningRecord tuning = w.Tuning;
         BuildingState ownHq = w.Hq!;
         int requiredReserve = RequiredReserveCount(tuning);
 
         AssignReserveSlots(w, requiredReserve);
+        CrewThreatenedTowers(w, deltaTime);
 
         bool hasFullReserve = CountFullyLoadedReserve(w) >= requiredReserve;
         if (!_hasEverHadFullReserve && hasFullReserve)
@@ -112,7 +118,7 @@ internal sealed partial class BotCombatDirector
         }
 
         Vector3 hqRallyPoint = w.GetHqRallyPoint(ownHq);
-        DriveHomeCombatRobots(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
+        DriveHomeCombatUnits(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
 
         if (!IsHqRecallActive && hqThreat.IsNone && hasFullReserve)
         {
@@ -142,7 +148,7 @@ internal sealed partial class BotCombatDirector
 
         _attackGroup.Clear();
 
-        foreach (EntityId defender in _reserveRobots)
+        foreach (EntityId defender in _reserveUnits)
         {
             if (w.IsLive(defender) && !TryIssueRecallAttackOrder(w, defender, hqThreat))
             {
@@ -156,14 +162,14 @@ internal sealed partial class BotCombatDirector
         }
     }
 
-    private static bool TryIssueRecallAttackOrder(BotWorld w, EntityId robot, EntityId threat)
+    private static bool TryIssueRecallAttackOrder(BotWorld w, EntityId unit, EntityId threat)
     {
-        if (threat.IsNone || w.Robot(robot) is not { IsAlive: true, Combat: CombatState combat } || combat.Ammo <= 0)
+        if (threat.IsNone || w.Unit(unit) is not { IsAlive: true, Weapon: WeaponState combat } || !combat.IsLoaded)
         {
             return false;
         }
 
-        return w.ForRobot(MatchOrderKind.Attack, robot, threat).Applied;
+        return w.ForUnit(MatchOrderKind.Attack, unit, threat).Applied;
     }
 
     private void AssignReserveSlots(BotWorld w, int requiredReserve)
@@ -173,88 +179,87 @@ internal sealed partial class BotCombatDirector
             return;
         }
 
-        List<RobotState> candidates = new();
-        foreach (RobotState r in w.Robots)
+        List<UnitState> candidates = new();
+        foreach (UnitState r in w.Units)
         {
-            if (r.IsAlive && r.Definition == BotDefinitions.CombatRobot && !_reserveRobots.Contains(r.Id) && !_attackGroup.Contains(r.Id))
+            if (r.IsAlive && w.IsFighter(r) && !_reserveUnits.Contains(r.Id) && !_attackGroup.Contains(r.Id))
             {
                 candidates.Add(r);
             }
         }
 
         // A stable sort: equal candidates keep entity-id order.
-        List<RobotState> sorted = new(candidates.Count);
-        foreach (RobotState candidate in candidates.OrderByDescending(r => w.IsFullyLoaded(r.Id) ? 1 : 0).ThenByDescending(r => r.Combat?.Ammo ?? 0))
+        List<UnitState> sorted = new(candidates.Count);
+        foreach (UnitState candidate in candidates.OrderByDescending(r => w.IsFullyLoaded(r.Id) ? 1 : 0).ThenByDescending(r => r.Weapon?.Ammo ?? 0))
         {
             sorted.Add(candidate);
         }
 
         int candidateIndex = 0;
-        while (_reserveRobots.Count < requiredReserve && candidateIndex < sorted.Count)
+        while (_reserveUnits.Count < requiredReserve && candidateIndex < sorted.Count)
         {
-            _reserveRobots.Add(sorted[candidateIndex++].Id);
+            _reserveUnits.Add(sorted[candidateIndex++].Id);
         }
 
-        for (int i = 0; i < _reserveRobots.Count && candidateIndex < sorted.Count; i++)
+        for (int i = 0; i < _reserveUnits.Count && candidateIndex < sorted.Count; i++)
         {
-            if (w.IsFullyLoaded(_reserveRobots[i]))
+            if (w.IsFullyLoaded(_reserveUnits[i]))
             {
                 continue;
             }
 
-            RobotState replacement = sorted[candidateIndex];
+            UnitState replacement = sorted[candidateIndex];
             if (!w.IsFullyLoaded(replacement.Id))
             {
                 break;
             }
 
-            _reserveRobots[i] = replacement.Id;
+            _reserveUnits[i] = replacement.Id;
             candidateIndex++;
         }
     }
 
-    private void DriveHomeCombatRobots(BotWorld w, EntityId hqThreat, Vector3 hqRallyPoint, float rallyArrivalTolerance)
+    private void DriveHomeCombatUnits(BotWorld w, EntityId hqThreat, Vector3 hqRallyPoint, float rallyArrivalTolerance)
     {
-        bool hasMunitionsFactory = w.CountOperationalBuildings(BotDefinitions.MunitionsFactory) > 0;
-        bool hasAmmoInStockpile = w.Stockpile.Ammo > 0;
+        GoodAmounts stockpile = w.Stockpile;
         _groupMoveBuffer.Clear();
 
-        foreach (RobotState robot in w.Robots)
+        foreach (UnitState unit in w.Units)
         {
-            if (!robot.IsAlive || robot.Definition != BotDefinitions.CombatRobot || robot.Combat is not CombatState combat)
+            if (!unit.IsAlive || !w.IsFighter(unit) || unit.Weapon is not WeaponState combat)
             {
                 continue;
             }
 
-            if (_attackGroup.Contains(robot.Id) || BotWorld.IsRearming(combat))
+            if (_attackGroup.Contains(unit.Id) || BotWorld.IsRearming(combat))
             {
                 continue;
             }
 
-            if (!hqThreat.IsNone && combat.Ammo > 0)
+            if (!hqThreat.IsNone && combat.IsLoaded)
             {
                 if (!BotWorld.IsAttacking(combat, hqThreat))
                 {
-                    w.ForRobot(MatchOrderKind.Attack, robot.Id, hqThreat);
+                    w.ForUnit(MatchOrderKind.Attack, unit.Id, hqThreat);
                 }
 
                 continue;
             }
 
-            if (!w.IsFullyLoaded(robot.Id) && hasMunitionsFactory)
+            if (!w.IsFullyLoaded(unit.Id) && w.CanRearm(unit))
             {
-                if (combat.Ammo == 0 || hasAmmoInStockpile)
+                if (!combat.IsLoaded || (w.MagazineGoodOf(unit) is DefinitionId good && stockpile[good] > 0))
                 {
-                    w.ForRobot(MatchOrderKind.Rearm, robot.Id, EntityId.None);
+                    w.ForUnit(MatchOrderKind.Rearm, unit.Id, EntityId.None);
                 }
 
                 continue;
             }
 
             if (combat.Order == CombatOrder.Idle
-                && BotWorld.HorizontalSqrDistance(robot.Position, hqRallyPoint) > rallyArrivalTolerance * rallyArrivalTolerance)
+                && BotWorld.HorizontalSqrDistance(unit.Position, hqRallyPoint) > rallyArrivalTolerance * rallyArrivalTolerance)
             {
-                _groupMoveBuffer.Add(robot.Id);
+                _groupMoveBuffer.Add(unit.Id);
             }
         }
 
@@ -270,9 +275,9 @@ internal sealed partial class BotCombatDirector
         float regroupRadiusSqr = tuning.RegroupRadius * tuning.RegroupRadius;
         if (IsAwaitingRegroup)
         {
-            foreach (EntityId id in _reserveRobots)
+            foreach (EntityId id in _reserveUnits)
             {
-                if (w.Robot(id) is { IsAlive: true } res && BotWorld.HorizontalSqrDistance(res.Position, hqRallyPoint) > regroupRadiusSqr)
+                if (w.Unit(id) is { IsAlive: true } res && BotWorld.HorizontalSqrDistance(res.Position, hqRallyPoint) > regroupRadiusSqr)
                 {
                     return false;
                 }
@@ -280,14 +285,14 @@ internal sealed partial class BotCombatDirector
         }
 
         _readyAttackersBuffer.Clear();
-        foreach (RobotState r in w.Robots)
+        foreach (UnitState r in w.Units)
         {
-            if (!r.IsAlive || r.Definition != BotDefinitions.CombatRobot || r.Combat is not CombatState combat)
+            if (!r.IsAlive || !w.IsFighter(r) || r.Weapon is not WeaponState combat)
             {
                 continue;
             }
 
-            if (_reserveRobots.Contains(r.Id) || _attackGroup.Contains(r.Id) || BotWorld.IsRearming(combat) || !w.IsFullyLoaded(r.Id))
+            if (_reserveUnits.Contains(r.Id) || _attackGroup.Contains(r.Id) || BotWorld.IsRearming(combat) || !w.IsFullyLoaded(r.Id))
             {
                 continue;
             }
@@ -332,7 +337,7 @@ internal sealed partial class BotCombatDirector
         Vector3 hqPos = ownHq.Position;
         float maxDistSqr = hqDefenseRadius * hqDefenseRadius;
 
-        w.GetVisibleEnemyRobots(_visibleEnemyRobotsBuffer);
+        w.GetVisibleEnemyUnits(_visibleEnemyUnitsBuffer);
         w.GetVisibleEnemyBuildings(_visibleEnemyBuildingsBuffer);
 
         EntityId bestCombatThreat = EntityId.None;
@@ -340,7 +345,7 @@ internal sealed partial class BotCombatDirector
         EntityId bestOtherThreat = EntityId.None;
         float bestOtherDistSqr = float.MaxValue;
 
-        foreach (RobotState enemy in _visibleEnemyRobotsBuffer)
+        foreach (UnitState enemy in _visibleEnemyUnitsBuffer)
         {
             float distSqr = BotWorld.HorizontalSqrDistance(enemy.Position, hqPos);
             if (distSqr > maxDistSqr)
@@ -348,7 +353,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (enemy.Definition == BotDefinitions.CombatRobot)
+            if (enemy.PicksTargets)
             {
                 if (distSqr < bestCombatDistSqr)
                 {
@@ -365,7 +370,7 @@ internal sealed partial class BotCombatDirector
 
         foreach (BuildingState enemyBuilding in _visibleEnemyBuildingsBuffer)
         {
-            if (enemyBuilding.Definition != BotDefinitions.Turret)
+            if (!w.IsDefensive(enemyBuilding))
             {
                 continue;
             }
@@ -386,7 +391,7 @@ internal sealed partial class BotCombatDirector
     private int CountFullyLoadedReserve(BotWorld w)
     {
         int count = 0;
-        foreach (EntityId id in _reserveRobots)
+        foreach (EntityId id in _reserveUnits)
         {
             if (w.IsFullyLoaded(id))
             {

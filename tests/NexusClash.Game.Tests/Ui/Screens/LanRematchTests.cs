@@ -189,6 +189,28 @@ public sealed class LanRematchTests
     }
 
     [TestCase]
+    public void ARematchKeepsTheFactions()
+    {
+        using IDisposable second = SecondFaction.Install();
+        MatchSetupPanel setup = HostWithGuest(18082);
+        setup.ChooseFaction(SideId.Orange, SecondFaction.Homesteaders);
+        MatchFlowController flow = HostStartsMatch(setup);
+        MatchOf(flow).Surrender(SideId.Orange);
+        Pump(() => _standIn!.Phase == LanSessionPhase.OnResultScreen);
+
+        flow.VictoryBackToMatchSetupButton!.InvokeClick();
+        Pump(() => _standIn!.Phase == LanSessionPhase.InMatchSetup);
+        MatchSetupPanel again = OpenTitle().MatchSetup;
+        AssertThat(again.FactionRow(SideId.Orange).SelectedText).IsEqual("Homesteaders");
+
+        MatchController rematch = MatchOf(HostStartsMatch(again));
+        AssertThat(rematch.Config.FactionOf(SideId.Cyan).Id).IsEqual(SecondFaction.Clankers);
+        AssertThat(rematch.Config.FactionOf(SideId.Orange).Id).IsEqual(SecondFaction.Homesteaders);
+        AssertThat(_standIn!.HostMatchSettings.FactionOf(SideId.Orange)).IsEqual(SecondFaction.Homesteaders);
+        FreeCurrentScene();
+    }
+
+    [TestCase]
     public void HostQuitToTitleAsksFirstThenSendsTheGuestToTheTitle()
     {
         MatchFlowController flow = HostOnResultScreen(18073);

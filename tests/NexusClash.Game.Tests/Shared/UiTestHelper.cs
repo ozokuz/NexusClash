@@ -7,6 +7,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Dialogs.FieldGuide;
@@ -51,12 +52,13 @@ internal static class UiTestHelper
         }
     }
 
-    public static NavSceneRoot CreateMatchScene(out Node3D host)
+    public static NavSceneRoot CreateMatchScene(out Node3D host, MatchRulesResource? rules = null)
     {
         var tree = (SceneTree)Engine.GetMainLoop();
         host = new Node3D { Name = "TestMatchHost" };
         tree.Root.AddChild(host);
         var nav = NavSceneRoot.Instantiate();
+        nav.MatchRules = rules;
         host.AddChild(nav);
         nav.BuildMatchScene(initializeMatch: true);
         return nav;
@@ -92,7 +94,7 @@ internal static class UiTestHelper
         FreeIfValid(host);
     }
 
-    public static Building PlacePlayerBuilding(MatchController match, BuildingType type)
+    public static Building PlacePlayerBuilding(MatchController match, DefinitionId type)
     {
         Vector3 hq = match.PlayerHq!.GlobalPosition;
         for (int ring = 2; ring < 8; ring++)
@@ -111,7 +113,7 @@ internal static class UiTestHelper
         throw new InvalidOperationException($"Could not place player {type}.");
     }
 
-    public static Vector3 FindSpot(MatchController match, BuildingType type, Vector3 avoid)
+    public static Vector3 FindSpot(MatchController match, DefinitionId type, Vector3 avoid)
     {
         Vector3 hq = match.PlayerHq!.GlobalPosition;
         for (int ring = 7; ring <= 20; ring++)

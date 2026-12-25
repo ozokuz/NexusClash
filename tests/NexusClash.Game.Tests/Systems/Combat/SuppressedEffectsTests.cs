@@ -2,7 +2,8 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
+using NexusClash.Tools;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Combat;
@@ -34,11 +35,11 @@ public sealed class SuppressedEffectsTests
             arena.FogOfWar.ExploreWholeMap();
             arena.FogOfWar.ToggleFullMapReveal();
             Vector3 at = OpenGround.Near(match, Vector3.Zero, 14f);
-            Robot shooter = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, at);
-            Robot target = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, at + new Vector3(4f, 0f, 0f));
+            Unit shooter = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, at);
+            Unit target = match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, at + new Vector3(4f, 0f, 0f));
             MatchStaging.SetAmmo(shooter, 24);
             MatchStaging.SetAmmo(target, 24);
-            RobotCommandService.IssueAttackOrder(shooter, target, match);
+            UnitCommandService.IssueAttackOrder(shooter, target, match);
 
             int spawnedBefore = CombatTracer.SpawnedCount;
             match.EffectsSuppressed = true;

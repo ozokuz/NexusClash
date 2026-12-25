@@ -1,41 +1,39 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.MapGeneration;
 
+/// <summary>The ground distance to the nearest Deposit of one Raw resource, in metres; infinite when the Map has none.</summary>
+public readonly record struct NearestDeposit(DefinitionId Good, float Distance);
+
 /// <summary>
-/// One Side's fairness measurements: ground distance to its nearest Wood, Ore and Crystal and to
-/// its nearest enemy HQ, and buildable area.
+/// One Side's fairness measurements: ground distance to its nearest Deposit of each Raw resource and
+/// to its nearest enemy HQ, and buildable area.
 /// </summary>
-public sealed record SideFairness(SideId Side, float NearestWood, float NearestOre, float NearestCrystal, IReadOnlyList<float> EnemyHqDistances, int BuildableCells)
+public sealed record SideFairness(SideId Side, ValueList<NearestDeposit> NearestDeposits, IReadOnlyList<float> EnemyHqDistances, int BuildableCells)
 {
     /// <summary>Ground distance to the nearest enemy HQ.</summary>
     public float NearestEnemyHq => EnemyHqDistances.Count > 0 ? EnemyHqDistances[0] : float.PositiveInfinity;
-
-
-    public float NearestOf(RawResourceType type) => type switch
-    {
-        RawResourceType.Wood => NearestWood,
-        RawResourceType.Ore => NearestOre,
-        _ => NearestCrystal
-    };
 }
 
-/// <summary>What the fairness checks measured on a Map for each Side, and why it failed (empty when it passed).</summary>
-public sealed record FairnessReport(IReadOnlyList<SideFairness> Sides, bool EveryClusterReachable, string Failure)
+/// <summary>What the fairness checks measured on a Map for each Side, and why it failed (<see cref="MapFailure.None"/> when it passed).</summary>
+public sealed record FairnessReport(IReadOnlyList<SideFairness> Sides, bool EveryClusterReachable, MapFailure Failure)
 {
-    public bool Passed => Failure.Length == 0;
+    public bool Passed => Failure.IsNone;
 }
 
 /// <summary>
 /// The fairness and validity checks (ADR 0008), across every Side: the HQs are joined by ground; a
-/// Worker of every Side can walk up to every Deposit; every Side's nearest Wood, Ore and Crystal
-/// are about as far by ground; the buildable flat area around each HQ is about as large; and each
+/// Worker of every Side can walk up to every Deposit; every Side's nearest Deposit of each
+/// Raw resource is about as far by ground; the buildable flat area around each HQ is about as large; and each
 /// Side's equivalent enemy HQs are about as far by ground (<see cref="EnemyHqPairsWithinShare"/>). Ground paths are
-/// the ones a Robot walks on the navmesh (<see cref="GroundDistanceField"/>): they follow Ramps,
-/// never cross Cliffs or squeeze through gaps narrower than a Robot, and go around the Deposits
+/// the ones a Unit walks on the navmesh (<see cref="GroundDistanceField"/>): they follow Ramps,
+/// never cross Cliffs or squeeze through gaps narrower than a Unit, and go around the Deposits
 /// and the other HQs. A Deposit or HQ counts as reached once a Worker stands within its
 /// interaction reach of the edge. Buildable area leaves out Ramps and Cliff edges. Tolerances come
 /// from the rules.
@@ -71,7 +69,7 @@ public static class MapFairness
             measured.Add(Measure(draft, sides[i], walks[i]));
         }
 
-        string failure = string.Empty;
+        MapFailure failure = MapFailure.None;
         if (!hqsJoined)
         {
             failure = "The HQs aren't joined by ground.";
@@ -80,9 +78,9 @@ public static class MapFairness
         {
             failure = "A Cluster can't be reached from every HQ.";
         }
-        else if (!NearestGoodsWithinTolerance(measured, rules.NearestGoodTolerance, out RawResourceType unfair))
+        else if (!NearestDepositsWithinTolerance(measured, rules, out RawResourceRules? unfair))
         {
-            failure = $"One side's nearest {unfair} is much further than another's.";
+            failure = new RawResourceFailure(RawResourceFailureKind.UnfairDistance, unfair.Good);
         }
         else if (!WithinShare(measured.ConvertAll(m => (float)m.BuildableCells), rules.BuildableAreaTolerance))
         {
@@ -97,8 +95,8 @@ public static class MapFairness
     }
 
     /// <summary>
-    /// The ground no Robot walks through on its way out from <paramref name="own"/> HQ: every
-    /// Deposit and every other HQ. A side's Robots leave from all round their own HQ, so its
+    /// The ground no Unit walks through on its way out from <paramref name="own"/> HQ: every
+    /// Deposit and every other HQ. A side's Units leave from all round their own HQ, so its
     /// field starts at the HQ's centre rather than at one edge.
     /// </summary>
     private static List<GroundRect> SolidFootprints(MapDraft draft, SideId own)
@@ -149,16 +147,16 @@ public static class MapFairness
         return true;
     }
 
-    private static bool NearestGoodsWithinTolerance(List<SideFairness> sides, float tolerance, out RawResourceType unfair)
+    private static bool NearestDepositsWithinTolerance(List<SideFairness> sides, MapGenerationRules rules, [NotNullWhen(false)] out RawResourceRules? unfair)
     {
-        foreach (RawResourceType type in new[] { RawResourceType.Wood, RawResourceType.Ore, RawResourceType.Crystal })
+        for (int i = 0; i < rules.RawResources.Count; i++)
         {
             float nearest = float.PositiveInfinity;
             float furthest = float.NegativeInfinity;
             foreach (SideFairness side in sides)
             {
-                nearest = SimMath.Min(nearest, side.NearestOf(type));
-                furthest = SimMath.Max(furthest, side.NearestOf(type));
+                nearest = SimMath.Min(nearest, side.NearestDeposits[i].Distance);
+                furthest = SimMath.Max(furthest, side.NearestDeposits[i].Distance);
             }
 
             if (float.IsInfinity(nearest) && float.IsInfinity(furthest))
@@ -166,14 +164,14 @@ public static class MapFairness
                 continue;
             }
 
-            if (float.IsInfinity(furthest) || furthest - nearest > tolerance)
+            if (float.IsInfinity(furthest) || furthest - nearest > rules.NearestGoodTolerance)
             {
-                unfair = type;
+                unfair = rules.RawResources[i];
                 return false;
             }
         }
 
-        unfair = default;
+        unfair = null;
         return true;
     }
 
@@ -225,19 +223,17 @@ public static class MapFairness
 
         return new SideFairness(
             side,
-            Nearest(draft, field, RawResourceType.Wood),
-            Nearest(draft, field, RawResourceType.Ore),
-            Nearest(draft, field, RawResourceType.Crystal),
+            [.. draft.Rules.RawResources.Select(resource => new NearestDeposit(resource.Good, Nearest(draft, field, resource.Good)))],
             enemyHqs,
             CountBuildableCells(draft, side, field));
     }
 
-    private static float Nearest(MapDraft draft, GroundDistanceField field, RawResourceType type)
+    private static float Nearest(MapDraft draft, GroundDistanceField field, DefinitionId good)
     {
         float nearest = float.PositiveInfinity;
         foreach (GeneratedCluster cluster in draft.Clusters)
         {
-            if (cluster.Type != type)
+            if (cluster.Good != good)
             {
                 continue;
             }

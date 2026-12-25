@@ -8,7 +8,7 @@ namespace NexusClash.Ui.Dialogs.FieldGuide;
 
 /// <summary>
 /// The scene's Field Guide, opened from the title or pause menu. Its card is authored in
-/// field_guide.tscn; the 7 pages fill it with copy and the illustrations from
+/// field_guide.tscn; the 10 pages fill it with copy and the illustrations from
 /// res://Game/Ui/Dialogs/FieldGuide/*.png.
 /// </summary>
 public sealed partial class FieldGuide : CanvasLayer
@@ -22,19 +22,22 @@ public sealed partial class FieldGuide : CanvasLayer
     private static readonly (string Title, string Body, string Image)[] _pages =
     {
         ("Objective and arena",
-            "Objective: protect your HQ while building an economy and Combat robots to destroy the enemy HQ. "
+            "Objective: protect your HQ while building an economy and Combat units to destroy the enemy HQ. "
             + "Destroying the enemy HQ wins the match; losing your own HQs means defeat (you may build one more HQ).\n\n"
-            + "You start with an HQ, four Workers, and a Stockpile of 40 Wood, 20 Ore, 8 Crystal, 0 Metal and 24 Ammo.\n\n"
+            + "The Host picks a Faction for every Seat in Match setup: the Clankers build Robots in factories, and the Elarans Retrain Humans who live in their Housing. "
+            + "Both start with an HQ and a Stockpile of 40 Wood, 20 Ore, 8 Crystal and 0 Metal. The Clankers add four Workers and 24 Ammo, the Elarans five Workers and 24 Mana.\n\n"
             + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
             "Arena"),
-        ("Select Robots and give orders",
-            "Left-click a friendly Robot or building to select it. Drag a box to select several Robots. "
-            + "Hold Shift to add to your selection, or Shift-click a Robot to toggle it.\n\n"
-            + "Right-click the ground or the Minimap to move selected Robots. Right-click a building or enemy to give an order based on the target. "
+        ("Select Units and give orders",
+            "Left-click a friendly Unit or building to select it. Drag a box to select several Units. "
+            + "Hold Shift to add to your selection, or Shift-click a Unit to toggle it.\n\n"
+            + "Right-click the ground or the Minimap to move selected Units. Right-click a building or enemy to give an order based on the target. "
             + "Hold Shift while you right-click to queue the order after the current one; an order without Shift replaces them all. "
-            + "Nothing can be queued after Assign to Station, since Workers keep gathering until told otherwise.\n\n"
-            + "Press Ctrl and a digit to save the selection as a Command group, Shift and the digit to add to it, and the digit to select it again. Press the digit twice to center the camera on the group.\n\n"
-            + "The Idle counts at the top left show Robots with nothing to do; click one to select them. Press I to jump to the next Idle Robot, or Shift+I to select them all.\n\n"
+            + "Nothing can be queued after Assign to Station or Crew, since those last until told otherwise.",
+            "Orders"),
+        ("Find Units again",
+            "Press Ctrl and a digit to save the selection as a Command group, Shift and the digit to add to it, and the digit to select it again. Press the digit twice to center the camera on the group.\n\n"
+            + "The Idle counts at the top left show Units with nothing to do; click one to select them. Press I to jump to the next Idle Unit, or Shift+I to select them all.\n\n"
             + "Press F1 any time during play for the Controls reference.",
             "Orders"),
         ("Place and build your first Stations",
@@ -48,22 +51,30 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Alt-right-click a finished friendly Station to Deliver Cargo once. Workers with matching cargo unload and go idle.\n\n"
             + "When you switch a Worker to a different resource, it unloads its current cargo at the closest reachable matching Station before starting the new job.",
             "StationOrders"),
-        ("Produce Robots and Ammo",
-            "Build a Metal Factory to turn Wood and Ore into Metal. "
+        ("The Clankers: Robots and Ammo",
+            "The Clankers make Robots. Build a Metal Factory to turn Wood and Ore into Metal. "
             + "Add a Crystal Station near Crystal Deposits and assign Workers.\n\n"
             + "Select a finished Robot Factory and use its queue buttons to build Workers and Combat robots from Metal and Crystal.\n\n"
-            + "Build a Munitions Factory to turn Metal into Ammo. Keep enough Metal for both Robots and Ammo.",
+            + "Build a Munitions Factory to turn Metal into Ammo. Keep enough Metal for both Units and Ammo. Turrets fire Ammo from the Stockpile.",
             "Production"),
+        ("The Elarans: Humans and Mana",
+            "Nobody builds Humans. A new Worker arrives by themselves at each HQ and House while there is room; the Unit cap is your Housing, so build Houses to grow.\n\n"
+            + "Build a Smelter to turn Wood and Ore into Metal, then a Barracks. Select Workers, pick Guard or Mage on the selection panel, then right-click the Barracks to Retrain them, or later back for free.\n\n"
+            + "A Smelter or Mana Well stands still without a crew: right-click it with up to three Workers selected. A Mage crewing an Arcane Tower doubles its rate of fire.\n\n"
+            + "Guards charge nearby enemies and their shields block some shots. Mages fire Mana from range. A Mana Well turns Crystal into Mana; Arcane Towers fire Mana from the Stockpile.",
+            "Elarans"),
         ("Attack and rearm",
-            "Workers only attack when ordered. Select them and right-click a visible enemy Robot or building, including a Construction site. They deal 5 melee damage each second within 1.25 m of the target’s edge, without spending Ammo.\n\n"
-            + "New Combat robots start with empty Magazines. Select them and press R or right-click a friendly Munitions Factory to rearm from the Stockpile.\n\n"
-            + "A Combat robot that runs out of Ammo stops. Turn on Auto-rearm (T, or the button on the selection panel) and it rearms by itself, then carries on with its orders.\n\n"
-            + "Ctrl-right-click the ground or the Minimap to Attack-move. Combat robots fight visible enemies in range on the way (Combat robots first, then Turrets, Workers and other buildings), then carry on to the point; Workers just move. "
-            + "A Combat robot whose Magazine runs empty on an Attack-move stops and waits, unless Auto-rearm is on: then it rearms and carries on to the point.",
+            "Workers only attack when ordered. Select them and right-click a visible enemy Unit or building, including a Construction site. They deal 5 melee damage each second within 1.25 m of the target’s edge, without spending Ammo or Mana.\n\n"
+            + "New Combat robots and Mages start with empty Magazines. Select them and press R, or right-click a friendly Munitions Factory (Clankers) or Mana Well (Elarans), to Rearm from the Stockpile. Guards need no Rearming.\n\n"
+            + "A Combat unit whose Magazine runs empty stops. Turn on Auto-rearm (T, or the button on the selection panel) and it rearms by itself, then carries on with its orders.",
+            "Combat"),
+        ("Attack-move",
+            "Ctrl-right-click the ground or the Minimap to Attack-move. Combat units fight visible enemies in range on the way (Combat units first, then Turrets and Arcane Towers, Workers and other buildings), then carry on to the point; Workers just move. "
+            + "A Combat unit whose Magazine runs empty on an Attack-move stops and waits, unless Auto-rearm is on: then it rearms and carries on to the point.",
             "Combat"),
         ("Recover near HQ",
-            "Idle Robots within 8 m of their own HQ’s footprint recover 5 HP per second after five seconds without damage. Move damaged Robots back to your HQ and let them go idle.\n\n"
-            + "Moving, building, gathering, fighting and waiting to rearm keep Robots busy.\n\n"
+            "Idle Units within 8 m of their own HQ’s footprint recover 5 HP per second after five seconds without damage. Move damaged Units back to your HQ and let them go idle.\n\n"
+            + "Moving, building, gathering, fighting and waiting to rearm keep Units busy.\n\n"
             + "Completed buildings, including HQs, regain 2.5% of maximum HP per second after five seconds without damage. A new hit restarts the delay.",
             "Recovery")
     };

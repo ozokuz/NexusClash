@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Godot;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.World.MapGeneration;
@@ -38,9 +39,6 @@ public sealed partial class MapGenerationDefinition : Resource
     [Export] public float ClusterSpacing { get; set; }
     [Export] public float ClusterHqClearance { get; set; }
     [Export] public float ClusterEdgeInset { get; set; }
-    [Export] public float WoodClusterRadius { get; set; }
-    [Export] public float OreClusterRadius { get; set; }
-    [Export] public float CrystalClusterRadius { get; set; }
     [Export] public float DepositSpacingInCluster { get; set; }
     [Export] public Vector2 DepositFootprint { get; set; }
     [Export] public float DepositStepMin { get; set; }
@@ -77,8 +75,17 @@ public sealed partial class MapGenerationDefinition : Resource
     [Export] public Vector3[] ObstacleShapes { get; set; } = [];
 
     /// <summary>
-    /// A plain snapshot for the generator. The HQ footprint and Deposit count ranges come from the
-    /// match rules, not from here; <see cref="MapGenerationRulesConfig"/> fills them in.
+    /// Every Raw resource the generator can place, in the order Match setup lists them. Reordering
+    /// them changes the Map a Map seed generates.
+    /// </summary>
+    [Export] public RawResourceDefinition[] RawResources { get; set; } = [];
+
+    /// <summary>The most Clusters of <paramref name="good"/> Match setup offers; 0 when it is no Raw resource.</summary>
+    public int MaxClustersOf(DefinitionId good) => Array.Find(RawResources, raw => raw.Good == good.Value)?.MaxClusters ?? 0;
+
+    /// <summary>
+    /// A plain snapshot for the generator. The HQ and Resource Station measures come from the
+    /// catalogs and match rules, not from here; <see cref="MapGenerationRulesConfig"/> fills them in.
     /// </summary>
     public MapGenerationRules ToRules()
     {
@@ -108,9 +115,6 @@ public sealed partial class MapGenerationDefinition : Resource
             ClusterSpacing = ClusterSpacing,
             ClusterHqClearance = ClusterHqClearance,
             ClusterEdgeInset = ClusterEdgeInset,
-            WoodClusterRadius = WoodClusterRadius,
-            OreClusterRadius = OreClusterRadius,
-            CrystalClusterRadius = CrystalClusterRadius,
             DepositSpacingInCluster = DepositSpacingInCluster,
             DepositFootprint = DepositFootprint.ToNumerics(),
             DepositStepMin = DepositStepMin,
@@ -147,9 +151,7 @@ public sealed partial class MapGenerationDefinition : Resource
             InteractionReach = 0f,
             StationFootprint = System.Numerics.Vector2.Zero,
             StationReach = 0f,
-            WoodDeposits = default,
-            OreDeposits = default,
-            CrystalDeposits = default
+            RawResources = [.. RawResources.Select(raw => raw.ToRules())],
         };
     }
 }

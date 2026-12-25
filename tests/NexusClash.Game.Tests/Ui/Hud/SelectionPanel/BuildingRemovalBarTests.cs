@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -32,10 +33,10 @@ public sealed class BuildingRemovalBarTests
             ArenaHudController hud = nav.Hud!;
             HumanPlayerInput input = nav.Arena.PlayerInput;
             SideState side = match.GetSide(SideId.Cyan);
-            match.SetGoods(side.Side, new GoodAmounts(500, 500));
+            match.SetGoods(side.Side, ShippedGoods.Of(500, 500));
             SelectionPanelView view = hud.SelectionView;
             BuildingRemovalBar bar = view.RemovalBar;
-            Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.MetalFactory);
+            Building factory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.MetalFactory);
             MatchStaging.FinishConstruction(factory);
 
             input.Selection.SelectSingleBuilding(factory);
@@ -86,10 +87,10 @@ public sealed class BuildingRemovalBarTests
             ArenaHudController hud = nav.Hud!;
             HumanPlayerInput input = nav.Arena.PlayerInput;
             SideState side = match.GetSide(SideId.Cyan);
-            match.SetGoods(side.Side, new GoodAmounts(500, 500));
+            match.SetGoods(side.Side, ShippedGoods.Of(500, 500));
             SelectionPanelView view = hud.SelectionView;
             BuildingRemovalBar bar = view.RemovalBar;
-            Building turret = UiTestHelper.PlacePlayerBuilding(match, BuildingType.Turret);
+            Building turret = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.Turret);
 
             input.Selection.SelectSingleBuilding(turret);
             view.Refresh(input.Selection, side, match);

@@ -4,8 +4,11 @@ using Godot;
 using NexusClash.Match;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
+using System.Linq;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Ui.World;
 using static GdUnit4.Assertions;
 
@@ -32,9 +35,9 @@ public sealed class WorldHealthBarTests
         tree.Root.AddChild(host);
         try
         {
-            foreach (BuildingType type in Enum.GetValues<BuildingType>())
+            foreach (DefinitionId type in BuildingCatalog.Default.All.Select(b => b.DefinitionId))
             {
-                BuildingDefinition? def = BuildingCatalog.GetBuildingDefinition(type);
+                BuildingDefinition? def = BuildingCatalog.Default.Find(type);
                 AssertThat(def).IsNotNull();
                 AssertThat(def!.Scene).IsNotNull();
 
@@ -51,20 +54,19 @@ public sealed class WorldHealthBarTests
                 AssertThat(bar.IsVisible).IsFalse();
             }
 
-            foreach (RobotType type in Enum.GetValues<RobotType>())
+            foreach (UnitDefinition def in UnitCatalog.Default.All)
             {
-                RobotDefinition def = Robot.GetDefinition(type);
                 AssertThat(def.Scene).IsNotNull();
-                Robot robot = def.Scene!.Instantiate<Robot>();
-                host.AddChild(robot);
-                robot.InitializeEntity(SideId.Cyan, def.DisplayName, def.MaxHp, def.SightRange);
+                Unit unit = def.Scene!.Instantiate<Unit>();
+                host.AddChild(unit);
+                unit.InitializeEntity(SideId.Cyan, def.DisplayName, def.MaxHp, def.SightRange);
 
-                Node3D? anchor = robot.GetNodeOrNull<Node3D>("Visuals/HealthBarAnchor");
+                Node3D? anchor = unit.GetNodeOrNull<Node3D>("Visuals/HealthBarAnchor");
                 AssertThat(anchor).IsNotNull();
                 WorldHealthBar? bar = anchor!.GetNodeOrNull<WorldHealthBar>("WorldHealthBar");
                 AssertThat(bar).IsNotNull();
                 AssertThat(bar!.SceneFilePath).IsEqual(WorldHealthBar.ScenePath);
-                AssertThat(robot.WorldHealthBar).IsSame(bar);
+                AssertThat(unit.WorldHealthBar).IsSame(bar);
                 AssertThat(bar.IsVisible).IsFalse();
             }
         }
@@ -84,7 +86,7 @@ public sealed class WorldHealthBarTests
         tree.Root.AddChild(host);
         try
         {
-            BuildingDefinition hqDef = BuildingCatalog.GetBuildingDefinition(BuildingType.HQ)!;
+            BuildingDefinition hqDef = BuildingCatalog.Default.Find(BuildingIds.Hq)!;
             Building hq = hqDef.Scene!.Instantiate<Building>();
             host.AddChild(hq);
             hq.GlobalPosition = new Vector3(10f, 0f, -5f);

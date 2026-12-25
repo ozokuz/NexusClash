@@ -19,7 +19,7 @@ public static class TickEventCodec
         UnseenShot = 7,
         ConstructionFinished = 8,
         HqDamaged = 9,
-        RobotProduced = 10,
+        UnitProduced = 10,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -60,11 +60,11 @@ public static class TickEventCodec
                 writer.Write(shot.Shooter);
                 writer.Write(shot.Target);
                 writer.Write(shot.TargetPoint);
-                writer.Write(shot.Hit);
+                writer.Write((byte)shot.Result);
                 break;
             case UnseenShot unseen:
                 writer.Write(unseen.Target);
-                writer.Write(unseen.Hit);
+                writer.Write((byte)unseen.Result);
                 break;
             case EntityDamaged damaged:
                 writer.Write(damaged.Target);
@@ -76,7 +76,7 @@ public static class TickEventCodec
                 writer.Write(destroyed.Entity);
                 break;
             case CombatStopped stopped:
-                writer.Write(stopped.Robot);
+                writer.Write(stopped.Unit);
                 writer.Write((byte)stopped.Reason);
                 break;
             case SideDefeated defeated:
@@ -93,9 +93,9 @@ public static class TickEventCodec
                 writer.Write(hq.Hq);
                 writer.Write(hq.Amount);
                 break;
-            case RobotProduced produced:
+            case UnitProduced produced:
                 writer.Write(produced.Factory);
-                writer.Write(produced.Robot);
+                writer.Write(produced.Unit);
                 break;
         }
     }
@@ -109,15 +109,15 @@ public static class TickEventCodec
         System.Numerics.Vector3 position = reader.ReadVector3();
         return kind switch
         {
-            Kind.ShotFired => new ShotFired(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadBool()),
-            Kind.UnseenShot => new UnseenShot(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
+            Kind.ShotFired => new ShotFired(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadEnum<ShotResult>()),
+            Kind.UnseenShot => new UnseenShot(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<ShotResult>()),
             Kind.EntityDamaged => new EntityDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt32()),
             Kind.EntityDestroyed => new EntityDestroyed(tick, side, position, reader.ReadEntityId()),
             Kind.CombatStopped => new CombatStopped(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<CombatStop>()),
             Kind.SideDefeated => new SideDefeated(tick, side, position, reader.ReadInt32(), reader.ReadEnum<MatchEndReason>()),
             Kind.ConstructionFinished => new ConstructionFinished(tick, side, position, reader.ReadEntityId()),
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
-            Kind.RobotProduced => new RobotProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
+            Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             _ => new MatchEnded(tick, side, position, MatchViewCodec.ReadOutcome(reader)),
         };
     }
@@ -133,7 +133,7 @@ public static class TickEventCodec
         MatchEnded => Kind.MatchEnded,
         ConstructionFinished => Kind.ConstructionFinished,
         HqDamaged => Kind.HqDamaged,
-        RobotProduced => Kind.RobotProduced,
+        UnitProduced => Kind.UnitProduced,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };
 }

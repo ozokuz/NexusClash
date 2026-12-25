@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>A building's gameplay values: cost, construction, HP, sight, footprint and the roles it plays.</summary>
@@ -8,7 +10,7 @@ public sealed record BuildingRecord
 
     /// <summary>How many of this building (Construction sites included) a Side may have at once; 0 means no limit.</summary>
     public int MaxPerSide { get; init; }
-    public ValueList<GoodAmount> Cost { get; init; } = [];
+    public GoodAmounts Cost { get; init; } = [];
     public float ConstructionSeconds { get; init; }
     public int MaxHp { get; init; }
     public float SightRange { get; init; }
@@ -24,11 +26,60 @@ public sealed record BuildingRecord
     /// <summary>True for the HQ: each Side starts with one where the Map puts it, and loses when it has no finished HQ.</summary>
     public bool IsHq { get; init; }
     public bool IsAutomaticFactory { get; init; }
-    public bool IsRobotFactory { get; init; }
 
-    /// <summary>True for the Munitions Factory: Combat robots Rearm there from the Side's Ammo.</summary>
-    public bool IsMunitionsFactory { get; init; }
+    /// <summary>The Units this building manufactures as a Production building, in the order the UI shows them; empty when it is not one.</summary>
+    public ValueList<DefinitionId> Produces { get; init; } = [];
+    public bool IsProductionBuilding => Produces.Count > 0;
+
+    /// <summary>How many Units fit inside at once; 0 when none can go in.</summary>
+    public int Places { get; init; }
+
+    /// <summary>The changes of job Units Retrain for inside, in the order the UI shows them; empty when it offers none.</summary>
+    public ValueList<RetrainRecord> Retrains { get; init; } = [];
+
+    /// <summary>Who can work inside it and how fast it goes then; null when it works by itself. It takes the <see cref="Places"/>.</summary>
+    public CrewRecord? Crew { get; init; }
+
+    /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
+    public int Housing { get; init; }
+
+    /// <summary>The Units it brings over time once finished; null when it brings none.</summary>
+    public ArrivalRecord? Arrivals { get; init; }
+
+    /// <summary>The Good Combat units Rearm here with, out of the Side's Goods; null when none do. Only Units whose weapon fires it come.</summary>
+    public DefinitionId? RearmGood { get; init; }
     public int WeaponDamage { get; init; }
     public float ShotInterval { get; init; }
     public float WeaponRange { get; init; }
+
+    /// <summary>The Good each shot takes one of from the Side's Goods; needed by a building with a weapon.</summary>
+    public DefinitionId? WeaponGood { get; init; }
+
+    /// <summary>The change from <paramref name="from"/> to <paramref name="to"/> it offers; null when it offers none.</summary>
+    public RetrainRecord? RetrainOf(DefinitionId from, DefinitionId to)
+    {
+        foreach (RetrainRecord change in Retrains)
+        {
+            if (change.From == from && change.To == to)
+            {
+                return change;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>True when some Unit can Retrain into a <paramref name="to"/> here.</summary>
+    public bool TrainsFor(DefinitionId to)
+    {
+        foreach (RetrainRecord change in Retrains)
+        {
+            if (change.To == to)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

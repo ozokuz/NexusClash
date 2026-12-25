@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
+
 namespace NexusClash.Simulation.MapGeneration;
 
 /// <summary>
@@ -25,16 +28,13 @@ public sealed record MapSettings(MapShape Shape, int Width, int Depth)
     /// <summary>Obstacle bias, from spread across the Map (0) to gathered between the HQs (100).</summary>
     public int ObstacleBias { get; init; }
 
-    /// <summary>Total Wood Clusters on the Map, including each side's Starter Wood Clusters.</summary>
-    public int WoodClusters { get; init; }
+    /// <summary>
+    /// Total Clusters of each Raw resource on the Map, including each side's Starter Clusters, in the
+    /// order of <see cref="MapGenerationRules.RawResources"/>. A Raw resource left out has none.
+    /// </summary>
+    public ValueList<ClusterCount> Clusters { get; init; } = [];
 
-    /// <summary>Total Ore Clusters on the Map, including each side's Starter Ore Clusters.</summary>
-    public int OreClusters { get; init; }
-
-    /// <summary>Total Crystal Clusters on the Map.</summary>
-    public int CrystalClusters { get; init; }
-
-    /// <summary>Guaranteed Starter Wood and Starter Ore Clusters within easy reach of each HQ.</summary>
+    /// <summary>Guaranteed Clusters within easy reach of each HQ, of every Raw resource that forms Starter Clusters.</summary>
     public int StarterClustersPerSide { get; init; }
 
     /// <summary>
@@ -43,9 +43,43 @@ public sealed record MapSettings(MapShape Shape, int Width, int Depth)
     /// </summary>
     public float ClusterSpread { get; init; }
 
-    /// <summary>When true, Crystal Clusters prefer High ground; ignored on flat Maps.</summary>
-    public bool CrystalPrefersHighGround { get; init; }
+    /// <summary>
+    /// When true, the Clusters of every Raw resource that prefers High ground
+    /// (<see cref="RawResourceRules.PrefersHighGround"/>) go there first; ignored on flat Maps.
+    /// </summary>
+    public bool PreferHighGround { get; init; }
 
     /// <summary>Depth after the Shape is applied: a Square ignores Depth and uses Width.</summary>
     public int EffectiveDepth => Shape == MapShape.Square ? Width : Depth;
+
+    /// <summary>How many Clusters of <paramref name="good"/> the Map has, Starter Clusters included.</summary>
+    public int ClustersOf(DefinitionId good)
+    {
+        foreach (ClusterCount clusters in Clusters)
+        {
+            if (clusters.Good == good)
+            {
+                return clusters.Count;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>These settings with <paramref name="count"/> Clusters of <paramref name="good"/>, in its place in the list or at the end.</summary>
+    public MapSettings WithClusters(DefinitionId good, int count)
+    {
+        List<ClusterCount> clusters = [.. Clusters];
+        int index = clusters.FindIndex(c => c.Good == good);
+        if (index < 0)
+        {
+            clusters.Add(new ClusterCount(good, count));
+        }
+        else
+        {
+            clusters[index] = new ClusterCount(good, count);
+        }
+
+        return this with { Clusters = [.. clusters] };
+    }
 }

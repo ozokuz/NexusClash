@@ -4,14 +4,14 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Fog;
 
 /// <summary>
 /// The match's Fog of war: one <see cref="TeamFog"/> per Team on a grid of one-metre cells over the
 /// Map. Each <see cref="Tick"/> counts the timed reveals down, then works out what each Team sees
-/// from its Sides' live Robots and buildings (a cliff blocks sight uphill), downgrading cells it no
+/// from its Sides' live Units and buildings (a cliff blocks sight uphill), downgrading cells it no
 /// longer sees to Explored, and records the Deposits (with their Yield) and enemy buildings it sees.
 /// Sight questions (<see cref="IsVisible"/>, <see cref="IsVisibleTo"/>, <see cref="CanTarget"/>)
 /// are answered from where things stand now, edge to edge, not from the grid.
@@ -225,7 +225,7 @@ public sealed partial class FogOfWar
 
         StampBuildingSight(team, cells);
         _sources.Clear();
-        AddRobotSources(team.Sides, _sources);
+        AddUnitSources(team.Sides, _sources);
         foreach (SightSource source in _sources)
         {
             StampCircle(cells, source.Position, source.Range);
@@ -302,9 +302,9 @@ public sealed partial class FogOfWar
 
     private bool IsAlive(EntityId id)
     {
-        if (_match.TryGetRobot(id, out RobotState robot))
+        if (_match.TryGetUnit(id, out UnitState unit))
         {
-            return robot.IsAlive;
+            return unit.IsAlive;
         }
 
         return _match.TryGetBuilding(id, out BuildingState building) && building.IsAlive;
@@ -312,9 +312,9 @@ public sealed partial class FogOfWar
 
     private bool TryGetSide(EntityId id, out SideId side)
     {
-        if (_match.TryGetRobot(id, out RobotState robot) && robot.IsAlive)
+        if (_match.TryGetUnit(id, out UnitState unit) && unit.IsAlive)
         {
-            side = robot.Side;
+            side = unit.Side;
             return true;
         }
 

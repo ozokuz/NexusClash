@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 
 namespace NexusClash.Player;
 
 /// <summary>
-/// Space: center once on the selection (the centroid of the selected Robots, or the selected building),
+/// Space: center once on the selection (the centroid of the selected Units, or the selected building),
 /// or on the HQ when nothing is selected. The camera doesn't follow afterwards.
 /// </summary>
 public sealed partial class RtsCameraController
@@ -19,7 +19,7 @@ public sealed partial class RtsCameraController
         _selection = playerSelection;
     }
 
-    /// <summary>Centers once on the selected Robots or building, or on the HQ when nothing is selected.</summary>
+    /// <summary>Centers once on the selected Units or building, or on the HQ when nothing is selected.</summary>
     public void CenterOnSelectionOrHq()
     {
         if (TryGetSelectionFocus(out Vector3 selectionFocus))
@@ -39,18 +39,18 @@ public sealed partial class RtsCameraController
             return false;
         }
 
-        IReadOnlyList<Robot> robots = _selection.SelectedRobots;
+        IReadOnlyList<Unit> units = _selection.SelectedUnits;
         int count = 0;
         Vector3 sum = Vector3.Zero;
-        for (int i = 0; i < robots.Count; i++)
+        for (int i = 0; i < units.Count; i++)
         {
-            Robot robot = robots[i];
-            if (robot == null || !GodotObject.IsInstanceValid(robot) || !robot.IsAlive || !robot.IsInsideTree())
+            Unit unit = units[i];
+            if (unit == null || !GodotObject.IsInstanceValid(unit) || !unit.IsAlive || !unit.IsInsideTree())
             {
                 continue;
             }
 
-            sum += robot.GlobalPosition;
+            sum += unit.GlobalPosition;
             count++;
         }
 

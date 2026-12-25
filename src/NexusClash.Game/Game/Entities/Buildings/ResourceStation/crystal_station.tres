@@ -6,20 +6,18 @@
 
 [resource]
 script = ExtResource("1")
-Type = 3
+Id = "crystal_station"
 DisplayName = "Crystal Station"
 Description = "Workers deliver Crystal from nearby Deposits into the Stockpile."
 Buildable = true
-WoodCost = 30
-OreCost = 15
+Cost = Dictionary[String, int]({"wood": 30, "ore": 15})
 ConstructionSeconds = 8.0
 MaxHp = 160
 SightRange = 10.0
 FootprintCells = Vector2i(3, 3)
 IsResourceStation = true
-StationResourceType = 2
+StationGood = "crystal"
 IsAutomaticFactory = false
-IsRobotFactory = false
 WeaponDamage = 0
 ShotInterval = 0.0
 WeaponRange = 0.0

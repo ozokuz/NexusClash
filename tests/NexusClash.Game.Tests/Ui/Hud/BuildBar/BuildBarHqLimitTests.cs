@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -31,26 +32,26 @@ public sealed class BuildBarHqLimitTests
         {
             MatchController match = nav.Arena!.MatchController;
             ArenaHudController hud = nav.Hud!;
-            match.SetGoods(SideId.Cyan, new GoodAmounts(1000, 1000, 1000, 1000, 1000));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(1000, 1000, 1000, 1000, 1000));
             hud.RefreshBuildMenuVisuals();
 
-            BuildCard hqCard = hud.BuildBar.CardFor(BuildingType.HQ)!;
+            BuildCard hqCard = hud.BuildBar.CardFor(BuildingIds.Hq)!;
             AssertThat(hqCard).IsNotNull();
             AssertThat(hqCard.Badge.Key).IsEqual("8");
             AssertThat(hqCard.IsAvailable).IsTrue();
             AssertThat(hqCard.IsAffordable).IsTrue();
 
-            Vector3 spot = UiTestHelper.FindSpot(match, BuildingType.HQ, Vector3.Zero);
+            Vector3 spot = UiTestHelper.FindSpot(match, BuildingIds.Hq, Vector3.Zero);
             Building site = ArenaBuilder.CreateBuildingNode(
-                "SecondHqSite", spot, SideId.Cyan, BuildingType.HQ, match.Config, match.BuildingsContainer!,
+                "SecondHqSite", spot, SideId.Cyan, BuildingIds.Hq, match.Config, match.BuildingsContainer!,
                 startUnderConstruction: true);
             match.RegisterBuilding(site);
             hud.RefreshBuildMenuVisuals();
 
             AssertThat(hqCard.IsAvailable).IsFalse();
-            TooltipContent tooltip = BuildBarView.TooltipFor(BuildingType.HQ, match.GoodsOf(SideId.Cyan), hqCard);
+            TooltipContent tooltip = BuildBarView.TooltipFor(BuildingIds.Hq, match.GoodsOf(SideId.Cyan), hqCard);
             AssertThat(tooltip.Warning).Contains("limit");
-            AssertThat(hud.BuildBar.CardFor(BuildingType.Turret)!.IsAvailable).IsTrue();
+            AssertThat(hud.BuildBar.CardFor(BuildingIds.Turret)!.IsAvailable).IsTrue();
         }
         finally
         {

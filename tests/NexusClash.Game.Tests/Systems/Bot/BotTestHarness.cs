@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Text;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Tools;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Orders;
 using NexusClash.World;
@@ -48,7 +50,7 @@ internal static class BotTestHarness
         public OrderOutcome Submit(SideId issuer, MatchOrder order)
         {
             OrderTag tag = match.Submit(issuer, order);
-            return new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: System.Math.Max(1, order.Robots.Count));
+            return new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: System.Math.Max(1, order.Units.Count));
         }
     }
 
@@ -56,7 +58,7 @@ internal static class BotTestHarness
         Node parent,
         string name,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 pos,
         MatchConfig config,
         MatchController match)
@@ -66,14 +68,14 @@ internal static class BotTestHarness
         return b;
     }
 
-    public static Robot SpawnLoadedCombatRobot(MatchController match, SideId side, Vector3 pos)
+    public static Unit SpawnLoadedCombatRobot(MatchController match, SideId side, Vector3 pos)
     {
-        Robot robot = match.SpawnRobot(side, RobotType.CombatRobot, pos);
-        MatchStaging.SetAmmo(robot, robot.MagazineCapacity);
-        return robot;
+        Unit unit = match.SpawnUnit(side, UnitIds.CombatRobot, pos);
+        MatchStaging.SetAmmo(unit, unit.MagazineCapacity);
+        return unit;
     }
 
-    public static int CountBuildings(SideState side, BuildingType type)
+    public static int CountBuildings(SideState side, DefinitionId type)
     {
         int count = 0;
         for (int i = 0; i < side.Buildings.Count; i++)
@@ -87,7 +89,7 @@ internal static class BotTestHarness
         return count;
     }
 
-    public static Building? FindFirstBuilding(SideState side, BuildingType type)
+    public static Building? FindFirstBuilding(SideState side, DefinitionId type)
     {
         for (int i = 0; i < side.Buildings.Count; i++)
         {
@@ -100,12 +102,12 @@ internal static class BotTestHarness
         return null;
     }
 
-    public static int CountLiveRobots(SideState side, RobotType type)
+    public static int CountLiveUnits(SideState side, DefinitionId type)
     {
         int count = 0;
-        for (int i = 0; i < side.Robots.Count; i++)
+        for (int i = 0; i < side.Units.Count; i++)
         {
-            Robot r = side.Robots[i];
+            Unit r = side.Units[i];
             if (r != null && GodotObject.IsInstanceValid(r) && r.IsAlive && r.Type == type)
             {
                 count++;
@@ -117,10 +119,10 @@ internal static class BotTestHarness
     public static string DescribeWorkers(SideState side)
     {
         StringBuilder sb = new();
-        for (int i = 0; i < side.Robots.Count; i++)
+        for (int i = 0; i < side.Units.Count; i++)
         {
-            Robot r = side.Robots[i];
-            if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != RobotType.Worker || r.Worker == null)
+            Unit r = side.Units[i];
+            if (r == null || !GodotObject.IsInstanceValid(r) || !r.IsAlive || r.Type != UnitIds.Worker || r.Worker == null)
             {
                 continue;
             }
@@ -131,7 +133,7 @@ internal static class BotTestHarness
             }
 
             string st = r.Worker.AssignedStation != null ? r.Worker.AssignedStation.Type.ToString() : "None";
-            sb.Append($"{r.Worker.State}({st},cargo={r.Worker.CargoAmount})");
+            sb.Append($"{r.Worker.Phase}({st},cargo={r.Worker.CargoAmount})");
         }
         return sb.ToString();
     }

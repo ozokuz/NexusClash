@@ -1,11 +1,14 @@
 using System.Collections.Generic;
 using System.Globalization;
 using NexusClash.Data;
+using NexusClash.Factions;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
+using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Ui.Screens.Title;
 
@@ -38,16 +41,44 @@ public static class MatchSettingsDescriptions
         return Tooltip(SeatOccupants.Name(occupant), description);
     }
 
+    /// <summary>What a Side that plays <paramref name="definition"/> opens with, builds and may own.</summary>
+    public static TooltipContent Faction(MatchRulesResource rules, FactionDefinition definition)
+    {
+        FactionRecord faction = definition.ToRecord();
+        var buildings = BuildingCatalog.For(rules.BuildingCatalog);
+        List<string> buildable = [];
+        foreach (DefinitionId building in faction.Buildings)
+        {
+            buildable.Add(buildings.GetDisplayName(building));
+        }
+
+        bool hasHousing = (buildings.Find(faction.Hq)?.Housing ?? 0) > 0;
+        foreach (DefinitionId building in faction.Buildings)
+        {
+            hasHousing |= (buildings.Find(building)?.Housing ?? 0) > 0;
+        }
+
+        string cap = hasHousing ? $"Unit cap from Housing, at most {faction.UnitCap}" : $"Unit cap {faction.UnitCap}";
+        return Tooltip(definition.DisplayName,
+            $"Starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}. Builds {JoinList(buildable)}. {cap}.");
+    }
+
     public static TooltipContent StartingResources(MatchRulesResource rules, StartingResourcesLevel level)
     {
         float multiplier = rules.GetStartingResourcesMultiplier(level);
-        GoodAmounts scaled = rules.GetStartingStockpile(level);
-
         string scaling = level == StartingResourcesLevel.Standard
             ? "Each Stockpile starts with"
             : $"Every Good ×{FormatNumber(multiplier)}, rounded down. Each Stockpile starts with";
-        string body = $"{scaling} {FormatGoods(scaled)}. Each side still starts with {rules.StartingWorkers} Workers.";
-        return Tooltip(level.ToString(), body);
+        FactionDefinition[] factions = (rules.FactionCatalog ?? MatchConfig.LoadDefaultRules().FactionCatalog)?.Factions ?? [];
+        List<string> openings = [];
+        foreach (FactionDefinition definition in factions)
+        {
+            FactionRecord faction = definition.ToRecord();
+            string name = factions.Length > 1 ? $"{definition.DisplayName}: " : string.Empty;
+            openings.Add($"{name}{FormatGoods(faction.OpeningGoodsAt(multiplier))}. Each side still starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}.");
+        }
+
+        return Tooltip(level.ToString(), $"{scaling} {string.Join('\n', openings)}");
     }
 
     public static TooltipContent DepositYield(MatchRulesResource rules, DepositYieldLevel level)
@@ -55,9 +86,9 @@ public static class MatchSettingsDescriptions
         float multiplier = rules.GetDepositYieldMultiplier(level);
         int percent = (int)System.Math.Round(multiplier * 100f);
         List<string> yields = new();
-        foreach (RawResourceType raw in new[] { RawResourceType.Wood, RawResourceType.Ore, RawResourceType.Crystal })
+        foreach (RawResourceDefinition raw in rules.MapGeneration?.RawResources ?? [])
         {
-            var good = raw.ToGoodType();
+            DefinitionId good = new(raw.Good);
             int yield = MatchConfig.ScaleDepositYield(GoodCatalog.GetDefinition(good), multiplier);
             yields.Add($"{yield} {GoodCatalog.GetDisplayName(good)}");
         }
@@ -75,9 +106,9 @@ public static class MatchSettingsDescriptions
     private static string FormatGoods(GoodAmounts amounts)
     {
         List<string> parts = new();
-        foreach (GoodType good in GoodCatalog.All)
+        foreach (DefinitionId good in GoodCatalog.All)
         {
-            int amount = amounts.Get(good);
+            int amount = amounts[good];
             if (amount > 0)
             {
                 parts.Add($"{amount} {GoodCatalog.GetDisplayName(good)}");
@@ -86,7 +117,19 @@ public static class MatchSettingsDescriptions
         return parts.Count == 0 ? "nothing" : JoinList(parts);
     }
 
-    private static string JoinList(List<string> parts)
+    private static string FormatUnits(ValueList<OpeningUnits> openings, UnitCatalog units)
+    {
+        List<string> parts = new();
+        foreach (OpeningUnits opening in openings)
+        {
+            parts.Add($"{opening.Count} {units.GetDisplayName(opening.Unit)}{(opening.Count == 1 ? "" : "s")}");
+        }
+
+        return parts.Count == 0 ? "no Units" : JoinList(parts);
+    }
+
+    /// <summary>"Wood, Ore and Crystal".</summary>
+    internal static string JoinList(List<string> parts)
     {
         if (parts.Count <= 1)
         {

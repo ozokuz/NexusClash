@@ -1,5 +1,7 @@
 # DotRecast pathfinding owned by the simulation
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 The simulation library (ADR 0011) owns pathfinding through DotRecast, a C# port of Recast and Detour, behind a pathfinder interface. It replaces Godot's navigation server, including the synchronous navmesh rebake and the avoidance-priority mapping from ADR 0004.
 
 The navmesh is built from the generated Map's data. Obstacles (buildings, Construction sites, Deposits) are pushed into it in entity-id order, with batched, deterministic updates, so the result no longer depends on the scene's child order. The pathfinder answers path queries and nearest-point queries and exposes a navigation version that tells Robots when to repath. Tiled rebuilds keep placement and Deposit depletion cheap. After a keyframe restore the navmesh is rebuilt exactly from the restored state.

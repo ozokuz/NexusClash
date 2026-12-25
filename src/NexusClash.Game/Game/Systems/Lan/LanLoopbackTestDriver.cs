@@ -1,10 +1,11 @@
+using NexusClash.Simulation.Definitions;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System;
 using Godot;
 using NexusClash.App;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -21,11 +22,14 @@ namespace NexusClash.Systems.Lan;
 /// (-- -lanLoopbackRole host|guest -lanLoopbackPort 17777 -lanLoopbackResult path),
 /// drives the real TitleScene -> Match setup / Join Match -> Start -> NavScene -> selection -> movement -> sight
 /// (and disconnect recovery) flow across two running headless Godot instances over ENet. The "result" and
-/// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs.
+/// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs, "factions" in LanLoopbackTestDriver.Factions.cs.
 /// Ported 1:1 from Unity's LanLoopbackTestDriver.
 /// </summary>
 public sealed partial class LanLoopbackTestDriver : Node
 {
+    private static readonly DefinitionId _wood = new("wood");
+    private static readonly DefinitionId _ore = new("ore");
+
     private static bool _bootstrapped;
 
     private string _role = string.Empty;
@@ -112,7 +116,7 @@ public sealed partial class LanLoopbackTestDriver : Node
         _elapsed += dt;
         _stepElapsed += dt;
 
-        float timeout = _scenario == "disconnect" ? 65f : 45f;
+        float timeout = _scenario is "disconnect" or "factions" ? 65f : 45f;
         if (_elapsed > timeout)
         {
             string sceneName = GetTree()?.CurrentScene?.Name.ToString() ?? "None";
@@ -143,6 +147,20 @@ public sealed partial class LanLoopbackTestDriver : Node
             else if (_role == "guest")
             {
                 TickResultGuest();
+            }
+
+            return;
+        }
+
+        if (_scenario == "factions")
+        {
+            if (_role == "host")
+            {
+                TickFactionsHost();
+            }
+            else if (_role == "guest")
+            {
+                TickFactionsGuest();
             }
 
             return;
@@ -265,22 +283,22 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            IReadOnlyList<Robot> hostRobots = match.GetRobots(SideId.Cyan);
-            if (hostRobots.Count != 4)
+            IReadOnlyList<Unit> hostUnits = match.GetUnits(SideId.Cyan);
+            if (hostUnits.Count != 4)
             {
-                Fail($"Host expected 4 opening Workers, got {hostRobots.Count}.");
+                Fail($"Host expected 4 opening Workers, got {hostUnits.Count}.");
                 return;
             }
 
             GoodAmounts hostStockpile = match.GoodsOf(SideId.Cyan);
-            if (hostStockpile.Wood != 40 || hostStockpile.Ore != 20)
+            if (hostStockpile[_wood] != 40 || hostStockpile[_ore] != 20)
             {
-                Fail($"Host expected 40W/20O stockpile, got {hostStockpile.Wood}W/{hostStockpile.Ore}O.");
+                Fail($"Host expected 40W/20O stockpile, got {hostStockpile[_wood]}W/{hostStockpile[_ore]}O.");
                 return;
             }
 
             // Mutate Host's own stockpile so Guest proves Host stockpile stays private.
-            match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, GoodType.Wood, 99);
+            match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, _wood, 99);
 
             RtsCameraController cam = nav.Arena.CameraController;
             if (cam != null)
@@ -295,9 +313,9 @@ public sealed partial class LanLoopbackTestDriver : Node
             }
 
             HumanPlayerInput input = nav.Arena.PlayerInput;
-            input.Selection.ReplaceWithRobots(hostRobots);
-            _initialWorkerPos = hostRobots[0].GlobalPosition;
-            input.IssueMoveOrderForLocalPlayer(input.Selection.SelectedRobots, Vector3.Zero);
+            input.Selection.ReplaceWithUnits(hostUnits);
+            _initialWorkerPos = hostUnits[0].GlobalPosition;
+            input.IssueMoveOrderForLocalPlayer(input.Selection.SelectedUnits, Vector3.Zero);
             GD.Print("[LanLoopback:Host] Issued move order for Cyan Workers toward arena center.");
             AdvanceStep(2);
         }
@@ -309,26 +327,26 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            IReadOnlyList<Robot> hostRobots = match.GetRobots(SideId.Cyan);
-            IReadOnlyList<Robot> guestRobots = match.GetRobots(SideId.Orange);
-            if (hostRobots.Count == 0 || guestRobots.Count == 0)
+            IReadOnlyList<Unit> hostUnits = match.GetUnits(SideId.Cyan);
+            IReadOnlyList<Unit> guestUnits = match.GetUnits(SideId.Orange);
+            if (hostUnits.Count == 0 || guestUnits.Count == 0)
             {
                 return;
             }
 
             // The Host draws only what Cyan sees: where the Guest's Worker stands comes from the match.
-            if (guestRobots[0].SimulationState is not { } guestWorker)
+            if (guestUnits[0].SimulationState is not { } guestWorker)
             {
                 return;
             }
 
             Vector3 guestAt = guestWorker.Position.ToGodot();
-            float hostMoved = hostRobots[0].GlobalPosition.DistanceTo(_initialWorkerPos);
+            float hostMoved = hostUnits[0].GlobalPosition.DistanceTo(_initialWorkerPos);
             float guestDistFromOrangeHq = guestAt.DistanceTo(match.OrangeHq!.GlobalPosition);
             if (hostMoved > 3f && guestDistFromOrangeHq > 8f)
             {
                 Vector3 nearGuest = guestAt + new Vector3(-3f, 0f, -3f);
-                MatchStaging.WalkRobot(hostRobots[0], nearGuest);
+                MatchStaging.WalkUnit(hostUnits[0], nearGuest);
                 match.FogOfWar?.RefreshVisibility();
                 match.LanSync?.SendSnapshotToGuest();
                 GD.Print("[LanLoopback:Host] Moved Cyan Worker into Guest Current sight.");
@@ -398,36 +416,36 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            IReadOnlyList<Robot> guestRobots = match.GetRobots(SideId.Orange);
-            if (guestRobots.Count != 4)
+            IReadOnlyList<Unit> guestUnits = match.GetUnits(SideId.Orange);
+            if (guestUnits.Count != 4)
             {
-                Fail($"Guest expected 4 replicated opening Workers, got {guestRobots.Count}.");
+                Fail($"Guest expected 4 replicated opening Workers, got {guestUnits.Count}.");
                 return;
             }
 
-            if (!guestRobots[0].IsRemoteView)
+            if (!guestUnits[0].IsRemoteView)
             {
                 Fail("Guest Workers must be views of the Host's.");
                 return;
             }
 
-            if (match.LanSync.LastReceivedEnemyRobotCount != 0 || match.LanSync.LastReceivedEnemyBuildingCount != 0)
+            if (match.LanSync.LastReceivedEnemyUnitCount != 0 || match.LanSync.LastReceivedEnemyBuildingCount != 0)
             {
-                Fail($"Guest must receive 0 enemy entities at opening, got robots={match.LanSync.LastReceivedEnemyRobotCount}, buildings={match.LanSync.LastReceivedEnemyBuildingCount}.");
+                Fail($"Guest must receive 0 enemy entities at opening, got units={match.LanSync.LastReceivedEnemyUnitCount}, buildings={match.LanSync.LastReceivedEnemyBuildingCount}.");
                 return;
             }
 
             GoodAmounts guestStockpile = match.GoodsOf(SideId.Orange);
             GoodAmounts hostStockpileOnGuest = match.GoodsOf(SideId.Cyan);
-            if (guestStockpile.Wood != 40 || guestStockpile.Ore != 20)
+            if (guestStockpile[_wood] != 40 || guestStockpile[_ore] != 20)
             {
-                Fail($"Guest expected 40W/20O Stockpile, got {guestStockpile.Wood}W/{guestStockpile.Ore}O.");
+                Fail($"Guest expected 40W/20O Stockpile, got {guestStockpile[_wood]}W/{guestStockpile[_ore]}O.");
                 return;
             }
 
-            if (hostStockpileOnGuest.Wood != 0 || hostStockpileOnGuest.Ore != 0)
+            if (hostStockpileOnGuest[_wood] != 0 || hostStockpileOnGuest[_ore] != 0)
             {
-                Fail($"Guest must not receive Host Stockpile, got {hostStockpileOnGuest.Wood}W/{hostStockpileOnGuest.Ore}O.");
+                Fail($"Guest must not receive Host Stockpile, got {hostStockpileOnGuest[_wood]}W/{hostStockpileOnGuest[_ore]}O.");
                 return;
             }
 
@@ -445,9 +463,9 @@ public sealed partial class LanLoopbackTestDriver : Node
             }
 
             HumanPlayerInput input = nav.Arena.PlayerInput;
-            input.Selection.ReplaceWithRobots(guestRobots);
-            _initialWorkerPos = guestRobots[0].GlobalPosition;
-            input.IssueMoveOrderForLocalPlayer(input.Selection.SelectedRobots, Vector3.Zero);
+            input.Selection.ReplaceWithUnits(guestUnits);
+            _initialWorkerPos = guestUnits[0].GlobalPosition;
+            input.IssueMoveOrderForLocalPlayer(input.Selection.SelectedUnits, Vector3.Zero);
             GD.Print("[LanLoopback:Guest] Sent move order for Orange Workers toward arena center.");
             AdvanceStep(2);
         }
@@ -459,12 +477,12 @@ public sealed partial class LanLoopbackTestDriver : Node
                 return;
             }
 
-            IReadOnlyList<Robot> guestRobots = match.GetRobots(SideId.Orange);
-            float moved = guestRobots.Count > 0 ? guestRobots[0].GlobalPosition.DistanceTo(_initialWorkerPos) : 0f;
+            IReadOnlyList<Unit> guestUnits = match.GetUnits(SideId.Orange);
+            float moved = guestUnits.Count > 0 ? guestUnits[0].GlobalPosition.DistanceTo(_initialWorkerPos) : 0f;
 
-            if (moved > 3f && match.LanSync.LastReceivedEnemyRobotCount >= 1)
+            if (moved > 3f && match.LanSync.LastReceivedEnemyUnitCount >= 1)
             {
-                Pass($"Guest verified opening, private stockpile, movement ({moved:0.1}m), and enemy sight replication (enemies={match.LanSync.LastReceivedEnemyRobotCount}).");
+                Pass($"Guest verified opening, private stockpile, movement ({moved:0.1}m), and enemy sight replication (enemies={match.LanSync.LastReceivedEnemyUnitCount}).");
             }
         }
     }

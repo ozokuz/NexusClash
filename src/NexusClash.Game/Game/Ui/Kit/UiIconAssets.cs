@@ -1,23 +1,20 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Ui.Kit;
 
 /// <summary>
-/// The drawn UI icons. Good and robot icons carry their own colours (show them
-/// untinted); Pause, Play and Arrow are white shapes to tint with Modulate.
+/// The drawn UI icons that belong to no Good (a Good authors its own). Unit icons carry their own
+/// colours (show them untinted); Pause, Play and Arrow are white shapes to tint with Modulate.
 /// Ported 1:1 from Unity's UiIcons.
 /// </summary>
 public enum UiIcon
 {
-    Wood = 0,
-    Ore = 1,
-    Crystal = 2,
-    Metal = 3,
-    Ammo = 4,
-    Robot = 5,
+    Unit = 5,
     Pause = 6,
     Play = 7,
     Arrow = 8,
@@ -25,7 +22,7 @@ public enum UiIcon
     CombatRobot = 10
 }
 
-/// <summary>Cached lookup for UI, Good, and Robot icon textures.</summary>
+/// <summary>Cached lookup for UI, Good, and Unit icon textures.</summary>
 public static class UiIcons
 {
     public const string IconFolder = "res://Game/Ui/Kit/Icons";
@@ -80,14 +77,9 @@ public static class UiIcons
         return null;
     }
 
-    public static Texture2D? Good(GoodType good) => GoodCatalog.GetIcon(good) ?? Get(ToIcon(good));
+    public static Texture2D? Good(DefinitionId good) => GoodCatalog.GetIcon(good);
 
-    public static UiIcon ToIcon(RobotType type) =>
-        type == RobotType.CombatRobot ? UiIcon.CombatRobot : UiIcon.Worker;
-
-    public static Texture2D? Robot(RobotType type) => BuildingCatalog.GetRobotIcon(type) ?? Get(ToIcon(type));
-
-    public static UiIcon ToIcon(GoodType good) => (UiIcon)(int)good;
+    public static Texture2D? Unit(UnitDefinition? unit) => unit?.Icon ?? Get(UiIcon.Unit);
 
     public static void ClearCache() => _cache.Clear();
 }

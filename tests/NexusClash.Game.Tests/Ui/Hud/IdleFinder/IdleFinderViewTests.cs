@@ -3,7 +3,8 @@ using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
+using NexusClash.Tools;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -16,13 +17,13 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.IdleFinder;
 
-/// <summary>The HUD's Idle finder counts Idle Workers and Idle Combat robots; clicking a count selects them.</summary>
+/// <summary>The HUD's Idle finder counts Idle Workers and Idle Combat units; clicking a count selects them.</summary>
 [TestSuite]
 public sealed class IdleFinderViewTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void IdleCountsShowIdleRobotsAndClickSelectsThem()
+    public void IdleCountsShowIdleUnitsAndClickSelectsThem()
     {
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
         try
@@ -31,30 +32,30 @@ public sealed class IdleFinderViewTests
             HumanPlayerInput input = nav.Arena!.PlayerInput;
             IdleFinderView view = nav.Hud!.IdleFinder;
 
-            List<Robot> starting = new(match.GetRobots(SideId.Cyan));
-            RobotCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
+            List<Unit> starting = new(match.GetUnits(SideId.Cyan));
+            UnitCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
             match.RunTicks(1);
             Vector3 hqPos = match.PlayerHq!.GlobalPosition;
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, hqPos + new Vector3(12f, 0f, 12f));
-            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hqPos + new Vector3(14f, 0f, 12f));
-            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hqPos + new Vector3(16f, 0f, 12f));
+            Unit worker = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, hqPos + new Vector3(12f, 0f, 12f));
+            Unit combatA = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, hqPos + new Vector3(14f, 0f, 12f));
+            Unit combatB = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, hqPos + new Vector3(16f, 0f, 12f));
 
             view.Refresh();
             AssertThat(view.IsShown).IsTrue();
-            AssertThat(view.IdleCount(RobotType.Worker)).IsEqual(1);
-            AssertThat(view.IdleCount(RobotType.CombatRobot)).IsEqual(2);
-            AssertThat(view.CountText(RobotType.CombatRobot)).IsEqual("2");
+            AssertThat(view.IdleCount(UnitIds.Worker)).IsEqual(1);
+            AssertThat(view.IdleCount(UnitIds.CombatRobot)).IsEqual(2);
+            AssertThat(view.CountText(UnitIds.CombatRobot)).IsEqual("2");
 
-            view.Button(RobotType.CombatRobot).InvokeClick();
+            view.Button(UnitIds.CombatRobot).InvokeClick();
             match.RunTicks(1);
-            AssertThat(input.Selection.SelectedRobots.Count).IsEqual(2);
-            AssertThat(input.Selection.SelectedRobots.Contains(combatA)).IsTrue();
-            AssertThat(input.Selection.SelectedRobots.Contains(combatB)).IsTrue();
+            AssertThat(input.Selection.SelectedUnits.Count).IsEqual(2);
+            AssertThat(input.Selection.SelectedUnits.Contains(combatA)).IsTrue();
+            AssertThat(input.Selection.SelectedUnits.Contains(combatB)).IsTrue();
 
-            view.Button(RobotType.Worker).InvokeClick();
+            view.Button(UnitIds.Worker).InvokeClick();
             match.RunTicks(1);
-            AssertThat(input.Selection.SelectedRobots.Count).IsEqual(1);
-            AssertThat(input.Selection.SelectedRobots[0]).IsEqual(worker);
+            AssertThat(input.Selection.SelectedUnits.Count).IsEqual(1);
+            AssertThat(input.Selection.SelectedUnits[0]).IsEqual(worker);
         }
         finally
         {
@@ -64,22 +65,22 @@ public sealed class IdleFinderViewTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void DamagedRobotHealingAtHqIsNotCounted()
+    public void DamagedUnitHealingAtHqIsNotCounted()
     {
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
         try
         {
             MatchController match = nav.MatchController;
             IdleFinderView view = nav.Hud!.IdleFinder;
-            List<Robot> starting = new(match.GetRobots(SideId.Cyan));
-            RobotCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
+            List<Unit> starting = new(match.GetUnits(SideId.Cyan));
+            UnitCommandService.IssueMoveOrder(starting, new Vector3(30f, 0f, 30f));
             Vector3 hqPos = match.PlayerHq!.GlobalPosition;
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, hqPos + new Vector3(6f, 0f, 0f));
+            Unit combat = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, hqPos + new Vector3(6f, 0f, 0f));
 
             MatchStaging.Damage(combat, 10);
             view.Refresh();
-            AssertThat(view.IdleCount(RobotType.CombatRobot)).IsEqual(0);
-            AssertThat(view.Button(RobotType.CombatRobot).Disabled).IsTrue();
+            AssertThat(view.IdleCount(UnitIds.CombatRobot)).IsEqual(0);
+            AssertThat(view.Button(UnitIds.CombatRobot).Disabled).IsTrue();
         }
         finally
         {

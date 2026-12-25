@@ -5,18 +5,18 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
-/// The multi-Robot tiles of the selection panel: a click on a Robot's tile selects only that
-/// Robot, a Shift+click removes it from the selection.
+/// The multi-Unit tiles of the selection panel: a click on a Unit's tile selects only that
+/// Unit, a Shift+click removes it from the selection.
 /// </summary>
 public sealed partial class SelectionPanelView
 {
-    [Export] private RobotTileGrid _robotTiles = null!;
+    [Export] private UnitTileGrid _unitTiles = null!;
 
-    public RobotTileGrid Tiles => _robotTiles;
+    public UnitTileGrid Tiles => _unitTiles;
 
-    private void OnRobotTileClicked(EntityId robot, bool shiftHeld)
+    private void OnUnitTileClicked(EntityId unit, bool shiftHeld)
     {
-        if (_selection == null || !_selection.Contains(robot))
+        if (_selection == null || !_selection.Contains(unit))
         {
             return;
         }
@@ -24,11 +24,11 @@ public sealed partial class SelectionPanelView
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (shiftHeld)
         {
-            _selection.RemoveRobot(robot);
+            _selection.RemoveUnit(unit);
         }
         else
         {
-            _selection.KeepOnly([robot]);
+            _selection.KeepOnly([unit]);
         }
 
         RefreshNow();

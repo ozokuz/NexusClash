@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -41,11 +42,11 @@ public sealed partial class LanMatchSync : Node
     public int SnapshotsReceived => _snapshots.SnapshotsReceived;
     public int LastSnapshotBytes => _snapshots.LastSnapshotBytes;
     public MatchSnapshot? LastReceivedSnapshot => _snapshots.LastReceived;
-    public int LastReceivedFriendlyRobotCount => _snapshots.LastReceivedFriendlyRobotCount;
-    public int LastReceivedEnemyRobotCount => _snapshots.LastReceivedEnemyRobotCount;
+    public int LastReceivedFriendlyUnitCount => _snapshots.LastReceivedFriendlyUnitCount;
+    public int LastReceivedEnemyUnitCount => _snapshots.LastReceivedEnemyUnitCount;
     public int LastReceivedEnemyBuildingCount => _snapshots.LastReceivedEnemyBuildingCount;
     public int LastReceivedDepositCount => _snapshots.LastReceivedDepositCount;
-    public IReadOnlyList<EntityId> LastReceivedEnemyRobotIds => _snapshots.LastReceivedEnemyRobotIds;
+    public IReadOnlyList<EntityId> LastReceivedEnemyUnitIds => _snapshots.LastReceivedEnemyUnitIds;
     public IReadOnlyList<EntityId> LastReceivedEnemyBuildingIds => _snapshots.LastReceivedEnemyBuildingIds;
     public IReadOnlyList<EntityId> LastReceivedDepositIds => _snapshots.LastReceivedDepositIds;
     public GoodAmounts LastReceivedGuestStockpile => _snapshots.LastReceivedGuestStockpile;
@@ -203,7 +204,7 @@ public sealed partial class LanMatchSync : Node
                     CombatShotsSentToGuest++;
                     LastSentShotStart = shot.Position.ToGodot();
                     LastSentShotEnd = shot.TargetPoint.ToGodot();
-                    LastSentShotMissed = !shot.Hit;
+                    LastSentShotMissed = shot.Result == ShotResult.Missed;
                 }
             }
         }
@@ -243,7 +244,7 @@ public sealed partial class LanMatchSync : Node
                 LastReceivedShotStart = shot.Position.ToGodot();
                 LastReceivedShotEnd = shot.TargetPoint.ToGodot();
                 LastReceivedShotSide = shot.Side;
-                LastReceivedShotMissed = !shot.Hit;
+                LastReceivedShotMissed = shot.Result == ShotResult.Missed;
             }
         }
     }

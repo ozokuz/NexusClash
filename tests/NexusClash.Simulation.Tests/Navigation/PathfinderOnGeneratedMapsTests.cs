@@ -4,7 +4,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Tests.Shared;
@@ -129,8 +129,8 @@ public sealed class PathfinderOnGeneratedMapsTests
         List<string> problems = new();
         foreach (SideId side in new[] { SideId.Cyan, SideId.Orange })
         {
-            RobotState worker = match.Robots.First(robot => robot.Side == side);
-            float reach = match.Definitions.GetRobot(worker.Definition).InteractionReach;
+            UnitState worker = match.Units.First(unit => unit.Side == side);
+            float reach = match.Definitions.GetUnit(worker.Definition).InteractionReach;
             BuildingState enemyHq = match.GetBuilding(match.StartingHqOf(side == SideId.Cyan ? SideId.Orange : SideId.Cyan));
             if (!CanWalkUpTo(match, worker.Id, enemyHq.Position, enemyHq.Footprint, reach))
             {
@@ -149,8 +149,8 @@ public sealed class PathfinderOnGeneratedMapsTests
         return problems;
     }
 
-    /// <summary>True when Robot <paramref name="robot"/> has a path to some spot within <paramref name="reach"/> of the edge of the <paramref name="footprint"/> at <paramref name="center"/>.</summary>
-    private static bool CanWalkUpTo(Match match, EntityId robot, Vector3 center, Vector2 footprint, float reach)
+    /// <summary>True when Unit <paramref name="unit"/> has a path to some spot within <paramref name="reach"/> of the edge of the <paramref name="footprint"/> at <paramref name="center"/>.</summary>
+    private static bool CanWalkUpTo(Match match, EntityId unit, Vector3 center, Vector2 footprint, float reach)
     {
         const int directions = 16;
         float standoff = MathF.Min(0.65f, reach - 0.1f);
@@ -162,7 +162,7 @@ public sealed class PathfinderOnGeneratedMapsTests
                 MathF.Abs(direction.X) > 1e-4f ? footprint.X * 0.5f / MathF.Abs(direction.X) : float.MaxValue,
                 MathF.Abs(direction.Z) > 1e-4f ? footprint.Y * 0.5f / MathF.Abs(direction.Z) : float.MaxValue);
             Vector3 candidate = center + direction * (toEdge + standoff);
-            if (!match.TryValidateDestination(robot, candidate, out Vector3 sampled, out _, 1.2f))
+            if (!match.TryValidateDestination(unit, candidate, out Vector3 sampled, out _, 1.2f))
             {
                 continue;
             }

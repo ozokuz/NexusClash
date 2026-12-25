@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Simulation.Matches;
@@ -11,8 +11,8 @@ namespace NexusClash.Simulation.Matches;
 /// Defeat and the match's end, decided by the <see cref="IVictoryRule"/> chosen at creation (HQ
 /// destruction by default). The rule is evaluated at the end of every Side phase, so Sides that lose
 /// their last HQ in the same tick share a placing; a Surrender, or an HQ lost outside a tick, is
-/// evaluated at once. A Defeated Side's Robots and buildings are destroyed then; its buildings (and
-/// any other destroyed so far) leave the navmesh at once, its Robots at the tick's removal point. The <see cref="Outcome"/> is part of every keyframe and of the state hash.
+/// evaluated at once. A Defeated Side's Units and buildings are destroyed then; its buildings (and
+/// any other destroyed so far) leave the navmesh at once, its Units at the tick's removal point. The <see cref="Outcome"/> is part of every keyframe and of the state hash.
 /// </summary>
 public sealed partial class Match
 {
@@ -135,12 +135,12 @@ public sealed partial class Match
         }
 
         _outcome = _outcome with { IsOver = true, WinningTeam = winner, IsDraw = winner == null, EndReason = reason, FinalTick = _tick };
-        // Every Robot stops where it stands once the match is over.
-        foreach (RobotState robot in _robots)
+        // Every Unit stops where it stands once the match is over.
+        foreach (UnitState unit in _units)
         {
-            if (robot.IsAlive)
+            if (unit.IsAlive)
             {
-                robot.Mover.Stop(this);
+                unit.Mover.Stop(this);
             }
         }
 
@@ -164,14 +164,14 @@ public sealed partial class Match
         _tickEvents.Add(new MatchEnded(_tick, named, Vector3.Zero, _outcome));
     }
 
-    /// <summary>Destroys every live Robot and building of <paramref name="side"/>, in entity-id order, each hit recorded.</summary>
+    /// <summary>Destroys every live Unit and building of <paramref name="side"/>, in entity-id order, each hit recorded.</summary>
     private void DestroyEverythingOf(SideId side)
     {
-        foreach (RobotState robot in new List<RobotState>(_robots))
+        foreach (UnitState unit in new List<UnitState>(_units))
         {
-            if (robot.Side == side && robot.IsAlive)
+            if (unit.Side == side && unit.IsAlive)
             {
-                DealDamage(robot.Id, robot.Hp, EntityId.None);
+                DealDamage(unit.Id, unit.Hp, EntityId.None);
             }
         }
 

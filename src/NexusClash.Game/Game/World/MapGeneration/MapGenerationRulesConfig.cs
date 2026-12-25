@@ -1,6 +1,6 @@
 using System;
 using Godot;
-using NexusClash.Data;
+using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.MapGeneration;
@@ -12,23 +12,17 @@ public static class MapGenerationRulesConfig
 {
     extension(MapGenerationRules)
     {
-        /// <summary>The rules for <paramref name="config"/>: its map tuning, HQ footprint, Worker reach and Deposit count ranges.</summary>
+        /// <summary>The rules for <paramref name="config"/>: its map tuning, HQ and Resource Station footprints and Worker reach.</summary>
         public static MapGenerationRules FromConfig(MatchConfig config)
         {
             ArgumentNullException.ThrowIfNull(config);
-            config.GetClusterDepositRange(RawResourceType.Wood, out int woodMin, out int woodMax);
-            config.GetClusterDepositRange(RawResourceType.Ore, out int oreMin, out int oreMax);
-            config.GetClusterDepositRange(RawResourceType.Crystal, out int crystalMin, out int crystalMax);
             return config.MapGeneration with
             {
                 Format = config.Format,
-                HqFootprint = config.GetBuildingFootprint(BuildingType.HQ).ToNumerics(),
-                InteractionReach = config.WorkerInteractionReach,
+                HqFootprint = config.Buildings.Hq.FootprintSize.ToNumerics(),
+                InteractionReach = config.Units.Worker.InteractionReach,
                 StationFootprint = LargestStationFootprint(config).ToNumerics(),
-                StationReach = config.ResourceStationDepositRange,
-                WoodDeposits = new DepositCountRange(woodMin, woodMax),
-                OreDeposits = new DepositCountRange(oreMin, oreMax),
-                CrystalDeposits = new DepositCountRange(crystalMin, crystalMax)
+                StationReach = config.ResourceStationDepositRange
             };
         }
     }
@@ -36,9 +30,12 @@ public static class MapGenerationRulesConfig
     private static Vector2 LargestStationFootprint(MatchConfig config)
     {
         Vector2 largest = Vector2.Zero;
-        foreach (BuildingType type in new[] { BuildingType.WoodStation, BuildingType.OreStation, BuildingType.CrystalStation })
+        foreach (BuildingDefinition building in config.Buildings.All)
         {
-            largest = largest.Max(config.GetBuildingFootprint(type));
+            if (building.IsResourceStation)
+            {
+                largest = largest.Max(building.FootprintSize);
+            }
         }
 
         return largest;

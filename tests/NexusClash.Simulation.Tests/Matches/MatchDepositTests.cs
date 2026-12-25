@@ -18,8 +18,8 @@ public sealed class MatchDepositTests
         Assert.Equal(generated, match.Deposits.Count);
         Assert.All(match.Deposits, deposit => Assert.Equal(deposit.Good switch
         {
-            RawResourceType.Wood => TestMatches.WoodYield,
-            RawResourceType.Ore => TestMatches.OreYield,
+            { Value: "wood" } => TestMatches.WoodYield,
+            { Value: "ore" } => TestMatches.OreYield,
             _ => TestMatches.CrystalYield,
         }, deposit.RemainingYield));
     }
@@ -29,7 +29,7 @@ public sealed class MatchDepositTests
     {
         Match match = TestMatches.OnGeneratedMap(depositYieldMultiplier: 1.5f);
 
-        Assert.Contains(match.Deposits, deposit => deposit.Good == RawResourceType.Wood && deposit.MaxYield == 450);
+        Assert.Contains(match.Deposits, deposit => deposit.Good == ShippedGoods.Wood && deposit.MaxYield == 450);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class MatchDepositTests
         Assert.Equal(2, hqs);
         Assert.Equal(hqs + 1, match.Deposits[0].Id.Value);
         Assert.Equal(Enumerable.Range(hqs + 1, match.Deposits.Count), match.Deposits.Select(deposit => deposit.Id.Value));
-        Assert.Equal(hqs + match.Deposits.Count + 1, match.AddDeposit(RawResourceType.Wood, Vector3.Zero, 1).Value);
+        Assert.Equal(hqs + match.Deposits.Count + 1, match.AddDeposit(ShippedGoods.Wood, Vector3.Zero, 1).Value);
         Assert.True(EntityId.None.IsNone);
         Assert.Equal(0, EntityId.None.Value);
     }
@@ -50,7 +50,7 @@ public sealed class MatchDepositTests
     public void ExtractingTakesYieldUntilTheDepositIsDepletedButKeptAtZero()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId id = match.AddDeposit(RawResourceType.Ore, new Vector3(4f, 0f, 4f), 5);
+        EntityId id = match.AddDeposit(ShippedGoods.Ore, new Vector3(4f, 0f, 4f), 5);
 
         Assert.Equal(3, match.ExtractFromDeposit(id, 3));
         Assert.Equal(2, match.ExtractFromDeposit(id, 3));
@@ -67,10 +67,10 @@ public sealed class MatchDepositTests
     {
         Match match = TestMatches.OnFlatGround();
         SimulationKeyframe keyframe = match.CaptureKeyframe();
-        EntityId first = match.AddDeposit(RawResourceType.Wood, new Vector3(4f, 0f, 4f), 10);
+        EntityId first = match.AddDeposit(ShippedGoods.Wood, new Vector3(4f, 0f, 4f), 10);
 
         match.RestoreKeyframe(keyframe);
-        EntityId second = match.AddDeposit(RawResourceType.Wood, new Vector3(-4f, 0f, 4f), 10);
+        EntityId second = match.AddDeposit(ShippedGoods.Wood, new Vector3(-4f, 0f, 4f), 10);
 
         // The keyframe holds the next id, so restoring rewinds it with the rest of the match.
         Assert.Equal(first, second);

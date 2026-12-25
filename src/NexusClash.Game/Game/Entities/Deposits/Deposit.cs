@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
@@ -32,7 +33,7 @@ public sealed partial class Deposit : Node3D
     [Export] private CollisionShape3D _hitShape = null!;
 
     // What the view last drew (or, unbound, was configured with or shown from a LAN Guest's match view); the match holds the real Yield.
-    private RawResourceType _resourceType;
+    private DefinitionId _good;
     private int _maxYield;
     private int _remainingYield;
     private SimulationMatch? _match;
@@ -53,7 +54,7 @@ public sealed partial class Deposit : Node3D
     /// <summary>True when a match holds this Deposit's Yield.</summary>
     public bool IsBound => _match != null;
 
-    public RawResourceType ResourceType => State?.Good ?? _resourceType;
+    public DefinitionId Good => State?.Good ?? _good;
     public int MaxYield => State?.MaxYield ?? _maxYield;
     public int RemainingYield => State?.RemainingYield ?? _remainingYield;
     public bool IsDepleted => RemainingYield <= 0;
@@ -65,58 +66,58 @@ public sealed partial class Deposit : Node3D
 
     private DepositState? State => _match != null && _match.TryGetDeposit(_id, out DepositState state) ? state : null;
 
-    public static GoodDefinition GetGoodDefinition(RawResourceType type)
+    public static GoodDefinition GetGoodDefinition(DefinitionId good)
     {
-        return GoodCatalog.GetDefinition(type.ToGoodType())
-            ?? throw new InvalidOperationException($"Missing GoodDefinition for {type}.");
+        return GoodCatalog.GetDefinition(good)
+            ?? throw new InvalidOperationException($"Missing GoodDefinition for {good}.");
     }
 
-    internal static DepositDefinition GetDefinition(RawResourceType type)
+    internal static DepositDefinition GetDefinition(DefinitionId good)
     {
-        return GoodCatalog.GetDepositDefinition(type.ToGoodType())
-            ?? throw new InvalidOperationException($"Missing Deposit definition for {type}.");
+        return GoodCatalog.GetDepositDefinition(good)
+            ?? throw new InvalidOperationException($"Missing Deposit definition for {good}.");
     }
 
-    public static Deposit Instantiate(RawResourceType type)
+    public static Deposit Instantiate(DefinitionId good)
     {
-        return Instantiate(type, GetGoodDefinition(type));
+        return Instantiate(good, GetGoodDefinition(good));
     }
 
-    public static Deposit Instantiate(RawResourceType type, GoodDefinition definition)
+    public static Deposit Instantiate(DefinitionId good, GoodDefinition definition)
     {
-        return Instantiate(type, definition, definition.DepositYield);
+        return Instantiate(good, definition, definition.DepositYield);
     }
 
     /// <summary>Instances a Deposit holding <paramref name="totalYield"/>, such as the Deposit yield Match setting scaled it to.</summary>
-    public static Deposit Instantiate(RawResourceType type, GoodDefinition definition, int totalYield)
+    public static Deposit Instantiate(DefinitionId good, GoodDefinition definition, int totalYield)
     {
         if (definition.DepositScene == null)
         {
-            throw new InvalidOperationException($"Missing DepositScene on GoodDefinition for {type}.");
+            throw new InvalidOperationException($"Missing DepositScene on GoodDefinition for {good}.");
         }
 
         Deposit deposit = definition.DepositScene.Instantiate<Deposit>();
         deposit.Definition = definition;
-        deposit.Configure(type, totalYield, deposit._footprintSize);
+        deposit.Configure(good, totalYield, deposit._footprintSize);
         return deposit;
     }
 
-    internal static Deposit Instantiate(RawResourceType type, DepositDefinition definition)
+    internal static Deposit Instantiate(DefinitionId good, DepositDefinition definition)
     {
         Deposit deposit = definition.Scene.Instantiate<Deposit>();
-        deposit.Definition = GoodCatalog.GetDefinition(type.ToGoodType());
-        deposit.Configure(type, definition);
+        deposit.Definition = GoodCatalog.GetDefinition(good);
+        deposit.Configure(good, definition);
         return deposit;
     }
 
-    private void Configure(RawResourceType type, DepositDefinition definition)
+    private void Configure(DefinitionId good, DepositDefinition definition)
     {
-        Configure(type, definition.Yield, _footprintSize);
+        Configure(good, definition.Yield, _footprintSize);
     }
 
-    public void Configure(RawResourceType type, int totalYield, Vector2 footprint)
+    public void Configure(DefinitionId good, int totalYield, Vector2 footprint)
     {
-        _resourceType = type;
+        _good = good;
         _maxYield = Mathf.Max(1, totalYield);
         _remainingYield = _maxYield;
         _footprintSize = footprint;
@@ -151,7 +152,7 @@ public sealed partial class Deposit : Node3D
         _hitBody.Position = Vector3.Zero;
         var shape = (BoxShape3D)_hitShape.Shape!;
         _hitShape.Shape = new BoxShape3D { Size = new Vector3(_footprintSize.X, shape.Size.Y, _footprintSize.Y) };
-        Configure(_resourceType, view.MaxYield, _footprintSize);
+        Configure(_good, view.MaxYield, _footprintSize);
         ShowView(view);
     }
 
@@ -181,7 +182,7 @@ public sealed partial class Deposit : Node3D
             return;
         }
 
-        _resourceType = state.Good;
+        _good = state.Good;
         _maxYield = state.MaxYield;
         ShowYield(state.RemainingYield);
     }

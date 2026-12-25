@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
@@ -35,7 +36,7 @@ public sealed partial class Match
             {
                 MatchOrderKind.PauseAutomaticFactory when building!.AutomaticFactory == null => OrderRejection.NotAFactory,
                 MatchOrderKind.PauseAutomaticFactory => OrderRejection.None,
-                _ when building!.RobotFactory == null => OrderRejection.NotARobotFactory,
+                _ when building!.ProductionBuilding == null => OrderRejection.NotAProductionBuilding,
                 _ => OrderRejection.None,
             };
         }
@@ -59,24 +60,29 @@ public sealed partial class Match
     {
         switch (order.Kind)
         {
-            case MatchOrderKind.EnqueueRobot:
-                if (order.Definition is not DefinitionId robot || !Definitions.HasRobot(robot))
+            case MatchOrderKind.EnqueueUnit:
+                if (order.Definition is not DefinitionId unit || !Definitions.HasUnit(unit))
                 {
-                    return OrderRejection.InvalidRobotType;
+                    return OrderRejection.InvalidUnitType;
                 }
 
-                if (building.RobotFactory!.Waiting.Count >= Definitions.Rules.MaxWaitingRobots)
+                if (!Definitions.GetBuilding(building.Definition).Produces.Contains(unit))
+                {
+                    return OrderRejection.UnitNotProducedHere;
+                }
+
+                if (building.ProductionBuilding!.Waiting.Count >= Definitions.Rules.MaxWaitingUnits)
                 {
                     return OrderRejection.QueueFull;
                 }
 
-                EnqueueRobot(building.Id, robot);
+                EnqueueUnit(building.Id, unit);
                 return OrderRejection.None;
-            case MatchOrderKind.CancelWaitingRobot:
+            case MatchOrderKind.CancelWaitingUnit:
                 return RemoveWaiting(building.Id, order.Value) ? OrderRejection.None : OrderRejection.InvalidWaitingIndex;
             default:
                 bool paused = order.Value != 0;
-                bool current = order.Kind == MatchOrderKind.PauseRobotFactory ? building.RobotFactory!.IsPaused : building.AutomaticFactory!.IsPaused;
+                bool current = order.Kind == MatchOrderKind.PauseProductionBuilding ? building.ProductionBuilding!.IsPaused : building.AutomaticFactory!.IsPaused;
                 return current != paused && SetFactoryPaused(building.Id, paused) ? OrderRejection.None : OrderRejection.AlreadySet;
         }
     }
@@ -120,6 +126,7 @@ public sealed partial class Match
                 CancelDeconstruct(id);
                 break;
             default:
+                Evacuate(GetBuilding(id));
                 DealDamage(id, GetBuilding(id).Hp, EntityId.None);
                 break;
         }

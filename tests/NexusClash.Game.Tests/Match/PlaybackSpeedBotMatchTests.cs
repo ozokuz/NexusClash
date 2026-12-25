@@ -6,7 +6,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -17,7 +17,7 @@ namespace NexusClash.Tests.Match;
 
 /// <summary>
 /// At 8× a Bot-vs-Bot match runs eight ticks per frame and plays out exactly as at 1×: the same
-/// Stockpiles, Robots and buildings, with no production overshot or skipped.
+/// Stockpiles, Units and buildings, with no production overshot or skipped.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -32,8 +32,8 @@ public sealed class PlaybackSpeedBotMatchTests
         TestSceneRoutes.Reset();
     }
 
-    /// <summary>Where a match ended: everything but Robot positions, the positions in spawn order, and the state hash.</summary>
-    private sealed record MatchOutcome(string Summary, List<Vector3> RobotPositions, ulong StateHash);
+    /// <summary>Where a match ended: everything but Unit positions, the positions in spawn order, and the state hash.</summary>
+    private sealed record MatchOutcome(string Summary, List<Vector3> UnitPositions, ulong StateHash);
 
     [TestCase(Timeout = 120000)]
     public async Task EightTimesSpeedPlaysABotMatchOutTheSameAsNormalSpeed()
@@ -42,11 +42,11 @@ public sealed class PlaybackSpeedBotMatchTests
         MatchOutcome eightTimes = await PlayBotMatchAsync(ticksPerFrame: 8);
 
         AssertThat(eightTimes.Summary).IsEqual(normal.Summary);
-        AssertThat(eightTimes.RobotPositions.Count).IsEqual(normal.RobotPositions.Count);
-        // Avoidance resolves inside the tick (#128), so every Robot stands exactly where it did.
-        for (int i = 0; i < normal.RobotPositions.Count; i++)
+        AssertThat(eightTimes.UnitPositions.Count).IsEqual(normal.UnitPositions.Count);
+        // Avoidance resolves inside the tick (#128), so every Unit stands exactly where it did.
+        for (int i = 0; i < normal.UnitPositions.Count; i++)
         {
-            AssertThat(eightTimes.RobotPositions[i] == normal.RobotPositions[i]).IsTrue();
+            AssertThat(eightTimes.UnitPositions[i] == normal.UnitPositions[i]).IsTrue();
         }
 
         AssertThat(eightTimes.StateHash).IsEqual(normal.StateHash);
@@ -109,11 +109,11 @@ public sealed class PlaybackSpeedBotMatchTests
             buildings.Sort();
             text.Append(" buildings ").AppendJoin(", ", buildings).Append('\n');
 
-            text.Append(" robots");
-            foreach (Robot robot in state.Robots)
+            text.Append(" units");
+            foreach (Unit unit in state.Units)
             {
-                text.Append($" {robot.Type} hp {robot.CurrentHp},");
-                positions.Add(robot.GlobalPosition);
+                text.Append($" {unit.Type} hp {unit.CurrentHp},");
+                positions.Add(unit.GlobalPosition);
             }
             text.Append('\n');
         }

@@ -1,11 +1,12 @@
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation.Goods;
@@ -14,12 +15,12 @@ using NexusClash.Systems.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using static GdUnit4.Assertions;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Tests.Systems.Orders;
 
 /// <summary>
-/// The Order queue's input (#137): Shift plus an order gesture appends to each selected Robot's queue,
+/// The Order queue's input (#137): Shift plus an order gesture appends to each selected Unit's queue,
 /// a plain order replaces the current Order and clears the queue, and a refused queued Order is named
 /// at the cursor. How queued Orders play out is covered by the simulation tests (QueuedOrderTests,
 /// OrderQueueTests).
@@ -42,8 +43,8 @@ public sealed class OrderQueueTests
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
-            Robot worker = match.GetRobots(SideId.Cyan)[0];
-            input.Selection.SelectSingleRobot(worker);
+            Unit worker = match.GetUnits(SideId.Cyan)[0];
+            input.Selection.SelectSingleUnit(worker);
             Vector3[] points = ThreePointsNear(match, worker.GlobalPosition);
 
             foreach (Vector3 point in points)
@@ -76,8 +77,8 @@ public sealed class OrderQueueTests
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
-            Robot worker = match.GetRobots(SideId.Cyan)[0];
-            input.Selection.SelectSingleRobot(worker);
+            Unit worker = match.GetUnits(SideId.Cyan)[0];
+            input.Selection.SelectSingleUnit(worker);
             Vector3[] points = ThreePointsNear(match, worker.GlobalPosition);
 
             input.HandleRightClickTarget(root, points[0], shiftHeld: true);
@@ -112,13 +113,13 @@ public sealed class OrderQueueTests
             List<string> refusedAtCursor = new();
             input.OrderRefusedAtCursor += (message, _) => refusedAtCursor.Add(message);
             Building station = LanTestHelper.PlaceOperationalBuilding(
-                match, SideId.Cyan, BuildingType.WoodStation, NearestWoodDeposit(match));
-            Robot gatherer = match.GetRobots(SideId.Cyan)[0];
-            Robot queuer = match.GetRobots(SideId.Cyan)[1];
+                match, SideId.Cyan, BuildingIds.WoodStation, NearestWoodDeposit(match));
+            Unit gatherer = match.GetUnits(SideId.Cyan)[0];
+            Unit queuer = match.GetUnits(SideId.Cyan)[1];
             Vector3[] points = ThreePointsNear(match, gatherer.GlobalPosition);
 
             // A Worker already working a Station refuses a queued Order after it.
-            input.Selection.SelectSingleRobot(gatherer);
+            input.Selection.SelectSingleUnit(gatherer);
             input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, shiftHeld: false);
             match.RunTicks(1);
             AssertThat(gatherer.Worker!.AssignedStation).IsSame(station);
@@ -129,17 +130,17 @@ public sealed class OrderQueueTests
             AssertThat(refusedAtCursor.Count).IsEqual(1);
 
             // Assign to Station can be queued last, but nothing after it.
-            input.Selection.SelectSingleRobot(queuer);
+            input.Selection.SelectSingleUnit(queuer);
             input.HandleRightClickTarget(root, points[1], shiftHeld: true);
             input.HandleRightClickTarget(station.HitBody, station.GlobalPosition, shiftHeld: true);
             match.RunTicks(1);
             AssertThat(queuer.SimulationState!.Queue.Count).IsEqual(1);
-            AssertThat(queuer.SimulationState!.Queue.Entries[0].Kind).IsEqual(RobotOrderKind.AssignWorker);
+            AssertThat(queuer.SimulationState!.Queue.Entries[0].Kind).IsEqual(UnitOrderKind.AssignWorker);
             input.HandleRightClickTarget(root, points[2], shiftHeld: true);
             match.RunTicks(1);
             AssertThat(queuer.SimulationState!.Queue.Count).IsEqual(1);
             AssertThat(refusedAtCursor.Count).IsEqual(2);
-            AssertThat(refusedAtCursor[1]).IsEqual(RobotCommandService.QueueAfterLoopingOrderRefusal);
+            AssertThat(refusedAtCursor[1]).IsEqual(UnitCommandService.QueueAfterLoopingOrderRefusal);
         }
         finally
         {
@@ -161,17 +162,17 @@ public sealed class OrderQueueTests
             match.InitializeMatch();
             await runner.SimulateFrames(1);
 
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 4f));
-            input.Selection.SelectSingleRobot(combat);
+            Unit combat = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 4f));
+            input.Selection.SelectSingleUnit(combat);
             Vector3[] points = ThreePointsNear(match, combat.GlobalPosition);
             input.HandleRightClickTarget(root, points[2], shiftHeld: false);
             match.RunTicks(1);
             AssertThat(combat.Mover!.IsMoving).IsTrue();
 
-            AssertThat(input.HandleHotkey(ControlBindings.RearmCombatRobots, shiftHeld: true, match)).IsTrue();
+            AssertThat(input.HandleHotkey(ControlBindings.RearmCombatUnits, shiftHeld: true, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(combat.SimulationState!.Queue.Count).IsEqual(1);
-            AssertThat(combat.SimulationState!.Queue.Entries[0].Kind).IsEqual(RobotOrderKind.Rearm);
+            AssertThat(combat.SimulationState!.Queue.Entries[0].Kind).IsEqual(UnitOrderKind.Rearm);
         }
         finally
         {
@@ -194,7 +195,7 @@ public sealed class OrderQueueTests
         float bestDistance = float.MaxValue;
         foreach (NexusClash.Entities.Deposits.Deposit deposit in match.Deposits)
         {
-            if (deposit.ResourceType != RawResourceType.Wood || deposit.IsDepleted)
+            if (deposit.Good != ShippedGoods.Wood || deposit.IsDepleted)
             {
                 continue;
             }

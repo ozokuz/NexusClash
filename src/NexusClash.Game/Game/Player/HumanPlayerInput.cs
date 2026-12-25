@@ -3,12 +3,12 @@ using System;
 using Godot;
 using NexusClash.Simulation.Views;
 using NexusClash.Data;
-using NexusClash.Entities.Buildings.RobotFactory;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
@@ -20,7 +20,7 @@ namespace NexusClash.Player;
 
 /// <summary>
 /// Port of Unity's HumanPlayerInput (Slice 1: click, box and Shift selection; right-click move orders;
-/// Q/Shift+Q Combat robot selection hotkey).
+/// Q/Shift+Q Combat unit selection hotkey).
 /// </summary>
 public sealed partial class HumanPlayerInput : Node
 {
@@ -30,8 +30,8 @@ public sealed partial class HumanPlayerInput : Node
     [Export] private MatchController? _matchController;
     [Export] private BuildingPlacementController? _placementController;
     private readonly SelectionManager _selection = new();
-    private readonly List<Robot> _boxCandidates = new();
-    private readonly List<Robot> _combatRobotBuffer = new();
+    private readonly List<Unit> _boxCandidates = new();
+    private readonly List<Unit> _combatUnitBuffer = new();
 
     private bool _isPointerDownForSelection;
     private bool _isBoxDragging;
@@ -49,7 +49,7 @@ public sealed partial class HumanPlayerInput : Node
     private MatchController? ActiveMatch => _matchController ?? MatchController.FindFor(this);
     private SideId LocalSide => ActiveMatch != null ? ActiveMatch.LocalSide : SideId.Cyan;
 
-    /// <summary>The Side whose Robots and buildings can be selected; null lets a Spectator select any in view.</summary>
+    /// <summary>The Side whose Units and buildings can be selected; null lets a Spectator select any in view.</summary>
     private SideId? SelectableSide => ActiveMatch != null ? ActiveMatch.ControlledSide : SideId.Cyan;
 
     /// <summary>A Spectator controls no Side, so every order is refused.</summary>
@@ -90,6 +90,7 @@ public sealed partial class HumanPlayerInput : Node
     public override void _Ready()
     {
         ControlBindings.EnsureInputMapActions();
+        _selection.SelectionChanged += KeepRetrainJobForSelection;
     }
 
     public override void _Process(double delta)
@@ -187,7 +188,7 @@ public sealed partial class HumanPlayerInput : Node
         // B arms only the very next key: a digit then picks a building instead of a Command group.
         bool buildMenuArmed = _isBuildMenuArmed;
         _isBuildMenuArmed = false;
-        if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, out BuildingType building))
+        if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, match.Config.BuildableBy(match.LocalSide), out DefinitionId building))
         {
             return PickBuilding(building);
         }
@@ -198,34 +199,35 @@ public sealed partial class HumanPlayerInput : Node
             return true;
         }
 
+        if (System.Array.IndexOf(ControlBindings.QueueUnit, key) >= 0)
+        {
+            return QueueUnitOnSelectedFactory(key, match);
+        }
+
         switch (key)
         {
             case ControlBindings.BuildMenu:
                 _isBuildMenuArmed = _placementController != null;
                 return _isBuildMenuArmed;
-            case ControlBindings.QueueWorker:
-                return QueueRobotOnSelectedFactory(RobotType.Worker, match);
-            case ControlBindings.QueueCombatRobot:
-                return QueueRobotOnSelectedFactory(RobotType.CombatRobot, match);
             case ControlBindings.ToggleProductionPause:
                 return TogglePauseOnSelectedFactory(match);
-            case ControlBindings.SelectCombatRobots:
-                return SelectAllCombatRobots(shiftHeld, match);
-            case ControlBindings.RearmCombatRobots:
-                return RearmSelectedCombatRobots(match, shiftHeld);
+            case ControlBindings.SelectCombatUnits:
+                return SelectAllCombatUnits(shiftHeld, match);
+            case ControlBindings.RearmCombatUnits:
+                return RearmSelectedCombatUnits(match, shiftHeld);
             case ControlBindings.ToggleAutoRearm:
                 return ToggleAutoRearmOnSelection();
-            case ControlBindings.FindIdleRobots:
-                return shiftHeld ? SelectIdleRobots(null, match) : CycleIdleRobot(match);
+            case ControlBindings.FindIdleUnits:
+                return shiftHeld ? SelectIdleUnits(null, match) : CycleIdleUnit(match);
             default:
                 int group = ControlBindings.CommandGroupForKey(key);
-                return group >= 0 && HandleCommandGroupKey(group, shiftHeld, ctrlHeld);
+                return group >= 0 && HandleCommandGroupKey(group, shiftHeld, ctrlHeld, match);
         }
     }
 
-    private RobotFactory? GetSelectedPlayerRobotFactory()
+    private ProductionBuilding? GetSelectedPlayerProductionBuilding()
     {
-        if (_selection.HasRobotSelection)
+        if (_selection.HasUnitSelection)
         {
             return null;
         }
@@ -236,10 +238,11 @@ public sealed partial class HumanPlayerInput : Node
             return null;
         }
 
-        return building.RobotFactory;
+        return building.ProductionBuilding;
     }
 
-    private bool QueueRobotOnSelectedFactory(RobotType type, MatchController match)
+    /// <summary>Queues the Unit <paramref name="key"/> stands for on the selected factory; false when none is selected or it makes no such Unit.</summary>
+    private bool QueueUnitOnSelectedFactory(Key key, MatchController match)
     {
         var lan = LanSession.From(this);
         if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
@@ -247,13 +250,13 @@ public sealed partial class HumanPlayerInput : Node
             return false;
         }
 
-        RobotFactory? factory = GetSelectedPlayerRobotFactory();
-        if (factory == null)
+        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
+        if (factory == null || !ControlBindings.TryGetUnitForKey(key, factory.Produced, out DefinitionId type))
         {
             return false;
         }
 
-        return factory.EnqueueRobot(type, match);
+        return factory.EnqueueUnit(type, match);
     }
 
     private bool TogglePauseOnSelectedFactory(MatchController match)
@@ -264,7 +267,7 @@ public sealed partial class HumanPlayerInput : Node
             return false;
         }
 
-        RobotFactory? factory = GetSelectedPlayerRobotFactory();
+        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
         if (factory == null)
         {
             return false;
@@ -275,7 +278,7 @@ public sealed partial class HumanPlayerInput : Node
     }
 
     /// <summary>B, then 1–7: start placing <paramref name="type"/>, or cancel if it is already being placed.</summary>
-    private bool PickBuilding(BuildingType type)
+    private bool PickBuilding(DefinitionId type)
     {
         if (_placementController == null)
         {
@@ -340,7 +343,7 @@ public sealed partial class HumanPlayerInput : Node
     /// </summary>
     public void HandleRightMouseClick(Vector2 screenPos, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false)
     {
-        if (!_selection.HasRobotSelection || _mainCamera == null || IsSpectating)
+        if (!_selection.HasUnitSelection || _mainCamera == null || IsSpectating)
         {
             return;
         }
@@ -363,7 +366,7 @@ public sealed partial class HumanPlayerInput : Node
     public void HandleRightClickTarget(
         Node? hitNode, Vector3 hitPoint, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false, Vector2? cursorPos = null)
     {
-        if (hitNode == null || !_selection.HasRobotSelection || IsSpectating)
+        if (hitNode == null || !_selection.HasUnitSelection || IsSpectating)
         {
             return;
         }
@@ -377,7 +380,7 @@ public sealed partial class HumanPlayerInput : Node
 
         SideId localSide = LocalSide;
 
-        // Right-clicking a visible enemy Robot or Building orders eligible selected Robots to attack.
+        // Right-clicking a visible enemy Unit or Building orders eligible selected Units to attack.
         SideEntity? hitEntity = PlayerWorldPicking.FindAncestor<SideEntity>(hitNode);
         if (hitEntity != null && hitEntity.IsAlive && !MatchController.AreAllied(ActiveMatch, hitEntity.Side, localSide) && IsEnemyVisibleToPlayer(hitEntity))
         {
@@ -391,14 +394,31 @@ public sealed partial class HumanPlayerInput : Node
             // Alt-right-clicking any friendly building routes through Deliver Cargo so invalid recipients
             // (under-construction Stations, HQ, Factories) refuse cleanly without cancelling active Worker orders.
             // A friendly Construction site is built, a Resource Station worked, a Munitions Factory rearmed at.
+            // A job picked in the selection panel comes before what the building is otherwise clicked for.
+            if (PickedRetrainJob != null && !altHeld && !hitBuilding.IsUnderConstruction && TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
+            {
+                return;
+            }
+
+            // Units that can crew the building go in; right-clicking with nobody who can keeps its other meaning.
+            if (!altHeld && !hitBuilding.IsUnderConstruction && TryRightClickCrew(hitBuilding, shiftHeld))
+            {
+                return;
+            }
+
             MatchOrderKind? buildingOrder = altHeld ? MatchOrderKind.DeliverCargo
                 : hitBuilding.IsUnderConstruction ? MatchOrderKind.Build
                 : hitBuilding.IsResourceStation ? MatchOrderKind.AssignWorker
-                : hitBuilding.Type == BuildingType.MunitionsFactory ? MatchOrderKind.Rearm
+                : hitBuilding.IsMunitionsFactory ? MatchOrderKind.Rearm
                 : null;
             if (buildingOrder != null)
             {
                 IssueRightClickOrder(buildingOrder.Value, hitBuilding, hitPoint, shiftHeld, cursorPos);
+                return;
+            }
+
+            if (TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
+            {
                 return;
             }
         }
@@ -433,9 +453,9 @@ public sealed partial class HumanPlayerInput : Node
             _mainCamera, ActiveMatch, SelectableSide, _selection, _boxCandidates, startScreenPos, endScreenPos, shiftHeld);
     }
 
-    private bool SelectAllCombatRobots(bool addToSelection, MatchController match)
+    private bool SelectAllCombatUnits(bool addToSelection, MatchController match)
     {
-        return PlayerWorldPicking.SelectAllCombatRobots(match, LocalSide, _selection, _combatRobotBuffer, addToSelection);
+        return PlayerWorldPicking.SelectAllCombatUnits(match, LocalSide, _selection, _combatUnitBuffer, addToSelection);
     }
 
     private void CancelBoxDrag()

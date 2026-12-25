@@ -1,6 +1,6 @@
 namespace NexusClash.Systems.Orders;
 
-/// <summary>Outcome of queuing an Order for one or more Robots.</summary>
+/// <summary>Outcome of queuing an Order for one or more Units.</summary>
 public readonly struct QueueOrderResult
 {
     public readonly int AcceptedCount;

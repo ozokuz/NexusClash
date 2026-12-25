@@ -1,6 +1,6 @@
 namespace NexusClash.Simulation.Orders;
 
-/// <summary>What a <see cref="MatchOrder"/> tells its Side's Robots or buildings to do. Stored in Replays and sent over LAN: append only.</summary>
+/// <summary>What a <see cref="MatchOrder"/> tells its Side's Units or buildings to do. Stored in Replays and sent over LAN: append only.</summary>
 public enum MatchOrderKind : byte
 {
     Move = 1,
@@ -10,9 +10,9 @@ public enum MatchOrderKind : byte
     Attack = 5,
     Rearm = 6,
     PlaceBuilding = 7,
-    EnqueueRobot = 8,
-    CancelWaitingRobot = 9,
-    PauseRobotFactory = 10,
+    EnqueueUnit = 8,
+    CancelWaitingUnit = 9,
+    PauseProductionBuilding = 10,
     PauseAutomaticFactory = 11,
     Surrender = 12,
     Deconstruct = 13,
@@ -22,10 +22,19 @@ public enum MatchOrderKind : byte
     SetAutoRearm = 17,
 
     // The debug menu's tools: orders so a Replay records them; the game gives them only without LAN.
-    DebugSpawnRobot = 18,
+    DebugSpawnUnit = 18,
     DebugExploreMap = 19,
     DebugAddGoods = 20,
     DebugDestroy = 21,
+
+    /// <summary>Units walk to a building and become another Unit there.</summary>
+    Retrain = 22,
+
+    /// <summary>Units walk to a building and work inside it until they are let out.</summary>
+    Crew = 23,
+
+    /// <summary>The Units named come out of a building they crew; everyone when none are named.</summary>
+    ReleaseCrew = 24,
 }
 
 /// <summary>
@@ -43,6 +52,6 @@ public static class MatchOrderKinds
 {
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>
-        kind is MatchOrderKind.DebugSpawnRobot or MatchOrderKind.DebugExploreMap or MatchOrderKind.DebugAddGoods
+        kind is MatchOrderKind.DebugSpawnUnit or MatchOrderKind.DebugExploreMap or MatchOrderKind.DebugAddGoods
             or MatchOrderKind.DebugDestroy;
 }

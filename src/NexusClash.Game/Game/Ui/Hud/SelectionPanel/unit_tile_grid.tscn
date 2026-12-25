@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/UnitTileGrid.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/unit_tile.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/unit_type_tiles.tscn" id="3"]
+
+[node name="UnitTiles" type="VBoxContainer" node_paths=PackedStringArray("_grids", "_moreText")]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_tileScene = ExtResource("2")
+_gridScene = ExtResource("3")
+_grids = NodePath("Grids")
+_moreText = NodePath("More")
+
+[node name="Grids" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="More" type="Label" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+horizontal_alignment = 2
+vertical_alignment = 1

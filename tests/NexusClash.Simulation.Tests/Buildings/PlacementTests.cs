@@ -82,22 +82,22 @@ public sealed class PlacementTests
     }
 
     [Fact]
-    public void FogRobotsBuildingsDepositsAndObstaclesEachRefuse()
+    public void FogUnitsBuildingsDepositsAndObstaclesEachRefuse()
     {
         Match fogged = TestMatches.OnFlatGround(fogOfWar: true);
         Assert.Equal(PlacementRejection.InFogOfWar, fogged.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
 
         Match match = TestMatches.OnFlatGround();
 
-        EntityId robot = match.SpawnRobot(SideId.Orange, TestMatches.Worker, _open);
-        Assert.Equal(PlacementRejection.BlockedByRobot, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
-        TestDamage.Destroy(match, robot, from: _open + new Vector3(0f, 0f, -6f));
+        EntityId unit = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _open);
+        Assert.Equal(PlacementRejection.BlockedByUnit, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
+        TestDamage.Destroy(match, unit, from: _open + new Vector3(0f, 0f, -6f));
 
         match.AddBuilding(SideId.Orange, TestMatches.Station, _open + new Vector3(2f, 0f, 0f));
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Cyan, TestMatches.Station, _open).Rejection);
 
         Vector3 elsewhere = new(-6f, 0f, -6f);
-        match.AddDeposit(RawResourceType.Wood, elsewhere + new Vector3(1.5f, 0f, 0f), 10);
+        match.AddDeposit(ShippedGoods.Wood, elsewhere + new Vector3(1.5f, 0f, 0f), 10);
         Assert.Equal(PlacementRejection.BlockedByDeposit, match.CheckPlacement(SideId.Cyan, TestMatches.Station, elsewhere).Rejection);
 
         Vector3 third = new(-6f, 0f, 8f);
@@ -112,28 +112,28 @@ public sealed class PlacementTests
         GeneratedMap map = new(
             new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain, new Vector3(-24f, 0f, -24f), new Vector3(24f, 0f, 24f),
             System.Array.Empty<GeneratedCluster>(), obstacles: [rock]);
-        MatchStartSettings settings = new(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = false, StartingWorkers = 0 };
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = false };
         return new Match(settings, TestMatches.Definitions(), new DotRecastPathfinder(terrain));
     }
 
     [Fact]
-    public void AnEnemyRobotHiddenJustPastTheFootprintIsNotRevealedByTheCheck()
+    public void AnEnemyUnitHiddenJustPastTheFootprintIsNotRevealedByTheCheck()
     {
         // The footprint is in sight, the enemy's clearance ring reaches it from the fog: the answer
         // must be the one the placing Side would get if the enemy weren't there.
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
         Vector3 worker = new(-12f, 0f, 0f);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, worker);
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, worker);
         Vector3 center = worker + new Vector3(8.5f, 0f, 0f);
         match.Fog.Refresh();
         PlacementRejection withoutEnemy = match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection;
 
-        EntityId enemy = match.SpawnRobot(SideId.Orange, TestMatches.Worker, center + new Vector3(1.9f, 0f, 1f));
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.Worker, center + new Vector3(1.9f, 0f, 1f));
         match.Fog.Refresh();
 
         Assert.False(match.Fog.IsVisibleTo(SideId.Cyan, enemy));
         // The enemy's own Side, which sees it, has it step off: it stands in the clearance ring.
-        Assert.Equal([enemy], match.CheckPlacement(SideId.Orange, TestMatches.Station, center).RobotsToMove);
+        Assert.Equal([enemy], match.CheckPlacement(SideId.Orange, TestMatches.Station, center).UnitsToMove);
         Assert.Equal(withoutEnemy, match.CheckPlacement(SideId.Cyan, TestMatches.Station, center).Rejection);
     }
 
@@ -143,9 +143,9 @@ public sealed class PlacementTests
         // The hidden Station's navmesh cut reaches past its edge toward the footprint; the order must
         // still answer as the placing Side's view does, never with unbuildable ground.
         Match match = TestMatches.OnFlatGround(fogOfWar: true);
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(500, 500));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500));
         Vector3 worker = new(-12f, 0f, 0f);
-        match.SpawnRobot(SideId.Cyan, TestMatches.Worker, worker);
+        match.SpawnUnit(SideId.Cyan, TestMatches.Worker, worker);
         Vector3 center = worker + new Vector3(8.5f, 0f, 0f);
         EntityId enemy = match.AddBuilding(SideId.Orange, TestMatches.Station, center + new Vector3(4.2f, 0f, 0f));
         match.Fog.Refresh();
@@ -159,7 +159,7 @@ public sealed class PlacementTests
     public void ADepletedDepositNoLongerBlocks()
     {
         Match match = TestMatches.OnFlatGround();
-        EntityId deposit = match.AddDeposit(RawResourceType.Wood, _open, 5);
+        EntityId deposit = match.AddDeposit(ShippedGoods.Wood, _open, 5);
 
         match.ExtractFromDeposit(deposit, 5);
         // Its footprint leaves the navmesh with the tick's other removals.
@@ -172,12 +172,12 @@ public sealed class PlacementTests
     public void UnaffordablePlacementIsRefusedAndChargesNothing()
     {
         Match match = TestMatches.OnFlatGround();
-        TestMatches.SetGoods(match, SideId.Cyan, new GoodAmounts(10, 0));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(10, 0));
 
         OrderOutcome outcome = TestMatches.Place(match, SideId.Cyan, TestMatches.Station, _open, 7);
 
         Assert.Equal(OrderOutcome.Refuse(new OrderTag(7), MatchOrderKind.PlaceBuilding, OrderRejection.NotAffordable), outcome);
-        Assert.Equal(new GoodAmounts(10, 0), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(10, 0), TestMatches.GoodsOf(match, SideId.Cyan));
         Assert.Empty(match.Buildings);
     }
 
@@ -196,7 +196,7 @@ public sealed class PlacementTests
         BuildingState site = match.GetBuilding(outcome.Created);
         Assert.True(site.IsUnderConstruction);
         Assert.Equal(0f, site.ConstructionElapsed);
-        Assert.Equal(new GoodAmounts(150, 100), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(ShippedGoods.Of(150, 100), TestMatches.GoodsOf(match, SideId.Cyan));
         Assert.True(match.Pathfinder.Footprints.ContainsKey(site.Id));
         Assert.True(Length(match.Pathfinder.FindPath(from, to)) > straight + 0.1f);
         Assert.Equal(PlacementRejection.BlockedByBuilding, match.CheckPlacement(SideId.Orange, TestMatches.Station, _open).Rejection);

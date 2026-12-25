@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
@@ -34,7 +35,7 @@ public sealed class DeconstructTests
             Building hq = match.PlayerHq!;
             Vector3 pos = OpenGround.Near(match, hq.GlobalPosition + new Vector3(12f, 0f, 0f), 8f);
             Building factory = ArenaBuilder.CreateBuildingNode(
-                "FactoryUnderTest", pos, SideId.Cyan, BuildingType.MetalFactory, arena.Config, (Node?)match.BuildingsContainer ?? match, startUnderConstruction: false);
+                "FactoryUnderTest", pos, SideId.Cyan, BuildingIds.MetalFactory, arena.Config, (Node?)match.BuildingsContainer ?? match, startUnderConstruction: false);
             match.RegisterBuilding(factory);
 
             AssertThat(BuildingRemovalService.TryDemolish(hq, match, out string demolishReason)).IsFalse();

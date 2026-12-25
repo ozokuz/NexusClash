@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -8,9 +9,10 @@ using NexusClash.Systems.Orders;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -43,7 +45,7 @@ public sealed class GameFlowTests
             MatchFlowController? flow = nav.MatchFlow;
 
             // 1. Esc cancels placement before opening pause
-            placement.BeginPlacement(BuildingType.WoodStation);
+            placement.BeginPlacement(BuildingIds.WoodStation);
             AssertThat(placement.IsPlacing).IsTrue();
             flow!.HandleEscapePressed();
             AssertThat(placement.IsPlacing).IsFalse();
@@ -118,10 +120,10 @@ public sealed class GameFlowTests
             flow.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
 
-            foreach (GoodType good in GoodCatalog.All)
+            foreach (DefinitionId good in GoodCatalog.All)
             {
                 AssertThat(flow.VictoryStockpileRow!.IsShown(good)).IsTrue();
-                AssertThat(flow.VictoryStockpileRow.AmountText(good)).IsEqual(match.GoodsOf(SideId.Cyan).Get(good).ToString());
+                AssertThat(flow.VictoryStockpileRow.AmountText(good)).IsEqual(match.GoodsOf(SideId.Cyan)[good].ToString());
             }
         }
         finally
@@ -159,9 +161,9 @@ public sealed class GameFlowTests
             AssertThat(audio.GetPlayCount(AudioCue.UiClick)).IsGreater(0);
 
             // Build cue on building completion: a Worker builds the site until the match finishes it
-            Building woodStation = UiTestHelper.PlacePlayerBuilding(match, BuildingType.WoodStation);
-            Robot builder = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotType.Worker);
-            RobotCommandService.IssueBuildOrder(builder, woodStation);
+            Building woodStation = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
+            Unit builder = match.GetUnits(SideId.Cyan).First(r => r.Type == UnitIds.Worker);
+            UnitCommandService.IssueBuildOrder(builder, woodStation);
             for (int tick = 0; tick < 60 * TickRate.TicksPerSecond && woodStation.IsUnderConstruction; tick++)
             {
                 match.RunTicks(1);
@@ -172,12 +174,12 @@ public sealed class GameFlowTests
 
             // Shoot & Hit cues + WorldHealthBar on damaged entity
             Vector3 combatPos = match.PlayerHq!.GlobalPosition + new Vector3(10f, 0f, 10f);
-            Robot playerCombat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, combatPos);
+            Unit playerCombat = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, combatPos);
             MatchStaging.SetAmmo(playerCombat, 12);
-            Robot orangeTarget = match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, combatPos + new Vector3(4f, 0f, 0f));
+            Unit orangeTarget = match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, combatPos + new Vector3(4f, 0f, 0f));
             orangeTarget.SetVisibleToPlayer(true);
 
-            RobotCommandService.IssueAttackOrder(playerCombat, orangeTarget, match);
+            UnitCommandService.IssueAttackOrder(playerCombat, orangeTarget, match);
             AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
             TestTicks.RunSeconds(match, 0.1f);
             AssertThat(audio.GetPlayCount(AudioCue.Shoot)).IsGreater(0);

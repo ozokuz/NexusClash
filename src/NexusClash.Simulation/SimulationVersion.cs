@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 30;
+    public const int Current = 41;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -28,5 +28,16 @@ public static class SimulationVersion
         "28: Robots are half a Build grid cell wide with full clearance, look less far ahead for walls, and no longer stop at corners or walk at buildings (#47)",
         "29: Idle Robots step aside when a held-up teammate needs the space, and standing Robots make no way for enemies (#53)",
         "30: a Side may place a building over its Team's Idle Robots, which step off; Workers wait while a Robot stands on the footprint (#54)",
+        "31: Goods are held, walked and sent by definition id, and weapons name the Good they fire (#65)",
+        "32: each Side plays a Faction that decides its opening, roster and Robot cap; views and Replays name it (#70)",
+        "33: Deposits, Worker cargo and Clusters name their Raw resource by Good id in the state walk and on the wire (#66)",
+        "34: Robots hold a part for each ability (gathering, building, weapon) instead of being Workers or Combat robots (#69)",
+        "35: the Match settings a Host sends and a Replay stores name the Faction of each Seat (#71)",
+        "36: buildings may provide Housing, which sets their Side's Unit cap, and count down to the Units they bring (#76)",
+        "37: weapons can charge enemies past their range, and shields can block shots, which shot events name (#78)",
+        "38: Units Retrain inside buildings, which let them out when badly damaged or removed (#77)",
+        "39: Units look for enemies to charge a few at a time, each in its own tick, and keep their post when baited; Units killed inside a building leave at the removal point; a queued Assign to Station or Deliver Cargo needs a Station (#61)",
+        "40: the Elarans, a second shipped Faction, bring Mana, which every Stockpile now counts (#74)",
+        "41: Units crew buildings, which work at the speed of who is inside; the Elarans open with a fifth Worker (#79)",
     ];
 }

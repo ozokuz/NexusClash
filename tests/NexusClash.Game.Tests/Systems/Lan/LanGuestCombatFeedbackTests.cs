@@ -1,9 +1,9 @@
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Tools;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.CombatRobot;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Combat;
@@ -16,7 +16,7 @@ namespace NexusClash.Tests.Systems.Lan;
 
 /// <summary>
 /// A LAN Guest plays its combat feedback from the tick events in the Host's snapshot, once each:
-/// a hit sounds once, and its Combat robot's stop note shows once.
+/// a hit sounds once, and its Combat unit's stop note shows once.
 /// </summary>
 [TestSuite]
 public sealed class LanGuestCombatFeedbackTests
@@ -33,14 +33,14 @@ public sealed class LanGuestCombatFeedbackTests
             NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out hostRoot);
             MatchController hostMatch = hostNav.Arena!.MatchController;
             Vector3 near = hostMatch.OrangeHq!.GlobalPosition + new Vector3(-5f, 0f, -5f);
-            Robot orange = hostMatch.SpawnRobot(SideId.Orange, RobotType.CombatRobot, near);
-            Robot cyan = hostMatch.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, near + new Vector3(3f, 0f, 0f));
+            Unit orange = hostMatch.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, near);
+            Unit cyan = hostMatch.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, near + new Vector3(3f, 0f, 0f));
             hostMatch.FogOfWar!.RefreshVisibility();
             long tick = hostMatch.CurrentTick;
             System.Numerics.Vector3 at = orange.SimulationState!.Position;
             int hp = orange.SimulationState.Hp;
             byte[] snapshot = LanTestHelper.SerializeGuestSnapshot(hostMatch.LanSync!,
-                new ShotFired(tick, SideId.Cyan, cyan.SimulationState!.Position, cyan.Id, orange.Id, at, true),
+                new ShotFired(tick, SideId.Cyan, cyan.SimulationState!.Position, cyan.Id, orange.Id, at, ShotResult.Hit),
                 new EntityDamaged(tick, SideId.Orange, at, orange.Id, cyan.Id, 1, hp - 1),
                 new CombatStopped(tick, SideId.Orange, at, orange.Id, CombatStop.MagazineEmpty));
             LanTestHelper.CleanupLanAndUi(hostRoot);
@@ -55,7 +55,7 @@ public sealed class LanGuestCombatFeedbackTests
             LanTestHelper.ApplySerializedSnapshot(guestNav.Arena!.MatchController.LanSync!, snapshot);
 
             AssertThat(audio.GetPlayCount(AudioCue.Hit) - hitsBefore).IsEqual(1);
-            AssertThat(guestNav.Hud!.Notice.Message).IsEqual(CombatRobotLogic.FormatStop(CombatStop.MagazineEmpty));
+            AssertThat(guestNav.Hud!.Notice.Message).IsEqual(CombatUnitLogic.FormatStop(CombatStop.MagazineEmpty, weaponGood: null, rearmBuilding: null));
             AssertThat(guestNav.Hud.Notice.RepeatCount).IsEqual(0);
         }
         finally

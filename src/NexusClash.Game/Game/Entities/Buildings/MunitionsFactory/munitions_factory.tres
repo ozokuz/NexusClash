@@ -6,20 +6,18 @@
 
 [resource]
 script = ExtResource("1")
-Type = 6
+Id = "munitions_factory"
 DisplayName = "Munitions Factory"
 Description = "Manufactures Ammo from Metal."
 Buildable = true
-WoodCost = 40
-OreCost = 25
+Cost = Dictionary[String, int]({"wood": 40, "ore": 25})
 ConstructionSeconds = 12.0
 MaxHp = 240
 SightRange = 10.0
 FootprintCells = Vector2i(4, 4)
 IsResourceStation = false
-StationResourceType = 0
 IsAutomaticFactory = true
-IsRobotFactory = false
+RearmGood = "ammo"
 WeaponDamage = 0
 ShotInterval = 0.0
 WeaponRange = 0.0

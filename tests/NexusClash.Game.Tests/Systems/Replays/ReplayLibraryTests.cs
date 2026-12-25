@@ -55,7 +55,7 @@ public sealed class ReplayLibraryTests
         AssertThat(move.Phase).IsEqual(MatchOrderPhase.Bots);
         AssertThat(move.Order.Kind).IsEqual(MatchOrderKind.Move);
         AssertThat(move.Order.Side).IsEqual(SideId.Lime);
-        AssertThat(move.Order.Robots).ContainsExactly(new NexusClash.Simulation.Matches.EntityId(5), new NexusClash.Simulation.Matches.EntityId(9));
+        AssertThat(move.Order.Units).ContainsExactly(new NexusClash.Simulation.Matches.EntityId(5), new NexusClash.Simulation.Matches.EntityId(9));
         AssertThat(move.Order.Point.ToGodot()).IsEqual(new Vector3(1.25f, 0.5f, -3f));
         AssertThat(move.Order.Spacing).IsEqual(-1f);
         AssertThat(move.Order.StoppingDistance).IsEqual(1.5f);

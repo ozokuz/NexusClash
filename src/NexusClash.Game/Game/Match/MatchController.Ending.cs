@@ -20,7 +20,7 @@ public sealed partial class MatchController
 {
     private bool _interrupted;
 
-    /// <summary>Raised once for every Side as it is Defeated, after its Robots and buildings are destroyed.</summary>
+    /// <summary>Raised once for every Side as it is Defeated, after its Units and buildings are destroyed.</summary>
     public event Action<SideId>? SideDefeated;
 
     /// <summary>The match's outcome: the Defeated Sides and, once it is over, who won. The same for every viewer.</summary>

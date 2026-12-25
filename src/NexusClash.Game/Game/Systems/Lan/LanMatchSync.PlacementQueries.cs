@@ -8,8 +8,8 @@ namespace NexusClash.Systems.Lan;
 
 /// <summary>
 /// Placement queries (#54): a Guest's placement preview runs from its view, which cannot tell
-/// whether the Team's Idle Robots on a footprint have room to step off, as that needs the navmesh.
-/// So when its view finds Robots to move there, the Guest asks the Host, whose match answers with
+/// whether the Team's Idle Units on a footprint have room to step off, as that needs the navmesh.
+/// So when its view finds Units to move there, the Guest asks the Host, whose match answers with
 /// its own placement check; the Guest shows that answer for the spot once it is in, and asks again
 /// each time a newer snapshot arrives. The Host answers at most
 /// <see cref="MaxGuestPlacementQueriesPerTick"/> queries from one Guest a tick and ignores the rest.
@@ -89,9 +89,9 @@ public sealed partial class LanMatchSync
         }
 
         PlacementCheck check = simulation.CheckPlacement(side, query.Building, query.Placement);
-        PlacementAnswer answer = new(query, _match.CurrentTick, check.Rejection, check.RobotsToMove);
+        PlacementAnswer answer = new(query, _match.CurrentTick, check.Rejection, check.UnitsToMove);
         PlacementQueriesAnswered++;
-        using PacketWriter writer = new(32 + (answer.RobotsToMove.Count * 4));
+        using PacketWriter writer = new(32 + (answer.UnitsToMove.Count * 4));
         PlacementQueryCodec.Write(writer, answer);
         _session.SendMessageToGuest(senderClientId, LanMessages.PlacementAnswer, writer);
     }

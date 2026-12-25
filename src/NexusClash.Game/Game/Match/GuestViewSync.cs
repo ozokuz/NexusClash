@@ -3,7 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
@@ -19,7 +19,7 @@ namespace NexusClash.Match;
 /// The LAN Guest's views (ADR 0001): no simulation runs here. The Host sends the Guest's
 /// <see cref="MatchView"/> and the tick's filtered events after each tick (<see cref="MatchSnapshot"/>);
 /// <see cref="Show"/> reconciles the views against that view by entity id, making and freeing nodes,
-/// and each Robot slides from where it was drawn to where the view puts it over one tick, or jumps
+/// and each Unit slides from where it was drawn to where the view puts it over one tick, or jumps
 /// there when it moved too far or the match was restored (a new view epoch).
 /// </summary>
 internal sealed class GuestViewSync
@@ -27,7 +27,7 @@ internal sealed class GuestViewSync
     private readonly MatchController _match;
     private readonly MatchViewNodes _nodes;
     private readonly BuildingViewSync _buildings;
-    private readonly RobotViewSync _robots;
+    private readonly UnitViewSync _units;
     private readonly Dictionary<EntityId, GuestPose> _poses = new();
     private readonly HashSet<EntityId> _shown = new();
     private readonly List<EntityId> _gone = new();
@@ -39,7 +39,7 @@ internal sealed class GuestViewSync
     private readonly Dictionary<SideId, ViewFog> _spectatedFogs = new();
     private float _viewSpanSeconds = TickRate.TickSeconds;
 
-    /// <summary>Where a Robot stood in the snapshot before the newest, and where it stands in the newest.</summary>
+    /// <summary>Where a Unit stood in the snapshot before the newest, and where it stands in the newest.</summary>
     private readonly record struct GuestPose(Vector3 From, float FromYaw, Vector3 To, float ToYaw);
 
     public GuestViewSync(MatchController match, MatchViewNodes nodes)
@@ -47,7 +47,7 @@ internal sealed class GuestViewSync
         _match = match;
         _nodes = nodes;
         _buildings = new BuildingViewSync(match, nodes, static (building, _) => building.BecomeRemoteView());
-        _robots = new RobotViewSync(match, nodes);
+        _units = new UnitViewSync(match, nodes);
     }
 
     /// <summary>
@@ -76,7 +76,7 @@ internal sealed class GuestViewSync
 
             hq.BecomeRemoteView();
             hq.SetId(EntityId.None);
-            hq.ConfigureBuilding(side, BuildingType.HQ, hq.FootprintSize, _match.Config);
+            hq.ConfigureBuilding(side, _match.Config.FactionOf(side).Hq, hq.FootprintSize, _match.Config);
             if (_match.HoldsSeat && _match.AreAllies(side, _match.LocalSide))
             {
                 _nodes.Sides[side].RegisterBuilding(hq);
@@ -112,7 +112,7 @@ internal sealed class GuestViewSync
 
         CollectDestroyed(events);
         _buildings.Show(view, _destroyed);
-        ShowRobots(view, sameTick, jump || !inTree);
+        ShowUnits(view, sameTick, jump || !inTree);
         _nodes.ShowReservations(view);
         ShowDeposits(view);
     }
@@ -157,7 +157,7 @@ internal sealed class GuestViewSync
     }
 
     /// <summary>
-    /// A Spectator's view shows every Team's Robots and buildings: each Team's fog is worked out from
+    /// A Spectator's view shows every Team's Units and buildings: each Team's fog is worked out from
     /// it, as a Team's own Guest works out its fog, so the Spectator can watch any Team's view.
     /// </summary>
     private void FollowEveryTeam(MatchView view)
@@ -180,11 +180,11 @@ internal sealed class GuestViewSync
         }
     }
 
-    /// <summary>Draws the Guest's Robots by the time since the newest snapshot came.</summary>
+    /// <summary>Draws the Guest's Units by the time since the newest snapshot came.</summary>
     public void Interpolate() => Interpolate((Time.GetTicksMsec() - _viewArrivedMsec) / 1000f);
 
     /// <summary>
-    /// Draws the Guest's Robots between the last two snapshots: from where the one before put them
+    /// Draws the Guest's Units between the last two snapshots: from where the one before put them
     /// towards the newest, over the ticks between the two, <paramref name="secondsSinceArrival"/>
     /// after the newest came.
     /// </summary>
@@ -198,34 +198,35 @@ internal sealed class GuestViewSync
         float t = Mathf.Clamp(secondsSinceArrival / _viewSpanSeconds, 0f, 1f);
         foreach (KeyValuePair<EntityId, GuestPose> entry in _poses)
         {
-            if (_nodes.Entities.TryGetRobot(entry.Key, out Robot? robot))
+            if (_nodes.Entities.TryGetUnit(entry.Key, out Unit? unit))
             {
                 GuestPose pose = entry.Value;
-                MatchViewNodes.Place(robot, pose.From.Lerp(pose.To, t), Mathf.LerpAngle(pose.FromYaw, pose.ToYaw, t));
+                MatchViewNodes.Place(unit, pose.From.Lerp(pose.To, t), Mathf.LerpAngle(pose.FromYaw, pose.ToYaw, t));
             }
         }
     }
 
-    private void ShowRobots(MatchView view, bool sameTick, bool jump)
+    private void ShowUnits(MatchView view, bool sameTick, bool jump)
     {
         _shown.Clear();
-        foreach (RobotView shown in view.Robots)
+        foreach (UnitView shown in view.Units)
         {
             EntityId id = shown.Id;
             _shown.Add(id);
             Vector3 to = shown.Position.ToGodot();
-            if (!_nodes.Entities.TryGetRobot(id, out Robot? robot))
+            DropIfRetrained(shown);
+            if (!_nodes.Entities.TryGetUnit(id, out Unit? unit))
             {
-                ShowRobot(shown);
+                ShowUnit(shown);
                 _poses[id] = new GuestPose(to, shown.Yaw, to, shown.Yaw);
                 continue;
             }
 
-            robot.ShowView(shown);
+            unit.ShowView(shown);
             // The views resync (a restore): no slide from where it was.
             if (jump || !_poses.TryGetValue(id, out GuestPose last))
             {
-                MatchViewNodes.Place(robot, to, shown.Yaw);
+                MatchViewNodes.Place(unit, to, shown.Yaw);
                 _poses[id] = new GuestPose(to, shown.Yaw, to, shown.Yaw);
                 continue;
             }
@@ -235,33 +236,44 @@ internal sealed class GuestViewSync
                 : new GuestPose(last.To, last.ToYaw, to, shown.Yaw);
         }
 
-        CollectNotShown(_nodes.Entities.RobotIds);
+        CollectNotShown(_nodes.Entities.UnitIds);
         foreach (EntityId id in _gone)
         {
             _poses.Remove(id);
-            if (_nodes.Entities.RemoveRobot(id, out Robot? robot) && GodotObject.IsInstanceValid(robot))
+            if (_nodes.Entities.RemoveUnit(id, out Unit? unit) && GodotObject.IsInstanceValid(unit))
             {
-                _nodes.Unregister(robot);
+                _nodes.Unregister(unit);
 
-                // A Robot destroyed in sight dies on screen; one that only left sight just goes.
+                // A Unit destroyed in sight dies on screen; one that only left sight just goes.
                 if (_destroyed.Contains(id))
                 {
-                    robot.ShowDestroyed();
+                    unit.ShowDestroyed();
                 }
                 else
                 {
-                    robot.QueueFree();
+                    unit.QueueFree();
                 }
             }
         }
     }
 
-    /// <summary>Makes a view of the Host's Robot <paramref name="shown"/> on this Guest.</summary>
-    public Robot ShowRobot(RobotView shown) =>
-        _robots.Make(shown.Id, shown.Side, shown.Definition, shown.Position.ToGodot(), shown.Yaw, robot =>
+    /// <summary>Takes away the node of a Unit that has changed job since it was drawn; it is made anew as what it is now.</summary>
+    private void DropIfRetrained(UnitView shown)
+    {
+        if (_nodes.Entities.TryGetUnit(shown.Id, out Unit? drawn) && drawn.Type != shown.Definition)
         {
-            robot.ShowView(shown);
-            MatchViewNodes.Place(robot, shown.Position.ToGodot(), shown.Yaw);
+            _nodes.Entities.Remove(drawn);
+            _nodes.Unregister(drawn);
+            drawn.QueueFree();
+        }
+    }
+
+    /// <summary>Makes a view of the Host's Unit <paramref name="shown"/> on this Guest.</summary>
+    public Unit ShowUnit(UnitView shown) =>
+        _units.Make(shown.Id, shown.Side, shown.Definition, shown.Position.ToGodot(), shown.Yaw, unit =>
+        {
+            unit.ShowView(shown);
+            MatchViewNodes.Place(unit, shown.Position.ToGodot(), shown.Yaw);
         });
 
     /// <summary>Draws the Host's building <paramref name="shown"/> on this Guest, making its view the first time.</summary>
@@ -288,9 +300,9 @@ internal sealed class GuestViewSync
             return existing;
         }
 
-        GoodDefinition definition = _match.Config.GetGoodDefinition(shown.Good.ToGoodType()) ?? Deposit.GetGoodDefinition(shown.Good);
+        GoodDefinition definition = _match.Config.GetGoodDefinition(shown.Good) ?? Deposit.GetGoodDefinition(shown.Good);
         var deposit = Deposit.Instantiate(shown.Good, definition);
-        deposit.Name = $"Deposit_{shown.Good}_{id.Value}";
+        deposit.Name = $"Deposit_{shown.Good.Value.ToPascalCase()}_{id.Value}";
         deposit.Position = shown.Position.ToGodot();
         deposit.SetId(id);
         _nodes.EnsureDepositsContainer().AddChild(deposit);

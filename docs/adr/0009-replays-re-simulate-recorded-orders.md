@@ -1,5 +1,7 @@
 # Replays re-simulate recorded orders on a fixed simulation tick
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 A Replay stores only what went into a match: the Game version, the Match settings with the Format, Seats and Map seed, and every order each Side gave, Bots included, stamped with the simulation tick it was applied on. Playback regenerates the Map and runs the normal simulation, feeding in the recorded orders; Bots do not think during playback. This keeps Replays small. They need no format of their own for every piece of match state, and recorded Bot orders keep a Replay valid when Bot logic changes.
 
 That makes the simulation deterministic on one game version. All gameplay advances in a fixed simulation tick instead of per-frame `delta`, orders apply only on tick boundaries, gameplay randomness comes from a single match RNG seeded from the Map seed (cosmetic randomness uses its own RNG), and Robot avoidance resolves within the tick in a fixed order. Drawing interpolates between ticks.

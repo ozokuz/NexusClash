@@ -1,4 +1,5 @@
 using System;
+using NexusClash.Data;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 
@@ -16,6 +17,9 @@ public sealed class TooltipContent : IEquatable<TooltipContent>
     public string? Body;
     public GoodAmounts? Cost;
     public GoodAmounts? Available;
+
+    /// <summary>The Goods of the match the cost is from; null for the shipped ones.</summary>
+    public MatchGoods? Goods;
     public string? Warning;
 
     public bool IsEmpty =>
@@ -26,8 +30,7 @@ public sealed class TooltipContent : IEquatable<TooltipContent>
         && string.IsNullOrEmpty(Warning);
 
     public bool HasCost =>
-        Cost.HasValue
-        && (Cost.Value.Wood > 0 || Cost.Value.Ore > 0 || Cost.Value.Crystal > 0 || Cost.Value.Metal > 0 || Cost.Value.Ammo > 0);
+        Cost is { IsEmpty: false };
 
     public bool Equals(TooltipContent? other)
     {
@@ -41,6 +44,7 @@ public sealed class TooltipContent : IEquatable<TooltipContent>
             && Body == other.Body
             && Nullable.Equals(Cost, other.Cost)
             && Nullable.Equals(Available, other.Available)
+            && ReferenceEquals(Goods, other.Goods)
             && Warning == other.Warning;
     }
 

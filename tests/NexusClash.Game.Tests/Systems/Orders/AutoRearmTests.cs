@@ -1,12 +1,13 @@
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.CombatRobot;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -22,7 +23,7 @@ namespace NexusClash.Tests.Systems.Orders;
 
 /// <summary>
 /// Auto-rearm's input and views (#136): the toggle goes through the command service as a recorded
-/// order the Robot views follow across a keyframe restore, and a Robot rearming by itself shows its
+/// order the Unit views follow across a keyframe restore, and a Unit rearming by itself shows its
 /// Rearm and Attack-move path markers. The Auto-rearm rules are simulation tests (AutoRearmTests).
 /// </summary>
 [TestSuite]
@@ -32,7 +33,7 @@ public sealed class AutoRearmTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public async Task AnAutoRearmingRobotShowsARearmPathMarkerThenItsAttackMove()
+    public async Task AnAutoRearmingUnitShowsARearmPathMarkerThenItsAttackMove()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "AutoRearmPathMarkerScene" });
         var root = (Node3D)runner.Scene();
@@ -42,25 +43,25 @@ public sealed class AutoRearmTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            match.SetGoods(SideId.Cyan, new GoodAmounts(0, 0, ammo: 100));
-            Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingType.MunitionsFactory, basePos + new Vector3(-12f, 0f, 12f));
+            match.SetGoods(SideId.Cyan, ShippedGoods.Of(0, 0, ammo: 100));
+            Building factory = CreateOperationalBuilding(arena, match, "CyanMunitions", SideId.Cyan, BuildingIds.MunitionsFactory, basePos + new Vector3(-12f, 0f, 12f));
 
-            Robot attacker = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
+            Unit attacker = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, basePos);
             MatchStaging.SetAmmo(attacker, 1);
-            AssertThat(RobotCommandService.IssueSetAutoRearmOrder(new[] { attacker }, true, match).AllAccepted).IsTrue();
+            AssertThat(UnitCommandService.IssueSetAutoRearmOrder(new[] { attacker }, true, match).AllAccepted).IsTrue();
 
-            Building station = CreateOperationalBuilding(arena, match, "OrangeStation", SideId.Orange, BuildingType.WoodStation, basePos + new Vector3(8f, 0f, 3f));
+            Building station = CreateOperationalBuilding(arena, match, "OrangeStation", SideId.Orange, BuildingIds.WoodStation, basePos + new Vector3(8f, 0f, 3f));
             arena.FogOfWar.RefreshVisibility();
 
             Vector3 point = basePos + new Vector3(16f, 0f, 0f);
-            AssertThat(RobotCommandService.IssueAttackMoveOrder(new[] { attacker }, point).AllAccepted).IsTrue();
+            AssertThat(UnitCommandService.IssueAttackMoveOrder(new[] { attacker }, point).AllAccepted).IsTrue();
 
-            for (int tick = 0; tick < MaxTicks && attacker.Combat!.State != CombatRobotState.Rearming; tick++)
+            for (int tick = 0; tick < MaxTicks && attacker.Combat!.State != CombatUnitState.Rearming; tick++)
             {
                 match.RunTicks(1);
             }
 
-            AssertThat(attacker.Combat!.State).IsEqual(CombatRobotState.Rearming);
+            AssertThat(attacker.Combat!.State).IsEqual(CombatUnitState.Rearming);
             var route = PathMarkerRoute.For(attacker);
             AssertThat(route.Markers.Count).IsGreaterEqual(2);
             AssertThat(route.Markers[0].Kind).IsEqual(PathMarkerKind.Rearm);
@@ -86,14 +87,14 @@ public sealed class AutoRearmTests
         {
             MatchController match = StageMatch(arena);
             Vector3 basePos = OpenGround.Near(match, new Vector3(-20f, 0f, -20f), 14f);
-            Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, basePos);
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, basePos + new Vector3(2f, 0f, 0f));
+            Unit combat = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, basePos);
+            Unit worker = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, basePos + new Vector3(2f, 0f, 0f));
             List<MatchOrder> recorded = new();
             match.OrderRecorded += order => recorded.Add(order.Order);
 
             SimulationKeyframe offFrame = match.CaptureKeyframe();
 
-            RobotCommandService.IssueSetAutoRearmOrder(new[] { combat, worker }, true, match);
+            UnitCommandService.IssueSetAutoRearmOrder(new[] { combat, worker }, true, match);
             OrderOutcome outcome = TestTicks.ApplyOrders(match);
             AssertThat(outcome.Accepted).IsEqual(1);
             AssertThat(outcome.Refused).IsEqual(1);
@@ -103,7 +104,7 @@ public sealed class AutoRearmTests
             MatchOrder toggle = recorded[0];
             AssertThat(toggle.Kind).IsEqual(MatchOrderKind.SetAutoRearm);
             AssertThat(toggle.Value).IsEqual(1);
-            AssertThat(toggle.Robots).ContainsExactly(combat.Id, worker.Id);
+            AssertThat(toggle.Units).ContainsExactly(combat.Id, worker.Id);
 
             SimulationKeyframe onFrame = match.CaptureKeyframe();
             match.RestoreKeyframe(offFrame);
@@ -135,7 +136,7 @@ public sealed class AutoRearmTests
     }
 
     private static Building CreateOperationalBuilding(
-        ArenaBuildResult arena, MatchController match, string name, SideId side, BuildingType type, Vector3 position)
+        ArenaBuildResult arena, MatchController match, string name, SideId side, DefinitionId type, Vector3 position)
     {
         Building building = ArenaBuilder.CreateBuildingNode(name, position, side, type, arena.Config, arena.BuildingsRoot, startUnderConstruction: false);
         match.RegisterBuilding(building);

@@ -29,28 +29,31 @@ public sealed record BuildingView(
 
 /// <summary>
 /// What only the building's Team (or a spectator) knows: its builders, how long construction
-/// takes at their pace (0 when done or nobody builds), and its factory and Turret state.
+/// takes at their pace (0 when done or nobody builds), its factory, Turret and arrivals, and who is
+/// inside (<see cref="Interior"/>; null when no Unit can go in).
 /// </summary>
 public sealed record BuildingDetail(
     int Builders,
     float ConstructionSecondsLeft,
-    FactoryView? RobotFactory,
+    FactoryView? ProductionBuilding,
     FactoryView? AutomaticFactory,
     TurretView? Turret,
-    float UnderAttackSeconds);
+    float UnderAttackSeconds,
+    ArrivalView? Arrivals = null,
+    InteriorView? Interior = null);
 
 /// <summary>
-/// A Turret's state: whether its Side ran out of Ammo, the Ammo it can draw on (null to an ally:
-/// a Side's Goods are its own), and the Definition and id of the Robot it fires at (null and
-/// <see cref="EntityId.None"/> when none, or when the viewer does not see that Robot).
+/// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:
+/// a Side's Goods are its own), and the Definition and id of the Unit it fires at (null and
+/// <see cref="EntityId.None"/> when none, or when the viewer does not see that Unit).
 /// </summary>
 public sealed record TurretView(bool OutOfAmmo, int? StockpileAmmo, DefinitionId? Target, EntityId TargetId);
 
 /// <summary>
-/// A factory's production: a Robot Factory's queue (<see cref="Waiting"/>, the build in progress)
+/// A factory's production: a Production building's queue (<see cref="Waiting"/>, the build in progress)
 /// or an automatic factory's cycle.
 /// </summary>
-/// <param name="Active">The Robot being built; null when none (or for an automatic factory).</param>
+/// <param name="Active">The Unit being built; null when none (or for an automatic factory).</param>
 /// <param name="IsProducing">True while a build or cycle runs.</param>
 public sealed record FactoryView(
     ValueList<DefinitionId> Waiting,

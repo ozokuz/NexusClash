@@ -3,7 +3,7 @@ using System.Linq;
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Net;
@@ -29,8 +29,8 @@ public sealed partial class MatchController
     /// </summary>
     internal TeamFog? GuestTeamFogOf(SideId side) => IsLanGuestView ? _guestViews?.TeamFogOf(side) : null;
 
-    /// <summary>Binds <paramref name="robot"/> to a Robot the match adds for it where the node stands.</summary>
-    internal void BindRobot(Robot robot) => _hostViews?.Bind(robot);
+    /// <summary>Binds <paramref name="unit"/> to a Unit the match adds for it where the node stands.</summary>
+    internal void BindUnit(Unit unit) => _hostViews?.Bind(unit);
 
     /// <summary>Lists <paramref name="deposit"/> in the match, adding it to the simulation (as tests stage Deposits) when no match holds it yet.</summary>
     public void RegisterDeposit(Deposit? deposit)
@@ -70,10 +70,10 @@ public sealed partial class MatchController
         ViewUpdated?.Invoke(view);
     }
 
-    /// <summary>Draws the Guest's Robots between the last two snapshots, by the time since the newest came.</summary>
+    /// <summary>Draws the Guest's Units between the last two snapshots, by the time since the newest came.</summary>
     internal void InterpolateGuestViews() => _guestViews?.Interpolate();
 
-    /// <summary>Draws the Guest's Robots <paramref name="secondsSinceArrival"/> after the newest snapshot came.</summary>
+    /// <summary>Draws the Guest's Units <paramref name="secondsSinceArrival"/> after the newest snapshot came.</summary>
     internal void InterpolateGuestViews(float secondsSinceArrival) => _guestViews?.Interpolate(secondsSinceArrival);
 
     /// <summary>Redraws every view after <see cref="MatchStaging"/> changed the match between ticks.</summary>
@@ -91,8 +91,8 @@ public sealed partial class MatchController
         PublishView();
     }
 
-    /// <summary>Raises each Side's Robot cap change once a Robot build started or ended.</summary>
-    private void NotifyRobotCapChanges()
+    /// <summary>Raises each Side's Unit cap change once a Unit build started or ended.</summary>
+    private void NotifyUnitCapChanges()
     {
         foreach (SideState side in _nodes.Sides.Values)
         {

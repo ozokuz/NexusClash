@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Victory;
@@ -125,7 +126,7 @@ public sealed class LanGuestCameraAndMinimapTests
             // The Guest's fog comes only from the views the Host sends: nothing is explored before the first.
             fog!.RefreshVisibility();
             AssertThat(fog.GetPlayerVisibilityAt(match.OrangeHq!.GlobalPosition)).IsEqual(VisibilityState.Unexplored);
-            BuildingView ownHq = TestViews.Building(1, SideId.Orange, BuildingType.HQ, match.OrangeHq.GlobalPosition, 1000, 1000);
+            BuildingView ownHq = TestViews.Building(1, SideId.Orange, BuildingIds.Hq, match.OrangeHq.GlobalPosition, 1000, 1000);
             match.ShowGuestSnapshot(new MatchSnapshot(
                 new MatchView(1, 0, Viewer.Of(SideId.Orange), [], [], [ownHq], [], null, MatchOutcome.Ongoing), []));
             minimap.RefreshNow(match);

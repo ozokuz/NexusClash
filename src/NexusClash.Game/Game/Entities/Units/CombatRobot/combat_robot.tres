@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/combat_robot.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/CombatRobot/combat_robot.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "combat_robot"
+DisplayName = "Combat robot"
+Description = "Shoots enemy Units and buildings. Uses Ammo from its Magazine."
+BuildCost = Dictionary[String, int]({"crystal": 4, "metal": 8})
+BuildSeconds = 24.0
+MaxHp = 120
+Speed = 3.0
+SightRange = 12.0
+CarryCapacity = 0
+FillSeconds = 0.0
+UnloadSeconds = 0.0
+WeaponDamage = 10
+AttackInterval = 1.0
+AttackRange = 7.0
+PicksTargets = true
+MagazineCapacity = 24
+WeaponGood = "ammo"
+InteractionReach = 1.25
+Radius = 0.25
+Height = 1.5
+Icon = ExtResource("2")
+Scene = ExtResource("3")

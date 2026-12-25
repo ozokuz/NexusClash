@@ -1,0 +1,60 @@
+using System;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Factions;
+
+/// <summary>
+/// Editor-authored plan a Bot follows with one Faction: its opening build order and what names the
+/// Faction's own buildings and Goods. Buildings and Goods are named by definition id.
+/// </summary>
+[GlobalClass]
+public sealed partial class BotPlanDefinition : Resource
+{
+    /// <summary>The ids of the buildings of the opening build order, first to last.</summary>
+    [Export] public string[] Opening { get; set; } = [];
+
+    /// <summary>The further factories the Bot adds after its opening, the first due one first.</summary>
+    [Export] public BotExpansionDefinition[] Expansions { get; set; } = [];
+
+    /// <summary>
+    /// How many times a fighting Unit's build cost the Stockpile should hold: with less of a Good the
+    /// Bot adds a factory that makes it, with all of it another Production building.
+    /// </summary>
+    [Export] public int StockedFighterCosts { get; set; }
+
+    /// <summary>The Bot adds a building with Housing once its Side has no more free places than this; unused without Housing.</summary>
+    [Export] public int SpareHousing { get; set; }
+
+    /// <summary>
+    /// The Bot lets a factory's crew go once the Stockpile holds this many times what its fighters need
+    /// of the Good; 0 keeps them inside. Unused without buildings that need a crew.
+    /// </summary>
+    [Export] public int CrewReleaseStock { get; set; }
+
+    /// <summary>The ids of the Raw resources whose Stations get their first Worker before the others', in this order.</summary>
+    [Export] public string[] StaffFirst { get; set; } = [];
+
+    /// <summary>The Raw resources whose Workers the Bot would rather not take to build while they are scarce.</summary>
+    [Export] public BotScarceGoodDefinition[] ScarceGoods { get; set; } = [];
+
+    /// <summary>The metres of walking it is worth to take a builder from another Station instead of one that would be left short of Workers.</summary>
+    [Export] public float UnderstaffedDonorPenalty { get; set; }
+
+    /// <summary>The metres of walking it is worth to take another Worker to build instead of one carrying cargo.</summary>
+    [Export] public float CargoDonorPenalty { get; set; }
+
+    public BotPlanRecord ToRecord() => new()
+    {
+        Opening = AuthoredIds.ToIds(Opening),
+        Expansions = [.. Array.ConvertAll(Expansions, expansion => expansion.ToRecord())],
+        StockedFighterCosts = StockedFighterCosts,
+        SpareHousing = SpareHousing,
+        CrewReleaseStock = CrewReleaseStock,
+        StaffFirst = AuthoredIds.ToIds(StaffFirst),
+        ScarceGoods = [.. Array.ConvertAll(ScarceGoods, scarce => scarce.ToRecord())],
+        UnderstaffedDonorPenalty = UnderstaffedDonorPenalty,
+        CargoDonorPenalty = CargoDonorPenalty,
+    };
+}

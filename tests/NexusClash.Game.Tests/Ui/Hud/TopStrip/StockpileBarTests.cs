@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using System.IO;
 using System;
 using GdUnit4;
@@ -7,6 +8,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -20,7 +22,7 @@ namespace NexusClash.Tests.Ui.Hud.TopStrip;
 
 /// <summary>
 /// GdUnit4 port of Unity's StockpileBarVerifier: drawn good icons, reusable cost row,
-/// opening Stockpile, Stockpile bar + Robot cap (amber at cap + tooltip), top-left
+/// opening Stockpile, Stockpile bar + Unit cap (amber at cap + tooltip), top-left
 /// pause button, recipe cost row, and no abbreviated goods formats in scripts.
 /// </summary>
 [TestSuite]
@@ -51,7 +53,7 @@ public sealed class StockpileBarTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void AllElevenIconsLoadAsPngAndGoodIconLeavesThemUntinted()
+    public void EveryIconLoadsAsPngAndGoodIconLeavesThemUntinted()
     {
         foreach (UiIcon icon in Enum.GetValues<UiIcon>())
         {
@@ -65,7 +67,7 @@ public sealed class StockpileBarTests
         CanvasLayer canvas = UiKit.Canvas(tree.Root, "IconTestCanvas", 0);
         try
         {
-            foreach (GoodType good in GoodCatalog.All)
+            foreach (DefinitionId good in GoodCatalog.All)
             {
                 TextureRect rect = UiKit.GoodIcon(canvas, good, 18f);
                 AssertThat(rect.Texture).IsEqual(UiIcons.Good(good));
@@ -89,35 +91,35 @@ public sealed class StockpileBarTests
         {
             UiCostRow row = UiKit.CostRow(canvas, "Row");
 
-            row.SetCost(new GoodAmounts(20, 10));
-            AssertThat(row.IsShown(GoodType.Wood)).IsTrue();
-            AssertThat(row.IsShown(GoodType.Ore)).IsTrue();
-            AssertThat(row.IsShown(GoodType.Crystal)).IsFalse();
-            AssertThat(row.IsShown(GoodType.Metal)).IsFalse();
-            AssertThat(row.IsShown(GoodType.Ammo)).IsFalse();
-            AssertThat(row.AmountText(GoodType.Wood)).IsEqual("20");
-            AssertThat(row.AmountText(GoodType.Ore)).IsEqual("10");
-            AssertThat(row.IsShort(GoodType.Wood)).IsFalse();
+            row.SetCost(ShippedGoods.Of(20, 10));
+            AssertThat(row.IsShown(ShippedGoods.Wood)).IsTrue();
+            AssertThat(row.IsShown(ShippedGoods.Ore)).IsTrue();
+            AssertThat(row.IsShown(ShippedGoods.Crystal)).IsFalse();
+            AssertThat(row.IsShown(ShippedGoods.Metal)).IsFalse();
+            AssertThat(row.IsShown(ShippedGoods.Ammo)).IsFalse();
+            AssertThat(row.AmountText(ShippedGoods.Wood)).IsEqual("20");
+            AssertThat(row.AmountText(ShippedGoods.Ore)).IsEqual("10");
+            AssertThat(row.IsShort(ShippedGoods.Wood)).IsFalse();
 
-            row.SetCost(new GoodAmounts(20, 10), new GoodAmounts(5, 40));
-            AssertThat(row.IsShort(GoodType.Wood)).IsTrue();
-            AssertThat(row.IsShort(GoodType.Ore)).IsFalse();
-            AssertThat(row.AmountColor(GoodType.Wood)).IsEqual(UiTheme.Red);
-            AssertThat(row.AmountColor(GoodType.Ore)).IsNotEqual(UiTheme.Red);
+            row.SetCost(ShippedGoods.Of(20, 10), ShippedGoods.Of(5, 40));
+            AssertThat(row.IsShort(ShippedGoods.Wood)).IsTrue();
+            AssertThat(row.IsShort(ShippedGoods.Ore)).IsFalse();
+            AssertThat(row.AmountColor(ShippedGoods.Wood)).IsEqual(UiTheme.Red);
+            AssertThat(row.AmountColor(ShippedGoods.Ore)).IsNotEqual(UiTheme.Red);
             AssertThat(row.HasOutput).IsFalse();
 
-            row.SetRecipe(new GoodAmounts(1, 2), GoodType.Metal, 1);
+            row.SetRecipe(ShippedGoods.Of(1, 2), ShippedGoods.Metal, 1);
             AssertThat(row.HasOutput).IsTrue();
-            AssertThat(row.OutputGood).IsEqual(GoodType.Metal);
+            AssertThat(row.OutputGood).IsEqual(ShippedGoods.Metal);
             AssertThat(row.OutputAmountText).IsEqual("1");
-            AssertThat(row.IsShown(GoodType.Wood)).IsTrue();
-            AssertThat(row.IsShown(GoodType.Ore)).IsTrue();
-            AssertThat(row.IsShown(GoodType.Metal)).IsFalse();
+            AssertThat(row.IsShown(ShippedGoods.Wood)).IsTrue();
+            AssertThat(row.IsShown(ShippedGoods.Ore)).IsTrue();
+            AssertThat(row.IsShown(ShippedGoods.Metal)).IsFalse();
 
             row.ShowZeros = true;
-            row.SetCost(new GoodAmounts(0, 3));
-            AssertThat(row.IsShown(GoodType.Ammo)).IsTrue();
-            AssertThat(row.AmountText(GoodType.Ammo)).IsEqual("0");
+            row.SetCost(ShippedGoods.Of(0, 3));
+            AssertThat(row.IsShown(ShippedGoods.Ammo)).IsTrue();
+            AssertThat(row.AmountText(ShippedGoods.Ammo)).IsEqual("0");
             AssertThat(row.HasOutput).IsFalse();
         }
         finally
@@ -129,7 +131,7 @@ public sealed class StockpileBarTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void StockpileBarRobotCapPauseButtonAndRecipeRowWork()
+    public void StockpileBarUnitCapPauseButtonAndRecipeRowWork()
     {
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
         try
@@ -141,50 +143,50 @@ public sealed class StockpileBarTests
             SideState side = match.GetSide(SideId.Cyan);
 
             // Opening Stockpile: 40 Wood, 20 Ore, 8 Crystal, 0 Metal, 24 Ammo
-            GoodAmounts opening = new(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24);
+            GoodAmounts opening = ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24);
             StockpileBarView bar = hud!.StockpileBar;
             AssertThat(bar).IsNotNull();
-            foreach (GoodType good in GoodCatalog.All)
+            foreach (DefinitionId good in GoodCatalog.All)
             {
-                AssertThat(bar.AmountText(good)).IsEqual(opening.Get(good).ToString());
+                AssertThat(bar.AmountText(good)).IsEqual(opening[good].ToString());
                 AssertThat(bar.IconOf(good)!.Texture).IsEqual(UiIcons.Good(good));
                 TooltipContent tip = bar.GoodTooltip(good);
                 AssertThat(tip.Title).IsEqual(GoodCatalog.GetDisplayName(good));
-                AssertThat(tip.Body).IsEqual(GoodCatalog.GetUse(good));
+                AssertThat(tip.Body).IsEqual(MatchGoods.Shipped.GetUse(good));
             }
 
             // Live update
             int metalBefore = match.GoodsOf(side.Side).Metal;
-            match.AddGoods(side.Side, GoodType.Metal, 25);
+            match.AddGoods(side.Side, ShippedGoods.Metal, 25);
             bar.Refresh();
-            AssertThat(bar.AmountText(GoodType.Metal)).IsEqual((metalBefore + 25).ToString());
+            AssertThat(bar.AmountText(ShippedGoods.Metal)).IsEqual((metalBefore + 25).ToString());
 
-            // Robot cap turns amber at cap with alive/being-built tooltip
-            int cap = match.Config!.MaxRobotsPerSide;
-            AssertThat(bar.RobotCapText).IsEqual($"{side.UsedRobotCap}/{cap}");
-            AssertThat(bar.IsAtRobotCap).IsFalse();
+            // Unit cap turns amber at cap with alive/being-built tooltip
+            int cap = match.Config!.DefaultFaction.UnitCap;
+            AssertThat(bar.UnitCapText).IsEqual($"{side.UsedUnitCap}/{cap}");
+            AssertThat(bar.IsAtUnitCap).IsFalse();
 
-            match.AddGoods(side.Side, GoodType.Metal, 100);
-            match.AddGoods(side.Side, GoodType.Crystal, 100);
-            match.AddGoods(side.Side, GoodType.Wood, 500);
-            match.AddGoods(side.Side, GoodType.Ore, 500);
-            Building robotFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            match.AddGoods(side.Side, ShippedGoods.Metal, 100);
+            match.AddGoods(side.Side, ShippedGoods.Crystal, 100);
+            match.AddGoods(side.Side, ShippedGoods.Wood, 500);
+            match.AddGoods(side.Side, ShippedGoods.Ore, 500);
+            Building robotFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(robotFactory);
-            AssertThat(robotFactory.RobotFactory!.EnqueueRobot(RobotType.Worker, match)).IsTrue();
+            AssertThat(robotFactory.ProductionBuilding!.EnqueueUnit(UnitIds.Worker, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(side.ReservedRobotSlots).IsEqual(1);
+            AssertThat(side.ReservedUnitSlots).IsEqual(1);
             Vector3 pos = match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 8f);
-            while (side.UsedRobotCap < cap)
+            while (side.UsedUnitCap < cap)
             {
-                match.SpawnRobot(SideId.Cyan, RobotType.Worker, pos);
+                match.SpawnUnit(SideId.Cyan, UnitIds.Worker, pos);
             }
 
-            AssertThat(bar.RobotCapText).IsEqual($"{cap}/{cap}");
-            AssertThat(bar.IsAtRobotCap).IsTrue();
-            AssertThat(bar.RobotCapColor).IsEqual(UiTheme.Amber);
-            TooltipContent capTip = bar.RobotCapTooltip();
-            AssertThat(capTip.Body).Contains($"{side.LiveRobotCount} alive, {side.ReservedRobotSlots} being built");
-            AssertThat(capTip.Warning).IsEqual("Robot cap reached");
+            AssertThat(bar.UnitCapText).IsEqual($"{cap}/{cap}");
+            AssertThat(bar.IsAtUnitCap).IsTrue();
+            AssertThat(bar.UnitCapColor).IsEqual(UiTheme.Amber);
+            TooltipContent capTip = bar.UnitCapTooltip();
+            AssertThat(capTip.Body).Contains($"{side.LiveUnitCount} alive, {side.ReservedUnitSlots} being built");
+            AssertThat(capTip.Warning).IsEqual("Unit cap reached");
 
             // Top-left pause button opens pause menu
             UiButton pause = hud.PauseButton;
@@ -196,9 +198,9 @@ public sealed class StockpileBarTests
             flow.ResumeMatch();
 
             // Metal Factory recipe renders as cost row
-            match.AddGoods(side.Side, GoodType.Wood, 500);
-            match.AddGoods(side.Side, GoodType.Ore, 500);
-            Building metalFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingType.MetalFactory);
+            match.AddGoods(side.Side, ShippedGoods.Wood, 500);
+            match.AddGoods(side.Side, ShippedGoods.Ore, 500);
+            Building metalFactory = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.MetalFactory);
             MatchStaging.FinishConstruction(metalFactory);
             input.Selection.SelectSingleBuilding(metalFactory);
             hud.SelectionView.Refresh(input.Selection, side, match);
@@ -207,9 +209,9 @@ public sealed class StockpileBarTests
             AssertThat(recipe!.IsVisibleInTree()).IsTrue();
             AssertThat(metalFactory.AutomaticFactory!.TryGetRecipe(out FactoryRecipeTuning tuning)).IsTrue();
             AssertThat(recipe.HasOutput).IsTrue();
-            AssertThat(recipe.OutputGood).IsEqual(GoodType.Metal);
+            AssertThat(recipe.OutputGood).IsEqual(ShippedGoods.Metal);
             AssertThat(recipe.OutputAmountText).IsEqual(tuning.OutputAmount.ToString());
-            AssertThat(recipe.AmountText(GoodType.Ore)).IsEqual(tuning.InputCost.Ore.ToString());
+            AssertThat(recipe.AmountText(ShippedGoods.Ore)).IsEqual(tuning.InputCost.Ore.ToString());
         }
         finally
         {

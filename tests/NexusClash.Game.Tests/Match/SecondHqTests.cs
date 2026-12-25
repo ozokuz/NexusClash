@@ -1,11 +1,12 @@
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Systems.Construction;
@@ -33,7 +34,7 @@ public sealed class SecondHqTests
         MatchController match = arena.MatchController;
         Vector3 spot = OpenGround.Near(match, near, 14f);
         Building hq = ArenaBuilder.CreateBuildingNode(
-            $"{side}SecondHq", spot, side, BuildingType.HQ, arena.Config, arena.BuildingsRoot,
+            $"{side}SecondHq", spot, side, BuildingIds.Hq, arena.Config, arena.BuildingsRoot,
             startUnderConstruction: !finished);
         match.RegisterBuilding(hq);
         return hq;
@@ -54,14 +55,14 @@ public sealed class SecondHqTests
         try
         {
             MatchController match = arena.MatchController;
-            match.AddGoods(SideId.Cyan, GoodType.Wood, 1000);
-            match.AddGoods(SideId.Cyan, GoodType.Ore, 1000);
-            arena.PlacementController.BeginPlacement(BuildingType.HQ);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Wood, 1000);
+            match.AddGoods(SideId.Cyan, ShippedGoods.Ore, 1000);
+            arena.PlacementController.BeginPlacement(BuildingIds.Hq);
             AssertThat(arena.PlacementController.IsPlacing).IsTrue();
             arena.PlacementController.CancelPlacement();
 
             AddHq(arena, SideId.Cyan, match.PlayerHq!.GlobalPosition + new Vector3(14f, 0f, 0f), finished: false);
-            arena.PlacementController.BeginPlacement(BuildingType.HQ);
+            arena.PlacementController.BeginPlacement(BuildingIds.Hq);
 
             AssertThat(arena.PlacementController.IsPlacing).IsFalse();
         }
@@ -80,14 +81,14 @@ public sealed class SecondHqTests
         {
             MatchController match = arena.MatchController;
             await runner.SimulateFrames(1);
-            AssertThat(ControlBindings.PickBuildingLabel(BuildingType.WoodStation)).IsEqual("B 1");
-            AssertThat(ControlBindings.PickBuildingLabel(BuildingType.HQ)).IsEqual("B 8");
+            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.WoodStation, BuildingCatalog.Default.Buildable)).IsEqual("B 1");
+            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.Hq, BuildingCatalog.Default.Buildable)).IsEqual("B 8");
 
             arena.PlayerInput.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
             arena.PlayerInput.HandleHotkey(Key.Key8, shiftHeld: false, match);
 
             AssertThat(arena.PlacementController.IsPlacing).IsTrue();
-            AssertThat(arena.PlacementController.ActiveBuildingType).IsEqual(BuildingType.HQ);
+            AssertThat(arena.PlacementController.ActiveBuildingType).IsEqual(BuildingIds.Hq);
         }
         finally
         {
@@ -116,7 +117,7 @@ public sealed class SecondHqTests
             // A Guest-side proxy for another Side's built HQ is a new building, not that Side's scene HQ.
             Building orangeSceneHq = match.OrangeHq!;
             match.GuestViews.ShowBuilding(TestViews.Building(
-                950, SideId.Orange, BuildingType.HQ, orangeSceneHq.GlobalPosition + new Vector3(12f, 0f, 0f), 100, 800, underConstruction: true, progress: 0.1f));
+                950, SideId.Orange, BuildingIds.Hq, orangeSceneHq.GlobalPosition + new Vector3(12f, 0f, 0f), 100, 800, underConstruction: true, progress: 0.1f));
             AssertThat(match.TryGetBuilding(new EntityId(950), out Building? proxy)).IsTrue();
             AssertThat(proxy).IsNotSame(orangeSceneHq);
             AssertThat(orangeSceneHq.Id.Value).IsEqual(match.Simulation!.StartingHqOf(SideId.Orange).Value);

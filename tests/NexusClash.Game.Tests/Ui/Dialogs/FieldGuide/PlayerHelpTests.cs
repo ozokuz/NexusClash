@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System;
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.Tests.Shared;
@@ -12,7 +13,7 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Ui.Dialogs.FieldGuide;
 
 /// <summary>
-/// GdUnit4 port of Unity's PlayerHelpVerifier: Field Guide 7 pages with illustrations
+/// GdUnit4 port of Unity's PlayerHelpVerifier: Field Guide 10 pages with illustrations
 /// and glossary-consistent Worker instructions, plus Controls overlay bindings.
 /// </summary>
 [TestSuite]
@@ -20,7 +21,7 @@ public sealed class PlayerHelpTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void FieldGuideHasAllSevenIllustratedPagesAndControlsListsWorkerOrders()
+    public void FieldGuideHasAllTenIllustratedPagesAndControlsListsWorkerOrders()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D host);
         try
@@ -33,7 +34,7 @@ public sealed class PlayerHelpTests
 
             FieldGuideDialog guide = FieldGuideDialog.Find(host)!;
             AssertThat(guide).IsNotNull();
-            AssertThat(guide.PageCount).IsEqual(7);
+            AssertThat(guide.PageCount).IsEqual(10);
 
             HashSet<string> seenPages = new();
             string allCopy = string.Empty;
@@ -54,12 +55,13 @@ public sealed class PlayerHelpTests
                 guide.NextButton.InvokeClick();
             }
 
-            AssertThat(seenPages.Count).IsEqual(7);
+            AssertThat(seenPages.Count).IsEqual(10);
 
             foreach (string instruction in new[]
             {
                 "Objective:", "destroy the enemy HQ", "losing your own HQ",
-                "four Workers", "40 Wood", "20 Ore", "8 Crystal", "0 Metal", "24 Ammo",
+                "four Workers and 24 Ammo", "five Workers and 24 Mana", "40 Wood", "20 Ore", "8 Crystal", "0 Metal", "without a crew",
+                "Munitions Factory", "Mana Well", "House", "Retrain", "Guards", "Mages", "Smelter", "Arcane Towers",
                 "Wood Station (B 1), then an Ore Station (B 2)", "Command group", "Left-click a valid preview",
                 "right-click a friendly Construction site", "Waiting for Worker",
                 "Assign to Station", "right-click a finished friendly Resource Station",
@@ -67,7 +69,7 @@ public sealed class PlayerHelpTests
                 "melee", "right-click a visible enemy", "only attack when ordered",
                 "Ctrl-right-click the ground or the Minimap to Attack-move", "Workers just move",
                 "Nothing can be queued after Assign to Station", "unless Auto-rearm is on",
-                "idle Robots", "Shift+I", "8 m", "5 HP per second", "2.5%", "five seconds"
+                "idle Units", "Shift+I", "8 m", "5 HP per second", "2.5%", "five seconds"
             })
             {
                 AssertThat(allCopy.Contains(instruction, StringComparison.OrdinalIgnoreCase)).IsTrue();
@@ -95,7 +97,7 @@ public sealed class PlayerHelpTests
                 "Queue an order after the current one",
                 "Queue an Attack-move after the current order",
                 "Save selection as group",
-                "Select all Idle Robots",
+                "Select all Idle Units",
                 "Place building",
                 "Queue Worker"
             })
@@ -105,6 +107,33 @@ public sealed class PlayerHelpTests
 
             overlay.CloseButton.InvokeClick();
             AssertThat(overlay.IsOpen).IsFalse();
+        }
+        finally
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public async Task EveryFieldGuidePageFitsTheSmallestScreen()
+    {
+        TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D host);
+        try
+        {
+            scene.TitleController.FieldGuideButton.InvokeClick();
+            FieldGuideDialog guide = FieldGuideDialog.Find(host)!;
+            var tree = (SceneTree)Engine.GetMainLoop();
+            for (int page = 0; page < guide.PageCount; page++)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                }
+
+                AssertThat(guide.Card.Size.Y).OverrideFailureMessage($"\"{guide.PageTitleLabel.Text}\" is {guide.Card.Size.Y} high.").IsBetween(1f, 720f);
+                guide.NextButton.InvokeClick();
+            }
         }
         finally
         {

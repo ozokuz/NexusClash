@@ -25,55 +25,50 @@ public sealed class MatchSettingsTests
         return config;
     }
 
+    /// <summary>What a Side of the default Faction opens with in a match of <paramref name="config"/>.</summary>
+    private static GoodAmounts OpeningGoods(MatchConfig config) => config.DefaultFaction.OpeningGoodsAt(config.StartingResourcesMultiplier);
+
     [TestCase]
-    public void StartingResourcesScaleEveryGoodRoundingDownAndKeepFourWorkers()
+    public void StartingResourcesScaleEveryGoodRoundingDown()
     {
         MatchConfig meager = Apply(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Meager });
-        AssertThat(meager.StartingStockpile).IsEqual(new GoodAmounts(wood: 20, ore: 10, crystal: 4, metal: 0, ammo: 12));
-        AssertThat(meager.StartingWorkers).IsEqual(4);
+        AssertThat(OpeningGoods(meager)).IsEqual(ShippedGoods.Of(wood: 20, ore: 10, crystal: 4, metal: 0, ammo: 12));
 
         MatchConfig standard = Apply(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Standard });
-        AssertThat(standard.StartingStockpile).IsEqual(new GoodAmounts(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
-        AssertThat(standard.StartingWorkers).IsEqual(4);
+        AssertThat(OpeningGoods(standard)).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, metal: 0, ammo: 24));
 
         MatchConfig plentiful = Apply(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Plentiful });
-        AssertThat(plentiful.StartingStockpile).IsEqual(new GoodAmounts(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48));
-        AssertThat(plentiful.StartingWorkers).IsEqual(4);
+        AssertThat(OpeningGoods(plentiful)).IsEqual(ShippedGoods.Of(wood: 80, ore: 40, crystal: 16, metal: 0, ammo: 48));
     }
 
     [TestCase]
     public void MeagerStartingResourcesRoundOddAmountsDown()
     {
         var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
-        rules.StartingWood = 41;
-        rules.StartingOre = 21;
-        rules.StartingCrystal = 7;
-        rules.StartingMetal = 3;
-        rules.StartingAmmo = 25;
-        var config = MatchConfig.FromRules(rules);
+        MatchConfig config = MatchConfig.FromRules(rules).WithDefaultFaction(faction => faction with { OpeningGoods = ShippedGoods.Of(41, 21, 7, 3, 25) });
 
         (MatchSettings.Default with { StartingResources = StartingResourcesLevel.Meager }).ApplyTo(config, rules);
 
-        AssertThat(config.StartingStockpile).IsEqual(new GoodAmounts(wood: 20, ore: 10, crystal: 3, metal: 1, ammo: 12));
+        AssertThat(OpeningGoods(config)).IsEqual(ShippedGoods.Of(wood: 20, ore: 10, crystal: 3, metal: 1, ammo: 12));
     }
 
     [TestCase]
     public void DepositYieldMultipliesEachGoodsDepositYieldRoundingDown()
     {
         MatchConfig poor = Apply(MatchSettings.Default with { DepositYield = DepositYieldLevel.Poor });
-        AssertThat(poor.GetDepositYield(RawResourceType.Wood)).IsEqual(120);
-        AssertThat(poor.GetDepositYield(RawResourceType.Ore)).IsEqual(120);
-        AssertThat(poor.GetDepositYield(RawResourceType.Crystal)).IsEqual(45);
+        AssertThat(poor.GetDepositYield(ShippedGoods.Wood)).IsEqual(120);
+        AssertThat(poor.GetDepositYield(ShippedGoods.Ore)).IsEqual(120);
+        AssertThat(poor.GetDepositYield(ShippedGoods.Crystal)).IsEqual(45);
 
         MatchConfig standard = Apply(MatchSettings.Default with { DepositYield = DepositYieldLevel.Standard });
-        AssertThat(standard.GetDepositYield(RawResourceType.Wood)).IsEqual(200);
-        AssertThat(standard.GetDepositYield(RawResourceType.Ore)).IsEqual(200);
-        AssertThat(standard.GetDepositYield(RawResourceType.Crystal)).IsEqual(75);
+        AssertThat(standard.GetDepositYield(ShippedGoods.Wood)).IsEqual(200);
+        AssertThat(standard.GetDepositYield(ShippedGoods.Ore)).IsEqual(200);
+        AssertThat(standard.GetDepositYield(ShippedGoods.Crystal)).IsEqual(75);
 
         MatchConfig rich = Apply(MatchSettings.Default with { DepositYield = DepositYieldLevel.Rich });
-        AssertThat(rich.GetDepositYield(RawResourceType.Wood)).IsEqual(300);
-        AssertThat(rich.GetDepositYield(RawResourceType.Ore)).IsEqual(300);
-        AssertThat(rich.GetDepositYield(RawResourceType.Crystal)).IsEqual(112);
+        AssertThat(rich.GetDepositYield(ShippedGoods.Wood)).IsEqual(300);
+        AssertThat(rich.GetDepositYield(ShippedGoods.Ore)).IsEqual(300);
+        AssertThat(rich.GetDepositYield(ShippedGoods.Crystal)).IsEqual(112);
     }
 
     [TestCase]
@@ -82,12 +77,10 @@ public sealed class MatchSettingsTests
         MapSettings customMap = TestMapSettings.Standard(MapShape.Round, 112, 112)
         with
         {
-            WoodClusters = 10,
-            OreClusters = 8,
-            CrystalClusters = 4,
+            Clusters = TestMapSettings.Clusters(wood: 10, ore: 8, crystal: 4),
             StarterClustersPerSide = 1,
             ClusterSpread = 0.8f,
-            CrystalPrefersHighGround = true,
+            PreferHighGround = true,
             ElevationLevels = 3,
             ElevationCoverage = 25
         };

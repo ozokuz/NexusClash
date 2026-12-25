@@ -1,5 +1,7 @@
 # Spike #127: deterministic Robot avoidance on the simulation tick
 
+> **Robot** in this report means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 ADR 0009 needs crowded Robot movement to come out the same on every run of a match. This spike
 asks whether Godot 4.7.2's NavigationServer avoidance can be stepped inside our 30 Hz simulation
 tick, and if not, what should replace it. Ticket #128 consumes the recommendation.

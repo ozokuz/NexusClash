@@ -76,7 +76,7 @@ public sealed partial class BuildingRemovalBar : VBoxContainer
             UiKit.SetActive(_statusLabel, false);
         }
 
-        bool demolishable = target.Type != BuildingType.HQ;
+        bool demolishable = !target.IsHq;
         UiKit.SetActive(_demolishButton, demolishable);
         if (demolishable)
         {

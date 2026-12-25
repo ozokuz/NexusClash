@@ -1,5 +1,7 @@
 # Editor-authored content and feature folders
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 Unity parity was reached with v2.0.0, so the "1:1 port, no refactoring" clause of ADR 0004 no longer applies; the rest of ADR 0004 (synchronous navmesh rebake, avoidance mapping, no Unity/Godot LAN play) still holds. Until now everything — entity visuals, the whole UI and all tuning numbers — was built in C#, so nothing could be changed in the Godot Editor. From here on C# holds behaviour only: entities (Robots, buildings, Construction sites) and UI are authored as scenes, UI styling as a Theme, and tuning data (costs, HP, construction times, Robot stats, Goods) as custom Resources. Game code stays in C#; GDScript is for tool scenes only. The project is organised by feature rather than by file type.
 
 The arena is deliberately left code-built, because it is to be replaced by a map generator.

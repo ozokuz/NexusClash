@@ -1,9 +1,9 @@
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
-using NexusClash.Entities.Robots.CombatRobot;
-using NexusClash.Entities.Robots.Worker;
+using NexusClash.Tools;
+using NexusClash.Entities.Units;
+using NexusClash.Entities.Units.Worker;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -11,7 +11,7 @@ using NexusClash.World;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.Minimap;
 using static GdUnit4.Assertions;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Tests.Player;
 
@@ -26,7 +26,7 @@ public sealed class AttackMoveInputTests
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
         try
         {
-            (MatchController match, Robot combat, Robot worker) = StageSelection(nav);
+            (MatchController match, Unit combat, Unit worker) = StageSelection(nav);
             Camera3D camera = nav.GetViewport().GetCamera3D();
             Vector3 target = OpenGround.Near(match, camera.GlobalPosition + (-camera.GlobalBasis.Z * 5f), 3f);
             target = match.Map!.Terrain.OnGround(target.ToNumerics()).ToGodot();
@@ -41,9 +41,9 @@ public sealed class AttackMoveInputTests
             });
             match.RunTicks(1);
 
-            AssertThat(combat.Combat!.State).IsEqual(CombatRobotState.AttackMoving);
+            AssertThat(combat.Combat!.State).IsEqual(CombatUnitState.AttackMoving);
             AssertThat(Flat(combat.Combat.AttackMovePoint - target)).IsLess(4f);
-            AssertThat(worker.Worker!.State).IsEqual(WorkerState.Idle);
+            AssertThat(worker.Worker!.Phase).IsEqual(GatheringPhase.Idle);
             AssertThat(worker.Mover!.IsMoving).IsTrue();
             AssertThat(Flat(worker.Mover.CurrentDestination - target)).IsLess(4f);
 
@@ -58,7 +58,7 @@ public sealed class AttackMoveInputTests
             });
             match.RunTicks(1);
             AssertThat(combat.SimulationState!.Queue.Count).IsEqual(1);
-            AssertThat(combat.SimulationState!.Queue.Last!.Value.Kind).IsEqual(RobotOrderKind.AttackMove);
+            AssertThat(combat.SimulationState!.Queue.Last!.Value.Kind).IsEqual(UnitOrderKind.AttackMove);
         }
         finally
         {
@@ -73,7 +73,7 @@ public sealed class AttackMoveInputTests
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
         try
         {
-            (MatchController match, Robot combat, _) = StageSelection(nav);
+            (MatchController match, Unit combat, _) = StageSelection(nav);
             MinimapView minimap = nav.Hud!.Minimap;
             match.FogOfWar!.RefreshVisibility();
             minimap.RefreshNow(match);
@@ -87,13 +87,13 @@ public sealed class AttackMoveInputTests
             ClickMinimap(minimap, target, ctrl: false);
 
             match.RunTicks(1);
-            AssertThat(combat.Combat!.State).IsEqual(CombatRobotState.Moving);
+            AssertThat(combat.Combat!.State).IsEqual(CombatUnitState.Moving);
             AssertThat(Flat(combat.Mover!.CurrentDestination - target)).IsLess(4f);
 
             ClickMinimap(minimap, target, ctrl: true);
 
             match.RunTicks(1);
-            AssertThat(combat.Combat.State).IsEqual(CombatRobotState.AttackMoving);
+            AssertThat(combat.Combat.State).IsEqual(CombatUnitState.AttackMoving);
             AssertThat(Flat(combat.Combat.AttackMovePoint - target)).IsLess(4f);
         }
         finally
@@ -102,13 +102,13 @@ public sealed class AttackMoveInputTests
         }
     }
 
-    private static (MatchController Match, Robot Combat, Robot Worker) StageSelection(NavSceneRoot nav)
+    private static (MatchController Match, Unit Combat, Unit Worker) StageSelection(NavSceneRoot nav)
     {
         MatchController match = nav.Arena!.MatchController;
         match.SetBotEnabled(false);
-        Robot worker = match.GetRobots(SideId.Cyan)[0];
-        Robot combat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, worker.GlobalPosition + new Vector3(1.5f, 0f, 0f));
-        nav.PlayerInput.Selection.ReplaceWithRobots(new[] { combat, worker });
+        Unit worker = match.GetUnits(SideId.Cyan)[0];
+        Unit combat = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, worker.GlobalPosition + new Vector3(1.5f, 0f, 0f));
+        nav.PlayerInput.Selection.ReplaceWithUnits(new[] { combat, worker });
         return (match, combat, worker);
     }
 

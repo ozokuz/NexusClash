@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.MapGeneration;
 
@@ -39,16 +40,16 @@ public static partial class ClusterPlacement
 
         /// <summary>
         /// True when <paramref name="cell"/> is nearer some HQ than that Side's nearest Cluster of
-        /// <paramref name="type"/> already placed, so a Cluster there would be that Side's nearest.
+        /// <paramref name="good"/> already placed, so a Cluster there would be that Side's nearest.
         /// </summary>
-        private bool IsNearerThanNearest(RawResourceType type, int cell)
+        private bool IsNearerThanNearest(DefinitionId good, int cell)
         {
             for (int side = 0; side < _fields.Count; side++)
             {
                 int nearest = int.MaxValue;
                 foreach (GeneratedCluster cluster in _draft.Clusters)
                 {
-                    if (cluster.Type != type)
+                    if (cluster.Good != good)
                     {
                         continue;
                     }
@@ -101,10 +102,10 @@ public static partial class ClusterPlacement
         }
 
         /// <summary>
-        /// Places one Starter Cluster of <paramref name="type"/> for every Side, each about as far by
+        /// Places one Starter Cluster of <paramref name="resource"/> for every Side, each about as far by
         /// ground from its own HQ as the first Side's.
         /// </summary>
-        public bool TryPlaceStarterSet(RawResourceType type)
+        public bool TryPlaceStarterSet(RawResourceRules resource)
         {
             int minCost = (int)(_draft.Rules.StarterClusterMinDistance * GroundDistanceField.StraightCost);
             int maxCost = (int)(_draft.Rules.StarterClusterMaxDistance * GroundDistanceField.StraightCost);
@@ -136,7 +137,7 @@ public static partial class ClusterPlacement
                     set.Add(next);
                 }
 
-                if (set.Count == _fields.Count && TryAddSet(type, ClusterRole.Starter, set))
+                if (set.Count == _fields.Count && TryAddSet(resource, ClusterRole.Starter, set))
                 {
                     return true;
                 }
@@ -145,11 +146,11 @@ public static partial class ClusterPlacement
             return false;
         }
 
-        public bool TryPlaceRemaining(RawResourceType type, int count, bool preferHighGround)
+        public bool TryPlaceRemaining(RawResourceRules resource, int count, bool preferHighGround)
         {
             for (int placed = 0; placed + _fields.Count <= count; placed += _fields.Count)
             {
-                if (!TryPlaceContestedSet(type, preferHighGround))
+                if (!TryPlaceContestedSet(resource, preferHighGround))
                 {
                     return false;
                 }
@@ -157,7 +158,7 @@ public static partial class ClusterPlacement
 
             for (int single = 0; single < count % _fields.Count; single++)
             {
-                if (!TryPlaceContestedSingle(type, preferHighGround))
+                if (!TryPlaceContestedSingle(resource, preferHighGround))
                 {
                     return false;
                 }
@@ -166,22 +167,22 @@ public static partial class ClusterPlacement
             return true;
         }
 
-        private bool TryPlaceContestedSet(RawResourceType type, bool preferHighGround)
+        private bool TryPlaceContestedSet(RawResourceRules resource, bool preferHighGround)
         {
             if (preferHighGround)
             {
-                if (TryPlaceContestedSetFrom(type, _highGroundCandidates, _highGroundCandidates))
+                if (TryPlaceContestedSetFrom(resource, _highGroundCandidates, _highGroundCandidates))
                 {
                     return true;
                 }
 
-                if (TryPlaceContestedSetFrom(type, _highGroundCandidates, _candidates))
+                if (TryPlaceContestedSetFrom(resource, _highGroundCandidates, _candidates))
                 {
                     return true;
                 }
             }
 
-            return TryPlaceContestedSetFrom(type, _candidates, _candidates);
+            return TryPlaceContestedSetFrom(resource, _candidates, _candidates);
         }
 
         /// <summary>
@@ -192,7 +193,7 @@ public static partial class ClusterPlacement
         /// Side's nearest of the set; the template Side takes turns between tries, because HQs
         /// crowded together can't match a Cluster deep in a lone HQ's ground.
         /// </summary>
-        private bool TryPlaceContestedSetFrom(RawResourceType type, List<int> firstPool, List<int> secondPool)
+        private bool TryPlaceContestedSetFrom(RawResourceRules resource, List<int> firstPool, List<int> secondPool)
         {
             int count = _fields.Count;
             var options = new List<int>?[count];
@@ -243,7 +244,7 @@ public static partial class ClusterPlacement
                     }
                 }
 
-                if (partners.Count == count && TryAddSet(type, ClusterRole.Contested, [.. set]))
+                if (partners.Count == count && TryAddSet(resource, ClusterRole.Contested, [.. set]))
                 {
                     return true;
                 }
@@ -252,14 +253,14 @@ public static partial class ClusterPlacement
             return false;
         }
 
-        private bool TryPlaceContestedSingle(RawResourceType type, bool preferHighGround)
+        private bool TryPlaceContestedSingle(RawResourceRules resource, bool preferHighGround)
         {
-            if (preferHighGround && TryPlaceContestedSingleFrom(type, _highGroundCandidates))
+            if (preferHighGround && TryPlaceContestedSingleFrom(resource, _highGroundCandidates))
             {
                 return true;
             }
 
-            return TryPlaceContestedSingleFrom(type, _candidates);
+            return TryPlaceContestedSingleFrom(resource, _candidates);
         }
 
         /// <summary>
@@ -267,14 +268,14 @@ public static partial class ClusterPlacement
         /// Two HQs always have a line of cells as far from both, so the spread must stay within the
         /// pair tolerance; three or four HQs have at most a point, so the Cluster goes within the
         /// pair tolerance of the least spread a spaced cell still has, and never nearer a Side than
-        /// that Side's nearest Cluster of the type.
+        /// that Side's nearest Cluster of the Raw resource.
         /// </summary>
-        private bool TryPlaceContestedSingleFrom(RawResourceType type, List<int> pool)
+        private bool TryPlaceContestedSingleFrom(RawResourceRules resource, List<int> pool)
         {
             List<int> spaced = Spaced(pool);
             if (_fields.Count > 2)
             {
-                spaced = spaced.FindAll(cell => !IsNearerThanNearest(type, cell));
+                spaced = spaced.FindAll(cell => !IsNearerThanNearest(resource.Good, cell));
             }
 
             int[] spreads = new int[spaced.Count];
@@ -306,13 +307,13 @@ public static partial class ClusterPlacement
             for (int attempt = 0; attempt < MaxPairAttempts && middle.Count > 0; attempt++)
             {
                 int cell = _random.Pick(middle);
-                List<Vector3> positions = Scatter(type, cell, RollDepositCount(type), null);
+                List<Vector3> positions = Scatter(resource, cell, RollDepositCount(resource), null);
                 if (positions.Count == 0 || !HasStationRoom(positions, null))
                 {
                     continue;
                 }
 
-                Commit(new GeneratedCluster(type, ClusterRole.Contested, null, positions), cell);
+                Commit(new GeneratedCluster(resource.Good, ClusterRole.Contested, null, positions), cell);
                 return true;
             }
 
@@ -406,14 +407,14 @@ public static partial class ClusterPlacement
         }
 
         /// <summary>Scatters one Cluster per cell, all with as many Deposits, and commits them if each has Station room.</summary>
-        private bool TryAddSet(RawResourceType type, ClusterRole role, List<int> cells)
+        private bool TryAddSet(RawResourceRules resource, ClusterRole role, List<int> cells)
         {
-            int count = RollDepositCount(type);
+            int count = RollDepositCount(resource);
             List<List<Vector3>> scattered = new(cells.Count);
             List<Vector3> pending = new();
             foreach (int cell in cells)
             {
-                List<Vector3> positions = Scatter(type, cell, count, pending.Count == 0 ? null : pending);
+                List<Vector3> positions = Scatter(resource, cell, count, pending.Count == 0 ? null : pending);
                 scattered.Add(positions);
                 pending.AddRange(positions);
             }
@@ -453,7 +454,7 @@ public static partial class ClusterPlacement
 
             for (int i = 0; i < cells.Count; i++)
             {
-                Commit(new GeneratedCluster(type, role, role == ClusterRole.Starter ? _sides[i] : null, scattered[i]), cells[i]);
+                Commit(new GeneratedCluster(resource.Good, role, role == ClusterRole.Starter ? _sides[i] : null, scattered[i]), cells[i]);
             }
 
             return true;

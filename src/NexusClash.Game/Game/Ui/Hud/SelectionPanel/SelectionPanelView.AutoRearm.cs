@@ -8,7 +8,7 @@ using NexusClash.Ui.Kit;
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
 /// <summary>
-/// The Auto-rearm button of the selection panel: shown while the local player's Combat robots are
+/// The Auto-rearm button of the selection panel: shown while the local player's Combat units are
 /// selected, it shows their setting and asks for the toggle Order when clicked.
 /// </summary>
 public sealed partial class SelectionPanelView
@@ -20,21 +20,21 @@ public sealed partial class SelectionPanelView
 
     public UiButton AutoRearmButton => _autoRearmButton;
 
-    /// <summary>Shows the button for the selected Combat robots of the local player in the match view, read-only Spectators excepted.</summary>
-    private void RefreshAutoRearmButton(IReadOnlyList<RobotView>? views)
+    /// <summary>Shows the button for the selected Combat units of the local player in the match view, read-only Spectators excepted.</summary>
+    private void RefreshAutoRearmButton(IReadOnlyList<UnitView>? views)
     {
         int on = 0;
         int off = 0;
         if (views != null && _side != null)
         {
-            foreach (RobotView robot in views)
+            foreach (UnitView unit in views)
             {
-                if (robot.IsWorker || robot.Detail == null || robot.Side != _side.Side)
+                if (unit.Detail is not { HasMagazine: true } || unit.Side != _side.Side)
                 {
                     continue;
                 }
 
-                if (robot.Detail.AutoRearm)
+                if (unit.Detail.AutoRearm)
                 {
                     on++;
                 }

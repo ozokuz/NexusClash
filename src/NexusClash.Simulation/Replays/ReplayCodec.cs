@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Replays;
 
 /// <summary>
 /// The Replay file: a magic and format number, the <see cref="ReplayHeader"/> length-prefixed so a
-/// list can read it alone, then the orders, the state hashes and the persisted Keyframes.
+/// list can read it alone (Replays from before Factions end theirs at the kept mark), then the orders, the state hashes and the persisted Keyframes.
 /// Little-endian throughout.
 /// <para>
 /// Each order ends with its Build grid placement (format 5): grid X, grid Z and quarter turn.
@@ -30,7 +30,7 @@ public static class ReplayCodec
     private const int MaxCount = 50_000_000;
 
     /// <summary>
-    /// An order with no Robots: tick, phase, kind, Side, Robot count, target, point, spacing, stopping
+    /// An order with no Units: tick, phase, kind, Side, Unit count, target, point, spacing, stopping
     /// distance, value, an empty definition id and the Build grid placement.
     /// </summary>
     private const int OrderMinBytes = 8 + 1 + 1 + 1 + 4 + 4 + 12 + 4 + 4 + 4 + 1 + 4 + 4 + 1;
@@ -280,6 +280,11 @@ public static class ReplayCodec
             writer.Write(header.Winner is SideId winner ? (byte)winner : SideIds.NoSideByte);
             writer.Write((byte)header.EndReason);
             writer.Write(header.Kept);
+            writer.Write(header.Factions.Count);
+            foreach (DefinitionId faction in header.Factions)
+            {
+                writer.Write(faction.Value);
+            }
         }
 
         return stream.ToArray();
@@ -303,6 +308,16 @@ public static class ReplayCodec
         byte winner = reader.ReadByte();
         MatchEndReason endReason = ReadEnum<MatchEndReason>(reader.ReadByte());
         bool kept = reader.ReadBoolean();
+        DefinitionId[] factions = [];
+        if (reader.BaseStream.Position < reader.BaseStream.Length)
+        {
+            factions = new DefinitionId[ReadCount(reader)];
+            for (int i = 0; i < factions.Length; i++)
+            {
+                factions[i] = ReadDefinitionId(reader.ReadString());
+            }
+        }
+
         return new ReplayHeader(
             simulationVersion,
             mapGeneratorVersion,
@@ -313,7 +328,10 @@ public static class ReplayCodec
             finished,
             winner == SideIds.NoSideByte ? null : ReadEnum<SideId>(winner),
             endReason,
-            kept);
+            kept)
+        {
+            Factions = [.. factions],
+        };
     }
 
     private static void WriteOrder(BinaryWriter writer, AppliedOrder recorded)
@@ -323,8 +341,8 @@ public static class ReplayCodec
         writer.Write((byte)recorded.Phase);
         writer.Write((byte)order.Kind);
         writer.Write((byte)order.Side);
-        writer.Write(order.Robots.Count);
-        foreach (EntityId id in order.Robots)
+        writer.Write(order.Units.Count);
+        foreach (EntityId id in order.Units)
         {
             writer.Write(id.Value);
         }
@@ -348,16 +366,16 @@ public static class ReplayCodec
         MatchOrderPhase phase = ReadEnum<MatchOrderPhase>(reader.ReadByte());
         MatchOrderKind kind = ReadEnum<MatchOrderKind>(reader.ReadByte());
         SideId side = ReadEnum<SideId>(reader.ReadByte());
-        int robotCount = ReadCount(reader, sizeof(int));
-        var robots = new EntityId[robotCount];
-        for (int i = 0; i < robotCount; i++)
+        int unitCount = ReadCount(reader, sizeof(int));
+        var units = new EntityId[unitCount];
+        for (int i = 0; i < unitCount; i++)
         {
-            robots[i] = new EntityId(reader.ReadInt32());
+            units[i] = new EntityId(reader.ReadInt32());
         }
 
         EntityId target = new(reader.ReadInt32());
         Vector3 point = new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
-        MatchOrder order = new(kind, side, robots, target, point, reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
+        MatchOrder order = new(kind, side, units, target, point, reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
         string definition = reader.ReadString();
         order = order with { Placement = new BuildPlacement(reader.ReadInt32(), reader.ReadInt32(), ReadEnum<BuildRotation>(reader.ReadByte())) };
         return new AppliedOrder(tick, phase, definition.Length == 0 ? order : order with { Definition = ReadDefinitionId(definition) });

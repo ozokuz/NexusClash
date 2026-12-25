@@ -1,6 +1,4 @@
 using Godot;
-using NexusClash.Data;
-using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Systems.Goods;
@@ -9,12 +7,20 @@ namespace NexusClash.Systems.Goods;
 [GlobalClass]
 public sealed partial class GoodDefinition : Resource
 {
-    [Export] public GoodType Type { get; set; }
+    /// <summary>The stable id costs, recipes and weapons name this Good by, in lowercase snake_case.</summary>
+    [Export] public string Id { get; set; } = string.Empty;
     [Export] public string DisplayName { get; set; } = string.Empty;
     [Export] public string Use { get; set; } = string.Empty;
     [Export] public Texture2D? Icon { get; set; }
+    /// <summary>The colour of its Deposits on the Minimap and the Map preview.</summary>
+    [Export] public Color MapColor { get; set; } = Colors.White;
+    /// <summary>The fill of a cargo bar holding it.</summary>
+    [Export] public Color BarColor { get; set; } = Colors.White;
     [Export] public PackedScene? DepositScene { get; set; }
     [Export] public int DepositYield { get; set; }
 
-    public GoodRecord ToRecord() => new() { Id = DefinitionIds.Of(Type), DepositYield = DepositYield };
+    /// <summary><see cref="Id"/> as a definition id; throws when it is empty or malformed.</summary>
+    public DefinitionId GoodId => new(Id);
+
+    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield };
 }

@@ -1,0 +1,74 @@
+using NexusClash.Simulation.Goods;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>
+/// How a Bot plays one Faction: what names that Faction's own buildings and Goods, apart from the
+/// <see cref="BotTuningRecord"/> all Factions share. The Bot skips a building the Faction may not place.
+/// </summary>
+public sealed record BotPlanRecord
+{
+    /// <summary>
+    /// The buildings of the opening build order, first to last. The Bot keeps one of each standing, and
+    /// a Resource Station of the Raw resource while the Map has Deposits of it in reach, before it moves on.
+    /// </summary>
+    public ValueList<DefinitionId> Opening { get; init; } = [];
+
+    /// <summary>The further factories the Bot adds once the opening is done, the first due one first.</summary>
+    public ValueList<BotExpansionRecord> Expansions { get; init; } = [];
+
+    /// <summary>
+    /// How many times a fighting Unit's build cost the Stockpile should hold: with less of a Good the
+    /// Bot adds a factory that makes it, with all of it another Production building.
+    /// </summary>
+    public int StockedFighterCosts { get; init; }
+
+    /// <summary>The Bot adds a building with Housing once its Side has no more free places than this; unused without Housing.</summary>
+    public int SpareHousing { get; init; }
+
+    /// <summary>
+    /// The Bot lets a factory's crew go once the Stockpile holds this many times what its fighters need
+    /// of the Good; 0 keeps them inside. Unused without buildings that need a crew.
+    /// </summary>
+    public int CrewReleaseStock { get; init; }
+
+    /// <summary>
+    /// The Raw resources whose Stations get their first Worker before the others', in this order. The
+    /// rest follow in the order of the Faction's Stations.
+    /// </summary>
+    public ValueList<DefinitionId> StaffFirst { get; init; } = [];
+
+    /// <summary>When taking a Worker off gathering a Raw resource, to build, costs the Side more than the walk.</summary>
+    public ValueList<BotScarceGoodRecord> ScarceGoods { get; init; } = [];
+
+    /// <summary>The metres of walking it is worth to take a builder from another Station instead of one that would be left short of Workers.</summary>
+    public float UnderstaffedDonorPenalty { get; init; }
+
+    /// <summary>The metres of walking it is worth to take another Worker to build instead of one carrying cargo.</summary>
+    public float CargoDonorPenalty { get; init; }
+}
+
+/// <summary>A factory the Bot adds more of after its opening: it does so while what the factory makes is short, or for a Production building plentiful.</summary>
+public sealed record BotExpansionRecord
+{
+    public required DefinitionId Building { get; init; }
+
+    /// <summary>The most of it the Bot has, Construction sites included.</summary>
+    public int MaxCount { get; init; }
+
+    /// <summary>What the Stockpile must hold before the Bot adds one, besides its cost.</summary>
+    public GoodAmounts MinStockpile { get; init; } = [];
+}
+
+/// <summary>A Raw resource that is scarce while the Stockpile holds less of it than <see cref="Below"/>.</summary>
+public sealed record BotScarceGoodRecord
+{
+    public required DefinitionId Good { get; init; }
+    public int Below { get; init; }
+
+    /// <summary>A Good whose amount in the Stockpile is added to <see cref="Below"/>; null for none.</summary>
+    public DefinitionId? ComparedTo { get; init; }
+
+    /// <summary>The metres of walking it is worth to take another Worker instead of one gathering it while it is scarce.</summary>
+    public float DonorPenalty { get; init; }
+}

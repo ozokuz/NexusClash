@@ -8,32 +8,38 @@ namespace NexusClash.Simulation.Matches;
 public abstract record TickEvent(long Tick, SideId Side, Vector3 Position);
 
 /// <summary>
-/// <paramref name="Shooter"/> (a Combat robot or Turret of <paramref name="Side"/>) fired from its
+/// <paramref name="Shooter"/> (a Combat unit or Turret of <paramref name="Side"/>) fired from its
 /// muzzle at <paramref name="Position"/> at <paramref name="Target"/>, aiming at
-/// <paramref name="TargetPoint"/>; <paramref name="Hit"/> is false for an uphill miss.
+/// <paramref name="TargetPoint"/>; <paramref name="Result"/> tells a hit from an uphill miss or a shield's block.
 /// </summary>
-public sealed record ShotFired(long Tick, SideId Side, Vector3 Position, EntityId Shooter, EntityId Target, Vector3 TargetPoint, bool Hit)
-    : TickEvent(Tick, Side, Position);
+public sealed record ShotFired(long Tick, SideId Side, Vector3 Position, EntityId Shooter, EntityId Target, Vector3 TargetPoint, ShotResult Result)
+    : TickEvent(Tick, Side, Position)
+{
+    public bool Hit => Result == ShotResult.Hit;
+}
 
 /// <summary>
 /// A shot from a shooter the viewer did not see came in at <paramref name="Target"/> of
 /// <paramref name="Side"/> (the target's Side), aimed at <paramref name="Position"/>;
-/// <paramref name="Hit"/> is false for a miss. The fog filter turns such a <see cref="ShotFired"/>
+/// <paramref name="Result"/> tells what became of it. The fog filter turns such a <see cref="ShotFired"/>
 /// into this, so nothing of the shooter (who it is, where it stands, whose it is) reaches the viewer.
 /// </summary>
-public sealed record UnseenShot(long Tick, SideId Side, Vector3 Position, EntityId Target, bool Hit)
-    : TickEvent(Tick, Side, Position);
+public sealed record UnseenShot(long Tick, SideId Side, Vector3 Position, EntityId Target, ShotResult Result)
+    : TickEvent(Tick, Side, Position)
+{
+    public bool Hit => Result == ShotResult.Hit;
+}
 
 /// <summary><paramref name="Target"/> of <paramref name="Side"/> took <paramref name="Amount"/> damage from <paramref name="Source"/>, leaving <paramref name="HpAfter"/>.</summary>
 public sealed record EntityDamaged(long Tick, SideId Side, Vector3 Position, EntityId Target, EntityId Source, int Amount, int HpAfter)
     : TickEvent(Tick, Side, Position);
 
-/// <summary>A dead Robot or building of <paramref name="Side"/> left the match at the tick's removal point.</summary>
+/// <summary>A dead Unit or building of <paramref name="Side"/> left the match at the tick's removal point; a Unit killed inside a building, when that was destroyed.</summary>
 public sealed record EntityDestroyed(long Tick, SideId Side, Vector3 Position, EntityId Entity)
     : TickEvent(Tick, Side, Position);
 
-/// <summary>Combat robot <paramref name="Robot"/> stopped its Order and waits for a new one, for <paramref name="Reason"/>.</summary>
-public sealed record CombatStopped(long Tick, SideId Side, Vector3 Position, EntityId Robot, CombatStop Reason)
+/// <summary>Combat unit <paramref name="Unit"/> stopped its Order and waits for a new one, for <paramref name="Reason"/>.</summary>
+public sealed record CombatStopped(long Tick, SideId Side, Vector3 Position, EntityId Unit, CombatStop Reason)
     : TickEvent(Tick, Side, Position);
 
 /// <summary>
@@ -61,6 +67,6 @@ public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Positi
 public sealed record HqDamaged(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Amount)
     : TickEvent(Tick, Side, Position);
 
-/// <summary>Robot Factory <paramref name="Factory"/> of <paramref name="Side"/> finished <paramref name="Robot"/>, which now stands beside it.</summary>
-public sealed record RobotProduced(long Tick, SideId Side, Vector3 Position, EntityId Factory, EntityId Robot)
+/// <summary><paramref name="Unit"/> of <paramref name="Side"/> joined the match and stands beside <paramref name="Factory"/>: the Production building that finished it, or the building it arrived at.</summary>
+public sealed record UnitProduced(long Tick, SideId Side, Vector3 Position, EntityId Factory, EntityId Unit)
     : TickEvent(Tick, Side, Position);

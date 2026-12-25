@@ -11,7 +11,6 @@
 size = Vector3(2, 3, 2)
 
 [node name="Turret" node_paths=PackedStringArray("_sideMaterialSlots", "_turretBehavior") instance=ExtResource("1")]
-_buildingType = 7
 _footprintSize = Vector2(2, 2)
 _sideMaterialSlots = [NodePath("OperationalVisuals/Head")]
 _turretBehavior = NodePath("TurretBehavior")

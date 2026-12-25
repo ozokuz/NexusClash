@@ -6,7 +6,7 @@ public enum PlacementRejection
     None = 0,
     InvalidBuildingType = 1,
     OutOfBounds = 2,
-    BlockedByRobot = 3,
+    BlockedByUnit = 3,
     BlockedByBuilding = 4,
     BlockedByDeposit = 5,
     BlockedByObstacle = 6,
@@ -16,4 +16,7 @@ public enum PlacementRejection
     NearRamp = 10,
     BuildingLimitReached = 11,
     MatchEnded = 12,
+
+    /// <summary>The Side's Faction does not have this building.</summary>
+    NotInFaction = 13,
 }

@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Tests.Shared;
 using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -36,7 +37,7 @@ internal static class StageScenarios
         new("MidGameCombat", 120f, () => MidGameCombat()),
         new("LateGameAssault", 240f, () => LateGameAssault()),
         new("BotDecisions", 60f,
-            () => BotDecisions().WithRobots(SideId.Cyan, CombatRobot, ArmySize)),
+            () => BotDecisions().WithUnits(SideId.Cyan, CombatRobot, ArmySize)),
     ];
 
     /// <summary>
@@ -48,13 +49,13 @@ internal static class StageScenarios
 
     /// <summary>
     /// A Bot in every Seat with its opening build order done: a Station for each Raw resource,
-    /// five Workers staffing them, a Metal, a Robot and a Munitions Factory, a full Reserve of two loaded
+    /// five Workers staffing them, a Metal, a Unit and a Munitions Factory, a full Reserve of two loaded
     /// Combat robots, and Goods enough for a second HQ.
     /// </summary>
     public static ScenarioBuilder BaseExpansion(MatchFormat format = MatchFormat.OneVsOne, int seed = DefaultSeed) =>
         ScenarioBuilder.OnGeneratedMap(seed, format).ForEachSide((builder, side) => EstablishedBase(builder, side)
-            .WithRobots(side, CombatRobot, 2)
-            .WithGoods(side, new GoodAmounts(wood: 200, ore: 150, crystal: 20, metal: 10, ammo: 24))
+            .WithUnits(side, CombatRobot, 2)
+            .WithGoods(side, ShippedGoods.Of(wood: 200, ore: 150, crystal: 20, metal: 10, ammo: 24))
             .WithBot(side));
 
     /// <summary>
@@ -72,8 +73,8 @@ internal static class StageScenarios
 
         return builder.ForEachSide((b, side) => EstablishedBase(b, side)
             .WithBuilding(side, Turret)
-            .WithRobots(side, CombatRobot, ArmySize)
-            .WithGoods(side, new GoodAmounts(wood: 100, ore: 100, crystal: 20, metal: 20, ammo: 96))
+            .WithUnits(side, CombatRobot, ArmySize)
+            .WithGoods(side, ShippedGoods.Of(wood: 100, ore: 100, crystal: 20, metal: 20, ammo: 96))
             .WithBot(side));
     }
 
@@ -81,13 +82,13 @@ internal static class StageScenarios
     /// Full bases at the end of a match: every Side has an established base with a Turret and
     /// <see cref="Defenders"/> loaded Combat robots by its HQ, and the first Side's Bot (Cyan's) holds
     /// an army of <see cref="ArmySize"/> more and Goods to Rearm and rebuild from. The other Sides have
-    /// no Bot: their Robots fight back only what comes at them.
+    /// no Bot: their Units fight back only what comes at them.
     /// </summary>
     public static ScenarioBuilder LateGameAssault(MatchFormat format = MatchFormat.OneVsOne, int seed = DefaultSeed) =>
         ScenarioBuilder.OnGeneratedMap(seed, format)
-            .ForEachSide((b, side) => EstablishedBase(b, side).WithBuilding(side, Turret).WithRobots(side, CombatRobot, Defenders))
-            .WithRobots(SideId.Cyan, CombatRobot, ArmySize)
-            .WithGoods(SideId.Cyan, new GoodAmounts(wood: 200, ore: 200, crystal: 40, metal: 40, ammo: 192))
+            .ForEachSide((b, side) => EstablishedBase(b, side).WithBuilding(side, Turret).WithUnits(side, CombatRobot, Defenders))
+            .WithUnits(SideId.Cyan, CombatRobot, ArmySize)
+            .WithGoods(SideId.Cyan, ShippedGoods.Of(wood: 200, ore: 200, crystal: 40, metal: 40, ammo: 192))
             .WithBot(SideId.Cyan);
 
     /// <summary>
@@ -96,14 +97,14 @@ internal static class StageScenarios
     /// </summary>
     public static ScenarioBuilder BotDecisions(int seed = DefaultSeed) =>
         EstablishedBase(ScenarioBuilder.OnGeneratedMap(seed), SideId.Cyan)
-            .WithGoods(SideId.Cyan, new GoodAmounts(wood: 200, ore: 200, crystal: 40, metal: 40, ammo: 96))
+            .WithGoods(SideId.Cyan, ShippedGoods.Of(wood: 200, ore: 200, crystal: 40, metal: 40, ammo: 96))
             .WithBot(SideId.Cyan);
 
     /// <summary>Declares <paramref name="side"/>'s opening build order done: staffed Stations and the three factories.</summary>
     public static ScenarioBuilder EstablishedBase(ScenarioBuilder builder, SideId side) => builder
-        .WithStation(side, RawResourceType.Wood, workers: 2)
-        .WithStation(side, RawResourceType.Ore, workers: 2)
-        .WithStation(side, RawResourceType.Crystal, workers: 1)
+        .WithStation(side, ShippedGoods.Wood, workers: 2)
+        .WithStation(side, ShippedGoods.Ore, workers: 2)
+        .WithStation(side, ShippedGoods.Crystal, workers: 1)
         .WithBuilding(side, MetalFactory)
         .WithBuilding(side, RobotFactory)
         .WithBuilding(side, MunitionsFactory);

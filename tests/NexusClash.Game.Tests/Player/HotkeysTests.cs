@@ -4,12 +4,12 @@ using System;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
-using NexusClash.Entities.Buildings.RobotFactory;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
@@ -22,7 +22,7 @@ namespace NexusClash.Tests.Player;
 
 /// <summary>
 /// GdUnit4 port of Unity's HotkeysVerifier: Controls sections/keys, Z/X/P factory hotkeys,
-/// Q/Shift+Q Combat robot selection, R rearm hotkey, Controls overlay F1/Esc/? behavior,
+/// Q/Shift+Q Combat unit selection, R rearm hotkey, Controls overlay F1/Esc/? behavior,
 /// and hotkeys ignored while paused or overlay open.
 /// </summary>
 [TestSuite]
@@ -48,16 +48,16 @@ public sealed class HotkeysTests
             }
         }
 
-        AssertThat(string.Join("|", titles)).IsEqual("Camera|Orders|Worker Orders|Command Groups|Building|Robot Factory|Other");
+        AssertThat(string.Join("|", titles)).IsEqual("Camera|Orders|Worker Orders|Command Groups|Building|Production building|Other");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.QueueWorker)).IsEqual("Z");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.QueueCombatRobot)).IsEqual("X");
+        AssertThat(ControlBindings.KeyLabel(ControlBindings.QueueCombatUnit)).IsEqual("X");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.ToggleProductionPause)).IsEqual("P");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.SelectCombatRobots)).IsEqual("Q");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.RearmCombatRobots)).IsEqual("R");
+        AssertThat(ControlBindings.KeyLabel(ControlBindings.SelectCombatUnits)).IsEqual("Q");
+        AssertThat(ControlBindings.KeyLabel(ControlBindings.RearmCombatUnits)).IsEqual("R");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.ToggleControls)).IsEqual("F1");
-        AssertThat(ControlBindings.KeyLabel(ControlBindings.FindIdleRobots)).IsEqual("I");
+        AssertThat(ControlBindings.KeyLabel(ControlBindings.FindIdleUnits)).IsEqual("I");
 
-        foreach (string expected in new[] { "W", "A", "S", "D", "Wheel", "Space", "LMB", "RMB", "Shift", "Ctrl", "B", "1 – 8", "0 – 9", "Esc", "Q", "R", "Z", "X", "P", "I", "F1" })
+        foreach (string expected in new[] { "W", "A", "S", "D", "Wheel", "Space", "LMB", "RMB", "Shift", "Ctrl", "B", "1 – 9", "0 – 9", "Esc", "Q", "R", "Z", "X", "P", "I", "F1" })
         {
             AssertThat(keys.Contains(expected)).IsTrue();
         }
@@ -76,18 +76,18 @@ public sealed class HotkeysTests
             ArenaHudController? hud = nav.Hud;
             SelectionManager selection = input.Selection;
             SideState player = match.GetSide(SideId.Cyan);
-            match.SetGoods(player.Side, new GoodAmounts(500, 500, 500, 500, 500));
+            match.SetGoods(player.Side, ShippedGoods.Of(500, 500, 500, 500, 500));
 
-            // Robot Factory Z / X / P hotkeys
-            Building factoryBuilding = UiTestHelper.PlacePlayerBuilding(match, BuildingType.RobotFactory);
+            // Production building Z / X / P hotkeys
+            Building factoryBuilding = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.RobotFactory);
             MatchStaging.FinishConstruction(factoryBuilding);
-            RobotFactory? factory = factoryBuilding.RobotFactory;
+            ProductionBuilding? factory = factoryBuilding.ProductionBuilding;
 
             selection.SelectSingleBuilding(factoryBuilding);
             AssertThat(input.HandleHotkey(ControlBindings.QueueWorker, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(factory!.WaitingCount + (factory.HasActiveBuild ? 1 : 0)).IsEqual(1);
-            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsTrue();
+            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatUnit, false, match)).IsTrue();
             match.RunTicks(1);
             AssertThat(factory.WaitingCount + (factory.HasActiveBuild ? 1 : 0)).IsEqual(2);
 
@@ -108,33 +108,33 @@ public sealed class HotkeysTests
             // Ignored while Controls overlay is open
             var overlay = ControlsOverlay.Ensure(host);
             overlay.Open();
-            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatRobot, false, match)).IsFalse();
+            AssertThat(input.HandleHotkey(ControlBindings.QueueCombatUnit, false, match)).IsFalse();
             overlay.Close();
 
-            // Q / Shift+Q Combat robot selection
+            // Q / Shift+Q Combat unit selection
             Vector3 spawnBase = match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 10f);
-            Robot combatA = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, spawnBase);
-            Robot combatB = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
-            Robot worker = match.SpawnRobot(SideId.Cyan, RobotType.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
-            match.SpawnRobot(SideId.Orange, RobotType.CombatRobot, spawnBase + new Vector3(0f, 0f, 3f));
+            Unit combatA = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, spawnBase);
+            Unit combatB = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, spawnBase + new Vector3(2f, 0f, 0f));
+            Unit worker = match.SpawnUnit(SideId.Cyan, UnitIds.Worker, spawnBase + new Vector3(-2f, 0f, 0f));
+            match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, spawnBase + new Vector3(0f, 0f, 3f));
 
-            selection.SelectSingleRobot(worker);
-            AssertThat(input.HandleHotkey(ControlBindings.SelectCombatRobots, false, match)).IsTrue();
+            selection.SelectSingleUnit(worker);
+            AssertThat(input.HandleHotkey(ControlBindings.SelectCombatUnits, false, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(selection.SelectedRobots.Contains(combatA)).IsTrue();
-            AssertThat(selection.SelectedRobots.Contains(combatB)).IsTrue();
-            AssertThat(selection.SelectedRobots.Contains(worker)).IsFalse();
+            AssertThat(selection.SelectedUnits.Contains(combatA)).IsTrue();
+            AssertThat(selection.SelectedUnits.Contains(combatB)).IsTrue();
+            AssertThat(selection.SelectedUnits.Contains(worker)).IsFalse();
 
-            selection.SelectSingleRobot(worker);
-            AssertThat(input.HandleHotkey(ControlBindings.SelectCombatRobots, true, match)).IsTrue();
+            selection.SelectSingleUnit(worker);
+            AssertThat(input.HandleHotkey(ControlBindings.SelectCombatUnits, true, match)).IsTrue();
             match.RunTicks(1);
-            AssertThat(selection.SelectedRobots.Contains(worker)).IsTrue();
-            AssertThat(selection.SelectedRobots.Contains(combatA)).IsTrue();
+            AssertThat(selection.SelectedUnits.Contains(worker)).IsTrue();
+            AssertThat(selection.SelectedUnits.Contains(combatA)).IsTrue();
 
             // R rearm hotkey with no Munitions Factory shows notice
-            selection.ReplaceWithRobots(new[] { combatA, combatB });
+            selection.ReplaceWithUnits(new[] { combatA, combatB });
             hud!.Notice.Hide();
-            input.HandleHotkey(ControlBindings.RearmCombatRobots, false, match);
+            input.HandleHotkey(ControlBindings.RearmCombatUnits, false, match);
             match.RunTicks(1);
             AssertThat(hud.Notice.IsVisible).IsTrue();
             AssertThat(hud.Notice.Message).IsEqual("No reachable Munitions Factory");

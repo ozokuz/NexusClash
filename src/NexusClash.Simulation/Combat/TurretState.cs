@@ -3,7 +3,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Combat;
 
 /// <summary>
-/// A Turret's weapon in a <see cref="Match"/>: its cooldown, the enemy Robot it aims at and whether
+/// A Turret's weapon in a <see cref="Match"/>: its cooldown, the enemy Unit it aims at and whether
 /// its Side's Stockpile ran out of Ammo. Damage, interval and range come from its building record.
 /// </summary>
 public sealed class TurretState
@@ -14,7 +14,7 @@ public sealed class TurretState
 
     public float ShotCooldown { get => _shotCooldown; internal set => _shotCooldown = value; }
 
-    /// <summary>The enemy Robot it aims at this tick; none when nothing is in range.</summary>
+    /// <summary>The enemy Unit it aims at this tick; none when nothing is in range.</summary>
     public EntityId Target { get => _target; internal set => _target = value; }
 
     /// <summary>True when its Side has no Ammo to fire.</summary>

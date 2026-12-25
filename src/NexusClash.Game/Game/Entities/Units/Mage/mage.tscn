@@ -1,0 +1,53 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/unit.tscn" id="1"]
+[ext_resource type="CylinderMesh" path="res://Game/Entities/Buildings/Meshes/unit_cone.tres" id="2"]
+[ext_resource type="Material" path="res://Game/Entities/Units/side_cyan_material.tres" id="3"]
+[ext_resource type="SphereMesh" path="res://Game/Entities/Buildings/Meshes/unit_sphere.tres" id="4"]
+[ext_resource type="Material" path="res://Game/Entities/Units/human_skin_material.tres" id="5"]
+[ext_resource type="CylinderMesh" path="res://Game/Entities/Buildings/Meshes/unit_cylinder.tres" id="6"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/wood_accent.tres" id="7"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/mana_glow.tres" id="8"]
+[ext_resource type="Script" path="res://Game/Entities/Units/CombatUnitLogic.cs" id="9"]
+
+[node name="Mage" node_paths=PackedStringArray("_combatLogic", "_sideColorMeshes") instance=ExtResource("1")]
+_combatLogic = NodePath("CombatUnitLogic")
+_sideColorMeshes = [NodePath("Visuals/Robe"), NodePath("Visuals/HatBrim"), NodePath("Visuals/HatTop")]
+
+[node name="HealthBarAnchor" parent="Visuals" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Robe" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.5, 0, 0, 0, 1.05, 0, 0, 0, 0.5, 0, 0.5, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="Head" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.26, 0, 0, 0, 0.26, 0, 0, 0, 0.26, 0, 0.88, 0)
+material_override = ExtResource("5")
+mesh = ExtResource("4")
+
+[node name="HatBrim" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.46, 0, 0, 0, 0.015, 0, 0, 0, 0.46, 0, 0.98, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("6")
+
+[node name="HatTop" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.3, 0, 0, 0, 0.4951, 0.0418, 0, -0.0696, 0.2971, 0, 1.22, -0.03)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="Staff" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.05, 0, 0, 0, 0.575, 0, 0, 0, 0.05, 0.17, 0.6, 0.27)
+material_override = ExtResource("7")
+mesh = ExtResource("6")
+
+[node name="StaffOrb" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(0.16, 0, 0, 0, 0.2, 0, 0, 0, 0.16, 0.17, 1.24, 0.27)
+material_override = ExtResource("8")
+mesh = ExtResource("4")
+
+[node name="CombatUnitLogic" type="Node" parent="." node_paths=PackedStringArray("_unit", "_mover")]
+script = ExtResource("9")
+_unit = NodePath("..")
+_mover = NodePath("../MoveToTarget")

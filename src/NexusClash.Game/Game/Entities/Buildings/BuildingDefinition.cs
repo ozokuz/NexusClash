@@ -1,6 +1,5 @@
 using Godot;
 using NexusClash.Data;
-using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -8,18 +7,34 @@ using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Entities.Buildings;
 
-/// <summary>Editor-authored definition of a building type: costs, HP, build time, sight, footprint, combat/station stats, preview icon, and optional scene.</summary>
+/// <summary>Editor-authored definition of a building: its id, costs, HP, build time, sight, footprint, combat/station stats, preview icon, and optional scene.</summary>
 [GlobalClass]
 public sealed partial class BuildingDefinition : Resource
 {
-    [Export] public BuildingType Type { get; set; }
+    private string _id = string.Empty;
+    private DefinitionId? _definitionId;
+
+    /// <summary>The building's stable id in lowercase snake_case, unique in its catalogue. Orders, Replays and LAN name the building by it.</summary>
+    [Export]
+    public string Id
+    {
+        get => _id;
+        set
+        {
+            _id = value;
+            _definitionId = null;
+        }
+    }
+
+    /// <summary><see cref="Id"/> as the simulation keys it.</summary>
+    public DefinitionId DefinitionId => _definitionId ??= new DefinitionId(_id);
     [Export] public string DisplayName { get; set; } = string.Empty;
     [Export] public string Description { get; set; } = string.Empty;
     [Export] public bool Buildable { get; set; }
     /// <summary>How many of this building (Construction sites included) a Side may have at once; 0 means no limit.</summary>
     [Export] public int MaxPerSide { get; set; }
-    [Export] public int WoodCost { get; set; }
-    [Export] public int OreCost { get; set; }
+    /// <summary>The amount of each Good, by Good id.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> Cost { get; set; } = new();
     [Export] public float ConstructionSeconds { get; set; }
     [Export] public int MaxHp { get; set; }
     [Export] public float SightRange { get; set; }
@@ -28,51 +43,79 @@ public sealed partial class BuildingDefinition : Resource
 
     /// <summary>The footprint before any turn, X by Z in metres: <see cref="FootprintCells"/> of 1 m cells.</summary>
     public Vector2 FootprintSize => new(FootprintCells.X, FootprintCells.Y);
+
+    /// <summary>True for the building each Side starts with, and loses the match without.</summary>
+    [Export] public bool IsHq { get; set; }
     [Export] public bool IsResourceStation { get; set; }
-    [Export] public RawResourceType StationResourceType { get; set; }
+    /// <summary>The id of the Good a Resource Station collects; empty for any other building.</summary>
+    [Export] public string StationGood { get; set; } = string.Empty;
+
+    /// <summary>The Good a Resource Station collects; null for any other building.</summary>
+    public DefinitionId? StationGoodId => IsResourceStation ? AuthoredGoods.ToOptionalId(StationGood) : null;
+
     [Export] public bool IsAutomaticFactory { get; set; }
-    [Export] public bool IsRobotFactory { get; set; }
+    /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
+    [Export] public string[] Produces { get; set; } = [];
+    public bool IsProductionBuilding => Produces.Length > 0;
+    /// <summary>How many Units fit inside at once; 0 for a building nobody enters.</summary>
+    [Export] public int Places { get; set; }
+    /// <summary>The changes of job Units can Retrain through here, in display order; they need <see cref="Places"/>.</summary>
+    [Export] public RetrainDefinition[] Retrains { get; set; } = [];
+    /// <summary>The Units that can crew this building, which needs <see cref="Places"/>; empty when it takes no crew.</summary>
+    [Export] public CrewMemberDefinition[] CrewMembers { get; set; } = [];
+    /// <summary>The share of full speed it works at with nobody inside; 0 stops it. Unused without <see cref="CrewMembers"/>.</summary>
+    [Export] public float EmptyCrewSpeed { get; set; }
+    /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
+    [Export] public int Housing { get; set; }
+    /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
+    [Export] public string ArrivingUnit { get; set; } = string.Empty;
+    [Export] public float ArrivalSeconds { get; set; }
+    /// <summary>The id of the Good Combat units Rearm here with; empty when none do.</summary>
+    [Export] public string RearmGood { get; set; } = string.Empty;
     [Export] public int WeaponDamage { get; set; }
     [Export] public float ShotInterval { get; set; }
     [Export] public float WeaponRange { get; set; }
+    /// <summary>The id of the Good each shot takes one of; empty without a weapon.</summary>
+    [Export] public string WeaponGood { get; set; } = string.Empty;
+
+    /// <summary>True when the building has a weapon.</summary>
+    public bool IsTurret => WeaponDamage > 0;
+
+    public bool IsFactory => IsAutomaticFactory || IsProductionBuilding;
     [Export] public Texture2D? PreviewIcon { get; set; }
     [Export] public PackedScene? Scene { get; set; }
 
     public GoodAmounts GetCost()
     {
-        return new GoodAmounts(wood: WoodCost, ore: OreCost);
-    }
-
-    public BuildingTuning ToBuildingTuning()
-    {
-        return new BuildingTuning
-        {
-            WoodCost = WoodCost,
-            OreCost = OreCost,
-            ConstructionSeconds = ConstructionSeconds,
-            MaxHp = MaxHp,
-            SightRange = SightRange
-        };
+        return AuthoredGoods.ToAmounts(Cost);
     }
 
     public BuildingRecord ToRecord() => new()
     {
-        Id = DefinitionIds.Of(Type),
+        Id = DefinitionId,
         Buildable = Buildable,
         MaxPerSide = MaxPerSide,
-        Cost = DefinitionIds.AmountsOf(GetCost()),
+        Cost = GetCost(),
         ConstructionSeconds = ConstructionSeconds,
         MaxHp = MaxHp,
         SightRange = SightRange,
         WidthCells = FootprintCells.X,
         DepthCells = FootprintCells.Y,
-        StationGood = IsResourceStation ? DefinitionIds.Of(StationResourceType) : null,
+        StationGood = StationGoodId,
         IsAutomaticFactory = IsAutomaticFactory,
-        IsHq = Type == BuildingType.HQ,
-        IsRobotFactory = IsRobotFactory,
-        IsMunitionsFactory = Type == BuildingType.MunitionsFactory,
+        IsHq = IsHq,
+        Produces = AuthoredIds.ToIds(Produces),
+        Places = Places,
+        Retrains = [.. System.Array.ConvertAll(Retrains, change => change.ToRecord())],
+        Crew = CrewMembers.Length > 0
+            ? new CrewRecord { Members = [.. System.Array.ConvertAll(CrewMembers, member => member.ToRecord())], EmptySpeed = EmptyCrewSpeed }
+            : null,
+        Housing = Housing,
+        Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) : null,
+        RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
         WeaponDamage = WeaponDamage,
         ShotInterval = ShotInterval,
         WeaponRange = WeaponRange,
+        WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
     };
 }

@@ -1,0 +1,76 @@
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Production;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>What a building's own Team sees of it.</summary>
+public static partial class Observer
+{
+    /// <summary>How long work of <paramref name="seconds"/> at full speed takes at <paramref name="speed"/>; unchanged while it stands still.</summary>
+    private static float SecondsLeftAt(float speed, float seconds) => speed > 0f ? seconds / speed : seconds;
+
+    /// <param name="ownGoods">False for an ally's building: it shows no amounts of that Side's Goods.</param>
+    private static BuildingDetail DetailOf(Match match, BuildingState building, bool ownGoods, SideId? viewer)
+    {
+        FactoryView? productionBuilding = null;
+        if (building.ProductionBuilding is ProductionBuildingState queue)
+        {
+            productionBuilding = new FactoryView(
+                [.. queue.Waiting],
+                queue.HasActiveBuild ? queue.ActiveUnit : null,
+                queue.HasActiveBuild,
+                queue.Progress,
+                queue.RemainingSeconds,
+                queue.IsPaused,
+                queue.Block,
+                ownGoods ? queue.Missing : default);
+        }
+
+        FactoryView? automatic = null;
+        if (building.AutomaticFactory is AutomaticFactoryState cycle)
+        {
+            automatic = new FactoryView(
+                [],
+                null,
+                cycle.IsProducing,
+                cycle.Progress,
+                SecondsLeftAt(match.WorkSpeedOf(building), cycle.RemainingSeconds),
+                cycle.IsPaused,
+                cycle.Block,
+                ownGoods ? cycle.Missing : default);
+        }
+
+        TurretView? turret = null;
+        if (building.Turret is TurretState weapon)
+        {
+            // TryLocate finds only a live Unit the viewer sees, so neither its id nor its kind leaks.
+            bool aiming = TryLocate(match, weapon.Target, viewer, out _);
+            turret = new TurretView(
+                weapon.OutOfAmmo,
+                ownGoods && match.Definitions.GetBuilding(building.Definition).WeaponGood is DefinitionId good
+                    ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position), good)
+                    : null,
+                aiming ? DefinitionOf(match, weapon.Target) : null,
+                aiming ? weapon.Target : EntityId.None);
+        }
+
+        int builders = match.CountActiveBuilders(building.Id);
+        float speed = BuildingState.ConstructionSpeedMultiplier(builders, match.Definitions.Rules);
+        float secondsLeft = building.IsUnderConstruction && speed > 0f
+            ? SimMath.Max(0f, building.ConstructionDuration - building.ConstructionElapsed) / speed
+            : 0f;
+        return new BuildingDetail(
+            builders,
+            secondsLeft,
+            productionBuilding,
+            automatic,
+            turret,
+            building.UnderAttackRemaining,
+            ArrivalView.Of(match, building),
+            InteriorView.Of(match, building));
+    }
+}

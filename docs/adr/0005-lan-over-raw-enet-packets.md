@@ -1,5 +1,7 @@
 # LAN over raw ENet packets, with the Guest's view filtered by fog of war
 
+> **Robot** in this ADR means any **Unit**. Since #73, **Robot** names only the **Clankers**' Units, and names in code that cover every Unit follow (`RobotState` is `UnitState`).
+
 LAN matches send hand-serialized named messages as raw byte packets over Godot's `ENetMultiplayerPeer`. Godot's high-level RPCs and `MultiplayerSynchronizer` are not used. The Host sends the Guest current state for enemy Robots and buildings only while they are in the Guest's current sight, and keeps each Stockpile private to its side, so hidden state never reaches the Guest's machine. Discovered Deposits stay known after they leave sight. LAN play assumes a trusted Host, because the Host runs the whole simulation (ADR 0001).
 
 ## Considered Options

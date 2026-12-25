@@ -1,9 +1,13 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Ui.Kit;
 
@@ -11,7 +15,7 @@ namespace NexusClash.Ui.Screens;
 
 /// <summary>
 /// The F3 debug menu at the right edge, authored in match_debug_menu.tscn: explore or reveal
-/// the map, add Goods and spawn Robots for the local player. Every tool that changes the match is a
+/// the map, add Goods and spawn Units for the local player. Every tool that changes the match is a
 /// debug order (<see cref="MatchController.GiveDebugOrder"/>), so a Solo Replay records it.
 /// </summary>
 public sealed partial class MatchDebugMenu : Control
@@ -27,12 +31,21 @@ public sealed partial class MatchDebugMenu : Control
     public delegate void CloseRequestedEventHandler();
 
     [Export] private UiButton _fullMapVisibilityButton = null!;
+    [Export] private Control _spawnButtons = null!;
+    [Export] private PackedScene _spawnButtonScene = null!;
     [Export] private Label _status = null!;
 
     private MatchController? _boundMatch;
+    private IReadOnlyList<UnitDefinition> _shownUnits = [];
 
     public Control Root => this;
     public bool IsOpen => Visible;
+
+    /// <summary>The Units with a spawn button, in order.</summary>
+    public IReadOnlyList<UnitDefinition> ShownUnits => _shownUnits;
+
+    /// <summary>The button that spawns Unit <paramref name="type"/>, once the menu has opened on a match with it.</summary>
+    public UiButton SpawnButton(DefinitionId type) => _spawnButtons.GetNode<UiButton>($"Spawn_{type}");
 
     /// <summary>Instantiates the authored debug menu scene.</summary>
     public static MatchDebugMenu Instantiate()
@@ -43,6 +56,7 @@ public sealed partial class MatchDebugMenu : Control
     public void Open(MatchController? match)
     {
         _boundMatch = match;
+        ShowSpawnButtons(match?.Config?.UnitsOf(match.LocalSide) ?? UnitCatalog.Default.All);
         UpdateFullMapVisibilityButton();
         _status.Visible = false;
         Visible = true;
@@ -80,14 +94,34 @@ public sealed partial class MatchDebugMenu : Control
         NexusClashAudio.PlayCue(this, outcome is { Applied: true } ? AudioCue.UiClick : AudioCue.Error);
     }
 
-    /// <summary>Connected to SpawnWorkerButton in match_debug_menu.tscn.</summary>
-    public void OnSpawnWorkerPressed() => SpawnRobot(RobotType.Worker);
-
-    /// <summary>Connected to SpawnCombatRobotButton in match_debug_menu.tscn.</summary>
-    public void OnSpawnCombatRobotPressed() => SpawnRobot(RobotType.CombatRobot);
-
     /// <summary>Connected to CloseButton in match_debug_menu.tscn.</summary>
     public void OnClosePressed() => EmitSignal(SignalName.CloseRequested);
+
+    /// <summary>One button per Unit of <paramref name="units"/>, in that order.</summary>
+    private void ShowSpawnButtons(IReadOnlyList<UnitDefinition> units)
+    {
+        if (_shownUnits.SequenceEqual(units))
+        {
+            return;
+        }
+
+        _shownUnits = units;
+        foreach (Node old in _spawnButtons.GetChildren())
+        {
+            _spawnButtons.RemoveChild(old);
+            old.QueueFree();
+        }
+
+        foreach (UnitDefinition unit in units)
+        {
+            DefinitionId id = unit.DefinitionId;
+            UiButton button = _spawnButtonScene.Instantiate<UiButton>();
+            button.Name = $"Spawn_{id}";
+            _spawnButtons.AddChild(button);
+            button.Text = $"Spawn {unit.DisplayName}";
+            button.Pressed += () => SpawnUnit(id);
+        }
+    }
 
     private void UpdateFullMapVisibilityButton()
     {
@@ -96,7 +130,8 @@ public sealed partial class MatchDebugMenu : Control
         _fullMapVisibilityButton.ThemeTypeVariation = reveal ? UiStyles.AccentButton : UiStyles.Button;
     }
 
-    private void SpawnRobot(RobotType type)
+    /// <summary>Spawns a Unit <paramref name="type"/> for the local player beside their HQ, or shows why it cannot.</summary>
+    public void SpawnUnit(DefinitionId type)
     {
         if (_boundMatch == null)
         {
@@ -106,7 +141,7 @@ public sealed partial class MatchDebugMenu : Control
         Building? hq = _boundMatch.LocalHq;
         OrderOutcome? outcome = hq == null || !hq.IsAlive
             ? null
-            : _boundMatch.GiveDebugOrder(MatchOrder.DebugSpawnRobot(_boundMatch.LocalSide, hq.Id, DefinitionIds.Of(type)));
+            : _boundMatch.GiveDebugOrder(MatchOrder.DebugSpawnUnit(_boundMatch.LocalSide, hq.Id, type));
         if (outcome is not { Applied: true })
         {
             _status.Visible = true;

@@ -6,7 +6,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Victory;
 using NexusClash.Simulation.Views;
 
@@ -17,7 +17,7 @@ namespace NexusClash.Simulation.Net;
 /// (story 48): a decoded view's <see cref="MatchView.Fog"/> is null and the Guest works its fog out
 /// from the sight of the entities in the view.
 /// </summary>
-public static class MatchViewCodec
+public static partial class MatchViewCodec
 {
     public static void Write(PacketWriter writer, MatchView view)
     {
@@ -33,10 +33,10 @@ public static class MatchViewCodec
             WriteSide(writer, side);
         }
 
-        writer.WriteCount(view.Robots.Count);
-        foreach (RobotView robot in view.Robots)
+        writer.WriteCount(view.Units.Count);
+        foreach (UnitView unit in view.Units)
         {
-            WriteRobot(writer, robot);
+            WriteUnit(writer, unit);
         }
 
         writer.WriteCount(view.Buildings.Count);
@@ -49,7 +49,7 @@ public static class MatchViewCodec
         foreach (DepositView deposit in view.Deposits)
         {
             writer.Write(deposit.Id);
-            writer.Write((byte)deposit.Good);
+            writer.Write(deposit.Good);
             writer.Write(deposit.Position);
             writer.Write(deposit.MaxYield);
             writer.Write(deposit.Yield);
@@ -74,10 +74,10 @@ public static class MatchViewCodec
             sides[i] = ReadSide(reader);
         }
 
-        var robots = new RobotView[reader.ReadCount()];
-        for (int i = 0; i < robots.Length; i++)
+        var units = new UnitView[reader.ReadCount()];
+        for (int i = 0; i < units.Length; i++)
         {
-            robots[i] = ReadRobot(reader);
+            units[i] = ReadUnit(reader);
         }
 
         var buildings = new BuildingView[reader.ReadCount()];
@@ -91,7 +91,7 @@ public static class MatchViewCodec
         {
             deposits[i] = new DepositView(
                 reader.ReadEntityId(),
-                reader.ReadEnum<RawResourceType>(),
+                reader.ReadDefinitionId(),
                 reader.ReadVector3(),
                 reader.ReadInt32(),
                 reader.ReadInt32(),
@@ -99,7 +99,7 @@ public static class MatchViewCodec
         }
 
         MatchOutcome outcome = ReadOutcome(reader);
-        return new MatchView(tick, epoch, viewer, [.. sides], [.. robots], [.. buildings], [.. deposits], null, outcome);
+        return new MatchView(tick, epoch, viewer, [.. sides], [.. units], [.. buildings], [.. deposits], null, outcome);
     }
 
     public static void WriteOutcome(PacketWriter writer, MatchOutcome outcome)
@@ -150,6 +150,7 @@ public static class MatchViewCodec
     {
         writer.Write(side.Side);
         writer.Write(side.Team.Index);
+        writer.Write(side.Faction);
         writer.Write(side.IsDefeated);
         writer.Write(side.Goods.HasValue);
         if (side.Goods is GoodAmounts goods)
@@ -157,39 +158,40 @@ public static class MatchViewCodec
             WriteGoods(writer, goods);
         }
 
-        WriteOptional(writer, side.RobotCount);
-        writer.Write(side.RobotCap);
+        WriteOptional(writer, side.UnitCount);
+        writer.Write(side.UnitCap);
     }
 
     private static SideView ReadSide(PacketReader reader)
     {
         SideId side = reader.ReadSide();
         TeamId team = new(reader.ReadInt32());
+        DefinitionId faction = reader.ReadDefinitionId();
         bool defeated = reader.ReadBool();
         GoodAmounts? goods = reader.ReadBool() ? ReadGoods(reader) : null;
-        return new SideView(side, team, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32());
+        return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32());
     }
 
-    private static void WriteRobot(PacketWriter writer, RobotView robot)
+    private static void WriteUnit(PacketWriter writer, UnitView unit)
     {
-        writer.Write(robot.Id);
-        writer.Write(robot.Side);
-        writer.Write(robot.Definition);
-        writer.Write(robot.IsWorker);
-        writer.Write(robot.Position);
-        writer.Write(robot.Yaw);
-        writer.Write(robot.Hp);
-        writer.Write(robot.MaxHp);
-        writer.Write(robot.IsMoving);
-        writer.Write(robot.Detail != null);
-        if (robot.Detail is not RobotDetail detail)
+        writer.Write(unit.Id);
+        writer.Write(unit.Side);
+        writer.Write(unit.Definition);
+        writer.Write(unit.Position);
+        writer.Write(unit.Yaw);
+        writer.Write(unit.Hp);
+        writer.Write(unit.MaxHp);
+        writer.Write(unit.IsMoving);
+        writer.Write(unit.Detail != null);
+        if (unit.Detail is not UnitDetail detail)
         {
             return;
         }
 
-        WriteOptionalByte(writer, detail.WorkerState is WorkerState state ? (byte)state : null);
-        writer.Write((byte)detail.Cargo);
+        WriteOptionalByte(writer, detail.Gathering is GatheringPhase gathering ? (byte)gathering : null);
+        WriteOptionalDefinition(writer, detail.Cargo);
         writer.Write(detail.CargoAmount);
+        WriteOptionalByte(writer, detail.Building is BuilderPhase building ? (byte)building : null);
         WriteOptionalByte(writer, detail.CombatOrder is CombatOrder order ? (byte)order : null);
         writer.Write((byte)detail.Stop);
         WriteOptional(writer, detail.Ammo);
@@ -198,7 +200,8 @@ public static class MatchViewCodec
         writer.Write(detail.QueuedOrders);
         writer.Write((byte)detail.Activity.Kind);
         WriteOptionalDefinition(writer, detail.Activity.Subject);
-        WriteOptionalByte(writer, detail.Activity.Good is RawResourceType good ? (byte)good : null);
+        WriteOptionalDefinition(writer, detail.Activity.Good);
+        WriteOptionalDefinition(writer, detail.Activity.Job);
         writer.Write(detail.Targets.Station);
         writer.Write(detail.Targets.Deposit);
         writer.Write(detail.Targets.ConstructionSite);
@@ -208,6 +211,7 @@ public static class MatchViewCodec
         writer.Write(detail.EndsWithLoopingOrder);
         writer.Write(detail.IsOneTimeDelivery);
         writer.Write(detail.IsBuildingInReach);
+        WriteOptionalDefinition(writer, detail.JobAfterOrders);
         writer.Write(detail.Route != null);
         if (detail.Route is RouteView route)
         {
@@ -233,39 +237,41 @@ public static class MatchViewCodec
         }
     }
 
-    private static RobotView ReadRobot(PacketReader reader)
+    private static UnitView ReadUnit(PacketReader reader)
     {
         EntityId id = reader.ReadEntityId();
         SideId side = reader.ReadSide();
         DefinitionId definition = reader.ReadDefinitionId();
-        bool isWorker = reader.ReadBool();
         Vector3 position = reader.ReadVector3();
         float yaw = reader.ReadSingle();
         int hp = reader.ReadInt32();
         int maxHp = reader.ReadInt32();
         bool moving = reader.ReadBool();
-        RobotDetail? detail = null;
+        UnitDetail? detail = null;
         if (reader.ReadBool())
         {
-            WorkerState? workerState = reader.ReadBool() ? reader.ReadEnum<WorkerState>() : null;
-            RawResourceType cargo = reader.ReadEnum<RawResourceType>();
+            GatheringPhase? gathering = reader.ReadBool() ? reader.ReadEnum<GatheringPhase>() : null;
+            DefinitionId? cargo = ReadOptionalDefinition(reader);
             int cargoAmount = reader.ReadInt32();
+            BuilderPhase? building = reader.ReadBool() ? reader.ReadEnum<BuilderPhase>() : null;
             CombatOrder? combatOrder = reader.ReadBool() ? reader.ReadEnum<CombatOrder>() : null;
             CombatStop stop = reader.ReadEnum<CombatStop>();
             int? ammo = ReadOptionalInt(reader);
             int magazine = reader.ReadInt32();
             bool autoRearm = reader.ReadBool();
             int queued = reader.ReadInt32();
-            var activity = new RobotActivity(
-                reader.ReadEnum<RobotActivityKind>(),
+            var activity = new UnitActivity(
+                reader.ReadEnum<UnitActivityKind>(),
                 ReadOptionalDefinition(reader),
-                reader.ReadBool() ? reader.ReadEnum<RawResourceType>() : null);
+                ReadOptionalDefinition(reader),
+                ReadOptionalDefinition(reader));
             var targets = new OrderTargets(
                 reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadEntityId());
             bool isIdle = reader.ReadBool();
             bool endsWithLoopingOrder = reader.ReadBool();
             bool oneTimeDelivery = reader.ReadBool();
             bool buildingInReach = reader.ReadBool();
+            DefinitionId? jobAfterOrders = ReadOptionalDefinition(reader);
             RouteView? route = null;
             if (reader.ReadBool())
             {
@@ -286,11 +292,11 @@ public static class MatchViewCodec
                 route = new RouteView(current, destination, [.. path], [.. queuedPoints]);
             }
 
-            detail = new RobotDetail(workerState, cargo, cargoAmount, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
-                targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach);
+            detail = new UnitDetail(gathering, cargo, cargoAmount, building, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
+                targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders);
         }
 
-        return new RobotView(id, side, definition, isWorker, position, yaw, hp, maxHp, moving, detail);
+        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail);
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)
@@ -313,7 +319,7 @@ public static class MatchViewCodec
         {
             writer.Write(detail.Builders);
             writer.Write(detail.ConstructionSecondsLeft);
-            WriteFactory(writer, detail.RobotFactory);
+            WriteFactory(writer, detail.ProductionBuilding);
             WriteFactory(writer, detail.AutomaticFactory);
             writer.Write(detail.Turret != null);
             if (detail.Turret is TurretView turret)
@@ -325,6 +331,8 @@ public static class MatchViewCodec
             }
 
             writer.Write(detail.UnderAttackSeconds);
+            ArrivalViewCodec.Write(writer, detail.Arrivals);
+            WriteInterior(writer, detail.Interior);
         }
     }
 
@@ -348,12 +356,13 @@ public static class MatchViewCodec
         {
             int builders = reader.ReadInt32();
             float secondsLeft = reader.ReadSingle();
-            FactoryView? robotFactory = ReadFactory(reader);
+            FactoryView? productionBuilding = ReadFactory(reader);
             FactoryView? automaticFactory = ReadFactory(reader);
             TurretView? turret = reader.ReadBool()
                 ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader), reader.ReadEntityId())
                 : null;
-            detail = new BuildingDetail(builders, secondsLeft, robotFactory, automaticFactory, turret, reader.ReadSingle());
+            detail = new BuildingDetail(
+                builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader));
         }
 
         return new BuildingView(
@@ -416,15 +425,24 @@ public static class MatchViewCodec
 
     private static void WriteGoods(PacketWriter writer, GoodAmounts goods)
     {
-        writer.Write(goods.Wood);
-        writer.Write(goods.Ore);
-        writer.Write(goods.Crystal);
-        writer.Write(goods.Metal);
-        writer.Write(goods.Ammo);
+        writer.WriteCount(goods.Count);
+        foreach (GoodAmount amount in goods)
+        {
+            writer.Write(amount.Good);
+            writer.Write(amount.Amount);
+        }
     }
 
-    private static GoodAmounts ReadGoods(PacketReader reader) =>
-        new(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+    private static GoodAmounts ReadGoods(PacketReader reader)
+    {
+        var goods = new GoodAmount[reader.ReadCount()];
+        for (int i = 0; i < goods.Length; i++)
+        {
+            goods[i] = new GoodAmount(reader.ReadDefinitionId(), reader.ReadInt32());
+        }
+
+        return [.. goods];
+    }
 
     private static void WriteOptionalDefinition(PacketWriter writer, DefinitionId? definition)
     {

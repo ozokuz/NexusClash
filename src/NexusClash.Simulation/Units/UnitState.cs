@@ -1,0 +1,277 @@
+using System.Numerics;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Movement;
+
+namespace NexusClash.Simulation.Units;
+
+/// <summary>
+/// A Unit in a <see cref="Match"/>: its Side, definition, place and facing, HP and recovery at an
+/// HQ, its movement, its Order queue, and one part for each ability its definition gives it:
+/// <see cref="Gathering"/>, <see cref="Builder"/> and <see cref="Weapon"/>. A Unit has a single
+/// current Order, so at most one part is busy at a time (ADR 0011).
+/// </summary>
+public sealed class UnitState
+{
+    private const float HealRoundingEpsilon = 0.0001f;
+
+    private EntityId _id;
+    private SideId _side;
+    private DefinitionId _definition;
+    private Vector3 _position;
+    private float _yaw;
+    private float _speed;
+    private float _radius;
+    private float _height;
+    private int _maxHp;
+    private int _hp;
+    private float _secondsSinceLastDamage;
+    private float _healRemainder;
+    private float _repathCooldown;
+    private int _inside;
+    private int _crewing;
+
+    internal UnitState()
+    {
+        Mover = new UnitMover(this);
+    }
+
+    internal UnitState(EntityId id, SideId side, UnitRecord record, Vector3 position, float yaw)
+        : this()
+    {
+        _id = id;
+        _side = side;
+        _position = position;
+        _yaw = yaw;
+        TakeDefinition(record);
+        _hp = _maxHp;
+    }
+
+    /// <summary>
+    /// Makes it a <paramref name="record"/> with the parts and values that gives, keeping its id and its
+    /// share of HP, rounded down so a change never heals. Orders belong to the old parts: clear them first.
+    /// </summary>
+    internal void Become(UnitRecord record)
+    {
+        int hp = _hp;
+        int maxHp = _maxHp;
+        TakeDefinition(record);
+        _hp = SimMath.Max(1, (int)((long)hp * _maxHp / maxHp));
+        _healRemainder = 0f;
+    }
+
+    private void TakeDefinition(UnitRecord record)
+    {
+        _definition = record.Id;
+        _speed = SimMath.Max(0.1f, record.Speed);
+        _radius = record.Radius;
+        _height = record.Height;
+        _maxHp = SimMath.Max(1, record.MaxHp);
+        Gathering = record.Gathering != null ? new GatheringState() : null;
+        Builder = record.CanBuild ? new BuilderState() : null;
+        Weapon = record.Weapon is WeaponRecord weapon ? new WeaponState(weapon, record.InteractionReach) : null;
+    }
+
+    public EntityId Id => _id;
+    public SideId Side => _side;
+    public DefinitionId Definition => _definition;
+
+    /// <summary>Where it stands, on the ground.</summary>
+    public Vector3 Position { get => _position; set => _position = value; }
+
+    /// <summary>The way it faces: the turn about the vertical axis, in radians (0 faces +z).</summary>
+    public float Yaw { get => _yaw; set => _yaw = value; }
+
+    /// <summary>Metres per second.</summary>
+    public float Speed => _speed;
+
+    /// <summary>Its radius for avoidance, picking and reach, in metres.</summary>
+    public float Radius => _radius;
+
+    /// <summary>Its height, which sets how far destinations are sampled onto the navmesh.</summary>
+    public float Height => _height;
+
+    /// <summary>The radius other entities measure their reach against: at least 0.25 m.</summary>
+    public float CollisionRadius => SimMath.Max(0.25f, _radius);
+
+    public int MaxHp => _maxHp;
+    public int Hp => _hp;
+    public float SecondsSinceLastDamage => _secondsSinceLastDamage;
+    public float HealRemainder => _healRemainder;
+    public bool IsAlive => _hp > 0;
+    public bool IsDamaged => IsAlive && _hp < _maxHp;
+
+    public UnitMover Mover { get; }
+
+    public UnitOrderQueue Queue { get; } = new();
+
+    /// <summary>Its gathering Order and cargo; null when it can't gather.</summary>
+    public GatheringState? Gathering { get; private set; }
+
+    /// <summary>Its Build Order; null when it can't build.</summary>
+    public BuilderState? Builder { get; private set; }
+
+    /// <summary>Its weapon, Magazine and combat Orders; null when it can't attack.</summary>
+    public WeaponState? Weapon { get; private set; }
+
+    /// <summary>Its Retrain Order; null without one.</summary>
+    public RetrainState? Retraining { get; internal set; }
+
+    /// <summary>The building it is on its way to crew; none without a Crew Order, and once it is inside.</summary>
+    public EntityId Crewing { get => new(_crewing); internal set => _crewing = value.Value; }
+
+    /// <summary>The building it is inside; none while it stands on the ground.</summary>
+    public EntityId Inside { get => new(_inside); internal set => _inside = value.Value; }
+
+    /// <summary>True when it fights by itself: enemies fire at it by themselves, and an Attack-move fights it first.</summary>
+    public bool PicksTargets => Weapon is { PicksTargets: true };
+
+    /// <summary>True when it has a Magazine to Rearm.</summary>
+    public bool HasMagazine => Weapon is { HasMagazine: true };
+
+    /// <summary>True while it gathers, delivers, builds, Retrains or goes to crew a building: its weapon then picks no targets.</summary>
+    public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle }
+        || Retraining != null || !Crewing.IsNone;
+
+    /// <summary>Seconds until its current Order may look for a path again, whichever part runs it.</summary>
+    internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }
+
+    /// <summary>The nearest point of its circle to <paramref name="from"/>, at its own height.</summary>
+    public Vector3 ClosestEdgePoint(Vector3 from)
+    {
+        Vector3 center = _position;
+        float dx = from.X - center.X;
+        float dz = from.Z - center.Z;
+        float radius = CollisionRadius;
+        float distanceSquared = dx * dx + dz * dz;
+        if (distanceSquared <= radius * radius || distanceSquared < 0.00001f)
+        {
+            return new Vector3(from.X, center.Y, from.Z);
+        }
+
+        float distance = SimMath.Sqrt(distanceSquared);
+        return new Vector3(center.X + dx / distance * radius, center.Y, center.Z + dz / distance * radius);
+    }
+
+    /// <summary>Takes <paramref name="amount"/> HP. True when this hit killed it.</summary>
+    internal bool TakeDamage(int amount)
+    {
+        if (amount <= 0 || !IsAlive)
+        {
+            return false;
+        }
+
+        _hp = SimMath.Max(0, _hp - amount);
+        _secondsSinceLastDamage = 0f;
+        _healRemainder = 0f;
+        return _hp == 0;
+    }
+
+    internal int Heal(int amount)
+    {
+        if (amount <= 0 || !IsAlive || _hp >= _maxHp)
+        {
+            return 0;
+        }
+
+        int before = _hp;
+        _hp = SimMath.Min(_maxHp, _hp + amount);
+        if (_hp >= _maxHp)
+        {
+            _healRemainder = 0f;
+        }
+
+        return _hp - before;
+    }
+
+    /// <summary>Counts time since the last hit; returns the part of <paramref name="dt"/> past the recovery delay.</summary>
+    internal float AdvanceRecoveryTimer(float dt, float delaySeconds)
+    {
+        if (!IsAlive || dt <= 0f)
+        {
+            return 0f;
+        }
+
+        float previous = _secondsSinceLastDamage;
+        _secondsSinceLastDamage += dt;
+        float required = SimMath.Max(0f, delaySeconds);
+        if (_secondsSinceLastDamage < required)
+        {
+            _healRemainder = 0f;
+            return 0f;
+        }
+
+        return previous >= required ? dt : SimMath.Max(0f, _secondsSinceLastDamage - required);
+    }
+
+    internal int ApplyFractionalHealing(float hpDelta)
+    {
+        if (!IsAlive || !IsDamaged || hpDelta <= 0f)
+        {
+            _healRemainder = 0f;
+            return 0;
+        }
+
+        _healRemainder += hpDelta;
+        int whole = (int)SimMath.Floor(_healRemainder + HealRoundingEpsilon);
+        if (whole <= 0)
+        {
+            return 0;
+        }
+
+        _healRemainder = SimMath.Max(0f, _healRemainder - whole);
+        return Heal(whole);
+    }
+
+    internal void ClearHealRemainder() => _healRemainder = 0f;
+
+    internal void Walk(IStateWalker walker)
+    {
+        int id = _id.Value;
+        walker.Walk(ref id);
+        _id = new EntityId(id);
+        int side = (int)_side;
+        walker.Walk(ref side);
+        _side = (SideId)side;
+        walker.Walk(ref _definition);
+        walker.Walk(ref _position);
+        walker.Walk(ref _yaw);
+        walker.Walk(ref _speed);
+        walker.Walk(ref _radius);
+        walker.Walk(ref _height);
+        walker.Walk(ref _maxHp);
+        walker.Walk(ref _hp);
+        walker.Walk(ref _secondsSinceLastDamage);
+        walker.Walk(ref _healRemainder);
+        walker.Walk(ref _repathCooldown);
+        Mover.Walk(walker);
+        Queue.Walk(walker);
+        bool gathers = Gathering != null;
+        bool builds = Builder != null;
+        bool armed = Weapon != null;
+        walker.Walk(ref gathers);
+        walker.Walk(ref builds);
+        walker.Walk(ref armed);
+        if (walker.IsReading)
+        {
+            Gathering = gathers ? new GatheringState() : null;
+            Builder = builds ? new BuilderState() : null;
+            Weapon = armed ? new WeaponState() : null;
+        }
+
+        Gathering?.Walk(walker);
+        Builder?.Walk(walker);
+        Weapon?.Walk(walker);
+        walker.Walk(ref _inside);
+        walker.Walk(ref _crewing);
+        bool retrains = Retraining != null;
+        walker.Walk(ref retrains);
+        if (walker.IsReading)
+        {
+            Retraining = retrains ? new RetrainState() : null;
+        }
+
+        Retraining?.Walk(walker);
+    }
+}

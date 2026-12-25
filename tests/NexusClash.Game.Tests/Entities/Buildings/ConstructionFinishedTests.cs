@@ -4,9 +4,10 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Tools;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
@@ -46,20 +47,20 @@ public sealed class ConstructionFinishedTests
         MatchController match = nav.MatchController;
         match.SetBotEnabled(false);
         NexusClashAudio audio = nav.Audio!;
-        Robot worker = match.GetRobots(SideId.Cyan).First(r => r.Type == RobotType.Worker);
+        Unit worker = match.GetUnits(SideId.Cyan).First(r => r.Type == UnitIds.Worker);
 
         // A seek's fast-forward finishes the first site quietly.
         audio.ResetPlayCounts();
-        Building skipped = UiTestHelper.PlacePlayerBuilding(match, BuildingType.WoodStation);
-        RobotCommandService.IssueBuildOrder(worker, skipped);
+        Building skipped = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
+        UnitCommandService.IssueBuildOrder(worker, skipped);
         match.EffectsSuppressed = true;
         BuildUntilFinished(match, skipped);
         match.EffectsSuppressed = false;
         AssertThat(skipped.IsUnderConstruction).IsFalse();
         AssertThat(audio.GetPlayCount(AudioCue.Build)).IsEqual(0);
 
-        Building watched = UiTestHelper.PlacePlayerBuilding(match, BuildingType.WoodStation);
-        RobotCommandService.IssueBuildOrder(worker, watched);
+        Building watched = UiTestHelper.PlacePlayerBuilding(match, BuildingIds.WoodStation);
+        UnitCommandService.IssueBuildOrder(worker, watched);
         BuildUntilFinished(match, watched);
         AssertThat(watched.IsUnderConstruction).IsFalse();
         AssertThat(audio.GetPlayCount(AudioCue.Build)).IsEqual(1);
@@ -71,10 +72,10 @@ public sealed class ConstructionFinishedTests
         NavSceneRoot hostNav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out Node3D hostRoot);
         _root = hostRoot;
         MatchController host = hostNav.Arena!.MatchController;
-        Vector3 spot = LanTestHelper.FindValidBuildSpot(host, SideId.Orange, BuildingType.WoodStation,
+        Vector3 spot = LanTestHelper.FindValidBuildSpot(host, SideId.Orange, BuildingIds.WoodStation,
             host.OrangeHq!.GlobalPosition + new Vector3(-6f, 0f, -2f));
         OrderOutcome placed = LanTestHelper.SubmitAsGuest(
-            host, SideId.Orange, LanTestHelper.PlaceNear(host, SideId.Orange, BuildingType.WoodStation, spot));
+            host, SideId.Orange, LanTestHelper.PlaceNear(host, SideId.Orange, BuildingIds.WoodStation, spot));
         AssertThat(placed.Succeeded).IsTrue();
         EntityId id = placed.Created;
         Vector3 at = host.Simulation!.GetBuilding(id).Position.ToGodot();

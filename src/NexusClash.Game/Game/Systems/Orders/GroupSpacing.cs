@@ -3,10 +3,10 @@ using NexusClash.Match;
 
 namespace NexusClash.Systems.Orders;
 
-/// <summary>How far apart the Robots of one group Order are sent, shared by every Order path.</summary>
+/// <summary>How far apart the Units of one group Order are sent, shared by every Order path.</summary>
 public static class GroupSpacing
 {
-    /// <summary>The closest any two Robots of a group Order are sent to each other, in meters.</summary>
+    /// <summary>The closest any two Units of a group Order are sent to each other, in meters.</summary>
     public const float Minimum = 1.2f;
 
     /// <summary>The match's GroupDestinationSpacing; <see cref="Minimum"/> without a match.</summary>

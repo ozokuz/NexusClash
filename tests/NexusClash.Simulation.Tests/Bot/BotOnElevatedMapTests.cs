@@ -37,7 +37,7 @@ public sealed class BotOnElevatedMapTests
         // is 32 m away either way.
         Vector3 below = new(-4f, 0f, -20f);
         Vector3 level = new(20f, 0f, 12f);
-        MatchRunner runner = OrangeBot(TestElevationMaps.TwoLevelMap(clusters: [Cluster(RawResourceType.Wood, below), Cluster(RawResourceType.Wood, level)]));
+        MatchRunner runner = OrangeBot(TestElevationMaps.TwoLevelMap(clusters: [Cluster(ShippedGoods.Wood, below), Cluster(ShippedGoods.Wood, level)]));
 
         BuildingState station = RunUntilPlaced(runner, _woodStation);
 
@@ -53,9 +53,9 @@ public sealed class BotOnElevatedMapTests
         // Deposits lie east, so only the buildings it puts near its HQ could go below.
         GeneratedCluster[] clusters =
         [
-            Cluster(RawResourceType.Wood, new Vector3(26f, 0f, -28f)),
-            Cluster(RawResourceType.Ore, new Vector3(26f, 0f, -12f)),
-            Cluster(RawResourceType.Crystal, new Vector3(26f, 0f, 14f)),
+            Cluster(ShippedGoods.Wood, new Vector3(26f, 0f, -28f)),
+            Cluster(ShippedGoods.Ore, new Vector3(26f, 0f, -12f)),
+            Cluster(ShippedGoods.Crystal, new Vector3(26f, 0f, 14f)),
         ];
         MatchRunner runner = OrangeBot(TestElevationMaps.TwoLevelMap(clusters: clusters, orangeHq: new Vector3(6f, 0f, -20f)));
 
@@ -86,10 +86,10 @@ public sealed class BotOnElevatedMapTests
         Vector3 open = new(28f, 0f, 16f);
         GeneratedCluster[] clusters =
         [
-            Cluster(RawResourceType.Wood, new Vector3(22f, 0f, -16f)),
-            Cluster(RawResourceType.Ore, new Vector3(22f, 0f, 4f)),
-            Cluster(RawResourceType.Crystal, strip),
-            Cluster(RawResourceType.Crystal, open),
+            Cluster(ShippedGoods.Wood, new Vector3(22f, 0f, -16f)),
+            Cluster(ShippedGoods.Ore, new Vector3(22f, 0f, 4f)),
+            Cluster(ShippedGoods.Crystal, strip),
+            Cluster(ShippedGoods.Crystal, open),
         ];
         GeneratedMap map = new(
             new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain,
@@ -115,7 +115,7 @@ public sealed class BotOnElevatedMapTests
             ElevationLevels = 2,
             ElevationCoverage = 40,
             ObstacleDensity = 15,
-            CrystalPrefersHighGround = true,
+            PreferHighGround = true,
         };
         GeneratedMap map = MapGenerator.Generate(mapSettings, seed, TestMapRules.Shipped()).Map
             ?? throw new InvalidOperationException($"Seed {seed} made no Map.");
@@ -143,8 +143,8 @@ public sealed class BotOnElevatedMapTests
     {
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = false };
         Match match = new(settings, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, GoodType.Wood, 2000);
-        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, GoodType.Ore, 2000);
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Wood, 2000);
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Ore, 2000);
         return new MatchRunner(match, [new MatchBot(SideId.Orange)]);
     }
 
@@ -168,7 +168,7 @@ public sealed class BotOnElevatedMapTests
     private static bool Has(Match match, DefinitionId building) =>
         match.Buildings.Any(b => b.Side == SideId.Orange && b.IsAlive && b.Definition == building);
 
-    private static GeneratedCluster Cluster(RawResourceType good, Vector3 at) => new(good, ClusterRole.Contested, null, [at]);
+    private static GeneratedCluster Cluster(DefinitionId good, Vector3 at) => new(good, ClusterRole.Contested, null, [at]);
 
     private static float Horizontal(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.X, a.Z), new Vector2(b.X, b.Z));
 }

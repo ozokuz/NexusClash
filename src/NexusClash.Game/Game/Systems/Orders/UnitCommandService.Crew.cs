@@ -1,0 +1,25 @@
+using System.Collections.Generic;
+using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
+using NexusClash.Match;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+
+namespace NexusClash.Systems.Orders;
+
+/// <summary>Crew: the Order that sends Units into a building to work it, and the one that lets them out.</summary>
+public static partial class UnitCommandService
+{
+    /// <summary>Orders <paramref name="units"/> to crew <paramref name="building"/>, after their other Orders when <paramref name="queued"/>.</summary>
+    public static QueueOrderResult IssueCrewOrder(IReadOnlyList<Unit> units, Building building, bool queued = false, MatchController? match = null)
+    {
+        OrderSummary summary = Submit(units, match, building, list => MatchOrders.Crew(list, building, queued), queued);
+        return new QueueOrderResult(summary.Accepted, summary.Refused, summary.Reason);
+    }
+
+    /// <summary>Lets <paramref name="units"/> out of <paramref name="building"/>, or its whole crew when none are named.</summary>
+    public static void ReleaseCrew(Building building, IReadOnlyList<EntityId> units, MatchController match) =>
+        match.Submit(
+            MatchOrder.ReleaseCrew(building.Side, building.Id, units),
+            outcome => match.ReportRefusal(OrderRejectionText.Format(outcome, building)));
+}

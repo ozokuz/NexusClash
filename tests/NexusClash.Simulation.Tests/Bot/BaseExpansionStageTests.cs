@@ -64,8 +64,8 @@ public sealed class BaseExpansionStageTests
             madeMetal |= now.Metal > last.Metal;
             madeAmmo |= now.Ammo > last.Ammo;
             last = now;
-            combatRobots += result.Events.OfType<RobotProduced>()
-                .Count(produced => produced.Side == SideId.Cyan && match.GetRobot(produced.Robot).Definition == TestMatches.CombatRobot);
+            combatRobots += result.Events.OfType<UnitProduced>()
+                .Count(produced => produced.Side == SideId.Cyan && match.GetUnit(produced.Unit).Definition == TestMatches.CombatRobot);
         });
 
         Assert.True(madeMetal, "Cyan's Metal Factory made no Metal.");

@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation;
 using NexusClash.Systems.FogOfWar;
 
 namespace NexusClash.Systems.Combat;
 
 /// <summary>
-/// Short-lived unlit shot tracer beam for Combat robot and Turret fire.
+/// Short-lived unlit shot tracer beam for Combat unit and Turret fire.
 /// Drawn as a primitive MeshInstance3D BoxMesh and auto-cleaned up after its lifetime expires.
 /// Ported 1:1 from Unity's CombatTracer.
 /// </summary>
@@ -25,13 +26,20 @@ public sealed partial class CombatTracer : Node3D
     /// <summary>How many of <see cref="SpawnedCount"/> were missed shots.</summary>
     public static int MissedSpawnedCount { get; private set; }
 
+    /// <summary>How many of <see cref="SpawnedCount"/> were shots a shield blocked.</summary>
+    public static int BlockedSpawnedCount { get; private set; }
+
+    private static readonly Color _shieldFlashColour = new(0.75f, 0.92f, 1f);
+    private static StandardMaterial3D? _shieldFlashMaterial;
+
     private float _lifetime = 0.12f;
 
     public float RemainingLifetime => _lifetime;
-    public bool IsMiss { get; private set; }
+    public ShotResult Result { get; private set; }
 
-    public static CombatTracer? Spawn(Vector3 start, Vector3 end, SideId side, Node? parent = null, bool isMiss = false)
+    public static CombatTracer? Spawn(Vector3 start, Vector3 end, SideId side, Node? parent = null, ShotResult result = ShotResult.Hit)
     {
+        bool isMiss = result == ShotResult.Missed;
         var match = MatchController.FindFor(parent);
         FogOfWarSystem? fog = match?.FogOfWar ?? FogOfWarSystem.FindFor(parent);
         if (fog != null && fog.IsInitialized
@@ -53,6 +61,10 @@ public sealed partial class CombatTracer : Node3D
         {
             MissedSpawnedCount++;
         }
+        else if (result == ShotResult.Blocked)
+        {
+            BlockedSpawnedCount++;
+        }
 
         Node? container = parent
             ?? (Node?)match?.BuildingsContainer
@@ -65,9 +77,14 @@ public sealed partial class CombatTracer : Node3D
 
         CombatTracer tracer = new()
         {
-            Name = isMiss ? "MissedShotTracer" : "ShotTracer",
-            IsMiss = isMiss,
-            _lifetime = isMiss ? 0.18f : 0.12f
+            Name = result switch
+            {
+                ShotResult.Missed => "MissedShotTracer",
+                ShotResult.Blocked => "BlockedShotTracer",
+                _ => "ShotTracer",
+            },
+            Result = result,
+            _lifetime = result == ShotResult.Hit ? 0.12f : 0.18f
         };
 
         Vector3 dir = delta / length;
@@ -100,6 +117,20 @@ public sealed partial class CombatTracer : Node3D
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
             };
             tracer.AddChild(missImpact);
+        }
+        else if (result == ShotResult.Blocked)
+        {
+            // A flat plate across the shot, where the shield stopped it.
+            MeshInstance3D shieldFlash = new()
+            {
+                Name = "ShieldFlash",
+                Position = new Vector3(0f, 0f, -length * 0.5f),
+                Mesh = unitBox,
+                Scale = new Vector3(0.6f, 0.6f, 0.06f),
+                MaterialOverride = _shieldFlashMaterial ??= CreateUnlitMaterial("ShieldFlash", _shieldFlashColour),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+            };
+            tracer.AddChild(shieldFlash);
         }
 
         container.AddChild(tracer);

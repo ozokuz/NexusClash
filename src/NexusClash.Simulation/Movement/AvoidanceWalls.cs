@@ -6,7 +6,7 @@ using NexusClash.Simulation.Navigation;
 namespace NexusClash.Simulation.Movement;
 
 /// <summary>
-/// The walls <see cref="RobotAvoidance"/> keeps Robots off (ADR 0015), each linked to its
+/// The walls <see cref="UnitAvoidance"/> keeps Units off (ADR 0015), each linked to its
 /// neighbours along the boundary it belongs to. Footprint walls come first, four per footprint in
 /// the order given, then terrain walls in the pathfinder's fixed order; that index order breaks
 /// ties between walls equally far away. Terrain walls never change, so they sit in a grid built once.
@@ -25,7 +25,7 @@ internal sealed class AvoidanceWalls
     private int[] _seenInQuery = [];
     private int _query;
 
-    /// <summary>How many footprint walls there are: walls with a lower index keep a Robot's radius clear.</summary>
+    /// <summary>How many footprint walls there are: walls with a lower index keep a Unit's radius clear.</summary>
     public int FootprintWallCount => _footprintWalls.Count;
 
     public OrcaWall this[int index] => index < _footprintWalls.Count ? _footprintWalls[index] : _terrainWalls[index - _footprintWalls.Count];
@@ -163,7 +163,7 @@ internal sealed class AvoidanceWalls
 
     private static void Consider(OrcaWall wall, int index, OrcaVector position, float rangeSquared, List<(float DistanceSquared, int Index)> found)
     {
-        // Only a wall with the Robot on its walkable side counts (RVO2 checks the same).
+        // Only a wall with the Unit on its walkable side counts (RVO2 checks the same).
         if (LeftOf(wall.Start, wall.End, position) >= 0f)
         {
             return;

@@ -4,52 +4,53 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Combat robots in the match: idle auto-fire at enemy Combat robots in range, Attack Orders on any
-/// enemy Robot or building, Attack-move, Magazines and Rearming at a Munitions Factory from the
-/// Side's Ammo, and Auto-rearm. Each Combat robot runs this in its slot of the Side phase.
+/// Units' weapons in the match: Attack Orders on any enemy Unit or building, by shots or in melee,
+/// and for weapons that pick targets by themselves idle fire at enemies in range that do so too, and
+/// Attack-move; for those with a Magazine, running empty and Auto-rearm. Each armed Unit runs this
+/// in its slot of the Side phase.
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>Gives Combat robot <paramref name="id"/> an Attack Order on Robot or building <paramref name="target"/>.</summary>
+    /// <summary>Gives Unit <paramref name="id"/> an Attack Order on Unit or building <paramref name="target"/>.</summary>
     private CombatOrderRejection Attack(EntityId id, EntityId target, bool matchEnded = false)
     {
-        if (!_robotsById.TryGetValue(id, out RobotState? robot) || !robot.IsAlive || robot.Combat == null)
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Weapon == null)
         {
-            return CombatOrderRejection.NotACombatRobot;
+            return CombatOrderRejection.CannotAttack;
         }
 
-        return Attack(robot, robot.Combat, target, matchEnded);
+        return Attack(unit, unit.Weapon, target, matchEnded);
     }
 
-    /// <summary>Turns Combat robot <paramref name="id"/>'s Auto-rearm on or off; false for a Worker.</summary>
+    /// <summary>Turns Unit <paramref name="id"/>'s Auto-rearm on or off; false for one without a Magazine.</summary>
     private bool SetAutoRearm(EntityId id, bool enabled)
     {
-        if (!_robotsById.TryGetValue(id, out RobotState? robot) || robot.Combat == null)
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || unit.Weapon is not { HasMagazine: true } weapon)
         {
             return false;
         }
 
-        robot.Combat.AutoRearm = enabled;
+        weapon.AutoRearm = enabled;
         return true;
     }
 
-    /// <summary>Sets Combat robot <paramref name="id"/>'s Ammo outright, up to its Magazine: staging and tests.</summary>
+    /// <summary>Sets Unit <paramref name="id"/>'s Ammo outright, up to its Magazine: staging and tests.</summary>
     public void SetAmmo(EntityId id, int ammo)
     {
-        if (_robotsById.TryGetValue(id, out RobotState? robot) && robot.Combat != null)
+        if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.Weapon != null)
         {
-            robot.Combat.Ammo = ammo;
+            unit.Weapon.Ammo = ammo;
         }
     }
 
     /// <summary>
-    /// Starts an Attack-move for Robot <paramref name="id"/> along a validated path, replacing its
-    /// Orders: a Combat robot fights on the way, a Worker only moves.
+    /// Starts an Attack-move for Unit <paramref name="id"/> along a validated path, replacing its
+    /// Orders: a Unit whose weapon picks targets fights on the way, any other only moves.
     /// </summary>
     private void StartAttackMove(EntityId id, Vector3 destination, Vector3[]? path, float stoppingDistance)
     {
@@ -57,40 +58,50 @@ public sealed partial class Match
         BeginAttackMove(id, destination, stoppingDistance);
     }
 
-    /// <summary>Makes Combat robot <paramref name="id"/>'s current Order an Attack-move to <paramref name="destination"/>; it is already walking there.</summary>
+    /// <summary>Makes Unit <paramref name="id"/>'s current Order an Attack-move to <paramref name="destination"/>; it is already walking there. Only a move for one whose weapon picks no targets.</summary>
     private void BeginAttackMove(EntityId id, Vector3 destination, float stoppingDistance)
     {
-        if (!_robotsById.TryGetValue(id, out RobotState? robot) || robot.Combat is not CombatState combat)
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || unit.Weapon is not { PicksTargets: true } combat)
         {
             return;
         }
 
-        combat.Target = CombatTarget.None;
-        combat.ResumeTarget = EntityId.None;
-        combat.RearmStation = EntityId.None;
-        combat.Stop = CombatStop.None;
+        combat.ClearOrder();
         combat.AttackMovePoint = destination;
         combat.AttackMoveStoppingDistance = stoppingDistance;
         combat.AttackMoveHalted = false;
         combat.Order = CombatOrder.AttackMoving;
     }
 
-    private static void CancelCombatOrders(CombatState combat)
+    /// <summary>
+    /// Drops the weapon's Order for a move. One that picks targets holds its fire until the Unit
+    /// arrives; one that doesn't has nothing to hold.
+    /// </summary>
+    private static void HoldFireForMove(WeaponState combat)
     {
-        combat.Target = CombatTarget.None;
-        combat.ResumeTarget = EntityId.None;
-        combat.RearmStation = EntityId.None;
-        combat.Stop = CombatStop.None;
-        combat.Order = CombatOrder.Moving;
+        combat.ClearOrder();
+        combat.Order = combat.PicksTargets ? CombatOrder.Moving : CombatOrder.Idle;
     }
 
-    private bool IsAutoFiring(RobotState robot, CombatState combat)
+    /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit isn't carrying out any Order.</summary>
+    private static bool MayPickTarget(UnitState unit, WeaponState combat) =>
+        combat.PicksTargets && combat.Order == CombatOrder.Idle && !unit.IsWorking;
+
+    private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
-        return robot.IsAlive && combat.Order == CombatOrder.Idle && combat.Ammo > 0
-            && NearestVisibleEnemyRobot(robot.Side, robot.Position, combat.WeaponRange, combatOnly: true) != null;
+        return unit.IsAlive && MayPickTarget(unit, combat) && combat.IsLoaded
+            && NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true) != null;
     }
 
-    private CombatOrderRejection Attack(RobotState robot, CombatState combat, EntityId target, bool matchEnded)
+    private float RangeToleranceOf(WeaponState combat) => combat.HasMagazine ? Definitions.Rules.WeaponRangeTolerance : Definitions.Rules.MeleeRangeTolerance;
+
+    private float AttackStoppingDistanceOf(WeaponState combat) =>
+        combat.HasMagazine ? Definitions.Rules.CombatStoppingDistance : Definitions.Rules.MeleeStopDistance;
+
+    private float AttackRepathSecondsOf(WeaponState combat) =>
+        combat.HasMagazine ? Definitions.Rules.CombatRepathSeconds : Definitions.Rules.WorkerRepathSeconds;
+
+    private CombatOrderRejection Attack(UnitState unit, WeaponState combat, EntityId target, bool matchEnded)
     {
         if (matchEnded)
         {
@@ -102,37 +113,34 @@ public sealed partial class Match
             return CombatOrderRejection.InvalidTarget;
         }
 
-        if (MatchFormats.AreAllies(Settings.Format, shape.Side, robot.Side))
+        if (MatchFormats.AreAllies(Settings.Format, shape.Side, unit.Side))
         {
             return CombatOrderRejection.FriendlyTarget;
         }
 
-        if (!Fog.CanTarget(robot.Side, target))
+        if (!Fog.CanTarget(unit.Side, target))
         {
             return CombatOrderRejection.TargetNotVisible;
         }
 
-        Vector3 point = robot.Position;
+        Vector3 point = unit.Position;
         Vector3[]? path = null;
-        bool inRange = shape.DistanceToEdge(robot.Position) <= combat.WeaponRange + Definitions.Rules.WeaponRangeTolerance;
-        if (!inRange && !TryFindAttackPoint(robot, shape, combat.WeaponRange, out point, out path))
+        bool inRange = shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat);
+        if (!inRange && !TryFindAttackPoint(unit, shape, combat.WeaponRange, out point, out path))
         {
             return CombatOrderRejection.TargetUnreachable;
         }
 
-        if (combat.Ammo <= 0 && !combat.AutoRearm)
+        if (!combat.IsLoaded && !combat.AutoRearm)
         {
             return CombatOrderRejection.MagazineEmpty;
         }
 
-        // A valid Attack Order replaces any earlier Order, a Rearm trip included.
-        combat.RearmStation = EntityId.None;
-        combat.ResumeTarget = EntityId.None;
-        combat.Stop = CombatStop.None;
-        if (combat.Ammo <= 0)
+        // A valid Attack Order replaces any earlier Order, a Rearm trip or work included.
+        ClearOrders(unit);
+        if (!combat.IsLoaded)
         {
-            combat.Target = CombatTarget.None;
-            BeginRearming(robot, combat, target);
+            BeginRearming(unit, combat, target);
             return CombatOrderRejection.None;
         }
 
@@ -140,136 +148,133 @@ public sealed partial class Match
         combat.Order = CombatOrder.Attacking;
         if (inRange)
         {
-            robot.Mover.Stop(this);
+            unit.Mover.Stop(this);
         }
         else
         {
-            robot.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.CombatStoppingDistance);
+            unit.Mover.TryMoveToValidated(this, point, path, AttackStoppingDistanceOf(combat));
         }
 
         return CombatOrderRejection.None;
     }
 
-    private void TickCombat(RobotState robot, CombatState combat, bool matchEnded)
+    private void TickCombat(UnitState unit, WeaponState combat)
     {
-        const float seconds = TickRate.TickSeconds;
-        if (matchEnded)
-        {
-            return;
-        }
-
-        if (seconds > 0f)
-        {
-            if (combat.ShotCooldown > 0f)
-            {
-                combat.ShotCooldown = SimMath.Max(0f, combat.ShotCooldown - seconds);
-            }
-
-            if (combat.RepathCooldown > 0f)
-            {
-                combat.RepathCooldown = SimMath.Max(0f, combat.RepathCooldown - seconds);
-            }
-        }
-
         switch (combat.Order)
         {
             case CombatOrder.Idle:
-                TickCombatIdle(robot, combat);
+                TickCombatIdle(unit, combat);
                 break;
             case CombatOrder.Moving:
-                if (!robot.Mover.IsMoving || robot.Mover.HasReachedDestination())
+                if (!unit.Mover.IsMoving || unit.Mover.HasReachedDestination())
                 {
                     combat.Order = CombatOrder.Idle;
                 }
 
                 break;
             case CombatOrder.Attacking:
-                TickAttacking(robot, combat);
+                TickAttacking(unit, combat);
                 break;
             case CombatOrder.Rearming:
-                TickRearming(robot, combat);
+                TickRearming(unit, combat);
                 break;
             case CombatOrder.WaitingForAmmo:
-                TickWaitingForAmmo(robot, combat);
+                TickWaitingForAmmo(unit, combat);
                 break;
             case CombatOrder.AttackMoving:
-                TickAttackMoving(robot, combat);
+                TickAttackMoving(unit, combat);
+                break;
+            case CombatOrder.Charging when combat.Charge is ChargeState charge:
+                TickCharging(unit, combat, charge);
                 break;
         }
     }
 
-    private void TickCombatIdle(RobotState robot, CombatState combat)
+    private void TickCombatIdle(UnitState unit, WeaponState combat)
     {
-        // Idle Combat robots fire at enemy Combat robots in range by themselves.
-        RobotState? target = NearestVisibleEnemyRobot(robot.Side, robot.Position, combat.WeaponRange, combatOnly: true);
-        if (target == null)
+        if (!MayPickTarget(unit, combat))
         {
             return;
         }
 
-        if (combat.Ammo <= 0)
+        // An Idle Unit whose weapon picks targets fires at enemies in range that would do the same.
+        UnitState? target = NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true);
+        if (target == null)
+        {
+            if (combat.Charge is ChargeState charge)
+            {
+                TryStartCharge(unit, combat, charge);
+            }
+
+            return;
+        }
+
+        if (!combat.IsLoaded)
         {
             if (combat.AutoRearm)
             {
-                BeginRearming(robot, combat, EntityId.None);
+                BeginRearming(unit, combat, EntityId.None);
             }
 
             return;
         }
 
-        FaceRobot(robot.Id, target.Position);
+        FaceUnit(unit.Id, target.Position);
         if (combat.ShotCooldown <= 0f)
         {
-            FireShot(robot, combat, target.Id);
-            if (combat.Ammo <= 0)
+            FireShot(unit, combat, target.Id);
+            if (!combat.IsLoaded)
             {
-                HandleEmptyMagazine(robot, combat, EntityId.None, resumeAttackMove: false);
+                HandleEmptyMagazine(unit, combat, EntityId.None, resumeAttackMove: false);
             }
         }
     }
 
-    private void TickAttacking(RobotState robot, CombatState combat)
+    private void TickAttacking(UnitState unit, WeaponState combat)
     {
         EntityId target = combat.Target.Id;
         if (!combat.Target.IsLive || !TryGetTarget(target, out TargetShape shape))
         {
-            combat.Target = combat.Target.IsLive ? new CombatTarget(target, TargetStatus.Destroyed) : combat.Target;
-            robot.Mover.Stop(this);
+            // A target that went inside a building got away; it is not destroyed.
+            combat.Target = !combat.Target.IsLive ? combat.Target
+                : IsInsideBuilding(target) ? CombatTarget.None
+                : new CombatTarget(target, TargetStatus.Destroyed);
+            unit.Mover.Stop(this);
             combat.Order = CombatOrder.Idle;
             return;
         }
 
-        if (!Fog.CanTarget(robot.Side, target))
+        if (!Fog.CanTarget(unit.Side, target))
         {
             combat.Target = CombatTarget.None;
-            robot.Mover.Stop(this);
+            unit.Mover.Stop(this);
             combat.Order = CombatOrder.Idle;
             return;
         }
 
-        if (combat.Ammo <= 0)
+        if (!combat.IsLoaded)
         {
             combat.Target = CombatTarget.None;
-            HandleEmptyMagazine(robot, combat, target, resumeAttackMove: false);
+            HandleEmptyMagazine(unit, combat, target, resumeAttackMove: false);
             return;
         }
 
-        if (shape.DistanceToEdge(robot.Position) <= combat.WeaponRange + Definitions.Rules.WeaponRangeTolerance)
+        if (shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat))
         {
-            if (robot.Mover.IsMoving)
+            if (unit.Mover.IsMoving)
             {
-                robot.Mover.Stop(this);
+                unit.Mover.Stop(this);
             }
 
-            FaceRobot(robot.Id, shape.Center);
+            FaceUnit(unit.Id, shape.Center);
             if (combat.ShotCooldown <= 0f)
             {
-                FireShot(robot, combat, target);
+                FireShot(unit, combat, target);
                 bool targetAlive = TryGetTarget(target, out _);
-                if (combat.Ammo <= 0)
+                if (!combat.IsLoaded)
                 {
                     combat.Target = CombatTarget.None;
-                    HandleEmptyMagazine(robot, combat, targetAlive ? target : EntityId.None, resumeAttackMove: false);
+                    HandleEmptyMagazine(unit, combat, targetAlive ? target : EntityId.None, resumeAttackMove: false);
                 }
                 else if (!targetAlive)
                 {
@@ -281,112 +286,116 @@ public sealed partial class Match
             return;
         }
 
-        if (!robot.Mover.IsMoving || combat.RepathCooldown <= 0f)
+        if (!unit.Mover.IsMoving || unit.RepathCooldown <= 0f)
         {
-            combat.RepathCooldown = Definitions.Rules.CombatRepathSeconds;
-            if (TryFindAttackPoint(robot, shape, combat.WeaponRange, out Vector3 point, out Vector3[]? path))
+            unit.RepathCooldown = AttackRepathSecondsOf(combat);
+            if (TryFindAttackPoint(unit, shape, combat.WeaponRange, out Vector3 point, out Vector3[]? path))
             {
-                robot.Mover.TryMoveToValidated(this, point, path, Definitions.Rules.CombatStoppingDistance);
+                unit.Mover.TryMoveToValidated(this, point, path, AttackStoppingDistanceOf(combat));
             }
             else
             {
                 combat.Target = CombatTarget.None;
-                robot.Mover.Stop(this);
+                unit.Mover.Stop(this);
                 combat.Order = CombatOrder.Idle;
             }
         }
     }
 
-    private void TickAttackMoving(RobotState robot, CombatState combat)
+    private void TickAttackMoving(UnitState unit, WeaponState combat)
     {
-        EntityId target = FindAttackMoveTarget(robot, combat.WeaponRange, out Vector3 targetCenter);
+        if (combat.Charge is ChargeState charge && TickAttackMoveCharge(unit, combat, charge))
+        {
+            return;
+        }
+
+        EntityId target = FindAttackMoveTarget(unit, combat.WeaponRange + RangeToleranceOf(combat), out Vector3 targetCenter);
         if (!target.IsNone)
         {
-            EngageOnAttackMove(robot, combat, target, targetCenter);
+            EngageOnAttackMove(unit, combat, target, targetCenter);
             return;
         }
 
         if (combat.AttackMoveHalted)
         {
             combat.AttackMoveHalted = false;
-            if (robot.Mover.TryValidateDestination(this, combat.AttackMovePoint, out Vector3 sampled, out Vector3[]? path)
-                && robot.Mover.TryMoveToValidated(this, sampled, path, combat.AttackMoveStoppingDistance))
+            if (unit.Mover.TryValidateDestination(this, combat.AttackMovePoint, out Vector3 sampled, out Vector3[]? path)
+                && unit.Mover.TryMoveToValidated(this, sampled, path, combat.AttackMoveStoppingDistance))
             {
                 return;
             }
 
-            robot.Mover.Stop(this);
+            unit.Mover.Stop(this);
             combat.Order = CombatOrder.Idle;
             return;
         }
 
-        if (!robot.Mover.IsMoving || robot.Mover.HasReachedDestination())
+        if (!unit.Mover.IsMoving || unit.Mover.HasReachedDestination())
         {
             combat.Order = CombatOrder.Idle;
         }
     }
 
-    private void EngageOnAttackMove(RobotState robot, CombatState combat, EntityId target, Vector3 targetCenter)
+    private void EngageOnAttackMove(UnitState unit, WeaponState combat, EntityId target, Vector3 targetCenter)
     {
-        if (combat.Ammo <= 0)
+        if (!combat.IsLoaded)
         {
-            StopAttackMoveWithEmptyMagazine(robot, combat);
+            StopAttackMoveWithEmptyMagazine(unit, combat);
             return;
         }
 
-        if (robot.Mover.IsMoving)
+        if (unit.Mover.IsMoving)
         {
-            robot.Mover.Stop(this);
+            unit.Mover.Stop(this);
         }
 
         combat.AttackMoveHalted = true;
-        FaceRobot(robot.Id, targetCenter);
+        FaceUnit(unit.Id, targetCenter);
         if (combat.ShotCooldown > 0f)
         {
             return;
         }
 
-        FireShot(robot, combat, target);
-        if (combat.Ammo <= 0)
+        FireShot(unit, combat, target);
+        if (!combat.IsLoaded)
         {
-            StopAttackMoveWithEmptyMagazine(robot, combat);
+            StopAttackMoveWithEmptyMagazine(unit, combat);
         }
     }
 
     /// <summary>
-    /// The Magazine ran empty mid-Attack-move: with Auto-rearm on the robot Rearms and then carries on
+    /// The Magazine ran empty mid-Attack-move: with Auto-rearm on the unit Rearms and then carries on
     /// with the Attack-move; with it off it drops the Attack-move and waits for a new Order.
     /// </summary>
-    private void StopAttackMoveWithEmptyMagazine(RobotState robot, CombatState combat)
+    private void StopAttackMoveWithEmptyMagazine(UnitState unit, WeaponState combat)
     {
         combat.AttackMoveHalted = false;
-        HandleEmptyMagazine(robot, combat, EntityId.None, resumeAttackMove: true);
+        HandleEmptyMagazine(unit, combat, EntityId.None, resumeAttackMove: true);
     }
 
     /// <summary>
-    /// What an Attack-moving robot fights: the visible enemy in weapon range with the highest priority
-    /// (Combat robots, then finished Turrets, then Workers, then other buildings), nearest first.
+    /// What an Attack-moving unit fights: the visible enemy in weapon range with the highest priority
+    /// (Units that pick targets by themselves, then finished Turrets, then other Units, then other buildings), nearest first.
     /// </summary>
-    private EntityId FindAttackMoveTarget(RobotState robot, float range, out Vector3 center)
+    private EntityId FindAttackMoveTarget(UnitState unit, float range, out Vector3 center)
     {
         EntityId best = EntityId.None;
         int bestPriority = int.MaxValue;
         float bestDistance = float.MaxValue;
         Vector3 bestCenter = Vector3.Zero;
-        foreach (RobotState candidate in _robots)
+        foreach (UnitState candidate in _units)
         {
-            if (candidate.IsAlive && !MatchFormats.AreAllies(Settings.Format, candidate.Side, robot.Side))
+            if (candidate.IsAlive && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
             {
-                Consider(candidate.Id, candidate.Position, candidate.IsWorker ? 2 : 0, RobotEdgeDistance(candidate, robot.Position));
+                Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }
         }
 
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.IsAlive && !MatchFormats.AreAllies(Settings.Format, candidate.Side, robot.Side))
+            if (candidate.IsAlive && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
             {
-                int priority = candidate.Turret != null && !candidate.IsUnderConstruction ? 1 : 3;
-                Consider(candidate.Id, candidate.Position, priority, DistanceToEdge(candidate, robot.Position));
+                Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), DistanceToEdge(candidate, unit.Position));
             }
         }
 
@@ -395,8 +404,8 @@ public sealed partial class Match
 
         void Consider(EntityId id, Vector3 at, int priority, float distance)
         {
-            if (priority > bestPriority || distance > range + Definitions.Rules.WeaponRangeTolerance
-                || (priority == bestPriority && distance >= bestDistance) || !IsVisibleTo(robot.Side, id))
+            if (priority > bestPriority || distance > range
+                || (priority == bestPriority && distance >= bestDistance) || !IsVisibleTo(unit.Side, id))
             {
                 return;
             }
@@ -408,51 +417,64 @@ public sealed partial class Match
         }
     }
 
-    private void StopAndWait(RobotState robot, CombatState combat, CombatStop reason)
+    /// <summary>An Attack-move's priority for an enemy, lowest first: Units that pick targets, finished Turrets, other Units, other buildings.</summary>
+    private static int AttackMovePriorityOf(UnitState candidate) => candidate.PicksTargets ? 0 : 2;
+
+    private static int AttackMovePriorityOf(BuildingState candidate) => candidate.Turret != null && !candidate.IsUnderConstruction ? 1 : 3;
+
+    private void StopAndWait(UnitState unit, WeaponState combat, CombatStop reason)
     {
         combat.RearmStation = EntityId.None;
         combat.Target = CombatTarget.None;
         combat.ResumeTarget = EntityId.None;
         combat.Stop = reason;
         combat.Order = CombatOrder.Idle;
-        robot.Mover.Stop(this);
-        _tickEvents.Add(new CombatStopped(_tick, robot.Side, robot.Position, robot.Id, reason));
+        unit.Mover.Stop(this);
+        _tickEvents.Add(new CombatStopped(_tick, unit.Side, unit.Position, unit.Id, reason));
     }
 
     /// <summary>
-    /// The Magazine just ran empty. With Auto-rearm on the robot goes to Rearm, keeping
+    /// The Magazine just ran empty. With Auto-rearm on the unit goes to Rearm, keeping
     /// <paramref name="targetToResume"/> or (with <paramref name="resumeAttackMove"/>) its Attack-move
     /// as the next thing to do; with it off, or with no Munitions Factory, it stops and drops its queue.
     /// </summary>
-    private void HandleEmptyMagazine(RobotState robot, CombatState combat, EntityId targetToResume, bool resumeAttackMove)
+    private void HandleEmptyMagazine(UnitState unit, WeaponState combat, EntityId targetToResume, bool resumeAttackMove)
     {
+        combat.DropCharge();
         if (!combat.AutoRearm)
         {
-            robot.Queue.Clear();
-            StopAndWait(robot, combat, CombatStop.MagazineEmpty);
+            unit.Queue.Clear();
+            StopAndWait(unit, combat, CombatStop.MagazineEmpty);
             return;
         }
 
         if (resumeAttackMove)
         {
-            robot.Queue.Prepend(new QueuedOrder(RobotOrderKind.AttackMove, combat.AttackMovePoint, EntityId.None, combat.AttackMoveStoppingDistance));
+            unit.Queue.Prepend(new QueuedOrder(UnitOrderKind.AttackMove, combat.AttackMovePoint, EntityId.None, combat.AttackMoveStoppingDistance));
         }
 
-        if (!BeginRearming(robot, combat, targetToResume))
+        if (!BeginRearming(unit, combat, targetToResume))
         {
-            robot.Queue.Clear();
+            unit.Queue.Clear();
         }
     }
 
-    private void FireShot(RobotState robot, CombatState combat, EntityId target)
+    /// <summary>One shot, or one strike in melee: a strike needs no Good, never misses and gives no shot to see.</summary>
+    private void FireShot(UnitState unit, WeaponState combat, EntityId target)
     {
-        if (combat.Ammo <= 0 || !TryGetTarget(target, out TargetShape shape))
+        if (!combat.IsLoaded || !TryGetTarget(target, out TargetShape shape))
         {
             return;
         }
 
-        combat.Ammo--;
         combat.ShotCooldown = combat.ShotInterval;
-        ResolveShot(robot.Id, robot.Side, robot.Position, robot.Position + _robotMuzzle, target, shape.Center + _robotAim, combat.DamagePerShot);
+        if (!combat.HasMagazine)
+        {
+            DealDamage(target, combat.DamagePerShot, unit.Id);
+            return;
+        }
+
+        combat.Ammo--;
+        ResolveShot(unit.Id, unit.Side, unit.Position, unit.Position + _unitMuzzle, target, shape.Center + _unitAim, combat.DamagePerShot);
     }
 }

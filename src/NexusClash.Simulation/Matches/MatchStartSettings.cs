@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
-using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Victory;
 
@@ -8,7 +8,8 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// The Match settings a <see cref="Match"/> starts from: the Format, the Map seed (which seeds the
-/// match RNG), the Map generated from them, the Deposit yield multiplier and the opening Stockpile.
+/// match RNG), the Map generated from them, the Faction each Side plays, and the Deposit yield and
+/// Starting resources multipliers.
 /// </summary>
 /// <param name="Format">How many Sides the match has and how they form Teams.</param>
 /// <param name="MapSeed">The Map seed; the match RNG starts from it.</param>
@@ -21,13 +22,13 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
     public float DepositYieldMultiplier { get; init; } = 1f;
 
     /// <summary>
-    /// Each Side's opening Stockpile under the Starting resources Match setting; null takes the match
-    /// rules' starting Stockpile unscaled.
+    /// The Faction each Side plays, in Seat order: one for every Side of the Format. Empty when every
+    /// Side plays the definitions' first Faction.
     /// </summary>
-    public GoodAmounts? StartingStockpile { get; init; }
+    public IReadOnlyList<DefinitionId> Factions { get; init; } = [];
 
-    /// <summary>How many Workers each Side opens with on a Map; null takes the match rules' number.</summary>
-    public int? StartingWorkers { get; init; }
+    /// <summary>How much of its Faction's opening Goods each Side starts with (the Starting resources Match setting).</summary>
+    public float StartingResourcesMultiplier { get; init; } = 1f;
 
     /// <summary>How far, in metres, a building's footprint must keep from a Ramp (from the Map generation rules).</summary>
     public float RampBuildClearance { get; init; } = 1f;

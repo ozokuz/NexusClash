@@ -6,19 +6,19 @@ using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Shots, damage and the tick events views play. A shot is resolved at once: one roll on the match
-/// RNG for an uphill shot across a Cliff, damage applied straight away, and a <see cref="ShotFired"/>
+/// RNG for an uphill shot across a Cliff, one for a target with a shield, damage applied straight away, and a <see cref="ShotFired"/>
 /// event. Where a missed shot lands and the tracer it draws are the views' business.
 /// </summary>
 public sealed partial class Match
 {
-    private static readonly Vector3 _robotMuzzle = new(0f, 0.67f, 0f);
-    private static readonly Vector3 _robotAim = new(0f, 0.5f, 0f);
+    private static readonly Vector3 _unitMuzzle = new(0f, 0.67f, 0f);
+    private static readonly Vector3 _unitAim = new(0f, 0.5f, 0f);
     private static readonly Vector3 _turretMuzzle = new(0f, 1.6f, 0f);
     private static readonly Vector3 _turretAim = new(0f, 0.5f, 0f);
 
@@ -45,9 +45,10 @@ public sealed partial class Match
             return;
         }
 
-        if (seconds > 0f && weapon.ShotCooldown > 0f)
+        float speed = WorkSpeedOf(turret);
+        if (weapon.ShotCooldown > 0f)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - seconds);
+            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (seconds * speed));
         }
 
         BuildingRecord record = Definitions.GetBuilding(turret.Definition);
@@ -55,39 +56,40 @@ public sealed partial class Match
         int damage = SimMath.Max(1, record.WeaponDamage);
         float interval = SimMath.Max(0.05f, record.ShotInterval);
 
-        RobotState? target = NearestVisibleEnemyRobot(turret.Side, turret.Position, range, combatOnly: false);
+        UnitState? target = NearestVisibleEnemyUnit(turret.Side, turret.Position, range, fightersOnly: false);
         weapon.Target = target?.Id ?? EntityId.None;
         var at = GoodsContext.At(turret.Position);
-        weapon.OutOfAmmo = Goods.Available(turret.Side, at).Ammo <= 0;
-        if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f)
+        DefinitionId good = record.WeaponGood!.Value; // MatchDefinitions checks that a building with a weapon names one.
+        weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
+        if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f || speed <= 0f)
         {
             return;
         }
 
-        if (!Goods.TryCharge(turret.Side, at, new GoodAmounts(0, 0, 0, 0, 1)))
+        if (!Goods.TryCharge(turret.Side, at, good, 1))
         {
             weapon.OutOfAmmo = true;
             return;
         }
 
         weapon.ShotCooldown = interval;
-        weapon.OutOfAmmo = Goods.Available(turret.Side, at).Ammo <= 0;
+        weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
         ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage);
     }
 
-    /// <summary>The nearest live, visible enemy Robot (only Combat robots with <paramref name="combatOnly"/>) whose edge is within <paramref name="range"/>.</summary>
-    private RobotState? NearestVisibleEnemyRobot(SideId side, Vector3 from, float range, bool combatOnly)
+    /// <summary>The nearest live, visible enemy Unit (only those that pick targets by themselves with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>.</summary>
+    private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly)
     {
-        RobotState? nearest = null;
+        UnitState? nearest = null;
         float best = float.MaxValue;
-        foreach (RobotState candidate in _robots)
+        foreach (UnitState candidate in _units)
         {
-            if (!candidate.IsAlive || (combatOnly && candidate.IsWorker) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
+            if (!candidate.IsAlive || (fightersOnly && !candidate.PicksTargets) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
             {
                 continue;
             }
 
-            float distance = RobotEdgeDistance(candidate, from);
+            float distance = UnitEdgeDistance(candidate, from);
             if (distance > range + 0.05f || distance >= best || !IsVisibleTo(side, candidate.Id))
             {
                 continue;
@@ -102,9 +104,9 @@ public sealed partial class Match
 
     private bool IsVisibleTo(SideId side, EntityId id) => Fog.IsVisibleTo(side, id);
 
-    private static float RobotEdgeDistance(RobotState robot, Vector3 from)
+    private static float UnitEdgeDistance(UnitState unit, Vector3 from)
     {
-        Vector3 edge = robot.ClosestEdgePoint(from);
+        Vector3 edge = unit.ClosestEdgePoint(from);
         float dx = from.X - edge.X;
         float dz = from.Z - edge.Z;
         return SimMath.Sqrt(dx * dx + dz * dz);
@@ -112,8 +114,8 @@ public sealed partial class Match
 
     /// <summary>
     /// Fires one shot from <paramref name="shooter"/> standing at <paramref name="shooterPosition"/>:
-    /// reveals a High-ground shooter to the target's Side, rolls an uphill miss, deals the damage on a
-    /// hit and records a <see cref="ShotFired"/> event.
+    /// reveals a High-ground shooter to the target's Side, rolls an uphill miss and then the target's
+    /// shield, deals the damage on a hit and records a <see cref="ShotFired"/> event.
     /// </summary>
     private void ResolveShot(
         EntityId shooter, SideId side, Vector3 shooterPosition, Vector3 muzzle, EntityId target, Vector3 aim, int damage)
@@ -131,21 +133,30 @@ public sealed partial class Match
         }
 
         float missChance = IsUphillCliffShot(terrain, shooterPosition, shape.Center) ? SimMath.Clamp(rules.UphillMissChance, 0f, 1f) : 0f;
-        bool missed = missChance > 0f && (missChance >= 1f || Random.NextDouble() < missChance);
-        _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, aim, !missed));
-        if (!missed)
+        ShotResult result = Roll(missChance) ? ShotResult.Missed
+            : Roll(ShieldBlockChanceOf(target)) ? ShotResult.Blocked
+            : ShotResult.Hit;
+        _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, aim, result));
+        if (result == ShotResult.Hit)
         {
             DealDamage(target, damage, shooter);
         }
     }
 
-    /// <summary>Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Robot or building and records it.</summary>
+    /// <summary>True with <paramref name="chance"/>; draws from the match RNG only when the answer is open.</summary>
+    private bool Roll(float chance) => chance > 0f && (chance >= 1f || Random.NextDouble() < chance);
+
+    /// <summary>The chance that <paramref name="target"/>'s shield blocks a shot; 0 for one without a shield and for a building.</summary>
+    private float ShieldBlockChanceOf(EntityId target) =>
+        _unitsById.TryGetValue(target, out UnitState? unit) ? Definitions.GetUnit(unit.Definition).ShieldBlockChance : 0f;
+
+    /// <summary>Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it.</summary>
     private void DealDamage(EntityId target, int amount, EntityId source)
     {
-        if (_robotsById.TryGetValue(target, out RobotState? robot) && robot.IsAlive)
+        if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
-            DamageRobot(target, amount);
-            _tickEvents.Add(new EntityDamaged(_tick, robot.Side, robot.Position, target, source, amount, robot.Hp));
+            DamageUnit(target, amount);
+            _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
         }
         else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive)
         {

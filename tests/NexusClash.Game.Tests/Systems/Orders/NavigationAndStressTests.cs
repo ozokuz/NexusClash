@@ -5,9 +5,11 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Tools;
 using NexusClash.Systems.Orders;
 using NexusClash.Simulation.Matches;
 using NexusClash.Tests.Shared;
@@ -18,9 +20,9 @@ using NexusClash.Simulation.Navigation;
 namespace NexusClash.Tests.Systems.Orders;
 
 /// <summary>
-/// The game under load: 100 Robot views and 20 building views bound to the match, a group move for
+/// The game under load: 100 Unit views and 20 building views bound to the match, a group move for
 /// each Side from the command service, and frames stepping. Pathfinding and avoidance rules are
-/// simulation tests (PathfinderTests, RobotAvoidanceTests).
+/// simulation tests (PathfinderTests, UnitAvoidanceTests).
 /// </summary>
 [TestSuite]
 public sealed class NavigationAndStressTests
@@ -42,11 +44,11 @@ public sealed class NavigationAndStressTests
             await runner.SimulateFrames(1);
 
             // 2. Place 18 more buildings (total 20 buildings including PlayerHQ + OrangeHQ) with navigation footprints.
-            BuildingType[] types =
+            DefinitionId[] types =
             {
-                BuildingType.WoodStation, BuildingType.OreStation, BuildingType.CrystalStation,
-                BuildingType.MetalFactory, BuildingType.RobotFactory, BuildingType.MunitionsFactory,
-                BuildingType.Turret
+                BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation,
+                BuildingIds.MetalFactory, BuildingIds.RobotFactory, BuildingIds.MunitionsFactory,
+                BuildingIds.Turret
             };
 
             int placedCount = 2; // PlayerHQ + OrangeHQ
@@ -58,7 +60,7 @@ public sealed class NavigationAndStressTests
 
             for (int i = 0; i < 9; i++)
             {
-                BuildingType type = types[i % types.Length];
+                DefinitionId type = types[i % types.Length];
                 if (TryPlaceStressBuilding(match, arena.BuildingsRoot, SideId.Cyan, type, match.PlayerHq.GlobalPosition, i, occupiedCenters))
                 {
                     placedCount++;
@@ -88,24 +90,24 @@ public sealed class NavigationAndStressTests
             double singleBakeMs = singleBakeWatch.Elapsed.TotalMilliseconds;
 
             // 3. Spawn up to 100 agents total (50 Player, 50 Orange) on the baked NavMesh. The debug
-            // full-map reveal draws every Robot, Orange's included, so both sides take orders by node.
+            // full-map reveal draws every Unit, Orange's included, so both sides take orders by node.
             match.FogOfWar!.ToggleFullMapReveal();
             AssertThat(match.FogOfWar.IsFullMapRevealEnabled).IsTrue();
-            SpawnStressRobots(match, SideId.Cyan, match.PlayerHq.GlobalPosition, 50);
-            SpawnStressRobots(match, SideId.Orange, match.OrangeHq.GlobalPosition, 50);
+            SpawnStressUnits(match, SideId.Cyan, match.PlayerHq.GlobalPosition, 50);
+            SpawnStressUnits(match, SideId.Orange, match.OrangeHq.GlobalPosition, 50);
 
-            int totalAgents = match.GetRobots(SideId.Cyan).Count + match.GetRobots(SideId.Orange).Count;
+            int totalAgents = match.GetUnits(SideId.Cyan).Count + match.GetUnits(SideId.Orange).Count;
             AssertThat(totalAgents).IsGreaterEqual(100);
             await runner.SimulateFrames(1);
 
             // 4. Issue group move orders for both sides across the arena and profile pathfinding.
             var moveOrderWatch = Stopwatch.StartNew();
-            MoveOrderResult playerMove = RobotCommandService.IssueMoveOrder(
-                match.GetRobots(SideId.Cyan),
+            MoveOrderResult playerMove = UnitCommandService.IssueMoveOrder(
+                match.GetUnits(SideId.Cyan),
                 new Vector3(12f, 0f, 12f),
                 match.Config!.GroupDestinationSpacing);
-            MoveOrderResult orangeMove = RobotCommandService.IssueMoveOrder(
-                match.GetRobots(SideId.Orange),
+            MoveOrderResult orangeMove = UnitCommandService.IssueMoveOrder(
+                match.GetUnits(SideId.Orange),
                 new Vector3(-12f, 0f, -12f),
                 match.Config.GroupDestinationSpacing);
             moveOrderWatch.Stop();
@@ -116,9 +118,9 @@ public sealed class NavigationAndStressTests
             match.RunTicks(1);
 
             int moving = 0;
-            foreach (Robot robot in match.GetRobots(SideId.Cyan))
+            foreach (Unit unit in match.GetUnits(SideId.Cyan))
             {
-                moving += robot.Mover!.IsMoving ? 1 : 0;
+                moving += unit.Mover!.IsMoving ? 1 : 0;
             }
 
             AssertThat(moving).IsGreaterEqual(40);
@@ -144,7 +146,7 @@ public sealed class NavigationAndStressTests
         MatchController match,
         Node buildingsRoot,
         SideId side,
-        BuildingType type,
+        DefinitionId type,
         Vector3 anchor,
         int seed,
         List<Vector3> occupiedCenters)
@@ -198,7 +200,7 @@ public sealed class NavigationAndStressTests
         return false;
     }
 
-    private static void SpawnStressRobots(MatchController match, SideId side, Vector3 anchor, int targetTotal)
+    private static void SpawnStressUnits(MatchController match, SideId side, Vector3 anchor, int targetTotal)
     {
         Vector3 toCenter = Vector3.Zero - anchor;
         toCenter.Y = 0f;
@@ -207,7 +209,7 @@ public sealed class NavigationAndStressTests
         float yaw = Mathf.Atan2(forward.X, forward.Z);
 
         int index = 0;
-        while (match.GetRobots(side).Count < targetTotal && index < 250)
+        while (match.GetUnits(side).Count < targetTotal && index < 250)
         {
             int row = index / 10;
             int col = index % 10;
@@ -226,8 +228,8 @@ public sealed class NavigationAndStressTests
 
             Vector3 snapped = sampled.ToGodot();
 
-            RobotType type = (index % 2 == 0) ? RobotType.CombatRobot : RobotType.Worker;
-            match.SpawnRobot(side, type, snapped, yaw);
+            DefinitionId type = (index % 2 == 0) ? UnitIds.CombatRobot : UnitIds.Worker;
+            match.SpawnUnit(side, type, snapped, yaw);
         }
     }
 }

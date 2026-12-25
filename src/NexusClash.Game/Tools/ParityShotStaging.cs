@@ -3,10 +3,11 @@ using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
-using NexusClash.Entities.Robots.Worker;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units.Worker;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
 using NexusClash.Systems.FogOfWar;
@@ -16,7 +17,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Kit;
 using NexusClash.World;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Tools;
 
@@ -47,6 +48,15 @@ public static class ParityShotStaging
         "entity_munitions_factory",
         "entity_robot_factory",
         "entity_turret",
+        "entity_human_worker",
+        "entity_guard",
+        "entity_mage",
+        "entity_elaran_hq",
+        "entity_house",
+        "entity_barracks",
+        "entity_smelter",
+        "entity_mana_well",
+        "entity_arcane_tower",
         "entity_construction_site_0",
         "entity_construction_site_50",
         "entity_construction_site_damaged",
@@ -65,8 +75,13 @@ public static class ParityShotStaging
         "hud_cursor_message",
         "hud_health_bars",
         "hud_minimap",
+        ElaranStaging.BaseShot,
+        ElaranStaging.BarracksShot,
+        ElaranStaging.CrewShot,
+        ElaranStaging.FightShot,
         "screen_title",
         "screen_lan_host",
+        "screen_match_setup_four",
         "screen_lan_join",
         "screen_pause",
         "screen_victory",
@@ -131,6 +146,7 @@ public static class ParityShotStaging
     private static void ResetSharedState()
     {
         Engine.TimeScale = 1.0;
+        SceneRoutes.UseMatchSettings(MatchSettings.Default);
         LanSession.From(null)?.ShutdownSession(silent: true);
         if (TooltipService.FromMainLoop() is TooltipService tooltips)
         {
@@ -171,8 +187,9 @@ public static class ParityShotStaging
         {
             _ when shotId.StartsWith("entity_worker") => 6f,
             "entity_combat_robot" => 6.5f,
-            "entity_hq" => 15f,
-            "entity_turret" => 8.5f,
+            "entity_human_worker" or "entity_guard" or "entity_mage" => 6f,
+            "entity_hq" or "entity_elaran_hq" => 15f,
+            "entity_turret" or "entity_arcane_tower" => 8.5f,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -180,61 +197,74 @@ public static class ParityShotStaging
         switch (shotId)
         {
             case "entity_worker_idle":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, null);
+                StageUnitPair(arena, container, spot, right, UnitIds.Worker, null);
                 break;
             case "entity_worker_carrying_wood":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, RawResourceType.Wood);
+                StageUnitPair(arena, container, spot, right, UnitIds.Worker, StagedGoods.Wood);
                 break;
             case "entity_worker_carrying_ore":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, RawResourceType.Ore);
+                StageUnitPair(arena, container, spot, right, UnitIds.Worker, StagedGoods.Ore);
                 break;
             case "entity_worker_carrying_crystal":
-                StageRobotPair(arena, container, spot, right, RobotType.Worker, RawResourceType.Crystal);
+                StageUnitPair(arena, container, spot, right, UnitIds.Worker, StagedGoods.Crystal);
                 break;
             case "entity_combat_robot":
-                StageRobotPair(arena, container, spot, right, RobotType.CombatRobot, null);
+                StageUnitPair(arena, container, spot, right, UnitIds.CombatRobot, null);
                 break;
             case "entity_hq":
-                StageBuildingPair(arena, container, spot, right, BuildingType.HQ, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.Hq, ConstructionLook.Complete);
                 break;
             case "entity_wood_station":
-                StageBuildingPair(arena, container, spot, right, BuildingType.WoodStation, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.WoodStation, ConstructionLook.Complete);
                 break;
             case "entity_ore_station":
-                StageBuildingPair(arena, container, spot, right, BuildingType.OreStation, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.OreStation, ConstructionLook.Complete);
                 break;
             case "entity_crystal_station":
-                StageBuildingPair(arena, container, spot, right, BuildingType.CrystalStation, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.CrystalStation, ConstructionLook.Complete);
                 break;
             case "entity_metal_factory":
-                StageBuildingPair(arena, container, spot, right, BuildingType.MetalFactory, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.MetalFactory, ConstructionLook.Complete);
                 break;
             case "entity_munitions_factory":
-                StageBuildingPair(arena, container, spot, right, BuildingType.MunitionsFactory, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.MunitionsFactory, ConstructionLook.Complete);
                 break;
             case "entity_robot_factory":
-                StageBuildingPair(arena, container, spot, right, BuildingType.RobotFactory, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.RobotFactory, ConstructionLook.Complete);
                 break;
             case "entity_turret":
-                StageBuildingPair(arena, container, spot, right, BuildingType.Turret, ConstructionLook.Complete);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.Turret, ConstructionLook.Complete);
+                break;
+            case "entity_human_worker":
+            case "entity_guard":
+            case "entity_mage":
+                StageUnitPair(arena, container, spot, right, new DefinitionId(shotId[EntityPrefix.Length..]), null);
+                break;
+            case "entity_elaran_hq":
+            case "entity_house":
+            case "entity_barracks":
+            case "entity_smelter":
+            case "entity_mana_well":
+            case "entity_arcane_tower":
+                StageBuildingPair(arena, container, spot, right, new DefinitionId(shotId[EntityPrefix.Length..]), ConstructionLook.Complete);
                 break;
             case "entity_construction_site_0":
-                StageBuildingPair(arena, container, spot, right, BuildingType.WoodStation, ConstructionLook.Started);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.WoodStation, ConstructionLook.Started);
                 break;
             case "entity_construction_site_50":
-                StageBuildingPair(arena, container, spot, right, BuildingType.WoodStation, ConstructionLook.Half);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.WoodStation, ConstructionLook.Half);
                 break;
             case "entity_construction_site_damaged":
-                StageBuildingPair(arena, container, spot, right, BuildingType.WoodStation, ConstructionLook.Damaged);
+                StageBuildingPair(arena, container, spot, right, BuildingIds.WoodStation, ConstructionLook.Damaged);
                 break;
             case "entity_deposit_wood":
-                StageDeposits(container, spot, right, RawResourceType.Wood);
+                StageDeposits(container, spot, right, StagedGoods.Wood);
                 break;
             case "entity_deposit_ore":
-                StageDeposits(container, spot, right, RawResourceType.Ore);
+                StageDeposits(container, spot, right, StagedGoods.Ore);
                 break;
             case "entity_deposit_crystal":
-                StageDeposits(container, spot, right, RawResourceType.Crystal);
+                StageDeposits(container, spot, right, StagedGoods.Crystal);
                 break;
         }
 
@@ -275,24 +305,24 @@ public static class ParityShotStaging
         return _neutralGroundCandidates[0];
     }
 
-    private static void StageRobotPair(
+    private static void StageUnitPair(
         ArenaBuildResult arena,
         Node3D container,
         Vector3 spot,
         Vector3 right,
-        RobotType type,
-        RawResourceType? cargo)
+        DefinitionId type,
+        DefinitionId? cargo)
     {
-        float halfGap = type == RobotType.CombatRobot ? 1.4f : 1.2f;
-        // Face the camera so both robots show their fronts.
+        float halfGap = type == UnitIds.CombatRobot ? 1.4f : 1.2f;
+        // Face the camera so both units show their fronts.
         float yaw = arena.CameraController.GlobalRotation.Y;
         foreach ((SideId side, float sign) in new[] { (SideId.Cyan, -1f), (SideId.Orange, 1f) })
         {
-            Robot robot = ArenaBuilder.CreateRobotNode(
+            Unit unit = ArenaBuilder.CreateUnitNode(
                 side, type, spot + right * (halfGap * sign), yaw, arena.Config, container);
-            if (cargo.HasValue && robot.Worker != null)
+            if (cargo.HasValue && unit.Worker != null)
             {
-                robot.Worker.ShowUnbound(WorkerState.MovingToStation, cargo.Value, robot.Worker.CarryCapacity);
+                unit.Worker.ShowUnbound(cargo.Value, unit.Worker.CarryCapacity);
             }
         }
     }
@@ -302,10 +332,10 @@ public static class ParityShotStaging
         Node3D container,
         Vector3 spot,
         Vector3 right,
-        BuildingType type,
+        DefinitionId type,
         ConstructionLook look)
     {
-        Vector2 footprint = BuildingCatalog.GetFootprintSize(type);
+        Vector2 footprint = BuildingCatalog.Default.Find(type)!.FootprintSize;
         float halfGap = footprint.X * 0.5f + 1.0f;
         foreach ((SideId side, float sign) in new[] { (SideId.Cyan, -1f), (SideId.Orange, 1f) })
         {
@@ -337,7 +367,7 @@ public static class ParityShotStaging
         }
     }
 
-    private static void StageDeposits(Node3D container, Vector3 spot, Vector3 right, RawResourceType type)
+    private static void StageDeposits(Node3D container, Vector3 spot, Vector3 right, DefinitionId good)
     {
         Vector3 forward = right.Cross(Vector3.Up).Normalized();
         Vector3[] offsets =
@@ -347,10 +377,10 @@ public static class ParityShotStaging
             forward * 1.4f
         };
 
-        GoodDefinition definition = Deposit.GetGoodDefinition(type);
+        GoodDefinition definition = Deposit.GetGoodDefinition(good);
         for (int i = 0; i < offsets.Length; i++)
         {
-            Deposit deposit = DepositSpawner.CreateDeposit(type, definition, spot + offsets[i], 35f * i, 1f, container, 900 + i);
+            Deposit deposit = DepositSpawner.CreateDeposit(good, definition, spot + offsets[i], 35f * i, 1f, container, 900 + i);
             deposit.SetPlayerVisibility(VisibilityState.Visible, reveal: true);
         }
     }

@@ -1,15 +1,16 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
-using NexusClash.Simulation.Robots;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Where Orders send Robots: points within reach of a footprint's edge (Stations, Construction
+/// Where Orders send Units: points within reach of a footprint's edge (Stations, Construction
 /// sites, Deposits), standoffs within weapon range of a target, and distinct slots for each
-/// Robot of a group move. Every point is checked against the navmesh and a path to it.
+/// Unit of a group move. Every point is checked against the navmesh and a path to it.
 /// </summary>
 public sealed partial class Match
 {
@@ -22,27 +23,27 @@ public sealed partial class Match
         requested > 0f ? requested : Definitions.Rules.MoveStoppingDistance;
 
     /// <summary>
-    /// Validates sending Robot <paramref name="robot"/> to <paramref name="target"/>: the navmesh
+    /// Validates sending Unit <paramref name="unit"/> to <paramref name="target"/>: the navmesh
     /// point there and the path to it, without moving it.
     /// </summary>
-    public bool TryValidateDestination(EntityId robot, Vector3 target, out Vector3 sampled, out Vector3[]? path, float maxSampleDistance = -1f)
+    public bool TryValidateDestination(EntityId unit, Vector3 target, out Vector3 sampled, out Vector3[]? path, float maxSampleDistance = -1f)
     {
         sampled = target;
         path = null;
-        return _robotsById.TryGetValue(robot, out RobotState? state)
+        return _unitsById.TryGetValue(unit, out UnitState? state)
             && state.Mover.TryValidateDestination(this, target, out sampled, out path, maxSampleDistance);
     }
 
-    /// <summary>The offsets around a group move's point that its Robots are offered, nearest first.</summary>
-    private List<Vector3> GroupCandidateOffsets(int robotCount, float spacing)
+    /// <summary>The offsets around a group move's point that its Units are offered, nearest first.</summary>
+    private List<Vector3> GroupCandidateOffsets(int unitCount, float spacing)
     {
-        List<Vector3> offsets = new(SimMath.Max(robotCount * 3, 24));
-        if (robotCount <= 4)
+        List<Vector3> offsets = new(SimMath.Max(unitCount * 3, 24));
+        if (unitCount <= 4)
         {
             float r = spacing * 0.65f;
-            for (int i = 0; i < robotCount; i++)
+            for (int i = 0; i < unitCount; i++)
             {
-                float angle = (float)(SimMath.Pi * 2.0) * i / robotCount + (float)(SimMath.Pi * 0.25);
+                float angle = (float)(SimMath.Pi * 2.0) * i / unitCount + (float)(SimMath.Pi * 0.25);
                 offsets.Add(new Vector3((float)SimMath.Cos(angle) * r, 0f, (float)SimMath.Sin(angle) * r));
             }
         }
@@ -66,11 +67,11 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The first offset slot around <paramref name="anchor"/> that Robot <paramref name="robot"/> can
+    /// The first offset slot around <paramref name="anchor"/> that Unit <paramref name="unit"/> can
     /// reach and that keeps clear of every claimed one; else the anchor itself when reachable.
     /// </summary>
     private bool TryFindDistinctReachableSlot(
-        EntityId robot,
+        EntityId unit,
         Vector3 anchor,
         IReadOnlyList<Vector3> offsets,
         IReadOnlyList<Vector3> claimed,
@@ -79,7 +80,7 @@ public sealed partial class Match
     {
         destination = anchor;
         path = null;
-        if (!_robotsById.TryGetValue(robot, out RobotState? state))
+        if (!_unitsById.TryGetValue(unit, out UnitState? state))
         {
             return false;
         }
@@ -107,19 +108,19 @@ public sealed partial class Match
         return false;
     }
 
-    private bool TryFindInteractionPoint(RobotState robot, Vector3 center, Vector2 footprint, float reach, out Vector3 point, out Vector3[]? path)
+    private bool TryFindInteractionPoint(UnitState unit, Vector3 center, Vector2 footprint, float reach, out Vector3 point, out Vector3[]? path)
     {
         point = center;
         path = null;
-        if (!robot.Mover.NavigationEnabled)
+        if (!unit.Mover.NavigationEnabled)
         {
             return false;
         }
 
         float halfX = footprint.X * 0.5f;
         float halfZ = footprint.Y * 0.5f;
-        float sampleRadius = SimMath.Max(1.2f, robot.Mover.SampleRadius * 0.65f);
-        float preferredAngle = PreferredAngle(robot.Position, center);
+        float sampleRadius = SimMath.Max(1.2f, unit.Mover.SampleRadius * 0.65f);
+        float preferredAngle = PreferredAngle(unit.Position, center);
         float[] standoffs = [0.65f, 1.0f];
         foreach (float preferred in standoffs)
         {
@@ -129,7 +130,7 @@ public sealed partial class Match
                 Vector3 direction = Direction(preferredAngle, i);
                 Vector3 edge = ProjectRayToBoxEdge(center, halfX, halfZ, direction);
                 Vector3 candidate = new(edge.X + direction.X * standoff, edge.Y, edge.Z + direction.Z * standoff);
-                if (!robot.Mover.TryValidateDestination(this, candidate, out Vector3 sampled, out Vector3[]? found, sampleRadius))
+                if (!unit.Mover.TryValidateDestination(this, candidate, out Vector3 sampled, out Vector3[]? found, sampleRadius))
                 {
                     continue;
                 }
@@ -149,18 +150,23 @@ public sealed partial class Match
         return false;
     }
 
-    private bool TryFindAttackPoint(RobotState robot, TargetShape target, float weaponRange, out Vector3 point, out Vector3[]? path)
+    /// <summary>
+    /// A point <paramref name="unit"/> can walk to and hit <paramref name="target"/> from, nearest its
+    /// own side first; <paramref name="maxAngles"/> limits how far round the target it looks.
+    /// </summary>
+    private bool TryFindAttackPoint(
+        UnitState unit, TargetShape target, float weaponRange, out Vector3 point, [NotNullWhen(true)] out Vector3[]? path, int maxAngles = int.MaxValue)
     {
         point = Vector3.Zero;
         path = null;
-        if (!robot.Mover.NavigationEnabled)
+        if (!unit.Mover.NavigationEnabled)
         {
             return false;
         }
 
         Vector3 center = target.Center;
-        float preferredAngle = PreferredAngle(robot.Position, center);
-        float sampleRadius = SimMath.Max(1.5f, robot.Mover.SampleRadius * 0.75f);
+        float preferredAngle = PreferredAngle(unit.Position, center);
+        float sampleRadius = SimMath.Max(1.5f, unit.Mover.SampleRadius * 0.75f);
         float[] standoffs;
         if (weaponRange <= 2f)
         {
@@ -174,16 +180,17 @@ public sealed partial class Match
             standoffs = [maxStandoff, midStandoff, closeStandoff];
         }
 
+        int angles = SimMath.Min(maxAngles, Definitions.Rules.OrderPointAngleSteps);
         foreach (float standoff in standoffs)
         {
-            for (int i = 0; i < Definitions.Rules.OrderPointAngleSteps; i++)
+            for (int i = 0; i < angles; i++)
             {
                 Vector3 direction = Direction(preferredAngle, i);
                 Vector3 edge = target.IsBox
                     ? ProjectRayToBoxEdge(center, target.Footprint.X * 0.5f, target.Footprint.Y * 0.5f, direction)
                     : new Vector3(center.X + direction.X * target.Radius, center.Y, center.Z + direction.Z * target.Radius);
                 Vector3 candidate = new(edge.X + direction.X * standoff, edge.Y, edge.Z + direction.Z * standoff);
-                if (!robot.Mover.TryValidateDestination(this, candidate, out Vector3 sampled, out Vector3[]? found, sampleRadius))
+                if (!unit.Mover.TryValidateDestination(this, candidate, out Vector3 sampled, out Vector3[]? found, sampleRadius))
                 {
                     continue;
                 }
@@ -200,12 +207,12 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>A live Robot or building by id, as a shape to reach or hit.</summary>
+    /// <summary>A live Unit or building by id, as a shape to reach or hit.</summary>
     private bool TryGetTarget(EntityId id, out TargetShape shape)
     {
-        if (_robotsById.TryGetValue(id, out RobotState? robot) && robot.IsAlive)
+        if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.IsAlive)
         {
-            shape = new TargetShape(robot.Side, robot.Position, false, Vector2.Zero, robot.CollisionRadius);
+            shape = new TargetShape(unit.Side, unit.Position, false, Vector2.Zero, unit.CollisionRadius);
             return true;
         }
 
@@ -259,7 +266,7 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>A target's footprint: a box for a building, a circle for a Robot.</summary>
+    /// <summary>A target's footprint: a box for a building, a circle for a Unit.</summary>
     private readonly record struct TargetShape(SideId Side, Vector3 Center, bool IsBox, Vector2 Footprint, float Radius)
     {
         public float DistanceToEdge(Vector3 point)

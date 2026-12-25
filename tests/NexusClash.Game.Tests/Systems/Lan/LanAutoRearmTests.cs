@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Tools;
 using NexusClash.Data;
-using NexusClash.Entities.Robots;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Systems.Lan;
@@ -18,7 +19,7 @@ namespace NexusClash.Tests.Systems.Lan;
 
 /// <summary>
 /// The Auto-rearm toggle from a LAN Guest (#136): the Order crosses 127.0.0.1, the Host validates, applies
-/// and records it, and each robot's setting reaches the Guest in snapshots for its Info card.
+/// and records it, and each unit's setting reaches the Guest in snapshots for its Info card.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -79,32 +80,32 @@ public sealed class LanAutoRearmTests
         _guest.NotifyLocalArenaLoaded();
         AssertThat(Pump(() => Host.Phase == LanSessionPhase.Playing && _guest.Phase == LanSessionPhase.Playing)).IsTrue();
 
-        // The Guest's Robots are out of the Host's sight: the Host reaches them by id.
-        EntityId orangeWorker = TestRobots.Of(match, SideId.Orange)[0].Id;
-        EntityId orangeCombat = MatchStaging.SpawnRobot(match, SideId.Orange, RobotType.CombatRobot, TestRobots.PositionOf(match, orangeWorker) + new Vector3(1.5f, 0f, 0f));
-        Robot cyanCombat = match.SpawnRobot(SideId.Cyan, RobotType.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 8f));
+        // The Guest's Units are out of the Host's sight: the Host reaches them by id.
+        EntityId orangeWorker = TestUnits.Of(match, SideId.Orange)[0].Id;
+        EntityId orangeCombat = MatchStaging.SpawnUnit(match, SideId.Orange, UnitIds.CombatRobot, TestUnits.PositionOf(match, orangeWorker) + new Vector3(1.5f, 0f, 0f));
+        Unit cyanCombat = match.SpawnUnit(SideId.Cyan, UnitIds.CombatRobot, match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 8f));
         List<MatchOrder> recorded = new();
         match.OrderRecorded += order => recorded.Add(order.Order);
 
-        // A Guest can't toggle the Host's Robots.
+        // A Guest can't toggle the Host's Units.
         LanTestHelper.SendOrder(_guest, MatchOrder.SetAutoRearm(SideId.Orange, [cyanCombat.Id], true), tag: 1);
         LanTestHelper.SendOrder(_guest, MatchOrder.SetAutoRearm(SideId.Orange, [orangeCombat], true), tag: 2);
 
         AssertThat(Pump(() =>
         {
             match.RunTicks(1);
-            return TestRobots.State(match, orangeCombat).Combat!.AutoRearm;
+            return TestUnits.State(match, orangeCombat).Weapon!.AutoRearm;
         })).IsTrue();
         AssertThat(cyanCombat.Combat!.AutoRearm).IsFalse();
         MatchOrder toggle = recorded.Find(order => order.Kind == MatchOrderKind.SetAutoRearm)!;
         AssertThat(toggle).IsNotNull();
         AssertThat(toggle.Side).IsEqual(SideId.Orange);
         AssertThat(toggle.Value).IsEqual(1);
-        AssertThat(toggle.Robots).ContainsExactly(orangeCombat);
+        AssertThat(toggle.Units).ContainsExactly(orangeCombat);
     }
 
     [TestCase]
-    public void EachRobotsSettingReachesTheGuestInSnapshots()
+    public void EachUnitsSettingReachesTheGuestInSnapshots()
     {
         Node3D? hostRoot = null;
         Node3D? guestSceneRoot = null;
@@ -114,8 +115,8 @@ public sealed class LanAutoRearmTests
             MatchController hostMatch = hostNav.Arena!.MatchController;
             LanMatchSync hostSync = hostMatch.LanSync!;
             Vector3 near = hostMatch.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, 8f);
-            EntityId on = MatchStaging.SpawnRobot(hostMatch, SideId.Orange, RobotType.CombatRobot, near);
-            EntityId off = MatchStaging.SpawnRobot(hostMatch, SideId.Orange, RobotType.CombatRobot, near + new Vector3(2f, 0f, 0f));
+            EntityId on = MatchStaging.SpawnUnit(hostMatch, SideId.Orange, UnitIds.CombatRobot, near);
+            EntityId off = MatchStaging.SpawnUnit(hostMatch, SideId.Orange, UnitIds.CombatRobot, near + new Vector3(2f, 0f, 0f));
 
             OrderOutcome resultOutcome = LanTestHelper.SubmitAsGuest(hostMatch, SideId.Orange, MatchOrder.SetAutoRearm(SideId.Orange, [on], true));
             AssertThat(resultOutcome.Succeeded).IsTrue();
@@ -129,8 +130,8 @@ public sealed class LanAutoRearmTests
             MatchController guestMatch = guestNav.Arena!.MatchController;
             LanTestHelper.ApplySerializedSnapshot(guestMatch.LanSync!, snapshot);
 
-            AssertThat(guestMatch.TryGetRobot(new EntityId(onId), out Robot? proxyOn)).IsTrue();
-            AssertThat(guestMatch.TryGetRobot(new EntityId(offId), out Robot? proxyOff)).IsTrue();
+            AssertThat(guestMatch.TryGetUnit(new EntityId(onId), out Unit? proxyOn)).IsTrue();
+            AssertThat(guestMatch.TryGetUnit(new EntityId(offId), out Unit? proxyOff)).IsTrue();
             AssertThat(proxyOn!.Combat!.AutoRearm).IsTrue();
             AssertThat(proxyOff!.Combat!.AutoRearm).IsFalse();
         }

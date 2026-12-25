@@ -570,9 +570,9 @@ public sealed partial class MatchFlowController : CanvasLayer
 
     private string BuildMatchSummaryText()
     {
-        int? robots = _boundMatch != null && _boundMatch.IsInitialized && _boundMatch.HoldsSeat
-            ? _boundMatch.GetSide(_boundMatch.LocalSide).LiveRobotCount
+        int? units = _boundMatch != null && _boundMatch.IsInitialized && _boundMatch.HoldsSeat
+            ? _boundMatch.GetSide(_boundMatch.LocalSide).AliveUnitCount
             : null;
-        return MatchSummary.Format(MatchElapsedSeconds, robots);
+        return MatchSummary.Format(MatchElapsedSeconds, units);
     }
 }
