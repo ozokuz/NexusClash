@@ -185,6 +185,11 @@ public static class StatusText
             parts.Add("Counts more neighbours");
         }
 
+        if (conditions.HasFlag(BuildingConditionFlags.Spoiled))
+        {
+            parts.Add("Its next batch is counterfeit");
+        }
+
         if (conditions.HasFlag(BuildingConditionFlags.Bursting))
         {
             parts.Add("Works faster");

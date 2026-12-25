@@ -227,7 +227,15 @@ public sealed partial class Match
 
         FieldRecord? field = Definitions.GetBuilding(building.Definition).Field;
         GoodAmounts outputs = field != null && cycle.IsTired ? field.TiredHarvestOf(recipe.Outputs) : recipe.Outputs;
-        Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), outputs);
+        if (cycle.TakeSpoiled())
+        {
+            _tickEvents.Add(new BatchSpoiled(_tick, building.Side, building.Position, building.Id, recipe.MainGood, outputs[recipe.MainGood]));
+        }
+        else
+        {
+            Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), outputs);
+        }
+
         if (field != null)
         {
             cycle.Tire(field);

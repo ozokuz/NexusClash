@@ -52,6 +52,7 @@ public sealed partial class SelectionPanelView
                 AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours));
+                AddDetailsLine(StockpileText(view, building.Side));
             }
 
             bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
@@ -255,6 +256,7 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_detailsText, activity);
         AddDetailsLine(OnFootText(unit));
         AddDetailsLine(ScentText(unit));
+        AddDetailsLine(InformantsText(unit));
         AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
         AddDetailsLine(StatusText.HomeGround(unit, _match?.Definitions?.GetUnit(unit.Definition).HomeGround));
         if (carry > 0)

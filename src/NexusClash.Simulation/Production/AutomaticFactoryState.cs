@@ -31,6 +31,9 @@ public sealed class AutomaticFactoryState
 
     public float SwitchSecondsLeft => _switchSecondsLeft;
 
+    /// <summary>One bit for each Side whose Hero spoiled the next batch.</summary>
+    private int _spoiledBy;
+
     /// <summary>A paused factory finishes nothing and starts nothing; a running cycle keeps its progress.</summary>
     public bool IsPaused => _isPaused;
 
@@ -64,6 +67,21 @@ public sealed class AutomaticFactoryState
     {
         _harvests = SimMath.Max(0f, _harvests - field.CyclesUntilTired * seconds / field.RestSeconds);
         _isTired &= _harvests > 0f;
+    }
+
+    /// <summary>True when the next batch it finishes gives nothing (<see cref="Definitions.SpoilBatch"/>).</summary>
+    internal bool IsSpoiled => _spoiledBy != 0;
+
+    internal bool IsSpoiledBy(SideId side) => (_spoiledBy & (1 << (int)side)) != 0;
+
+    internal void Spoil(SideId by) => _spoiledBy |= 1 << (int)by;
+
+    /// <summary>A batch is done: true when it gives nothing. The one after it is good again.</summary>
+    internal bool TakeSpoiled()
+    {
+        bool isSpoiled = IsSpoiled;
+        _spoiledBy = 0;
+        return isSpoiled;
     }
 
     internal void SetPaused(bool paused) => _isPaused = paused;
@@ -121,6 +139,7 @@ public sealed class AutomaticFactoryState
         ProductionWalks.Walk(walker, ref _missing);
         walker.Walk(ref _harvests);
         walker.Walk(ref _isTired);
+        walker.Walk(ref _spoiledBy);
     }
 
     private void EndCycle()

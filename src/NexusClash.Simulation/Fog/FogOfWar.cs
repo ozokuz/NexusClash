@@ -228,7 +228,7 @@ public sealed partial class FogOfWar
 
         StampBuildingSight(team, cells);
         _sources.Clear();
-        AddUnitSources(team.Sides, _sources);
+        AddMovingSources(team.Sides, _sources);
         foreach (SightSource source in _sources)
         {
             StampCircle(cells, source.Position, source.Range);
