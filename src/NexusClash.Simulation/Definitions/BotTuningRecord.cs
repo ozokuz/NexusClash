@@ -86,6 +86,12 @@ public sealed record BotTuningRecord
     /// <summary>How far by the ground from its HQ a Pile may lie for the Bot to send Workers there, in meters.</summary>
     public float PileMaxDistance { get; init; }
 
+    /// <summary>How far by the ground from its HQ a Deposit may lie for the Bot to build on it, in meters.</summary>
+    public float DepositSiteMaxDistance { get; init; }
+
+    /// <summary>How long in a match the Bot waits for a Worker to look at such a Deposit before it builds elsewhere, in seconds.</summary>
+    public float DepositScoutSeconds { get; init; }
+
     /// <summary>The share of its HP a building must have for the Bot to Crank it.</summary>
     public float CrankStartHpShare { get; init; }
 

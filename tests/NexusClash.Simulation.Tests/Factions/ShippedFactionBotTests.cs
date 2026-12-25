@@ -12,8 +12,8 @@ using NexusClash.Simulation.Tests.Shared;
 namespace NexusClash.Simulation.Tests.Factions;
 
 /// <summary>
-/// A short match of every shipped Faction (<see cref="ShippedDefinitions.Factions"/>) against itself,
-/// a Bot in both Seats. Whole matches are Soak tests of their own.
+/// A short match of every shipped Faction (<see cref="ShippedDefinitions.Factions"/>) against itself in every
+/// Environment, a Bot in both Seats. Whole matches are Soak tests of their own.
 /// </summary>
 public sealed class ShippedFactionBotTests
 {
@@ -25,17 +25,20 @@ public sealed class ShippedFactionBotTests
     [Fact]
     public void EveryFactionsBotCompletesItsOpeningWithoutARefusedOrStuckStep()
     {
-        DefinitionId[] factions = [.. ShippedDefinitions.Factions().Select(shipped => shipped.Faction.Id)];
+        (DefinitionId Faction, DefinitionId Environment)[] openings =
+        [
+            .. ShippedDefinitions.Create().Environments.SelectMany(world => ShippedDefinitions.Factions().Select(shipped => (shipped.Faction.Id, world.Id))),
+        ];
 
-        string[][] problems = ParallelWork.Run(factions, PlayOpening);
+        string[][] problems = ParallelWork.Run(openings, opening => PlayOpening(opening.Faction, opening.Environment));
 
         Assert.Empty(problems.SelectMany(each => each));
     }
 
     /// <summary>Plays until every building of the opening stands on both Sides; returns what went wrong.</summary>
-    private static string[] PlayOpening(DefinitionId faction)
+    private static string[] PlayOpening(DefinitionId faction, DefinitionId environment)
     {
-        MatchRunner runner = BotMatches.Create(MapSeed, factions: [faction, faction]);
+        MatchRunner runner = BotMatches.Create(MapSeed, environment: environment, factions: [faction, faction]);
         Match match = runner.Match;
         MatchBot[] bots = [.. runner.Sources.OfType<MatchBot>()];
         IReadOnlyList<DefinitionId> opening = match.FactionOf(SideId.Cyan).BotPlan.Opening;
@@ -46,7 +49,7 @@ public sealed class ShippedFactionBotTests
         {
             foreach (OrderOutcome refused in runner.Step().Outcomes.Where(outcome => outcome is { Kind: MatchOrderKind.PlaceBuilding or MatchOrderKind.Build, Succeeded: false }))
             {
-                problems.Add($"{faction}: {refused.Kind} was refused at {Seconds(match.Tick)} s: {refused.Rejection}.");
+                problems.Add($"{faction} in {environment}: {refused.Kind} was refused at {Seconds(match.Tick)} s: {refused.Rejection}.");
             }
 
             for (int i = 0; i < bots.Length; i++)
@@ -61,12 +64,12 @@ public sealed class ShippedFactionBotTests
 
             if (Seconds(match.Tick - lastStep) > MaxSecondsPerStep)
             {
-                problems.Add($"{faction}: stuck at {Seconds(match.Tick)} s with {string.Join(" and ", built)} of {opening.Count} opening buildings.");
+                problems.Add($"{faction} in {environment}: stuck at {Seconds(match.Tick)} s with {string.Join(" and ", built)} of {opening.Count} opening buildings.");
                 break;
             }
         }
 
-        TestContext.Current.TestOutputHelper?.WriteLine($"{faction}: opening done after {Seconds(match.Tick)} s.");
+        TestContext.Current.TestOutputHelper?.WriteLine($"{faction} in {environment}: opening done after {Seconds(match.Tick)} s.");
         return [.. problems];
     }
 

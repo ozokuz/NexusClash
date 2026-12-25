@@ -167,7 +167,8 @@ internal sealed partial class BotWorld
 
         foreach (FactoryRecipeRecord recipe in Match.Definitions.Recipes)
         {
-            if (depth < Match.Definitions.Recipes.Count && recipe.Outputs[good] > 0 && Roster.Faction.Buildings.Contains(recipe.Factory))
+            if (depth < Match.Definitions.Recipes.Count && recipe.Outputs[good] > 0 && Roster.Faction.Buildings.Contains(recipe.Factory)
+                && CanRunSomewhere(recipe, depth))
             {
                 int cycles = (missing + recipe.Outputs[good] - 1) / recipe.Outputs[good];
                 if (CanEverGet(recipe.Inputs, cycles, depth + 1))

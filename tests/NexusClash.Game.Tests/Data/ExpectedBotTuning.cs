@@ -52,6 +52,8 @@ internal static class ExpectedBotTuning
         HeroTravellerRadius = v.HeroTravellerRadius,
         PileWorkers = v.PileWorkers,
         PileMaxDistance = v.PileMaxDistance,
+        DepositSiteMaxDistance = v.DepositSiteMaxDistance,
+        DepositScoutSeconds = v.DepositScoutSeconds,
         CrankStartHpShare = v.CrankStartHpShare,
         CrankStopHpShare = v.CrankStopHpShare,
         FightersPerHelper = v.FightersPerHelper,

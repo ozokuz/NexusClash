@@ -55,7 +55,7 @@ internal sealed partial class BotEconomyDirector
             desiredWorkers = SimMath.Min(desiredWorkers, tuning.HoardWorkersMin);
         }
 
-        return SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers) + CountCrewWorkers(w);
+        return SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers) + CountWorkersForSlowStations(w) + CountCrewWorkers(w);
     }
 
     /// <summary>
@@ -86,14 +86,14 @@ internal sealed partial class BotEconomyDirector
     private UnitRecord? PickGatherer(BotWorld w, BuildingRecord factory)
     {
         UnitRecord? best = null;
-        int fewest = int.MaxValue;
+        float fewest = float.MaxValue;
         foreach (int station in w.Roster.StaffingOrder)
         {
-            if (_stations[station] != null && _staff[station] < fewest
+            if (_stations[station] != null && StaffWorth(w, station) < fewest
                 && FirstProduced(w, factory, unit => Gathers(w, unit, station)) is UnitRecord gatherer)
             {
                 best = gatherer;
-                fewest = _staff[station];
+                fewest = StaffWorth(w, station);
             }
         }
 

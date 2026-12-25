@@ -22,6 +22,7 @@ internal sealed partial class BotPlacementPlanner
 
     private readonly float[] _nearHqRadii = { 7.5f, 10.5f, 13.5f, 17.0f, 21.0f, 25.0f };
     private readonly float[] _stationRadii = { 4.2f, 5.5f, 7.0f, 8.5f, 10.0f };
+    private readonly int[] _cellSteps = { 0, -1, 1 };
     private readonly List<UnitState> _visibleEnemyUnitsBuffer = new();
     private readonly HashSet<BuildPlacement> _tried = new();
     private EntityId _stationScoutWorker;
@@ -30,6 +31,8 @@ internal sealed partial class BotPlacementPlanner
     public void Reset()
     {
         ClearStationScout();
+        _siteScoutEnds = null;
+        _siteScoutTarget = EntityId.None;
     }
 
     public bool IsActiveStationScout(BotWorld w, EntityId unit)
@@ -41,7 +44,8 @@ internal sealed partial class BotPlacementPlanner
 
         if (!w.IsLive(unit)
             || !w.Match.TryGetDeposit(_stationScoutTargetDeposit, out DepositState deposit)
-            || deposit.IsDepleted)
+            || deposit.IsDepleted
+            || (_stationScoutTargetDeposit == _siteScoutTarget && IsSiteScoutOver(w)))
         {
             ClearStationScout();
             return false;
@@ -180,11 +184,20 @@ internal sealed partial class BotPlacementPlanner
         return foundSpot;
     }
 
-    public bool TryPlaceNearHq(BotWorld w, DefinitionId type, BuildingState? ownHq)
+    /// <summary>
+    /// Places <paramref name="type"/> near <paramref name="ownHq"/>: on a Deposit it has a recipe for when there is one, else
+    /// anywhere. With <paramref name="mayScout"/> a Worker first looks for such a Deposit, for a while.
+    /// </summary>
+    public bool TryPlaceNearHq(BotWorld w, DefinitionId type, BuildingState? ownHq, bool mayScout = false)
     {
-        if (ownHq == null)
+        if (ownHq == null || !w.CanSpend(w.BuildingCost(type)))
         {
             return false;
+        }
+
+        if (TryPlaceOnDeposit(w, type, ownHq, mayScout, out bool placed))
+        {
+            return placed;
         }
 
         Vector3 toCenter = -ownHq.Position;

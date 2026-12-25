@@ -324,7 +324,7 @@ internal sealed partial class BotEconomyDirector
 
     /// <summary>
     /// The Station <paramref name="worker"/> should gather for: the first without a Worker in the
-    /// roster's staffing order, else the one with the fewest, and of those the one whose Good the
+    /// roster's staffing order, else the one with the fewest for how fast it gathers, and of those the one whose Good the
     /// Stockpile holds least of. Null when there is none it can gather for.
     /// </summary>
     private BuildingState? PickStationNeedingWorker(BotWorld w, UnitRecord worker, GoodAmounts stockpile)
@@ -338,7 +338,7 @@ internal sealed partial class BotEconomyDirector
         }
 
         BuildingState? best = null;
-        int bestCount = int.MaxValue;
+        float bestStaff = float.MaxValue;
         int bestAmount = int.MaxValue;
         for (int i = 0; i < _stations.Count; i++)
         {
@@ -348,10 +348,11 @@ internal sealed partial class BotEconomyDirector
             }
 
             int amount = stockpile[w.Roster.StationGoods[i]];
-            if (_staff[i] < bestCount || (_staff[i] == bestCount && amount < bestAmount))
+            float staff = StaffWorth(w, i);
+            if (staff < bestStaff || (staff == bestStaff && amount < bestAmount))
             {
                 best = _stations[i];
-                bestCount = _staff[i];
+                bestStaff = staff;
                 bestAmount = amount;
             }
         }

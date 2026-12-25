@@ -129,7 +129,10 @@ internal sealed class BotRoster
     public int StationIndexOf(DefinitionId? good) => good is DefinitionId raw ? _stationGoods.IndexOf(raw) : -1;
 
     /// <summary>True when the Faction's Station for <paramref name="good"/> gathers at a Deposit of <paramref name="depositGood"/>.</summary>
-    public bool GathersAt(DefinitionId good, DefinitionId depositGood) => good == depositGood || _goodsAroundDeposits.Contains(good);
+    public bool GathersAt(DefinitionId good, DefinitionId depositGood) => good == depositGood || GathersAroundDeposits(good);
+
+    /// <summary>True when the Faction's Station for <paramref name="good"/> gathers around any Deposit and leaves its Yield alone.</summary>
+    public bool GathersAroundDeposits(DefinitionId good) => _goodsAroundDeposits.Contains(good);
 
     /// <summary>What each way to a fighter costs.</summary>
     public IReadOnlyList<GoodAmounts> FighterCosts => _fighterCosts;
