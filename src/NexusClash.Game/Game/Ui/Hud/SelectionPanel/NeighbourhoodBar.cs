@@ -157,14 +157,5 @@ public sealed partial class NeighbourhoodBar : VBoxContainer
             : MatchOrder.EndFence(building.Side, fence.Maker, fence.User, fence.Good));
     }
 
-    private void Give(MatchOrder order)
-    {
-        if (_match is not MatchController match || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
-        {
-            return;
-        }
-
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order, outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
-    }
+    private void Give(MatchOrder order) => HudOrders.Give(this, _match, order);
 }

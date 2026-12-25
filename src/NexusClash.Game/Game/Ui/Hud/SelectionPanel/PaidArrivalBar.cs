@@ -67,15 +67,11 @@ public sealed partial class PaidArrivalBar : HBoxContainer
     /// <summary>Connected to the button in paid_arrival_bar.tscn.</summary>
     public void OnPayPressed()
     {
-        if (_building is not BuildingView building || Paid is not PaidArrivalView paid || _match is not MatchController match
-            || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
+        if (_building is not BuildingView building || Paid is not PaidArrivalView paid)
         {
             return;
         }
 
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(
-            MatchOrder.SetPaidArrivals(building.Side, building.Id, !paid.IsOn),
-            outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
+        HudOrders.Give(this, _match, MatchOrder.SetPaidArrivals(building.Side, building.Id, !paid.IsOn));
     }
 }

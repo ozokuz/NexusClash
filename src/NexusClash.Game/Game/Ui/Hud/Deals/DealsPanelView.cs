@@ -201,19 +201,17 @@ public sealed partial class DealsPanelView : Node
 
     private void Give(Func<SideId, MatchOrder> order)
     {
-        if (_match is not MatchController match || match.ControlledSeat is not SideId player || match.HasMatchEnded || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
+        if (_match?.ControlledSeat is SideId player)
         {
-            return;
+            HudOrders.Give(this, _match, order(player), HearOutcome);
         }
+    }
 
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order(player), outcome =>
+    private void HearOutcome(OrderOutcome outcome)
+    {
+        if (outcome is { Succeeded: true, Kind: MatchOrderKind.DeliverContract })
         {
-            match.ReportRefusal(OrderRejectionText.Format(outcome));
-            if (outcome is { Succeeded: true, Kind: MatchOrderKind.DeliverContract })
-            {
-                NexusClashAudio.PlayCue(this, AudioCue.Sale);
-            }
-        });
+            NexusClashAudio.PlayCue(this, AudioCue.Sale);
+        }
     }
 }

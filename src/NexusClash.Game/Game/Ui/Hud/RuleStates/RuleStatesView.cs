@@ -181,13 +181,11 @@ public sealed partial class RuleStatesView : Node
 
     private void Choose(DefinitionId choice)
     {
-        if (_match is not MatchController match || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
+        if (_match is not MatchController match || !HudOrders.Give(this, match, MatchOrder.Choose(match.LocalSide, choice)))
         {
             return;
         }
 
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(MatchOrder.Choose(match.LocalSide, choice), outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
         _open = null;
         UiKit.SetActive(_choicePanel, false);
     }

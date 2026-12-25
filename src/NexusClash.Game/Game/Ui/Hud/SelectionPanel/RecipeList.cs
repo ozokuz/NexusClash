@@ -87,16 +87,11 @@ public sealed partial class RecipeList : VBoxContainer
 
     private void OnPicked(DefinitionId recipe)
     {
-        if (_building is not BuildingView building || _match is not MatchController match
-            || building.Detail?.AutomaticFactory?.Recipe == recipe
-            || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
+        if (_building is not BuildingView building || building.Detail?.AutomaticFactory?.Recipe == recipe)
         {
             return;
         }
 
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(
-            MatchOrder.SwitchRecipe(building.Side, building.Id, recipe),
-            outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
+        HudOrders.Give(this, _match, MatchOrder.SwitchRecipe(building.Side, building.Id, recipe));
     }
 }

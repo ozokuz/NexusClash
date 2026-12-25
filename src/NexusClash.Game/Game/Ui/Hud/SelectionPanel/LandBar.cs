@@ -198,14 +198,5 @@ public sealed partial class LandBar : VBoxContainer
         return Math.Max(1, (int)Math.Round(hundredths / 100.0 / _priceStep)) * _priceStep;
     }
 
-    private void Give(MatchOrder order)
-    {
-        if (_match is not MatchController match || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
-        {
-            return;
-        }
-
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order, outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
-    }
+    private void Give(MatchOrder order) => HudOrders.Give(this, _match, order);
 }
