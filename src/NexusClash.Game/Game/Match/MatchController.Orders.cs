@@ -44,14 +44,16 @@ public sealed partial class MatchController
     /// <summary>
     /// Plays the orders <paramref name="recorded"/> gives instead of taking new ones, on a match
     /// whose Fog of war starts with <paramref name="sidesKnowingEnemyHqs"/> knowing the enemy
-    /// starting HQs as the recorded match did; call before the match initializes. No Bot is seated.
+    /// starting HQs as the recorded match did and whose neutral things and events follow
+    /// <paramref name="eventSeed"/>; call before the match initializes. No Bot is seated.
     /// </summary>
-    public void PlayOrdersFrom(IOrderSource recorded, IReadOnlyList<SideId> sidesKnowingEnemyHqs)
+    public void PlayOrdersFrom(IOrderSource recorded, IReadOnlyList<SideId> sidesKnowingEnemyHqs, int eventSeed)
     {
         ArgumentNullException.ThrowIfNull(recorded);
         ArgumentNullException.ThrowIfNull(sidesKnowingEnemyHqs);
         _recordedOrders = recorded;
         _recordedSidesKnowingEnemyHqs = sidesKnowingEnemyHqs;
+        RecordedEventSeed = eventSeed;
         SetBotEnabled(false);
     }
 

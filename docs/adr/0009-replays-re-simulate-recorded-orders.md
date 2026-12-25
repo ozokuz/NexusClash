@@ -22,6 +22,8 @@ That makes the simulation deterministic on one game version. All gameplay advanc
 
 ## Note (spec 1, 2026-12)
 
+What is neutral draws from a second RNG, seeded from the Event seed: a number drawn when the match starts and stored in the Replay's header, so the Map seed players can see doesn't tell what will happen.
+
 Since ADR 0011 the whole match runs in `NexusClash.Simulation`, so this decision now lives there: the core `MatchRunner` plays recorded orders as one of its order sources, and keyframes (`SimulationKeyframe`), state hashes, the Replay file format (`ReplayCodec`) and the playback rules (`ReplayPlayback`) are all core types. The game only records the header's Match settings, drives the clock and draws the result. A change that can alter how a match plays out bumps `SimulationVersion`, and a Replay plays only on its own simulation version as well as its own Game version.
 
 ## Note (persisted Keyframes, 2026-12)

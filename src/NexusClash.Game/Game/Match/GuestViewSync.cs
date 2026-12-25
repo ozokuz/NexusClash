@@ -62,10 +62,7 @@ internal sealed class GuestViewSync
         _viewTick = long.MinValue;
         _fog = null;
         _spectatedFogs.Clear();
-        foreach (SideId side in _match.Sides)
-        {
-            _nodes.Sides[side] = new SideState(side);
-        }
+        _nodes.StartSides(_match.Sides);
 
         foreach (SideId side in _match.Sides)
         {

@@ -154,7 +154,7 @@ public sealed partial class FogOfWar
     /// </summary>
     public void Reveal(SideId viewer, EntityId target, float seconds)
     {
-        if (!Enabled || seconds <= 0f || !TryGetSide(target, out SideId targetSide) || AreAllies(targetSide, viewer))
+        if (!Enabled || seconds <= 0f || viewer == SideId.Neutral || !TryGetSide(target, out SideId targetSide) || AreAllies(targetSide, viewer))
         {
             return;
         }

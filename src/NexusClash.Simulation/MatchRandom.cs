@@ -1,21 +1,31 @@
 namespace NexusClash.Simulation;
 
 /// <summary>
-/// The match's only source of gameplay randomness (ADR 0009): a SplitMix64 stream seeded from the
-/// Map seed, so the same Map seed and orders give the same match. Cosmetic randomness such as
+/// A source of gameplay randomness (ADR 0009): a SplitMix64 stream. A match has two: one seeded from the
+/// Map seed, and one from the Event seed for neutral things and events only (<see cref="ForEvents"/>). The same seeds
+/// and orders give the same match. Cosmetic randomness such as
 /// tracer offsets must use its own generator so it never shifts gameplay draws.
 /// </summary>
 public sealed class MatchRandom
 {
     private const ulong SeedSalt = 0x6D61746368524E47UL;
+    private const ulong EventSeedSalt = 0x6576656E74524E47UL;
 
     private ulong _state;
 
     /// <summary>Starts the stream for a match on the Map with <paramref name="seed"/>.</summary>
     public MatchRandom(int seed)
+        : this(seed, SeedSalt)
     {
-        _state = ((ulong)(uint)seed * 0x9E3779B97F4A7C15UL) ^ SeedSalt;
     }
+
+    private MatchRandom(int seed, ulong salt)
+    {
+        _state = ((ulong)(uint)seed * 0x9E3779B97F4A7C15UL) ^ salt;
+    }
+
+    /// <summary>Starts the stream for neutral things and events; an Event seed equal to the Map seed still gives other draws.</summary>
+    public static MatchRandom ForEvents(int eventSeed) => new(eventSeed, EventSeedSalt);
 
     /// <summary>The generator's whole state; the state hash covers it.</summary>
     public ulong State => _state;

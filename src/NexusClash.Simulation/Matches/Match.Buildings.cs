@@ -39,8 +39,8 @@ public sealed partial class Match
             : throw new KeyNotFoundException($"The match has no building {id}.");
     }
 
-    /// <summary>The HQ <paramref name="side"/> started with; <see cref="EntityId.None"/> when it has none.</summary>
-    public EntityId StartingHqOf(SideId side) => _startingHqs[(int)side];
+    /// <summary>The HQ <paramref name="side"/> started with; <see cref="EntityId.None"/> when it has none, as what is neutral never has.</summary>
+    public EntityId StartingHqOf(SideId side) => side == SideId.Neutral ? EntityId.None : _startingHqs[(int)side];
 
     /// <summary>
     /// Adds a building of <paramref name="definition"/> outright at <paramref name="placement"/>,
@@ -279,11 +279,15 @@ public sealed partial class Match
             building.AdvanceRecovery(tickSeconds, rules);
         }
 
-        ReopenWhenRecovered(building);
-        TickProduction(building);
-        TickRetraining(building);
-        TickArrivals(building);
-        TickHeroHome(building);
+        if (building.Side != SideId.Neutral)
+        {
+            ReopenWhenRecovered(building);
+            TickProduction(building);
+            TickRetraining(building);
+            TickArrivals(building);
+            TickHeroHome(building);
+        }
+
         if (building.Conditions.Tick(tickSeconds))
         {
             Remove(building);
@@ -419,6 +423,11 @@ public sealed partial class Match
 
     private BuildingState CreateBuilding(SideId side, BuildingRecord record, BuildPlacement placement, bool underConstruction)
     {
+        if (side == SideId.Neutral && (record.IsHq || record.HeroHome != null))
+        {
+            throw new ArgumentException("An HQ or a Hero building needs a Side.", nameof(side));
+        }
+
         BuildingState building = new(AllocateId(), side, record, placement, GroundCenterOf(record, placement), underConstruction);
         _buildings.Add(building);
         _buildingsById.Add(building.Id, building);
