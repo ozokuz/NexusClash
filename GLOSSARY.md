@@ -249,7 +249,7 @@ _Avoid_: Home Cluster
 ## Market
 
 **Market**:
-The trade in **Goods** that every **Side** of a match shares, in a **Match mode** that has one. Each Good has one price for everybody. The more of it is on its **Shelf**, the cheaper it is.
+The trade in **Goods** that every **Side** of a match shares, in a **Match mode** that has one. Each Good has one price for everybody. The more of it is on its **Shelf**, the cheaper it is. A Good that is traded is on the Market from the start, even when no Side of the match can make it.
 _Avoid_: Shop, bazaar, stock market
 
 **Credits**:
@@ -463,7 +463,7 @@ The starting building and storage for a side, where idle friendly **Units** can 
 _Avoid_: Base, headquarters, main base
 
 **Resource Station**:
-A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all.
+A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all. A **Match mode** may offer these to every **Side**, each only where the **Map** has **Deposits** for it.
 
 **Gathering around a Deposit**:
 How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but once it is gone the gathering there stops.

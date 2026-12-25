@@ -146,7 +146,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 ### Upkeep
 
-Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste. Factions without mouths pay in their own way, such as Credits for power. If your Stockpile has no food, it is bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
+Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste. (Until there is a Cookhouse nobody can make Rations, and buying them for everybody would empty the Shelf in minutes. So for now every Side uses up Wood.) Factions without mouths pay in their own way, such as Credits for power. If your Stockpile has no food, it is bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
 
 - **You see:** a small line at the top: "9 Rations, next in 0:22".
 - **You decide:** make your own food and spend a Claim on it, or trust the Market.
