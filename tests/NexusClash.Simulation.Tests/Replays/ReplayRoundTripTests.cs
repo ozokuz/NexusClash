@@ -122,7 +122,8 @@ public sealed class ReplayRoundTripTests
             new DefinitionId("turret"), new BuildPlacement(-4, 57, BuildRotation.Deg90));
         ReplayHeader header = new(
             SimulationVersion.Current, MapGenerator.Version, "1.2.3+sim9", 638_000_000_000_000_000L, [1, 2, 3], 900, true, SideId.Orange,
-            MatchEndReason.HqDestroyed, Kept: true) { EventSeed = -77 };
+            MatchEndReason.HqDestroyed, Kept: true)
+        { EventSeed = -77 };
         Replay replay = new(header, [new AppliedOrder(5, MatchOrderPhase.Bots, order)], 30, [new StateHashEntry(30, 0xDEADBEEFUL)]);
 
         Replay decoded = ReplayCodec.Decode(ReplayCodec.Encode(replay));

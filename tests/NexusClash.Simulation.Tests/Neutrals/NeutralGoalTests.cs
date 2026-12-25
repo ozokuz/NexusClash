@@ -129,7 +129,7 @@ public sealed class NeutralGoalTests
     public void ACarrierPutsItsGoodsDownAtItsPointOrWhereItDies()
     {
         Match match = TestMatches.OnFlatGround();
-        NeutralGoal goal = NeutralGoal.Carry(ShippedGoods.Crystal, 12, _east, pileSeconds: 60f);
+        var goal = NeutralGoal.Carry(ShippedGoods.Crystal, 12, _east, pileSeconds: 60f);
         UnitState arrives = Spawn(match, Vector3.Zero, goal);
         UnitState dies = Spawn(match, _west, goal);
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);

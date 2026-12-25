@@ -149,7 +149,7 @@ public sealed class NeutralUnitTests
     {
         Match match = BotMatches.CreateMatch(seed: 7);
         Vector3 hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Position;
-        Vector3 inward = Vector3.Normalize(new Vector3(-hq.X, 0f, -hq.Z));
+        var inward = Vector3.Normalize(new Vector3(-hq.X, 0f, -hq.Z));
         for (int i = 0; i < 3; i++)
         {
             Armed(match, SideId.Cyan, match.Map!.Terrain.OnGround(hq + (inward * (6f + i))));
