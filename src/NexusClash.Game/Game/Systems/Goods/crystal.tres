@@ -13,6 +13,7 @@ Use = "Used for Robots, Mages and Mana. Scarcer than Wood and Ore."
 Icon = ExtResource("2")
 MapColor = Color(0.7058824, 0.54901963, 1, 1)
 BarColor = Color(0.7058824, 0.54901963, 1, 1)
+Parcel = 5
 DepositScene = ExtResource("3")
 DepositYield = 75
 HoardWeight = 3

@@ -26,4 +26,7 @@ public enum ProductionBlock
 
     /// <summary>The building is closed while it is made Bigger, which lost the cycle it was on.</summary>
     Closed = 7,
+
+    /// <summary>What it made before still lies in its Out-tray, which has no room for another batch.</summary>
+    OutTrayFull = 40,
 }

@@ -13,5 +13,6 @@ Use = "Fired into Bricks. Until then it is mud."
 Icon = ExtResource("2")
 MapColor = Color(0.7882353, 0.4392157, 0.3529412, 1)
 BarColor = Color(0.7882353, 0.5019608, 0.4156863, 1)
+Parcel = 5
 DepositScene = ExtResource("3")
 DepositYield = 200

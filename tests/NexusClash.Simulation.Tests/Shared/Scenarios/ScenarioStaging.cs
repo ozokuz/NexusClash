@@ -36,11 +36,11 @@ internal static class ScenarioStaging
         match.Goods.Deposit(side, GoodsContext.SideWide, goods);
     }
 
-    public static EntityId AddNearHq(Match match, SideId side, DefinitionId building, bool finished)
+    public static EntityId AddNearHq(Match match, SideId side, DefinitionId building, bool finished, float reach = 30f)
     {
         BuildingState hq = HqOf(match, side);
         float start = (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + BuildingGap + 1f;
-        Vector3 spot = FindSpot(match, side, building, hq.Position, start, start + 30f, hq.Position.Y, TowardCentre(hq.Position))
+        Vector3 spot = FindSpot(match, side, building, hq.Position, start, start + reach, hq.Position.Y, TowardCentre(hq.Position))
             ?? throw new InvalidOperationException($"No room for {side}'s {building} beside its HQ.");
         return match.AddBuilding(side, building, spot, underConstruction: !finished);
     }
@@ -147,11 +147,17 @@ internal static class ScenarioStaging
         {
             foreach (Vector3 point in Ring(around, radius, preferred))
             {
-                PlacementCheck check = match.CheckPlacement(side, building, point);
+                // The placement check costs far more than the others on a large Map, so it comes last.
+                BuildPlacement placement = match.BuildGrid.Near(record, point);
+                Vector3 center = match.BuildGrid.CenterOf(record, placement);
+                if (!KeepsClear(match, record, center) || !HasRoom(match, record, center))
+                {
+                    continue;
+                }
+
+                PlacementCheck check = match.CheckPlacement(side, building, placement);
                 if (check.Rejection is PlacementRejection.None or PlacementRejection.InFogOfWar or PlacementRejection.InsufficientResources
-                    && MathF.Abs(check.Position.Y - level) < 0.1f
-                    && KeepsClear(match, record, check.Position)
-                    && HasRoom(match, record, check.Position))
+                    && MathF.Abs(check.Position.Y - level) < 0.1f)
                 {
                     return check.Position;
                 }

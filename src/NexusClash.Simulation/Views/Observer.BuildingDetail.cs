@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
@@ -57,7 +58,7 @@ public static partial class Observer
             turret = new TurretView(
                 weapon.OutOfAmmo,
                 ownGoods && match.Definitions.GetBuilding(building.Definition).WeaponGood is DefinitionId good
-                    ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position), good)
+                    ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.InTray }, good)
                     : null,
                 aiming ? DefinitionOf(match, weapon.Target) : null,
                 aiming ? weapon.Target : EntityId.None,
@@ -82,6 +83,29 @@ public static partial class Observer
             building.Conditions.IsTemporary ? building.Conditions.SecondsLeft : null,
             match.NeighbourBonusOf(building),
             match.RetrainDiscountOf(building),
-            NeighbourhoodOf(match, building));
+            NeighbourhoodOf(match, building))
+        {
+            TraySize = match.Stores?.At(building.Id) is { Depot: null, Site: null } trays ? trays.Size : null,
+        };
+    }
+
+    /// <summary>What lies at <paramref name="building"/>, and for its own <paramref name="team"/> how much fits.</summary>
+    private static ValueList<StoreView> StoresOf(Match match, BuildingState building, bool team)
+    {
+        if (match.Stores is not LocalStores stores || stores.At(building.Id) is not BuildingStores at)
+        {
+            return [];
+        }
+
+        List<StoreView> views = [];
+        foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Site })
+        {
+            if (store != null)
+            {
+                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0));
+            }
+        }
+
+        return [.. views];
     }
 }

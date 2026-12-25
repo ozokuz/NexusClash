@@ -77,6 +77,9 @@ public sealed record BuildingRecord
     /// <summary>How many more of each Good its Side's Stockpile holds once it is finished; 0 for all but a Warehouse. Freight is measured to it too.</summary>
     public int StockpileRoom { get; init; }
 
+    /// <summary>How many Goods it holds as a Depot, whatever they are; 0 for all but a Depot. It counts only where the Match mode has trays (<see cref="LocalStoresRecord"/>).</summary>
+    public int DepotRoom { get; init; }
+
     /// <summary>True for the Broker's Office, which does for its Side what the mode's <see cref="BrokerageRecord"/> says once it is finished.</summary>
     public bool IsBrokersOffice { get; init; }
 
@@ -86,7 +89,7 @@ public sealed record BuildingRecord
     /// <summary>True when it takes in or puts out Goods, so that it can be made Bigger.</summary>
     public bool CanBeBigger => IsAutomaticFactory || StationGood != null;
 
-    /// <summary>True when Goods can be brought here: Freight is measured to the nearest one.</summary>
+    /// <summary>True for an HQ or a Warehouse: Freight is measured to the nearest one.</summary>
     public bool IsStore => IsHq || StockpileRoom > 0;
 
     /// <summary>The Units it brings over time once finished; null when it brings none.</summary>

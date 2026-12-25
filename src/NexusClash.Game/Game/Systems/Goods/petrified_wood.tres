@@ -13,6 +13,7 @@ Use = "Cut into Planks, slowly. Stands in for Wood on worlds without trees."
 Icon = ExtResource("2")
 MapColor = Color(0.6901961, 0.4156863, 0.4705882, 1)
 BarColor = Color(0.627451, 0.5411765, 0.5960784, 1)
+Parcel = 3
 DepositScene = ExtResource("3")
 DepositYield = 200
 Price = 8

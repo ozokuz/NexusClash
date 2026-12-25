@@ -77,6 +77,12 @@ public sealed partial class FieldGuide : CanvasLayer
             + "There are also many more Goods, from Stone and Coal to Tools and Medicine, and buildings to make them that every Faction may place. The Stockpile groups them by how much work is in them.\n\n"
             + "Grey Units and buildings are neutral: they belong to no Side. Click a neutral Unit to read what it does. Your Units leave it alone until it attacks your Team or you order them to attack. No Map has any yet.",
             "StationOrders"),
+        new("Goods in Long Combined",
+            "There is no Stockpile: every Good lies somewhere. The HQ and Depots hold a mix. A factory works from its In-tray, puts what it makes in its Out-tray, and stops when that is full. A Station has only an Out-tray. The numbers at the top are your totals.\n\n"
+            + "Placing a building is free, but its Goods have to be brought to the site. Right-click a site with Workers selected: they bring what it lacks, then build.\n\n"
+            + "Alt-right-click a building to have Workers carry Goods to it. On a Depot they clear the fullest Out-trays, and on a Station they bring its Goods to the nearest Depot.\n\n"
+            + "Select a factory to choose Lean, Normal or Hoard trays. Goods in a building that is destroyed are lost.",
+            "Construction"),
         new("Short Economy",
             "Nobody fights here. Earn more than the others, then buy them out.\n\n"
             + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"

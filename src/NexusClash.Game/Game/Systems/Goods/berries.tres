@@ -13,6 +13,7 @@ Use = "Cooked into Rations or distilled into Brandy. Eaten raw when there is not
 Icon = ExtResource("2")
 MapColor = Color(0.8313725, 0.1843137, 0.3607843, 1)
 BarColor = Color(0.8313725, 0.1843137, 0.3607843, 1)
+Parcel = 1
 DepositScene = ExtResource("3")
 DepositYield = 150
 Price = 9

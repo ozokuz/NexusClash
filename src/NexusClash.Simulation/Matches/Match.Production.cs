@@ -30,6 +30,7 @@ public sealed partial class Match
 
         Definitions.GetUnit(unit);
         queue.Enqueue(unit);
+        SizeTrays(building);
         TryStartUnitBuild(building, queue);
         return true;
     }
@@ -42,6 +43,7 @@ public sealed partial class Match
             return false;
         }
 
+        SizeTrays(building);
         TryStartUnitBuild(building, queue);
         return true;
     }
@@ -157,6 +159,7 @@ public sealed partial class Match
         }
 
         queue.StartNext(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, next.BuildSeconds));
+        SizeTrays(building);
     }
 
     private void CompleteUnitBuild(BuildingState building, ProductionBuildingState queue)
@@ -261,6 +264,12 @@ public sealed partial class Match
         if (WorkSpeedOf(building) <= 0f)
         {
             cycle.SetBlock(StandstillOf(building), default);
+            return false;
+        }
+
+        if (!HasRoomForBatch(building, recipe))
+        {
+            cycle.SetBlock(ProductionBlock.OutTrayFull, default);
             return false;
         }
 

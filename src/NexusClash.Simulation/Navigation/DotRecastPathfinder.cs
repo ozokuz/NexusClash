@@ -55,6 +55,9 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     private const float FootprintDepth = 0.5f;
     private const float FootprintRise = MapTerrain.LevelHeight * 0.75f;
 
+    /// <summary>How far to each side a nearest polygon is looked for first, in metres.</summary>
+    private const float NearSearch = 0.5f;
+
     private static readonly Vector3 _defaultSearchExtents = new(4f, MapTerrain.LevelHeight * 2f, 4f);
 
     private readonly float[] _vertices;
@@ -466,8 +469,27 @@ public sealed partial class DotRecastPathfinder : IPathfinder
         _query = new DtNavMeshQuery(navMesh);
     }
 
+    /// <summary>
+    /// The polygon nearest <paramref name="point"/> within <paramref name="halfExtents"/>. Nearly every point asked about lies on the navmesh
+    /// or next to it, so a narrow box, as high as the asked one, is searched first: it holds few polygons, and every one that is nearer than
+    /// what it finds. Its answer stands when that is over the polygon or nearer than the box is wide; then it is also what the whole box gives.
+    /// </summary>
     private bool TryFindNearestPoly(Vector3 point, Vector3 halfExtents, out long polyRef, out RcVec3f nearest)
     {
+        if (halfExtents.X > NearSearch && halfExtents.Z > NearSearch)
+        {
+            Vector3 narrow = new(NearSearch, halfExtents.Y, NearSearch);
+            DtStatus near = _query.FindNearestPoly(ToRecast(point), ToRecast(narrow), _filter, out polyRef, out nearest, out bool isOver);
+            if (near.Succeeded() && polyRef != 0)
+            {
+                Vector3 away = ToNumerics(nearest) - point;
+                if ((isOver && SimMath.Abs(away.Y) <= MapTerrain.AgentMaxClimb) || SimMath.LengthSquared(away) < NearSearch * NearSearch)
+                {
+                    return true;
+                }
+            }
+        }
+
         DtStatus status = _query.FindNearestPoly(ToRecast(point), ToRecast(halfExtents), _filter, out polyRef, out nearest, out _);
         return status.Succeeded() && polyRef != 0;
     }

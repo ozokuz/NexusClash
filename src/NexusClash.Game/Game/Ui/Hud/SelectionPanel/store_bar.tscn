@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/StoreBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/store_row.tscn" id="3"]
+
+[node name="StoreBar" type="VBoxContainer" node_paths=PackedStringArray("_rowsRoot", "_sizes", "_leanButton", "_normalButton", "_hoardButton")]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_rowsRoot = NodePath("Rows")
+_rowScene = ExtResource("3")
+_sizes = NodePath("Sizes")
+_leanButton = NodePath("Sizes/LeanButton")
+_normalButton = NodePath("Sizes/NormalButton")
+_hoardButton = NodePath("Sizes/HoardButton")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Sizes" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Sizes"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Tray size"
+vertical_alignment = 1
+
+[node name="LeanButton" parent="Sizes" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Sizes/LeanButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Lean"
+
+[node name="NormalButton" parent="Sizes" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Sizes/NormalButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Normal"
+
+[node name="HoardButton" parent="Sizes" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Sizes/HoardButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Hoard"
+
+[connection signal="pressed" from="Sizes/LeanButton" to="." method="OnSizePressed" binds= [1]]
+[connection signal="pressed" from="Sizes/NormalButton" to="." method="OnSizePressed" binds= [0]]
+[connection signal="pressed" from="Sizes/HoardButton" to="." method="OnSizePressed" binds= [2]]
+
+[editable path="Sizes/LeanButton"]
+[editable path="Sizes/NormalButton"]
+[editable path="Sizes/HoardButton"]

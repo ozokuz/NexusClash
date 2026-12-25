@@ -165,6 +165,7 @@ A Depot has a circle of about twelve cells. Every building inside is served by t
 - **You see:** one circle on the ground when you place it, and thin lines to every building it will serve. A building in no circle has a small grey hook over the door.
 - **You decide:** how many Workers haul for each Depot, from none to six, and how they work. A person on foot carries four Goods. They choose jobs by a simple rule: first the First call flag, then the emptiest in-tray, then the fullest out-tray.
 - **Goes wrong:** circles that overlap share the work and nobody feels responsible. Circles that are too large mean a long walk for every single sack. If the lines are long and thin, you need a second Depot, not more haulers.
+- **As built:** where circles overlap, a building belongs to the nearest Depot. Placing a building costs nothing at first: its bill has to be carried to the site, and Workers get as far as what is there. Goods carried by somebody who dies are lost until crates exist.
 
 ### Lines between Depots
 
@@ -580,4 +581,4 @@ A Capital has eighty Units and forty buildings. The number of clicks must not gr
 - **Is one morale for the whole Side enough?** I suggest yes at first. Morale per Commons would be richer and would make raids sharper, but the player would need a map for it.
 - **When may a Hero come?** I suggest at Settlement. At Outpost a Hero is a third of your army and decides the match before there is one.
 - **Can envy work in 1v1?** There it is a duel of two shelves, and could last for ever. The time limit or the growing Storms end it. If that feels bad, let envy count only from the second Storm of the three.
-- **How many Units can we afford?** Four Sides at 80 Units, plus Carts, is more than any match today. I suggest measuring that in the simulation first, and lowering the caps for three and four Sides if needed.
+- **How many Units can we afford?** Measured: 80 each, for two, three and four Sides, also at four times the speed, as long as everything this mode adds stays within a small budget. See [what a large Long match costs](../../research/large-long-match-cost.md).

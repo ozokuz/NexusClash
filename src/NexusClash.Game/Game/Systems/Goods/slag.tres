@@ -11,3 +11,4 @@ Step = 5
 Use = "Left over from Metal and Steel. Can be fired into Bricks or laid under roads."
 Icon = ExtResource("2")
 BarColor = Color(0.4901961, 0.4392157, 0.5372549, 1)
+Parcel = 5

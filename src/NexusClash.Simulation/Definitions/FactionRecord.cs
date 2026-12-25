@@ -58,13 +58,6 @@ public sealed record FactionRecord
     /// <summary>The Goods a Side opens with under the Starting resources <paramref name="multiplier"/>: each scaled and rounded down.</summary>
     public GoodAmounts OpeningGoodsAt(float multiplier)
     {
-        List<GoodAmount> scaled = [];
-        foreach (GoodAmount amount in OpeningGoods)
-        {
-            // Ignores float noise just below a whole number.
-            scaled.Add(amount with { Amount = (int)SimMath.Floor(amount.Amount * (double)multiplier + 1e-4) });
-        }
-
-        return [.. scaled];
+        return OpeningGoods.Scaled(multiplier);
     }
 }

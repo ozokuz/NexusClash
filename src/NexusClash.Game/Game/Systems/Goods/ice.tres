@@ -13,6 +13,7 @@ Use = "Melts into Water."
 Icon = ExtResource("2")
 MapColor = Color(0.6627451, 0.8705882, 0.9490196, 1)
 BarColor = Color(0.6627451, 0.8705882, 0.9490196, 1)
+Parcel = 5
 DepositScene = ExtResource("3")
 DepositYield = 200
 Price = 8

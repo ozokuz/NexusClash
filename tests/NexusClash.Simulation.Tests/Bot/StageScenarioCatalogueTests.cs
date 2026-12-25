@@ -16,10 +16,10 @@ public sealed class StageScenarioCatalogueTests
     private const float PlaySeconds = 10f;
 
     [Fact]
-    public void TheCatalogueNamesFiveStagesOnce()
+    public void TheCatalogueNamesSixStagesOnce()
     {
         Assert.Equal(
-            ["EarlyEconomy", "BaseExpansion", "MidGameCombat", "LateGameAssault", "BotDecisions"],
+            ["EarlyEconomy", "BaseExpansion", "MidGameCombat", "LateGameAssault", "LargeLongMatch", "BotDecisions"],
             StageScenarios.All.Select(stage => stage.Name));
     }
 

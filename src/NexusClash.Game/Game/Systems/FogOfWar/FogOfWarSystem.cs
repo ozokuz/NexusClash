@@ -50,8 +50,6 @@ public sealed partial class FogOfWarSystem : Node3D
     private SideId? _localViewerSideOverride;
     private bool _isLanMatch;
     private bool _initialized;
-    private bool _deferTextureUpload;
-    private bool _textureUploadPending;
     private bool _hasUploadedTexture;
     private int _visualVersion;
 
@@ -164,7 +162,6 @@ public sealed partial class FogOfWarSystem : Node3D
         _playerGrid = new VisibilityState[_gridWidth * _gridHeight];
         _textureBytes = new byte[_gridWidth * _gridHeight];
         _hasUploadedTexture = false;
-        _textureUploadPending = false;
         _visualVersion++;
         IsFullMapRevealEnabled = false;
         ResetSpectatorView(controller);

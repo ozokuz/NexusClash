@@ -63,6 +63,7 @@ public sealed partial class SelectionPanelView : Node
     [Export] private LandBar _landBar = null!;
     [Export] private NeighbourhoodBar _neighbourhoodBar = null!;
     [Export] private PaidArrivalBar _paidArrivalBar = null!;
+    [Export] private StoreBar _storeBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
     private readonly Dictionary<DefinitionId, UnitCountTile> _groups = [];
@@ -89,6 +90,7 @@ public sealed partial class SelectionPanelView : Node
     public LandBar LandBar => _landBar;
     public NeighbourhoodBar NeighbourhoodBar => _neighbourhoodBar;
     public PaidArrivalBar PaidArrivalBar => _paidArrivalBar;
+    public StoreBar StoreBar => _storeBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 
     public UiButton GroupButton(DefinitionId type) => _groups[type].Button;

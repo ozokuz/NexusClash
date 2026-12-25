@@ -30,7 +30,30 @@ public sealed record BuildingView(
     BuildingDetail? Detail,
     BuildingConditionFlags Conditions = BuildingConditionFlags.None,
     RecipeSwitchView? Switching = null,
-    BiggerView? Bigger = null);
+    BiggerView? Bigger = null)
+{
+    /// <summary>What lies in its trays, in its Depot or at the site, for everyone who sees it. Empty for one that is only remembered, and in a mode with a Stockpile.</summary>
+    public ValueList<StoreView> Stores { get; init; } = [];
+
+    /// <summary>Its store for <paramref name="role"/>; null when it has none.</summary>
+    public StoreView? StoreFor(StoreRole role)
+    {
+        foreach (StoreView store in Stores)
+        {
+            if (store.Role == role)
+            {
+                return store;
+            }
+        }
+
+        return null;
+    }
+}
+
+/// <summary>One of the places at a building that hold Goods.</summary>
+/// <param name="Limits">The most of each Good it takes, or a site's bill; empty for a Depot, and for another Team's building.</param>
+/// <param name="Room">How many Goods of any kind a Depot holds; 0 for a tray or a site, and for another Team's Depot.</param>
+public sealed record StoreView(StoreRole Role, GoodAmounts Held, GoodAmounts Limits = default, int Room = 0);
 
 /// <summary>What everyone who sees a factory that is switching recipes sees: which <see cref="Recipe"/> it gets ready for, and how long that still takes.</summary>
 public sealed record RecipeSwitchView(DefinitionId Recipe, float SecondsLeft);
@@ -68,7 +91,11 @@ public sealed record BuildingDetail(
     float? SecondsLeft = null,
     NeighbourBonus? Neighbours = null,
     float RetrainDiscount = 0f,
-    NeighbourhoodView? Neighbourhood = null);
+    NeighbourhoodView? Neighbourhood = null)
+{
+    /// <summary>How much its Side has it keep in its trays; null when it has none.</summary>
+    public TraySize? TraySize { get; init; }
+}
 
 /// <summary>
 /// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:

@@ -18,6 +18,8 @@ public sealed partial class Match
         const float dt = TickRate.TickSeconds;
         switch (unit.Gathering?.Phase)
         {
+            case GatheringPhase.FetchingGoods or GatheringPhase.BringingGoods: TickCarrying(unit); break;
+            case GatheringPhase.MovingToStation or GatheringPhase.Unloading when _stores != null: TickDropOff(unit); break;
             case GatheringPhase.MovingToDeposit when !unit.Gathering.Pile.IsNone: TickMovingToPile(unit); break;
             case GatheringPhase.Gathering when !unit.Gathering.Pile.IsNone: TickGatheringPile(unit, dt); break;
             case GatheringPhase.MovingToDeposit: TickMovingToDeposit(unit); break;
@@ -135,6 +137,7 @@ public sealed partial class Match
 
             job.CargoType = good;
             job.CargoAmount += extracted;
+            NoteGathered(good, extracted);
         }
 
         if (job.CargoAmount >= capacity)
@@ -225,6 +228,13 @@ public sealed partial class Match
         }
 
         job.UnloadTimer = 0f;
+        GoOnAfterUnloading(worker);
+    }
+
+    /// <summary>Its cargo is unloaded: back to its Pile, on to the Station it was sent to or to the next Deposit, or done after a one-time delivery.</summary>
+    private void GoOnAfterUnloading(UnitState worker)
+    {
+        GatheringState job = worker.Gathering!;
         if (job.IsOneTimeDelivery)
         {
             ClearWork(worker);
@@ -275,6 +285,15 @@ public sealed partial class Match
         if (!IsStationStanding(job.Station))
         {
             HandleStationLost(worker);
+            return;
+        }
+
+        if (_stores != null)
+        {
+            // The next tick looks for the nearest place with room.
+            job.Phase = GatheringPhase.MovingToStation;
+            worker.RepathCooldown = 0f;
+            worker.Mover.Stop(this);
             return;
         }
 
@@ -349,8 +368,10 @@ public sealed partial class Match
     {
         if (_unitsById.TryGetValue(unit, out UnitState? worker) && worker.Gathering != null)
         {
+            LoseCargoOf(worker);
             worker.Gathering.CargoType = good;
             worker.Gathering.CargoAmount = SimMath.Max(0, amount);
+            NoteGathered(good, worker.Gathering.CargoAmount);
         }
     }
 

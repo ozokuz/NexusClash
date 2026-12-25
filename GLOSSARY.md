@@ -249,7 +249,31 @@ A **Good** of the **Combhold**, got by **Gathering around a Deposit** at a **Hon
 _Avoid_: Nectar, food, wax
 
 **Stockpile**:
-A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once.
+A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once. In Long Combined there is none: each Good lies in an **In-tray**, an **Out-tray** or a **Depot**, and the numbers at the top of the screen add these up.
+
+**Depot**:
+A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands near one belongs to it: what it does that costs Goods, such as **Retraining**, is paid from there.
+_Avoid_: Warehouse (that adds room to a Stockpile), storage, storehouse
+
+**In-tray**:
+The small store a building works from, in a **Match mode** without a **Stockpile**. It takes only what the building uses: the inputs of its recipe, the cost of the **Units** it is about to make, or a **Turret**'s **Goods** to fire.
+_Avoid_: Input, input buffer, inventory
+
+**Out-tray**:
+The small store a factory puts its product in, and a **Resource Station** what is gathered for it, in a **Match mode** without a **Stockpile**. When it has no room for another batch the factory stops.
+_Avoid_: Output, output buffer
+
+**Tray size**:
+How much a building keeps in its **In-tray** and **Out-tray**, which its player chooses: Lean, Normal or Hoard. More lasts longer without deliveries, and more is lost when the building is destroyed.
+_Avoid_: Stock level, buffer size, Hoard level (that is a **Faction**'s **Rule**)
+
+**Bill**:
+The **Goods** a **Construction site** needs, in a **Match mode** without a **Stockpile**. They have to be brought to it. **Workers** can build only as far as what is there goes.
+_Avoid_: Price, cost (when meaning what still has to be brought)
+
+**Haul**:
+One load on its way from one building to another. The **Goods** and the room for them are both reserved before whoever carries it takes a step.
+_Avoid_: Delivery, trip, job, transport
 
 **Deposit**:
 A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. In Short Combat every Deposit is finite. In Short Economy and Long Combined, living Deposits (**Wood**, Berries, Herbs and Meat) grow back, and Water and Gas are steady: they never run out, but give only so much a minute. An emptied living Deposit is gone for a long while and then comes back small, once no building, no stake and no **Unit** is in its place. Where ground takes **Claims** it also waits while it would close the last way between two HQs. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits, and they never grow back.
@@ -491,7 +515,11 @@ _Avoid_: Gatherer, harvester, collector
 An order for a **Worker** to repeatedly gather a **Raw resource** and deliver it to a **Resource Station**.
 
 **Deliver Cargo**:
-A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**.
+A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**, or in a **Match mode** without a **Stockpile** at any building with room for it.
+
+**Carry**:
+An **Order** for a **Worker** in a **Match mode** without a **Stockpile**: it brings **Goods** from one building to another, a handful at a time, until nothing is left to fetch or the other has all it needs. Given only where to, it fetches from the nearest building that has some. To a **Depot** it brings what lies in the fullest **Out-tray**.
+_Avoid_: Haul (when meaning the Order), transport, ferry
 
 **Combat unit**:
 A **Unit** whose main job is fighting, or helping those who fight with its **Aura**, in which case it may have no weapon. One that fires **Ammo**, **Mana** or **Scrap** carries it in a **Magazine**.

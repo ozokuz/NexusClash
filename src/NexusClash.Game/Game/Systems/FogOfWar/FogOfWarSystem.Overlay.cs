@@ -58,36 +58,8 @@ public sealed partial class FogOfWarSystem
         AddChild(_fogVolumeMesh);
     }
 
-    /// <summary>Defers GPU fog texture uploads until <see cref="EndTickBatch"/> so multi-tick frames upload once.</summary>
-    internal void BeginTickBatch()
-    {
-        _deferTextureUpload = true;
-    }
-
-    /// <summary>Flushes any deferred GPU fog texture upload from the completed tick batch.</summary>
-    internal void EndTickBatch()
-    {
-        _deferTextureUpload = false;
-        if (_textureUploadPending)
-        {
-            UploadFogTextureNow();
-        }
-    }
-
     private void UploadFogTexture()
     {
-        if (_deferTextureUpload)
-        {
-            _textureUploadPending = true;
-            return;
-        }
-
-        UploadFogTextureNow();
-    }
-
-    private void UploadFogTextureNow()
-    {
-        _textureUploadPending = false;
         bool fullRevealActive = IsFullMapRevealEnabled || (_spectatorView?.IsFullReveal ?? false);
         if (_fogVolumeMesh != null && GodotObject.IsInstanceValid(_fogVolumeMesh))
         {

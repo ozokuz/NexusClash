@@ -1,0 +1,109 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Goods;
+
+/// <summary>
+/// One place that holds Goods (<see cref="StoreRole"/>), counted by the position of each Good in the match's list. Besides what it
+/// holds it counts what somebody has reserved: Goods that will be fetched, and room for Goods that are on their way. Only
+/// <see cref="LocalStores"/> changes it.
+/// </summary>
+internal sealed class GoodsStore(StoreRole role, int goodCount)
+{
+    private readonly int[] _held = new int[goodCount];
+    private readonly int[] _leaving = new int[goodCount];
+    private readonly int[] _coming = new int[goodCount];
+    private readonly int[] _limits = new int[goodCount];
+    private int _room;
+
+    /// <summary>What it holds and has room for as lists, kept until that changes: every view asks. Worked out from the counts, so not walked.</summary>
+    private GoodAmounts? _heldList;
+    private GoodAmounts? _limitList;
+
+    public StoreRole Role => role;
+
+    /// <summary>The most Goods of all kinds together, for a Depot; the others have a limit for each Good instead.</summary>
+    public int Room { get => _room; set => _room = value; }
+
+    public int Held(int good) => _held[good];
+
+    /// <summary>How much of what it holds somebody is on the way to fetch.</summary>
+    public int Leaving(int good) => _leaving[good];
+
+    /// <summary>How much is on its way here.</summary>
+    public int Coming(int good) => _coming[good];
+
+    public int LimitOf(int good) => _limits[good];
+
+    public void SetLimit(int good, int limit)
+    {
+        _limits[good] = limit;
+        _limitList = null;
+    }
+
+    public GoodAmounts HeldOf(DefinitionId[] goods) => _heldList ??= Listed(goods, _held);
+
+    public GoodAmounts LimitsOf(DefinitionId[] goods) => _limitList ??= Listed(goods, _limits);
+
+    /// <summary>What can be used here: all but what somebody will fetch.</summary>
+    public int Usable(int good) => _held[good] - _leaving[good];
+
+    /// <summary>What somebody could still be sent to fetch: of an In-tray only what is over its limit, of a site nothing.</summary>
+    public int Fetchable(int good) => role switch
+    {
+        StoreRole.Site => 0,
+        StoreRole.InTray => SimMath.Max(0, Usable(good) - _limits[good]),
+        _ => Usable(good),
+    };
+
+    /// <summary>How much more of <paramref name="good"/> could be sent here, with room kept for what is on its way.</summary>
+    public int RoomFor(int good) => SimMath.Max(0, role == StoreRole.Depot ? _room - TotalHeld() - Total(_coming) : _limits[good] - _held[good] - _coming[good]);
+
+    public int TotalHeld() => Total(_held);
+
+    public void Change(int good, int held, int leaving, int coming)
+    {
+        _held[good] += held;
+        _leaving[good] += leaving;
+        _coming[good] += coming;
+        _heldList = held == 0 ? _heldList : null;
+    }
+
+    public void Walk(IStateWalker walker)
+    {
+        walker.Walk(ref _room);
+        for (int good = 0; good < _held.Length; good++)
+        {
+            walker.Walk(ref _held[good]);
+            walker.Walk(ref _leaving[good]);
+            walker.Walk(ref _coming[good]);
+            walker.Walk(ref _limits[good]);
+        }
+    }
+
+    private static GoodAmounts Listed(DefinitionId[] goods, int[] amounts)
+    {
+        List<GoodAmount> listed = [];
+        for (int good = 0; good < amounts.Length; good++)
+        {
+            if (amounts[good] > 0)
+            {
+                listed.Add(new GoodAmount(goods[good], amounts[good]));
+            }
+        }
+
+        return [.. listed];
+    }
+
+    private static int Total(int[] amounts)
+    {
+        int total = 0;
+        foreach (int amount in amounts)
+        {
+            total += amount;
+        }
+
+        return total;
+    }
+}

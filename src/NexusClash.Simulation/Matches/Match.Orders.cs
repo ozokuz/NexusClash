@@ -174,6 +174,8 @@ public sealed partial class Match
                 or MatchOrderKind.ClearBuyLine => SubmitLine(issuer, order, tag),
             MatchOrderKind.BuyShare or MatchOrderKind.SellShare => SubmitShareTrade(issuer, order, tag),
             MatchOrderKind.SendGoods or MatchOrderKind.SendCredits => SubmitSend(issuer, order, tag),
+            MatchOrderKind.Carry => SubmitCarry(issuer, order, tag),
+            MatchOrderKind.SetTraySize => SubmitSetTraySize(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

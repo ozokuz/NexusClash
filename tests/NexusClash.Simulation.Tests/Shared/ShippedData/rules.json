@@ -690,6 +690,17 @@
       "WidthCells": 4,
       "DepthCells": 3,
       "StockpileRoom": 60
+    },
+    {
+      "Id": "depot",
+      "Buildable": true,
+      "Cost": { "planks": 15, "stone": 10 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "DepotRoom": 200
     }
   ],
   "Recipes": [
@@ -1577,9 +1588,21 @@
     {
       "Id": "long_combined",
       "Victory": "HqDestruction",
-      "Logistics": "SideStockpile",
+      "Logistics": "LocalStores",
+      "Stores": {
+        "LeanBatches": 2,
+        "NormalBatches": 5,
+        "HoardBatches": 15,
+        "StationBatch": 10,
+        "TurretBatch": 4,
+        "HqRoom": 300,
+        "DepotReach": 12,
+        "HandLoad": 4
+      },
+      "OpeningGoods": { "wood": 60, "ore": 50, "planks": 20, "stone": 20 },
       "RecipeSwitchSeconds": 20,
       "Buildings": [
+        "depot",
         "stone_station",
         "clay_station",
         "coal_station",

@@ -68,6 +68,10 @@ public static class ParityShotStaging
         SharedGoodsStaging.StationsShot,
         SharedGoodsStaging.ProductionShot,
         SharedGoodsStaging.ProductionSitesShot,
+        LogisticsStaging.ForestShot,
+        LogisticsStaging.MineralShot,
+        LogisticsStaging.CloseShot,
+        LogisticsStaging.UpgradesShot,
         "hud_selection_worker",
         "hud_selection_combat_group",
         "hud_selection_building",
@@ -92,6 +96,11 @@ public static class ParityShotStaging
         BuyoutStaging.PartnersShot,
         MarketStaging.IndustryShot,
         MarketStaging.HouseholdShot,
+        LongBuildStaging.MaterialsShot,
+        LongBuildStaging.MinesShot,
+        LongStoresStaging.TraysShot,
+        LongStoresStaging.DepotShot,
+        LongStoresStaging.SiteShot,
         SharedGoodsStaging.ManyGoodsShot,
         ClaimsStaging.ClaimsShot,
         NeighbourhoodStaging.PreviewShot,
@@ -248,6 +257,11 @@ public static class ParityShotStaging
             return ParityUiStaging.Stage(parent, shotId);
         }
 
+        if (shotId == LogisticsStaging.MineralShot)
+        {
+            MineralPlanetStaging.ChooseEnvironment();
+        }
+
         NavSceneRoot navRoot = ParityUiStaging.BuildMatch(parent);
         StageEntity(navRoot.Arena!, navRoot.Hud, shotId);
         return navRoot;
@@ -313,6 +327,9 @@ public static class ParityShotStaging
             SharedGoodsStaging.DepositsShot => 17f,
             SharedGoodsStaging.StationsShot => 22f,
             SharedGoodsStaging.ProductionShot or SharedGoodsStaging.ProductionSitesShot => 40f,
+            LogisticsStaging.ForestShot or LogisticsStaging.MineralShot => cam.CurrentZoomDistance,
+            LogisticsStaging.CloseShot => 13f,
+            LogisticsStaging.UpgradesShot => 40f,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -398,6 +415,16 @@ public static class ParityShotStaging
                 break;
             case SharedGoodsStaging.StationsShot:
                 SharedGoodsStaging.StageStations(arena, container, spot, right);
+                break;
+            case LogisticsStaging.ForestShot:
+            case LogisticsStaging.MineralShot:
+                LogisticsStaging.StageTown(arena, container, spot);
+                break;
+            case LogisticsStaging.CloseShot:
+                LogisticsStaging.StageGoods(arena, container, spot);
+                break;
+            case LogisticsStaging.UpgradesShot:
+                LogisticsStaging.StageUpgrades(arena, container, spot);
                 break;
         }
 

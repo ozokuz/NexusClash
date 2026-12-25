@@ -149,11 +149,16 @@ public sealed partial class Match
             return;
         }
 
-        if (WeaponGoodOf(unit) is DefinitionId good && Goods.Available(unit.Side, GoodsContext.At(unit.Position), good) > 0)
+        if (WeaponGoodOf(unit) is DefinitionId good && Goods.Available(unit.Side, RearmPlaceOf(unit, combat), good) > 0)
         {
             TryReload(unit, combat);
         }
     }
+
+    /// <summary>Where <paramref name="unit"/> takes its Ammo from: the building it Rearms at.</summary>
+    private GoodsContext RearmPlaceOf(UnitState unit, WeaponState combat) => _buildingsById.TryGetValue(combat.RearmStation, out BuildingState? station)
+        ? new GoodsContext(station.Id, station.Position)
+        : GoodsContext.At(unit.Position);
 
     private bool IsRearmSatisfied(WeaponState combat)
     {
@@ -246,7 +251,7 @@ public sealed partial class Match
     private void TryReload(UnitState unit, WeaponState combat)
     {
         int needed = SimMath.Max(0, combat.MagazineCapacity - combat.Ammo);
-        var at = GoodsContext.At(unit.Position);
+        GoodsContext at = RearmPlaceOf(unit, combat);
         if (WeaponGoodOf(unit) is DefinitionId good)
         {
             int take = SimMath.Min(needed, Goods.Available(unit.Side, at, good));

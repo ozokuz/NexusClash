@@ -85,6 +85,7 @@ public sealed partial class Match
 
         unit.Mover.Disable(this);
         DropWall(unit);
+        LoseCargoOf(unit);
         ClearWork(unit);
         unit.Queue.Clear();
         return true;

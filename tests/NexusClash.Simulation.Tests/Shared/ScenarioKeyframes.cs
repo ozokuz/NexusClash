@@ -17,6 +17,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// later tick reads fails the scenario that reached it. A scenario that changes the match outside
 /// the tick (staging a Unit, dealing damage, cutting the navmesh) ends the twin's run: from there
 /// on the twin can't follow, and the next check starts a fresh one.
+/// Where Goods lie in stores (ADR 0024), every tick must also leave them all accounted for.
 /// </summary>
 internal static class ScenarioKeyframes
 {
@@ -53,6 +54,7 @@ internal static class ScenarioKeyframes
         }
 
         TickResult result = match.Step();
+        Assert.True(match.FindGoodsError() is null, $"After tick {result.Tick}: {match.FindGoodsError()}");
         if (twin != null)
         {
             twin.Match.Step();

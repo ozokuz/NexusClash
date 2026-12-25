@@ -8,4 +8,7 @@ public enum LogisticsKind
 
     /// <summary>The same Stockpile, but what a building makes or takes in costs Freight on its way there (<see cref="Definitions.FreightRecord"/>).</summary>
     FreightedStockpile = 2,
+
+    /// <summary>No Stockpile: Goods lie in the trays of buildings, in the HQ and Depots and at Construction sites, and somebody carries them between those (<see cref="LocalStores"/>).</summary>
+    LocalStores = 3,
 }

@@ -34,10 +34,18 @@ public sealed partial class BuildBarView : Node
     private const float ReservedRight = 14f;
     private const int NarrowSeparation = 4;
 
+    /// <summary>With more tabs than this they stand in two columns, or they would be too low to read.</summary>
+    private const int MostTabsInColumn = 5;
+
     [Export] private UiPanel _panel = null!;
     [Export] private Control _cardRow = null!;
     [Export] private PackedScene _cardScene = null!;
-    [Export] private Control _tabColumn = null!;
+    [Export] private Control _tabArea = null!;
+    [Export] private Control _leftTabs = null!;
+    /// <summary>Takes every second tab when there are too many for one column.</summary>
+    [Export] private Control _rightTabs = null!;
+    /// <summary>Stands for the tab missing on the right with an odd number of them, so that the others stay level with the left.</summary>
+    [Export] private Control _rightFiller = null!;
     [Export] private PackedScene _tabScene = null!;
 
     private readonly List<BuildCard> _cards = [];
@@ -114,26 +122,32 @@ public sealed partial class BuildBarView : Node
     {
         foreach (UiButton tab in _tabs)
         {
-            _tabColumn.RemoveChild(tab);
+            tab.GetParent().RemoveChild(tab);
             tab.QueueFree();
         }
 
         _tabs.Clear();
-        UiKit.SetActive(_tabColumn, menu.HasPages);
-        float gap = _tabColumn.GetThemeConstant("separation");
-        float mostHeight = Mathf.Floor((CardHeight + gap) / menu.Pages.Count) - gap;
+        UiKit.SetActive(_tabArea, menu.HasPages);
+        bool hasTwoColumns = menu.Pages.Count > MostTabsInColumn;
+        UiKit.SetActive(_rightTabs, hasTwoColumns);
+        float gap = _leftTabs.GetThemeConstant("separation");
+        int rows = hasTwoColumns ? (menu.Pages.Count + 1) / 2 : menu.Pages.Count;
+        float mostHeight = Mathf.Floor((CardHeight + gap) / rows) - gap;
         for (int i = 0; menu.HasPages && i < menu.Pages.Count; i++)
         {
             int page = i;
             UiButton tab = _tabScene.Instantiate<UiButton>();
             tab.Name = $"BuildTab_{i}";
-            _tabColumn.AddChild(tab);
+            (hasTwoColumns && i % 2 == 1 ? _rightTabs : _leftTabs).AddChild(tab);
             tab.CustomMinimumSize = tab.CustomMinimumSize with { Y = Mathf.Min(tab.CustomMinimumSize.Y, mostHeight) };
-            tab.Text = menu.TitleOf(i);
+            tab.Text = menu.Pages[i].Title;
             tab.Badge!.Key = ControlBindings.KeyLabel(ControlBindings.BuildPageKey(i));
             tab.Pressed += () => ClickTab(page);
             _tabs.Add(tab);
         }
+
+        UiKit.SetActive(_rightFiller, menu.Pages.Count % 2 == 1);
+        _rightTabs.MoveChild(_rightFiller, -1);
     }
 
     private void ClickTab(int page)
@@ -186,7 +200,7 @@ public sealed partial class BuildBarView : Node
         }
 
         int gaps = count - 1;
-        float tabs = _menu.HasPages ? _tabColumn.GetCombinedMinimumSize().X + _authoredSeparation : 0f;
+        float tabs = _menu.HasPages ? _tabArea.GetCombinedMinimumSize().X + _authoredSeparation : 0f;
         float inner = room - (Padding * 2f) - tabs;
         bool isNarrow = (count * _authoredCardWidth) + (gaps * _authoredSeparation) > inner;
         int separation = isNarrow ? NarrowSeparation : _authoredSeparation;

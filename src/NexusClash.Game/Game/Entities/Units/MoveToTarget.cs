@@ -56,6 +56,13 @@ public sealed partial class MoveToTarget : Node
         _hasPreviousTransform = true;
     }
 
+    /// <summary>As <see cref="BeginTick()"/> when the body is still where an earlier tick left it: the Unit now stands at <paramref name="position"/>, facing <paramref name="yaw"/>.</summary>
+    public void BeginTick(Vector3 position, float yaw)
+    {
+        _previousTransform = new Transform3D(new Basis(Vector3.Up, yaw), position);
+        _hasPreviousTransform = true;
+    }
+
     /// <summary>Draws the body next frame where the simulation put it, without sliding from where it was (after a restore).</summary>
     public void ForgetPreviousTransform() => _hasPreviousTransform = false;
 

@@ -13,6 +13,7 @@ Use = "Grows Grain and Fibre, and goes into Bread, Paste and Fizz."
 Icon = ExtResource("2")
 MapColor = Color(0.1843137, 0.5607843, 0.8784314, 1)
 BarColor = Color(0.3098039, 0.7490196, 0.8784314, 1)
+Parcel = 2
 DepositScene = ExtResource("3")
 DepositYield = 300
 DepositKind = 2
