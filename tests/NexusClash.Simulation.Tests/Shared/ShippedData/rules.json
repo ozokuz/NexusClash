@@ -1437,6 +1437,7 @@
         "ProjectsAtOnce": 3,
         "QuickPaybackSeconds": 150,
         "QuickDebtPerMille": 800,
+        "HeroGain": 80,
         "PlacesPerDecision": 2,
         "Reach": 45,
         "ScoutUntilSeconds": 300,

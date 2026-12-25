@@ -15,6 +15,7 @@ internal sealed class BusinessMind
     private readonly WorkDirector _work = new();
     private readonly TradeDirector _trade = new();
     private readonly ShareDirector _shares = new();
+    private readonly HeroDirector _hero = new();
     private readonly GrowthDirector _growth;
     private readonly DealDirector _deals;
     private readonly BusinessBotRecord _rules;
@@ -49,6 +50,7 @@ internal sealed class BusinessMind
         _shares.Tick(world, _growth.BestReturn);
         _deals.Tick(world);
         _growth.Tick(world, _trade.Upkeep);
+        _hero.Tick(world);
         _trade.Tick(world);
     }
 }

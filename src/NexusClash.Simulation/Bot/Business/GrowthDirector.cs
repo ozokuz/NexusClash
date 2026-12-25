@@ -154,12 +154,12 @@ internal sealed class GrowthDirector
         foreach (DefinitionId id in own.Faction.Buildings)
         {
             BuildingRecord building = world.Match.Definitions.GetBuilding(id);
-            if (!building.Buildable || building.IsHq || building.HeroHome != null)
+            if (!building.Buildable || building.IsHq || (building.HeroHome != null && !MayHaveHero(world, own)))
             {
                 continue;
             }
 
-            if (building.StationGood != null || building.Housing > 0 || Appraiser.Makes(world, own, building) != null)
+            if (building.HeroHome != null || building.StationGood != null || building.Housing > 0 || Appraiser.Makes(world, own, building) != null)
             {
                 _ideas.Add(new Idea(IdeaKind.Build, own.Side, building, null, EntityId.None));
             }
@@ -200,6 +200,10 @@ internal sealed class GrowthDirector
             }
         }
     }
+
+    /// <summary>True while the match lets <paramref name="own"/> build a home for a Hero and it has none.</summary>
+    private static bool MayHaveHero(BusinessWorld world, OwnBase own) =>
+        world.Economy.Heroes is HeroRulesRecord heroes && !heroes.IsTooEarly(world.Match.Tick) && !own.Buildings.Exists(building => own.RecordOf(building).HeroHome != null);
 
     /// <summary>Works out what <paramref name="idea"/> costs and brings, and remembers it when it is the best so far.</summary>
     private void Weigh(BusinessWorld world, Idea idea)

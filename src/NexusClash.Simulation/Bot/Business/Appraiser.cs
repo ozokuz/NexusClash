@@ -111,6 +111,12 @@ internal sealed class Appraiser
     {
         BuildingRecord building = idea.Building!;
         Idea priced = idea with { Goods = building.Cost, Cost = world.CostOf(home, building.Cost) };
+        if (building.HeroHome != null)
+        {
+            // What a Hero is worth differs from one to the next and is nothing a plan for Workers can tell.
+            return priced with { Fee = building.Credits, Cost = priced.Cost + building.Credits, Gain = world.Rules.HeroGain };
+        }
+
         if (building.Housing > 0 || building.IsProductionBuilding)
         {
             return WeighPeople(world, home, priced);

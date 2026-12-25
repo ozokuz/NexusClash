@@ -44,6 +44,9 @@ public sealed partial class BusinessBotDefinition : Resource
     /// <summary>The share of its Debt limit a Bot borrows for such things, in thousandths.</summary>
     [Export] public int QuickDebtPerMille { get; set; }
 
+    /// <summary>What a Bot reckons a Hero brings it, in Credits a minute.</summary>
+    [Export] public int HeroGain { get; set; }
+
     /// <summary>How many places for a building a Bot tries in one decision.</summary>
     [Export] public int PlacesPerDecision { get; set; }
 
@@ -73,6 +76,7 @@ public sealed partial class BusinessBotDefinition : Resource
         ProjectsAtOnce = ProjectsAtOnce,
         QuickPaybackSeconds = QuickPaybackSeconds,
         QuickDebtPerMille = QuickDebtPerMille,
+        HeroGain = HeroGain,
         PlacesPerDecision = PlacesPerDecision,
         Reach = Reach,
         ScoutUntilSeconds = ScoutUntilSeconds,

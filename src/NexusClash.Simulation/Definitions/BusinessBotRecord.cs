@@ -42,6 +42,9 @@ public sealed record BusinessBotRecord
     /// <summary>The share of its Debt limit a Bot borrows for such things, in thousandths.</summary>
     public int QuickDebtPerMille { get; init; }
 
+    /// <summary>What a Bot reckons a Hero brings it, in Credits a minute.</summary>
+    public int HeroGain { get; init; }
+
     /// <summary>How many places for a building a Bot tries in one decision.</summary>
     public int PlacesPerDecision { get; init; }
 
