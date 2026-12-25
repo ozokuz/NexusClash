@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
+using DotRecast.Core;
 using DotRecast.Core.Numerics;
 using DotRecast.Detour;
 using DotRecast.Recast;
@@ -60,6 +61,9 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     private readonly int[] _faces;
     private readonly RcSampleInputGeomProvider _geometry;
     private readonly RcConfig _config;
+
+    /// <summary>Recast's timers, one set for every tile: left to itself Recast makes a new set per tile, which takes a quarter of the time a tile does.</summary>
+    private readonly RcContext _context = new();
     private readonly RcVec3f _boundsMin;
     private readonly RcVec3f _boundsMax;
     private readonly int _tilesX;
@@ -73,6 +77,10 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     private readonly SortedSet<int> _dirtyTiles = new();
     private readonly DtQueryDefaultFilter _filter = new();
     private readonly List<NavTile> _lastRebuiltTiles = new();
+
+    // What FindPath works in, kept because it asks for tens of kilobytes on every query.
+    private readonly long[] _pathPolys = new long[MaxPathPolys];
+    private readonly DtStraightPath[] _pathCorners = new DtStraightPath[MaxCorners];
     private DtNavMeshQuery _query = null!;
 
     public DotRecastPathfinder(MapTerrain terrain)
@@ -222,7 +230,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
                 return NavPath.None;
             }
 
-            long[] polys = new long[MaxPathPolys];
+            long[] polys = _pathPolys;
             DtStatus status = _query.FindPath(startRef, endRef, start, end, _filter, polys, out int polyCount, MaxPathPolys);
             if (status.Failed() || polyCount == 0)
             {
@@ -236,7 +244,7 @@ public sealed partial class DotRecastPathfinder : IPathfinder
                 _query.ClosestPointOnPoly(polys[polyCount - 1], end, out end, out _);
             }
 
-            var straight = new DtStraightPath[MaxCorners];
+            DtStraightPath[] straight = _pathCorners;
             status = _query.FindStraightPath(start, end, polys, polyCount, straight, out int cornerCount, MaxCorners, 0);
             if (status.Failed() || cornerCount == 0)
             {
@@ -379,7 +387,8 @@ public sealed partial class DotRecastPathfinder : IPathfinder
     private void BuildTile(int tileX, int tileZ)
     {
         _lastRebuiltTiles.Add(new NavTile(tileX, tileZ));
-        RcBuilderResult result = new RcBuilder().Build(_geometry, new RcBuilderConfig(_config, _boundsMin, _boundsMax, tileX, tileZ), false);
+        RcHeightfield solid = RcVoxelizations.BuildSolidHeightfield(_context, _geometry, new RcBuilderConfig(_config, _boundsMin, _boundsMax, tileX, tileZ));
+        RcBuilderResult result = new RcBuilder().Build(_context, tileX, tileZ, _geometry, _config, solid, keepInterResults: false);
         _tiles[tileZ * _tilesX + tileX] = CreateTileData(result, tileX, tileZ);
     }
 
