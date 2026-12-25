@@ -30,6 +30,21 @@ internal sealed partial class BotHeroDirector
                 continue;
             }
 
+            if (ChoiceFor(w, ability) is not int choice)
+            {
+                continue;
+            }
+
+            if (ability.Targeting.NamesTarget() && ability.Targeting != AbilityTargeting.Building)
+            {
+                if (TargetFor(w, unit, ability) is { IsNone: false } target)
+                {
+                    Cast(w, unit, slot, target: target, choice: choice);
+                }
+
+                continue;
+            }
+
             switch (ability.Effect)
             {
                 case OverclockBurst burst when IsEngaged(w, unit) && CountOwnNear(w, unit, burst.Radius, burst.Units) >= w.Tuning.HeroUnitsToSpeedUp:
@@ -37,29 +52,29 @@ internal sealed partial class BotHeroDirector
                 case TemporaryJob job when AreThreatened(w, unit, job):
                 case StandAsWall when ShouldStandAsWall(w, unit) && unit.SecondsSinceLastDamage <= w.Tuning.HeroUnderFireSeconds:
                 case MagnetPull pull when IsWorthPulling(w, unit, pull):
-                    Cast(w, unit, slot);
+                    Cast(w, unit, slot, choice: choice);
                     break;
                 case DeployBuilding when NearestEnemy(unit, w.Tuning.HeroEngageRadius) is Vector3 enemy:
                     DeployTowards(w, unit, slot, ability, enemy);
                     break;
-                case PiercingLine line when BestLine(w, unit, line) is Vector3 through:
-                    Cast(w, unit, slot, through);
+                case PiercingLine line when (choice > 0 || CanSpare(w, line, 1f)) && BestLine(w, unit, line) is Vector3 through:
+                    Cast(w, unit, slot, through, choice: choice);
                     break;
                 case DamageStorm storm when DensestSpot(w, unit, ability.CastRange, storm.Radius) is Vector3 spot:
-                    Cast(w, unit, slot, spot);
+                    Cast(w, unit, slot, spot, choice: choice);
                     break;
                 case PortalPair:
                     TryOpenWay(w, unit, hero, record, combat);
                     break;
                 case WorkBurst or BraceBuilding or CallBuilders when BuildingToHelp(w, unit, ability, ability.CastRange) is BuildingState building:
-                    Cast(w, unit, slot, target: building.Id);
+                    Cast(w, unit, slot, target: building.Id, choice: choice);
                     break;
             }
         }
     }
 
-    private static bool Cast(BotWorld w, UnitState unit, AbilitySlot slot, Vector3 point = default, EntityId target = default) =>
-        w.Submit(MatchOrder.CastAbility(w.Side, unit.Id, slot, point, target)).Applied;
+    private static bool Cast(BotWorld w, UnitState unit, AbilitySlot slot, Vector3 point = default, EntityId target = default, int choice = 0) =>
+        w.Submit(MatchOrder.CastAbility(w.Side, unit.Id, slot, point, target, choice)).Applied;
 
     private static void PackUp(BotWorld w, UnitState unit, HeroRecord record)
     {
@@ -171,14 +186,9 @@ internal sealed partial class BotHeroDirector
         }
     }
 
-    /// <summary>The enemy to aim a line at so that it goes through the most, two at least; null when none does or the Stockpile is low.</summary>
+    /// <summary>The enemy to aim a line at so that it goes through the most, two at least; null when none does.</summary>
     private Vector3? BestLine(BotWorld w, UnitState unit, PiercingLine line)
     {
-        if (w.Stockpile[line.Good] < line.MaxGoods * w.Tuning.HeroLineStockFactor)
-        {
-            return null;
-        }
-
         float length = line.Length + (line.LengthPerGood * line.MaxGoods);
         Vector3? best = null;
         int most = w.Tuning.HeroEnemiesOnALine - 1;

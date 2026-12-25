@@ -149,7 +149,7 @@ public sealed class ShippedFactionTests
         List<OrderRejection> refusals = [];
         foreach ((Vector3 point, EntityId target) in TargetsOf(match, ability))
         {
-            match.Submit(SideId.Cyan, MatchOrder.CastAbility(SideId.Cyan, caster.Id, slot, point, target));
+            match.Submit(SideId.Cyan, MatchOrder.CastAbility(SideId.Cyan, caster.Id, slot, point, target, ability.Choices.Count));
             TickResult result = match.Step();
             if (result.Outcomes[0].Succeeded)
             {
@@ -207,14 +207,16 @@ public sealed class ShippedFactionTests
         return match.GetUnit(caster);
     }
 
-    /// <summary>What to try <paramref name="ability"/> on, by its targeting: nothing, points round the Hero, or its Side's buildings.</summary>
+    /// <summary>What to try <paramref name="ability"/> on, by its targeting: nothing, points round the Hero, or whatever Units, buildings or Deposits there are.</summary>
     private static List<(Vector3 Point, EntityId Target)> TargetsOf(Match match, AbilityRecord ability)
     {
         const int directions = 16;
         return ability.Targeting switch
         {
             AbilityTargeting.Self => [(default, EntityId.None)],
-            AbilityTargeting.Building => [.. match.Buildings.Where(building => building.Side == SideId.Cyan).Select(building => (building.Position, building.Id))],
+            AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit => [.. match.Units.Select(unit => (unit.Position, unit.Id))],
+            AbilityTargeting.Building or AbilityTargeting.EnemyBuilding => [.. match.Buildings.Select(building => (building.Position, building.Id))],
+            AbilityTargeting.Deposit => [.. match.Deposits.Select(deposit => (deposit.Position, deposit.Id))],
             _ =>
             [
                 .. new[] { 0.6f, 0.9f, 0.3f }.SelectMany(share => Enumerable.Range(0, directions)

@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Orders;
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
 /// definition a PlaceBuilding, EnqueueUnit or Retrain order names, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding order names; <see cref="Value"/> is
-/// the waiting index, the on/off flag or the ability slot, by <see cref="Kind"/>. An order for Units given with Shift
+/// the waiting index, the on/off flag or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
 /// of replacing its current Order.
 /// </summary>
@@ -32,8 +32,19 @@ public sealed record MatchOrder(
     /// <summary>The <see cref="Value"/> bit of an order for Units that joins their Order queues.</summary>
     public const int QueuedFlag = 1 << 30;
 
+    /// <summary>The highest number a choice of an ability can have.</summary>
+    public const int MaxChoice = byte.MaxValue;
+
+    private const int ChoiceShift = 8;
+
     /// <summary>True for an order that joins its Units' Order queues.</summary>
     public bool IsQueued => (Value & QueuedFlag) != 0;
+
+    /// <summary>The slot of the ability a CastAbility order uses.</summary>
+    public AbilitySlot Slot => (AbilitySlot)(Value & ((1 << ChoiceShift) - 1));
+
+    /// <summary>The number of the choice a CastAbility order comes with, from 1; 0 for none.</summary>
+    public int Choice => Value >> ChoiceShift;
 
     /// <summary>An order for <paramref name="units"/> of <paramref name="side"/> on <paramref name="target"/> (none by default).</summary>
     public static MatchOrder ForUnits(MatchOrderKind kind, SideId side, IReadOnlyList<EntityId> units, EntityId target = default) =>
@@ -56,9 +67,14 @@ public sealed record MatchOrder(
     public static MatchOrder ReleaseCrew(SideId side, EntityId building, IReadOnlyList<EntityId> units) =>
         new(MatchOrderKind.ReleaseCrew, side, units, building);
 
-    /// <summary><paramref name="hero"/> uses its ability in <paramref name="slot"/> on what that takes: a point, a building or nothing.</summary>
-    public static MatchOrder CastAbility(SideId side, EntityId hero, AbilitySlot slot, Vector3 point = default, EntityId target = default) =>
-        new(MatchOrderKind.CastAbility, side, [hero], target, point, Value: (int)slot);
+    /// <summary><paramref name="hero"/> uses its ability in <paramref name="slot"/> on what that takes: a point, a target or nothing, and its choice when it offers any.</summary>
+    /// <param name="choice">The number of the choice, from 1; 0 for none.</param>
+    public static MatchOrder CastAbility(SideId side, EntityId hero, AbilitySlot slot, Vector3 point = default, EntityId target = default, int choice = 0)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(choice);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(choice, MaxChoice);
+        return new(MatchOrderKind.CastAbility, side, [hero], target, point, Value: (int)slot | (choice << ChoiceShift));
+    }
 
     /// <summary>A Construction site of building definition <paramref name="building"/> at <paramref name="placement"/> on the Build grid.</summary>
     public static MatchOrder PlaceBuilding(SideId side, DefinitionId building, BuildPlacement placement) =>

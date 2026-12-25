@@ -24,7 +24,7 @@ public sealed partial class Match
         OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
         if (rejection == OrderRejection.None)
         {
-            rejection = CastAbility(units[0], (AbilitySlot)order.Value, order.Point, order.Target);
+            rejection = CastAbility(units[0], order.Slot, order.Point, order.Target, order.Choice);
         }
 
         return rejection == OrderRejection.None
@@ -32,7 +32,7 @@ public sealed partial class Match
             : OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
     }
 
-    private OrderRejection CastAbility(UnitState unit, AbilitySlot slot, Vector3 point, EntityId target)
+    private OrderRejection CastAbility(UnitState unit, AbilitySlot slot, Vector3 point, EntityId targetId, int choice)
     {
         if (unit.Hero is not HeroState hero
             || Definitions.GetUnit(unit.Definition).Hero?.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability)
@@ -45,16 +45,23 @@ public sealed partial class Match
             return OrderRejection.AbilityNotReady;
         }
 
+        if (ability.Choices.Count == 0 ? choice != 0 : choice < 1 || choice > ability.Choices.Count)
+        {
+            return OrderRejection.InvalidChoice;
+        }
+
+        float? chosen = choice > 0 ? ability.Choices[choice - 1] : null;
+
         point.Y = GroundHeightAt(point);
-        BuildingState? building = null;
-        if (ability.Targeting == AbilityTargeting.Point && UnitMover.FlatDistance(unit.Position, point) > ability.CastRange)
+        if (ability.Targeting == AbilityTargeting.Point && !IsInCastRange(ability, UnitMover.FlatDistance(unit.Position, point)))
         {
             return OrderRejection.OutOfCastRange;
         }
 
-        if (ability.Targeting == AbilityTargeting.Building)
+        CastTarget target = default;
+        if (ability.Targeting.NamesTarget())
         {
-            OrderRejection refused = CheckCastTarget(unit, ability, target, out building);
+            OrderRejection refused = FindCastTarget(unit, ability, targetId, out target);
             if (refused != OrderRejection.None)
             {
                 return refused;
@@ -62,9 +69,9 @@ public sealed partial class Match
         }
 
         bool turnsWallOff = ability.Kind == AbilityKind.Active && hero.IsWall;
-        OrderRejection rejection = building != null
-            ? CastOn(unit, ability, building)
-            : ability.Targeting == AbilityTargeting.Self ? CastAround(unit, hero, ability) : CastAt(unit, ability, ref point);
+        OrderRejection rejection = !target.Id.IsNone
+            ? CastOn(unit, ability, target, chosen)
+            : ability.Targeting == AbilityTargeting.Self ? CastAround(unit, hero, ability) : CastAt(unit, ability, ref point, chosen);
         if (rejection != OrderRejection.None)
         {
             return rejection;
@@ -75,23 +82,10 @@ public sealed partial class Match
             hero.StartCooldown(slot, ability.CooldownSeconds);
         }
 
-        // Only a line's end and a building show in the event: a storm or a portal shows by itself, to whoever sees it.
-        Vector3 at = building?.Position ?? (ability.Targeting == AbilityTargeting.Direction ? point : unit.Position);
-        _tickEvents.Add(new AbilityCast(_tick, unit.Side, unit.Position, unit.Id, ability.Id, at, building?.Id ?? EntityId.None));
+        // Only a line's end and a target show in the event: a storm or a portal shows by itself, to whoever sees it.
+        Vector3 at = !target.Id.IsNone ? target.Position : ability.Targeting == AbilityTargeting.Direction ? point : unit.Position;
+        _tickEvents.Add(new AbilityCast(_tick, unit.Side, unit.Position, unit.Id, ability.Id, at, target.Id));
         return OrderRejection.None;
-    }
-
-    /// <summary>The live building of the Hero's Team a cast names, in range of the Hero.</summary>
-    private OrderRejection CheckCastTarget(UnitState unit, AbilityRecord ability, EntityId target, out BuildingState? building)
-    {
-        if (!Fog.HasDiscovered(unit.Side, target) || !_buildingsById.TryGetValue(target, out building) || !building.IsAlive
-            || !MatchFormats.AreAllies(Settings.Format, building.Side, unit.Side))
-        {
-            building = null;
-            return OrderRejection.InvalidTarget;
-        }
-
-        return DistanceToEdge(building, unit.Position) <= ability.CastRange ? OrderRejection.None : OrderRejection.OutOfCastRange;
     }
 
     private OrderRejection CastAround(UnitState unit, HeroState hero, AbilityRecord ability)
@@ -114,37 +108,16 @@ public sealed partial class Match
         }
     }
 
-    private OrderRejection CastOn(UnitState unit, AbilityRecord ability, BuildingState building)
-    {
-        switch (ability.Effect)
-        {
-            case WorkBurst burst:
-                if (!building.IsOperational || !DoesWork(building) || building.Conditions.IsBursting || building.Conditions.IsResting)
-                {
-                    return OrderRejection.NothingToAffect;
-                }
-
-                building.Conditions.Burst(burst);
-                return OrderRejection.None;
-            case BraceBuilding brace:
-                building.Conditions.Brace(brace.Seconds);
-                return OrderRejection.None;
-            case CallBuilders call:
-                return SendBuilders(unit, call, building);
-            default:
-                return OrderRejection.NotCastable;
-        }
-    }
-
     /// <param name="point">Where it is cast at; for a line, moved to where that ends.</param>
-    private OrderRejection CastAt(UnitState unit, AbilityRecord ability, ref Vector3 point)
+    /// <param name="chosen">What the choice made is worth; null for an ability without one.</param>
+    private OrderRejection CastAt(UnitState unit, AbilityRecord ability, ref Vector3 point, float? chosen)
     {
         switch (ability.Effect)
         {
             case DeployBuilding deploy:
                 return Deploy(unit.Side, deploy, point);
             case PiercingLine line:
-                point = FireLine(unit, line, point);
+                point = FireLine(unit, line, point, chosen ?? 1f);
                 return OrderRejection.None;
             case DamageStorm storm:
                 if (!IsExplored(unit.Side, point))
@@ -233,13 +206,13 @@ public sealed partial class Match
 
     /// <summary>
     /// Fires a line from <paramref name="hero"/> towards <paramref name="point"/> that hits every enemy
-    /// on it, up to the first enemy Hero standing as a wall, which it hits last. It takes what the Side has of its Good. Returns its end.
+    /// on it, up to the first enemy Hero standing as a wall, which it hits last. It takes what the Side has of its Good, up to <paramref name="goodsShare"/> of the most it can. Returns its end.
     /// </summary>
-    private Vector3 FireLine(UnitState hero, PiercingLine line, Vector3 point)
+    private Vector3 FireLine(UnitState hero, PiercingLine line, Vector3 point, float goodsShare)
     {
         FaceUnit(hero.Id, point);
         var at = GoodsContext.At(hero.Position);
-        int spent = SimMath.Min(line.MaxGoods, Goods.Available(hero.Side, at, line.Good));
+        int spent = SimMath.Min((int)SimMath.Floor(line.MaxGoods * goodsShare), Goods.Available(hero.Side, at, line.Good));
         if (spent > 0 && !Goods.TryCharge(hero.Side, at, line.Good, spent))
         {
             spent = 0;

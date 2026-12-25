@@ -148,4 +148,10 @@ public enum OrderRejection : byte
 
     /// <summary>The Hero has all its HP, so it has nothing to go into its Hero building for.</summary>
     HeroUnhurt = 147,
+
+    /// <summary>The ability is for ordinary Units, and its target is a Hero.</summary>
+    HeroNotAllowed = 148,
+
+    /// <summary>The cast names no choice where the ability needs one, or one it doesn't offer.</summary>
+    InvalidChoice = 149,
 }

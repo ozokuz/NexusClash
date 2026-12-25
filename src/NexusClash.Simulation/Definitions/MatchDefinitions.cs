@@ -83,6 +83,12 @@ public sealed partial class MatchDefinitions
     public bool HasBuilding(DefinitionId id) => _buildingsById.ContainsKey(id);
 
     /// <summary>The recipe the building <paramref name="factory"/> runs, if it runs one.</summary>
+    /// <summary>True when an ability with <paramref name="limits"/> may be cast on such a building, whoever owns it.</summary>
+    public bool Allows(AbilityTargetLimits limits, DefinitionId building, bool isSite) =>
+        !(limits.HasFlag(AbilityTargetLimits.NoHqs) && GetBuilding(building).IsHq)
+        && !(limits.HasFlag(AbilityTargetLimits.OnlySites) && !isSite)
+        && !(limits.HasFlag(AbilityTargetLimits.OnlyGoodsFactories) && !GetBuilding(building).IsAutomaticFactory);
+
     public bool TryGetRecipe(DefinitionId factory, [NotNullWhen(true)] out FactoryRecipeRecord? recipe)
     {
         return _recipesByFactory.TryGetValue(factory, out recipe);

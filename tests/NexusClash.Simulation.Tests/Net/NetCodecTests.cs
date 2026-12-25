@@ -82,6 +82,7 @@ public sealed class NetCodecTests
             MatchOrder.PlaceBuilding(SideId.Cyan, new DefinitionId("robot_factory"), new BuildPlacement(-4, 57, BuildRotation.Deg270)),
             MatchOrder.EnqueueUnit(SideId.Lime, new EntityId(22), new DefinitionId("combat_robot")),
             MatchOrder.SetAutoRearm(SideId.Cyan, [new(1), new(2)], true),
+            MatchOrder.CastAbility(SideId.Cyan, new EntityId(7), AbilitySlot.Support, new Vector3(3f, 0f, 4f), new EntityId(12), choice: 3),
             MatchOrder.Surrender(SideId.Magenta),
         ];
 
