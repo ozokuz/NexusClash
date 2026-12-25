@@ -87,13 +87,13 @@ Discount = 0.2
 [sub_resource type="Resource" id="audit_in_trade_effect"]
 script = ExtResource("LowerCost")
 Cost = 0
-Factor = 0.5
+PerMille = 500
 
 [sub_resource type="Resource" id="audit_in_trade"]
 script = ExtResource("ability")
 Id = "audit_in_trade"
 DisplayName = "Audit"
-Description = "You pay {Effect.Factor:share} of the interest on your Debt."
+Description = "You pay {Effect.PerMille:permille} of the interest on your Debt."
 Icon = ExtResource("audit_icon")
 Effect = SubResource("audit_in_trade_effect")
 
@@ -113,13 +113,13 @@ Goods = PackedStringArray("wood", "ore")
 
 [sub_resource type="Resource" id="tax_season_in_trade_effect"]
 script = ExtResource("TaxSales")
-Share = 0.1
+PerMille = 100
 
 [sub_resource type="Resource" id="tax_season_in_trade"]
 script = ExtResource("ability")
 Id = "tax_season_in_trade"
 DisplayName = "Tax Season"
-Description = "Every rival pays you {Effect.Share:share} of what it got for Goods since the last settlement."
+Description = "Every rival pays you {Effect.PerMille:permille} of what it got for Goods since the last settlement."
 Icon = ExtResource("tax_season_icon")
 Kind = 1
 Effect = SubResource("tax_season_in_trade_effect")

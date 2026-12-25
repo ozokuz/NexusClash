@@ -31,9 +31,15 @@ public readonly record struct RaceCount(SideId Side, int Sent);
 
 /// <summary>One Good on the Market.</summary>
 /// <param name="Price">What the next one bought costs; the next one sold brings a little less.</param>
-/// <param name="Shelf">How many the Exchange has.</param>
+/// <param name="Shelf">How many the Exchange has to sell.</param>
 public sealed record MarketGoodView(DefinitionId Good, Credits Price, int Shelf)
 {
+    /// <summary>How many more its price goes by, because they are only lent.</summary>
+    public int Lent { get; init; }
+
+    /// <summary>What a trade is priced by.</summary>
+    public int PricedShelf => Shelf + Lent;
+
     /// <summary>Its past prices, oldest first, one for each <see cref="EconomyRecord.PriceSampleSeconds"/>. It is short until the match is old enough.</summary>
     public ValueList<Credits> History { get; init; } = [];
 }

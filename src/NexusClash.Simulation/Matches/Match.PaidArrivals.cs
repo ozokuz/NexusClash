@@ -30,9 +30,7 @@ public sealed partial class Match
             rejection = SetPaidArrivals(building, order.Value != 0);
         }
 
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection SetPaidArrivals(BuildingState building, bool pays)

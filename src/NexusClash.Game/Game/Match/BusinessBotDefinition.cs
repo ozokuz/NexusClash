@@ -59,6 +59,156 @@ public sealed partial class BusinessBotDefinition : Resource
     /// <summary>How long before the Closing Bell a Bot turns Shares it has no more use for into Credits, in seconds.</summary>
     [Export] public int SellSharesBeforeBellSeconds { get; set; }
 
+    /// <summary>What a Bot reckons a piece from an empty Shelf costs, in times its price there: nobody can count on getting one.</summary>
+    [Export] public int ScarcityTimes { get; set; }
+
+    /// <summary>How much of what a Bot thinks of a Shelf is new each time it looks, in thousandths: one large trade shouldn't turn a base around.</summary>
+    [Export] public int ShelfFreshnessPerMille { get; set; }
+
+    /// <summary>What a piece that no Shelf holds counts for in the cost of a plan, in times its normal price.</summary>
+    [Export] public int MissingGoodTimes { get; set; }
+
+    /// <summary>How many pieces a Bot sells or buys by hand in one go.</summary>
+    [Export] public int SaleLot { get; set; }
+
+    /// <summary>The least of an input a Bot keeps for a factory that uses it.</summary>
+    [Export] public int LeastInput { get; set; }
+
+    /// <summary>How much of what a job brings its inputs may cost, in thousandths.</summary>
+    [Export] public int InputMarginPerMille { get; set; }
+
+    /// <summary>The most a Bot pays for an input, in times its normal price.</summary>
+    [Export] public int DearestInputTimes { get; set; }
+
+    /// <summary>A Bot sells a Good at any price while less than one in this many of the pieces it has room for besides what it keeps is free.</summary>
+    [Export] public int SellOffRoomOneIn { get; set; }
+
+    /// <summary>Down to which share of its Debt limit a Bot that reached it sells everything, in thousandths.</summary>
+    [Export] public int DebtReliefPerMille { get; set; }
+
+    /// <summary>The most Workers a Bot counts on that have yet to arrive.</summary>
+    [Export] public int ArrivalsExpected { get; set; }
+
+    /// <summary>How much of what more Workers could bring a Bot counts on, in thousandths: they come slowly.</summary>
+    [Export] public int NewcomersPerMille { get; set; }
+
+    /// <summary>How many Workers a Bot means to train at a new building that makes them.</summary>
+    [Export] public int TrainedWorkers { get; set; }
+
+    /// <summary>What a Bot reckons a piece costs on its way from a factory near its HQ, in hundredths of a Credit.</summary>
+    [Export] public int HomeFreightHundredths { get; set; }
+
+    /// <summary>What a change of recipe has to bring besides what it costs, in Credits.</summary>
+    [Export] public int SwitchBother { get; set; }
+
+    /// <summary>How long a Bot leaves an idea alone that came to nothing, in seconds.</summary>
+    [Export] public int ForgetSeconds { get; set; }
+
+    /// <summary>How many buildings a minute a growing Bot reckons to buy Goods for.</summary>
+    [Export] public float SitesPerMinute { get; set; }
+
+    /// <summary>The share of the time left in which an idea has to pay for itself, in thousandths.</summary>
+    [Export] public int PaybackOfRestPerMille { get; set; }
+
+    /// <summary>How much better the best idea has to be than one it can pay for now to be worth the wait, in thousandths.</summary>
+    [Export] public int WorthWaitingPerMille { get; set; }
+
+    /// <summary>How much of what its spare Goods would bring a Bot counts on for a building, in thousandths.</summary>
+    [Export] public int SpareGoodsForGrowthPerMille { get; set; }
+
+    /// <summary>How many more buildings like the one that waits a Bot reckons a Charter brings, in thousandths.</summary>
+    [Export] public int CharterFollowersPerMille { get; set; }
+
+    /// <summary>How long a Bot tries to start something before it gives up, in seconds.</summary>
+    [Export] public int ProjectPatienceSeconds { get; set; }
+
+    /// <summary>How long a Bot leaves a stake standing that it can't pay to build on, in seconds.</summary>
+    [Export] public int StakePatienceSeconds { get; set; }
+
+    /// <summary>How much further away a Worker counts that has a job when one is sent somewhere, in metres.</summary>
+    [Export] public int BusyWorkerMeters { get; set; }
+
+    /// <summary>How much further away a Worker counts that carries something, in metres.</summary>
+    [Export] public int LadenWorkerMeters { get; set; }
+
+    /// <summary>From how many Workers on a Bot spares one to scout.</summary>
+    [Export] public int ScoutFromWorkers { get; set; }
+
+    /// <summary>How much the way from the HQ counts next to the Scout's own when it picks where to look, in thousandths.</summary>
+    [Export] public int ScoutHomePerMille { get; set; }
+
+    /// <summary>How far from the HQ a building may stand that a Bot builds beside, in metres.</summary>
+    [Export] public int SiteMetersFromHq { get; set; }
+
+    /// <summary>How wide a lane a Bot leaves between buildings that don't touch, in metres.</summary>
+    [Export] public int LaneMeters { get; set; }
+
+    /// <summary>How much further from the HQ a place may be for each neighbour that saves input, in metres.</summary>
+    [Export] public int GoodNeighbourMeters { get; set; }
+
+    /// <summary>How much further from the HQ a place may be to keep smoke off, in metres.</summary>
+    [Export] public int SmokeMeters { get; set; }
+
+    /// <summary>How much nearer the HQ a place has to be for each building it touches, in metres.</summary>
+    [Export] public int CrowdMeters { get; set; }
+
+    /// <summary>For how many Workers at most a Bot judges a place for a Station.</summary>
+    [Export] public int StationHands { get; set; }
+
+    /// <summary>How long before a contract is due a Bot buys the rest at any price that beats the penalty, in seconds.</summary>
+    [Export] public int ContractLastSeconds { get; set; }
+
+    /// <summary>How long a Bot waits between two purchases for a contract, in seconds.</summary>
+    [Export] public int ContractPauseSeconds { get; set; }
+
+    /// <summary>How long before a Trader lands a Bot's Workers mean to be there, in seconds.</summary>
+    [Export] public int RaceEarlySeconds { get; set; }
+
+    /// <summary>How long before it has to send them a Bot buys what the Trader wants, in seconds.</summary>
+    [Export] public int RacePurchaseSeconds { get; set; }
+
+    /// <summary>A Bot sends at most one in this many of a base's Workers to a Trader.</summary>
+    [Export] public int RunnersOneIn { get; set; }
+
+    /// <summary>A Bot reckons to buy at most one in this many of the pieces on a Shelf for a Trader.</summary>
+    [Export] public int RaceShelfOneIn { get; set; }
+
+    /// <summary>For how many bills a Bot reckons a Worker waits at a Trader.</summary>
+    [Export] public int RaceWaitBills { get; set; }
+
+    /// <summary>How much of what a Trader pays the Goods for it may cost, in thousandths.</summary>
+    [Export] public int RaceSpendPerMille { get; set; }
+
+    /// <summary>How many pieces a Bot buys on one piece of news.</summary>
+    [Export] public int RumourLot { get; set; }
+
+    /// <summary>A Bot buys at most one in this many of the pieces on a Shelf on a piece of news.</summary>
+    [Export] public int RumourShelfOneIn { get; set; }
+
+    /// <summary>From how many Shares on a rival is taken to want the whole Side.</summary>
+    [Export] public int ContestedShares { get; set; }
+
+    /// <summary>From how many of its own Shares in one rival Team a Bot buys open ones to keep them.</summary>
+    [Export] public int WorryingShares { get; set; }
+
+    /// <summary>How long before a Final Call on it runs out a Bot takes the last Share back, in seconds.</summary>
+    [Export] public int DefenceMarginSeconds { get; set; }
+
+    /// <summary>How long before that a Bot starts to gather Credits for it, in seconds.</summary>
+    [Export] public int DefenceGatherSeconds { get; set; }
+
+    /// <summary>How much of what its spare Goods would bring a Bot counts on for a buyout, in thousandths.</summary>
+    [Export] public int SpareGoodsForAttackPerMille { get; set; }
+
+    /// <summary>The most of its purse a Bot spends on one more Share than it needs while the clock runs, in thousandths.</summary>
+    [Export] public int SmallSharePerMille { get; set; }
+
+    /// <summary>How long before a Final Call on somebody else runs out, the wait for another Share aside, a Bot thinks of stopping it, in seconds.</summary>
+    [Export] public int RescueLastSeconds { get; set; }
+
+    /// <summary>What a Bot has to have to put into a Share it doesn't need, in thousandths of its price.</summary>
+    [Export] public int InvestmentReservePerMille { get; set; }
+
     /// <summary>The characters a Bot can have, in the order Match setup shows them.</summary>
     [Export] public BotCharacterDefinition[] Characters { get; set; } = [];
 
@@ -81,6 +231,56 @@ public sealed partial class BusinessBotDefinition : Resource
         Reach = Reach,
         ScoutUntilSeconds = ScoutUntilSeconds,
         SellSharesBeforeBellSeconds = SellSharesBeforeBellSeconds,
+        ScarcityTimes = ScarcityTimes,
+        ShelfFreshnessPerMille = ShelfFreshnessPerMille,
+        MissingGoodTimes = MissingGoodTimes,
+        SaleLot = SaleLot,
+        LeastInput = LeastInput,
+        InputMarginPerMille = InputMarginPerMille,
+        DearestInputTimes = DearestInputTimes,
+        SellOffRoomOneIn = SellOffRoomOneIn,
+        DebtReliefPerMille = DebtReliefPerMille,
+        ArrivalsExpected = ArrivalsExpected,
+        NewcomersPerMille = NewcomersPerMille,
+        TrainedWorkers = TrainedWorkers,
+        HomeFreightHundredths = HomeFreightHundredths,
+        SwitchBother = SwitchBother,
+        ForgetSeconds = ForgetSeconds,
+        SitesPerMinute = SitesPerMinute,
+        PaybackOfRestPerMille = PaybackOfRestPerMille,
+        WorthWaitingPerMille = WorthWaitingPerMille,
+        SpareGoodsForGrowthPerMille = SpareGoodsForGrowthPerMille,
+        CharterFollowersPerMille = CharterFollowersPerMille,
+        ProjectPatienceSeconds = ProjectPatienceSeconds,
+        StakePatienceSeconds = StakePatienceSeconds,
+        BusyWorkerMeters = BusyWorkerMeters,
+        LadenWorkerMeters = LadenWorkerMeters,
+        ScoutFromWorkers = ScoutFromWorkers,
+        ScoutHomePerMille = ScoutHomePerMille,
+        SiteMetersFromHq = SiteMetersFromHq,
+        LaneMeters = LaneMeters,
+        GoodNeighbourMeters = GoodNeighbourMeters,
+        SmokeMeters = SmokeMeters,
+        CrowdMeters = CrowdMeters,
+        StationHands = StationHands,
+        ContractLastSeconds = ContractLastSeconds,
+        ContractPauseSeconds = ContractPauseSeconds,
+        RaceEarlySeconds = RaceEarlySeconds,
+        RacePurchaseSeconds = RacePurchaseSeconds,
+        RunnersOneIn = RunnersOneIn,
+        RaceShelfOneIn = RaceShelfOneIn,
+        RaceWaitBills = RaceWaitBills,
+        RaceSpendPerMille = RaceSpendPerMille,
+        RumourLot = RumourLot,
+        RumourShelfOneIn = RumourShelfOneIn,
+        ContestedShares = ContestedShares,
+        WorryingShares = WorryingShares,
+        DefenceMarginSeconds = DefenceMarginSeconds,
+        DefenceGatherSeconds = DefenceGatherSeconds,
+        SpareGoodsForAttackPerMille = SpareGoodsForAttackPerMille,
+        SmallSharePerMille = SmallSharePerMille,
+        RescueLastSeconds = RescueLastSeconds,
+        InvestmentReservePerMille = InvestmentReservePerMille,
         Characters = [.. Characters.Select(character => character.ToRecord())],
     };
 }

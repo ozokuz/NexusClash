@@ -14,4 +14,4 @@ BarColor = Color(0.7843137, 0.4392157, 0.1647059, 1)
 Parcel = 2
 HoardWeight = 5
 Price = 35
-NormalShelf = 10
+NormalShelf = 20

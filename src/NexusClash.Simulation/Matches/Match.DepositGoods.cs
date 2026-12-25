@@ -23,7 +23,7 @@ public sealed partial class Match
     private bool IsBuiltOver(DepositState deposit)
     {
         System.Numerics.Vector2 half = Settings.DepositFootprint * 0.5f;
-        return OverlapsBuilding(deposit.Position, half.X, half.Y, _ => true);
+        return OverlapsPlace(deposit.Position, half.X, half.Y) || BuildingsOver(deposit).Exists(building => building.IsAlive);
     }
 
     /// <summary>What a Worker of <paramref name="station"/> gets at <paramref name="deposit"/>; the Deposit's own Good once the Station is gone.</summary>

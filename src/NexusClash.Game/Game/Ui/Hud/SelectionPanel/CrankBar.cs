@@ -1,13 +1,10 @@
 using Godot;
-using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
-using NexusClash.Systems.Lan;
-using NexusClash.Systems.Orders;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -77,15 +74,11 @@ public sealed partial class CrankBar : HBoxContainer
     /// <summary>Connected to the button in crank_bar.tscn.</summary>
     public void OnCrankPressed()
     {
-        if (_building is not BuildingView building || _match is not MatchController match
-            || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
+        if (_building is not BuildingView building)
         {
             return;
         }
 
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(
-            MatchOrder.SetCranked(building.Side, building.Id, !IsCranked),
-            outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
+        HudOrders.Give(this, _match, MatchOrder.SetCranked(building.Side, building.Id, !IsCranked));
     }
 }

@@ -28,14 +28,14 @@ public sealed partial class Match
     /// <summary>True while a chimney beside <paramref name="building"/>, whoever owns it, slows its work.</summary>
     internal bool IsSmoked(BuildingState building)
     {
-        if (NeighbourhoodRules == null || !Definitions.GetBuilding(building.Definition).MindsSmoke || CostFactorOf(building.Side, LoweredCost.Smoke, building) <= 0f)
+        if (NeighbourhoodRules == null || !Definitions.GetBuilding(building.Definition).MindsSmoke || CostPerMilleOf(building.Side, LoweredCost.Smoke, building) <= 0)
         {
             return false;
         }
 
-        foreach (BuildingState other in _buildings)
+        foreach (BuildingState other in Chimneys)
         {
-            if (Definitions.GetBuilding(other.Definition).HasChimney && IsOpen(other) && Touch(building, other))
+            if (IsOpen(other) && Touch(building, other))
             {
                 return true;
             }
@@ -44,7 +44,7 @@ public sealed partial class Match
         return false;
     }
 
-    private float SmokeFactorOf(BuildingState building) => IsSmoked(building) ? 1f - (CostFactorOf(building.Side, LoweredCost.Smoke, building) * NeighbourhoodRules!.SmokeSlowsPerMille / 1000f) : 1f;
+    private float SmokeFactorOf(BuildingState building) => IsSmoked(building) ? 1f - (CostPerMilleOf(building.Side, LoweredCost.Smoke, building) / 1000f * NeighbourhoodRules!.SmokeSlowsPerMille / 1000f) : 1f;
 
     /// <summary>True for a finished building that is neither being taken down nor closed to be made Bigger.</summary>
     private static bool IsOpen(BuildingState building) => building.IsOperational && !building.Works.IsClosed;
@@ -79,7 +79,7 @@ public sealed partial class Match
             inputs = GoodNeighbours.Without(inputs, neighbours);
         }
 
-        List<FenceLoad> loads = LoadsFor(building, inputs);
+        FenceLoad[] loads = LoadsFor(building, inputs);
         foreach (FenceLoad load in loads)
         {
             inputs = inputs.Less(load.Trade.Good, load.Amount);

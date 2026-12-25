@@ -63,9 +63,7 @@ public sealed partial class Match
     private OrderOutcome SubmitBuyBuilding(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = BuyBuilding(issuer, order.Target, order.Value);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection BuyBuilding(SideId buyer, EntityId id, int price)

@@ -89,6 +89,7 @@ public static class SimulationVersion
         "89: Bots play Short Economy, each as a character that Match settings over LAN and Replays carry (#156)",
         "90: the Host sets the length and the opening Credits of Short Economy, and may play it without Claims or Traders, which Match settings over LAN and Replays carry (#157)",
         "91: no rival pays more for a building than it counts for in a Worth, Upkeep takes no Side past its Debt limit, and each Final Call that is stopped makes the next one on that Side shorter, and Upkeep and Bots start with another Seat each time (#157)",
-        "92: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
+        "92: a loan moves no price, a Final Call counts as stopped only when another Team took the Share, and calls on one Side can't go on for ever, what a Branch delivers is sold from its own Stockpile, its Shares can't be sold, and the last way to an HQ stays open without Claims too (#128)",
+        "93: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
     ];
 }

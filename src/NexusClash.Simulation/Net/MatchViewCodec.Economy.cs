@@ -21,6 +21,7 @@ public static partial class MatchViewCodec
             writer.Write(good.Good);
             writer.Write(good.Price.Hundredths);
             writer.Write(good.Shelf);
+            writer.Write(good.Lent);
             WriteHistory(writer, good);
         }
 
@@ -50,7 +51,7 @@ public static partial class MatchViewCodec
         var goods = new MarketGoodView[reader.ReadCount()];
         for (int i = 0; i < goods.Length; i++)
         {
-            MarketGoodView good = new(reader.ReadDefinitionId(), new Credits(reader.ReadInt64()), reader.ReadInt32());
+            MarketGoodView good = new(reader.ReadDefinitionId(), new Credits(reader.ReadInt64()), reader.ReadInt32()) { Lent = reader.ReadInt32() };
             goods[i] = good with { History = ReadHistory(reader, good) };
         }
 

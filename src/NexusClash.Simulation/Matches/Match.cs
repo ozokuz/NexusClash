@@ -244,6 +244,7 @@ public sealed partial class Match
         reader.EnsureFinished();
         ForgetTickInProgress();
         _ways.Clear();
+        _shownDebtLimits.Clear();
         ViewEpoch++;
     }
 

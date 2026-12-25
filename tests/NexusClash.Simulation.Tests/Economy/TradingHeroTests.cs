@@ -61,7 +61,7 @@ public sealed class TradingHeroTests
     [Fact]
     public void ASupportAbilityForCombatMeansSomethingElseWithoutIt()
     {
-        MatchDefinitions all = TestTradingHero.Definitions(cast: new TaxSales(0.5f));
+        MatchDefinitions all = TestTradingHero.Definitions(cast: new TaxSales(500));
         HeroRecord traded = all.PlayedIn(all.ModeOrDefault(TestEconomy.Mode.Id)).GetUnit(TestTradingHero.Id).Hero!;
         HeroRecord fought = all.ReachableBy([TestFactions.Clankers], []).GetUnit(TestTradingHero.Id).Hero!;
 
@@ -88,7 +88,9 @@ public sealed class TradingHeroTests
         HeroRecord[] heroes = [.. played.Units.Select(unit => unit.Hero).OfType<HeroRecord>()];
         Assert.NotEmpty(heroes);
         Assert.All(heroes.SelectMany(hero => hero.Abilities.Skip(3)), ability => Assert.Contains(ability.Effect.GetType(), useful));
-        Assert.All(heroes.SelectMany(hero => hero.Abilities.Select(ability => ability.Effect)).OfType<FetchFromDeposit>(), fetch => Assert.True(fetch.IsFair));
+        AbilityEffect[] effects = [.. heroes.SelectMany(hero => hero.Abilities.Select(ability => ability.Effect))];
+        Assert.All(effects.OfType<FetchFromDeposit>(), fetch => Assert.True(fetch.IsFair));
+        Assert.All(effects.OfType<PassiveHauling>(), hauling => Assert.True(hauling.IsFair));
     }
 
     /// <summary>A rival's Hero shows through the Fog of war, and so does its cast; its other Units don't.</summary>

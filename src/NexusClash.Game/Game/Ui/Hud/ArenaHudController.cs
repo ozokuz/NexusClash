@@ -45,6 +45,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     [Export] private Control _hudRoot = null!;
     [Export] private StockpileBarView _stockpileBar = null!;
     [Export] private HBoxContainer _topLeftButtons = null!;
+    [Export] private Control _matchTimer = null!;
     [Export] private Label _matchTimerText = null!;
     [Export] private BuildBarView _buildBar = null!;
     [Export] private PlacementHintChip _placementHint = null!;

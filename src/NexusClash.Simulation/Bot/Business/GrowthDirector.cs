@@ -63,8 +63,7 @@ internal sealed class GrowthDirector
 
             if (state == ProjectState.GivenUp)
             {
-                const double ForgetSeconds = 45d;
-                _unlucky[Bare(project.Idea)] = world.Seconds + ForgetSeconds;
+                _unlucky[Bare(project.Idea)] = world.Seconds + world.Rules.ForgetSeconds;
             }
         }
 
@@ -89,7 +88,6 @@ internal sealed class GrowthDirector
     /// </summary>
     private void CountAppetite(BusinessWorld world, IReadOnlyList<Pace> always)
     {
-        const double SitesPerMinute = 1.5d;
         _always.Clear();
         _always.AddRange(always);
         if (world.SecondsLeft < world.Character.PaybackSeconds)
@@ -120,7 +118,7 @@ internal sealed class GrowthDirector
         {
             if (_appetite[i] > 0)
             {
-                _always.Add(new Pace(i, -_appetite[i] * SitesPerMinute / counted));
+                _always.Add(new Pace(i, -_appetite[i] * (double)world.Rules.SitesPerMinute / counted));
             }
         }
     }
@@ -266,13 +264,12 @@ internal sealed class GrowthDirector
     private static bool PaysOff(BusinessWorld world, Idea idea)
     {
         double seconds = idea.Cost / idea.Gain * 60d;
-        return seconds <= world.Character.PaybackSeconds && seconds <= world.SecondsLeft * 0.5d;
+        return seconds <= world.Character.PaybackSeconds && seconds <= world.SecondsLeft * (world.Rules.PaybackOfRestPerMille / 1000d);
     }
 
     /// <summary>Starts on the best idea of the round that just ended.</summary>
     private void Decide(BusinessWorld world)
     {
-        const double WorthWaiting = 1.6d;
         Idea? best = _best;
         if (_bestWithoutClaim != null && CharterFor(world, _bestWithoutClaim) is Idea charter && !IsInHand(charter) && (best == null || charter.Return > best.Return))
         {
@@ -292,14 +289,14 @@ internal sealed class GrowthDirector
         }
 
         double purse = world.PurseFor(best) - world.Committed;
-        if (best.Cost > purse && best.Cost <= purse + (world.SpareGoodsValue() * 0.9d))
+        if (best.Cost > purse && best.Cost <= purse + (world.SpareGoodsValue() * (world.Rules.SpareGoodsForGrowthPerMille / 1000d)))
         {
             world.SellUntil(world.Cash + best.Cost - purse, everything: false);
         }
 
         if (best.Cost > world.PurseFor(best) - world.Committed)
         {
-            if (_bestInReach == null || best.Return > _bestInReach.Return * WorthWaiting)
+            if (_bestInReach == null || best.Return > _bestInReach.Return * (world.Rules.WorthWaitingPerMille / 1000d))
             {
                 return;
             }
@@ -319,7 +316,6 @@ internal sealed class GrowthDirector
     /// <summary>The next Charter for the sake of <paramref name="wanted"/>, as if it brought a third of what waits for a Claim, for each of the Claims it gives; null when there is none.</summary>
     private static Idea? CharterFor(BusinessWorld world, Idea wanted)
     {
-        const double OthersFollow = 1.6d;
         if (world.Economy.Land is not LandRecord land || world.Match.LandOf(world.Seat) is not SideLand own || own.Charters >= land.Charters.Count)
         {
             return null;
@@ -333,9 +329,10 @@ internal sealed class GrowthDirector
             Cost = charter.Credits + world.CostOf(world.Home, charter.Goods),
         };
 
-        // Two more buildings like it, each for what it costs itself besides the Charter.
-        double cost = idea.Cost + (wanted.Cost * OthersFollow);
-        idea = idea with { Gain = wanted.Gain * OthersFollow * idea.Cost / cost };
+        double follow = world.Rules.CharterFollowersPerMille / 1000d;
+        // More buildings like it, each for what it costs itself besides the Charter.
+        double cost = idea.Cost + (wanted.Cost * follow);
+        idea = idea with { Gain = wanted.Gain * follow * idea.Cost / cost };
         return double.IsInfinity(idea.Cost) || !PaysOff(world, idea) ? null : idea;
     }
 

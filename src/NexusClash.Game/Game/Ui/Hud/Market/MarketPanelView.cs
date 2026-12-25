@@ -9,8 +9,6 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
-using NexusClash.Systems.Lan;
-using NexusClash.Systems.Orders;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 
@@ -340,18 +338,10 @@ public sealed partial class MarketPanelView : Node
 
     private void Give(Func<SideId, MatchOrder> order)
     {
-        if (_match is not MatchController match || match.IsSpectating || match.HasMatchEnded
-            || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
+        if (_match is { IsSpectating: false } match)
         {
-            return;
+            HudOrders.Give(this, match, order(match.LocalSide), HearOutcome);
         }
-
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order(match.LocalSide), outcome =>
-        {
-            match.ReportRefusal(OrderRejectionText.Format(outcome));
-            HearOutcome(outcome);
-        });
     }
 
     /// <summary>Only a sale by hand is heard: a line may sell every few seconds.</summary>

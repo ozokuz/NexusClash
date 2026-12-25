@@ -1,13 +1,10 @@
 using Godot;
-using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
-using NexusClash.Systems.Lan;
-using NexusClash.Systems.Orders;
 
 namespace NexusClash.Ui.Hud.Rivals;
 
@@ -20,7 +17,7 @@ public sealed partial class RivalsPanelView
     /// </summary>
     [Export] private int _priceRoomPerMille;
 
-    private static ShareRecord? SharesOf(MatchController match) => match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Shares;
+    private static EconomyRecord? EconomyOf(MatchController match) => match.Definitions?.ModeOrDefault(match.Config.Mode).Economy;
 
     private void BuyShare(int index, SideId? holder)
     {
@@ -63,14 +60,5 @@ public sealed partial class RivalsPanelView
 
     private Credits RoomOf(Credits price) => new(price.Hundredths * _priceRoomPerMille / 1000);
 
-    private void Give(MatchOrder order)
-    {
-        if (_match is not MatchController match || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
-        {
-            return;
-        }
-
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order, outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
-    }
+    private void Give(MatchOrder order) => HudOrders.Give(this, _match, order);
 }

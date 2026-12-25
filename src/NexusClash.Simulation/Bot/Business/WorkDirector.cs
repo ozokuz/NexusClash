@@ -100,8 +100,6 @@ internal sealed class WorkDirector
     /// <summary>The Worker of <paramref name="home"/> best sent to <paramref name="point"/>: a free one, or else one that gathers; null when nobody can go.</summary>
     public UnitState? Nearest(BusinessWorld world, OwnBase home, Vector3 point)
     {
-        const float BusyMeters = 12f;
-        const float CargoMeters = 6f;
         UnitState? nearest = null;
         float best = float.PositiveInfinity;
         foreach (UnitState worker in home.Workers)
@@ -112,7 +110,7 @@ internal sealed class WorkDirector
             }
 
             float meters = BotWorld.HorizontalDistance(worker.Position, point)
-                + (PlaceOf(worker).IsNone ? 0f : BusyMeters) + (worker.Gathering!.HasCargo ? CargoMeters : 0f);
+                + (PlaceOf(worker).IsNone ? 0f : world.Rules.BusyWorkerMeters) + (worker.Gathering!.HasCargo ? world.Rules.LadenWorkerMeters : 0f);
             if (meters < best)
             {
                 (nearest, best) = (worker, meters);
@@ -299,10 +297,9 @@ internal sealed class WorkDirector
     private void SendScout(BusinessWorld world)
     {
         const float There = 3f;
-        const int LeastWorkers = 4;
         OwnBase home = world.Home;
         UnitState? scout = home.Workers.Find(worker => worker.Id == _scout);
-        if (world.Seconds > world.Rules.ScoutUntilSeconds || home.Workers.Count < LeastWorkers || home.Hq == null)
+        if (world.Seconds > world.Rules.ScoutUntilSeconds || home.Workers.Count < world.Rules.ScoutFromWorkers || home.Hq == null)
         {
             if (scout != null && scout.Mover.IsMoving)
             {
@@ -342,7 +339,6 @@ internal sealed class WorkDirector
     private Vector3? FindUnseen(BusinessWorld world, OwnBase home, Vector3 from)
     {
         const int Step = 6;
-        const float HomeWeight = 0.6f;
         FogOfWar fog = world.Match.Fog;
         if (!fog.Enabled)
         {
@@ -368,7 +364,7 @@ internal sealed class WorkDirector
                 }
 
                 float way = home.FromHq(point);
-                float meters = BotWorld.HorizontalDistance(from, point) + (way * HomeWeight);
+                float meters = BotWorld.HorizontalDistance(from, point) + (way * (world.Rules.ScoutHomePerMille / 1000f));
                 if (way <= world.Rules.Reach && meters < least)
                 {
                     (best, least) = (point, meters);

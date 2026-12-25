@@ -18,7 +18,9 @@ internal sealed class Appraiser
     private readonly List<Job> _jobs = [];
     private readonly List<Job> _tried = [];
     private readonly Dictionary<DefinitionId, SiteSearch> _stations = [];
-    private readonly Dictionary<DefinitionId, (Job Job, double Cost)> _openings = [];
+
+    /// <summary>The Station of each kind that could be built next, in the order of the catalogue: which of them get the last free Claims depends on it.</summary>
+    private readonly SortedList<int, (Job Job, double Cost)> _openings = [];
     private IReadOnlyList<Pace> _always = [];
     private int[] _handsOf = [];
     private WorkPlan? _plan;
@@ -77,12 +79,11 @@ internal sealed class Appraiser
     /// <summary>The Workers each base will have soon, by the number of its Side.</summary>
     private static int[] FutureHands(BusinessWorld world)
     {
-        const int Soon = 4;
         int[] hands = new int[SideIds.All.Count];
         foreach (OwnBase home in world.Bases)
         {
             int coming = home.Buildings.Exists(building => home.RecordOf(building).Arrivals != null) ? RoomSoon(world, home) - world.Match.UnitCountOf(home.Side) : 0;
-            hands[(int)home.Side] = home.Workers.Count + SimMath.Clamp(coming, 0, Soon);
+            hands[(int)home.Side] = home.Workers.Count + SimMath.Clamp(coming, 0, world.Rules.ArrivalsExpected);
         }
 
         return hands;
@@ -136,22 +137,37 @@ internal sealed class Appraiser
         else
         {
             // On a Deposit it is far from home, everywhere else there is room by the HQ.
-            double freight = idea.Recipe!.OnDeposit != null ? SiteSearch.FreightAt(world, home, DepositFor(world, home, idea.Recipe)) : 0.1d;
+            double freight = idea.Recipe!.OnDeposit != null ? SiteSearch.FreightAt(world, home, DepositFor(world, home, idea.Recipe)) : world.Rules.HomeFreightHundredths / 100d;
             job = double.IsNaN(freight) ? null : JobBook.FactoryJob(world, home, EntityId.None, building, idea.Recipe, freight, 1d, 1, []);
         }
 
         if (job == null)
         {
-            _openings.Remove(building.Id);
+            _openings.Remove(PlaceOf(world, building));
             return null;
         }
 
         if (building.StationGood != null)
         {
-            _openings[building.Id] = (job, priced.Cost);
+            _openings[PlaceOf(world, building)] = (job, priced.Cost);
         }
 
         return priced with { Gain = GainWith(job, null), Job = job };
+    }
+
+    /// <summary>Where <paramref name="building"/> stands in the catalogue.</summary>
+    private static int PlaceOf(BusinessWorld world, BuildingRecord building)
+    {
+        ValueList<BuildingRecord> all = world.Match.Definitions.Buildings;
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i].Id == building.Id)
+            {
+                return i;
+            }
+        }
+
+        return all.Count;
     }
 
     /// <summary>Where the nearest free Deposit for <paramref name="recipe"/> is; nowhere when the Bot knows none.</summary>
@@ -174,7 +190,6 @@ internal sealed class Appraiser
     /// <summary>What more Workers bring, who come slowly and eat.</summary>
     private Idea? WeighPeople(BusinessWorld world, OwnBase home, Idea idea)
     {
-        const double ComeSlowly = 0.6d;
         BuildingRecord building = idea.Building!;
         int more;
         if (building.Housing > 0)
@@ -183,7 +198,7 @@ internal sealed class Appraiser
         }
         else
         {
-            more = home.Buildings.Exists(other => other.Definition == building.Id) ? 0 : SimMath.Min(4, world.Match.UnitCapOf(home.Side) - world.Match.UnitCountOf(home.Side));
+            more = home.Buildings.Exists(other => other.Definition == building.Id) ? 0 : SimMath.Min(world.Rules.TrainedWorkers, world.Match.UnitCapOf(home.Side) - world.Match.UnitCountOf(home.Side));
             if (more > 0 && Makes(world, home, building) is UnitRecord worker)
             {
                 idea = idea with { Cost = idea.Cost + (world.CostOf(home, worker.BuildCost) * more) };
@@ -196,7 +211,7 @@ internal sealed class Appraiser
         }
 
         (double gain, double cost) = GainOfHands(world, home, more);
-        return idea with { Gain = gain * ComeSlowly, Cost = idea.Cost + cost };
+        return idea with { Gain = gain * (world.Rules.NewcomersPerMille / 1000d), Cost = idea.Cost + cost };
     }
 
     private Idea? WeighHire(BusinessWorld world, OwnBase home, Idea idea)
@@ -265,7 +280,6 @@ internal sealed class Appraiser
 
     private Idea? WeighSwitch(BusinessWorld world, OwnBase home, Idea idea)
     {
-        const double Bother = 40d;
         if (!world.Match.TryGetBuilding(idea.Target, out BuildingState building)
             || JobBook.JobIn(world, home, building, world.Match.TimesOf(building), idea.Recipe) is not Job other)
         {
@@ -273,7 +287,7 @@ internal sealed class Appraiser
         }
 
         double lost = LostWithout(idea.Target) * world.Match.Mode.RecipeSwitchSeconds / 60d;
-        return idea with { Cost = lost + Bother, Gain = GainWith(other, idea.Target) };
+        return idea with { Cost = lost + world.Rules.SwitchBother, Gain = GainWith(other, idea.Target) };
     }
 
     /// <summary>What all the work brings more with <paramref name="job"/>, in place of the one in building <paramref name="instead"/> if there is one.</summary>

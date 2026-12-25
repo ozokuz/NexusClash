@@ -49,9 +49,9 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
     /// <summary>The lines <paramref name="side"/> has on it; null for none.</summary>
     public GoodLines? LinesOf(SideView side) => side.MarketLines?.FirstOrDefault(lines => lines.Good == Id);
 
-    public Credits CostOf(int amount) => MarketPrices.CostOf(Good, Shown.Shelf, amount);
+    public Credits CostOf(int amount) => MarketPrices.CostOf(Good, Shown.PricedShelf, amount);
 
-    public Credits EarnedBy(int amount) => MarketPrices.EarnedBy(Good, Shown.Shelf, amount, Economy.SaleFeePerMille);
+    public Credits EarnedBy(int amount) => MarketPrices.EarnedBy(Good, Shown.PricedShelf, amount, Economy.SaleFeePerMille);
 
     /// <summary>Whether <paramref name="side"/> could buy <paramref name="amount"/> now, on Debt if need be.</summary>
     public bool CanBuy(SideView side, int amount) =>
