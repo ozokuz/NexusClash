@@ -324,6 +324,44 @@ public sealed class LanHeroTests
         AssertThat(nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Count).IsEqual(1);
     }
 
+    [TestCase]
+    public void AGuestLancesATargetAndSeesItsUnitsTauntedByTheHostsHero()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [Bees.Id, Bees.Id] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 7f);
+        EntityId hero = MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.Bumble, at);
+        EntityId rival = MatchStaging.SpawnUnit(host, SideId.Cyan, HeroIds.Bumble, at + new Vector3(4f, 0f, 0f));
+        host.RunTicks(1);
+        byte[] before = LanTestHelper.SerializeLastTickForGuest(host);
+        host.Submit(MatchOrder.CastAbility(SideId.Cyan, rival, AbilitySlot.SecondCombat));
+        host.RunTicks(2);
+        byte[] taunted = LanTestHelper.SerializeLastTickForGuest(host);
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.FirstCombat, target: rival)).Succeeded).IsTrue();
+        host.RunTicks(TickRate.TicksPerSecond / 2);
+        byte[] landed = LanTestHelper.SerializeLastTickForGuest(host);
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, before);
+        AssertThat(ConditionsOf(hero).HasFlag(UnitConditionFlags.Taunted)).IsFalse();
+        MatchOrder? received = null;
+        LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
+        AssertThat(guest.TryGetUnit(rival, out Unit? target)).IsTrue();
+        nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
+        nav.PlayerInput.UseAbility(AbilitySlot.FirstCombat);
+        nav.PlayerInput.ConfirmAim(target, Vector3.Zero, Vector2.Zero);
+        AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
+        AssertThat((received!.Slot, received.Target)).IsEqual((AbilitySlot.FirstCombat, rival));
+
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, taunted);
+        AssertThat(ConditionsOf(hero).HasFlag(UnitConditionFlags.Taunted)).IsTrue();
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, landed);
+        AssertThat(ConditionsOf(rival).HasFlag(UnitConditionFlags.Stunned)).IsTrue();
+
+        UnitConditionFlags ConditionsOf(EntityId unit) => guest.LastView!.Units.Single(view => view.Id == unit).Conditions;
+    }
+
     private NavSceneRoot Play(NetworkRole role, MatchSettings? settings = null)
     {
         LanTestHelper.CleanupLanAndUi(_sceneHost);

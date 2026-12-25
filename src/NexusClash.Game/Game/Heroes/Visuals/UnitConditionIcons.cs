@@ -4,7 +4,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Heroes.Visuals;
 
 /// <summary>
-/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened, armoured, in a duel, kept from dying or drumming;
+/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened, armoured, in a duel or taunted, kept from dying or drumming;
 /// authored in unit_condition_icons.tscn. Each shows once, however many conditions it stands for.
 /// </summary>
 public sealed partial class UnitConditionIcons : Node3D
@@ -42,8 +42,8 @@ public sealed partial class UnitConditionIcons : Node3D
             (_slowed, UnitConditionFlags.MovesSlower),
             (_weakened, Weakening),
             (_strengthened, Strengthening),
-            (_armoured, UnitConditionFlags.Armoured),
-            (_challenged, UnitConditionFlags.Challenged),
+            (_armoured, UnitConditionFlags.Armoured | UnitConditionFlags.IgnoresNextHit),
+            (_challenged, UnitConditionFlags.Challenged | UnitConditionFlags.Taunted),
             (_undying, UnitConditionFlags.Undying | UnitConditionFlags.SurvivesStrike),
             (_drumming, UnitConditionFlags.Drumming),
         ];

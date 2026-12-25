@@ -325,7 +325,11 @@ A **Condition** that takes damage in place of the **Unit**'s HP until it is used
 
 **Duel**:
 A **Condition** of two **Units**, one of them **Warmother Ursha**, in which each can attack only the other. Anyone else may attack either.
-_Avoid_: Taunt, Challenge (that is the ability that starts one)
+_Avoid_: Taunt (that is **Taunted**), Challenge (that is the ability that starts one)
+
+**Taunted**:
+A **Condition** in which a **Unit** must attack the **Hero** who drew it, **Sir Bumble of the Wax Gate**, for as long as it can. Its own **Order** goes on afterwards.
+_Avoid_: Duel (that binds two **Units** to each other), aggro
 
 **Forced movement**:
 A push, a drag or a leap: movement that isn't a **Unit**'s own walk. Its **Order** waits meanwhile.
@@ -689,6 +693,9 @@ The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Tax
 
 **The Queen Cell**:
 The **Combhold** building that spawns, revives, and shelters **Queen Amberlyn IV**.
+
+**The Wax Gate**:
+The **Combhold** building that spawns, revives, and shelters **Sir Bumble of the Wax Gate**.
 
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
