@@ -325,6 +325,14 @@
   ],
   "Recipes": [
     {
+      "Id": "scrap_workshop_on_vent",
+      "Factory": "scrap_workshop",
+      "Outputs": { "scrap": 3 },
+      "Inputs": { "ore": 1 },
+      "CycleSeconds": 6.5,
+      "OnDeposit": "gas"
+    },
+    {
       "Id": "scrap_workshop",
       "Factory": "scrap_workshop",
       "Outputs": { "scrap": 3 },

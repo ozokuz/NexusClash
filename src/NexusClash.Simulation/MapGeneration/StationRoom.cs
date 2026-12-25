@@ -64,6 +64,17 @@ internal static class StationRoom
         return false;
     }
 
+    /// <summary>
+    /// Whether a building of <paramref name="cells"/> by <paramref name="cells"/> fits centred over a Deposit at
+    /// <paramref name="deposit"/>, as placement checks it. The spacing between Clusters keeps other Deposits away.
+    /// </summary>
+    public static bool FitsOver(MapTerrain terrain, MapGenerationRules rules, Vector3 deposit, int cells)
+    {
+        float half = cells * MapTerrain.CellSize * 0.5f;
+        float margin = MapTerrain.AgentRadius;
+        return terrain.IsLevelArea(deposit, half + margin, half + margin) && !terrain.IsNearRamp(deposit, half, half, rules.RampBuildClearance);
+    }
+
     private static bool Fits(MapTerrain terrain, MapGenerationRules rules, Vector3 centre, float halfX, float halfZ, IReadOnlyList<Vector3> deposits)
     {
         float margin = MapTerrain.AgentRadius;

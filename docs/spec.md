@@ -21,7 +21,12 @@ A Match mode sets how a match is won and how Goods are stored and moved. It is d
 
 ## Environments
 
-An Environment sets which Raw resources a Map has, how many Elevation levels it can have and how it looks. It is data ([ADR 0022](adr/0022-an-environment-is-data.md), [how to add one](environments.md)). The Forest World is the only one so far. It has Wood, Ore and Crystal, up to three Elevation levels and green ground.
+An Environment sets which Raw resources a Map has, how many Elevation levels it can have and how it looks. It is data ([ADR 0022](adr/0022-an-environment-is-data.md), [how to add one](environments.md)). There are two:
+
+- The **Forest World** has Wood, Ore and Crystal, up to three Elevation levels and green ground.
+- The **Mineral Planet** is grey dust under a black sky, also with up to three Elevation levels. Petrified trees stand where Wood would and give Wood at half speed. Ore and Crystal are as in the Forest World. It also has four contested **Gas Vents**, which nobody gathers from: a Metal Factory, Smelter, Scrap Workshop, Forge or Melting Pit on one needs no Wood to run. It has no air or weather to fight yet.
+
+![The Mineral Planet from above](images/mineral-planet/rocks_high.webp)
 
 ## Formats, Sides and Teams
 
@@ -63,7 +68,7 @@ On the Standard preset in 1v1 the Clusters are:
 | Ore | Two Starter Clusters per Side, plus eight contested | 2–3 | 200 |
 | Crystal | Six contested | 1–3 | 75 |
 
-The game also has 14 more Raw resources and the Goods made from them, such as Stone, Bricks and Clothes, but no Match mode or Environment uses them yet. A match holds only the Goods its Factions and its Map use.
+The game also has 14 more Raw resources and the Goods made from them, such as Stone, Bricks and Clothes, but no Match mode or Environment lets anyone gather them yet. A match holds only the Goods its Factions and its Map use.
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
@@ -93,7 +98,7 @@ A building may stand flush against another and turn in 90° steps. Its placement
 2. the footprint leaves the Map, crowds a Ramp or isn't level;
 3. any part of the footprint is outside current sight, so later checks can't give away hidden things;
 4. a Unit is in the way. The Team's own Idle Units step off instead, if they have somewhere to go;
-5. a building, Deposit or Obstacle is in the way;
+5. a building, Deposit or Obstacle is in the way. A building with a recipe for a Gas Vent may stand on one, if it covers the vent whole;
 6. the Side can't pay.
 
 Wood and Ore are charged when the site is placed. A Construction site can take damage at once and keeps that damage when the building is finished ([ADR 0003](adr/0003-construction-sites-retain-progress.md)).
@@ -168,7 +173,7 @@ The Goods a Cinderhoard Side has in its Stockpile are its **Hoard**. Metal and C
 
 Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters, Mana Wells, Scrap Workshops, Forges, Melting Pits and Ember Shrines run on their own while supplied, the last six only with a crew inside.
 
-A factory can know several recipes, each with any number of inputs and outputs, though no building has more than one yet. One is active, at first the first one listed that it can run where it stands. The player switches with the cards in the selection panel. The batch in the machine is then lost with its inputs, and the factory stands still for the time its Match mode sets: 20 s in Short Combat and Long Combined, 40 s in Short Economy. Pausing, an empty crew, a Crank or an attack doesn't change that time, a Deconstruct holds it up, and a second switch starts it again in full. Everyone who sees the factory sees what it is switching to.
+A factory can know several recipes, each with any number of inputs and outputs, though only those that a Gas Vent helps have a second one, and only on Maps with vents. One is active, at first the first one listed that it can run where it stands. The player switches with the cards in the selection panel. The batch in the machine is then lost with its inputs, and the factory stands still for the time its Match mode sets: 20 s in Short Combat and Long Combined, 40 s in Short Economy. Pausing, an empty crew, a Crank or an attack doesn't change that time, a Deconstruct holds it up, and a second switch starts it again in full. Everyone who sees the factory sees what it is switching to.
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
@@ -391,7 +396,7 @@ All controls are listed in the Controls overlay (`F1`), and the Field Guide expl
 - **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
 - **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
 - **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts the Idle Units of each kind the player's Faction has, without the Hero, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
-- **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
+- **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid, and over a Gas Vent the recipe the building would run there. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
 - **Hero:** `H` selects the Hero, or the building it is inside, a double-tap also centers the camera, and Shift+`H` adds the Hero to the selection. With it selected, `Z` and `X` use its combat abilities and `C` its support one, as do the buttons in the selection panel. An ability that needs a target is aimed first: left-click casts it, and right-click, Esc or its key puts it back. While it is aimed, rings mark every Unit, building or Deposit it can be cast on, and the pointer is a cross over one and barred elsewhere. An ability with a choice first shows its choices in the selection panel: click one, or press its digit. Right-click its Hero building to send a hurt Hero inside.
 - **Produce:** with a Robot Factory selected, `Z` queues a Worker, `X` queues a Combat robot and `P` pauses production.
 - **Retrain:** with Elaran, Snaggletooth, Gorrakai or Cinderhoard Units selected, pick the job in the selection panel and right-click a building that offers it.

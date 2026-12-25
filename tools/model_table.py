@@ -1,7 +1,8 @@
 """Every model that tools/export_models.py exports, and how each is fitted to the game.
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
-with the Faction's. deposits.blend holds the Deposits, which are nobody's. Add a line
+with the Faction's. deposits.blend holds the Deposits and mineral.blend
+the Obstacles of the Mineral Planet, which are nobody's. Add a line
 per model to MODELS; its target is relative to src/NexusClash.Game/Game, without the ending.
 """
 
@@ -226,6 +227,10 @@ MODELS: tuple[Model, ...] = (
             "gas",
             "petrified_wood",
         )
+    ),
+    *(
+        prop(f"mineral_{rocks}", f"World/Environments/MineralPlanet/{rocks}", widest)
+        for rocks, widest in (("rocks_low", 3.0), ("rocks_deep", 7.0), ("rocks_wide", 7.0))
     ),
 )
 

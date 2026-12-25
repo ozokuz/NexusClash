@@ -182,6 +182,14 @@
     }
   ],
   "Recipes": [
+    {
+      "Id": "melting_pit_on_vent",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas"
+    },
     { "Id": "melting_pit", "Factory": "melting_pit", "Outputs": { "metal": 2 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
     {
       "Id": "ember_shrine",

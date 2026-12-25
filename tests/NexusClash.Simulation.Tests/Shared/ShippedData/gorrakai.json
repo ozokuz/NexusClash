@@ -342,5 +342,8 @@
       "HeroHome": { "Hero": "skarn_one_drum", "ReviveCost": { "metal": 20, "glory": 6 } }
     }
   ],
-  "Recipes": [{ "Id": "forge", "Factory": "forge", "Outputs": { "metal": 2 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }]
+  "Recipes": [
+    { "Id": "forge_on_vent", "Factory": "forge", "Outputs": { "metal": 2 }, "Inputs": { "ore": 2 }, "CycleSeconds": 6, "OnDeposit": "gas" },
+    { "Id": "forge", "Factory": "forge", "Outputs": { "metal": 2 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }
+  ]
 }

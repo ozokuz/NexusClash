@@ -28,7 +28,8 @@ public sealed partial class EnvironmentLook : Resource
 
     /// <summary>
     /// The scene of each Obstacle by its size (X, height, Z), one of the shapes in match_rules.tres. Its
-    /// origin is the middle of the Obstacle's base.
+    /// origin is the middle of the Obstacle's base. The ground has a hole of that size there, so the scene
+    /// fills it, unless its model covers all of it.
     /// </summary>
     [Export] public Godot.Collections.Dictionary<Vector3, PackedScene> ObstacleScenes { get; set; } = new();
 }

@@ -81,6 +81,9 @@ public enum OrderRejection : byte
     /// <summary>Another Hero of the Side is alive, so it can have no other Hero building, and no second Hero.</summary>
     OtherHeroAlive = 84,
 
+    /// <summary>The building may stand on that Deposit, but only with all of it under itself.</summary>
+    DepositNotCovered = 85,
+
     // Factories.
     NotAFactory = 90,
     NotAProductionBuilding = 91,

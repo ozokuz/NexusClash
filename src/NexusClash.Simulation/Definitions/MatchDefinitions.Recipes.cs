@@ -20,6 +20,20 @@ public sealed partial class MatchDefinitions
 
     public bool TryGetRecipe(DefinitionId id, [NotNullWhen(true)] out FactoryRecipeRecord? recipe) => _recipesById.TryGetValue(id, out recipe);
 
+    /// <summary>True when <paramref name="building"/> may stand on a Deposit of <paramref name="deposit"/>: one of its recipes is for that.</summary>
+    public bool StandsOn(DefinitionId building, DefinitionId deposit)
+    {
+        foreach (FactoryRecipeRecord recipe in RecipesOf(building))
+        {
+            if (recipe.OnDeposit == deposit)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static Dictionary<DefinitionId, ValueList<FactoryRecipeRecord>> GroupByFactory(ValueList<FactoryRecipeRecord> recipes)
     {
         Dictionary<DefinitionId, ValueList<FactoryRecipeRecord>> byFactory = [];

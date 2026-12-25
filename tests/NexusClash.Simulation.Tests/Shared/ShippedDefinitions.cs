@@ -34,7 +34,8 @@ internal static class ShippedDefinitions
 
     public static BuildingRecord Building(DefinitionId id) => Buildings().Single(building => building.Id == id);
 
-    public static FactoryRecipeRecord Recipe(DefinitionId factory) => ShippedData.Factions.SelectMany(faction => faction.Recipes).Single(recipe => recipe.Factory == factory);
+    /// <summary>The recipe <paramref name="factory"/> runs anywhere.</summary>
+    public static FactoryRecipeRecord Recipe(DefinitionId factory) => ShippedData.Factions.SelectMany(faction => faction.Recipes).Single(recipe => recipe.Factory == factory && recipe.OnDeposit == null);
 
     /// <summary>What <paramref name="hero"/>'s ability that does a <typeparamref name="T"/> does, with its numbers.</summary>
     public static T Effect<T>(DefinitionId hero)
