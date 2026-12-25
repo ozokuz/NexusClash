@@ -137,6 +137,7 @@ public sealed class ColonyTests
         // Somebody is on the way to each of them all the while.
         TestColonies.Carry(match, TestColonies.WorkersOf(match), hq, mills[0]);
         TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, mills[0]);
+        Assert.Equal(OrderRejection.NothingToCarry, TestColonies.Carry(match, TestColonies.WorkersOf(match)[..1], hq, mills[0]).Rejection);
         int planks = TestColonies.In(match, hq, StoreRole.Depot)[TestColonies.Planks];
         TestMatches.RunUntil(match, () => !match.TryGetBuilding(mills[0], out _), 60f);
         TestMatches.RunUntil(match, () => TestColonies.WorkersOf(match).All(match.IsUnitIdle), 20f);

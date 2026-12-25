@@ -515,7 +515,7 @@ _Avoid_: Gatherer, harvester, collector
 An order for a **Worker** to repeatedly gather a **Raw resource** and deliver it to a **Resource Station**.
 
 **Deliver Cargo**:
-A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**.
+A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**, or in a **Match mode** without a **Stockpile** at any building with room for it.
 
 **Carry**:
 An **Order** for a **Worker** in a **Match mode** without a **Stockpile**: it brings **Goods** from one building to another, a handful at a time, until nothing is left to fetch or the other has all it needs. Given only where to, it fetches from the nearest building that has some. To a **Depot** it brings what lies in the fullest **Out-tray**.

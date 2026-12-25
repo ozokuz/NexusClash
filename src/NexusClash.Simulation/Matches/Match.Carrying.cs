@@ -66,16 +66,12 @@ public sealed partial class Match
             return OrderRejection.CannotCarry;
         }
 
-        // What it had reserved is free for the new trip, and nothing else may change when there is none.
+        // What it had reserved is free for the new trip, and nothing else may change when it can't make one.
         Haul? before = stores.HaulOf(unit.Id);
         stores.Cancel(unit.Id);
         if (FindTrip(unit, ask) is not Haul trip)
         {
-            if (before is Haul kept)
-            {
-                stores.Reserve(unit.Id, kept.Good, kept.From, kept.To, kept.Amount, kept.ToRole == StoreRole.OutTray);
-            }
-
+            ReserveAgain(before);
             return hands.HasCargo ? OrderRejection.NoRoomForCargo
                 : stores.At(ask.To) is not null && NeedsNothing(ask) ? OrderRejection.NoRoomForGoods
                 : OrderRejection.NothingToCarry;
@@ -84,6 +80,7 @@ public sealed partial class Match
         BuildingState first = _buildingsById[trip.From.IsNone ? trip.To : trip.From];
         if (!TryPlanWalkTo(unit, first, out Vector3 point, out Vector3[]? path))
         {
+            ReserveAgain(before);
             return OrderRejection.TargetUnreachable;
         }
 
@@ -92,6 +89,15 @@ public sealed partial class Match
         SetOff(hands, trip);
         WalkPlanned(unit, point, path);
         return OrderRejection.None;
+    }
+
+    /// <summary>Gives a Unit back what it had reserved, when it goes on with the Order it had.</summary>
+    private void ReserveAgain(Haul? before)
+    {
+        if (before is Haul kept)
+        {
+            _stores!.Reserve(kept.Carrier, kept.Good, kept.From, kept.To, kept.Amount, kept.ToRole == StoreRole.OutTray);
+        }
     }
 
     private bool NeedsNothing(CarryAsk ask)
@@ -144,7 +150,7 @@ public sealed partial class Match
             }
 
             EntityId from = ask.From.IsNone ? NearestSourceOf(unit, good.Id, ask.To) : ask.From;
-            if (!from.IsNone && stores.FetchableAt(from, good.Id) > 0)
+            if (IsOpenForGoods(from) && stores.FetchableAt(from, good.Id) > 0)
             {
                 return new Haul(unit.Id, good.Id, Mode.Stores!.HandLoad, from, default, ask.To, default);
             }
