@@ -84,7 +84,7 @@ MODELS: tuple[Model, ...] = (
     ),
     Model(
         "claim_stake",
-        "World/ClaimStake/claim_stake",
+        "World/Stakes/claim_stake",
         2,
         longest_side=1.6,
         blend="modes/art/short-economy/blend/claim_stake.blend",
@@ -92,7 +92,7 @@ MODELS: tuple[Model, ...] = (
     ),
     Model(
         "claim_stake",
-        "World/ClaimStake/claim_peg",
+        "World/Stakes/claim_peg",
         1,
         longest_side=0.2,
         blend="modes/art/short-economy/blend/claim_stake.blend",

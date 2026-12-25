@@ -69,6 +69,7 @@ public static partial class Observer
                 RuleStates = RuleStatesOf(match, each, side, mine),
                 Books = mine ? BooksViewOf(match, each) : null,
                 Land = mine ? LandViewOf(match, each) : null,
+                MarketLines = mine ? match.MarketLinesOf(each)?.Set : null,
             });
         }
 
@@ -189,7 +190,7 @@ public static partial class Observer
         {
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
-            Market = MarketOf(match),
+            Market = MarketOf(match, side),
             Land = LandOf(match, side),
         };
     }

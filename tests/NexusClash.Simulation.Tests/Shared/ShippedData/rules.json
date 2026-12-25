@@ -28,7 +28,13 @@
           "StakeSeconds": 45,
           "TakeDownSeconds": 45
         },
-        "Freight": { "HundredthsPerGood": 20, "Cells": 10 }
+        "Freight": { "HundredthsPerGood": 20, "Cells": 10 },
+        "LineTradesPerSecond": 5,
+        "LineTradeAmount": 3,
+        "PriceSampleSeconds": 5,
+        "PriceSamples": 37,
+        "LargeTrade": 10,
+        "TickerLength": 12
       }
     },
     { "Id": "long_combined", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 }

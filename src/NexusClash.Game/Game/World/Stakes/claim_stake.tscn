@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/World/ClaimStake/ClaimStake.cs" id="1"]
-[ext_resource type="PackedScene" path="res://Game/World/ClaimStake/claim_stake.glb" id="2"]
-[ext_resource type="PackedScene" path="res://Game/World/ClaimStake/claim_peg.glb" id="3"]
+[ext_resource type="Script" path="res://Game/World/Stakes/ClaimStake.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stake.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_peg.glb" id="3"]
 
 [sub_resource type="BoxShape3D" id="hit"]
 size = Vector3(1.7, 2.5, 1)

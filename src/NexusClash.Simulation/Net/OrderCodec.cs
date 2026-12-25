@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 
@@ -39,6 +40,10 @@ public static class OrderCodec
         writer.Write(order.Placement.GridX);
         writer.Write(order.Placement.GridZ);
         writer.Write((byte)order.Placement.Rotation);
+        if (order.Kind.HasPrice())
+        {
+            writer.Write(order.Price.Hundredths);
+        }
     }
 
     public static TaggedOrder Read(PacketReader reader)
@@ -57,6 +62,11 @@ public static class OrderCodec
             kind, side, units, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
         DefinitionId? definition = reader.ReadOptionalDefinitionId();
         BuildPlacement placement = new(reader.ReadInt32(), reader.ReadInt32(), reader.ReadEnum<BuildRotation>());
-        return new TaggedOrder(tag, order with { Definition = definition, Placement = placement });
+        return new TaggedOrder(tag, order with
+        {
+            Definition = definition,
+            Placement = placement,
+            Price = kind.HasPrice() ? new Credits(reader.ReadInt64()) : default,
+        });
     }
 }

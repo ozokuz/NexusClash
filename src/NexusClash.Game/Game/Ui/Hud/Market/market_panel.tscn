@@ -1,86 +1,127 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="1"]
-[ext_resource type="Script" path="res://Game/Ui/Hud/Market/MarketPanelView.cs" id="2"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/market_row.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="panel"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Market/MarketPanelView.cs" id="view"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/market_row.tscn" id="row"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/market_good_panel.tscn" id="good"]
 
-[node name="MarketPanel" instance=ExtResource("1")]
-visible = false
-custom_minimum_size = Vector2(440, 0)
+[node name="MarketPanel" type="HBoxContainer"]
+anchor_bottom = 1.0
 offset_left = 14.0
-offset_top = 112.0
+offset_top = 64.0
 offset_right = 14.0
-offset_bottom = 112.0
+offset_bottom = -206.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 
-[node name="Top" type="HBoxContainer" parent="Margin/Content" index="0"]
+[node name="List" parent="." instance=ExtResource("panel")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Margin" parent="List" index="0"]
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="Content" parent="List/Margin" index="0"]
+theme_override_constants/separation = 1
+
+[node name="HeadSpace" type="MarginContainer" parent="List/Margin/Content" index="0"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 3
 
-[node name="Credits" type="Label" parent="Margin/Content/Top"]
+[node name="Heads" type="HBoxContainer" parent="List/Margin/Content/HeadSpace"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Good" type="Label" parent="List/Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(99, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"SmallBoldLabel"
-
-[node name="Upkeep" type="Label" parent="Margin/Content/Top"]
-layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
+text = "Market (M)"
 
-[node name="Heads" type="HBoxContainer" parent="Margin/Content" index="1"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Good" type="Label" parent="Margin/Content/Heads"]
-custom_minimum_size = Vector2(84, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"SmallMutedLabel"
-text = "Market"
-size_flags_horizontal = 3
-
-[node name="Price" type="Label" parent="Margin/Content/Heads"]
-custom_minimum_size = Vector2(46, 0)
+[node name="Price" type="Label" parent="List/Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 text = "Price"
 horizontal_alignment = 2
 
-[node name="Shelf" type="Label" parent="Margin/Content/Heads"]
-custom_minimum_size = Vector2(36, 0)
+[node name="Trend" type="Label" parent="List/Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="Graph" type="Label" parent="List/Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "3 min"
+horizontal_alignment = 1
+
+[node name="Shelf" type="Label" parent="List/Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 text = "Shelf"
-horizontal_alignment = 2
-
-[node name="Stock" type="Label" parent="Margin/Content/Heads"]
-custom_minimum_size = Vector2(48, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"SmallMutedLabel"
-text = "Yours"
-horizontal_alignment = 2
-
-[node name="Trade" type="Label" parent="Margin/Content/Heads"]
-custom_minimum_size = Vector2(170, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"SmallMutedLabel"
-text = "Sell / Buy"
 horizontal_alignment = 1
 
-[node name="List" type="VBoxContainer" parent="Margin/Content" index="2"]
+[node name="Sides" type="HBoxContainer" parent="List/Margin/Content/HeadSpace/Heads"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 5
 
-[node name="MarketLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_credits", "_upkeep", "_list")]
-script = ExtResource("2")
-_panel = NodePath("..")
-_credits = NodePath("../Margin/Content/Top/Credits")
-_upkeep = NodePath("../Margin/Content/Top/Upkeep")
-_list = NodePath("../Margin/Content/List")
-_rowScene = ExtResource("3")
+[node name="Side" type="Label" parent="List/Margin/Content/HeadSpace/Heads/Sides"]
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+text = "You"
+horizontal_alignment = 2
+
+[node name="Line" type="Label" parent="List/Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(7, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="Scroll" type="ScrollContainer" parent="List/Margin/Content" index="1"]
+layout_mode = 2
+mouse_filter = 1
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="List/Margin/Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Good" parent="." instance=ExtResource("good")]
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="MarketLogic" type="Node" parent="." node_paths=PackedStringArray("_area", "_panel", "_list", "_scroll", "_sideHeads", "_ownHead", "_goodPanel")]
+script = ExtResource("view")
+_area = NodePath("..")
+_panel = NodePath("../List")
+_list = NodePath("../List/Margin/Content/Scroll/Rows")
+_scroll = NodePath("../List/Margin/Content/Scroll")
+_rowScene = ExtResource("row")
+_sideHeads = NodePath("../List/Margin/Content/HeadSpace/Heads/Sides")
+_ownHead = NodePath("../List/Margin/Content/HeadSpace/Heads/Sides/Side")
+_goodPanel = NodePath("../Good/MarketGoodLogic")
+
+[editable path="List"]
+[editable path="Good"]

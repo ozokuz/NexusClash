@@ -60,7 +60,7 @@ public sealed partial class ArenaHudController
         // The Market has the place below the Idle finder in a match that has one.
         if (_market.Panel.Visible)
         {
-            spot.X = Mathf.Max(spot.X, _market.Panel.GetRect().End.X + RuleStatesGap);
+            spot.X = Mathf.Max(spot.X, _market.Panel.GetGlobalRect().End.X + RuleStatesGap);
         }
 
         _ruleStatesRoot.Position = spot;

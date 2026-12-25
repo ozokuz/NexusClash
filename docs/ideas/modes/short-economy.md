@@ -132,7 +132,8 @@ One Market serves everybody, and it has one price per Good. It stands on the Map
 The left third of the screen is the Market, and it never closes. The Map is in the middle. Rivals are on the right, each with ten small boxes that show who holds their Shares.
 
 - **You see:** for every Good its price, three minutes of history, how full the **shelf** is, and how much you have. The strip of paper below reports what just happened.
-- **You decide:** with one click on a Good you get its panel: buy or sell 1 or 10, borrow, and two automatic lines. "Keep 10, sell the rest above 40." "Buy up to 20 when it is below 15."
+- **You decide:** with one click on a Good you get its panel: buy or sell 1 or 10, borrow, and two automatic lines. "Keep 10, sell the rest above 40." "Buy up to 20 when it is below 15." M gives the Market the keyboard, and then all of this works without the mouse.
+- **How a line works:** it trades a few pieces at a time, several times a second, at the same prices as trading by hand. It never buys what your other line would sell straight back, and it never takes you into Debt. Its trades are too small for the ticker.
 - **Goes wrong:** you set a line and forget it. A False Shortage above your line sells everything you own in four seconds, and you may even be happy about it until you need Glass.
 
 ### How prices move
@@ -155,7 +156,7 @@ Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste
 
 The strip of paper shows every large trade, every Share sold, every Scheme sold, and every contract signed.
 
-- **You see:** "unknown buys 12 Coal". Share trades and contracts always carry a name. Trades in Goods don't.
+- **You see:** "unknown buys 12 Coal". Share trades and contracts always carry a name. Trades in Goods don't, except that your own say "you".
 - **You decide:** whether to build a **Broker's Office** to see the names.
 - **Goes wrong:** you believe it. It never lies about what happened, but people buy 12 Coal just so that you read about it.
 

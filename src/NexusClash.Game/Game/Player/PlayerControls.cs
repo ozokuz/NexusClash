@@ -76,6 +76,9 @@ public static class ControlBindings
     /// <summary>I cycles through Idle Units; Shift+I selects all of them.</summary>
     public const Key FindIdleUnits = Key.I;
 
+    /// <summary>M gives the keyboard to the Market, and takes it back.</summary>
+    public const Key ToggleMarket = Key.M;
+
     public const string ActionSelectHero = "select_hero";
 
     /// <summary>H selects the Side's Hero; Shift+H adds it to the selection.</summary>
@@ -321,6 +324,13 @@ public static class ControlBindings
             new ControlsEntry("Queue Worker", KeyLabel(QueueWorker)),
             new ControlsEntry("Queue Combat unit", KeyLabel(QueueCombatUnit)),
             new ControlsEntry("Pause / resume production", KeyLabel(ToggleProductionPause))),
+        new ControlsSection("Market",
+            new ControlsEntry("Trade by keyboard / stop", KeyLabel(ToggleMarket)),
+            new ControlsEntry("Pick a Good", "Up", "Down"),
+            new ControlsEntry("Sell / buy 1", "Left", "Right"),
+            new ControlsEntry("Sell / buy 10", "Shift", "Left", "Right"),
+            new ControlsEntry("Type its automatic lines", "Enter"),
+            new ControlsEntry("Next field of a line", "Tab")),
         new ControlsSection("Other",
             new ControlsEntry("This screen", KeyLabel(ToggleControls)),
             new ControlsEntry("Pause menu", "Esc"))

@@ -4,7 +4,7 @@ using NexusClash.Match;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
-namespace NexusClash.World;
+namespace NexusClash.World.Stakes;
 
 /// <summary>Draws what every viewer sees of the land through any fog: each stake in the ground, and a price over each building for sale.</summary>
 public sealed partial class ClaimStakeViews : Node3D

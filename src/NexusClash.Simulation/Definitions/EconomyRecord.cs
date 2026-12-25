@@ -32,4 +32,22 @@ public sealed record EconomyRecord
 
     /// <summary>What Goods cost on their way to the Stockpile; needed by <see cref="Goods.LogisticsKind.FreightedStockpile"/> and by nothing else.</summary>
     public FreightRecord? Freight { get; init; }
+
+    /// <summary>How many times a second a Side's automatic lines may trade.</summary>
+    public int LineTradesPerSecond { get; init; }
+
+    /// <summary>The most pieces one line trades each time.</summary>
+    public int LineTradeAmount { get; init; }
+
+    /// <summary>How long from one remembered price of a Good to the next, in seconds.</summary>
+    public int PriceSampleSeconds { get; init; }
+
+    /// <summary>How many past prices of each Good are remembered.</summary>
+    public int PriceSamples { get; init; }
+
+    /// <summary>The least pieces traded at once that the ticker reports.</summary>
+    public int LargeTrade { get; init; }
+
+    /// <summary>How many entries the ticker holds; the oldest make way for new ones.</summary>
+    public int TickerLength { get; init; }
 }

@@ -34,6 +34,24 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>What Freight costs; needed by a mode whose logistics take it.</summary>
     [Export] public FreightDefinition? Freight { get; set; }
 
+    /// <summary>How many times a second a Side's automatic lines may trade.</summary>
+    [Export(PropertyHint.Range, "1,30,1")] public int LineTradesPerSecond { get; set; }
+
+    /// <summary>The most pieces one line trades each time.</summary>
+    [Export] public int LineTradeAmount { get; set; }
+
+    /// <summary>How long from one remembered price of a Good to the next, in seconds.</summary>
+    [Export] public int PriceSampleSeconds { get; set; }
+
+    /// <summary>How many past prices of each Good are remembered.</summary>
+    [Export] public int PriceSamples { get; set; }
+
+    /// <summary>The least pieces traded at once that the ticker reports.</summary>
+    [Export] public int LargeTrade { get; set; }
+
+    /// <summary>How many entries the ticker holds.</summary>
+    [Export] public int TickerLength { get; set; }
+
     public EconomyRecord ToRecord() => new()
     {
         OpeningCredits = OpeningCredits,
@@ -45,5 +63,11 @@ public sealed partial class EconomyDefinition : Resource
         ExchangeClearCells = ExchangeClearCells,
         Land = Land?.ToRecord(),
         Freight = Freight?.ToRecord(),
+        LineTradesPerSecond = LineTradesPerSecond,
+        LineTradeAmount = LineTradeAmount,
+        PriceSampleSeconds = PriceSampleSeconds,
+        PriceSamples = PriceSamples,
+        LargeTrade = LargeTrade,
+        TickerLength = TickerLength,
     };
 }

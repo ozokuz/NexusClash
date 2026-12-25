@@ -7,7 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
-using NexusClash.World;
+using NexusClash.World.Stakes;
 
 namespace NexusClash.Player;
 

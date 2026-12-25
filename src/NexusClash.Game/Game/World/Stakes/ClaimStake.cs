@@ -3,7 +3,7 @@ using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation.Views;
 
-namespace NexusClash.World;
+namespace NexusClash.World.Stakes;
 
 /// <summary>One stake in the ground: a post with its Side's flag in the middle of the place and a peg at each corner. An expired one leans over.</summary>
 public sealed partial class ClaimStake : Node3D

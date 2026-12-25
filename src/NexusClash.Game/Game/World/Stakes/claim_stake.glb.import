@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dwetb3t061da5"
-path="res://.godot/imported/claim_stake.glb-575c83b2d3b48b93940a2f070d19c467.scn"
+path="res://.godot/imported/claim_stake.glb-98d4b2a790681e13c602210323baa012.scn"
 
 [deps]
 
-source_file="res://Game/World/ClaimStake/claim_stake.glb"
-dest_files=["res://.godot/imported/claim_stake.glb-575c83b2d3b48b93940a2f070d19c467.scn"]
+source_file="res://Game/World/Stakes/claim_stake.glb"
+dest_files=["res://.godot/imported/claim_stake.glb-98d4b2a790681e13c602210323baa012.scn"]
 
 [params]
 

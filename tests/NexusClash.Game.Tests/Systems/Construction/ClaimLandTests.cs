@@ -14,6 +14,7 @@ using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.World;
+using NexusClash.World.Stakes;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Construction;

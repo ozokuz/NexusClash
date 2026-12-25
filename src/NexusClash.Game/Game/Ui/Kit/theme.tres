@@ -156,6 +156,12 @@
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/disabled.tres" id="sd_disabled"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/focus.tres" id="sd_focus"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/SettingsDropdown/popup_panel.tres" id="sd_popup_panel"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketRowButton/normal.tres" id="mr_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketRowButton/hover.tres" id="mr_hover"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketRowButton/selected.tres" id="mr_selected"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketLineEdit/normal.tres" id="me_normal"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/MarketLineEdit/focus.tres" id="me_focus"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ticker_panel.tres" id="tk_panel"]
 
 [resource]
 default_font = ExtResource("1")
@@ -523,6 +529,22 @@ SlotRemoveLabel/font_sizes/font_size = 22
 SlotRemoveLabel/fonts/font = ExtResource("3")
 SlotRemoveOverlay/base_type = &"Panel"
 SlotRemoveOverlay/styles/panel = ExtResource("118_40ol2")
+MarketLineEdit/base_type = &"UiLineEdit"
+MarketLineEdit/font_sizes/font_size = 13
+MarketLineEdit/styles/focus = ExtResource("me_focus")
+MarketLineEdit/styles/normal = ExtResource("me_normal")
+MarketRowButton/base_type = &"Button"
+MarketRowButton/styles/disabled = ExtResource("mr_normal")
+MarketRowButton/styles/focus = ExtResource("mr_normal")
+MarketRowButton/styles/hover = ExtResource("mr_hover")
+MarketRowButton/styles/normal = ExtResource("mr_normal")
+MarketRowButton/styles/pressed = ExtResource("mr_hover")
+MarketRowSelectedButton/base_type = &"Button"
+MarketRowSelectedButton/styles/disabled = ExtResource("mr_selected")
+MarketRowSelectedButton/styles/focus = ExtResource("mr_selected")
+MarketRowSelectedButton/styles/hover = ExtResource("mr_selected")
+MarketRowSelectedButton/styles/normal = ExtResource("mr_selected")
+MarketRowSelectedButton/styles/pressed = ExtResource("mr_selected")
 SmallBoldAmberLabel/base_type = &"SmallBoldLabel"
 SmallBoldAmberLabel/colors/font_color = Color(0.9490196, 0.7019608, 0.23921569, 1)
 SmallBoldBadLabel/base_type = &"SmallBoldLabel"
@@ -603,6 +625,10 @@ TopStripPlayer/base_type = &"Panel"
 TopStripPlayer/styles/panel = ExtResource("139_i0c27")
 TopStripPrimary/base_type = &"Panel"
 TopStripPrimary/styles/panel = ExtResource("140_ebco0")
+TickerLabel/base_type = &"SmallBoldLabel"
+TickerLabel/colors/font_color = Color(0.16470589, 0.14509805, 0.10588235, 1)
+TickerPanel/base_type = &"PanelContainer"
+TickerPanel/styles/panel = ExtResource("tk_panel")
 UiButton/base_type = &"Button"
 UiButton/styles/disabled = ExtResource("141_c74ua")
 UiButton/styles/focus = ExtResource("142_b8kpg")

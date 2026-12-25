@@ -240,6 +240,14 @@ _Avoid_: Stock, supply, inventory, **Stockpile** (that is a **Side**'s own)
 The **Goods** a **Side**'s **Units** use up once a minute in a **Match mode** with a **Market**. What its **Stockpile** lacks is bought at the current price, even when the Side can't pay.
 _Avoid_: Maintenance, wages, food
 
+**Line**:
+A standing **Order** to trade one **Good** on the **Market**: keep so many and sell the rest above a price, or buy up to so many below a price. A **Side** may have one of each per Good.
+_Avoid_: Auto-trade, limit order, rule
+
+**Ticker**:
+The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, naming nobody but the reader. A **Spectator** sees every name.
+_Avoid_: Log, feed, notifications
+
 ## Land
 
 **Claim**:

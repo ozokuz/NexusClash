@@ -231,9 +231,10 @@ def _keep(mesh, model: Model) -> None:
     dropped = []
     for part in _loose_parts(mesh):
         verts = {vert for face in part for vert in face.verts}
-        middle = [
-            (min(v.co[axis] for v in verts) + max(v.co[axis] for v in verts)) / 2 for axis in range(3)
-        ]
+        middle = []
+        for axis in range(3):
+            along = [vert.co[axis] for vert in verts]
+            middle.append((min(along) + max(along)) / 2)
         if not any(
             all(low[axis] <= middle[axis] <= high[axis] for axis in range(3))
             for low, high in model.keeps

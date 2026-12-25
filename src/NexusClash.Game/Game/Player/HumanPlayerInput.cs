@@ -16,6 +16,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
+using NexusClash.World.Stakes;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Player;
