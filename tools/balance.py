@@ -200,7 +200,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "or `a+b` (an FFA with those two).",
     )
     parser.add_argument("--seeds", help="Map seeds, comma-separated (default: the 10 usual ones).")
-    parser.add_argument("--full", action="store_true", help="Play every seed in `self`, `all` and `a+b`.")
+    parser.add_argument(
+        "--full", action="store_true", help="Play every seed in `self`, `all` and `a+b`."
+    )
     parser.add_argument("--fresh", action="store_true", help="Use 10 other Map seeds.")
     parser.add_argument("--set", action="append", default=[], help="Change a number everywhere.")
     parser.add_argument("--variant", action="append", default=[], help="Add a version to compare.")

@@ -36,12 +36,13 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(4, sum(job["factions"] == ["x", "clankers"] for job in jobs))
         self.assertEqual({"units.y.MaxHp=1"}, {s for job in jobs for s in job["set"]})
 
-    def test_the_mirror_match_and_the_one_of_all_three_take_fewer_seeds(self) -> None:
-        jobs = balance.plan_jobs("x", ["self", "all"], balance.SEEDS, {"a": []})
+    def test_the_mirror_match_and_those_of_three_take_fewer_seeds(self) -> None:
+        jobs = balance.plan_jobs("x", ["self", "all", "y+z"], balance.SEEDS, {"a": []})
 
         line_ups = [tuple(job["factions"]) for job in jobs]
         self.assertEqual(4, line_ups.count(("x", "x")))
         self.assertEqual(3, line_ups.count(("x", "clankers", "elarans")))
+        self.assertEqual(3, line_ups.count(("x", "y", "z")))
 
     def test_a_version_has_the_shared_changes_and_its_own(self) -> None:
         self.assertEqual({"now": ["a=1"]}, balance.parse_variants([], ["a=1"]))
