@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://Game/Match/BuyoutDefinition.cs" id="17"]
 [ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="18"]
 [ext_resource type="Script" path="res://Game/Match/HeroRulesDefinition.cs" id="19"]
+[ext_resource type="Script" path="res://Game/Match/PartnersDefinition.cs" id="20"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -164,6 +165,10 @@ FromSeconds = 180
 SupportCooldownSeconds = 120
 RaceWeight = 2
 
+[sub_resource type="Resource" id="partners"]
+script = ExtResource("20")
+SendFeePerMille = 100
+
 [sub_resource type="Resource" id="economy"]
 script = ExtResource("2")
 OpeningCredits = 500
@@ -185,6 +190,7 @@ Brokerage = SubResource("brokerage")
 Shares = SubResource("shares")
 Buyouts = SubResource("buyouts")
 Heroes = SubResource("heroes")
+Partners = SubResource("partners")
 LineTradesPerSecond = 5
 LineTradeAmount = 3
 PriceSampleSeconds = 5

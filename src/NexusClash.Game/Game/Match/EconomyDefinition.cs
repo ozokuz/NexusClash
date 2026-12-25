@@ -64,6 +64,9 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>What Heroes cost and count for; null for a mode in which they are what they are elsewhere.</summary>
     [Export] public HeroRulesDefinition? Heroes { get; set; }
 
+    /// <summary>What partners can do for each other; null for a mode in which they share nothing.</summary>
+    [Export] public PartnersDefinition? Partners { get; set; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     [Export(PropertyHint.Range, "1,30,1")] public int LineTradesPerSecond { get; set; }
 
@@ -103,6 +106,7 @@ public sealed partial class EconomyDefinition : Resource
         Shares = Shares?.ToRecord(),
         Buyouts = Buyouts?.ToRecord(),
         Heroes = Heroes?.ToRecord(),
+        Partners = Partners?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,
         PriceSampleSeconds = PriceSampleSeconds,
