@@ -25,8 +25,12 @@ public sealed partial class Match
     public bool HasBrokersOffice(SideId side) =>
         _desks.Length > 0 && _buildings.Exists(building => OwnerOf(building.Side) == OwnerOf(side) && building.IsAlive && building.IsOperational && Definitions.GetBuilding(building.Definition).IsBrokersOffice);
 
-    /// <summary>True while <paramref name="side"/> reads the lines of <paramref name="rival"/>.</summary>
-    public bool ReadsLinesOf(SideId side, SideId rival) => DeskOf(side)?.Watched == rival && HasBrokersOffice(side);
+    /// <summary>True while a Side that the Seat of <paramref name="seat"/> gives Orders for has a finished Broker's Office. The Side it started with may be a rival's by now.</summary>
+    internal bool KnowsNames(SideId seat) => Array.Exists(_desks, desk => Control.MayOrder(seat, desk.Side) && HasBrokersOffice(desk.Side));
+
+    /// <summary>True while a Side that the Seat of <paramref name="seat"/> gives Orders for reads the lines of <paramref name="rival"/>.</summary>
+    internal bool ReadsLinesOf(SideId seat, SideId rival) =>
+        Array.Exists(_desks, desk => desk.Watched == rival && Control.MayOrder(seat, desk.Side) && HasBrokersOffice(desk.Side));
 
     private void OpenBrokerage() => _desks = Mode.Economy?.Brokerage == null ? [] : [.. _sides.Select(side => new BrokerDesk(side))];
 
