@@ -212,6 +212,7 @@ public sealed partial class MatchDefinitions
             RequireAbilities(unit);
             ValidateHero(unit);
             ValidateHalfPlaces(unit);
+            ValidateBlast(unit.Weapon?.Blast, $"Unit \"{unit.Id}\"");
         }
 
         foreach (BuildingRecord building in Buildings)
@@ -238,6 +239,7 @@ public sealed partial class MatchDefinitions
             ValidateHousing(building);
             ValidateHeroHome(building);
             ValidateCrankAndDelivery(building);
+            ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
 
         foreach (FactoryRecipeRecord recipe in Recipes)

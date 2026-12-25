@@ -65,7 +65,7 @@ public sealed partial class Match
             {
                 weapon.ShotsLeft--;
                 weapon.ShotCooldown = interval;
-                ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage);
+                ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage, record.WeaponBlast);
                 if (weapon.ShotsLeft <= 0)
                 {
                     Remove(turret);
@@ -94,7 +94,7 @@ public sealed partial class Match
 
         weapon.ShotCooldown = interval;
         weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
-        ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage);
+        ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage, record.WeaponBlast);
     }
 
     /// <summary>The nearest live, visible enemy Unit (only those that pick targets by themselves with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>.</summary>
@@ -138,7 +138,7 @@ public sealed partial class Match
     /// shield, deals the damage on a hit and records a <see cref="ShotFired"/> event.
     /// </summary>
     private void ResolveShot(
-        EntityId shooter, SideId side, Vector3 shooterPosition, Vector3 muzzle, EntityId target, Vector3 aim, int damage)
+        EntityId shooter, SideId side, Vector3 shooterPosition, Vector3 muzzle, EntityId target, Vector3 aim, int damage, BlastRecord? blast)
     {
         if (!TryGetTarget(target, out TargetShape shape))
         {
@@ -161,8 +161,15 @@ public sealed partial class Match
 
         float missChance = IsUphillCliffShot(terrain, shooterPosition, shape.Center) ? SimMath.Clamp(rules.UphillMissChance, 0f, 1f) : 0f;
         ShotResult result = Roll(missChance) ? ShotResult.Missed
+            : blast != null && Roll(blast.ScatterChance) ? ShotResult.Scattered
             : Roll(ShieldBlockChanceOf(target)) ? ShotResult.Blocked
             : ShotResult.Hit;
+        if (blast != null && result != ShotResult.Missed)
+        {
+            Burst(shooter, side, shooterPosition, muzzle, target, shape, aim, damage, blast, result);
+            return;
+        }
+
         _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, aim, result));
         if (result == ShotResult.Hit)
         {

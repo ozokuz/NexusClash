@@ -26,7 +26,17 @@ public sealed record WeaponRecord
 
     /// <summary>True when it shoots without a Magazine, as a ranged Hero does.</summary>
     public bool FiresFreely { get; init; }
+
+    /// <summary>How its shots burst where they land; null when a shot hurts only what it hits. Unused in melee.</summary>
+    public BlastRecord? Blast { get; init; }
 }
+
+/// <summary>
+/// A shot that bursts: it hurts every enemy whose edge is within <paramref name="Radius"/> metres of where it
+/// lands. With a chance of <paramref name="ScatterChance"/> it lands off its mark, up to
+/// <paramref name="ScatterDistance"/> metres away in any direction.
+/// </summary>
+public sealed record BlastRecord(float Radius, float ScatterChance = 0f, float ScatterDistance = 0f);
 
 /// <summary>
 /// How a weapon that picks targets charges: it goes for enemies within <paramref name="EngageRange"/>

@@ -284,7 +284,7 @@ public static partial class Observer
                     }
                     else if (Saw(shot.Target) && sideOf(shot.Target) is SideId targetSide)
                     {
-                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Result));
+                        visible.Add(new UnseenShot(shot.Tick, targetSide, shot.TargetPoint, shot.Target, shot.Result, shot.BlastRadius));
                     }
 
                     break;
@@ -353,7 +353,7 @@ public static partial class Observer
         Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
         float length = SimMath.Length(flat);
         Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
-        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit };
+        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit, BlastRadius = 0f };
     }
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>

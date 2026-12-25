@@ -480,6 +480,7 @@ public sealed partial class Match
             combat.Ammo--;
         }
 
-        ResolveShot(unit.Id, unit.Side, unit.Position, unit.Position + _unitMuzzle, target, shape.Center + _unitAim, combat.DamagePerShot);
+        ResolveShot(unit.Id, unit.Side, unit.Position, unit.Position + _unitMuzzle, target, shape.Center + _unitAim, combat.DamagePerShot,
+            Definitions.GetUnit(unit.Definition).Weapon?.Blast);
     }
 }

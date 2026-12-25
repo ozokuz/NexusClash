@@ -65,6 +65,9 @@ public sealed record BuildingRecord
     /// <summary>The Good each shot takes one of from the Side's Goods; needed by a building with a weapon and no <see cref="Magazine"/>.</summary>
     public DefinitionId? WeaponGood { get; init; }
 
+    /// <summary>How its shots burst where they land; null when a shot hurts only what it hits.</summary>
+    public BlastRecord? WeaponBlast { get; init; }
+
     /// <summary>The shots it stands with, all it ever fires: it leaves once they are gone; 0 when it fires the Side's Goods.</summary>
     public int Magazine { get; init; }
 

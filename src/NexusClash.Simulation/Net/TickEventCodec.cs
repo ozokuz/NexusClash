@@ -63,10 +63,12 @@ public static class TickEventCodec
                 writer.Write(shot.Target);
                 writer.Write(shot.TargetPoint);
                 writer.Write((byte)shot.Result);
+                writer.Write(shot.BlastRadius);
                 break;
             case UnseenShot unseen:
                 writer.Write(unseen.Target);
                 writer.Write((byte)unseen.Result);
+                writer.Write(unseen.BlastRadius);
                 break;
             case EntityDamaged damaged:
                 writer.Write(damaged.Target);
@@ -120,8 +122,8 @@ public static class TickEventCodec
         System.Numerics.Vector3 position = reader.ReadVector3();
         return kind switch
         {
-            Kind.ShotFired => new ShotFired(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadEnum<ShotResult>()),
-            Kind.UnseenShot => new UnseenShot(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<ShotResult>()),
+            Kind.ShotFired => new ShotFired(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadEnum<ShotResult>(), reader.ReadSingle()),
+            Kind.UnseenShot => new UnseenShot(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<ShotResult>(), reader.ReadSingle()),
             Kind.EntityDamaged => new EntityDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId(), reader.ReadInt32(), reader.ReadInt32()),
             Kind.EntityDestroyed => new EntityDestroyed(tick, side, position, reader.ReadEntityId()),
             Kind.CombatStopped => new CombatStopped(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<CombatStop>()),
