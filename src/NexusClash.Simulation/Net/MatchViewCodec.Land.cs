@@ -32,6 +32,7 @@ public static partial class MatchViewCodec
             writer.Write(offer.Definition);
             writer.Write(offer.Position);
             writer.Write(offer.Price);
+            writer.Write(offer.IsBigger);
         }
     }
 
@@ -57,7 +58,7 @@ public static partial class MatchViewCodec
         var offers = new OfferView[reader.ReadCount()];
         for (int i = 0; i < offers.Length; i++)
         {
-            offers[i] = new OfferView(reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadInt32());
+            offers[i] = new OfferView(reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadInt32(), reader.ReadBool());
         }
 
         return new LandView([.. stakes], [.. offers]);

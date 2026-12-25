@@ -158,7 +158,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Settles the economy for this tick, after its Orders and its production. In order: every Side sells what its Stockpile
-    /// has no room for; the automatic lines trade; at a settlement every Side pays its Upkeep, then every
+    /// has no room for; the automatic lines trade; trades over the fence that can't go on end; at a settlement every Side pays its Upkeep, then every
     /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
@@ -174,6 +174,7 @@ public sealed partial class Match
         }
 
         TickMarketLines(market);
+        TickFences();
 
         // This tick is the last of its settlement when the next one starts a new count.
         if ((_tick + 1) % TicksPerSettlement == 0)
@@ -225,7 +226,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the ticker and the past prices. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the ticker and the past prices, and what buildings keep. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -239,5 +240,6 @@ public sealed partial class Match
         WalkShares(walker);
         _ticker?.Walk(walker);
         _priceHistory?.Walk(walker);
+        WalkWorks(walker);
     }
 }

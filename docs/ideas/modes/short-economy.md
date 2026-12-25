@@ -216,7 +216,7 @@ Goods go straight into your Stockpile, but not for free. A building far from you
 
 A building that touches the one that feeds it wastes less. Every fifth batch needs no input from that neighbour.
 
-- **Rule:** the two must share an edge on the Build grid and one must make what the other uses. Each building can have two good neighbours.
+- **Rule:** the two must share an edge on the Build grid and one must make what the other uses. Each building can have two good neighbours, both of its own Side and each for a different Good. A neighbour that is closed or switching feeds nobody. One building can feed any number of others.
 - **You decide:** a tight block with everything touching, or loose buildings on better Deposits. A tight block is also a tight target for a neighbour with a bad smell.
 - **Rival's answer:** claim the middle cell. One quarry in the wrong place breaks a whole plan.
 
@@ -224,23 +224,24 @@ A building that touches the one that feeds it wastes less. Every fifth batch nee
 
 Smelters, Glassworks and everything else with a chimney are bad neighbours. Farms, Weavers, Cookhouses and Apothecaries next to one work a quarter slower, **whoever owns them**.
 
-- **Rule:** one cell of free space is enough to stop it.
+- **Rule:** one cell of free space is enough to stop it. A second chimney makes it no worse. It is the building that minds smoke, not the recipe.
 - **You decide:** where your dirty buildings stand. Next to your own farm is stupid. Next to somebody else's is policy.
-- **Rival's answer:** switch the farm to something that doesn't mind smoke, or buy the Smelter's owner.
+- **Rival's answer:** leave one cell of air when you build the farm, or buy the Smelter's owner.
 
 ### Over the fence
 
 If your building touches a rival's building that makes something you need, you can both agree to trade **over the fence**.
 
-- **Rule:** the Good goes straight across at today's Market price. There is no 5% fee, and the shelf and the price don't move. Either side can end it with one click.
+- **Rule:** the Good goes straight across at today's Market price. There is no 5% fee, and the shelf and the price don't move. Either side can end it with one click. It also ends when one of the buildings closes, switches, is sold or is taken down, and when the buyer has no Credits left: a trade over the fence never makes Debt. What the maker doesn't have, the buyer takes from its own Goods.
+- **You see:** what the building on the other side of the fence makes or uses, but only while the two touch.
 - **You decide:** to help a rival because it helps you more. Two enemies who share a fence are very careful with each other.
-- **Rival's answer:** a third Side can't see the trade on the ticker. It can only see two buildings touching and draw its own conclusions.
+- **Rival's answer:** a third Side can't see the trade on the ticker. It can only see two buildings touching, and Worth, which everyone sees, move a little. The rest is its own conclusions.
 
 ### Upgrading and switching
 
-Every building can be made *Bigger* once, and most can switch to another recipe. Details are in [Production chains](production-chains.md).
+Every factory and Station can be made *Bigger* once, and most factories can switch to another recipe. Details are in [Production chains](production-chains.md).
 
-- **Rule:** *Bigger* doubles input and output on the same Claim. It costs Credits and Goods, and closes the building for a while. Switching takes 40 seconds.
+- **Rule:** *Bigger* doubles input and output on the same Claim. It costs Credits and Goods, and closes the building for a minute; the batch it was working on is lost. The Crew stays the same. Its free batch from a good neighbour is a doubled batch too, but comes no more often, and a Bigger neighbour or chimney does no more to the others. Sold, it stays Bigger. Taken down, it gives back half the Goods it cost, but no Credits. Switching takes 40 seconds.
 - **You decide:** double what you do well, or stay small and quick. A bigger building also brings the price down twice as fast.
 - **Rival's answer:** everybody sees the scaffolding. They have a minute to sell before your Goods arrive.
 
@@ -308,7 +309,7 @@ Every Side is split into ten. You start with four of your own. Six are **open**:
 - **The wait:** after you buy a Share of a Side, you must wait 15 seconds before the next one of the same Side, your own included.
 - **Selling:** you can sell any Share you hold back to the open pile for the plain price, your own included. It is the price the next buyer would pay, one step below what an open Share costs while you still hold yours, so buying and selling in a circle earns nothing.
 - **Dividend:** each Share pays its holder 5% of that Side's sales every minute, if the holder is a rival. The Side pays, into Debt and past its limit if it must.
-- **What counts as sales:** what the Exchange paid the Side for Goods since the last settlement, after its fee: by hand, by lines, what didn't fit, and what is sold at the Debt limit. Buildings, Shares and dividends don't count. Your own Shares and those a partner holds pay nothing.
+- **What counts as sales:** what the Exchange paid the Side for Goods since the last settlement, after its fee: by hand, by lines, what didn't fit, and what is sold at the Debt limit. Buildings, Shares and dividends don't count, and trades over the fence don't either, as the dividend would give the trade away. Your own Shares and those a partner holds pay nothing.
 
 ### Debt
 

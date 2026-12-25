@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 72;
+    public const int Current = 73;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -70,5 +70,6 @@ public static class SimulationVersion
         "70: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
         "71: Sides may have a Worth that everyone sees and may go into Debt, which costs interest and has a limit (#151)",
         "72: Sides may be split into Shares, which anyone buys and sells and which pay rivals a dividend (#152)",
+        "73: in a Match mode that says so neighbours save input or smoke, Sides trade over the fence, and a building can be made Bigger once (#150)",
     ];
 }

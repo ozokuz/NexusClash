@@ -7,7 +7,9 @@
 [ext_resource type="Script" path="res://Game/Match/FreightDefinition.cs" id="5"]
 [ext_resource type="Script" path="res://Game/Match/WorthDefinition.cs" id="6"]
 [ext_resource type="Script" path="res://Game/Match/DebtDefinition.cs" id="7"]
-[ext_resource type="Script" path="res://Game/Match/ShareDefinition.cs" id="8"]
+[ext_resource type="Script" path="res://Game/Match/NeighbourhoodDefinition.cs" id="8"]
+[ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="9"]
+[ext_resource type="Script" path="res://Game/Match/ShareDefinition.cs" id="10"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -50,8 +52,22 @@ InterestPerMille = 50
 LimitPerMille = 500
 SaleOneIn = 3
 
-[sub_resource type="Resource" id="shares"]
+[sub_resource type="Resource" id="neighbourhood"]
 script = ExtResource("8")
+MostGoodNeighbours = 2
+FreeBatchEvery = 5
+SmokeSlowsPerMille = 250
+TradesOverTheFence = true
+
+[sub_resource type="Resource" id="bigger"]
+script = ExtResource("9")
+Times = 2
+Credits = 150
+CostPerMille = 1000
+Seconds = 60
+
+[sub_resource type="Resource" id="shares"]
+script = ExtResource("10")
 OpeningOwn = 4
 WorthPerMille = 100
 StepPerMille = 100
@@ -74,6 +90,8 @@ Land = SubResource("land")
 Freight = SubResource("freight")
 Worth = SubResource("worth")
 Debt = SubResource("debt")
+Neighbourhood = SubResource("neighbourhood")
+Bigger = SubResource("bigger")
 Shares = SubResource("shares")
 LineTradesPerSecond = 5
 LineTradeAmount = 3

@@ -187,6 +187,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": { "Members": [{ "Unit": "kobold_worker", "Speed": 0.5 }] }
     },
@@ -200,6 +201,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": { "Members": [{ "Unit": "kobold_worker", "Speed": 0.5 }] },
       "RearmGood": "embers"

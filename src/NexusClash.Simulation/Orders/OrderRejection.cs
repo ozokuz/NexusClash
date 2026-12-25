@@ -259,6 +259,17 @@ public enum OrderRejection : byte
     /// <summary>The building is offered at another price than the Side agreed to.</summary>
     PriceChanged = 195,
 
+    // Neighbours and Bigger buildings.
+
+    /// <summary>No such trade can go over the fence: the two don't touch, or one doesn't make what the other uses.</summary>
+    NothingOverTheFence = 200,
+
+    /// <summary>The building is no factory or Station, or nothing is made Bigger in this Match mode.</summary>
+    CannotBeBigger = 201,
+
+    /// <summary>The building was made Bigger before; that goes only once.</summary>
+    AlreadyBigger = 202,
+
     // Shares.
 
     /// <summary>Whoever the Share should come from has none of that Side, or no open one is left.</summary>

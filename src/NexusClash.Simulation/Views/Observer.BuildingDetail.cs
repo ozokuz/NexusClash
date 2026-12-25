@@ -80,6 +80,7 @@ public static partial class Observer
             HeroHomeOf(match, building, ownGoods),
             building.Conditions.IsTemporary ? building.Conditions.SecondsLeft : null,
             match.NeighbourBonusOf(building),
-            match.RetrainDiscountOf(building));
+            match.RetrainDiscountOf(building),
+            NeighbourhoodOf(match, building));
     }
 }

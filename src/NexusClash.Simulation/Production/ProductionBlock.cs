@@ -23,4 +23,7 @@ public enum ProductionBlock
 
     /// <summary>The factory is being set up for another recipe, which lost the cycle it was on.</summary>
     Switching = 6,
+
+    /// <summary>The building is closed while it is made Bigger, which lost the cycle it was on.</summary>
+    Closed = 7,
 }
