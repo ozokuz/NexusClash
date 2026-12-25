@@ -57,7 +57,9 @@ internal sealed partial class BotHeroDirector
                 case TemporaryJob job when AreThreatened(w, unit, job):
                 case StandAsWall when ShouldStandAsWall(w, unit) && unit.SecondsSinceLastDamage <= w.Tuning.HeroUnderFireSeconds:
                 case MagnetPull pull when IsWorthPulling(w, unit, pull):
-                case AffectUnits affect when AreDying(w, unit, affect):
+                case AffectUnits affect when AreDying(w, unit, affect) || IsWorthDrivingOff(w, unit, affect):
+                case DrumBeat beat when !hero.IsDrumming && CountStriking(w, unit, beat) >= w.Tuning.HeroUnitsToSpeedUp:
+                case CallCombatUnits when ShouldCallFighters(w, unit, combat):
                 case ChangeOath:
                     Cast(w, unit, slot, choice: choice);
                     break;

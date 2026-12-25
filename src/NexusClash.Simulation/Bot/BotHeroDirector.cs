@@ -16,8 +16,9 @@ namespace NexusClash.Simulation.Bot;
 /// point. Badly hurt it goes into its Hero building, or to the HQ without one; dead it is revived
 /// for Goods once the Side has plenty. When it uses which ability is in BotHeroDirector.Abilities.cs,
 /// how it leaves its body and gets it back
-/// in BotHeroDirector.Body.cs, what it bombs and strips in BotHeroDirector.Bombs.cs, and whom it
-/// challenges or keeps alive in BotHeroDirector.Duels.cs.
+/// in BotHeroDirector.Body.cs, what it bombs and strips in BotHeroDirector.Bombs.cs, whom it
+/// challenges or keeps alive in BotHeroDirector.Duels.cs, and when it drums, drives enemies off
+/// and calls the fighters in BotHeroDirector.Drums.cs.
 /// </summary>
 internal sealed partial class BotHeroDirector(BotOathDirector oaths)
 {
@@ -77,11 +78,13 @@ internal sealed partial class BotHeroDirector(BotOathDirector oaths)
             return;
         }
 
+        TryStopDrum(w, unit, hero, record);
         _isRebuilding = !_isRetreating && !combat.IsLastPush && CanRebuildAtHome(w, hero, record);
         if (_isRetreating)
         {
             TryOpenWay(w, unit, hero, record, combat);
             TryLeaveBody(w, unit, hero, record);
+            TryDriveOff(w, unit, hero, record);
             Retreat(w, unit);
             return;
         }
@@ -94,7 +97,11 @@ internal sealed partial class BotHeroDirector(BotOathDirector oaths)
                 return;
             }
 
-            if (!SeekSite(w, unit, hero, record, combat))
+            if (hero.IsDrumming)
+            {
+                WalkWithDrum(w, unit, combat);
+            }
+            else if (!SeekSite(w, unit, hero, record, combat))
             {
                 Lead(w, unit, weapon, record, combat);
             }
