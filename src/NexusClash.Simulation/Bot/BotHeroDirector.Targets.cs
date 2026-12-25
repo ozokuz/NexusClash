@@ -21,8 +21,10 @@ internal sealed partial class BotHeroDirector
     private EntityId TargetFor(BotWorld w, UnitState unit, AbilityRecord ability) => ability.Targeting switch
     {
         AbilityTargeting.FriendlyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, w.Units),
+        AbilityTargeting.EnemyUnit when IsEngaged(w, unit) && ability.Effect is StickyBomb bomb => UnitToBomb(w, unit, ability, bomb),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, _enemies),
-        AbilityTargeting.EnemyBuilding => NearestEnemyBuilding(w, unit, ability),
+        AbilityTargeting.EnemyBuilding when ability.Effect is StripSite && IsEngaged(w, unit) => EntityId.None,
+        AbilityTargeting.EnemyBuilding => NearestEnemyBuilding(w, unit, ability, ability.CastRange > 0f ? ability.CastRange : float.PositiveInfinity)?.Id ?? EntityId.None,
         _ => EntityId.None,
     };
 
@@ -43,11 +45,11 @@ internal sealed partial class BotHeroDirector
         return best?.Id ?? EntityId.None;
     }
 
-    private EntityId NearestEnemyBuilding(BotWorld w, UnitState unit, AbilityRecord ability)
+    private BuildingState? NearestEnemyBuilding(BotWorld w, UnitState unit, AbilityRecord ability, float reach)
     {
         w.GetVisibleEnemyBuildings(_seenBuildings);
         BuildingState? nearest = null;
-        float best = ability.CastRange > 0f ? ability.CastRange : float.PositiveInfinity;
+        float best = reach;
         foreach (BuildingState building in _seenBuildings)
         {
             float distance = Match.DistanceToEdge(building, unit.Position);
@@ -58,7 +60,7 @@ internal sealed partial class BotHeroDirector
             }
         }
 
-        return nearest?.Id ?? EntityId.None;
+        return nearest;
     }
 
     /// <summary>

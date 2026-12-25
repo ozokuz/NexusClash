@@ -15,7 +15,8 @@ namespace NexusClash.Simulation.Bot;
 /// Plays the Bot's Hero: it defends the HQ, goes with the attack group and otherwise waits at the rally
 /// point. Badly hurt it goes into its Hero building, or to the HQ without one; dead it is revived
 /// for Goods once the Side has plenty. When it uses which ability is in BotHeroDirector.Abilities.cs,
-/// and how it leaves its body and gets it back in BotHeroDirector.Body.cs.
+/// how it leaves its body and gets it back
+/// in BotHeroDirector.Body.cs, and what it bombs and strips in BotHeroDirector.Bombs.cs.
 /// </summary>
 internal sealed partial class BotHeroDirector
 {
@@ -87,7 +88,12 @@ internal sealed partial class BotHeroDirector
         UseAbilities(w, unit, hero, record, combat);
         if (!hero.IsWall && !_travellers.Contains(unit.Id))
         {
-            if (hero.LostBody == null || combat.IsLastPush || !SeekBody(w, unit, hero, record))
+            if (hero.LostBody != null && !combat.IsLastPush && SeekBody(w, unit, hero, record))
+            {
+                return;
+            }
+
+            if (!SeekSite(w, unit, hero, record, combat))
             {
                 Lead(w, unit, weapon, record, combat);
             }

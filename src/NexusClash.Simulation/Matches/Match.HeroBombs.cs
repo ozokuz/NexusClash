@@ -93,9 +93,28 @@ public sealed partial class Match
     }
 
     /// <summary>True when a barrel can't roll from <paramref name="from"/> to <paramref name="to"/>: a Cliff, the edge of the Map, an Obstacle, a building, a Deposit or a wall is there.</summary>
-    internal bool IsBarrelBlocked(Vector3 from, Vector3 to, float radius) =>
+    private bool IsBarrelBlocked(Vector3 from, Vector3 to, float radius) =>
         LeadsOverCliff(from, to) || !IsBodyClear(to, radius) || OverlapsStaticObstacle(to, radius, radius)
         || (Map?.Terrain is MapTerrain terrain && !(terrain.TryWorldToCell(to, out int x, out int z) && terrain.IsInside(x, z)));
+
+    /// <summary>Where a barrel rolling from <paramref name="from"/> to <paramref name="to"/> comes to a stop when no Unit is in its way.</summary>
+    internal Vector3 EndOfBarrelWay(Vector3 from, Vector3 to, float radius)
+    {
+        int steps = SimMath.Max(1, (int)SimMath.Ceiling(UnitMover.FlatDistance(from, to) / radius));
+        Vector3 at = from;
+        for (int i = 1; i <= steps; i++)
+        {
+            Vector3 next = Vector3.Lerp(from, to, i / (float)steps);
+            if (IsBarrelBlocked(at, next, radius))
+            {
+                break;
+            }
+
+            at = next;
+        }
+
+        return at;
+    }
 
     private bool TouchesEnemy(SideId side, Vector3 at, float radius)
     {
