@@ -162,7 +162,7 @@ public sealed class FizzBombTests
     {
         GeneratedMap map = cliff ? TestElevationMaps.TwoLevelMap(withRamp: false) : MapWithARock();
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { Map = map, FogOfWar = false, Factions = [ShippedSnaggletooths.Id, ShippedSnaggletooths.Id] };
-        Match match = new(settings, ShippedDefinitions.For(ShippedSnaggletooths.Id), new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, ShippedDefinitions.For(ShippedSnaggletooths.Id), TestMaps.Pathfinder(map.Terrain));
         EntityId hero = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Fizz, new Vector3(-8f, 0f, 10f));
 
         TestHeroes.MustCast(match, hero, AbilitySlot.SecondCombat, new Vector3(0f, 0f, 10f));
