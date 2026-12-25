@@ -117,6 +117,9 @@ public sealed partial class Match
 
                 AffectOne(unit, affect, hero.Side, hero.Position);
                 return OrderRejection.None;
+            case (ChallengeUnit challenge, { Unit: UnitState unit }):
+                Challenge(hero, unit, challenge.Seconds);
+                return OrderRejection.None;
             case (StickyBomb bomb, { Unit: UnitState unit }):
                 AddArea(hero, ability.Id, unit.Position, unit.Position, bomb.Seconds, unit.Id);
                 return OrderRejection.None;

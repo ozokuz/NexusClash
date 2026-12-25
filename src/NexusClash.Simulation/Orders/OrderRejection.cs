@@ -169,4 +169,13 @@ public enum OrderRejection : byte
 
     /// <summary>The Side has no finished building to make that choice at.</summary>
     NeedsRuleBuilding = 154,
+
+    /// <summary>The Side has sworn no Oath that could be changed.</summary>
+    NoOathToChange = 155,
+
+    /// <summary>The Side's Oath was changed before, and that goes only once.</summary>
+    OathAlreadyChanged = 156,
+
+    /// <summary>A challenge lets the Unit attack nobody but its opponent.</summary>
+    Challenged = 157,
 }

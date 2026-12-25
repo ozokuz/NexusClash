@@ -72,6 +72,32 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
+    /// <summary>Changes the Oath <paramref name="side"/> has sworn for the <paramref name="choice"/>th of the others offered with it; that needs no building, as a sworn Oath doesn't.</summary>
+    private OrderRejection ChangeSwornOath(SideId side, int choice)
+    {
+        if (OathsOf(side) is not { Sworn: not null } state)
+        {
+            return OrderRejection.NoOathToChange;
+        }
+
+        if (state.HasChanged)
+        {
+            return OrderRejection.OathAlreadyChanged;
+        }
+
+        if (choice < 1 || choice > state.Others.Count || FactionOf(side).Oaths?.OathOf(state.Others[choice - 1]) is not OathRecord oath)
+        {
+            return OrderRejection.NotOffered;
+        }
+
+        state.Change(oath);
+        return OrderRejection.None;
+    }
+
+    /// <summary>The share of its time a broken Oath weakens <paramref name="side"/> for: less while its Hero lives, inside a building too, and has a way about it.</summary>
+    internal float WeakTimeFactorOf(SideId side) =>
+        LivingUnitOf(HeroOf(side)) is { IsAlive: true } hero && HeroRecordOf(hero).EffectOf<ShorterOathPenalty>() is ShorterOathPenalty shorter ? shorter.TimeFactor : 1f;
+
     private static bool Offers(SideOaths state, DefinitionId oath)
     {
         foreach (DefinitionId offer in state.Offers)
@@ -127,7 +153,7 @@ public sealed partial class Match
                 continue;
             }
 
-            state.PassTime();
+            state.PassTime(WeakTimeFactorOf(side));
             if (rule.OathOf(state.Sworn) is OathRecord oath)
             {
                 Settle(side, state, rule, oath);

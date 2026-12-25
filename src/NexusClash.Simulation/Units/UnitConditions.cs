@@ -21,6 +21,26 @@ public sealed class UnitConditions
     /// <summary>True while it blocks every shot.</summary>
     public bool IsBlocking => Has(UnitConditionKind.BlocksShots);
 
+    /// <summary>True while damage leaves it 1 HP.</summary>
+    public bool IsUndying => Has(UnitConditionKind.Undying);
+
+    /// <summary>The only Unit it may attack for now; none without a challenge. That one may be gone: ask the match who still is.</summary>
+    internal EntityId Opponent
+    {
+        get
+        {
+            foreach (Entry entry in _entries)
+            {
+                if (entry.Kind == UnitConditionKind.Challenged && entry.IsActive)
+                {
+                    return new EntityId(entry.By);
+                }
+            }
+
+            return EntityId.None;
+        }
+    }
+
     /// <summary>The damage it can still take before it loses HP.</summary>
     public int Armour
     {
@@ -83,6 +103,15 @@ public sealed class UnitConditions
         Give(new UnitCondition(UnitConditionKind.MoveSpeed, burst.Seconds, burst.TiredFactor), by, after: burst.Seconds);
         Give(new UnitCondition(UnitConditionKind.AttackSpeed, burst.Seconds, burst.TiredFactor), by, after: burst.Seconds);
     }
+
+    /// <summary>Lets it attack only <paramref name="opponent"/> for <paramref name="seconds"/>; an earlier challenge is over.</summary>
+    internal void Challenge(EntityId opponent, float seconds)
+    {
+        EndChallenge();
+        _entries.Add(new Entry { Kind = UnitConditionKind.Challenged, By = opponent.Value, Strength = 1f, SecondsLeft = seconds });
+    }
+
+    internal void EndChallenge() => _entries.RemoveAll(static entry => entry.Kind == UnitConditionKind.Challenged);
 
     /// <summary>Takes all its armour away.</summary>
     internal void DropArmour() => _entries.RemoveAll(static entry => entry.Kind == UnitConditionKind.Armour);
@@ -209,7 +238,7 @@ public sealed class UnitConditions
     {
         public UnitConditionKind Kind;
 
-        /// <summary>The Side whose mark it is; 0 for any other kind, whoever gave it.</summary>
+        /// <summary>The Side whose mark it is, or the Unit a challenge is with; 0 for any other kind, whoever gave it.</summary>
         public int By;
         public float Strength;
         public float After;
@@ -226,7 +255,7 @@ public sealed class UnitConditions
                 return false;
             }
 
-            bool isFactor = Kind is not (UnitConditionKind.Armour or UnitConditionKind.Stunned or UnitConditionKind.Silenced or UnitConditionKind.BlocksShots);
+            bool isFactor = Kind is not (UnitConditionKind.Armour or UnitConditionKind.Stunned or UnitConditionKind.Silenced or UnitConditionKind.BlocksShots or UnitConditionKind.Undying);
             return isFactor && other.Strength < 1f ? Strength <= other.Strength : Strength >= other.Strength;
         }
     }

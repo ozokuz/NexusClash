@@ -153,3 +153,21 @@ public sealed record RicherWrecks(DefinitionId Good, float Radius, float Factor)
 /// It ends when the Hero moves, attacks or is stunned.
 /// </summary>
 public sealed record StripSite(DefinitionId Good, float ShareLostPerSecond, float RefundShare) : AbilityEffect;
+
+/// <summary>Passive: the Hero's Side gets <paramref name="Good"/> for every enemy Unit the Hero defeats itself, by what that was.</summary>
+public sealed record DefeatReward(DefinitionId Good, int ForCombatUnit, int ForOtherUnit, int ForHero) : AbilityEffect;
+
+/// <summary>
+/// Cast on an enemy Unit: for <paramref name="Seconds"/> it and the Hero can only attack each other, while others may still hit
+/// either. An attack under way on someone else turns to the opponent. It ends when either dies or goes inside a building.
+/// </summary>
+public sealed record ChallengeUnit(float Seconds) : AbilityEffect;
+
+/// <summary>Passive: while the Hero lives, a broken Oath weakens its Side for only <paramref name="TimeFactor"/> of the time.</summary>
+public sealed record ShorterOathPenalty(float TimeFactor) : AbilityEffect;
+
+/// <summary>
+/// Cast with a choice: the Oath its Side has sworn is changed for one of the others it was offered with, chosen by number in the order
+/// they were offered. That starts anew with its full time, and the old one is neither kept nor broken. Once per Oath.
+/// </summary>
+public sealed record ChangeOath : AbilityEffect;

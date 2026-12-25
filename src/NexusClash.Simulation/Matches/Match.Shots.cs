@@ -97,14 +97,14 @@ public sealed partial class Match
         ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage, record.WeaponBlast);
     }
 
-    /// <summary>The nearest live, visible enemy Unit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>.</summary>
-    private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly)
+    /// <summary>The nearest live, visible enemy Unit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>; no other than <paramref name="only"/> when that is given.</summary>
+    private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly, EntityId only = default)
     {
         UnitState? nearest = null;
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
         {
-            if (!candidate.IsAlive || (fightersOnly && !candidate.DrawsFire) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
+            if (!candidate.IsAlive || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
             {
                 continue;
             }
@@ -208,6 +208,7 @@ public sealed partial class Match
             if (DamageUnit(target, toHp))
             {
                 NoteDefeated(attacker, unit);
+                RewardDefeat(source, unit);
             }
 
             _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
@@ -216,7 +217,7 @@ public sealed partial class Match
         {
             SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
             NoteHurt(attacker, building.Side, amount);
-            DamageBuilding(target, amount, by: attacker);
+            DamageBuilding(target, amount, by: attacker, source: source);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));
             if (IsHq(building) && !building.IsUnderConstruction && amount > 0)
             {
@@ -234,12 +235,13 @@ public sealed partial class Match
         if (unit.TakeDamage(toHp))
         {
             NoteDefeated(by, unit);
+            RewardDefeat(source, unit);
         }
 
         _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, unit.Id, source, amount, unit.Hp));
     }
 
-    /// <summary>What of <paramref name="amount"/> damage from <paramref name="by"/> reaches the HP of <paramref name="unit"/>: its conditions change the amount, then its armour takes its part.</summary>
+    /// <summary>What of <paramref name="amount"/> damage from <paramref name="by"/> reaches the HP of <paramref name="unit"/>: its conditions change the amount, then its armour takes its part. An undying one keeps its last HP.</summary>
     private static int AfterConditions(UnitState unit, ref int amount, SideId? by)
     {
         amount = Scaled(amount, unit.Conditions.DamageTakenFactor(by));
@@ -249,7 +251,7 @@ public sealed partial class Match
             unit.NoteHit();
         }
 
-        return toHp;
+        return unit.Conditions.IsUndying ? SimMath.Min(toHp, unit.Hp - 1) : toHp;
     }
 
     private SideId? SideOf(EntityId source) =>

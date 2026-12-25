@@ -62,7 +62,7 @@ public static partial class Observer
 
         if (oaths.WeakTicks > 0)
         {
-            states.Add(new RuleStateView(OathsRecord.Rule, OathStatus.Weakened) { SecondsLeft = SecondsOf(oaths.WeakTicks) });
+            states.Add(new RuleStateView(OathsRecord.Rule, OathStatus.Weakened) { SecondsLeft = SecondsOf(oaths.WeakTicks * match.WeakTimeFactorOf(side)) });
         }
     }
 
@@ -74,5 +74,5 @@ public static partial class Observer
             : [count];
     }
 
-    private static float SecondsOf(int ticks) => ticks * TickRate.TickSeconds;
+    private static float SecondsOf(float ticks) => ticks * TickRate.TickSeconds;
 }

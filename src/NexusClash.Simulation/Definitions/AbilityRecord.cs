@@ -101,6 +101,7 @@ public sealed record AbilityRecord
     /// <summary>
     /// The choices one of which a cast must name, by its number from 1; empty for an ability without
     /// one. What each is worth to the effect: for a <see cref="PiercingLine"/>, the share of its most Goods it takes.
+    /// A <see cref="ChangeOath"/> goes by the number alone.
     /// </summary>
     public ValueList<float> Choices { get; init; } = [];
 

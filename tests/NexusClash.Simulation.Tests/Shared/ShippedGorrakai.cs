@@ -25,6 +25,9 @@ internal static class ShippedGorrakai
     public static DefinitionId EliteCleaver { get; } = new("elite_cleaver");
     public static DefinitionId EliteDrummer { get; } = new("elite_drummer");
 
+    /// <summary>Whom what helps "friendly orcs" reaches: all their Units, the Hero included.</summary>
+    public static ValueList<DefinitionId> Orcs => [Worker, Cleaver, Drummer, EliteCleaver, EliteDrummer, ShippedHeroes.Ursha];
+
     public static DefinitionId TearItDown { get; } = new("tear_it_down");
     public static DefinitionId FirstBlood { get; } = new("first_blood");
     public static DefinitionId NobodyFalls { get; } = new("nobody_falls");
@@ -32,20 +35,21 @@ internal static class ShippedGorrakai
     public static DefinitionId CallToArms { get; } = new("call_to_arms");
     public static DefinitionId RaiseTheHall { get; } = new("raise_the_hall");
 
-    public static ShippedFaction Content() => new(Faction(), Goods(), Units(), Buildings(), Recipes());
+    public static ShippedFaction Content() => new(
+        Faction(), Goods(), [.. Units(), .. ShippedHeroes.GorrakaiUnits()], [.. Buildings(), .. ShippedHeroes.GorrakaiBuildings()], Recipes());
 
     public static FactionRecord Faction() => new()
     {
         Id = Id,
         Hq = Hq,
-        Buildings = [WoodStation, OreStation, HideTent, FightingRing, Forge, MootStone, BoulderTower, Hq],
+        Buildings = [WoodStation, OreStation, HideTent, FightingRing, Forge, MootStone, BoulderTower, ShippedHeroes.TuskHall, Hq],
         OpeningUnits = [new OpeningUnits(Worker, 4)],
         OpeningGoods = ShippedGoods.Of(wood: 50, ore: 30, glory: 6),
         UnitCap = 32,
         Oaths = Oaths(),
         BotPlan = new BotPlanRecord
         {
-            Opening = [WoodStation, OreStation, FightingRing, MootStone],
+            Opening = [WoodStation, OreStation, FightingRing, MootStone, Forge],
             StockedFighterCosts = 2,
             CrewReleaseStock = 3,
             SpareHousing = 4,
@@ -162,7 +166,7 @@ internal static class ShippedGorrakai
     private static AuraRecord Drums(float damage, float speed) => new()
     {
         Radius = 6f,
-        Units = [Worker, Cleaver, Drummer, EliteCleaver, EliteDrummer],
+        Units = Orcs,
         Effects = [new AuraEffect(UnitConditionKind.DamageDealt, damage), new AuraEffect(UnitConditionKind.MoveSpeed, speed)],
         StandBehind = 3f,
     };

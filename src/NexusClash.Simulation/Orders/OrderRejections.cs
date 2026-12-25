@@ -45,6 +45,7 @@ public static class OrderRejections
         CombatOrderRejection.EnemyMunitionsFactory => OrderRejection.NotOwned,
         CombatOrderRejection.MunitionsFactoryUnderConstruction => OrderRejection.MunitionsFactoryUnderConstruction,
         CombatOrderRejection.MunitionsFactoryUnreachable => OrderRejection.MunitionsFactoryUnreachable,
+        CombatOrderRejection.Challenged => OrderRejection.Challenged,
         CombatOrderRejection.NoReachableMunitionsFactory => OrderRejection.NoReachableMunitionsFactory,
         _ => OrderRejection.InvalidOrder,
     };

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 52;
+    public const int Current = 53;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -50,5 +50,6 @@ public static class SimulationVersion
         "50: a Bot may add buildings that bring Units while it has goods to spare, and the Snaggletooths have new numbers (#99)",
         "51: Sides may swear Oaths, Units may strengthen those near them and follow them on an Attack-move, and weapons may strike faster by wounds (#100)",
         "52: a Bot swears Oaths, breaks an enemy's and sends its Units without a weapon along, and Retraining may give goods back (#101)",
+        "53: Heroes may challenge an enemy, keep Units from dying, earn Goods by defeating enemies, and change their Side's Oath and shorten its penalty (#102)",
     ];
 }

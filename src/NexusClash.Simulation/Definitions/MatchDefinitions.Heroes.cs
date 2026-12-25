@@ -96,6 +96,11 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} would never go off or end.");
         }
 
+        if (effect is ChallengeUnit { Seconds: not > 0f } or ShorterOathPenalty { TimeFactor: not (> 0f and <= 1f) })
+        {
+            throw new ArgumentException($"{owner} lasts for no time, or makes a penalty longer.");
+        }
+
         if (effect is not AffectUnits affect)
         {
             return;
@@ -108,7 +113,7 @@ public sealed partial class MatchDefinitions
 
         foreach (UnitCondition condition in affect.Conditions)
         {
-            if (!(condition.Seconds > 0f) || !(condition.Strength >= 0f) || !float.IsFinite(condition.Strength))
+            if (condition.Kind == UnitConditionKind.Challenged || !(condition.Seconds > 0f) || !(condition.Strength >= 0f) || !float.IsFinite(condition.Strength))
             {
                 throw new ArgumentException($"{owner} gives {condition.Kind} for {condition.Seconds} s at {condition.Strength}.");
             }
@@ -118,7 +123,7 @@ public sealed partial class MatchDefinitions
     /// <summary>A choice is between two or more, and an ability limits only what its targeting takes.</summary>
     private static void ValidateCast(AbilityRecord ability)
     {
-        if (ability.Choices.Count is 1 or > MatchOrder.MaxChoice)
+        if (ability.Choices.Count is 1 or > MatchOrder.MaxChoice || (ability.Effect is ChangeOath && ability.Choices.Count == 0))
         {
             throw new ArgumentException($"Ability \"{ability.Id}\" offers {ability.Choices.Count} choices.");
         }
@@ -187,6 +192,7 @@ public sealed partial class MatchDefinitions
         PileMagnet magnet => [magnet.Good],
         RicherWrecks richer => [richer.Good],
         StripSite strip => [strip.Good],
+        DefeatReward reward => [reward.Good],
         _ => [],
     };
 

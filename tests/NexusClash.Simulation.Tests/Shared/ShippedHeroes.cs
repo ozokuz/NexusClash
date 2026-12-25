@@ -16,12 +16,14 @@ internal static class ShippedHeroes
     public static DefinitionId Grizzik { get; } = new("boss_grizzik");
     public static DefinitionId GrizzikOnFoot { get; } = new("boss_grizzik_on_foot");
     public static DefinitionId Fizz { get; } = new("auntie_fizz");
+    public static DefinitionId Ursha { get; } = new("warmother_ursha");
     public static DefinitionId SwitchRoom { get; } = new("switch_room");
     public static DefinitionId BlastDock { get; } = new("blast_dock");
     public static DefinitionId CaptainsQuarters { get; } = new("captains_quarters");
     public static DefinitionId ManaSpire { get; } = new("mana_spire");
     public static DefinitionId WalkerShed { get; } = new("walker_shed");
     public static DefinitionId BangHut { get; } = new("bang_hut");
+    public static DefinitionId TuskHall { get; } = new("tusk_hall");
     public static DefinitionId FieldTurret { get; } = new("field_turret");
 
     private static readonly DefinitionId _robotWorker = new("worker");
@@ -78,6 +80,21 @@ internal static class ShippedHeroes
             Cast("fire_in_the_hole", 20f, new RollingBarrel(14f, 6f, 0.3f, 2.5f, 60), AbilityTargeting.Direction),
             Passive("tidy_bang", new RicherWrecks(ShippedGoods.Scrap, 8f, 2f)),
             Cast("finders_keepers", 30f, new StripSite(ShippedGoods.Scrap, 0.05f, 0.5f), AbilityTargeting.EnemyBuilding, 3f) with { TargetLimits = AbilityTargetLimits.OnlySites }),
+    ];
+
+    public static UnitRecord[] GorrakaiUnits() =>
+    [
+        Hero(Ursha, hp: 400, speed: 3.4f, Melee(damage: 20, interval: 1.1f),
+            Passive("witness_me", new DefeatReward(ShippedGoods.Glory, 2, 1, 5)),
+            Cast("challenge", 25f, new ChallengeUnit(5f), AbilityTargeting.EnemyUnit, 6f),
+            Cast("bloodroar", 60f, new AffectUnits(AffectedUnits.Team, 7f, ShippedGorrakai.Orcs, [new UnitCondition(UnitConditionKind.Undying, 3f)])),
+            Passive("oath_keeper", new ShorterOathPenalty(0.5f)),
+            Cast("swear_it_loud", 90f, new ChangeOath()) with { Choices = [1f, 2f] }),
+    ];
+
+    public static BuildingRecord[] GorrakaiBuildings() =>
+    [
+        Home(TuskHall, Ursha, ShippedGoods.Of(wood: 60, ore: 35, metal: 14), ShippedGoods.Of(metal: 20, glory: 6)),
     ];
 
     public static BuildingRecord[] SnaggletoothBuildings() =>

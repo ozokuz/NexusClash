@@ -9,6 +9,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Oaths;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
@@ -217,6 +218,13 @@ public sealed class ShippedFactionTests
         {
             match.SpawnUnit(SideId.Cyan, units[i], Around(i, units.Length, 1.5f));
             match.SpawnUnit(SideId.Orange, units[i], Around(i, units.Length, 2.5f));
+        }
+
+        if (match.OathsOf(SideId.Cyan) is SideOaths oaths)
+        {
+            match.Step(); // It may take a sworn Oath.
+            match.Submit(SideId.Cyan, MatchOrder.Choose(SideId.Cyan, oaths.Offers[0]));
+            match.Step();
         }
 
         return match.GetUnit(caster);

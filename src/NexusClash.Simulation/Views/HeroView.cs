@@ -49,6 +49,12 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It is in the air and can't act until it lands.</summary>
     Leaping = 1 << 17,
+
+    /// <summary>It can't fall below 1 HP.</summary>
+    Undying = 1 << 18,
+
+    /// <summary>It and one enemy can only attack each other.</summary>
+    Challenged = 1 << 19,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>
@@ -91,6 +97,12 @@ public sealed record SideHeroView(EntityId Unit, DefinitionId? Definition, Entit
 /// <param name="GoodsToRebuild">How many Goods it still needs to get the body it left back; 0 while it has it.</param>
 public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero, int GoodsToRebuild = 0)
 {
+    /// <summary>
+    /// What the choices of its ability stand for now, in order, where the match decides that (<see cref="ChangeOath"/>). Only for its own
+    /// Side and Spectators; empty when there is nothing to choose now.
+    /// </summary>
+    public ValueList<DefinitionId> Choices { get; init; } = [];
+
     public float CooldownOf(AbilitySlot slot) => (int)slot >= 0 && (int)slot < Cooldowns.Count ? Cooldowns[(int)slot] : 0f;
 }
 

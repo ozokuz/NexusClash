@@ -287,7 +287,7 @@ public sealed partial class Match
 
         void Consider(EntityId id, int priority, float distance)
         {
-            if (distance <= range && IsVisibleTo(unit.Side, id))
+            if (distance <= range && IsVisibleTo(unit.Side, id) && MayAttack(unit, id))
             {
                 _chargeCandidates.Add(new ChargeCandidate(id, priority, distance));
             }
@@ -326,7 +326,7 @@ public sealed partial class Match
     private bool TryGetVisibleTarget(UnitState unit, EntityId id, out TargetShape shape)
     {
         shape = default;
-        return !id.IsNone && TryGetTarget(id, out shape) && IsVisibleTo(unit.Side, id);
+        return !id.IsNone && TryGetTarget(id, out shape) && IsVisibleTo(unit.Side, id) && MayAttack(unit, id);
     }
 
     private bool IsInWeaponRange(UnitState unit, WeaponState combat, TargetShape shape) =>

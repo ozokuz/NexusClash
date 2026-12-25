@@ -20,7 +20,7 @@ public static partial class Observer
         return new SideHeroView(hero.Unit, unit?.HeroDefinition, unit?.Inside ?? EntityId.None, hero.RespawnSeconds);
     }
 
-    private static HeroUnitView? HeroPartOf(UnitState unit)
+    private static HeroUnitView? HeroPartOf(Match match, UnitState unit, bool isOwn)
     {
         if (unit.Hero is not HeroState hero)
         {
@@ -33,7 +33,12 @@ public static partial class Observer
             cooldowns.Add(hero.CooldownOf(slot));
         }
 
-        return new HeroUnitView([.. cooldowns], unit.HeroDefinition, hero.GoodsToRebuild);
+        return new HeroUnitView([.. cooldowns], unit.HeroDefinition, hero.GoodsToRebuild)
+        {
+            Choices = isOwn && match.Definitions.GetUnit(unit.HeroDefinition).Hero?.EffectOf<ChangeOath>() != null && match.OathsOf(unit.Side) is { } oaths
+                ? [.. oaths.Others]
+                : [],
+        };
     }
 
     private static HeroHomeView? HeroHomeOf(Match match, BuildingState building, bool ownGoods)
@@ -47,7 +52,7 @@ public static partial class Observer
         return new HeroHomeView(hero.IsAlive, hero.RespawnSeconds, ownGoods ? match.ReviveCostOf(building.Side, building.Definition) : null);
     }
 
-    private static UnitConditionFlags ConditionsOf(UnitState unit)
+    private static UnitConditionFlags ConditionsOf(Match match, UnitState unit)
     {
         UnitConditions conditions = unit.Conditions;
         return When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: true), UnitConditionFlags.MovesFaster)
@@ -63,6 +68,8 @@ public static partial class Observer
             | When(conditions.Has(UnitConditionKind.Marked), UnitConditionFlags.Marked)
             | When(conditions.Armour > 0, UnitConditionFlags.Armoured)
             | When(conditions.IsBlocking, UnitConditionFlags.Blocking)
+            | When(conditions.IsUndying, UnitConditionFlags.Undying)
+            | When(!match.OpponentOf(unit).IsNone, UnitConditionFlags.Challenged)
             | When(unit.Forced.Kind == ForcedMoveKind.Drag, UnitConditionFlags.Pulled)
             | When(unit.Forced.Kind == ForcedMoveKind.Push, UnitConditionFlags.Pushed)
             | When(unit.Forced.Kind == ForcedMoveKind.Leap, UnitConditionFlags.Leaping)

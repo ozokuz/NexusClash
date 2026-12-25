@@ -94,7 +94,7 @@ public static partial class Observer
                 unit.MaxHp,
                 unit.Mover.IsMoving && unit.CanAct,
                 team ? DetailOf(match, unit, side == null || side == unit.Side, side) : null,
-                ConditionsOf(unit),
+                ConditionsOf(match, unit),
                 unit.Conditions.Armour));
         }
 
@@ -400,7 +400,7 @@ public static partial class Observer
             gathering?.IsOneTimeDelivery ?? false,
             builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite),
             match.JobAfterOrdersOf(unit),
-            HeroPartOf(unit));
+            HeroPartOf(match, unit, isOwn: withRoute));
     }
 
     /// <summary>What <paramref name="unit"/>'s Order works on, naming only what the viewer may know.</summary>

@@ -121,7 +121,8 @@ public sealed partial class Match
     /// next <see cref="ApplyBuildingRemovals"/>.
     /// </summary>
     /// <param name="by">The Side that gets the credit for destroying it; none when nobody attacked.</param>
-    private bool DamageBuilding(EntityId id, int amount, bool isAttack = true, SideId? by = null)
+    /// <param name="source">What destroys it, which defeats those inside too.</param>
+    private bool DamageBuilding(EntityId id, int amount, bool isAttack = true, SideId? by = null, EntityId source = default)
     {
         if (!_buildingsById.TryGetValue(id, out BuildingState? building))
         {
@@ -136,7 +137,7 @@ public sealed partial class Match
 
         NoteExplosion(building);
         NoteDestroyed(by, building);
-        KillUnitsInside(building, by);
+        KillUnitsInside(building, by, source);
         ReleaseFootprint(building);
         return true;
     }

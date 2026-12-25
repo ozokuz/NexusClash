@@ -185,6 +185,7 @@ public sealed partial class Match
         if (!matchEnded)
         {
             unit.Conditions.Tick(TickRate.TickSeconds);
+            TickChallenge(unit);
             TickMuster(unit);
             if (unit.Hero is HeroState hero)
             {

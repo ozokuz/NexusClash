@@ -184,12 +184,13 @@ public sealed partial class Match
     private static bool IsUnderHpShare(BuildingState building, float share) => building.Hp <= share * (double)building.MaxHp;
 
     /// <summary>The hit that destroyed <paramref name="building"/> kills everyone inside; they leave the match at the tick's removal point.</summary>
-    private void KillUnitsInside(BuildingState building, SideId? by)
+    private void KillUnitsInside(BuildingState building, SideId? by, EntityId source)
     {
         foreach (UnitState unit in UnitsInsideOf(building.Id))
         {
             unit.TakeDamage(unit.Hp);
             NoteDefeated(by, unit);
+            RewardDefeat(source, unit);
         }
     }
 

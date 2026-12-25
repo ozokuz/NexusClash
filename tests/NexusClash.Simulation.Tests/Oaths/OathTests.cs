@@ -241,7 +241,7 @@ public sealed class OathTests
         EntityId other = match.AddBuilding(Orange, TestMatches.Station, new Vector3(-6f, 0f, 12.5f));
 
         Assert.Equal((16, 16), (FirstHitOn(match, brawler, station), FirstHitOn(match, recruit, other)));
-        TestMatches.RunTicks(match, TestSwearers.OathsOf(match).WeakTicks);
+        TestMatches.RunTicks(match, (int)TestSwearers.OathsOf(match).WeakTicks);
         Assert.Equal((20, 20), (FirstHitOn(match, brawler, station), FirstHitOn(match, recruit, other)));
     }
 

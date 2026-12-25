@@ -59,14 +59,18 @@ public sealed partial class Match
             return unit == hero;
         }
 
-        if (unit == hero || UnitEdgeDistance(unit, middle) > effect.Radius || (effect.Units.Count > 0 && !effect.Units.Contains(unit.Definition)))
+        if ((unit == hero && effect.Affected != AffectedUnits.Team) || UnitEdgeDistance(unit, middle) > effect.Radius || (effect.Units.Count > 0 && !effect.Units.Contains(unit.Definition)))
         {
             return false;
         }
 
-        return effect.Affected == AffectedUnits.OwnSide
-            ? unit.Side == hero.Side
-            : !MatchFormats.AreAllies(Settings.Format, unit.Side, hero.Side) && IsVisibleTo(hero.Side, unit.Id);
+        bool isAlly = MatchFormats.AreAllies(Settings.Format, unit.Side, hero.Side);
+        return effect.Affected switch
+        {
+            AffectedUnits.OwnSide => unit.Side == hero.Side,
+            AffectedUnits.Team => isAlly,
+            _ => !isAlly && IsVisibleTo(hero.Side, unit.Id),
+        };
     }
 
     /// <summary>Pushes <paramref name="unit"/> straight away from <paramref name="from"/>; the way it faces away from when it stands right there.</summary>

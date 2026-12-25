@@ -91,7 +91,7 @@ public sealed partial class Match
     private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
         return unit.IsAlive && MayPickTarget(unit, combat) && combat.IsLoaded
-            && NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true) != null;
+            && NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true, OpponentOf(unit)) != null;
     }
 
     private float RangeToleranceOf(WeaponState combat) => combat.IsRanged ? Definitions.Rules.WeaponRangeTolerance : Definitions.Rules.MeleeRangeTolerance;
@@ -122,6 +122,11 @@ public sealed partial class Match
         if (!Fog.CanTarget(unit.Side, target))
         {
             return CombatOrderRejection.TargetNotVisible;
+        }
+
+        if (!MayAttack(unit, target))
+        {
+            return CombatOrderRejection.Challenged;
         }
 
         Vector3 point = unit.Position;
@@ -199,7 +204,7 @@ public sealed partial class Match
         }
 
         // An Idle Unit whose weapon picks targets fires at enemies in range that would do the same.
-        UnitState? target = NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true);
+        UnitState? target = NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true, OpponentOf(unit));
         if (target == null)
         {
             if (combat.Charge is ChargeState charge)
@@ -233,6 +238,12 @@ public sealed partial class Match
 
     private void TickAttacking(UnitState unit, WeaponState combat)
     {
+        if (OpponentOf(unit) is { IsNone: false } opponent)
+        {
+            // It may have come back to an old target, as after Rearming.
+            TurnToOpponent(unit, opponent);
+        }
+
         EntityId target = combat.Target.Id;
         if (!combat.Target.IsLive || !TryGetTarget(target, out TargetShape shape))
         {
@@ -405,7 +416,7 @@ public sealed partial class Match
 
         void Consider(EntityId id, Vector3 at, int priority, float distance)
         {
-            if (priority > bestPriority || distance > range
+            if (priority > bestPriority || distance > range || !MayAttack(unit, id)
                 || (priority == bestPriority && distance >= bestDistance) || !IsVisibleTo(unit.Side, id))
             {
                 return;

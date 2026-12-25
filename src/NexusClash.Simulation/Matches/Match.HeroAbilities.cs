@@ -76,7 +76,7 @@ public sealed partial class Match
         bool turnsWallOff = ability.Kind == AbilityKind.Active && hero.IsWall;
         OrderRejection rejection = !target.Id.IsNone
             ? CastOn(unit, ability, target, chosen)
-            : ability.Targeting == AbilityTargeting.Self ? CastAround(unit, hero, ability) : CastAt(unit, ability, ref point, chosen);
+            : ability.Targeting == AbilityTargeting.Self ? CastAround(unit, hero, ability, choice) : CastAt(unit, ability, ref point, chosen);
         if (rejection != OrderRejection.None)
         {
             return rejection;
@@ -94,7 +94,7 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    private OrderRejection CastAround(UnitState unit, HeroState hero, AbilityRecord ability)
+    private OrderRejection CastAround(UnitState unit, HeroState hero, AbilityRecord ability, int choice)
     {
         switch (ability.Effect)
         {
@@ -110,6 +110,8 @@ public sealed partial class Match
                 return Affect(unit, affect, unit.Position);
             case KickCranks kick:
                 return KickCranksNear(unit, kick);
+            case ChangeOath:
+                return ChangeSwornOath(unit.Side, choice);
             case StandAsWall wall:
                 SwitchWall(unit, hero, wall);
                 return OrderRejection.None;

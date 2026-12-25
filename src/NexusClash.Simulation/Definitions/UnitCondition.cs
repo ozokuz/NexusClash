@@ -29,6 +29,12 @@ public enum UnitConditionKind
 
     /// <summary>Its shield blocks every shot.</summary>
     BlocksShots = 8,
+
+    /// <summary>Damage takes it down to 1 HP and no further.</summary>
+    Undying = 9,
+
+    /// <summary>It can only attack its opponent, which only a <see cref="ChallengeUnit"/> gives it.</summary>
+    Challenged = 10,
 }
 
 /// <summary>
@@ -55,4 +61,7 @@ public enum AffectedUnits
 
     /// <summary>Enemy Units the Hero's Side sees.</summary>
     Enemies = 2,
+
+    /// <summary>Every Unit of the Hero's Team, the Hero itself included.</summary>
+    Team = 3,
 }

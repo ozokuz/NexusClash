@@ -42,6 +42,11 @@ public static partial class MatchViewCodec
 
         writer.Write(hero.Hero);
         writer.Write(hero.GoodsToRebuild);
+        writer.WriteCount(hero.Choices.Count);
+        foreach (DefinitionId choice in hero.Choices)
+        {
+            writer.Write(choice);
+        }
     }
 
     private static HeroUnitView? ReadHeroPart(PacketReader reader)
@@ -57,7 +62,14 @@ public static partial class MatchViewCodec
             cooldowns[i] = reader.ReadSingle();
         }
 
-        return new HeroUnitView([.. cooldowns], reader.ReadDefinitionId(), reader.ReadInt32());
+        HeroUnitView hero = new([.. cooldowns], reader.ReadDefinitionId(), reader.ReadInt32());
+        var choices = new DefinitionId[reader.ReadCount()];
+        for (int i = 0; i < choices.Length; i++)
+        {
+            choices[i] = reader.ReadDefinitionId();
+        }
+
+        return hero with { Choices = [.. choices] };
     }
 
     private static void WriteHeroHome(PacketWriter writer, HeroHomeView? home)
