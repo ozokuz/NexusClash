@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 68;
+    public const int Current = 69;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -65,6 +65,7 @@ public static class SimulationVersion
         "65: Queen Amberlyn IV and The Queen Cell; a building always takes a least share of damage whatever its neighbours save it, and Stingers and Drone Guards are weaker (#120)",
         "66: Heroes may ignore a hit, fly at an enemy, make enemies attack them and show their Units the way (#121)",
         "67: Heroes may turn a hit away, swing to edges, steal with each hit, and break buildings until they are repaired; the Blackquill have Captain Jackdaw Finch, and Hookblades are weaker (#114)",
-        "68: a Unit exactly level with a footprint's corner is held off it instead of being lost at no position at all; the Combhold balanced (#123)",
+        "68: a Unit exactly level with a building's corner no longer loses its position for the rest of the match (#123)",
+        "69: the Combhold balanced against the other Factions (#123)",
     ];
 }
