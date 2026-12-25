@@ -50,13 +50,8 @@ public static class LandPreview
     internal static PlacementRejection Check(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record, NavFootprint place, PlacementPurpose purpose)
     {
-        if (view.Land is not LandView land)
-        {
-            return PlacementRejection.None;
-        }
-
         bool own = false;
-        foreach (StakeView stake in land.Stakes)
+        foreach (StakeView stake in view.Land?.Stakes ?? [])
         {
             if (stake.Overlaps(place.Center, place.Size.X * 0.5f, place.Size.Y * 0.5f))
             {
@@ -69,13 +64,13 @@ public static class LandPreview
             }
         }
 
-        if (purpose != PlacementPurpose.Cell
+        if (definitions.ModeOrDefault(settings.Mode).Economy != null && purpose != PlacementPurpose.Cell
             && !GroundOf(settings, SolidsOf(view, settings)).KeepsWaysOpen(place, [.. view.Buildings.Where(each => definitions.GetBuilding(each.Definition).IsHq).Select(FootprintOf)]))
         {
             return PlacementRejection.ClosesLastWay;
         }
 
-        return Answer(record, purpose, own, view.SideOf(side)?.Land is SideLandView claims && claims.ClaimsInUse < claims.Claims);
+        return view.Land == null ? PlacementRejection.None : Answer(record, purpose, own, view.SideOf(side)?.Land is SideLandView claims && claims.ClaimsInUse < claims.Claims);
     }
 
     /// <summary>The last word on a place no other Side has staked.</summary>

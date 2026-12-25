@@ -81,8 +81,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Sells part of <paramref name="goods"/>, which just came in, when their Side is at its Debt limit: one in <see cref="DebtRecord.SaleOneIn"/> of each Good, counted on from load to load.</summary>
-    private void SellForDebt(SideBooks books, GoodAmounts goods)
+    /// <summary>Sells part of <paramref name="goods"/>, which just came in at <paramref name="side"/>, from its Stockpile when it, or the owner of a Branch, is at its Debt limit: one in <see cref="DebtRecord.SaleOneIn"/> of each Good, counted on from load to load.</summary>
+    private void SellForDebt(SideId side, SideBooks books, GoodAmounts goods)
     {
         if (!IsAtDebtLimit(books))
         {
@@ -96,7 +96,7 @@ public sealed partial class Match
             int sold = goods[good] > 0 ? books.TakeForDebtSale(i, goods[good], saleOneIn) : 0;
             if (sold > 0)
             {
-                Sell(books.Side, _market, good, sold);
+                Sell(side, _market, good, sold);
             }
         }
     }

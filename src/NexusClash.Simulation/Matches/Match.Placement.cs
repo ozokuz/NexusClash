@@ -265,7 +265,7 @@ public sealed partial class Match
             return PlacementRejection.InFogOfWar;
         }
 
-        if (_land.Length > 0 && !KeepsWaysOpen(new NavFootprint(position, footprint), AllSolids(), _ => true))
+        if (WaysStayOpen && !KeepsWaysOpen(new NavFootprint(position, footprint), AllSolids(), _ => true))
         {
             return PlacementRejection.InFogOfWar;
         }
