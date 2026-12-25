@@ -67,6 +67,12 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It fights better, as a building of its Side is near. Only its own Team is told: an enemy may not know of that building.</summary>
     OnHomeGround = 1 << 23,
+
+    /// <summary>The next hit on it does nothing.</summary>
+    IgnoresNextHit = 1 << 24,
+
+    /// <summary>It must attack a Hero near it, and its Orders wait.</summary>
+    Taunted = 1 << 25,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>

@@ -149,6 +149,7 @@ public sealed partial class Match
     {
         hero.Tick(TickRate.TickSeconds);
         TickStripping(unit, hero);
+        TickFlight(unit, hero);
         if (HeroRecordOf(unit).EffectOf<PassiveHauling>() is PassiveHauling hauling)
         {
             DropHaul(unit, hero, hauling);

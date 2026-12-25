@@ -18,7 +18,7 @@ namespace NexusClash.Simulation.Bot;
 /// how it leaves its body and gets it back
 /// in BotHeroDirector.Body.cs, what it bombs and strips in BotHeroDirector.Bombs.cs, whom it
 /// challenges or keeps alive in BotHeroDirector.Duels.cs, when it drums, drives enemies off
-/// and calls the fighters in BotHeroDirector.Drums.cs, and where it lays traps and what it spends in BotHeroDirector.Ledger.cs.
+/// and calls the fighters in BotHeroDirector.Drums.cs, whom it flies at and when it draws the enemies to itself in BotHeroDirector.Knight.cs, and where it lays traps and what it spends in BotHeroDirector.Ledger.cs.
 /// </summary>
 internal sealed partial class BotHeroDirector(BotOathDirector oaths)
 {

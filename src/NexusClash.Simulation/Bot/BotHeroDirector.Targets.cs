@@ -23,6 +23,7 @@ internal sealed partial class BotHeroDirector
         AbilityTargeting.FriendlyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, w.Units),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) && ability.Effect is StickyBomb bomb => UnitToBomb(w, unit, ability, bomb),
         AbilityTargeting.EnemyUnit when ability.Effect is ChallengeUnit => UnitToChallenge(w, unit, ability),
+        AbilityTargeting.EnemyUnit when ability.Effect is FlyAtUnit => UnitToFlyAt(w, unit, ability),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, _enemies),
         AbilityTargeting.EnemyBuilding when ability.Effect is StripSite && IsEngaged(w, unit) => EntityId.None,
         AbilityTargeting.EnemyBuilding => NearestEnemyBuilding(w, unit, ability, ability.CastRange > 0f ? ability.CastRange : float.PositiveInfinity)?.Id ?? EntityId.None,

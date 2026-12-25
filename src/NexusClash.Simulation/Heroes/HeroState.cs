@@ -6,7 +6,7 @@ using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Heroes;
 
-/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, its drum and rhythm, what it strikes and how often in a row and what it hauls. What its abilities do stands in its definition.</summary>
+/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, its drum and rhythm, what it strikes and how often in a row, whom it flies at, where it was and what it hauls. What its abilities do stands in its definition.</summary>
 public sealed class HeroState
 {
     private readonly float[] _cooldowns = new float[Enum.GetValues<AbilitySlot>().Length];
@@ -31,6 +31,8 @@ public sealed class HeroState
     private int _hitTarget;
     private int _hitsInARow;
     private float _hitSeconds;
+    private int _flightTarget;
+    private Vector3 _flightStart;
 
     /// <summary>Seconds until the ability in <paramref name="slot"/> can be used again.</summary>
     public float CooldownOf(AbilitySlot slot) => _cooldowns[(int)slot];
@@ -132,6 +134,23 @@ public sealed class HeroState
         _hitSeconds = growing.ResetSeconds;
     }
 
+    /// <summary>The enemy it flies at now (<see cref="FlyAtUnit"/>), until it struck; none otherwise.</summary>
+    public EntityId FlightTarget => new(_flightTarget);
+
+    /// <summary>Where it took off for that.</summary>
+    internal Vector3 FlightStart => _flightStart;
+
+    /// <summary>Where it was lately, while that counts for <see cref="KnownWays"/>.</summary>
+    public HeroTrail Trail { get; } = new();
+
+    internal void FlyAt(EntityId target, Vector3 from)
+    {
+        _flightTarget = target.Value;
+        _flightStart = from;
+    }
+
+    internal void EndFlight() => FlyAt(EntityId.None, default);
+
     internal void StartStripping(EntityId site)
     {
         _strippedSite = site.Value;
@@ -224,5 +243,8 @@ public sealed class HeroState
         walker.Walk(ref _hitTarget);
         walker.Walk(ref _hitsInARow);
         walker.Walk(ref _hitSeconds);
+        walker.Walk(ref _flightTarget);
+        walker.Walk(ref _flightStart);
+        Trail.Walk(walker);
     }
 }

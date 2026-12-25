@@ -25,19 +25,23 @@ public sealed class UnitConditions
     public bool IsUndying => Has(UnitConditionKind.Undying);
 
     /// <summary>The only Unit it may attack for now; none without a challenge. That one may be gone: ask the match who still is.</summary>
-    internal EntityId Opponent
+    internal EntityId Opponent => GiverOf(UnitConditionKind.Challenged);
+
+    /// <summary>The Unit that taunts it now; none when none does.</summary>
+    internal EntityId Taunter => GiverOf(UnitConditionKind.Taunted);
+
+    /// <summary>How near enemies must be to have to attack it, in metres; 0 while it taunts nobody.</summary>
+    internal float TauntRadius
     {
         get
         {
+            float widest = 0f;
             foreach (Entry entry in _entries)
             {
-                if (entry.Kind == UnitConditionKind.Challenged && entry.IsActive)
-                {
-                    return new EntityId(entry.By);
-                }
+                widest = entry.Kind == UnitConditionKind.Taunting && entry.IsActive ? SimMath.Max(widest, entry.Strength) : widest;
             }
 
-            return EntityId.None;
+            return widest;
         }
     }
 
@@ -56,7 +60,7 @@ public sealed class UnitConditions
         }
     }
 
-    internal float MoveFactor => FactorOf(UnitConditionKind.MoveSpeed);
+    internal float MoveFactor => FactorOf(UnitConditionKind.MoveSpeed) * FactorOf(UnitConditionKind.KnowsTheWay);
     internal float AttackFactor => FactorOf(UnitConditionKind.AttackSpeed);
     internal float DamageDealtFactor => FactorOf(UnitConditionKind.DamageDealt);
 
@@ -109,6 +113,13 @@ public sealed class UnitConditions
     {
         EndChallenge();
         _entries.Add(new Entry { Kind = UnitConditionKind.Challenged, By = opponent.Value, Strength = 1f, SecondsLeft = seconds });
+    }
+
+    /// <summary>Makes it attack <paramref name="taunter"/> for <paramref name="seconds"/>, and nobody that taunted it before.</summary>
+    internal void Taunt(EntityId taunter, float seconds)
+    {
+        _entries.RemoveAll(static entry => entry.Kind == UnitConditionKind.Taunted);
+        _entries.Add(new Entry { Kind = UnitConditionKind.Taunted, By = taunter.Value, Strength = 1f, SecondsLeft = seconds });
     }
 
     internal void EndChallenge() => _entries.RemoveAll(static entry => entry.Kind == UnitConditionKind.Challenged);
@@ -193,6 +204,19 @@ public sealed class UnitConditions
         }
     }
 
+    private EntityId GiverOf(UnitConditionKind kind)
+    {
+        foreach (Entry entry in _entries)
+        {
+            if (entry.Kind == kind && entry.IsActive)
+            {
+                return new EntityId(entry.By);
+            }
+        }
+
+        return EntityId.None;
+    }
+
     private void Give(UnitCondition condition, SideId by, float after)
     {
         Entry given = new()
@@ -238,7 +262,7 @@ public sealed class UnitConditions
     {
         public UnitConditionKind Kind;
 
-        /// <summary>The Side whose mark it is, or the Unit a challenge is with; 0 for any other kind, whoever gave it.</summary>
+        /// <summary>The Side whose mark it is, or the Unit a challenge is with or a taunt is from; 0 for any other kind, whoever gave it.</summary>
         public int By;
         public float Strength;
         public float After;
@@ -255,7 +279,7 @@ public sealed class UnitConditions
                 return false;
             }
 
-            bool isFactor = Kind is not (UnitConditionKind.Armour or UnitConditionKind.Stunned or UnitConditionKind.Silenced or UnitConditionKind.BlocksShots or UnitConditionKind.Undying);
+            bool isFactor = Kind is not (UnitConditionKind.Armour or UnitConditionKind.Stunned or UnitConditionKind.Silenced or UnitConditionKind.BlocksShots or UnitConditionKind.Undying or UnitConditionKind.Taunting);
             return isFactor && other.Strength < 1f ? Strength <= other.Strength : Strength >= other.Strength;
         }
     }

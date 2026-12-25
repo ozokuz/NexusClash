@@ -34,6 +34,11 @@ public static partial class Observer
         }
 
         HeroRecord record = match.Definitions.GetUnit(unit.HeroDefinition).Hero!;
+        if (record.EffectOf<IgnoreHit>() is IgnoreHit ignore)
+        {
+            cooldowns[(int)AbilitySlot.CombatPassive] = SimMath.Max(0f, ignore.AfterSeconds - unit.SecondsSinceLastDamage);
+        }
+
         return new HeroUnitView([.. cooldowns], unit.HeroDefinition, hero.GoodsToRebuild)
         {
             RhythmSlot = hero.RhythmSlot,
@@ -61,6 +66,7 @@ public static partial class Observer
     {
         UnitConditions conditions = unit.Conditions;
         return When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: true), UnitConditionFlags.MovesFaster)
+            | When(team && conditions.Has(UnitConditionKind.KnowsTheWay), UnitConditionFlags.MovesFaster)
             | When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: false), UnitConditionFlags.MovesSlower)
             | When(conditions.HasFactor(UnitConditionKind.AttackSpeed, above: true), UnitConditionFlags.AttacksFaster)
             | When(conditions.HasFactor(UnitConditionKind.AttackSpeed, above: false), UnitConditionFlags.AttacksSlower)
@@ -75,6 +81,8 @@ public static partial class Observer
             | When(conditions.IsBlocking, UnitConditionFlags.Blocking)
             | When(conditions.IsUndying, UnitConditionFlags.Undying)
             | When(!match.OpponentOf(unit).IsNone, UnitConditionFlags.Challenged)
+            | When(match.IgnoresNextHit(unit), UnitConditionFlags.IgnoresNextHit)
+            | When(conditions.Has(UnitConditionKind.Taunted), UnitConditionFlags.Taunted)
             | When(unit.Forced.Kind == ForcedMoveKind.Drag, UnitConditionFlags.Pulled)
             | When(unit.Forced.Kind == ForcedMoveKind.Push, UnitConditionFlags.Pushed)
             | When(unit.Forced.Kind == ForcedMoveKind.Leap, UnitConditionFlags.Leaping)
