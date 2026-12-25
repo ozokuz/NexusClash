@@ -106,6 +106,9 @@ public sealed partial class MatchRulesResource : Resource
 
     [Export] public FactoryRecipeDefinition[] AutomaticRecipes { get; set; } = [];
 
+    /// <summary>The recipes of the buildings all Factions share, and what those add to a Faction's own building. They come after <see cref="AutomaticRecipes"/>.</summary>
+    [Export] public RecipeCatalogResource? SharedRecipes { get; set; }
+
     [Export] public BotTuningDefinition? BotTuning { get; set; }
 
     // Match settings: one value per level (level 1, Standard, level 3).

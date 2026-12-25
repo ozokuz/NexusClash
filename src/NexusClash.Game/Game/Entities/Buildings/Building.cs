@@ -293,6 +293,9 @@ public sealed partial class Building : SideEntity
         return ShownDetail?.Builders ?? _viewActiveBuilderCount;
     }
 
+    /// <summary>What <paramref name="side"/> opens with; a neutral building's nothing.</summary>
+    private IEnumerable<OpeningUnits> OpeningUnitsOf(SideId side) => side == SideId.Neutral ? [] : Config?.FactionOf(side).OpeningUnits ?? [];
+
     /// <summary>
     /// Draws the building as <paramref name="view"/> shows it. A remembered building (seen before,
     /// out of sight now) keeps what it last showed.
@@ -301,7 +304,7 @@ public sealed partial class Building : SideEntity
     {
         if (view.IsRemembered || view.Hp is not int hp)
         {
-            _noCrewIcon?.ShowFor(view, Definition);
+            _noCrewIcon?.ShowFor(view, Definition, OpeningUnitsOf(view.Side));
             _conditionIcon?.ShowFor(view);
             return;
         }
@@ -309,7 +312,7 @@ public sealed partial class Building : SideEntity
         ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
         _turretBehavior?.SyncView();
-        _noCrewIcon?.ShowFor(view, Definition);
+        _noCrewIcon?.ShowFor(view, Definition, OpeningUnitsOf(view.Side));
         _conditionIcon?.ShowFor(view);
         if (view.Detail is BuildingDetail detail)
         {

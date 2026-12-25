@@ -277,7 +277,14 @@
     }
   ],
   "Recipes": [
-    { "Id": "smelter", "Factory": "smelter", "Outputs": { "metal": 2 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
+    {
+      "Id": "smelter",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "wood": 2, "ore": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_combat", "short_economy"]
+    },
     { "Id": "mana_well", "Factory": "mana_well", "Outputs": { "mana": 8 }, "Inputs": { "crystal": 1 }, "CycleSeconds": 6 }
   ]
 }

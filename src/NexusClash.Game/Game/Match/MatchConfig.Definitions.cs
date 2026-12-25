@@ -52,7 +52,7 @@ public sealed partial class MatchConfig
         }
 
         List<FactoryRecipeRecord> recipes = [];
-        foreach (FactoryRecipeDefinition? recipe in rules.AutomaticRecipes)
+        foreach (FactoryRecipeDefinition? recipe in rules.AutomaticRecipes.Concat(rules.SharedRecipes?.Recipes ?? []))
         {
             if (recipe != null)
             {
