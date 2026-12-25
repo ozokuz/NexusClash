@@ -79,8 +79,9 @@ public sealed class ModelSceneTests
     private static IEnumerable<SideId> Seats() => [SideId.Cyan, SideId.Orange, SideId.Lime, SideId.Magenta];
 
     private static IEnumerable<MeshInstance3D> Meshes(Node root) =>
-        (root.GetNodeOrNull("Visuals/Model") ?? root.GetNodeOrNull("OperationalVisuals/Model") ?? root.GetNodeOrNull("Heap/Model"))
-            ?.FindChildren("*", nameof(MeshInstance3D), recursive: true, owned: false).Cast<MeshInstance3D>() ?? [];
+        new[] { "Visuals/Model", "Visuals/ModelWithSack", "OperationalVisuals/Model", "Heap/Model" }
+            .Select(path => root.GetNodeOrNull(path)).OfType<Node>()
+            .SelectMany(model => model.FindChildren("*", nameof(MeshInstance3D), recursive: true, owned: false)).Cast<MeshInstance3D>();
 
     /// <summary>The scenes with a model of their own whose root is a Unit, a building or a Pile.</summary>
     private static IEnumerable<string> ModelScenes() => Scenes("res://Game/Entities").Concat(Scenes("res://Game/Heroes"));
