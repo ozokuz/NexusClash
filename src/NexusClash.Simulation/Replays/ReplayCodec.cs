@@ -27,6 +27,8 @@ public static class ReplayCodec
 {
     private const uint Magic = 0x50524352; // "RCRP"
     private const int FormatNumber = 5;
+    /// <summary>The high half of an Order's Side byte is the Seat that gave it plus one, or 0 for the Side's own.</summary>
+    private const int OtherSeatShift = 4;
     private const int MaxCount = 50_000_000;
 
     /// <summary>
@@ -357,7 +359,7 @@ public static class ReplayCodec
         writer.Write(recorded.Tick);
         writer.Write((byte)recorded.Phase);
         writer.Write((byte)order.Kind);
-        writer.Write((byte)order.Side);
+        writer.Write((byte)((int)order.Side | ((int?)recorded.OtherSeat + 1 ?? 0) << OtherSeatShift));
         writer.Write(order.Units.Count);
         foreach (EntityId id in order.Units)
         {
@@ -386,7 +388,9 @@ public static class ReplayCodec
         long tick = reader.ReadInt64();
         MatchOrderPhase phase = ReadEnum<MatchOrderPhase>(reader.ReadByte());
         MatchOrderKind kind = ReadEnum<MatchOrderKind>(reader.ReadByte());
-        SideId side = ReadEnum<SideId>(reader.ReadByte());
+        byte sides = reader.ReadByte();
+        SideId side = ReadEnum<SideId>((byte)(sides & ((1 << OtherSeatShift) - 1)));
+        int otherSeat = sides >> OtherSeatShift;
         int unitCount = ReadCount(reader, sizeof(int));
         var units = new EntityId[unitCount];
         for (int i = 0; i < unitCount; i++)
@@ -400,7 +404,8 @@ public static class ReplayCodec
         string definition = reader.ReadString();
         order = order with { Placement = new BuildPlacement(reader.ReadInt32(), reader.ReadInt32(), ReadEnum<BuildRotation>(reader.ReadByte())) };
         order = kind.HasPrice() ? order with { Price = new Economy.Credits(reader.ReadInt64()) } : order;
-        return new AppliedOrder(tick, phase, definition.Length == 0 ? order : order with { Definition = ReadDefinitionId(definition) });
+        return new AppliedOrder(tick, phase, definition.Length == 0 ? order : order with { Definition = ReadDefinitionId(definition) },
+            otherSeat == 0 ? null : ReadEnum<SideId>((byte)(otherSeat - 1)));
     }
 
     private static DefinitionId ReadDefinitionId(string value)

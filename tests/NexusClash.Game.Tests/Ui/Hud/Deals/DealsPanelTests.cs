@@ -34,8 +34,9 @@ public sealed class DealsPanelTests
     [BeforeTest]
     public void SetUp()
     {
-        SceneRoutes.UseMatchSettings(MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot, Mode = new DefinitionId("short_economy") });
-        _nav = UiTestHelper.CreateMatchScene(out Node3D created);
+        SceneRoutes.UseMatchSettings((MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot }).InMode(new DefinitionId("short_economy")));
+        // A fixed Event seed: what a Trader brings is random, and one that sells out to the first Worker is gone before the test looks at its ship.
+        _nav = UiTestHelper.CreateMatchScene(out Node3D created, eventSeed: 2);
         _host = created;
         _match = _nav.MatchController;
         _match.SetBotEnabled(false);

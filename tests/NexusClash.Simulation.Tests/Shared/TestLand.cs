@@ -46,12 +46,13 @@ internal static class TestLand
                 .. from.Buildings,
                 shed with { Id = Warehouse, WidthCells = 4, DepthCells = 4, StockpileRoom = WarehouseRoom, Cost = ShippedGoods.Of(wood: 40) },
             ],
-            modes: [.. from.Modes.Select(mode => mode.Id != TestEconomy.Mode.Id ? mode : mode with { Economy = economy, Logistics = LogisticsKind.FreightedStockpile, Buildings = [Warehouse] })]);
+            modes: [.. from.Modes.Select(mode => mode.Id != TestEconomy.Mode.Id ? mode : mode with { Economy = economy, Victory = TestEconomy.VictoryOf(economy), Logistics = LogisticsKind.FreightedStockpile, Buildings = [Warehouse] })]);
     }
 
-    /// <summary>1v1 on <paramref name="size"/> m of flat ground without HQs, Units or Deposits; both Sides open with 500 Credits, 20 Wood and 20 Ore.</summary>
-    public static Match OnFlatGround(int size = 48, bool fogOfWar = false, MatchDefinitions? definitions = null, ValueList<DefinitionId>? factions = null) => new(
-        new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = TestEconomy.Mode.Id, MapSize = new(size, size), FogOfWar = fogOfWar, Factions = factions ?? [] },
+    /// <summary>A match, 1v1 by default, on <paramref name="size"/> m of flat ground without HQs, Units or Deposits; every Side opens with 500 Credits, 20 Wood and 20 Ore.</summary>
+    public static Match OnFlatGround(int size = 48, bool fogOfWar = false, MatchDefinitions? definitions = null, ValueList<DefinitionId>? factions = null,
+        MatchFormat format = MatchFormat.OneVsOne) => new(
+        new MatchStartSettings(format, 7) { Mode = TestEconomy.Mode.Id, MapSize = new(size, size), FogOfWar = fogOfWar, Factions = factions ?? [] },
         definitions ?? Definitions(),
         TestMaps.FlatPathfinder(size, size));
 

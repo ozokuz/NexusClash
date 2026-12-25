@@ -15,7 +15,9 @@
 [ext_resource type="Script" path="res://Game/Match/EventTimesDefinition.cs" id="13"]
 [ext_resource type="Script" path="res://Game/Match/EventGroundsDefinition.cs" id="14"]
 [ext_resource type="Script" path="res://Game/Match/BrokerageDefinition.cs" id="15"]
-[ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="16"]
+[ext_resource type="Script" path="res://Game/Match/LateSharePriceDefinition.cs" id="16"]
+[ext_resource type="Script" path="res://Game/Match/BuyoutDefinition.cs" id="17"]
+[ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="18"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -57,6 +59,24 @@ script = ExtResource("7")
 InterestPerMille = 50
 LimitPerMille = 500
 SaleOneIn = 3
+
+[sub_resource type="Resource" id="late_price_1"]
+script = ExtResource("16")
+FromSeconds = 1500
+HeldPricePerMille = 1500
+
+[sub_resource type="Resource" id="late_price_2"]
+script = ExtResource("16")
+FromSeconds = 1680
+HeldPricePerMille = 1000
+
+[sub_resource type="Resource" id="buyouts"]
+script = ExtResource("17")
+SharesNeeded = 6
+FinalCallSeconds = 60
+TwoTeamFinalCallSeconds = 40
+ClosingBellSeconds = 1800
+BellNoticeSeconds = 300
 
 [sub_resource type="Resource" id="neighbourhood"]
 script = ExtResource("8")
@@ -131,6 +151,7 @@ WorthPerMille = 100
 StepPerMille = 100
 LeastPrice = 20
 HeldPricePerMille = 2000
+LatePrices = Array[Resource]([SubResource("late_price_1"), SubResource("late_price_2")])
 HolderPerMille = 500
 WaitSeconds = 15
 DividendPerMille = 50
@@ -154,6 +175,7 @@ Contracts = SubResource("contracts")
 Traders = SubResource("traders")
 Brokerage = SubResource("brokerage")
 Shares = SubResource("shares")
+Buyouts = SubResource("buyouts")
 LineTradesPerSecond = 5
 LineTradeAmount = 3
 PriceSampleSeconds = 5
@@ -162,7 +184,7 @@ LargeTrade = 10
 TickerLength = 12
 
 [sub_resource type="Resource" id="deposit_growth"]
-script = ExtResource("16")
+script = ExtResource("18")
 HealthyShare = 0.33
 RefillSeconds = 180.0
 SlowRefillSeconds = 240.0
@@ -175,7 +197,7 @@ script = ExtResource("1")
 Id = "short_economy"
 DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
-Victory = 1
+Victory = 2
 Logistics = 2
 RecipeSwitchSeconds = 40.0
 DepositGrowth = SubResource("deposit_growth")

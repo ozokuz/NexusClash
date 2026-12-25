@@ -68,7 +68,7 @@ public sealed partial class Match
 
     private OrderRejection BuyBuilding(SideId buyer, EntityId id, int price)
     {
-        if (OfferOf(id) is not BuildingOffer offer || !_buildingsById.TryGetValue(id, out BuildingState? building) || building.Side == buyer)
+        if (OfferOf(id) is not BuildingOffer offer || !_buildingsById.TryGetValue(id, out BuildingState? building) || OwnerOf(building.Side) == buyer)
         {
             return OrderRejection.NotForSale;
         }

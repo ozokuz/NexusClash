@@ -49,6 +49,16 @@ public sealed class SideBooks
         return sales;
     }
 
+    /// <summary>Takes over the Credits or the Debt of <paramref name="other"/>, which is left with nothing, not even sales to pay a dividend from.</summary>
+    internal void TakeOver(SideBooks other)
+    {
+        _hundredths += other._hundredths;
+        other._hundredths = 0;
+        other._sales = 0;
+        other.Worth = default;
+        System.Array.Clear(other._sinceDebtSale);
+    }
+
     /// <summary>Pays <paramref name="amount"/> whether or not the Side has it.</summary>
     internal void Owe(Credits amount) => _hundredths -= amount.Hundredths;
 

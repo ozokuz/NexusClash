@@ -19,11 +19,11 @@ public static partial class Observer
         return good.Count == 0 && !smoked ? null : new NeighbourhoodView(good, match.BatchesToFreeOf(building, good), smoked);
     }
 
-    private static ValueList<FenceView> FencesOf(Match match, SideId? viewer)
+    private static ValueList<FenceView> FencesOf(Match match, SideId? seat)
     {
-        IEnumerable<FenceTrade> known = viewer is SideId side
-            ? match.Fences.Where(trade => trade.IsBetween(side)).Concat(match.PossibleFencesOf(side))
+        IEnumerable<FenceTrade> known = seat is SideId viewer
+            ? match.Control.SidesOf(viewer).SelectMany(side => match.Fences.Where(trade => trade.IsBetween(side)).Concat(match.PossibleFencesOf(side)))
             : match.Fences;
-        return [.. known.Select(trade => new FenceView(trade.Maker, trade.User, trade.Good, trade.State, trade.OfferedBy))];
+        return [.. known.DistinctBy(trade => (trade.Maker, trade.User, trade.Good)).Select(trade => new FenceView(trade.Maker, trade.User, trade.Good, trade.State, trade.OfferedBy))];
     }
 }

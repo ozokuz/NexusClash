@@ -59,8 +59,13 @@ public sealed partial class Match
     {
         long since = _tick - TicksOf(nose.WindowSeconds);
         List<Scent> scents = [];
-        foreach (SideId enemy in MatchFormats.EnemiesOf(Settings.Format, side))
+        foreach (SideId enemy in _sides)
         {
+            if (AreAllies(enemy, side))
+            {
+                continue;
+            }
+
             BuildingState? strongest = null;
             int most = 0;
             foreach (BuildingState building in _buildings)

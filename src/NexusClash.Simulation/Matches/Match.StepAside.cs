@@ -115,7 +115,7 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="other"/> is a live, moving Unit on <paramref name="unit"/>'s Team.</summary>
     private bool IsMovingTeammate(UnitState unit, UnitState other) =>
-        other != unit && other.IsAlive && other.Mover.IsMoving && MatchFormats.AreAllies(Settings.Format, unit.Side, other.Side);
+        other != unit && other.IsAlive && other.Mover.IsMoving && AreAllies(unit.Side, other.Side);
 
     /// <summary>
     /// True when a held-up moving teammate touches <paramref name="unit"/>, or presses towards it

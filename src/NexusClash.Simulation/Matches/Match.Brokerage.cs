@@ -21,9 +21,9 @@ public sealed partial class Match
     /// <summary>What <paramref name="side"/> has going with its broker; null in a mode without a Broker's Office.</summary>
     public BrokerDesk? DeskOf(SideId side) => Array.Find(_desks, desk => desk.Side == side);
 
-    /// <summary>True while <paramref name="side"/> has a finished Broker's Office.</summary>
+    /// <summary>True while <paramref name="side"/>, its owner or a Branch beside it has a finished Broker's Office.</summary>
     public bool HasBrokersOffice(SideId side) =>
-        _desks.Length > 0 && _buildings.Exists(building => building.Side == side && building.IsAlive && building.IsOperational && Definitions.GetBuilding(building.Definition).IsBrokersOffice);
+        _desks.Length > 0 && _buildings.Exists(building => OwnerOf(building.Side) == OwnerOf(side) && building.IsAlive && building.IsOperational && Definitions.GetBuilding(building.Definition).IsBrokersOffice);
 
     /// <summary>True while <paramref name="side"/> reads the lines of <paramref name="rival"/>.</summary>
     public bool ReadsLinesOf(SideId side, SideId rival) => DeskOf(side)?.Watched == rival && HasBrokersOffice(side);
@@ -44,7 +44,7 @@ public sealed partial class Match
 
     private OrderRejection Watch(BrokerDesk desk, SideId rival)
     {
-        if (!_sides.Contains(rival) || MatchFormats.TeamOf(Settings.Format, rival) == MatchFormats.TeamOf(Settings.Format, desk.Side))
+        if (!_sides.Contains(rival) || AreAllies(rival, desk.Side))
         {
             return OrderRejection.InvalidTarget;
         }

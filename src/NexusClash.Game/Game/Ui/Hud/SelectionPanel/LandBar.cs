@@ -75,7 +75,9 @@ public sealed partial class LandBar : VBoxContainer
             _price = offer?.Price ?? OpeningPrice(record, view.Market);
         }
 
-        ShowCharter(mine && isWorking && record.IsHq, view.SideOf(side)?.Land, definitions.ModeOrDefault(match.Config.Mode).Economy?.Land);
+        // A Branch raises no Charter and buys nothing: its owner does.
+        bool isBranch = match.OwnerOf(side) != side;
+        ShowCharter(mine && !isBranch && isWorking && record.IsHq, view.SideOf(side)?.Land, definitions.ModeOrDefault(match.Config.Mode).Economy?.Land);
         string status = _charterButton.Visible ? CharterCost(view.SideOf(side)!.Land!, definitions.ModeOrDefault(match.Config.Mode).Economy!.Land!)
             : sellable ? _freight.TextAt(match, building) : string.Empty;
         UiKit.SetText(_statusLabel, status);
@@ -85,7 +87,7 @@ public sealed partial class LandBar : VBoxContainer
         _offerButton.Text = offer?.Price == _price ? $"Take off sale ({_price})" : $"Offer for {_price}";
         _offerButton.ThemeTypeVariation = offer != null ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
 
-        ShowPurchases(land.ForSale.Where(each => each.Side != side && (each.Building == building.Id || (mine && record.IsHq))), view.SideOf(side)?.Books);
+        ShowPurchases(land.ForSale.Where(each => !isBranch && match.OwnerOf(each.Side) != side && (each.Building == building.Id || (mine && record.IsHq))), view.SideOf(side)?.Books);
         UiKit.SetActive(this, _charterButton.Visible || _statusLabel.Visible || sellable || _purchaseButtons.Count > 0);
     }
 

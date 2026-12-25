@@ -52,13 +52,16 @@ internal static class UiTestHelper
         }
     }
 
-    public static NavSceneRoot CreateMatchScene(out Node3D host, MatchRulesResource? rules = null)
+    /// <summary>A started match in the shipped match scene.</summary>
+    /// <param name="eventSeed">What Traders, contracts and neutral things follow; null draws one at random, as a real match does.</param>
+    public static NavSceneRoot CreateMatchScene(out Node3D host, MatchRulesResource? rules = null, int? eventSeed = null)
     {
         var tree = (SceneTree)Engine.GetMainLoop();
         host = new Node3D { Name = "TestMatchHost" };
         tree.Root.AddChild(host);
         var nav = NavSceneRoot.Instantiate();
         nav.MatchRules = rules;
+        nav.MatchController.RecordedEventSeed = eventSeed;
         host.AddChild(nav);
         nav.BuildMatchScene(initializeMatch: true);
         return nav;

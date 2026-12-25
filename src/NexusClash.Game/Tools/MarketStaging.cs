@@ -43,7 +43,7 @@ internal static class MarketStaging
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
     {
-        MatchSettings settings = MatchSettings.Default with { Mode = new DefinitionId("short_economy") };
+        MatchSettings settings = MatchSettings.Default.InMode(new DefinitionId("short_economy"));
         if (shotId == SpectatorShot)
         {
             settings = settings with
@@ -75,7 +75,7 @@ internal static class MarketStaging
 
         MatchRulesResource rules = WithEveryDeposit();
         EnvironmentRecord world = rules.EnvironmentCatalog!.Environments[0].ToRecord();
-        SceneRoutes.UseMatchSettings(settings with { Map = world.Fit(settings.Map) });
+        SceneRoutes.UseMatchSettings(settings with { Map = world.Fit(MatchSettings.Default.Map) });
         return ParityUiStaging.BuildMatch(parent, rules);
     }
 

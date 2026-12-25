@@ -24,7 +24,7 @@ public sealed partial class RivalsPanelView
 
     private void BuyShare(int index, SideId? holder)
     {
-        if (SideAt(index) is not { Shares: SideSharesView shares } side || _match?.ControlledSide is not SideId player)
+        if (SideAt(index) is not { Shares: SideSharesView shares } side || _match?.ControlledSeat is not SideId player)
         {
             return;
         }
@@ -41,7 +41,7 @@ public sealed partial class RivalsPanelView
 
     private void SellShare(int index, SideId? holder)
     {
-        if (SideAt(index) is { Shares: SideSharesView shares } side && _match?.ControlledSide is SideId player && holder == player)
+        if (SideAt(index) is { Shares: SideSharesView shares } side && _match?.ControlledSeat is SideId player && holder == player)
         {
             Give(MatchOrder.SellShare(player, side.Side, shares.Prices.Sale - RoomOf(shares.Prices.Sale)));
         }

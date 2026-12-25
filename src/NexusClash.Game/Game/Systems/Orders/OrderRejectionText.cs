@@ -170,6 +170,7 @@ public static class OrderRejectionText
             OrderRejection.NeedsBrokersOffice => "Needs a finished Broker's Office",
             OrderRejection.HasLoan => "One loan at a time: bring yours back first",
             OrderRejection.NoLoan => "You have borrowed nothing",
+            OrderRejection.IsBranch => "A Branch can't do that",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

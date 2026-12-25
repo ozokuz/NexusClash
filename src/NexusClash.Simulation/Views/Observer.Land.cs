@@ -15,7 +15,7 @@ public static partial class Observer
             [.. match.Stakes.Select(stake => new StakeView(
                 stake.Id,
                 stake.Side,
-                IsTeam(match.Settings.Format, viewer, stake.Side) ? stake.Building : null,
+                IsTeam(match, viewer, stake.Side) ? stake.Building : null,
                 stake.Position,
                 stake.Footprint,
                 SimMath.Max(0f, TickRate.SecondsOf(stake.ExpiresAt - match.Tick))))],

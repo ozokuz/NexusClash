@@ -85,6 +85,8 @@ public static class ParityShotStaging
         MarketStaging.WorthShot,
         MarketStaging.DealsShot,
         MarketStaging.TraderShot,
+        BuyoutStaging.FinalCallShot,
+        BuyoutStaging.ResultShot,
         MarketStaging.IndustryShot,
         MarketStaging.HouseholdShot,
         SharedGoodsStaging.ManyGoodsShot,

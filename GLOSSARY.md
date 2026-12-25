@@ -7,7 +7,7 @@ Pruned from RoboRTS's glossary; the roster ticket on this repo's map decides whi
 ## Matches
 
 **Side**:
-One player's part of a match: one **HQ**, one **Stockpile** and one **Unit cap**, controlled from one **Seat**. It plays one **Faction**.
+One player's part of a match: one **HQ**, one **Stockpile** and one **Unit cap**, controlled from one **Seat**. It plays one **Faction**. A Side that was bought out is a **Branch**, and its owner's Seat controls both.
 _Avoid_: Player (when meaning the Side), faction (when meaning the Side), team (when meaning one Side)
 
 **Neutral**:
@@ -111,15 +111,15 @@ How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with t
 _Avoid_: Mode, game mode (see **Match mode**)
 
 **Seat**:
-The place for one **Side** in **Match setup**, taken by the **Host**, a **Guest** or a **Bot**.
+The place for one **Side** in **Match setup**, taken by the **Host**, a **Guest** or a **Bot**. During the match it gives the **Orders** for that Side and for its **Branches**.
 _Avoid_: Slot
 
 **Defeated**:
-Out of the match: a **Side** is Defeated when it has no **HQ** left or it **surrenders**, and everything it still has is destroyed. A **Team** loses when all its Sides are Defeated; the last Team left wins.
+Out of the match: a **Side** is Defeated when it has no **HQ** left or it **surrenders**, and everything it still has is destroyed. In a **Match mode** with **Buyouts** losing the HQ decides nothing: a Side is Defeated when it is bought out, and lives on as a **Branch**, or when it surrenders. A **Team** loses when all its Sides are Defeated; the last Team left wins.
 _Avoid_: Eliminated, dead, knocked out
 
 **Draw**:
-The end of a match with no winner: the HQs of the last **Teams** standing are destroyed in the same simulation tick. **Sides** **Defeated** in the same tick share a placing.
+The end of a match with no winner: the HQs of the last **Teams** standing are destroyed in the same simulation tick. At a **Closing Bell** it is two Teams with the same highest **Worth**. **Sides** **Defeated** in the same tick share a placing.
 
 **Spectator**:
 Someone watching a match without controlling a **Side**: a **Host** or **Guest** who takes no **Seat**, a player whose Side is **Defeated**, or anyone watching a **Replay**.
@@ -176,7 +176,7 @@ A computer-controlled **Side**. It plays by the same rules, buildings and **Unit
 _Avoid_: AI, mirrored AI, CPU, computer
 
 **Surrender**:
-Conceding defeat for one's own **Side**. Leaving a **LAN match** while playing a **Seat** counts as a surrender.
+Conceding defeat for one's own **Side**. Leaving a **LAN match** while playing a **Seat** counts as a surrender. During a **Final Call** on the Side it completes the **Buyout** at once.
 _Avoid_: Forfeit, concede, resign
 
 ## Goods
@@ -299,6 +299,22 @@ _Avoid_: Stock, stake (that is a **Stake** on land), bond
 **Dividend**:
 What each **Share** pays a rival who holds it at every settlement: a part of what the **Side** got for **Goods** since the last one, at the **Exchange**, on a **Contract** or from a **Trader**. The Side pays it even when that takes it into **Debt**. Its own Shares and those a partner holds pay none.
 _Avoid_: Interest, rent, payout
+
+**Final Call**:
+The time between a rival **Team** holding six **Shares** of a **Side** and the **Buyout**. Everyone sees the clock. It stops when somebody takes a Share away from the buyer, and starts from the top when the buyer has six again.
+_Avoid_: Takeover, countdown, last call
+
+**Buyout**:
+The end of a **Final Call** that nobody stopped. The buyer gets everything the **Side** has: buildings, **Claims**, **Credits** or **Debt**, and the Shares it held in others. Other holders of its Shares are paid their price. The Side's **Contract**, **Loan**, trades **Over the fence** and places in a **Race** end.
+_Avoid_: Takeover, merger, conquest
+
+**Branch**:
+A **Side** that was bought out and works for its owner. It keeps its **Faction**, people, buildings, **Stockpile** and **Lines**, uses its owner's **Credits** and **Claims**, and counts towards its owner's **Worth**. It takes **Orders** from its owner's **Seat**, but can't get new buildings or land, or make deals of its own on **Shares**, Contracts or Loans.
+_Avoid_: Colony, subsidiary, vassal, puppet
+
+**Closing Bell**:
+The end of a match in a **Match mode** with **Buyouts** when its time is up. The **Team** with the highest **Worth** wins. In the last minutes before it, taking a **Share** from a holder gets cheaper.
+_Avoid_: Time limit, sudden death, overtime
 
 **Exchange**:
 The building near the middle of the **Map** where the **Market** is. It belongs to nobody, can't be damaged, and everyone knows where it stands. It keeps a small share of every sale.

@@ -119,11 +119,12 @@ public static class ParityUiStaging
 
         if (shotId == ClaimsShot || NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
         {
-            SceneRoutes.UseMatchSettings(MatchSettings.Default with { Mode = new DefinitionId("short_economy") });
+            SceneRoutes.UseMatchSettings(MatchSettings.Default.InMode(new DefinitionId("short_economy")));
         }
 
         NavSceneRoot navRoot = MarketStaging.IsMarketShot(shotId)
             ? MarketStaging.BuildMatch(parent, shotId)
+            : BuyoutStaging.IsBuyoutShot(shotId) ? BuyoutStaging.BuildMatch(parent)
             : BuildMatch(parent, SharedGoodsStaging.RulesFor(shotId));
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
@@ -131,7 +132,7 @@ public static class ParityUiStaging
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot && shotId != ClaimsShot
+        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && !BuyoutStaging.IsBuyoutShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot && shotId != ClaimsShot
             && !NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
@@ -219,6 +220,11 @@ public static class ParityUiStaging
             case MarketStaging.IndustryShot:
             case MarketStaging.HouseholdShot:
                 focus = MarketStaging.Stage(arena, shotId);
+                break;
+
+            case BuyoutStaging.FinalCallShot:
+            case BuyoutStaging.ResultShot:
+                focus = BuyoutStaging.Stage(arena, shotId);
                 break;
 
             case ClaimsShot:

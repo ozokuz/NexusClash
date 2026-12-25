@@ -317,7 +317,7 @@ public sealed partial class Match
 
     private bool TryGetRobbed(UnitState unit, EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out BuildingState? building) =>
         _buildingsById.TryGetValue(id, out building) && building.IsAlive && !building.IsUnderConstruction
-        && building.Side != SideId.Neutral && Definitions.CanBeRobbed(building.Definition) && !MatchFormats.AreAllies(Settings.Format, building.Side, unit.Side);
+        && building.Side != SideId.Neutral && Definitions.CanBeRobbed(building.Definition) && !AreAllies(building.Side, unit.Side);
 
     /// <summary>What a thief takes at <paramref name="building"/>: at a Resource Station its Raw resource, at a factory what its active recipe is for, and at an HQ whatever its owner has most of, the first of those in Good order; null when that is nothing.</summary>
     private DefinitionId? GoodToStealAt(BuildingState building)

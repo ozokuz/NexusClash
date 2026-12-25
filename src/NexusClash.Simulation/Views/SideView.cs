@@ -5,8 +5,8 @@ using NexusClash.Simulation.Goods;
 namespace NexusClash.Simulation.Views;
 
 /// <summary>
-/// One Side as a viewer knows it. Everyone knows a Side's Team, its Faction and whether it is Defeated; only the
-/// Side itself (or a spectator) knows its Goods, books, lines, Unit count and Hero, and all of its Rule state.
+/// One Side as a viewer knows it. Everyone knows a Side's Team now, its Faction and whether it is Defeated; only the
+/// Side itself, a Seat that gives its Orders (or a spectator) knows its Goods, books, lines, Unit count and Hero, and all of its Rule state.
 /// </summary>
 /// <param name="Faction">The Faction it plays.</param>
 /// <param name="Goods">Its side-wide Goods; null when hidden.</param>
@@ -18,16 +18,19 @@ public sealed record SideView(
     SideId Side, TeamId Team, DefinitionId Faction, bool IsDefeated, GoodAmounts? Goods, int? UnitCount, int UnitCap, SideHeroView? Hero = null,
     int? HalfPlacesUsed = null)
 {
+    /// <summary>The Side it is a Branch of, which everyone knows; null while it is its own.</summary>
+    public SideId? Owner { get; init; }
+
     /// <summary>What its Faction's rules have going for the whole Side: all of it for the Side itself and a spectator, what is public for everyone else.</summary>
     public ValueList<RuleStateView> RuleStates { get; init; } = [];
 
     /// <summary>Its books; null when hidden, and in a Match mode without an economy.</summary>
     public SideBooksView? Books { get; init; }
 
-    /// <summary>Its Worth, which everyone knows; null in a Match mode without it.</summary>
+    /// <summary>Its Worth, which everyone knows; null in a Match mode without it and for a Branch, whose owner is worth more for it.</summary>
     public SideWorthView? Worth { get; init; }
 
-    /// <summary>Who holds its Shares and what they cost, which everyone knows; null in a Match mode without them.</summary>
+    /// <summary>Who holds its Shares and what they cost, which everyone knows; null in a Match mode without them and for a Branch, whose owner has all of them.</summary>
     public SideSharesView? Shares { get; init; }
 
     /// <summary>Its Claims and the room of its Stockpile; null when hidden, and in a Match mode without an economy.</summary>

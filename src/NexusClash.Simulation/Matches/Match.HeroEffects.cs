@@ -83,7 +83,7 @@ public sealed partial class Match
     private bool TryGetHeroEffect<T>(SideId side, SideId other, [NotNullWhen(true)] out UnitState? hero, [NotNullWhen(true)] out T? effect)
         where T : AbilityEffect
     {
-        hero = MatchFormats.AreAllies(Settings.Format, side, other) ? HeroInPlay(side) : null;
+        hero = AreAllies(side, other) ? HeroInPlay(side) : null;
         effect = hero == null ? null : HeroRecordOf(hero).EffectOf<T>();
         return effect != null && hero != null;
     }
@@ -228,7 +228,7 @@ public sealed partial class Match
     /// <summary>Sends every Unit of the Side near <paramref name="hero"/> that can build to <paramref name="building"/> of its Team, in place of its Orders: to build it, or to repair it when it is finished.</summary>
     private Orders.OrderRejection SendBuilders(UnitState hero, CallBuilders call, BuildingState building)
     {
-        if (!MatchFormats.AreAllies(Settings.Format, building.Side, hero.Side))
+        if (!AreAllies(building.Side, hero.Side))
         {
             return Orders.OrderRejection.NotOwned;
         }

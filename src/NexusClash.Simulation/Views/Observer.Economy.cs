@@ -26,10 +26,10 @@ public static partial class Observer
     /// else hides or shows a name belongs here, and a name that is hidden never leaves the Host.
     /// </summary>
     private static bool MayName(Match match, TickerEntry entry, SideId? viewer) =>
-        entry.IsNamePublic || viewer is not SideId side || entry.Side == side || match.HasBrokersOffice(side);
+        entry.IsNamePublic || viewer is not SideId side || (entry.Side is SideId named && match.Control.MayOrder(side, named)) || match.HasBrokersOffice(side);
 
     private static BrokerView? BrokerViewOf(Match match, SideId side) =>
-        match.DeskOf(side) is BrokerDesk desk ? new BrokerView(match.HasBrokersOffice(side), desk.Watched, desk.Next, desk.ChangesAt, desk.Loan) : null;
+        match.DeskOf(side) is BrokerDesk desk && !match.IsBranch(side) ? new BrokerView(match.HasBrokersOffice(side), desk.Watched, desk.Next, desk.ChangesAt, desk.Loan) : null;
 
     private static SideBooksView? BooksViewOf(Match match, SideId side) =>
         match.BooksOf(side) is SideBooks books ? new SideBooksView(books.Credits, match.UpkeepOf(side), match.DebtLimitOf(side)) : null;

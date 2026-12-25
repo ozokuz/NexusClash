@@ -5,6 +5,7 @@ using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Buyouts;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Rivals;
@@ -18,6 +19,8 @@ public sealed partial class RivalsPanelView : Node
     [Export] private UiPanel _panel = null!;
     [Export] private Container _list = null!;
     [Export] private PackedScene _rowScene = null!;
+    [Export] private Control _bellSpace = null!;
+    [Export] private Label _bell = null!;
 
     private readonly List<RivalRow> _rows = [];
     private MatchController? _match;
@@ -25,6 +28,9 @@ public sealed partial class RivalsPanelView : Node
     private SideId? _open;
 
     public Control Panel => _panel;
+
+    /// <summary>"Closing Bell in 4:59" when it is near, else nothing.</summary>
+    public string BellText => _bellSpace.Visible ? _bell.Text : string.Empty;
 
     /// <summary>The rows, in Seat order.</summary>
     public IReadOnlyList<RivalRow> Rows => _rows;
@@ -55,9 +61,14 @@ public sealed partial class RivalsPanelView : Node
         KeepRows(sides.Length);
         for (int i = 0; i < sides.Length; i++)
         {
-            _rows[i].ShowSide(sides[i], isOwn: sides[i].Side == match!.ControlledSide, open: sides[i].Side == _open);
-            _rows[i].Shares.ShowSide(sides[i], match.ControlledSide is SideId player ? _shown!.SideOf(player) : null, SharesOf(match));
+            SideId? player = match!.ControlledSeat;
+            bool isOwn = sides[i].Side == player;
+            _rows[i].ShowSide(sides[i], isOwn, open: sides[i].Side == _open);
+            _rows[i].Shares.ShowSide(sides[i], player is SideId own ? _shown!.SideOf(own) : null, SharesOf(match));
+            _rows[i].ShowBuyouts(sides[i], _shown!, player, isOwn ? match.LocalSide : null);
         }
+
+        ShowBell(match);
     }
 
     /// <summary>Opens the lines of <paramref name="side"/>'s Worth, or closes them when they are open.</summary>
@@ -84,6 +95,8 @@ public sealed partial class RivalsPanelView : Node
             _list.AddChild(row);
             row.Head.Pressed += () => Click(index);
             row.Shares.BuyAsked += holder => BuyShare(index, holder);
+            row.TakeShareAsked += holder => BuyShare(index, holder);
+            row.PlayAsAsked += PlayAs;
             row.Shares.SaleAsked += holder => SellShare(index, holder);
             _rows.Add(row);
         }
@@ -95,6 +108,24 @@ public sealed partial class RivalsPanelView : Node
         {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             Toggle(side.Side);
+        }
+    }
+
+    private void PlayAs(SideId side)
+    {
+        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        _match?.PlayAs(side);
+    }
+
+    /// <summary>Counts down to the Closing Bell once it is near.</summary>
+    private void ShowBell(MatchController? match)
+    {
+        long left = _shown?.Buyouts is BuyoutsView buyouts ? buyouts.ClosingBellTick - _shown.Tick : long.MaxValue;
+        bool isNear = match != null && left <= BuyoutNotice.NoticeTicksOf(match);
+        UiKit.SetActive(_bellSpace, isNear);
+        if (isNear)
+        {
+            UiKit.SetText(_bell, $"Closing Bell in {BuyoutText.Clock(left)}");
         }
     }
 

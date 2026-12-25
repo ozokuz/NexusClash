@@ -85,15 +85,18 @@ public sealed partial class MatchController
     /// <summary>Stops the simulation for good, even within a run of ticks: no further tick runs.</summary>
     public void HaltSimulation() => _simulationHalted = true;
 
-    /// <summary>Submits <paramref name="order"/> as its own Side's; <paramref name="answered"/> hears its outcome once its tick ran.</summary>
+    /// <summary>
+    /// Submits <paramref name="order"/> from the Seat of its own Side, or from the local player's when it is for the Side they play now; <paramref name="answered"/> hears its outcome
+    /// once its tick ran.
+    /// </summary>
     public OrderTag Submit(MatchOrder order, Action<OrderOutcome>? answered = null)
     {
         ArgumentNullException.ThrowIfNull(order);
-        return Submit(order.Side, order, answered);
+        return Submit(order.Side == LocalSide && Controls(order.Side) ? SeatSide : order.Side, order, answered);
     }
 
     /// <summary>
-    /// Queues <paramref name="order"/> from <paramref name="issuer"/> (a LAN Guest's Side, as the Host
+    /// Queues <paramref name="order"/> from the Seat of <paramref name="issuer"/> (a LAN Guest's, as the Host
     /// authenticated it) for the next tick; <paramref name="answered"/> hears the match's outcome once
     /// that tick ran. Returns the tag the outcome carries. A Replay being played takes no orders, and
     /// a LAN match no debug orders: both are refused at once.

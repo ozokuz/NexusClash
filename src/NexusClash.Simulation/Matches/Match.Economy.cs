@@ -46,8 +46,8 @@ public sealed partial class Match
     /// <summary>How long until the next settlement, in seconds.</summary>
     public float SecondsToSettlement => TicksPerSettlement == 0 ? 0f : TickRate.SecondsOf(TicksPerSettlement - (_tick % TicksPerSettlement));
 
-    /// <summary>What <paramref name="side"/> has besides its Goods; null when the mode has no economy.</summary>
-    public SideBooks? BooksOf(SideId side) => Array.Find(_books, books => books.Side == side);
+    /// <summary>What <paramref name="side"/> has besides its Goods; null when the mode has no economy. A Branch has the books of its owner.</summary>
+    public SideBooks? BooksOf(SideId side) => Array.Find(_books, books => books.Side == OwnerOf(side));
 
     /// <summary>What <paramref name="side"/> would use up if Upkeep were due now: as much of its other Good as it has in place of what its Stockpile lacks.</summary>
     public GoodAmounts UpkeepOf(SideId side)
@@ -175,7 +175,7 @@ public sealed partial class Match
     /// <summary>
     /// Settles the economy for this tick, after its Orders and its production. In order: contracts and loans that are due are settled; the Trader takes a bill; every Side
     /// sells what its Stockpile has no room for; the automatic lines trade; trades over the fence that can't go on end; at a settlement every Side pays its Upkeep, then every
-    /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted. Sides go in Seat order, Goods in their authored order.
+    /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted; Final Calls run out and the Closing Bell rings. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
     {
@@ -187,9 +187,9 @@ public sealed partial class Match
         TickContracts();
         TickBrokerage();
         TickTraders();
-        foreach (SideBooks books in _books)
+        foreach (SideId side in _sides)
         {
-            SellWhatDoesNotFit(books, market);
+            SellWhatDoesNotFit(side, market);
         }
 
         TickMarketLines(market);
@@ -198,9 +198,9 @@ public sealed partial class Match
         // This tick is the last of its settlement when the next one starts a new count.
         if ((_tick + 1) % TicksPerSettlement == 0)
         {
-            foreach (SideBooks books in _books)
+            foreach (SideId side in _sides)
             {
-                PayUpkeep(books, market);
+                PayUpkeep(side, market);
             }
 
             ChargeInterest();
@@ -210,17 +210,18 @@ public sealed partial class Match
         market.Drift(TicksPerSettlement);
         _priceHistory!.Tick(_tick + 1, market);
         TickWorths();
+        TickBuyouts();
     }
 
-    private void SellWhatDoesNotFit(SideBooks books, Market market)
+    private void SellWhatDoesNotFit(SideId side, Market market)
     {
-        int room = RoomOf(books.Side);
+        int room = RoomOf(side);
         foreach (GoodRecord good in market.Goods)
         {
-            int over = Goods.Available(books.Side, GoodsContext.SideWide, good.Id) - room;
+            int over = Goods.Available(side, GoodsContext.SideWide, good.Id) - room;
             if (over > 0)
             {
-                Sell(books.Side, market, good.Id, over);
+                Sell(side, market, good.Id, over);
             }
         }
     }
@@ -229,23 +230,23 @@ public sealed partial class Match
     /// Takes the Upkeep of a Side out of its Stockpile and buys what is missing at today's price, whether or not it has the Credits:
     /// a Side always pays, and goes below zero when it must. What the Exchange lacks too comes from outside (<see cref="Market.Take"/>).
     /// </summary>
-    private void PayUpkeep(SideBooks books, Market market)
+    private void PayUpkeep(SideId side, Market market)
     {
-        if (IsDefeated(books.Side))
+        if (IsOutOfPlay(side))
         {
             return;
         }
 
-        foreach (GoodAmount due in UpkeepOf(books.Side))
+        foreach (GoodAmount due in UpkeepOf(side))
         {
-            int stored = SimMath.Min(due.Amount, Goods.Available(books.Side, GoodsContext.SideWide, due.Good));
-            Goods.TryCharge(books.Side, GoodsContext.SideWide, due.Good, stored);
-            books.Owe(market.Take(due.Good, due.Amount - stored));
-            Report(books.Side, due.Good, due.Amount - stored, isPurchase: true);
+            int stored = SimMath.Min(due.Amount, Goods.Available(side, GoodsContext.SideWide, due.Good));
+            Goods.TryCharge(side, GoodsContext.SideWide, due.Good, stored);
+            BooksOf(side)!.Owe(market.Take(due.Good, due.Amount - stored));
+            Report(side, due.Good, due.Amount - stored, isPurchase: true);
         }
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -257,6 +258,7 @@ public sealed partial class Match
         WalkLand(walker);
         WalkMarketLines(walker);
         WalkShares(walker);
+        WalkBuyouts(walker);
         _ticker?.Walk(walker);
         _priceHistory?.Walk(walker);
         WalkWorks(walker);

@@ -206,4 +206,9 @@ public sealed record MatchOrder(
 }
 
 /// <summary>An order the match applied: after <see cref="Tick"/> ticks, in <see cref="Phase"/>. What a Replay logs.</summary>
-public readonly record struct AppliedOrder(long Tick, MatchOrderPhase Phase, MatchOrder Order);
+/// <param name="OtherSeat">The Seat that gave it when that isn't the Side's own (<see cref="SideControl"/>); null when it is.</param>
+public readonly record struct AppliedOrder(long Tick, MatchOrderPhase Phase, MatchOrder Order, SideId? OtherSeat = null)
+{
+    /// <summary>The Seat that gave it.</summary>
+    public SideId Issuer => OtherSeat ?? Order.Side;
+}

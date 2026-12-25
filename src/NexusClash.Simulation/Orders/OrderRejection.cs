@@ -300,4 +300,7 @@ public enum OrderRejection : byte
 
     /// <summary>The Side bought a Share of the same Side too short a time ago.</summary>
     ShareWait = 241,
+
+    /// <summary>The Side is a Branch: it can't build anything new, raise a Charter, trade Shares or surrender.</summary>
+    IsBranch = 250,
 }

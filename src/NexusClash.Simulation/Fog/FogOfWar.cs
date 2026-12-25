@@ -82,9 +82,9 @@ public sealed partial class FogOfWar
     /// <summary>Every Team's fog, in Team order.</summary>
     public IReadOnlyList<TeamFog> Teams => _teams;
 
-    /// <summary>The fog <paramref name="side"/>'s Team shares.</summary>
+    /// <summary>The fog the Team shares that <paramref name="side"/> is on now; for a Branch its owner's.</summary>
     public TeamFog TeamOf(SideId side) =>
-        _teamOfSide[(int)side] ?? throw new ArgumentOutOfRangeException(nameof(side), side, "The Side does not play this match.");
+        _teamOfSide[(int)_match.OwnerOf(side)] ?? throw new ArgumentOutOfRangeException(nameof(side), side, "The Side does not play this match.");
 
     /// <summary>True when <paramref name="side"/> knows where the enemy starting HQs are from the start (a Bot's Side).</summary>
     public bool KnowsEnemyHqs(SideId side) => _sidesKnowingEnemyHqs.Contains(side);
@@ -211,15 +211,18 @@ public sealed partial class FogOfWar
     /// <paramref name="building"/> went from Side <paramref name="before"/> to another. Whoever knew the building, its old Team above all, knows
     /// whose it is now; its new Team sees with it instead.
     /// </summary>
-    internal void NoteNewOwner(BuildingState building, SideId before)
+    internal void NoteNewOwner(BuildingState building, SideId before) => NoteNewTeam(building, _match.TeamOf(before));
+
+    /// <summary>As <see cref="NoteNewOwner"/>, for a building that was on Team <paramref name="before"/>, with the Side it has now or without.</summary>
+    internal void NoteNewTeam(BuildingState building, TeamId before)
     {
         foreach (TeamFog team in _teams)
         {
-            if (IsOnTeam(team.Sides, building.Side))
+            if (team.Team == _match.TeamOf(building.Side))
             {
                 team.MutableDiscoveredBuildings.Remove(building.Id);
             }
-            else if (IsOnTeam(team.Sides, before) || team.MutableDiscoveredBuildings.ContainsKey(building.Id))
+            else if (team.Team == before || team.MutableDiscoveredBuildings.ContainsKey(building.Id))
             {
                 team.MutableDiscoveredBuildings[building.Id] = Remember(building);
             }
@@ -236,6 +239,12 @@ public sealed partial class FogOfWar
 
     private void RefreshTeam(TeamFog team)
     {
+        if (FirstOf(team) is not SideId viewer)
+        {
+            // All its Sides are Branches of others: nobody sees with it any more.
+            return;
+        }
+
         VisibilityState[] cells = team.MutableCells;
         for (int i = 0; i < cells.Length; i++)
         {
@@ -247,13 +256,12 @@ public sealed partial class FogOfWar
 
         StampBuildingSight(team, cells);
         _sources.Clear();
-        AddUnitSources(team.Sides, _sources);
+        AddUnitSources(team.Team, _sources);
         foreach (SightSource source in _sources)
         {
             StampCircle(cells, source.Position, source.Range);
         }
 
-        SideId viewer = team.Sides[0];
         TeamSources(viewer);
         _gatheredTeam = team;
         try
@@ -335,7 +343,21 @@ public sealed partial class FogOfWar
         }
     }
 
-    private bool AreAllies(SideId a, SideId b) => MatchFormats.AreAllies(_match.Settings.Format, a, b);
+    private bool AreAllies(SideId a, SideId b) => _match.AreAllies(a, b);
+
+    /// <summary>The first Side <paramref name="team"/> started with that is still on it; null when all of them are Branches of others.</summary>
+    private SideId? FirstOf(TeamFog team)
+    {
+        foreach (SideId side in team.Sides)
+        {
+            if (_match.TeamOf(side) == team.Team)
+            {
+                return side;
+            }
+        }
+
+        return null;
+    }
 
     private bool IsAlive(EntityId id)
     {
@@ -362,19 +384,6 @@ public sealed partial class FogOfWar
         }
 
         side = default;
-        return false;
-    }
-
-    private bool IsOnTeam(IReadOnlyList<SideId> sides, SideId side)
-    {
-        for (int i = 0; i < sides.Count; i++)
-        {
-            if (sides[i] == side)
-            {
-                return true;
-            }
-        }
-
         return false;
     }
 

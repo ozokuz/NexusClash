@@ -45,8 +45,11 @@ public sealed record EconomyRecord
     /// <summary>What making a building Bigger takes; null when nobody can.</summary>
     public BiggerRecord? Bigger { get; init; }
 
-    /// <summary>What Shares cost and pay; null when Sides can't be bought.</summary>
+    /// <summary>What Shares cost and pay; null in a mode without them.</summary>
     public ShareRecord? Shares { get; init; }
+
+    /// <summary>How a Side is bought out and when the match closes, which a mode won by buyouts needs; null in any other.</summary>
+    public BuyoutRecord? Buyouts { get; init; }
 
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     public int LineTradesPerSecond { get; init; }

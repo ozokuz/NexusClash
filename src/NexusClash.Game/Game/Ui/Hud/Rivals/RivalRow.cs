@@ -44,7 +44,11 @@ public sealed partial class RivalRow : VBoxContainer
     public string StockpileText => _stockpile.Text;
     public string DebtTakenText => _debtTaken.Text;
 
-    public override void _Ready() => UiKit.AddTooltip(_head, Tooltip);
+    public override void _Ready()
+    {
+        UiKit.AddTooltip(_head, Tooltip);
+        ReadyBuyouts();
+    }
 
     /// <summary>Shows <paramref name="side"/>, with the lines of its Worth when they are <paramref name="open"/> and known.</summary>
     public void ShowSide(SideView side, bool isOwn, bool open)

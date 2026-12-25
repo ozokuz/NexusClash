@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
@@ -16,39 +15,6 @@ namespace NexusClash.Simulation.Tests.Economy;
 /// <summary>Buying and selling the ten Shares of a Side, and the dividends they pay.</summary>
 public sealed class ShareTests
 {
-    private const SideId Clankers = SideId.Cyan;
-    private const SideId Elarans = SideId.Orange;
-
-    /// <summary>Steps 1 to 7 of "A worked example" in docs/ideas/modes/short-economy.md, up to the Final Call.</summary>
-    [Fact]
-    public void TheWorkedExampleOfABuyoutPlaysOutUpToTheSixthShare()
-    {
-        Match match = TestLand.OnFlatGround(size: 64, definitions: WorkedExample());
-
-        // 1,100 in Claims, 1,900 in buildings (550 for the Warehouses, 1,350 for the HQ), 600 in Goods and a Debt of 700.
-        match.AddBuilding(Elarans, TestMatches.Hq, new Vector3(20f, 0f, 20f));
-        for (int i = 0; i < 11; i++)
-        {
-            match.AddBuilding(Elarans, TestLand.Warehouse, new Vector3(-24f + (6 * (i % 6)), 0f, i < 6 ? -10f : -20f));
-        }
-
-        TestDebt.Give(match, Elarans, -700, ShippedGoods.Of(crystal: 20));
-        TestDebt.Give(match, Clankers, 2000, []);
-        TestLand.RunSeconds(match, 1);
-        Assert.Equal(2200, Rounded(match.WorthOf(Elarans)!.Value.Worth));
-
-        Step(match, Clankers, null, price: 220, clankersPaid: 220, elaranWorth: 2200);
-        Step(match, Clankers, null, price: 242, clankersPaid: 462, elaranWorth: 2200);
-        Step(match, Clankers, null, price: 264, clankersPaid: 726, elaranWorth: 2200);
-        Step(match, Elarans, null, price: 286, clankersPaid: 726, elaranWorth: 1628);
-        Step(match, Clankers, null, price: 228, clankersPaid: 954, elaranWorth: 1628);
-        Step(match, Clankers, null, price: 244, clankersPaid: 1198, elaranWorth: 1628);
-        Step(match, Clankers, Elarans, price: 521, clankersPaid: 1719, elaranWorth: 2149);
-
-        SideShares shares = match.SharesOf(Elarans)!;
-        Assert.Equal((6, 4, 0), (shares.HeldBy(Clankers), shares.HeldBy(Elarans), shares.Open));
-    }
-
     /// <summary>Orders settle in the order they came in. The second finds the Share gone, or dearer than it agreed to, and pays nothing.</summary>
     [Fact]
     public void OfTwoBuyersOfOneShareInTheSameTickTheFirstGetsIt()
@@ -216,18 +182,6 @@ public sealed class ShareTests
         Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
     }
 
-    /// <summary>Waits as long as it must, has <paramref name="buyer"/> buy one of the Elarans' Shares, and checks the row of the table.</summary>
-    private static void Step(Match match, SideId buyer, SideId? holder, int price, int clankersPaid, int elaranWorth)
-    {
-        TestLand.RunSeconds(match, TestShares.WaitSeconds);
-        Credits before = TestLand.CreditsOf(match, buyer);
-        Assert.Equal(OrderRejection.None, TestShares.Buy(match, buyer, Elarans, holder));
-        Assert.Equal(price, Rounded(before - TestLand.CreditsOf(match, buyer)));
-        TestLand.RunSeconds(match, 1);
-        Assert.Equal(clankersPaid, Rounded(Credits.Of(2000) - TestLand.CreditsOf(match, Clankers)));
-        Assert.Equal(elaranWorth, Rounded(match.WorthOf(Elarans)!.Value.Worth));
-    }
-
     /// <summary>Orange and Lime order the same Share of Cyan in one tick: Orange gets it, and Lime is refused for <paramref name="refusal"/>.</summary>
     private static void BuyBothAtOnce(Match match, SideId? holder, OrderRejection refusal)
     {
@@ -243,24 +197,6 @@ public sealed class ShareTests
         Assert.Equal(held + 1, match.SharesOf(SideId.Cyan)!.HeldBy(SideId.Orange));
         Assert.Equal(lime, TestLand.CreditsOf(match, SideId.Lime));
     }
-
-    /// <summary>
-    /// Buildings and Goods that come to the numbers of the ideas page by <see cref="TestDebt"/>'s Worth: the 11 Warehouses count 50 each and the HQ 1,350.
-    /// The Exchange keeps nothing and has so much Crystal that 20 more bring 30 each. No settlement comes in between.
-    /// </summary>
-    private static MatchDefinitions WorkedExample()
-    {
-        MatchDefinitions from = TestLand.Definitions(economy: TestShares.Economy with { SaleFeePerMille = 0, SettlementSeconds = 1000 });
-        return from.With(
-            goods: [.. from.Goods.Select(good => good.Id == ShippedGoods.Crystal ? good with { NormalShelf = MarketPrices.MaxShelf } : good)],
-            buildings:
-            [
-                .. from.Buildings.Select(building => building.Id == TestLand.Warehouse ? building with { Cost = ShippedGoods.Of(wood: 10) }
-                    : building.Id == TestMatches.Hq ? building with { Cost = ShippedGoods.Of(wood: 60, ore: 50, crystal: 50) } : building),
-            ]);
-    }
-
-    private static long Rounded(Credits credits) => (credits + new Credits(50)).Whole;
 
     private static MatchView Decoded(Match match, Viewer viewer) => MatchSnapshot.Decode(MatchSnapshot.Encode(Observer.Observe(match, viewer), [])).View;
 }

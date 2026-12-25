@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
@@ -12,8 +11,6 @@ namespace NexusClash.Simulation.Fog;
 /// <summary>Sight: who sees what from where, and the cells each Team's sight covers.</summary>
 public sealed partial class FogOfWar
 {
-    private static readonly ImmutableArray<SideId> _neutral = [SideId.Neutral];
-
     /// <summary>True when <paramref name="viewer"/>'s Team sees <paramref name="position"/> now.</summary>
     public bool IsVisible(SideId viewer, Vector3 position)
     {
@@ -169,12 +166,12 @@ public sealed partial class FogOfWar
             return _sources;
         }
 
-        IReadOnlyList<SideId> sides = team?.Sides ?? _neutral;
+        TeamId side = team?.Team ?? TeamId.Neutral;
         _sources.Clear();
-        AddUnitSources(sides, _sources);
+        AddUnitSources(side, _sources);
         foreach (BuildingState building in _match.Buildings)
         {
-            if (building.IsAlive && IsOnTeam(sides, building.Side))
+            if (building.IsAlive && _match.TeamOf(building.Side) == side)
             {
                 _sources.Add(new SightSource(building.Position, SightRangeOf(building)));
             }
@@ -183,11 +180,11 @@ public sealed partial class FogOfWar
         return _sources;
     }
 
-    private void AddUnitSources(IReadOnlyList<SideId> sides, List<SightSource> sources)
+    private void AddUnitSources(TeamId team, List<SightSource> sources)
     {
         foreach (UnitState unit in _match.Units)
         {
-            if (unit.IsAlive && IsOnTeam(sides, unit.Side))
+            if (unit.IsAlive && _match.TeamOf(unit.Side) == team)
             {
                 sources.Add(new SightSource(unit.Position, _match.Definitions.GetUnit(unit.Definition).SightRange));
             }
@@ -224,7 +221,7 @@ public sealed partial class FogOfWar
         const ulong prime = 1099511628211UL;
         foreach (BuildingState building in _match.Buildings)
         {
-            if (!building.IsAlive || !IsOnTeam(team.Sides, building.Side))
+            if (!building.IsAlive || _match.TeamOf(building.Side) != team.Team)
             {
                 continue;
             }
@@ -254,7 +251,7 @@ public sealed partial class FogOfWar
 
             foreach (BuildingState building in _match.Buildings)
             {
-                if (building.IsAlive && IsOnTeam(team.Sides, building.Side))
+                if (building.IsAlive && _match.TeamOf(building.Side) == team.Team)
                 {
                     StampCircle(_scratch, building.Position, SightRangeOf(building));
                 }

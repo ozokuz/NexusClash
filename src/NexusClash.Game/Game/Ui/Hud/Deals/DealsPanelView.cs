@@ -85,7 +85,7 @@ public sealed partial class DealsPanelView : Node
             return;
         }
 
-        SideId? reader = match.IsSpectating ? null : match.LocalSide;
+        SideId? reader = match.ControlledSeat;
         int urgent = ShowTrader(match, view, market) + ShowLoans(match, view, reader);
         Keep(_urgentRows, _urgent, urgent);
         bool hasBoard = match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Contracts != null;
@@ -207,6 +207,6 @@ public sealed partial class DealsPanelView : Node
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order(match.LocalSide), outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
+        match.Submit(order(match.SeatSide), outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
     }
 }

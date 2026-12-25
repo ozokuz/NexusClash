@@ -77,7 +77,7 @@ public sealed partial class Match
     internal List<FenceTrade> PossibleFencesOf(SideId side)
     {
         List<FenceTrade> possible = [];
-        if (NeighbourhoodRules?.TradesOverTheFence != true || IsDefeated(side))
+        if (NeighbourhoodRules?.TradesOverTheFence != true || IsOutOfPlay(side))
         {
             return possible;
         }
@@ -91,7 +91,7 @@ public sealed partial class Match
 
             foreach (BuildingState other in _buildings)
             {
-                if (other.Side == side || other.Side == SideId.Neutral || IsDefeated(other.Side) || !IsOpen(other)
+                if (other.Side == side || other.Side == SideId.Neutral || IsOutOfPlay(other.Side) || !IsOpen(other)
                     || !Touch(own, other) || !Fog.HasDiscovered(side, other.Id))
                 {
                     continue;
@@ -117,7 +117,7 @@ public sealed partial class Match
     private bool CanGoOn(FenceTrade trade) =>
         _buildingsById.TryGetValue(trade.Maker, out BuildingState? maker) && _buildingsById.TryGetValue(trade.User, out BuildingState? user)
         && maker.Side == trade.MakerSide && user.Side == trade.UserSide && maker.Side != user.Side
-        && maker.Side != SideId.Neutral && user.Side != SideId.Neutral && !IsDefeated(maker.Side) && !IsDefeated(user.Side)
+        && maker.Side != SideId.Neutral && user.Side != SideId.Neutral && !IsOutOfPlay(maker.Side) && !IsOutOfPlay(user.Side)
         && Touch(maker, user) && MadeBy(maker)[trade.Good] > 0 && UsedBy(user)[trade.Good] > 0;
 
     /// <summary>What a batch of <paramref name="building"/> takes in now; nothing while it is closed or gets ready for another recipe.</summary>

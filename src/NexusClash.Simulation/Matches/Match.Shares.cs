@@ -20,7 +20,21 @@ public sealed partial class Match
 
     /// <summary>What a Share of <paramref name="side"/> costs and brings now; null in a mode without Shares.</summary>
     public SharePrices? SharePricesOf(SideId side) =>
-        SharesOf(side) is SideShares shares ? SharePrices.Of(Mode.Economy!.Shares!, BooksOf(side)!.Worth.Worth, shares.Open) : null;
+        SharesOf(side) is SideShares shares ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, BooksOf(side)!.Worth.Worth, shares.Open) : null;
+
+    /// <summary>What a Share that somebody holds costs now, as a share of the plain price, in thousandths: less late in the match. 0 in a mode without Shares.</summary>
+    public int HeldSharePricePerMille => Mode.Economy?.Shares is ShareRecord rules ? HeldPriceAt(rules, _tick) : 0;
+
+    private static int HeldPriceAt(ShareRecord rules, long tick)
+    {
+        int price = rules.HeldPricePerMille;
+        foreach (LateSharePriceRecord late in rules.LatePrices)
+        {
+            price = tick >= (long)late.FromSeconds * TickRate.TicksPerSecond ? late.HeldPricePerMille : price;
+        }
+
+        return price;
+    }
 
     /// <summary>How many ticks <paramref name="buyer"/> still has to wait before it can buy a Share of <paramref name="side"/>.</summary>
     public int ShareWaitOf(SideId buyer, SideId side) =>
@@ -104,6 +118,7 @@ public sealed partial class Match
         shares.TryPass(holder, buyer);
         shares.HoldBack(SeatOf(buyer), _tick + (rules.WaitSeconds * TickRate.TicksPerSecond));
         _ticker!.Add(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true));
+        CheckFinalCalls();
         return OrderRejection.None;
     }
 
@@ -124,6 +139,7 @@ public sealed partial class Match
         BooksOf(seller)!.Receive(price);
         shares.TryPass(seller, null);
         _ticker!.Add(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false));
+        CheckFinalCalls();
         return OrderRejection.None;
     }
 
@@ -143,7 +159,7 @@ public sealed partial class Match
 
             foreach (SideBooks holder in _books)
             {
-                if (MatchFormats.AreAllies(Settings.Format, holder.Side, books.Side) || IsDefeated(holder.Side))
+                if (AreAllies(holder.Side, books.Side) || IsDefeated(holder.Side))
                 {
                     continue;
                 }

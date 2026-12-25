@@ -5,5 +5,7 @@ public enum MatchEndReason
 {
     None = 0,
     HqDestroyed = 1,
-    Surrendered = 2
+    Surrendered = 2,
+    BoughtOut = 3,
+    ClosingBell = 4
 }

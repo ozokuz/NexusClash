@@ -39,12 +39,13 @@ public sealed partial class ArenaHudController
 
         foreach (FenceView offer in view.Fences.Where(fence => fence.State == FenceState.Offered && !_knownFences.Contains(fence)))
         {
-            if (_fenceMatch?.ControlledSide is SideId side && offer.OfferedBy != side
+            if (_fenceMatch is MatchController match && !match.Controls(offer.OfferedBy)
                 && view.TryGetBuilding(offer.Maker, out BuildingView maker) && view.TryGetBuilding(offer.User, out BuildingView user))
             {
-                BuildingView own = maker.Side == side ? maker : user;
-                string trade = NeighbourhoodText.Trade(offer, maker.Side == side, offer.OfferedBy, view.Market, _fenceMatch.Config.Goods);
-                ShowNotice($"Over the fence at your {MatchConfig.DisplayNameOf(own.Definition, _fenceMatch.Config)}: {trade}?");
+                bool sells = match.Controls(maker.Side);
+                BuildingView own = sells ? maker : user;
+                string trade = NeighbourhoodText.Trade(offer, sells, offer.OfferedBy, view.Market, match.Config.Goods);
+                ShowNotice($"Over the fence at your {MatchConfig.DisplayNameOf(own.Definition, match.Config)}: {trade}?");
             }
         }
 

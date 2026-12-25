@@ -116,14 +116,14 @@ public static partial class Observer
                 UnitState? carrier = match.CarrierOf(area);
                 Vector3 at = carrier?.Position ?? area.Position;
                 if (side is not SideId seer || (carrier == null ? fog.IsVisible(seer, at)
-                    : carrier.Inside.IsNone ? fog.IsVisibleTo(seer, carrier.Id) : IsTeam(match.Settings.Format, seer, carrier.Side)))
+                    : carrier.Inside.IsNone ? fog.IsVisibleTo(seer, carrier.Id) : IsTeam(match, seer, carrier.Side)))
                 {
                     areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, at, area.SecondsLeft, carrier?.Id ?? EntityId.None));
                 }
             }
             else if (match.Definitions.GetAbility(area.Ability).Effect is BurningLine)
             {
-                if (side is not SideId watcher || IsTeam(match.Settings.Format, watcher, area.Side) || SeesPartOf(fog, watcher, area))
+                if (side is not SideId watcher || IsTeam(match, watcher, area.Side) || SeesPartOf(fog, watcher, area))
                 {
                     Vector3 half = area.Exit - area.Position;
                     areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft)
@@ -135,12 +135,12 @@ public static partial class Observer
             }
             else if (match.Definitions.GetAbility(area.Ability).Effect is LayTrap)
             {
-                if (side is not SideId owner || IsTeam(match.Settings.Format, owner, area.Side))
+                if (side is not SideId owner || IsTeam(match, owner, area.Side))
                 {
                     areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft) { SecondsUntilReady = area.SecondsUntilReady });
                 }
             }
-            else if (side is not SideId viewer || IsTeam(match.Settings.Format, viewer, area.Side) || fog.IsVisible(viewer, area.Position))
+            else if (side is not SideId viewer || IsTeam(match, viewer, area.Side) || fog.IsVisible(viewer, area.Position))
             {
                 areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft));
             }
