@@ -158,6 +158,7 @@ public sealed partial class HumanPlayerInput
     private string? WhyNotBuilding(Building building, AbilityTargetLimits limits) =>
         ActiveMatch?.Definitions is not MatchDefinitions definitions || definitions.Allows(limits, building.Type, building.IsUnderConstruction) ? null
             : limits.HasFlag(AbilityTargetLimits.OnlySites) ? "Pick a Construction site"
+            : limits.HasFlag(AbilityTargetLimits.OnlyFinished) && building.IsUnderConstruction ? "Pick a finished building"
             : limits.HasFlag(AbilityTargetLimits.OnlyGoodsFactories) ? "Pick a building that makes Goods"
             : "That ability doesn't work on an HQ";
 

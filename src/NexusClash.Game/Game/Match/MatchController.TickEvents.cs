@@ -41,6 +41,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer hears that Goods were stolen: its own Side's, or as a Spectator anyone's.</summary>
     public event Action<GoodsStolen>? GoodsStolenSeen;
 
+    /// <summary>Raised when the local viewer hears that a batch of Goods was worth nothing: its own Side's, or as a Spectator anyone's.</summary>
+    public event Action<BatchSpoiled>? BatchSpoiledSeen;
+
     /// <summary>Raised when every running effect has to go.</summary>
     public event Action? EffectsCleared;
 
@@ -112,7 +115,7 @@ public sealed partial class MatchController
 
     /// <summary>
     /// Plays one moment the local viewer saw, the same on the Host and a Guest: shots and unseen
-    /// shots, hits, a Hero's ability and what it blew up, an explosion, a Combat unit's stop note, stolen Goods, a finished construction and the HQ alert. Destructions play as their views
+    /// shots, hits, a Hero's ability and what it blew up, an explosion, a Combat unit's stop note, stolen Goods, a spoiled batch, a finished construction and the HQ alert. Destructions play as their views
     /// go; defeats and the end play on their own.
     /// </summary>
     private void PlayEvent(TickEvent tickEvent)
@@ -145,6 +148,9 @@ public sealed partial class MatchController
                 break;
             case GoodsStolen stolen:
                 GoodsStolenSeen?.Invoke(stolen);
+                break;
+            case BatchSpoiled spoiled:
+                BatchSpoiledSeen?.Invoke(spoiled);
                 break;
             case CombatStopped stopped:
                 if (_nodes.Entities.TryGetUnit(stopped.Unit, out Unit? unit) && unit.Combat != null)

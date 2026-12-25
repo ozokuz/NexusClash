@@ -5,6 +5,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Ui.Kit;
 using NexusClash.World;
@@ -12,8 +13,9 @@ using NexusClash.World;
 namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
-/// Tells the player what was stolen from their Stockpile and at which building, authored in theft_notice.tscn. A click takes the
-/// camera there. More of the same Good from the same building adds up while the notice shows; any other theft replaces it.
+/// Tells the player what was stolen from their Stockpile and at which building, or which building made a batch that was worth
+/// nothing, authored in theft_notice.tscn. A click takes the camera there. More of the same from the same building adds up while the
+/// notice shows; anything else replaces it.
 /// </summary>
 public sealed partial class TheftNotice : Node
 {
@@ -26,7 +28,7 @@ public sealed partial class TheftNotice : Node
     [Export] private UiButton _button = null!;
 
     private MatchController? _match;
-    private GoodsStolen? _shown;
+    private Loss? _shown;
     private float _remainingSeconds;
 
     public UiButton Button => _button;
@@ -40,7 +42,8 @@ public sealed partial class TheftNotice : Node
     {
         if (_match != null && IsInstanceValid(_match))
         {
-            _match.GoodsStolenSeen -= Show;
+            _match.GoodsStolenSeen -= ShowTheft;
+            _match.BatchSpoiledSeen -= ShowSpoiled;
             _match.EffectsCleared -= Hide;
         }
 
@@ -48,7 +51,8 @@ public sealed partial class TheftNotice : Node
         Hide();
         if (_match != null)
         {
-            _match.GoodsStolenSeen += Show;
+            _match.GoodsStolenSeen += ShowTheft;
+            _match.BatchSpoiledSeen += ShowSpoiled;
             _match.EffectsCleared += Hide;
         }
     }
@@ -70,10 +74,14 @@ public sealed partial class TheftNotice : Node
         }
     }
 
-    private void Show(GoodsStolen theft)
+    private void ShowTheft(GoodsStolen theft) => Show(new Loss(theft.Side, theft.Position, theft.Building, theft.Good, theft.Amount, IsSpoiled: false));
+
+    private void ShowSpoiled(BatchSpoiled batch) => Show(new Loss(batch.Side, batch.Position, batch.Building, batch.Good, batch.Amount, IsSpoiled: true));
+
+    private void Show(Loss loss)
     {
-        // A Spectator hears of every theft, but none is theirs.
-        if (_match == null || theft.Side != _match.ControlledSide)
+        // A Spectator hears of every loss, but none is theirs.
+        if (_match == null || loss.Side != _match.ControlledSide)
         {
             return;
         }
@@ -82,15 +90,16 @@ public sealed partial class TheftNotice : Node
         {
             NexusClashAudio.PlayCue(this, AudioCue.Alert);
         }
-        else if (_shown is { } last && last.Building == theft.Building && last.Good == theft.Good)
+        else if (_shown is { } last && last.Building == loss.Building && last.Good == loss.Good && last.IsSpoiled == loss.IsSpoiled)
         {
-            theft = theft with { Amount = last.Amount + theft.Amount };
+            loss = loss with { Amount = last.Amount + loss.Amount };
         }
 
-        _shown = theft;
+        _shown = loss;
         _remainingSeconds = DurationSeconds;
-        string building = _match.TryGetBuilding(theft.Building, out Building? robbed) ? robbed.DisplayName : "building";
-        _button.Text = $"{theft.Amount} {_match.Config.Goods.GetDisplayName(theft.Good)} stolen from your {building}";
+        string building = _match.TryGetBuilding(loss.Building, out Building? hit) ? hit.DisplayName : "building";
+        string goods = $"{loss.Amount} {_match.Config.Goods.GetDisplayName(loss.Good)}";
+        _button.Text = loss.IsSpoiled ? $"Counterfeit: {goods} from your {building} came to nothing" : $"{goods} stolen from your {building}";
         float half = (_button.Label.GetMinimumSize().X * 0.5f) + SidePadding;
         _button.OffsetLeft = -half;
         _button.OffsetRight = half;
@@ -105,9 +114,12 @@ public sealed partial class TheftNotice : Node
 
     private void GoToBuilding()
     {
-        if (_shown is { } theft && GetViewport()?.GetCamera3D() is RtsCameraController camera)
+        if (_shown is { } loss && GetViewport()?.GetCamera3D() is RtsCameraController camera)
         {
-            camera.CenterOn(theft.Position.ToGodot());
+            camera.CenterOn(loss.Position.ToGodot());
         }
     }
+
+    /// <summary>Goods the player lost or never got at a building.</summary>
+    private readonly record struct Loss(SideId Side, System.Numerics.Vector3 Position, EntityId Building, DefinitionId Good, int Amount, bool IsSpoiled);
 }

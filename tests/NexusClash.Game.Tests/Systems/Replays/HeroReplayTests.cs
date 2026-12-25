@@ -40,6 +40,7 @@ public sealed class HeroReplayTests
         Open("snaggletooths", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["scrap"] = 100 });
         Open("cinderhoard", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
         Open("gorrakai", new() { ["wood"] = 200, ["ore"] = 200, ["metal"] = 50 });
+        Open("blackquill", new() { ["wood"] = 200, ["ore"] = 200, ["metal"] = 50, ["shinies"] = 50 });
         Open("combhold", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
     }
 
@@ -213,6 +214,35 @@ public sealed class HeroReplayTests
         "combhold",
         HeroIds.QueenCell,
         seconds: 110);
+
+    [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysKnivesAFlockSentOnAndACounterfeitBackInSync() => await PlaysBackInSync(
+        (match, hero) =>
+        {
+            Vector3 at = hero.GlobalPosition;
+            BringAnEnemyNear(match, at);
+            Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Orange, BuildingIds.MetalFactory, at + new Vector3(5f, 0f, 0f));
+            match.Submit(LanTestHelper.PlaceNear(match, SideId.Orange, BuildingIds.MetalFactory, spot));
+            EntityId site = TestTicks.ApplyOrders(match).Created;
+            match.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, SideId.Orange, [.. TestUnits.Of(match, SideId.Orange).Select(unit => unit.Id)], site));
+            for (int second = 0; second < 120 && match.Simulation!.GetBuilding(site).IsUnderConstruction; second++)
+            {
+                match.RunTicks(TickRate.TicksPerSecond);
+            }
+
+            match.Submit(MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, (at + new Vector3(3f, 0f, 3f)).ToNumerics()));
+            match.RunTicks(TickRate.TicksPerSecond);
+            return
+            [
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, spot.ToNumerics()),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, (at + new Vector3(-3f, 0f, 3f)).ToNumerics()),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, target: site),
+            ];
+        },
+        "blackquill",
+        HeroIds.BackRoom,
+        seconds: 170,
+        castsBefore: 1);
 
     [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysCastsOnAUnitAndWithAChoiceBackInSync()

@@ -23,6 +23,7 @@ using NexusClash.World;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using Orcs = NexusClash.Simulation.Tests.Shared.ShippedGorrakai;
 using Kobolds = NexusClash.Simulation.Tests.Shared.ShippedCinderhoard;
+using Crows = NexusClash.Simulation.Tests.Shared.ShippedBlackquill;
 using Bees = NexusClash.Simulation.Tests.Shared.ShippedCombhold;
 using static GdUnit4.Assertions;
 
@@ -322,6 +323,42 @@ public sealed class LanHeroTests
         AssertThat(guest.TryGetUnit(worker, out Unit? drawn)).IsTrue();
         AssertThat(drawn!.IsShownEnlarged).IsTrue();
         AssertThat(nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Count).IsEqual(1);
+    }
+
+    /// <summary>The Guest's own factory is spoiled in front of its eyes, and it reads the Stockpile of the Host by its own Hero.</summary>
+    [TestCase]
+    public void AGuestReadsTheHostsStockpileAndHearsOfACounterfeitOnlyWhenTheBatchIsDone()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [Crows.Id, new DefinitionId("clankers")] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        MatchStaging.SetGoods(host, SideId.Cyan, ShippedGoods.Of(wood: 77));
+        MatchStaging.SetGoods(host, SideId.Orange, ShippedGoods.Of(wood: 100, ore: 100));
+        Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 7f);
+        MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.Corvina, at);
+        EntityId rival = MatchStaging.SpawnUnit(host, SideId.Cyan, HeroIds.Corvina, at + new Vector3(2f, 0f, 0f));
+        host.Simulation!.AddBuilding(SideId.Cyan, BuildingIds.Turret, (at + new Vector3(-5f, 0f, 0f)).ToNumerics());
+        EntityId factory = host.Simulation.AddBuilding(SideId.Orange, BuildingIds.MetalFactory, (at + new Vector3(5f, 0f, 0f)).ToNumerics());
+        host.RunTicks(1);
+        host.Submit(MatchOrder.CastAbility(SideId.Cyan, rival, AbilitySlot.Support, target: factory));
+        host.RunTicks(1);
+        AssertThat(host.Simulation.GetUnit(rival).Hero!.CooldownOf(AbilitySlot.Support)).IsGreater(0f);
+        byte[] cast = LanTestHelper.SerializeLastTickForGuest(host);
+        while (!host.LastTick!.Events.OfType<BatchSpoiled>().Any())
+        {
+            host.RunTicks(1);
+        }
+
+        byte[] done = LanTestHelper.SerializeLastTickForGuest(host);
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, cast);
+        AssertThat(guest.LastView!.SideOf(SideId.Cyan)!.Goods!.Value[ShippedGoods.Wood]).IsEqual(77);
+        AssertThat(guest.LastView.Buildings.Single(building => building.Id == factory).Conditions).IsEqual(BuildingConditionFlags.None);
+        AssertThat(nav.Hud!.TheftNotice.IsVisible).IsFalse();
+
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, done);
+        AssertThat(nav.Hud.TheftNotice.Button.Text).StartsWith("Counterfeit: ");
     }
 
     private NavSceneRoot Play(NetworkRole role, MatchSettings? settings = null)
