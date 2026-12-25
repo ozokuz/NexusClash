@@ -19,11 +19,15 @@ public sealed partial class HeroRulesDefinition : Resource
     /// <summary>As how many Workers a Hero counts in a race and at a Trader.</summary>
     [Export(PropertyHint.Range, "1,10,1")] public int RaceWeight { get; set; }
 
+    /// <summary>True when everyone sees where every Hero is.</summary>
+    [Export] public bool AreSeenByAll { get; set; }
+
     public HeroRulesRecord ToRecord() => new()
     {
         HomeCredits = HomeCredits,
         FromSeconds = FromSeconds,
         SupportCooldownSeconds = SupportCooldownSeconds,
         RaceWeight = RaceWeight,
+        AreSeenByAll = AreSeenByAll,
     };
 }

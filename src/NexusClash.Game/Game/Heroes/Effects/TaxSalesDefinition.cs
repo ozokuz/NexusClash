@@ -7,7 +7,8 @@ namespace NexusClash.Heroes.Effects;
 [GlobalClass]
 public sealed partial class TaxSalesDefinition : AbilityEffectDefinition
 {
-    [Export] public float Share { get; set; }
+    /// <summary>How much of it, in thousandths.</summary>
+    [Export] public int PerMille { get; set; }
 
-    public override AbilityEffect ToRecord() => new TaxSales(Share);
+    public override AbilityEffect ToRecord() => new TaxSales(PerMille);
 }

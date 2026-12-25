@@ -16,6 +16,12 @@ public sealed partial class BuyoutDefinition : Resource
     /// <summary>How long it lasts in a match with two Teams, in seconds.</summary>
     [Export] public int TwoTeamFinalCallSeconds { get; set; }
 
+    /// <summary>How long a Final Call lasts after another Team stopped one on the same Side, as a share of that one, in thousandths.</summary>
+    [Export(PropertyHint.Range, "1,1000,1")] public int NextCallPerMille { get; set; } = 1000;
+
+    /// <summary>The shortest a Final Call gets that way, in seconds. After one of these is stopped, the next has only what was left of it.</summary>
+    [Export] public int LeastFinalCallSeconds { get; set; }
+
     /// <summary>When the Closing Bell ends the match, in seconds from its start.</summary>
     [Export] public int ClosingBellSeconds { get; set; }
 
@@ -27,6 +33,8 @@ public sealed partial class BuyoutDefinition : Resource
         SharesNeeded = SharesNeeded,
         FinalCallSeconds = FinalCallSeconds,
         TwoTeamFinalCallSeconds = TwoTeamFinalCallSeconds,
+        NextCallPerMille = NextCallPerMille,
+        LeastFinalCallSeconds = LeastFinalCallSeconds,
         ClosingBellSeconds = ClosingBellSeconds,
         BellNoticeSeconds = BellNoticeSeconds,
     };

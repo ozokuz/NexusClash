@@ -27,9 +27,7 @@ public sealed partial class Match
             rejection = CastAbility(units[0], order.Slot, order.Point, order.Target, order.Choice);
         }
 
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
+        return OrderOutcome.Of(tag, order.Kind, rejection, refused: order.Units.Count);
     }
 
     private OrderRejection CastAbility(UnitState unit, AbilitySlot slot, Vector3 point, EntityId targetId, int choice)
@@ -146,7 +144,7 @@ public sealed partial class Match
             case PostponeContract postpone:
                 return PostponeContractOf(unit.Side, postpone.Seconds);
             case TaxSales tax:
-                return TaxSalesFor(unit.Side, tax.Share);
+                return TaxSalesFor(unit.Side, tax.PerMille);
             case DrumBeat beat:
                 SwitchDrum(unit, hero, beat);
                 return OrderRejection.None;

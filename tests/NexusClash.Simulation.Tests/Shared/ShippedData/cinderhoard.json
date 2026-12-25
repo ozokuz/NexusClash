@@ -179,14 +179,17 @@
           {
             "Id": "audit",
             "Effect": { "$type": "CheaperRetraining", "Radius": 10, "Discount": 0.2 },
-            "WithoutCombat": { "Id": "audit_in_trade", "Effect": { "$type": "LowerCost", "Cost": "Interest", "Factor": 0.5, "Radius": 0 } }
+            "WithoutCombat": {
+              "Id": "audit_in_trade",
+              "Effect": { "$type": "LowerCost", "Cost": "Interest", "PerMille": 500, "Radius": 0 }
+            }
           },
           {
             "Id": "tax_season",
             "Kind": "Castable",
             "CooldownSeconds": 75,
             "Effect": { "$type": "TaxBuildings", "Amount": 2, "Goods": ["wood", "ore"] },
-            "WithoutCombat": { "Id": "tax_season_in_trade", "Kind": "Castable", "Effect": { "$type": "TaxSales", "Share": 0.1 } }
+            "WithoutCombat": { "Id": "tax_season_in_trade", "Kind": "Castable", "Effect": { "$type": "TaxSales", "PerMille": 100 } }
           }
         ]
       },

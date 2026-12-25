@@ -21,6 +21,9 @@ public sealed partial class Match
     /// <summary>The rules for Claims; null in a mode without them.</summary>
     private LandRecord? LandRules => Mode.Economy?.Land;
 
+    /// <summary>True in a mode where a Side can come to own what another Faction built: buildings change hands with their land.</summary>
+    private bool AreBuildingsBought => LandRules != null;
+
     /// <summary>The Claims and Charters of <paramref name="side"/>; null in a mode without them. A Branch has those of its owner.</summary>
     public SideLand? LandOf(SideId side) => Array.Find(_land, land => land.Side == OwnerOf(side));
 
@@ -63,9 +66,7 @@ public sealed partial class Match
     private OrderOutcome SubmitRaiseCharter(SideId issuer, OrderTag tag)
     {
         OrderRejection rejection = RaiseCharter(issuer);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, MatchOrderKind.RaiseCharter, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, MatchOrderKind.RaiseCharter, rejection);
+        return OrderOutcome.Of(tag, MatchOrderKind.RaiseCharter, rejection);
     }
 
     private OrderRejection RaiseCharter(SideId side)

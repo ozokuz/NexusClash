@@ -141,7 +141,7 @@ The screen before every match, where the **Host** chooses the **Match settings**
 _Avoid_: Lobby, pre-game
 
 **Match settings**:
-The choices that shape a match before it starts: its **Match mode**, its **Environment**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
+The choices that shape a match before it starts: its **Match mode**, its **Environment**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. A **Match mode** can have settings of its own, such as the **Match length** in Short Economy, and hide those that mean nothing in it. They apply equally to every **Side**.
 _Avoid_: Options, game settings (those are the player's own settings such as graphics and audio)
 
 **Map settings**:
@@ -160,6 +160,14 @@ _Avoid_: Blind map
 
 **Map preview**:
 The picture of the generated **Map** in **Match setup**, drawn like the Minimap with the whole **Map** revealed. It follows every change to the **Map settings** and the **Map seed**; **Hidden map** hides it.
+
+**Match length**:
+The **Match setting** for when the **Closing Bell** rings, in a **Match mode** that has one.
+_Avoid_: Time limit, duration
+
+**Opening Credits**:
+The **Match setting** for how many **Credits** each **Side** starts with, in a **Match mode** with a **Market**. It takes the place of **Starting resources** there.
+_Avoid_: Starting money, start capital
 
 **Starting resources**:
 The **Match setting** for how much of its **Faction**'s opening **Goods** each side's **Stockpile** holds when the match starts.
@@ -305,7 +313,7 @@ What each **Share** pays a rival who holds it at every settlement: a part of wha
 _Avoid_: Interest, rent, payout
 
 **Final Call**:
-The time between a rival **Team** holding six **Shares** of a **Side** and the **Buyout**. Everyone sees the clock. It stops when somebody takes a Share away from the buyer, and starts from the top when the buyer has six again.
+The time between a rival **Team** holding six **Shares** of a **Side** and the **Buyout**. Everyone sees the clock. It stops when somebody takes a Share away from the buyer, and another starts when the buyer has six again. Each one that another Team stopped makes the next on that Side shorter, and one that follows a shortest one goes on where that ended.
 _Avoid_: Takeover, countdown, last call
 
 **Buyout**:
@@ -321,7 +329,7 @@ Another **Side** of the same **Team** in a **Match mode** with **Buyouts**. Part
 _Avoid_: Ally (when meaning these rules), teammate
 
 **Closing Bell**:
-The end of a match in a **Match mode** with **Buyouts** when its time is up. The **Team** with the highest **Worth** wins. In the last minutes before it, taking a **Share** from a holder gets cheaper.
+The end of a match in a **Match mode** with **Buyouts** when its time is up. The **Team** with the highest **Worth** wins. In the last minutes before it, taking a **Share** from a holder gets cheaper. When it rings follows from the **Match length**.
 _Avoid_: Time limit, sudden death, overtime
 
 **Exchange**:
@@ -329,7 +337,7 @@ The building near the middle of the **Map** where the **Market** is. It belongs 
 _Avoid_: Market (when meaning the building), trading post
 
 **Shelf**:
-How many of one **Good** the **Exchange** has. Buying takes from it and selling adds to it. A Shelf drifts back towards its normal amount, where the Good has its normal price.
+How many of one **Good** the **Exchange** has to sell. Buying takes from it and selling adds to it. What is on **Loan** can't be bought, but the price goes on as if it were there. A Shelf drifts back towards its normal amount, where the Good has its normal price.
 _Avoid_: Stock, supply, inventory, **Stockpile** (that is a **Side**'s own)
 
 **Upkeep**:
@@ -939,5 +947,9 @@ _Avoid_: Match mode
 ## Player help
 
 **Field Guide**:
-The illustrated, read-only guide to playing a first match, from surveying the map to attacking the enemy **HQ**.
-_Avoid_: Tutorial
+The illustrated, read-only guide to playing a first match, from surveying the map to attacking the enemy **HQ**, with a page for each **Faction** and one for Short Economy.
+_Avoid_: Tutorial, manual, **First-match hint** (that comes up by itself in a match)
+
+**First-match hint**:
+A short text that explains something in Short Economy at the moment it first happens to a player: a **Claim**, a sale, a **Charter** and a **Final Call**. Each comes once and can be closed.
+_Avoid_: Tutorial, tip, notice

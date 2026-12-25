@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/Title/EconomyRowsView.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_dropdown_row.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/match_toggle_row.tscn" id="3"]
+
+[node name="EconomyRows" type="VBoxContainer" node_paths=PackedStringArray("_lengthRow", "_creditsRow", "_claimsRow", "_tradersRow")]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("1")
+_lengthRow = NodePath("LengthRow")
+_creditsRow = NodePath("CreditsRow")
+_claimsRow = NodePath("ClaimsRow")
+_tradersRow = NodePath("TradersRow")
+
+[node name="LengthRow" parent="." instance=ExtResource("2")]
+visible = false
+layout_mode = 2
+OptionName = "Match length"
+
+[node name="CreditsRow" parent="." instance=ExtResource("2")]
+visible = false
+layout_mode = 2
+OptionName = "Opening Credits"
+
+[node name="ClaimsRow" parent="." instance=ExtResource("3")]
+visible = false
+layout_mode = 2
+OptionName = "Claims"
+
+[node name="TradersRow" parent="." instance=ExtResource("3")]
+visible = false
+layout_mode = 2
+OptionName = "Traders"
+
+[connection signal="ItemChosen" from="LengthRow" to="." method="OnLengthChosen"]
+[connection signal="ItemChosen" from="CreditsRow" to="." method="OnCreditsChosen"]
+[connection signal="ToggleChosen" from="ClaimsRow" to="." method="OnClaimsChosen"]
+[connection signal="ToggleChosen" from="TradersRow" to="." method="OnTradersChosen"]

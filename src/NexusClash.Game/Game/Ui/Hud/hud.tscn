@@ -22,16 +22,19 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Rivals/rivals_panel.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Deals/deals_panel.tscn" id="deals"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Buyouts/buyout_notice.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Hints/first_match_hint.tscn" id="hint"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Rivals/EconomySounds.cs" id="sounds"]
 [ext_resource type="Script" path="res://Game/Ui/World/FinalCallClocks.cs" id="22"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/final_call_clock.tscn" id="23"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_rivals", "_deals", "_buyoutNotice", "_finalCallClocks")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_rivals", "_deals", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
 _hudRoot = NodePath("ArenaHUD")
 _stockpileBar = NodePath("ArenaHUD/StockpileBar/StockpileBarLogic")
 _topLeftButtons = NodePath("ArenaHUD/TopLeftButtons")
+_matchTimer = NodePath("ArenaHUD/MatchTimer")
 _matchTimerText = NodePath("ArenaHUD/MatchTimer/Margin/Content/MatchTimerText")
 _buildBar = NodePath("ArenaHUD/BuildBar/BuildBarLogic")
 _placementHint = NodePath("ArenaHUD/PlacementHint/PlacementHintLogic")
@@ -61,6 +64,11 @@ _rivals = NodePath("ArenaHUD/RivalsPanel/RivalsLogic")
 _deals = NodePath("ArenaHUD/DealsPanel/DealsLogic")
 _buyoutNotice = NodePath("ArenaHUD/BuyoutNotice/BuyoutNoticeLogic")
 _finalCallClocks = NodePath("FinalCallClocks")
+_hints = NodePath("ArenaHUD/FirstMatchHint/FirstMatchHintsLogic")
+_economySounds = NodePath("EconomySounds")
+
+[node name="EconomySounds" type="Node" parent="."]
+script = ExtResource("sounds")
 
 [node name="FinalCallClocks" type="Node" parent="."]
 script = ExtResource("22")
@@ -203,6 +211,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="BuyoutNotice" parent="ArenaHUD" instance=ExtResource("21")]
+layout_mode = 1
+
+[node name="FirstMatchHint" parent="ArenaHUD" instance=ExtResource("hint")]
 layout_mode = 1
 
 [node name="MatchResultBanner" parent="ArenaHUD" instance=ExtResource("11")]

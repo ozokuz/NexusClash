@@ -108,7 +108,7 @@
             "Effect": { "$type": "RetrainSpeed", "Factor": 1.5 },
             "WithoutCombat": {
               "Id": "many_hats_in_trade",
-              "Effect": { "$type": "LowerCost", "Cost": "RecipeSwitch", "Factor": 0.5, "Radius": 0 }
+              "Effect": { "$type": "LowerCost", "Cost": "RecipeSwitch", "PerMille": 500, "Radius": 0 }
             }
           },
           {

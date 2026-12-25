@@ -45,7 +45,7 @@ internal sealed class SiteSearch
     {
         for (int tried = 0; tried < most && !IsExhausted; tried++)
         {
-            PlacementCheck check = Building.NeedsClaim
+            PlacementCheck check = Building.NeedsClaim && world.Economy.Land != null
                 ? world.Match.CheckStake(home.Side, Building.Id, Next)
                 : world.Match.CheckPlacement(home.Side, Building.Id, Next);
             if (check.IsValid || check.Rejection == PlacementRejection.InsufficientResources)
@@ -105,8 +105,8 @@ internal sealed class SiteSearch
                     }
 
                     // The second pair of hands counts too: a lone Deposit soon gets crowded.
-                    double pace = job.Paces[0].PerMinute * SimMath.Min(job.Most, 4);
-                    search._places.Add((world.Outlook.ValueOf(job.Paces[0].Good, pace) - (job.Freight * SimMath.Min(job.Most, 4)), placement));
+                    double pace = job.Paces[0].PerMinute * SimMath.Min(job.Most, world.Rules.StationHands);
+                    search._places.Add((world.Outlook.ValueOf(job.Paces[0].Good, pace) - (job.Freight * SimMath.Min(job.Most, world.Rules.StationHands)), placement));
                 }
             }
         }
@@ -157,18 +157,17 @@ internal sealed class SiteSearch
     /// <summary>Adds the places flush with each building of <paramref name="home"/> and a lane away from it.</summary>
     private void AddBeside(BusinessWorld world, OwnBase home, FactoryRecipeRecord? recipe)
     {
-        const float FarthestFromHq = 26f;
-        const float Lane = 2f;
+        float lane = world.Rules.LaneMeters;
         Vector2 size = BuildGrid.FootprintOf(Building, BuildRotation.Deg0);
         HashSet<BuildPlacement> seen = [];
         foreach (BuildingState other in home.Buildings)
         {
-            if (BotWorld.HorizontalDistance(other.Position, home.Hq!.Position) > FarthestFromHq)
+            if (BotWorld.HorizontalDistance(other.Position, home.Hq!.Position) > world.Rules.SiteMetersFromHq)
             {
                 continue;
             }
 
-            foreach (float gap in (ReadOnlySpan<float>)[0f, Lane, Lane * 2f])
+            foreach (float gap in (ReadOnlySpan<float>)[0f, lane, lane * 2f])
             {
                 float reachX = ((other.Footprint.X + size.X) * 0.5f) + gap;
                 float reachZ = ((other.Footprint.Y + size.Y) * 0.5f) + gap;
@@ -192,9 +191,6 @@ internal sealed class SiteSearch
     /// <summary>How good a place is in metres of way it is worth: neighbours that save input count for it, smoke and crowding against it.</summary>
     private double ScoreOf(BusinessWorld world, OwnBase home, FactoryRecipeRecord? recipe, Vector3 center, Vector2 size)
     {
-        const double GoodNeighbourMeters = 25d;
-        const double SmokeMeters = 60d;
-        const double CrowdMeters = 6d;
         double score = -BotWorld.HorizontalDistance(center, home.Hq!.Position);
         int good = 0;
         foreach (BuildingState other in home.Buildings)
@@ -205,14 +201,14 @@ internal sealed class SiteSearch
             }
 
             BuildingRecord record = home.RecordOf(other);
-            score -= CrowdMeters;
-            score -= world.Economy.Neighbourhood != null && ((record.HasChimney && Building.MindsSmoke) || (record.MindsSmoke && Building.HasChimney)) ? SmokeMeters : 0d;
+            score -= world.Rules.CrowdMeters;
+            score -= world.Economy.Neighbourhood != null && ((record.HasChimney && Building.MindsSmoke) || (record.MindsSmoke && Building.HasChimney)) ? world.Rules.SmokeMeters : 0d;
             FactoryRecipeRecord? running = world.Match.ActiveRecipeOf(other);
             bool helps = SharesGood(GoodNeighbours.MadeBy(record, running), recipe?.Inputs ?? []) || SharesGood(recipe?.Outputs ?? [], running?.Inputs ?? []);
             good += helps ? 1 : 0;
         }
 
-        return score + (SimMath.Min(good, world.Economy.Neighbourhood?.MostGoodNeighbours ?? 0) * GoodNeighbourMeters);
+        return score + (SimMath.Min(good, world.Economy.Neighbourhood?.MostGoodNeighbours ?? 0) * world.Rules.GoodNeighbourMeters);
     }
 
     private static bool SharesGood(GoodAmounts made, GoodAmounts used)

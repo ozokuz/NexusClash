@@ -106,7 +106,7 @@ public sealed partial class Match
     public int RoomOf(SideId side)
     {
         int room = Mode.Economy?.StockpileRoom ?? 0;
-        foreach (BuildingState building in _buildings)
+        foreach (BuildingState building in Stores)
         {
             if (building.Side == side && IsStore(building))
             {
@@ -131,9 +131,7 @@ public sealed partial class Match
         OrderRejection rejection = order.Value < 1 ? OrderRejection.InvalidOrder
             : order.Definition is not DefinitionId good || _market?.Trades(good) != true ? OrderRejection.NotOnMarket
             : order.Kind == MatchOrderKind.BuyGood ? Buy(issuer, _market, good, order.Value) : Sell(issuer, _market, good, order.Value);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection Buy(SideId side, Market market, DefinitionId good, int amount)
@@ -198,9 +196,11 @@ public sealed partial class Match
         // This tick is the last of its settlement when the next one starts a new count.
         if ((_tick + 1) % TicksPerSettlement == 0)
         {
-            foreach (SideId side in _sides)
+            // One Seat later each time, as with the lines: the first buys off the fullest Shelf.
+            long first = _tick / TicksPerSettlement;
+            for (int i = 0; i < _sides.Count; i++)
             {
-                PayUpkeep(side, market);
+                PayUpkeep(_sides[(int)((first + i) % _sides.Count)], market);
             }
 
             ChargeInterest();
@@ -228,7 +228,8 @@ public sealed partial class Match
 
     /// <summary>
     /// Takes the Upkeep of a Side out of its Stockpile and buys what is missing at today's price, whether or not it has the Credits:
-    /// a Side always pays, and goes below zero when it must. What the Exchange lacks too comes from outside (<see cref="Market.Take"/>).
+    /// it goes below zero when it must. What the Exchange lacks too comes from outside (<see cref="Market.Take"/>). Where Debt has a limit it buys only
+    /// what doesn't take it past that, and goes without the rest: an empty Shelf is so dear that a poor Side would sink without end.
     /// </summary>
     private void PayUpkeep(SideId side, Market market)
     {
@@ -241,9 +242,27 @@ public sealed partial class Match
         {
             int stored = SimMath.Min(due.Amount, Goods.Available(side, GoodsContext.SideWide, due.Good));
             Goods.TryCharge(side, GoodsContext.SideWide, due.Good, stored);
-            BooksOf(side)!.Owe(market.Take(due.Good, due.Amount - stored));
-            Report(side, due.Good, due.Amount - stored, isPurchase: true);
+            int bought = AffordableUpkeep(side, market, due.Good, due.Amount - stored);
+            BooksOf(side)!.Owe(market.Take(due.Good, bought));
+            Report(side, due.Good, bought, isPurchase: true);
         }
+    }
+
+    /// <summary>How many of <paramref name="amount"/> <paramref name="good"/> <paramref name="side"/> can buy within its Debt limit; all of them in a mode without Debt.</summary>
+    private int AffordableUpkeep(SideId side, Market market, DefinitionId good, int amount)
+    {
+        if (Mode.Economy?.Debt == null || amount == 0)
+        {
+            return amount;
+        }
+
+        Credits room = BooksOf(side)!.Credits + DebtLimitOf(OwnerOf(side));
+        while (amount > 0 && market.CostOf(good, amount) > room)
+        {
+            amount--;
+        }
+
+        return amount;
     }
 
     /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>

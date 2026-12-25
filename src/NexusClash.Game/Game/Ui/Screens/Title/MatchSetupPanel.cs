@@ -44,6 +44,7 @@ public sealed partial class MatchSetupPanel : Panel
     [Export] private MatchDropdownRow _orangeSeatRow = null!;
     [Export] private MatchDropdownRow _startingResourcesRow = null!;
     [Export] private MatchDropdownRow _depositYieldRow = null!;
+    [Export] private EconomyRowsView _economyRows = null!;
     [Export] private MatchToggleRow _hiddenMapRow = null!;
     [Export] private MapSettingsControls _mapControls = null!;
     [Export] private MapSeedField _seedField = null!;
@@ -94,6 +95,7 @@ public sealed partial class MatchSetupPanel : Panel
     public MatchDropdownRow FormatRow => _formatRow;
     public MatchDropdownRow StartingResourcesRow => _startingResourcesRow;
     public MatchDropdownRow DepositYieldRow => _depositYieldRow;
+    public EconomyRowsView EconomyRows => _economyRows;
     public MatchToggleRow HiddenMapRow => _hiddenMapRow;
     public MapSettingsControls MapControls => _mapControls;
     public MapSeedField SeedField => _seedField;
@@ -114,6 +116,7 @@ public sealed partial class MatchSetupPanel : Panel
 
     public override void _Ready()
     {
+        _economyRows.SettingsChosen += economy => Choose(Settings with { Economy = economy });
         _mapControls.Changed += map => Choose(Settings with { Map = map }, click: false);
         _seedField.Edited += OnSeedEdited;
         _seedField.RerollRequested += RerollSeed;
@@ -424,6 +427,9 @@ public sealed partial class MatchSetupPanel : Panel
         RefreshStartingResourcesTooltip();
         _startingResourcesRow.Select((int)Settings.StartingResources);
         _depositYieldRow.Select((int)Settings.DepositYield);
+        MatchModeDefinition? mode = MatchConfig.FindMode(Settings.Mode);
+        _startingResourcesRow.Visible = mode is not { HidesStartingResources: true };
+        _economyRows.Refresh(mode, Settings.Economy);
         _hiddenMapRow.Display(Settings.HiddenMap);
         _mapControls.Display(Settings.Map);
         // Leave what the Host is typing alone unless it names a different seed (a re-roll).
@@ -452,6 +458,7 @@ public sealed partial class MatchSetupPanel : Panel
             FactionField(side).ClearHighlight();
         }
 
+        _economyRows.SetReadOnly(readOnly);
         _hiddenMapRow.SetReadOnly(readOnly);
         _hiddenMapRow.ClearHighlight();
         _mapControls.SetReadOnly(readOnly);

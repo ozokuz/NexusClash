@@ -13,7 +13,9 @@ public sealed partial class StockpileBarView
 
     private void RefreshLand()
     {
-        SideLandView? land = _side != null && _match != null && GodotObject.IsInstanceValid(_match) ? _match.LastView?.SideOf(_side.Side)?.Land : null;
+        SideLandView? land = _side != null && _match != null && GodotObject.IsInstanceValid(_match) && _match.LastView is { Land: not null } view
+            ? view.SideOf(_side.Side)?.Land
+            : null;
         UiKit.SetActive(_claims, land != null);
         UiKit.SetText(_claims, land == null ? string.Empty : $"Claims {land.ClaimsInUse}/{land.Claims}");
     }

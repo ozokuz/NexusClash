@@ -10,7 +10,8 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Buildings that change hands. A Side offers a finished building that needs a Claim at a price everybody sees, and whoever pays gets
-/// the building and its Claim at once. <see cref="ChangeOwner"/> is the one way a building gets another Side, for a sale or for anything else.
+/// the building and its Claim at once. Between rivals it costs at most what it counts for in a Worth (<see cref="MostForBuilding"/>): a Side that pays a rival more
+/// lifts that rival's Worth, and earns more than it paid when it holds Shares of it. <see cref="ChangeOwner"/> is the one way a building gets another Side, for a sale or for anything else.
 /// </summary>
 public sealed partial class Match
 {
@@ -36,6 +37,7 @@ public sealed partial class Match
                 : order.Value == (OfferOf(order.Target)?.Price ?? 0) ? OrderRejection.AlreadySet
                 : order.Value > 0 && !UsesClaim(building!) ? OrderRejection.CannotBeSold
                 : order.Value > 0 && !building!.IsOperational ? OrderRejection.NotOperational
+                : PartnersOf(OwnerOf(issuer)).Count == 0 && Credits.Of(order.Value) > MostForBuilding(building!) ? OrderRejection.PriceTooHigh
                 : OrderRejection.None;
         }
 
@@ -61,9 +63,7 @@ public sealed partial class Match
     private OrderOutcome SubmitBuyBuilding(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = BuyBuilding(issuer, order.Target, order.Value);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection BuyBuilding(SideId buyer, EntityId id, int price)
@@ -84,7 +84,9 @@ public sealed partial class Match
         }
 
         bool isPartners = ArePartners(building.Side, buyer);
-        OrderRejection rejection = isPartners ? CheckSaleToPartner(building, Credits.Of(price)) : OrderRejection.None;
+        OrderRejection rejection = isPartners ? CheckSaleToPartner(building, Credits.Of(price))
+            : Credits.Of(price) > MostForBuilding(building) ? OrderRejection.PriceTooHigh
+            : OrderRejection.None;
         rejection = rejection == OrderRejection.None ? Pay(buyer, Credits.Of(price)) : rejection;
         if (rejection != OrderRejection.None)
         {
@@ -106,6 +108,10 @@ public sealed partial class Match
         ChangeOwner(building, buyer);
         return OrderRejection.None;
     }
+
+    /// <summary>The most a rival may pay for <paramref name="building"/>: what it adds to a Worth. Null, for no such limit, in a mode without Worth.</summary>
+    private Credits? MostForBuilding(BuildingState building) =>
+        Mode.Economy is EconomyRecord economy ? BuildingWorth.Of(Definitions, economy, Definitions.GetBuilding(building.Definition), building.Works.IsEnlarged) : null;
 
     private void WithdrawOffer(EntityId building)
     {

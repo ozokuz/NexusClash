@@ -23,7 +23,7 @@ namespace NexusClash.Systems.Lan;
 /// drives the real TitleScene -> Match setup / Join Match -> Start -> NavScene -> selection -> movement -> sight
 /// (and disconnect recovery) flow across two running headless Godot instances over ENet. The "result" and
 /// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs, "factions" in LanLoopbackTestDriver.Factions.cs,
-/// "mineral-planet" in LanLoopbackTestDriver.MineralPlanet.cs.
+/// "mineral-planet" in LanLoopbackTestDriver.MineralPlanet.cs, "short-economy" in LanLoopbackTestDriver.ShortEconomy.cs.
 /// Ported 1:1 from Unity's LanLoopbackTestDriver.
 /// </summary>
 public sealed partial class LanLoopbackTestDriver : Node
@@ -102,7 +102,12 @@ public sealed partial class LanLoopbackTestDriver : Node
         ProcessMode = ProcessModeEnum.Always;
     }
 
-    public override void _Ready() => ApplyVersionOverride();
+    public override void _Ready()
+    {
+        // Keeps the player's own settings and the hints they have seen as they are.
+        GameSettings.From(this)?.UseSettingsPath($"user://lan_loopback_{_role}.cfg");
+        ApplyVersionOverride();
+    }
 
     public override void _Process(double delta)
     {
@@ -140,6 +145,8 @@ public sealed partial class LanLoopbackTestDriver : Node
             ("factions", "guest") => TickFactionsGuest,
             ("mineral-planet", "host") => TickMineralPlanetHost,
             ("mineral-planet", "guest") => TickMineralPlanetGuest,
+            ("short-economy", "host") => TickShortEconomyHost,
+            ("short-economy", "guest") => TickShortEconomyGuest,
             ("version", "host") => TickVersionHost,
             ("version", "guest") => TickVersionGuest,
             (_, "host") => TickHostMovement,
@@ -149,10 +156,10 @@ public sealed partial class LanLoopbackTestDriver : Node
         tick?.Invoke();
     }
 
-    private void OpenLanMatchSetup(TitleScreenController title)
+    private void OpenLanMatchSetup(TitleScreenController title, MatchSettings? settings = null)
     {
         // Default Match settings, not the last run's, and the port before Open, which may start hosting.
-        GameSettings.From(this)?.SetMatchSettings(MatchSettings.Default);
+        GameSettings.From(this)?.SetMatchSettings(settings ?? MatchSettings.Default);
         title.MatchSetup.LanPort = _port;
         title.OpenMatchSetup();
         title.MatchSetup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);

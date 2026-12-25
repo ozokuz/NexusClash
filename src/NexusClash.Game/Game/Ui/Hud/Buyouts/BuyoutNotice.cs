@@ -64,8 +64,8 @@ public sealed partial class BuyoutNotice : Node
         }
     }
 
-    /// <summary>Keeps the notice below the alerts, which stand <paramref name="down"/> lower under a tall Stockpile bar.</summary>
-    public void PlaceUnderAlerts(float down) => _panel.OffsetTop = _panel.OffsetBottom = _top + down;
+    /// <summary>Keeps the notice below the alerts, which stand <paramref name="down"/> lower under a tall Stockpile bar, and no higher than <paramref name="least"/>.</summary>
+    public void PlaceUnderAlerts(float down, float least) => _panel.OffsetTop = _panel.OffsetBottom = Mathf.Max(_top + down, least);
 
     public override void _Process(double delta)
     {
@@ -92,13 +92,13 @@ public sealed partial class BuyoutNotice : Node
         {
             case FinalCallStarted call:
                 bool isMe = call.Side == reader;
-                Add($"Final Call: {BuyoutText.Offer(call.Buyer, call.Side, reader)} in {BuyoutText.Clock(call.EndsAt - call.Tick)}{(isMe ? ". Take a Share from it to stop it" : string.Empty)}", isMe, call.Side);
+                Add($"Final Call: {BuyoutText.Offer(call.Buyer, call.Side, reader)} in {BuyoutText.Clock(call.EndsAt - call.Tick)}{(isMe ? ". Take a Share from it to stop it" : string.Empty)}", isMe, call.Side, AudioCue.Bell);
                 break;
             case FinalCallStopped stopped:
                 Add($"The Final Call on {(stopped.Side == reader ? "you" : SideNames.Of(stopped.Side))} stopped", false, stopped.Side);
                 break;
             case SideBoughtOut bought:
-                Add($"{(bought.Buyer == reader ? "You" : SideNames.Of(bought.Buyer))} bought {SideNames.Of(bought.Side)}. It is a Branch now", false, bought.Side);
+                Add($"{(bought.Buyer == reader ? "You" : SideNames.Of(bought.Buyer))} bought {SideNames.Of(bought.Side)}. It is a Branch now", false, bought.Side, AudioCue.Buyout);
                 break;
         }
     }
@@ -123,7 +123,7 @@ public sealed partial class BuyoutNotice : Node
         long notice = NoticeTicksOf(_match);
         if (tickBefore < now.ClosingBellTick - notice && view.Tick >= now.ClosingBellTick - notice)
         {
-            Add($"The Closing Bell rings in {BuyoutText.Clock(now.ClosingBellTick - view.Tick)}. The highest Worth wins", false, null);
+            Add($"The Closing Bell rings in {BuyoutText.Clock(now.ClosingBellTick - view.Tick)}. The highest Worth wins", false, null, AudioCue.Bell);
         }
     }
 
@@ -131,9 +131,9 @@ public sealed partial class BuyoutNotice : Node
     public static long NoticeTicksOf(MatchController match) =>
         (long)(match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Buyouts?.BellNoticeSeconds ?? 0) * TickRate.TicksPerSecond;
 
-    private void Add(string text, bool isUrgent, SideId? about)
+    private void Add(string text, bool isUrgent, SideId? about, AudioCue cue = AudioCue.Alert)
     {
-        NexusClashAudio.PlayCue(this, AudioCue.Alert);
+        NexusClashAudio.PlayCue(this, cue);
         _lines.RemoveAll(line => about != null && line.About == about);
         _lines.Add(new Line(text, isUrgent, about));
         if (_lines.Count > MaxLines)

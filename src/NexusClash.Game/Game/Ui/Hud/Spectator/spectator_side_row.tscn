@@ -16,7 +16,7 @@ _buildingsLabel = NodePath("Buildings")
 custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"Heading2PlayerLabel"
+theme_type_variation = &"Heading2Label"
 text = "Cyan"
 vertical_alignment = 1
 

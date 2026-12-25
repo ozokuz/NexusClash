@@ -82,7 +82,7 @@ Factor = 2.0
 [sub_resource type="Resource" id="tidy_bang_in_trade_effect"]
 script = ExtResource("LowerCost")
 Cost = 4
-Factor = 0.0
+PerMille = 0
 Radius = 8.0
 
 [sub_resource type="Resource" id="tidy_bang_in_trade"]

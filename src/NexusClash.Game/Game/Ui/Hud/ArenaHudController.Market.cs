@@ -74,7 +74,7 @@ public sealed partial class ArenaHudController
         Control spectator = _spectatorPanel.Panel;
         float left = (_hudRoot.Size.X - spectator.Size.X) * 0.5f;
         float shift = list.Visible ? Mathf.Max(0f, list.GetGlobalRect().End.X + MarketGap - left) : 0f;
-        Rect2 timer = _matchTimerText.GetParent().GetParent().GetParent<Control>().GetGlobalRect();
+        Rect2 timer = _matchTimer.GetGlobalRect();
         bool reachesTimer = shift > 0f && left + shift + spectator.Size.X + MarketGap > timer.Position.X;
         MoveTo(spectator, new Vector2(shift, reachesTimer ? timer.End.Y + MarketGap : _topLeftButtons.Position.Y));
     }

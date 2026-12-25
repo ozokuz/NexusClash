@@ -12,8 +12,6 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Construction;
-using NexusClash.Systems.Lan;
-using NexusClash.Systems.Orders;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Kit;
 
@@ -40,6 +38,9 @@ public sealed partial class LandBar : VBoxContainer
     private BuildingView? _building;
     private MatchController? _match;
     private int _price;
+
+    /// <summary>The most a rival may pay for the building, in whole steps; a partner may pay more, but the bar offers to everybody.</summary>
+    private int _mostPrice = int.MaxValue;
 
     public bool IsShown => Visible;
     public string StatusText => _statusLabel.Visible ? _statusLabel.Text : string.Empty;
@@ -74,6 +75,10 @@ public sealed partial class LandBar : VBoxContainer
         {
             _price = offer?.Price ?? OpeningPrice(record, view.Market);
         }
+
+        _mostPrice = definitions.ModeOrDefault(match.Config.Mode).Economy is EconomyRecord economy && BuildingWorth.Of(definitions, economy, record, building.Bigger != null) is Credits most
+            ? Math.Max(_priceStep, (int)(most.Whole / _priceStep) * _priceStep) : int.MaxValue;
+        _price = Math.Min(_price, _mostPrice);
 
         // A Branch raises no Charter and buys nothing: its owner does.
         bool isBranch = match.OwnerOf(side) != side;
@@ -128,7 +133,7 @@ public sealed partial class LandBar : VBoxContainer
 
     private void ChangePrice(int by)
     {
-        _price = Math.Max(_priceStep, _price + by);
+        _price = Math.Clamp(_price + by, _priceStep, _mostPrice);
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         if (_building is BuildingView building)
         {
@@ -191,14 +196,5 @@ public sealed partial class LandBar : VBoxContainer
         return Math.Max(1, (int)Math.Round(hundredths / 100.0 / _priceStep)) * _priceStep;
     }
 
-    private void Give(MatchOrder order)
-    {
-        if (_match is not MatchController match || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
-        {
-            return;
-        }
-
-        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order, outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
-    }
+    private void Give(MatchOrder order) => HudOrders.Give(this, _match, order);
 }

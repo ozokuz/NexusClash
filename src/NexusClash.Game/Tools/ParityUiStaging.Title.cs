@@ -10,6 +10,9 @@ namespace NexusClash.Tools;
 /// <summary>The title screen, Match setup and Field Guide shots.</summary>
 public static partial class ParityUiStaging
 {
+    /// <summary>Match setup with a mode that has settings of its own, at its fullest: four Seats.</summary>
+    public const string EconomySetupShot = "screen_match_setup_economy";
+
     private const string FixedHostAddress = "192.168.1.10:7777";
     private const string FixedMapSeed = "12345";
 
@@ -34,6 +37,12 @@ public static partial class ParityUiStaging
                 title.MatchSetup.ChooseFaction(SideId.Orange, ElaranStaging.Elarans);
                 title.MatchSetup.ChooseFaction(SideId.Magenta, ElaranStaging.Elarans);
                 PinHostAddressText(title);
+                PinMapSeed(title);
+                break;
+            case EconomySetupShot:
+                title.OpenMatchSetup();
+                title.MatchSetup.ModeRow.Pick(System.Linq.Enumerable.ToList(MatchConfig.OfferedModes).FindIndex(mode => mode.OwnSettings != null));
+                title.MatchSetup.ChooseFormat(MatchFormat.FreeForAllFour);
                 PinMapSeed(title);
                 break;
             case FactionPickerStaging.PickerShot:
@@ -65,6 +74,9 @@ public static partial class ParityUiStaging
                 break;
             case "screen_field_guide_longer_modes":
                 OpenFieldGuideAt(title, "What the longer modes");
+                break;
+            case "screen_field_guide_short_economy":
+                OpenFieldGuideAt(title, "Short Economy");
                 break;
             case "screen_field_guide_heroes":
                 OpenFieldGuideAt(title, "Heroes");

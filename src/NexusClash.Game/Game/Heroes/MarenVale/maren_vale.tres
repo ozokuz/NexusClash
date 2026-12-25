@@ -70,13 +70,13 @@ Factor = 1.5
 [sub_resource type="Resource" id="many_hats_in_trade_effect"]
 script = ExtResource("LowerCost")
 Cost = 3
-Factor = 0.5
+PerMille = 500
 
 [sub_resource type="Resource" id="many_hats_in_trade"]
 script = ExtResource("ability")
 Id = "many_hats_in_trade"
 DisplayName = "Many Hats"
-Description = "Your buildings change to another recipe in {Effect.Factor:share} of the time."
+Description = "Your buildings change to another recipe in {Effect.PerMille:permille} of the time."
 Icon = ExtResource("many_hats_icon")
 Effect = SubResource("many_hats_in_trade_effect")
 

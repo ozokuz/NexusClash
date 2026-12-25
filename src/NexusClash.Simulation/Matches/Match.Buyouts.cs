@@ -20,6 +20,12 @@ public sealed partial class Match
     private readonly List<FinalCall> _finalCalls = new();
     private readonly List<Buyout> _buyouts = new();
 
+    /// <summary>How many Final Calls on each Side another Team stopped so far, by <see cref="SideId"/>.</summary>
+    private readonly int[] _stoppedCalls = new int[SideIds.All.Count];
+
+    /// <summary>What was left of the shortest Final Call on each Side when it was stopped, in ticks, by <see cref="SideId"/>; 0 before one was.</summary>
+    private readonly long[] _callTicksLeft = new long[SideIds.All.Count];
+
     /// <summary>The rules for buyouts; null in a mode without them.</summary>
     private BuyoutRecord? BuyoutRules => Mode.Economy?.Buyouts;
 
@@ -32,14 +38,44 @@ public sealed partial class Match
     /// <summary>The tick after which the Closing Bell ends the match; null in a mode without one.</summary>
     public long? ClosingBellTick => BuyoutRules is BuyoutRecord rules ? (long)rules.ClosingBellSeconds * TickRate.TicksPerSecond : null;
 
-    private long FinalCallTicks(BuyoutRecord rules) =>
-        TickRate.TicksPerSecond * (long)(MatchFormats.IsFreeForAll(Settings.Format) ? rules.FinalCallSeconds : rules.TwoTeamFinalCallSeconds);
+    /// <summary>How long a Final Call on <paramref name="side"/> lasts that starts now. Each one stopped makes the next shorter, down to a least time, and what is left of a shortest one
+    /// is all the next gets: to stop one costs next to nothing for a Side worth nothing, and could go on for ever.</summary>
+    private long FinalCallTicks(BuyoutRecord rules, SideId side)
+    {
+        if (_callTicksLeft[(int)side] > 0)
+        {
+            return _callTicksLeft[(int)side];
+        }
+
+        long first = TickRate.TicksPerSecond * (long)(MatchFormats.IsFreeForAll(Settings.Format) ? rules.FinalCallSeconds : rules.TwoTeamFinalCallSeconds);
+        long least = SimMath.Min(first, TickRate.TicksPerSecond * (long)rules.LeastFinalCallSeconds);
+        long ticks = first;
+        for (int i = 0; i < _stoppedCalls[(int)side] && ticks > least; i++)
+        {
+            ticks = ticks * rules.NextCallPerMille / 1000;
+        }
+
+        return SimMath.Max(least, ticks);
+    }
+
+    /// <summary>Notes that another Team stopped <paramref name="call"/>. One of the least length has the next go on where it ended, always by a tick at least.</summary>
+    private void NoteStopped(BuyoutRecord rules, FinalCall call)
+    {
+        long length = FinalCallTicks(rules, call.Side);
+        if (length <= TickRate.TicksPerSecond * (long)rules.LeastFinalCallSeconds)
+        {
+            _callTicksLeft[(int)call.Side] = SimMath.Max(1, SimMath.Min(call.EndsAt - _tick, length - 1));
+        }
+
+        _stoppedCalls[(int)call.Side]++;
+    }
 
     /// <summary>
     /// Starts and stops Final Calls by who holds what now. It runs after every trade in Shares, not once a tick, so that a Share taken away and taken back
-    /// in one tick starts the clock anew.
+    /// in one tick starts the clock anew. Only one that ends because <paramref name="taker"/> of another Team got a Share makes the next shorter: a buyer
+    /// can't hurry itself by giving one up.
     /// </summary>
-    private void CheckFinalCalls()
+    private void CheckFinalCalls(SideId? taker = null)
     {
         if (BuyoutRules is not BuyoutRecord rules)
         {
@@ -62,12 +98,17 @@ public sealed partial class Match
                 }
 
                 _finalCalls.RemoveAt(index);
+                if (taker is SideId other && !MatchFormats.AreAllies(Settings.Format, other, running.Buyer))
+                {
+                    NoteStopped(rules, running);
+                }
+
                 _tickEvents.Add(new FinalCallStopped(_tick, side, Vector3.Zero, running.Buyer));
             }
 
             if (buyer is SideId next)
             {
-                FinalCall started = new(side, next, _tick + FinalCallTicks(rules));
+                FinalCall started = new(side, next, _tick + FinalCallTicks(rules, side));
                 _finalCalls.Add(started);
                 _tickEvents.Add(new FinalCallStarted(_tick, side, Vector3.Zero, next, started.EndsAt));
             }
@@ -192,7 +233,7 @@ public sealed partial class Match
 
         _tickEvents.Add(new SideBoughtOut(_tick, side, Vector3.Zero, buyer));
         UpdateWorths();
-        CheckFinalCalls();
+        CheckFinalCalls(buyer);
     }
 
     /// <summary>
@@ -282,6 +323,12 @@ public sealed partial class Match
 
         WalkList(walker, _finalCalls, call => FinalCall.Walk(walker, call));
         WalkList(walker, _buyouts, buyout => Buyout.Walk(walker, buyout));
+        for (int i = 0; i < _stoppedCalls.Length; i++)
+        {
+            walker.Walk(ref _stoppedCalls[i]);
+            walker.Walk(ref _callTicksLeft[i]);
+        }
+
         if (walker.IsReading)
         {
             FindOwners();

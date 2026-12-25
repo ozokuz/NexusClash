@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -94,6 +95,27 @@ public sealed class FreightTests
         Assert.Equal(PlacementRejection.ClosesLastWay, match.CheckStake(SideId.Cyan, TestLand.Warehouse, gap).Rejection);
         Assert.Equal(OrderRejection.ClosesLastWay, TestMatches.Place(match, SideId.Cyan, TestLand.Warehouse, gap).Rejection);
         Assert.Equal(PlacementRejection.None, match.CheckStake(SideId.Cyan, TestMatches.Station, match.BuildGrid.Near(match.Definitions.GetBuilding(TestMatches.Station), new Vector3(0f, 0f, 9.5f))).Rejection);
+    }
+
+    /// <summary>The Host may switch Claims off, but the Freight stays.</summary>
+    [Fact]
+    public void TheLastWayStaysOpenWithoutClaimsToo()
+    {
+        MatchDefinitions from = TestLand.Definitions();
+        Match match = TestLand.OnFlatGround(size: 24, definitions: from.With(modes: [.. from.Modes.Select(mode => mode.Economy == null ? mode : mode with { Economy = mode.Economy with { Land = null } })]));
+        match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-9f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(9f, 0f, 0f));
+        for (int z = -10; z <= 6; z += 4)
+        {
+            match.AddBuilding(SideId.Orange, TestLand.Warehouse, new Vector3(0f, 0f, z));
+        }
+
+        BuildPlacement gap = match.BuildGrid.Near(match.Definitions.GetBuilding(TestLand.Warehouse), new Vector3(0f, 0f, 10f));
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 60));
+
+        Assert.Equal(OrderRejection.ClosesLastWay, TestMatches.Place(match, SideId.Cyan, TestLand.Warehouse, gap).Rejection);
+        Assert.Equal(PlacementRejection.ClosesLastWay, PlacementPreview.Check(
+            Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, SideId.Cyan, TestLand.Warehouse, gap).Rejection);
     }
 
     /// <summary>The Deposits closed the way already, so what is built on them closes none.</summary>

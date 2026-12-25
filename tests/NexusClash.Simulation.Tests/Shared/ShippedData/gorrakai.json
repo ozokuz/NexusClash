@@ -158,7 +158,7 @@
             "Effect": { "$type": "ShorterOathPenalty", "TimeFactor": 0.5 },
             "WithoutCombat": {
               "Id": "oath_keeper_in_trade",
-              "Effect": { "$type": "LowerCost", "Cost": "ContractPenalty", "Factor": 0.5, "Radius": 0 }
+              "Effect": { "$type": "LowerCost", "Cost": "ContractPenalty", "PerMille": 500, "Radius": 0 }
             }
           },
           {

@@ -19,6 +19,9 @@ public sealed class BuyoutTests
 {
     private static readonly SideId[] _sides = [SideId.Cyan, SideId.Orange, SideId.Lime];
 
+    /// <summary>Final Calls of 10 s, then 5, then 4.</summary>
+    private static BuyoutRecord ShorterCalls { get; } = TestBuyouts.Buyouts with { NextCallPerMille = 500, LeastFinalCallSeconds = 4 };
+
     /// <summary>Two Sides hold five Shares of each other and take the sixth in one tick. The one whose Order came first buys the other, whose own Final Call is gone with its Shares.</summary>
     [Theory]
     [InlineData(SideId.Cyan, SideId.Orange)]
@@ -41,6 +44,61 @@ public sealed class BuyoutTests
         Assert.Empty(match.FinalCalls);
         Assert.Equal((10, 10), (match.SharesOf(first)!.HeldBy(first), match.SharesOf(second)!.HeldBy(first)));
         Assert.False(match.IsDefeated(first));
+    }
+
+    /// <summary>To stop a Final Call on a Side worth nothing costs next to nothing, so each one that others stop leaves less time to stop the next, down to a least time. Other Sides keep the full one.</summary>
+    [Fact]
+    public void EachFinalCallThatIsStoppedMakesTheNextOnThatSideShorter()
+    {
+        Match match = TestBuyouts.OnFlatGround(economy: TestBuyouts.Economy with { Buyouts = ShorterCalls });
+        double[] lengths = new double[3];
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 6);
+        for (int i = 0; i < lengths.Length; i++)
+        {
+            lengths[i] = LengthOfCallOn(match, SideId.Orange);
+            Take(match, SideId.Orange, SideId.Orange, SideId.Cyan);
+            Take(match, SideId.Cyan, SideId.Orange, SideId.Orange);
+        }
+
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Lime, 6);
+
+        Assert.Equal([10d, 5d, 4d], lengths);
+        Assert.Equal(10d, LengthOfCallOn(match, SideId.Lime));
+    }
+
+    /// <summary>The shortest clock doesn't start again: whoever is a little faster each time than the shortest call and the wait together would otherwise hold a buyer off until the bell.</summary>
+    [Fact]
+    public void ABuyerThatKeepsComingBackGetsTheSideInTheEnd()
+    {
+        Match match = TestBuyouts.OnFlatGround(economy: TestBuyouts.Economy with { Buyouts = ShorterCalls });
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 6);
+        for (int i = 0; i < 10 && !match.IsBranch(SideId.Orange); i++)
+        {
+            TestLand.RunSeconds(match, 1);
+            if (!match.IsBranch(SideId.Orange))
+            {
+                Take(match, SideId.Orange, SideId.Orange, SideId.Cyan);
+                Take(match, SideId.Cyan, SideId.Orange, SideId.Orange);
+            }
+        }
+
+        Assert.Equal(SideId.Cyan, match.OwnerOf(SideId.Orange));
+    }
+
+    /// <summary>A buyer that sells a Share and has it bought back, by itself or by its partner, gets no shorter Final Call for it.</summary>
+    [Fact]
+    public void ABuyerCantShortenItsOwnFinalCall()
+    {
+        Match match = TestBuyouts.OnFlatGround(MatchFormat.TwoVsTwo, economy: TestBuyouts.Economy with { Buyouts = ShorterCalls with { LeastFinalCallSeconds = 1 } });
+        TestBuyouts.Hold(match, SideId.Cyan, TestPartners.Rival, 6);
+        double length = LengthOfCallOn(match, TestPartners.Rival);
+        foreach (SideId buyer in (SideId[])[TestPartners.Partner, SideId.Cyan])
+        {
+            Assert.Equal(OrderRejection.None, TestShares.Sell(match, SideId.Cyan, TestPartners.Rival));
+            Assert.Empty(match.FinalCalls);
+            Take(match, buyer, TestPartners.Rival, null);
+            Assert.Equal(length, LengthOfCallOn(match, TestPartners.Rival));
+        }
     }
 
     [Fact]
@@ -70,6 +128,11 @@ public sealed class BuyoutTests
         Assert.Equal((1, 0), (match.SharesOf(SideId.Lime)!.HeldBy(SideId.Cyan), match.SharesOf(SideId.Lime)!.HeldBy(SideId.Orange)));
         Assert.All(_sides, side => Assert.Equal(SideShares.Total, match.SharesOf(side)!.Holders.Count));
         Assert.Equal(OrderRejection.InvalidOrder, TestShares.Buy(match, SideId.Lime, SideId.Orange, SideId.Cyan));
+
+        // Nor can its owner sell the ten Shares for new Credits.
+        Credits owner = TestLand.CreditsOf(match, SideId.Cyan);
+        Assert.Equal(OrderRejection.InvalidOrder, TestMatches.Order(match, SideId.Cyan, MatchOrder.SellShare(SideId.Cyan, SideId.Orange, default)).Rejection);
+        Assert.Equal(owner, TestLand.CreditsOf(match, SideId.Cyan));
     }
 
     /// <summary>The Branch keeps its Goods, its room and its Upkeep. Its Credits and Claims are its owner's, and count there once.</summary>
@@ -105,6 +168,25 @@ public sealed class BuyoutTests
 
         TestEconomy.RunToSettlement(match);
         Assert.Equal((30, 18), (TestMatches.GoodsOf(match, SideId.Cyan)[ShippedGoods.Wood], TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Wood]));
+    }
+
+    /// <summary>At its owner's Debt limit a part of what a Branch brings in is sold, out of the Branch's own Stockpile.</summary>
+    [Fact]
+    public void WhatABranchDeliversIsSoldForItsOwnersDebt()
+    {
+        Match match = TestBuyouts.OnFlatGround();
+        EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, new Vector3(9.5f, 0f, 0.5f));
+        TestBuyouts.BuyOut(match, SideId.Cyan, SideId.Orange);
+        EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, match.GetBuilding(station).Position + new Vector3(0f, 0f, 2.2f));
+        match.SetWorkerCargo(worker, ShippedGoods.Wood, 9);
+        TestDebt.Give(match, SideId.Cyan, -5000, ShippedGoods.Of(wood: 10));
+        TestMatches.SetGoods(match, SideId.Orange, []);
+
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.DeliverCargo, SideId.Orange, [worker], station)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.IsUnitIdle(worker), 5f));
+
+        Assert.Equal((10, 6), (TestMatches.GoodsOf(match, SideId.Cyan)[ShippedGoods.Wood], TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Wood]));
+        Assert.True(TestLand.CreditsOf(match, SideId.Cyan) > Credits.Of(-5000));
     }
 
     [Fact]
@@ -332,4 +414,15 @@ public sealed class BuyoutTests
     }
 
     private static MatchView Decoded(Match match, SideId viewer) => MatchSnapshot.Decode(MatchSnapshot.Encode(Observer.Observe(match, Viewer.Of(viewer)), [])).View;
+
+    /// <summary>Has <paramref name="buyer"/> buy a Share of <paramref name="of"/> from <paramref name="holder"/> as soon as it may, with 5000 Credits.</summary>
+    private static void Take(Match match, SideId buyer, SideId of, SideId? holder)
+    {
+        Assert.True(TestMatches.RunUntil(match, () => match.ShareWaitOf(buyer, of) == 0, TestShares.WaitSeconds + 1));
+        TestDebt.Give(match, buyer, 5000, []);
+        Assert.Equal(OrderRejection.None, TestShares.Buy(match, buyer, of, holder));
+    }
+
+    private static double LengthOfCallOn(Match match, SideId side) =>
+        System.Math.Round((match.FinalCalls.Single(call => call.Side == side).EndsAt - match.Tick) / (double)TickRate.TicksPerSecond, 1);
 }

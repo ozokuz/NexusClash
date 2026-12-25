@@ -26,9 +26,7 @@ public sealed partial class Match
             : _fences.RemoveAll(trade => trade.IsBetween(issuer) && trade.IsOver(order.Target, new EntityId(order.Value), good)) == 0
                 ? OrderRejection.NothingOverTheFence
             : OrderRejection.None;
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection AgreeFence(SideId issuer, EntityId makerId, EntityId userId, DefinitionId good)
@@ -136,14 +134,14 @@ public sealed partial class Match
     /// What of <paramref name="inputs"/> comes over the fence for the next batch of <paramref name="user"/>: as much as each maker's Side has.
     /// A trade that its Side has no Credits for ends here: like an automatic line it never borrows.
     /// </summary>
-    private List<FenceLoad> LoadsFor(BuildingState user, GoodAmounts inputs)
+    private FenceLoad[] LoadsFor(BuildingState user, GoodAmounts inputs)
     {
-        List<FenceLoad> loads = [];
         if (_fences.Count == 0)
         {
-            return loads;
+            return [];
         }
 
+        List<FenceLoad> loads = [];
         Credits left = BooksOf(user.Side)!.Credits;
         foreach (FenceTrade trade in _fences.ToArray())
         {
@@ -175,7 +173,7 @@ public sealed partial class Match
             loads.Add(new FenceLoad(trade, amount, cost));
         }
 
-        return loads;
+        return [.. loads];
     }
 
     private void Settle(FenceLoad load)

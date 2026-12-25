@@ -55,6 +55,7 @@ public static partial class Observer
         bool Mine(SideId owner) => seat == null || match.Control.MayOrder(seat.Value, owner);
         TeamFog? teamFog = side is SideId own && fog.Enabled ? fog.TeamOf(own) : null;
 
+        SideId? trader = TraderOf(match, seat);
         List<SideView> sides = new();
         foreach (SideId each in MatchFormats.Sides(format))
         {
@@ -73,7 +74,7 @@ public static partial class Observer
                 RuleStates = RuleStatesOf(match, each, side, mine),
                 Books = mine ? BooksViewOf(match, each) : null,
                 Worth = WorthViewOf(match, each, mine),
-                Shares = SharesViewOf(match, each, seat),
+                Shares = SharesViewOf(match, each, trader),
                 Land = mine ? LandViewOf(match, each) : null,
                 Broker = mine ? BrokerViewOf(match, each) : null,
                 MarketLines = mine || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,

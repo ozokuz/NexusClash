@@ -8,10 +8,10 @@ namespace NexusClash.Heroes.Effects;
 public sealed partial class LowerCostDefinition : AbilityEffectDefinition
 {
     [Export] public LoweredCost Cost { get; set; }
-    /// <summary>What is left of it, as a share.</summary>
-    [Export] public float Factor { get; set; }
+    /// <summary>What is left of it, in thousandths.</summary>
+    [Export] public int PerMille { get; set; }
     /// <summary>How near the Hero a building must be, in metres; 0 for wherever it is.</summary>
     [Export] public float Radius { get; set; }
 
-    public override AbilityEffect ToRecord() => new LowerCost(Cost, Factor, Radius);
+    public override AbilityEffect ToRecord() => new LowerCost(Cost, PerMille, Radius);
 }

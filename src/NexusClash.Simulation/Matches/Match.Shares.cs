@@ -67,14 +67,13 @@ public sealed partial class Match
         throw new ArgumentException($"{side} doesn't play in this match.", nameof(side));
     }
 
+    /// <summary>Nobody trades in the Shares of a Branch, which its owner has all of, or of a Defeated Side: neither is worth anything.</summary>
     private OrderOutcome SubmitShareTrade(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        OrderRejection rejection = SharesOf(order.ShareOf) is not SideShares shares ? OrderRejection.InvalidOrder
+        OrderRejection rejection = SharesOf(order.ShareOf) is not SideShares shares || IsDefeated(shares.Side) ? OrderRejection.InvalidOrder
             : order.Kind == MatchOrderKind.BuyShare ? BuyShare(issuer, shares, order.ShareHolder, order.Price)
             : SellShare(issuer, shares, order.Price);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     /// <summary>
@@ -83,7 +82,7 @@ public sealed partial class Match
     /// </summary>
     private OrderRejection BuyShare(SideId buyer, SideShares shares, SideId? holder, Credits most)
     {
-        if (holder == buyer || IsDefeated(shares.Side))
+        if (holder == buyer)
         {
             return OrderRejection.InvalidOrder;
         }
@@ -120,7 +119,7 @@ public sealed partial class Match
         shares.TryPass(holder, buyer);
         shares.HoldBack(SeatOf(buyer), _tick + (rules.WaitSeconds * TickRate.TicksPerSecond));
         _ticker!.Add(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true));
-        CheckFinalCalls();
+        CheckFinalCalls(buyer);
         return OrderRejection.None;
     }
 

@@ -47,7 +47,15 @@ public static class ReplayTestMatches
                 match.RunTicks((int)Math.Min(300, totalTicks - match.CurrentTick));
             }
 
-            return nav.ReplayRecorder.Snapshot()!;
+            if (nav.ReplayRecorder.Saved is not { } saved)
+            {
+                return nav.ReplayRecorder.Snapshot()!;
+            }
+
+            // The match ended, so it is in a file by now.
+            Replay replay = ReplayLibrary.Load(saved.Path);
+            ReplayLibrary.Delete(saved.Path);
+            return replay;
         }
         finally
         {

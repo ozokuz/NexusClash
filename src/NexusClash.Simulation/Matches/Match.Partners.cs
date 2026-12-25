@@ -30,9 +30,7 @@ public sealed partial class Match
             : IsInFinalCall(issuer) ? OrderRejection.CannotSendInFinalCall
             : order.Kind == MatchOrderKind.SendCredits ? SendCredits(issuer, order.Receiver, order.Price)
             : SendGoods(issuer, order.Receiver, order.Definition, order.SentAmount);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     /// <summary>What it sends has to be there: nobody borrows for a partner.</summary>
@@ -120,9 +118,7 @@ public sealed partial class Match
 
     /// <summary>What <paramref name="building"/> adds to the Worth of whoever has it, with its Claim.</summary>
     private Credits WorthOfBuilding(BuildingState building) =>
-        Mode.Economy?.Worth is not WorthRecord rules ? default
-            : new Credits(CostOf(building).Hundredths * rules.BuildingSharePerMille / 1000)
-                + (Definitions.GetBuilding(building.Definition).NeedsClaim ? Credits.Of(rules.ClaimCredits) : default);
+        MostForBuilding(building) ?? default;
 
     /// <summary>What <paramref name="side"/> would be worth had nothing passed between it and its partner.</summary>
     private Credits CountWorthAlone(SideBooks books, WorthRecord rules)

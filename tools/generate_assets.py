@@ -30,6 +30,7 @@ def main() -> None:
     print(f"[NexusClash] Using Godot: {godot_bin}")
 
     run_step("UI icons", [sys.executable, str(ROOT / "tools" / "build_ui_icons.py")])
+    run_step("Sounds", [sys.executable, str(ROOT / "tools" / "build_sounds.py")])
 
     # Build C# assembly so Godot can instantiate BuildPreviewBridge.
     run_step(
