@@ -13,10 +13,9 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private void Burst(
-        EntityId shooter, SideId side, Vector3 from, Vector3 muzzle, EntityId target, TargetShape shape, Vector3 aim, int damage, BlastRecord blast, ShotResult result)
+    private void Burst(Shot shot, TargetShape shape, BlastRecord blast, ShotResult result)
     {
-        Vector3 at = shape.IsBox ? ClosestEdgePoint(shape.Center, shape.Footprint, from) : shape.Center;
+        Vector3 at = shape.IsBox ? ClosestEdgePoint(shape.Center, shape.Footprint, shot.From) : shape.Center;
         if (result == ShotResult.Scattered)
         {
             double angle = Random.NextDouble() * SimMath.Pi * 2.0;
@@ -24,16 +23,16 @@ public sealed partial class Match
             at += new Vector3((float)SimMath.Cos(angle) * distance, 0f, (float)SimMath.Sin(angle) * distance);
         }
 
-        _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, at with { Y = aim.Y }, result, blast.Radius));
-        foreach (EntityId hit in EnemiesNear(side, at, blast.Radius))
+        _tickEvents.Add(new ShotFired(_tick, shot.Side, shot.Muzzle, shot.Shooter, shot.Target, at with { Y = shot.Aim.Y }, result, blast.Radius));
+        foreach (EntityId hit in EnemiesNear(shot.Side, at, blast.Radius))
         {
-            if (hit != target || result != ShotResult.Blocked)
+            if (hit != shot.Target || result != ShotResult.Blocked)
             {
-                bool landed = DealDamage(hit, damage, shooter, side);
-                DrainMagazine(shooter, hit);
+                bool landed = DealDamage(hit, shot.Damage, shot.Shooter, shot.Side);
+                DrainMagazine(shot.Shooter, hit);
                 if (landed)
                 {
-                    GiveHitConditions(shooter, hit);
+                    GiveHitConditions(shot.Shooter, hit);
                 }
             }
         }

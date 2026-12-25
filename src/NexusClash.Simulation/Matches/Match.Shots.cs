@@ -65,7 +65,7 @@ public sealed partial class Match
             {
                 weapon.ShotsLeft--;
                 weapon.ShotCooldown = interval;
-                ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage, record.WeaponBlast);
+                ResolveShot(TurretShot(turret, target, record, damage));
                 if (weapon.ShotsLeft <= 0)
                 {
                     Remove(turret);
@@ -94,8 +94,20 @@ public sealed partial class Match
 
         weapon.ShotCooldown = interval;
         weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
-        ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage, record.WeaponBlast);
+        ResolveShot(TurretShot(turret, target, record, damage));
     }
+
+    private static Shot TurretShot(BuildingState turret, UnitState target, BuildingRecord record, int damage) => new()
+    {
+        Shooter = turret.Id,
+        Side = turret.Side,
+        From = turret.Position,
+        Muzzle = turret.Position + _turretMuzzle,
+        Target = target.Id,
+        Aim = target.Position + _turretAim,
+        Damage = damage,
+        Blast = record.WeaponBlast,
+    };
 
     /// <summary>The nearest visible enemy Unit that can be hit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>; no other than <paramref name="only"/> when that is given.</summary>
     private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly, EntityId only = default)
@@ -133,51 +145,49 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Fires one shot at <paramref name="target"/>, or at the enemy Hero standing as a wall in its way, from <paramref name="shooter"/> standing at <paramref name="shooterPosition"/>:
+    /// Fires one <paramref name="shot"/> at its target, or at the enemy Hero standing as a wall in its way:
     /// reveals a High-ground shooter to the target's Side, rolls an uphill miss and then the target's
     /// shield, deals the damage on a hit and records a <see cref="ShotFired"/> event.
     /// </summary>
-    private void ResolveShot(
-        EntityId shooter, SideId side, Vector3 shooterPosition, Vector3 muzzle, EntityId target, Vector3 aim, int damage, BlastRecord? blast)
+    private void ResolveShot(Shot shot)
     {
-        if (!TryGetTarget(target, out TargetShape shape))
+        if (!TryGetTarget(shot.Target, out TargetShape shape))
         {
             return;
         }
 
-        if (WallAcross(side, shooterPosition, shape.Center, target, out Vector3 crossing) is UnitState wall && TryGetTarget(wall.Id, out TargetShape wallShape))
+        if (WallAcross(shot.Side, shot.From, shape.Center, shot.Target, out Vector3 crossing) is UnitState wall && TryGetTarget(wall.Id, out TargetShape wallShape))
         {
-            target = wall.Id;
             shape = wallShape;
-            aim = crossing with { Y = aim.Y };
+            shot = shot with { Target = wall.Id, Aim = crossing with { Y = shot.Aim.Y } };
         }
 
         MapTerrain? terrain = Map?.Terrain;
         MatchRulesRecord rules = Definitions.Rules;
-        if (terrain != null && terrain.IsHighGroundOver(shooterPosition, shape.Center) && rules.HighGroundRevealSeconds > 0f)
+        if (terrain != null && terrain.IsHighGroundOver(shot.From, shape.Center) && rules.HighGroundRevealSeconds > 0f)
         {
-            Fog.Reveal(shape.Side, shooter, rules.HighGroundRevealSeconds);
+            Fog.Reveal(shape.Side, shot.Shooter, rules.HighGroundRevealSeconds);
         }
 
-        float missChance = IsUphillCliffShot(terrain, shooterPosition, shape.Center) ? SimMath.Clamp(rules.UphillMissChance, 0f, 1f) : 0f;
+        float missChance = IsUphillCliffShot(terrain, shot.From, shape.Center) ? SimMath.Clamp(rules.UphillMissChance, 0f, 1f) : 0f;
         ShotResult result = Roll(missChance) ? ShotResult.Missed
-            : blast != null && Roll(blast.ScatterChance) ? ShotResult.Scattered
-            : Roll(ShieldBlockChanceOf(target)) ? ShotResult.Blocked
+            : shot.Blast is { } bursting && Roll(bursting.ScatterChance) ? ShotResult.Scattered
+            : Roll(ShieldBlockChanceOf(shot.Target)) ? ShotResult.Blocked
             : ShotResult.Hit;
-        if (blast != null && result != ShotResult.Missed)
+        if (shot.Blast is BlastRecord blast && result != ShotResult.Missed)
         {
-            Burst(shooter, side, shooterPosition, muzzle, target, shape, aim, damage, blast, result);
+            Burst(shot, shape, blast, result);
             return;
         }
 
-        _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, aim, result));
+        _tickEvents.Add(new ShotFired(_tick, shot.Side, shot.Muzzle, shot.Shooter, shot.Target, shot.Aim, result));
         if (result == ShotResult.Hit)
         {
-            bool landed = DealDamage(target, damage, shooter);
-            DrainMagazine(shooter, target);
+            bool landed = DealDamage(shot.Target, shot.Damage, shot.Shooter);
+            DrainMagazine(shot.Shooter, shot.Target);
             if (landed)
             {
-                GiveHitConditions(shooter, target);
+                GiveHitConditions(shot.Shooter, shot.Target);
             }
         }
     }
@@ -283,4 +293,17 @@ public sealed partial class Match
     private SideId? SideOf(EntityId source) =>
         _unitsById.TryGetValue(source, out UnitState? unit) ? unit.Side
             : _buildingsById.TryGetValue(source, out BuildingState? building) ? building.Side : null;
+
+    /// <summary>One shot: who fires it, from where they stand and where it leaves the weapon, and what at.</summary>
+    private readonly record struct Shot
+    {
+        public required EntityId Shooter { get; init; }
+        public required SideId Side { get; init; }
+        public required Vector3 From { get; init; }
+        public required Vector3 Muzzle { get; init; }
+        public required EntityId Target { get; init; }
+        public required Vector3 Aim { get; init; }
+        public required int Damage { get; init; }
+        public BlastRecord? Blast { get; init; }
+    }
 }
