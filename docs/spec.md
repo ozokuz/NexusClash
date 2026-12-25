@@ -10,21 +10,26 @@ The game includes resource gathering, construction, production, combat, High gro
 
 - The game uses the **Forward+** renderer and ships for Windows x86_64 and Linux x86_64. Follow the [coding standards](../CODING_STANDARDS.md) for editor-authored content and feature placement ([ADR 0006](adr/0006-editor-authored-content-and-feature-folders.md)). Verify changes with [`uv run tools/check.py`](../tools/check.py).
 - The match simulation is a plain C# library outside Godot ([ADR 0011](adr/0011-simulation-is-a-plain-csharp-library.md)). The Godot game draws it, drives its clock and turns input into Orders. Players and Bots give the same Orders under the same rules.
-- The simulation advances in a fixed tick, 30 per second, and is deterministic within one version ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). Orders apply on tick boundaries, and gameplay randomness comes from one generator seeded from the Map seed. Drawing interpolates between ticks.
+- The simulation advances in a fixed tick, 30 per second, and is deterministic within one version ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). Orders apply on tick boundaries, and gameplay randomness comes from a generator seeded from the Map seed, or for neutral Units from one seeded from the Event seed. Drawing interpolates between ticks.
 - The simulation owns pathfinding through DotRecast ([ADR 0012](adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)). The navmesh is built from the generated Map. Placing or losing a building or Construction site, or depleting a Deposit, updates it at once, so paths and placement checks are never out of date.
 - Buildings sit on a 1 m Build grid while Units move freely ([ADR 0014](adr/0014-build-grid-with-continuous-navmesh-movement.md)). Units are half a cell wide ([ADR 0016](adr/0016-robots-are-half-a-build-grid-cell-wide.md)) and avoid each other with ORCA, with the navmesh edges as walls ([ADR 0015](adr/0015-robot-avoidance-is-orca-with-navmesh-walls.md)). Moving Units give way to idle ones. In a group move each Unit gets its own reachable goal, about 1.6 m apart.
 - An Idle Unit steps aside when it holds up a moving teammate. It never steps aside for an enemy.
 
 ## Match modes
 
-A Match mode sets how a match is won and how Goods are stored and moved. It is data that the simulation reads ([ADR 0021](adr/0021-a-match-mode-is-data.md)). Short Combat, Short Economy and Long Combined exist, but only Short Combat is offered in Match setup. The other two play by Short Combat's rules until their own are built.
+A Match mode sets how a match is won, how Goods are stored and moved, how long a factory takes to switch recipes, whether Deposits grow back, and which shared buildings every Faction may place. It is data that the simulation reads ([ADR 0021](adr/0021-a-match-mode-is-data.md)). There are three:
+
+- **Short Combat** is the only one offered in Match setup. Everything below describes it unless it says otherwise.
+- **Short Economy** and **Long Combined** have their own Deposits, Goods, recipes and [shared buildings](#shared-buildings-and-the-goods-of-the-longer-modes), and their [Deposits grow back](#gathering-and-construction). They are still won by destroying the enemy HQs, with one Stockpile per Side, until their own rules are built. Until then only the debug menu starts them.
 
 ## Environments
 
 An Environment sets which Raw resources a Map has, how many Elevation levels it can have and how it looks. It is data ([ADR 0022](adr/0022-an-environment-is-data.md), [how to add one](environments.md)). There are two:
 
-- The **Forest World** has Wood, Ore and Crystal, up to three Elevation levels and green ground.
-- The **Mineral Planet** is grey dust under a black sky, also with up to three Elevation levels. Petrified trees stand where Wood would and give Wood at half speed. Ore and Crystal are as in the Forest World. It also has four contested **Gas Vents**, which nobody gathers from: a Metal Factory, Smelter, Scrap Workshop, Forge or Melting Pit on one needs no Wood to run. It has no air or weather to fight yet.
+- The **Forest World** has green ground with Wood, Ore and Crystal.
+- The **Mineral Planet** is grey dust under a black sky. Petrified trees stand where Wood would and give Wood too, but take longer to gather. Ore and Crystal are as in the Forest World. It also has contested **Gas Vents**, which nobody gathers from in Short Combat: they are places to build. A building that makes Metal or Scrap may stand on one, and needs no Wood to run there. It has no air or weather to fight yet.
+
+In Short Economy and Long Combined each world has a longer list of Raw resources. The Forest World adds Stone, Coal, Berries and Herbs, and in Long Combined Clay and Water. The Mineral Planet adds Stone, Salt, Ice and Sulphur, and has Petrified Wood, a Good of its own that a Sawmill cuts into Planks, in place of Wood. Its Gas Vents can also be gathered from there.
 
 ![The Mineral Planet from above](images/mineral-planet/rocks_high.webp)
 
@@ -47,7 +52,7 @@ Every match generates a new Map from the Map settings and a Map seed ([ADR 0008]
 - Elevation levels (up to three, or fewer if the Environment says so) and coverage (up to 60%), and Obstacle density and bias.
 - The number of Clusters of each of the Environment's Raw resources (Wood, Ore and Crystal in the Forest World), Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
 
-Nothing outside the Map's outline can be walked on. Map presets work in every Environment, which supplies the number of Clusters for a Raw resource the preset doesn't name. Four are built in:
+Nothing outside the Map's outline can be walked on. Map presets work in every Environment, which supplies the number of Clusters for a Raw resource the preset doesn't name. In a Match mode with Deposits of its own the Environment supplies all of them. Four are built in:
 
 | Map preset | Shape and size | Wood / Ore / Crystal Clusters | Character |
 | --- | --- | --- | --- |
@@ -68,7 +73,7 @@ On the Standard preset in 1v1 the Clusters are:
 | Ore | Two Starter Clusters per Side, plus eight contested | 2–3 | 200 |
 | Crystal | Six contested | 1–3 | 75 |
 
-The game also has 14 more Raw resources and the Goods made from them, such as Stone, Bricks and Clothes, but no Match mode or Environment lets anyone gather them yet. A match holds only the Goods its Factions and its Map use.
+A match holds only the Goods its Factions, its Match mode and its Map use.
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
@@ -89,6 +94,14 @@ High ground matters in three ways:
 ## Gathering and construction
 
 **Assign to Station** gives a Worker a recurring job at one of its Side's operational Resource Stations. It gathers from reachable Deposits of the matching Raw resource within 12 m of the Station and delivers there. A Worker carries up to 10, takes 8 s to fill a load and 1 s to unload. When a Deposit runs out the Worker delivers what it has and moves on to the next reachable matching Deposit in range, or goes Idle if there is none. A Worker whose Station is destroyed goes Idle with its cargo.
+
+In Short Combat every Deposit is finite. In Short Economy and Long Combined it depends on the Good:
+
+- **Living** Deposits, such as Wood, Berries and Herbs, grow back: slowly while little is left, faster above that. An emptied one is gone for a long while and then comes back small, once no building and no Unit is in its place.
+- **Steady** ones, Water and Gas, never run out, but give only so much a minute.
+- All others are finite, and so are the petrified trees of the Mineral Planet.
+
+Pointing at a Deposit shows how full it is and whether it grows. One out of sight shows what the Team last saw.
 
 **Deliver Cargo** replaces the Worker's current Order with one trip to unload at a chosen Station that accepts its cargo. The Worker then goes Idle. Other valid Orders take effect at once and keep the cargo. A Worker carrying cargo unloads before it starts a new assignment. If the new Station takes a different resource, the Worker first unloads at the closest reachable Station that accepts its cargo. If there is none, the assignment is refused and the Worker keeps its Order and cargo.
 
@@ -177,7 +190,7 @@ A kept Oath pays its **Glory** at once. One not kept in time is broken, Nobody F
 
 ## The Hoard
 
-The Goods a Cinderhoard Side has in its Stockpile are its **Hoard**. Metal and Crystal weigh 3 each and other Goods 1. Every 40 make a level, up to 6, and for each level all its Units deal 5% more damage and take 4% less. Embers in a Magazine, cargo and Goods already paid don't count. The level follows the Stockpile at once, so a price also says what paying it does to the level; for a Retraining it counts every selected Unit the Stockpile can pay for. Every player sees the level, and treasure piles up around the Side's starting HQ with it. Only the Side itself and Spectators see how much is in it.
+The Goods a Cinderhoard Side has in its Stockpile are its **Hoard**. Metal and Crystal weigh 3 each and the other Goods of Short Combat 1. Every 40 make a level, up to 6, and for each level all its Units deal 5% more damage and take 4% less. Embers in a Magazine, cargo and Goods already paid don't count. The level follows the Stockpile at once, so a price also says what paying it does to the level; for a Retraining it counts every selected Unit the Stockpile can pay for. Every player sees the level, and treasure piles up around the Side's starting HQ with it. Only the Side itself and Spectators see how much is in it.
 
 ## Stealing and Shinies
 
@@ -204,9 +217,9 @@ A Honey Press gathers **Honey** around any Deposit near it without using the Dep
 
 Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters, Mana Wells, Scrap Workshops, Forges, Melting Pits, Ember Shrines, Smithies, Fence's Stalls and Wax Smelters run on their own while supplied, the last nine only with a crew inside.
 
-A factory can know several recipes, each with any number of inputs and outputs, though only those that a Gas Vent helps have a second one, and only on Maps with vents. One is active, at first the first one listed that it can run where it stands. The player switches with the cards in the selection panel. The batch in the machine is then lost with its inputs, and the factory stands still for the time its Match mode sets: 20 s in Short Combat and Long Combined, 40 s in Short Economy. Pausing, an empty crew, a Crank or an attack doesn't change that time, a Deconstruct holds it up, and a second switch starts it again in full. Everyone who sees the factory sees what it is switching to.
+A factory can know several recipes, each with any number of inputs and outputs. One is active, at first the first one listed that it can run where it stands. The player switches with the cards in the selection panel. The batch in the machine is then lost with its inputs, and the factory stands still for a time its Match mode sets, longest in Short Economy. Pausing, an empty crew, a Crank or an attack doesn't change that time, a Deconstruct holds it up, and a second switch starts it again in full. Everyone who sees the factory sees what it is switching to.
 
-A recipe can belong to some Match modes only. Short Economy and Long Combined, which aren't offered yet, have 23 **shared production buildings**, from the Sawmill and the Farm to the Core Foundry, with other recipes in each of the two, and more fuels for the Smelter. With Resource Stations they lead from the Raw resources of a world to Nexus Cores. No Faction lists them yet, and Short Combat has none.
+A recipe can need a Deposit under the factory, as on a Gas Vent, and is then only in matches whose Map has that Deposit. A recipe can also belong to some Match modes only. In Short Combat the only factories with a choice are those that make Metal or Scrap, on Maps with vents.
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
@@ -268,6 +281,23 @@ A Unit inside a building can't be seen, targeted, selected or ordered and gives 
 | Any of these into Worker | Free, half the cost above refunded | 6 s |
 
 The Unit cap counts live Units and active builds. Entries wait in the Production queue while Goods or room under the cap are missing.
+
+### Shared buildings and the Goods of the longer modes
+
+Short Economy and Long Combined have Resource Stations for their other Raw resources and **shared production buildings**, from the Sawmill and the Farm to the Core Foundry. Every Faction may place them besides its own. The Workers of the living Factions crew them, and those of the Clankers run by themselves. A building that the match's world gives nothing to work with is left out, and Short Combat has none.
+
+They lead from the Raw resources of either world to Nexus Cores, in Steps:
+
+| Step | Goods |
+| --- | --- |
+| Raw, besides Wood, Ore, Crystal and those of the Deposits above | Grain, Fibre and Meat, grown in buildings such as the Farm and the Boar Pen |
+| Simple | Planks, Bricks, Metal, Cloth, Rations, Paste |
+| Skilled | Tools, Glass, Bread, Medicine, Parts, Ammo, Mana |
+| Fine | Steel, Instruments, Clothes, Engines |
+| Wonder | Nexus Cores |
+| By-products and luxuries | Slag, Sawdust and Manure; Brandy, Fizz and Jewels |
+
+Short Economy has fewer of these than Long Combined, and some of its recipes differ. Where a furnace burns Coal, it has other recipes that burn Gas or Sulphur. A Farm's field tires after many harvests without a rest and then gives less, until the Farm has stood still for a while. No Bot builds shared buildings, and nothing but other recipes uses the new Goods yet.
 
 ## Combat and recovery
 
@@ -442,6 +472,14 @@ A push, a drag or a leap moves a Unit against its own way. A pushed or dragged U
 
 The Walker Shed and The Bang Hut have a Crank like the Snaggletooths' other buildings; Cranked, they heal their Hero twice as fast. While Kick It works on a Cranked building, that one doesn't lose HP either. It still explodes if it is shot down.
 
+## Neutral Units
+
+A match can hold **neutral** Units and buildings, which belong to no Side. They are grey in the world and on the Minimap, have no Goods, HQ or Hero, take no Orders and don't count for winning. They move, see, fight and die by the ordinary rules, share what they see, and their weapons never run out.
+
+Each neutral Unit follows one goal: it stands at a post, walks a route, wanders, guards a place, flees from who comes near, carries Goods that it drops when it dies, or attacks only who attacks it. A click on it says which. No Unit attacks what is neutral by itself until that attacks its Team, but an attack Order always may.
+
+What they decide at random comes from an Event seed. It is drawn anew for each match and kept secret until the Replay, so a known Map seed gives nothing away. No Match mode places any neutral Units yet.
+
 ## Defeat and victory
 
 A Side is Defeated when it has no finished HQ left or when it Surrenders. An HQ Construction site doesn't count. All its Units and buildings are destroyed. The match goes on until one Team is left, and that Team wins. If the last Teams fall in the same tick, the match is a Draw.
@@ -512,7 +550,7 @@ Path markers show where the player's selected Units are heading: the path of the
 - Selected or damaged Units and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
 - A Spectator gives no Orders. They see each Side's Faction, Stockpile and Units, and can switch between the whole Map and one Side's or Team's fog.
 - A Solo match with no human in any Seat, and any Replay, can be paused and played at 0.5×, 1×, 2×, 4× or 8×.
-- `F3` opens a debug menu that explores or reveals the Map, adds Goods, spawns Units and restarts in a Match mode that isn't offered. It isn't available in LAN matches.
+- `F3` opens a debug menu that explores or reveals the Map, adds one Good or all of them, spawns Units, and starts a new match with the same settings in any Match mode and Environment, also a mode that isn't offered. It isn't available in LAN matches.
 
 ## Screens, graphics and sound
 
@@ -530,7 +568,7 @@ The art is low-poly, with cyan, orange, lime and magenta Side colours. Short sou
 
 ## Replays
 
-The game saves every match as a Replay when it ends ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). In a LAN match the Host records and sends the Replay to every Guest. A Replay stores the Match settings with their Match mode and Environment, the Faction each Side plays and every Order, and playback runs the match again from them. It also holds regular Keyframes, so the viewer can jump forward and back.
+The game saves every match as a Replay when it ends ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). In a LAN match the Host records and sends the Replay to every Guest. A Replay stores the Match settings with their Match mode and Environment, the Faction each Side plays, the Event seed and every Order, and playback runs the match again from them. It also holds regular Keyframes, so the viewer can jump forward and back.
 
 The Replays screen lists them newest first. The newest 30 are kept, along with any marked Kept. A Replay plays only on the version that recorded it. Older ones stay listed but can't be watched. If playback ever differs from the recording, it stops with "This Replay is out of sync".
 
