@@ -50,13 +50,15 @@ public sealed partial class Match
             }
         }
 
+        Credits loan = LoanValueOf(side, gone);
+        Credits owed = new(SimMath.Max(0, -loan.Hundredths));
         return new WorthBreakdown(
-            books.Credits + books.Debt,
+            books.Credits + books.Debt + loan + owed,
             SaleValueOf(side, gone),
             Credits.Of(rules.ClaimCredits) * ClaimsInUseOf(side),
             new Credits(cost * rules.BuildingSharePerMille / 1000),
             books.Debt,
-            books.Debt * rules.DebtFactor);
+            (books.Debt * rules.DebtFactor) + owed);
     }
 
     /// <summary>
@@ -68,7 +70,7 @@ public sealed partial class Match
         Credits value = default;
         foreach (GoodRecord good in _market!.Goods)
         {
-            value += _market.EarnedBy(good.Id, SimMath.Max(0, Goods.Available(side, GoodsContext.SideWide, good.Id) - gone[good.Id]));
+            value += _market.EarnedBy(good.Id, SimMath.Max(0, Goods.Available(side, GoodsContext.SideWide, good.Id) - gone[good.Id] - OwedBy(side, good.Id)));
         }
 
         return value;

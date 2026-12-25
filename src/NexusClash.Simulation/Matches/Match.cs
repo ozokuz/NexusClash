@@ -59,6 +59,7 @@ public sealed partial class Match
             SpawnHqs(settings.Map);
             SpawnDeposits(settings.Map);
             StandExchange(settings.Map);
+            ChooseLandings(settings.Map);
             Pathfinder.ApplyChanges();
         }
 

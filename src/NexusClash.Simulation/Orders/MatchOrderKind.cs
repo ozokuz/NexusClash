@@ -102,6 +102,24 @@ public enum MatchOrderKind : byte
     /// <summary>The Side makes one of its buildings Bigger.</summary>
     MakeBigger = 52,
 
+    /// <summary>The Side signs an open contract on the board.</summary>
+    SignContract = 60,
+
+    /// <summary>The Side hands over all the Goods its contract asks for.</summary>
+    DeliverContract = 61,
+
+    /// <summary>Units walk to a place where there is something to be had and wait their turn there, first come first served.</summary>
+    JoinRace = 62,
+
+    /// <summary>A Side with a Broker's Office borrows a Good from the Exchange for a deposit.</summary>
+    BorrowGood = 63,
+
+    /// <summary>The Side brings back what it borrowed, before it is due.</summary>
+    ReturnLoan = 64,
+
+    /// <summary>A Side with a Broker's Office reads the lines of a rival.</summary>
+    WatchRival = 65,
+
     /// <summary>The Side buys a Share of a Side, open or from whoever holds it, for no more than the price it names.</summary>
     BuyShare = 70,
 

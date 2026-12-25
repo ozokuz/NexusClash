@@ -270,6 +270,29 @@ public enum OrderRejection : byte
     /// <summary>The building was made Bigger before; that goes only once.</summary>
     AlreadyBigger = 202,
 
+    // Contracts, Traders and the Broker's Office.
+
+    /// <summary>The contract is off the board, or signed.</summary>
+    ContractGone = 220,
+
+    /// <summary>The Side has a contract to keep first.</summary>
+    HasContract = 221,
+
+    /// <summary>The Side has signed no contract.</summary>
+    NoContract = 222,
+
+    /// <summary>The Unit is no Worker, and only those can be sent to a Trader.</summary>
+    CannotRace = 223,
+
+    /// <summary>The Side has no finished Broker's Office.</summary>
+    NeedsBrokersOffice = 224,
+
+    /// <summary>The Side has a loan to bring back first.</summary>
+    HasLoan = 225,
+
+    /// <summary>The Side has borrowed nothing.</summary>
+    NoLoan = 226,
+
     // Shares.
 
     /// <summary>Whoever the Share should come from has none of that Side, or no open one is left.</summary>

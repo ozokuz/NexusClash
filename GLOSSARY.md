@@ -269,23 +269,23 @@ The trade in **Goods** that every **Side** of a match shares, in a **Match mode*
 _Avoid_: Shop, bazaar, stock market
 
 **Credits**:
-The money of the **Market**. A **Side** gets them by selling **Goods** and pays with them. Below zero they are its **Debt**. They are counted in hundredths and are not a Good.
+The money of the **Market**. A **Side** gets them by selling **Goods**, keeping a **Contract** or trading with a **Trader**, and pays with them. Below zero they are its **Debt**. They are counted in hundredths and are not a Good.
 _Avoid_: Gold, coins, cash
 
 **Worth**:
-What a **Side** would be worth if it were sold now, in a **Match mode** that has it: its **Credits**, what its **Stockpile** would bring at the **Exchange**, its **Claims** in use and part of what its buildings cost, minus its **Debt**, which counts more than once. Everyone sees the Worth of every Side. Only the Side itself and a **Spectator** see what it is made of.
+What a **Side** would be worth if it were sold now, in a **Match mode** that has it: its **Credits**, what its **Stockpile** would bring at the **Exchange**, its **Claims** in use and part of what its buildings cost, minus its **Debt**, which counts more than once. **Goods** it holds on a **Loan** don't count, but the deposit does. Everyone sees the Worth of every Side. Only the Side itself and a **Spectator** see what it is made of.
 _Avoid_: Value, score, net worth
 
 **Debt**:
 How far a **Side**'s **Credits** are below zero. A Side goes into Debt by buying on by hand, up to a limit that follows from what it owns, or because of **Upkeep** and **Freight**, which have no limit. Debt costs interest at every settlement. At the limit the Side can buy nothing by hand, and part of the **Goods** that come in is sold at once. What the Aeonshell owe is not Debt but **Owed Goods**, as they owe Goods and not Credits.
-_Avoid_: Loan, negative Credits, **Owed Goods**
+_Avoid_: **Loan** (that is of Goods), negative Credits, **Owed Goods**
 
 **Share**:
 One of the ten parts every **Side** is split into, in a **Match mode** that has them. The Side starts with some of its own and the rest are open, which means nobody holds them. Its price follows the Side's **Worth** and goes up with each one sold. Anyone can buy an open one, or take one from whoever holds it at a higher price, of which the holder gets a part and which it can't refuse. A holder can sell one back to the open ones. Everyone sees who holds which. Shares don't count towards the Worth of their holder.
 _Avoid_: Stock, stake (that is a **Stake** on land), bond
 
 **Dividend**:
-What each **Share** pays a rival who holds it at every settlement: a part of what the **Side** got for **Goods** at the **Exchange** since the last one. The Side pays it even when that takes it into **Debt**. Its own Shares and those a partner holds pay none.
+What each **Share** pays a rival who holds it at every settlement: a part of what the **Side** got for **Goods** since the last one, at the **Exchange**, on a **Contract** or from a **Trader**. The Side pays it even when that takes it into **Debt**. Its own Shares and those a partner holds pay none.
 _Avoid_: Interest, rent, payout
 
 **Exchange**:
@@ -305,8 +305,36 @@ A standing **Order** to trade one **Good** on the **Market**: keep so many and s
 _Avoid_: Auto-trade, limit order, rule
 
 **Ticker**:
-The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, naming nobody but the reader, and every trade in **Shares**, naming who did it. A **Spectator** sees every name.
+The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, and every **Loan**, naming nobody but the reader, and every trade in **Shares** and what becomes of each **Contract**, naming who did it. A **Side** with a **Broker's Office** and a **Spectator** see every name. It also announces each **Trader**.
 _Avoid_: Log, feed, notifications
+
+**Contract**:
+An offer on the board beside the **Exchange** to pay a fixed price for an amount of one **Good** by a certain time. One **Side** signs it, and everyone sees who. A Side that lacks the Goods when it is due pays a penalty. A Side can have one at a time.
+_Avoid_: Quest, job, order (that is an **Order**), deal
+
+**Trader**:
+A skyship that comes for a short time, belongs to nobody and trades a limited amount of one **Good** at a fixed price. Everyone is told a minute before what it wants or brings and at which **Landing**.
+_Avoid_: Merchant, caravan, the **Exchange**
+
+**Landing**:
+A place on the **Map** where a **Trader** may land, chosen when the match starts so that every **Side** has about the same way to it. Nothing can be built there.
+_Avoid_: Dock, harbour, landing zone
+
+**Bill**:
+The paper a **Worker** carries to a **Trader**, good for a few **Goods**. The Goods and **Credits** move when it is stamped, one Bill at a time.
+_Avoid_: Ticket, receipt, cargo
+
+**Race**:
+Sending **Workers** to a place where there is a limited amount to be had, such as a **Trader**. They are served in the order they arrive.
+_Avoid_: Queue (when meaning the whole race), rush
+
+**Broker's Office**:
+A building that makes nothing. Its **Side** reads every name on the **Ticker**, sees the **Lines** of one rival it chooses, and may take a **Loan**.
+_Avoid_: Spy office, bank, trading house
+
+**Loan**:
+An amount of one **Good** that a **Side** borrows from its **Shelf** for a deposit in **Credits**, to sell now and bring back in time. What is missing when it is due is bought at the price of that moment. A Side can have one at a time.
+_Avoid_: **Debt** (that is of Credits), short sale, futures
 
 ## Land
 

@@ -136,6 +136,24 @@ public sealed record MatchOrder(
     public static MatchOrder SetBuyLine(SideId side, DefinitionId good, int upTo, Credits below) =>
         new(MatchOrderKind.SetBuyLine, side, Array.Empty<EntityId>(), Value: upTo, Definition: good) { Price = below };
 
+    /// <summary><paramref name="side"/> signs <paramref name="contract"/> on the board.</summary>
+    public static MatchOrder SignContract(SideId side, EntityId contract) => ForBuilding(MatchOrderKind.SignContract, side, contract);
+
+    /// <summary><paramref name="side"/> borrows <paramref name="good"/> from the Exchange.</summary>
+    public static MatchOrder BorrowGood(SideId side, DefinitionId good) => new(MatchOrderKind.BorrowGood, side, [], Definition: good);
+
+    /// <summary><paramref name="side"/> brings back what it borrowed.</summary>
+    public static MatchOrder ReturnLoan(SideId side) => new(MatchOrderKind.ReturnLoan, side, []);
+
+    /// <summary><paramref name="side"/> reads the automatic lines of <paramref name="rival"/>.</summary>
+    public static MatchOrder WatchRival(SideId side, SideId rival) => new(MatchOrderKind.WatchRival, side, [], Value: (int)rival);
+
+    /// <summary><paramref name="units"/> go to <paramref name="place"/>, such as an announced Trader, and wait their turn.</summary>
+    public static MatchOrder JoinRace(SideId side, IReadOnlyList<EntityId> units, EntityId place) => ForUnits(MatchOrderKind.JoinRace, side, units, place);
+
+    /// <summary><paramref name="side"/> hands over what its contract asks for.</summary>
+    public static MatchOrder DeliverContract(SideId side) => new(MatchOrderKind.DeliverContract, side, Array.Empty<EntityId>());
+
     /// <summary><paramref name="side"/> buys a Share of <paramref name="of"/> from <paramref name="holder"/>, null for an open one, at the price of then if that is at <paramref name="most"/> this.</summary>
     public static MatchOrder BuyShare(SideId side, SideId of, SideId? holder, Credits most) =>
         new(MatchOrderKind.BuyShare, side, Array.Empty<EntityId>(), Value: (int)of | (((int?)holder + 1 ?? 0) << HolderShift)) { Price = most };

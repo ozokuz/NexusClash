@@ -17,6 +17,7 @@ using NexusClash.Systems.Orders;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
 using NexusClash.World.Stakes;
+using NexusClash.World.Traders;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Player;
@@ -420,6 +421,11 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake && TryRightClickStake(stake))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<TraderLanding>(hitNode) is TraderLanding landing && TryRightClickLanding(landing))
         {
             return;
         }

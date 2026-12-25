@@ -20,6 +20,12 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
     /// <summary>A price that moved by less than this share of it counts as unchanged.</summary>
     private const float SteadyShare = 0.02f;
 
+    /// <summary>The rivals of the player's own Side, in Seat order; empty for a Spectator.</summary>
+    public IReadOnlyList<SideView> Rivals { get; init; } = [];
+
+    /// <summary>The rival whose lines the player's Broker's Office reads; null for none.</summary>
+    public SideView? Read => Rivals.FirstOrDefault(rival => rival.MarketLines != null);
+
     public DefinitionId Id => Shown.Good;
 
     public string Name => Look?.DisplayName ?? Shown.Good.Value;
@@ -59,6 +65,8 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
 
         bool isOwn = !match.IsSpectating;
         SideView[] sides = [.. view.Sides.Where(side => isOwn ? side.Side == match.LocalSide : side.Goods != null)];
-        return [.. market.Goods.Select(good => new MarketGood(good, definitions.GetGood(good.Good), match.Config.GetGoodDefinition(good.Good), economy, sides, isOwn))];
+        TeamId? team = isOwn && sides.Length > 0 ? sides[0].Team : null;
+        SideView[] rivals = [.. view.Sides.Where(side => team != null && side.Team != team && !side.IsDefeated)];
+        return [.. market.Goods.Select(good => new MarketGood(good, definitions.GetGood(good.Good), match.Config.GetGoodDefinition(good.Good), economy, sides, isOwn) { Rivals = rivals })];
     }
 }

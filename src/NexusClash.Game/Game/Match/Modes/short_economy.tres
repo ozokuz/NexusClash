@@ -10,6 +10,11 @@
 [ext_resource type="Script" path="res://Game/Match/NeighbourhoodDefinition.cs" id="8"]
 [ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="9"]
 [ext_resource type="Script" path="res://Game/Match/ShareDefinition.cs" id="10"]
+[ext_resource type="Script" path="res://Game/Match/ContractsDefinition.cs" id="11"]
+[ext_resource type="Script" path="res://Game/Match/TradersDefinition.cs" id="12"]
+[ext_resource type="Script" path="res://Game/Match/EventTimesDefinition.cs" id="13"]
+[ext_resource type="Script" path="res://Game/Match/EventGroundsDefinition.cs" id="14"]
+[ext_resource type="Script" path="res://Game/Match/BrokerageDefinition.cs" id="15"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -66,6 +71,56 @@ Credits = 150
 CostPerMille = 1000
 Seconds = 60
 
+[sub_resource type="Resource" id="contracts"]
+script = ExtResource("11")
+Offers = 3
+OpensAtSeconds = 90
+RefillSeconds = 45
+LeastWorth = 300
+MostWorth = 450
+LeastPricePerMille = 1250
+MostPricePerMille = 1600
+LeastTermSeconds = 120
+MostTermSeconds = 240
+LastCallSeconds = 75
+PenaltyPerMille = 500
+
+[sub_resource type="Resource" id="trader_times"]
+script = ExtResource("13")
+FirstAtSeconds = 360
+EverySeconds = 240
+NoticeSeconds = 60
+StaySeconds = 60
+
+[sub_resource type="Resource" id="landings"]
+script = ExtResource("14")
+Count = 3
+Cells = 4
+ClearCells = 1
+UnfairPerMille = 250
+LeastSpacing = 10
+
+[sub_resource type="Resource" id="traders"]
+script = ExtResource("12")
+Times = SubResource("trader_times")
+Landings = SubResource("landings")
+QueueReach = 3.0
+GoodsPerBill = 5
+BillSeconds = 2.0
+WantsPerMille = 600
+LeastWorth = 400
+MostWorth = 600
+LeastPaidPerMille = 1500
+MostPaidPerMille = 1800
+LeastAskedPerMille = 500
+MostAskedPerMille = 700
+
+[sub_resource type="Resource" id="brokerage"]
+script = ExtResource("15")
+LoanAmount = 20
+ReturnSeconds = 180
+WatchChangeSeconds = 60
+
 [sub_resource type="Resource" id="shares"]
 script = ExtResource("10")
 OpeningOwn = 4
@@ -92,6 +147,9 @@ Worth = SubResource("worth")
 Debt = SubResource("debt")
 Neighbourhood = SubResource("neighbourhood")
 Bigger = SubResource("bigger")
+Contracts = SubResource("contracts")
+Traders = SubResource("traders")
+Brokerage = SubResource("brokerage")
 Shares = SubResource("shares")
 LineTradesPerSecond = 5
 LineTradeAmount = 3
@@ -109,5 +167,5 @@ Victory = 1
 Logistics = 2
 RecipeSwitchSeconds = 40.0
 CombatOff = true
-Buildings = PackedStringArray("warehouse", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
+Buildings = PackedStringArray("warehouse", "brokers_office", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "warehouse", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
 Economy = SubResource("economy")

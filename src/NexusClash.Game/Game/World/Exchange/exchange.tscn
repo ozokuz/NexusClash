@@ -1,8 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://Game/World/Exchange/exchange.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Exchange/contract_board.glb" id="2"]
 
 [node name="Exchange" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("1")]
 rotation = Vector3(0, 3.1415927, 0)
+
+[node name="ContractBoard" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, -0.7071068, 2.2, 0, -3.9)

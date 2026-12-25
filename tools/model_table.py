@@ -111,6 +111,54 @@ MODELS: tuple[Model, ...] = (
         # Without its Worker, the cart and the crate on the hoist, which stand in front.
         keeps=(((-4.0, -1.5, 0.0), (4.0, 3.0, 5.0)), ((-3.0, -1.9, 2.3), (3.0, -1.5, 4.0))),
     ),
+    # The pier and the skyship keep their size and place, so that they fit together.
+    Model(
+        "trader_skyship",
+        "World/Traders/trader_landing",
+        8,
+        has_side_color=False,
+        blend="modes/art/short-economy/blend/trader_skyship.blend",
+        # The pier with its ladder, the crates below and the crane, without the two who trade on it.
+        keeps=(((-3.0, -2.7, -0.1), (4.0, -0.45, 1.7)), ((-2.2, -1.9, 1.7), (0.1, -0.5, 4.2))),
+    ),
+    Model(
+        "trader_skyship",
+        "World/Traders/trader_skyship",
+        8,
+        has_side_color=False,
+        blend="modes/art/short-economy/blend/trader_skyship.blend",
+        keeps=(((-4.0, -0.3, 0.9), (4.0, 3.0, 6.0)),),
+    ),
+    Model(
+        "contract_board",
+        "World/Exchange/contract_board",
+        2,
+        has_side_color=False,
+        longest_side=2.0,
+        blend="modes/art/short-economy/blend/contract_board.blend",
+        # Without the Side that signs and its seal.
+        keeps=(
+            ((-2.0, -0.15, -0.1), (0.1, 1.0, 3.0)),
+            ((0.25, -0.15, -0.1), (2.0, 1.0, 3.0)),
+            ((-1.4, -0.35, 1.7), (-1.0, 0.0, 2.2)),
+        ),
+    ),
+    Model(
+        "brokers_office",
+        "Entities/Buildings/BrokersOffice/brokers_office",
+        3,
+        longest_side=2.8,
+        blend="modes/art/short-economy/blend/brokers_office.blend",
+        # The house, its balcony and the ticker machine, without the people and the notices.
+        keeps=(
+            ((-1.4, -0.62, 0.0), (1.4, 1.5, 5.1)),
+            ((-1.25, -1.1, 1.7), (1.25, -0.62, 2.22)),
+            ((-1.25, -1.4, 2.2), (1.25, -1.1, 2.7)),
+            ((-1.25, -1.1, 2.2), (-1.0, -0.62, 2.7)),
+            ((1.0, -1.1, 2.2), (1.25, -0.62, 2.7)),
+            ((0.25, -1.25, 0.1), (0.75, -0.8, 1.1)),
+        ),
+    ),
     hero("clankers_foreman_01", "Heroes/Foreman01/foreman_01", body_reach=0.42),
     hero("clankers_bulwark", "Heroes/Bulwark/bulwark", body_reach=0.5),
     building("clankers_switch_room", "Heroes/SwitchRoom/switch_room", 4, 3.8),

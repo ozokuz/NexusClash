@@ -52,6 +52,20 @@ public static partial class MatchViewCodec
                     writer.Write(trade.Amount);
                     writer.Write(trade.IsPurchase);
                     break;
+                case GoodBorrowed loan:
+                    writer.Write(loan.Good);
+                    writer.Write(loan.Amount);
+                    writer.Write(loan.DueAt);
+                    break;
+                case TraderAnnounced trader:
+                    writer.Write(trader.Good);
+                    writer.Write(trader.Amount);
+                    writer.Write(trader.Wants);
+                    break;
+                case ContractNews contract:
+                    writer.Write(contract.Good);
+                    writer.Write(contract.Amount);
+                    break;
                 case ShareTraded share:
                     writer.Write(share.Of);
                     writer.Write(share.From);
@@ -75,6 +89,10 @@ public static partial class MatchViewCodec
             {
                 TickerEntryKind.GoodTraded => new GoodTraded(tick, side, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
                 TickerEntryKind.ShareTraded => new ShareTraded(tick, side, reader.ReadSide(), reader.ReadOptionalSide(), reader.ReadBool()),
+                TickerEntryKind.GoodBorrowed => new GoodBorrowed(tick, side, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt64()),
+                TickerEntryKind.TraderAnnounced => new TraderAnnounced(tick, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
+                TickerEntryKind.ContractSigned or TickerEntryKind.ContractKept or TickerEntryKind.ContractFailed =>
+                    ContractNews.Of(kind, tick, side, reader.ReadDefinitionId(), reader.ReadInt32())!,
                 _ => throw new InvalidDataException($"Unknown ticker entry {kind}."),
             };
         }

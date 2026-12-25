@@ -71,7 +71,8 @@ public static partial class Observer
                 Worth = WorthViewOf(match, each, mine),
                 Shares = SharesViewOf(match, each, side),
                 Land = mine ? LandViewOf(match, each) : null,
-                MarketLines = mine ? match.MarketLinesOf(each)?.Set : null,
+                Broker = mine ? BrokerViewOf(match, each) : null,
+                MarketLines = mine || match.ReadsLinesOf(side!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
             });
         }
 
@@ -457,6 +458,11 @@ public static partial class Observer
         if (StakeActivityOf(match, unit) is UnitActivity atStake)
         {
             return atStake;
+        }
+
+        if (match.RaceOf(unit.Id) is Events.RaceEntry race)
+        {
+            return new UnitActivity(race.HasArrived ? UnitActivityKind.WaitingInLine : UnitActivityKind.Racing);
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)

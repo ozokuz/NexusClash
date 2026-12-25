@@ -24,6 +24,11 @@ public enum TickerEntryKind : byte
 {
     GoodTraded = 0,
     ShareTraded = 1,
+    ContractSigned = 20,
+    ContractKept = 21,
+    ContractFailed = 22,
+    TraderAnnounced = 23,
+    GoodBorrowed = 24,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -32,6 +37,55 @@ public sealed record GoodTraded(long Tick, SideId? Side, DefinitionId Good, int 
     public override bool IsNamePublic => false;
 
     public override TickerEntryKind Kind => TickerEntryKind.GoodTraded;
+}
+
+/// <summary>A Side signed a contract for <paramref name="Amount"/> of <paramref name="Good"/>. Everyone is told who.</summary>
+public sealed record ContractSigned(long Tick, SideId? Side, DefinitionId Good, int Amount) : ContractNews(Tick, Side, Good, Amount)
+{
+    public override TickerEntryKind Kind => TickerEntryKind.ContractSigned;
+}
+
+/// <summary>A Side handed over what its contract asked for.</summary>
+public sealed record ContractKept(long Tick, SideId? Side, DefinitionId Good, int Amount) : ContractNews(Tick, Side, Good, Amount)
+{
+    public override TickerEntryKind Kind => TickerEntryKind.ContractKept;
+}
+
+/// <summary>A Side lacked the Goods when its contract was due.</summary>
+public sealed record ContractFailed(long Tick, SideId? Side, DefinitionId Good, int Amount) : ContractNews(Tick, Side, Good, Amount)
+{
+    public override TickerEntryKind Kind => TickerEntryKind.ContractFailed;
+}
+
+/// <summary>News about a contract for <paramref name="Amount"/> of <paramref name="Good"/>, which always carries a name.</summary>
+public abstract record ContractNews(long Tick, SideId? Side, DefinitionId Good, int Amount) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    /// <summary>The news of <paramref name="kind"/>; null when that is about no contract.</summary>
+    internal static ContractNews? Of(TickerEntryKind kind, long tick, SideId? side, DefinitionId good, int amount) => kind switch
+    {
+        TickerEntryKind.ContractSigned => new ContractSigned(tick, side, good, amount),
+        TickerEntryKind.ContractKept => new ContractKept(tick, side, good, amount),
+        TickerEntryKind.ContractFailed => new ContractFailed(tick, side, good, amount),
+        _ => null,
+    };
+}
+
+/// <summary>A Trader is on its way that <paramref name="Wants"/> <paramref name="Amount"/> of <paramref name="Good"/>, or brings them. It is nobody's doing.</summary>
+public sealed record TraderAnnounced(long Tick, DefinitionId Good, int Amount, bool Wants) : TickerEntry(Tick, null)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.TraderAnnounced;
+}
+
+/// <summary>Somebody borrowed <paramref name="Amount"/> of <paramref name="Good"/> and has to bring them back by tick <paramref name="DueAt"/>. Nobody is told who.</summary>
+public sealed record GoodBorrowed(long Tick, SideId? Side, DefinitionId Good, int Amount, long DueAt) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => false;
+
+    public override TickerEntryKind Kind => TickerEntryKind.GoodBorrowed;
 }
 
 /// <summary>
@@ -99,6 +153,31 @@ public sealed class MarketTicker
         SideId? who = side == NoSide ? null : (SideId)side;
         switch ((TickerEntryKind)kind)
         {
+            case TickerEntryKind.ContractSigned or TickerEntryKind.ContractKept or TickerEntryKind.ContractFailed:
+                var contract = entry as ContractNews;
+                string asked = contract?.Good.Value ?? string.Empty;
+                int pieces = contract?.Amount ?? 0;
+                walker.Walk(ref asked);
+                walker.Walk(ref pieces);
+                return entry ?? ContractNews.Of((TickerEntryKind)kind, tick, who, new DefinitionId(asked), pieces)!;
+            case TickerEntryKind.GoodBorrowed:
+                var borrowed = entry as GoodBorrowed;
+                string lent = borrowed?.Good.Value ?? string.Empty;
+                int number = borrowed?.Amount ?? 0;
+                long dueAt = borrowed?.DueAt ?? 0;
+                walker.Walk(ref lent);
+                walker.Walk(ref number);
+                walker.Walk(ref dueAt);
+                return entry ?? new GoodBorrowed(tick, who, new DefinitionId(lent), number, dueAt);
+            case TickerEntryKind.TraderAnnounced:
+                var trader = entry as TraderAnnounced;
+                string dealt = trader?.Good.Value ?? string.Empty;
+                int load = trader?.Amount ?? 0;
+                bool wants = trader?.Wants ?? false;
+                walker.Walk(ref dealt);
+                walker.Walk(ref load);
+                walker.Walk(ref wants);
+                return entry ?? new TraderAnnounced(tick, new DefinitionId(dealt), load, wants);
             case TickerEntryKind.GoodTraded:
                 var trade = entry as GoodTraded;
                 string good = trade?.Good.Value ?? string.Empty;
