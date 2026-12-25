@@ -8,7 +8,8 @@ namespace NexusClash.Simulation.Definitions;
 /// <summary>The Heroes among the definitions: their abilities by id, and the checks on Heroes and Hero buildings.</summary>
 public sealed partial class MatchDefinitions
 {
-    private const AbilityTargetLimits BuildingLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites | AbilityTargetLimits.OnlyGoodsFactories | AbilityTargetLimits.OnlyFinished;
+    private const AbilityTargetLimits BuildingLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites | AbilityTargetLimits.OnlyGoodsFactories
+        | AbilityTargetLimits.OnlyFinished;
 
     private static readonly int _abilitySlots = Enum.GetValues<AbilitySlot>().Length;
 
@@ -121,6 +122,12 @@ public sealed partial class MatchDefinitions
             or CheaperRetraining { Discount: not (> 0f and < 1f) } or TaxBuildings { Amount: < 1 } or TaxBuildings { Goods.Count: 0 })
         {
             throw new ArgumentException($"{owner} would do nothing, or give Retraining away.");
+        }
+
+        if (effect is SwingToEdge { Speed: not > 0f } or SwingToEdge { EdgeReach: not > 0f } or SwingToEdge { PushMetres: > 0f, PushSpeed: not > 0f }
+            or StealOnHit { Amount: < 1 } or GutBuilding { Seconds: not > 0f } or GutBuilding { HpShareLost: not (> 0f and <= 1f) })
+        {
+            throw new ArgumentException($"{owner} would never end, or do nothing.");
         }
 
         if (effect is GuardedByUnits { DamageFactor: not >= 1f } or SwarmUnit { Seconds: not > 0f } or SwarmUnit { DamagePerSecond: < 0 } or SwarmUnit { SightRange: not > 0f }

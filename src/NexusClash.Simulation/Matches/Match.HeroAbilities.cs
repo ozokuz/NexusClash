@@ -129,6 +129,8 @@ public sealed partial class Match
                 return CallFighters(unit, ability.Id, call);
             case SpendForArmour spend:
                 return SpendOnArmour(unit, spend, ability.Choices[choice - 1]);
+            case BladeFlurry flurry:
+                return Flurry(unit, flurry);
             case TaxBuildings tax:
                 return CollectTax(unit, tax);
             case DrumBeat beat:
@@ -182,6 +184,8 @@ public sealed partial class Match
             case BladeFan fan:
                 point = ThrowBlades(unit, fan, point);
                 return OrderRejection.None;
+            case SwingToEdge swing:
+                return SwingTo(unit, swing, point);
             case BurningLine line:
                 point = BreatheFire(unit, ability.Id, line, point);
                 return OrderRejection.None;

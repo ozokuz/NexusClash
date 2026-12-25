@@ -87,12 +87,16 @@ public sealed partial class Match
             }
         }
 
+        List<EntityId> landed = [];
         foreach (EntityId enemy in hits)
         {
-            DealDamage(enemy, fan.Damage, hero.Id);
+            if (DealDamage(enemy, fan.Damage, hero.Id))
+            {
+                landed.Add(enemy);
+            }
         }
 
-        foreach (EntityId enemy in hits)
+        foreach (EntityId enemy in landed)
         {
             GiveHitConditions(hero.Id, enemy);
         }

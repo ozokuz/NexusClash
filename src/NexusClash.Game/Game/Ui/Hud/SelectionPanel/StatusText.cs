@@ -119,6 +119,7 @@ public static class StatusText
             (UnitConditionFlags.WorksFaster, "Works faster"),
             (UnitConditionFlags.Wall, "Stands as a wall"),
             (UnitConditionFlags.Drumming, "Drumming"),
+            (UnitConditionFlags.OnGuard, "On guard: turns the next hit away"),
             (UnitConditionFlags.CarriesStolenGoods, "Carries stolen Goods"),
             (UnitConditionFlags.Pulled, "Dragged away"),
             (UnitConditionFlags.Pushed, "Pushed away"),
@@ -150,6 +151,11 @@ public static class StatusText
         if (conditions.HasFlag(BuildingConditionFlags.Stripped))
         {
             parts.Add("A Hero is taking it apart");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.Broken))
+        {
+            parts.Add("Broken: does no work until it is back at full HP");
         }
 
         if (conditions.HasFlag(BuildingConditionFlags.Kicked))

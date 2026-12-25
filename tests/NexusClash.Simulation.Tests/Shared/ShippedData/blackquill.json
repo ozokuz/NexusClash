@@ -11,6 +11,7 @@
       "smithy",
       "fences_stall",
       "hook_tower",
+      "wrecked_prow",
       "back_room",
       "crow_hq"
     ],
@@ -58,11 +59,11 @@
     },
     {
       "Id": "hookblade",
-      "MaxHp": 125,
+      "MaxHp": 95,
       "Speed": 3.6,
       "SightRange": 10,
       "Weapon": {
-        "Damage": 13,
+        "Damage": 10,
         "Interval": 1,
         "Range": 1.25,
         "PicksTargets": true,
@@ -70,6 +71,52 @@
         "MagazineDrain": 1
       },
       "InteractionReach": 1.25
+    },
+    {
+      "Id": "jackdaw_finch",
+      "MaxHp": 340,
+      "Speed": 3.7,
+      "SightRange": 12,
+      "Weapon": { "Damage": 18, "Interval": 0.9, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          { "Id": "riposte", "Effect": { "$type": "Riposte", "QuietSeconds": 5, "Reach": 2, "DamageFactor": 1.5 } },
+          {
+            "Id": "grapple",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 16,
+            "CastRange": 12,
+            "Effect": {
+              "$type": "SwingToEdge",
+              "Speed": 14,
+              "EdgeReach": 1,
+              "PathRadius": 1,
+              "Damage": 20,
+              "PushMetres": 1,
+              "PushSpeed": 6
+            }
+          },
+          {
+            "Id": "cutlass_flurry",
+            "Kind": "Castable",
+            "CooldownSeconds": 12,
+            "Effect": { "$type": "BladeFlurry", "Radius": 2.5, "Damage": 25, "WeakestDamage": 25 }
+          },
+          { "Id": "light_fingers", "Effect": { "$type": "StealOnHit", "Amount": 1 } },
+          {
+            "Id": "everything_not_nailed_down",
+            "Kind": "Castable",
+            "Targeting": "EnemyBuilding",
+            "TargetLimits": "NoHqs, OnlyFinished",
+            "CooldownSeconds": 60,
+            "CastRange": 3,
+            "Effect": { "$type": "GutBuilding", "Seconds": 5, "HpShareLost": 0.3 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
     },
     {
       "Id": "madam_corvina",
@@ -235,6 +282,18 @@
       "ShotInterval": 1.6,
       "WeaponRange": 9,
       "WeaponGood": "metal"
+    },
+    {
+      "Id": "wrecked_prow",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 8, "shinies": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "jackdaw_finch", "ReviveCost": { "metal": 10, "shinies": 12 } }
     },
     {
       "Id": "back_room",

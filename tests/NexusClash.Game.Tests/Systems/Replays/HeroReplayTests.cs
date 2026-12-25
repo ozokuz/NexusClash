@@ -204,6 +204,37 @@ public sealed class HeroReplayTests
         seconds: 110);
 
     [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysAFlurryASwingAndABrokenBuildingBackInSync() => await PlaysBackInSync(
+        (match, hero) =>
+        {
+            EntityId enemy = BringAnEnemyNear(match, hero.GlobalPosition);
+            Vector3 at = hero.GlobalPosition;
+            Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Orange, BuildingIds.WoodStation, at + new Vector3(2f, 0f, 0f));
+            match.Submit(LanTestHelper.PlaceNear(match, SideId.Orange, BuildingIds.WoodStation, spot));
+            OrderOutcome station = TestTicks.ApplyOrders(match);
+            AssertThat(station.Succeeded).IsTrue();
+            match.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, SideId.Orange, [enemy], station.Created));
+            for (int second = 0; second < 60 && !match.Simulation!.GetBuilding(station.Created).IsOperational; second++)
+            {
+                match.RunTicks(TickRate.TicksPerSecond);
+            }
+
+            match.Submit(TestUnits.Move(SideId.Orange, [enemy], at));
+            match.Submit(MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, match.Simulation!.GetBuilding(station.Created).Position));
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+            match.RunTicks(3 * TickRate.TicksPerSecond);
+            return
+            [
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, target: station.Created),
+            ];
+        },
+        "blackquill",
+        HeroIds.WreckedProw,
+        seconds: 150,
+        castsBefore: 1);
+
+    [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysAJellyASwarmAndADecreeBackInSync() => await PlaysBackInSync(
         (match, hero) =>
         [

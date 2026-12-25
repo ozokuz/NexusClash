@@ -59,10 +59,10 @@ public sealed record MatchEnded(long Tick, SideId Side, Vector3 Position, MatchO
     : TickEvent(Tick, Side, Position);
 
 /// <summary>
-/// Someone took <paramref name="Amount"/> of <paramref name="Good"/> from <paramref name="Side"/>'s Stockpile at its <paramref name="Building"/>.
+/// Someone took <paramref name="Amount"/> of <paramref name="Good"/> from <paramref name="Side"/>'s Stockpile at its building <paramref name="From"/>, or with a hit on its Unit or building <paramref name="From"/>.
 /// It is the victim's notice, so it says nothing of who did it: the victim sees the thief when it has it in sight.
 /// </summary>
-public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Good, int Amount)
+public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, EntityId From, DefinitionId Good, int Amount)
     : TickEvent(Tick, Side, Position);
 
 /// <summary>

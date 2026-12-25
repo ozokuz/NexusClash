@@ -280,6 +280,11 @@ public sealed partial class Match
         }
 
         ReopenWhenRecovered(building);
+        if (!building.IsDamaged)
+        {
+            building.Conditions.Mend();
+        }
+
         TickProduction(building);
         TickRetraining(building);
         TickArrivals(building);

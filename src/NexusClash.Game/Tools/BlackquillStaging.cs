@@ -29,7 +29,7 @@ internal static class BlackquillStaging
     private static readonly DefinitionId _hookblade = new("hookblade");
 
     /// <summary>True when <paramref name="shotId"/> needs a match set up with <see cref="ChooseFactions"/>.</summary>
-    public static bool IsBlackquillShot(string shotId) => shotId is BaseShot or RobberyShot || CorvinaStaging.IsCorvinaShot(shotId);
+    public static bool IsBlackquillShot(string shotId) => shotId is BaseShot or RobberyShot || JackdawStaging.IsJackdawShot(shotId) || CorvinaStaging.IsCorvinaShot(shotId);
 
     /// <summary>Has the next match scene pit the Blackquill, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>
@@ -50,6 +50,11 @@ internal static class BlackquillStaging
         if (shotId == RobberyShot)
         {
             return StageRobbery(arena, hq + new Vector3(12f, 0f, 12f));
+        }
+
+        if (JackdawStaging.IsJackdawShot(shotId))
+        {
+            return JackdawStaging.Stage(arena, shotId, hq);
         }
 
         if (CorvinaStaging.IsCorvinaShot(shotId))

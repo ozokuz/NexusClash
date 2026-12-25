@@ -72,7 +72,7 @@ public enum AbilityTargetLimits
     /// <summary>Finished or not, only what makes a Good.</summary>
     OnlyGoodsFactories = 16,
 
-    /// <summary>No Construction site.</summary>
+    /// <summary>No Construction sites.</summary>
     OnlyFinished = 32,
 }
 

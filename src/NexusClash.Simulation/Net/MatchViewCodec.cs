@@ -338,7 +338,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, building.ConstructionProgress);
         WriteOptionalBool(writer, building.IsDeconstructing);
         WriteOptional(writer, building.DeconstructProgress);
-        writer.Write((byte)building.Conditions);
+        writer.Write((uint)building.Conditions);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -381,7 +381,7 @@ public static partial class MatchViewCodec
         float? constructionProgress = ReadOptionalFloat(reader);
         bool? deconstructing = ReadOptionalBool(reader);
         float? deconstructProgress = ReadOptionalFloat(reader);
-        var conditions = (BuildingConditionFlags)reader.ReadByte();
+        var conditions = (BuildingConditionFlags)reader.ReadUInt32();
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {

@@ -90,6 +90,20 @@ public sealed class CorvinaAbilityTests
         Assert.Equal(OrderRejection.AbilityNotReady, TestHeroes.Cast(match, corvina.Id, Knives, new Vector3(20f, 0f, 0f)).Rejection);
     }
 
+    [Fact]
+    public void AHitThatIsTurnedAwayLeavesNoMark()
+    {
+        Match match = WithCorvina(out UnitState corvina);
+        UnitState guarded = Spawn(match, ShippedHeroes.JackdawFinch, 5f, 0f, SideId.Orange);
+        corvina.Weapon!.ShotCooldown = 1f;
+
+        TestHeroes.MustCast(match, corvina.Id, Knives, guarded.Position);
+        Assert.Equal((0, 1f), (LostBy(guarded), guarded.Conditions.DamageTakenFactor(SideId.Cyan)));
+        BlackquillStage.Seconds(match, 3f);
+        Assert.True(LostBy(guarded) > 0);
+        Assert.Equal(_mark.Strength, guarded.Conditions.DamageTakenFactor(SideId.Cyan), 3);
+    }
+
     // --- Murder of Crows ----------------------------------------------------------------------
 
     [Fact]

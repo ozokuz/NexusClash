@@ -71,6 +71,12 @@ public sealed partial class HumanPlayerInput
         point = Vector3.Zero;
         if (!ability.Targeting.NamesTarget())
         {
+            if (ability.Effect is SwingToEdgeDefinition && Aim is var (hero, _) && BuildingInSightAt(screenPos) is Building building)
+            {
+                point = building.GetClosestEdgePoint(hero.Position.ToGodot());
+                return true;
+            }
+
             return TryAimPoint(screenPos, out point);
         }
 
@@ -125,6 +131,11 @@ public sealed partial class HumanPlayerInput
             return OrderRejectionText.OutOfCastRange;
         }
 
+        if (ability.Effect is SwingToEdgeDefinition swing && !HoldsRope(swing, point))
+        {
+            return OrderRejectionText.NothingToSwingTo;
+        }
+
         return ability.Effect is FlyToPointDefinition && ActiveMatch?.FogOfWar?.IsVisibleToPlayer(point) == false ? OrderRejectionText.TargetNotVisible : null;
     }
 
@@ -161,6 +172,31 @@ public sealed partial class HumanPlayerInput
             : limits.HasFlag(AbilityTargetLimits.OnlyFinished) && building.IsUnderConstruction ? "Pick a finished building"
             : limits.HasFlag(AbilityTargetLimits.OnlyGoodsFactories) ? "Pick a building that makes Goods"
             : "That ability doesn't work on an HQ";
+
+    /// <summary>True when a rope thrown at <paramref name="point"/> holds there, as far as the player can see: on a building in sight or a Cliff edge.</summary>
+    private bool HoldsRope(SwingToEdgeDefinition swing, Vector3 point)
+    {
+        if (ActiveMatch is not MatchController match)
+        {
+            return false;
+        }
+
+        return match.SideIds.SelectMany(match.GetBuildings).Any(building => IsInSight(building) && IsNear(building, point, swing.EdgeReach))
+            || match.Map?.Terrain.IsAtCliffEdge(point.ToNumerics(), swing.EdgeReach) == true;
+    }
+
+    private static bool IsNear(Building building, Vector3 point, float reach)
+    {
+        Vector3 edge = building.GetClosestEdgePoint(point);
+        return new Vector2(edge.X - point.X, edge.Z - point.Z).Length() <= reach;
+    }
+
+    private Building? BuildingInSightAt(Vector2 screenPos) =>
+        PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _)
+            && PlayerWorldPicking.FindAncestor<SideEntity>(hit) is Building building && IsInSight(building) ? building : null;
+
+    private bool IsInSight(Building building) =>
+        building.IsAlive && (MatchController.AreAllied(ActiveMatch, building.Side, LocalSide) || IsEnemyVisibleToPlayer(building));
 
     private bool IsFriendly(SideEntity entity, AbilityTargetLimits limits) =>
         limits.HasFlag(AbilityTargetLimits.OnlyOwnSide) ? entity.Side == LocalSide : MatchController.AreAllied(ActiveMatch, entity.Side, LocalSide);
