@@ -18,11 +18,13 @@ public sealed partial class GoodDefinition : Resource
     [Export] public Color BarColor { get; set; } = Colors.White;
     [Export] public PackedScene? DepositScene { get; set; }
     [Export] public int DepositYield { get; set; }
+    /// <summary>How much one of it adds to the Hoard of a Side that has one: 1 for a Good that is gathered or made in plenty, more for a scarce one.</summary>
+    [Export] public int HoardWeight { get; set; } = 1;
     /// <summary>What a Pile of it looks like, a scene with a Pile at its root; null for the plain heap in its <see cref="BarColor"/>.</summary>
     [Export] public PackedScene? PileScene { get; set; }
 
     /// <summary><see cref="Id"/> as a definition id; throws when it is empty or malformed.</summary>
     public DefinitionId GoodId => new(Id);
 
-    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield };
+    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, HoardWeight = HoardWeight };
 }

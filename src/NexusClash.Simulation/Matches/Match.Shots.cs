@@ -188,13 +188,13 @@ public sealed partial class Match
 
     /// <summary>
     /// Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it: with what
-    /// Heroes add and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
+    /// Heroes, Hoards and neighbours change and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
     /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is.
     /// </summary>
     /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>
     private void DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
     {
-        amount = DamageWithBonuses(amount, source, target);
+        amount = DamageWithBonuses(amount, source, target, by);
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
             int toHp = amount;
@@ -216,7 +216,6 @@ public sealed partial class Match
         else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive && (source.IsNone || !building.Conditions.IsBraced))
         {
             SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
-            amount = source.IsNone ? amount : AfterNeighbours(building, amount);
             NoteHurt(attacker, building.Side, amount);
             DamageBuilding(target, amount, by: attacker, source: source);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));
@@ -230,7 +229,7 @@ public sealed partial class Match
     /// <summary>Damage to a Unit inside a building, where only what stuck to it reaches it; one it kills leaves at the tick's removal point.</summary>
     private void DamageUnitInside(UnitState unit, int amount, EntityId source, SideId by)
     {
-        amount = DamageWithBonuses(amount, source, unit.Id);
+        amount = DamageWithBonuses(amount, source, unit.Id, by);
         int toHp = AfterConditions(unit, ref amount, by);
         NoteHurt(by, unit.Side, toHp);
         if (unit.TakeDamage(toHp))

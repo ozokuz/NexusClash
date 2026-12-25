@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Factions.Rules;
 
@@ -24,6 +25,10 @@ public abstract partial class RuleDefinition : Resource
 
     /// <summary>What its states can be about and what a Side can choose.</summary>
     public virtual IReadOnlyList<RuleSubjectDefinition> Subjects => [];
+
+    /// <summary>What paying <paramref name="cost"/> out of <paramref name="available"/>, which covers it, would do by this rule; null when nothing.</summary>
+    /// <param name="goods">The Goods of the match.</param>
+    public virtual string? DescribePurchase(GoodAmounts available, GoodAmounts cost, ValueList<GoodRecord> goods) => null;
 
     public RuleStatusDefinition? StatusOf(DefinitionId id) => Array.Find(Statuses, status => status.Id == id.Value);
 

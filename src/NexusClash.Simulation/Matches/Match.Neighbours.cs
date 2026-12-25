@@ -35,7 +35,7 @@ public sealed partial class Match
 
     private float NeighbourWorkFactorOf(BuildingState building) => NeighbourBonusOf(building)?.WorkFactor ?? 1f;
 
-    /// <summary>What of <paramref name="amount"/> damage is left once the neighbours of <paramref name="building"/> took their part.</summary>
-    private int AfterNeighbours(BuildingState building, int amount) =>
-        NeighbourBonusOf(building) is NeighbourBonus bonus ? Scaled(amount, bonus.DamageTakenFactor) : amount;
+    /// <summary>The factor its neighbours put on damage to <paramref name="target"/>; exactly 1 for a Unit.</summary>
+    private float NeighbourDamageFactorOf(EntityId target) =>
+        _buildingsById.TryGetValue(target, out BuildingState? building) && NeighbourBonusOf(building) is NeighbourBonus bonus ? bonus.DamageTakenFactor : 1f;
 }

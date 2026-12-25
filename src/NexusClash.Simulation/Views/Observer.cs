@@ -66,7 +66,7 @@ public static partial class Observer
                 mine ? HeroOf(match, each) : null,
                 mine ? match.HalfPlacesUsedBy(each) : null)
             {
-                RuleStates = RuleStatesOf(match, each, mine),
+                RuleStates = RuleStatesOf(match, each, side, mine),
             });
         }
 

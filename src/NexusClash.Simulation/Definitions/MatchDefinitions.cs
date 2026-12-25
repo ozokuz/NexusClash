@@ -374,6 +374,7 @@ public sealed partial class MatchDefinitions
             ValidateHousing(faction);
             ValidateWreckage(faction);
             ValidateOaths(faction);
+            ValidateHoard(faction);
             ValidateNeighbours(faction);
             ValidateBotPlan(faction.BotPlan, $"the Bot plan of {owner}");
         }

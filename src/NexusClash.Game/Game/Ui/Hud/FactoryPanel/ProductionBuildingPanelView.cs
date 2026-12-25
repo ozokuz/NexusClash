@@ -254,6 +254,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
         content.Cost = cost;
         content.Available = StockpileAmounts();
         content.Goods = config.Goods;
+        content.CostEffect = _match?.DescribePurchase(cost);
         if (_side != null)
         {
             if (!_side.HasRoomFor(unit?.HalfPlaces ?? UnitRecord.WholePlace))
