@@ -332,7 +332,7 @@ The same rules of nature hold on all worlds. They are few, and they always ask t
 
 ### Finite and renewable
 
-Today every Deposit is finite: it is worked until it is empty. For Long matches, living Deposits become **renewable**. Rock stays finite.
+In Short Combat every Deposit is finite: it is worked until it is empty. In Short Economy and Long Combined, living Deposits are **renewable**. Rock stays finite.
 
 | Kind | Deposits | What happens |
 | --- | --- | --- |
@@ -559,5 +559,5 @@ Each step adds one system, and the next world uses it again.
 - **Should a world hurt some Factions this much?** Yes in Solo and Long, where planning around it is the fun. For PvP, the Host could draw from worlds that no present Faction has under "Hard for". That list is on this page, so the draw is easy to build.
 - **Are two clocks too many on the Drowned Moor?** Tide and Weather run separately. Try it with one shared ring on the screen that shows both. If players still drown by surprise, tie three tides exactly to one Weather cycle.
 - **Can Patience be abused?** One Side could dig on purpose to hurt a rival who has more to lose. I think that is the best part, as long as the list shows who did it. In matches with more than four Sides, the number needs to be larger.
-- **Do renewable Deposits belong in Short Combat too?** No. The glossary says a Deposit is finite, and Short Combat depends on it. In Long and Short Economy they are new, so the glossary entry needs a second sentence.
+- **Do renewable Deposits belong in Short Combat too?** No. Short Combat depends on finite Deposits. The glossary now says that living Deposits grow back only in Short Economy and Long Combined.
 - **Is the Mineral Planet too hard for a first match?** With air, Paste and Flares, perhaps. A gentle start could give every Side one free Air Post and a full tank of Water.
