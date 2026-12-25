@@ -435,24 +435,6 @@ public sealed partial class Match
         return ids;
     }
 
-    /// <summary>How many Workers stand at Construction site <paramref name="site"/> building it now.</summary>
-    internal int CountActiveBuilders(EntityId site) =>
-        _buildingsById.TryGetValue(site, out BuildingState? state) ? CountActiveBuilders(state) : 0;
-
-    private int CountActiveBuilders(BuildingState site)
-    {
-        int active = 0;
-        foreach (EntityId unit in site.Builders)
-        {
-            if (IsActivelyBuilding(unit, site.Id))
-            {
-                active++;
-            }
-        }
-
-        return active;
-    }
-
     private BuildingState CreateBuilding(SideId side, BuildingRecord record, BuildPlacement placement, bool underConstruction)
     {
         if (side == SideId.Neutral && (record.IsHq || record.HeroHome != null))

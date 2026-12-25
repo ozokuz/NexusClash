@@ -145,6 +145,24 @@ public sealed partial class Match
     private static bool NeedsBuilder(BuildingState building, float repairHpPerSecond) =>
         building.IsAlive && (building.IsUnderConstruction || (repairHpPerSecond > 0f && building.IsDamaged && !building.IsDeconstructing && !building.RunsCranked));
 
+    /// <summary>How many Workers stand at Construction site <paramref name="site"/> building it now.</summary>
+    internal int CountActiveBuilders(EntityId site) =>
+        _buildingsById.TryGetValue(site, out BuildingState? state) ? CountActiveBuilders(state) : 0;
+
+    private int CountActiveBuilders(BuildingState site)
+    {
+        int active = 0;
+        foreach (EntityId unit in site.Builders)
+        {
+            if (IsActivelyBuilding(unit, site.Id))
+            {
+                active++;
+            }
+        }
+
+        return active;
+    }
+
     /// <summary>True when Unit <paramref name="unit"/> is in reach of <paramref name="site"/> and building it.</summary>
     internal bool IsActivelyBuilding(EntityId unit, EntityId site)
     {

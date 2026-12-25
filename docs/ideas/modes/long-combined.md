@@ -165,6 +165,7 @@ A Depot has a circle of about twelve cells. Every building inside is served by t
 - **You see:** one circle on the ground when you place it, and thin lines to every building it will serve. A building in no circle has a small grey hook over the door.
 - **You decide:** how many Workers haul for each Depot, from none to six, and how they work. A person on foot carries four Goods. They choose jobs by a simple rule: first the First call flag, then the emptiest in-tray, then the fullest out-tray.
 - **Goes wrong:** circles that overlap share the work and nobody feels responsible. Circles that are too large mean a long walk for every single sack. If the lines are long and thin, you need a second Depot, not more haulers.
+- **As built:** where circles overlap, a building belongs to the nearest Depot. Placing a building costs nothing at first: its bill has to be carried to the site, and Workers get as far as what is there. Goods carried by somebody who dies are lost until crates exist.
 
 ### Lines between Depots
 

@@ -117,7 +117,8 @@ MODELS: tuple[Model, ...] = (
         4,
         longest_side=3.8,
         blend="modes/art/long-combined/blend/depot.blend",
-        # Without the ground, the two people, the crane and its crates in front: the store, its signs and its ramp.
+        # Without the ground, the two people, the crane and its crates in front:
+        # the store, its signs and its ramp.
         keeps=(
             ((-3.2, -1.2, 0.1), (3.2, 3.0, 5.0)),
             ((-2.3, -1.47, 0.4), (2.3, -1.2, 0.56)),
