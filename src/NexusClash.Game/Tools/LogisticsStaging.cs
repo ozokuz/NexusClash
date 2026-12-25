@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -29,14 +31,13 @@ internal static class LogisticsStaging
     /// <summary>Roads by cell, one letter for each kind; an X is a crossing over the Rail-bed. North is up.</summary>
     private static readonly string[] _town =
     [
-        "...d............p.......",
+        "...dd...........pp......",
         "...d............p.......",
         "rrrXrrrrrrrrrrrrXrrrrr..",
         "...d............p....r..",
         "...ddddddddddpppppp..r..",
         "...d.....d......p....r..",
         "...d.....d......p....r..",
-        "...ddd...d...pppp.....",
     ];
 
     private static readonly string[] _loads = ["Crates", "Sacks", "Barrels", "Logs", "Boards", "Heap", "Bars"];
@@ -46,6 +47,11 @@ internal static class LogisticsStaging
     {
         // A cell of the Build grid is centred on half metres.
         Vector3 corner = new Vector3(Mathf.Floor(spot.X), 0f, Mathf.Floor(spot.Z)) + new Vector3(-11.5f, 0f, -3.5f);
+        foreach (Deposit deposit in arena.MatchController.Deposits.Where(deposit => deposit.GlobalPosition.DistanceTo(spot) < 18f))
+        {
+            deposit.Visible = false;
+        }
+
         LayRoads(container, corner);
         Add(container, Roads + "right_of_way.tscn", corner + new Vector3(9.42f, 0f, 4.42f), 90f, SideId.Cyan);
 
@@ -205,7 +211,7 @@ internal static class LogisticsStaging
 
     private static void Paint(Node model, string good) => model.GetNode<MeshInstance3D>("Goods").MaterialOverride = new StandardMaterial3D
     {
-        AlbedoColor = GoodCatalog.Get(new DefinitionId(good)).BarColor,
+        AlbedoColor = GoodCatalog.GetDefinition(new DefinitionId(good))!.BarColor,
         Roughness = 0.85f,
     };
 

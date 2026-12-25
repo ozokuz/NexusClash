@@ -45,8 +45,8 @@ crate, door, heap, ingots, logs, roof, sack, wheel, window = (
 )
 
 GLOW["lamp"] = "ffc861"
-GLOW["lamp_blue"] = "6fdcff"
-GHOST["jar"] = "a9dfe8"
+GLOW["lamp_blue"] = "38b6ea"
+GHOST["glass"] = "a9dfe8"
 COLORS["goods"] = "c9b48a"
 COLORS["kerb"] = "a4a49c"
 COLORS["cobble"] = "80828a"
@@ -110,7 +110,7 @@ def cart():
 @logistics
 def cart_broken():
     """It lies on the corner where the wheel came off. Its load tilts with it: see cart_broken.tscn."""
-    with at(0, 0, 0.0, tilt=(0.15, -0.2)):
+    with at(0, 0, 0.0, tilt=(0.2, -0.34)):
         _cart(wheels=3)
     _wheel((-0.36, -0.52, 0.03), (0.1, 0.05, 0))
 
@@ -696,7 +696,7 @@ def accumulator():
     for x in (-0.42, 0.42):
         for y in (-0.42, 0.42):
             cone("lamp_blue", (x, y, 0.8), 0.24, 0.24, 1.6, n=10)
-            cone("jar", (x, y, 0.95), 0.31, 0.31, 1.5, n=10)
+            cone("glass", (x, y, 0.95), 0.31, 0.31, 1.5, n=10)
             cone("copper", (x, y, 0.24), 0.35, 0.33, 0.14, n=10)
             cone("copper", (x, y, 1.72), 0.34, 0.22, 0.16, n=10)
             cone("stonelight", (x, y, 1.88), 0.09, 0.07, 0.2, n=7)
@@ -715,33 +715,33 @@ def accumulator():
 
 @logistics
 def charging_station():
-    """Two pads with glowing rings in front of a wall of cells, whose roof ends behind them. 4 by 3."""
+    """Two pads with glowing rings, and the charger between them under a narrow roof, so that both
+    pads are in sight from every side. 4 by 3."""
     box("concrete", (0, 0, 0.05), (3.8, 2.8, 0.1))
-    for k in range(9):
-        box("gold" if k % 2 else "coal", (-1.68 + k * 0.42, -1.34, 0.09), (0.42, 0.12, 0.06))
-    box("grey", (0, 1.0, 0.85), (3.6, 0.6, 1.5))
-    box("slate", (0, 0.78, 1.72), (3.8, 1.2, 0.08), (0.1, 0, 0))
-    box("side_color", (0, 0.76, 1.77), (0.9, 1.22, 0.06), (0.1, 0, 0))
-    for x in (-1.75, 1.75):
-        limb("iron", (x, 0.28, 0.05), (x, 0.28, 1.66), 0.045, n=5)
-    for x in (-0.9, 0.9):
-        cone("iron", (x, -0.45, 0.14), 0.62, 0.56, 0.1, n=14)
-        ring("lamp_blue", (x, -0.45, 0.2), 0.45, 0.045, n=16)
+    for y in (-1.34, 1.34):
+        for k in range(9):
+            box("gold" if k % 2 else "coal", (-1.68 + k * 0.42, y, 0.09), (0.42, 0.12, 0.06))
+    box("grey", (0, 0, 0.75), (0.8, 2.0, 1.3))
+    box("slate", (0, 0, 1.56), (1.1, 2.5, 0.09))
+    box("side_color", (0, 0, 1.62), (1.0, 1.1, 0.07))
+    for y in (-0.8, 0.8):
+        limb("lamp_blue", (0, y, 1.55), (0, y, 1.78), 0.16, 0.12, n=8)
+    for s in (-1, 1):
+        x = 1.2 * s
+        cone("iron", (x, 0, 0.14), 0.66, 0.6, 0.1, n=14)
+        ring("lamp_blue", (x, 0, 0.2), 0.48, 0.055, n=16)
         # A bolt on the pad, seen from above
-        surface(
-            "gold",
-            [(x + dx * 0.9, -0.45 + dy * 0.9, 0.2) for dx, dy in ((0.08, 0.28), (-0.16, -0.05), (-0.02, -0.05), (-0.08, -0.28), (0.16, 0.05), (0.02, 0.05))],
-            [(0, 1, 2, 5), (5, 2, 3, 4)],
-        )
-        # The charger: an arm with a cable over the pad's back edge
-        box("dark", (x, 0.5, 0.75), (0.62, 0.42, 1.3))
-        limb("copper", (x, 0.27, 0.95), (x, 0.32, 0.95), 0.18, n=10)
-        limb("lamp", (x, 0.25, 0.95), (x, 0.3, 0.95), 0.1, n=8)
-        path("coal", [(x + 0.22, 0.28, 1.1), (x + 0.4, 0.02, 0.95), (x + 0.42, -0.05, 0.3)], 0.035, n=5)
-        limb("lamp_blue", (x, 0.5, 1.38), (x, 0.5, 1.5), 0.1, n=8)
+        bolt = ((0.08, 0.28), (-0.16, -0.05), (-0.02, -0.05), (-0.08, -0.28), (0.16, 0.05), (0.02, 0.05))
+        surface("gold", [(x + dx * 1.1, dy * 1.1, 0.2) for dx, dy in bolt], [(0, 1, 2, 5), (5, 2, 3, 4)])
+        # The panel and the cable that goes into a Robot's back
+        box("dark", (0.42 * s, 0, 0.85), (0.08, 0.9, 0.9))
+        limb("copper", (0.44 * s, 0.1, 1.0), (0.49 * s, 0.1, 1.0), 0.18, n=10)
+        limb("lamp", (0.46 * s, 0.1, 1.0), (0.51 * s, 0.1, 1.0), 0.1, n=8)
+        path("coal", [(0.45 * s, -0.25, 1.05), (0.72 * s, -0.45, 0.95), (0.8 * s, -0.5, 0.15)], 0.04, n=5)
     # Jars of the feed from the network
-    for x in (-0.25, 0.0, 0.25):
-        limb("copper", (x, 0.55, 0.1), (x, 0.55, 0.9), 0.11, n=8)
+    for x in (-0.24, 0.0, 0.24):
+        for y in (-1.12, 1.12):
+            limb("copper", (x, y, 0.1), (x, y, 0.95), 0.11, n=8)
 
 
 # --- Upgrades of a production building --------------------------------------------------

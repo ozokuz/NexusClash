@@ -14,7 +14,7 @@
 [node name="Model" parent="." instance=ExtResource("1")]
 
 [node name="Load" type="Node3D" parent="."]
-transform = Transform3D(0.980067, -0.198669, 0, 0.196438, 0.969061, -0.149438, 0.0296888, 0.146459, 0.988771, -0.0536407, 0.261647, 0.039544)
+transform = Transform3D(0.942755, -0.333487, 0, 0.32684, 0.923962, -0.198669, 0.0662537, 0.187296, 0.980067, -0.0900415, 0.24947, 0.05057)
 
 [node name="Crates" parent="Load" instance=ExtResource("2")]
 visible = false

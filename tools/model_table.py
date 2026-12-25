@@ -349,7 +349,7 @@ MODELS: tuple[Model, ...] = (
     building("production_fizz_works", "Entities/Buildings/FizzWorks/fizz_works", 4, 3.8),
     building("production_jeweller", "Entities/Buildings/Jeweller/jeweller", 4, 3.8),
     Model("logistics_cart", "Entities/Carts/cart", 1.7),
-    Model("logistics_cart_broken", "Entities/Carts/cart_broken", 1.7),
+    Model("logistics_cart_broken", "Entities/Carts/cart_broken", 1.8),
     *(
         prop(f"logistics_load_{kind}", f"Entities/Carts/Loads/load_{kind}", widest=1.0)
         for kind in ("crates", "sacks", "barrels", "logs", "boards", "heap", "bars")
