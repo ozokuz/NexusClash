@@ -18,5 +18,6 @@ A match has one Environment, fixed when it is created. A match that names none i
 
 - The Environment is part of the **Match settings**. It is saved in **Match presets** and **Replays** and sent to **Guests**. A Guest whose game lacks it is turned away with the reason.
 - **Map presets** fit any Environment. They keep the number of **Clusters** for the Raw resources they name, and the Environment supplies the number for its others. Raw resources it lacks are left out.
+- An Environment may have another list of Raw resources for a **Match mode**. That list replaces the usual one and brings its own number of **Clusters**, as the counts of the Map presets are meant for the few Raw resources of Short Combat. The match and the Map generator only see the list that is played.
 - Map generation draws random numbers in the order of the Raw resources, so reordering them changes the Map a **Map seed** gives.
 - Adding an Environment takes data and a look. [environments.md](../environments.md) says how.
