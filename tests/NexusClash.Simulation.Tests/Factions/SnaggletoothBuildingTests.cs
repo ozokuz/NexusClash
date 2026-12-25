@@ -112,8 +112,8 @@ public sealed class SnaggletoothBuildingTests
     [Theory]
     [InlineData(0, false, 0)]
     [InlineData(1, false, 6)]
-    [InlineData(3, false, 21)]
-    [InlineData(1, true, 12)]
+    [InlineData(3, false, 18)]
+    [InlineData(1, true, 9)] // The fourth cycle would end after 26 s, but at a quarter of its HP the crew leaves.
     public void AScrapWorkshopTurnsWoodAndOreIntoScrapAsFastAsItsCrewAndItsCrank(int crew, bool cranked, int scrap)
     {
         Match match = SnaggletoothStage.OnFlatGround();
@@ -131,7 +131,7 @@ public sealed class SnaggletoothBuildingTests
             Assert.True(Crank(match, workshop).Succeeded);
         }
 
-        // One goblin works at half speed: 3 Scrap every 12 s. Three make 3 every 4 s; the Crank doubles it.
+        // One goblin works at half speed: 3 Scrap every 13 s. Three make 3 every 4.3 s; the Crank doubles it.
         SnaggletoothStage.Seconds(match, 29f);
 
         Assert.Equal(scrap, SnaggletoothStage.Goods(match).Scrap);

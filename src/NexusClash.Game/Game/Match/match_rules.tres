@@ -49,7 +49,7 @@ Factory = "scrap_workshop"
 OutputGood = "scrap"
 OutputAmount = 3
 Inputs = Dictionary[String, int]({"wood": 1, "ore": 1})
-CycleSeconds = 6.0
+CycleSeconds = 6.5
 
 [sub_resource type="Resource" id="bot_tuning"]
 script = ExtResource("3")

@@ -127,7 +127,7 @@ internal static class ShippedSnaggletooths
     [
         new FactoryRecipeRecord
         {
-            Factory = ScrapWorkshop, OutputGood = ShippedGoods.Scrap, OutputAmount = 3, CycleSeconds = 6f, Inputs = ShippedGoods.Of(wood: 1, ore: 1),
+            Factory = ScrapWorkshop, OutputGood = ShippedGoods.Scrap, OutputAmount = 3, CycleSeconds = 6.5f, Inputs = ShippedGoods.Of(wood: 1, ore: 1),
         },
     ];
 

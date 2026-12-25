@@ -156,7 +156,7 @@ A Unit inside a building can't be seen, targeted, selected or ordered and gives 
 | Robot Factory | 1 Combat robot | 8 Metal + 4 Crystal | 24 s |
 | Smelter, at 100% speed | 2 Metal | 2 Ore + 2 Wood | 6 s |
 | Mana Well, at 100% speed | 8 Mana | 1 Crystal | 6 s |
-| Scrap Workshop, at 100% speed | 3 Scrap | 1 Wood + 1 Ore | 6 s |
+| Scrap Workshop, at 100% speed | 3 Scrap | 1 Wood + 1 Ore | 6.5 s |
 
 | Retrain at a Barracks or Fight Pit | Cost | Time |
 | --- | --- | ---: |
