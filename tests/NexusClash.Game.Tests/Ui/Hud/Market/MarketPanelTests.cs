@@ -3,6 +3,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
+using NexusClash.Heroes;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -11,6 +12,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
@@ -154,6 +156,29 @@ public sealed class MarketPanelTests
         AssertThat(config.UnitsOf(SideId.Cyan).Any(unit => unit.IsCombatUnit)).IsFalse();
         AssertThat(config.AbilityOf(config.Units.Find(new DefinitionId("foreman_01"))!, AbilitySlot.FirstCombat)).IsNull();
         AssertThat(config.AbilityOf(config.Units.Find(new DefinitionId("foreman_01"))!, AbilitySlot.Support)).IsNotNull();
+    }
+
+    [TestCase]
+    public void AHeroIsPaidForInCreditsAndItsAbilitiesReadAsTheyAreHere()
+    {
+        NavSceneRoot nav = Start(_shortEconomy);
+        MatchConfig config = nav.MatchController.Config;
+        HeroRulesDefinition rules = config.HeroRules!;
+        BuildCard card = nav.Hud!.BuildBar.CardFor(new DefinitionId("walker_shed"))!;
+        Play(nav, 1);
+
+        AssertThat(card.CreditsText).IsEqual($"{rules.HomeCredits} Credits");
+        AssertThat(card.IsAvailable).IsFalse();
+        AssertThat(BuildBarView.TooltipFor(card.Type, null, card).Warning).IsEqual($"Heroes come at {TickerText.Span(rules.FromSeconds)}");
+
+        AbilityDefinition cast = config.AbilityOf(config.Units.Find(new DefinitionId("bulwark"))!, AbilitySlot.Support)!;
+        AssertThat(cast.Id).IsEqual("hold_the_door_in_trade");
+        AssertThat(cast.CooldownSeconds).IsEqual(rules.SupportCooldownSeconds);
+        AssertThat(config.Units.FindAbility(new DefinitionId(cast.Id))).IsNotNull();
+
+        config.Mode = null;
+        AssertThat(config.AbilityOf(config.Units.Find(new DefinitionId("bulwark"))!, AbilitySlot.Support)!.Id).IsEqual("hold_the_door");
+        AssertThat(config.GetBuildingCost(card.Type).IsEmpty).IsFalse();
     }
 
     [TestCase]

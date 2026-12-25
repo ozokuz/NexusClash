@@ -92,6 +92,8 @@ public sealed class DealsPanelTests
         _nav.PlayerInput.HandleRightClickTarget(landing.GetNode("HitBody"), landing.GlobalPosition, false);
         Play(1);
         AssertThat(_match.Simulation!.RaceOf(worker.Id)!.Value.Place).IsEqual(visit.Id);
+        AssertThat(DealsText.Sent(_match.LastView!.Market!.SentToTrader)).IsEqual("sent: Cyan 1");
+        AssertThat(landing.SignText).EndsWith("sent: Cyan 1");
 
         PlayTo(visit.LandsAt + 1);
         AssertThat(landing.HasShip).IsTrue();

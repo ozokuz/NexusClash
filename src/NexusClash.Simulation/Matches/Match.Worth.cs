@@ -26,6 +26,7 @@ public sealed partial class Match
         foreach (SideBooks books in _books)
         {
             books.Worth = IsBranch(books.Side) ? default : CountWorth(books, rules, []);
+            books.WorthAlone = PartnerRules == null || IsBranch(books.Side) ? default : CountWorthAlone(books, rules);
         }
     }
 
@@ -46,7 +47,7 @@ public sealed partial class Match
         {
             if (OwnerOf(building.Side) == side && building.IsAlive)
             {
-                cost += (NormalPriceOf(Definitions.GetBuilding(building.Definition).Cost) + NormalPriceOf(PaidToEnlarge(building)) + Credits.Of(Definitions.GetBuilding(building.Definition).Credits)).Hundredths;
+                cost += CostOf(building).Hundredths;
             }
         }
 
@@ -59,6 +60,13 @@ public sealed partial class Match
             new Credits(cost * rules.BuildingSharePerMille / 1000),
             books.Debt,
             (books.Debt * rules.DebtFactor) + owed);
+    }
+
+    /// <summary>What <paramref name="building"/> cost at normal prices, with what making it Bigger took.</summary>
+    private Credits CostOf(BuildingState building)
+    {
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        return NormalPriceOf(record.Cost) + NormalPriceOf(PaidToEnlarge(building)) + Credits.Of(record.Credits);
     }
 
     /// <summary>

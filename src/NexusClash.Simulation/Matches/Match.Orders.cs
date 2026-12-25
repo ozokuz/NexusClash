@@ -89,6 +89,12 @@ public sealed partial class Match
             return OrderRejection.IsBranch;
         }
 
+        // A player who moved in with a partner can do everything for it but give up.
+        if (order.Kind == MatchOrderKind.Surrender && issuer != order.Side)
+        {
+            return OrderRejection.NotOwned;
+        }
+
         if (!HasSaneNumbers(order))
         {
             return OrderRejection.InvalidOrder;
@@ -100,7 +106,7 @@ public sealed partial class Match
     /// <summary>True for what a Branch can't do: it gets no new building, no Claims, no Shares, no contract and no loan of its own, and only its owner can give up.</summary>
     private static bool IsNotForABranch(MatchOrderKind kind) => kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.SetStake or MatchOrderKind.RaiseCharter
         or MatchOrderKind.BuyBuilding or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.Surrender
-        or MatchOrderKind.SignContract or MatchOrderKind.BorrowGood or MatchOrderKind.WatchRival;
+        or MatchOrderKind.SignContract or MatchOrderKind.BorrowGood or MatchOrderKind.WatchRival or MatchOrderKind.SendGoods or MatchOrderKind.SendCredits;
 
     /// <summary>
     /// False when <paramref name="order"/> carries a number no input could give (not finite, a point off the map,
@@ -167,6 +173,7 @@ public sealed partial class Match
             MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearSellLine
                 or MatchOrderKind.ClearBuyLine => SubmitLine(issuer, order, tag),
             MatchOrderKind.BuyShare or MatchOrderKind.SellShare => SubmitShareTrade(issuer, order, tag),
+            MatchOrderKind.SendGoods or MatchOrderKind.SendCredits => SubmitSend(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

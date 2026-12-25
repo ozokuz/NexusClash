@@ -63,6 +63,11 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"the Heroes of Match mode \"{mode.Id}\" have a number that makes no sense.");
         }
 
+        if (economy.Partners is { SendFeePerMille: < 0 or > 1000 })
+        {
+            throw new ArgumentException($"the fee between partners in Match mode \"{mode.Id}\" is no share.");
+        }
+
         ValidateShares(mode);
         foreach (FactionRecord faction in Factions)
         {

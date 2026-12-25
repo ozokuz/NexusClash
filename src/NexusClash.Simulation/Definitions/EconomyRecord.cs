@@ -78,6 +78,9 @@ public sealed record EconomyRecord
     /// <summary>What Heroes cost and count for; null when they are as in any other mode.</summary>
     public HeroRulesRecord? Heroes { get; init; }
 
+    /// <summary>What partners on a Team can do for each other; null for a mode in which they share nothing.</summary>
+    public PartnersRecord? Partners { get; init; }
+
     /// <summary>What a Broker's Office does; null when there are none.</summary>
     public BrokerageRecord? Brokerage { get; init; }
 }

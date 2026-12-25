@@ -125,6 +125,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side puts a Share it holds back on the open pile, for no less than the price it names.</summary>
     SellShare = 71,
+
+    /// <summary>The Side sends a Good to a partner on its Team, for free.</summary>
+    SendGoods = 90,
+
+    /// <summary>The Side sends Credits to a partner on its Team, who gets them less a fee.</summary>
+    SendCredits = 91,
 }
 
 /// <summary>
@@ -142,7 +148,7 @@ public static class MatchOrderKinds
 {
     /// <summary>True for an Order that names a price, which only then is saved, sent and hashed with it.</summary>
     public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine
-        or MatchOrderKind.BuyShare or MatchOrderKind.SellShare;
+        or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits;
 
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>
