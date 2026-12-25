@@ -8,6 +8,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Lan;
 using NexusClash.Simulation.Replays;
 
@@ -15,14 +16,16 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The fixed simulation tick (ADR 0009): the <see cref="MatchRunner"/> runs a whole tick of the
-/// match with its order sources (the seated Bots, or a Replay's recorded orders), then the views
-/// redraw from it and its events play. Frames only decide how many ticks run and how far drawing is
-/// between the last two.
+/// match with its order sources (the seated Bots, or a Replay's recorded orders), then its events
+/// play. Once the frame's last tick has run the views redraw from it. Frames only decide how many
+/// ticks run and how far drawing is between the last two.
 /// </summary>
 public sealed partial class MatchController
 {
     private readonly SimulationClock _clock = new();
     private MatchRunner? _runner;
+    /// <summary>True while ticks have run that the views haven't been redrawn for.</summary>
+    private bool _hasUndrawnTicks;
 
     /// <summary>What the last tick the match ran closed, or null before the first.</summary>
     public TickResult? LastTick { get; private set; }
@@ -30,7 +33,10 @@ public sealed partial class MatchController
     /// <summary>The match's Replay so far: what a Host records. Null on a LAN Guest and while a Replay plays.</summary>
     public NexusClash.Simulation.Replays.ReplayRecorder? Recorder => _runner?.Recorder;
 
-    /// <summary>Raised after every simulation tick, once <see cref="CurrentTick"/> counts it.</summary>
+    /// <summary>
+    /// Raised after every simulation tick, once <see cref="CurrentTick"/> counts it. The views and
+    /// <see cref="LastView"/> may still be at an earlier tick of the same frame: they follow with its last.
+    /// </summary>
     public event Action<MatchController>? TickCompleted;
 
     /// <summary>How many simulation ticks the match has run.</summary>
@@ -58,7 +64,7 @@ public sealed partial class MatchController
         _hostViews?.Interpolate(_clock.InterpolationFraction);
     }
 
-    /// <summary>Runs <paramref name="count"/> simulation ticks now, back to back.</summary>
+    /// <summary>Runs <paramref name="count"/> simulation ticks now, back to back, playing the events of each, and draws where the last one left the match.</summary>
     public void RunTicks(int count)
     {
         if (!_initialized)
@@ -71,17 +77,15 @@ public sealed partial class MatchController
             return;
         }
 
-        _fogOfWar?.BeginTickBatch();
-        try
+        for (int i = 0; i < count && !_simulationHalted; i++)
         {
-            for (int i = 0; i < count && !_simulationHalted; i++)
-            {
-                RunTick();
-            }
+            RunTick(isLast: i == count - 1);
         }
-        finally
+
+        if (_hasUndrawnTicks)
         {
-            _fogOfWar?.EndTickBatch();
+            // The simulation halted before the last tick.
+            DrawTicks();
         }
     }
 
@@ -107,7 +111,7 @@ public sealed partial class MatchController
         _runner = new MatchRunner(_simulation!, sources, record: _recordedOrders == null);
     }
 
-    private void RunTick()
+    private void RunTick(bool isLast)
     {
         LanSession? lan = ActiveLanSession;
         // A LAN Guest runs no simulation, and the LAN Host's match starts once every Guest has loaded:
@@ -119,7 +123,7 @@ public sealed partial class MatchController
             return;
         }
 
-        _hostViews?.BeginTick();
+        _hostViews!.BeginTick(_hasUndrawnTicks);
         TickResult result;
         _inTick = true;
         try
@@ -134,14 +138,44 @@ public sealed partial class MatchController
         LastTick = result;
         AnswerOrders(result);
 
-        // Hits and deaths play first, as the tick dealt them; then every view redraws where the tick left it.
+        // Hits and deaths play first, as the tick dealt them; the views redraw later, where the frame's last tick left them.
         List<TickEvent> seen = PlayTickEvents(result.Events);
-        TakeView();
-        _hostViews!.DrawTick(seen, _lastView, EffectsSuppressed);
+        if (!EffectsSuppressed)
+        {
+            _hostViews.NoteDeaths(seen);
+        }
+
+        _hasUndrawnTicks = true;
+        MatchView? sight = null;
+        if (!LocalViewer.IsSpectator)
+        {
+            // What the next tick's events are filtered by, so a player's view is taken every tick. A Spectator sees them all.
+            TakeView();
+            sight = _lastView;
+        }
+
+        // What just appeared gets its node at once, or the hits and shots of the frame's next ticks would find nobody to play on.
+        if (isLast || _hostViews.LacksNodes(sight))
+        {
+            DrawTicks();
+        }
+
         _hostViews.NotifyProducedUnits(result.Events);
+        TickCompleted?.Invoke(this);
+    }
+
+    /// <summary>Redraws every view where the last tick left the match, with the deaths seen since they were last drawn.</summary>
+    private void DrawTicks()
+    {
+        if (LocalViewer.IsSpectator)
+        {
+            TakeView();
+        }
+
+        _hasUndrawnTicks = false;
+        _hostViews!.DrawEntities(_lastView);
         NotifyUnitCapChanges();
         _hostViews.DrawDeposits(_lastView);
         PublishView();
-        TickCompleted?.Invoke(this);
     }
 }
