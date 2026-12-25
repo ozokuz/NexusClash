@@ -22,4 +22,7 @@ public enum PlacementRejection
 
     /// <summary>It is a Hero building, and another Hero of the Side than that building's is alive.</summary>
     OtherHeroAlive = 14,
+
+    /// <summary>The building may stand on that Deposit, but only with all of it under itself.</summary>
+    DepositNotCovered = 15,
 }

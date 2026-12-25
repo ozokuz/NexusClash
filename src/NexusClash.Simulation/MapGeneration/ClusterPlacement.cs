@@ -20,7 +20,7 @@ namespace NexusClash.Simulation.MapGeneration;
 /// there first and fall back to lower ground only when no High-ground spot fits. Deposits keep clear of Cliffs and
 /// Ramps (<see cref="MapTerrain.FlatDistanceMeters"/>), each Cluster's Deposits share one
 /// Elevation level, and every Cluster leaves room for its Resource Station on that level
-/// (<see cref="StationRoom"/>, #114). Deposits sit on the ground. Every random draw comes from
+/// (<see cref="StationRoom"/>, #114), or over each Deposit when buildings stand on them. Deposits sit on the ground. Every random draw comes from
 /// <see cref="MapRandom"/>, and requested counts that cannot fit fail cleanly.
 /// </summary>
 public static partial class ClusterPlacement
@@ -280,7 +280,8 @@ public static partial class ClusterPlacement
                         continue;
                     }
 
-                    if (IsDepositValid(candidate, anchorElevation, placed, pending))
+                    if (IsDepositValid(candidate, anchorElevation, placed, pending)
+                        && (resource.SiteCells == 0 || StationRoom.FitsOver(_terrain, _rules, candidate, resource.SiteCells)))
                     {
                         placed.Add(candidate);
                         found = true;

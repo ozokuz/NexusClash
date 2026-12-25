@@ -13,15 +13,15 @@ public sealed partial class MatchDefinitions
     /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
     /// they open with, place, make, bring, Retrain into, crew with, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
-    /// Map's Deposits hold, whoever uses them. So does every Match mode and Environment. What a Bot plan names besides is
+    /// Map's Deposits hold, whoever uses them. A recipe for a Deposit of any other Good goes, with what only it uses. So does every Match mode and Environment. What a Bot plan names besides is
     /// dropped from the plan, and a Raw resource only a Worker's gathering names is dropped from its gathering.
     /// </summary>
     public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods)
     {
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
-        Reach reach = new(this);
-        foreach (DefinitionId good in mapGoods)
+        Reach reach = new(this, [.. mapGoods]);
+        foreach (DefinitionId good in reach.MapGoods)
         {
             RequireGood(good, "the Map");
             reach.Goods.Add(good);
@@ -39,7 +39,7 @@ public sealed partial class MatchDefinitions
             [.. Goods.Where(good => reach.Goods.Contains(good.Id))],
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id))],
-            [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory))],
+            [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.HasDepositFor(recipe))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.TrimPlan)],
             Modes,
             Environments);
@@ -49,11 +49,15 @@ public sealed partial class MatchDefinitions
     /// The ids found so far. A Unit or building found adds every id its record names, so that the narrowed
     /// definitions pass the same checks as the whole catalogue.
     /// </summary>
-    private sealed class Reach(MatchDefinitions all)
+    private sealed class Reach(MatchDefinitions all, HashSet<DefinitionId> mapGoods)
     {
+        public HashSet<DefinitionId> MapGoods => mapGoods;
         public HashSet<DefinitionId> Goods { get; } = [];
         public HashSet<DefinitionId> Units { get; } = [];
         public HashSet<DefinitionId> Buildings { get; } = [];
+
+        /// <summary>True when <paramref name="recipe"/> can run somewhere on the Map: anywhere, or on a Deposit the Map has.</summary>
+        public bool HasDepositFor(FactoryRecipeRecord recipe) => recipe.OnDeposit is not DefinitionId deposit || mapGoods.Contains(deposit);
 
         public void AddFaction(FactionRecord faction)
         {
@@ -147,7 +151,7 @@ public sealed partial class MatchDefinitions
             AddGood(Goods, building.DeliveryGood);
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);
-            foreach (FactoryRecipeRecord recipe in all.RecipesOf(id))
+            foreach (FactoryRecipeRecord recipe in all.RecipesOf(id).Where(HasDepositFor))
             {
                 AddGoods(Goods, recipe.Outputs);
                 AddGoods(Goods, recipe.Inputs);
