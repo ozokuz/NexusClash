@@ -205,7 +205,7 @@ A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha*
 _Avoid_: Honour, fame, points, score
 
 **Shinies**:
-A **Good** of the **Blackquill**, which **Stolen Goods** they have no use for become. The **Crew** of a **Fence's Stall** also trades **Crystal** for it. **Hookblades** and **Hook Towers** cost it. The word is always plural.
+A **Good** of the **Blackquill**, which **Stolen Goods** they have no use for become. The **Crew** of a **Fence's Stall** also trades **Crystal** for it. **Hookblades**, **Hook Towers** and **The Back Room** cost it. The word is always plural.
 _Avoid_: Shiny, coins, gold, treasure, loot
 
 **Honey**:
@@ -650,6 +650,9 @@ The **Cinderhoard** building that spawns, revives, and shelters **Vexarra, the W
 
 **The Tax Vault**:
 The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.
+
+**The Back Room**:
+The **Blackquill** building that spawns, revives, and shelters **Madam Corvina**.
 
 **The Queen Cell**:
 The **Combhold** building that spawns, revives, and shelters **Queen Amberlyn IV**.
