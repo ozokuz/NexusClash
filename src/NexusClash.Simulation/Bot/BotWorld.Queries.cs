@@ -5,6 +5,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Units;
@@ -121,6 +122,32 @@ internal sealed partial class BotWorld
         return nearest;
     }
 
+    /// <summary>False once every way to a fighter needs more of a Raw resource than the Side has while no Deposit of that is left to it.</summary>
+    public bool CanEverMakeFighters()
+    {
+        GoodAmounts stockpile = Stockpile;
+        foreach (GoodAmounts cost in Roster.FighterCosts)
+        {
+            bool isPossible = true;
+            foreach (GoodAmount amount in cost)
+            {
+                isPossible &= stockpile[amount.Good] >= amount.Amount
+                    || Roster.StationIndexOf(amount.Good) < 0
+                    || FindNearestAvailableDeposit(amount.Good) != null;
+            }
+
+            if (isPossible)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>True when the Side has a Hero building, or the Construction site of one: it may have no second.</summary>
+    public bool HasHeroBuilding() => _buildings.Exists(b => b.IsAlive && Match.Definitions.GetBuilding(b.Definition).HeroHome != null);
+
     public int CountBuildings(DefinitionId type) => _buildings.Count(b => b.IsAlive && b.Definition == type);
 
     /// <summary>
@@ -154,12 +181,12 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    /// <summary>The Side's live Units that count, those inside buildings included; one that Retrains counts as what it becomes.</summary>
+    /// <summary>The Side's live Units that count, those inside buildings included; one that Retrains counts as what it becomes, one with another job for a while as what it was.</summary>
     public int CountLiveUnits(Func<UnitRecord, bool> counts) =>
         _units.Count(unit => unit.IsAlive && counts(JobOf(unit)))
         + Match.UnitsInside.Count(unit => unit.Side == Side && unit.IsAlive && counts(JobOf(unit)));
 
-    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Retraining?.To ?? unit.Definition);
+    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Muster?.From ?? unit.Retraining?.To ?? unit.Definition);
 
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
@@ -167,9 +194,9 @@ internal sealed partial class BotWorld
     /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
     public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
 
-    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building.</summary>
+    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building or fights only for a while.</summary>
     public bool IsFighter(UnitState unit) =>
-        BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
+        unit.Muster == null && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
 
     /// <summary>The Good <paramref name="unit"/>'s weapon fires; null when it has no Magazine.</summary>
     public DefinitionId? MagazineGoodOf(UnitState unit) => Match.Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;

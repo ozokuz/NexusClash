@@ -46,6 +46,54 @@ public sealed class BotTuningValues
     /// <summary>How close to its Attack-move point a wave's Combat units stop, in meters.</summary>
     public float WaveStoppingDistance { get; set; }
 
+    /// <summary>The share of its HP below which the Bot's Hero leaves the fight to heal.</summary>
+    public float HeroRetreatHpShare { get; set; }
+
+    /// <summary>How many times its revive cost the Stockpile must hold before the Bot pays for its Hero.</summary>
+    public float HeroReviveStockFactor { get; set; }
+
+    /// <summary>How near an enemy that fights must be for the Hero to count as in a fight, in meters.</summary>
+    public float HeroEngageRadius { get; set; }
+
+    /// <summary>How far from the middle of its attack group the Hero goes, in meters.</summary>
+    public float HeroLeashRadius { get; set; }
+
+    /// <summary>How many enemies close together are worth an ability that hits an area.</summary>
+    public int HeroClusterSize { get; set; }
+
+    /// <summary>The share of its HP a Hero that heals without a Hero building goes back to the fight with.</summary>
+    public float HeroHealedHpShare { get; set; }
+
+    /// <summary>How close to the point it goes to the Hero stops, in meters.</summary>
+    public float HeroFollowStoppingDistance { get; set; }
+
+    /// <summary>How lately something must have been hit to count as under fire, in seconds.</summary>
+    public float HeroUnderFireSeconds { get; set; }
+
+    /// <summary>How many Units around the Hero make speeding them up worth it.</summary>
+    public int HeroUnitsToSpeedUp { get; set; }
+
+    /// <summary>How many Units around the Hero make shielding them or calling them to help worth it.</summary>
+    public int HeroUnitsToHelp { get; set; }
+
+    /// <summary>How many enemies on one line make hitting them all worth it.</summary>
+    public int HeroEnemiesOnALine { get; set; }
+
+    /// <summary>How many times a line's full Goods cost the Stockpile must hold.</summary>
+    public int HeroLineStockFactor { get; set; }
+
+    /// <summary>The share of its HP below which a building under fire is braced, or a damaged one repaired.</summary>
+    public float HeroHurtBuildingShare { get; set; }
+
+    /// <summary>The share of a site's work left that makes calling Workers to it worth it.</summary>
+    public float HeroSiteWorkLeft { get; set; }
+
+    /// <summary>How long Units sent through a portal may take before they get other Orders, in seconds.</summary>
+    public float HeroTravelMaxSeconds { get; set; }
+
+    /// <summary>How near the portal a Unit must be to be sent through it, in meters.</summary>
+    public float HeroTravellerRadius { get; set; }
+
     public BotTuningValues Clone()
     {
         return (BotTuningValues)MemberwiseClone();
@@ -81,6 +129,22 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public int SecondHqRingCount { get; set; }
     [Export] public float SecondHqRingStep { get; set; }
     [Export] public float WaveStoppingDistance { get; set; }
+    [Export] public float HeroRetreatHpShare { get; set; }
+    [Export] public float HeroReviveStockFactor { get; set; }
+    [Export] public float HeroEngageRadius { get; set; }
+    [Export] public float HeroLeashRadius { get; set; }
+    [Export] public int HeroClusterSize { get; set; }
+    [Export] public float HeroHealedHpShare { get; set; }
+    [Export] public float HeroFollowStoppingDistance { get; set; }
+    [Export] public float HeroUnderFireSeconds { get; set; }
+    [Export] public int HeroUnitsToSpeedUp { get; set; }
+    [Export] public int HeroUnitsToHelp { get; set; }
+    [Export] public int HeroEnemiesOnALine { get; set; }
+    [Export] public int HeroLineStockFactor { get; set; }
+    [Export] public float HeroHurtBuildingShare { get; set; }
+    [Export] public float HeroSiteWorkLeft { get; set; }
+    [Export] public float HeroTravelMaxSeconds { get; set; }
+    [Export] public float HeroTravellerRadius { get; set; }
 
     public BotTuningValues ToValues()
     {
@@ -110,7 +174,23 @@ public sealed partial class BotTuningDefinition : Resource
             SecondHqMinDistance = SecondHqMinDistance,
             SecondHqRingCount = SecondHqRingCount,
             SecondHqRingStep = SecondHqRingStep,
-            WaveStoppingDistance = WaveStoppingDistance
+            WaveStoppingDistance = WaveStoppingDistance,
+            HeroRetreatHpShare = HeroRetreatHpShare,
+            HeroReviveStockFactor = HeroReviveStockFactor,
+            HeroEngageRadius = HeroEngageRadius,
+            HeroLeashRadius = HeroLeashRadius,
+            HeroClusterSize = HeroClusterSize,
+            HeroHealedHpShare = HeroHealedHpShare,
+            HeroFollowStoppingDistance = HeroFollowStoppingDistance,
+            HeroUnderFireSeconds = HeroUnderFireSeconds,
+            HeroUnitsToSpeedUp = HeroUnitsToSpeedUp,
+            HeroUnitsToHelp = HeroUnitsToHelp,
+            HeroEnemiesOnALine = HeroEnemiesOnALine,
+            HeroLineStockFactor = HeroLineStockFactor,
+            HeroHurtBuildingShare = HeroHurtBuildingShare,
+            HeroSiteWorkLeft = HeroSiteWorkLeft,
+            HeroTravelMaxSeconds = HeroTravelMaxSeconds,
+            HeroTravellerRadius = HeroTravellerRadius,
         };
     }
 
@@ -141,5 +221,21 @@ public sealed partial class BotTuningDefinition : Resource
         SecondHqRingCount = SecondHqRingCount,
         SecondHqRingStep = SecondHqRingStep,
         WaveStoppingDistance = WaveStoppingDistance,
+        HeroRetreatHpShare = HeroRetreatHpShare,
+        HeroReviveStockFactor = HeroReviveStockFactor,
+        HeroEngageRadius = HeroEngageRadius,
+        HeroLeashRadius = HeroLeashRadius,
+        HeroClusterSize = HeroClusterSize,
+        HeroHealedHpShare = HeroHealedHpShare,
+        HeroFollowStoppingDistance = HeroFollowStoppingDistance,
+        HeroUnderFireSeconds = HeroUnderFireSeconds,
+        HeroUnitsToSpeedUp = HeroUnitsToSpeedUp,
+        HeroUnitsToHelp = HeroUnitsToHelp,
+        HeroEnemiesOnALine = HeroEnemiesOnALine,
+        HeroLineStockFactor = HeroLineStockFactor,
+        HeroHurtBuildingShare = HeroHurtBuildingShare,
+        HeroSiteWorkLeft = HeroSiteWorkLeft,
+        HeroTravelMaxSeconds = HeroTravelMaxSeconds,
+        HeroTravellerRadius = HeroTravellerRadius,
     };
 }

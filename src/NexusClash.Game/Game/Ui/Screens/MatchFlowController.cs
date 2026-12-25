@@ -2,6 +2,7 @@ using System;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.Lan;
@@ -37,6 +38,7 @@ public sealed partial class MatchFlowController : CanvasLayer
         || ControlsOverlay.IsOpenIn(context);
 
     private BuildingPlacementController? _placementController;
+    private HumanPlayerInput? _playerInput;
     private MatchController? _boundMatch;
     private MatchFlowScreen _currentScreen = MatchFlowScreen.Playing;
 
@@ -215,6 +217,11 @@ public sealed partial class MatchFlowController : CanvasLayer
         _placementController = controller;
     }
 
+    public void BindPlayerInput(HumanPlayerInput input)
+    {
+        _playerInput = input;
+    }
+
     public void HandleEscapePressed()
     {
         if (ControlsOverlay.Find(this) is ControlsOverlay controls && controls.IsOpen)
@@ -267,6 +274,12 @@ public sealed partial class MatchFlowController : CanvasLayer
             return;
         }
 
+        if (_currentScreen == MatchFlowScreen.Playing && _playerInput?.CancelAim() == true)
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+            return;
+        }
+
         if (_currentScreen == MatchFlowScreen.Playing)
         {
             PauseMatch();
@@ -294,6 +307,7 @@ public sealed partial class MatchFlowController : CanvasLayer
             _placementController.CancelPlacement();
         }
 
+        _playerInput?.CancelAim();
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         SetScreen(MatchFlowScreen.Paused, applyTimeScale: true);
     }

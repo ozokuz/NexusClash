@@ -26,12 +26,13 @@ internal sealed partial class BotCombatDirector
             return;
         }
 
+        NoteWave((target, destination, ComputeActiveGroupCentroid(w)));
         float retargetSqr = tuning.WaveRetargetDistance * tuning.WaveRetargetDistance;
         _groupMoveBuffer.Clear();
         _emptyMagazineBuffer.Clear();
         foreach (EntityId id in _attackGroup)
         {
-            if (w.Unit(id) is not { IsAlive: true, Weapon: WeaponState combat } attacker)
+            if (_hero.IsTravelling(id) || w.Unit(id) is not { IsAlive: true, Weapon: WeaponState combat } attacker)
             {
                 continue;
             }
@@ -77,6 +78,13 @@ internal sealed partial class BotCombatDirector
         {
             w.AttackMove(_groupMoveBuffer, destination, tuning.WaveStoppingDistance);
         }
+    }
+
+    private void NoteWave((EntityId Target, Vector3 Destination, Vector3 Center)? wave)
+    {
+        WaveTarget = wave?.Target ?? EntityId.None;
+        WaveDestination = wave?.Destination;
+        WaveCenter = wave?.Center;
     }
 
     /// <summary>The wave's target and where it stands: a local threat, the enemy HQ in reach, nearby infrastructure, else the enemy HQ.</summary>

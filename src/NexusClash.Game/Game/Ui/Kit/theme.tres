@@ -9,6 +9,8 @@
 [ext_resource type="FontFile" path="res://Game/Ui/Kit/Fonts/Exo2-ExtraBold.ttf" id="4"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/AccentButton/normal.tres" id="4_v45gi"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/AccentButton/pressed.tres" id="5_ha1ii"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ability_cooldown.tres" id="140_abcd1"]
+[ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/ability_icon_mask.tres" id="141_abim1"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Screens/address_panel.tres" id="7_logcp"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Hud/alert_panel.tres" id="8_1jb1y"]
 [ext_resource type="StyleBox" path="res://Game/Ui/Kit/Theme/Common/backdrop.tres" id="9_pnfcs"]
@@ -155,6 +157,15 @@
 [resource]
 default_font = ExtResource("1")
 default_font_size = 14
+AbilityCooldown/base_type = &"Panel"
+AbilityCooldown/styles/panel = ExtResource("140_abcd1")
+AbilityIconMask/base_type = &"Panel"
+AbilityIconMask/styles/panel = ExtResource("141_abim1")
+AbilitySecondsLabel/base_type = &"Label"
+AbilitySecondsLabel/colors/font_outline_color = Color(0.03137255, 0.05490196, 0.08235294, 1)
+AbilitySecondsLabel/constants/outline_size = 4
+AbilitySecondsLabel/font_sizes/font_size = 20
+AbilitySecondsLabel/fonts/font = ExtResource("3")
 AccentButton/base_type = &"Button"
 AccentButton/styles/disabled = ExtResource("1_pete8")
 AccentButton/styles/focus = ExtResource("2_prrgx")
@@ -276,6 +287,13 @@ CardPanel/base_type = &"PanelContainer"
 CardPanel/styles/panel = ExtResource("43_ik07g")
 CardTopStripMask/base_type = &"Panel"
 CardTopStripMask/styles/panel = ExtResource("44_bmhas")
+CostAmount10Label/base_type = &"Label"
+CostAmount10Label/font_sizes/font_size = 10
+CostAmount10Label/fonts/font = ExtResource("2")
+CostAmount10MutedLabel/base_type = &"CostAmount10Label"
+CostAmount10MutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
+CostAmount10ShortLabel/base_type = &"CostAmount10Label"
+CostAmount10ShortLabel/colors/font_color = Color(0.9372549, 0.3529412, 0.3529412, 1)
 CostAmount12Label/base_type = &"Label"
 CostAmount12Label/font_sizes/font_size = 12
 CostAmount12Label/fonts/font = ExtResource("2")
@@ -283,13 +301,6 @@ CostAmount12MutedLabel/base_type = &"CostAmount12Label"
 CostAmount12MutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 CostAmount12ShortLabel/base_type = &"CostAmount12Label"
 CostAmount12ShortLabel/colors/font_color = Color(0.9372549, 0.3529412, 0.3529412, 1)
-CostAmount13Label/base_type = &"Label"
-CostAmount13Label/font_sizes/font_size = 13
-CostAmount13Label/fonts/font = ExtResource("2")
-CostAmount13MutedLabel/base_type = &"CostAmount13Label"
-CostAmount13MutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
-CostAmount13ShortLabel/base_type = &"CostAmount13Label"
-CostAmount13ShortLabel/colors/font_color = Color(0.9372549, 0.3529412, 0.3529412, 1)
 CostAmount14Label/base_type = &"Label"
 CostAmount14Label/fonts/font = ExtResource("2")
 CostAmount14MutedLabel/base_type = &"CostAmount14Label"

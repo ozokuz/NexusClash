@@ -53,6 +53,18 @@ public sealed partial class Match
         return SpreadOverSlots(units, starts, anchor, spacing);
     }
 
+    /// <summary>The same place for all of <paramref name="units"/>: a portal's mouth, which takes each one as it comes; null for a Unit that can't get there.</summary>
+    private MoveSlot?[] PlanMoveInto(IReadOnlyList<EntityId> units, Vector3 mouth)
+    {
+        var slots = new MoveSlot?[units.Count];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i] = TryValidateDestination(units[i], mouth, out Vector3 sampled, out Vector3[]? path) ? new MoveSlot(sampled, path!) : null;
+        }
+
+        return slots;
+    }
+
     /// <summary>
     /// The spot each of <paramref name="units"/> takes for a queued move to <paramref name="point"/>,
     /// as a group move would spread them; the navmesh point (or <paramref name="point"/>) for a Unit with no slot.

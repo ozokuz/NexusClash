@@ -17,4 +17,7 @@ public enum ProductionBlock
 
     /// <summary>Nobody is inside a building that stands still without a crew; a running cycle keeps its progress.</summary>
     NoCrew = 4,
+
+    /// <summary>A Hero's ability made it stand still: it rests after working faster, or stands braced. It keeps its progress.</summary>
+    Resting = 5,
 }

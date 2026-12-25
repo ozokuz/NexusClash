@@ -1,5 +1,6 @@
 using System.Numerics;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Simulation.Matches;
@@ -65,6 +66,13 @@ public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Positi
 /// its own Team gets whether or not it sees the attacker.
 /// </summary>
 public sealed record HqDamaged(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// Hero <paramref name="Caster"/> of <paramref name="Side"/>, standing at <paramref name="Position"/>, used
+/// <paramref name="Ability"/>. <paramref name="Point"/> is where its line ends, building <paramref name="Target"/>, or where the Hero stands.
+/// </summary>
+public sealed record AbilityCast(long Tick, SideId Side, Vector3 Position, EntityId Caster, DefinitionId Ability, Vector3 Point, EntityId Target)
     : TickEvent(Tick, Side, Position);
 
 /// <summary><paramref name="Unit"/> of <paramref name="Side"/> joined the match and stands beside <paramref name="Factory"/>: the Production building that finished it, or the building it arrived at.</summary>

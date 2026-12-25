@@ -84,6 +84,7 @@ public sealed partial class Unit
         }
 
         SyncHp(shown.Hp, shown.MaxHp);
+        ShowConditions(shown.Conditions);
         _workerBehavior?.ObserveSync(shown.Side, shown.Detail);
         _combatLogic?.ObserveSync();
     }

@@ -37,7 +37,7 @@ public sealed class BuildBarHqLimitTests
 
             BuildCard hqCard = hud.BuildBar.CardFor(BuildingIds.Hq)!;
             AssertThat(hqCard).IsNotNull();
-            AssertThat(hqCard.Badge.Key).IsEqual("8");
+            AssertThat(hqCard.Badge.Key).IsEqual("0");
             AssertThat(hqCard.IsAvailable).IsTrue();
             AssertThat(hqCard.IsAffordable).IsTrue();
 

@@ -219,6 +219,12 @@ public sealed class UnitMover
         _agent.IsMoving = false;
         Vector3 position = _owner.Position;
         _agent.Position = new Vector2(position.X, position.Z);
+        if (_navigationEnabled && match.TryGetUnit(_owner.Conditions.PulledBy, out UnitState puller) && puller.IsAlive)
+        {
+            PrepareDrag(match, puller);
+            return _agent;
+        }
+
         if (!_navigationEnabled || !_isMoving)
         {
             return _agent;
@@ -255,6 +261,18 @@ public sealed class UnitMover
             : Vector2.Zero;
         _agent.IsMoving = true;
         return _agent;
+    }
+
+    /// <summary>A Hero drags the Unit straight towards itself, until they touch; its own move waits.</summary>
+    private void PrepareDrag(Match match, UnitState puller)
+    {
+        Vector2 toPuller = new(puller.Position.X - _owner.Position.X, puller.Position.Z - _owner.Position.Z);
+        float gap = SimMath.Length(toPuller) - puller.CollisionRadius - _agent.Radius;
+        float speed = SimMath.Clamp(gap / TickRate.TickSeconds, 0f, _owner.Conditions.PullSpeed);
+        _agent.MaxSpeed = speed;
+        _agent.PreferredVelocity = FlatVectors.Scale(FlatVectors.Normalized(toPuller), speed);
+        _agent.IsMoving = true;
+        _agent.Priority = MapAvoidancePriority(match.Definitions.Rules.MovingAvoidancePriority);
     }
 
     /// <summary>
@@ -346,7 +364,7 @@ public sealed class UnitMover
             return;
         }
 
-        if (!_agent.IsMoving || !_isMoving)
+        if (!_agent.IsMoving || !_isMoving || !_owner.Conditions.PulledBy.IsNone)
         {
             ApplyShove(match, _agent.Velocity, tickSeconds);
             return;

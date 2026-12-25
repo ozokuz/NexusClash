@@ -27,7 +27,7 @@ public sealed partial class ArenaHudController
         Viewport viewport = GetViewport();
         Vector2 pointer = viewport.GetMousePosition();
         bool isCovered = _cursorMessage.IsVisible || viewport.GuiGetHoveredControl() != null;
-        ShowCursorHint(isCovered || _boundInput == null ? string.Empty : _boundInput.CrewHintAt(pointer), pointer);
+        ShowCursorHint(isCovered || _boundInput == null ? string.Empty : _boundInput.Aim != null ? _boundInput.AimHintAt(pointer) : _boundInput.CrewHintAt(pointer), pointer);
     }
 
     /// <summary>Shows <paramref name="hint"/> next to <paramref name="pointer"/>, or hides the box when there is nothing to say.</summary>

@@ -76,14 +76,28 @@ public static class ControlBindings
     /// <summary>I cycles through Idle Units; Shift+I selects all of them.</summary>
     public const Key FindIdleUnits = Key.I;
 
+    public const string ActionSelectHero = "select_hero";
+
+    /// <summary>H selects the Side's Hero; Shift+H adds it to the selection.</summary>
+    public const Key SelectHero = Key.H;
+
+    /// <summary>The Hero's ability keys, in slot order: first combat, second combat, support. The first two queue Units while a factory is selected.</summary>
+    private static readonly (Key Key, AbilitySlot Slot, string Action)[] _abilities =
+    {
+        (Key.Z, AbilitySlot.FirstCombat, "hero_first_combat"),
+        (Key.X, AbilitySlot.SecondCombat, "hero_second_combat"),
+        (Key.C, AbilitySlot.Support, "hero_support"),
+    };
+
     public const string ActionBuildMenu = "build_menu";
 
-    /// <summary>B, then a building's digit, starts placing that building.</summary>
+    /// <summary>B, then a building's key, starts placing that building.</summary>
     public const Key BuildMenu = Key.B;
 
     public static readonly Key[] PickBuilding =
     {
-        Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8, Key.Key9
+        Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8, Key.Key9,
+        Key.Key0, Key.Minus
     };
 
     /// <summary>The Command group keys: group i is on CommandGroup[i] (0–9).</summary>
@@ -112,6 +126,11 @@ public static class ControlBindings
         RegisterKeyAction(ActionToggleControls, ToggleControls);
         RegisterKeyAction(ActionFindIdleUnits, FindIdleUnits);
         RegisterKeyAction(ActionBuildMenu, BuildMenu);
+        RegisterKeyAction(ActionSelectHero, SelectHero);
+        foreach ((Key key, AbilitySlot _, string action) in _abilities)
+        {
+            RegisterKeyAction(action, key);
+        }
 
         for (int i = 0; i < PickBuilding.Length; i++)
         {
@@ -158,6 +177,36 @@ public static class ControlBindings
     /// <summary>The key that queues <paramref name="type"/>: its place among what its factory has <paramref name="produced"/>; none past the last key.</summary>
     public static Key QueueUnitKey(DefinitionId type, IReadOnlyList<DefinitionId> produced) => KeyFor(QueueUnit, type, produced);
 
+    /// <summary>The slot of the Hero's ability on <paramref name="key"/>.</summary>
+    public static bool TryGetAbilityForKey(Key key, out AbilitySlot slot)
+    {
+        foreach ((Key each, AbilitySlot its, string _) in _abilities)
+        {
+            if (each == key)
+            {
+                slot = its;
+                return true;
+            }
+        }
+
+        slot = default;
+        return false;
+    }
+
+    /// <summary>The key that uses the Hero's ability in <paramref name="slot"/>; none for a Passive one.</summary>
+    public static Key AbilityKey(AbilitySlot slot)
+    {
+        foreach ((Key key, AbilitySlot its, string _) in _abilities)
+        {
+            if (its == slot)
+            {
+                return key;
+            }
+        }
+
+        return Key.None;
+    }
+
     private static bool TryGetForKey(Key[] keys, Key key, IReadOnlyList<DefinitionId> choices, out DefinitionId type)
     {
         int index = Array.IndexOf(keys, key);
@@ -189,7 +238,7 @@ public static class ControlBindings
         return key == Key.None ? string.Empty : $"{KeyLabel(BuildMenu)} {KeyLabel(key)}";
     }
 
-    /// <summary>The digit that picks <paramref name="type"/> after B: its place among the <paramref name="buildable"/> ones.</summary>
+    /// <summary>The key that picks <paramref name="type"/> after B: its place among the <paramref name="buildable"/> ones.</summary>
     public static Key PickBuildingKey(DefinitionId type, IReadOnlyList<DefinitionId> buildable) => KeyFor(PickBuilding, type, buildable);
 
     public static string KeyLabel(Key key)
@@ -201,6 +250,7 @@ public static class ControlBindings
             Key.Space => "Space",
             Key.Comma => ",",
             Key.Period => ".",
+            Key.Minus => "-",
             Key.Home => "Home",
             >= Key.Key0 and <= Key.Key9 => ((int)(key - Key.Key0)).ToString(),
             _ => key.ToString().ToUpperInvariant()
@@ -240,6 +290,15 @@ public static class ControlBindings
             new ControlsEntry("Assign to Station", "RMB"),
             new ControlsEntry("Build / resume a Construction site", "RMB"),
             new ControlsEntry("Deliver Cargo (once)", "Alt", "RMB")),
+        new ControlsSection("Hero",
+            new ControlsEntry("Select your Hero", KeyLabel(SelectHero)),
+            new ControlsEntry("Select it and center camera (double-tap)", KeyLabel(SelectHero)),
+            new ControlsEntry("Add it to the selection", "Shift", KeyLabel(SelectHero)),
+            new ControlsEntry("Combat abilities", KeyLabel(AbilityKey(AbilitySlot.FirstCombat)), KeyLabel(AbilityKey(AbilitySlot.SecondCombat))),
+            new ControlsEntry("Support ability", KeyLabel(AbilityKey(AbilitySlot.Support))),
+            new ControlsEntry("Cast an ability at its target", "LMB"),
+            new ControlsEntry("Put the ability back", "RMB", "Esc"),
+            new ControlsEntry("Heal inside its Hero building", "RMB")),
         new ControlsSection("Command Groups",
             new ControlsEntry("Save selection as group", "Ctrl", CommandGroupKeysLabel),
             new ControlsEntry("Add selection to group", "Shift", CommandGroupKeysLabel),
@@ -247,7 +306,7 @@ public static class ControlBindings
             new ControlsEntry("Select group and center camera (double-tap)", CommandGroupKeysLabel)),
         new ControlsSection("Building",
             new ControlsEntry("Pick a building to place",
-                KeyLabel(BuildMenu), $"{KeyLabel(PickBuilding[0])} – {KeyLabel(PickBuilding[^1])}"),
+                KeyLabel(BuildMenu), $"{KeyLabel(PickBuilding[0])} – {KeyLabel(PickBuilding[8])}", KeyLabel(PickBuilding[9]), KeyLabel(PickBuilding[10])),
             new ControlsEntry("Place building", "LMB"),
             new ControlsEntry("Place and keep placing", "Shift", "LMB"),
             new ControlsEntry("Rotate building 90°", KeyLabel(RotatePlacement)),

@@ -21,11 +21,13 @@ internal sealed class BotRoster
     /// <summary>What each way to a fighter costs: its build cost, or the training that makes a Worker one.</summary>
     private readonly List<GoodAmounts> _fighterCosts = [];
 
-    public BotRoster(MatchDefinitions definitions, FactionRecord faction)
+    /// <param name="heroPick">Picks the Hero the Bot plays, of those its Faction has: the same number, the same Hero.</param>
+    public BotRoster(MatchDefinitions definitions, FactionRecord faction, uint heroPick)
     {
         _definitions = definitions;
         Faction = faction;
 
+        List<BuildingRecord> heroHomes = [];
         List<UnitRecord> units = [];
         foreach (OpeningUnits opening in faction.OpeningUnits)
         {
@@ -46,8 +48,15 @@ internal sealed class BotRoster
                 HousingToAdd ??= building;
             }
 
+            if (building.HeroHome != null)
+            {
+                heroHomes.Add(building);
+            }
+
             AddUnitsOf(units, building);
         }
+
+        HeroHome = heroHomes.Count > 0 ? heroHomes[(int)(heroPick % (uint)heroHomes.Count)] : null;
 
         // Before the Retrained ones join: nobody pays the build cost of those.
         _fighterCosts.AddRange(units.FindAll(IsFighter).ConvertAll(fighter => fighter.BuildCost));
@@ -98,18 +107,24 @@ internal sealed class BotRoster
     /// <summary>The first building it may add for Housing, apart from an HQ; null when it has none.</summary>
     public BuildingRecord? HousingToAdd { get; }
 
+    /// <summary>The Hero building the Bot builds, one of its Faction's; null when that has none.</summary>
+    public BuildingRecord? HeroHome { get; }
+
     /// <summary>True when this is the roster of <paramref name="side"/> in <paramref name="match"/>.</summary>
     public bool IsFor(Match match, SideId side) =>
         ReferenceEquals(_definitions, match.Definitions) && ReferenceEquals(Faction, match.FactionOf(side));
 
     /// <summary>
-    /// True for a Unit the Bot fights with: it picks targets by itself and does no other work. One
+    /// True for a Unit the Bot fights with: it picks targets by itself and does no other work. A Hero has its own director. One
     /// that also gathers or builds is a Worker to the Bot, so that only one of its directors orders it.
     /// </summary>
-    public static bool IsFighter(UnitRecord unit) => unit is { Weapon.PicksTargets: true, Gathering: null, CanBuild: false };
+    public static bool IsFighter(UnitRecord unit) => unit is { Weapon.PicksTargets: true, Gathering: null, CanBuild: false, Hero: null };
 
     /// <summary>The place of <paramref name="good"/> in <see cref="StationGoods"/>; -1 when none of its Stations gathers it.</summary>
     public int StationIndexOf(DefinitionId? good) => good is DefinitionId raw ? _stationGoods.IndexOf(raw) : -1;
+
+    /// <summary>What each way to a fighter costs.</summary>
+    public IReadOnlyList<GoodAmounts> FighterCosts => _fighterCosts;
 
     /// <summary>How much of <paramref name="good"/> the dearest of its fighters costs; 0 when none needs any.</summary>
     public int FighterCostIn(DefinitionId good)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Godot;
 using NexusClash.Entities.Units;
+using NexusClash.Heroes;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Data;
@@ -81,6 +82,23 @@ public sealed class UnitCatalog
     public UnitDefinition? Find(DefinitionId id) => _byId.GetValueOrDefault(id);
 
     public bool TryFind(DefinitionId id, [NotNullWhen(true)] out UnitDefinition? unit) => _byId.TryGetValue(id, out unit);
+
+    /// <summary>The Hero's ability named <paramref name="id"/>; null when no Unit has it.</summary>
+    public AbilityDefinition? FindAbility(DefinitionId id)
+    {
+        foreach (UnitDefinition unit in All)
+        {
+            foreach (AbilityDefinition ability in unit.Abilities)
+            {
+                if (ability.Id == id.Value)
+                {
+                    return ability;
+                }
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>The Unit's name for the player, or its id when the catalogue has no such Unit.</summary>
     public string GetDisplayName(DefinitionId id) => Find(id)?.DisplayName ?? id.Value;

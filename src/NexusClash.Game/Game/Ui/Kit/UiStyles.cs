@@ -78,7 +78,7 @@ public static class UiStyles
     public const string LineEdit = "UiLineEdit";
     public const string ReleaseNotes = "ReleaseNotes";
 
-    /// <summary>The cost-row amount label for a font size of 12, 13 or 14 and a state.</summary>
+    /// <summary>The cost-row amount label for a font size of 10, 12 or 14 and a state.</summary>
     public static string CostAmount(int fontSize, UiCostAmountState state) => state switch
     {
         UiCostAmountState.Muted => $"CostAmount{fontSize}MutedLabel",

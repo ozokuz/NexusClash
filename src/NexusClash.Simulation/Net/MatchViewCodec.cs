@@ -57,6 +57,7 @@ public static partial class MatchViewCodec
         }
 
         WriteOutcome(writer, view.Outcome);
+        WriteAreas(writer, view.Areas);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -99,7 +100,10 @@ public static partial class MatchViewCodec
         }
 
         MatchOutcome outcome = ReadOutcome(reader);
-        return new MatchView(tick, epoch, viewer, [.. sides], [.. units], [.. buildings], [.. deposits], null, outcome);
+        return new MatchView(tick, epoch, viewer, [.. sides], [.. units], [.. buildings], [.. deposits], null, outcome)
+        {
+            Areas = ReadAreas(reader),
+        };
     }
 
     public static void WriteOutcome(PacketWriter writer, MatchOutcome outcome)
@@ -160,6 +164,7 @@ public static partial class MatchViewCodec
 
         WriteOptional(writer, side.UnitCount);
         writer.Write(side.UnitCap);
+        WriteHero(writer, side.Hero);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -169,7 +174,7 @@ public static partial class MatchViewCodec
         DefinitionId faction = reader.ReadDefinitionId();
         bool defeated = reader.ReadBool();
         GoodAmounts? goods = reader.ReadBool() ? ReadGoods(reader) : null;
-        return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32());
+        return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32(), ReadHero(reader));
     }
 
     private static void WriteUnit(PacketWriter writer, UnitView unit)
@@ -182,6 +187,7 @@ public static partial class MatchViewCodec
         writer.Write(unit.Hp);
         writer.Write(unit.MaxHp);
         writer.Write(unit.IsMoving);
+        writer.Write((byte)unit.Conditions);
         writer.Write(unit.Detail != null);
         if (unit.Detail is not UnitDetail detail)
         {
@@ -212,6 +218,7 @@ public static partial class MatchViewCodec
         writer.Write(detail.IsOneTimeDelivery);
         writer.Write(detail.IsBuildingInReach);
         WriteOptionalDefinition(writer, detail.JobAfterOrders);
+        WriteHeroPart(writer, detail.Hero);
         writer.Write(detail.Route != null);
         if (detail.Route is RouteView route)
         {
@@ -247,6 +254,7 @@ public static partial class MatchViewCodec
         int hp = reader.ReadInt32();
         int maxHp = reader.ReadInt32();
         bool moving = reader.ReadBool();
+        var conditions = (UnitConditionFlags)reader.ReadByte();
         UnitDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -272,6 +280,7 @@ public static partial class MatchViewCodec
             bool oneTimeDelivery = reader.ReadBool();
             bool buildingInReach = reader.ReadBool();
             DefinitionId? jobAfterOrders = ReadOptionalDefinition(reader);
+            HeroUnitView? hero = ReadHeroPart(reader);
             RouteView? route = null;
             if (reader.ReadBool())
             {
@@ -293,10 +302,10 @@ public static partial class MatchViewCodec
             }
 
             detail = new UnitDetail(gathering, cargo, cargoAmount, building, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
-                targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders);
+                targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero);
         }
 
-        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail);
+        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions);
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)
@@ -314,6 +323,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, building.ConstructionProgress);
         WriteOptionalBool(writer, building.IsDeconstructing);
         WriteOptional(writer, building.DeconstructProgress);
+        writer.Write((byte)building.Conditions);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -328,11 +338,14 @@ public static partial class MatchViewCodec
                 WriteOptional(writer, turret.StockpileAmmo);
                 WriteOptionalDefinition(writer, turret.Target);
                 writer.Write(turret.TargetId);
+                WriteOptional(writer, turret.ShotsLeft);
             }
 
             writer.Write(detail.UnderAttackSeconds);
             ArrivalViewCodec.Write(writer, detail.Arrivals);
             WriteInterior(writer, detail.Interior);
+            WriteHeroHome(writer, detail.HeroHome);
+            WriteOptional(writer, detail.SecondsLeft);
         }
     }
 
@@ -351,6 +364,7 @@ public static partial class MatchViewCodec
         float? constructionProgress = ReadOptionalFloat(reader);
         bool? deconstructing = ReadOptionalBool(reader);
         float? deconstructProgress = ReadOptionalFloat(reader);
+        var conditions = (BuildingConditionFlags)reader.ReadByte();
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -359,15 +373,16 @@ public static partial class MatchViewCodec
             FactoryView? productionBuilding = ReadFactory(reader);
             FactoryView? automaticFactory = ReadFactory(reader);
             TurretView? turret = reader.ReadBool()
-                ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader), reader.ReadEntityId())
+                ? new TurretView(reader.ReadBool(), ReadOptionalInt(reader), ReadOptionalDefinition(reader), reader.ReadEntityId(), ReadOptionalInt(reader))
                 : null;
             detail = new BuildingDetail(
-                builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader));
+                builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
+                ReadHeroHome(reader), ReadOptionalFloat(reader));
         }
 
         return new BuildingView(
             id, side, definition, position, yaw, footprint, remembered, hp, maxHp,
-            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail);
+            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions);
     }
 
     private static void WriteFactory(PacketWriter writer, FactoryView? factory)

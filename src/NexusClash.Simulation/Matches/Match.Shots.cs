@@ -59,7 +59,23 @@ public sealed partial class Match
         UnitState? target = NearestVisibleEnemyUnit(turret.Side, turret.Position, range, fightersOnly: false);
         weapon.Target = target?.Id ?? EntityId.None;
         var at = GoodsContext.At(turret.Position);
-        DefinitionId good = record.WeaponGood!.Value; // MatchDefinitions checks that a building with a weapon names one.
+        if (record.Magazine > 0)
+        {
+            if (target != null && weapon.ShotCooldown <= 0f && speed > 0f)
+            {
+                weapon.ShotsLeft--;
+                weapon.ShotCooldown = interval;
+                ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage);
+                if (weapon.ShotsLeft <= 0)
+                {
+                    Remove(turret);
+                }
+            }
+
+            return;
+        }
+
+        DefinitionId good = record.WeaponGood!.Value; // MatchDefinitions checks that a building that fires the Side's Goods names one.
         weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
         if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f || speed <= 0f)
         {
@@ -113,7 +129,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Fires one shot from <paramref name="shooter"/> standing at <paramref name="shooterPosition"/>:
+    /// Fires one shot at <paramref name="target"/>, or at the enemy Hero standing as a wall in its way, from <paramref name="shooter"/> standing at <paramref name="shooterPosition"/>:
     /// reveals a High-ground shooter to the target's Side, rolls an uphill miss and then the target's
     /// shield, deals the damage on a hit and records a <see cref="ShotFired"/> event.
     /// </summary>
@@ -123,6 +139,13 @@ public sealed partial class Match
         if (!TryGetTarget(target, out TargetShape shape))
         {
             return;
+        }
+
+        if (WallAcross(side, shooterPosition, shape.Center, target, out Vector3 crossing) is UnitState wall && TryGetTarget(wall.Id, out TargetShape wallShape))
+        {
+            target = wall.Id;
+            shape = wallShape;
+            aim = crossing with { Y = aim.Y };
         }
 
         MapTerrain? terrain = Map?.Terrain;
@@ -148,17 +171,20 @@ public sealed partial class Match
 
     /// <summary>The chance that <paramref name="target"/>'s shield blocks a shot; 0 for one without a shield and for a building.</summary>
     private float ShieldBlockChanceOf(EntityId target) =>
-        _unitsById.TryGetValue(target, out UnitState? unit) ? Definitions.GetUnit(unit.Definition).ShieldBlockChance : 0f;
+        !_unitsById.TryGetValue(target, out UnitState? unit) ? 0f
+            : unit.Conditions.IsBlocking ? 1f
+            : Definitions.GetUnit(unit.Definition).ShieldBlockChance;
 
-    /// <summary>Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it.</summary>
+    /// <summary>Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building, with what Heroes add to it, and records it. A braced building takes none, unless the rules themselves deal it (from <see cref="EntityId.None"/>).</summary>
     private void DealDamage(EntityId target, int amount, EntityId source)
     {
+        amount = DamageWithBonuses(amount, source, target);
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
             DamageUnit(target, amount);
             _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
         }
-        else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive)
+        else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive && (source.IsNone || !building.Conditions.IsBraced))
         {
             DamageBuilding(target, amount);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));

@@ -48,6 +48,11 @@ public sealed partial class Match
             return OrderRejection.InvalidUnitType;
         }
 
+        if (Definitions.GetUnit(unit).Hero != null && HeroOf(issuer).IsAlive)
+        {
+            return OrderRejection.OtherHeroAlive;
+        }
+
         if (!TryFindSpawnPoint(order.Target, allowFallback: false, out Vector3 position, out float yaw))
         {
             return OrderRejection.NoSpawnRoom;

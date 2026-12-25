@@ -6,12 +6,13 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/selection_indicator.tres" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/world_health_bar.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/no_crew_icon.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/building_condition_icon.tscn" id="condition_icon"]
 [ext_resource type="Resource" path="res://Game/Match/side_palette.tres" id="side_palette"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_footprint"]
 size = Vector3(4, 3, 4)
 
-[node name="Building" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_hitBody", "_hitShape", "_healthBarAnchor", "_operationalVisuals", "_constructionVisuals", "_selectionOutline", "_noCrewIcon")]
+[node name="Building" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_hitBody", "_hitShape", "_healthBarAnchor", "_operationalVisuals", "_constructionVisuals", "_selectionOutline", "_noCrewIcon", "_conditionIcon")]
 script = ExtResource("1")
 _sidePalette = ExtResource("side_palette")
 _worldHealthBar = NodePath("HealthBarAnchor/WorldHealthBar")
@@ -22,6 +23,7 @@ _operationalVisuals = NodePath("OperationalVisuals")
 _constructionVisuals = NodePath("ConstructionVisuals")
 _selectionOutline = NodePath("SelectionOutline")
 _noCrewIcon = NodePath("HealthBarAnchor/NoCrewIcon")
+_conditionIcon = NodePath("HealthBarAnchor/ConditionIcon")
 
 [node name="HitBody" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -35,6 +37,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 [node name="WorldHealthBar" parent="HealthBarAnchor" instance=ExtResource("7")]
 
 [node name="NoCrewIcon" parent="HealthBarAnchor" instance=ExtResource("8")]
+
+[node name="ConditionIcon" parent="HealthBarAnchor" instance=ExtResource("condition_icon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 
 [node name="OperationalVisuals" type="Node3D" parent="."]

@@ -27,7 +27,8 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (PickUnitToBuild(w, w.Match.Definitions.GetBuilding(b.Definition), desiredWorkers) is UnitRecord next)
+            if (PickUnitToBuild(w, w.Match.Definitions.GetBuilding(b.Definition), desiredWorkers) is UnitRecord next
+                && !(_isSavingForHero && hasFullReserve && BotRoster.IsFighter(next)))
             {
                 w.EnqueueUnit(b, next.Id);
             }

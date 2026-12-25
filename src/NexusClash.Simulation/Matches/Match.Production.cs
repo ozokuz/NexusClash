@@ -20,13 +20,13 @@ public sealed partial class Match
     private readonly int[] _reservedUnitSlots = new int[SideIds.All.Count];
 
 
-    /// <summary>What counts against <paramref name="side"/>'s Unit cap: its live Units, those inside buildings too, and its running Unit builds.</summary>
+    /// <summary>What counts against <paramref name="side"/>'s Unit cap: its live Units, those inside buildings too, and its running Unit builds; never its Hero.</summary>
     public int UnitCountOf(SideId side)
     {
         int count = _reservedUnitSlots[(int)side];
         foreach (UnitState unit in _units)
         {
-            if (unit.Side == side && unit.IsAlive)
+            if (unit.Side == side && unit.IsAlive && unit.Hero == null)
             {
                 count++;
             }
@@ -34,7 +34,7 @@ public sealed partial class Match
 
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Side == side && unit.IsAlive)
+            if (unit.Side == side && unit.IsAlive && unit.Hero == null)
             {
                 count++;
             }
@@ -140,7 +140,19 @@ public sealed partial class Match
             return;
         }
 
-        if (queue.HasActiveBuild && queue.Advance(seconds))
+        float speed = WorkSpeedOf(building);
+        if (speed <= 0f)
+        {
+            queue.SetBlock(ProductionBlock.Resting, default);
+            return;
+        }
+
+        if (queue.Block == ProductionBlock.Resting)
+        {
+            queue.SetBlock(ProductionBlock.None, default);
+        }
+
+        if (queue.HasActiveBuild && queue.Advance(seconds * speed))
         {
             CompleteUnitBuild(building, queue);
         }
@@ -150,7 +162,7 @@ public sealed partial class Match
 
     private void TryStartUnitBuild(BuildingState building, ProductionBuildingState queue)
     {
-        if (!building.IsOperational || queue.HasActiveBuild || queue.IsPaused || queue.Waiting.Count == 0)
+        if (!building.IsOperational || queue.HasActiveBuild || queue.IsPaused || queue.Waiting.Count == 0 || WorkSpeedOf(building) <= 0f)
         {
             return;
         }
@@ -204,7 +216,7 @@ public sealed partial class Match
         float speed = WorkSpeedOf(building);
         if (speed <= 0f)
         {
-            cycle.SetBlock(ProductionBlock.NoCrew, default);
+            cycle.SetBlock(StandstillOf(building), default);
             return;
         }
 
@@ -232,6 +244,10 @@ public sealed partial class Match
         TryStartCycle(building, cycle);
     }
 
+    /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
+    private static ProductionBlock StandstillOf(BuildingState building) =>
+        building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : ProductionBlock.NoCrew;
+
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)
     {
         if (!building.IsOperational || cycle.IsPaused || cycle.IsProducing
@@ -242,7 +258,7 @@ public sealed partial class Match
 
         if (WorkSpeedOf(building) <= 0f)
         {
-            cycle.SetBlock(ProductionBlock.NoCrew, default);
+            cycle.SetBlock(StandstillOf(building), default);
             return false;
         }
 

@@ -2,6 +2,7 @@ extends Node
 
 const WIDTH := 222
 const HEIGHT := 174
+const PORTRAIT_SIZE := 128
 const OUTPUT_DIR := "res://Game/Ui/Hud/BuildBar/Previews"
 
 func _ready() -> void:
@@ -82,24 +83,48 @@ func _render_all() -> void:
 		var bounds := _compute_bounds(root)
 		_frame_bounds(camera, bounds, aspect)
 
-		# Wait two frames so the SubViewport renders the newly positioned model
-		await get_tree().process_frame
-		await RenderingServer.frame_post_draw
-		await get_tree().process_frame
-		await RenderingServer.frame_post_draw
-
-		var img := viewport.get_texture().get_image()
-		var out_path := "%s/%s.png" % [dir_abs, type_name.to_snake_case()]
-		var err := img.save_png(out_path)
-		if err != OK:
-			push_error("[BuildPreviewRenderer] Failed to save %s (err %d)" % [out_path, err])
-			get_tree().quit(1)
+		if not await _save_view(viewport, "%s/%s.png" % [dir_abs, type_name.to_snake_case()]):
 			return
 
-		print("[NexusClash] Rendered build preview: %s (%dx%d)" % [out_path, img.get_width(), img.get_height()])
-
 	print("[NexusClash] Rendered %d build previews." % names.size())
+	await _render_heroes(bridge_node, viewport, camera, stage)
 	get_tree().quit(0)
+
+
+func _render_heroes(bridge_node: Node, viewport: SubViewport, camera: Camera3D, stage: Node3D) -> void:
+	viewport.size = Vector2i(PORTRAIT_SIZE, PORTRAIT_SIZE)
+	var paths: Dictionary = bridge_node.call("GetHeroPortraitPaths")
+	for type_name in paths:
+		for child in stage.get_children():
+			stage.remove_child(child)
+			child.free()
+		var root: Node3D = bridge_node.call("BuildHeroVisual", stage, type_name)
+		if root == null:
+			push_error("[BuildPreviewRenderer] Failed to build visual for %s" % type_name)
+			get_tree().quit(1)
+			return
+		_frame_bounds(camera, _compute_bounds(root), 1.0, 12.0, 20.0)
+		if not await _save_view(viewport, ProjectSettings.globalize_path(paths[type_name])):
+			return
+	print("[NexusClash] Rendered %d Hero portraits." % paths.size())
+
+
+# Waits two frames so the SubViewport renders the newly placed model, then saves it.
+func _save_view(viewport: SubViewport, out_path: String) -> bool:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+
+	var img := viewport.get_texture().get_image()
+	var err := img.save_png(out_path)
+	if err != OK:
+		push_error("[BuildPreviewRenderer] Failed to save %s (err %d)" % [out_path, err])
+		get_tree().quit(1)
+		return false
+
+	print("[NexusClash] Rendered %s (%dx%d)" % [out_path, img.get_width(), img.get_height()])
+	return true
 
 
 func _create_bridge() -> Node:
@@ -134,10 +159,10 @@ func _compute_bounds(root: Node3D) -> AABB:
 	return combined
 
 
-func _frame_bounds(camera: Camera3D, bounds: AABB, aspect: float) -> void:
-	# Unity framing: front-right, looking down 30 degrees.
-	var pitch_rad := deg_to_rad(30.0)
-	var yaw_rad := deg_to_rad(35.0)
+# Front-right, looking down 30 degrees unless told otherwise.
+func _frame_bounds(camera: Camera3D, bounds: AABB, aspect: float, pitch := 30.0, yaw := 35.0) -> void:
+	var pitch_rad := deg_to_rad(pitch)
+	var yaw_rad := deg_to_rad(yaw)
 	var dir_to_cam := Vector3(
 		sin(yaw_rad) * cos(pitch_rad),
 		sin(pitch_rad),

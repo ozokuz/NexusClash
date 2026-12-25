@@ -93,13 +93,13 @@ public sealed partial class Match
             && NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true) != null;
     }
 
-    private float RangeToleranceOf(WeaponState combat) => combat.HasMagazine ? Definitions.Rules.WeaponRangeTolerance : Definitions.Rules.MeleeRangeTolerance;
+    private float RangeToleranceOf(WeaponState combat) => combat.IsRanged ? Definitions.Rules.WeaponRangeTolerance : Definitions.Rules.MeleeRangeTolerance;
 
     private float AttackStoppingDistanceOf(WeaponState combat) =>
-        combat.HasMagazine ? Definitions.Rules.CombatStoppingDistance : Definitions.Rules.MeleeStopDistance;
+        combat.IsRanged ? Definitions.Rules.CombatStoppingDistance : Definitions.Rules.MeleeStopDistance;
 
     private float AttackRepathSecondsOf(WeaponState combat) =>
-        combat.HasMagazine ? Definitions.Rules.CombatRepathSeconds : Definitions.Rules.WorkerRepathSeconds;
+        combat.IsRanged ? Definitions.Rules.CombatRepathSeconds : Definitions.Rules.WorkerRepathSeconds;
 
     private CombatOrderRejection Attack(UnitState unit, WeaponState combat, EntityId target, bool matchEnded)
     {
@@ -468,13 +468,18 @@ public sealed partial class Match
         }
 
         combat.ShotCooldown = combat.ShotInterval;
-        if (!combat.HasMagazine)
+        NoteStrike(unit, target);
+        if (!combat.IsRanged)
         {
             DealDamage(target, combat.DamagePerShot, unit.Id);
             return;
         }
 
-        combat.Ammo--;
+        if (combat.HasMagazine && !RollFreeShot(unit))
+        {
+            combat.Ammo--;
+        }
+
         ResolveShot(unit.Id, unit.Side, unit.Position, unit.Position + _unitMuzzle, target, shape.Center + _unitAim, combat.DamagePerShot);
     }
 }

@@ -1,0 +1,107 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Heroes;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Units with another job for a while (<see cref="TemporaryJob"/>): each keeps its entity id and
+/// its share of HP both ways. Its Orders and cargo wait for it, and it takes them up again when it goes
+/// back; what it was told meanwhile ends there. One killed meanwhile is dead for good.
+/// </summary>
+public sealed partial class Match
+{
+    private void Muster(UnitState unit, TemporaryJob job)
+    {
+        List<QueuedOrder> orders = [];
+        if (CurrentOrderOf(unit) is QueuedOrder current)
+        {
+            orders.Add(current);
+        }
+
+        orders.AddRange(unit.Queue.Entries);
+        bool carries = unit.Gathering is { HasCargo: true };
+        MusterState muster = new(
+            unit.Definition,
+            job.Seconds,
+            orders,
+            carries ? unit.Gathering!.CargoType : null,
+            carries ? unit.Gathering!.CargoAmount : 0,
+            unit.Builder?.RepairHpPerSecond ?? 0f);
+        ChangeJob(unit, job.To);
+        unit.Muster = muster;
+    }
+
+    private void TickMuster(UnitState unit)
+    {
+        if (unit.Muster is not MusterState muster || !muster.Advance(TickRate.TickSeconds))
+        {
+            return;
+        }
+
+        unit.Muster = null;
+        ChangeJob(unit, muster.From);
+        if (unit.Gathering is GatheringState gathering && muster.CargoAmount > 0)
+        {
+            gathering.CargoType = muster.CargoType;
+            gathering.CargoAmount = muster.CargoAmount;
+        }
+
+        // Its Order queue starts them in turn, skipping what no longer applies. A repair isn't a queued Order: a Hero called it.
+        List<QueuedOrder> orders = [.. muster.Orders];
+        if (muster.RepairHpPerSecond > 0f && orders.Count > 0)
+        {
+            Build(unit.Id, orders[0].Target, muster.RepairHpPerSecond);
+            orders.RemoveAt(0);
+        }
+
+        unit.Queue.Restore(orders);
+    }
+
+    private void ChangeJob(UnitState unit, DefinitionId to)
+    {
+        ClearOrders(unit);
+        unit.Queue.Clear();
+        unit.Mover.Stop(this);
+        unit.Become(Definitions.GetUnit(to));
+    }
+
+    /// <summary>What <paramref name="unit"/> is doing now, as an Order it can be given again; null when it is Idle.</summary>
+    private QueuedOrder? CurrentOrderOf(UnitState unit)
+    {
+        float stopping = Definitions.Rules.MoveStoppingDistance;
+        if (unit.Retraining is RetrainState retraining)
+        {
+            return new QueuedOrder(UnitOrderKind.Retrain, unit.Position, retraining.Building, stopping, retraining.To);
+        }
+
+        if (!unit.Crewing.IsNone)
+        {
+            return new QueuedOrder(UnitOrderKind.Crew, unit.Position, unit.Crewing, stopping);
+        }
+
+        if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
+        {
+            return new QueuedOrder(UnitOrderKind.Build, unit.Position, builder.ConstructionSite, stopping);
+        }
+
+        if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
+        {
+            return gathering.IsOneTimeDelivery
+                ? new QueuedOrder(UnitOrderKind.DeliverCargo, unit.Position, gathering.Station, stopping)
+                : new QueuedOrder(
+                    UnitOrderKind.AssignWorker, unit.Position, gathering.StationAfterUnload.IsNone ? gathering.Station : gathering.StationAfterUnload, stopping);
+        }
+
+        if (unit.Weapon is { Order: CombatOrder.Attacking } weapon)
+        {
+            return new QueuedOrder(UnitOrderKind.Attack, unit.Position, weapon.Target.Id, stopping);
+        }
+
+        return unit.Mover is { IsMoving: true, IsSteppingAside: false }
+            ? new QueuedOrder(UnitOrderKind.Move, unit.Mover.Destination, EntityId.None, unit.Mover.StoppingDistance)
+            : null;
+    }
+}

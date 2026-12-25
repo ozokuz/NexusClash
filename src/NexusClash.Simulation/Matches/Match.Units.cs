@@ -5,6 +5,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Profiling;
@@ -54,6 +55,11 @@ public sealed partial class Match
     public EntityId SpawnUnit(SideId side, DefinitionId definition, Vector3 position, float yaw = 0f)
     {
         UnitState unit = new(AllocateId(), side, Definitions.GetUnit(definition), position, yaw);
+        if (unit.Hero != null)
+        {
+            HeroOf(side).Take(unit.Id);
+        }
+
         unit.Mover.ResetPriority(this);
         _units.Add(unit);
         _unitsById.Add(unit.Id, unit);
@@ -69,6 +75,7 @@ public sealed partial class Match
         }
 
         unit.Mover.Disable(this);
+        DropWall(unit);
         ClearWork(unit);
         unit.Queue.Clear();
         return true;
@@ -127,7 +134,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: each Side in Seat order runs its Units in entity-id order, then its
-    /// buildings (<see cref="TickBuildingsOf"/>), then the victory rule (<see cref="EvaluateVictory"/>).
+    /// buildings (<see cref="TickBuildingsOf"/>); come the storms and portals (<see cref="TickAbilityAreas"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
@@ -139,14 +146,24 @@ public sealed partial class Match
                 TickUnit(id, matchEnded);
             }
 
+            if (!matchEnded)
+            {
+                HeroOf(side).Tick(TickRate.TickSeconds);
+            }
+
             TickBuildingsOf(side, matchEnded);
+        }
+
+        if (!matchEnded)
+        {
+            TickAbilityAreas();
         }
 
         EvaluateVictory();
     }
 
     /// <summary>
-    /// Runs one tick of Unit <paramref name="id"/>'s Side-phase step alone: HQ healing, its Order
+    /// Runs one tick of Unit <paramref name="id"/>'s Side-phase step alone: what Heroes' abilities do to it, HQ healing, its Order
     /// queue, its gathering or building, then its weapon. <see cref="RunSidePhase"/> runs it for every Unit.
     /// </summary>
     private void TickUnit(EntityId id, bool matchEnded)
@@ -154,6 +171,16 @@ public sealed partial class Match
         if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive)
         {
             return;
+        }
+
+        if (!matchEnded)
+        {
+            unit.Conditions.Tick(TickRate.TickSeconds);
+            TickMuster(unit);
+            if (unit.Hero is HeroState hero)
+            {
+                TickHero(unit, hero);
+            }
         }
 
         TickHqHealing(unit, matchEnded);
@@ -186,15 +213,15 @@ public sealed partial class Match
             }
         }
 
-        if (!unit.Inside.IsNone)
+        if (!unit.Inside.IsNone || unit.Hero is { IsWall: true })
         {
-            // Its work took it into a building.
+            // Its work took it into a building, or it stands as a wall and can't attack.
             return;
         }
 
         if (unit.Weapon is WeaponState weapon)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - dt);
+            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.FireFactor));
             if (profiler == null)
             {
                 TickCombat(unit, weapon);
@@ -254,6 +281,7 @@ public sealed partial class Match
             _avoidance.SetTerrainWalls(Pathfinder.TerrainWalls);
         }
 
+        PassThroughPortals();
         _stepAsideClaims.Clear();
         StepOffConstructionSites();
         StepAsideForTeammates();
@@ -261,7 +289,7 @@ public sealed partial class Match
         _avoidance.Clear();
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive)
+            if (unit.IsAlive && unit.Hero is not { IsWall: true })
             {
                 _avoidance.Add(unit.Mover.PrepareAvoidance(this));
             }
@@ -271,7 +299,7 @@ public sealed partial class Match
         _avoidance.Resolve(dt);
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive)
+            if (unit.IsAlive && unit.Hero is not { IsWall: true })
             {
                 unit.Mover.ApplyAvoided(this, dt);
             }
@@ -308,6 +336,8 @@ public sealed partial class Match
             }
 
             _unitsById.Remove(unit.Id);
+            NoteHeroLost(unit);
+            SalvageFrom(unit);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
 
@@ -358,7 +388,7 @@ public sealed partial class Match
     /// </summary>
     public bool IsUnitIdle(EntityId id)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || HasCurrentOrder(unit))
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || HasCurrentOrder(unit) || unit.Hero is { IsWall: true })
         {
             return false;
         }
@@ -368,7 +398,7 @@ public sealed partial class Match
             return false;
         }
 
-        return !(unit.IsDamaged && IsWithinOwnHqHealRange(unit));
+        return !(unit.IsDamaged && IsWithinHealRange(unit));
     }
 
     /// <summary>
@@ -384,8 +414,8 @@ public sealed partial class Match
                 || unit.Weapon is { Order: not CombatOrder.Idle });
     }
 
-    /// <summary>True when Unit <paramref name="unit"/> stands within heal range of a finished HQ of its Side.</summary>
-    private bool IsWithinOwnHqHealRange(UnitState unit)
+    /// <summary>True when Unit <paramref name="unit"/> stands within heal range of a finished HQ of its Side, or for a Hero of its own Hero building.</summary>
+    private bool IsWithinHealRange(UnitState unit)
     {
         ArgumentNullException.ThrowIfNull(unit);
         if (!unit.IsAlive)
@@ -396,7 +426,7 @@ public sealed partial class Match
         float range = Definitions.Rules.UnitHqHealRange;
         foreach (BuildingState building in _buildings)
         {
-            if (building.Side == unit.Side && building.IsOperational && IsHq(building)
+            if (building.Side == unit.Side && building.IsOperational && (IsHq(building) || (unit.Hero != null && IsHeroHomeOf(building, unit)))
                 && DistanceToEdge(building, unit.Position) <= range + 0.001f)
             {
                 return true;
@@ -407,11 +437,12 @@ public sealed partial class Match
     }
 
     /// <summary>True when the Unit is standing still with nothing to do, so it recovers at an HQ.</summary>
-    private bool IsIdleForHealing(UnitState unit)
+    private bool IsStandingIdle(UnitState unit)
     {
         return unit.IsAlive
             && !unit.Mover.IsMoving
             && !unit.IsWorking
+            && unit.Hero is not { IsWall: true }
             && !(unit.Weapon is WeaponState weapon && (weapon.Order != CombatOrder.Idle || IsAutoFiring(unit, weapon)));
     }
 
@@ -425,8 +456,8 @@ public sealed partial class Match
 
         MatchRulesRecord rules = Definitions.Rules;
         float eligible = unit.AdvanceRecoveryTimer(seconds, rules.RecoveryDelaySeconds);
-        bool idle = IsIdleForHealing(unit);
-        bool inRange = idle && IsWithinOwnHqHealRange(unit);
+        bool idle = IsStandingIdle(unit);
+        bool inRange = idle && IsWithinHealRange(unit);
         if (!unit.IsDamaged || eligible <= 0f || rules.UnitHqHealPerSecond <= 0f || !idle || !inRange)
         {
             if (!unit.IsDamaged || !idle || !inRange)
@@ -455,7 +486,7 @@ public sealed partial class Match
     }
 
     /// <summary>The horizontal distance from <paramref name="point"/> to the edge of the building's footprint.</summary>
-    private static float DistanceToEdge(BuildingState building, Vector3 point)
+    internal static float DistanceToEdge(BuildingState building, Vector3 point)
     {
         Vector3 edge = ClosestEdgePoint(building.Position, building.Footprint, point);
         float dx = point.X - edge.X;

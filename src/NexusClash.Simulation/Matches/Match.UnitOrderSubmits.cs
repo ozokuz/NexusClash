@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
 
@@ -17,10 +18,13 @@ public sealed partial class Match
             return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
         }
 
-        List<EntityId> ids = IdsOf(units);
-        IReadOnlyList<MoveSlot?> slots = PlanMove(ids, order.Point, order.Spacing);
-        float stoppingDistance = ResolveMoveStoppingDistance(order.StoppingDistance);
         UnitTally tally = new(tag, order.Kind);
+        RefuseWalls(units, tally);
+        List<EntityId> ids = IdsOf(units);
+        IReadOnlyList<MoveSlot?> slots = PortalAt(issuer, order.Point) is AbilityArea portal
+            ? PlanMoveInto(ids, portal.Position)
+            : PlanMove(ids, order.Point, order.Spacing);
+        float stoppingDistance = ResolveMoveStoppingDistance(order.StoppingDistance);
         for (int i = 0; i < slots.Count; i++)
         {
             if (slots[i] is not MoveSlot slot)
@@ -89,6 +93,7 @@ public sealed partial class Match
         }
 
         UnitTally tally = new(tag, order.Kind);
+        RefuseWalls(units, tally);
         foreach (UnitState unit in units)
         {
             AcceptReplacing(tally, unit, OrderRejections.From(Attack(unit.Id, target)));
@@ -171,11 +176,12 @@ public sealed partial class Match
             return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
         }
 
-        List<EntityId> ids = IdsOf(units);
-        Vector3[] points = order.Kind is MatchOrderKind.Move or MatchOrderKind.AttackMove
-            ? QueuedMoveSlots(ids, order.Point, order.Spacing)
-            : Filled(order.Point, ids.Count);
         UnitTally tally = new(tag, order.Kind);
+        RefuseWalls(units, tally);
+        List<EntityId> ids = IdsOf(units);
+        Vector3[] points = order.Kind is not (MatchOrderKind.Move or MatchOrderKind.AttackMove) ? Filled(order.Point, ids.Count)
+            : PortalAt(issuer, order.Point) is AbilityArea portal ? Filled(portal.Position, ids.Count)
+            : QueuedMoveSlots(ids, order.Point, order.Spacing);
         for (int i = 0; i < units.Count; i++)
         {
             UnitState unit = units[i];

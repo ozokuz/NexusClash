@@ -31,7 +31,7 @@ internal static class ShippedElarans
     {
         Id = Id,
         Hq = Hq,
-        Buildings = [_woodStation, _oreStation, _crystalStation, House, Barracks, Smelter, ManaWell, ArcaneTower, Hq],
+        Buildings = [_woodStation, _oreStation, _crystalStation, House, Barracks, Smelter, ManaWell, ArcaneTower, ShippedHeroes.CaptainsQuarters, ShippedHeroes.ManaSpire, Hq],
         OpeningUnits = [new OpeningUnits(Worker, 5)],
         OpeningGoods = ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, mana: 24),
         UnitCap = 32,

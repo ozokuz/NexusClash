@@ -78,7 +78,7 @@ public sealed partial class Match
     /// </summary>
     private bool HasNothingToDo(UnitState unit)
     {
-        if (!unit.Mover.NavigationEnabled)
+        if (!unit.Mover.NavigationEnabled || unit.Hero is { IsWall: true })
         {
             return false;
         }
@@ -105,7 +105,7 @@ public sealed partial class Match
             return false;
         }
 
-        return !(unit.IsDamaged && IsWithinOwnHqHealRange(unit));
+        return !(unit.IsDamaged && IsWithinHealRange(unit));
     }
 
     /// <summary>True when <paramref name="other"/> is a live, moving Unit on <paramref name="unit"/>'s Team.</summary>

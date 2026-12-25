@@ -19,4 +19,7 @@ public enum PlacementRejection
 
     /// <summary>The Side's Faction does not have this building.</summary>
     NotInFaction = 13,
+
+    /// <summary>It is a Hero building, and another Hero of the Side than that building's is alive.</summary>
+    OtherHeroAlive = 14,
 }

@@ -29,8 +29,8 @@ public sealed class BuildingCatalogTests
     public void TheShippedBuildingsKeepTheirIdsAndOrder()
     {
         AssertThat(string.Join(" ", BuildingCatalog.Default.Buildable)).IsEqual(
-            "wood_station ore_station crystal_station metal_factory robot_factory munitions_factory turret hq"
-            + " house barracks smelter mana_well arcane_tower elaran_hq");
+            "wood_station ore_station crystal_station metal_factory robot_factory munitions_factory turret hq switch_room blast_dock"
+            + " house barracks smelter mana_well arcane_tower elaran_hq captains_quarters mana_spire");
     }
 
     [TestCase]
@@ -53,8 +53,8 @@ public sealed class BuildingCatalogTests
             nav.Hud!.RefreshBuildMenuVisuals();
 
             BuildBarView bar = nav.Hud.BuildBar;
-            AssertThat(bar.Cards.Count).IsEqual(9);
-            BuildCard card = bar.Cards[8];
+            AssertThat(bar.Cards.Count).IsEqual(11);
+            BuildCard card = bar.Cards[10];
             AssertThat(card.Type).IsEqual(_watchtower);
             AssertThat(card.Preview.Texture).IsSame(watchtower.PreviewIcon);
             AssertThat(card.Tooltip.GetContent()!.Title).IsEqual("Watchtower");

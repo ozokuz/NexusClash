@@ -17,7 +17,8 @@ public sealed record UnitView(
     int Hp,
     int MaxHp,
     bool IsMoving,
-    UnitDetail? Detail);
+    UnitDetail? Detail,
+    UnitConditionFlags Conditions = UnitConditionFlags.None);
 
 /// <summary>
 /// What only the Unit's Team (or a spectator) knows: its Order state, cargo, Magazine and, for the
@@ -41,6 +42,7 @@ public sealed record UnitView(
 /// <param name="IsOneTimeDelivery">True while it delivers its cargo once instead of working a Station.</param>
 /// <param name="IsBuildingInReach">True while it stands in reach of its Construction site and builds it.</param>
 /// <param name="JobAfterOrders">The Unit it will be once its Orders are done, when one of them is to Retrain; null otherwise.</param>
+/// <param name="Hero">Its Hero part; null when it is no Hero.</param>
 public sealed record UnitDetail(
     GatheringPhase? Gathering,
     DefinitionId? Cargo,
@@ -59,7 +61,8 @@ public sealed record UnitDetail(
     bool EndsWithLoopingOrder,
     bool IsOneTimeDelivery,
     bool IsBuildingInReach,
-    DefinitionId? JobAfterOrders = null)
+    DefinitionId? JobAfterOrders = null,
+    HeroUnitView? Hero = null)
 {
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => MagazineCapacity > 0;
@@ -103,6 +106,9 @@ public enum UnitActivityKind
 
     /// <summary>On its way to a building to crew it.</summary>
     MovingToCrew = 15,
+
+    /// <summary>On its way to a damaged building, or at it, to repair it.</summary>
+    Repairing = 16,
 }
 
 /// <summary>

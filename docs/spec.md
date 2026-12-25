@@ -106,6 +106,8 @@ A build Order sends Workers to a site, and each contributes once it is in reach.
 | Mana Well | 40 | 25 | 12 s | 240 | 4 × 4 |
 | Arcane Tower | 40 | 15 | 10 s | 180 | 2 × 2 |
 
+A Hero building also costs Metal and Crystal; see [Heroes](#heroes).
+
 Both Factions build Resource Stations and their own HQ, with the same numbers. The Metal Factory, Robot Factory, Munitions Factory and Turret are the Clankers'; the House, Barracks, Smelter, Mana Well and Arcane Tower are the Elarans'.
 
 A player can remove their own buildings and Construction sites in two ways. Both are refused for 5 s after a hit.
@@ -162,6 +164,10 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 | Guard | 110 | 3.5 m/s | 12 | 1 s | 1.25 m |
 | Mage | 80 | 3 m/s | 24 | 2 s | 8 m |
 | Arcane Tower | 180 | — | 20 | 2 s, 1 s with a Mage inside | 9 m |
+| Foreman-01 | 300 | 3.2 m/s | 14 | 1 s | 7 m |
+| Bulwark | 420 | 3.2 m/s | 18 | 1.2 s | 1.4 m |
+| Captain Maren Vale | 360 | 3.5 m/s | 18 | 1 s | 1.4 m |
+| Archmage Ysolde Tarn | 280 | 3.2 m/s | 22 | 1.5 s | 8 m |
 
 - Workers attack only on Orders. Workers and Guards fight in melee and use no Ammo or Mana. A Worker that is attacked keeps gathering or building.
 - Idle Combat units fire at visible enemy Combat units in range. An attack Order can target any visible enemy Unit, building or Construction site, and ends when the target leaves sight.
@@ -182,6 +188,52 @@ A new valid Order overrides a rearm trip.
 
 Finished buildings, HQs included, heal 2.5% of their maximum HP per second once five seconds have passed without damage. Construction sites don't heal. An idle Unit within 8 m of one of its own operational HQs heals 5 HP per second after the same delay. It stops healing when it leaves or starts doing something, including firing on its own or waiting to rearm.
 
+## Heroes
+
+A **Hero** is a strong Unit of which a Side has at most one. It doesn't count under the Unit cap and needs no Housing. It is 0.75 m wide where other Units are at most 0.5 m ([ADR 0019](adr/0019-heroes-are-three-quarters-of-a-cell-wide.md)), sees 12 m, has no Magazine and never rearms. It doesn't level up during a match.
+
+Each Hero has a building of its own, which brings it:
+
+| Faction | Hero building | Hero | Cost | Full price of Revive Now |
+| --- | --- | --- | --- | --- |
+| Clankers | The Switch Room | Foreman-01 | 50 Wood + 30 Ore + 10 Metal + 6 Crystal | 16 Metal + 8 Crystal |
+| Clankers | The Blast Dock | Bulwark | 50 Wood + 30 Ore + 10 Metal + 6 Crystal | 16 Metal + 8 Crystal |
+| Elarans | The Captain's Quarters | Captain Maren Vale | 60 Wood + 25 Ore + 10 Metal + 6 Crystal | 20 Wood + 12 Metal + 8 Crystal |
+| Elarans | The Mana Spire | Archmage Ysolde Tarn | 60 Wood + 25 Ore + 10 Metal + 6 Crystal | 20 Wood + 12 Metal + 8 Crystal |
+
+All four have 300 HP and a 4 × 4 footprint, see 12 m and take 20 s to construct.
+
+- A Side may have one Hero building at a time, Construction sites included. While its Hero lives it may only build that Hero's own. Once the Hero is dead and the building gone, it may build the other one and so switch Heroes.
+- The Hero appears as soon as its building is finished. Losing the building doesn't harm a living Hero.
+- A dead Hero comes back for free 60 s later at its finished Hero building. The countdown belongs to the Side, so it runs on while there is no building, and a building finished after it brings the Hero at once.
+- **Revive Now** at the building brings the Hero back at once. The price falls evenly from the full one to nothing over the 60 s, rounded up.
+- An idle Hero near one of its own HQs, or near its Hero building, heals 5 HP per second like any Unit. A hurt Hero can go inside its Hero building instead and heal 20 HP per second, without the five seconds' wait. The rules for Units inside a building apply, its Passive abilities pause while its cooldowns run on, and it comes out by itself at full HP, on the player's Exit, or when the building Evacuates.
+
+Every Hero has five abilities: a Passive one and two others for combat, and a Passive one and one other for support ([ADR 0020](adr/0020-heroes-have-combat-and-support-abilities.md)). A **Passive ability** is always on, a **Castable ability** works once and then has a cooldown, and an **Active ability** stays on until it is turned off. An ability cast out of its range, or that would do nothing, is refused and costs nothing. Passive abilities, and those cast on a building, work for the whole Team; the others that change Units work on the Hero's own Side.
+
+| Hero | Ability | Use | What it does | Cooldown |
+| --- | --- | --- | --- | ---: |
+| Foreman-01 | Hazard Pay | Combat, Passive | Robots within 8 m deal up to 50% more damage the lower their HP is | |
+| | Overclock | Combat 1 | Robots within 6 m move 1.4× and fire 1.5× as fast for 8 s, then both at 0.6× for 8 s | 30 s |
+| | Drop Turret | Combat 2, a point within 8 m | A Turret with 120 HP and 16 shots of its own, for 20 s or until they are gone. It counts under no limit | 35 s |
+| | On Schedule | Support, Passive | Factories and Turrets within 10 m work 1.25× as fast | |
+| | Double Shift | Support, a building within 8 m | It works 2× as fast for 15 s, then stands still for 15 s | 60 s |
+| Bulwark | Spare Parts | Combat, Passive | Repairs 30 HP when a friendly Robot is destroyed within 8 m | |
+| | Lockdown | Combat 1, Active | Stands as a wall 3 m wide that blocks the way and takes the enemy shots that cross it. It can't move or attack | 5 s once off |
+| | Magnet Pulse | Combat 2 | Drags enemy Units within 7 m towards it for 1.5 s | 25 s |
+| | Load Bearer | Support, Passive | While Idle within 3 m of a Deposit it loads 1 a second, up to 20, and unloads when it passes an HQ or matching Station | |
+| | Hold the Door | Support, a building within 8 m | It can't lose HP for 6 s, and does no work meanwhile | 45 s |
+| Captain Maren Vale | First In | Combat, Passive | Other friendly Units deal 30% more damage to what she is attacking | |
+| | Shield Wall | Combat 1 | Guards within 7 m block every shot for 5 s, at half speed | 30 s |
+| | To Arms! | Combat 2 | Workers within 8 m fight as Guards for 15 s, then take up the Orders they had. They keep their share of HP both ways | 60 s |
+| | Many Hats | Support, Passive | The Side's Retraining is 1.5× as fast while she lives | |
+| | Many Hands | Support, a building within 12 m | Workers within 12 m of her drop what they do and build it, or repair it at 4 HP per second each | 30 s |
+| Archmage Ysolde Tarn | Overflow | Combat, Passive | Mages within 8 m have a 35% chance to fire without using Mana | |
+| | Mana Lance | Combat 1, a direction | 20 damage to every enemy on a line 1 m wide and 8 m long. It takes up to 12 Mana from the Stockpile, each adding 3 damage and 0.5 m | 12 s |
+| | Starfall | Combat 2, a point within 11 m | 8 damage every 0.5 s for 4 s to enemies within 3 m of the point | 30 s |
+| | Wellspring | Support, Passive | Mana Wells within 10 m produce 1.5× as fast | |
+| | Open the Way | Support, an explored point within 20 m | Links a portal at her with one at the point for 10 s. Any Unit can go through, enemies too | 60 s |
+
 ## Defeat and victory
 
 A Side is Defeated when it has no finished HQ left or when it Surrenders. An HQ Construction site doesn't count. All its Units and buildings are destroyed. The match goes on until one Team is left, and that Team wins. If the last Teams fall in the same tick, the match is a Draw.
@@ -196,7 +248,8 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - After the opening it replaces lost buildings first, puts idle Workers to work, builds a second of some Factories where its Faction's plan says so and its Stockpile allows, and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build Turrets or Arcane Towers.
 - Where its Faction has buildings that stop without a crew, it first keeps a Worker gathering at each Station, then sends one into each building whose Good its fighters are short of. More join, of those it could Retrain, only while that Good is all that holds up a fighter. They come out when the Stockpile holds three times what its fighters need of it, or when a Station has nobody.
 - It sends one of its Reserve into each defence building a crew speeds up while enemy fighters are near it, and lets them out once none have been for 3 s.
-- It keeps two Combat units, their Magazines full, near its HQ as the Reserve. It attacks with four more, or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack.
+- With its opening complete it builds one of its Faction's two Hero buildings, before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
+- It keeps two Combat units, their Magazines full, near its HQ as the Reserve. It attacks with four more, or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack. A Bot with a Hero that can make no more fighters attacks with everything it has left, the Reserve included.
 - An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and defence buildings that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
 - The Reserve answers threats near the HQ. The attack group is called back only when the Bot's HQ takes damage. Survivors regroup and rearm before the next attack.
 
@@ -204,13 +257,14 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 
 All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules.
 
-- **Select:** left-click a Unit or building, or drag a box over Units. Shift adds or toggles. `Q` selects all Combat units, and Shift+`Q` adds them.
+- **Select:** left-click a Unit or building, or drag a box over Units. Shift adds or toggles. `Q` selects all Combat units but the Hero, and Shift+`Q` adds them.
 - **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, a Munitions Factory or Mana Well to rearm, a Smelter, Mana Well or Arcane Tower to crew, or a Barracks to Retrain. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat units, and `T` toggles their Auto-rearm.
 - **Queue:** Shift with any right-click Order adds it to each Unit's Order queue. Without Shift, an Order replaces the current one and clears the queue. Nothing can be queued after Assign to Station or Crew.
 - **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
 - **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
-- **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts the Idle Units of each kind the player's Faction has, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
-- **Build:** press `B` and a digit, or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
+- **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts the Idle Units of each kind the player's Faction has, without the Hero, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
+- **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
+- **Hero:** `H` selects the Hero, or the building it is inside, a double-tap also centers the camera, and Shift+`H` adds the Hero to the selection. With it selected, `Z` and `X` use its combat abilities and `C` its support one, as do the buttons in the selection panel. An ability that needs a target is aimed first: left-click casts it, and right-click, Esc or its key puts it back. Right-click its Hero building to send a hurt Hero inside.
 - **Produce:** with a Robot Factory selected, `Z` queues a Worker, `X` queues a Combat robot and `P` pauses production.
 - **Retrain:** with Elaran Units selected, pick the job in the selection panel and right-click a Barracks.
 - **Crew:** with Units selected, the cursor says when a right-click would send them into the building under it. Release one or all of them in the building's selection panel.
@@ -226,6 +280,7 @@ Path markers show where the player's selected Units are heading: the path of the
 - The selection panel shows health and activity, counts for a group, a single Worker's cargo, the shots left in a single Combat unit's Magazine, and Deconstruct and Demolish for the player's own buildings. Demolish needs a second press to confirm.
 - An HQ or House shows its Housing and the time to the next Worker, and a Barracks who is inside and how far their Retraining is.
 - A building that takes a crew shows how many are inside and its speed, such as **Crew 2/3, speed 100%**, with a button to release each of them and one for all. One that stands still without a crew shows **No crew** and has an icon above it in the world. Only its Team and Spectators see any of this.
+- A selected Hero shows its five abilities with their keys and cooldowns. Its Hero building shows that the Hero is out, how far it has healed inside with an **Exit** button, or the time until it comes back with **Revive Now** and what that costs at the moment. What an ability does to Units and buildings shows as a coloured ring on the ground or an icon above.
 - A Production building offers the Units it makes and shows its active build, its queue and what the next build is waiting for.
 - Selected or damaged Units and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
 - A Spectator gives no Orders. They see each Side's Faction, Stockpile and Units, and can switch between the whole Map and one Side's or Team's fog.
@@ -238,7 +293,7 @@ The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). I
 
 **Match setup** holds the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
 
-Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc first cancels a placement, and otherwise opens the pause menu: Resume, Settings, Controls, Field Guide, Surrender, Restart and Quit to Title. A Solo match freezes while the menu is open. A LAN match keeps running, has no Restart, and offers Leave Match instead of Quit to Title. A Spectator has no Surrender. Surrender, Restart, Quit and Leave ask for confirmation.
+Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc first cancels an aimed ability or a placement, and otherwise opens the pause menu: Resume, Settings, Controls, Field Guide, Surrender, Restart and Quit to Title. A Solo match freezes while the menu is open. A LAN match keeps running, has no Restart, and offers Leave Match instead of Quit to Title. A Spectator has no Surrender. Surrender, Restart, Quit and Leave ask for confirmation.
 
 The result screen shows victory or defeat, how the Sides placed, and **Watch Replay**. From a Solo match the player can restart, go back to Match setup or quit to the title.
 

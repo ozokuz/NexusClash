@@ -30,11 +30,17 @@ public enum MatchOrderKind : byte
     /// <summary>Units walk to a building and become another Unit there.</summary>
     Retrain = 22,
 
-    /// <summary>Units walk to a building and work inside it until they are let out.</summary>
+    /// <summary>Units walk to a building and work inside it until they are let out. A hurt Hero goes into its Hero building with it, to heal.</summary>
     Crew = 23,
 
-    /// <summary>The Units named come out of a building they crew; everyone when none are named.</summary>
+    /// <summary>The Units named come out of a building they crew, or the Hero out of its Hero building; everyone when none are named.</summary>
     ReleaseCrew = 24,
+
+    /// <summary>A Hero uses the ability in the slot named: on itself, at a point or on a building.</summary>
+    CastAbility = 25,
+
+    /// <summary>A Hero building brings its Side's dead Hero back at once, for what that costs now.</summary>
+    ReviveHero = 26,
 }
 
 /// <summary>

@@ -113,6 +113,7 @@ public sealed partial class NavSceneRoot : Node3D
             AddChild(_matchFlow);
         }
         _matchFlow.BindPlacementController(Arena.PlacementController);
+        _matchFlow.BindPlayerInput(Arena.PlayerInput);
         _matchFlow.BindMatch(Arena.MatchController);
 
         if (_hud == null)

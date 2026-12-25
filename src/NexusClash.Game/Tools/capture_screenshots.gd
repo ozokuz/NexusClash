@@ -7,7 +7,9 @@ extends Node
 ##
 ## Parity run (--set=parity): captures the parity shot set (entities, HUD, screens and dialogs)
 ## at a fixed 1280x720, UI scale 100% and default quality into --out-dir=<dir>
-## (default res://build/parity). --shots=a,b limits the run to the named shots.
+## (default res://build/parity).
+##
+## --shots=a,b limits either run to the named shots.
 
 const FIELD_GUIDE_DIR := "res://Game/Ui/Dialogs/FieldGuide"
 const PARITY_DEFAULT_OUT_DIR := "res://build/parity"
@@ -70,6 +72,8 @@ func _capture_all() -> void:
 	if not skip_field_guide:
 		var fg_shots: Array = bridge.call("GetFieldGuideShots")
 		for shot_id in fg_shots:
+			if not only_shots.is_empty() and not only_shots.has(str(shot_id)):
+				continue
 			var out_path := "%s/%s.png" % [fg_dir_abs, str(shot_id).to_snake_case()]
 			var ok := await _capture_one(bridge, stage, str(shot_id), out_path)
 			if not ok:

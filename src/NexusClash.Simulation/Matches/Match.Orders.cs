@@ -123,6 +123,8 @@ public sealed partial class Match
             MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
             MatchOrderKind.Crew => SubmitCrew(issuer, order, tag),
             MatchOrderKind.ReleaseCrew => SubmitReleaseCrew(issuer, order, tag),
+            MatchOrderKind.CastAbility => SubmitCastAbility(issuer, order, tag),
+            MatchOrderKind.ReviveHero => SubmitReviveHero(issuer, order, tag),
             MatchOrderKind.SetAutoRearm => SubmitSetAutoRearm(issuer, order, tag),
             MatchOrderKind.PlaceBuilding => SubmitPlaceBuilding(issuer, order, tag),
             MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit

@@ -22,6 +22,11 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
+        if (_isSavingForHero && hasFullReserve)
+        {
+            return;
+        }
+
         foreach (BuildingState building in w.Buildings)
         {
             ValueList<RetrainRecord> changes = w.Match.Definitions.GetBuilding(building.Definition).Retrains;

@@ -20,6 +20,7 @@ using NexusClash.Ui.Hud.Spectator;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
+using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
 using static GdUnit4.Assertions;
 
@@ -129,17 +130,18 @@ public sealed class FactionHudTests
         StockpileBarView bar = nav.Hud!.StockpileBar;
 
         AssertThat(match.Config.UnitsOf(SideId.Cyan).Select(unit => unit.DefinitionId).ToArray())
-            .IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
+            .IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage, HeroIds.Maren, HeroIds.Ysolde });
         AssertThat(match.Config.UnitsOf(SideId.Orange).Select(unit => unit.DefinitionId).ToArray())
-            .IsEqual(new[] { UnitIds.Worker, UnitIds.CombatRobot });
+            .IsEqual(new[] { UnitIds.Worker, UnitIds.CombatRobot, HeroIds.Foreman, HeroIds.Bulwark });
         AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
         var debugMenu = MatchDebugMenu.Instantiate();
         _host!.AddChild(debugMenu);
         debugMenu.Open(match);
-        AssertThat(debugMenu.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage });
+        AssertThat(debugMenu.ShownUnits.Select(unit => unit.DefinitionId).ToArray())
+            .IsEqual(new[] { Elarans.Worker, Elarans.Guard, Elarans.Mage, HeroIds.Maren, HeroIds.Ysolde });
         AssertThat(bar.IsShown(ShippedGoods.Mana)).IsTrue();
         AssertThat(bar.IsShown(ShippedGoods.Ammo)).IsFalse();
-        AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Badge.Key).ToArray()).IsEqual(new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9" });
+        AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Badge.Key).ToArray()).IsEqual(new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-" });
     }
 
     [TestCase]

@@ -48,7 +48,7 @@ public sealed class HotkeysTests
             }
         }
 
-        AssertThat(string.Join("|", titles)).IsEqual("Camera|Orders|Worker Orders|Command Groups|Building|Production building|Other");
+        AssertThat(string.Join("|", titles)).IsEqual("Camera|Orders|Worker Orders|Hero|Command Groups|Building|Production building|Other");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.QueueWorker)).IsEqual("Z");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.QueueCombatUnit)).IsEqual("X");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.ToggleProductionPause)).IsEqual("P");
@@ -57,7 +57,7 @@ public sealed class HotkeysTests
         AssertThat(ControlBindings.KeyLabel(ControlBindings.ToggleControls)).IsEqual("F1");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.FindIdleUnits)).IsEqual("I");
 
-        foreach (string expected in new[] { "W", "A", "S", "D", "Wheel", "Space", "LMB", "RMB", "Shift", "Ctrl", "B", "1 – 9", "0 – 9", "Esc", "Q", "R", "Z", "X", "P", "I", "F1" })
+        foreach (string expected in new[] { "W", "A", "S", "D", "Wheel", "Space", "LMB", "RMB", "Shift", "Ctrl", "B", "1 – 9", "0 – 9", "Esc", "Q", "R", "Z", "X", "P", "I", "F1", "H", "C", "0", "-" })
         {
             AssertThat(keys.Contains(expected)).IsTrue();
         }

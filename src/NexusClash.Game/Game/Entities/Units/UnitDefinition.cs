@@ -1,13 +1,15 @@
 using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Heroes;
+using NexusClash.Heroes.Effects;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Entities.Units;
 
-/// <summary>Editor-authored definition of a Unit: its id, build cost/time, HP, speed, sight, gathering, combat, Magazine, icon, and optional scene.</summary>
+/// <summary>Editor-authored definition of a Unit: its id, build cost/time, HP, speed, sight, gathering, combat, Magazine, abilities, icon, and optional scene.</summary>
 [GlobalClass]
 public sealed partial class UnitDefinition : Resource
 {
@@ -65,9 +67,16 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>The id of the Good its weapon fires and its Magazine holds; empty without a Magazine.</summary>
     [Export] public string WeaponGood { get; set; } = string.Empty;
 
+    /// <summary>True when it shoots without a Magazine, for free, as a ranged Hero does.</summary>
+    [Export] public bool FiresFreely { get; set; }
+
     /// <summary>The chance that its shield blocks a shot from a Unit or a defence building; 0 without a shield.</summary>
     [ExportGroup("Shield")]
     [Export(PropertyHint.Range, "0,1,0.01")] public float ShieldBlockChance { get; set; }
+
+    /// <summary>A Hero's five abilities: combat Passive, first and second combat, support Passive, support; empty for any other Unit.</summary>
+    [ExportGroup("Hero")]
+    [Export] public AbilityDefinition[] Abilities { get; set; } = [];
 
     [ExportGroup("")]
     [Export] public float InteractionReach { get; set; }
@@ -88,6 +97,15 @@ public sealed partial class UnitDefinition : Resource
 
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => HasWeapon && MagazineCapacity > 0;
+
+    /// <summary>True for a Hero.</summary>
+    public bool IsHero => Abilities.Length > 0;
+
+    /// <summary>How much it can carry: as a Unit that gathers, or as a Hero that hauls.</summary>
+    public int CargoCapacity => CanGather ? CarryCapacity : Abilities.Select(ability => ability.Effect).OfType<PassiveHaulingDefinition>().FirstOrDefault()?.Capacity ?? 0;
+
+    /// <summary>The Hero's ability in <paramref name="slot"/>; null when it is no Hero.</summary>
+    public AbilityDefinition? AbilityIn(AbilitySlot slot) => (int)slot >= 0 && (int)slot < Abilities.Length ? Abilities[(int)slot] : null;
 
     public GoodAmounts GetBuildCost()
     {
@@ -121,8 +139,10 @@ public sealed partial class UnitDefinition : Resource
                 PicksTargets = PicksTargets,
                 Charge = EngageRange > 0f ? new ChargeRecord(EngageRange, EngageLeash) : null,
                 Magazine = HasMagazine ? new MagazineRecord(MagazineCapacity, new DefinitionId(WeaponGood)) : null,
+                FiresFreely = FiresFreely,
             }
             : null,
+        Hero = IsHero ? new HeroRecord([.. Abilities.Select(ability => ability.ToRecord())]) : null,
         ShieldBlockChance = ShieldBlockChance,
         InteractionReach = InteractionReach,
         Radius = Radius,

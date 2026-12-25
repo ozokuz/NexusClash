@@ -4,8 +4,8 @@ using NexusClash.Simulation.Goods;
 namespace NexusClash.Simulation.Bot;
 
 /// <summary>
-/// Runs the Bot's economy by its Faction's <see cref="BotPlanRecord"/>: the opening build order, Housing
-/// and further factories here, then its Workers, its crews, its Production buildings, and its Stations and second HQ.
+/// Runs the Bot's economy by its Faction's <see cref="BotPlanRecord"/>: the opening build order, Housing,
+/// its Hero building and further factories here, then its Workers, its crews, its Production buildings, and its Stations and second HQ.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
@@ -22,11 +22,13 @@ internal sealed partial class BotEconomyDirector
     public void Reset()
     {
         IsOpeningComplete = false;
+        _isSavingForHero = false;
     }
 
     public void TickEconomyAndConstruction(BotWorld w, bool hasFullReserve)
     {
         IsOpeningComplete = false;
+        _isSavingForHero = false;
         foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
             if (!w.Roster.Faction.CanPlace(building) || IsStanding(w, building))
@@ -49,6 +51,11 @@ internal sealed partial class BotEconomyDirector
 
         // Save up for Housing too, unless it has no spot: nobody else arrives without it.
         if (HousingDue(w) is BuildingRecord home && (_placement.TryPlaceNearHq(w, home.Id, w.Hq) || !w.CanAfford(home.Cost)))
+        {
+            return;
+        }
+
+        if (TickHeroBuilding(w))
         {
             return;
         }

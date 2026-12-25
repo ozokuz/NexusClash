@@ -84,7 +84,7 @@ public sealed class HudLayoutTests
         NavSceneRoot nav = Start(Elarans.Id, uiScale);
         MatchController match = nav.MatchController;
         SelectionManager selection = nav.Arena!.PlayerInput.Selection;
-        AssertThat(nav.Hud!.BuildBar.Cards.Count).IsEqual(9);
+        AssertThat(nav.Hud!.BuildBar.Cards.Count).IsEqual(11);
 
         match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500));
         MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Elarans.Barracks));
@@ -154,6 +154,11 @@ public sealed class HudLayoutTests
         {
             AssertInside(screen, card.Button, $"card {card.Type}");
             AssertInside(card.Button.GetGlobalRect(), card.CostRow, $"the cost of card {card.Type}");
+            if (card.MoreCostRow.Visible)
+            {
+                AssertInside(card.Button.GetGlobalRect(), card.MoreCostRow, $"the second cost line of card {card.Type}");
+            }
+
             AssertThat(card.Button.GetGlobalRect().Intersects(panel.GetGlobalRect()))
                 .OverrideFailureMessage($"Card {card.Type} {card.Button.GetGlobalRect()} is under the panel of {selected} {panel.GetGlobalRect()}.")
                 .IsFalse();

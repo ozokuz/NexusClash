@@ -84,6 +84,7 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
   App/          app-lifetime autoloads and boot, including scene routes, settings and audio
   Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres
   Factions/     the Faction Definition Resource and each Faction's .tres
+  Heroes/       each Hero and Hero building in a folder of its own, ability Resources, Effects/, Icons/, Visuals/
   World/        match world building, environment and Deposit spawning
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
   Entities/
@@ -107,7 +108,7 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
 Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 ```
 
-- Keep an entity's scene, root script, per-entity components and Definition Resource in its feature folder. Put features built around a `Control` in `Game/Ui/`.
+- Keep an entity's scene, root script, per-entity components and Definition Resource in its feature folder. Put features built around a `Control` in `Game/Ui/`. A Hero, its abilities and its Hero building live in `Game/Heroes/`, with one Resource class per kind of ability effect in `Game/Heroes/Effects/`.
 - Keep tool scenes and their C# bridges together in `Tools/`, including `ScreenshotStagingBridge`, `BuildPreviewBridge` and `BuildPreviewSet`.
 
 ### Scenes and Resources

@@ -7,6 +7,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Profiling;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -196,7 +197,7 @@ public sealed partial class Match
             if (profiler == null)
             {
                 TickBuilding(id, matchEnded);
-                if (building.Turret != null)
+                if (building.IsAlive && building.Turret != null)
                 {
                     TickTurret(building, building.Turret, matchEnded);
                 }
@@ -214,7 +215,7 @@ public sealed partial class Match
                 profiler.EndSection(SimulationProfileSection.BuildingsAndProduction);
             }
 
-            if (building.Turret != null)
+            if (building.IsAlive && building.Turret != null)
             {
                 profiler.BeginSection(SimulationProfileSection.CombatAndShots);
                 try
@@ -231,7 +232,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of building <paramref name="id"/> alone: Deconstruct, then construction, then
-    /// recovery, then its factory production, the training inside it and its arrivals. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
+    /// recovery, then its factory production, the training inside it, its arrivals and its Hero, then what Heroes' abilities do to it. <see cref="TickBuildingsOf"/> runs it for each building of a Side; tests isolate one building with it.
     /// </summary>
     private void TickBuilding(EntityId id, bool matchEnded)
     {
@@ -252,7 +253,7 @@ public sealed partial class Match
             return;
         }
 
-        if (building.IsUnderConstruction && !building.IsDeconstructing && !AnyUnitOnFootprint(building))
+        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building))
         {
             if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
             {
@@ -266,6 +267,11 @@ public sealed partial class Match
         TickProduction(building);
         TickRetraining(building);
         TickArrivals(building);
+        TickHeroHome(building);
+        if (building.Conditions.Tick(tickSeconds))
+        {
+            Remove(building);
+        }
     }
 
     /// <summary>
@@ -315,7 +321,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Rebuilds the navmesh after a restore from the Map's terrain, then every live building's and
-    /// undepleted Deposit's footprint under its id, and puts the navigation version back, so Units
+    /// undepleted Deposit's footprint and every Hero's wall under its id, and puts the navigation version back, so Units
     /// repath exactly as they did when the keyframe was taken. Footprints that were waiting to leave
     /// the navmesh wait again.
     /// </summary>
@@ -346,6 +352,14 @@ public sealed partial class Match
             else if (pendingRemovals.Contains(building.Id))
             {
                 removing.Add(entry);
+            }
+        }
+
+        foreach (UnitState unit in _units)
+        {
+            if (unit.Hero is { IsWall: true } hero)
+            {
+                obstacles.Add(new(unit.Id, hero.Wall));
             }
         }
 
@@ -509,7 +523,7 @@ public sealed partial class Match
         return pending;
     }
 
-    private void WalkBuildings(IStateWalker walker, int navigationVersion, List<EntityId> pendingRemovals)
+    private void WalkBuildings(IStateWalker walker)
     {
         for (int i = 0; i < _startingHqs.Length; i++)
         {
@@ -532,7 +546,6 @@ public sealed partial class Match
                 _buildingsById.Add(building.Id, building);
             }
 
-            RestoreNavigation(navigationVersion, pendingRemovals);
             return;
         }
 

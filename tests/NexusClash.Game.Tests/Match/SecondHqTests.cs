@@ -21,7 +21,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Tests.Match;
 
 /// <summary>
-/// A Side may build one more HQ: placement does not begin for a third, B then 8 picks it, and a LAN
+/// A Side may build one more HQ: placement does not begin for a third, B then 0 picks it, and a LAN
 /// Guest draws the second HQ as its own building. The HQ rules themselves are covered by the simulation
 /// tests (PlacementTests, HqDestructionVictoryTests).
 /// </summary>
@@ -73,7 +73,7 @@ public sealed class SecondHqTests
     }
 
     [TestCase]
-    public async Task BThenEightPicksTheHqWhileTheOtherPicksKeepTheirKeys()
+    public async Task BThenZeroPicksTheHqWhileTheOtherPicksKeepTheirKeys()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "SecondHqScene" });
         ArenaBuildResult arena = await StartArenaAsync(runner);
@@ -81,11 +81,11 @@ public sealed class SecondHqTests
         {
             MatchController match = arena.MatchController;
             await runner.SimulateFrames(1);
-            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.WoodStation, BuildingCatalog.Default.Buildable)).IsEqual("B 1");
-            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.Hq, BuildingCatalog.Default.Buildable)).IsEqual("B 8");
+            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.WoodStation, match.Config.BuildableBy(SideId.Cyan))).IsEqual("B 1");
+            AssertThat(ControlBindings.PickBuildingLabel(BuildingIds.Hq, match.Config.BuildableBy(SideId.Cyan))).IsEqual("B 0");
 
             arena.PlayerInput.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);
-            arena.PlayerInput.HandleHotkey(Key.Key8, shiftHeld: false, match);
+            arena.PlayerInput.HandleHotkey(Key.Key0, shiftHeld: false, match);
 
             AssertThat(arena.PlacementController.IsPlacing).IsTrue();
             AssertThat(arena.PlacementController.ActiveBuildingType).IsEqual(BuildingIds.Hq);

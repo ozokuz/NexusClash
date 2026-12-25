@@ -64,7 +64,7 @@ internal sealed partial class BotEconomyDirector
             bool activelyBuilding = unit.Builder is { Phase: not BuilderPhase.Idle }
                 && assignedSite != null
                 && assignedSite.IsAlive
-                && assignedSite.IsUnderConstruction;
+                && (assignedSite.IsUnderConstruction || unit.Builder.RepairHpPerSecond > 0f);
 
             if (activelyBuilding)
             {

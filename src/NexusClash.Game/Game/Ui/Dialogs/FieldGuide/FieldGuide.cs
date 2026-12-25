@@ -63,6 +63,12 @@ public sealed partial class FieldGuide : CanvasLayer
             + "A Smelter or Mana Well stands still without a crew: right-click it with up to three Workers selected. A Mage crewing an Arcane Tower doubles its rate of fire.\n\n"
             + "Guards charge nearby enemies and their shields block some shots. Mages fire Mana from range. A Mana Well turns Crystal into Mana; Arcane Towers fire Mana from the Stockpile.",
             "Elarans"),
+        ("Heroes",
+            "Build one of your Faction’s two Hero buildings and its Hero arrives there. You can have one Hero and one Hero building at a time. A Hero needs no Ammo, Mana or room under the Unit cap.\n\n"
+            + "Press H to select your Hero. Z and X use its combat abilities and C its support ability; two more are always on. If an ability needs a target, left-click to cast it, or right-click to cancel.\n\n"
+            + "Right-click the Hero building with a hurt Hero to heal 20 HP per second inside.\n\n"
+            + "A dead Hero comes back for free after 60 seconds if its building stands. Select the building to pay for Revive Now instead; the price falls as the time runs down.",
+            "Heroes"),
         ("Attack and rearm",
             "Workers only attack when ordered. Select them and right-click a visible enemy Unit or building, including a Construction site. They deal 5 melee damage each second within 1.25 m of the target’s edge, without spending Ammo or Mana.\n\n"
             + "New Combat robots and Mages start with empty Magazines. Select them and press R, or right-click a friendly Munitions Factory (Clankers) or Mana Well (Elarans), to Rearm from the Stockpile. Guards need no Rearming.\n\n"

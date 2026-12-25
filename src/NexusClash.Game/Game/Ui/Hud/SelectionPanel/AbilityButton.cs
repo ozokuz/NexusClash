@@ -1,0 +1,76 @@
+using System;
+using Godot;
+using NexusClash.Heroes;
+using NexusClash.Player;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Ui.Kit;
+
+namespace NexusClash.Ui.Hud.SelectionPanel;
+
+/// <summary>
+/// One of a Hero's abilities in the selection panel, authored in ability_button.tscn: its icon and key,
+/// a shade that runs down with the cooldown, and a ring while it is aimed or on. A Passive one only informs.
+/// </summary>
+public sealed partial class AbilityButton : Node
+{
+    [Export] private UiButton _button = null!;
+    [Export] private TextureRect _icon = null!;
+    [Export] private UiHotkeyBadge _badge = null!;
+    [Export] private Control _cooldown = null!;
+    [Export] private Label _seconds = null!;
+    [Export] private Control _ring = null!;
+
+    private AbilityDefinition? _ability;
+
+    /// <summary>Raised when the player clicks the button of an ability they can use.</summary>
+    public event Action<AbilitySlot>? Used;
+
+    public AbilitySlot Slot { get; private set; }
+    public UiButton Button => _button;
+    public Texture2D? IconTexture => _icon.Texture;
+
+    /// <summary>The seconds left on the cooldown as shown; empty when it can be used.</summary>
+    public string CooldownText => _seconds.Visible ? _seconds.Text : string.Empty;
+
+    /// <summary>True while the ring shows that the ability is aimed or on.</summary>
+    public bool IsLit => _ring.Visible;
+
+    public void Bind(AbilityDefinition ability, AbilitySlot slot)
+    {
+        _ability = ability;
+        Slot = slot;
+        _icon.Texture = ability.Icon;
+        Key key = ControlBindings.AbilityKey(slot);
+        _badge.Visible = key != Key.None;
+        _badge.Key = key != Key.None ? ControlBindings.KeyLabel(key) : string.Empty;
+        UiKit.AddTooltip(_button, new TooltipContent
+        {
+            Title = ability.DisplayName,
+            Hotkey = key != Key.None ? ControlBindings.KeyLabel(key) : null,
+            Body = $"{ability.Description}\n{KindText(ability)}",
+        });
+    }
+
+    /// <summary>Shows the <paramref name="cooldown"/> seconds left and whether the ability <paramref name="isLit"/>; only the Hero's own player can click it.</summary>
+    public void ShowState(float cooldown, bool isLit, bool isMine)
+    {
+        bool isCooling = cooldown > 0f;
+        float share = _ability is { CooldownSeconds: > 0f } ability ? Mathf.Clamp(cooldown / ability.CooldownSeconds, 0f, 1f) : 0f;
+        UiKit.SetActive(_cooldown, isCooling);
+        _cooldown.AnchorTop = 1f - share;
+        UiKit.SetActive(_seconds, isCooling);
+        UiKit.SetText(_seconds, Mathf.CeilToInt(cooldown).ToString());
+        UiKit.SetActive(_ring, isLit);
+        _button.Interactable = isMine && _ability is { Kind: not AbilityKind.Passive };
+    }
+
+    /// <summary>Connected to the button's pressed signal in ability_button.tscn.</summary>
+    public void OnPressed() => Used?.Invoke(Slot);
+
+    private static string KindText(AbilityDefinition ability) => ability.Kind switch
+    {
+        AbilityKind.Passive => "Passive: always on.",
+        AbilityKind.Active => $"Stays on until you turn it off. Cooldown {ability.CooldownSeconds:0} s after that.",
+        _ => $"Cooldown {ability.CooldownSeconds:0} s.",
+    };
+}

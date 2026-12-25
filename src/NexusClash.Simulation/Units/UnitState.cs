@@ -1,6 +1,7 @@
 using System.Numerics;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Movement;
 
@@ -71,6 +72,7 @@ public sealed class UnitState
         Gathering = record.Gathering != null ? new GatheringState() : null;
         Builder = record.CanBuild ? new BuilderState() : null;
         Weapon = record.Weapon is WeaponRecord weapon ? new WeaponState(weapon, record.InteractionReach) : null;
+        Hero = record.Hero != null ? new HeroState() : null;
     }
 
     public EntityId Id => _id;
@@ -83,8 +85,8 @@ public sealed class UnitState
     /// <summary>The way it faces: the turn about the vertical axis, in radians (0 faces +z).</summary>
     public float Yaw { get => _yaw; set => _yaw = value; }
 
-    /// <summary>Metres per second.</summary>
-    public float Speed => _speed;
+    /// <summary>Metres per second, with what Heroes' abilities do to it.</summary>
+    public float Speed => _speed * Conditions.MoveFactor;
 
     /// <summary>Its radius for avoidance, picking and reach, in metres.</summary>
     public float Radius => _radius;
@@ -114,6 +116,15 @@ public sealed class UnitState
 
     /// <summary>Its weapon, Magazine and combat Orders; null when it can't attack.</summary>
     public WeaponState? Weapon { get; private set; }
+
+    /// <summary>Its abilities' state as a Hero; null for any other Unit.</summary>
+    public HeroState? Hero { get; private set; }
+
+    /// <summary>What Heroes' abilities do to it for now.</summary>
+    public UnitConditions Conditions { get; } = new();
+
+    /// <summary>What it goes back to; null unless a Hero gave it another job for a while.</summary>
+    public MusterState? Muster { get; internal set; }
 
     /// <summary>Its Retrain Order; null without one.</summary>
     public RetrainState? Retraining { get; internal set; }
@@ -273,5 +284,18 @@ public sealed class UnitState
         }
 
         Retraining?.Walk(walker);
+        bool isHero = Hero != null;
+        bool mustered = Muster != null;
+        walker.Walk(ref isHero);
+        walker.Walk(ref mustered);
+        if (walker.IsReading)
+        {
+            Hero = isHero ? new HeroState() : null;
+            Muster = mustered ? new MusterState() : null;
+        }
+
+        Hero?.Walk(walker);
+        Muster?.Walk(walker);
+        Conditions.Walk(walker);
     }
 }

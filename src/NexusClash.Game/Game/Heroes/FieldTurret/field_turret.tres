@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/FieldTurret/field_turret.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "field_turret"
+DisplayName = "Dropped Turret"
+Description = "Fires with its own Ammo. It leaves when that runs out, or after a while."
+MaxHp = 120
+SightRange = 10.0
+FootprintCells = Vector2i(2, 2)
+WeaponDamage = 12
+ShotInterval = 1.0
+WeaponRange = 9.0
+Magazine = 16
+Scene = ExtResource("2")

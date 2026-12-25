@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/AbilityOverlay.cs" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="shapes"]
+transparency = 1
+cull_mode = 2
+no_depth_test = true
+shading_mode = 0
+vertex_color_use_as_albedo = true
+render_priority = 1
+
+[node name="AbilityOverlay" type="Node3D" node_paths=PackedStringArray("_shapes")]
+script = ExtResource("1")
+_shapes = NodePath("Shapes")
+
+[node name="Shapes" type="MeshInstance3D" parent="."]
+material_override = SubResource("shapes")
+cast_shadow = 0

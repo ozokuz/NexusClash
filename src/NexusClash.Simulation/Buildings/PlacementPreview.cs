@@ -124,6 +124,11 @@ public static class PlacementPreview
             return PlacementRejection.BuildingLimitReached;
         }
 
+        if (CheckHeroBuilding(view, definitions, side, record) is var hero and not PlacementRejection.None)
+        {
+            return hero;
+        }
+
         if (!grid.Contains(record, placement))
         {
             return PlacementRejection.OutOfBounds;
@@ -214,6 +219,27 @@ public static class PlacementPreview
         return goods.Covers(record.Cost)
             ? PlacementRejection.None
             : PlacementRejection.InsufficientResources;
+    }
+
+    /// <summary>As the match answers: one Hero building per Side, and only the living Hero's.</summary>
+    private static PlacementRejection CheckHeroBuilding(MatchView view, MatchDefinitions definitions, SideId side, BuildingRecord record)
+    {
+        if (record.HeroHome is not HeroHomeRecord home)
+        {
+            return PlacementRejection.None;
+        }
+
+        foreach (BuildingView building in view.Buildings)
+        {
+            if (building.Side == side && definitions.GetBuilding(building.Definition).HeroHome != null)
+            {
+                return PlacementRejection.BuildingLimitReached;
+            }
+        }
+
+        return view.SideOf(side)?.Hero?.Definition is DefinitionId alive && alive != home.Hero
+            ? PlacementRejection.OtherHeroAlive
+            : PlacementRejection.None;
     }
 
     private static int CountOwn(MatchView view, SideId side, DefinitionId definition)

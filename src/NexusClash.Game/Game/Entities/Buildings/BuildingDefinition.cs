@@ -70,16 +70,25 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
     [Export] public string ArrivingUnit { get; set; } = string.Empty;
     [Export] public float ArrivalSeconds { get; set; }
+    /// <summary>The id of the Hero this building is home to, which needs <see cref="Places"/>; empty for any other building.</summary>
+    [Export] public string Hero { get; set; } = string.Empty;
+    /// <summary>What reviving that Hero costs with the whole respawn time left, by Good id; less as it runs down.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> ReviveCost { get; set; } = new();
     /// <summary>The id of the Good Combat units Rearm here with; empty when none do.</summary>
     [Export] public string RearmGood { get; set; } = string.Empty;
     [Export] public int WeaponDamage { get; set; }
     [Export] public float ShotInterval { get; set; }
     [Export] public float WeaponRange { get; set; }
-    /// <summary>The id of the Good each shot takes one of; empty without a weapon.</summary>
+    /// <summary>The id of the Good each shot takes one of; empty without a weapon and with a <see cref="Magazine"/>.</summary>
     [Export] public string WeaponGood { get; set; } = string.Empty;
+    /// <summary>The shots it stands with, after which it leaves; 0 when it fires the Side's Goods.</summary>
+    [Export] public int Magazine { get; set; }
 
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
+
+    /// <summary>True for a Hero building.</summary>
+    public bool IsHeroHome => Hero.Length > 0;
 
     public bool IsFactory => IsAutomaticFactory || IsProductionBuilding;
     [Export] public Texture2D? PreviewIcon { get; set; }
@@ -112,10 +121,12 @@ public sealed partial class BuildingDefinition : Resource
             : null,
         Housing = Housing,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) : null,
+        HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
         WeaponDamage = WeaponDamage,
         ShotInterval = ShotInterval,
         WeaponRange = WeaponRange,
         WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
+        Magazine = Magazine,
     };
 }

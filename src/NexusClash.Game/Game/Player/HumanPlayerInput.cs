@@ -97,6 +97,7 @@ public sealed partial class HumanPlayerInput : Node
     {
         _selection.PruneDeadEntities();
         PruneSelectionToView();
+        KeepAimWhileItCanBeCast();
 
         if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
         {
@@ -130,6 +131,12 @@ public sealed partial class HumanPlayerInput : Node
         if (IsSpectating && @event is not InputEventMouseMotion
             && !(@event is InputEventMouseButton { ButtonIndex: MouseButton.Left }))
         {
+            return;
+        }
+
+        if (HandleAimInput(@event))
+        {
+            GetViewport()?.SetInputAsHandled();
             return;
         }
 
@@ -199,6 +206,12 @@ public sealed partial class HumanPlayerInput : Node
             return true;
         }
 
+        // A selected Hero has no factory selected with it, so its ability keys can share the queue keys.
+        if (ControlBindings.TryGetAbilityForKey(key, out AbilitySlot ability) && HasSelectedHero)
+        {
+            return UseAbility(ability);
+        }
+
         if (System.Array.IndexOf(ControlBindings.QueueUnit, key) >= 0)
         {
             return QueueUnitOnSelectedFactory(key, match);
@@ -211,6 +224,8 @@ public sealed partial class HumanPlayerInput : Node
                 return _isBuildMenuArmed;
             case ControlBindings.ToggleProductionPause:
                 return TogglePauseOnSelectedFactory(match);
+            case ControlBindings.SelectHero:
+                return SelectHero(shiftHeld, match);
             case ControlBindings.SelectCombatUnits:
                 return SelectAllCombatUnits(shiftHeld, match);
             case ControlBindings.RearmCombatUnits:
@@ -277,7 +292,7 @@ public sealed partial class HumanPlayerInput : Node
         return true;
     }
 
-    /// <summary>B, then 1–7: start placing <paramref name="type"/>, or cancel if it is already being placed.</summary>
+    /// <summary>B, then its key: start placing <paramref name="type"/>, or cancel if it is already being placed.</summary>
     private bool PickBuilding(DefinitionId type)
     {
         if (_placementController == null)
@@ -285,6 +300,7 @@ public sealed partial class HumanPlayerInput : Node
             return false;
         }
 
+        CancelAim();
         bool wasPlacingThis = _placementController.IsPlacing && _placementController.ActiveBuildingType == type;
         _placementController.BeginPlacement(type);
         return wasPlacingThis ? !_placementController.IsPlacing : _placementController.IsPlacing;

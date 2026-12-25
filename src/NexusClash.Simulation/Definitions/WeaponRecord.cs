@@ -2,7 +2,7 @@ namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
 /// A Unit's weapon. One with a <see cref="Magazine"/> shoots, using one of its Good a shot; one
-/// without strikes in melee, for free.
+/// without strikes in melee, or shoots when it <see cref="FiresFreely"/>, for free.
 /// </summary>
 public sealed record WeaponRecord
 {
@@ -21,8 +21,11 @@ public sealed record WeaponRecord
     /// <summary>How it goes for enemies past its range while it picks targets; null when it only fights those within it.</summary>
     public ChargeRecord? Charge { get; init; }
 
-    /// <summary>What it shoots with; null for a melee weapon.</summary>
+    /// <summary>What it shoots with; null for a melee weapon and one that fires freely.</summary>
     public MagazineRecord? Magazine { get; init; }
+
+    /// <summary>True when it shoots without a Magazine, as a ranged Hero does.</summary>
+    public bool FiresFreely { get; init; }
 }
 
 /// <summary>

@@ -20,6 +20,7 @@ public static class TickEventCodec
         ConstructionFinished = 8,
         HqDamaged = 9,
         UnitProduced = 10,
+        AbilityCast = 11,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -97,6 +98,12 @@ public static class TickEventCodec
                 writer.Write(produced.Factory);
                 writer.Write(produced.Unit);
                 break;
+            case AbilityCast cast:
+                writer.Write(cast.Caster);
+                writer.Write(cast.Ability);
+                writer.Write(cast.Point);
+                writer.Write(cast.Target);
+                break;
         }
     }
 
@@ -118,6 +125,8 @@ public static class TickEventCodec
             Kind.ConstructionFinished => new ConstructionFinished(tick, side, position, reader.ReadEntityId()),
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
+            Kind.AbilityCast => new AbilityCast(
+                tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId()),
             _ => new MatchEnded(tick, side, position, MatchViewCodec.ReadOutcome(reader)),
         };
     }
@@ -134,6 +143,7 @@ public static class TickEventCodec
         ConstructionFinished => Kind.ConstructionFinished,
         HqDamaged => Kind.HqDamaged,
         UnitProduced => Kind.UnitProduced,
+        AbilityCast => Kind.AbilityCast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };
 }

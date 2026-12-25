@@ -155,7 +155,7 @@ public sealed class CameraAndSelectionTests
         AssertThat(first).IsEqual(BuildingIds.WoodStation);
         AssertThat(ControlBindings.PickBuildingKey(BuildingIds.Turret, BuildingCatalog.Default.Buildable)).IsEqual(Key.Key7);
         AssertThat(ControlBindings.KeyLabel(Key.Key3)).IsEqual("3");
-        AssertThat(ControlBindings.Sections.Count).IsEqual(7);
+        AssertThat(ControlBindings.Sections.Count).IsEqual(8);
         AssertThat(InputMap.HasAction(ControlBindings.ActionBuildMenu)).IsTrue();
     }
 

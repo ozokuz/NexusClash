@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/UnitConditionRing.cs" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="overclocked"]
+resource_name = "OverclockedRing"
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.12, 1)
+
+[sub_resource type="StandardMaterial3D" id="tired"]
+resource_name = "TiredRing"
+shading_mode = 0
+albedo_color = Color(0.45, 0.47, 0.52, 1)
+
+[sub_resource type="StandardMaterial3D" id="blocking"]
+resource_name = "BlockingRing"
+shading_mode = 0
+albedo_color = Color(0.62, 0.86, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="mustered"]
+resource_name = "MusteredRing"
+shading_mode = 0
+albedo_color = Color(0.96, 0.84, 0.42, 1)
+
+[sub_resource type="StandardMaterial3D" id="pulled"]
+resource_name = "PulledRing"
+shading_mode = 0
+albedo_color = Color(0.8, 0.36, 0.95, 1)
+
+[sub_resource type="CylinderMesh" id="ring"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 2.0
+
+[node name="ConditionRing" type="MeshInstance3D"]
+transform = Transform3D(1.02, 0, 0, 0, 0.015, 0, 0, 0, 1.02, 0, 0.025, 0)
+visible = false
+mesh = SubResource("ring")
+cast_shadow = 0
+script = ExtResource("1")
+_overclocked = SubResource("overclocked")
+_tired = SubResource("tired")
+_blocking = SubResource("blocking")
+_mustered = SubResource("mustered")
+_pulled = SubResource("pulled")

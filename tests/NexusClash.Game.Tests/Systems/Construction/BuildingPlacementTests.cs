@@ -34,7 +34,7 @@ public sealed partial class BuildingPlacementTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public async Task PlacementHotkeysOneThroughSevenSelectToggleAndSwitchBuildings()
+    public async Task PlacementHotkeysOneThroughZeroSelectToggleAndSwitchBuildings()
     {
         ISceneRunner runner = ISceneRunner.Load(new Node3D { Name = "PlacementHotkeysScene" });
         Node3D root = new() { Name = "PlacementHotkeysRoot" };
@@ -52,9 +52,9 @@ public sealed partial class BuildingPlacementTests
             AssertThat(placement).IsNotNull();
             AssertThat(placement.IsPlacing).IsFalse();
 
-            // B then 1-8 selects each buildable building type in catalog order (the HQ last).
+            // B then 1-9 and 0 selects each buildable building type in catalog order (the HQ last).
             DefinitionId[] expected = [.. match.Config.FactionOf(SideId.Cyan).Buildings];
-            AssertThat(expected.Length).IsEqual(8);
+            AssertThat(expected.Length).IsEqual(10);
             for (int i = 0; i < expected.Length; i++)
             {
                 input.HandleHotkey(ControlBindings.BuildMenu, shiftHeld: false, match);

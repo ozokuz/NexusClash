@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Entities.Units.Worker;
+using NexusClash.Heroes.Visuals;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -25,6 +26,9 @@ public sealed partial class Unit : SideEntity
     /// <summary>Where each Side's Unit material comes from; the default palette when unset.</summary>
     [Export] private SidePaletteResource? _sidePalette;
     [Export] private MeshInstance3D[] _sideColorMeshes = [];
+    [Export] private UnitConditionRing? _conditionRing;
+    /// <summary>What a Hero that can stand as a wall shows round it while it does.</summary>
+    [Export] private Node3D? _wall;
     [Export] public UnitDefinition? Definition { get; set; }
 
     private int _magazineCapacity;
@@ -34,7 +38,7 @@ public sealed partial class Unit : SideEntity
     /// <summary>The Unit's definition id; none before it has a definition.</summary>
     public DefinitionId Type => Definition?.DefinitionId ?? default;
 
-    /// <summary>True when it fights by itself: what "all Combat units" selects.</summary>
+    /// <summary>True when it fights by itself.</summary>
     public bool PicksTargets => Definition is { WeaponDamage: > 0, PicksTargets: true };
 
     /// <summary>True when it has a Magazine to Rearm.</summary>
@@ -45,6 +49,8 @@ public sealed partial class Unit : SideEntity
     /// <summary>Whether this node shows a LAN Guest's view of a Host Unit rather than a Unit of a local match.</summary>
     public bool IsRemoteView => _isRemoteView;
     public MoveToTarget? Mover => _mover;
+    public UnitConditionRing? ConditionRing => _conditionRing;
+    public bool IsWallShown => _wall is { Visible: true };
     public WorkerBehavior? Worker => _workerBehavior;
     public CombatUnitLogic? Combat => _combatLogic;
     public float MoveSpeed => _moveSpeed;
@@ -120,12 +126,23 @@ public sealed partial class Unit : SideEntity
         }
 
         ShowHealth(view.Hp, view.MaxHp);
+        ShowConditions(view.Conditions);
         if (view.Detail is UnitDetail detail && detail.MagazineCapacity > 0)
         {
             _magazineCapacity = detail.MagazineCapacity;
         }
 
         _combatLogic?.ObserveSync();
+    }
+
+    /// <summary>Shows what Heroes' abilities do to the Unit now: the ring round it, and the wall a Hero stands as.</summary>
+    private void ShowConditions(UnitConditionFlags conditions)
+    {
+        _conditionRing?.Show(conditions);
+        if (_wall != null)
+        {
+            _wall.Visible = conditions.HasFlag(UnitConditionFlags.Wall);
+        }
     }
 
     public override Vector3 GetClosestEdgePoint(Vector3 fromWorldPosition)

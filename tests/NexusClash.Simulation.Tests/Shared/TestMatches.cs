@@ -179,7 +179,8 @@ internal static class TestMatches
     /// A match (1v1 unless <paramref name="format"/> says otherwise) with no generated Map, on 32 m of
     /// flat ground, holding no Deposits until a test adds some; without Fog of war unless <paramref name="fogOfWar"/>.
     /// </summary>
-    public static Match OnFlatGround(int seed = 7, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne, IReadOnlyList<SideId>? sidesKnowingEnemyHqs = null)
+    public static Match OnFlatGround(int seed = 7, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne, IReadOnlyList<SideId>? sidesKnowingEnemyHqs = null,
+        MatchDefinitions? definitions = null)
     {
         MatchStartSettings settings = new(format, seed)
         {
@@ -187,7 +188,7 @@ internal static class TestMatches
             MapSize = new System.Numerics.Vector2(32f, 32f),
             SidesKnowingEnemyHqs = sidesKnowingEnemyHqs ?? [],
         };
-        return new Match(settings, Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        return new Match(settings, definitions ?? Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
     }
 
     /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> on the Build grid cells nearest <paramref name="at"/>.</summary>

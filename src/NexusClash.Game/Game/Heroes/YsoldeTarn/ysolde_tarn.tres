@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/YsoldeTarn/ysolde_tarn.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/YsoldeTarn/ysolde_tarn.png" id="icon"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/overflow.svg" id="overflow_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/FreeShotAuraDefinition.cs" id="FreeShotAura"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/mana_lance.svg" id="mana_lance_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/PiercingLineDefinition.cs" id="PiercingLine"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/starfall.svg" id="starfall_icon"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/storm_area.tscn" id="storm_area"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/portal_mouth.tscn" id="portal_mouth"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/DamageStormDefinition.cs" id="DamageStorm"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/wellspring.svg" id="wellspring_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/WorkSpeedAuraDefinition.cs" id="WorkSpeedAura"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/open_the_way.svg" id="open_the_way_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/PortalPairDefinition.cs" id="PortalPair"]
+
+[sub_resource type="Resource" id="overflow_effect"]
+script = ExtResource("FreeShotAura")
+Radius = 8.0
+Chance = 0.35
+Units = PackedStringArray("mage")
+
+[sub_resource type="Resource" id="overflow"]
+script = ExtResource("ability")
+Id = "overflow"
+DisplayName = "Overflow"
+Description = "Friendly Mages nearby fire some of their shots without using Mana."
+Icon = ExtResource("overflow_icon")
+Effect = SubResource("overflow_effect")
+
+[sub_resource type="Resource" id="mana_lance_effect"]
+script = ExtResource("PiercingLine")
+Width = 1.0
+Damage = 20
+Length = 8.0
+Good = "mana"
+MaxGoods = 12
+DamagePerGood = 3.0
+LengthPerGood = 0.5
+
+[sub_resource type="Resource" id="mana_lance"]
+script = ExtResource("ability")
+Id = "mana_lance"
+DisplayName = "Mana Lance"
+Description = "Hits every enemy on a line. It takes up to 12 Mana from your Goods, and goes further and hits harder the more it gets."
+Icon = ExtResource("mana_lance_icon")
+Kind = 1
+Targeting = 3
+CooldownSeconds = 12.0
+Effect = SubResource("mana_lance_effect")
+
+[sub_resource type="Resource" id="starfall_effect"]
+script = ExtResource("DamageStorm")
+Radius = 3.0
+Seconds = 4.0
+PulseSeconds = 0.5
+Damage = 8
+
+[sub_resource type="Resource" id="starfall"]
+script = ExtResource("ability")
+Id = "starfall"
+DisplayName = "Starfall"
+Description = "Shards of Mana rain on an area for a few seconds and damage the enemies inside."
+Icon = ExtResource("starfall_icon")
+Kind = 1
+Targeting = 1
+CooldownSeconds = 30.0
+CastRange = 11.0
+Effect = SubResource("starfall_effect")
+AreaScene = ExtResource("storm_area")
+
+[sub_resource type="Resource" id="wellspring_effect"]
+script = ExtResource("WorkSpeedAura")
+Radius = 10.0
+Factor = 1.5
+Buildings = PackedStringArray("mana_well")
+
+[sub_resource type="Resource" id="wellspring"]
+script = ExtResource("ability")
+Id = "wellspring"
+DisplayName = "Wellspring"
+Description = "Friendly Mana Wells nearby produce faster."
+Icon = ExtResource("wellspring_icon")
+Effect = SubResource("wellspring_effect")
+
+[sub_resource type="Resource" id="open_the_way_effect"]
+script = ExtResource("PortalPair")
+Radius = 0.75
+Seconds = 10.0
+
+[sub_resource type="Resource" id="open_the_way"]
+script = ExtResource("ability")
+Id = "open_the_way"
+DisplayName = "Open the Way"
+Description = "Links a portal at Ysolde with one at a point you have explored. Any Unit can go through, enemies too."
+Icon = ExtResource("open_the_way_icon")
+Kind = 1
+Targeting = 1
+CooldownSeconds = 60.0
+CastRange = 20.0
+Effect = SubResource("open_the_way_effect")
+AreaScene = ExtResource("portal_mouth")
+
+[resource]
+script = ExtResource("unit")
+Id = "ysolde_tarn"
+DisplayName = "Archmage Ysolde Tarn"
+Description = "Hero. Casts from range without Mana, and strikes many enemies at once."
+MaxHp = 280
+Speed = 3.2
+SightRange = 12.0
+WeaponDamage = 22
+AttackInterval = 1.5
+AttackRange = 8.0
+PicksTargets = true
+FiresFreely = true
+Abilities = Array[Resource]([SubResource("overflow"), SubResource("mana_lance"), SubResource("starfall"), SubResource("wellspring"), SubResource("open_the_way")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

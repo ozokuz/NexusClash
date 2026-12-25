@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Definitions;
 /// share the one catalogue. Construction checks that ids are unique, that every id a record names
 /// exists and that all HQs share one footprint.
 /// </summary>
-public sealed class MatchDefinitions
+public sealed partial class MatchDefinitions
 {
     private readonly Dictionary<DefinitionId, GoodRecord> _goodsById;
     private readonly Dictionary<DefinitionId, UnitRecord> _unitsById;
@@ -44,6 +44,7 @@ public sealed class MatchDefinitions
         _buildingsById = IndexById(Buildings, b => b.Id, "building");
         _recipesByFactory = IndexById(Recipes, r => r.Factory, "factory recipe for");
         _factionsById = IndexById(Factions, f => f.Id, "Faction");
+        _abilitiesById = IndexAbilities(Units);
         Validate();
     }
 
@@ -139,6 +140,7 @@ public sealed class MatchDefinitions
             AddGood(used, GetUnit(arrivals.Unit).Weapon?.Magazine?.Good);
         }
 
+        AddGoodsOfHeroHome(used, building);
         foreach (DefinitionId id in building.Produces)
         {
             UnitRecord unit = GetUnit(id);
@@ -200,6 +202,7 @@ public sealed class MatchDefinitions
         {
             RequireGoods(unit.BuildCost, $"Unit \"{unit.Id}\"");
             RequireAbilities(unit);
+            ValidateHero(unit);
         }
 
         foreach (BuildingRecord building in Buildings)
@@ -215,7 +218,7 @@ public sealed class MatchDefinitions
                 RequireGood(rearmGood, $"building \"{building.Id}\"");
             }
 
-            RequireWeaponGood(building.WeaponGood, building.WeaponDamage > 0, $"building \"{building.Id}\"");
+            RequireWeaponGood(building.WeaponGood, building.WeaponDamage > 0 && building.Magazine <= 0, $"building \"{building.Id}\"");
             foreach (DefinitionId unit in building.Produces)
             {
                 RequireUnit(unit, $"building \"{building.Id}\"");
@@ -224,6 +227,7 @@ public sealed class MatchDefinitions
             ValidateRetrains(building);
             ValidateCrew(building);
             ValidateHousing(building);
+            ValidateHeroHome(building);
         }
 
         foreach (FactoryRecipeRecord recipe in Recipes)
