@@ -17,7 +17,7 @@ namespace NexusClash.Simulation.Tests.Bot;
 public sealed class BotEnvironmentTests
 {
     private const int MapSeed = 4242;
-    private const float MaxOpeningSeconds = 300f;
+    private const float MaxOpeningSeconds = 60f;
 
     /// <summary>The shipped world with a Deposit that nobody gathers from: a place for a building.</summary>
     private static readonly EnvironmentRecord _world = ShippedDefinitions.Create().Environments.First(world => world.RawResources.Any(raw => raw.SiteCells > 0));
@@ -100,8 +100,13 @@ public sealed class BotEnvironmentTests
         Assert.Equal(waves, runner.Sources.OfType<MatchBot>().First().LaunchCount);
     }
 
-    private static MatchRunner Play(MatchDefinitions catalogue) =>
-        BotMatches.Create(MapSeed, environment: _world.Id, catalogue: catalogue, factions: [TestFactions.Clankers, TestFactions.Clankers]);
+    /// <summary>A Bot match whose Sides have the Goods for their whole opening, so that only looking for a Deposit and building take time.</summary>
+    private static MatchRunner Play(MatchDefinitions catalogue)
+    {
+        MatchRunner runner = BotMatches.Create(MapSeed, environment: _world.Id, catalogue: catalogue, factions: [TestFactions.Clankers, TestFactions.Clankers]);
+        TestMatches.SetGoods(runner.Match, SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
+        return runner;
+    }
 
     private static BuildingState? Factory(Match match) =>
         match.Buildings.FirstOrDefault(building => building.Side == SideId.Cyan && building.Definition == TestMatches.MetalFactory);
@@ -113,6 +118,7 @@ public sealed class BotEnvironmentTests
             runner.Step();
         }
 
+        TestContext.Current.TestOutputHelper?.WriteLine($"{runner.Match.Tick * TickRate.TickSeconds} s");
         return done();
     }
 }

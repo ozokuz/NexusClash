@@ -104,7 +104,7 @@ public static partial class MatchViewCodec
                 reader.ReadInt32(),
                 reader.ReadInt32(),
                 reader.ReadBool(),
-                (DepositKind)reader.ReadByte());
+                reader.ReadEnum<DepositKind>());
         }
 
         MatchOutcome outcome = ReadOutcome(reader);
@@ -367,7 +367,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, building.ConstructionProgress);
         WriteOptionalBool(writer, building.IsDeconstructing);
         WriteOptional(writer, building.DeconstructProgress);
-        writer.Write((ushort)building.Conditions);
+        writer.Write((uint)building.Conditions);
         WriteSwitch(writer, building.Switching);
         WriteOptional(writer, building.Bigger?.SecondsLeft);
         writer.Write(building.Detail != null);
@@ -413,7 +413,7 @@ public static partial class MatchViewCodec
         float? constructionProgress = ReadOptionalFloat(reader);
         bool? deconstructing = ReadOptionalBool(reader);
         float? deconstructProgress = ReadOptionalFloat(reader);
-        var conditions = (BuildingConditionFlags)reader.ReadUInt16();
+        var conditions = (BuildingConditionFlags)reader.ReadUInt32();
         RecipeSwitchView? switching = ReadSwitch(reader);
         BiggerView? bigger = ReadOptionalFloat(reader) is float closed ? new BiggerView(closed) : null;
         BuildingDetail? detail = null;

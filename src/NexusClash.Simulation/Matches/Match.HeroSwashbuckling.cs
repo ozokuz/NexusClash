@@ -20,7 +20,7 @@ public sealed partial class Match
     private bool TurnsAway(UnitState target, EntityId source, SideId attacker)
     {
         if (target.Hero is not HeroState hero || HeroRecordOf(target) is not HeroRecord record || record.EffectOf<Riposte>() is not Riposte riposte
-            || MatchFormats.AreAllies(Settings.Format, attacker, target.Side))
+            || AreAllies(attacker, target.Side))
         {
             return false;
         }
@@ -48,7 +48,7 @@ public sealed partial class Match
     private void NoteHeroHits(EntityId source, SideId target)
     {
         if (_unitsById.TryGetValue(source, out UnitState? unit) && unit.Hero is HeroState hero && HeroRecordOf(unit).EffectOf<Riposte>() is Riposte riposte
-            && !MatchFormats.AreAllies(Settings.Format, unit.Side, target))
+            && !AreAllies(unit.Side, target))
         {
             hero.NoteFight(riposte.QuietSeconds);
         }
@@ -58,7 +58,7 @@ public sealed partial class Match
     private void StealWithHit(EntityId source, EntityId target, SideId victim, Vector3 at)
     {
         if (!_unitsById.TryGetValue(source, out UnitState? thief) || thief.Hero == null || HeroRecordOf(thief).EffectOf<StealOnHit>() is not StealOnHit steal
-            || MatchFormats.AreAllies(Settings.Format, thief.Side, victim) || MostStoredGood(victim, GoodsContext.SideWide) is not DefinitionId good)
+            || AreAllies(thief.Side, victim) || MostStoredGood(victim, GoodsContext.SideWide) is not DefinitionId good)
         {
             return;
         }
@@ -127,7 +127,7 @@ public sealed partial class Match
 
         foreach (UnitState other in _units)
         {
-            if (!other.IsAlive || MatchFormats.AreAllies(Settings.Format, other.Side, unit.Side)
+            if (!other.IsAlive || AreAllies(other.Side, unit.Side)
                 || UnitMover.FlatDistanceToSegment(other.Position, from, unit.Position) > swing.PathRadius + other.CollisionRadius
                 || !hero.KicksFirstTime(other.Id))
             {
@@ -146,7 +146,7 @@ public sealed partial class Match
         List<UnitState> near = [];
         foreach (UnitState other in _units)
         {
-            if (other.IsAlive && !MatchFormats.AreAllies(Settings.Format, other.Side, hero.Side)
+            if (other.IsAlive && !AreAllies(other.Side, hero.Side)
                 && UnitEdgeDistance(other, hero.Position) <= flurry.Radius && IsVisibleTo(hero.Side, other.Id))
             {
                 near.Add(other);

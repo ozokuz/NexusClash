@@ -80,7 +80,8 @@ public static class GameReplays
 
     /// <summary>Reads the Match settings at the start of the header's own; a header that names no Match mode or no Environment is from before they held one.</summary>
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) =>
-        LanMessages.ReadMatchSettings(reader, hasMode: header.Mode != null, hasEnvironment: header.Environment != null);
+        LanMessages.ReadMatchSettings(
+            reader, header.Mode == null ? MatchSettingsFormat.Original : header.Environment == null ? MatchSettingsFormat.WithMode : MatchSettingsFormat.Current);
 
     /// <summary>The build that recorded the Replay, as players see it: "v2.0.0+sim2 (Map generator 4)".</summary>
     public static string VersionOf(ReplayHeader header)

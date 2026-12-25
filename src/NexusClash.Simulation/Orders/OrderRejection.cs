@@ -208,18 +208,16 @@ public enum OrderRejection : byte
     /// <summary>The building takes nothing to bring its Units sooner.</summary>
     NoPaidArrivals = 161,
 
+    /// <summary>There is neither a building in sight nor a Cliff edge at the point.</summary>
+    NothingToSwingTo = 162,
+
     // Recipes.
 
     /// <summary>The factory has no recipe of that name.</summary>
-    RecipeNotRunHere = 162,
+    RecipeNotRunHere = 163,
 
     /// <summary>The recipe needs a building that stands on a Deposit, and this one doesn't.</summary>
-    RecipeNeedsDeposit = 163,
-
-    // Swinging.
-
-    /// <summary>There is neither a building in sight nor a Cliff edge at the point.</summary>
-    NothingToSwingTo = 164,
+    RecipeNeedsDeposit = 164,
 
     // The Market.
 

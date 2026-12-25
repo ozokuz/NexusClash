@@ -286,6 +286,12 @@ public sealed partial class Match
             building.AdvanceRecovery(tickSeconds, rules);
         }
 
+        if (building.Side != SideId.Neutral)
+        {
+            ReopenWhenRecovered(building);
+            TickBigger(building);
+        }
+
         if (!building.IsDamaged)
         {
             building.Conditions.Mend();
@@ -293,8 +299,6 @@ public sealed partial class Match
 
         if (building.Side != SideId.Neutral)
         {
-            ReopenWhenRecovered(building);
-            TickBigger(building);
             TickProduction(building);
             TickRetraining(building);
             TickArrivals(building);

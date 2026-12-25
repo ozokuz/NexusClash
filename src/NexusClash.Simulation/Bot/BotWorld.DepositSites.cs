@@ -66,7 +66,7 @@ internal sealed partial class BotWorld
         foreach (BuildingState building in Match.Buildings)
         {
             if (building.IsAlive && (building.Side == Side || Match.Fog.HasDiscovered(Side, building.Id))
-                && DepositSites.Covers(building.Position, building.Footprint * 0.5f, deposit.Position, Vector2.Zero))
+                && DepositSites.StandsOver(building.Position, building.Footprint, deposit.Position))
             {
                 return true;
             }

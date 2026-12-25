@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 85;
+    public const int Current = 86;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -74,14 +74,15 @@ public static class SimulationVersion
         "74: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
         "75: an Environment may have Raw resources of its own for each Match mode, and a mode shared buildings that every Side may place (#238)",
         "76: the debug order that adds Goods may name one Good (#146)",
-        "77: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
-        "78: Sides may set lines that trade a Good by themselves, and the Market remembers its prices and large trades (#148)",
-        "79: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
-        "80: Sides may have a Worth that everyone sees and may go into Debt, which costs interest and has a limit (#151)",
-        "81: Sides may be split into Shares, which anyone buys and sells and which pay rivals a dividend (#152)",
-        "82: in a Match mode that says so neighbours save input or smoke, Sides trade over the fence, and a building can be made Bigger once (#150)",
-        "83: a Match mode may have a contract board, Traders that land for a while and a Broker's Office that lends Goods (#154)",
-        "84: a Match mode offers no shared factory to a Faction with its own for the same Good, Upkeep may take a second Good, and deals keep to their worth (#128)",
-        "85: a Seat may give Orders for several Sides, and a Side may be bought out, live on as a Branch of its buyer, and win when it is the last or at the Closing Bell (#153)",
+        "77: a match has only recipes whose inputs can be had there, a new factory starts with one supplied at full speed, and a Hero hauls from a Deposit at the speed of the Environment (#127)",
+        "78: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
+        "79: Sides may set lines that trade a Good by themselves, and the Market remembers its prices and large trades (#148)",
+        "80: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
+        "81: Sides may have a Worth that everyone sees and may go into Debt, which costs interest and has a limit (#151)",
+        "82: Sides may be split into Shares, which anyone buys and sells and which pay rivals a dividend (#152)",
+        "83: in a Match mode that says so neighbours save input or smoke, Sides trade over the fence, and a building can be made Bigger once (#150)",
+        "84: a Match mode may have a contract board, Traders that land for a while and a Broker's Office that lends Goods (#154)",
+        "85: a Match mode offers no shared factory to a Faction with its own for the same Good, Upkeep may take a second Good, and deals keep to their worth (#128)",
+        "86: a Seat may give Orders for several Sides, and a Side may be bought out, live on as a Branch of its buyer, and win when it is the last or at the Closing Bell (#153)",
     ];
 }

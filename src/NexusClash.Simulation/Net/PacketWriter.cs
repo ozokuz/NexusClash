@@ -29,7 +29,6 @@ public sealed class PacketWriter : IDisposable
     }
 
     public void Write(byte value) => _writer.Write(value);
-    public void Write(ushort value) => _writer.Write(value);
     public void Write(bool value) => _writer.Write(value);
     public void Write(int value) => _writer.Write(value);
     public void Write(uint value) => _writer.Write(value);

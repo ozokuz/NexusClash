@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -19,6 +20,33 @@ public sealed partial class MatchDefinitions
         _recipesByFactory.TryGetValue(factory, out ValueList<FactoryRecipeRecord>? recipes) ? recipes : [];
 
     public bool TryGetRecipe(DefinitionId id, [NotNullWhen(true)] out FactoryRecipeRecord? recipe) => _recipesById.TryGetValue(id, out recipe);
+
+    /// <summary>
+    /// The recipe a new <paramref name="factory"/> starts with, of those that <paramref name="canRun"/> where it stands: the one
+    /// for a Deposit, or else the first whose Raw resources are all gathered at full speed in <paramref name="environment"/>, or
+    /// else the first. Null when it can run none.
+    /// </summary>
+    public FactoryRecipeRecord? FirstRecipeOf(DefinitionId factory, EnvironmentRecord environment, Func<FactoryRecipeRecord, bool> canRun)
+    {
+        ArgumentNullException.ThrowIfNull(environment);
+        FactoryRecipeRecord[] runnable = [.. RecipesOf(factory).Where(canRun)];
+        return runnable.FirstOrDefault(recipe => recipe.OnDeposit != null)
+            ?? runnable.FirstOrDefault(recipe => IsSuppliedAtFullSpeed(recipe, environment))
+            ?? runnable.FirstOrDefault();
+    }
+
+    private bool IsSuppliedAtFullSpeed(FactoryRecipeRecord recipe, EnvironmentRecord environment)
+    {
+        foreach (GoodAmount input in recipe.Inputs)
+        {
+            if (GetGood(input.Good).DepositYield > 0 && !environment.GathersAtFullSpeed(input.Good))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>True when <paramref name="building"/> may stand on a Deposit of <paramref name="deposit"/>: one of its recipes is for that.</summary>
     public bool StandsOn(DefinitionId building, DefinitionId deposit)

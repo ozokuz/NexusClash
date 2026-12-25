@@ -121,7 +121,7 @@ public static partial class ParityUiStaging
 
         if (shotId == ClaimsShot || NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
         {
-            SceneRoutes.UseMatchSettings(MatchSettings.Default.InMode(new DefinitionId("short_economy")));
+            SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")));
         }
 
         NavSceneRoot navRoot = MarketStaging.IsMarketShot(shotId)

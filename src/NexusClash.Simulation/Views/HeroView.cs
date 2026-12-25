@@ -89,7 +89,7 @@ public enum UnitConditionFlags : uint
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>
 [System.Flags]
-public enum BuildingConditionFlags : ushort
+public enum BuildingConditionFlags : uint
 {
     None = 0,
 
@@ -114,11 +114,11 @@ public enum BuildingConditionFlags : ushort
     /// <summary>It counts as touching more neighbours than it does.</summary>
     ExtraNeighbours = 64,
 
-    /// <summary>Its field is tired and gives less until it has rested.</summary>
-    TiredField = 128,
-
     /// <summary>An enemy Hero broke it: it does nothing until it is back at full HP.</summary>
-    Broken = 256,
+    Broken = 128,
+
+    /// <summary>Its field is tired and gives less until it has rested.</summary>
+    TiredField = 256,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

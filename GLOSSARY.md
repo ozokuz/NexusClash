@@ -807,7 +807,7 @@ The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**
 The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**.
 
 **Shared production building**:
-A factory that belongs to no **Faction**, such as the Sawmill or the Core Foundry: every Faction with it in its list builds the same one, and its own **Workers** crew it. A Faction whose Workers crew nothing, like the **Clankers**, runs it at full speed.
+A factory that belongs to no **Faction**, such as the Sawmill or the Core Foundry: the **Match mode** lists those it has, every Faction may then place the same ones, and its own **Workers** crew them. A Faction whose Workers crew nothing, like the **Clankers**, runs them at full speed. One that nobody can have the inputs for on the **Map** isn't offered.
 _Avoid_: Common building, neutral factory
 
 **The Great Drum**:

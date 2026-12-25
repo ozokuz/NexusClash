@@ -43,7 +43,7 @@ internal static class MarketStaging
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
     {
-        MatchSettings settings = MatchSettings.Default.InMode(new DefinitionId("short_economy"));
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy"));
         if (shotId == SpectatorShot)
         {
             settings = settings with

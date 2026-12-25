@@ -29,7 +29,7 @@ public sealed partial class MatchDefinitions
 
         foreach (FactionRecord faction in Factions)
         {
-            Reach reach = new(this, null, []);
+            Reach reach = new(this, [], null);
             reach.AddFaction(faction);
             foreach (BuildingRecord building in Buildings)
             {
