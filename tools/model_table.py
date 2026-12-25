@@ -21,14 +21,14 @@ class Model:
     source: str
     target: str
     # The most it may measure along x and along y, in metres, without a
-    # Hero's gear and a Turret's head, whose barrels may stick out.
+    # Unit's gear and a Turret's head, whose barrels may stick out.
     widest: float
     has_side_color: bool = True
     # It is scaled until its longer side is this long, in metres, and centred on its footprint
     # unless its head turns; None keeps its size and place.
     longest_side: float | None = None
-    # A Hero's parts that reach no further from its middle, in metres as authored, are its body,
-    # which is shrunk to the width of a Hero; the others are its arms and gear.
+    # A Unit's or Hero's parts that reach no further from its middle, in metres as authored, are its
+    # body, which is shrunk to `widest` if it is wider; the others are its arms and gear.
     body_reach: float | None = None
     # Parts whose lowest point lies above this height, in metres as authored, are the turning head.
     head_above: float | None = None
@@ -39,8 +39,8 @@ class Model:
 
 
 def unit(source: str, target: str) -> Model:
-    """A Unit in its own size, which must be within the width of a Unit (ADR 0016)."""
-    return Model(source, target, UNIT_WIDTH)
+    """A Unit in its own size; what reaches past the width of one (ADR 0016) is its gear."""
+    return Model(source, target, UNIT_WIDTH, body_reach=UNIT_WIDTH / 2)
 
 
 def hero(source: str, target: str, body_reach: float) -> Model:

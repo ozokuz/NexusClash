@@ -53,6 +53,12 @@ class SizeTests(unittest.TestCase):
         self.assertEqual([], export_models.misfits(model, parts))
         self.assertTrue(export_models.misfits(model, parts | {"Body": part(0.8, 0.5)}))
 
+    def test_what_a_unit_holds_may_stick_out_of_its_body(self) -> None:
+        model = unit("x_worker", "X/x")
+        parts = {"Body": part(0.4, 0.5), "SideColor": SIDE, "Gear": part(0.6, 0.7)}
+        self.assertEqual(0.25, model.body_reach)
+        self.assertEqual([], export_models.misfits(model, parts))
+
     def test_a_building_fits_its_footprint(self) -> None:
         model = building("x_hut", "X/x", cells=3)
         self.assertEqual(

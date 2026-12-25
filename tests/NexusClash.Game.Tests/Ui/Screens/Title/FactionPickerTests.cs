@@ -248,7 +248,7 @@ public sealed class FactionPickerTests
     public async Task AClickPicksAFactionForABotsSeat()
     {
         await OpenPicker(SideId.Orange);
-        Vector2 point = Picker.Rows[3].GetGlobalRect().GetCenter();
+        Vector2 point = Picker.Rows.Single(row => row.NameLabel.Text == "Sylvaren").GetGlobalRect().GetCenter();
         foreach (bool pressed in new[] { true, false })
         {
             using InputEventMouseButton click = new() { ButtonIndex = MouseButton.Left, Pressed = pressed, Position = point, GlobalPosition = point };

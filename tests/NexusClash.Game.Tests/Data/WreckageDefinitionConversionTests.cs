@@ -7,7 +7,7 @@ using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Data;
 
-/// <summary>What a Faction leaves of wrecks, what Cranking a building does and the room a Unit takes convert to the records the simulation reads.</summary>
+/// <summary>What a Faction leaves of wrecks, what Cranking a building does, how a shot bursts and the room a Unit takes convert to the records the simulation reads.</summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class WreckageDefinitionConversionTests
@@ -49,6 +49,18 @@ public sealed class WreckageDefinitionConversionTests
         AssertThat(shop.DeliveryGood).IsEqual(new DefinitionId("ore"));
         AssertThat(plain.Crank).IsNull();
         AssertThat(plain.DeliveryGood).IsNull();
+    }
+
+    [TestCase]
+    public void AShotThatBurstsConvertsToItsRecordAndAPlainOneToNone()
+    {
+        UnitRecord unit = new UnitDefinition { Id = "test_unit", WeaponDamage = 30, AttackInterval = 2f, AttackRange = 8f, BlastRadius = 1f, ScatterChance = 0.25f, ScatterDistance = 1.5f }.ToRecord();
+        UnitRecord plain = new UnitDefinition { Id = "test_plain", WeaponDamage = 30, AttackInterval = 2f, AttackRange = 8f }.ToRecord();
+
+        AssertThat(unit.Weapon!.Blast).IsEqual(new BlastRecord(1f, 0.25f, 1.5f));
+        AssertThat(plain.Weapon!.Blast).IsNull();
+        AssertThat(new BuildingDefinition { Id = "test_post", WeaponBlastRadius = 1f }.ToRecord().WeaponBlast).IsEqual(new BlastRecord(1f));
+        AssertThat(new BuildingDefinition { Id = "test_tower" }.ToRecord().WeaponBlast).IsNull();
     }
 
     [TestCase]

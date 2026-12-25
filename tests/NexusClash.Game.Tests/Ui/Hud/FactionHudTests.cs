@@ -22,6 +22,7 @@ using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
+using Goblins = NexusClash.Simulation.Tests.Shared.ShippedSnaggletooths;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud;
@@ -142,6 +143,30 @@ public sealed class FactionHudTests
         AssertThat(bar.IsShown(ShippedGoods.Mana)).IsTrue();
         AssertThat(bar.IsShown(ShippedGoods.Ammo)).IsFalse();
         AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Badge.Key).ToArray()).IsEqual(new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-" });
+    }
+
+    [TestCase]
+    public void ASnaggletoothPlayerSeesOnlyTheirOwnFactionsContent()
+    {
+        NavSceneRoot nav = Start(MatchSeats.HostVsBot, Goblins.Id, Elarans.Id);
+        MatchController match = nav.MatchController;
+        StockpileBarView bar = nav.Hud!.StockpileBar;
+
+        AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
+        {
+            Goblins.WoodStation, Goblins.OreStation, Goblins.CrystalStation, Goblins.Hovel, Goblins.FightPit, Goblins.ScrapWorkshop, Goblins.RocketPost, Goblins.Hq,
+        });
+        AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Goblins.Worker, Goblins.Stabber, Goblins.Boomer });
+        AssertThat(new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal, ShippedGoods.Metal, ShippedGoods.Ammo, ShippedGoods.Mana, ShippedGoods.Scrap }.Where(bar.IsShown).ToArray())
+            .IsEqual(new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal, ShippedGoods.Scrap });
+
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, crystal: 500, scrap: 500));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Goblins.FightPit));
+        match.RunTicks(1);
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
+        nav.Hud.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
+        AssertThat(nav.Hud.SelectionView.RetrainButtons.Select(button => button.Type).ToArray()).IsEqual(new[] { Goblins.Stabber, Goblins.Boomer });
     }
 
     [TestCase]

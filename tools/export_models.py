@@ -22,7 +22,7 @@ if __name__ == "__main__":  # Blender doesn't look for modules beside the script
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from model_glb import Part, read_parts
-from model_table import HERO_WIDTH, Model, chosen
+from model_table import Model, chosen
 
 ROOT = Path(__file__).resolve().parent.parent
 CONCEPT_ART = ROOT / "docs" / "ideas" / "concept-art"
@@ -170,7 +170,7 @@ def _export(model: Model) -> None:
         scale = model.longest_side / max(max(xs) - min(xs), max(ys) - min(ys))
     elif model.body_reach is not None:
         body = [v for face in whole.faces if face.index not in apart for v in face.verts]
-        scale = min(1.0, HERO_WIDTH / 2 / max(v.co.xy.length for v in body))
+        scale = min(1.0, model.widest / 2 / max(v.co.xy.length for v in body))
 
     # A building is centred on its footprint; a Unit keeps its origin, which it stands and turns on.
     centred = model.longest_side is not None and model.head_above is None
@@ -216,7 +216,7 @@ def _export(model: Model) -> None:
 
 
 def _faces_apart(mesh, model: Model) -> set[int]:
-    """The faces of the loose parts outside the body: a Turret's head, a Hero's arms and gear."""
+    """The faces of the loose parts outside the body: a Turret's head, a Unit's arms and gear."""
     mesh.faces.ensure_lookup_table()
     mesh.faces.index_update()
     apart: set[int] = set()

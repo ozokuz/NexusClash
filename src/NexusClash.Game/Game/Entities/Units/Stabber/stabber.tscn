@@ -6,7 +6,7 @@
 
 [node name="Stabber" node_paths=PackedStringArray("_combatLogic", "_sideColorMeshes") instance=ExtResource("1")]
 _combatLogic = NodePath("CombatUnitLogic")
-_sideColorMeshes = [NodePath("Visuals/Model/SideColor")]
+_sideColorMeshes = [NodePath("Visuals/Model/SideColor"), NodePath("Visuals/Model/GearSideColor")]
 
 [node name="HealthBarAnchor" parent="Visuals" index="2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0)
