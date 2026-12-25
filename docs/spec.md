@@ -252,8 +252,8 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 | Spearling | 75 | 3.6 m/s | 9 | 1 s | 1.6 m |
 | Ember Priest | 80 | 3 m/s | 19 | 2 s | 7 m |
 | Ember Spitter | 180 | — | 18 | 1.8 s | 9 m |
-| Stinger | 45 | 4.2 m/s | 70, once | — | 1.25 m |
-| Drone Guard | 110 | 3.2 m/s | 12 | 1 s | 1.25 m |
+| Stinger | 45 | 4.2 m/s | 60, once | — | 1.25 m |
+| Drone Guard | 80 | 3.2 m/s | 10 | 1 s | 1.25 m |
 | Sting Post | 180 | — | 18 | 1.8 s | 9 m |
 | Foreman-01 | 300 | 3.2 m/s | 14 | 1 s | 7 m |
 | Bulwark | 420 | 3.2 m/s | 18 | 1.2 s | 1.4 m |

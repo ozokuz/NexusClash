@@ -37,6 +37,9 @@ public sealed class AmberlynAbilityTests
 
     private static UnitState Spawn(Match match, DefinitionId unit, float x, float z = 0f, SideId side = SideId.Cyan) => match.GetUnit(CombholdStage.Unit(match, unit, x, z, side));
 
+    /// <summary>What one hit of <paramref name="unit"/> takes with its damage times <paramref name="factor"/>.</summary>
+    private static int Raised(UnitState unit, float factor) => (int)System.MathF.Round(ShippedDefinitions.Create().GetUnit(unit.Definition).Weapon!.Damage * factor);
+
     /// <summary>What the first hit of <paramref name="fighter"/> takes from an enemy building.</summary>
     private static int HitOn(Match match, UnitState fighter, EntityId building)
     {
@@ -55,13 +58,13 @@ public sealed class AmberlynAbilityTests
         EntityId station = CombholdStage.Building(match, TestMatches.Station, 0f, 5f, SideId.Orange);
         UnitState bee = Spawn(match, ShippedCombhold.DroneGuard, 1f, 2f);
 
-        Assert.Equal(14, HitOn(match, bee, station)); // 12 and 15%.
+        Assert.Equal(Raised(bee, _guard.DamageFactor), HitOn(match, bee, station));
         Assert.Equal(16, HitOn(match, queen, station));
 
         queen.Position = new Vector3(0f, 0f, -20f);
         TestOrders.Move(match, [queen.Id], queen.Position);
         CombholdStage.Seconds(match, 0.2f);
-        Assert.Equal(12, HitOn(match, bee, station));
+        Assert.Equal(Raised(bee, 1f), HitOn(match, bee, station));
     }
 
     [Fact]
@@ -128,11 +131,11 @@ public sealed class AmberlynAbilityTests
         TestHeroes.MustCast(match, queen.Id, Jelly, target: bee.Id);
 
         Assert.Equal(60, bee.Conditions.Armour);
-        Assert.Equal(18, HitOn(match, bee, station)); // Half more than 12: the stronger bonus counts, not both.
+        Assert.Equal(Raised(bee, 1.5f), HitOn(match, bee, station)); // The stronger bonus counts, not both.
         TestOrders.Move(match, [bee.Id], bee.Position);
         CombholdStage.Seconds(match, JellySeconds);
         Assert.Equal(0, bee.Conditions.Armour);
-        Assert.Equal(14, HitOn(match, bee, station));
+        Assert.Equal(Raised(bee, _guard.DamageFactor), HitOn(match, bee, station));
     }
 
     [Fact]
@@ -143,9 +146,9 @@ public sealed class AmberlynAbilityTests
         UnitState stinger = Spawn(match, ShippedCombhold.Stinger, 0f, 2f);
         TestHeroes.MustCast(match, queen.Id, Jelly, target: stinger.Id);
 
-        Assert.Equal(105, HitOn(match, stinger, station)); // 70 and half more.
+        Assert.Equal(Raised(stinger, 1.5f), HitOn(match, stinger, station));
         Assert.True(stinger.IsAlive);
-        Assert.Equal(105, HitOn(match, stinger, station));
+        Assert.Equal(Raised(stinger, 1.5f), HitOn(match, stinger, station));
         Assert.False(stinger.IsAlive);
 
         UnitState late = Spawn(match, ShippedCombhold.Stinger, 0f, 2f);

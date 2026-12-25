@@ -61,6 +61,6 @@ public static class SimulationVersion
         "61: Heroes may hit harder each time, lay hidden traps, spend Goods on armour, tax buildings and make Retraining cheaper (#109)",
         "62: the Combhold; Units may fight better near their buildings, and a Station may limit the loads brought to it (#119)",
         "63: Heroes may grow with a Hoard, set ground on fire, fly where nothing hurts them, smell where enemies bring Goods, and fetch Goods from any Deposit in sight; Spearlings are weaker (#108)",
-        "64: Queen Amberlyn IV and The Queen Cell; a building always takes a least share of damage whatever its neighbours save it (#120)",
+        "64: Queen Amberlyn IV and The Queen Cell; a building always takes a least share of damage whatever its neighbours save it, and Stingers and Drone Guards are weaker (#120)",
     ];
 }

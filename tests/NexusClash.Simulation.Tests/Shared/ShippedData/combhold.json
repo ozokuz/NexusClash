@@ -71,7 +71,7 @@
       "Speed": 4.2,
       "SightRange": 10,
       "Weapon": {
-        "Damage": 70,
+        "Damage": 60,
         "Interval": 1,
         "Range": 1.25,
         "PicksTargets": true,
@@ -82,10 +82,10 @@
     },
     {
       "Id": "drone_guard",
-      "MaxHp": 110,
+      "MaxHp": 80,
       "Speed": 3.2,
       "SightRange": 10,
-      "Weapon": { "Damage": 12, "Interval": 1, "Range": 1.25, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Weapon": { "Damage": 10, "Interval": 1, "Range": 1.25, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
       "HomeGround": { "Radius": 15, "DamageFactor": 1.25, "DamageTakenFactor": 0.8 },
       "InteractionReach": 1.25
     },
