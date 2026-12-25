@@ -146,7 +146,7 @@ public sealed partial class Match
             case PostponeContract postpone:
                 return PostponeContractOf(unit.Side, postpone.Seconds);
             case TaxSales tax:
-                return TaxSalesFor(unit.Side, tax.Share);
+                return TaxSalesFor(unit.Side, tax.PerMille);
             case DrumBeat beat:
                 SwitchDrum(unit, hero, beat);
                 return OrderRejection.None;

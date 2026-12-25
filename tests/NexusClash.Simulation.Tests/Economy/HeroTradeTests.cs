@@ -18,7 +18,7 @@ public sealed class HeroTradeTests
     [Fact]
     public void AHeroMakesASwitchToAnotherRecipeShorter()
     {
-        Match match = WithPassive(new LowerCost(LoweredCost.RecipeSwitch, 0.5f, 0f));
+        Match match = WithPassive(new LowerCost(LoweredCost.RecipeSwitch, 500, 0f));
         EntityId kitchen = match.AddBuilding(SideId.Cyan, TestNeighbourhood.Kitchen, TestNeighbourhood.Middle);
 
         Assert.Equal(TestMatches.ShortCombat.RecipeSwitchSeconds, Switch(match, kitchen, TestNeighbourhood.Stew), 0.1f);
@@ -30,7 +30,7 @@ public sealed class HeroTradeTests
     [Fact]
     public void AHeroKeepsSmokeOffWhatIsNearIt()
     {
-        Match match = WithPassive(new LowerCost(LoweredCost.Smoke, 0f, 6f));
+        Match match = WithPassive(new LowerCost(LoweredCost.Smoke, 0, 6f));
         EntityId kitchen = match.AddBuilding(SideId.Cyan, TestNeighbourhood.Kitchen, TestNeighbourhood.Middle);
         match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, TestNeighbourhood.East);
         UnitState hero = TestTradingHero.Spawn(match, new Vector3(-3f, 0f, 0f));
@@ -43,7 +43,7 @@ public sealed class HeroTradeTests
     [Fact]
     public void AHeroLowersWhatDebtAndABrokenContractCost()
     {
-        Match lender = WithPassive(new LowerCost(LoweredCost.Interest, 0.5f, 0f));
+        Match lender = WithPassive(new LowerCost(LoweredCost.Interest, 500, 0f));
         TestTradingHero.Spawn(lender, new Vector3(12f, 0f, 12f));
         foreach (SideId side in (SideId[])[SideId.Cyan, SideId.Orange])
         {
@@ -54,7 +54,7 @@ public sealed class HeroTradeTests
         TestEconomy.RunToSettlement(lender);
         Assert.Equal((new Credits(-5250), new Credits(-5500)), (TestLand.CreditsOf(lender, SideId.Cyan), TestLand.CreditsOf(lender, SideId.Orange)));
 
-        Match signer = TestDeals.OnFlatGround(definitions: TestTradingHero.Definitions(new LowerCost(LoweredCost.ContractPenalty, 0.5f, 0f)));
+        Match signer = TestDeals.OnFlatGround(definitions: TestTradingHero.Definitions(new LowerCost(LoweredCost.ContractPenalty, 500, 0f)));
         Contract contract = TestDeals.Sign(signer);
         TestTradingHero.Spawn(signer, new Vector3(12f, 0f, 12f));
         TestDebt.Give(signer, SideId.Cyan, 1000, []);
@@ -137,7 +137,7 @@ public sealed class HeroTradeTests
     [Fact]
     public void ATaxOnSalesMovesCreditsFromRivals()
     {
-        Match match = WithCast(new TaxSales(0.5f), format: MatchFormat.TwoVsTwo);
+        Match match = WithCast(new TaxSales(500), format: MatchFormat.TwoVsTwo);
         SideId[] sides = [.. MatchFormats.Sides(MatchFormat.TwoVsTwo)];
         SideId partner = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan).Single(side => side != SideId.Cyan);
         EntityId hero = TestTradingHero.Spawn(match, new Vector3(12f, 0f, 12f)).Id;

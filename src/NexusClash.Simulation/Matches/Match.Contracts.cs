@@ -88,7 +88,7 @@ public sealed partial class Match
         {
             if (!KeepContract(contract))
             {
-                BooksOf(contract.Side!.Value)!.Owe(Lowered(contract.Penalty, CostFactorOf(contract.Side!.Value, LoweredCost.ContractPenalty)));
+                BooksOf(contract.Side!.Value)!.Owe(Lowered(contract.Penalty, CostPerMilleOf(contract.Side!.Value, LoweredCost.ContractPenalty)));
                 _contracts.Remove(contract);
                 _ticker!.Add(new ContractFailed(_tick, contract.Side, contract.Good, contract.Amount));
             }

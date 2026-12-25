@@ -7,7 +7,8 @@ namespace NexusClash.Data;
 /// <summary>
 /// Fills the numbers into an authored text from the Resource it describes, so the text follows the data. "{Aura.Radius}" is the
 /// <c>Radius</c> of its <c>Aura</c>, a step into a list is an index from 0, as in "{Conditions.0.Seconds}", and one into a Dictionary
-/// is its key. "{MoveFactor:%}" is how far a factor or share is from 1, so both 1.3 and 0.7 give "30%"; "{MaxBonus:share}" gives 0.4 as "40%".
+/// is its key. "{MoveFactor:%}" is how far a factor or share is from 1, so both 1.3 and 0.7 give "30%"; "{MaxBonus:share}" gives 0.4 as "40%",
+/// and "{TaxPerMille:permille}" 400 as the same.
 /// </summary>
 public static partial class DataText
 {
@@ -30,6 +31,7 @@ public static partial class DataText
         {
             "%" => Percent(Mathf.Abs(number - 1.0)),
             "share" => Percent(number),
+            "permille" => Percent(number / 1000.0),
             _ => number.ToString("0.##", CultureInfo.InvariantCulture),
         };
     });
@@ -44,6 +46,6 @@ public static partial class DataText
 
     private static string Percent(double share) => $"{Mathf.RoundToInt(share * 100.0)}%";
 
-    [GeneratedRegex(@"\{(?<path>\w+(\.\w+)*)(:(?<format>%|share))?\}")]
+    [GeneratedRegex(@"\{(?<path>\w+(\.\w+)*)(:(?<format>%|share|permille))?\}")]
     private static partial Regex Placeholder();
 }

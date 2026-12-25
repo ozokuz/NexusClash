@@ -142,7 +142,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} would do nothing, or give Retraining away.");
         }
 
-        if (effect is LowerCost { Factor: not (>= 0f and < 1f) } or LowerCost { Radius: < 0f } or OpenSooner { Seconds: not > 0f } or PostponeContract { Seconds: not > 0f } or TaxSales { Share: not (> 0f and <= 1f) })
+        if (effect is LowerCost { PerMille: not (>= 0 and < 1000) } or LowerCost { Radius: < 0f } or OpenSooner { Seconds: not > 0f } or PostponeContract { Seconds: not > 0f } or TaxSales { PerMille: not (> 0 and <= 1000) })
         {
             throw new ArgumentException($"{owner} would lower, bring or gain nothing.");
         }

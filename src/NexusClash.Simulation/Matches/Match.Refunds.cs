@@ -16,7 +16,7 @@ public sealed partial class Match
         if (building.IsUnderConstruction)
         {
             // Once it is finished its Hero is there for good, and that was the price.
-            BooksOf(building.Side)?.Receive(Lowered(Economy.Credits.Of(Definitions.GetBuilding(building.Definition).Credits), fraction));
+            BooksOf(building.Side)?.Receive(Lowered(Economy.Credits.Of(Definitions.GetBuilding(building.Definition).Credits), (int)SimMath.Round(fraction * 1000f)));
         }
     }
 

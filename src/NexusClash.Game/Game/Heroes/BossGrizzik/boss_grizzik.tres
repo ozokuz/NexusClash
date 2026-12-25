@@ -81,7 +81,7 @@ Speed = 2.0
 [sub_resource type="Resource" id="magpie_in_trade_effect"]
 script = ExtResource("LowerCost")
 Cost = 1
-Factor = 0.0
+PerMille = 0
 Radius = 8.0
 
 [sub_resource type="Resource" id="magpie_in_trade"]

@@ -21,7 +21,7 @@ internal static class TestTradingHero
     public static readonly DefinitionId Home = new("test_hero_home");
     public static readonly DefinitionId SecondCast = new("test_support_without_combat");
 
-    public static HeroRulesRecord Rules { get; } = new() { HomeCredits = HomeCredits, FromSeconds = FromSeconds, SupportCooldownSeconds = CooldownSeconds, RaceWeight = 2 };
+    public static HeroRulesRecord Rules { get; } = new() { HomeCredits = HomeCredits, FromSeconds = FromSeconds, SupportCooldownSeconds = CooldownSeconds, RaceWeight = 2, AreSeenByAll = true };
 
     /// <summary>The definitions with the Hero, whose support abilities mean <paramref name="passive"/> and <paramref name="cast"/> without combat.</summary>
     public static MatchDefinitions Definitions(

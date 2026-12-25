@@ -106,7 +106,7 @@ public sealed partial class Match
     public int RoomOf(SideId side)
     {
         int room = Mode.Economy?.StockpileRoom ?? 0;
-        foreach (BuildingState building in _buildings)
+        foreach (BuildingState building in Stores)
         {
             if (building.Side == side && IsStore(building))
             {

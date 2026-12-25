@@ -168,6 +168,7 @@ HomeCredits = 400
 FromSeconds = 180
 SupportCooldownSeconds = 120
 RaceWeight = 2
+AreSeenByAll = true
 
 [sub_resource type="Resource" id="partners"]
 script = ExtResource("20")

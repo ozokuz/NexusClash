@@ -68,13 +68,21 @@ DropRange = 2.5
 SecondsPerGood = 1.0
 Capacity = 20
 
+[sub_resource type="Resource" id="load_bearer_in_trade_effect"]
+script = ExtResource("PassiveHauling")
+PickupRange = 3.0
+DropRange = 2.5
+SecondsPerGood = 1.0
+Capacity = 20
+IsFair = true
+
 [sub_resource type="Resource" id="load_bearer_in_trade"]
 script = ExtResource("ability")
 Id = "load_bearer_in_trade"
 DisplayName = "Load Bearer"
 Description = "Picks up Raw resources while Idle near a Deposit that no rival uses, and drops them off when it passes an HQ or a matching Station. At a Trader it trades up to {Effect.Capacity} at once."
 Icon = ExtResource("load_bearer_icon")
-Effect = SubResource("load_bearer_effect")
+Effect = SubResource("load_bearer_in_trade_effect")
 
 [sub_resource type="Resource" id="load_bearer"]
 script = ExtResource("ability")

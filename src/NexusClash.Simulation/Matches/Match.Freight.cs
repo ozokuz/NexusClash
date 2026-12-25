@@ -26,7 +26,7 @@ public sealed partial class Match
 
     private Credits FreightOf(BuildingState building) =>
         Mode.Logistics == LogisticsKind.FreightedStockpile && Mode.Economy?.Freight is FreightRecord freight
-            ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostFactorOf(building.Side, LoweredCost.Freight, building))
+            ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostPerMilleOf(building.Side, LoweredCost.Freight, building))
             : default;
 
     /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods and charges the Freight.</summary>

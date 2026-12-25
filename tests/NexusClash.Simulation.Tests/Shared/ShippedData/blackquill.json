@@ -129,7 +129,7 @@
             "Effect": { "$type": "StealOnHit", "Amount": 1 },
             "WithoutCombat": {
               "Id": "light_fingers_in_trade",
-              "Effect": { "$type": "LowerCost", "Cost": "Freight", "Factor": 0, "Radius": 8 }
+              "Effect": { "$type": "LowerCost", "Cost": "Freight", "PerMille": 0, "Radius": 8 }
             }
           },
           {
