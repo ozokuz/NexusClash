@@ -28,13 +28,11 @@ namespace NexusClash.Tools;
 /// Pointer-driven HUD (tooltips, placement ghost, cursor messages) is staged at fixed screen
 /// points and frozen, so the real mouse cannot change the capture.
 /// </summary>
-public static class ParityUiStaging
+public static partial class ParityUiStaging
 {
     /// <summary>Short Economy with a stake waiting for its Goods, a building for sale and the HQ's Charter.</summary>
     public const string ClaimsShot = "hud_claims";
 
-    private const string FixedHostAddress = "192.168.1.10:7777";
-    private const string FixedMapSeed = "12345";
     private static readonly Vector2 _cursorPoint = new(560f, 300f);
 
     public static NavSceneRoot BuildMatch(Node parent, MatchRulesResource? rules = null)
@@ -413,112 +411,6 @@ public static class ParityUiStaging
         {
             arena.PlayerInput.Selection.SelectSingleUnit(neutral);
         }
-    }
-
-    private static Node StageTitle(Node parent, string shotId)
-    {
-        var titleRoot = TitleSceneRoot.Instantiate();
-        parent.AddChild(titleRoot);
-        TitleScreenController title = titleRoot.TitleController;
-
-        switch (shotId)
-        {
-            case "screen_lan_host":
-                title.OpenMatchSetup();
-                title.MatchSetup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
-                PinHostAddressText(title);
-                PinMapSeed(title);
-                break;
-            case "screen_match_setup_four":
-                title.OpenMatchSetup();
-                title.MatchSetup.ChooseFormat(MatchFormat.FreeForAllFour);
-                title.MatchSetup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
-                title.MatchSetup.ChooseFaction(SideId.Orange, ElaranStaging.Elarans);
-                title.MatchSetup.ChooseFaction(SideId.Magenta, ElaranStaging.Elarans);
-                PinHostAddressText(title);
-                PinMapSeed(title);
-                break;
-            case FactionPickerStaging.PickerShot:
-            case FactionPickerStaging.LargePickerShot:
-            case FactionPickerStaging.SearchShot:
-            case FactionPickerStaging.LargeSetupShot:
-                FactionPickerStaging.Stage(title, shotId);
-                PinMapSeed(title);
-                break;
-            case MineralPlanetStaging.SetupShot:
-            case MineralPlanetStaging.LongSetupShot:
-                MineralPlanetStaging.OpenSetup(title, shotId);
-                PinMapSeed(title);
-                break;
-            case "screen_lan_join":
-                title.OpenJoinMatch();
-                break;
-            case "screen_settings":
-                title.OpenSettings();
-                break;
-            case "screen_controls":
-                title.OpenControls();
-                break;
-            case "screen_field_guide":
-                title.OpenFieldGuide();
-                break;
-            case "screen_field_guide_worlds":
-                OpenFieldGuideAt(title, "Match modes");
-                break;
-            case "screen_field_guide_longer_modes":
-                OpenFieldGuideAt(title, "What the longer modes");
-                break;
-            case "screen_field_guide_heroes":
-                OpenFieldGuideAt(title, "Heroes");
-                break;
-            case "screen_field_guide_snaggletooths":
-                OpenFieldGuideAt(title, "The Snaggletooths");
-                break;
-            case "screen_field_guide_gorrakai":
-                OpenFieldGuideAt(title, "The Gorrakai");
-                break;
-            case "screen_field_guide_cinderhoard":
-                OpenFieldGuideAt(title, "The Cinderhoard");
-                break;
-            case "screen_field_guide_blackquill":
-                OpenFieldGuideAt(title, "The Blackquill");
-                break;
-            case "screen_field_guide_combhold":
-                OpenFieldGuideAt(title, "The Combhold");
-                break;
-        }
-
-        return titleRoot;
-    }
-
-    /// <summary>Opens the Field Guide at the page whose title starts with <paramref name="start"/>.</summary>
-    private static void OpenFieldGuideAt(TitleScreenController title, string start)
-    {
-        title.OpenFieldGuide();
-        FieldGuide guide = FieldGuide.Find(title)!;
-        while (!guide.PageTitleLabel.Text.StartsWith(start) && guide.PageIndex < guide.PageCount - 1)
-        {
-            guide.NextButton.InvokeClick();
-        }
-    }
-
-    // LAN Match setup shows this machine's LAN address; pin a sample one so the baseline is stable.
-    private static void PinHostAddressText(TitleScreenController title)
-    {
-        if (title?.MatchSetup == null)
-        {
-            return;
-        }
-
-        UiKit.SetText(title.MatchSetup.HostAddressLabel, FixedHostAddress);
-    }
-
-    // Match setup draws a fresh Map seed each visit; type a fixed one so the Map preview is stable.
-    private static void PinMapSeed(TitleScreenController title)
-    {
-        LineEdit seed = title.MatchSetup.SeedField.SeedEdit;
-        seed.Text = FixedMapSeed;
-        seed.EmitSignal(LineEdit.SignalName.TextChanged, FixedMapSeed);
     }
 
     private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint, DefinitionId? type = null)
