@@ -113,10 +113,13 @@ public sealed partial class MatchConfig
     /// <summary>The Faction's name for the player, or its id when the match rules author no such Faction.</summary>
     public string GetFactionDisplayName(DefinitionId id) => GetFactionDefinition(id)?.DisplayName ?? id.Value;
 
+    /// <summary>The rules of <paramref name="side"/>'s Faction that show a Rule state.</summary>
+    public IEnumerable<RuleDefinition> RulesOf(SideId side) => GetFactionDefinition(FactionOf(side).Id)?.Rules ?? [];
+
     /// <summary>How the rule <paramref name="rule"/> of <paramref name="side"/>'s Faction is worded; null when it authors none.</summary>
     public RuleDefinition? GetRule(SideId side, DefinitionId rule)
     {
-        foreach (RuleDefinition authored in GetFactionDefinition(FactionOf(side).Id)?.Rules ?? [])
+        foreach (RuleDefinition authored in RulesOf(side))
         {
             if (authored.Rule == rule)
             {

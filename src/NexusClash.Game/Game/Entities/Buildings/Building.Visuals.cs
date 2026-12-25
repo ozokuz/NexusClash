@@ -27,6 +27,15 @@ public sealed partial class Building
         _constructionVisuals?.ApplySideMaterial(mat);
     }
 
+    /// <summary>Shows what stands around the building at <paramref name="level"/> of its Side's Rule state; nothing at 0.</summary>
+    public void ShowLevel(int level)
+    {
+        for (int i = 0; i < _levelVisuals.Length; i++)
+        {
+            _levelVisuals[i].Visible = i < level;
+        }
+    }
+
     /// <summary>Shows only the operational meshes for <paramref name="ownerSide"/> (used by build-bar preview rendering).</summary>
     public void ShowOperationalPreview(SideId ownerSide)
     {

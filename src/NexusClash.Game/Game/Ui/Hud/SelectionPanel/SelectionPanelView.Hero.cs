@@ -146,6 +146,10 @@ public sealed partial class SelectionPanelView
             GoodAmounts? available = StockpileAmounts();
             _reviveCost.SetCost(cost, available, _match?.Config?.Goods);
             _reviveButton.Interactable = available is not { } goods || goods.Covers(cost);
+            if (_match?.DescribePurchase(cost) is { Length: > 0 } effect)
+            {
+                UiKit.SetText(_heroHomeText, $"{_heroHomeText.Text}\n{effect}");
+            }
         }
     }
 
