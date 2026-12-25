@@ -9,8 +9,6 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
-using NexusClash.Systems.Lan;
-using NexusClash.Systems.Orders;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 

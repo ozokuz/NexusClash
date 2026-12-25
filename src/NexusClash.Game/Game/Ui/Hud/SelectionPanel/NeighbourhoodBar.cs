@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -10,8 +9,6 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
-using NexusClash.Systems.Lan;
-using NexusClash.Systems.Orders;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;

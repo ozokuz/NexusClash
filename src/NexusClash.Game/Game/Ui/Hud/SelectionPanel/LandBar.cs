@@ -12,8 +12,6 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Construction;
-using NexusClash.Systems.Lan;
-using NexusClash.Systems.Orders;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Kit;
 

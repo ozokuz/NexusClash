@@ -1,13 +1,10 @@
 using Godot;
-using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
-using NexusClash.Systems.Lan;
-using NexusClash.Systems.Orders;
 
 namespace NexusClash.Ui.Hud.Rivals;
 
