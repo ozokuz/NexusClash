@@ -33,7 +33,7 @@ public sealed partial class Match
         _racers.Where(entry => entry.Place == place && _unitsById.TryGetValue(entry.Unit, out UnitState? unit) && unit.IsAlive && unit.Side == side).Sum(entry => RaceWeightOf(_unitsById[entry.Unit]));
 
     /// <summary>As how many Workers <paramref name="unit"/> counts in a race; 0 for one that can't take part.</summary>
-    private int RaceWeightOf(UnitState unit) => unit.Hero == null && (unit.Builder != null || unit.Gathering != null) ? 1 : 0;
+    private int RaceWeightOf(UnitState unit) => Definitions.GetUnit(unit.Definition).CanRace ? 1 : 0;
 
     private OrderOutcome SubmitJoinRace(SideId issuer, MatchOrder order, OrderTag tag)
     {

@@ -30,6 +30,9 @@ public sealed record UnitRecord
     /// <summary>True when it can work on Construction sites.</summary>
     public bool CanBuild { get; init; }
 
+    /// <summary>True when it can be sent to race for something, such as with a bill to a Trader: any Unit that builds.</summary>
+    public bool CanRace => Hero == null && CanBuild;
+
     /// <summary>Its weapon; null when it can't attack.</summary>
     public WeaponRecord? Weapon { get; init; }
 

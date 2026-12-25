@@ -168,11 +168,11 @@ public sealed partial class Match
         }
 
         GoodRecord good = Definitions.GetGood(EventRandom.Pick(goods));
-        long normal = Credits.Of(good.Price).Hundredths;
-        long now = _market!.PriceOf(good.Id).Hundredths;
-        long price = wants
-            ? (now > normal ? now : normal) * EventRandom.Next(rules.LeastPaidPerMille, rules.MostPaidPerMille + 1) / 1000
-            : (now < normal ? now : normal) * EventRandom.Next(rules.LeastAskedPerMille, rules.MostAskedPerMille + 1) / 1000;
+        var normal = Credits.Of(good.Price);
+        Credits now = _market!.PriceOf(good.Id);
+        Credits each = wants
+            ? OfferedPrice(now > normal ? now : normal, EventRandom.Next(rules.LeastPaidPerMille, rules.MostPaidPerMille + 1))
+            : OfferedPrice(now < normal ? now : normal, EventRandom.Next(rules.LeastAskedPerMille, rules.MostAskedPerMille + 1));
         int amount = AmountWorth(good, EventRandom.Next(rules.LeastWorth, rules.MostWorth + 1));
         if (!wants)
         {
@@ -180,7 +180,7 @@ public sealed partial class Match
         }
 
         TraderVisit visit = new(
-            AllocateId(), landing, wants, good.Id, amount, new Credits(price < 1 ? 1 : price), rules.Times.ComesAt(round), rules.Times.GoesAt(round));
+            AllocateId(), landing, wants, good.Id, amount, each, rules.Times.ComesAt(round), rules.Times.GoesAt(round));
         _ticker!.Add(new TraderAnnounced(_tick, good.Id, amount, wants));
         return visit;
     }

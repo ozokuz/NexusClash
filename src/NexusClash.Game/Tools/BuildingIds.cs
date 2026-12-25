@@ -16,4 +16,5 @@ public static class BuildingIds
     public static readonly DefinitionId RobotFactory = new("robot_factory");
     public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
     public static readonly DefinitionId Turret = new("turret");
+    public static readonly DefinitionId BrokersOffice = new("brokers_office");
 }

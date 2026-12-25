@@ -40,6 +40,15 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>The rules for Debt, which need a Worth; null for a mode in which nobody can borrow.</summary>
     [Export] public DebtDefinition? Debt { get; set; }
 
+    /// <summary>The contract board; null for a mode without one.</summary>
+    [Export] public ContractsDefinition? Contracts { get; set; }
+
+    /// <summary>The Traders; null when none come.</summary>
+    [Export] public TradersDefinition? Traders { get; set; }
+
+    /// <summary>What a Broker's Office does; null for a mode without one.</summary>
+    [Export] public BrokerageDefinition? Brokerage { get; set; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     [Export(PropertyHint.Range, "1,30,1")] public int LineTradesPerSecond { get; set; }
 
@@ -71,6 +80,9 @@ public sealed partial class EconomyDefinition : Resource
         Freight = Freight?.ToRecord(),
         Worth = Worth?.ToRecord(),
         Debt = Debt?.ToRecord(),
+        Contracts = Contracts?.ToRecord(),
+        Traders = Traders?.ToRecord(),
+        Brokerage = Brokerage?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,
         PriceSampleSeconds = PriceSampleSeconds,

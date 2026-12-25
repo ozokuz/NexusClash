@@ -118,10 +118,13 @@ public sealed partial class Match
         GoodRecord good = Definitions.GetGood(EventRandom.Pick(fresh.Length > 0 ? fresh : goods));
         int worth = EventRandom.Next(rules.LeastWorth, rules.MostWorth + 1);
         int amount = AmountWorth(good, worth);
-        Credits each = new(Credits.Of(good.Price).Hundredths * EventRandom.Next(rules.LeastPricePerMille, rules.MostPricePerMille + 1) / 1000);
+        Credits each = OfferedPrice(Credits.Of(good.Price), EventRandom.Next(rules.LeastPricePerMille, rules.MostPricePerMille + 1));
         long term = (long)EventRandom.Next(rules.LeastTermSeconds, rules.MostTermSeconds + 1) * TickRate.TicksPerSecond;
         return new Contract(AllocateId(), good.Id, amount, each, new Credits(each.Hundredths * amount * rules.PenaltyPerMille / 1000), _tick + term, null);
     }
+
+    /// <summary><paramref name="perMille"/> thousandths of <paramref name="price"/>, in tenths of a Credit, as players read it, and never nothing.</summary>
+    private static Credits OfferedPrice(Credits price, int perMille) => new(SimMath.Max(1, (int)(price.Hundredths * perMille / 10_000)) * 10L);
 
     /// <summary>How many of <paramref name="good"/> are worth about <paramref name="worth"/> Credits at its normal price: at least one, and no more than any Stockpile holds.</summary>
     private int AmountWorth(GoodRecord good, int worth) => SimMath.Clamp((worth + (good.Price / 2)) / good.Price, 1, Mode.Economy!.StockpileRoom);

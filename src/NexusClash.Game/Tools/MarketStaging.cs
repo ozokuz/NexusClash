@@ -26,6 +26,8 @@ internal static class MarketStaging
     public const string StationsShot = "hud_market_stations";
     public const string SpectatorShot = "hud_market_spectator";
     public const string WorthShot = "hud_worth";
+    public const string DealsShot = "hud_deals";
+    public const string TraderShot = "hud_trader";
 
     private const int TradeRounds = 34;
 
@@ -33,7 +35,7 @@ internal static class MarketStaging
     private const int TradedGoods = 10;
     private const float SecondsBetweenTrades = 5f;
 
-    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot or WorthShot;
+    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot or WorthShot or DealsShot or TraderShot;
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
@@ -48,7 +50,7 @@ internal static class MarketStaging
             };
         }
 
-        if (shotId == WorthShot)
+        if (shotId is WorthShot or DealsShot)
         {
             settings = settings with
             {
@@ -81,6 +83,11 @@ internal static class MarketStaging
         }
 
         PlayTrades(match, sides);
+        if (shotId is DealsShot or TraderShot)
+        {
+            return DealsStaging.Stage(arena, sides[0], sides[1], lookAtLanding: shotId == TraderShot);
+        }
+
         if (shotId != SpectatorShot
             && ParityUiStaging.PlaceCompleted(match, BuildingIds.RobotFactory, arena.PlayerHq.GlobalPosition + new Vector3(1.5f, 0f, 8.5f)) is Building factory)
         {
@@ -106,6 +113,14 @@ internal static class MarketStaging
         if (shotId == WorthShot)
         {
             nav.Hud!.Rivals.Toggle(SideId.Cyan);
+        }
+        else if (shotId == DealsShot)
+        {
+            nav.Hud!.Market.Pick(StagedGoods.Ore);
+        }
+        else if (shotId == TraderShot)
+        {
+            nav.Hud!.Deals.Refresh();
         }
         else
         {

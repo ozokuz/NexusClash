@@ -169,6 +169,18 @@
       "WidthCells": 4,
       "DepthCells": 3,
       "StockpileRoom": 60
+    },
+    {
+      "Id": "brokers_office",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "wood": 40, "ore": 30 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 260,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsBrokersOffice": true
     }
   ],
   "Modes": [
@@ -181,6 +193,7 @@
       "IsCombatOff": true,
       "Buildings": [
         "warehouse",
+        "brokers_office",
         "stone_station",
         "coal_station",
         "berries_station",
@@ -218,7 +231,35 @@
         "PriceSampleSeconds": 5,
         "PriceSamples": 37,
         "LargeTrade": 10,
-        "TickerLength": 12
+        "TickerLength": 12,
+        "Contracts": {
+          "Offers": 3,
+          "OpensAtSeconds": 90,
+          "RefillSeconds": 45,
+          "LeastWorth": 300,
+          "MostWorth": 450,
+          "LeastPricePerMille": 1250,
+          "MostPricePerMille": 1600,
+          "LeastTermSeconds": 120,
+          "MostTermSeconds": 240,
+          "LastCallSeconds": 75,
+          "PenaltyPerMille": 500
+        },
+        "Traders": {
+          "Times": { "FirstAtSeconds": 360, "EverySeconds": 240, "NoticeSeconds": 60, "StaySeconds": 60 },
+          "Landings": { "Count": 3, "Cells": 4, "ClearCells": 1, "UnfairPerMille": 250, "LeastSpacing": 10 },
+          "QueueReach": 3,
+          "GoodsPerBill": 5,
+          "BillSeconds": 2,
+          "WantsPerMille": 600,
+          "LeastWorth": 400,
+          "MostWorth": 600,
+          "LeastPaidPerMille": 1500,
+          "MostPaidPerMille": 1800,
+          "LeastAskedPerMille": 500,
+          "MostAskedPerMille": 700
+        },
+        "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 }
       }
     },
     { "Id": "long_combined", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 }
