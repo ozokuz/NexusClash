@@ -74,6 +74,9 @@ public sealed record BotTuningRecord
     /// <summary>How many busy buildings near the Hero make Cranking them all at once worth it.</summary>
     public int HeroBuildingsToCrank { get; init; }
 
+    /// <summary>How many finished buildings make collecting taxes from them worth it.</summary>
+    public int HeroBuildingsToTax { get; init; }
+
     /// <summary>How long Units sent through a portal may take before they get other Orders, in seconds.</summary>
     public float HeroTravelMaxSeconds { get; init; }
 
@@ -97,6 +100,24 @@ public sealed record BotTuningRecord
 
     /// <summary>The Bot swears no Oath it is less likely to keep than this, from 0 to 1.</summary>
     public float OathMinChance { get; init; }
+
+    /// <summary>The chance the Bot gives an Oath it has all it takes for.</summary>
+    public float OathChanceDone { get; init; }
+
+    /// <summary>The chance it gives one that looks good.</summary>
+    public float OathChanceLikely { get; init; }
+
+    /// <summary>The chance it gives one it just has enough fighters for.</summary>
+    public float OathChanceEven { get; init; }
+
+    /// <summary>The chance it gives one that looks bad.</summary>
+    public float OathChanceUnlikely { get; init; }
+
+    /// <summary>How much a little more in its favour adds to a chance.</summary>
+    public float OathChanceStep { get; init; }
+
+    /// <summary>The chance that part of what an Oath takes comes near to as it nears the whole.</summary>
+    public float OathChancePart { get; init; }
 
     /// <summary>How far the share of an Oath that is done may be behind the share of its time that is gone before the Bot would change it, from 0 to 1.</summary>
     public float OathChangeLag { get; init; }

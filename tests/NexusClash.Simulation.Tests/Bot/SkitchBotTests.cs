@@ -61,12 +61,26 @@ public sealed class SkitchBotTests
         Assert.True(TestMatches.GoodsOf(stage.Match, SideId.Cyan)[ShippedGoods.Wood] <= wood - least);
     }
 
-    [Fact]
-    public void HeCollectsTaxesInPeace()
+    [Theory]
+    [InlineData(0, false, 1)]
+    [InlineData(-1, false, 0)] // Too few to be worth it yet.
+    [InlineData(0, true, 0)] // Not in a fight.
+    public void HeCollectsTaxesInPeaceOnceEnoughBuildingsPayThem(int more, bool fights, int casts)
     {
         BotHeroStage stage = Skitch();
+        int buildings = stage.Match.Definitions.BotTuning.HeroBuildingsToTax + more;
+        for (int i = stage.Match.Buildings.Count(building => building.Side == SideId.Cyan); i < buildings; i++)
+        {
+            stage.Match.AddBuilding(SideId.Cyan, ShippedCinderhoard.WarrenHole, new Vector3(-10f + (5f * i), 0f, -29f));
+        }
+
+        if (fights)
+        {
+            stage.Spawn(SideId.Orange, ShippedCinderhoard.Spearling, new Vector3(4f, 0f, 0f));
+        }
+
         stage.Run(1f);
 
-        Assert.Equal(1, stage.Casts.Count(cast => cast == "tax_season"));
+        Assert.Equal(casts, stage.Casts.Count(cast => cast == "tax_season"));
     }
 }
