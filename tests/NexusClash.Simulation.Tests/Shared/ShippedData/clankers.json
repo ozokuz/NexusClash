@@ -35,7 +35,7 @@
     }
   },
   "Goods": [
-    { "Id": "wood", "DepositYield": 200 },
+    { "Id": "wood", "DepositYield": 200, "DepositKind": "Renewable" },
     { "Id": "ore", "DepositYield": 200 },
     { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3 },
     { "Id": "metal", "HoardWeight": 3 },

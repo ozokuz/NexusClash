@@ -49,6 +49,7 @@ public sealed partial class SelectionPanelView
             {
                 AddDetailsLine(StatusText.Switching(building.Switching, _match?.Definitions, Goods));
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
+                AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours));
             }
@@ -158,6 +159,11 @@ public sealed partial class SelectionPanelView
         {
             ValueList<FactoryRecipeRecord> recipes = _match?.Definitions?.RecipesOf(building.Definition) ?? [];
             FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
+            if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)
+            {
+                active = active with { Outputs = field.TiredHarvestOf(active.Outputs) };
+            }
+
             ResetSections(true, false, false, false, true, false, recipes.Count == 1, true);
             if (recipes.Count == 1)
             {

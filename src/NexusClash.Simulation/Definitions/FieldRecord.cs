@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -14,4 +17,16 @@ public sealed record FieldRecord
 
     /// <summary>The share of each output a tired field gives, rounded down to one at least.</summary>
     public float TiredOutput { get; init; }
+
+    /// <summary>What a tired field gives of <paramref name="outputs"/>.</summary>
+    public GoodAmounts TiredHarvestOf(GoodAmounts outputs)
+    {
+        List<GoodAmount> harvest = new(outputs.Count);
+        foreach (GoodAmount output in outputs)
+        {
+            harvest.Add(new GoodAmount(output.Good, SimMath.Max(1, (int)SimMath.Floor(output.Amount * TiredOutput))));
+        }
+
+        return [.. harvest];
+    }
 }

@@ -65,6 +65,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool TakesStolenGoods { get; set; }
 
     [Export] public bool IsAutomaticFactory { get; set; }
+    /// <summary>The field an automatic factory's cycles tire; null when they tire nothing.</summary>
+    [Export] public FieldDefinition? Field { get; set; }
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
     [Export] public string[] Produces { get; set; } = [];
     public bool IsProductionBuilding => Produces.Length > 0;
@@ -141,6 +143,7 @@ public sealed partial class BuildingDefinition : Resource
         DeliveryGood = AuthoredGoods.ToOptionalId(DeliveryGood),
         TakesStolenGoods = TakesStolenGoods,
         IsAutomaticFactory = IsAutomaticFactory,
+        Field = Field?.ToRecord(),
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),
         Places = Places,

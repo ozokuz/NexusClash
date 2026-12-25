@@ -1,15 +1,22 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Farm/farm.tscn" id="2"]
 [ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="3"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/farm.png" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/FieldDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="field"]
+script = ExtResource("5")
+CyclesUntilTired = 25
+RestSeconds = 240.0
+TiredOutput = 0.5
 
 [resource]
 script = ExtResource("1")
 Id = "farm"
 DisplayName = "Farm"
-Description = "Grows Grain or Fibre in its field. Needs a crew of Workers; up to {Places} work faster."
+Description = "Grows Grain or Fibre in its field. Needs a crew of Workers; up to {Places} work faster. {Field.CyclesUntilTired} harvests without a break tire the field, which then gives {Field.TiredOutput:share} until it has rested for {Field.RestSeconds} s."
 Buildable = true
 Cost = Dictionary[String, int]({"planks": 30, "stone": 10})
 ConstructionSeconds = 14.0
@@ -17,6 +24,7 @@ MaxHp = 200
 SightRange = 10.0
 FootprintCells = Vector2i(6, 6)
 IsAutomaticFactory = true
+Field = SubResource("field")
 Places = 4
 SharedCrew = ExtResource("3")
 PreviewIcon = ExtResource("4")

@@ -226,7 +226,7 @@ public sealed partial class Match
         }
 
         FieldRecord? field = Definitions.GetBuilding(building.Definition).Field;
-        GoodAmounts outputs = field != null && cycle.IsTired ? SmallHarvest(recipe.Outputs, field.TiredOutput) : recipe.Outputs;
+        GoodAmounts outputs = field != null && cycle.IsTired ? field.TiredHarvestOf(recipe.Outputs) : recipe.Outputs;
         Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), outputs);
         if (field != null)
         {
@@ -235,18 +235,6 @@ public sealed partial class Match
 
         TryStartCycle(building, cycle);
         return true;
-    }
-
-    /// <summary><paramref name="share"/> of <paramref name="outputs"/>, each rounded down to one at least.</summary>
-    private static GoodAmounts SmallHarvest(GoodAmounts outputs, float share)
-    {
-        List<GoodAmount> harvest = new(outputs.Count);
-        foreach (GoodAmount output in outputs)
-        {
-            harvest.Add(new GoodAmount(output.Good, SimMath.Max(1, (int)SimMath.Floor(output.Amount * share))));
-        }
-
-        return [.. harvest];
     }
 
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
