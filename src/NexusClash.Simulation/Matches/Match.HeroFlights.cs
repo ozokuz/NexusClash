@@ -9,15 +9,14 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Heroes that fly: over everything to a point (<see cref="FlyToPoint"/>), which is a leap nothing can hurt it in, or out of the
+/// Heroes that fly: over everything to a point (<see cref="FlyToPoint"/>), which is a leap nothing can hit it on, or out of the
 /// match to a Deposit and back (<see cref="FetchFromDeposit"/>). One that is away counts as inside that Deposit: it is among
 /// <see cref="UnitsInside"/>, so nobody sees, targets or orders it, and its Side still has its Hero.
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How far round the place it left a Hero looks for ground at the most when it comes back, in metres; it starts at the least and doubles.</summary>
-    private const float MostReturnDistance = 16f;
-    private const float LeastReturnDistance = 0.5f;
+    /// <summary>Where the search for ground round the place a Hero left starts, in metres; it doubles up to <see cref="FetchFromDeposit.ReturnDistance"/>. How fine the search is, and no tuning.</summary>
+    private const float FirstReturnRing = 0.5f;
 
     private OrderRejection FlyTo(UnitState unit, FlyToPoint flight, Vector3 point)
     {
@@ -32,11 +31,12 @@ public sealed partial class Match
             return rejection;
         }
 
-        // Half a tick more than the flight takes, so float drift doesn't end it in the air.
-        float ticks = (float)SimMath.Ceiling(UnitMover.FlatDistance(unit.Position, unit.Forced.Way) / (flight.Speed * TickRate.TickSeconds)) + 0.5f;
-        unit.Conditions.Give(new UnitCondition(UnitConditionKind.DamageTaken, ticks * TickRate.TickSeconds, Strength: 0f), unit.Side);
+        unit.Forced.Fly();
         return OrderRejection.None;
     }
+
+    /// <summary>True for a live Unit in the air where nothing can hit it.</summary>
+    private bool IsInFlight(EntityId id) => _unitsById.TryGetValue(id, out UnitState? unit) && unit is { IsAlive: true, Forced.IsFlight: true };
 
     private void StrikeWhereItLands(UnitState unit)
     {
@@ -98,7 +98,8 @@ public sealed partial class Match
     private Vector3 GroundToReturnTo(UnitState unit)
     {
         Vector3 left = unit.Position;
-        for (float ring = LeastReturnDistance; ring <= MostReturnDistance; ring *= 2f)
+        float most = HeroRecordOf(unit).EffectOf<FetchFromDeposit>()?.ReturnDistance ?? 0f;
+        for (float ring = FirstReturnRing; ring <= most; ring *= 2f)
         {
             if (TrySampleNavMesh(left, ring, out Vector3 ground))
             {

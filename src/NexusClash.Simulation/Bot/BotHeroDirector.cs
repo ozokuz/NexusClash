@@ -29,14 +29,6 @@ internal sealed partial class BotHeroDirector(BotOathDirector oaths)
     private bool _isRetreating;
     private bool _isRebuilding;
 
-    public void Reset()
-    {
-        _isRetreating = false;
-        _isRebuilding = false;
-        _travellers.Clear();
-        _travelSeconds = 0f;
-    }
-
     /// <summary>
     /// True while a wave should wait for the Hero: it goes back to heal or for the body it lost, or is inside its building. One that is
     /// only scratched goes along, as it may never heal where it waits.

@@ -195,4 +195,7 @@ public enum OrderRejection : byte
 
     /// <summary>There is neither a building in sight nor a Cliff edge at the point.</summary>
     NothingToSwingTo = 162,
+
+    /// <summary>The enemy flies where nothing can hit it.</summary>
+    TargetInFlight = 163,
 }

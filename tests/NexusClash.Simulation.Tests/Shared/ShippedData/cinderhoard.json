@@ -104,7 +104,7 @@
             "Kind": "Castable",
             "Targeting": "Deposit",
             "CooldownSeconds": 90,
-            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6 }
+            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6, "ReturnDistance": 16 }
           }
         ]
       },

@@ -122,7 +122,7 @@ public sealed partial class Match
     {
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && !MatchFormats.AreAllies(Settings.Format, unit.Side, area.Side) && UnitEdgeDistance(unit, area.Position) <= storm.Radius)
+            if (unit.CanBeHit && !MatchFormats.AreAllies(Settings.Format, unit.Side, area.Side) && UnitEdgeDistance(unit, area.Position) <= storm.Radius)
             {
                 unit.Conditions.Give(new UnitCondition(UnitConditionKind.AttackSpeed, OneTickOfCondition, storm.AttackFactor), area.Side);
             }

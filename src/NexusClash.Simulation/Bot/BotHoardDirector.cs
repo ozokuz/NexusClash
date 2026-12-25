@@ -24,13 +24,6 @@ internal sealed class BotHoardDirector
     /// </summary>
     public bool WantsFighters { get; private set; }
 
-    public void Reset()
-    {
-        Kept = 0;
-        WantsFighters = false;
-        _waitedSeconds = 0f;
-    }
-
     public void Tick(BotWorld w, BotCombatDirector combat)
     {
         Kept = 0;

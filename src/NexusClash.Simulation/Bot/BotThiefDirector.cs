@@ -27,14 +27,6 @@ internal sealed class BotThiefDirector
     private readonly List<Vector3> _dangers = [];
     private float _now;
 
-    public void Reset()
-    {
-        _aims.Clear();
-        _waryUntil.Clear();
-        _waited.Clear();
-        _now = 0f;
-    }
-
     public void Tick(BotWorld w, float deltaTime)
     {
         _now += deltaTime;

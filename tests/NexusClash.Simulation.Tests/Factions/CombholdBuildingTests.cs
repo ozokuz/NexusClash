@@ -4,6 +4,8 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Tests.Factions;
 
@@ -42,6 +44,33 @@ public sealed class CombholdBuildingTests
         Assert.InRange(load, 1, ShippedDefinitions.Unit(ShippedCombhold.Worker).Gathering!.CarryCapacity - 1);
         Assert.Equal(load, CombholdStage.Goods(match).Honey);
         Assert.Equal(50, match.GetDeposit(deposit).RemainingYield);
+    }
+
+    [Fact]
+    public void AFullLoadOfHoneyShowsAsFullWhereverItsCarrierIsSent()
+    {
+        Match match = CombholdStage.OnFlatGround();
+        EntityId press = CombholdStage.Building(match, ShippedCombhold.HoneyPress);
+        match.AddDeposit(ShippedGoods.Ore, new Vector3(0f, 0f, 4f), 50);
+        EntityId worker = CombholdStage.Unit(match, ShippedCombhold.Worker, 3f, 2f);
+        int own = ShippedDefinitions.Unit(ShippedCombhold.Worker).Gathering!.CarryCapacity;
+        int load = ShippedDefinitions.Building(ShippedCombhold.HoneyPress).StationLoad;
+        Assert.Equal((0, own), Cargo());
+
+        Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], press).Succeeded);
+        Assert.Equal((0, load), Cargo());
+        CombholdStage.SecondsUntil(match, () => match.GetUnit(worker).Gathering!.Phase == GatheringPhase.MovingToStation, 25f);
+        Assert.Equal((load, load), Cargo());
+
+        TestOrders.Move(match, [worker], new Vector3(8f, 0f, 8f));
+        TestMatches.RunTicks(match, 2);
+        Assert.Equal((load, load), Cargo());
+
+        (int Amount, int Capacity) Cargo()
+        {
+            UnitDetail detail = Observer.Observe(match, Viewer.Of(SideId.Cyan)).Units.Single(unit => unit.Id == worker).Detail!;
+            return (detail.CargoAmount, detail.CargoCapacity);
+        }
     }
 
     [Theory]

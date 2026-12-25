@@ -57,10 +57,10 @@ public sealed class BumbleInputTests
     [TestCase]
     public void ThePassiveButtonCountsDownToHisPlateAndThePanelSaysWhenItIsReady()
     {
-        AssertThat(ButtonOf(AbilitySlot.CombatPassive).CooldownText).IsEqual("6");
+        AssertThat(ButtonOf(AbilitySlot.CombatPassive).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Bumble, AbilitySlot.CombatPassive));
         AssertThat(_panel.DetailsLabel.Text).NotContains("Ignores the next hit");
 
-        _match.RunTicks(6 * TickRate.TicksPerSecond);
+        _match.RunTicks(Mathf.CeilToInt(ShippedAbilities.Effect<IgnoreHit>(HeroIds.Bumble).AfterSeconds * TickRate.TicksPerSecond));
         Refresh();
 
         AssertThat(ButtonOf(AbilitySlot.CombatPassive).CooldownText).IsEqual("");
@@ -79,7 +79,7 @@ public sealed class BumbleInputTests
         _match.RunTicks(TickRate.TicksPerSecond / 2);
         Refresh();
         AssertThat(ConditionsOf(enemy).HasFlag(UnitConditionFlags.Stunned)).IsTrue();
-        AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual("18");
+        AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Bumble, AbilitySlot.FirstCombat));
 
         _input.UseAbility(AbilitySlot.SecondCombat);
         _match.RunTicks(2);

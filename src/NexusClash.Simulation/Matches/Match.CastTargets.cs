@@ -58,6 +58,11 @@ public sealed partial class Match
             rejection = OrderRejection.HeroNotAllowed;
         }
 
+        if (rejection == OrderRejection.None && ability.Targeting == AbilityTargeting.EnemyUnit && !unit.CanBeHit)
+        {
+            rejection = OrderRejection.TargetInFlight;
+        }
+
         target = new CastTarget(id, unit.Position, UnitEdgeDistance(unit, hero.Position), Unit: unit);
         return rejection;
     }

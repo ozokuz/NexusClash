@@ -28,12 +28,6 @@ internal sealed partial class BotPlacementPlanner
     private EntityId _stationScoutWorker;
     private EntityId _stationScoutTargetDeposit;
 
-    public void Reset()
-    {
-        ClearStationScout();
-        _closing.Clear();
-    }
-
     public bool IsActiveStationScout(BotWorld w, EntityId unit)
     {
         if (unit.IsNone || _stationScoutWorker != unit)

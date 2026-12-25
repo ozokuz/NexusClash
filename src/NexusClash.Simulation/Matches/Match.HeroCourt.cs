@@ -73,7 +73,7 @@ public sealed partial class Match
         }
 
         area.MoveTo(unit.Position);
-        if (IsOver(area))
+        if (IsOver(area) || !unit.CanBeHit)
         {
             return;
         }

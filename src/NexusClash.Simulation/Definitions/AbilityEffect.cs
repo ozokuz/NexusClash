@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace NexusClash.Simulation.Definitions;
@@ -12,6 +13,19 @@ public abstract record AbilityEffect
 {
     /// <summary>What it does when it is cast <paramref name="share"/> stronger (<see cref="Rhythm"/>), 0.2 for 20%; itself for one that nothing strengthens.</summary>
     internal virtual AbilityEffect StrongerBy(float share) => this;
+
+    /// <summary>Refuses numbers with which it would do nothing, never end or do the opposite, in the name of its <paramref name="owner"/>. An effect checks its own here.</summary>
+    internal virtual void RequireSane(string owner)
+    {
+    }
+
+    protected static void Require(bool isSane, string owner, string otherwise)
+    {
+        if (!isSane)
+        {
+            throw new ArgumentException($"{owner} {otherwise}.");
+        }
+    }
 }
 
 /// <summary>Passive: friendly <paramref name="Units"/> nearby deal more damage the lower their HP, up to <paramref name="MaxBonus"/> of their damage as it nears 0.</summary>
@@ -81,6 +95,8 @@ public sealed record PiercingLine(float Width, int Damage, float Length, Definit
 /// <summary>Cast at a point: every <paramref name="PulseSeconds"/> for <paramref name="Seconds"/>, enemies within the radius take <paramref name="Damage"/>.</summary>
 public sealed record DamageStorm(float Radius, float Seconds, float PulseSeconds, int Damage) : AbilityEffect
 {
+    internal override void RequireSane(string owner) => Require(PulseSeconds > 0f && AttackFactor is > 0f and <= 1f, owner, "never strikes, or speeds up the enemies it should slow");
+
     /// <summary>How fast enemy Units and Turrets within the radius attack, as a share of their own rate.</summary>
     public float AttackFactor { get; init; } = 1f;
 
@@ -106,6 +122,12 @@ public sealed record PortalPair(float Radius, float Seconds, ValueList<float> Ex
 public sealed record AffectUnits(
     AffectedUnits Affected, float Radius, ValueList<DefinitionId> Units, ValueList<UnitCondition> Conditions, float PushMetres = 0f, float PushSpeed = 0f) : AbilityEffect
 {
+    internal override void RequireSane(string owner)
+    {
+        Require(PushMetres >= 0f && (!(PushMetres > 0f) || PushSpeed > 0f), owner, "pushes without a distance or a speed");
+        UnitCondition.RequireSane(Conditions, owner);
+    }
+
     internal override AbilityEffect StrongerBy(float share)
     {
         List<UnitCondition> conditions = [];
@@ -125,19 +147,28 @@ public sealed record AffectUnits(
 /// <param name="Speed">Metres per second.</param>
 /// <param name="OverBuildings">Whether it also crosses buildings and Deposits.</param>
 /// <param name="OverCliffs">Whether it also crosses Cliffs.</param>
-public sealed record LeapToPoint(float Speed, bool OverBuildings, bool OverCliffs) : AbilityEffect;
+public sealed record LeapToPoint(float Speed, bool OverBuildings, bool OverCliffs) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(Speed > 0f, owner, "leaps without a speed");
+}
 
 /// <summary>
 /// Passive: the Hero takes every Pile of <paramref name="Good"/> within the radius. Each Good first goes into the body it lost
 /// (<see cref="LeaveBody"/>), then becomes <paramref name="ArmourPerGood"/> armour up to <paramref name="MaxArmour"/>, and with full armour goes to its Side's Goods.
 /// </summary>
-public sealed record PileArmour(DefinitionId Good, float Radius, int ArmourPerGood, int MaxArmour) : AbilityEffect;
+public sealed record PileArmour(DefinitionId Good, float Radius, int ArmourPerGood, int MaxArmour) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(ArmourPerGood >= 1, owner, "gets no armour for its Goods");
+}
 
 /// <summary>
 /// Cast at an explored point: <paramref name="Rockets"/>, and one more for every <paramref name="ArmourPerRocket"/> armour the Hero has, land within
 /// <paramref name="SpreadRadius"/> of it. Each does <paramref name="Damage"/> to every enemy within <paramref name="BlastRadius"/> of where it lands.
 /// </summary>
-public sealed record RocketVolley(int Rockets, int ArmourPerRocket, float SpreadRadius, float BlastRadius, int Damage) : AbilityEffect;
+public sealed record RocketVolley(int Rockets, int ArmourPerRocket, float SpreadRadius, float BlastRadius, int Damage) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(ArmourPerRocket >= 1, owner, "gets rockets for no armour");
+}
 
 /// <summary>
 /// Cast at a point: the Hero's body blows up, for <paramref name="Damage"/> to enemies within <paramref name="BlastRadius"/>, and its armour with it, while the
@@ -145,7 +176,14 @@ public sealed record RocketVolley(int Rockets, int ArmourPerRocket, float Spread
 /// <paramref name="Good"/>: from Piles (<see cref="PileArmour"/>) or, inside its Hero building, from its Side's Goods. The cooldown starts then.
 /// </summary>
 /// <param name="OnFoot">The Unit it is meanwhile, itself no Hero: the Hero's abilities stay with it.</param>
-public sealed record LeaveBody(DefinitionId OnFoot, int Damage, float BlastRadius, LeapToPoint Leap, DefinitionId Good, int RebuildGoods) : AbilityEffect;
+public sealed record LeaveBody(DefinitionId OnFoot, int Damage, float BlastRadius, LeapToPoint Leap, DefinitionId Good, int RebuildGoods) : AbilityEffect
+{
+    internal override void RequireSane(string owner)
+    {
+        Require(RebuildGoods >= 1, owner, "gets its body back for no Goods");
+        Leap.RequireSane(owner);
+    }
+}
 
 /// <summary>Passive: Piles of <paramref name="Good"/> within the radius roll straight towards the Hero at <paramref name="Speed"/> metres per second, up to a Cliff or a building.</summary>
 public sealed record PileMagnet(DefinitionId Good, float Radius, float Speed) : AbilityEffect;
@@ -163,14 +201,20 @@ public sealed record RiggedBuildings(float Radius, float BlastRadius, int Damage
 /// Cast on an enemy Unit: a bomb sticks to it and after <paramref name="Seconds"/> does <paramref name="Damage"/> to it, wherever it is then,
 /// and <paramref name="NearDamage"/> to other enemies within <paramref name="BlastRadius"/>. When the Unit dies first, it goes off where that fell.
 /// </summary>
-public sealed record StickyBomb(float Seconds, int Damage, float BlastRadius, int NearDamage) : AbilityEffect;
+public sealed record StickyBomb(float Seconds, int Damage, float BlastRadius, int NearDamage) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(Seconds > 0f, owner, "would never go off");
+}
 
 /// <summary>
 /// Cast in a direction: a barrel rolls up to <paramref name="Length"/> metres at <paramref name="Speed"/> metres per second. The first enemy, building,
 /// Deposit, Obstacle or Cliff in its way sets it off, for <paramref name="Damage"/> to enemies within <paramref name="BlastRadius"/>. One that meets nothing is lost.
 /// </summary>
 /// <param name="Radius">How wide the barrel is from its middle, in metres: what comes this near is in its way.</param>
-public sealed record RollingBarrel(float Length, float Speed, float Radius, float BlastRadius, int Damage) : AbilityEffect;
+public sealed record RollingBarrel(float Length, float Speed, float Radius, float BlastRadius, int Damage) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(Length > 0f && Speed > 0f && Radius > 0f, owner, "rolls nowhere, or has no width");
+}
 
 /// <summary>Passive: a building of the Hero's own Side that is destroyed within the radius leaves <paramref name="Factor"/> times as much <paramref name="Good"/>.</summary>
 public sealed record RicherWrecks(DefinitionId Good, float Radius, float Factor) : AbilityEffect;
@@ -180,7 +224,10 @@ public sealed record RicherWrecks(DefinitionId Good, float Radius, float Factor)
 /// construction each second, and the Hero's Side gets <paramref name="RefundShare"/> of that share of what it cost as <paramref name="Good"/>.
 /// It ends when the Hero moves, attacks or is stunned.
 /// </summary>
-public sealed record StripSite(DefinitionId Good, float ShareLostPerSecond, float RefundShare) : AbilityEffect;
+public sealed record StripSite(DefinitionId Good, float ShareLostPerSecond, float RefundShare) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(ShareLostPerSecond > 0f, owner, "would never end");
+}
 
 /// <summary>Passive: the Hero's Side gets <paramref name="Good"/> for every enemy Unit the Hero defeats itself, by what that was.</summary>
 public sealed record DefeatReward(DefinitionId Good, int ForCombatUnit, int ForOtherUnit, int ForHero) : AbilityEffect;
@@ -189,10 +236,16 @@ public sealed record DefeatReward(DefinitionId Good, int ForCombatUnit, int ForO
 /// Cast on an enemy Unit: for <paramref name="Seconds"/> it and the Hero can only attack each other, while others may still hit
 /// either. An attack under way on someone else turns to the opponent. It ends when either dies or goes inside a building.
 /// </summary>
-public sealed record ChallengeUnit(float Seconds) : AbilityEffect;
+public sealed record ChallengeUnit(float Seconds) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(Seconds > 0f, owner, "lasts for no time");
+}
 
 /// <summary>Passive: while the Hero lives, a broken Oath weakens its Side for only <paramref name="TimeFactor"/> of the time.</summary>
-public sealed record ShorterOathPenalty(float TimeFactor) : AbilityEffect;
+public sealed record ShorterOathPenalty(float TimeFactor) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(TimeFactor is > 0f and <= 1f, owner, "makes a penalty longer, or none");
+}
 
 /// <summary>
 /// Cast with a choice: the Oath its Side has sworn is changed for one of the others it was offered with, chosen by number in the order
@@ -205,7 +258,10 @@ public sealed record ChangeOath : AbilityEffect;
 /// stronger than that one was, up to <paramref name="MaxBonus"/> (see <see cref="AbilityEffect.StrongerBy"/>). The same one again, or a
 /// longer wait, starts anew. Turning an Active ability on is a cast; turning it off isn't.
 /// </summary>
-public sealed record Rhythm(float WindowSeconds, float StepBonus, float MaxBonus) : AbilityEffect;
+public sealed record Rhythm(float WindowSeconds, float StepBonus, float MaxBonus) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(WindowSeconds > 0f && StepBonus > 0f && MaxBonus >= StepBonus, owner, "makes no cast stronger");
+}
 
 /// <summary>
 /// Active: friendly <paramref name="Units"/> nearby attack <paramref name="AttackFactor"/> times as fast while the Hero drums. It can't attack
@@ -213,11 +269,16 @@ public sealed record Rhythm(float WindowSeconds, float StepBonus, float MaxBonus
 /// </summary>
 public sealed record DrumBeat(float Radius, float AttackFactor, ValueList<DefinitionId> Units) : AbilityEffect
 {
+    internal override void RequireSane(string owner) => Require(AttackFactor >= 1f, owner, "slows down those it should help");
+
     internal override AbilityEffect StrongerBy(float share) => this with { AttackFactor = UnitCondition.StrongerFactor(AttackFactor, share) };
 }
 
 /// <summary>Passive: friendly Workers nearby gather and build <paramref name="Factor"/> times as fast. It doesn't speed up walking, unloading or repairs.</summary>
-public sealed record WorkerSpeedAura(float Radius, float Factor) : AbilityEffect;
+public sealed record WorkerSpeedAura(float Radius, float Factor) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(Factor >= 1f, owner, "slows down those it should help");
+}
 
 /// <summary>
 /// Cast: the Side's Combat units, wherever they are, drop their Orders and walk to where the Hero stands, <paramref name="MoveFactor"/> times as
@@ -225,5 +286,7 @@ public sealed record WorkerSpeedAura(float Radius, float Factor) : AbilityEffect
 /// </summary>
 public sealed record CallCombatUnits(float Seconds, float MoveFactor) : AbilityEffect
 {
+    internal override void RequireSane(string owner) => Require(Seconds > 0f && MoveFactor >= 1f, owner, "slows down those it should help, or helps for no time");
+
     internal override AbilityEffect StrongerBy(float share) => this with { MoveFactor = UnitCondition.StrongerFactor(MoveFactor, share) };
 }

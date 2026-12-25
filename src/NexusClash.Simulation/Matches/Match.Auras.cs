@@ -15,12 +15,6 @@ public sealed partial class Match
     /// <summary>How long a condition given anew each tick lasts: over the tick it is given in, but not over the next.</summary>
     private const float OneTickOfCondition = 1.5f * TickRate.TickSeconds;
 
-    /// <summary>How much further back than needed the fighters must leave a waiting Unit before it walks on, in metres.</summary>
-    private const float EscortSlack = 0.5f;
-
-    /// <summary>How far round it a Unit looks for fighters to follow, in radii of its aura.</summary>
-    private const float EscortReach = 2f;
-
     private void TickAuras()
     {
         foreach (UnitState source in _units)
@@ -86,7 +80,7 @@ public sealed partial class Match
 
         if (escort.Waits)
         {
-            if (own < lead + aura.StandBehind + EscortSlack && !float.IsNegativeInfinity(lead))
+            if (own < lead + aura.StandBehind + aura.EscortSlack && !float.IsNegativeInfinity(lead))
             {
                 return;
             }
@@ -118,7 +112,7 @@ public sealed partial class Match
         float arrived = float.PositiveInfinity;
         foreach (UnitState other in _units)
         {
-            if (other.Side != unit.Side || other.Weapon is not WeaponState weapon || !other.PicksTargets || !IsUnitNear(unit, other, aura.Radius * EscortReach, aura.Units))
+            if (other.Side != unit.Side || other.Weapon is not WeaponState weapon || !other.PicksTargets || !IsUnitNear(unit, other, aura.Radius * aura.EscortReach, aura.Units))
             {
                 continue;
             }

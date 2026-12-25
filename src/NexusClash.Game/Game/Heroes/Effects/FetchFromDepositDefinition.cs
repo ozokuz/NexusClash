@@ -10,5 +10,8 @@ public sealed partial class FetchFromDepositDefinition : AbilityEffectDefinition
     [Export] public int Amount { get; set; }
     [Export] public float AwaySeconds { get; set; }
 
-    public override AbilityEffect ToRecord() => new FetchFromDeposit(Amount, AwaySeconds);
+    /// <summary>How far from where it left it may land at the most, in metres.</summary>
+    [Export] public float ReturnDistance { get; set; }
+
+    public override AbilityEffect ToRecord() => new FetchFromDeposit(Amount, AwaySeconds, ReturnDistance);
 }
