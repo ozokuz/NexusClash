@@ -10,15 +10,22 @@ namespace NexusClash.Ui.Hud.Buyouts;
 /// <summary>How Final Calls, buyouts and the Closing Bell read, for the HUD and the result screen.</summary>
 public static class BuyoutText
 {
-    /// <summary>"12:05" for <paramref name="ticks"/>, begun seconds counting in full.</summary>
+    /// <summary>"0:40" for the <paramref name="ticks"/> that are left, a begun second counting in full.</summary>
     public static string Clock(long ticks)
     {
         long seconds = (Math.Max(0, ticks) + TickRate.TicksPerSecond - 1) / TickRate.TicksPerSecond;
         return $"{seconds / 60}:{seconds % 60:00}";
     }
 
+    /// <summary>"12:05" for when the tick <paramref name="tick"/> ended, as the match timer shows it.</summary>
+    public static string TimeOf(long tick)
+    {
+        long seconds = (tick + 1) / TickRate.TicksPerSecond;
+        return $"{seconds / 60}:{seconds % 60:00}";
+    }
+
     /// <summary>One line for each buyout, in order: "12:05  Orange bought Cyan".</summary>
-    public static string Lines(IEnumerable<Buyout> buyouts) => string.Join("\n", buyouts.Select(each => $"{Clock(each.Tick)}  {SideNames.Of(each.Buyer)} bought {SideNames.Of(each.Side)}"));
+    public static string Lines(IEnumerable<Buyout> buyouts) => string.Join("\n", buyouts.Select(each => $"{TimeOf(each.Tick)}  {SideNames.Of(each.Buyer)} bought {SideNames.Of(each.Side)}"));
 
     /// <summary>When <paramref name="branch"/> came to who owns it now: when it was bought, or when the last of its owners was.</summary>
     public static long OwnedSince(IEnumerable<Buyout> buyouts, SideId branch)

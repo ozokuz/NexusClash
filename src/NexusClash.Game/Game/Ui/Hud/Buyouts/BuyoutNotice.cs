@@ -13,7 +13,7 @@ namespace NexusClash.Ui.Hud.Buyouts;
 
 /// <summary>
 /// Tells everybody of a Final Call that starts, stops or runs out, when Shares that somebody holds get cheaper and when the Closing Bell is near. Authored in
-/// buyout_notice.tscn: a line for each piece of news, the newest last. It turns red while a Final Call on the player is one of them.
+/// buyout_notice.tscn: a line for each piece of news, the newest last, and only the newest about any one Side. It turns red while a Final Call on the player is one of them.
 /// </summary>
 public sealed partial class BuyoutNotice : Node
 {
@@ -31,7 +31,7 @@ public sealed partial class BuyoutNotice : Node
     private long _tickBefore;
     private float _top;
 
-    private sealed record Line(string Text, bool IsUrgent)
+    private sealed record Line(string Text, bool IsUrgent, SideId? About)
     {
         public float SecondsLeft { get; set; } = DurationSeconds;
     }
@@ -92,14 +92,13 @@ public sealed partial class BuyoutNotice : Node
         {
             case FinalCallStarted call:
                 bool isMe = call.Side == reader;
-                Add($"Final Call: {BuyoutText.Offer(call.Buyer, call.Side, reader)} in {BuyoutText.Clock(call.EndsAt - call.Tick)}{(isMe ? ". Take a Share from it to stop it" : string.Empty)}", isMe);
+                Add($"Final Call: {BuyoutText.Offer(call.Buyer, call.Side, reader)} in {BuyoutText.Clock(call.EndsAt - call.Tick)}{(isMe ? ". Take a Share from it to stop it" : string.Empty)}", isMe, call.Side);
                 break;
             case FinalCallStopped stopped:
-                _lines.RemoveAll(line => line.IsUrgent && stopped.Side == reader);
-                Add($"The Final Call on {(stopped.Side == reader ? "you" : SideNames.Of(stopped.Side))} stopped", false);
+                Add($"The Final Call on {(stopped.Side == reader ? "you" : SideNames.Of(stopped.Side))} stopped", false, stopped.Side);
                 break;
             case SideBoughtOut bought:
-                Add($"{(bought.Buyer == reader ? "You" : SideNames.Of(bought.Buyer))} bought {SideNames.Of(bought.Side)}. It is a Branch now", false);
+                Add($"{(bought.Buyer == reader ? "You" : SideNames.Of(bought.Buyer))} bought {SideNames.Of(bought.Side)}. It is a Branch now", false, bought.Side);
                 break;
         }
     }
@@ -118,13 +117,13 @@ public sealed partial class BuyoutNotice : Node
         {
             Add(now.HeldPricePerMille == 1000
                 ? "A Share that somebody holds costs no more than an open one now"
-                : $"A Share that somebody holds costs only {now.HeldPricePerMille / 1000f:0.##}× the open price now", false);
+                : $"A Share that somebody holds costs only {now.HeldPricePerMille / 1000f:0.##}× the open price now", false, null);
         }
 
         long notice = NoticeTicksOf(_match);
         if (tickBefore < now.ClosingBellTick - notice && view.Tick >= now.ClosingBellTick - notice)
         {
-            Add($"The Closing Bell rings in {BuyoutText.Clock(now.ClosingBellTick - view.Tick)}. The highest Worth wins", false);
+            Add($"The Closing Bell rings in {BuyoutText.Clock(now.ClosingBellTick - view.Tick)}. The highest Worth wins", false, null);
         }
     }
 
@@ -132,10 +131,11 @@ public sealed partial class BuyoutNotice : Node
     public static long NoticeTicksOf(MatchController match) =>
         (long)(match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Buyouts?.BellNoticeSeconds ?? 0) * TickRate.TicksPerSecond;
 
-    private void Add(string text, bool isUrgent)
+    private void Add(string text, bool isUrgent, SideId? about)
     {
         NexusClashAudio.PlayCue(this, AudioCue.Alert);
-        _lines.Add(new Line(text, isUrgent));
+        _lines.RemoveAll(line => about != null && line.About == about);
+        _lines.Add(new Line(text, isUrgent, about));
         if (_lines.Count > MaxLines)
         {
             _lines.RemoveAt(0);

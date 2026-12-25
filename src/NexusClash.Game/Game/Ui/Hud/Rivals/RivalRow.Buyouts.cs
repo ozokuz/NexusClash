@@ -55,7 +55,7 @@ public sealed partial class RivalRow
         }
 
         string branches = string.Join(", ", view.Sides.Where(each => each.Owner == side.Side)
-            .Select(each => $"{SideNames.Of(each.Side)} since {BuyoutText.Clock(BuyoutText.OwnedSince(view.Buyouts!.Done, each.Side))}"));
+            .Select(each => $"{SideNames.Of(each.Side)} since {BuyoutText.TimeOf(BuyoutText.OwnedSince(view.Buyouts!.Done, each.Side))}"));
         UiKit.SetActive(_branchesSpace, branches.Length > 0);
         UiKit.SetText(_branches, $"Owns {branches}");
         ShowPlayAs(playing != null && view.Controlled.Count > 1 ? view.Controlled : [], playing);
