@@ -46,6 +46,10 @@ public sealed class MatchGoods
 
     public Texture2D? GetIcon(DefinitionId good) => Find(good)?.Icon;
 
+    /// <summary><paramref name="amounts"/> in the order they are listed: "3 Metal + 2 Crystal".</summary>
+    public string Format(GoodAmounts amounts) =>
+        string.Join(" + ", ((IEnumerable<GoodAmount>)amounts).Select(amount => $"{amount.Amount} {GetDisplayName(amount.Good)}"));
+
     /// <summary>
     /// The Goods still missing from <paramref name="available"/> to pay
     /// <paramref name="cost"/>, in running text: "3 Metal", "3 Metal and 2 Crystal",

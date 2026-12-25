@@ -22,7 +22,7 @@ internal sealed partial class BotWorld
         int count = 0;
         foreach (DepositState deposit in Match.Deposits)
         {
-            if (!deposit.IsDepleted && Roster.GathersAt(good, deposit.Good) && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
+            if (Match.IsGatherable(deposit) && Roster.GathersAt(good, deposit.Good) && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
             {
                 count++;
             }
@@ -99,7 +99,7 @@ internal sealed partial class BotWorld
         Vector2 footprint = Match.Settings.DepositFootprint;
         foreach (DepositState d in Match.Deposits)
         {
-            if (d.IsDepleted || !Roster.GathersAt(good, d.Good))
+            if (!Match.IsGatherable(d) || !Roster.GathersAt(good, d.Good))
             {
                 continue;
             }
@@ -167,9 +167,10 @@ internal sealed partial class BotWorld
 
         foreach (FactoryRecipeRecord recipe in Match.Definitions.Recipes)
         {
-            if (depth < Match.Definitions.Recipes.Count && recipe.OutputGood == good && recipe.OutputAmount > 0 && Roster.Faction.Buildings.Contains(recipe.Factory))
+            if (depth < Match.Definitions.Recipes.Count && recipe.Outputs[good] > 0 && Roster.Faction.Buildings.Contains(recipe.Factory)
+                && CanRunSomewhere(recipe, depth))
             {
-                int cycles = (missing + recipe.OutputAmount - 1) / recipe.OutputAmount;
+                int cycles = (missing + recipe.Outputs[good] - 1) / recipe.Outputs[good];
                 if (CanEverGet(recipe.Inputs, cycles, depth + 1))
                 {
                     return true;
@@ -320,26 +321,26 @@ internal sealed partial class BotWorld
     /// <summary>Drops from <paramref name="list"/> the Units that died, went inside a building or took another job.</summary>
     public void KeepLiveFighters(List<EntityId> list) => list.RemoveAll(id => Unit(id) is not { IsAlive: true } unit || !IsFighter(unit));
 
-    /// <summary>The enemy Units the Side sees and could hit now, in entity-id order.</summary>
+    /// <summary>The enemy Units the Side sees and could hit now, in entity-id order; a neutral one only while it attacks the Side's Team.</summary>
     public void GetVisibleEnemyUnits(List<UnitState> results)
     {
         results.Clear();
         foreach (UnitState unit in Match.Units)
         {
-            if (unit.CanBeHit && !MatchFormats.AreAllies(Match.Settings.Format, unit.Side, Side) && IsVisible(unit.Id))
+            if (unit.CanBeHit && Match.IsHostile(unit, Side) && IsVisible(unit.Id))
             {
                 results.Add(unit);
             }
         }
     }
 
-    /// <summary>The live enemy buildings the Side sees now, in entity-id order.</summary>
+    /// <summary>The live enemy buildings the Side sees now, in entity-id order; a neutral one only while it attacks the Side's Team.</summary>
     public void GetVisibleEnemyBuildings(List<BuildingState> results)
     {
         results.Clear();
         foreach (BuildingState building in Match.Buildings)
         {
-            if (building.IsAlive && !MatchFormats.AreAllies(Match.Settings.Format, building.Side, Side) && IsVisible(building.Id))
+            if (building.IsAlive && Match.IsHostile(building, Side) && IsVisible(building.Id))
             {
                 results.Add(building);
             }

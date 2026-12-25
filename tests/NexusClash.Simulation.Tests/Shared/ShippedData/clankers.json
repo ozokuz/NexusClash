@@ -35,7 +35,7 @@
     }
   },
   "Goods": [
-    { "Id": "wood", "DepositYield": 200 },
+    { "Id": "wood", "DepositYield": 200, "DepositKind": "Renewable" },
     { "Id": "ore", "DepositYield": 200 },
     { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3 },
     { "Id": "metal", "HoardWeight": 3 },
@@ -49,7 +49,27 @@
       "MaxHp": 80,
       "Speed": 3.5,
       "SightRange": 10,
-      "Gathering": { "Goods": ["wood", "ore", "crystal"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "Gathering": {
+        "Goods": [
+          "wood",
+          "ore",
+          "crystal",
+          "stone",
+          "clay",
+          "coal",
+          "berries",
+          "herbs",
+          "water",
+          "ice",
+          "salt",
+          "sulphur",
+          "gas",
+          "petrified_wood"
+        ],
+        "CarryCapacity": 10,
+        "FillSeconds": 8,
+        "UnloadSeconds": 1
+      },
       "CanBuild": true,
       "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
       "InteractionReach": 1.25
@@ -278,7 +298,15 @@
     }
   ],
   "Recipes": [
-    { "Factory": "metal_factory", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 1, "ore": 2 }, "CycleSeconds": 6 },
-    { "Factory": "munitions_factory", "OutputGood": "ammo", "OutputAmount": 12, "Inputs": { "metal": 1 }, "CycleSeconds": 6 }
+    {
+      "Id": "metal_factory_on_vent",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas"
+    },
+    { "Id": "metal_factory", "Factory": "metal_factory", "Outputs": { "metal": 2 }, "Inputs": { "wood": 1, "ore": 2 }, "CycleSeconds": 6 },
+    { "Id": "munitions_factory", "Factory": "munitions_factory", "Outputs": { "ammo": 12 }, "Inputs": { "metal": 1 }, "CycleSeconds": 6 }
   ]
 }

@@ -15,15 +15,15 @@ public sealed partial class MatchConfig
 {
     /// <summary>
     /// The definitions this match plays with: of <see cref="BuildDefinitions"/>, only what the Factions its Sides
-    /// play can reach, and the Raw resources of the Map. A LAN Guest gets the same ones as its Host.
+    /// play can reach, the recipes and buildings of its Match mode and the Raw resources its Environment has there. A LAN Guest gets the same ones as its Host.
     /// </summary>
     public MatchDefinitions BuildMatchDefinitions() =>
-        BuildDefinitions().ReachableBy(SideFactions, MapGeneration.RawResources.Select(resource => resource.Good));
+        BuildDefinitions().ReachableBy(SideFactions, PlayedEnvironmentRecord.RawResources.Select(resource => resource.Good), Mode);
 
     /// <summary>
     /// Converts the Resources this config was built from into the simulation's definition records:
     /// the match rules, the Bot tuning, the factory recipes, and every Good, Unit and building
-    /// definition this config resolves, and its <see cref="Factions"/>. Other field overrides made on this
+    /// definition this config resolves, its <see cref="Factions"/>, the Match modes and the Environments. Other field overrides made on this
     /// config are not included.
     /// </summary>
     public MatchDefinitions BuildDefinitions()
@@ -52,7 +52,7 @@ public sealed partial class MatchConfig
         }
 
         List<FactoryRecipeRecord> recipes = [];
-        foreach (FactoryRecipeDefinition? recipe in rules.AutomaticRecipes)
+        foreach (FactoryRecipeDefinition? recipe in rules.AutomaticRecipes.Concat(rules.SharedRecipes.SelectMany(catalog => catalog.Recipes)))
         {
             if (recipe != null)
             {
@@ -67,6 +67,8 @@ public sealed partial class MatchConfig
             units,
             buildings,
             recipes,
-            Factions);
+            Factions,
+            Array.ConvertAll(ModesOf(rules), mode => mode.ToRecord()),
+            Array.ConvertAll(EnvironmentsOf(rules), environment => environment.ToRecord()));
     }
 }

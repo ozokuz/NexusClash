@@ -342,5 +342,15 @@
       "HeroHome": { "Hero": "sir_bumble", "ReviveCost": { "metal": 12, "crystal": 4, "honey": 12 } }
     }
   ],
-  "Recipes": [{ "Factory": "wax_smelter", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }]
+  "Recipes": [
+    {
+      "Id": "wax_smelter_on_vent",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas"
+    },
+    { "Id": "wax_smelter", "Factory": "wax_smelter", "Outputs": { "metal": 2 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }
+  ]
 }

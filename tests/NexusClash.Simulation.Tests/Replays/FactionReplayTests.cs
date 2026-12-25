@@ -47,7 +47,8 @@ public sealed class FactionReplayTests
         Replay replay = Record();
         byte[] file = ReplayCodec.Encode(replay);
         int length = BitConverter.ToInt32(file, 8);
-        int factionBytes = 4 + replay.Header.Factions.Sum(faction => 1 + faction.Value.Length);
+        int factionBytes = 4 + replay.Header.Factions.Sum(faction => 1 + faction.Value.Length) + 1 + replay.Header.Mode!.Value.Value.Length
+            + 1 + replay.Header.Environment!.Value.Value.Length + sizeof(int);
         BitConverter.GetBytes(length - factionBytes).CopyTo(file, 8);
         using MemoryStream older = new([.. file[..(12 + length - factionBytes)], .. file[(12 + length)..]]);
 

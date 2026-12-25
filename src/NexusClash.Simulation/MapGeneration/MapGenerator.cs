@@ -164,9 +164,9 @@ public static class MapGenerator
             return false;
         }
 
-        if (settings.ElevationLevels < 0 || settings.ElevationLevels > MapSettings.MaxElevationLevels)
+        if (settings.ElevationLevels < 0 || settings.ElevationLevels > rules.MaxElevationLevels)
         {
-            failure = $"Elevation levels must be between Flat and {MapSettings.MaxElevationLevels}.";
+            failure = $"Elevation levels must be between Flat and {rules.MaxElevationLevels}.";
             return false;
         }
 

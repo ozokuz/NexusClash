@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Entities.Buildings;
+using NexusClash.Player;
 using NexusClash.Simulation.Matches;
 using NexusClash.Ui.World;
 
@@ -27,7 +28,18 @@ public sealed partial class ArenaHudController
         Viewport viewport = GetViewport();
         Vector2 pointer = viewport.GetMousePosition();
         bool isCovered = _cursorMessage.IsVisible || viewport.GuiGetHoveredControl() != null;
-        ShowCursorHint(isCovered || _boundInput == null ? string.Empty : _boundInput.Aim != null ? _boundInput.AimHintAt(pointer) : _boundInput.RightClickHintAt(pointer), pointer);
+        ShowCursorHint(isCovered || _boundInput == null ? string.Empty : HintAt(_boundInput, pointer), pointer);
+    }
+
+    /// <summary>What a click at <paramref name="pointer"/> would do, or else what the Deposit there holds.</summary>
+    private static string HintAt(HumanPlayerInput input, Vector2 pointer)
+    {
+        if (input.Aim != null)
+        {
+            return input.AimHintAt(pointer);
+        }
+
+        return input.RightClickHintAt(pointer) is { Length: > 0 } hint ? hint : input.DepositHintAt(pointer);
     }
 
     /// <summary>Shows <paramref name="hint"/> next to <paramref name="pointer"/>, or hides the box when there is nothing to say.</summary>

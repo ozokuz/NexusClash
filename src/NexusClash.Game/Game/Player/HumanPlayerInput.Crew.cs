@@ -47,7 +47,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, a Pile to gather, or a building to rob; empty anywhere else.</summary>
     public string RightClickHintAt(Vector2 screenPos)
     {
-        if (!_selection.HasUnitSelection || _mainCamera == null || _isBoxDragging || PickedRetrainJob != null
+        if (!_selection.CanTakeOrders || _mainCamera == null || _isBoxDragging || PickedRetrainJob != null
             || _placementController is { IsPlacing: true } || RefusalToGiveOrders() != null)
         {
             return string.Empty;

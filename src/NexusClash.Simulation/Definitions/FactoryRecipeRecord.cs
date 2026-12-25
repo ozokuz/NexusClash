@@ -2,13 +2,30 @@ using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>What an automatic factory consumes and produces each cycle.</summary>
+/// <summary>What an automatic factory consumes and produces each cycle while this recipe is its active one.</summary>
 public sealed record FactoryRecipeRecord
 {
-    /// <summary>The building that runs this recipe.</summary>
+    /// <summary>Names the recipe in orders, Replays and Keyframes. A building's only recipe usually goes by the building's id.</summary>
+    public required DefinitionId Id { get; init; }
+
+    /// <summary>The building that can run this recipe. One may have several.</summary>
     public required DefinitionId Factory { get; init; }
-    public required DefinitionId OutputGood { get; init; }
-    public int OutputAmount { get; init; }
+
+    /// <summary>What a cycle makes: what the recipe is for first, then its by-products. Never empty in a match.</summary>
+    public GoodAmounts Outputs { get; init; } = [];
+
     public GoodAmounts Inputs { get; init; } = [];
     public float CycleSeconds { get; init; }
+
+    /// <summary>
+    /// The Good of a Deposit the building has to stand on for this recipe; null when it runs anywhere. It is
+    /// checked when the recipe is chosen, not again while it runs.
+    /// </summary>
+    public DefinitionId? OnDeposit { get; init; }
+
+    /// <summary>The Match modes it is part of; empty when it is part of all. A match holds only those of its own mode (<see cref="MatchDefinitions.ReachableBy"/>).</summary>
+    public ValueList<DefinitionId> Modes { get; init; } = [];
+
+    /// <summary>The Good the recipe is for, as against its by-products.</summary>
+    public DefinitionId MainGood => Outputs[0].Good;
 }

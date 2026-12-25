@@ -1,8 +1,10 @@
 using NexusClash.Simulation.Definitions;
 using System.IO;
 using System;
+using System.Linq;
 using GdUnit4;
 using Godot;
+using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
@@ -108,15 +110,18 @@ public sealed class StockpileBarTests
             AssertThat(row.AmountColor(ShippedGoods.Ore)).IsNotEqual(UiTheme.Red);
             AssertThat(row.HasOutput).IsFalse();
 
-            row.SetRecipe(ShippedGoods.Of(1, 2), ShippedGoods.Metal, 1);
+            row.SetRecipe(ShippedGoods.Of(1, 2), [new GoodAmount(ShippedGoods.Metal, 1), new GoodAmount(ShippedGoods.Crystal, 3)]);
             AssertThat(row.HasOutput).IsTrue();
             AssertThat(row.OutputGood).IsEqual(ShippedGoods.Metal);
             AssertThat(row.OutputAmountText).IsEqual("1");
+            AssertThat(row.ByProducts.ToArray()).IsEqual(new[] { (ShippedGoods.Crystal, "3") });
+            row.SetRecipe(ShippedGoods.Of(1, 2), ShippedGoods.Of(metal: 1));
+            AssertThat(row.ByProducts.Any()).IsFalse();
             AssertThat(row.IsShown(ShippedGoods.Wood)).IsTrue();
             AssertThat(row.IsShown(ShippedGoods.Ore)).IsTrue();
             AssertThat(row.IsShown(ShippedGoods.Metal)).IsFalse();
 
-            row.ShowZeros = true;
+            row.ShownAtZero = [ShippedGoods.Ammo];
             row.SetCost(ShippedGoods.Of(0, 3));
             AssertThat(row.IsShown(ShippedGoods.Ammo)).IsTrue();
             AssertThat(row.AmountText(ShippedGoods.Ammo)).IsEqual("0");
@@ -127,6 +132,42 @@ public sealed class StockpileBarTests
             canvas.GetParent()?.RemoveChild(canvas);
             canvas.Free();
         }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void TheBarKeepsAGoodOnceHeldAndGroupsManyByStepAndStaysNarrow()
+    {
+        // The Turret costs one Good of each kind: the Clankers use nine, with their own five.
+        MatchRulesResource rules = TestCatalogs.RulesWithChanged(TestCatalogs.CopyBuilding(
+            BuildingIds.Turret, turret => turret.Cost = new() { ["planks"] = 1, ["stone"] = 1, ["glass"] = 1, ["slag"] = 1 }));
+        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Factions = [SecondFaction.Clankers, new("elarans")] });
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host, rules);
+        try
+        {
+            MatchController match = nav.Arena!.MatchController;
+            StockpileBarView bar = nav.Hud!.StockpileBar;
+            AssertThat(Shown(bar)).IsEqual("wood ore crystal stone | metal planks | ammo glass | slag");
+
+            match.AddGoods(SideId.Cyan, ShippedGoods.Mana, 5);
+            bar.Refresh();
+            match.SetGoods(SideId.Cyan, []);
+            bar.Refresh();
+            AssertThat(Shown(bar)).IsEqual("wood ore crystal stone | metal planks | ammo mana glass | slag");
+
+            // Longer numbers take more rows, not the room of the rest of the top strip.
+            float height = bar.Panel.GetCombinedMinimumSize().Y;
+            match.SetGoods(SideId.Cyan, [.. bar.ShownGroups.SelectMany(group => group).Select(good => new GoodAmount(good, 99999))]);
+            bar.Refresh();
+            AssertThat(bar.Panel.GetCombinedMinimumSize().X).IsLess(900f);
+            AssertThat(bar.Panel.GetCombinedMinimumSize().Y).IsGreater(height);
+        }
+        finally
+        {
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+
+        static string Shown(StockpileBarView bar) => string.Join(" | ", bar.ShownGroups.Select(group => string.Join(' ', group)));
     }
 
     [TestCase]
@@ -207,11 +248,11 @@ public sealed class StockpileBarTests
 
             UiCostRow? recipe = hud.SelectionRecipeRow;
             AssertThat(recipe!.IsVisibleInTree()).IsTrue();
-            AssertThat(metalFactory.AutomaticFactory!.TryGetRecipe(out FactoryRecipeTuning tuning)).IsTrue();
+            FactoryRecipeRecord tuning = metalFactory.AutomaticFactory!.ActiveRecipe(match)!;
             AssertThat(recipe.HasOutput).IsTrue();
             AssertThat(recipe.OutputGood).IsEqual(ShippedGoods.Metal);
-            AssertThat(recipe.OutputAmountText).IsEqual(tuning.OutputAmount.ToString());
-            AssertThat(recipe.AmountText(ShippedGoods.Ore)).IsEqual(tuning.InputCost.Ore.ToString());
+            AssertThat(recipe.OutputAmountText).IsEqual(tuning.Outputs[ShippedGoods.Metal].ToString());
+            AssertThat(recipe.AmountText(ShippedGoods.Ore)).IsEqual(tuning.Inputs.Ore.ToString());
         }
         finally
         {

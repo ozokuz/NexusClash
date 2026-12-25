@@ -81,6 +81,9 @@ public enum OrderRejection : byte
     /// <summary>Another Hero of the Side is alive, so it can have no other Hero building, and no second Hero.</summary>
     OtherHeroAlive = 84,
 
+    /// <summary>The building may stand on that Deposit, but only with all of it under itself.</summary>
+    DepositNotCovered = 85,
+
     // Factories.
     NotAFactory = 90,
     NotAProductionBuilding = 91,
@@ -196,6 +199,16 @@ public enum OrderRejection : byte
     /// <summary>There is neither a building in sight nor a Cliff edge at the point.</summary>
     NothingToSwingTo = 162,
 
+    // Recipes.
+
+    /// <summary>The factory has no recipe of that name.</summary>
+    RecipeNotRunHere = 163,
+
+    /// <summary>The recipe needs a building that stands on a Deposit, and this one doesn't.</summary>
+    RecipeNeedsDeposit = 164,
+
+    // Flight.
+
     /// <summary>The enemy flies where nothing can hit it.</summary>
-    TargetInFlight = 163,
+    TargetInFlight = 165,
 }

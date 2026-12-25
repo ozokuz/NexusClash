@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 
@@ -29,14 +30,14 @@ internal sealed partial class BotEconomyDirector
         _isSavingForHero = false;
         foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
-            if (!w.Roster.Faction.CanPlace(building) || IsStanding(w, building))
+            if (!w.Roster.Faction.CanPlace(building) || IsStanding(w, building) || !_placement.HasSiteFor(w, building))
             {
                 continue;
             }
 
             // The Stations come first: without them the Side may never afford Housing.
             if (w.Match.Definitions.GetBuilding(building).StationGood == null
-                && HousingDue(w) is BuildingRecord urgent && _placement.TryPlaceNearHq(w, urgent.Id, w.Hq))
+                && HousingDue(w) is BuildingRecord urgent && !WaitsForSlowStep(w, urgent, building) && _placement.TryPlaceNearHq(w, urgent.Id, w.Hq))
             {
                 return;
             }
@@ -87,12 +88,12 @@ internal sealed partial class BotEconomyDirector
         return false;
     }
 
-    /// <summary>True when every step of the opening its Faction can take is done.</summary>
+    /// <summary>True when every step of the opening its Faction can take is done; one that needs a Deposit to stand on doesn't count.</summary>
     internal static bool HasOpening(BotWorld w)
     {
         foreach (DefinitionId building in w.Roster.Plan.Opening)
         {
-            if (w.Roster.Faction.CanPlace(building) && !IsStanding(w, building))
+            if (w.Roster.Faction.CanPlace(building) && !IsStanding(w, building) && !w.RunsOnlyOnDeposits(building))
             {
                 return false;
             }
@@ -115,11 +116,11 @@ internal sealed partial class BotEconomyDirector
         }
         else
         {
-            _placement.TryPlaceNearHq(w, building, w.Hq);
+            _placement.TryPlaceNearHq(w, building, w.Hq, mayScout: true);
         }
     }
 
-    private static bool IsExpansionDue(BotWorld w, BotExpansionRecord expansion, GoodAmounts stockpile)
+    private bool IsExpansionDue(BotWorld w, BotExpansionRecord expansion, GoodAmounts stockpile)
     {
         BotRoster roster = w.Roster;
         if (!roster.Faction.CanPlace(expansion.Building) || w.CountBuildings(expansion.Building) >= expansion.MaxCount)
@@ -131,7 +132,7 @@ internal sealed partial class BotEconomyDirector
         bool wanted = building.Arrivals is ArrivalRecord arrivals ? w.Match.HasRoomFor(w.Side, arrivals.Unit)
             : building.IsProductionBuilding || building.Retrains.Count > 0
             ? CanStockMoreFighters(w, building, stockpile)
-            : w.Match.Definitions.TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe) && IsShortForFighters(roster, recipe.OutputGood, stockpile);
+            : w.Match.Definitions.RecipesOf(building.Id).Any(recipe => IsShortForFighters(roster, recipe.MainGood, stockpile) && _placement.HasSiteFor(w, recipe));
         return wanted && w.CanSpend(building.Cost) && stockpile.Covers(expansion.MinStockpile);
     }
 

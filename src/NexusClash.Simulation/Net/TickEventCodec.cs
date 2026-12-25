@@ -138,7 +138,7 @@ public static class TickEventCodec
         System.ArgumentNullException.ThrowIfNull(reader);
         Kind kind = reader.ReadEnum<Kind>();
         long tick = reader.ReadInt64();
-        SideId side = reader.ReadSide();
+        SideId side = reader.ReadOwner();
         System.Numerics.Vector3 position = reader.ReadVector3();
         return kind switch
         {

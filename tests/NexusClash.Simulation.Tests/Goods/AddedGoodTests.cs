@@ -239,7 +239,7 @@ public sealed class AddedGoodTests
                 .. shipped.Recipes,
                 new FactoryRecipeRecord
                 {
-                    Factory = _foundry, OutputGood = _alloy, OutputAmount = 3, CycleSeconds = 2f, Inputs = [new GoodAmount(ShippedGoods.Ore, 2)],
+                    Id = _foundry, Factory = _foundry, Outputs = [new GoodAmount(_alloy, 3)], CycleSeconds = 2f, Inputs = [new GoodAmount(ShippedGoods.Ore, 2)],
                 },
             ],
             factions:

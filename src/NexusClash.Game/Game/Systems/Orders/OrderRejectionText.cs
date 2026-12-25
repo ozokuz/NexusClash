@@ -57,7 +57,7 @@ public static class OrderRejectionText
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
-                    or MatchOrderKind.PauseAutomaticFactory => "Invalid Factory",
+                    or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 _ => "Invalid target",
             },
             OrderRejection.FriendlyTarget when kind == MatchOrderKind.Steal => "Can't steal from your own Team",
@@ -144,6 +144,8 @@ public static class OrderRejectionText
             OrderRejection.OathAlreadyChanged => OathAlreadyChanged,
             OrderRejection.Challenged => "Challenged: can only attack its opponent",
             OrderRejection.Drumming => "Stop drumming first",
+            OrderRejection.RecipeNotRunHere => "This Factory doesn't know that recipe",
+            OrderRejection.RecipeNeedsDeposit => "That recipe needs a building on the right Deposit",
             OrderRejection.NoSpawnRoom => "No room to spawn",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
@@ -159,7 +161,7 @@ public static class OrderRejectionText
         MatchOrderKind.Retrain => "Cannot Retrain at enemy building",
         MatchOrderKind.Crew => "Cannot crew an enemy building",
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
-            or MatchOrderKind.PauseAutomaticFactory => "Cannot control enemy Factory",
+            or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
             or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",

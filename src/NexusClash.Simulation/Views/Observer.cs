@@ -96,7 +96,10 @@ public static partial class Observer
                 team ? DetailOf(match, unit, side == null || side == unit.Side, side) : null,
                 ConditionsOf(match, unit, team),
                 unit.Conditions.Armour,
-                unit.Conditions.SightLimit));
+                unit.Conditions.SightLimit)
+            {
+                Goal = unit.Neutral?.Goal.Kind,
+            });
         }
 
         List<BuildingView> buildings = new();
@@ -125,8 +128,9 @@ public static partial class Observer
                     building.ConstructionProgress,
                     building.IsDeconstructing,
                     building.DeconstructProgress,
-                    team ? DetailOf(match, building, ownGoods: side == null || side == building.Side, side) : null,
-                    ConditionsOf(match, building, side)));
+                    team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && (side == null || side == building.Side), side) : null,
+                    ConditionsOf(match, building, side),
+                    SwitchOf(building)));
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
             {
@@ -159,18 +163,18 @@ public static partial class Observer
         {
             if (side == null || !fog.Enabled)
             {
-                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true));
+                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true, deposit.Kind));
                 continue;
             }
 
             if (fog.IsDepositVisible(side.Value, deposit.Id) || (deposit.IsDepleted && teamFog!.HasDiscoveredDeposit(deposit.Id) && fog.IsVisible(side.Value, deposit.Position)))
             {
-                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true));
+                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, deposit.RemainingYield, true, deposit.Kind));
             }
             else if (teamFog!.HasDiscoveredDeposit(deposit.Id))
             {
                 int yield = teamFog.TryGetLastSeenYield(deposit.Id, out int seen) ? seen : deposit.MaxYield;
-                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, yield, false));
+                deposits.Add(new DepositView(deposit.Id, deposit.Good, deposit.Position, deposit.MaxYield, yield, false, deposit.Kind));
             }
         }
 

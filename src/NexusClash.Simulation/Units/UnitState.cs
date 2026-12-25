@@ -165,6 +165,9 @@ public sealed class UnitState
     /// <summary>Its Attack-move behind the Units it strengthens; null unless it does that without a weapon.</summary>
     public EscortState? Escort { get; private set; }
 
+    /// <summary>Its goal; null for a Side's Unit, and never for a neutral one.</summary>
+    public NeutralState? Neutral { get; internal set; }
+
     /// <summary>Its abilities' state as a Hero; null for any other Unit.</summary>
     public HeroState? Hero { get; private set; }
 
@@ -381,6 +384,11 @@ public sealed class UnitState
         Conditions.Walk(walker);
         Forced.Walk(walker);
         WalkStealing(walker);
+        if (_side == SideId.Neutral)
+        {
+            Neutral = walker.IsReading ? new NeutralState() : Neutral;
+            Neutral!.Walk(walker);
+        }
     }
 
     private void WalkStealing(IStateWalker walker)

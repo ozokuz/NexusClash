@@ -19,7 +19,7 @@ internal sealed partial class BotCombatDirector
         List<BuildingState> buildings = [.. w.Buildings]; // An Order to let a crew out lists the Side's buildings again.
         foreach (BuildingState building in buildings)
         {
-            if (!building.IsOperational || !w.IsDefensive(building) || w.Match.Definitions.GetBuilding(building.Definition).Crew is not CrewRecord crew)
+            if (!building.IsOperational || !w.IsDefensive(building) || w.Match.CrewOf(building) is not CrewRecord crew)
             {
                 continue;
             }

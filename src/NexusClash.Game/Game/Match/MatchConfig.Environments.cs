@@ -1,0 +1,50 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using NexusClash.Simulation.Definitions;
+using NexusClash.World.Environments;
+using NexusClash.World.MapGeneration;
+
+namespace NexusClash.Match;
+
+public sealed partial class MatchConfig
+{
+    /// <summary>Every Environment this build has, the default one first.</summary>
+    public static IReadOnlyList<EnvironmentDefinition> AvailableEnvironments => EnvironmentsOf(LoadDefaultRules());
+
+    /// <summary>The Environment <paramref name="id"/>; null when this build has none.</summary>
+    public static EnvironmentDefinition? FindEnvironment(DefinitionId id) => Find(EnvironmentsOf(LoadDefaultRules()), id);
+
+    /// <summary>The Environment's name for the player, or its id when this build doesn't have it.</summary>
+    public static string GetEnvironmentDisplayName(DefinitionId id) => FindEnvironment(id)?.DisplayName ?? id.Value;
+
+    /// <summary>The Environment this match is played in; null plays in the default one.</summary>
+    public DefinitionId? Environment;
+
+    /// <summary>How the <see cref="Environment"/> of this match is authored.</summary>
+    public EnvironmentDefinition PlayedEnvironment
+    {
+        get
+        {
+            EnvironmentDefinition[] all = EnvironmentsOf(_rules ?? LoadDefaultRules());
+            return (Environment is { } id ? Find(all, id) : all[0]) ?? throw new InvalidOperationException($"The match has no Environment \"{Environment}\".");
+        }
+    }
+
+    /// <summary>How the Raw resources of this match's Maps are authored: those of its Environment in its Match mode.</summary>
+    public IReadOnlyList<RawResourceDefinition> PlayedRawResources => PlayedEnvironment.RawResourcesIn(PlayedMode);
+
+    /// <summary><see cref="PlayedEnvironment"/> as the simulation plays it in this match's Match mode.</summary>
+    public EnvironmentRecord PlayedEnvironmentRecord => PlayedEnvironment.ToRecord().PlayedIn(PlayedMode);
+
+    /// <summary>The scene of this match's Deposits of <paramref name="good"/> when its Environment gives them one; null leaves them the Good's own.</summary>
+    public PackedScene? EnvironmentDepositScene(DefinitionId good) => Array.Find([.. PlayedRawResources], raw => raw.Good == good.Value)?.DepositScene;
+
+    private static EnvironmentDefinition? Find(EnvironmentDefinition[] environments, DefinitionId id) => Array.Find(environments, environment => environment.Id == id.Value);
+
+    /// <summary>The Environments of <paramref name="rules"/>; match rules that list none take the shipped ones.</summary>
+    private static EnvironmentDefinition[] EnvironmentsOf(MatchRulesResource rules) =>
+        (rules.EnvironmentCatalog ?? LoadDefaultRules().EnvironmentCatalog)?.Environments is { Length: > 0 } environments
+            ? environments
+            : throw new InvalidOperationException("The match rules have no Environments (EnvironmentCatalog).");
+}

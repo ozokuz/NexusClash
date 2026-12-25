@@ -70,7 +70,7 @@ public sealed class PlayerHelpTests
                 "melee", "right-click a visible enemy", "only attack when ordered",
                 "Ctrl-right-click the ground or the Minimap to Attack-move", "Workers just move",
                 "Nothing can be queued after Assign to Station", "unless Auto-rearm is on",
-                "idle Units", "Shift+I", "Press H to select your Hero", "Revive Now", $"{rules.HeroHomeHealPerSecond:0} HP per second", $"after {rules.HeroRespawnSeconds:0} seconds", "8 m", "5 HP per second", "2.5%", "five seconds"
+                "idle Units", "Shift+I", "Press H to select your Hero", "Revive Now", $"{rules.HeroHomeHealPerSecond:0} HP per second", $"after {rules.HeroRespawnSeconds:0} seconds", $"within {rules.UnitHqHealRange:0} m of their own HQ", $"{rules.UnitHqHealPerSecond:0} HP per second after {rules.RecoveryDelaySeconds:0} seconds", "regain HP"
             })
             {
                 AssertThat(allCopy.Contains(instruction, StringComparison.OrdinalIgnoreCase)).IsTrue();

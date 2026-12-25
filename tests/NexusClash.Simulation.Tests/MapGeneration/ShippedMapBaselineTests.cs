@@ -22,20 +22,12 @@ public sealed class ShippedMapBaselineTests
     private const string UpdateVariable = "NEXUSCLASH_UPDATE_SHIPPED_MAPS";
     private const int SeedsPerPreset = 6;
 
-    private static readonly (string Name, MapSettings Map)[] _presets =
-    [
-        ("Standard", TestMapSettings.Default),
-        ("Open field", TestMapSettings.Standard(MapShape.Rectangle, 128, 96) with { Clusters = TestMapSettings.Clusters(wood: 14, ore: 14), ClusterSpread = 0.6f }),
-        ("Highlands", TestMapSettings.Standard(MapShape.Square, 112, 112) with { ElevationLevels = 2, ElevationCoverage = 40, ObstacleDensity = 15, PreferHighGround = true }),
-        ("Maze", TestMapSettings.Standard(MapShape.Square, 112, 112) with { ObstacleDensity = 70, ObstacleBias = 80 }),
-    ];
-
     [Fact]
     public void TheBuiltInMapPresetsGenerateTheirBaselineMaps()
     {
         List<(string Name, MapSettings Map, MatchFormat Format, int Seed)> cases =
         [
-            .. from preset in _presets
+            .. from preset in TestMapSettings.BuiltIn
                from format in Enum.GetValues<MatchFormat>()
                from seed in Enumerable.Range(0, SeedsPerPreset)
                select (preset.Name, preset.Map, format, 1000 + (seed * 7919)),

@@ -45,7 +45,28 @@
       "MaxHp": 80,
       "Speed": 3.5,
       "SightRange": 10,
-      "Gathering": { "Goods": ["wood", "ore", "crystal", "scrap"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "Gathering": {
+        "Goods": [
+          "wood",
+          "ore",
+          "crystal",
+          "scrap",
+          "stone",
+          "clay",
+          "coal",
+          "berries",
+          "herbs",
+          "water",
+          "ice",
+          "salt",
+          "sulphur",
+          "gas",
+          "petrified_wood"
+        ],
+        "CarryCapacity": 10,
+        "FillSeconds": 8,
+        "UnloadSeconds": 1
+      },
       "CanBuild": true,
       "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
       "InteractionReach": 1.25
@@ -303,6 +324,20 @@
     }
   ],
   "Recipes": [
-    { "Factory": "scrap_workshop", "OutputGood": "scrap", "OutputAmount": 3, "Inputs": { "wood": 1, "ore": 1 }, "CycleSeconds": 6.5 }
+    {
+      "Id": "scrap_workshop_on_vent",
+      "Factory": "scrap_workshop",
+      "Outputs": { "scrap": 3 },
+      "Inputs": { "ore": 1 },
+      "CycleSeconds": 6.5,
+      "OnDeposit": "gas"
+    },
+    {
+      "Id": "scrap_workshop",
+      "Factory": "scrap_workshop",
+      "Outputs": { "scrap": 3 },
+      "Inputs": { "wood": 1, "ore": 1 },
+      "CycleSeconds": 6.5
+    }
   ]
 }

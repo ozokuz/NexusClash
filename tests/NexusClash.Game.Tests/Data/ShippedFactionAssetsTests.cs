@@ -4,6 +4,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
 using NexusClash.Heroes;
 using NexusClash.Match;
@@ -72,6 +73,43 @@ public sealed class ShippedFactionAssetsTests
         }
 
         AssertThat(string.Join("\n", problems)).IsEmpty();
+    }
+
+    /// <summary>The Goods that come with a world are in no Faction's reach, nor are their Resource Stations and the shared production buildings.</summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public void EveryGoodAndBuildingOfNoFactionHasItsModelsIconsAndTexts()
+    {
+        List<string> problems = [];
+        foreach (DefinitionId id in GoodCatalog.All)
+        {
+            GoodDefinition good = GoodCatalog.GetDefinition(id)!;
+            Require(good.Icon != null, "an icon", id);
+            Require(HasText(good.DisplayName) && HasText(good.Use), "a name and use", id);
+            if (GoodCatalog.GetDepositDefinition(id) is DepositDefinition deposit)
+            {
+                Require(HasModel<Deposit>(deposit.Scene), "a Deposit model", id);
+                Require(BuildingCatalog.Default.All.Any(building => building.StationGoodId == id), "a Resource Station", id);
+            }
+        }
+
+        foreach (BuildingDefinition building in BuildingCatalog.Default.All.Where(building => building.Buildable))
+        {
+            DefinitionId id = new(building.Id);
+            Require(building.PreviewIcon != null, "a preview icon", id);
+            Require(HasText(building.DisplayName) && HasText(building.Description), "a name and description", id);
+            Require(HasModel<Building>(building.Scene), "a model", id);
+        }
+
+        AssertThat(string.Join("\n", problems)).IsEmpty();
+
+        void Require(bool has, string what, DefinitionId of)
+        {
+            if (!has)
+            {
+                problems.Add($"\"{of}\" has no {what}.");
+            }
+        }
     }
 
     private static bool HasText(string text) => !string.IsNullOrWhiteSpace(text);

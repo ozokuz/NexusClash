@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -134,3 +135,17 @@ def add_cubic(
             + t * t * t * p3[1]
         )
         points.append((x, y))
+
+
+def line(color: Color, width: float, *xy: float) -> list[Shape]:
+    """A line of `width` through the given points, with round ends and corners."""
+    points = [(xy[i], xy[i + 1]) for i in range(0, len(xy), 2)]
+    r = width / 2.0
+    shapes: list[Shape] = [Ellipse(x, y, r, r, color) for x, y in points]
+    for (ax, ay), (bx, by) in zip(points, points[1:], strict=False):
+        length = math.hypot(bx - ax, by - ay)
+        nx, ny = (ay - by) / length * r, (bx - ax) / length * r
+        shapes.append(
+            polygon(color, ax + nx, ay + ny, bx + nx, by + ny, bx - nx, by - ny, ax - nx, ay - ny)
+        )
+    return shapes

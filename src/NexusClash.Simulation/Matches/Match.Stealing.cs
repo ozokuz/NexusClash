@@ -319,14 +319,15 @@ public sealed partial class Match
 
     private bool TryGetRobbed(UnitState unit, EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out BuildingState? building) =>
         _buildingsById.TryGetValue(id, out building) && building.IsAlive && !building.IsUnderConstruction
-        && Definitions.CanBeRobbed(building.Definition) && !MatchFormats.AreAllies(Settings.Format, building.Side, unit.Side);
+        && building.Side != SideId.Neutral && Definitions.CanBeRobbed(building.Definition) && !MatchFormats.AreAllies(Settings.Format, building.Side, unit.Side);
 
-    /// <summary>What a thief takes at <paramref name="building"/>: at an HQ whatever its owner has most of, the first of those in Good order; null when that is nothing.</summary>
+    /// <summary>What a thief takes at <paramref name="building"/>: at a Resource Station its Raw resource, at a factory what its active recipe is for, and at an HQ whatever its owner has most of, the first of those in Good order; null when that is nothing.</summary>
     private DefinitionId? GoodToStealAt(BuildingState building)
     {
-        if (!Definitions.GetBuilding(building.Definition).IsHq)
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        if (!record.IsHq)
         {
-            return Definitions.GoodDealtInBy(building.Definition);
+            return record.StationGood ?? ActiveRecipeOf(building)?.MainGood;
         }
 
         return MostStoredGood(building.Side, new GoodsContext(building.Id, building.Position));
@@ -371,7 +372,7 @@ public sealed partial class Match
     {
         if (_unitsById.TryGetValue(source, out UnitState? attacker)
             && Definitions.GetUnit(attacker.Definition).Weapon is { MagazineDrain: > 0 } weapon
-            && _unitsById.TryGetValue(target, out UnitState? hit) && hit.Weapon is { HasMagazine: true } drained)
+            && _unitsById.TryGetValue(target, out UnitState? hit) && hit.Neutral == null && hit.Weapon is { HasMagazine: true } drained)
         {
             drained.Ammo -= weapon.MagazineDrain;
         }

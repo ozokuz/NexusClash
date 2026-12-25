@@ -36,7 +36,6 @@ public sealed partial class MatchSetupPanel
     private NamePrompt _namePrompt = NamePrompt.None;
     private (PresetKind Kind, string Name)? _pendingPresetDelete;
     private PresetLibrary _localPresets = PresetLibrary.BuiltIn;
-    private MapGenerationRules? _mapRules;
 
     public PresetRow MatchPresetRow => _matchPresetRow;
     public PresetRow MapPresetRow => _mapPresetRow;
@@ -156,7 +155,7 @@ public sealed partial class MatchSetupPanel
             NamePrompt.SaveMapBeforeMatch => ("Save a Map preset first",
                 "A Match preset names the Map preset it uses. Name these Map settings, then the Match preset.", string.Empty, "Next"),
             NamePrompt.SaveMatch => ("Save Match preset",
-                $"Saves Starting resources, Deposit yield, Hidden map and the Map preset \"{Settings.MapPresetName}\".",
+                $"Saves the Match mode, Environment, Starting resources, Deposit yield, Hidden map and the Map preset \"{Settings.MapPresetName}\".",
                 CopyName(Settings.MatchPresetName), "Save"),
             NamePrompt.RenameMap => ("Rename Map preset", "Match presets that use it follow the new name.", Settings.MapPresetName, "Rename"),
             _ => ("Rename Match preset", string.Empty, Settings.MatchPresetName, "Rename"),

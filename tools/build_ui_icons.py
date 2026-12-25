@@ -8,9 +8,12 @@ Shapes follow the HUD prototype's 20x20 SVG icons.
 from __future__ import annotations
 
 import math
+import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from godot_env import GAME_PROJECT
+from good_icons import GOOD_SHAPES
 from icon_shapes import (
     COLOR_AMMO,
     COLOR_BEAK,
@@ -260,6 +263,8 @@ def cinderhoard_shapes(name: str) -> list[Shape]:
 
 
 def shapes_for(name: str) -> list[Shape]:
+    if name in GOOD_SHAPES:
+        return GOOD_SHAPES[name]()
     s: list[Shape] = []
     if name == "wood":
         s.append(RoundRect(2.0, 6.5, 13.0, 8.0, 2.5, COLOR_WOOD))
@@ -469,6 +474,7 @@ ICON_NAMES: tuple[str, ...] = (
     *CROW_UNITS,
     "honey",
     *BEE_UNITS,
+    *GOOD_SHAPES,
 )
 
 
@@ -510,18 +516,21 @@ def render(shapes: list[Shape]) -> Image.Image:
     return img
 
 
-def build_icons(output_dir: Path = ICON_DIR) -> list[Path]:
+def _build(name: str, output_dir: Path) -> Path:
+    out_path = output_dir / f"{name}.png"
+    render(shapes_for(name)).save(out_path, format="PNG")
+    return out_path
+
+
+def build_icons(output_dir: Path = ICON_DIR, names: tuple[str, ...] = ICON_NAMES) -> list[Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
-    written: list[Path] = []
-    for name in ICON_NAMES:
-        out_path = output_dir / f"{name}.png"
-        render(shapes_for(name)).save(out_path, format="PNG")
-        written.append(out_path)
-    return written
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        return list(pool.map(_build, names, [output_dir] * len(names)))
 
 
 def main() -> None:
-    written = build_icons()
+    """Draws every icon, or only the ones named on the command line."""
+    written = build_icons(names=tuple(sys.argv[1:]) or ICON_NAMES)
     print(f"[NexusClash] Built {len(written)} UI icons in {ICON_DIR}.")
 
 

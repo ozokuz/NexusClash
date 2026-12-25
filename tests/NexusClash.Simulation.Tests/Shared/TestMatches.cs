@@ -7,6 +7,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Victory;
 
 using Xunit;
 
@@ -34,6 +35,19 @@ internal static class TestMatches
     public static readonly DefinitionId RobotFactory = new("robot_factory");
     public static readonly DefinitionId MetalFactory = new("metal_factory");
     public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
+
+    /// <summary>The Match mode the test definitions play: the last Team with an HQ wins, each Side has one Stockpile, and switching a recipe takes 8 s.</summary>
+    public static readonly MatchModeRecord ShortCombat = new()
+    {
+        Id = new DefinitionId("short_combat"),
+        Victory = VictoryRuleKind.HqDestruction,
+        Logistics = LogisticsKind.SideStockpile,
+        RecipeSwitchSeconds = 8f,
+    };
+
+    /// <summary>The Environment the test definitions play in. It lists no Raw resources: a test's Map comes with its own rules.</summary>
+    public static readonly EnvironmentRecord Forest = new() { Id = new DefinitionId("forest_world"), RawResources = [], MaxElevationLevels = MapSettings.MaxElevationLevels };
+
     public const int UnitCap = 6;
     public const int MaxWaitingUnits = 4;
 
@@ -149,9 +163,9 @@ internal static class TestMatches
         ],
         recipes:
         [
-            new FactoryRecipeRecord { Factory = MetalFactory, OutputGood = new DefinitionId("metal"), OutputAmount = 1, CycleSeconds = 4f,
+            new FactoryRecipeRecord { Id = MetalFactory, Factory = MetalFactory, Outputs = [new GoodAmount(new DefinitionId("metal"), 1)], CycleSeconds = 4f,
                 Inputs = [new GoodAmount(new DefinitionId("ore"), 2)] },
-            new FactoryRecipeRecord { Factory = MunitionsFactory, OutputGood = new DefinitionId("ammo"), OutputAmount = 5, CycleSeconds = 5f,
+            new FactoryRecipeRecord { Id = MunitionsFactory, Factory = MunitionsFactory, Outputs = [new GoodAmount(new DefinitionId("ammo"), 5)], CycleSeconds = 5f,
                 Inputs = [new GoodAmount(new DefinitionId("metal"), 1), new GoodAmount(new DefinitionId("crystal"), 1)] },
         ],
         factions:
@@ -164,7 +178,9 @@ internal static class TestMatches
                 OpeningGoods = [new GoodAmount(new DefinitionId("wood"), 200), new GoodAmount(new DefinitionId("ore"), 100)],
                 UnitCap = UnitCap,
             },
-        ]));
+        ],
+        modes: [ShortCombat],
+        environments: [Forest]));
 
     /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>; without Fog of war unless <paramref name="fogOfWar"/>.</summary>
     public static Match OnGeneratedMap(int seed = 4242, float depositYieldMultiplier = 1f, bool fogOfWar = false)
@@ -180,10 +196,11 @@ internal static class TestMatches
     /// flat ground, holding no Deposits until a test adds some; without Fog of war unless <paramref name="fogOfWar"/>.
     /// </summary>
     public static Match OnFlatGround(int seed = 7, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne, IReadOnlyList<SideId>? sidesKnowingEnemyHqs = null,
-        MatchDefinitions? definitions = null)
+        MatchDefinitions? definitions = null, int eventSeed = 0)
     {
         MatchStartSettings settings = new(format, seed)
         {
+            EventSeed = eventSeed,
             FogOfWar = fogOfWar,
             MapSize = new System.Numerics.Vector2(32f, 32f),
             SidesKnowingEnemyHqs = sidesKnowingEnemyHqs ?? [],

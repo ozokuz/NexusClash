@@ -16,6 +16,7 @@ public static class ProductionStatusText
         ProductionBlock.MissingGoods => $"Waiting for {goods.FormatMissing(missing, default)}",
         ProductionBlock.NoCrew => "No crew",
         ProductionBlock.Resting => "Resting",
+        ProductionBlock.Switching => "Switching recipe",
         _ => string.Empty,
     };
 

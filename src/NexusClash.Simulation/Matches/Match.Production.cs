@@ -173,23 +173,40 @@ public sealed partial class Match
         _tickEvents.Add(new UnitProduced(_tick, building.Side, position, building.Id, spawned));
     }
 
+    /// <summary>Runs an automatic factory's cycle, or lets its field rest while none runs.</summary>
     private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
     {
-        if (!building.IsOperational || !Definitions.TryGetRecipe(building.Definition, out FactoryRecipeRecord? recipe))
+        if (!RunAutomaticFactory(building, cycle, seconds) && Definitions.GetBuilding(building.Definition).Field is FieldRecord field)
         {
-            return;
+            cycle.Rest(field, seconds);
+        }
+    }
+
+    /// <summary>True when a cycle ran this tick.</summary>
+    private bool RunAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
+    {
+        if (!building.IsOperational || ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
+        {
+            return false;
+        }
+
+        if (cycle.IsSwitching)
+        {
+            // Real time: a pause, a missing crew, a Crank or an attack doesn't change it.
+            cycle.AdvanceSwitch(seconds);
+            return false;
         }
 
         if (cycle.IsPaused)
         {
-            return;
+            return false;
         }
 
         float speed = WorkSpeedOf(building);
         if (speed <= 0f)
         {
             cycle.SetBlock(StandstillOf(building), default);
-            return;
+            return false;
         }
 
         if (cycle.IsProducing)
@@ -200,28 +217,32 @@ public sealed partial class Match
 
         if (!cycle.IsProducing && !TryStartCycle(building, cycle))
         {
-            return;
+            return false;
         }
 
         if (!cycle.Advance(seconds * speed))
         {
-            return;
+            return true;
         }
 
+        FieldRecord? field = Definitions.GetBuilding(building.Definition).Field;
+        GoodAmounts outputs = field != null && cycle.IsTired ? field.TiredHarvestOf(recipe.Outputs) : recipe.Outputs;
         if (cycle.TakeSpoiled())
         {
-            _tickEvents.Add(new BatchSpoiled(_tick, building.Side, building.Position, building.Id, recipe.OutputGood, recipe.OutputAmount));
+            _tickEvents.Add(new BatchSpoiled(_tick, building.Side, building.Position, building.Id, recipe.MainGood, outputs[recipe.MainGood]));
         }
         else
         {
-            Goods.Deposit(
-                building.Side,
-                new GoodsContext(building.Id, building.Position),
-                recipe.OutputGood,
-                recipe.OutputAmount);
+            Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), outputs);
+        }
+
+        if (field != null)
+        {
+            cycle.Tire(field);
         }
 
         TryStartCycle(building, cycle);
+        return true;
     }
 
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
@@ -230,8 +251,8 @@ public sealed partial class Match
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)
     {
-        if (!building.IsOperational || cycle.IsPaused || cycle.IsProducing
-            || !Definitions.TryGetRecipe(building.Definition, out FactoryRecipeRecord? recipe))
+        if (!building.IsOperational || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching
+            || ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
         {
             return false;
         }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Simulation;
 
@@ -8,6 +9,9 @@ public sealed partial class MatchController
 {
     /// <summary>Every Side of this match, in Seat order: the same as <see cref="Sides"/>.</summary>
     public IReadOnlyList<SideId> SideIds => Sides;
+
+    /// <summary>Everyone who may own a Unit or building: every Side, then <see cref="SideId.Neutral"/>.</summary>
+    public IEnumerable<SideId> Owners => Sides.Append(SideId.Neutral);
 
     /// <summary>How far a Resource station reaches for Deposits.</summary>
     public float ResourceStationDepositRange => Config.ResourceStationDepositRange;

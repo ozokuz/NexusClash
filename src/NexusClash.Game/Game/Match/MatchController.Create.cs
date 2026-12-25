@@ -23,9 +23,17 @@ public sealed partial class MatchController
     /// <summary>The simulation of this match, built when it initializes; null before that.</summary>
     public SimulationMatch? Simulation => _simulation;
 
-    /// <summary>The settings the match starts from: the Match settings, the Map and who knows the enemy HQs.</summary>
+    /// <summary>The Event seed of the Replay this match plays back; null for a match that draws its own.</summary>
+    internal int? RecordedEventSeed { get; set; }
+
+    /// <summary>
+    /// The settings the match starts from: the Match settings, the Map and who knows the enemy HQs. Without the
+    /// Event seed, which only the match itself gets: a LAN Guest makes these settings too and may not know it.
+    /// </summary>
     internal MatchStartSettings StartSettings() => new(_config!.Format, _map?.Seed ?? _config.MapSeed)
     {
+        Mode = _config.Mode,
+        Environment = _config.Environment,
         Map = _map,
         DepositYieldMultiplier = _config.DepositYieldMultiplier,
         Factions = _config.SideFactions,
@@ -42,6 +50,8 @@ public sealed partial class MatchController
     {
         // A match without a Map has no pathfinder; nothing paths on this stand-in.
         IPathfinder pathfinder = _pathfinder ?? new DotRecastPathfinder(MapTerrain.CreateFlat(1, 1));
-        _simulation = new SimulationMatch(StartSettings(), Definitions!, pathfinder);
+        // Nobody may work the Event seed out from the Map seed or an earlier match, so it comes from the system's secure randomness.
+        int eventSeed = RecordedEventSeed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);
+        _simulation = new SimulationMatch(StartSettings() with { EventSeed = eventSeed }, Definitions!, pathfinder);
     }
 }

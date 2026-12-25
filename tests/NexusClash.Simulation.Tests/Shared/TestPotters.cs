@@ -74,8 +74,8 @@ internal static class TestPotters
             recipes:
             [
                 .. shipped.Recipes,
-                new FactoryRecipeRecord { Factory = Kiln, OutputGood = Brick, OutputAmount = 2, CycleSeconds = 6f, Inputs = Amounts(clay: 2, reeds: 1) },
-                new FactoryRecipeRecord { Factory = Fletchery, OutputGood = Arrows, OutputAmount = 12, CycleSeconds = 6f, Inputs = Amounts(reeds: 1) },
+                new FactoryRecipeRecord { Id = Kiln, Factory = Kiln, Outputs = [new GoodAmount(Brick, 2)], CycleSeconds = 6f, Inputs = Amounts(clay: 2, reeds: 1) },
+                new FactoryRecipeRecord { Id = Fletchery, Factory = Fletchery, Outputs = [new GoodAmount(Arrows, 12)], CycleSeconds = 6f, Inputs = Amounts(reeds: 1) },
             ],
             factions:
             [

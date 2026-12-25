@@ -41,6 +41,18 @@ public sealed record ReplayHeader(
     /// </summary>
     public ValueList<DefinitionId> Factions { get; init; } = [];
 
+    /// <summary>
+    /// The Match mode the match was played in, which it is rebuilt in. Null only in a header no recording
+    /// filled in, and in Replays older than Match modes.
+    /// </summary>
+    public DefinitionId? Mode { get; init; }
+
+    /// <summary>The Environment the match was played in, which it is rebuilt in. Null as <see cref="Mode"/> is, and in Replays older than Environments.</summary>
+    public DefinitionId? Environment { get; init; }
+
+    /// <summary>The Event seed the match was played with, which it is rebuilt from. 0 in Replays older than Event seeds.</summary>
+    public int EventSeed { get; init; }
+
     /// <summary>The match's length in simulated seconds.</summary>
     public float LengthSeconds => TickRate.SecondsOf(LengthTicks);
 

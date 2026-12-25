@@ -24,7 +24,8 @@ namespace NexusClash.Simulation.Matches;
 /// <item><see cref="RunMovementPhase"/>: every live Unit in entity-id order picks its path
 /// velocity, <see cref="UnitAvoidance"/> bends them all around each other at once, then every
 /// Unit moves in entity-id order. Then comes the tick's one removal point: dead Units, those
-/// killed inside buildings, then destroyed buildings, leave the match in entity-id order, each with an <see cref="EntityDestroyed"/> event.</item>
+/// killed inside buildings, then destroyed buildings, leave the match in entity-id order, each with an <see cref="EntityDestroyed"/> event.
+/// Deposits grow and come back there too, before the buildings leave.</item>
 /// </list>
 /// </summary>
 public sealed partial class Match
@@ -54,8 +55,13 @@ public sealed partial class Match
     /// <summary>
     /// Adds a Unit of <paramref name="definition"/> for <paramref name="side"/> standing at
     /// <paramref name="position"/> (the caller puts it on the ground and the navmesh) facing <paramref name="yaw"/>.
+    /// A neutral one stands where it is; <see cref="SpawnNeutral"/> gives it another goal.
     /// </summary>
-    public EntityId SpawnUnit(SideId side, DefinitionId definition, Vector3 position, float yaw = 0f)
+    public EntityId SpawnUnit(SideId side, DefinitionId definition, Vector3 position, float yaw = 0f) => side == SideId.Neutral
+        ? SpawnNeutral(definition, position, NeutralGoal.Stand(), yaw)
+        : AddUnit(side, definition, position, yaw).Id;
+
+    private UnitState AddUnit(SideId side, DefinitionId definition, Vector3 position, float yaw)
     {
         UnitState unit = new(AllocateId(), side, Definitions.GetUnit(definition), position, yaw);
         if (unit.Hero != null)
@@ -66,7 +72,7 @@ public sealed partial class Match
         unit.Mover.ResetPriority(this);
         _units.Add(unit);
         _unitsById.Add(unit.Id, unit);
-        return unit.Id;
+        return unit;
     }
 
     /// <summary>Deals <paramref name="amount"/> damage to Unit <paramref name="id"/> at once. True when the hit killed it.</summary>
@@ -137,7 +143,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, then its
-    /// buildings (<see cref="TickBuildingsOf"/>); then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
+    /// buildings (<see cref="TickBuildingsOf"/>); then what is neutral, in the same way; then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
@@ -173,6 +179,12 @@ public sealed partial class Match
             TickBuildingsOf(side, matchEnded);
         }
 
+        foreach (EntityId id in UnitIdsOf(SideId.Neutral))
+        {
+            TickUnit(id, matchEnded);
+        }
+
+        TickBuildingsOf(SideId.Neutral, matchEnded);
         if (!matchEnded)
         {
             TickAbilityAreas();
@@ -186,7 +198,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of Unit <paramref name="id"/>'s Side-phase step alone: its conditions, HQ healing, its Order
-    /// queue, its gathering or building, then its weapon. <see cref="RunSidePhase"/> runs it for every Unit.
+    /// queue or its goal, its gathering or building, then its weapon. <see cref="RunSidePhase"/> runs it for every Unit.
     /// </summary>
     private void TickUnit(EntityId id, bool matchEnded)
     {
@@ -227,6 +239,7 @@ public sealed partial class Match
 
         const float dt = TickRate.TickSeconds;
         unit.RepathCooldown = SimMath.Max(0f, unit.RepathCooldown - dt);
+        TickGoal(unit);
         ISimulationProfiler? profiler = _profiler;
         if (unit.IsWorking && unit.CanWork)
         {
@@ -349,6 +362,7 @@ public sealed partial class Match
 
         ApplyUnitRemovals();
         ApplyInsideRemovals();
+        TickDeposits();
         ApplyBuildingRemovals();
         TickOaths();
     }
@@ -384,6 +398,7 @@ public sealed partial class Match
             SalvageFrom(unit);
             NoteLost(unit.Side);
             LeaveWreckOf(unit);
+            DropCarried(unit);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
 

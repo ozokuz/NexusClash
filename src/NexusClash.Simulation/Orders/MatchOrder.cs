@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding, EnqueueUnit or Retrain order names, or what a Choose order takes, by its stable id; <see cref="Placement"/>
+/// definition a PlaceBuilding, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a DebugAddGoods order adds, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding order names; <see cref="Value"/> is
 /// the waiting index, the on/off flag or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
@@ -100,6 +100,10 @@ public sealed record MatchOrder(
     public static MatchOrder EnqueueUnit(SideId side, EntityId factory, DefinitionId unit) =>
         new(MatchOrderKind.EnqueueUnit, side, Array.Empty<EntityId>(), factory, Definition: unit);
 
+    /// <summary>Automatic factory <paramref name="factory"/> gets ready for its recipe <paramref name="recipe"/>.</summary>
+    public static MatchOrder SwitchRecipe(SideId side, EntityId factory, DefinitionId recipe) =>
+        new(MatchOrderKind.SwitchRecipe, side, Array.Empty<EntityId>(), factory, Definition: recipe);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>
@@ -113,9 +117,9 @@ public sealed record MatchOrder(
     /// <summary>Debug: <paramref name="side"/>'s Team has explored the whole Map and found every Deposit.</summary>
     public static MatchOrder DebugExploreMap(SideId side) => new(MatchOrderKind.DebugExploreMap, side, Array.Empty<EntityId>());
 
-    /// <summary>Debug: <paramref name="side"/> gains <paramref name="amount"/> of every Good, side-wide.</summary>
-    public static MatchOrder DebugAddGoods(SideId side, int amount) =>
-        new(MatchOrderKind.DebugAddGoods, side, Array.Empty<EntityId>(), Value: amount);
+    /// <summary>Debug: <paramref name="side"/> gains <paramref name="amount"/> of <paramref name="good"/>, or of every Good when it is null, side-wide.</summary>
+    public static MatchOrder DebugAddGoods(SideId side, int amount, DefinitionId? good = null) =>
+        new(MatchOrderKind.DebugAddGoods, side, Array.Empty<EntityId>(), Value: amount, Definition: good);
 }
 
 /// <summary>An order the match applied: after <see cref="Tick"/> ticks, in <see cref="Phase"/>. What a Replay logs.</summary>

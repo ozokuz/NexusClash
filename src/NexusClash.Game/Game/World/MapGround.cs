@@ -18,7 +18,7 @@ public sealed partial class MapGround : StaticBody3D
 
     private const float WallEpsilon = 0.001f;
 
-    public static MapGround Create(MapTerrain terrain, Material material)
+    public static MapGround Create(MapTerrain terrain, Material? material)
     {
         MapGround ground = new() { Name = "Ground" };
         List<Vector3> faces = new();

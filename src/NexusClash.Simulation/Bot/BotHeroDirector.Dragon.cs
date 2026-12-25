@@ -51,7 +51,7 @@ internal sealed partial class BotHeroDirector
         DepositState? best = null;
         foreach (DepositState deposit in w.Match.Deposits)
         {
-            if (deposit.RemainingYield < fetch.Amount || !w.Match.Fog.IsDepositVisible(w.Side, deposit.Id))
+            if (deposit.RemainingYield < fetch.Amount || !w.Match.IsGatherable(deposit) || !w.Match.Fog.IsDepositVisible(w.Side, deposit.Id))
             {
                 continue;
             }

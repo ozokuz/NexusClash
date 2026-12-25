@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -13,6 +14,8 @@ namespace NexusClash.Simulation.Fog;
 /// <summary>Sight: who sees what from where, and the cells each Team's sight covers.</summary>
 public sealed partial class FogOfWar
 {
+    private static readonly ImmutableArray<SideId> _neutral = [SideId.Neutral];
+
     /// <summary>True when <paramref name="viewer"/>'s Team sees <paramref name="position"/> now.</summary>
     public bool IsVisible(SideId viewer, Vector3 position)
     {
@@ -68,7 +71,7 @@ public sealed partial class FogOfWar
             return false;
         }
 
-        if (TeamOf(viewer).Reveals.TryGetValue(target, out float remaining) && remaining > 0f)
+        if (viewer != SideId.Neutral && TeamOf(viewer).Reveals.TryGetValue(target, out float remaining) && remaining > 0f)
         {
             return true;
         }
@@ -164,16 +167,16 @@ public sealed partial class FogOfWar
         return false;
     }
 
-    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team: Units and what its Heroes sent out, then buildings.</summary>
+    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team, or of all that is neutral, which has no memory of its own: Units and what its Heroes sent out, then buildings.</summary>
     private List<SightSource> TeamSources(SideId viewer)
     {
-        TeamFog team = TeamOf(viewer);
-        if (team == _gatheredTeam)
+        TeamFog? team = viewer == SideId.Neutral ? null : TeamOf(viewer);
+        if (team != null && team == _gatheredTeam)
         {
             return _sources;
         }
 
-        IReadOnlyList<SideId> sides = team.Sides;
+        IReadOnlyList<SideId> sides = team?.Sides ?? _neutral;
         _sources.Clear();
         AddMovingSources(sides, _sources);
         foreach (BuildingState building in _match.Buildings)

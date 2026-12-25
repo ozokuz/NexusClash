@@ -58,7 +58,7 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 
 - **No Godot.** The project has no Godot reference and no `using Godot`. Use `System.Numerics` types.
 - **Fixed tick.** Gameplay advances only in whole ticks. A tick has no notion of real time: no frame `delta`, clocks, timers or `DateTime` in simulation code. Orders apply only on tick boundaries.
-- **One match RNG.** Gameplay randomness comes only from the match RNG seeded from the Map seed. No `Random.Shared`, `new Random()` or `Guid.NewGuid()`. Cosmetic randomness belongs to the game.
+- **Two seeded RNGs.** Gameplay randomness comes only from the match RNG (`Match.Random`), seeded from the Map seed, or, for neutral things and events, from `Match.EventRandom`, seeded from the Event seed. The Event seed stays secret while the match runs: never put it in a view, a LAN packet, a log or `MatchSettings`. No `Random.Shared`, `new Random()` or `Guid.NewGuid()`. Cosmetic randomness belongs to the game.
 - **Ordered iteration.** Every tick phase iterates in a documented order: Sides in Seat order, then entity id. Never let `Dictionary`/`HashSet` enumeration order, hash codes or reference identity decide an outcome. Avoidance keeps its own fixed order.
 - **One maths class.** Gameplay maths goes through the simulation's maths class, so transcendental functions can be swapped for deterministic ones in one place.
 - **No statics.** The library holds no static mutable state, so many matches run in parallel in one process. Static members are pure functions or immutable constants.
@@ -82,10 +82,11 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 ```text
 Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusClash.World.MapGeneration
   App/          app-lifetime autoloads and boot, including scene routes, settings and audio
-  Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres
+  Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres, each Match mode in Modes/
   Factions/     the Faction Definition Resource and each Faction's .tres
   Heroes/       each Hero and Hero building in a folder of its own, ability Resources, Effects/, Icons/, Visuals/
-  World/        match world building, environment and Deposit spawning
+  World/        match world building, lighting and Deposit spawning
+    Environments/   each Environment and its look (docs/environments.md)
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
   Entities/
     Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/,
@@ -115,7 +116,7 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 
 - Author Units, buildings, Construction sites, Deposits and UI in Godot scenes. Style UI with a Theme Resource (ADR 0006).
 - Keep every gameplay tuning number in a custom Resource saved as `.tres`: costs, HP, construction times, Unit stats, Goods, and Map generator tuning, fairness tolerances and the retry budget in `match_rules.tres`. The game converts each Resource into a definition record when a match starts; neither C# constants nor duplicated C# defaults hold tuning.
-- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep a Faction's roster, opening Units and Goods, Unit cap and Bot plan in its `.tres` in `Game/Factions/`, the Units a factory produces in the factory's Definition, and recipes in `Game/Match/match_rules.tres`.
+- Give each Definition Resource its tuning values and a reference to its `PackedScene`. List Definitions in catalog Resources in `Game/Data/`. Keep a Faction's roster, opening Units and Goods, Unit cap and Bot plan in its `.tres` in `Game/Factions/`, the Units a factory produces in the factory's Definition, and recipes in `Game/Match/match_rules.tres`. What no Faction owns stays out of theirs: the recipes of the shared production buildings are in `Game/Data/industry_recipes.tres` and `household_recipes.tres`, and `Game/Entities/Buildings/shared_crew.tres` lists the Workers who crew those buildings, one per Faction.
 - Don't type a tuning number into a description: name it, as in "Housing for {Housing}" or "{Effect.AttackFactor:%} faster", and `DataText` fills it in from the Resource. The other Factions' older texts still have numbers typed in; change them when you touch them.
 
 ### Exports, signals and services

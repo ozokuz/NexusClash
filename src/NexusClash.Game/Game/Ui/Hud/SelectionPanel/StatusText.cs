@@ -55,6 +55,19 @@ public static class StatusText
         };
     }
 
+    /// <summary>What a neutral Unit does with itself, one line; empty for any other Unit.</summary>
+    public static string Goal(NeutralGoalKind? goal) => goal switch
+    {
+        NeutralGoalKind.Stand => "Stands here, even when attacked",
+        NeutralGoalKind.WalkRoute => "Walks its route",
+        NeutralGoalKind.Wander => "Wanders around here",
+        NeutralGoalKind.Guard => "Guards this area and attacks who comes near",
+        NeutralGoalKind.Flee => "Runs away from who comes near",
+        NeutralGoalKind.Carry => "Carries Goods and drops them when it dies",
+        NeutralGoalKind.Retaliate => "Attacks only who attacks it",
+        _ => string.Empty,
+    };
+
     /// <summary>Why a Combat unit stopped; empty when it did not.</summary>
     public static string Stop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding, MatchConfig? config = null) =>
         CombatUnitLogic.FormatStop(stop, weaponGood, rearmBuilding, config?.Goods);
@@ -192,8 +205,16 @@ public static class StatusText
             parts.Add("Braced: loses no HP, does no work");
         }
 
+        if (conditions.HasFlag(BuildingConditionFlags.TiredField))
+        {
+            parts.Add("Tired land: small harvests until it has rested");
+        }
+
         return string.Join("  •  ", parts);
     }
+
+    /// <summary>"Land 40% tired" for a field that isn't rested; empty for any other building.</summary>
+    public static string Land(float? tiredness) => tiredness is > 0f and float tired ? $"Land {Mathf.CeilToInt(tired * 100f)}% tired" : string.Empty;
 
     /// <summary>"Leaves in 12 s" for a building that stands only for a while; empty for any other.</summary>
     public static string LeavesIn(float? seconds) => seconds is float left ? $"Leaves in {Mathf.CeilToInt(left)} s" : string.Empty;
@@ -219,10 +240,29 @@ public static class StatusText
     /// <summary>How long a recipe's cycle takes: "every 6s", "every 6.5s".</summary>
     public static string CycleTime(float seconds) => $"every {seconds:0.#}s";
 
+    /// <summary>What a factory gets ready for: "Switching to 1 Wood + 2 Ore → 3 Metal (12s left)"; empty when it isn't switching.</summary>
+    public static string Switching(RecipeSwitchView? switching, MatchDefinitions? definitions, MatchGoods goods)
+    {
+        if (switching == null)
+        {
+            return string.Empty;
+        }
+
+        string to = definitions != null && definitions.TryGetRecipe(switching.Recipe, out FactoryRecipeRecord? recipe)
+            ? $"Switching to {goods.Format(recipe.Inputs)} → {goods.Format(recipe.Outputs)}"
+            : "Switching recipe";
+        return $"{to} ({Mathf.CeilToInt(switching.SecondsLeft)}s left)";
+    }
+
     /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "No crew", "Waiting: …", "Idle".</summary>
-    public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe, MatchGoods goods)
+    public static string AutomaticFactory(FactoryView factory, FactoryRecipeRecord? recipe, MatchGoods goods)
     {
         int pct = Mathf.RoundToInt(factory.Progress * 100f);
+        if (factory.Block == ProductionBlock.Switching)
+        {
+            return factory.IsPaused ? "Switching recipe, then paused" : "Switching recipe";
+        }
+
         if (factory.IsPaused)
         {
             return factory.IsProducing ? $"Paused ({pct}%)" : "Paused";
@@ -235,7 +275,7 @@ public static class StatusText
 
         if (factory.IsProducing && recipe is { } producing)
         {
-            return $"Producing {producing.OutputAmount} {goods.GetDisplayName(producing.OutputGood)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
+            return $"Producing {goods.Format(producing.Outputs)}  {pct}% ({factory.RemainingSeconds:0.0}s left)";
         }
 
         string reason = ProductionStatusText.Format(factory.Block, factory.Missing, goods);

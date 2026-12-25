@@ -17,7 +17,7 @@ public sealed partial class HumanPlayerInput
     /// </summary>
     public bool ToggleAutoRearmOnSelection()
     {
-        if (!_selection.HasUnitSelection || IsSpectating)
+        if (!_selection.CanTakeOrders || IsSpectating)
         {
             return false;
         }

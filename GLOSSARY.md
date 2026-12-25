@@ -10,6 +10,10 @@ Pruned from RoboRTS's glossary; the roster ticket on this repo's map decides whi
 One player's part of a match: one **HQ**, one **Stockpile** and one **Unit cap**, controlled from one **Seat**. It plays one **Faction**.
 _Avoid_: Player (when meaning the Side), faction (when meaning the Side), team (when meaning one Side)
 
+**Neutral**:
+What belongs to no **Side**: **Units** and buildings on the **Map** that can't win, lose or be counted, and take no **Orders**. They move, see, fight and die by the ordinary rules and wear no Side's colour. Each neutral Unit follows one goal, such as walking a route or guarding a place, and a click on it says which. Nobody fights one without an Order until it attacks their **Team**.
+_Avoid_: Gaia, creep, NPC, wild
+
 **Team**:
 The **Sides** allied in a match. In 1v1 and FFA every Team has one Side; in 2v2 each Team has two.
 _Avoid_: Alliance, side (when meaning the allied group)
@@ -35,7 +39,7 @@ To choose one of the **Oaths** on offer. A **Side** has at most one sworn Oath a
 _Avoid_: Accept, pick, activate
 
 **Hoard**:
-The **Goods** a **Side** leaves unspent in its **Stockpile**, added up by what each one weighs: 1 for most, 3 for scarce ones such as **Metal** and **Crystal**. Only a **Faction** with this **Rule** gains from it. Goods being carried or already paid for don't count. What is in it is private, but its **Hoard level** isn't.
+The **Goods** a **Side** leaves unspent in its **Stockpile**, added up by what each one weighs. A Good weighs more the more goes into it: a **Raw resource** 1, **Metal** and **Crystal** 3, and a Nexus Core most of all. Only a **Faction** with this **Rule** gains from it. Goods being carried or already paid for don't count. What is in it is private, but its **Hoard level** isn't.
 _Avoid_: Treasury, bank, savings, wealth, treasure (that is only how it looks around the **HQ**)
 
 **Hoard level**:
@@ -94,9 +98,17 @@ _Avoid_: Bees (when meaning the Faction), Combholds, the hive
 A **Unit** of the **Combhold**.
 _Avoid_: Combhold (when meaning one Bee), insect, wasp
 
+**Match mode**:
+The rules a match is played by: how it is won, how **Goods** are stored and moved, and which shared buildings every **Faction** may place. The modes are Short Combat, Short Economy and Long Combined. The **Host** chooses one in **Match setup** from those that are offered.
+_Avoid_: Game mode, Format (that is how many **Sides** play)
+
+**Environment**:
+The world a match takes place in: the Forest World or the Mineral Planet. It decides, for each **Match mode**, which **Raw resources** the **Map** has and how fast they are gathered, how many **Elevation levels** it can have, and how it looks. The **Host** chooses one in **Match setup**.
+_Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
-_Avoid_: Mode, game mode
+_Avoid_: Mode, game mode (see **Match mode**)
 
 **Seat**:
 The place for one **Side** in **Match setup**, taken by the **Host**, a **Guest** or a **Bot**.
@@ -129,14 +141,14 @@ The screen before every match, where the **Host** chooses the **Match settings**
 _Avoid_: Lobby, pre-game
 
 **Match settings**:
-The choices that shape a match before it starts: its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
+The choices that shape a match before it starts: its **Match mode**, its **Environment**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
 _Avoid_: Options, game settings (those are the player's own settings such as graphics and audio)
 
 **Map settings**:
 The **Match settings** that shape the generated **Map**: its shape and size, **Elevation levels**, **Obstacles** and **Clusters**.
 
 **Map preset**:
-A named set of **Map settings**. Some come with the game and can't be changed; the **Host** can save their own.
+A named set of **Map settings**. It works in every **Environment** and doesn't name one. Some come with the game and can't be changed; the **Host** can save their own.
 
 **Match preset**:
 A named set of the **Match settings** other than the **Map settings**, **Format**, **Seats** and **Map seed**. It names the **Map preset** to use with it. The **Host** can save their own.
@@ -174,8 +186,20 @@ Any item that can sit in a building's inventory and be carried by a **Unit**.
 _Avoid_: Item, resource (when meaning any good), material
 
 **Raw resource**:
-A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The match rules say which ones a map has.
+A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The **Environment** says which ones a **Map** has. The others are Stone, Clay, Coal, Berries, Herbs, Water, Ice, Salt, Sulphur, Gas and Petrified Wood, which have Deposits, and Meat, Grain and Fibre, which have none yet. No **Faction** needs them by itself, so they are only in a match whose **Environment** or mode brings them.
 _Avoid_: Natural resource, raw material
+
+**Step**:
+How far a **Good** is from the ground: a **Raw resource**, then Simple, Skilled and Fine Goods, each made from those before it, and last a Wonder. **By-products**, **Luxuries** and the Goods of a single **Faction** each stand beside these. The **Stockpile** at the top of the screen is grouped by it when it shows many Goods.
+_Avoid_: Tier, level, stage
+
+**By-product**:
+A **Good** that a building makes beside the one it is run for: Slag, Sawdust or Manure.
+_Avoid_: Waste, side product, secondary output
+
+**Luxury**:
+A **Good** that nothing needs, made to please or to trade: Brandy, Fizz or Jewels.
+_Avoid_: Treat, delicacy
 
 **Wood**:
 A **Raw resource** used in construction and as fuel to refine **Metal**. The **Elarans** also use it to **Retrain** **Guards**.
@@ -216,11 +240,15 @@ _Avoid_: Nectar, food, wax
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
 
 **Deposit**:
-A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. It is finite, except that in Short Economy and Long Combined living Deposits (**Wood**, Berries, Herbs and Meat) grow back unless they are emptied.
+A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. In Short Combat every Deposit is finite. In Short Economy and Long Combined, living Deposits (**Wood**, Berries, Herbs and Meat) grow back, and Water and Gas are steady: they never run out, but give only so much a minute. An emptied living Deposit is gone for a long while and then comes back small, once no building and no **Unit** is in its place. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits, and they never grow back.
 _Avoid_: Node, field, vein
 
+**Gas Vent**:
+A **Deposit** of Gas. In Short Combat nobody gathers from it. It is a place to build: a building with a **Recipe** for it may stand on it, has to cover it whole and then runs that Recipe, which needs no **Wood**. No other building may be placed there.
+_Avoid_: Geyser, gas node
+
 **Yield**:
-How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back.
+How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back: slowly while less than a third is left, faster above that.
 
 **Pile**:
 An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
@@ -243,7 +271,7 @@ A group of **Deposits** of one **Raw resource** placed slightly apart from each 
 _Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
 
 **Starter Cluster**:
-A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them: **Wood** and **Ore**, but not **Crystal**.
+A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them. In the Forest World those are **Wood** and **Ore**, but not **Crystal**. The longer **Match modes** add Stone.
 _Avoid_: Home Cluster
 
 ## Units
@@ -465,10 +493,14 @@ The starting building and storage for a side, where idle friendly **Units** can 
 _Avoid_: Base, headquarters, main base
 
 **Resource Station**:
-A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**. A **Faction** may have its own of each.
+A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all.
+
+**Tired land**:
+The state of a Farm's field after many harvests without a rest. It then gives half as much until it has rested. A field rests whenever the Farm runs no cycle: paused, without a crew or without its **Goods**.
+_Avoid_: Exhausted, depleted (that is a **Deposit** without **Yield**), spent, fertility
 
 **Gathering around a Deposit**:
-How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but once it is gone the gathering there stops.
+How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but while it is empty nobody gathers there, whether or not it will grow back.
 _Avoid_: Infinite Deposit, free resource, farming, tapping
 
 **Neighbour**:
@@ -493,6 +525,10 @@ _Avoid_: Self-destruct, scuttle
 **Crank**:
 An **Order** that makes a building work faster until its player turns it off. While Cranked it doesn't heal and steadily loses HP. A building that reaches 0 HP while Cranked explodes, which hurts everything close to it, its own **Side**'s too. **Boss Grizzik**'s Kick It has buildings work as if Cranked without losing HP.
 _Avoid_: Overclock (that is a **Hero** ability on **Units**), overdrive, boost
+
+**Recipe**:
+What a factory takes and makes in one cycle. A building can know several, of which one is active. Some belong only to certain **Match modes**, and a building with none in the match's mode isn't in it. **Switching** to another loses the batch in the machine and keeps the building standing still for a while, which everyone who sees it can tell.
+_Avoid_: Formula, blueprint, production mode
 
 **Metal Factory**:
 The building that refines **Ore** into **Metal** using **Wood** as fuel.
@@ -642,6 +678,10 @@ The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**
 **The Tusk Hall**:
 The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**.
 
+**Shared production building**:
+A factory that belongs to no **Faction**, such as the Sawmill or the Core Foundry: the **Match mode** lists those it has, every Faction may then place the same ones, and its own **Workers** crew them. A Faction whose Workers crew nothing, like the **Clankers**, runs them at full speed. One that nobody can have the inputs for on the **Map** isn't offered.
+_Avoid_: Common building, neutral factory
+
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
 
@@ -684,6 +724,9 @@ _Avoid_: Arena, level
 
 **Map seed**:
 The number that, together with the **Match settings**, decides exactly which **Map** is generated. The same seed and settings always give the same Map.
+
+**Event seed**:
+The number that decides what **Neutral** things and events do in one match. It is drawn afresh when the match starts, apart from the **Map seed**, and kept in the **Replay**, so a known **Map** gives nothing of it away. No player sees it during the match.
 
 **Elevation level**:
 One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.

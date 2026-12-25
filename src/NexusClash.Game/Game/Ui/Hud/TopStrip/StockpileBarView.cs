@@ -17,7 +17,9 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// The HUD's Stockpile bar ("StockpileBar"), authored in stockpile_bar.tscn: a rounded pill at
 /// top centre with an icon and number per good, then the Unit cap as used/cap (amber at the cap).
 /// The script adds an entry (stockpile_entry.tscn) for each Good of the match, shows those the
-/// Side's Faction uses and binds the Side's Goods and Unit cap. The Goods have no change
+/// Side's Faction uses and those the Side has held, and binds the Side's Goods and Unit cap. A few Goods stand
+/// in one row in catalogue order, as in Short Combat. More are grouped by <see cref="GoodStep"/>
+/// (stockpile_group.tscn), in as many rows as it takes to fit beside the rest of the top strip. The Goods have no change
 /// event: the bar polls them from the local viewer's <see cref="MatchView"/> every frame and redraws
 /// only when they change.
 /// </summary>
@@ -26,6 +28,17 @@ public sealed partial class StockpileBarView : Node
     public const float EntryIconSize = 18f;
 
     [Export] private PackedScene _entryScene = null!;
+    [Export] private PackedScene _groupScene = null!;
+
+    /// <summary>The most Goods that stand in one row without groups.</summary>
+    [Export] private int _mostUngrouped = 8;
+
+    /// <summary>The widest it may be and still leave room for the rest of the top strip; when it is wider, the groups take another row.</summary>
+    [Export] private float _mostWidth = 860f;
+
+    /// <summary>Holds the entries of the Goods that don't show.</summary>
+    [Export] private Control _unshown = null!;
+    [Export] private Control _groupsRoot = null!;
     [Export] private UiPanel _panel = null!;
     [Export] private PanelContainer _unitCapEntry = null!;
     [Export] private Label _unitCapUsed = null!;
@@ -33,17 +46,25 @@ public sealed partial class StockpileBarView : Node
 
     private readonly Dictionary<DefinitionId, Label> _amounts = new();
     private readonly Dictionary<DefinitionId, StockpileEntry> _entries = new();
+    private readonly List<StockpileGroup> _groups = [];
+    private readonly HashSet<DefinitionId> _shown = [];
     private SideState? _side;
     private MatchController? _match;
     private GoodAmounts? _shownGoods;
+    private int _rows = 1;
+    private bool _isGrouped;
     private MatchGoods? _goods;
 
     public UiPanel Panel => _panel;
     public string AmountText(DefinitionId good) => _amounts.TryGetValue(good, out Label? label) ? label.Text : string.Empty;
     public TextureRect? IconOf(DefinitionId good) => _entries.TryGetValue(good, out StockpileEntry? entry) ? entry.Icon : null;
 
-    /// <summary>True when the bar has an entry for <paramref name="good"/>: the Side's Faction uses it.</summary>
-    public bool IsShown(DefinitionId good) => _entries.TryGetValue(good, out StockpileEntry? entry) && entry.Visible;
+    /// <summary>True when the bar shows <paramref name="good"/>: the Side's Faction uses it, or the Side has held it.</summary>
+    public bool IsShown(DefinitionId good) => _shown.Contains(good);
+
+    /// <summary>The Goods it shows as they stand, group by group.</summary>
+    public IReadOnlyList<IReadOnlyList<DefinitionId>> ShownGroups =>
+        [.. _groups.Where(group => group.Visible).Select(group => group.Grid.GetChildren().OfType<StockpileEntry>().Select(entry => entry.Good).ToArray())];
     public string UnitCapText => _unitCapUsed.Text + _unitCapMax.Text;
     public Color UnitCapColor => _unitCapUsed.GetThemeColor("font_color");
     public bool IsAtUnitCap => UnitCap > 0 && HalfPlacesUsed() >= UnitCap * UnitRecord.WholePlace;
@@ -56,25 +77,25 @@ public sealed partial class StockpileBarView : Node
         UiKit.AddTooltip(_unitCapEntry, UnitCapTooltip);
     }
 
-    /// <summary>Gives the bar an entry for each of <paramref name="goods"/>, in their order, before the Unit cap.</summary>
+    /// <summary>Gives the bar an entry for each of <paramref name="goods"/>, none of which shows yet.</summary>
     private void MakeEntries(MatchGoods goods)
     {
         foreach (StockpileEntry old in _entries.Values)
         {
-            _panel.Content.RemoveChild(old);
+            old.GetParent().RemoveChild(old);
             old.QueueFree();
         }
 
         _entries.Clear();
         _amounts.Clear();
+        _shown.Clear();
         _goods = goods;
         foreach (DefinitionId good in goods.All)
         {
             StockpileEntry entry = _entryScene.Instantiate<StockpileEntry>();
             entry.Name = $"Good_{good.Value.ToPascalCase()}";
             entry.ShowGood(good, goods.GetIcon(good));
-            _panel.Content.AddChild(entry);
-            _panel.Content.MoveChild(entry, _amounts.Count);
+            _unshown.AddChild(entry);
             _amounts.Add(good, entry.Amount);
             _entries.Add(good, entry);
             UiKit.AddTooltip(entry, () => GoodTooltip(good));
@@ -130,18 +151,82 @@ public sealed partial class StockpileBarView : Node
         }
     }
 
-    /// <summary>Shows an entry for each Good the Side's Faction uses, and for every Good without a match.</summary>
+    /// <summary>Shows the Goods the Side's Faction uses, and none that only an earlier Side had.</summary>
     private void ShowGoodsUsed()
     {
-        if (_side == null || _match?.Definitions is not MatchDefinitions definitions)
+        if (_side == null || _match?.Definitions == null)
         {
             return;
         }
 
-        ValueList<DefinitionId> used = definitions.GoodsUsedBy(_match.Config.FactionOf(_side.Side));
-        foreach ((DefinitionId good, StockpileEntry entry) in _entries)
+        _shown.Clear();
+        _shown.UnionWith(_match.GoodsUsedBy(_side.Side));
+        Arrange();
+    }
+
+    /// <summary>Puts the entries of the shown Goods into their groups.</summary>
+    private void Arrange()
+    {
+        MatchGoods goods = _goods ?? MatchGoods.Shipped;
+        DefinitionId[] shown = [.. goods.All.Where(_shown.Contains)];
+        DefinitionId[][] groups = shown.Length <= _mostUngrouped
+            ? [shown]
+            : [.. shown.GroupBy(good => FirstOfGroup(goods.Find(good)?.Step ?? GoodStep.Faction)).OrderBy(group => group.Key).Select(group => group.ToArray())];
+        _isGrouped = groups.Length > 1;
+        foreach (StockpileEntry entry in _entries.Values)
         {
-            entry.Visible = used.Contains(good);
+            entry.Reparent(_unshown, keepGlobalTransform: false);
+        }
+
+        while (_groups.Count < groups.Length)
+        {
+            StockpileGroup added = _groupScene.Instantiate<StockpileGroup>();
+            _groupsRoot.AddChild(added);
+            _groups.Add(added);
+        }
+
+        for (int i = 0; i < _groups.Count; i++)
+        {
+            _groups[i].Visible = i < groups.Length;
+            if (i >= groups.Length)
+            {
+                continue;
+            }
+
+            foreach (DefinitionId good in groups[i])
+            {
+                _entries[good].Reparent(_groups[i].Grid, keepGlobalTransform: false);
+            }
+        }
+
+        SetRows(1);
+        AddRowsToFit();
+    }
+
+    /// <summary>The steps with few Goods share a group with those next to them: Fine with Wonder, and all that stand beside the steps.</summary>
+    private static GoodStep FirstOfGroup(GoodStep step) => step switch
+    {
+        GoodStep.Wonder => GoodStep.Fine,
+        GoodStep.Luxury or GoodStep.Faction => GoodStep.ByProduct,
+        _ => step,
+    };
+
+    /// <summary>Adds rows until the bar is narrow enough. It takes none away when amounts shrink, so it doesn't jump back and forth.</summary>
+    private void AddRowsToFit()
+    {
+        while (_isGrouped && _rows < _shown.Count && _panel.GetCombinedMinimumSize().X > _mostWidth)
+        {
+            SetRows(_rows + 1);
+        }
+    }
+
+    private void SetRows(int rows)
+    {
+        _rows = rows;
+        for (int i = 0; i < _groups.Count; i++)
+        {
+            int goods = _groups[i].Grid.GetChildCount();
+            _groups[i].Configure(Mathf.Max(1, (goods + rows - 1) / rows), isFirst: i == 0, isCompact: _isGrouped);
         }
     }
 
@@ -198,10 +283,19 @@ public sealed partial class StockpileBarView : Node
     private void ShowGoods(GoodAmounts goods)
     {
         _shownGoods = goods;
+        bool isNew = false;
         foreach ((DefinitionId good, Label amount) in _amounts)
         {
+            isNew |= goods[good] > 0 && _shown.Add(good);
             UiKit.SetText(amount, goods[good].ToString());
         }
+
+        if (isNew)
+        {
+            Arrange();
+        }
+
+        AddRowsToFit();
     }
 
     public TooltipContent GoodTooltip(DefinitionId good)

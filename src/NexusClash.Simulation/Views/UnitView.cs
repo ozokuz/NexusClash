@@ -23,7 +23,11 @@ public sealed record UnitView(
     UnitDetail? Detail,
     UnitConditionFlags Conditions = UnitConditionFlags.None,
     int Armour = 0,
-    float? SightLimit = null);
+    float? SightLimit = null)
+{
+    /// <summary>What a neutral Unit does with itself, for whoever sees it; null for a Side's.</summary>
+    public NeutralGoalKind? Goal { get; init; }
+}
 
 /// <summary>
 /// What only the Unit's Team (or a spectator) knows: its Order state, cargo, Magazine and, for the

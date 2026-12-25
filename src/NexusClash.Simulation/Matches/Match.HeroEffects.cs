@@ -196,9 +196,9 @@ public sealed partial class Match
             return;
         }
 
-        if (hero.AdvanceHauling(TickRate.TickSeconds, hauling.SecondsPerGood))
+        if (hero.AdvanceHauling(TickRate.TickSeconds * Environment.GatherSpeedOf(deposit.Good), hauling.SecondsPerGood) && Extract(deposit, 1) is > 0 and int extracted)
         {
-            hero.Load(deposit.Good, Extract(deposit, 1));
+            hero.Load(deposit.Good, extracted);
         }
     }
 
@@ -209,7 +209,7 @@ public sealed partial class Match
         float best = range;
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.IsDepleted || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
+            if (!IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
             {
                 continue;
             }

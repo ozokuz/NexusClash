@@ -13,6 +13,9 @@ public static partial class Observer
     /// <summary>How long work of <paramref name="seconds"/> at full speed takes at <paramref name="speed"/>; unchanged while it stands still.</summary>
     private static float SecondsLeftAt(float speed, float seconds) => speed > 0f ? seconds / speed : seconds;
 
+    private static RecipeSwitchView? SwitchOf(BuildingState building) =>
+        building.AutomaticFactory is { IsSwitching: true, Recipe: DefinitionId recipe } cycle ? new RecipeSwitchView(recipe, cycle.SwitchSecondsLeft) : null;
+
     /// <param name="ownGoods">False for an ally's building: it shows no amounts of that Side's Goods.</param>
     private static BuildingDetail DetailOf(Match match, BuildingState building, bool ownGoods, SideId? viewer)
     {
@@ -41,7 +44,9 @@ public static partial class Observer
                 SecondsLeftAt(match.WorkSpeedOf(building), cycle.RemainingSeconds),
                 cycle.IsPaused,
                 cycle.Block,
-                ownGoods ? cycle.Missing : default);
+                ownGoods ? cycle.Missing : default,
+                cycle.Recipe,
+                match.Definitions.GetBuilding(building.Definition).Field is FieldRecord field ? cycle.TirednessOf(field) : null);
         }
 
         TurretView? turret = null;
@@ -71,7 +76,7 @@ public static partial class Observer
             automatic,
             turret,
             building.UnderAttackRemaining,
-            ArrivalView.Of(match, building),
+            building.Side == SideId.Neutral ? null : ArrivalView.Of(match, building),
             InteriorView.Of(match, building),
             HeroHomeOf(match, building, ownGoods),
             building.Conditions.IsTemporary ? building.Conditions.SecondsLeft : null,

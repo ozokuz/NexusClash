@@ -20,6 +20,21 @@ public sealed record RawResourceRules
     /// </summary>
     public bool FormsStarterClusters { get; init; }
 
+    /// <summary>How many Clusters Map settings made for another Environment get of it (<see cref="EnvironmentRecord.Fit"/>).</summary>
+    public int DefaultClusters { get; init; }
+
     /// <summary>True when its Clusters go on High ground first while <see cref="MapSettings.PreferHighGround"/> is on.</summary>
     public bool PrefersHighGround { get; init; }
+
+    /// <summary>
+    /// How fast Workers fill up at its Deposits, as a share of their usual speed. 0 is a place that nobody
+    /// gathers from: it is there for the buildings that stand on it (<see cref="FactoryRecipeRecord.OnDeposit"/>).
+    /// </summary>
+    public float GatherSpeed { get; init; } = 1f;
+
+    /// <summary>True when its Deposits are dead here, such as petrified trees: they never grow back, even if the Good's own do.</summary>
+    public bool IsLifeless { get; init; }
+
+    /// <summary>The width and depth, in cells, of the building that must fit over each of its Deposits; 0 when none stands on them.</summary>
+    public int SiteCells { get; init; }
 }

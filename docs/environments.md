@@ -1,0 +1,60 @@
+# Adding an Environment
+
+An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A new one needs Resources, but no new code.
+
+1. Create a folder for it in `src/NexusClash.Game/Game/World/Environments/`, or put its files beside `forest_world.tres`. Copy `forest_world.tres` and `forest_world_look.tres` as a start.
+2. Fill in the `EnvironmentDefinition`:
+   - **Id** is saved in presets and Replays, so never change it later.
+   - **DisplayName** and **Description** are what Match setup shows. The Description is one sentence.
+   - **RawResources** lists what its Maps have Clusters of. Match setup shows one control for each, in this order. Changing the order changes the Map that a Map seed gives.
+   - **MaxElevationLevels** limits the Elevation levels Match setup offers. 0 allows only Flat Maps.
+3. Fill in each `RawResourceDefinition`:
+   - **Good** is the id of a Good in the Good catalogue that has a Deposit scene and a Yield. A new Good goes into the catalogue first.
+   - **DepositsPerClusterMin**, **DepositsPerClusterMax** and **ClusterRadius** size its Clusters. A Cluster has to fit its Deposits inside the radius.
+   - **FormsStarterClusters** guarantees some of them near every HQ. Give it to what a Side needs for its first buildings.
+   - **PrefersHighGround** lets the Map settings send its Clusters to High ground.
+   - **DefaultClusters** is the number used when a Map preset doesn't say, which is the case for every Good the Forest World lacks. **MaxClusters** is the most that Match setup offers.
+   - **GatherSpeed** is how fast Workers gather it here: 0.5 takes twice as long. 0 means that nobody gathers it, neither Workers nor Heroes, and its Deposits are only places to build on.
+   - **IsLifeless** keeps a living Good's Deposits from growing back here, as with petrified trees.
+   - **SiteCells** keeps every Deposit where a building of that many cells a side fits over it. Give it to a Deposit that a recipe wants to stand on.
+   - **DepositScene** replaces the Good's own Deposit scene, for example with petrified trees that give Wood. Leave it empty to keep the Good's own. The root needs the `Deposit` script, and the scene has to fit the Deposit footprint.
+4. Fill in the `EnvironmentLook`:
+   - **Atmosphere** is a Godot `Environment`: sky, ambient light, fog, tonemapping, SSAO and glow. Its fog is only for looks and has nothing to do with Fog of war. The graphics quality sets the strength of SSAO and glow.
+   - **SunColor**, **SunEnergy** and **SunRotationDegrees** set the sun.
+   - **Ground** covers the ground and the Cliffs. The mesh has no texture coordinates, so a texture needs triplanar mapping.
+   - **Obstacles** is the material of the boxes. **ObstacleScenes** can replace a box by a scene for each Obstacle size in `match_rules.tres`. The ground has a hole under every Obstacle, so give the scene a piece of ground as well. The Mineral Planet's are made by `docs/ideas/concept-art/generator/roster_mineral.py` and listed in `tools/model_table.py`.
+5. Add the definition to `src/NexusClash.Game/Game/Data/environment_catalog.tres`. The first one there is played when a match names none, so keep the Forest World first.
+6. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes.
+7. Start a match in it from Match setup, and re-roll the Map seed with each built-in Map preset and Format. If Maps often fail, lower the Cluster radius or the number of Clusters.
+
+Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. They put more Workers on a Raw resource with a low **GatherSpeed**, and let their opening have it before Housing. `EnvironmentBotMatchTests` plays every Faction against itself in each Environment (a Soak test), or run `uv run tools/balance.py <faction> --against self --environment <id>`. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
+
+## Deposits for a Match mode
+
+**RawResources** is what every Match mode gets, unless the mode has a set of its own. To give it one:
+
+1. Add an `EnvironmentModeDefinition` to the Environment's **Modes**. **Mode** is the id of a Match mode in `Game/Match/Modes/`.
+2. List *all* **RawResources** of that mode, as above. The list replaces the usual one, so repeat what both have, with new sub-resources when the numbers differ. Never change the usual list for this: its order and numbers decide the Maps of Short Combat.
+3. Set **DefaultClusters** for each. The built-in Map presets only know the usual counts, so in a mode with its own set each Raw resource gets this number instead. Use at least 4, because a Map for four Sides needs a Cluster near each. Raw resources that form Starter Clusters need 8.
+4. Set **ClusterSpacing** if the Clusters don't fit. It is the least distance between two Clusters, in metres, and 0 keeps the generator's own. The two worlds use 9 for about nine Raw resources.
+5. Write a **Description** if the usual one is wrong for that mode. Leave it empty to keep the usual one.
+6. Check that the mode's **Buildings** (in its own file) have a Station for every new Raw resource and a factory for what is made of it. Every Faction may place these. A recipe stays only when its inputs can all be had from what the Maps hold and what Factions start with and make. Factories left without a recipe and Stations without a Deposit aren't offered, and the Stockpile doesn't show Goods that only they name, so one list serves every Environment. When several recipes stay, a new factory starts with the first whose Raw resources have Deposits there with full **GatherSpeed**, or else the first.
+7. Regenerate the shipped numbers. Then run `ProductionWebTests`, which names each recipe whose inputs can't be made in a world and mode, and `ShippedEnvironmentTests`, which generates Maps with every built-in Map preset and Format.
+
+If a Map is too small for its Clusters, Match setup says which ones found no room in place of the preview. Modes that aren't offered can be started from the debug menu.
+
+## Recipes for a Deposit
+
+A `FactoryRecipeDefinition` with **OnDeposit** runs only in a building that stands on a Deposit of that Good and covers all of it. Buildings with such a recipe may be placed there, and no others. The recipe is only in matches whose Map has the Deposit, so the other Environments show no sign of it. A new factory on the Deposit starts with it.
+
+Bots place such a building on the nearest Deposit within `DepositSiteMaxDistance` of their HQ, and in their opening they send a Worker to find one for up to `DepositScoutSeconds` (both in `match_rules.tres`). Without one they build it anywhere, or pass over it when every recipe it has needs a Deposit.
+
+The Gas Vents of the Mineral Planet work this way. In Short Combat they are only places to build on. In Short Economy and Long Combined a Gas Station gathers from them as well.
+
+## Deposits that grow back
+
+A Good's **DepositKind** says what becomes of its Deposits: finite, renewable or steady. It counts only in a Match mode with a **DepositGrowth**, which sets the pace. In the others every Deposit is finite.
+
+## New rules
+
+A rule that differs between Environments and has no field yet becomes a field on `EnvironmentDefinition` or `RawResourceDefinition` and on their records in the simulation. Simulation and Bot code read it through `Match.Environment` and never compare an Environment's id.

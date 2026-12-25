@@ -5,6 +5,7 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -252,21 +253,24 @@ public sealed partial class FogOfWarSystem : Node3D
         for (int i = 0; i < deposits.Count; i++)
         {
             Deposit deposit = deposits[i];
-            if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsDepleted)
+            if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsShownDepleted)
             {
                 continue;
             }
 
-            deposit.SetPlayerVisibility(GetDepositPlayerVisibility(deposit), IsFullMapRevealEnabled);
+            ShowDeposit(deposit, GetDepositPlayerVisibility(deposit), IsFullMapRevealEnabled);
         }
 
-        foreach (SideId side in _match.Sides)
+        foreach (SideId side in _match.Owners)
         {
             ApplyPlayerEntityVisibility(side, alwaysVisible: _match.AreAllies(side, localSide));
         }
 
         UploadFogTexture();
     }
+
+    private void ShowDeposit(Deposit deposit, VisibilityState state, bool reveal) => deposit.SetPlayerVisibility(
+        state, reveal, View is MatchView view && _match?.Definitions is { } definitions && DepositSites.IsBuiltOver(view, definitions, deposit.Good, GetWorldPosition(deposit).ToNumerics()));
 
     /// <summary>True when <paramref name="side"/> plays this match, so it has a Team fog.</summary>
     private bool IsPlaying(SideId side)

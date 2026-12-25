@@ -16,9 +16,9 @@ namespace NexusClash.Entities.Deposits;
 
 /// <summary>
 /// The view of one Deposit: a visual that shrinks as Workers extract it. Its Yield lives in the
-/// simulation's <see cref="SimulationMatch"/> under <see cref="Id"/>; the node reads it from there
-/// and redraws in <see cref="SyncView"/>. A LAN Guest's Deposit has no match behind it and draws
-/// the Yield the Host sends instead.
+/// simulation's <see cref="SimulationMatch"/> under <see cref="Id"/>, but the node draws what the local
+/// viewer sees or remembers of it (<see cref="ShowView"/>), so one that grows or comes back out of sight
+/// gives nothing away. A LAN Guest's Deposit has no match behind it and knows only what the Host sends.
 /// </summary>
 public sealed partial class Deposit : Node3D
 {
@@ -40,6 +40,7 @@ public sealed partial class Deposit : Node3D
     private EntityId _id;
     private VisibilityState _playerVisibility = VisibilityState.Visible;
     private bool _revealToPlayer;
+    private bool _isBuiltOver;
     private bool _visibilityInitialized;
     private uint _liveCollisionLayer = 1;
     private uint _liveCollisionMask = 1;
@@ -62,7 +63,11 @@ public sealed partial class Deposit : Node3D
     public StaticBody3D? HitBody => _hitBody;
     public VisibilityState PlayerVisibility => _playerVisibility;
     public bool IsDiscoveredByPlayer => _playerVisibility != VisibilityState.Unexplored;
-    public bool IsRenderedForPlayer => !IsDepleted && (_revealToPlayer || IsDiscoveredByPlayer);
+
+    /// <summary>True when the local viewer sees or remembers it empty, whatever has become of it since.</summary>
+    public bool IsShownDepleted => _remainingYield <= 0;
+
+    public bool IsRenderedForPlayer => !IsShownDepleted && !_isBuiltOver && (_revealToPlayer || IsDiscoveredByPlayer);
 
     private DepositState? State => _match != null && _match.TryGetDeposit(_id, out DepositState state) ? state : null;
 
@@ -88,15 +93,16 @@ public sealed partial class Deposit : Node3D
         return Instantiate(good, definition, definition.DepositYield);
     }
 
-    /// <summary>Instances a Deposit holding <paramref name="totalYield"/>, such as the Deposit yield Match setting scaled it to.</summary>
-    public static Deposit Instantiate(DefinitionId good, GoodDefinition definition, int totalYield)
+    /// <summary>Instances a Deposit holding <paramref name="totalYield"/>, such as the Deposit yield Match setting scaled it to; <paramref name="scene"/> replaces the Good's own.</summary>
+    public static Deposit Instantiate(DefinitionId good, GoodDefinition definition, int totalYield, PackedScene? scene = null)
     {
-        if (definition.DepositScene == null)
+        scene ??= definition.DepositScene;
+        if (scene == null)
         {
             throw new InvalidOperationException($"Missing DepositScene on GoodDefinition for {good}.");
         }
 
-        Deposit deposit = definition.DepositScene.Instantiate<Deposit>();
+        Deposit deposit = scene.Instantiate<Deposit>();
         deposit.Definition = definition;
         deposit.Configure(good, totalYield, deposit._footprintSize);
         return deposit;
@@ -172,7 +178,7 @@ public sealed partial class Deposit : Node3D
 
     /// <summary>
     /// Redraws the Deposit from the match: its size, and taking it out of collisions and out of
-    /// sight once depleted (or back, after a restore refilled it). The match owns its navmesh footprint.
+    /// sight once depleted (or back, once it has grown back or a restore refilled it). The match owns its navmesh footprint.
     /// </summary>
     internal void SyncView()
     {
@@ -187,7 +193,7 @@ public sealed partial class Deposit : Node3D
         ShowYield(state.RemainingYield);
     }
 
-    /// <summary>Shows the Yield of a LAN Guest's view of the Host's Deposit.</summary>
+    /// <summary>Shows the Yield the local viewer sees or remembers.</summary>
     internal void ShowView(DepositView view)
     {
         ShowYield(Mathf.Clamp(view.Yield, 0, _maxYield));
@@ -216,9 +222,12 @@ public sealed partial class Deposit : Node3D
         }
     }
 
-    public void SetPlayerVisibility(VisibilityState state, bool reveal = false)
+    /// <param name="state">What the player's Team sees of its spot.</param>
+    /// <param name="reveal">True to draw it even where that is nothing.</param>
+    /// <param name="isBuiltOver">True to leave it out, as a building stands on it and would have it stick out of the roof.</param>
+    public void SetPlayerVisibility(VisibilityState state, bool reveal = false, bool isBuiltOver = false)
     {
-        if (_visibilityInitialized && _playerVisibility == state && _revealToPlayer == reveal)
+        if (_visibilityInitialized && _playerVisibility == state && _revealToPlayer == reveal && _isBuiltOver == isBuiltOver)
         {
             return;
         }
@@ -226,6 +235,7 @@ public sealed partial class Deposit : Node3D
         _visibilityInitialized = true;
         _playerVisibility = state;
         _revealToPlayer = reveal;
+        _isBuiltOver = isBuiltOver;
 
         if (_visualRoot != null)
         {
@@ -263,8 +273,8 @@ public sealed partial class Deposit : Node3D
     }
 
     /// <summary>
-    /// Takes a depleted Deposit out of collisions and out of sight, or puts a refilled one (a
-    /// restored keyframe) back.
+    /// Takes a depleted Deposit out of collisions and out of sight, or puts one that grew back (or
+    /// a restored keyframe refilled) back.
     /// </summary>
     private void ApplyDepletedState(bool depleted)
     {

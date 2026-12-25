@@ -43,7 +43,7 @@ Body = "The Elarans start with {OpeningUnits.0.Count} Workers and {OpeningGoods.
 
 Build a Smelter to turn Wood and Ore into Metal, then a Barracks. Select Workers, pick Guard or Mage on the selection panel, then right-click the Barracks to Retrain them, or later back for free.
 
-A Smelter or Mana Well stands still without a crew: right-click it with up to three Workers selected. A Mage crewing an Arcane Tower doubles its rate of fire.
+A Smelter or Mana Well stands still without a crew: right-click it with Workers selected. A Mage crewing an Arcane Tower makes it fire faster.
 
 Guards charge nearby enemies and their shields block some shots. Mages fire Mana from range. A Mana Well turns Crystal into Mana; Arcane Towers fire Mana from the Stockpile."
 Picture = ExtResource("guide_picture")

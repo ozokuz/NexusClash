@@ -99,8 +99,8 @@ public sealed partial class HumanPlayerInput
         IEnumerable<Node3D> all = ability.Targeting switch
         {
             AbilityTargeting.Deposit => match.Deposits,
-            AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit => match.SideIds.SelectMany(match.GetUnits),
-            _ => match.SideIds.SelectMany(match.GetBuildings),
+            AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit => match.Owners.SelectMany(match.GetUnits),
+            _ => match.Owners.SelectMany(match.GetBuildings),
         };
         return all.Where(target => WhyNoTarget(hero, ability, target, Vector3.Zero) == null);
     }

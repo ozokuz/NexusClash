@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Definitions;
 
@@ -29,8 +30,8 @@ public sealed class MatchDefinitionsTests
         Assert.Equal(300, definitions.GetGood(_wood).DepositYield);
         Assert.Equal(_wood, definitions.GetBuilding(_woodStation).StationGood);
         Assert.True(definitions.TryGetRecipe(_metalFactory, out FactoryRecipeRecord? recipe));
-        Assert.Equal(_metal, recipe.OutputGood);
-        Assert.False(definitions.TryGetRecipe(_woodStation, out _));
+        Assert.Equal([recipe], definitions.RecipesOf(_metalFactory));
+        Assert.Empty(definitions.RecipesOf(_woodStation));
     }
 
     [Fact]
@@ -106,11 +107,14 @@ public sealed class MatchDefinitionsTests
     }
 
     [Fact]
-    public void ARecipeMustNameAKnownFactory()
+    public void ARecipeNeedsAFactoryAndAnOutputAndAnIdOfItsOwn()
     {
-        FactoryRecipeRecord recipe = MetalRecipe() with { Factory = new DefinitionId("forge") };
+        FactoryRecipeRecord recipe = MetalRecipe();
 
-        Assert.Throws<ArgumentException>(() => BuildDefinitions(recipes: [recipe]));
+        AssertRefused("forge", () => BuildDefinitions(recipes: [recipe with { Factory = new DefinitionId("forge") }]));
+        AssertRefused("makes nothing", () => BuildDefinitions(recipes: [recipe with { Outputs = [] }]));
+        AssertRefused("gold", () => BuildDefinitions(recipes: [recipe with { OnDeposit = _unknown }]));
+        AssertRefused("More than one", () => BuildDefinitions(recipes: [recipe, recipe]));
     }
 
     [Fact]
@@ -214,7 +218,9 @@ public sealed class MatchDefinitionsTests
             units: units ?? [Worker()],
             buildings: [.. buildings ?? [WoodStation(), new BuildingRecord { Id = _metalFactory, IsAutomaticFactory = true }], Hq()],
             recipes: recipes ?? [MetalRecipe()],
-            factions: factions ?? [Faction()]);
+            factions: factions ?? [Faction()],
+            modes: [TestMatches.ShortCombat],
+            environments: [TestMatches.Forest]);
     }
 
     private static BuildingRecord Hq() => new() { Id = _hq, IsHq = true, WidthCells = 4, DepthCells = 4 };
@@ -241,9 +247,9 @@ public sealed class MatchDefinitionsTests
 
     private static FactoryRecipeRecord MetalRecipe() => new()
     {
+        Id = _metalFactory,
         Factory = _metalFactory,
-        OutputGood = _metal,
-        OutputAmount = 2,
+        Outputs = [new GoodAmount(_metal, 2)],
         Inputs = [new GoodAmount(_wood, 1), new GoodAmount(_ore, 2)],
         CycleSeconds = 6f,
     };

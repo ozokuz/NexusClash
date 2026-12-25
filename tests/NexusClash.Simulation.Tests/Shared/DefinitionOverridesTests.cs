@@ -17,7 +17,7 @@ public sealed class DefinitionOverridesTests
             "units.boss_grizzik.Hero.Abilities.shoulder_rockets.CooldownSeconds=33.5",
             "buildings.hovel.Cost.scrap=12",
             "buildings.fight_pit.Retrains.boomer.Cost.crystal=9",
-            "recipes.scrap_workshop.OutputAmount=7",
+            "recipes.scrap_workshop.Outputs.scrap=7",
             "factions.snaggletooths.BotPlan.Expansions.1.MaxCount=5",
             "factions.snaggletooths.BotPlan.Opening=goblin_wood_station,hovel",
             "bot.PileWorkers=1",
@@ -28,7 +28,7 @@ public sealed class DefinitionOverridesTests
         Assert.Equal(ShippedGoods.Of(wood: shipped.GetBuilding(ShippedSnaggletooths.Hovel).Cost.Wood, scrap: 12), changed.GetBuilding(ShippedSnaggletooths.Hovel).Cost);
         Assert.Equal(9, changed.GetBuilding(ShippedSnaggletooths.FightPit).RetrainOf(ShippedSnaggletooths.Worker, ShippedSnaggletooths.Boomer)!.Cost[ShippedGoods.Crystal]);
         Assert.True(changed.TryGetRecipe(ShippedSnaggletooths.ScrapWorkshop, out FactoryRecipeRecord? recipe));
-        Assert.Equal(7, recipe.OutputAmount);
+        Assert.Equal(7, recipe.Outputs[ShippedGoods.Scrap]);
         BotPlanRecord plan = changed.GetFaction(ShippedSnaggletooths.Id).BotPlan;
         Assert.Equal(5, plan.Expansions[1].MaxCount);
         Assert.Equal([ShippedSnaggletooths.WoodStation, ShippedSnaggletooths.Hovel], plan.Opening);

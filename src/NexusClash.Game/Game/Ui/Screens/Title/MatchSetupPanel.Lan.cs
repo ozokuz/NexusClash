@@ -123,6 +123,16 @@ public sealed partial class MatchSetupPanel
         MatchSettings previous = Settings;
         Settings = received;
         RefreshRows();
+        if (previous.Mode != received.Mode)
+        {
+            _modeRow.Highlight();
+        }
+
+        if (previous.Environment != received.Environment)
+        {
+            _environmentRow.Highlight();
+        }
+
         if (previous.Format != received.Format)
         {
             _formatRow.Highlight();

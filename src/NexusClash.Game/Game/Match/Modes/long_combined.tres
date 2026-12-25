@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MatchModeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Match/MatchModeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="2"]
+
+[sub_resource type="Resource" id="deposit_growth"]
+script = ExtResource("2")
+HealthyShare = 0.33
+RefillSeconds = 600.0
+SlowRefillSeconds = 900.0
+ReturnSeconds = 900.0
+ReturnShare = 0.1
+SteadySeconds = 300.0
+
+[resource]
+script = ExtResource("1")
+Id = "long_combined"
+DisplayName = "Long Combined"
+Description = "Grow a colony with roads, power and food, and win in one of several ways."
+Victory = 1
+Logistics = 1
+RecipeSwitchSeconds = 20.0
+Buildings = PackedStringArray("stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")
+DepositGrowth = SubResource("deposit_growth")

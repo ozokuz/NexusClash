@@ -97,7 +97,7 @@ public sealed class ReplayRecorder
         }
     }
 
-    /// <summary>The Replay recorded so far, under <paramref name="header"/> with the Factions the Sides play filled in.</summary>
+    /// <summary>The Replay recorded so far, under <paramref name="header"/> with the Match mode, the Environment, the Event seed and the Factions the Sides play filled in.</summary>
     public Replay Finish(ReplayHeader header) => new(
-        header with { Factions = [.. _match.Factions.Select(faction => faction.Id)] }, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries], [.. _keyframes]);
+        header with { Factions = [.. _match.Factions.Select(faction => faction.Id)], Mode = _match.Mode.Id, Environment = _match.Environment.Id, EventSeed = _match.Settings.EventSeed }, [.. _orders], _hashes.IntervalTicks, [.. _hashes.Entries], [.. _keyframes]);
 }

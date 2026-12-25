@@ -337,19 +337,19 @@ In Short Combat every Deposit is finite: it is worked until it is empty. In Shor
 | Kind | Deposits | What happens |
 | --- | --- | --- |
 | Finite | Ore, Crystal, Stone, Clay, Coal, Salt, Sulphur, Petrified Wood, wrecks | When it is empty, it is gone. The land is free to build on |
-| Renewable | Wood, Berries, Herbs, Meat | Grows back from what you leave. Emptied fully, it dies |
+| Renewable | Wood, Berries, Herbs, Meat | Grows back from what you leave. Emptied fully, it is gone for a long while and then comes back small |
 | Steady | Water, Gas, hot springs | Never runs out, but gives only so much each minute |
 
-- **Leave a third:** a renewable Deposit has a mark at one third of its Yield. Above the mark it refills in one Weather cycle. Below it, slowly. At zero it is dead for the whole match.
+- **Leave a third:** a renewable Deposit has a mark at one third of its Yield. Above the mark it refills in one Weather cycle. Below it, slowly. At zero it is gone. After a long while it comes back with a tenth of its Yield, but only if no building and nobody stands in its place.
 - **You decide:** one switch on every Station says **careful** or **everything**. Careful stops at the mark. Everything is right when you are about to lose the place anyway.
 - **A rival's answer:** kill the last third of *your* forest. It takes one raider with an axe, and one Weather cycle before you know.
 
 ### Tired land
 
-Farms and colonies use the ground. The ground keeps count, in three steps that you can see.
+Farms and colonies use the ground. The ground keeps count, in three steps that you can see. Only Farms and their first two steps are in the game so far: a tired Farm rests by standing still, without a price.
 
 - **Healthy:** green, or whatever that world calls green.
-- **Tired:** pale and thin. A farm here gives half as much. It happens after about three harvests without a break.
+- **Tired:** pale and thin. A farm here gives half as much. It happens after a few minutes of harvests without a break.
 - **Spent:** bare. Nothing grows, and the world's hazard is worse there: floods reach further, dust gets thicker, a slope slides. A spent field next to your Houses is a hole in the roof.
 - **The way back:** leave it alone for two Storms, or pay Water and work to bring it back sooner. Rich colonies rest a third of their fields. Poor ones promise to do so next year.
 - **You decide:** four small fields that take turns, or two that work all the time until minute fifty. If you plan to win at minute fifty, the second one is right.
@@ -529,7 +529,7 @@ Short Combat has no Weather cycle and no food. A world is only its ground there,
 | World | In Short Combat |
 | --- | --- |
 | Forest World | Trees block sight and paths. No lee |
-| Mineral Planet | No air. Petrified trees are Wood Deposits that give Wood at half speed, and a Smelter on a vent needs none |
+| Mineral Planet | No air. Petrified trees are Wood Deposits that give Wood at half speed. A Smelter needs none on a vent, and neither does a Metal Factory, Forge, Melting Pit, Wax Smelter, Smithy or Scrap Workshop. In Short Combat a vent is only a place to build: nobody gathers its Gas. In the longer modes a Gas Station does, and there is no Wood: trees give Petrified Wood, and the Stations for the world's own Raw resources cost Ore instead of Wood |
 | The Long Frost | Frozen water that slows, as a shortcut |
 | The Drowned Moor | The tide, on its clock |
 | The Restless Dunes | One Dust per match, announced |

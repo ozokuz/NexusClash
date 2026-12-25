@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
 /// Every definition record a match uses: the match rules, the Bot tuning, and the Goods, Units,
-/// buildings, factory recipes and Factions keyed by id, each list in its authored order. All Factions
+/// buildings, factory recipes, Factions, Match modes and Environments keyed by id, each list in its authored order. All Factions
 /// share the one catalogue. Construction checks that ids are unique, that every id a record names
 /// exists and that all HQs share one footprint.
 /// </summary>
@@ -16,7 +15,6 @@ public sealed partial class MatchDefinitions
     private readonly Dictionary<DefinitionId, GoodRecord> _goodsById;
     private readonly Dictionary<DefinitionId, UnitRecord> _unitsById;
     private readonly Dictionary<DefinitionId, BuildingRecord> _buildingsById;
-    private readonly Dictionary<DefinitionId, FactoryRecipeRecord> _recipesByFactory;
     private readonly Dictionary<DefinitionId, FactionRecord> _factionsById;
     private readonly HashSet<DefinitionId> _factionsWithHousing = [];
 
@@ -27,7 +25,9 @@ public sealed partial class MatchDefinitions
         IReadOnlyList<UnitRecord> units,
         IReadOnlyList<BuildingRecord> buildings,
         IReadOnlyList<FactoryRecipeRecord> recipes,
-        IReadOnlyList<FactionRecord> factions)
+        IReadOnlyList<FactionRecord> factions,
+        IReadOnlyList<MatchModeRecord> modes,
+        IReadOnlyList<EnvironmentRecord> environments)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(botTuning);
@@ -38,14 +38,20 @@ public sealed partial class MatchDefinitions
         Buildings = ValueList.Create<BuildingRecord>([.. buildings]);
         Recipes = ValueList.Create<FactoryRecipeRecord>([.. recipes]);
         Factions = ValueList.Create<FactionRecord>([.. factions]);
+        Modes = ValueList.Create<MatchModeRecord>([.. modes]);
+        Environments = ValueList.Create<EnvironmentRecord>([.. environments]);
 
         _goodsById = IndexById(Goods, g => g.Id, "Good");
         _unitsById = IndexById(Units, r => r.Id, "Unit");
         _buildingsById = IndexById(Buildings, b => b.Id, "building");
-        _recipesByFactory = IndexById(Recipes, r => r.Factory, "factory recipe for");
+        _recipesById = IndexById(Recipes, r => r.Id, "factory recipe");
+        _recipesByFactory = GroupByFactory(Recipes);
         _factionsById = IndexById(Factions, f => f.Id, "Faction");
+        _modesById = IndexById(Modes, m => m.Id, "Match mode");
+        _environmentsById = IndexById(Environments, e => e.Id, "Environment");
         _abilitiesById = IndexAbilities(Units);
         Validate();
+        FindBuildingsWithoutCrew();
     }
 
     public MatchRulesRecord Rules { get; }
@@ -82,18 +88,12 @@ public sealed partial class MatchDefinitions
     /// <summary>True when <paramref name="id"/> names one of the match's building definitions.</summary>
     public bool HasBuilding(DefinitionId id) => _buildingsById.ContainsKey(id);
 
-    /// <summary>The recipe the building <paramref name="factory"/> runs, if it runs one.</summary>
     /// <summary>True when an ability with <paramref name="limits"/> may be cast on such a building, whoever owns it.</summary>
     public bool Allows(AbilityTargetLimits limits, DefinitionId building, bool isSite) =>
         !(limits.HasFlag(AbilityTargetLimits.NoHqs) && GetBuilding(building).IsHq)
         && !(limits.HasFlag(AbilityTargetLimits.OnlySites) && !isSite)
         && !(limits.HasFlag(AbilityTargetLimits.OnlyFinished) && isSite)
         && !(limits.HasFlag(AbilityTargetLimits.OnlyGoodsFactories) && !GetBuilding(building).IsAutomaticFactory);
-
-    public bool TryGetRecipe(DefinitionId factory, [NotNullWhen(true)] out FactoryRecipeRecord? recipe)
-    {
-        return _recipesByFactory.TryGetValue(factory, out recipe);
-    }
 
     /// <summary>
     /// The Goods a Side of <paramref name="faction"/> can hold or needs, in the match's Good order: what
@@ -140,9 +140,9 @@ public sealed partial class MatchDefinitions
         AddGood(used, building.DeliveryGood);
         AddGood(used, building.RearmGood);
         AddGood(used, building.WeaponGood);
-        if (building.IsAutomaticFactory && TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe))
+        foreach (FactoryRecipeRecord recipe in RecipesOf(building.Id))
         {
-            used.Add(recipe.OutputGood);
+            AddGoods(used, recipe.Outputs);
             AddGoods(used, recipe.Inputs);
         }
 
@@ -249,23 +249,16 @@ public sealed partial class MatchDefinitions
             ValidateHeroHome(building);
             ValidateCrankAndDelivery(building);
             ValidateGathersAroundDeposits(building);
+            ValidateField(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
 
-        foreach (FactoryRecipeRecord recipe in Recipes)
-        {
-            if (!_buildingsById.ContainsKey(recipe.Factory))
-            {
-                throw new ArgumentException($"A factory recipe names unknown building \"{recipe.Factory}\".");
-            }
-
-            RequireGood(recipe.OutputGood, $"the recipe of \"{recipe.Factory}\"");
-            RequireGoods(recipe.Inputs, $"the recipe of \"{recipe.Factory}\"");
-        }
-
+        ValidateRecipes();
         ValidateHqFootprints();
         ValidateFactions();
+        ValidateModes();
+        ValidateEnvironments();
     }
 
     private void ValidateRetrains(BuildingRecord building)

@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -30,9 +31,10 @@ public static class ParityUiStaging
     private const string FixedMapSeed = "12345";
     private static readonly Vector2 _cursorPoint = new(560f, 300f);
 
-    public static NavSceneRoot BuildMatch(Node parent)
+    public static NavSceneRoot BuildMatch(Node parent, MatchRulesResource? rules = null)
     {
         var navRoot = NavSceneRoot.Instantiate();
+        navRoot.MatchRules = rules;
         parent.AddChild(navRoot);
         navRoot.BuildMatchScene(initializeMatch: true);
 
@@ -51,6 +53,8 @@ public static class ParityUiStaging
             case "screen_title":
             case "screen_lan_host":
             case "screen_match_setup_four":
+            case MineralPlanetStaging.SetupShot:
+            case MineralPlanetStaging.LongSetupShot:
             case FactionPickerStaging.PickerShot:
             case FactionPickerStaging.LargePickerShot:
             case FactionPickerStaging.SearchShot:
@@ -59,6 +63,8 @@ public static class ParityUiStaging
             case "screen_settings":
             case "screen_controls":
             case "screen_field_guide":
+            case "screen_field_guide_worlds":
+            case "screen_field_guide_longer_modes":
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
@@ -70,14 +76,20 @@ public static class ParityUiStaging
 
         var staging = ShotStaging.For(shotId);
         staging?.ChooseFactions(shotId);
-        NavSceneRoot navRoot = BuildMatch(parent);
+        if (shotId == "hud_debug_menu")
+        {
+            // The debug menu is at its longest with the Gorrakai, who have the most Units.
+            GorrakaiStaging.ChooseFactions();
+        }
+
+        NavSceneRoot navRoot = BuildMatch(parent, SharedGoodsStaging.RulesFor(shotId));
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
         SideState side = match.GetSide(SideId.Cyan);
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (staging == null)
+        if (staging == null && shotId != SharedGoodsStaging.ManyGoodsShot)
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
         }
@@ -151,6 +163,15 @@ public static class ParityUiStaging
                 focus = hq + new Vector3(3.5f, 0f, 3f);
                 break;
 
+            case "hud_debug_menu":
+                navRoot.MatchFlow!.ToggleDebugMenu();
+                break;
+
+            case "hud_neutral_units":
+                StageNeutrals(arena);
+                focus = hq + new Vector3(5.5f, 0f, 3f);
+                break;
+
             case "hud_minimap":
                 StageMinimap(arena);
                 break;
@@ -183,9 +204,13 @@ public static class ParityUiStaging
     {
         if (staged is TitleSceneRoot title)
         {
-            if (FactionPickerStaging.IsPickerShot(shotId))
+            if (FactionPickerStaging.IsPickerShot(shotId) || shotId is MineralPlanetStaging.SetupShot or MineralPlanetStaging.LongSetupShot)
             {
                 title.TitleController.MatchSetup.Preview.WaitForMap();
+                if (shotId == MineralPlanetStaging.LongSetupShot)
+                {
+                    MineralPlanetStaging.SettleLongSetup(title.TitleController);
+                }
             }
             else if (shotId is "screen_lan_host" or "screen_match_setup_four")
             {
@@ -226,6 +251,10 @@ public static class ParityUiStaging
                 StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingIds.WoodStation, arena.PlayerHq.GlobalPosition + new Vector3(7f, 0f, 1f)));
                 break;
 
+            case MineralPlanetStaging.PlaceShot:
+                MineralPlanetStaging.HoldOverVent(arena, cam);
+                break;
+
             case "hud_placement_invalid":
                 // Over the HQ: red ghost and the reason next to the cursor.
                 StagePlacementGhost(arena, cam, arena.PlayerHq.GlobalPosition + new Vector3(0.5f, 0f, 0.5f));
@@ -234,6 +263,27 @@ public static class ParityUiStaging
             case "hud_cursor_message":
                 hud.ShowCursorMessage("Destination unreachable", _cursorPoint);
                 break;
+        }
+    }
+
+    /// <summary>A neutral Unit of some kinds beside the same kinds of the local Side, with one neutral selected.</summary>
+    private static void StageNeutrals(ArenaBuildResult arena)
+    {
+        MatchController match = arena.MatchController;
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+        DefinitionId[] kinds = [UnitIds.Worker, UnitIds.CombatRobot];
+        EntityId selected = EntityId.None;
+        for (int i = 0; i < kinds.Length; i++)
+        {
+            Vector3 at = hq + new Vector3(4.5f + (i * 2f), 0f, 3f);
+            MatchStaging.SpawnUnit(match, SideId.Cyan, kinds[i], at);
+            selected = match.Simulation!.SpawnNeutral(kinds[i], match.OnGround(at + new Vector3(0f, 0f, 2f)).ToNumerics(), NeutralGoal.Wander(3f, 2f));
+        }
+
+        match.RunTicks(2);
+        if (match.TryGetUnit(selected, out Unit? neutral) && neutral != null)
+        {
+            arena.PlayerInput.Selection.SelectSingleUnit(neutral);
         }
     }
 
@@ -267,6 +317,11 @@ public static class ParityUiStaging
                 FactionPickerStaging.Stage(title, shotId);
                 PinMapSeed(title);
                 break;
+            case MineralPlanetStaging.SetupShot:
+            case MineralPlanetStaging.LongSetupShot:
+                MineralPlanetStaging.OpenSetup(title, shotId);
+                PinMapSeed(title);
+                break;
             case "screen_lan_join":
                 title.OpenJoinMatch();
                 break;
@@ -278,6 +333,12 @@ public static class ParityUiStaging
                 break;
             case "screen_field_guide":
                 title.OpenFieldGuide();
+                break;
+            case "screen_field_guide_worlds":
+                OpenFieldGuideAt(title, "Match modes");
+                break;
+            case "screen_field_guide_longer_modes":
+                OpenFieldGuideAt(title, "What the longer modes");
                 break;
             case "screen_field_guide_heroes":
                 OpenFieldGuideAt(title, "Heroes");

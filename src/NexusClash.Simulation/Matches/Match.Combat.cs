@@ -84,9 +84,9 @@ public sealed partial class Match
         combat.Order = combat.PicksTargets ? CombatOrder.Moving : CombatOrder.Idle;
     }
 
-    /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit neither carries out an Order, nor drums, nor breaks a building (<see cref="GutBuilding"/>).</summary>
+    /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit neither carries out an Order, nor drums, nor breaks a building (<see cref="GutBuilding"/>). A neutral one attacks only for its goal.</summary>
     private static bool MayPickTarget(UnitState unit, WeaponState combat) =>
-        combat.PicksTargets && combat.Order == CombatOrder.Idle && !unit.IsWorking && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true });
+        combat.PicksTargets && unit.Neutral == null && combat.Order == CombatOrder.Idle && !unit.IsWorking && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true });
 
     private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
@@ -402,7 +402,7 @@ public sealed partial class Match
         Vector3 bestCenter = Vector3.Zero;
         foreach (UnitState candidate in _units)
         {
-            if (candidate.CanBeHit && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
+            if (candidate.CanBeHit && IsHostile(candidate, unit.Side))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }
@@ -410,7 +410,7 @@ public sealed partial class Match
 
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.IsAlive && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
+            if (candidate.IsAlive && IsHostile(candidate, unit.Side))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), DistanceToEdge(candidate, unit.Position));
             }
@@ -500,7 +500,7 @@ public sealed partial class Match
             return;
         }
 
-        if (combat.HasMagazine && !RollFreeShot(unit))
+        if (combat.HasMagazine && unit.Neutral == null && !RollFreeShot(unit))
         {
             combat.Ammo--;
         }

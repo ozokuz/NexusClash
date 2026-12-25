@@ -10,10 +10,10 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>What <paramref name="building"/> gets from its neighbours now; null when its Faction has no such rule or it is not finished, or being taken down.</summary>
+    /// <summary>What <paramref name="building"/> gets from its neighbours now; null when it is neutral, its Faction has no such rule or it is not finished, or being taken down.</summary>
     internal NeighbourBonus? NeighbourBonusOf(BuildingState building)
     {
-        if (!building.IsOperational || FactionOf(building.Side).Neighbours is not NeighboursRecord rule)
+        if (!building.IsOperational || building.Side == SideId.Neutral || FactionOf(building.Side).Neighbours is not NeighboursRecord rule)
         {
             return null;
         }

@@ -34,6 +34,7 @@ public sealed partial class SelectionPanelView
             {
                 _removalBar.Clear();
                 _crankBar.Clear();
+                _recipeList.Clear();
                 _paidArrivalBar.Clear();
                 Hide();
                 return;
@@ -46,7 +47,9 @@ public sealed partial class SelectionPanelView
             ShowBuilding(building, view);
             if (!building.IsRemembered)
             {
+                AddDetailsLine(StatusText.Switching(building.Switching, _match?.Definitions, Goods));
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
+                AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours));
                 AddDetailsLine(StockpileText(view, building.Side));
@@ -55,6 +58,7 @@ public sealed partial class SelectionPanelView
             bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
             RefreshCrew(isWorking ? building.Detail?.Interior : null, _match?.ControlledSide == building.Side);
             RefreshHeroHome(isWorking ? building : null);
+            _recipeList.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side, StockpileAmounts(), Goods);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _paidArrivalBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
@@ -67,6 +71,7 @@ public sealed partial class SelectionPanelView
 
         _removalBar.Clear();
         _crankBar.Clear();
+        _recipeList.Clear();
         _paidArrivalBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)
@@ -153,16 +158,21 @@ public sealed partial class SelectionPanelView
 
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
-            FactoryRecipeTuning recipe = default;
-            bool hasRecipe = _match?.Config != null && _match.Config.TryGetAutomaticRecipe(building.Definition, out recipe);
-            ResetSections(true, false, false, false, true, false, hasRecipe, true);
-            if (hasRecipe)
+            ValueList<FactoryRecipeRecord> recipes = _match?.Definitions?.RecipesOf(building.Definition) ?? [];
+            FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
+            if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)
             {
-                _recipeRow.SetRecipe(recipe.InputCost, recipe.OutputGood, recipe.OutputAmount, StockpileAmounts(), _match?.Config?.Goods);
-                UiKit.SetText(_recipeTime, StatusText.CycleTime(recipe.CycleSeconds));
+                active = active with { Outputs = field.TiredHarvestOf(active.Outputs) };
             }
 
-            UiKit.SetText(_detailsText, WithLine(StatusText.AutomaticFactory(factory, hasRecipe ? recipe : null, Goods), housing));
+            ResetSections(true, false, false, false, true, false, recipes.Count == 1, true);
+            if (recipes.Count == 1)
+            {
+                _recipeRow.SetRecipe(recipes[0].Inputs, recipes[0].Outputs, StockpileAmounts(), _match?.Config?.Goods);
+                UiKit.SetText(_recipeTime, StatusText.CycleTime(recipes[0].CycleSeconds));
+            }
+
+            UiKit.SetText(_detailsText, WithLine(StatusText.AutomaticFactory(factory, active, Goods), housing));
             _autoProgressBar.Set(factory.Progress, $"{Mathf.RoundToInt(factory.Progress * 100f)}%",
                 factory.IsPaused ? UiStyles.BarFillPaused : UiStyles.BarFillProgress);
             _autoPauseButton.ThemeTypeVariation = factory.IsPaused ? UiStyles.HudSmallPausedButton : UiStyles.HudSmallButton;
@@ -215,7 +225,8 @@ public sealed partial class SelectionPanelView
 
     private void ShowUnit(UnitView unit)
     {
-        UnitDetail? detail = unit.Detail;
+        // A neutral Unit shows what it does and no more, even to a Spectator.
+        UnitDetail? detail = unit.Goal == null ? unit.Detail : null;
         bool combat = detail is { HasMagazine: true };
         int carry = detail?.CargoCapacity ?? 0;
         ResetSections(true, carry > 0, combat, false, false, false, false, detail != null);
@@ -223,6 +234,7 @@ public sealed partial class SelectionPanelView
         SetHp(unit.Hp, unit.MaxHp);
         if (detail == null)
         {
+            AddDetailsLine(StatusText.Goal(unit.Goal));
             AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
             return;
         }

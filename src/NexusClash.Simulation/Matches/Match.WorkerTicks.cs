@@ -111,9 +111,17 @@ public sealed partial class Match
             return;
         }
 
-        job.GatherUnitTimer += dt * WorkerSpeedOf(worker);
+        // A Station that leaves the Deposit's own Good alone gathers at its usual speed.
+        job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * (good == deposit.Good ? Environment.GatherSpeedOf(good) : 1f);
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
         {
+            if (good == deposit.Good && !deposit.HasSomethingReady)
+            {
+                // A Steady Deposit sets the pace: the Worker waits for the next one with its own work done.
+                job.GatherUnitTimer = secondsPerUnit;
+                break;
+            }
+
             job.GatherUnitTimer -= secondsPerUnit;
             int extracted = good == deposit.Good ? Extract(deposit, 1) : 1;
             if (extracted <= 0)

@@ -10,12 +10,13 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Oaths;
 using NexusClash.Simulation.Profiling;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// One match's simulation (ADR 0011), built from Match settings, definition records and a
-/// pathfinder. It advances one fixed tick at a time and owns the match RNG, the entity ids and the
+/// pathfinder. It advances one fixed tick at a time and owns the match RNG and the event RNG, the entity ids and the
 /// entities moved in so far (Units, buildings with their factory production, and Deposits), and every Side's Goods behind <see cref="Goods"/>.
 /// Keyframes and the state hash come from one walk over that state. The match alone pushes obstacles
 /// into the pathfinder: every building's, Construction site's and undepleted Deposit's footprint under
@@ -41,15 +42,16 @@ public sealed partial class Match
         Definitions = definitions;
         Pathfinder = pathfinder;
         Random = new MatchRandom(settings.MapSeed);
+        EventRandom = MatchRandom.ForEvents(settings.EventSeed);
         BuildGrid = BuildGrid.For(settings);
         _sides = MatchFormats.Sides(settings.Format);
+        Mode = definitions.ModeOrDefault(settings.Mode);
+        Environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(Mode.Id);
+        _victoryRule = VictoryRules.Create(Mode.Victory);
         Factions = FactionsOf(settings, definitions, _sides.Count);
         _scentWindowTicks = LongestScentWindow();
         _oaths = [.. Factions.Select(faction => faction.Oaths != null ? new SideOaths() : null)];
-        _stockpiles = new SideStockpiles(
-            _sides,
-            definitions.Goods,
-            [.. Factions.Select(faction => faction.OpeningGoodsAt(settings.StartingResourcesMultiplier))]);
+        _stockpiles = CreateLogistics();
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
@@ -72,6 +74,12 @@ public sealed partial class Match
 
     public MatchStartSettings Settings { get; }
     public MatchDefinitions Definitions { get; }
+
+    /// <summary>The Match mode the match is played in. Fixed when the match is made, so not part of the walked state.</summary>
+    public MatchModeRecord Mode { get; }
+
+    /// <summary>The Environment the match is played in, with the Raw resources of its Match mode. Fixed when the match is made, so not part of the walked state.</summary>
+    public EnvironmentRecord Environment { get; }
 
     /// <summary>The Faction each Side plays, in Seat order. Fixed when the match is made, so not part of the walked state.</summary>
     public ValueList<FactionRecord> Factions { get; }
@@ -119,7 +127,7 @@ public sealed partial class Match
     /// <summary>The match's Fog of war: each Team's sight and memory, and the sight rules.</summary>
     public FogOfWar Fog { get; }
 
-    /// <summary>The match's only source of gameplay randomness.</summary>
+    /// <summary>The match's source of gameplay randomness, but for neutral things and events (<see cref="EventRandom"/>).</summary>
     public MatchRandom Random { get; }
 
     /// <summary>How many ticks the match has run.</summary>
@@ -168,11 +176,11 @@ public sealed partial class Match
 
     /// <summary>
     /// Takes up to <paramref name="amount"/> Yield out of <paramref name="deposit"/>. A Deposit this
-    /// depletes leaves the navmesh with the tick's other removals.
+    /// depletes leaves the navmesh with the tick's other removals. A Renewable one may return (Match.DepositGrowth.cs).
     /// </summary>
     private int Extract(DepositState deposit, int amount)
     {
-        int extracted = deposit.Extract(amount);
+        int extracted = deposit.Extract(amount, Mode.DepositGrowth);
         if (extracted > 0 && deposit.IsDepleted)
         {
             Pathfinder.RemoveFootprint(deposit.Id);
@@ -228,7 +236,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The one walk over the match state. Order: tick, RNG, next entity id, the navigation version, every Side's Goods (Sides
+    /// The one walk over the match state. Order: tick, RNG, event RNG, next entity id, the navigation version, every Side's Goods (Sides
     /// in Seat order, Goods in their authored order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell,
@@ -242,6 +250,8 @@ public sealed partial class Match
         walker.Walk(ref _tick);
         ulong random = Random.State;
         walker.Walk(ref random);
+        ulong eventRandom = EventRandom.State;
+        walker.Walk(ref eventRandom);
         walker.Walk(ref _nextEntityId);
         int navigationVersion = Pathfinder.NavigationVersion;
         walker.Walk(ref navigationVersion);
@@ -263,6 +273,7 @@ public sealed partial class Match
             }
 
             Random.Restore(random);
+            EventRandom.Restore(eventRandom);
             WalkBuildings(walker);
             WalkUnits(walker);
             WalkUnitsInside(walker);
@@ -295,6 +306,16 @@ public sealed partial class Match
         WalkOutcome(walker);
         WalkPendingOrders(walker);
     }
+
+    /// <summary>The logistics the Match mode names, holding each Side's opening Goods.</summary>
+    private SideStockpiles CreateLogistics() => Mode.Logistics switch
+    {
+        LogisticsKind.SideStockpile => new SideStockpiles(
+            _sides,
+            Definitions.Goods,
+            [.. Factions.Select(faction => faction.OpeningGoodsAt(Settings.StartingResourcesMultiplier))]),
+        _ => throw new InvalidOperationException($"Unknown logistics {Mode.Logistics}."),
+    };
 
     private static ValueList<FactionRecord> FactionsOf(MatchStartSettings settings, MatchDefinitions definitions, int sideCount)
     {
@@ -330,7 +351,7 @@ public sealed partial class Match
 
     private DepositState CreateDeposit(DefinitionId good, Vector3 position, int yield)
     {
-        DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield));
+        DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield), DepositKindOf(good));
         _deposits.Add(deposit);
         _depositsById.Add(deposit.Id, deposit);
         Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));

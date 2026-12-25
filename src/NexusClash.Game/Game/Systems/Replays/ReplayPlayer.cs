@@ -121,7 +121,7 @@ public sealed partial class ReplayPlayer : Node, IOrderSource
         Unload();
         _replay = recorded;
         _match = target;
-        target.PlayOrdersFrom(this, recorded.Header.SidesKnowingEnemyHqs());
+        target.PlayOrdersFrom(this, recorded.Header.SidesKnowingEnemyHqs(), recorded.Header.EventSeed);
         target.TickCompleted += OnTickCompleted;
     }
 

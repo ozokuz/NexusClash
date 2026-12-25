@@ -79,7 +79,7 @@ public sealed partial class Match
             return OrderRejection.MatchEnded;
         }
 
-        if (order.Side != issuer)
+        if (order.Side != issuer || issuer == SideId.Neutral)
         {
             return OrderRejection.NotOwned;
         }
@@ -130,7 +130,8 @@ public sealed partial class Match
             MatchOrderKind.SetAutoRearm => SubmitSetAutoRearm(issuer, order, tag),
             MatchOrderKind.PlaceBuilding => SubmitPlaceBuilding(issuer, order, tag),
             MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit
-                or MatchOrderKind.PauseProductionBuilding or MatchOrderKind.PauseAutomaticFactory => SubmitFactoryOrder(issuer, order, tag),
+                or MatchOrderKind.PauseProductionBuilding or MatchOrderKind.PauseAutomaticFactory
+                or MatchOrderKind.SwitchRecipe => SubmitFactoryOrder(issuer, order, tag),
             MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
 
             MatchOrderKind.SetCranked => SubmitBuildingSwitch(issuer, order, tag, SetCranked),

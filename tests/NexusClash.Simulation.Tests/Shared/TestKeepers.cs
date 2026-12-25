@@ -80,7 +80,7 @@ internal static class TestKeepers
             recipes:
             [
                 .. definitions.Recipes,
-                new FactoryRecipeRecord { Factory = Kiln, OutputGood = ShippedGoods.Ore, OutputAmount = 1, CycleSeconds = 10f, Inputs = Goods(wood: 1) },
+                new FactoryRecipeRecord { Id = Kiln, Factory = Kiln, Outputs = Goods(ore: 1), CycleSeconds = 10f, Inputs = Goods(wood: 1) },
             ],
             factions:
             [

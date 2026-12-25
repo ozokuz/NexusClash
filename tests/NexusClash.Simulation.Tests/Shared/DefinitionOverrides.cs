@@ -56,7 +56,7 @@ internal static class DefinitionOverrides
 
         return new MatchDefinitions(
             from.Rules, (BotTuningRecord)tuning, (ValueList<GoodRecord>)goods, (ValueList<UnitRecord>)units,
-            (ValueList<BuildingRecord>)buildings, (ValueList<FactoryRecipeRecord>)recipes, (ValueList<FactionRecord>)factions);
+            (ValueList<BuildingRecord>)buildings, (ValueList<FactoryRecipeRecord>)recipes, (ValueList<FactionRecord>)factions, from.Modes, from.Environments);
     }
 
     /// <summary>A copy of <paramref name="from"/> with the value at the end of <paramref name="path"/> read from <paramref name="text"/>.</summary>
@@ -65,7 +65,8 @@ internal static class DefinitionOverrides
         if (from is GoodAmounts amounts)
         {
             DefinitionId good = new(path[0]);
-            return GoodAmounts.Create([.. amounts.Where(amount => amount.Good != good), new GoodAmount(good, int.Parse(text, CultureInfo.InvariantCulture))]);
+            // The same Good adds up and keeps its place: a recipe's first output is what it is for.
+            return GoodAmounts.Create([.. amounts, new GoodAmount(good, int.Parse(text, CultureInfo.InvariantCulture) - amounts[good])]);
         }
 
         if (from is IEnumerable list)

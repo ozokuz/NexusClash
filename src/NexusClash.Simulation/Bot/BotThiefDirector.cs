@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -245,10 +246,15 @@ internal sealed class BotThiefDirector
         return going < most;
     }
 
-    /// <summary>True when what <paramref name="building"/> deals in, as it is delivered, is a Good the Side is short of for its fighters.</summary>
+    /// <summary>
+    /// True when what <paramref name="building"/> deals in, as it is delivered, is a Good the Side is short of for its fighters.
+    /// Which of several recipes an enemy factory runs isn't shown, so the Bot expects the first.
+    /// </summary>
     private static bool IsWanted(BotWorld w, BuildingState building)
     {
-        if (w.Match.Definitions.GoodDealtInBy(building.Definition) is not DefinitionId good)
+        DefinitionId? dealtIn = w.Match.Definitions.GetBuilding(building.Definition).StationGood
+            ?? w.Match.Definitions.RecipesOf(building.Definition).FirstOrDefault()?.MainGood;
+        if (dealtIn is not DefinitionId good)
         {
             return false;
         }

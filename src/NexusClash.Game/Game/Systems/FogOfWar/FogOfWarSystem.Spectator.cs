@@ -147,7 +147,7 @@ public sealed partial class FogOfWarSystem
         for (int i = 0; i < deposits.Count; i++)
         {
             Deposit deposit = deposits[i];
-            if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsDepleted)
+            if (deposit == null || !GodotObject.IsInstanceValid(deposit) || deposit.IsShownDepleted)
             {
                 continue;
             }
@@ -157,13 +157,12 @@ public sealed partial class FogOfWarSystem
                 : GetPlayerVisibilityAt(GetWorldPosition(deposit)) == VisibilityState.Unexplored
                     ? VisibilityState.Unexplored
                     : VisibilityState.Explored;
-            deposit.SetPlayerVisibility(state, fullReveal);
+            ShowDeposit(deposit, state, fullReveal);
         }
 
-        IReadOnlyList<SideId> allSides = _match.SideIds;
-        for (int i = 0; i < allSides.Count; i++)
+        foreach (SideId owner in _match.Owners)
         {
-            ApplySpectatorEntityVisibility(allSides[i]);
+            ApplySpectatorEntityVisibility(owner);
         }
 
         UploadFogTexture();

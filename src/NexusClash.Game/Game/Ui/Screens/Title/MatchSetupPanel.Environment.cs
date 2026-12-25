@@ -1,0 +1,58 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.World.MapGeneration;
+
+namespace NexusClash.Ui.Screens.Title;
+
+/// <summary>
+/// Match setup's Environment, above the Map preset. It decides which Clusters and Elevation levels the Map
+/// controls offer, together with the Match mode, so picking one refits the Map settings, and the Map presets apply to whichever is picked.
+/// With only one Environment the row is disabled but still says what it is.
+/// </summary>
+public sealed partial class MatchSetupPanel
+{
+    [Export] private MatchDropdownRow _environmentRow = null!;
+
+    /// <summary>The Environment and the Match mode that the Map controls, their limits and the preview are set to.</summary>
+    private (DefinitionId Environment, DefinitionId Mode)? _shownEnvironment;
+    private MapGenerationRules? _mapRules;
+
+    public MatchDropdownRow EnvironmentRow => _environmentRow;
+
+    private void ShowEnvironmentChoices()
+    {
+        _environmentRow.SetItems([.. MatchConfig.AvailableEnvironments.Select(environment => environment.DisplayName)]);
+        _environmentRow.SetReadOnly(IsGuestView || MatchConfig.AvailableEnvironments.Count < 2);
+    }
+
+    /// <summary>Selects the Environment and, when it or the Match mode changed, sets the Map controls and the preview to it.</summary>
+    private void RefreshEnvironmentRow()
+    {
+        _environmentRow.Select(MatchConfig.AvailableEnvironments.ToList().FindIndex(environment => environment.Id == Settings.Environment.Value));
+        if (_shownEnvironment == (Settings.Environment, Settings.Mode))
+        {
+            return;
+        }
+
+        _shownEnvironment = (Settings.Environment, Settings.Mode);
+        MatchRulesResource matchRules = MatchConfig.LoadDefaultRules();
+        var config = MatchConfig.FromRules(matchRules);
+        config.Environment = Settings.Environment;
+        config.Mode = Settings.Mode;
+        IReadOnlyList<RawResourceDefinition> rawResources = config.PlayedRawResources;
+        _environmentRow.SetDescriptions(index => MatchSettingsDescriptions.Environment(MatchConfig.AvailableEnvironments[index], Settings.Mode));
+        _mapRules = MapGenerationRules.FromConfig(config);
+        _preview.SetRules(_mapRules);
+        _mapControls.ApplyLimits(_mapRules, good => rawResources.First(raw => raw.Good == good.Value).MaxClusters);
+        _mapControls.SetReadOnly(IsGuestView);
+        _mapControls.ApplyDescriptions();
+        _depositYieldRow.SetDescriptions(level => MatchSettingsDescriptions.DepositYield(matchRules, rawResources, (DepositYieldLevel)level));
+    }
+
+    private void OnEnvironmentChosen(int index) =>
+        Choose(Presets.ApplyEnvironment(Settings, new DefinitionId(MatchConfig.AvailableEnvironments[index].Id)));
+}

@@ -62,10 +62,7 @@ internal sealed class GuestViewSync
         _viewTick = long.MinValue;
         _fog = null;
         _spectatedFogs.Clear();
-        foreach (SideId side in _match.Sides)
-        {
-            _nodes.Sides[side] = new SideState(side);
-        }
+        _nodes.StartSides(_match.Sides);
 
         foreach (SideId side in _match.Sides)
         {
@@ -301,7 +298,7 @@ internal sealed class GuestViewSync
         }
 
         GoodDefinition definition = _match.Config.GetGoodDefinition(shown.Good) ?? Deposit.GetGoodDefinition(shown.Good);
-        var deposit = Deposit.Instantiate(shown.Good, definition);
+        var deposit = Deposit.Instantiate(shown.Good, definition, definition.DepositYield, _match.Config.EnvironmentDepositScene(shown.Good));
         deposit.Name = $"Deposit_{shown.Good.Value.ToPascalCase()}_{id.Value}";
         deposit.Position = shown.Position.ToGodot();
         deposit.SetId(id);

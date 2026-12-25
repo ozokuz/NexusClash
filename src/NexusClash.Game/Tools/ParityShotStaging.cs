@@ -63,6 +63,10 @@ public static class ParityShotStaging
         "entity_deposit_wood",
         "entity_deposit_ore",
         "entity_deposit_crystal",
+        SharedGoodsStaging.DepositsShot,
+        SharedGoodsStaging.StationsShot,
+        SharedGoodsStaging.ProductionShot,
+        SharedGoodsStaging.ProductionSitesShot,
         "hud_selection_worker",
         "hud_selection_combat_group",
         "hud_selection_building",
@@ -75,6 +79,7 @@ public static class ParityShotStaging
         "hud_cursor_message",
         "hud_health_bars",
         "hud_minimap",
+        SharedGoodsStaging.ManyGoodsShot,
         ElaranStaging.BaseShot,
         ElaranStaging.BarracksShot,
         ElaranStaging.CrewShot,
@@ -128,6 +133,12 @@ public static class ParityShotStaging
         BumbleStaging.LanceShot,
         BumbleStaging.GateShot,
         BumbleStaging.HomeShot,
+        "hud_debug_menu",
+        "hud_neutral_units",
+        MineralPlanetStaging.BaseShot,
+        MineralPlanetStaging.PlaceShot,
+        MineralPlanetStaging.VentShot,
+        MineralPlanetStaging.RocksShot,
         GrizzikStaging.AimShot,
         GrizzikStaging.RocketsShot,
         GrizzikStaging.OnFootShot,
@@ -150,6 +161,8 @@ public static class ParityShotStaging
         "screen_title",
         "screen_lan_host",
         "screen_match_setup_four",
+        MineralPlanetStaging.SetupShot,
+        MineralPlanetStaging.LongSetupShot,
         FactionPickerStaging.PickerShot,
         FactionPickerStaging.LargePickerShot,
         FactionPickerStaging.SearchShot,
@@ -161,6 +174,8 @@ public static class ParityShotStaging
         "screen_settings",
         "screen_controls",
         "screen_field_guide",
+        "screen_field_guide_worlds",
+        "screen_field_guide_longer_modes",
         "screen_field_guide_heroes",
         "screen_field_guide_snaggletooths",
         "screen_field_guide_gorrakai",
@@ -182,7 +197,7 @@ public static class ParityShotStaging
 
     public static bool IsParityShot(string shotId) => System.Array.IndexOf(Shots, shotId) >= 0;
 
-    public static void PrepareCapture(string settingsPath)
+    public static void PrepareCapture(string settingsPath, string quality)
     {
         // A fresh settings file means defaults (UI scale 100%, default quality); the only
         // override is windowed mode so the capture stays at the fixed resolution.
@@ -195,6 +210,10 @@ public static class ParityShotStaging
         settings?.UseSettingsPath(settingsPath);
         settings?.Reload();
         settings?.SetFullscreen(false);
+        if (System.Enum.TryParse(quality, ignoreCase: true, out QualityPreset preset))
+        {
+            settings?.SetQuality(preset);
+        }
     }
 
     public static Node Stage(Node parent, string shotId)
@@ -268,6 +287,9 @@ public static class ParityShotStaging
             "entity_human_worker" or "entity_guard" or "entity_mage" => 6f,
             "entity_hq" or "entity_elaran_hq" => 15f,
             "entity_turret" or "entity_arcane_tower" => 8.5f,
+            SharedGoodsStaging.DepositsShot => 17f,
+            SharedGoodsStaging.StationsShot => 22f,
+            SharedGoodsStaging.ProductionShot or SharedGoodsStaging.ProductionSitesShot => 40f,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -343,6 +365,16 @@ public static class ParityShotStaging
                 break;
             case "entity_deposit_crystal":
                 StageDeposits(container, spot, right, StagedGoods.Crystal);
+                break;
+            case SharedGoodsStaging.DepositsShot:
+                SharedGoodsStaging.StageDeposits(container, spot, right);
+                break;
+            case SharedGoodsStaging.ProductionShot:
+            case SharedGoodsStaging.ProductionSitesShot:
+                SharedGoodsStaging.StageProduction(arena, container, spot, right, asSites: shotId == SharedGoodsStaging.ProductionSitesShot);
+                break;
+            case SharedGoodsStaging.StationsShot:
+                SharedGoodsStaging.StageStations(arena, container, spot, right);
                 break;
         }
 

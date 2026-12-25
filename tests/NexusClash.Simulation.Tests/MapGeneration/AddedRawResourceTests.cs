@@ -17,8 +17,8 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Simulation.Tests.MapGeneration;
 
 /// <summary>
-/// A world with other Raw resources than the shipped ones, by its records alone: Stone and Ice form
-/// Starter Clusters, Sulfur prefers High ground and Spice lies anywhere.
+/// A test-only Environment with other Raw resources than the shipped ones, by its record alone: Stone and Ice form
+/// Starter Clusters, Sulfur prefers High ground and Spice lies anywhere. Its ground rises two levels at most.
 /// </summary>
 public sealed class AddedRawResourceTests
 {
@@ -28,16 +28,20 @@ public sealed class AddedRawResourceTests
     private static readonly DefinitionId _spice = new("spice");
     private static readonly DefinitionId _iceStation = new("ice_station");
 
-    private static readonly MapGenerationRules _rules = TestMapRules.Shipped() with
+    private static readonly EnvironmentRecord _environment = new()
     {
+        Id = new DefinitionId("test_world"),
+        MaxElevationLevels = 2,
         RawResources =
         [
-            new RawResourceRules { Good = _stone, Deposits = new DepositCountRange(3, 4), ClusterRadius = 6f, FormsStarterClusters = true },
-            new RawResourceRules { Good = _sulfur, Deposits = new DepositCountRange(1, 1), ClusterRadius = 3.8f, PrefersHighGround = true },
-            new RawResourceRules { Good = _ice, Deposits = new DepositCountRange(2, 2), ClusterRadius = 5f, FormsStarterClusters = true },
-            new RawResourceRules { Good = _spice, Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f },
+            new RawResourceRules { Good = _stone, Deposits = new DepositCountRange(3, 4), ClusterRadius = 6f, FormsStarterClusters = true, DefaultClusters = 9 },
+            new RawResourceRules { Good = _sulfur, Deposits = new DepositCountRange(1, 1), ClusterRadius = 3.8f, PrefersHighGround = true, DefaultClusters = 4 },
+            new RawResourceRules { Good = _ice, Deposits = new DepositCountRange(2, 2), ClusterRadius = 5f, FormsStarterClusters = true, DefaultClusters = 7 },
+            new RawResourceRules { Good = _spice, Deposits = new DepositCountRange(2, 3), ClusterRadius = 5f, DefaultClusters = 3 },
         ],
     };
+
+    private static readonly MapGenerationRules _rules = _environment.ApplyTo(TestMapRules.Shipped());
 
     private static readonly MapSettings _settings = TestMapSettings.Standard(MapShape.Square, 112, 112) with
     {
@@ -142,6 +146,50 @@ public sealed class AddedRawResourceTests
     }
 
     [Fact]
+    public void MapSettingsMadeForAnotherEnvironmentAreFittedToThisOne()
+    {
+        MapSettings forest = TestMapSettings.Standard(MapShape.Square, 128, 128).WithClusters(_ice, 5) with { ElevationLevels = 3, ElevationCoverage = 30 };
+
+        MapSettings fitted = _environment.Fit(forest);
+
+        // Its own Goods in its own order: the count already chosen where there is one, or else its default.
+        Assert.Equal([new ClusterCount(_stone, 9), new ClusterCount(_sulfur, 4), new ClusterCount(_ice, 5), new ClusterCount(_spice, 3)], fitted.Clusters);
+        Assert.Equal(forest with { Clusters = fitted.Clusters, ElevationLevels = 2 }, fitted);
+        Assert.Equal(fitted, _environment.Fit(fitted));
+    }
+
+    /// <summary>The counts of a Map preset are meant for the usual few kinds of Cluster; those chosen in such a mode stay.</summary>
+    [Fact]
+    public void AModeWithRawResourcesOfItsOwnBringsItsOwnClusterCounts()
+    {
+        DefinitionId colony = new("test_colony");
+        RawResourceRules stone = _environment.RawResources[0];
+        EnvironmentRecord world = _environment with
+        {
+            RawResources = [stone],
+            Modes = [new EnvironmentModeRecord { Mode = colony, RawResources = [stone with { DefaultClusters = 6 }, _environment.RawResources[2]] }],
+        };
+        MapSettings usual = TestMapSettings.Default with { Clusters = [new ClusterCount(_stone, 12)] };
+
+        MapSettings fitted = world.Fit(usual, colony);
+        MapSettings chosen = fitted.WithClusters(_stone, 8);
+
+        Assert.Equal([new ClusterCount(_stone, 6), new ClusterCount(_ice, 7)], fitted.Clusters);
+        Assert.Equal(chosen, world.Fit(chosen, colony));
+        Assert.Equal([new ClusterCount(_stone, 12)], world.Fit(usual, TestMatches.ShortCombat.Id).Clusters);
+    }
+
+    [Fact]
+    public void GroundHigherThanTheEnvironmentAllowsIsRefused()
+    {
+        MapGenerationResult result = MapGenerator.Generate(_settings with { ElevationLevels = 3, ElevationCoverage = 30 }, 1, _rules);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(0, result.AttemptsUsed);
+        Assert.Contains("between Flat and 2", result.FailureReason, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AFailureAboutARawResourceNamesItAndWhatItNeeds()
     {
         MapGenerationResult result = MapGenerator.Generate(_settings.WithClusters(_stone, 1), 1, _rules);
@@ -224,9 +272,11 @@ public sealed class AddedRawResourceTests
             [.. shipped.Units.Select(unit => unit.Gathering is { } gathering ? unit with { Gathering = gathering with { Goods = [_ice] } } : unit)],
             [.. shipped.Buildings, shipped.GetBuilding(TestMatches.Station) with { Id = _iceStation, StationGood = _ice }],
             shipped.Recipes,
-            [shipped.Factions[0] with { Buildings = [.. shipped.Factions[0].Buildings, _iceStation] }]);
+            [shipped.Factions[0] with { Buildings = [.. shipped.Factions[0].Buildings, _iceStation] }],
+            shipped.Modes,
+            [.. shipped.Environments, _environment]);
         GeneratedMap map = Generate(_settings);
-        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, map.Seed) { Map = map, FogOfWar = false }, definitions, new DotRecastPathfinder(map.Terrain));
+        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, map.Seed) { Environment = _environment.Id, Map = map, FogOfWar = false }, definitions, new DotRecastPathfinder(map.Terrain));
     }
 
     private static GeneratedMap Generate(MapSettings settings, int seed = 4242)

@@ -30,6 +30,8 @@ Matches share a common simulation engine, map generator, and content infrastruct
    - Deep economy, tiered production chains, **physical point-to-point logistics along roads**, technologies & research, storms/glades, shelters, and a slightly slowed-down version of the Short Combat system.
    - Multiple victory conditions, configurable by the Host in Match Setup.
 
+Short Combat is the one that can be played. The other two exist as data with their own Deposits, Goods, recipes and shared buildings, but still play by Short Combat's rules and aren't offered ([spec](spec.md#match-modes)). What they are to become is in the [mode ideas](ideas/modes/README.md).
+
 All modes support **PvE (Solo / vs Bots)** and **PvP (LAN)**.
 
 ## Asymmetric Factions (Examples & Direction)
@@ -75,8 +77,10 @@ Factions differ at the core-mechanic level, not just stat reskins. Living factio
 
 Each match takes place in a distinct world/environment that changes available raw resources, production chains, and hazards:
 
-- **Forest World:** Wood, stone, ores, berries, wildlife (e.g., boars), rain/storms, glades.
-- **Mineral Planet (Space):** Scarce/absent organic resources, diverse mineral deposits used for both industry and synthetic sustenance, harsh environmental effects.
+- **Forest World:** Wood and Ore, and in the longer modes Stone, Coal, Berries, Herbs, Clay and Water. Later: wildlife, rain and storms, glades.
+- **Mineral Planet (Space):** No living resources. Petrified trees replace Wood, factories can stand on Gas Vents, and in the longer modes Salt, Ice and Sulphur feed both industry and the people. Later: harsh environmental effects.
+
+Both can be played. In the longer modes living Deposits grow back, so a Forest World lasts, while most of what the Mineral Planet has runs out.
 
 ## Shelters
 
@@ -93,7 +97,7 @@ To keep scope focused while enabling all three modes cleanly:
   - The Elarans with Housing and arrivals, Retraining, Guards, Mages and Mana.
   - After the first playable Elarans: **crews** for Elaran buildings, and two **Heroes** per faction, of which a Side plays one.
 - **Not in v1:** roads, electricity, batteries, food, map objectives, specialized Clanker workers, and **Hero progression** (XP, levels, and talents — v1 Heroes have fixed stats and abilities, with progression planned later). Map objectives stay part of Short Combat, but come later.
-- **Open for the Mineral Planet:** Wood is scarce there and the Elarans depend on it. The work on that environment has to solve this.
+- **Wood on the Mineral Planet:** petrified trees give it slowly, and a factory on a Gas Vent needs none. That is how the Elarans, who depend on Wood, can play there.
 - **Up-front Architecture Seams:** Design clear boundaries for:
   - `Faction` (roster, worker rules, road rules, resource/power/food needs, hazard modifiers)
   - `Environment` (biome deposits, hazards/storms, glade events, production chain availability)

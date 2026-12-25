@@ -27,9 +27,9 @@ public sealed class VexarraAbilityTests
     private static readonly FlyToPoint _flight = ShippedDefinitions.Effect<FlyToPoint>(ShippedHeroes.Vexarra);
     private static readonly FetchFromDeposit _airlift = ShippedDefinitions.Effect<FetchFromDeposit>(ShippedHeroes.Vexarra);
 
-    private static Match WithVexarra(out UnitState vexarra)
+    private static Match WithVexarra(out UnitState vexarra, DefinitionId? environment = null)
     {
-        Match match = CinderhoardStage.OnFlatGround();
+        Match match = CinderhoardStage.OnFlatGround(environment);
         vexarra = match.GetUnit(CinderhoardStage.Unit(match, ShippedHeroes.Vexarra, 0f));
         return match;
     }
@@ -213,6 +213,15 @@ public sealed class VexarraAbilityTests
         CinderhoardStage.Seconds(match, _airlift.AwaySeconds + 0.1f);
         Assert.Equal(7, CinderhoardStage.Goods(match).Wood);
         Assert.True(match.GetDeposit(small).IsDepleted);
+    }
+
+    [Fact]
+    public void AirliftBringsNothingFromAVentThatIsOnlyAPlaceToBuildOn()
+    {
+        Match match = WithVexarra(out UnitState vexarra, new DefinitionId("mineral_planet"));
+        EntityId vent = match.AddDeposit(new DefinitionId("gas"), new Vector3(10f, 0f, 0f), 100);
+
+        Assert.Equal(OrderRejection.InvalidTarget, TestHeroes.Cast(match, vexarra.Id, Airlift, target: vent).Rejection);
     }
 
     [Fact]

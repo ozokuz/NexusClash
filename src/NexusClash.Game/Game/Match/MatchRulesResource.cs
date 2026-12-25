@@ -21,6 +21,12 @@ public sealed partial class MatchRulesResource : Resource
     /// <summary>The Factions a Side may play, the default one first; null takes the shipped ones.</summary>
     [Export] public FactionCatalogResource? FactionCatalog { get; set; }
 
+    /// <summary>The Match modes, the default one first; null takes the shipped ones.</summary>
+    [Export] public MatchModeCatalogResource? ModeCatalog { get; set; }
+
+    /// <summary>The Environments, the default one first; null takes the shipped ones.</summary>
+    [Export] public EnvironmentCatalogResource? EnvironmentCatalog { get; set; }
+
     [Export] public MapGenerationDefinition? MapGeneration { get; set; }
 
     /// <summary>The built-in Map presets, in order; the first is Standard, whose Map settings are the default.</summary>
@@ -99,6 +105,9 @@ public sealed partial class MatchRulesResource : Resource
     [Export] public float[] PlaybackSpeeds { get; set; } = [1f];
 
     [Export] public FactoryRecipeDefinition[] AutomaticRecipes { get; set; } = [];
+
+    /// <summary>The recipes of the buildings all Factions share, and what those add to a Faction's own building. They come after <see cref="AutomaticRecipes"/>.</summary>
+    [Export] public RecipeCatalogResource[] SharedRecipes { get; set; } = [];
 
     [Export] public BotTuningDefinition? BotTuning { get; set; }
 

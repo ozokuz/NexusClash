@@ -180,10 +180,8 @@ public sealed partial class LanSession
             return;
         }
 
-        // This build has no such Faction, so it couldn't show or play the Host's match.
-        if (received.FindUnknownFaction() is { } unknown)
+        if (WhyUnplayable(received) is { } reason)
         {
-            string reason = $"The Host picked a Faction this game doesn't have ({unknown}).";
             if (_phase == LanSessionPhase.Connecting)
             {
                 EndJoin(reason);
@@ -203,6 +201,22 @@ public sealed partial class LanSession
         }
 
         MatchSettingsReceived?.Invoke(_hostMatchSettings);
+    }
+
+    /// <summary>Why this build couldn't show or play the Host's match: a Match mode, Environment or Faction it doesn't have. Null when it can.</summary>
+    private static string? WhyUnplayable(MatchSettings settings)
+    {
+        if (MatchConfig.FindMode(settings.Mode) == null)
+        {
+            return $"The Host picked a Match mode this game doesn't have ({settings.Mode}).";
+        }
+
+        if (MatchConfig.FindEnvironment(settings.Environment) == null)
+        {
+            return $"The Host picked an Environment this game doesn't have ({settings.Environment}).";
+        }
+
+        return settings.FindUnknownFaction() is { } faction ? $"The Host picked a Faction this game doesn't have ({faction})." : null;
     }
 
     private void HandleMatchClosedMessage(ulong senderClientId, PacketReader reader)

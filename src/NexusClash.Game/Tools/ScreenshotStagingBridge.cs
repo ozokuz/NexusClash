@@ -25,9 +25,10 @@ namespace NexusClash.Tools;
 /// </summary>
 public sealed partial class ScreenshotStagingBridge : Node
 {
-    /// <summary>The Field Guide pages that show a Faction or a Hero, with the parity shot each is staged like.</summary>
+    /// <summary>The Field Guide pages that show an Environment, a Faction or a Hero, with the parity shot each is staged like.</summary>
     private static readonly Dictionary<string, string> _factionShots = new()
     {
+        ["MineralPlanet"] = MineralPlanetStaging.VentShot,
         ["Elarans"] = ElaranStaging.BaseShot,
         ["Snaggletooths"] = SnaggletoothStaging.BaseShot,
         ["Gorrakai"] = GorrakaiStaging.BaseShot,
@@ -42,6 +43,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         return new Godot.Collections.Array<string>
         {
             "Arena",
+            "MineralPlanet",
             "Orders",
             "StationOrders",
             "Construction",
@@ -76,7 +78,7 @@ public sealed partial class ScreenshotStagingBridge : Node
     }
 
     /// <summary>Pins the settings parity shots are captured with: defaults, windowed.</summary>
-    public void PrepareParityCapture(string settingsPath) => ParityShotStaging.PrepareCapture(settingsPath);
+    public void PrepareParityCapture(string settingsPath, string quality) => ParityShotStaging.PrepareCapture(settingsPath, quality);
 
     /// <summary>Second staging pass, run once the staged scene has laid out (parity shots only).</summary>
     public void SettleShot(Node parent, string shotId) => ParityShotStaging.Settle(parent, shotId);

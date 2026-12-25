@@ -87,7 +87,7 @@ public enum UnitConditionFlags : uint
     OnGuard = 1 << 29,
 }
 
-/// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>
+/// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>
 [System.Flags]
 public enum BuildingConditionFlags : uint
 {
@@ -119,6 +119,9 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>The next batch it finishes gives nothing. Only the Team that saw to that is told, never its owner.</summary>
     Spoiled = 256,
+
+    /// <summary>Its field is tired and gives less until it has rested.</summary>
+    TiredField = 512,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

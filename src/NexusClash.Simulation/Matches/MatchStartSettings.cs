@@ -2,12 +2,11 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
-using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// The Match settings a <see cref="Match"/> starts from: the Format, the Map seed (which seeds the
+/// The Match settings a <see cref="Match"/> starts from: the Match mode, the Environment, the Format, the Map seed (which seeds the
 /// match RNG), the Map generated from them, the Faction each Side plays, and the Deposit yield and
 /// Starting resources multipliers.
 /// </summary>
@@ -15,6 +14,18 @@ namespace NexusClash.Simulation.Matches;
 /// <param name="MapSeed">The Map seed; the match RNG starts from it.</param>
 public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
 {
+    /// <summary>The Match mode the match is played in; null is the definitions' first.</summary>
+    public DefinitionId? Mode { get; init; }
+
+    /// <summary>The Environment the match is played in, which <see cref="Map"/> was generated for; null is the definitions' first.</summary>
+    public DefinitionId? Environment { get; init; }
+
+    /// <summary>
+    /// Seeds <see cref="Match.EventRandom"/>. Whoever makes the match draws it apart from the Map seed. It is a secret until the match is over,
+    /// so it goes into no view, no Match settings and nothing else a Guest gets while the match runs.
+    /// </summary>
+    public int EventSeed { get; init; }
+
     /// <summary>The generated Map the match is played on; its Clusters give the Deposits. None in some tests.</summary>
     public GeneratedMap? Map { get; init; }
 
@@ -35,9 +46,6 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
 
     /// <summary>Every Deposit's footprint, X by Z in metres, that placement keeps clear of.</summary>
     public Vector2 DepositFootprint { get; init; } = new(2f, 2f);
-
-    /// <summary>The rule that decides Defeat and the match's end; null is HQ destruction (<see cref="HqDestructionVictory"/>).</summary>
-    public IVictoryRule? VictoryRule { get; init; }
 
     /// <summary>False plays without Fog of war: every Side sees everything (tests and staging).</summary>
     public bool FogOfWar { get; init; } = true;

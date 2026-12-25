@@ -57,7 +57,7 @@ public sealed class CorvinaViewTests
             if (events.OfType<BatchSpoiled>().Any())
             {
                 BatchSpoiled told = Assert.Single(Told(spoiled, _orange, events).Events.OfType<BatchSpoiled>());
-                Assert.Equal((factory, _recipe.OutputGood), (told.Building, told.Good));
+                Assert.Equal((factory, _recipe.MainGood), (told.Building, told.Good));
                 Assert.Empty(Told(spoiled, _cyan, events).Events.OfType<BatchSpoiled>());
                 Assert.Single(Told(spoiled, Viewer.Spectator, events).Events.OfType<BatchSpoiled>());
                 break;

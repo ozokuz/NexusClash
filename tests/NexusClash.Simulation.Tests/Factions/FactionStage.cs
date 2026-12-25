@@ -17,12 +17,16 @@ internal abstract class FactionStage
     public static readonly Vector3 CyanHq = new(-28f, 0f, -28f);
 
     /// <summary>A match of <paramref name="cyan"/> against <paramref name="orange"/> with nothing but their HQs and no Goods. Whoever plays, it has the test attackers.</summary>
-    protected static Match OnFlatGround(DefinitionId cyan, DefinitionId orange, int seed)
+    protected static Match OnFlatGround(DefinitionId cyan, DefinitionId orange, int seed, DefinitionId? environment = null)
     {
-        MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [cyan, orange] };
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [cyan, orange], Environment = environment };
 
         // The test attackers shoot the Clankers' Ammo.
-        MatchDefinitions definitions = TestDamage.WithAttackers(ShippedDefinitions.For(cyan, TestFactions.Clankers));
+        DefinitionId[] factions = [cyan, TestFactions.Clankers];
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchDefinitions definitions = TestDamage.WithAttackers(environment is DefinitionId world
+            ? shipped.ReachableBy(factions, shipped.Environments.Single(one => one.Id == world).RawResources.Select(raw => raw.Good))
+            : ShippedDefinitions.For(factions));
         Match match = new(settings, definitions, TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, definitions.GetFaction(cyan).Hq, CyanHq);
         match.AddBuilding(SideId.Orange, definitions.GetFaction(orange).Hq, new Vector3(28f, 0f, 28f));

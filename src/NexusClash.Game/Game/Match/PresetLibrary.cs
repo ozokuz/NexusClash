@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Match;
@@ -9,7 +10,8 @@ namespace NexusClash.Match;
 /// The Host's Map presets and Match presets: the built-in Map presets first, then the Host's own in
 /// the order saved. Only Map presets are built in; the Match presets are all the Host's own. A library
 /// is a value; every change returns a new library. Built-in presets can't be changed, renamed or deleted. Renaming a Map preset updates the Match presets that use it, and
-/// deleting one falls them back to Standard. Stored on the Host's machine only
+/// deleting one falls them back to Standard. A Map preset names no
+/// Environment: it is fitted to the one it is used in (<see cref="MatchSettings.Fit"/>). Stored on the Host's machine only
 /// (<see cref="WriteTo"/>, <see cref="ReadFrom"/>).
 /// </summary>
 public sealed partial class PresetLibrary
@@ -89,7 +91,7 @@ public sealed partial class PresetLibrary
     }
 
     /// <summary>
-    /// Adds a custom Match preset holding the Starting resources, Deposit yield and Hidden map of
+    /// Adds a custom Match preset holding the Match mode, Environment, Starting resources, Deposit yield and Hidden map of
     /// <paramref name="settings"/> and its Map preset name, which must name a saved Map preset.
     /// </summary>
     public PresetLibrary SaveMatch(string name, MatchSettings settings)
@@ -98,7 +100,7 @@ public sealed partial class PresetLibrary
         string trimmed = RequireNewName(PresetKind.Match, name, renaming: null);
         MapPreset map = FindMap(settings.MapPresetName)
             ?? throw new InvalidOperationException("Save the Map settings as a Map preset first.");
-        MatchPreset preset = new(trimmed, settings.StartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false);
+        MatchPreset preset = new(trimmed, settings.Mode, settings.Environment, settings.StartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false);
         return new PresetLibrary(_maps, _matches.Append(preset));
     }
 
@@ -145,8 +147,29 @@ public sealed partial class PresetLibrary
     {
         ArgumentNullException.ThrowIfNull(settings);
         MapPreset preset = FindMap(name) ?? throw new ArgumentException($"No Map preset named \"{name}\".", nameof(name));
-        return WithPresetNames(settings with { Map = preset.Map, MapPresetName = preset.Name });
+        return WithPresetNames(settings with { Map = settings.Fit(preset.Map), MapPresetName = preset.Name });
     }
+
+    /// <summary><paramref name="settings"/> in <paramref name="environment"/>, with the Map settings fitted to it.</summary>
+    public MatchSettings ApplyEnvironment(MatchSettings settings, DefinitionId environment)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return Refit(settings with { Environment = environment });
+    }
+
+    /// <summary><paramref name="settings"/> in the Match mode <paramref name="mode"/>, with the Map settings fitted to it; unchanged when they are in it already.</summary>
+    public MatchSettings ApplyMode(MatchSettings settings, DefinitionId mode)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return mode == settings.Mode ? settings : Refit(settings with { Mode = mode });
+    }
+
+    /// <summary>
+    /// <paramref name="moved"/>, just put in another Environment or Match mode, with the Map settings fitted to it: those
+    /// of the Map preset they match, so that going there and back loses nothing, or else as they are.
+    /// </summary>
+    private MatchSettings Refit(MatchSettings moved) =>
+        WithPresetNames(moved with { Map = moved.Fit(FindMap(moved.MapPresetName)?.Map ?? moved.Map) });
 
     /// <summary>
     /// <paramref name="settings"/> with everything the Match preset <paramref name="name"/> holds,
@@ -157,15 +180,17 @@ public sealed partial class PresetLibrary
         ArgumentNullException.ThrowIfNull(settings);
         MatchPreset preset = FindMatch(name) ?? throw new ArgumentException($"No Match preset named \"{name}\".", nameof(name));
         MapPreset map = FindMap(preset.MapPresetName) ?? Standard;
-        return settings with
+        MatchSettings applied = settings with
         {
+            Mode = preset.Mode,
+            Environment = preset.Environment,
             StartingResources = preset.StartingResources,
             DepositYield = preset.DepositYield,
             HiddenMap = preset.HiddenMap,
-            Map = map.Map,
             MapPresetName = map.Name,
             MatchPresetName = preset.Name,
         };
+        return applied with { Map = applied.Fit(map.Map) };
     }
 
     /// <summary>
@@ -176,9 +201,9 @@ public sealed partial class PresetLibrary
     public MatchSettings WithPresetNames(MatchSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        MapPreset? map = FindMap(settings.MapPresetName) is { } named && named.Map == settings.Map
+        MapPreset? map = FindMap(settings.MapPresetName) is { } named && settings.Fit(named.Map) == settings.Map
             ? named
-            : _maps.FirstOrDefault(p => p.Map == settings.Map);
+            : _maps.FirstOrDefault(p => settings.Fit(p.Map) == settings.Map);
         string mapName = map?.Name ?? CustomName;
 
         MatchPreset? match = FindMatch(settings.MatchPresetName) is { } chosen && Matches(chosen, settings, map)
@@ -190,6 +215,8 @@ public sealed partial class PresetLibrary
     private static bool Matches(MatchPreset preset, MatchSettings settings, MapPreset? map) =>
         map != null
         && SameName(preset.MapPresetName, map.Name)
+        && preset.Mode == settings.Mode
+        && preset.Environment == settings.Environment
         && preset.StartingResources == settings.StartingResources
         && preset.DepositYield == settings.DepositYield
         && preset.HiddenMap == settings.HiddenMap;

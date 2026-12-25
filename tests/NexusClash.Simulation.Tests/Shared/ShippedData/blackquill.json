@@ -323,7 +323,15 @@
     }
   ],
   "Recipes": [
-    { "Factory": "smithy", "OutputGood": "metal", "OutputAmount": 3, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
-    { "Factory": "fences_stall", "OutputGood": "shinies", "OutputAmount": 3, "Inputs": { "crystal": 1 }, "CycleSeconds": 10 }
+    {
+      "Id": "smithy_on_vent",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas"
+    },
+    { "Id": "smithy", "Factory": "smithy", "Outputs": { "metal": 3 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
+    { "Id": "fences_stall", "Factory": "fences_stall", "Outputs": { "shinies": 3 }, "Inputs": { "crystal": 1 }, "CycleSeconds": 10 }
   ]
 }

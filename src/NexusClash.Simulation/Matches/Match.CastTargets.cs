@@ -39,6 +39,11 @@ public sealed partial class Match
             return OrderRejection.TargetNotVisible;
         }
 
+        if (!IsGatherable(deposit))
+        {
+            return OrderRejection.InvalidTarget;
+        }
+
         Vector3 edge = ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, hero.Position);
         target = new CastTarget(id, deposit.Position, UnitMover.FlatDistance(edge, hero.Position));
         return OrderRejection.None;

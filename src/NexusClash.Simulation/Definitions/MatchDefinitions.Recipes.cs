@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>The factory recipes, by building and by id.</summary>
+public sealed partial class MatchDefinitions
+{
+    private readonly Dictionary<DefinitionId, FactoryRecipeRecord> _recipesById;
+    private readonly Dictionary<DefinitionId, ValueList<FactoryRecipeRecord>> _recipesByFactory;
+
+    /// <summary>
+    /// The recipes building <paramref name="factory"/> can run, in their authored order; empty for one that runs none.
+    /// The match, its Bots, its Guests and the HUD all ask here, of the definitions narrowed for that match
+    /// (<see cref="ReachableBy"/>), so whatever gives a building other recipes in some match changes those definitions.
+    /// </summary>
+    public ValueList<FactoryRecipeRecord> RecipesOf(DefinitionId factory) =>
+        _recipesByFactory.TryGetValue(factory, out ValueList<FactoryRecipeRecord>? recipes) ? recipes : [];
+
+    public bool TryGetRecipe(DefinitionId id, [NotNullWhen(true)] out FactoryRecipeRecord? recipe) => _recipesById.TryGetValue(id, out recipe);
+
+    /// <summary>
+    /// The recipe a new <paramref name="factory"/> starts with, of those that <paramref name="canRun"/> where it stands: the one
+    /// for a Deposit, or else the first whose Raw resources are all gathered at full speed in <paramref name="environment"/>, or
+    /// else the first. Null when it can run none.
+    /// </summary>
+    public FactoryRecipeRecord? FirstRecipeOf(DefinitionId factory, EnvironmentRecord environment, Func<FactoryRecipeRecord, bool> canRun)
+    {
+        ArgumentNullException.ThrowIfNull(environment);
+        FactoryRecipeRecord[] runnable = [.. RecipesOf(factory).Where(canRun)];
+        return runnable.FirstOrDefault(recipe => recipe.OnDeposit != null)
+            ?? runnable.FirstOrDefault(recipe => IsSuppliedAtFullSpeed(recipe, environment))
+            ?? runnable.FirstOrDefault();
+    }
+
+    private bool IsSuppliedAtFullSpeed(FactoryRecipeRecord recipe, EnvironmentRecord environment)
+    {
+        foreach (GoodAmount input in recipe.Inputs)
+        {
+            if (GetGood(input.Good).DepositYield > 0 && !environment.GathersAtFullSpeed(input.Good))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>True when <paramref name="building"/> may stand on a Deposit of <paramref name="deposit"/>: one of its recipes is for that.</summary>
+    public bool StandsOn(DefinitionId building, DefinitionId deposit)
+    {
+        foreach (FactoryRecipeRecord recipe in RecipesOf(building))
+        {
+            if (recipe.OnDeposit == deposit)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static Dictionary<DefinitionId, ValueList<FactoryRecipeRecord>> GroupByFactory(ValueList<FactoryRecipeRecord> recipes)
+    {
+        Dictionary<DefinitionId, ValueList<FactoryRecipeRecord>> byFactory = [];
+        foreach (FactoryRecipeRecord recipe in recipes)
+        {
+            byFactory[recipe.Factory] = byFactory.TryGetValue(recipe.Factory, out ValueList<FactoryRecipeRecord>? others) ? [.. others, recipe] : [recipe];
+        }
+
+        return byFactory;
+    }
+
+    private void ValidateRecipes()
+    {
+        foreach (FactoryRecipeRecord recipe in Recipes)
+        {
+            string owner = $"recipe \"{recipe.Id}\"";
+            RequireBuilding(recipe.Factory, owner);
+            RequireGoods(recipe.Outputs, owner);
+            RequireGoods(recipe.Inputs, owner);
+            if (recipe.OnDeposit is DefinitionId deposit)
+            {
+                RequireGood(deposit, owner);
+            }
+
+            foreach (DefinitionId mode in recipe.Modes)
+            {
+                if (!_modesById.ContainsKey(mode))
+                {
+                    throw new ArgumentException($"{owner} is for a Match mode \"{mode}\", which doesn't exist.");
+                }
+            }
+
+            if (recipe.Outputs.IsEmpty)
+            {
+                throw new ArgumentException($"{owner} makes nothing.");
+            }
+        }
+    }
+}

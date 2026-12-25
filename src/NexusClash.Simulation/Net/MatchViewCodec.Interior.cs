@@ -2,9 +2,22 @@ using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Net;
 
-/// <summary>The Units inside a building, as its Team's view shows them.</summary>
+/// <summary>What goes on in a building: the Units inside, as its Team's view shows them, and the switch of recipes everyone sees.</summary>
 public static partial class MatchViewCodec
 {
+    private static void WriteSwitch(PacketWriter writer, RecipeSwitchView? switching)
+    {
+        writer.Write(switching != null);
+        if (switching != null)
+        {
+            writer.Write(switching.Recipe);
+            writer.Write(switching.SecondsLeft);
+        }
+    }
+
+    private static RecipeSwitchView? ReadSwitch(PacketReader reader) =>
+        reader.ReadBool() ? new RecipeSwitchView(reader.ReadDefinitionId(), reader.ReadSingle()) : null;
+
     private static void WriteInterior(PacketWriter writer, InteriorView? interior)
     {
         writer.Write(interior != null);

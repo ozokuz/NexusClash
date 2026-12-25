@@ -170,16 +170,8 @@ public sealed class HudSceneTests
             AssertThat(hud.PauseButton.IconRect!.Texture).IsEqual(UiIcons.Get(UiIcon.Pause));
             AssertThat(hud.ControlsButton.Text).IsEqual("?");
 
-            List<DefinitionId> goods = new();
-            foreach (Node child in hud.StockpileBar.Panel.Content.GetChildren())
-            {
-                if (child is StockpileEntry entry)
-                {
-                    goods.Add(entry.Good);
-                }
-            }
-
-            AssertThat(goods).ContainsExactly(GoodCatalog.All);
+            AssertThat(hud.StockpileBar.ShownGroups.Single())
+                .ContainsExactly(ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal, ShippedGoods.Metal, ShippedGoods.Ammo);
 
             List<DefinitionId> cards = new();
             foreach (NexusClash.Ui.Hud.BuildBar.BuildCard card in hud.BuildBar.Cards)

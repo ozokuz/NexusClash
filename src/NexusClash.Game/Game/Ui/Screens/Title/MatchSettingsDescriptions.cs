@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
+using NexusClash.World.Environments;
 using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Ui.Screens.Title;
@@ -18,6 +19,10 @@ namespace NexusClash.Ui.Screens.Title;
 /// </summary>
 public static class MatchSettingsDescriptions
 {
+    public static TooltipContent Mode(MatchModeDefinition mode) => Tooltip(mode.DisplayName, mode.Description);
+
+    public static TooltipContent Environment(EnvironmentDefinition environment, DefinitionId mode) => Tooltip(environment.DisplayName, environment.DescriptionIn(mode));
+
     public static TooltipContent Format(MatchFormat format)
     {
         return format switch
@@ -83,12 +88,13 @@ public static class MatchSettingsDescriptions
         return Tooltip(level.ToString(), $"{scaling} {string.Join('\n', openings)}");
     }
 
-    public static TooltipContent DepositYield(MatchRulesResource rules, DepositYieldLevel level)
+    /// <summary>The Yield of each Deposit of <paramref name="rawResources"/> at <paramref name="level"/>.</summary>
+    public static TooltipContent DepositYield(MatchRulesResource rules, IReadOnlyList<RawResourceDefinition> rawResources, DepositYieldLevel level)
     {
         float multiplier = rules.GetDepositYieldMultiplier(level);
         int percent = (int)System.Math.Round(multiplier * 100f);
         List<string> yields = new();
-        foreach (RawResourceDefinition raw in rules.MapGeneration?.RawResources ?? [])
+        foreach (RawResourceDefinition raw in rawResources)
         {
             DefinitionId good = new(raw.Good);
             int yield = MatchConfig.ScaleDepositYield(GoodCatalog.GetDefinition(good), multiplier);

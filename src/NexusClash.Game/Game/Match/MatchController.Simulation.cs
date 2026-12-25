@@ -140,7 +140,7 @@ public sealed partial class MatchController
         _hostViews!.DrawTick(seen, _lastView, EffectsSuppressed);
         _hostViews.NotifyProducedUnits(result.Events);
         NotifyUnitCapChanges();
-        _hostViews.DrawDeposits();
+        _hostViews.DrawDeposits(_lastView);
         PublishView();
         TickCompleted?.Invoke(this);
     }
