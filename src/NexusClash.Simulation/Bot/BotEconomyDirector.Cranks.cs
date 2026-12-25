@@ -25,7 +25,7 @@ internal sealed partial class BotEconomyDirector
             bool isWanted = building.Hp > building.MaxHp * least
                 && building.UnderAttackRemaining <= 0f
                 && factory.IsProducing
-                && (record.Crew is not { EmptySpeed: <= 0f } || w.Match.CountInside(building.Id) > 0)
+                && (w.Match.CrewOf(building) is not { EmptySpeed: <= 0f } || w.Match.CountInside(building.Id) > 0)
                 && IsShortForFighters(w.Roster, recipe.MainGood, w.Stockpile);
             if (isWanted != building.IsCranked)
             {

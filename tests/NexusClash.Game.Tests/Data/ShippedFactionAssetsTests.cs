@@ -75,10 +75,10 @@ public sealed class ShippedFactionAssetsTests
         AssertThat(string.Join("\n", problems)).IsEmpty();
     }
 
-    /// <summary>The Goods that come with a world are in no Faction's reach, nor are their Resource Stations.</summary>
+    /// <summary>The Goods that come with a world are in no Faction's reach, nor are their Resource Stations and the shared production buildings.</summary>
     [TestCase]
     [RequireGodotRuntime]
-    public void EveryGoodHasAnIconTextsAndADepositAndStationWhereItIsGathered()
+    public void EveryGoodAndBuildingOfNoFactionHasItsModelsIconsAndTexts()
     {
         List<string> problems = [];
         foreach (DefinitionId id in GoodCatalog.All)
@@ -93,12 +93,12 @@ public sealed class ShippedFactionAssetsTests
             }
         }
 
-        foreach (BuildingDefinition station in BuildingCatalog.Default.All.Where(building => building.StationGoodId != null))
+        foreach (BuildingDefinition building in BuildingCatalog.Default.All.Where(building => building.Buildable))
         {
-            DefinitionId id = new(station.Id);
-            Require(station.PreviewIcon != null, "a preview icon", id);
-            Require(HasText(station.DisplayName) && HasText(station.Description), "a name and description", id);
-            Require(HasModel<Building>(station.Scene), "a model", id);
+            DefinitionId id = new(building.Id);
+            Require(building.PreviewIcon != null, "a preview icon", id);
+            Require(HasText(building.DisplayName) && HasText(building.Description), "a name and description", id);
+            Require(HasModel<Building>(building.Scene), "a model", id);
         }
 
         AssertThat(string.Join("\n", problems)).IsEmpty();
