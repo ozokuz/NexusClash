@@ -5,9 +5,11 @@ in src/NexusClash.Game/Game, and checks that each fits its size in the game.
 
 With no name it exports every Faction. The models are listed in tools/model_table.py. It needs
 Blender 5 on PATH, or BLENDER_BIN set to it, and the .blend files from Git LFS. Every part in the
-"side_color" material becomes its own mesh, SideColor, which the scenes recolour per Side. A
-Turret's head becomes its own mesh too, so it can turn towards its target, and so do a Hero's arms
-and gear, which stick out of the body: only the body has to fit in the Hero's radius (ADR 0019).
+"side_color" material becomes its own mesh, SideColor, which the scenes recolour per Side. So do
+those in a "lamp" material, whose mesh Lamp can go dark, and in "goods", whose mesh Goods takes a
+Good's colour. A Turret's head becomes its own mesh too, so it can turn towards its target, and so
+do a Hero's arms and gear, which stick out of the body: only the body has to fit in the Hero's
+radius (ADR 0019).
 """
 
 from __future__ import annotations
@@ -30,6 +32,8 @@ IDEAS = ROOT / "docs" / "ideas"
 CONCEPT_ART = IDEAS / "concept-art"
 GAME = ROOT / "src" / "NexusClash.Game" / "Game"
 SIDE_COLOR = "side_color"
+# The parts that become meshes of their own, by how the names of their materials start.
+OWN_MESHES = {SIDE_COLOR: "SideColor", "lamp": "Lamp", "goods": "Goods"}
 
 
 # Bulwark's Lockdown wall, which no .blend holds: boxes in the materials of clankers_bulwark, each
@@ -72,6 +76,11 @@ def problems_of(model: Model) -> list[str]:
     return misfits(model, read_parts(path))
 
 
+def mesh_of(material: str) -> str:
+    """The mesh that a part of `material` belongs to."""
+    return next((mesh for start, mesh in OWN_MESHES.items() if material.startswith(start)), "Body")
+
+
 def misfits(model: Model, parts: dict[str, Part]) -> list[str]:
     """What is wrong with a model of these parts."""
     problems = []
@@ -86,7 +95,8 @@ def misfits(model: Model, parts: dict[str, Part]) -> list[str]:
     if model.has_side_color and "SideColor" not in parts:
         problems.append(f"{model.source}: nothing in it is in {SIDE_COLOR}.")
     for name, part in parts.items():
-        if ("SideColor" in name) != (SIDE_COLOR in part.materials):
+        own = {mesh_of(material) for material in part.materials} - {"Body"}
+        if any((mesh in name) != (mesh in own) for mesh in OWN_MESHES.values()):
             problems.append(f"{model.source}: {name} has the wrong material: {part.materials}.")
     if model.head_above is not None and "Head" not in parts:
         problems.append(f"{model.source}: nothing in it lies above {model.head_above} m.")
@@ -164,7 +174,7 @@ def _export(model: Model) -> None:
     source = bpy.data.objects[model.source]
     _strip_colour_nodes(source.data.materials)
     names = [material.name for material in source.data.materials]
-    side_index = names.index(SIDE_COLOR) if model.has_side_color else -1
+    meshes = [mesh_of(name) for name in names]
 
     whole = bmesh.new()
     whole.from_mesh(source.data)
@@ -190,18 +200,18 @@ def _export(model: Model) -> None:
             bpy.data.objects.remove(obj)
 
     apart_name = "Head" if model.head_above is not None else "Gear"
-    for name, is_apart, is_side in (
-        ("Body", False, False),
-        ("SideColor", False, True),
-        (apart_name, True, False),
-        (f"{apart_name}SideColor", True, True),
+    for name, is_apart, mesh_name in (
+        ("Body", False, "Body"),
+        *((own, False, own) for own in OWN_MESHES.values()),
+        (apart_name, True, "Body"),
+        *((f"{apart_name}{own}", True, own) for own in OWN_MESHES.values()),
     ):
         part = whole.copy()
         part.faces.ensure_lookup_table()
         dropped = [
             face
             for face in part.faces
-            if (face.index in apart) != is_apart or (face.material_index == side_index) != is_side
+            if (face.index in apart) != is_apart or meshes[face.material_index] != mesh_name
         ]
         bmesh.ops.delete(part, geom=dropped, context="FACES")
         if not part.faces:
@@ -216,7 +226,7 @@ def _export(model: Model) -> None:
         part.free()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        if name == "HeadSideColor" and "Head" in bpy.data.objects:
+        if name.startswith("Head") and name != "Head" and "Head" in bpy.data.objects:
             obj.parent = bpy.data.objects["Head"]  # It turns with the rest of the head.
 
     whole.free()
