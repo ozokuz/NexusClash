@@ -9,6 +9,7 @@ using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
@@ -119,7 +120,6 @@ public sealed partial class Match
     /// <summary>Trades up to <paramref name="most"/> with <paramref name="side"/>: as many as it has, or can pay and hold. False when that is none.</summary>
     private bool TakeBill(TraderVisit visit, SideId side, int most)
     {
-        SideBooks books = BooksOf(side)!;
         int stock = Goods.Available(side, GoodsContext.SideWide, visit.Good);
         int amount = SimMath.Min(most, visit.Left);
         if (visit.Wants)
@@ -129,7 +129,7 @@ public sealed partial class Match
         else
         {
             amount = SimMath.Min(amount, RoomOf(side) - stock);
-            while (amount > 0 && new Credits(visit.Each.Hundredths * amount) > books.Credits)
+            while (amount > 0 && Pay(side, visit.Each * amount) != OrderRejection.None)
             {
                 amount--;
             }
@@ -140,15 +140,13 @@ public sealed partial class Match
             return false;
         }
 
-        Credits money = new(visit.Each.Hundredths * amount);
         if (visit.Wants)
         {
             Goods.TryCharge(side, GoodsContext.SideWide, visit.Good, amount);
-            books.Receive(money);
+            BooksOf(side)!.Receive(visit.Each * amount);
         }
         else
         {
-            books.TryPay(money);
             Goods.Deposit(side, GoodsContext.SideWide, visit.Good, amount);
         }
 

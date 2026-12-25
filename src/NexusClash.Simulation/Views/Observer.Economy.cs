@@ -25,5 +25,5 @@ public static partial class Observer
     private static bool MayName(TickerEntry entry, SideId? viewer) => entry.IsNamePublic || viewer == null || entry.Side == viewer;
 
     private static SideBooksView? BooksViewOf(Match match, SideId side) =>
-        match.BooksOf(side) is SideBooks books ? new SideBooksView(books.Credits, match.UpkeepOf(side)) : null;
+        match.BooksOf(side) is SideBooks books ? new SideBooksView(books.Credits, match.UpkeepOf(side), match.DebtLimitOf(side)) : null;
 }

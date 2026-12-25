@@ -46,6 +46,13 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"the economy of Match mode \"{mode.Id}\" has a number that makes no sense.");
         }
 
+        if (economy.Worth is { ClaimCredits: < 0 } or { BuildingSharePerMille: < 0 or > 1000 } or { DebtFactor: < 0 } or { UpdateSeconds: < 1 }
+            || economy.Debt is { InterestPerMille: < 0 or > 1000 } or { LimitPerMille: < 0 or > 1000 } or { SaleOneIn: < 1 }
+            || (economy.Debt != null && economy.Worth == null))
+        {
+            throw new ArgumentException($"the Worth or the Debt of Match mode \"{mode.Id}\" has a number that makes no sense, or a Debt limit without Worth to measure it by.");
+        }
+
         foreach (FactionRecord faction in Factions)
         {
             if (faction.Upkeep is UpkeepRecord upkeep && !GetGood(upkeep.Good).IsOnMarket)

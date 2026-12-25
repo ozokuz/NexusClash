@@ -80,6 +80,7 @@ public static class ParityShotStaging
         MarketStaging.OpenShot,
         MarketStaging.StationsShot,
         MarketStaging.SpectatorShot,
+        MarketStaging.WorthShot,
         SharedGoodsStaging.ManyGoodsShot,
         ParityUiStaging.ClaimsShot,
         ElaranStaging.BaseShot,

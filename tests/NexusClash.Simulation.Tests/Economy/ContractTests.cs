@@ -77,7 +77,7 @@ public sealed class ContractTests
         Match match = TestDeals.OnFlatGround(definitions: TestDeals.Definitions(economy => economy with { SettlementSeconds = 1000 }));
         Contract contract = TestDeals.Sign(match);
         TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(contract.Good, contract.Amount - missing)]);
-        match.BooksOf(SideId.Cyan)!.TryPay(Credits.Of(490));
+        match.BooksOf(SideId.Cyan)!.Owe(Credits.Of(490));
 
         TestMatches.RunTicks(match, (int)(contract.DueAt - match.Tick));
         Assert.Equal(Credits.Of(10), TestLand.CreditsOf(match, SideId.Cyan));

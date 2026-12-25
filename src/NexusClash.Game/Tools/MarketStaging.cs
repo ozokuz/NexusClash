@@ -8,6 +8,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
 using NexusClash.World;
 using NexusClash.World.Environments;
@@ -24,6 +25,7 @@ internal static class MarketStaging
     public const string OpenShot = "hud_market";
     public const string StationsShot = "hud_market_stations";
     public const string SpectatorShot = "hud_market_spectator";
+    public const string WorthShot = "hud_worth";
 
     private const int TradeRounds = 34;
 
@@ -31,7 +33,7 @@ internal static class MarketStaging
     private const int TradedGoods = 10;
     private const float SecondsBetweenTrades = 5f;
 
-    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot;
+    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot or WorthShot;
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
@@ -43,6 +45,15 @@ internal static class MarketStaging
             {
                 Format = MatchFormat.FreeForAllFour,
                 Seats = MatchSeats.Of(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot),
+            };
+        }
+
+        if (shotId == WorthShot)
+        {
+            settings = settings with
+            {
+                Format = MatchFormat.FreeForAllFour,
+                Seats = MatchSeats.Of(SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot),
             };
         }
 
@@ -80,12 +91,44 @@ internal static class MarketStaging
         match.Submit(MatchOrder.SetSellLine(trader, StagedGoods.Wood, 40, Credits.Of(6)));
         match.Submit(MatchOrder.SetBuyLine(trader, StagedGoods.Wood, 20, Credits.Of(3)));
         match.Submit(MatchOrder.SetBuyLine(sides[^1], StagedGoods.Ore, 30, Credits.Of(4)));
+        if (shotId == WorthShot)
+        {
+            BuyIntoDebt(match, trader);
+        }
+
         match.RunTicks(2);
         return match.LastView?.Market?.Exchange?.Position.ToGodot() ?? arena.PlayerHq.GlobalPosition;
     }
 
-    /// <summary>Opens a Good's panel once the HUD has its size.</summary>
-    public static void Settle(NavSceneRoot nav) => nav.Hud!.Market.HandleKey(Key.M, shiftHeld: false);
+    /// <summary>Opens a Good's panel once the HUD has its size, or the player's own Worth.</summary>
+    public static void Settle(NavSceneRoot nav, string shotId)
+    {
+        if (shotId == WorthShot)
+        {
+            nav.Hud!.Rivals.Toggle(SideId.Cyan);
+        }
+        else
+        {
+            nav.Hud!.Market.HandleKey(Key.M, shiftHeld: false);
+        }
+    }
+
+    /// <summary>Has <paramref name="side"/> buy a few of every Good until nothing more is to be had on Debt.</summary>
+    private static void BuyIntoDebt(MatchController match, SideId side)
+    {
+        MatchStaging.SetGoods(match, side, default);
+        for (int round = 0; round < TradeRounds; round++)
+        {
+            foreach (MarketGoodView good in match.LastView!.Market!.Goods)
+            {
+                match.Submit(MatchOrder.BuyGood(side, good.Good, 2));
+            }
+
+            match.RunTicks(1);
+        }
+
+        match.RunTicks(TickRate.TicksPerSecond);
+    }
 
     private static void PlayTrades(MatchController match, SideId[] sides)
     {

@@ -116,8 +116,8 @@ public sealed class TraderTests
         TraderVisit visit = match.Trader!;
         EntityId poor = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-6f, 0f, 0f));
         EntityId some = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(12f, 0f, 0f));
-        match.BooksOf(SideId.Cyan)!.TryPay(TestLand.CreditsOf(match, SideId.Cyan));
-        match.BooksOf(SideId.Orange)!.TryPay(TestLand.CreditsOf(match, SideId.Orange) - new Credits(visit.Each.Hundredths * 2));
+        match.BooksOf(SideId.Cyan)!.Owe(TestLand.CreditsOf(match, SideId.Cyan));
+        match.BooksOf(SideId.Orange)!.Owe(TestLand.CreditsOf(match, SideId.Orange) - new Credits(visit.Each.Hundredths * 2));
         int stored = match.Goods.Available(SideId.Orange, GoodsContext.SideWide, visit.Good);
         Send(match, SideId.Cyan, visit.Id, poor);
         Send(match, SideId.Orange, visit.Id, some);
