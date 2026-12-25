@@ -19,7 +19,7 @@ package = false
 line-length = 100
 target-version = "py314"
 # One-off scripts that made the concept art, kept as they were run.
-extend-exclude = ["docs/ideas/archive", "docs/ideas/concept-art/generator"]
+extend-exclude = ["docs/ideas/archive", "docs/ideas/concept-art/generator", "docs/ideas/modes/art"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
