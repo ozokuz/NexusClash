@@ -126,6 +126,6 @@ internal static class TestTinkers
             MapSize = new Vector2(40f, 40f),
             Factions = [.. factions ?? [Tinkers, .. Enumerable.Repeat(TestFactions.Clankers, others)]],
         };
-        return new Match(settings, definitions ?? AddTo(TestMatches.Definitions()), new DotRecastPathfinder(MapTerrain.CreateFlat(40, 40)));
+        return new Match(settings, definitions ?? AddTo(TestMatches.Definitions()), TestMaps.FlatPathfinder(40, 40));
     }
 }

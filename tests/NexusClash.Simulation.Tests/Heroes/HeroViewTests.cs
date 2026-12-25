@@ -229,9 +229,9 @@ public sealed class HeroViewTests
 
     private static Match OnGeneratedMap(out EntityId home)
     {
-        GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 4242) { Map = map };
-        Match match = new(settings, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, ShippedDefinitions.Create(), TestMaps.Pathfinder(map.Terrain));
         Vector3 hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Position;
         Vector3 near = Enumerable.Range(0, 16)
             .Select(i => hq + new Vector3(7f * (float)SimMath.Cos(i * SimMath.Pi / 8), 0f, 7f * (float)SimMath.Sin(i * SimMath.Pi / 8)))

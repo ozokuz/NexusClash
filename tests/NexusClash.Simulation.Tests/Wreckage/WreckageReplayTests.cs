@@ -61,11 +61,11 @@ public sealed class WreckageReplayTests
     /// <summary>The Tinkers against the Clankers on a generated Map; Shacks stand as soon as they are placed.</summary>
     private static Match NewMatch()
     {
-        GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, 4242, TestMapRules.Shipped()).Map!;
         MatchDefinitions definitions = TestTinkers.AddTo(ShippedDefinitions.Create());
         definitions = definitions.With(buildings: [.. definitions.Buildings.Select(b => b.Id == TestTinkers.Shack ? b with { ConstructionSeconds = 0f } : b)]);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 4242) { Map = map, Factions = [TestTinkers.Tinkers, TestFactions.Clankers] };
-        return new Match(settings, definitions, new DotRecastPathfinder(map.Terrain));
+        return new Match(settings, definitions, TestMaps.Pathfinder(map.Terrain));
     }
 
     /// <summary>Cyan loses one of its two Tinkers, sends the other for its Scrap, and Cranks a Shack until it explodes. The Keyframe is from while both go on.</summary>

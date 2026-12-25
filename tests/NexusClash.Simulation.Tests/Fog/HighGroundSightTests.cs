@@ -59,7 +59,7 @@ public sealed class HighGroundSightTests
     public void OnlyHigherTargetsAreHiddenAcrossACliff()
     {
         GeneratedMap map = TestElevationMaps.RidgeMap();
-        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map }, TestMatches.Definitions(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map }, TestMatches.Definitions(), TestMaps.Pathfinder(map.Terrain));
         MapTerrain terrain = map.Terrain;
 
         // A low Combat robot looks over the ridge: low ground beyond it is in sight, the ridge's two levels are not.
@@ -117,6 +117,6 @@ public sealed class HighGroundSightTests
     private static Match OnTwoLevels()
     {
         GeneratedMap map = TestElevationMaps.TwoLevelMap();
-        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map }, TestDamage.WithAttackers(ShippedDefinitions.Create()), new DotRecastPathfinder(map.Terrain));
+        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map }, TestDamage.WithAttackers(ShippedDefinitions.Create()), TestMaps.Pathfinder(map.Terrain));
     }
 }

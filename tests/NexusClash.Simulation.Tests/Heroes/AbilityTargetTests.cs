@@ -240,7 +240,7 @@ public sealed class AbilityTargetTests
             MapSize = new Vector2(64f, 64f),
             Factions = [TestHeroes.Clankers, TestHeroes.Clankers, TestHeroes.Clankers, TestHeroes.Clankers],
         };
-        Match match = new(settings, TargetCaster.With(onOwn), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(settings, TargetCaster.With(onOwn), TestMaps.FlatPathfinder(64, 64));
         SideId ally = MatchFormats.AlliesOf(settings.Format, SideId.Cyan).Single(side => side != SideId.Cyan);
         UnitState hero = match.GetUnit(match.SpawnUnit(SideId.Cyan, TargetCaster.Id, Vector3.Zero));
 

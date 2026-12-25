@@ -28,7 +28,7 @@ public sealed class SideStockpilesTests
     {
         MatchStartSettings settings = new(MatchFormat.FreeForAllThree, 1) { StartingResourcesMultiplier = 0.5f };
         MatchDefinitions definitions = TestMatches.Definitions().WithFaction(faction => faction with { OpeningGoods = ShippedGoods.Of(41, 21, 7, 3, 24) });
-        Match match = new(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(8, 8)));
+        Match match = new(settings, definitions, TestMaps.FlatPathfinder(8, 8));
 
         Assert.Equal(ShippedGoods.Of(20, 10, 3, 1, 12), match.Goods.Available(SideId.Lime, GoodsContext.SideWide));
     }
@@ -144,6 +144,6 @@ public sealed class SideStockpilesTests
     private static Match MatchStarting(GoodAmounts stockpile)
     {
         MatchDefinitions definitions = TestMatches.Definitions().WithFaction(faction => faction with { OpeningGoods = stockpile });
-        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 3), definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(8, 8)));
+        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 3), definitions, TestMaps.FlatPathfinder(8, 8));
     }
 }

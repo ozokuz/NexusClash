@@ -135,7 +135,7 @@ public sealed class OrderFogLeakTests
         Match match = new(
             new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = true },
             TestMatches.Definitions(),
-            new DotRecastPathfinder(map.Terrain));
+            TestMaps.Pathfinder(map.Terrain));
         scout = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-6f, 0f, 15f));
         match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(20f, MapTerrain.LevelHeight, -20f));
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));

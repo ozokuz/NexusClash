@@ -53,7 +53,7 @@ public sealed class FreeForAllBotMatchTests
     private static MatchRunner RichFreeForAllFour()
     {
         const MatchFormat format = MatchFormat.FreeForAllFour;
-        GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, MapSeed, TestMapRules.Shipped() with { Format = format }).Map
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, MapSeed, TestMapRules.Shipped() with { Format = format }).Map
             ?? throw new InvalidOperationException($"Seed {MapSeed} made no {format} Map.");
         MatchDefinitions definitions = ShippedDefinitions.Create();
         MatchStartSettings settings = new(format, MapSeed)
@@ -63,7 +63,7 @@ public sealed class FreeForAllBotMatchTests
             StartingResourcesMultiplier = 2f,
             DepositYieldMultiplier = 1.5f,
         };
-        Match match = new(settings, definitions, new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, definitions, TestMaps.Pathfinder(map.Terrain));
         IOrderSource[] bots = [.. MatchFormats.Sides(format).Select(side => (IOrderSource)new MatchBot(side))];
         return new MatchRunner(match, bots, record: false);
     }

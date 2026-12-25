@@ -131,7 +131,7 @@ internal sealed class ScenarioBuilder
     /// <summary>Makes a fresh match from the declaration, stages it and hands it over with its runner and Bots.</summary>
     public StagedMatch Build()
     {
-        GeneratedMap map = MapGenerator.Generate(_mapSettings, Seed, TestMapRules.Shipped() with { Format = Format }).Map
+        GeneratedMap map = TestMaps.Generate(_mapSettings, Seed, TestMapRules.Shipped() with { Format = Format }).Map
             ?? throw new InvalidOperationException($"Seed {Seed} made no {Format} Map.");
         MatchStartSettings settings = new(Format, Seed)
         {
@@ -139,7 +139,7 @@ internal sealed class ScenarioBuilder
             FogOfWar = _fogOfWar,
             SidesKnowingEnemyHqs = Sides,
         };
-        Match match = new(settings, _definitions ?? ShippedDefinitions.For(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, _definitions ?? ShippedDefinitions.For(), TestMaps.Pathfinder(map.Terrain));
         foreach (Action<Match> step in _steps)
         {
             step(match);

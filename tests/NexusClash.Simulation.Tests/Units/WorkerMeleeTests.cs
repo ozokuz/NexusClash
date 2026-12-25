@@ -110,7 +110,7 @@ public sealed class WorkerMeleeTests
     [Fact]
     public void AWorkerHitsASiteAndAnHqAndItsBlowOnTheLastHqWins()
     {
-        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 7), TestMatches.Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 7), TestMatches.Definitions(), TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-20f, 0f, 0f));
         EntityId hq = match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(10f, 0f, 0f));
         EntityId site = match.AddBuilding(SideId.Orange, TestMatches.Station, new Vector3(0f, 0f, 8f), underConstruction: true);

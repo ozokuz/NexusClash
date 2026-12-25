@@ -165,7 +165,7 @@ public sealed class ChargeScanTests
     private static Match BelowACliff(bool withRamp, out CountingPathfinder paths, out GeneratedMap map)
     {
         map = TestElevationMaps.TwoLevelMap(withRamp);
-        paths = new CountingPathfinder(new DotRecastPathfinder(map.Terrain));
+        paths = new CountingPathfinder(TestMaps.Pathfinder(map.Terrain));
         return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 7) { Map = map, FogOfWar = false }, TestMelee.Definitions(), paths);
     }
 

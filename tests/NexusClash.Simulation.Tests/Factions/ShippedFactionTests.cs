@@ -190,7 +190,7 @@ public sealed class ShippedFactionTests
     private static Match OnFlatGround(DefinitionId faction)
     {
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [faction, faction] };
-        Match match = new(settings, ShippedDefinitions.For(settings.Factions), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(settings, ShippedDefinitions.For(settings.Factions), TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-28f, 0f, -28f));
         match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(28f, 0f, 28f));
         return match;

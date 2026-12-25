@@ -29,7 +29,7 @@ internal static class TestCaster
         }
 
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { Map = map, FogOfWar = fogOfWar, Factions = [TestHeroes.Clankers, TestHeroes.Clankers] };
-        return new Match(settings, TestDamage.WithAttackers(definitions), new DotRecastPathfinder(map.Terrain));
+        return new Match(settings, TestDamage.WithAttackers(definitions), TestMaps.Pathfinder(map.Terrain));
     }
 
     /// <summary>Spawns the Hero for <paramref name="side"/>.</summary>

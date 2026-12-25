@@ -250,6 +250,6 @@ public sealed class AddedGoodTests
                 },
             ]);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) };
-        return new Match(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        return new Match(settings, definitions, TestMaps.FlatPathfinder(32, 32));
     }
 }
