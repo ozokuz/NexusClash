@@ -43,6 +43,7 @@ public sealed partial class Match
         }
 
         cycle.SwitchTo(named, Mode.RecipeSwitchSeconds * CostFactorOf(building.Side, LoweredCost.RecipeSwitch, building));
+        SizeTrays(building);
         return OrderRejection.None;
     }
 

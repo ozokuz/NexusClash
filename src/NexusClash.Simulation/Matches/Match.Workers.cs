@@ -26,6 +26,15 @@ public sealed partial class Match
         }
 
         GatheringState job = worker!.Gathering!;
+        if (job.HasCargo && _stores != null)
+        {
+            // It unloads at the nearest place that takes it, whatever it is, then gathers.
+            ClearOrders(worker);
+            job.Station = station;
+            StartMovingToStation(worker);
+            return WorkerOrderRejection.None;
+        }
+
         if (job.HasCargo)
         {
             EntityId cargoStation = station;
@@ -60,6 +69,11 @@ public sealed partial class Match
         if (_unitsById.TryGetValue(unit, out UnitState? thief) && thief is { IsAlive: true, Stealing: StealingState theft })
         {
             return DeliverStolen(thief, theft, station);
+        }
+
+        if (_stores != null)
+        {
+            return DeliverToStore(unit, station);
         }
 
         WorkerOrderRejection rejection = ValidateStationOrder(unit, station, requireCargo: true,
@@ -168,6 +182,7 @@ public sealed partial class Match
     private void ClearWork(UnitState unit)
     {
         ReleaseConstructionSite(unit);
+        _stores?.Release(unit.Id);
         DropStakeErrand(unit.Id);
         LeaveRace(unit.Id);
         unit.Retraining = null;

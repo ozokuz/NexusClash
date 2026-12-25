@@ -27,6 +27,21 @@ public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<Good
 
     public bool IsEmpty => Count == 0;
 
+    /// <summary>How many Goods these are together.</summary>
+    public int Total
+    {
+        get
+        {
+            int total = 0;
+            foreach (GoodAmount entry in Entries)
+            {
+                total += entry.Amount;
+            }
+
+            return total;
+        }
+    }
+
     /// <summary>The entry at <paramref name="index"/>, in the order the Goods were listed.</summary>
     public GoodAmount this[int index] => Entries[index];
 
@@ -116,6 +131,19 @@ public readonly struct GoodAmounts : IEquatable<GoodAmounts>, IReadOnlyList<Good
         }
 
         return [.. product];
+    }
+
+    /// <summary>Every amount times <paramref name="multiplier"/>, rounded down.</summary>
+    public GoodAmounts Scaled(float multiplier)
+    {
+        var scaled = new GoodAmount[Count];
+        for (int i = 0; i < scaled.Length; i++)
+        {
+            // Ignores float noise just below a whole number.
+            scaled[i] = Entries[i] with { Amount = (int)SimMath.Floor((Entries[i].Amount * (double)multiplier) + 1e-4) };
+        }
+
+        return [.. scaled];
     }
 
     /// <summary>These without <paramref name="amount"/> of <paramref name="good"/>.</summary>

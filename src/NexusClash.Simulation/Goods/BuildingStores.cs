@@ -1,0 +1,63 @@
+using System.Numerics;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Goods;
+
+/// <summary>The places at one building that hold Goods, and how big its Side wants its trays. Those it doesn't have are null.</summary>
+internal sealed class BuildingStores(EntityId building, SideId side, Vector3 position)
+{
+    private EntityId _building = building;
+    private SideId _side = side;
+    private Vector3 _position = position;
+    private TraySize _size;
+    private bool _isStation;
+
+    public EntityId Building => _building;
+    public SideId Side => _side;
+    public Vector3 Position => _position;
+    public TraySize Size { get => _size; set => _size = value; }
+
+    /// <summary>True for a Station: Workers put what they gathered into its Out-tray.</summary>
+    public bool IsStation { get => _isStation; set => _isStation = value; }
+
+    public GoodsStore? InTray { get; set; }
+    public GoodsStore? OutTray { get; set; }
+    public GoodsStore? Depot { get; set; }
+    public GoodsStore? Site { get; set; }
+
+    public GoodsStore? this[StoreRole role] => role switch
+    {
+        StoreRole.InTray => InTray,
+        StoreRole.OutTray => OutTray,
+        StoreRole.Depot => Depot,
+        _ => Site,
+    };
+
+    public void Walk(IStateWalker walker, int goodCount)
+    {
+        int id = _building.Value;
+        walker.Walk(ref id);
+        _building = new EntityId(id);
+        int side = (int)_side;
+        walker.Walk(ref side);
+        _side = (SideId)side;
+        walker.Walk(ref _position);
+        int size = (int)_size;
+        walker.Walk(ref size);
+        _size = (TraySize)size;
+        walker.Walk(ref _isStation);
+        InTray = Walk(walker, InTray, StoreRole.InTray, goodCount);
+        OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount);
+        Depot = Walk(walker, Depot, StoreRole.Depot, goodCount);
+        Site = Walk(walker, Site, StoreRole.Site, goodCount);
+    }
+
+    private static GoodsStore? Walk(IStateWalker walker, GoodsStore? store, StoreRole role, int goodCount)
+    {
+        bool exists = store != null;
+        walker.Walk(ref exists);
+        store = walker.IsReading ? (exists ? new GoodsStore(role, goodCount) : null) : store;
+        store?.Walk(walker);
+        return store;
+    }
+}

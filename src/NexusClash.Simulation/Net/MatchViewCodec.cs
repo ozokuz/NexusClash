@@ -370,6 +370,7 @@ public static partial class MatchViewCodec
         writer.Write((uint)building.Conditions);
         WriteSwitch(writer, building.Switching);
         WriteOptional(writer, building.Bigger?.SecondsLeft);
+        WriteStores(writer, building.Stores);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -395,6 +396,7 @@ public static partial class MatchViewCodec
             WriteNeighbours(writer, detail.Neighbours);
             writer.Write(detail.RetrainDiscount);
             WriteNeighbourhood(writer, detail.Neighbourhood);
+            WriteOptional(writer, (int?)detail.TraySize);
         }
     }
 
@@ -416,6 +418,7 @@ public static partial class MatchViewCodec
         var conditions = (BuildingConditionFlags)reader.ReadUInt32();
         RecipeSwitchView? switching = ReadSwitch(reader);
         BiggerView? bigger = ReadOptionalFloat(reader) is float closed ? new BiggerView(closed) : null;
+        ValueList<StoreView> stores = ReadStores(reader);
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -428,12 +431,18 @@ public static partial class MatchViewCodec
                 : null;
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
-                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
+                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader))
+            {
+                TraySize = ReadTraySize(reader),
+            };
         }
 
         return new BuildingView(
             id, side, definition, position, yaw, footprint, remembered, hp, maxHp,
-            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, bigger);
+            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, bigger)
+        {
+            Stores = stores,
+        };
     }
 
     private static void WriteFactory(PacketWriter writer, FactoryView? factory)

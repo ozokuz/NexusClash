@@ -29,9 +29,9 @@ public sealed partial class Match
             ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostFactorOf(building.Side, LoweredCost.Freight, building))
             : default;
 
-    /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods and charges the Freight.</summary>
+    /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods, or its Out-tray, and charges the Freight.</summary>
     private void Deliver(BuildingState building, GoodAmounts goods) =>
-        Deliver(building.Side, new GoodsContext(building.Id, building.Position), goods, FreightOf(building));
+        Deliver(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.Building }, goods, FreightOf(building));
 
     /// <summary>Puts <paramref name="goods"/> into <paramref name="side"/>'s and charges <paramref name="each"/> a piece for their way.</summary>
     private void Deliver(SideId side, GoodsContext at, GoodAmounts goods, Credits each)
@@ -45,9 +45,19 @@ public sealed partial class Match
     }
 
     /// <summary>Puts <paramref name="amount"/> of <paramref name="good"/> that a Unit brought to <paramref name="building"/> into its Side's Goods, with the Freight and the scent of it.</summary>
-    private void HandIn(BuildingState building, DefinitionId good, int amount)
+    /// <param name="fromWorker">True for the cargo of a Worker, which the match counts already where Goods lie in stores.</param>
+    private void HandIn(BuildingState building, DefinitionId good, int amount, bool fromWorker = false)
     {
-        Deliver(building, [new GoodAmount(good, amount)]);
+        GoodsContext at = new(building.Id, building.Position);
+        if (_stores != null && fromWorker)
+        {
+            _stores.PutAway(building.Side, at, good, amount);
+        }
+        else
+        {
+            Deliver(building.Side, at, [new GoodAmount(good, amount)], FreightOf(building));
+        }
+
         LeaveScent(building.Id, good, amount);
     }
 

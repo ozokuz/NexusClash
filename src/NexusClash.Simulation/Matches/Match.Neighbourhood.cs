@@ -85,7 +85,7 @@ public sealed partial class Match
             inputs = inputs.Less(load.Trade.Good, load.Amount);
         }
 
-        GoodsContext at = new(building.Id, building.Position);
+        GoodsContext at = new(building.Id, building.Position) { Reach = GoodsReach.InTray };
         if (!Goods.TryCharge(building.Side, at, inputs))
         {
             cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, inputs, cycle.Missing));

@@ -18,6 +18,12 @@ public sealed record MatchModeRecord
     /// <summary>Where the Goods of a Side are held and how they get to where they are used.</summary>
     public LogisticsKind Logistics { get; init; }
 
+    /// <summary>How big trays and Depots are; null in a mode where each Side has a Stockpile.</summary>
+    public LocalStoresRecord? Stores { get; init; }
+
+    /// <summary>What each Side starts with besides its Faction's own opening Goods.</summary>
+    public GoodAmounts OpeningGoods { get; init; } = [];
+
     /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
     public float RecipeSwitchSeconds { get; init; }
 

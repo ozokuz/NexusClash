@@ -93,6 +93,7 @@ public sealed class NetCodecTests
             MatchOrder.SetPaidArrivals(SideId.Cyan, new EntityId(9), false),
             MatchOrder.CastAbility(SideId.Cyan, new EntityId(7), AbilitySlot.Support, new Vector3(3f, 0f, 4f), new EntityId(12), choice: 3),
             MatchOrder.SetBuyLine(SideId.Cyan, new DefinitionId("wood"), 20, new Credits(1250)),
+            MatchOrder.Carry(SideId.Cyan, [new(3), new(5)], to: new EntityId(12), from: new EntityId(8), new DefinitionId("planks")),
             MatchOrder.Surrender(SideId.Magenta),
         ];
 
@@ -135,6 +136,7 @@ public sealed class NetCodecTests
         [
             new(new OrderTag(1), MatchOrderKind.PlaceBuilding, OrderRejection.None, new EntityId(31), 1, 0),
             OrderOutcome.Refuse(new OrderTag(2), MatchOrderKind.Attack, OrderRejection.InvalidTarget, 3),
+            OrderOutcome.Refuse(new OrderTag(3), MatchOrderKind.Carry, OrderRejection.NoRoomForGoods, 1), // Past 255.
         ];
 
         foreach (OrderOutcome outcome in outcomes)

@@ -42,6 +42,7 @@ public sealed partial class MatchDefinitions
             reach.Goods.Add(good);
         }
 
+        AddGoods(reach.Goods, chosen.OpeningGoods);
         bool hasEconomy = chosen.Economy != null;
         if (hasEconomy)
         {
@@ -90,6 +91,7 @@ public sealed partial class MatchDefinitions
     private static MatchModeRecord WithoutContent(MatchModeRecord mode) => mode with
     {
         Buildings = [],
+        OpeningGoods = [],
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

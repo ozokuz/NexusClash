@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Orders;
@@ -12,9 +13,9 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade or a DebugAddGoods order is about, by its stable id; <see cref="Placement"/>
+/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade, a Carry or a DebugAddGoods order is about, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding or SetStake order names; <see cref="Value"/> is
-/// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
+/// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, the building a Carry order fetches from, the size of trays, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
 /// of replacing its current Order.
 /// </summary>
@@ -41,6 +42,9 @@ public sealed record MatchOrder(
 
     /// <summary>The price an Order of a kind that <see cref="MatchOrderKinds.HasPrice"/> names; 0 for any other.</summary>
     public Credits Price { get; init; }
+
+    /// <summary>The building a Carry order fetches from; none for the nearest that has something.</summary>
+    public EntityId CarryFrom => new(Value & ~QueuedFlag);
 
     /// <summary>True for an order that joins its Units' Order queues.</summary>
     public bool IsQueued => (Value & QueuedFlag) != 0;
@@ -200,6 +204,13 @@ public sealed record MatchOrder(
     /// <summary>Automatic factory <paramref name="factory"/> gets ready for its recipe <paramref name="recipe"/>.</summary>
     public static MatchOrder SwitchRecipe(SideId side, EntityId factory, DefinitionId recipe) =>
         new(MatchOrderKind.SwitchRecipe, side, Array.Empty<EntityId>(), factory, Definition: recipe);
+
+    /// <summary><paramref name="units"/> bring <paramref name="good"/>, or whatever is needed there when null, from <paramref name="from"/>, or the nearest place that has some when none, to <paramref name="to"/>.</summary>
+    public static MatchOrder Carry(SideId side, IReadOnlyList<EntityId> units, EntityId to, EntityId from = default, DefinitionId? good = null) =>
+        new(MatchOrderKind.Carry, side, units, to, Value: from.Value, Definition: good);
+
+    /// <summary><paramref name="side"/>'s <paramref name="building"/> keeps trays of <paramref name="size"/>.</summary>
+    public static MatchOrder SetTraySize(SideId side, EntityId building, TraySize size) => ForBuilding(MatchOrderKind.SetTraySize, side, building, (int)size);
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 

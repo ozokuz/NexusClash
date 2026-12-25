@@ -1,6 +1,7 @@
 using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Systems.Goods;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Victory;
@@ -28,6 +29,12 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Where the Goods of a Side are held and how they get to where they are used.</summary>
     [Export] public LogisticsKind Logistics { get; set; }
 
+    /// <summary>How big trays and Depots are; null for a mode where each Side has a Stockpile.</summary>
+    [Export] public LocalStoresDefinition? Stores { get; set; }
+
+    /// <summary>What each Side starts with besides its Faction's own opening Goods, by Good id.</summary>
+    [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
+
     /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
     [Export] public float RecipeSwitchSeconds { get; set; }
 
@@ -51,6 +58,8 @@ public sealed partial class MatchModeDefinition : Resource
         Id = new DefinitionId(Id),
         Victory = Victory,
         Logistics = Logistics,
+        Stores = Stores?.ToRecord(),
+        OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,
         Economy = Economy?.ToRecord(),

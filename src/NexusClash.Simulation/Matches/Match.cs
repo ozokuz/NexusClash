@@ -27,7 +27,9 @@ public sealed partial class Match
 {
     private readonly List<DepositState> _deposits = new();
     private readonly Dictionary<EntityId, DepositState> _depositsById = new();
-    private readonly SideStockpiles _stockpiles;
+    /// <summary>Exactly one of the two holds the Goods, as the Match mode's logistics say.</summary>
+    private readonly SideStockpiles? _stockpiles;
+    private readonly LocalStores? _stores;
     private readonly IReadOnlyList<SideId> _sides;
     private ISimulationProfiler? _profiler;
     private long _tick;
@@ -52,7 +54,7 @@ public sealed partial class Match
         Factions = FactionsOf(settings, definitions, _sides.Count);
         _scentWindowTicks = LongestScentWindow();
         _oaths = [.. Factions.Select(faction => faction.Oaths != null ? new SideOaths() : null)];
-        _stockpiles = CreateLogistics();
+        (_stockpiles, _stores) = CreateLogistics();
         Control = new SideControl(_sides);
         OpenEconomy();
         if (settings.Map != null)
@@ -149,7 +151,7 @@ public sealed partial class Match
     public int ViewEpoch { get; private set; }
 
     /// <summary>The only door to every Side's Goods: charges, deposits and what is available.</summary>
-    public ILogistics Goods => _stockpiles;
+    public ILogistics Goods => _stores ?? (ILogistics)_stockpiles!;
 
     /// <summary>Every Deposit, depleted ones included, in entity-id order.</summary>
     public IReadOnlyList<DepositState> Deposits => _deposits;
@@ -247,7 +249,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The one walk over the match state. Order: tick, RNG, event RNG, next entity id, the navigation version, every Side's Goods (Sides
-    /// in Seat order, Goods in their authored order), the Deposits in entity-id order, then
+    /// in Seat order, Goods in their authored order, or every store and load on its way), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell, which Seats give Orders for which Sides in a mode where that changes, the economy of a mode that has one,
     /// then each Team's Fog of war in Team order (cells as runs,
@@ -266,7 +268,8 @@ public sealed partial class Match
         int navigationVersion = Pathfinder.NavigationVersion;
         walker.Walk(ref navigationVersion);
         List<EntityId> pendingRemovals = WalkPendingRemovals(walker);
-        _stockpiles.Walk(walker);
+        _stockpiles?.Walk(walker);
+        _stores?.Walk(walker);
 
         int depositCount = _deposits.Count;
         walker.Walk(ref depositCount);
@@ -321,14 +324,12 @@ public sealed partial class Match
         WalkPendingOrders(walker);
     }
 
-    /// <summary>The logistics the Match mode names, holding each Side's opening Goods.</summary>
-    private SideStockpiles CreateLogistics() => Mode.Logistics switch
+    /// <summary>The logistics the Match mode names. A Stockpile holds each Side's opening Goods; without one the HQ gets them when it is there.</summary>
+    private (SideStockpiles? Stockpiles, LocalStores? Stores) CreateLogistics() => Mode.Logistics switch
     {
         // Freight changes what a delivery costs, not where Goods lie.
-        LogisticsKind.SideStockpile or LogisticsKind.FreightedStockpile => new SideStockpiles(
-            _sides,
-            Definitions.Goods,
-            [.. Factions.Select(faction => faction.OpeningGoodsAt(Settings.StartingResourcesMultiplier))]),
+        LogisticsKind.SideStockpile or LogisticsKind.FreightedStockpile => (new SideStockpiles(_sides, Definitions.Goods, [.. Factions.Select(OpeningGoodsOf)]), null),
+        LogisticsKind.LocalStores => (null, new LocalStores(_sides, Definitions.Goods, Mode.Stores!)),
         _ => throw new InvalidOperationException($"Unknown logistics {Mode.Logistics}."),
     };
 

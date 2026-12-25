@@ -78,10 +78,19 @@ public sealed class UnitOrderQueue
             walker.Walk(ref stopping);
             string definition = entry.Definition?.Value ?? string.Empty;
             walker.Walk(ref definition);
+            int from = entry.From.Value;
+            if ((UnitOrderKind)kind == UnitOrderKind.Carry)
+            {
+                walker.Walk(ref from);
+            }
+
             if (walker.IsReading)
             {
                 _entries.Add(new QueuedOrder((UnitOrderKind)kind, point, new EntityId(target), stopping,
-                    definition.Length == 0 ? null : new DefinitionId(definition)));
+                    definition.Length == 0 ? null : new DefinitionId(definition))
+                {
+                    From = new EntityId(from),
+                });
             }
         }
     }

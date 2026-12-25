@@ -66,7 +66,7 @@ public sealed partial class Match
     /// <summary>
     /// Starts a Construction site of <paramref name="definition"/> for <paramref name="side"/> at
     /// <paramref name="placement"/> when <see cref="CheckPlacement(SideId, DefinitionId, BuildPlacement)"/>
-    /// accepts it, charging its cost to the Side's Goods there, and sends the Team's Idle Units on the
+    /// accepts it, charging its cost to the Side's Goods there unless they are brought to the site (<see cref="HasSiteBills"/>), and sends the Team's Idle Units on the
     /// footprint or its ring off to the places the check found (#54). Orders reach it through <see cref="Submit"/>.
     /// </summary>
     private PlacementRejection PlaceSite(SideId side, DefinitionId definition, BuildPlacement placement, out EntityId created)
@@ -85,7 +85,7 @@ public sealed partial class Match
             return room;
         }
 
-        if (!Goods.TryCharge(side, GoodsContext.At(check.Position), record.Cost))
+        if (!HasSiteBills && !Goods.TryCharge(side, GoodsContext.At(check.Position), record.Cost))
         {
             return PlacementRejection.InsufficientResources;
         }
@@ -110,7 +110,13 @@ public sealed partial class Match
     /// <summary>Finishes Construction site <paramref name="site"/> at once (staging and tests); false when it isn't one.</summary>
     public bool FinishConstruction(EntityId site)
     {
-        return _buildingsById.TryGetValue(site, out BuildingState? building) && building.FinishConstruction();
+        if (!_buildingsById.TryGetValue(site, out BuildingState? building) || !building.FinishConstruction())
+        {
+            return false;
+        }
+
+        FinishStores(building);
+        return true;
     }
 
     /// <summary>Takes Unit <paramref name="unit"/> off <paramref name="site"/>; the progress stays (ADR 0003).</summary>
@@ -268,10 +274,11 @@ public sealed partial class Match
             return;
         }
 
-        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building))
+        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building) && HasGoodsToBuild(building))
         {
             if (building.AdvanceConstruction(tickSeconds * PaceOfBuilders(building), CountActiveBuilders(building), rules))
             {
+                FinishStores(building);
                 ReleaseBuildersOf(building.Id);
                 NoteFinished(building.Side);
                 _tickEvents.Add(new ConstructionFinished(_tick, building.Side, building.Position, building.Id));
@@ -457,9 +464,11 @@ public sealed partial class Match
         _buildings.Add(building);
         _buildingsById.Add(building.Id, building);
         ChooseFirstRecipe(building);
+        OpenStores(building);
         if (record.IsHq && _startingHqs[(int)side].IsNone)
         {
             _startingHqs[(int)side] = building.Id;
+            _stores?.Deposit(side, new GoodsContext(building.Id, building.Position), OpeningGoodsOf(FactionOf(side)));
             // Null while the constructor places the Map's HQs; it then discovers them itself.
             Fog?.DiscoverKnownEnemyHqs();
         }
@@ -490,6 +499,7 @@ public sealed partial class Match
         }
 
         Pathfinder.RemoveFootprint(building.Id);
+        CloseStores(building);
         EndProduction(building);
     }
 

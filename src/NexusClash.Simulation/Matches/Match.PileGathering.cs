@@ -124,6 +124,7 @@ public sealed partial class Match
             pile.TakeOne();
             job.CargoType = pile.Good;
             job.CargoAmount++;
+            NoteGathered(pile.Good, 1);
         }
 
         if (job.CargoAmount >= capacity)
@@ -222,11 +223,11 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>True when Workers unload <paramref name="good"/> at <paramref name="building"/>: a Station for it, or a building that takes it from Piles.</summary>
+    /// <summary>True when Workers unload <paramref name="good"/> at <paramref name="building"/>: a Station for it, or a building that takes it from Piles. Where Goods lie in stores it is any with room for it.</summary>
     private bool TakesDeliveryOf(BuildingState building, DefinitionId? good)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        return good != null && (record.StationGood == good || record.DeliveryGood == good);
+        return good is DefinitionId named && (_stores != null ? _stores.RoomAt(building.Id, named, gathered: true) > 0 : record.StationGood == good || record.DeliveryGood == good);
     }
 
     private bool TakesPiles(EntityId building) =>

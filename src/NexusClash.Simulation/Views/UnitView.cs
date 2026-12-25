@@ -148,6 +148,12 @@ public enum UnitActivityKind
 
     /// <summary>There, until it is its turn.</summary>
     WaitingInLine = 31,
+
+    /// <summary>On its way to a building to fetch Goods, or loading them.</summary>
+    FetchingGoods = 100,
+
+    /// <summary>On its way with the Goods it fetched, or unloading them.</summary>
+    BringingGoods = 101,
 }
 
 /// <summary>

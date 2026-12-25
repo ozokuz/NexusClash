@@ -7,11 +7,11 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>What a Side gets back of what a building cost it.</summary>
 public sealed partial class Match
 {
-    /// <summary>Puts <paramref name="fraction"/> of the building's cost, and of what making it Bigger did, each Good rounded down, back into its Side's Goods there, and of a site as much of its Credits.</summary>
+    /// <summary>Puts <paramref name="fraction"/> of the building's cost, or of what was brought to a site that is paid that way, and of what making it Bigger did, each Good rounded down, back into its Side's Goods there, and of a site as much of its Credits.</summary>
     private void Refund(BuildingState building, float fraction)
     {
         GoodsContext at = new(building.Id, building.Position);
-        RefundShare(building.Side, at, Definitions.GetBuilding(building.Definition).Cost, fraction);
+        RefundShare(building.Side, at, PaidFor(building), fraction);
         RefundShare(building.Side, at, PaidToEnlarge(building), fraction);
         if (building.IsUnderConstruction)
         {

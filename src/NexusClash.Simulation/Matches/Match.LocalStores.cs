@@ -1,0 +1,309 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Trays, Depots and bills in a Match mode with <see cref="LogisticsKind.LocalStores"/>: which stores each building has and how much fits in
+/// them, what a Construction site was brought, and the count that shows no Goods appear or vanish. In any other mode none of this does anything.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>Where every Good of the match lies; null in a mode with a Stockpile.</summary>
+    internal LocalStores? Stores => _stores;
+
+    /// <summary>True when a Construction site costs nothing when it is placed and is built from what is brought to it.</summary>
+    internal bool HasSiteBills => _stores != null;
+
+    /// <summary>What <paramref name="side"/> starts with: its Faction's own opening Goods and those of the Match mode.</summary>
+    private GoodAmounts OpeningGoodsOf(FactionRecord faction)
+    {
+        float multiplier = Settings.StartingResourcesMultiplier;
+        return [.. faction.OpeningGoodsAt(multiplier), .. Mode.OpeningGoods.Scaled(multiplier)];
+    }
+
+    /// <summary>Gives a new or just finished <paramref name="building"/> the stores it has from now on.</summary>
+    private void OpenStores(BuildingState building)
+    {
+        if (_stores is not LocalStores stores || building.Side == SideId.Neutral)
+        {
+            return;
+        }
+
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        if (building.IsUnderConstruction)
+        {
+            GoodsStore site = stores.NewStore(StoreRole.Site);
+            stores.SetLimits(site, record.Cost);
+            stores.Open(building.Id, building.Side, building.Position).Site = site;
+            return;
+        }
+
+        LocalStoresRecord rules = Mode.Stores!;
+        int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0));
+        bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null);
+        if (depotRoom <= 0 && !hasInTray && !hasOutTray)
+        {
+            return;
+        }
+
+        BuildingStores at = stores.Open(building.Id, building.Side, building.Position);
+        at.IsStation = record.StationGood != null;
+        at.InTray = hasInTray ? stores.NewStore(StoreRole.InTray) : null;
+        at.OutTray = hasOutTray ? stores.NewStore(StoreRole.OutTray) : null;
+        if (depotRoom > 0)
+        {
+            at.Depot = stores.NewStore(StoreRole.Depot);
+            at.Depot.Room = depotRoom;
+        }
+
+        SizeTrays(building);
+    }
+
+    /// <summary>A Construction site finished: what was brought is built in, and it gets the stores of a finished building.</summary>
+    private void FinishStores(BuildingState building)
+    {
+        if (_stores is LocalStores stores)
+        {
+            stores.Note(GoodsFlow.Used, stores.Close(building.Id));
+            OpenStores(building);
+        }
+    }
+
+    /// <summary><paramref name="building"/> leaves the match: destroyed it takes its Goods with it, taken down they go to the nearest Depot. A site's were paid for, and come back as its refund says.</summary>
+    private void CloseStores(BuildingState building)
+    {
+        if (_stores is not LocalStores stores)
+        {
+            return;
+        }
+
+        GoodAmounts held = stores.Close(building.Id);
+        if (building.IsDestroyed || building.IsUnderConstruction)
+        {
+            stores.Note(building.IsDestroyed ? GoodsFlow.LostWithBuilding : GoodsFlow.Used, held);
+            return;
+        }
+
+        foreach (GoodAmount amount in held)
+        {
+            stores.PutAway(building.Side, GoodsContext.At(building.Position), amount.Good, amount.Amount);
+        }
+    }
+
+    /// <summary>Works out how much fits in the trays of <paramref name="building"/> now. Called whenever its recipe, its queue or its size changes.</summary>
+    private void SizeTrays(BuildingState building)
+    {
+        if (_stores is not LocalStores stores || stores.At(building.Id) is not BuildingStores at)
+        {
+            return;
+        }
+
+        int batches = Mode.Stores!.BatchesOf(at.Size);
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        FactoryRecipeRecord? recipe = ActiveRecipeOf(building);
+        if (at.InTray is GoodsStore inTray)
+        {
+            List<GoodAmount> limits = [.. (recipe?.Inputs ?? []).Times(batches)];
+            if (record.WeaponGood is DefinitionId shot)
+            {
+                limits.Add(new GoodAmount(shot, Mode.Stores.TurretBatch * batches));
+            }
+
+            for (int i = 0; building.ProductionBuilding is ProductionBuildingState queue && i < SimMath.Min(batches, queue.Waiting.Count); i++)
+            {
+                limits.AddRange(Definitions.GetUnit(queue.Waiting[i]).BuildCost);
+            }
+
+            stores.SetLimits(inTray, [.. limits]);
+        }
+
+        if (at.OutTray is GoodsStore outTray)
+        {
+            List<GoodAmount> limits = [.. (recipe?.Outputs ?? []).Times(batches)];
+            if (record.StationGood is DefinitionId gathered)
+            {
+                limits.Add(new GoodAmount(gathered, Mode.Stores.StationBatch * batches));
+            }
+
+            stores.SetLimits(outTray, [.. limits]);
+        }
+    }
+
+    /// <summary>False when the Out-tray of <paramref name="building"/> has no room for everything a batch of <paramref name="recipe"/> makes.</summary>
+    private bool HasRoomForBatch(BuildingState building, FactoryRecipeRecord recipe)
+    {
+        if (_stores?.At(building.Id)?.OutTray is not GoodsStore tray)
+        {
+            return true;
+        }
+
+        foreach (GoodAmount output in recipe.Outputs)
+        {
+            if (tray.RoomFor(_stores.IndexOf(output.Good)) < output.Amount)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// True when what was brought to <paramref name="site"/> lets it go on for this tick: work gets as far as the share of its bill that is
+    /// there, and it only finishes with all of it.
+    /// </summary>
+    private bool HasGoodsToBuild(BuildingState site)
+    {
+        if (_stores?.At(site.Id)?.Site is not GoodsStore brought)
+        {
+            return true;
+        }
+
+        int due = Definitions.GetBuilding(site.Definition).Cost.Total;
+        int held = brought.TotalHeld();
+        float step = TickRate.TickSeconds * PaceOfBuilders(site) * Definitions.Rules.ConstructionMaxSpeedMultiplier;
+        return held >= due || (site.ConstructionElapsed + step) * due < held * site.ConstructionDuration;
+    }
+
+    /// <summary>What was paid for <paramref name="building"/> so far, which a refund counts from.</summary>
+    private GoodAmounts PaidFor(BuildingState building) =>
+        _stores?.At(building.Id)?.Site is GoodsStore brought ? _stores.HeldIn(brought) : Definitions.GetBuilding(building.Definition).Cost;
+
+    private OrderOutcome SubmitSetTraySize(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
+        if (rejection == OrderRejection.None && building != null)
+        {
+            BuildingStores? at = _stores?.At(building.Id);
+            if (at is not ({ InTray: not null } or { OutTray: not null }))
+            {
+                rejection = OrderRejection.HasNoTrays;
+            }
+            else if (!System.Enum.IsDefined((TraySize)order.Value))
+            {
+                rejection = OrderRejection.InvalidOrder;
+            }
+            else if (at.Size == (TraySize)order.Value)
+            {
+                rejection = OrderRejection.AlreadySet;
+            }
+            else
+            {
+                at.Size = (TraySize)order.Value;
+                SizeTrays(building);
+            }
+        }
+
+        return rejection == OrderRejection.None
+            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
+            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+    }
+
+    /// <summary><paramref name="amount"/> of <paramref name="good"/> came out of a Deposit or a Pile into somebody's hands.</summary>
+    private void NoteGathered(DefinitionId good, int amount) => _stores?.Note(GoodsFlow.Gathered, [new GoodAmount(good, amount)]);
+
+    /// <summary><paramref name="unit"/> died: what it carried is gone.</summary>
+    private void LoseCargoOf(UnitState unit)
+    {
+        if (_stores is not LocalStores stores)
+        {
+            return;
+        }
+
+        stores.Note(GoodsFlow.LostWithCarrier, CargoOf(unit));
+        if (unit.Gathering is GatheringState hands)
+        {
+            hands.CargoAmount = 0;
+        }
+    }
+
+    private static GoodAmounts CargoOf(UnitState unit)
+    {
+        List<GoodAmount> cargo = [];
+        if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId good } hands)
+        {
+            cargo.Add(new GoodAmount(good, hands.CargoAmount));
+        }
+
+        // What waits for it while it has another job for a while.
+        if (unit.Muster is { CargoAmount: > 0, CargoType: DefinitionId kept } muster)
+        {
+            cargo.Add(new GoodAmount(kept, muster.CargoAmount));
+        }
+
+        return [.. cargo];
+    }
+
+    /// <summary>
+    /// The conservation check: what is wrong with the Goods of the match, or null when every one is accounted for. It counts what lies in
+    /// stores and what is in hands against the ledger, and what stores have reserved against the Hauls under way. Whatever else comes to
+    /// hold Goods between two stores (Carts, crates on the ground) has to be counted here too. Tests ask it after every tick.
+    /// </summary>
+    internal string? FindGoodsError()
+    {
+        if (_stores is not LocalStores stores)
+        {
+            return null;
+        }
+
+        int count = stores.Goods.Count;
+        long[] found = new long[count];
+        int[] leaving = new int[count];
+        int[] coming = new int[count];
+        foreach (BuildingStores at in stores.Buildings)
+        {
+            foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Site })
+            {
+                for (int good = 0; store != null && good < count; good++)
+                {
+                    found[good] += store.Held(good);
+                    leaving[good] += store.Leaving(good);
+                    coming[good] += store.Coming(good);
+                    if (store.Held(good) < 0 || store.Usable(good) < 0 || store.Leaving(good) < 0 || store.Coming(good) < 0)
+                    {
+                        return $"The {store.Role} of {at.Building} holds {store.Held(good)} {stores.Goods[good]}, {store.Leaving(good)} to be fetched and {store.Coming(good)} on the way.";
+                    }
+                }
+            }
+        }
+
+        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        {
+            foreach (UnitState unit in units)
+            {
+                foreach (GoodAmount carried in CargoOf(unit))
+                {
+                    found[stores.IndexOf(carried.Good)] += carried.Amount;
+                }
+            }
+        }
+
+        foreach (Haul haul in stores.Hauls)
+        {
+            coming[stores.IndexOf(haul.Good)] -= haul.Amount;
+            leaving[stores.IndexOf(haul.Good)] -= haul.IsPickedUp ? 0 : haul.Amount;
+        }
+
+        for (int good = 0; good < count; good++)
+        {
+            if (found[good] != stores.Ledger.Expected(good))
+            {
+                return $"There are {found[good]} {stores.Goods[good]} where {stores.Ledger.Expected(good)} should be.";
+            }
+
+            if (coming[good] != 0 || leaving[good] != 0)
+            {
+                return $"{leaving[good]} {stores.Goods[good]} to be fetched and room for {coming[good]} belong to no Haul.";
+            }
+        }
+
+        return null;
+    }
+}

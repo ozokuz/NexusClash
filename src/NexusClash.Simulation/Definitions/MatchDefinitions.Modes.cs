@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -54,12 +55,31 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Match mode \"{mode.Id}\" lets Deposits grow by a share or in a time that can't be.");
             }
 
+            ValidateStores(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);
             ValidateNeighbourhood(mode);
             ValidateDeals(mode);
             ValidateBusinessBot(mode);
+        }
+    }
+
+    private void ValidateStores(MatchModeRecord mode)
+    {
+        foreach (GoodAmount amount in mode.OpeningGoods)
+        {
+            RequireGood(amount.Good, $"Match mode \"{mode.Id}\"");
+        }
+
+        if ((mode.Logistics == LogisticsKind.LocalStores) != (mode.Stores != null) || (mode.Stores != null && mode.Economy != null))
+        {
+            throw new ArgumentException($"Match mode \"{mode.Id}\" needs the sizes of trays exactly when Goods lie in them, and has no Market then.");
+        }
+
+        if (mode.Stores is { } stores && !(stores is { LeanBatches: > 0, NormalBatches: > 0, HoardBatches: > 0, StationBatch: > 0, TurretBatch: > 0, HqRoom: > 0, DepotReach: > 0f, HandLoad: > 0 }))
+        {
+            throw new ArgumentException($"Match mode \"{mode.Id}\" has trays or Depots without room.");
         }
     }
 

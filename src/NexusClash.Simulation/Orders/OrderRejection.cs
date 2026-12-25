@@ -1,7 +1,7 @@
 namespace NexusClash.Simulation.Orders;
 
 /// <summary>Why the match refused an order, or some of its Units did. The numeric values travel over LAN: append only.</summary>
-public enum OrderRejection : byte
+public enum OrderRejection : ushort
 {
     None = 0,
 
@@ -320,4 +320,24 @@ public enum OrderRejection : byte
 
     /// <summary>The Side is a Branch: it can't build anything new, raise a Charter, trade Shares or surrender.</summary>
     IsBranch = 250,
+
+    // Trays and Depots.
+
+    /// <summary>The Unit is no Worker, or nothing is carried in this Match mode.</summary>
+    CannotCarry = 300,
+
+    /// <summary>What should be carried lies nowhere, or somebody else is on the way to fetch it.</summary>
+    NothingToCarry = 301,
+
+    /// <summary>No Goods are brought to that building.</summary>
+    TakesNoGoods = 302,
+
+    /// <summary>The building has all it takes, on the way or there.</summary>
+    NoRoomForGoods = 303,
+
+    /// <summary>Nothing nearby has room for what the Unit carries.</summary>
+    NoRoomForCargo = 304,
+
+    /// <summary>The building has no trays to make bigger or smaller.</summary>
+    HasNoTrays = 305,
 }
