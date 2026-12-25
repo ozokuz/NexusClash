@@ -47,7 +47,7 @@ public sealed class RegrowingDepositTests
         Deposit deposit = _match.Deposits
             .Where(candidate => candidate.Good == ShippedGoods.Wood && !_match.FogOfWar!.IsDepositVisibleTo(SideId.Cyan, candidate))
             .MaxBy(candidate => candidate.GlobalPosition.DistanceTo(home))!;
-        Vector3 lookout = deposit.GlobalPosition + new Vector3(-5f, 0f, 0f);
+        Vector3 lookout = deposit.GlobalPosition.MoveToward(Vector3.Zero, 5f);
         LanTestHelper.WarpUnit(scout, lookout);
         _match.RunTicks(1);
         _match.Simulation!.ExtractFromDeposit(deposit.Id, deposit.MaxYield);
