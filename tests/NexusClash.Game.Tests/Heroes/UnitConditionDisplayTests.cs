@@ -48,6 +48,32 @@ public sealed class UnitConditionDisplayTests
 
     [TestCase]
     [RequireGodotRuntime]
+    public void AUnitThatComesIntoSightShowsOnlyTheIconsItHas()
+    {
+        Unit unit = UnitCatalog.Default.All[0].Scene!.Instantiate<Unit>();
+        try
+        {
+            UnitConditionIcons icons = unit.GetNode<UnitConditionIcons>("Visuals/HealthBarAnchor/ConditionIcons");
+            unit.ShowView(View(UnitConditionFlags.None));
+            unit.SetVisibleToPlayer(true);
+            unit.ShowView(View(UnitConditionFlags.None));
+            AssertThat(Shown(icons)).IsEqual("");
+
+            unit.ShowView(View(UnitConditionFlags.Stunned));
+            unit.SetVisibleToPlayer(false);
+            AssertThat(Shown(icons)).IsEqual("");
+            unit.SetVisibleToPlayer(true);
+            unit.ShowView(View(UnitConditionFlags.Stunned));
+            AssertThat(Shown(icons)).IsEqual("Stunned");
+        }
+        finally
+        {
+            unit.Free();
+        }
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
     public void IconsStandSideBySideRoundTheMiddle()
     {
         UnitConditionIcons icons = ResourceLoader.Load<PackedScene>("res://Game/Heroes/Visuals/unit_condition_icons.tscn").Instantiate<UnitConditionIcons>();

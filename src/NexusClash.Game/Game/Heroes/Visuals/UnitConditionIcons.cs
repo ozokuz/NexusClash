@@ -24,18 +24,15 @@ public sealed partial class UnitConditionIcons : Node3D
     /// <summary>From the middle of one icon to the next, in pixels of the icon.</summary>
     [Export] private float _spacing = 136f;
 
-    private UnitConditionFlags _shown;
+    private (Sprite3D Icon, UnitConditionFlags For)[]? _icons;
 
-    /// <summary>Shows the icons of <paramref name="conditions"/> side by side.</summary>
+    /// <summary>
+    /// Shows the icons of <paramref name="conditions"/> side by side. Called with every view, unchanged ones too:
+    /// Fog of war makes all sprites under a Unit visible when the Unit comes into sight.
+    /// </summary>
     public void Show(UnitConditionFlags conditions)
     {
-        if (conditions == _shown)
-        {
-            return;
-        }
-
-        _shown = conditions;
-        (Sprite3D Icon, UnitConditionFlags For)[] icons =
+        (Sprite3D Icon, UnitConditionFlags For)[] icons = _icons ??=
         [
             (_stunned, UnitConditionFlags.Stunned),
             (_silenced, UnitConditionFlags.Silenced),
