@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
@@ -114,5 +115,6 @@ public sealed class ViewFog
     private void Stamp(VisibilityState[] cells, Vector3 center, float range) =>
         SightStamp.StampCircle(cells, Width, Height, Origin, _terrain, center, range);
 
-    private bool IsOnTeam(MatchView view, SideId side) => view.SideOf(side)?.Team == _fog.Team;
+    /// <summary>Whether <paramref name="side"/> is on the Team now. One the view doesn't list is on the Team it started on.</summary>
+    private bool IsOnTeam(MatchView view, SideId side) => view.SideOf(side) is SideView listed ? listed.Team == _fog.Team : _fog.Sides.Contains(side);
 }

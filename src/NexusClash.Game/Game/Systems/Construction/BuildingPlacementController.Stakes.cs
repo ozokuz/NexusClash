@@ -29,6 +29,17 @@ public sealed partial class BuildingPlacementController
         ? _freight.TextAt(match, match.LocalSide, _activeBuildingType, _lastValidation.Placement)
         : string.Empty;
 
+    /// <summary>Why <paramref name="side"/> can't place a building of <paramref name="type"/> anywhere; null when it can.</summary>
+    private static string? RefusalFor(MatchController match, SideId side, DefinitionId type)
+    {
+        if (match.OwnerOf(side) != side)
+        {
+            return "A Branch builds nothing new";
+        }
+
+        return BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string limitMessage) ? limitMessage : null;
+    }
+
     private bool TryConfirmStake(MatchController match, Vector2 screenPos, bool keepPlacing)
     {
         if (!_lastValidation.IsValid)

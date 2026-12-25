@@ -114,7 +114,7 @@ public sealed class BuyoutTests
         EntityId warehouse = match.AddBuilding(SideId.Orange, TestLand.Warehouse, new Vector3(12f, 0f, 12f));
         EntityId worker = TestLand.WorkerAt(match, SideId.Orange, Vector3.Zero);
         TestMatches.SetGoods(match, SideId.Orange, ShippedGoods.Of(wood: 60));
-        MatchOrder sale = MatchOrder.SellGood(SideId.Orange, ShippedGoods.Wood, 1);
+        var sale = MatchOrder.SellGood(SideId.Orange, ShippedGoods.Wood, 1);
         Assert.Equal(OrderRejection.NotOwned, TestMatches.Order(match, SideId.Cyan, sale).Rejection);
 
         TestBuyouts.BuyOut(match, SideId.Cyan, SideId.Orange);
@@ -152,7 +152,7 @@ public sealed class BuyoutTests
         TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 6);
 
         Contract contract = TestDeals.Sign(match, SideId.Orange);
-        MatchOrder borrow = MatchOrder.BorrowGood(SideId.Orange, ShippedGoods.Ore);
+        var borrow = MatchOrder.BorrowGood(SideId.Orange, ShippedGoods.Ore);
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, borrow).Rejection);
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.WatchRival(SideId.Orange, SideId.Lime)).Rejection);
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.JoinRace(SideId.Orange, [worker], match.Trader!.Id)).Rejection);
