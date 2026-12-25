@@ -57,7 +57,7 @@ public sealed record BlockShots(float Radius, float Seconds, float MoveFactor, V
 /// <summary>Cast: the Side's <paramref name="From"/> nearby are <paramref name="To"/> for <paramref name="Seconds"/>, then go back to what they were and did.</summary>
 public sealed record TemporaryJob(float Radius, float Seconds, DefinitionId From, DefinitionId To) : AbilityEffect;
 
-/// <summary>Passive: Retraining goes <paramref name="Factor"/> times as fast in all the Side's buildings.</summary>
+/// <summary>Passive: Retraining goes <paramref name="Factor"/> times as fast in all the Side's buildings, not its allies'.</summary>
 public sealed record RetrainSpeed(float Factor) : AbilityEffect;
 
 /// <summary>Cast on a building: the Side's Units nearby that can build drop their work to build it, or to repair it by <paramref name="RepairHpPerSecond"/> each.</summary>
@@ -76,4 +76,6 @@ public sealed record PiercingLine(float Width, int Damage, float Length, Definit
 public sealed record DamageStorm(float Radius, float Seconds, float PulseSeconds, int Damage) : AbilityEffect;
 
 /// <summary>Cast at an explored point: a portal at the Hero and one there are linked for <paramref name="Seconds"/>. A Unit of any Side that is sent into one comes out at the other.</summary>
-public sealed record PortalPair(float Radius, float Seconds) : AbilityEffect;
+/// <param name="ExitRings">How far from the other mouth it may come out, in metres, nearest first.</param>
+/// <param name="ExitSteps">How many places round each ring it may come out at.</param>
+public sealed record PortalPair(float Radius, float Seconds, ValueList<float> ExitRings, int ExitSteps) : AbilityEffect;

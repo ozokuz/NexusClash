@@ -53,7 +53,7 @@ internal static class ShippedHeroes
             Cast("mana_lance", 12f, new PiercingLine(1f, 20, 8f, ShippedGoods.Mana, 12, 3f, 0.5f), AbilityTargeting.Direction),
             Cast("starfall", 30f, new DamageStorm(3f, 4f, 0.5f, 8), AbilityTargeting.Point, 11f),
             Passive("wellspring", new WorkSpeedAura(10f, 1.5f, [ShippedElarans.ManaWell])),
-            Cast("open_the_way", 60f, new PortalPair(0.75f, 10f), AbilityTargeting.Point, 20f)),
+            Cast("open_the_way", 60f, new PortalPair(0.75f, 10f, [1.2f, 1.9f, 2.6f, 3.3f], 12), AbilityTargeting.Point, 20f)),
     ];
 
     public static BuildingRecord[] ClankerBuildings() =>

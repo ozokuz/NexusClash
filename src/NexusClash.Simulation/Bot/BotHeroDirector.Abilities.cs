@@ -242,7 +242,7 @@ internal sealed partial class BotHeroDirector
                 List<EntityId> hurt = OwnFightersAround(w, unit, other => other.Hp < other.MaxHp * w.Tuning.HeroRetreatHpShare);
                 if (_isRetreating || hurt.Count >= w.Tuning.HeroUnitsToHelp)
                 {
-                    SendThrough(w, unit, slot, ability.CastRange, w.GetHqRallyPoint(w.Hq!), hurt, withHero: _isRetreating);
+                    SendThrough(w, unit, slot, ability.CastRange, w.GetHqRallyPoint(w.RequiredHq), hurt, withHero: _isRetreating);
                 }
             }
             else if (combat.WaveDestination is Vector3 destination && !_isRetreating)
@@ -316,9 +316,9 @@ internal sealed partial class BotHeroDirector
     private BuildingState? BuildingToVisit(BotWorld w, UnitState unit, HeroRecord record)
     {
         AbilityRecord? ability = record.AbilityIn(AbilitySlot.Support);
-        return ability != null && unit.Hero!.CooldownOf(AbilitySlot.Support) <= 0f
+        return ability != null && unit.Hero is HeroState hero && hero.CooldownOf(AbilitySlot.Support) <= 0f
             && BuildingToHelp(w, unit, ability, float.PositiveInfinity) is BuildingState building
-            && BotWorld.HorizontalDistance(building.Position, w.Hq!.Position) <= w.Tuning.HqDefenseRadius
+            && BotWorld.HorizontalDistance(building.Position, w.RequiredHq.Position) <= w.Tuning.HqDefenseRadius
             ? building
             : null;
     }
@@ -391,7 +391,7 @@ internal sealed partial class BotHeroDirector
 
     /// <summary>True while an enemy that shoots, a Unit or a defence building, stands within <paramref name="radius"/> of <paramref name="point"/>.</summary>
     private bool IsShotAtFrom(BotWorld w, Vector3 point, float radius) =>
-        _enemies.Exists(enemy => enemy.Weapon!.IsRanged && BotWorld.HorizontalDistance(enemy.Position, point) <= radius)
+        _enemies.Exists(enemy => enemy.Weapon is { IsRanged: true } && BotWorld.HorizontalDistance(enemy.Position, point) <= radius)
         || _enemyBuildings.Exists(building => building.IsOperational && w.Match.Definitions.GetBuilding(building.Definition).WeaponDamage > 0
             && BotWorld.HorizontalDistance(building.Position, point) <= radius);
 

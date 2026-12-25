@@ -15,9 +15,10 @@ internal static class DefinitionEdits
         IReadOnlyList<UnitRecord>? units = null,
         IReadOnlyList<BuildingRecord>? buildings = null,
         IReadOnlyList<FactoryRecipeRecord>? recipes = null,
-        IReadOnlyList<FactionRecord>? factions = null) => new(
+        IReadOnlyList<FactionRecord>? factions = null,
+        BotTuningRecord? botTuning = null) => new(
         rules ?? from.Rules,
-        from.BotTuning,
+        botTuning ?? from.BotTuning,
         goods ?? from.Goods,
         units ?? from.Units,
         buildings ?? from.Buildings,

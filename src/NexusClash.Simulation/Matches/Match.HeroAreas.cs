@@ -17,11 +17,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private const int PortalExitSteps = 12;
-    private const int PortalExitRings = 4;
-    private const float PortalExitFirstRing = 1.2f;
-    private const float PortalExitRingStep = 0.7f;
-
     private readonly List<AbilityArea> _abilityAreas = new();
 
     /// <summary>The storms and portals now, in the order they were cast.</summary>
@@ -120,7 +115,7 @@ public sealed partial class Match
                 {
                     unit.Mover.Stop(this);
                     unit.Weapon?.ClearOrder();
-                    unit.Position = PortalExit(unit, area.Exit);
+                    unit.Position = PortalExit(unit, portal, area.Exit);
                 }
             }
         }
@@ -132,14 +127,13 @@ public sealed partial class Match
         && unit.Weapon is null or { Order: CombatOrder.Idle or CombatOrder.Moving or CombatOrder.AttackMoving };
 
     /// <summary>The nearest free place round <paramref name="exit"/> with open ground to it; the exit itself when all are taken.</summary>
-    private Vector3 PortalExit(UnitState unit, Vector3 exit)
+    private Vector3 PortalExit(UnitState unit, PortalPair portal, Vector3 exit)
     {
-        for (int ring = 0; ring < PortalExitRings; ring++)
+        foreach (float radius in portal.ExitRings)
         {
-            float radius = PortalExitFirstRing + (ring * PortalExitRingStep);
-            for (int i = 0; i < PortalExitSteps; i++)
+            for (int i = 0; i < portal.ExitSteps; i++)
             {
-                Vector3 candidate = exit + (Heading(i, PortalExitSteps) * radius);
+                Vector3 candidate = exit + (Heading(i, portal.ExitSteps) * radius);
                 if (TrySampleNavMesh(candidate, 0.3f, out Vector3 sampled) && Pathfinder.IsStraightWalkable(exit, sampled)
                     && !IsCrowdedByUnits(sampled, 2f * RadiusOf(unit)))
                 {

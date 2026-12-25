@@ -64,7 +64,7 @@ public static partial class Observer
         List<AbilityAreaView> areas = [];
         foreach (AbilityArea area in match.AbilityAreas)
         {
-            if (IsTeam(match.Settings.Format, side, area.Side) || fog.IsVisible(side!.Value, area.Position))
+            if (side is not SideId viewer || IsTeam(match.Settings.Format, viewer, area.Side) || fog.IsVisible(viewer, area.Position))
             {
                 areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft));
             }

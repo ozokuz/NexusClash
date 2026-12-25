@@ -22,13 +22,13 @@ public sealed partial class Match
         }
 
         orders.AddRange(unit.Queue.Entries);
-        bool carries = unit.Gathering is { HasCargo: true };
+        GatheringState? carrier = unit.Gathering is { HasCargo: true } gathering ? gathering : null;
         MusterState muster = new(
             unit.Definition,
             job.Seconds,
             orders,
-            carries ? unit.Gathering!.CargoType : null,
-            carries ? unit.Gathering!.CargoAmount : 0,
+            carrier?.CargoType,
+            carrier?.CargoAmount ?? 0,
             unit.Builder?.RepairHpPerSecond ?? 0f);
         ChangeJob(unit, job.To);
         unit.Muster = muster;

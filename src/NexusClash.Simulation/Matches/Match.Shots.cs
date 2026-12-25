@@ -75,7 +75,11 @@ public sealed partial class Match
             return;
         }
 
-        DefinitionId good = record.WeaponGood!.Value; // MatchDefinitions checks that a building that fires the Side's Goods names one.
+        if (record.WeaponGood is not DefinitionId good)
+        {
+            return;
+        }
+
         weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
         if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f || speed <= 0f)
         {

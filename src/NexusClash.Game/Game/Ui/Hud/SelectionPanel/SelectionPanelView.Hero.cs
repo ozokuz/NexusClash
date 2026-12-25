@@ -58,7 +58,7 @@ public sealed partial class SelectionPanelView
         UnitView? hero = views?.FirstOrDefault(unit => unit.Detail?.Hero != null);
         UnitDefinition? definition = hero == null ? null : (_match?.Config?.Units ?? UnitCatalog.Default).Find(hero.Definition);
         UiKit.SetActive(_abilityRow, definition != null);
-        if (hero == null || definition == null)
+        if (hero?.Detail?.Hero is not { } state || definition == null)
         {
             return;
         }
@@ -73,7 +73,7 @@ public sealed partial class SelectionPanelView
         foreach (AbilityButton button in _abilityButtons)
         {
             bool isOn = hero.Conditions.HasFlag(UnitConditionFlags.Wall) && definition.AbilityIn(button.Slot) is { Kind: AbilityKind.Active };
-            button.ShowState(hero.Detail!.Hero!.CooldownOf(button.Slot), isOn || (isMine && AimedAbility == button.Slot), isMine);
+            button.ShowState(state.CooldownOf(button.Slot), isOn || (isMine && AimedAbility == button.Slot), isMine);
         }
     }
 
@@ -113,20 +113,21 @@ public sealed partial class SelectionPanelView
     /// <summary>Shows how the Hero of <paramref name="building"/> is; nothing for another building, an unfinished one, or one whose viewer may not know.</summary>
     private void RefreshHeroHome(BuildingView? building)
     {
-        HeroHomeView? home = building?.Detail?.HeroHome;
+        BuildingDetail? detail = building?.Detail;
+        HeroHomeView? home = detail?.HeroHome;
         UiKit.SetActive(_heroHomeRoot, home != null);
-        if (building == null || home == null)
+        if (building == null || detail == null || home == null)
         {
             return;
         }
 
         bool isMine = _side != null && building.Side == _match?.ControlledSide;
         string hero = NameOf(_match?.Definitions?.GetBuilding(building.Definition).HeroHome?.Hero ?? default);
-        InsideUnitView? inside = building.Detail!.Interior?.Units.FirstOrDefault();
+        InsideUnitView? inside = detail.Interior?.Units.FirstOrDefault();
         string text = inside != null ? $"{hero} is healing inside"
             : home.IsHeroAlive ? $"{hero} is out on the Map"
             : $"{hero} comes back in {Mathf.CeilToInt(home.RespawnSeconds)} s";
-        UiKit.SetText(_heroHomeText, building.Detail.Interior is { IsClosed: true } ? $"{text}\n{ClosedText()}" : text);
+        UiKit.SetText(_heroHomeText, detail.Interior is { IsClosed: true } ? $"{text}\n{ClosedText()}" : text);
         UiKit.SetActive(_heroHomeHp, inside != null);
         if (inside != null)
         {
@@ -134,11 +135,10 @@ public sealed partial class SelectionPanelView
         }
 
         UiKit.SetActive(_exitButton, isMine && inside != null);
-        bool canRevive = isMine && !home.IsHeroAlive && home.ReviveCost != null;
-        UiKit.SetActive(_reviveButton, canRevive);
-        if (canRevive)
+        GoodAmounts? reviveCost = isMine && !home.IsHeroAlive ? home.ReviveCost : null;
+        UiKit.SetActive(_reviveButton, reviveCost != null);
+        if (reviveCost is { } cost)
         {
-            GoodAmounts cost = home.ReviveCost!.Value;
             GoodAmounts? available = StockpileAmounts();
             _reviveCost.SetCost(cost, available, _match?.Config?.Goods);
             _reviveButton.Interactable = available is not { } goods || goods.Covers(cost);

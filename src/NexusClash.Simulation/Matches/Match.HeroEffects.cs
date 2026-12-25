@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -32,7 +33,7 @@ public sealed partial class Match
                 bonus += aura.MaxBonus * (1f - (unit.Hp / (float)unit.MaxHp));
             }
 
-            if (TryGetHeroEffect(side, unit.Side, out UnitState? leader, out FocusDamage? focus) && leader != unit && leader.Hero!.FocusTarget == target)
+            if (TryGetHeroEffect(side, unit.Side, out UnitState? leader, out FocusDamage? focus) && leader != unit && leader.Hero?.FocusTarget == target)
             {
                 bonus += focus.DamageBonus;
             }
@@ -73,6 +74,7 @@ public sealed partial class Match
         return effect != null && hero != null;
     }
 
+    /// <summary>How fast <paramref name="side"/>'s own Hero makes its Retraining; unlike other Passive abilities, this one does nothing for an ally.</summary>
     private float RetrainSpeedOf(SideId side) =>
         HeroInPlay(side) is UnitState hero && HeroRecordOf(hero).EffectOf<RetrainSpeed>() is RetrainSpeed speed ? speed.Factor : 1f;
 
@@ -217,5 +219,6 @@ public sealed partial class Match
         return any ? Orders.OrderRejection.None : Orders.OrderRejection.NothingToAffect;
     }
 
-    private HeroRecord HeroRecordOf(UnitState hero) => Definitions.GetUnit(hero.Definition).Hero!;
+    private HeroRecord HeroRecordOf(UnitState hero) => Definitions.GetUnit(hero.Definition).Hero
+        ?? throw new InvalidOperationException($"\"{hero.Definition}\" is no Hero.");
 }

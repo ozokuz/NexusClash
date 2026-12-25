@@ -339,12 +339,12 @@ internal sealed partial class BotCombatDirector
         int fallbackThreshold = SimMath.Max(1, tuning.FallbackLaunchCount);
         float fallbackWait = SimMath.Max(1f, tuning.FallbackWaitSeconds);
 
-        bool normalReady = _readyAttackersBuffer.Count >= normalThreshold && (IsLastPush || !BotHeroDirector.IsHealing(w));
+        bool normalReady = _readyAttackersBuffer.Count >= normalThreshold;
         bool fallbackReady = FallbackTimerRunning
             && FallbackTimerElapsed >= fallbackWait
             && _readyAttackersBuffer.Count >= fallbackThreshold;
 
-        if (!normalReady && !fallbackReady)
+        if ((!normalReady && !fallbackReady) || (!IsLastPush && _hero.IsHealing(w)))
         {
             return false;
         }

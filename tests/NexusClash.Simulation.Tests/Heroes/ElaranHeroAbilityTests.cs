@@ -104,9 +104,9 @@ public sealed class ElaranHeroAbilityTests
         (Match match, UnitState hero) = With(ShippedHeroes.Maren);
         EntityId barracks = match.AddBuilding(SideId.Cyan, ShippedElarans.Barracks, new Vector3(-20f, 0f, 10f));
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 100, metal: 100));
-        Assert.InRange(TrainingSeconds(match, barracks), 7.9f, 8.2f); // 12 s at 1.5 times the pace.
+        Assert.InRange(TestHeroes.TrainingSeconds(match, barracks), 7.9f, 8.2f); // 12 s at 1.5 times the pace.
         TestHeroes.Kill(match, hero.Id);
-        Assert.InRange(TrainingSeconds(match, barracks), 11.9f, 12.2f);
+        Assert.InRange(TestHeroes.TrainingSeconds(match, barracks), 11.9f, 12.2f);
     }
 
     [Fact]
@@ -287,16 +287,6 @@ public sealed class ElaranHeroAbilityTests
     }
 
     /// <summary>How long a Worker beside <paramref name="barracks"/> trains to be a Guard.</summary>
-    private static float TrainingSeconds(Match match, EntityId barracks)
-    {
-        EntityId worker = match.SpawnUnit(SideId.Cyan, ShippedElarans.Worker, match.GetBuilding(barracks).Position + new Vector3(0f, 0f, 3f));
-        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.Retrain(SideId.Cyan, [worker], barracks, ShippedElarans.Guard)).Succeeded);
-        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.Count > 0, 5f));
-        long start = match.Tick;
-        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.Count == 0, 20f));
-        return (match.Tick - start) * TickRate.TickSeconds;
-    }
-
     private static (Match Match, UnitState Hero) With(DefinitionId hero)
     {
         Match match = TestHeroes.Match(ShippedElarans.Id);

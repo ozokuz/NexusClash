@@ -122,23 +122,54 @@ internal sealed partial class BotWorld
         return nearest;
     }
 
-    /// <summary>False once every way to a fighter needs more of a Raw resource than the Side has while no Deposit of that is left to it.</summary>
+    /// <summary>
+    /// False once every way to a fighter needs more of some Good than the Side has or can still get: from
+    /// Deposits left to it, or made from Goods it has or can get.
+    /// </summary>
     public bool CanEverMakeFighters()
     {
-        GoodAmounts stockpile = Stockpile;
         foreach (GoodAmounts cost in Roster.FighterCosts)
         {
-            bool isPossible = true;
-            foreach (GoodAmount amount in cost)
-            {
-                isPossible &= stockpile[amount.Good] >= amount.Amount
-                    || Roster.StationIndexOf(amount.Good) < 0
-                    || FindNearestAvailableDeposit(amount.Good) != null;
-            }
-
-            if (isPossible)
+            if (CanEverGet(cost, 1, depth: 0))
             {
                 return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool CanEverGet(GoodAmounts goods, int times, int depth)
+    {
+        foreach (GoodAmount amount in goods)
+        {
+            if (!CanEverGet(amount.Good, amount.Amount * times, depth))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <param name="depth">How many recipes deep the question is: past all there are, they only go round in a circle.</param>
+    private bool CanEverGet(DefinitionId good, int amount, int depth)
+    {
+        int missing = amount - Stockpile[good];
+        if (missing <= 0 || (Roster.StationIndexOf(good) >= 0 && FindNearestAvailableDeposit(good) != null))
+        {
+            return true;
+        }
+
+        foreach (FactoryRecipeRecord recipe in Match.Definitions.Recipes)
+        {
+            if (depth < Match.Definitions.Recipes.Count && recipe.OutputGood == good && recipe.OutputAmount > 0 && Roster.Faction.Buildings.Contains(recipe.Factory))
+            {
+                int cycles = (missing + recipe.OutputAmount - 1) / recipe.OutputAmount;
+                if (CanEverGet(recipe.Inputs, cycles, depth + 1))
+                {
+                    return true;
+                }
             }
         }
 

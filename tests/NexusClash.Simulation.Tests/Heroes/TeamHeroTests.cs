@@ -10,7 +10,7 @@ using Xunit;
 
 namespace NexusClash.Simulation.Tests.Heroes;
 
-/// <summary>What a Hero does for its ally in a 2v2: Passive abilities and those cast on a building reach the ally, those that change Units don't.</summary>
+/// <summary>What a Hero does for its ally in a 2v2: Passive abilities and those cast on a building reach the ally, Many Hats and those that change Units don't.</summary>
 public sealed class TeamHeroTests
 {
     private static readonly SideId _ally = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan).Single(side => side != SideId.Cyan);
@@ -54,6 +54,17 @@ public sealed class TeamHeroTests
         Assert.Equal(braced, match.GetBuilding(hq).Arrivals!.Elapsed, 2);
         TestHeroes.RunSeconds(match, 4f);
         Assert.True(match.GetBuilding(hq).Arrivals!.Elapsed > braced + 1f);
+    }
+
+    [Fact]
+    public void ManyHatsLeavesAnAlliesRetrainingAlone()
+    {
+        (Match match, UnitState hero) = With(ShippedElarans.Id, ShippedHeroes.Maren);
+        EntityId barracks = match.AddBuilding(_ally, ShippedElarans.Barracks, new Vector3(0f, 0f, 14f));
+        TestMatches.SetGoods(match, _ally, ShippedGoods.Of(wood: 100, metal: 100));
+
+        Assert.True(hero.IsAlive);
+        Assert.InRange(TestHeroes.TrainingSeconds(match, barracks), 11.9f, 12.2f);
     }
 
     private static (Match Match, UnitState Hero) With(DefinitionId faction, DefinitionId hero)

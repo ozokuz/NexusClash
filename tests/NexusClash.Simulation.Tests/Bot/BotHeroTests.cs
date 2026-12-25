@@ -172,27 +172,99 @@ public sealed class BotHeroTests
         Assert.Contains("mana_lance", stage.Casts);
     }
 
+    [Fact]
+    public void NoWaveLeavesWhileTheHeroHealsHoweverLongTheLastOneIsAgo()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        Stage stage = new(TestHeroes.Clankers, ShippedHeroes.SwitchRoom, shipped.With(botTuning: shipped.BotTuning with { FallbackWaitSeconds = 1f }));
+        TestMatches.SetGoods(stage.Match, SideId.Cyan, ShippedGoods.Of(crystal: 100, metal: 100));
+        TestDamage.Deal(stage.Match, stage.Hero.Id, 240);
+        stage.Run(1f);
+        SpawnRobots(stage, 6);
+
+        stage.Run(6f);
+        Assert.Equal(stage.Home, stage.Hero.Inside);
+        Assert.Equal(0, stage.Bot.LaunchCount);
+
+        stage.Hero.Heal(1000);
+        stage.Run(3f);
+        Assert.Equal(1, stage.Bot.LaunchCount);
+    }
+
+    [Fact]
+    public void AWaveDoesNotWaitForAHeroThatIsHurtButDoesNotGoBackToHeal()
+    {
+        Stage stage = new(TestHeroes.Clankers, ShippedHeroes.SwitchRoom);
+        TestMatches.SetGoods(stage.Match, SideId.Cyan, ShippedGoods.Of(crystal: 100, metal: 100));
+        TestDamage.Deal(stage.Match, stage.Hero.Id, 100);
+        SpawnRobots(stage, 6);
+
+        stage.Run(3f);
+
+        Assert.True(stage.Hero.IsDamaged);
+        Assert.Equal(1, stage.Bot.LaunchCount);
+    }
+
+    [Fact]
+    public void WithoutItsBuildingABadlyHurtHeroHealsAtTheHq()
+    {
+        Stage stage = new(TestHeroes.Clankers, ShippedHeroes.SwitchRoom);
+        TestHeroes.Kill(stage.Match, stage.Home);
+        stage.Hero.Position += new Vector3(3f, 0f, 3f); // Near the rally point, but out of heal range.
+        TestDamage.Deal(stage.Match, stage.Hero.Id, 260);
+        int hurt = stage.Hero.Hp;
+
+        stage.Run(15f);
+
+        Assert.True(stage.Hero.Hp > hurt);
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(100, 0)] // Enough Wood and Ore to make the Metal from.
+    public void TheReserveJoinsALastPushOnceTheGoodsForAFighterCannotBeMade(int rawForMetal, int launches)
+    {
+        // The Map has no Deposits, and Crystal alone makes no robot.
+        Stage stage = new(TestHeroes.Clankers, ShippedHeroes.SwitchRoom);
+        TestMatches.SetGoods(stage.Match, SideId.Cyan, ShippedGoods.Of(wood: rawForMetal, ore: rawForMetal, crystal: 100));
+        SpawnRobots(stage, 2);
+
+        stage.Run(3f);
+
+        Assert.Equal(launches, stage.Bot.LaunchCount);
+    }
+
+    private static void SpawnRobots(Stage stage, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            EntityId robot = stage.Spawn(SideId.Cyan, TestMatches.CombatRobot, new Vector3(1f + (i % 3), 0f, 1f + (i / 3)));
+            stage.Match.SetAmmo(robot, stage.Match.GetUnit(robot).Weapon!.MagazineCapacity);
+        }
+    }
+
     /// <summary>A 1v1 on flat ground where a Bot plays Cyan, with its Hero standing beside its Hero building in the middle.</summary>
     private sealed class Stage
     {
         private readonly MatchRunner _runner;
         private readonly EntityId _hero;
 
-        public Stage(DefinitionId faction, DefinitionId home)
+        public Stage(DefinitionId faction, DefinitionId home, MatchDefinitions? definitions = null)
         {
-            Match = TestHeroes.Match(faction);
+            Match = TestHeroes.Match(faction, definitions: definitions);
             // Beside the HQ's rally point, so the Hero has nowhere to go.
             Home = Match.AddBuilding(SideId.Cyan, home, new Vector3(-22f, 0f, -29f));
             TestHeroes.RunSeconds(Match, 0.2f);
             _hero = Match.HeroOf(SideId.Cyan).Unit;
             Match.GetUnit(_hero).Position = Origin;
-            _runner = new MatchRunner(Match, [new MatchBot(SideId.Cyan)], record: false);
+            _runner = new MatchRunner(Match, [Bot], record: false);
         }
 
         /// <summary>Where the Bot's Units gather.</summary>
         private static Vector3 Origin => new(-22f, 0f, -22f);
 
         public Match Match { get; }
+        public MatchBot Bot { get; } = new(SideId.Cyan);
         public EntityId Home { get; }
         public List<string> Casts { get; } = [];
 

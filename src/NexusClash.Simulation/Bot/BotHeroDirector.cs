@@ -29,9 +29,12 @@ internal sealed partial class BotHeroDirector
         _travelSeconds = 0f;
     }
 
-    /// <summary>True while a wave should wait for the Hero: it is away healing.</summary>
-    public static bool IsHealing(BotWorld w) =>
-        w.Match.HeroOf(w.Side) is { IsAlive: true } side && (w.Unit(side.Unit) is not UnitState unit || unit.Hp < unit.MaxHp * w.Tuning.HeroHealedHpShare);
+    /// <summary>
+    /// True while a wave should wait for the Hero: it goes back to heal, or is inside its building. One that is
+    /// only scratched goes along, as it may never heal where it waits.
+    /// </summary>
+    public bool IsHealing(BotWorld w) =>
+        w.Match.HeroOf(w.Side) is { IsAlive: true } side && (_isRetreating || w.Unit(side.Unit) == null);
 
     public void Tick(BotWorld w, BotCombatDirector combat, float deltaTime)
     {
@@ -124,14 +127,18 @@ internal sealed partial class BotHeroDirector
             }
         }
 
-        WalkTo(w, unit, w.GetHqRallyPoint(w.Hq!), w.Tuning.RallyArrivalTolerance);
+        // The rally point is in heal range of the HQ, but where the Hero would count as having arrived there may not be.
+        if (Match.DistanceToEdge(w.RequiredHq, unit.Position) > w.Match.Definitions.Rules.UnitHqHealRange)
+        {
+            WalkTo(w, unit, w.GetHqRallyPoint(w.RequiredHq), tolerance: 0f);
+        }
     }
 
     /// <summary>Sends the Hero where the Side needs it: at what threatens the HQ, with the attack group, to a building that needs its help, or to the rally point.</summary>
     private void Lead(BotWorld w, UnitState unit, WeaponState weapon, HeroRecord record, BotCombatDirector combat)
     {
         // Away with a wave it leaves the HQ to the Reserve; damage to the HQ calls the whole wave back.
-        bool isAtHome = BotWorld.HorizontalDistance(unit.Position, w.Hq!.Position) <= w.Tuning.HqDefenseRadius;
+        bool isAtHome = BotWorld.HorizontalDistance(unit.Position, w.RequiredHq.Position) <= w.Tuning.HqDefenseRadius;
         if (!combat.HqThreat.IsNone && (isAtHome || combat.WaveCenter == null))
         {
             if (!BotWorld.IsAttacking(weapon, combat.HqThreat))
@@ -183,7 +190,7 @@ internal sealed partial class BotHeroDirector
             return;
         }
 
-        WalkTo(w, unit, w.GetHqRallyPoint(w.Hq!), w.Tuning.RallyArrivalTolerance);
+        WalkTo(w, unit, w.GetHqRallyPoint(w.RequiredHq), w.Tuning.RallyArrivalTolerance);
     }
 
     /// <summary>Moves the Hero to <paramref name="point"/> unless it is there, or on its way there.</summary>

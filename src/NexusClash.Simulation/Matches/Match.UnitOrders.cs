@@ -59,7 +59,7 @@ public sealed partial class Match
         var slots = new MoveSlot?[units.Count];
         for (int i = 0; i < slots.Length; i++)
         {
-            slots[i] = TryValidateDestination(units[i], mouth, out Vector3 sampled, out Vector3[]? path) ? new MoveSlot(sampled, path!) : null;
+            slots[i] = TryValidateDestination(units[i], mouth, out Vector3 sampled, out Vector3[]? path) && path != null ? new MoveSlot(sampled, path) : null;
         }
 
         return slots;

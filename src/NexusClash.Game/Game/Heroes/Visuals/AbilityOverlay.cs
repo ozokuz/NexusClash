@@ -34,7 +34,7 @@ public sealed partial class AbilityOverlay : Node3D
     [Export] private float _buildingPulseRadius = 3f;
 
     private readonly List<Pulse> _pulses = [];
-    private ImmediateMesh _mesh = null!;
+    private readonly ImmediateMesh _mesh = new();
     private bool _hasSurface;
 
     /// <summary>How many abilities in use still show their ring or line.</summary>
@@ -58,11 +58,7 @@ public sealed partial class AbilityOverlay : Node3D
         }
     }
 
-    public override void _Ready()
-    {
-        _mesh = new ImmediateMesh();
-        _shapes.Mesh = _mesh;
-    }
+    public override void _Ready() => _shapes.Mesh = _mesh;
 
     public override void _Process(double delta)
     {
@@ -82,9 +78,9 @@ public sealed partial class AbilityOverlay : Node3D
             DrawPulse(pulse);
         }
 
-        if (_playerInput?.Aim is var (hero, ability) && GetViewport().GuiGetHoveredControl() == null)
+        if (_playerInput is { Aim: var (hero, ability) } input && GetViewport().GuiGetHoveredControl() == null)
         {
-            DrawAim(hero, ability, GetViewport().GetMousePosition());
+            DrawAim(input, hero, ability, GetViewport().GetMousePosition());
         }
 
         if (_hasSurface)
@@ -122,7 +118,7 @@ public sealed partial class AbilityOverlay : Node3D
         }
     }
 
-    private void DrawAim(UnitView hero, AbilityDefinition ability, Vector2 cursor)
+    private void DrawAim(HumanPlayerInput input, UnitView hero, AbilityDefinition ability, Vector2 cursor)
     {
         Vector3 from = hero.Position.ToGodot();
         if (ability.CastRange > 0f)
@@ -132,20 +128,20 @@ public sealed partial class AbilityOverlay : Node3D
 
         if (ability.Targeting == AbilityTargeting.Building)
         {
-            if (_playerInput!.BuildingAt(cursor) is Building building)
+            if (input.BuildingAt(cursor) is Building building)
             {
-                AddRing(building.GlobalPosition, building.FootprintSize.Length() * 0.5f, _lineThickness, ColourOf(hero, ability, building, default));
+                AddRing(building.GlobalPosition, building.FootprintSize.Length() * 0.5f, _lineThickness, ColourOf(input, hero, ability, building, default));
             }
 
             return;
         }
 
-        if (!_playerInput!.TryAimPoint(cursor, out Vector3 point))
+        if (!input.TryAimPoint(cursor, out Vector3 point))
         {
             return;
         }
 
-        Color colour = ColourOf(hero, ability, null, point);
+        Color colour = ColourOf(input, hero, ability, null, point);
         switch (ability.Effect)
         {
             case PiercingLineDefinition line:
@@ -161,8 +157,8 @@ public sealed partial class AbilityOverlay : Node3D
         }
     }
 
-    private Color ColourOf(UnitView hero, AbilityDefinition ability, Building? building, Vector3 point) =>
-        _playerInput!.WhyNoTarget(hero, ability, building, point) == null ? _targetColour : _refusedColour;
+    private Color ColourOf(HumanPlayerInput input, UnitView hero, AbilityDefinition ability, Building? building, Vector3 point) =>
+        input.WhyNoTarget(hero, ability, building, point) == null ? _targetColour : _refusedColour;
 
     private int StockOf(string good) =>
         _matchController is { LastView: MatchView view } match && view.SideOf(match.LocalSide)?.Goods is { } goods ? goods[new DefinitionId(good)] : 0;

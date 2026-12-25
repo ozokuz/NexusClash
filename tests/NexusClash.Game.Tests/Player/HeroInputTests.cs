@@ -267,6 +267,20 @@ public sealed class HeroInputTests
     }
 
     [TestCase]
+    public void NoHeroBuildingIsOfferedWhileOneIsBeingBuilt()
+    {
+        StartMatch("clankers");
+        Building site = UiTestHelper.PlacePlayerBuilding(_match, HeroIds.SwitchRoom);
+        AssertThat(site.IsUnderConstruction).IsTrue();
+        _nav.Hud!.RefreshBuildMenuVisuals();
+
+        AssertThat(HeroOf(SideId.Cyan)).IsNull();
+        AssertThat(_nav.Hud.BuildBar.CardFor(HeroIds.SwitchRoom)!.IsAvailable).IsFalse();
+        AssertThat(_nav.Hud.BuildBar.CardFor(HeroIds.BlastDock)!.IsAvailable).IsFalse();
+        AssertThat(_nav.Hud.BuildBar.CardFor(BuildingIds.Turret)!.IsAvailable).IsTrue();
+    }
+
+    [TestCase]
     public void AStormAndAPortalPairAreDrawnForAsLongAsTheyLast()
     {
         (Unit hero, _) = Start("elarans", HeroIds.ManaSpire);
@@ -290,6 +304,14 @@ public sealed class HeroInputTests
     /// <summary>Starts a match as <paramref name="faction"/> with <paramref name="home"/> built, which brings its Hero.</summary>
     private (Unit Hero, Building Home) Start(string faction, DefinitionId home)
     {
+        StartMatch(faction);
+        Building building = Place(home);
+        AssertThat(RunUntil(() => HeroOf(SideId.Cyan) != null)).IsTrue();
+        return (HeroOf(SideId.Cyan)!, building);
+    }
+
+    private void StartMatch(string faction)
+    {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsBot, Factions = [new DefinitionId(faction), new DefinitionId("clankers")] });
         _nav = UiTestHelper.CreateMatchScene(out _host);
         SceneRoutes.SceneChanger = _ => { };
@@ -301,9 +323,6 @@ public sealed class HeroInputTests
         _input.OrderRefusedAtCursor += (reason, _) => _refusals.Add(reason);
         _input.OrderRefused += _refusals.Add;
         _match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
-        Building building = Place(home);
-        AssertThat(RunUntil(() => HeroOf(SideId.Cyan) != null)).IsTrue();
-        return (HeroOf(SideId.Cyan)!, building);
     }
 
     private Building Place(DefinitionId type)

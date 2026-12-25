@@ -90,6 +90,8 @@ Effect = SubResource("wellspring_effect")
 script = ExtResource("PortalPair")
 Radius = 0.75
 Seconds = 10.0
+ExitRings = PackedFloat32Array(1.2, 1.9, 2.6, 3.3)
+ExitSteps = 12
 
 [sub_resource type="Resource" id="open_the_way"]
 script = ExtResource("ability")

@@ -50,6 +50,18 @@ internal static class TestHeroes
 
     public static void RunSeconds(Match match, float seconds) => TestMatches.RunTicks(match, (int)System.MathF.Round(seconds * TickRate.TicksPerSecond));
 
+    /// <summary>How long a new Worker of the Side trains to be a Guard in its <paramref name="barracks"/>.</summary>
+    public static float TrainingSeconds(Match match, EntityId barracks)
+    {
+        SideId side = match.GetBuilding(barracks).Side;
+        EntityId worker = match.SpawnUnit(side, ShippedElarans.Worker, match.GetBuilding(barracks).Position + new Vector3(0f, 0f, 3f));
+        Assert.True(TestMatches.Order(match, side, MatchOrder.Retrain(side, [worker], barracks, ShippedElarans.Guard)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.Count > 0, 5f));
+        long start = match.Tick;
+        Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.Count == 0, 20f));
+        return (match.Tick - start) * TickRate.TickSeconds;
+    }
+
     /// <summary>Kills <paramref name="unit"/> through its owner's debug order.</summary>
     public static void Kill(Match match, EntityId unit, SideId side = SideId.Cyan) =>
         Assert.True(TestMatches.Order(match, side, MatchOrder.DebugDestroy(side, unit)).Succeeded);

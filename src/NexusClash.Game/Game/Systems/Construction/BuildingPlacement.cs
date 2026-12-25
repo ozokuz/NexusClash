@@ -211,7 +211,7 @@ public static class BuildingPlacementService
             return true;
         }
 
-        int limit = wanted?.MaxPerSide ?? 0;
+        int limit = wanted is { IsHeroHome: true } ? 1 : wanted?.MaxPerSide ?? 0;
         if (limit <= 0 || !match.IsInitialized)
         {
             return false;
