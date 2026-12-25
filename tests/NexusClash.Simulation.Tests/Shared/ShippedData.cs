@@ -8,9 +8,13 @@ using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
-/// <summary>What the game ships besides its Factions: the Map generator's rules are those of a 1v1 match, and the Factions are in catalogue order.</summary>
+/// <summary>
+/// What the game ships besides its Factions: the Map generator's rules are those of a 1v1 match, and the Factions are in
+/// catalogue order. <see cref="Goods"/> and <see cref="Stations"/> are what no Faction uses by itself; a match has them
+/// when its Map does. They come after every Faction's in the catalogue.
+/// </summary>
 internal sealed record ShippedRules(
-    DefinitionId[] Factions, MatchModeRecord[] Modes, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules);
+    DefinitionId[] Factions, GoodRecord[] Goods, BuildingRecord[] Stations, MatchModeRecord[] Modes, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules);
 
 /// <summary>
 /// The files in Shared/ShippedData: every shipped number, generated from the game's Resources with
@@ -46,8 +50,8 @@ internal static class ShippedData
     }
 
     /// <summary>
-    /// The files for what the game ships. Each record goes to the first Faction that can use it. Throws when a record is
-    /// left over or the files don't read back as exactly the same, so a file is never quietly wrong.
+    /// The files for what the game ships. Each record goes to the first Faction that can use it, and a Good or Resource
+    /// Station that none can use to rules.json. Throws when any other record is left over or the files don't read back as exactly the same, so a file is never quietly wrong.
     /// </summary>
     public static Dictionary<string, string> Generate(MatchDefinitions shipped, MapGenerationRules mapRules, MapSettings standardMap)
     {
@@ -60,19 +64,23 @@ internal static class ShippedData
             factions.Add(new ShippedFaction(
                 faction,
                 [.. used.Goods.Where(good => goods.Add(good.Id))],
-                [.. used.Units.Where(unit => units.Add(unit.Id))],
+                // From the whole catalogue: a match narrows what a Worker gathers.
+                [.. shipped.Units.Where(unit => used.Units.Any(other => other.Id == unit.Id) && units.Add(unit.Id))],
                 ownBuildings,
                 [.. used.Recipes.Where(recipe => ownBuildings.Any(building => building.Id == recipe.Factory))]));
         }
 
         var files = factions.ToDictionary(faction => $"{faction.Faction.Id}.json", ShippedJson.Write);
         files.Add(RulesFile, ShippedJson.Write(new ShippedRules(
-            [.. shipped.Factions.Select(faction => faction.Id)], [.. shipped.Modes], shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
+            [.. shipped.Factions.Select(faction => faction.Id)],
+            [.. shipped.Goods.Where(good => !goods.Contains(good.Id))],
+            [.. shipped.Buildings.Where(building => building.StationGood != null && !buildings.Contains(building.Id))],
+            [.. shipped.Modes], shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
 
         (ShippedRules rules, ShippedFaction[] read) = Parse(files);
-        RequireSame("Goods", shipped.Goods, read.SelectMany(faction => faction.Goods), good => good.Id);
+        RequireSame("Goods", shipped.Goods, read.SelectMany(faction => faction.Goods).Concat(rules.Goods), good => good.Id);
         RequireSame("Units", shipped.Units, read.SelectMany(faction => faction.Units), unit => unit.Id);
-        RequireSame("buildings", shipped.Buildings, read.SelectMany(faction => faction.Buildings), building => building.Id);
+        RequireSame("buildings", shipped.Buildings, read.SelectMany(faction => faction.Buildings).Concat(rules.Stations), building => building.Id);
         RequireSame("recipes", shipped.Recipes, read.SelectMany(faction => faction.Recipes), recipe => recipe.Id);
         RequireSame("Factions", shipped.Factions, read.Select(faction => faction.Faction), faction => faction.Id);
         RequireSame("Match modes", shipped.Modes, rules.Modes, mode => mode.Id);

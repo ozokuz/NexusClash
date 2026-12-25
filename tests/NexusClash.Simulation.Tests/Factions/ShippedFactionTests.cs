@@ -96,7 +96,8 @@ public sealed class ShippedFactionTests
         {
             MatchDefinitions definitions = ShippedDefinitions.For(shipped.Faction.Id);
             Assert.All(shipped.Goods, good => Assert.Contains(good, definitions.Goods));
-            Assert.All(shipped.Units, unit => Assert.Contains(unit, definitions.Units));
+            // By id: a match narrows what a Worker gathers.
+            Assert.All(shipped.Units, unit => Assert.Contains(definitions.Units, reached => reached.Id == unit.Id));
             Assert.All(shipped.Buildings, building => Assert.Contains(building, definitions.Buildings));
             Assert.All(shipped.Recipes, recipe => Assert.Contains(recipe, definitions.Recipes));
         }
