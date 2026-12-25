@@ -47,7 +47,7 @@ public sealed partial class MatchDefinitions
         }
 
         if (buyouts.SharesNeeded is <= SideShares.Total / 2 or > SideShares.Total || buyouts.FinalCallSeconds < 1 || buyouts.TwoTeamFinalCallSeconds < 1
-            || buyouts.ClosingBellSeconds < 1 || buyouts.BellNoticeSeconds < 0)
+            || buyouts.NextCallPerMille is < 1 or > 1000 || buyouts.LeastFinalCallSeconds < 0 || buyouts.ClosingBellSeconds < 1 || buyouts.BellNoticeSeconds < 0)
         {
             throw new ArgumentException($"the buyouts of Match mode \"{mode.Id}\" have a number that makes no sense.");
         }

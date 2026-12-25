@@ -70,6 +70,7 @@ public static class OrderRejectionText
             OrderRejection.CannotBeSold => "That building can't be sold",
             OrderRejection.NotForSale => "Not for sale any more",
             OrderRejection.PriceChanged => "Its price has changed",
+            OrderRejection.PriceTooHigh => "A rival may pay no more than it counts for in your Worth",
             OrderRejection.NothingOverTheFence => "Nothing to trade over that fence any more",
             OrderRejection.CannotBeBigger => "That building can't be made Bigger",
             OrderRejection.AlreadyBigger => "Already made Bigger",
