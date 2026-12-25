@@ -16,7 +16,7 @@ public static partial class Observer
     {
         SideHero hero = match.HeroOf(side);
         UnitState? unit = match.LivingUnitOf(hero);
-        return new SideHeroView(hero.Unit, unit?.Definition, unit?.Inside ?? EntityId.None, hero.RespawnSeconds);
+        return new SideHeroView(hero.Unit, unit?.HeroDefinition, unit?.Inside ?? EntityId.None, hero.RespawnSeconds);
     }
 
     private static HeroUnitView? HeroPartOf(UnitState unit)
@@ -32,7 +32,7 @@ public static partial class Observer
             cooldowns.Add(hero.CooldownOf(slot));
         }
 
-        return new HeroUnitView([.. cooldowns]);
+        return new HeroUnitView([.. cooldowns], unit.HeroDefinition, hero.GoodsToRebuild);
     }
 
     private static HeroHomeView? HeroHomeOf(Match match, BuildingState building, bool ownGoods)
@@ -75,7 +75,8 @@ public static partial class Observer
         (building.Conditions.IsBursting ? BuildingConditionFlags.Bursting : 0)
         | (building.Conditions.IsResting ? BuildingConditionFlags.Resting : 0)
         | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0)
-        | (building.IsCranked ? BuildingConditionFlags.Cranked : 0);
+        | (building.IsCranked ? BuildingConditionFlags.Cranked : 0)
+        | (building.Conditions.IsKicked ? BuildingConditionFlags.Kicked : 0);
 
     /// <summary>The storms and portal mouths <paramref name="side"/>'s Team made or sees now, in the order they were cast.</summary>
     private static ValueList<AbilityAreaView> AreasFor(Match match, FogOfWar fog, SideId? side)

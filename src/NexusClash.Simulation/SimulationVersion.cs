@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 47;
+    public const int Current = 48;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -45,5 +45,6 @@ public static class SimulationVersion
         "45: casts may name a Unit, an enemy building or a Deposit, and carry a choice (#92)",
         "46: wrecks may leave Piles that Workers carry off, buildings can be Cranked until they explode, and the Unit cap counts half places (#94)",
         "47: shots may burst where they land and scatter off their mark, which shot events tell (#95)",
+        "48: Heroes may take Piles as armour and draw them in, fire rockets, go on foot without their body, and Crank buildings for free (#96)",
     ];
 }

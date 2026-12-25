@@ -34,6 +34,10 @@ internal static class TestHeroes
     public static UnitState? HeroOf(Match match, SideId side = SideId.Cyan) =>
         match.Units.Concat(match.UnitsInside).SingleOrDefault(unit => unit.Side == side && unit.IsAlive && unit.Hero != null);
 
+    /// <summary>True for a Hero, and for what one is on foot, which has no Hero part of its own.</summary>
+    public static bool IsHeroBody(MatchDefinitions definitions, UnitRecord unit) =>
+        unit.Hero != null || definitions.Units.Any(hero => hero.Hero?.EffectOf<LeaveBody>()?.OnFoot == unit.Id);
+
     /// <summary>Casts the ability in <paramref name="slot"/> of <paramref name="hero"/>.</summary>
     public static OrderOutcome Cast(Match match, EntityId hero, AbilitySlot slot, Vector3 point = default, EntityId target = default)
     {

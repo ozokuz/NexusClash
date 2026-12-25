@@ -62,6 +62,26 @@ public sealed class UnitState
         _healRemainder = 0f;
     }
 
+    /// <summary>
+    /// Makes a Hero a <paramref name="record"/> with <paramref name="hp"/>, or all of its HP without: another body for the same Hero,
+    /// which keeps its Hero part, its Orders and its conditions.
+    /// </summary>
+    internal void ChangeBody(UnitRecord record, int? hp = null)
+    {
+        HeroState? hero = Hero;
+        WeaponState? weapon = Weapon;
+        TakeDefinition(record);
+        Hero = hero;
+        if (weapon != null && record.Weapon is WeaponRecord values)
+        {
+            weapon.Take(values, record.InteractionReach);
+            Weapon = weapon;
+        }
+
+        _hp = SimMath.Clamp(hp ?? _maxHp, 1, _maxHp);
+        _healRemainder = 0f;
+    }
+
     private void TakeDefinition(UnitRecord record)
     {
         _definition = record.Id;
@@ -78,6 +98,9 @@ public sealed class UnitState
     public EntityId Id => _id;
     public SideId Side => _side;
     public DefinitionId Definition => _definition;
+
+    /// <summary>What its abilities stand under: its definition, or for a Hero on foot the body it lost.</summary>
+    public DefinitionId HeroDefinition => Hero?.LostBody ?? _definition;
 
     /// <summary>Where it stands, on the ground.</summary>
     public Vector3 Position { get => _position; set => _position = value; }

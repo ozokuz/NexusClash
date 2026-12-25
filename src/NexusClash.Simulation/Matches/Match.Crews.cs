@@ -164,7 +164,7 @@ public sealed partial class Match
     private OrderRejection CanCrew(DefinitionId job, BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        return record.Crew?.MemberOf(job) != null || record.HeroHome?.Hero == job ? OrderRejection.None : OrderRejection.CannotCrew;
+        return record.Crew?.MemberOf(job) != null || Definitions.IsHomeOf(record.HeroHome, job) ? OrderRejection.None : OrderRejection.CannotCrew;
     }
 
     private QueueRejection QueueRejectionOf(UnitState unit, QueuedOrder order) =>
@@ -206,7 +206,7 @@ public sealed partial class Match
             return rejection;
         }
 
-        if (unit.Hero != null && !unit.IsDamaged)
+        if (IsUnhurtHero(unit))
         {
             return OrderRejection.HeroUnhurt;
         }
@@ -244,7 +244,7 @@ public sealed partial class Match
 
         unit.Crewing = EntityId.None;
         unit.Mover.Stop(this);
-        if (HasFreePlace(building) && (unit.Hero == null || unit.IsDamaged))
+        if (HasFreePlace(building) && !IsUnhurtHero(unit))
         {
             HandInCargo(unit, new GoodsContext(building.Id, building.Position));
             EnterBuilding(unit, building);

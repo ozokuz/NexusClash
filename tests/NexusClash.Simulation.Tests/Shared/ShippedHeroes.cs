@@ -4,7 +4,7 @@ using NexusClash.Simulation.Goods;
 namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
-/// The Heroes' part of <see cref="ShippedDefinitions"/>: both Factions' Heroes, their Hero buildings
+/// The Heroes' part of <see cref="ShippedDefinitions"/>: each Faction's Heroes, their Hero buildings
 /// and the Turret Foreman-01 drops, written out by hand from the Resources in Game/Heroes.
 /// </summary>
 internal static class ShippedHeroes
@@ -13,16 +13,20 @@ internal static class ShippedHeroes
     public static DefinitionId Bulwark { get; } = new("bulwark");
     public static DefinitionId Maren { get; } = new("maren_vale");
     public static DefinitionId Ysolde { get; } = new("ysolde_tarn");
+    public static DefinitionId Grizzik { get; } = new("boss_grizzik");
+    public static DefinitionId GrizzikOnFoot { get; } = new("boss_grizzik_on_foot");
     public static DefinitionId SwitchRoom { get; } = new("switch_room");
     public static DefinitionId BlastDock { get; } = new("blast_dock");
     public static DefinitionId CaptainsQuarters { get; } = new("captains_quarters");
     public static DefinitionId ManaSpire { get; } = new("mana_spire");
+    public static DefinitionId WalkerShed { get; } = new("walker_shed");
     public static DefinitionId FieldTurret { get; } = new("field_turret");
 
     private static readonly DefinitionId _robotWorker = new("worker");
     private static readonly DefinitionId _combatRobot = new("combat_robot");
     private static readonly GoodAmounts _clankerRevive = ShippedGoods.Of(crystal: 8, metal: 16);
     private static readonly GoodAmounts _elaranRevive = ShippedGoods.Of(wood: 20, crystal: 8, metal: 12);
+    private static readonly GoodAmounts _snaggletoothRevive = ShippedGoods.Of(crystal: 8, scrap: 24);
 
     public static UnitRecord[] ClankerUnits() =>
     [
@@ -54,6 +58,23 @@ internal static class ShippedHeroes
             Cast("starfall", 30f, new DamageStorm(3f, 4f, 0.5f, 8), AbilityTargeting.Point, 11f),
             Passive("wellspring", new WorkSpeedAura(10f, 1.5f, [ShippedElarans.ManaWell])),
             Cast("open_the_way", 60f, new PortalPair(0.75f, 10f, [1.2f, 1.9f, 2.6f, 3.3f], 12), AbilityTargeting.Point, 20f)),
+    ];
+
+    /// <summary>Boss Grizzik, and what he is without his walker.</summary>
+    public static UnitRecord[] SnaggletoothUnits() =>
+    [
+        Hero(Grizzik, hp: 340, speed: 3.2f, Ranged(damage: 14, interval: 1f, range: 6f),
+            Passive("bolt_it_on", new PileArmour(ShippedGoods.Scrap, 3f, 3, 150)),
+            Cast("shoulder_rockets", 20f, new RocketVolley(4, 30, 3f, 1.5f, 14), AbilityTargeting.Point, 9f),
+            Cast("eject", 60f, new LeaveBody(GrizzikOnFoot, 60, 3.5f, new LeapToPoint(12f, OverBuildings: true, OverCliffs: true), ShippedGoods.Scrap, 30), AbilityTargeting.Point, 8f),
+            Passive("magpie", new PileMagnet(ShippedGoods.Scrap, 8f, 2f)),
+            Cast("kick_it", 60f, new KickCranks(10f, 10f))),
+        Hero(GrizzikOnFoot, hp: 120, speed: 3.2f, Ranged(damage: 8, interval: 1f, range: 6f)) with { Hero = null },
+    ];
+
+    public static BuildingRecord[] SnaggletoothBuildings() =>
+    [
+        Home(WalkerShed, Grizzik, ShippedGoods.Of(wood: 50, ore: 25, crystal: 6, scrap: 20), _snaggletoothRevive) with { Crank = ShippedSnaggletooths.Crank },
     ];
 
     public static BuildingRecord[] ClankerBuildings() =>

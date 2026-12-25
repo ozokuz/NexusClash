@@ -22,6 +22,7 @@ public static class TickEventCodec
         UnitProduced = 10,
         AbilityCast = 11,
         BuildingExploded = 12,
+        AbilityBlast = 13,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -104,6 +105,11 @@ public static class TickEventCodec
             case BuildingExploded exploded:
                 writer.Write(exploded.Building);
                 break;
+            case AbilityBlast blast:
+                writer.Write(blast.Caster);
+                writer.Write(blast.From);
+                writer.Write(blast.Radius);
+                break;
             case AbilityCast cast:
                 writer.Write(cast.Caster);
                 writer.Write(cast.Ability);
@@ -132,6 +138,7 @@ public static class TickEventCodec
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
+            Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle()),
             Kind.AbilityCast => new AbilityCast(
                 tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId()),
             _ => new MatchEnded(tick, side, position, MatchViewCodec.ReadOutcome(reader)),
@@ -152,6 +159,7 @@ public static class TickEventCodec
         UnitProduced => Kind.UnitProduced,
         AbilityCast => Kind.AbilityCast,
         BuildingExploded => Kind.BuildingExploded,
+        AbilityBlast => Kind.AbilityBlast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };
 }

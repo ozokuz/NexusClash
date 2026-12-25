@@ -39,6 +39,9 @@ public static partial class MatchViewCodec
         {
             writer.Write(cooldown);
         }
+
+        writer.Write(hero.Hero);
+        writer.Write(hero.GoodsToRebuild);
     }
 
     private static HeroUnitView? ReadHeroPart(PacketReader reader)
@@ -54,7 +57,7 @@ public static partial class MatchViewCodec
             cooldowns[i] = reader.ReadSingle();
         }
 
-        return new HeroUnitView([.. cooldowns]);
+        return new HeroUnitView([.. cooldowns], reader.ReadDefinitionId(), reader.ReadInt32());
     }
 
     private static void WriteHeroHome(PacketWriter writer, HeroHomeView? home)

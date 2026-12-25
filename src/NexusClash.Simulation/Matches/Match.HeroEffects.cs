@@ -118,7 +118,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>One tick of the Hero part of <paramref name="unit"/>: its cooldowns, and hauling Raw resources.</summary>
+    /// <summary>One tick of the Hero part of <paramref name="unit"/>: its cooldowns, hauling Raw resources and taking Piles.</summary>
     private void TickHero(UnitState unit, HeroState hero)
     {
         hero.Tick(TickRate.TickSeconds);
@@ -126,6 +126,11 @@ public sealed partial class Match
         {
             DropHaul(unit, hero, hauling);
             PickUpHaul(unit, hero, hauling);
+        }
+
+        if (HeroRecordOf(unit).EffectOf<PileArmour>() is PileArmour armour && !unit.Forced.IsLeap)
+        {
+            TakePiles(unit, hero, armour);
         }
     }
 
@@ -223,6 +228,6 @@ public sealed partial class Match
         return any ? Orders.OrderRejection.None : Orders.OrderRejection.NothingToAffect;
     }
 
-    private HeroRecord HeroRecordOf(UnitState hero) => Definitions.GetUnit(hero.Definition).Hero
+    private HeroRecord HeroRecordOf(UnitState hero) => Definitions.GetUnit(hero.HeroDefinition).Hero
         ?? throw new InvalidOperationException($"\"{hero.Definition}\" is no Hero.");
 }

@@ -16,7 +16,7 @@ internal static class ShippedGaps
     /// <summary>How many Heroes each unfinished Faction still lacks.</summary>
     public static IReadOnlyList<(DefinitionId Faction, int Missing)> Heroes { get; } =
     [
-        (new DefinitionId("snaggletooths"), 2),
+        (new DefinitionId("snaggletooths"), 1),
     ];
 
     /// <summary>How many Heroes <paramref name="faction"/> has to have for now.</summary>

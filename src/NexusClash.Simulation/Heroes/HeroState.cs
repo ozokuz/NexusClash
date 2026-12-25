@@ -19,6 +19,9 @@ public sealed class HeroState
     private DefinitionId? _cargoType;
     private int _cargoAmount;
     private float _haulSeconds;
+    private DefinitionId? _lostBody;
+    private int _lostBodyHp;
+    private int _goodsToRebuild;
 
     /// <summary>Seconds until the ability in <paramref name="slot"/> can be used again.</summary>
     public float CooldownOf(AbilitySlot slot) => _cooldowns[(int)slot];
@@ -35,6 +38,32 @@ public sealed class HeroState
     /// <summary>The Raw resource it hauls; null while it carries none.</summary>
     public DefinitionId? CargoType => _cargoType;
     public int CargoAmount => _cargoAmount;
+
+    /// <summary>What it is once it has its body back, while it goes on foot (<see cref="LeaveBody"/>); null while it has it.</summary>
+    public DefinitionId? LostBody => _lostBody;
+
+    /// <summary>How many Goods it still needs for that; 0 while it has its body.</summary>
+    public int GoodsToRebuild => _goodsToRebuild;
+
+    /// <summary>The HP it gets back with its body.</summary>
+    internal int LostBodyHp => _lostBodyHp;
+
+    internal void LoseBody(DefinitionId? body, int hp, int goodsToRebuild)
+    {
+        _lostBody = body;
+        _lostBodyHp = hp;
+        _goodsToRebuild = goodsToRebuild;
+    }
+
+    /// <summary>Puts up to <paramref name="goods"/> into the body it lost; returns how many went in.</summary>
+    internal int Rebuild(int goods)
+    {
+        int used = SimMath.Min(goods, _goodsToRebuild);
+        _goodsToRebuild -= used;
+        return used;
+    }
+
+    internal void RegainBody() => LoseBody(null, 0, 0);
 
     internal void StartCooldown(AbilitySlot slot, float seconds) => _cooldowns[(int)slot] = SimMath.Max(0f, seconds);
 
@@ -107,5 +136,8 @@ public sealed class HeroState
         walker.Walk(ref _cargoType);
         walker.Walk(ref _cargoAmount);
         walker.Walk(ref _haulSeconds);
+        walker.Walk(ref _lostBody);
+        walker.Walk(ref _lostBodyHp);
+        walker.Walk(ref _goodsToRebuild);
     }
 }

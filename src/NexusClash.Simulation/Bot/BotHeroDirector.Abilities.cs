@@ -68,6 +68,15 @@ internal sealed partial class BotHeroDirector
                 case DamageStorm storm when DensestSpot(w, unit, ability.CastRange, storm.Radius) is Vector3 spot:
                     Cast(w, unit, slot, spot, choice: choice);
                     break;
+                case RocketVolley volley when (DensestSpot(w, unit, ability.CastRange, volley.SpreadRadius) ?? NearestDefence(unit, ability.CastRange)) is Vector3 aim:
+                    Cast(w, unit, slot, aim, choice: choice);
+                    break;
+                case LeaveBody:
+                    TryLeaveBody(w, unit, hero, record);
+                    break;
+                case KickCranks kick when CountToCrank(w, unit.Position, kick.Radius) >= w.Tuning.HeroBuildingsToCrank:
+                    Cast(w, unit, slot, choice: choice);
+                    break;
                 case PortalPair:
                     TryOpenWay(w, unit, hero, record, combat);
                     break;
@@ -332,7 +341,7 @@ internal sealed partial class BotHeroDirector
     {
         AbilityRecord? ability = record.AbilityIn(AbilitySlot.Support);
         return ability != null && unit.Hero is HeroState hero && hero.CooldownOf(AbilitySlot.Support) <= 0f
-            && BuildingToHelp(w, unit, ability, float.PositiveInfinity) is BuildingState building
+            && (ability.Effect is KickCranks kick ? BuildingToCrankAround(w, unit, kick.Radius) : BuildingToHelp(w, unit, ability, float.PositiveInfinity)) is BuildingState building
             && BotWorld.HorizontalDistance(building.Position, w.RequiredHq.Position) <= w.Tuning.HqDefenseRadius
             ? building
             : null;

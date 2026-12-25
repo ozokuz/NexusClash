@@ -22,6 +22,21 @@ public sealed record HeroRecord(ValueList<AbilityRecord> Abilities)
 
         return null;
     }
+
+    /// <summary>The slot of its first ability with a <typeparamref name="T"/>; null when none has one.</summary>
+    public AbilitySlot? SlotOf<T>()
+        where T : AbilityEffect
+    {
+        for (int i = 0; i < Abilities.Count; i++)
+        {
+            if (Abilities[i].Effect is T)
+            {
+                return (AbilitySlot)i;
+            }
+        }
+
+        return null;
+    }
 }
 
 /// <summary>What makes a building a Hero building: the Hero it spawns, revives and heals inside, and what reviving costs with the whole respawn time left.</summary>

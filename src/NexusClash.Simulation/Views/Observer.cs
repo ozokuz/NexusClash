@@ -193,7 +193,8 @@ public static partial class Observer
     /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
     /// target end and the target's Side; a destroyed entity plays only when it was seen, so
     /// leaving sight never looks like a destruction. Combat stops, HQ alerts and produced Units are only
-    /// for the owner's Team; a finished building also for whoever sees it.
+    /// for the owner's Team; a finished building also for whoever sees it. A view can't tell which ground is seen,
+    /// so an ability's blast shows only to its own Team here.
     /// </summary>
     public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
     {
@@ -206,6 +207,7 @@ public static partial class Observer
             before,
             after.Epoch,
             after.Sees,
+            _ => after.Fog == null,
             owner => after.SideOf(owner)?.Team == team,
             id => SideIn(after, id) ?? (before != null && before.Epoch == after.Epoch ? SideIn(before, id) : null));
     }
@@ -222,7 +224,7 @@ public static partial class Observer
         MatchFormat format = match.Settings.Format;
         if (viewer.Side is not SideId side)
         {
-            return Filter(events, viewer, before, match.ViewEpoch, static _ => true, static _ => true, static _ => null);
+            return Filter(events, viewer, before, match.ViewEpoch, static _ => true, static _ => true, static _ => true, static _ => null);
         }
 
         return Filter(
@@ -231,6 +233,7 @@ public static partial class Observer
             before,
             match.ViewEpoch,
             id => match.Fog.IsVisibleTo(side, id),
+            at => match.Fog.IsVisible(side, at),
             owner => MatchFormats.AreAllies(format, owner, side),
             id => SideIn(match, id) ?? (before != null && before.Epoch == match.ViewEpoch ? SideIn(before, id) : null));
     }
@@ -261,6 +264,7 @@ public static partial class Observer
         MatchView? before,
         int epoch,
         System.Func<EntityId, bool> seesNow,
+        System.Func<Vector3, bool> seesPlace,
         System.Func<SideId, bool> isTeam,
         System.Func<EntityId, SideId?> sideOf)
     {
@@ -314,6 +318,13 @@ public static partial class Observer
                     if (isTeam(exploded.Side) || Saw(exploded.Building))
                     {
                         visible.Add(exploded);
+                    }
+
+                    break;
+                case AbilityBlast blast:
+                    if (isTeam(blast.Side) || seesPlace(blast.Position))
+                    {
+                        visible.Add(isTeam(blast.Side) || Saw(blast.Caster) ? blast : blast with { Caster = EntityId.None, From = blast.Position });
                     }
 
                     break;

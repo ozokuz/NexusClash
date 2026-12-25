@@ -116,11 +116,14 @@ public sealed class ShippedFactionTests
     /// </summary>
     [Theory]
     [MemberData(nameof(Factions))]
-    public void AUnitIsAtMostHalfABuildGridCellWideAndAHeroThreeQuarters(string id) =>
-        Assert.All(ShippedDefinitions.For(new DefinitionId(id)).Units, unit =>
+    public void AUnitIsAtMostHalfABuildGridCellWideAndAHeroThreeQuarters(string id)
+    {
+        MatchDefinitions shipped = ShippedDefinitions.For(new DefinitionId(id));
+        Assert.All(shipped.Units, unit =>
             Assert.True(
-                unit.Radius * 2f <= BuildGrid.CellSize * (unit.Hero != null ? 0.75f : 0.5f),
+                unit.Radius * 2f <= BuildGrid.CellSize * (TestHeroes.IsHeroBody(shipped, unit) ? 0.75f : 0.5f),
                 $"\"{unit.Id}\" is {unit.Radius * 2f} m wide."));
+    }
 
     [Theory]
     [MemberData(nameof(Heroes))]

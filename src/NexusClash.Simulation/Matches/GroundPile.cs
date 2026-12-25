@@ -41,6 +41,10 @@ public sealed class GroundPile
 
     internal void TakeOne() => _amount--;
 
+    internal void Take(int amount) => _amount -= amount;
+
+    internal void RollTo(Vector3 position) => _position = position;
+
     internal void Tick(float seconds) => _secondsLeft -= seconds;
 
     internal void Walk(IStateWalker walker)

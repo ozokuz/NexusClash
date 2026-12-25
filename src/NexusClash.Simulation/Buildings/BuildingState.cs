@@ -104,6 +104,9 @@ public sealed class BuildingState
     /// <summary>True while its player has its Crank on.</summary>
     public bool IsCranked => _isCranked;
 
+    /// <summary>True while it works faster, doesn't heal and explodes at 0 HP: Cranked by its player, or for a while by a Hero.</summary>
+    public bool RunsCranked => _isCranked || Conditions.IsKicked;
+
     public bool IsDamaged => IsAlive && _hp < _maxHp;
     public bool IsUnderConstruction => _isUnderConstruction;
     public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing;
@@ -297,6 +300,13 @@ public sealed class BuildingState
     {
         _isCranked = cranked;
         _wear = 0f;
+    }
+
+    /// <summary>Ends whatever Cranks it: its owner takes it down, or is Defeated.</summary>
+    internal void StopCrank()
+    {
+        SetCranked(false);
+        Conditions.Kick(0f);
     }
 
     /// <summary>Wears it by <paramref name="share"/> of its full HP; returns the whole points that come off now.</summary>

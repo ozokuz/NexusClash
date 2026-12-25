@@ -84,6 +84,9 @@ public sealed class UnitConditions
         Give(new UnitCondition(UnitConditionKind.AttackSpeed, burst.Seconds, burst.TiredFactor), by, after: burst.Seconds);
     }
 
+    /// <summary>Takes all its armour away.</summary>
+    internal void DropArmour() => _entries.RemoveAll(static entry => entry.Kind == UnitConditionKind.Armour);
+
     /// <summary>Takes <paramref name="damage"/> off the armour, which it uses up; returns what is left for the HP.</summary>
     internal int Absorb(int damage)
     {

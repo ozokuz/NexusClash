@@ -133,7 +133,7 @@ public sealed partial class Match
             return false;
         }
 
-        if (building.IsCranked)
+        if (building.RunsCranked)
         {
             _explosions.Enqueue(building);
         }
@@ -155,7 +155,7 @@ public sealed partial class Match
             return false;
         }
 
-        building.SetCranked(false);
+        building.StopCrank();
         Evacuate(building);
         MatchRulesRecord rules = Definitions.Rules;
         if (building.IsUnderConstruction && building.ConstructionElapsed <= 0f)
@@ -274,7 +274,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!building.IsCranked)
+        if (!building.RunsCranked)
         {
             building.AdvanceRecovery(tickSeconds, rules);
         }

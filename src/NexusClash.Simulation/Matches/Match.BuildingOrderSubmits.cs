@@ -129,7 +129,7 @@ public sealed partial class Match
                 BuildingState demolished = GetBuilding(id);
                 Evacuate(demolished);
                 demolished.IsDemolished = true;
-                demolished.SetCranked(false);
+                demolished.StopCrank();
                 DealDamage(id, demolished.Hp, EntityId.None);
                 break;
         }

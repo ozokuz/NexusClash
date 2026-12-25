@@ -68,11 +68,14 @@ public enum BuildingConditionFlags : byte
 
     /// <summary>Its player has its Crank on.</summary>
     Cranked = 8,
+
+    /// <summary>A Hero Cranked it for a while: it works faster without wearing down.</summary>
+    Kicked = 16,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>
 /// <param name="Unit">The live Hero; none while it is dead or the Side never had one.</param>
-/// <param name="Definition">What it is; null without one.</param>
+/// <param name="Definition">Which Hero it is, on foot too; null without one.</param>
 /// <param name="Inside">The building it is inside; none while it stands on the ground.</param>
 /// <param name="RespawnSeconds">Seconds until a finished Hero building brings one for free.</param>
 public sealed record SideHeroView(EntityId Unit, DefinitionId? Definition, EntityId Inside, float RespawnSeconds)
@@ -81,7 +84,9 @@ public sealed record SideHeroView(EntityId Unit, DefinitionId? Definition, Entit
 }
 
 /// <summary>The Hero part of a Unit: the seconds until each of its abilities can be used again, in the order of <see cref="AbilitySlot"/>.</summary>
-public sealed record HeroUnitView(ValueList<float> Cooldowns)
+/// <param name="Hero">The Hero whose abilities they are, which on foot is another definition than the Unit's.</param>
+/// <param name="GoodsToRebuild">How many Goods it still needs to get the body it left back; 0 while it has it.</param>
+public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero, int GoodsToRebuild = 0)
 {
     public float CooldownOf(AbilitySlot slot) => (int)slot >= 0 && (int)slot < Cooldowns.Count ? Cooldowns[(int)slot] : 0f;
 }

@@ -103,6 +103,17 @@ public sealed partial class Match
             return;
         }
 
+        // It may have rolled away.
+        if (!IsWithinReach(worker, pile.Position, InteractionReachOf(worker)))
+        {
+            if (!TryWalkToPile(worker, pile))
+            {
+                LeaveEmptyPile(worker);
+            }
+
+            return;
+        }
+
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
         int capacity = SimMath.Max(1, record.CarryCapacity);
         float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) / capacity;

@@ -92,6 +92,7 @@ HeroEnemiesOnALine = 2
 HeroLineStockFactor = 2
 HeroHurtBuildingShare = 0.7
 HeroSiteWorkLeft = 0.4
+HeroBuildingsToCrank = 2
 HeroTravelMaxSeconds = 5.0
 HeroTravellerRadius = 5.0
 PileWorkers = 3

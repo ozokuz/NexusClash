@@ -14,27 +14,30 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>
 /// Plays the Bot's Hero: it defends the HQ, goes with the attack group and otherwise waits at the rally
 /// point. Badly hurt it goes into its Hero building, or to the HQ without one; dead it is revived
-/// for Goods once the Side has plenty. When it uses which ability is in BotHeroDirector.Abilities.cs.
+/// for Goods once the Side has plenty. When it uses which ability is in BotHeroDirector.Abilities.cs,
+/// and how it leaves its body and gets it back in BotHeroDirector.Body.cs.
 /// </summary>
 internal sealed partial class BotHeroDirector
 {
     private readonly List<UnitState> _enemies = new();
     private readonly List<BuildingState> _enemyBuildings = new();
     private bool _isRetreating;
+    private bool _isRebuilding;
 
     public void Reset()
     {
         _isRetreating = false;
+        _isRebuilding = false;
         _travellers.Clear();
         _travelSeconds = 0f;
     }
 
     /// <summary>
-    /// True while a wave should wait for the Hero: it goes back to heal, or is inside its building. One that is
+    /// True while a wave should wait for the Hero: it goes back to heal or for the body it lost, or is inside its building. One that is
     /// only scratched goes along, as it may never heal where it waits.
     /// </summary>
     public bool IsHealing(BotWorld w) =>
-        w.Match.HeroOf(w.Side) is { IsAlive: true } side && (_isRetreating || w.Unit(side.Unit) == null);
+        w.Match.HeroOf(w.Side) is { IsAlive: true } side && (_isRetreating || _isRebuilding || w.Unit(side.Unit) == null);
 
     public void Tick(BotWorld w, BotCombatDirector combat, float deltaTime)
     {
@@ -43,13 +46,14 @@ internal sealed partial class BotHeroDirector
         if (!side.IsAlive)
         {
             _isRetreating = false;
+            _isRebuilding = false;
             TryRevive(w);
             return;
         }
 
         // Inside its building it heals, and comes out whole by itself.
         if (w.Unit(side.Unit) is not { IsAlive: true, Hero: HeroState hero, Weapon: WeaponState weapon } unit
-            || w.Match.Definitions.GetUnit(unit.Definition).Hero is not HeroRecord record)
+            || w.Match.Definitions.GetUnit(unit.HeroDefinition).Hero is not HeroRecord record)
         {
             return;
         }
@@ -71,9 +75,11 @@ internal sealed partial class BotHeroDirector
             return;
         }
 
+        _isRebuilding = !_isRetreating && !combat.IsLastPush && CanRebuildAtHome(w, hero, record);
         if (_isRetreating)
         {
             TryOpenWay(w, unit, hero, record, combat);
+            TryLeaveBody(w, unit, hero, record);
             Retreat(w, unit);
             return;
         }
@@ -81,7 +87,10 @@ internal sealed partial class BotHeroDirector
         UseAbilities(w, unit, hero, record, combat);
         if (!hero.IsWall && !_travellers.Contains(unit.Id))
         {
-            Lead(w, unit, weapon, record, combat);
+            if (hero.LostBody == null || combat.IsLastPush || !SeekBody(w, unit, hero, record))
+            {
+                Lead(w, unit, weapon, record, combat);
+            }
         }
     }
 
@@ -120,7 +129,7 @@ internal sealed partial class BotHeroDirector
         foreach (BuildingState building in w.Buildings)
         {
             if (building is { IsOperational: true, IsClosedToUnits: false }
-                && w.Match.Definitions.GetBuilding(building.Definition).HeroHome?.Hero == unit.Definition
+                && w.Match.Definitions.IsHomeOf(w.Match.Definitions.GetBuilding(building.Definition).HeroHome, unit.Definition)
                 && w.ForUnit(MatchOrderKind.Crew, unit.Id, building.Id).Applied)
             {
                 return;

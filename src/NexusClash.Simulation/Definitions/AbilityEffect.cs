@@ -98,3 +98,29 @@ public sealed record AffectUnits(
 /// <param name="OverBuildings">Whether it also crosses buildings and Deposits.</param>
 /// <param name="OverCliffs">Whether it also crosses Cliffs.</param>
 public sealed record LeapToPoint(float Speed, bool OverBuildings, bool OverCliffs) : AbilityEffect;
+
+/// <summary>
+/// Passive: the Hero takes every Pile of <paramref name="Good"/> within the radius. Each Good first goes into the body it lost
+/// (<see cref="LeaveBody"/>), then becomes <paramref name="ArmourPerGood"/> armour up to <paramref name="MaxArmour"/>, and with full armour goes to its Side's Goods.
+/// </summary>
+public sealed record PileArmour(DefinitionId Good, float Radius, int ArmourPerGood, int MaxArmour) : AbilityEffect;
+
+/// <summary>
+/// Cast at an explored point: <paramref name="Rockets"/>, and one more for every <paramref name="ArmourPerRocket"/> armour the Hero has, land within
+/// <paramref name="SpreadRadius"/> of it. Each does <paramref name="Damage"/> to every enemy within <paramref name="BlastRadius"/> of where it lands.
+/// </summary>
+public sealed record RocketVolley(int Rockets, int ArmourPerRocket, float SpreadRadius, float BlastRadius, int Damage) : AbilityEffect;
+
+/// <summary>
+/// Cast at a point: the Hero's body blows up, for <paramref name="Damage"/> to enemies within <paramref name="BlastRadius"/>, and its armour with it, while the
+/// Hero makes <paramref name="Leap"/> there as an <paramref name="OnFoot"/>. It has its body back, with the HP that had, once it has <paramref name="RebuildGoods"/> of
+/// <paramref name="Good"/>: from Piles (<see cref="PileArmour"/>) or, inside its Hero building, from its Side's Goods. The cooldown starts then.
+/// </summary>
+/// <param name="OnFoot">The Unit it is meanwhile, itself no Hero: the Hero's abilities stay with it.</param>
+public sealed record LeaveBody(DefinitionId OnFoot, int Damage, float BlastRadius, LeapToPoint Leap, DefinitionId Good, int RebuildGoods) : AbilityEffect;
+
+/// <summary>Passive: Piles of <paramref name="Good"/> within the radius roll straight towards the Hero at <paramref name="Speed"/> metres per second, up to a Cliff or a building.</summary>
+public sealed record PileMagnet(DefinitionId Good, float Radius, float Speed) : AbilityEffect;
+
+/// <summary>Cast: the Side's buildings nearby that can be Cranked work as if they were for <paramref name="Seconds"/>, without wearing down.</summary>
+public sealed record KickCranks(float Radius, float Seconds) : AbilityEffect;

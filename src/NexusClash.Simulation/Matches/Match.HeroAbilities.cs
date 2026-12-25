@@ -35,7 +35,7 @@ public sealed partial class Match
     private OrderRejection CastAbility(UnitState unit, AbilitySlot slot, Vector3 point, EntityId targetId, int choice)
     {
         if (unit.Hero is not HeroState hero
-            || Definitions.GetUnit(unit.Definition).Hero?.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability)
+            || Definitions.GetUnit(unit.HeroDefinition).Hero?.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability)
         {
             return OrderRejection.NotCastable;
         }
@@ -82,7 +82,8 @@ public sealed partial class Match
             return rejection;
         }
 
-        if (ability.Kind == AbilityKind.Castable || turnsWallOff)
+        // A Hero that left its body gets the cooldown with it.
+        if ((ability.Kind == AbilityKind.Castable && ability.Effect is not LeaveBody) || turnsWallOff)
         {
             hero.StartCooldown(slot, ability.CooldownSeconds);
         }
@@ -107,6 +108,8 @@ public sealed partial class Match
                 return PullEnemies(unit, pull);
             case AffectUnits affect:
                 return Affect(unit, affect, unit.Position);
+            case KickCranks kick:
+                return KickCranksNear(unit, kick);
             case StandAsWall wall:
                 SwitchWall(unit, hero, wall);
                 return OrderRejection.None;
@@ -144,6 +147,10 @@ public sealed partial class Match
                 return OpenPortals(unit, ability.Id, portal, point);
             case LeapToPoint leap:
                 return Leap(unit, leap, point);
+            case RocketVolley volley:
+                return FireRockets(unit, volley, point);
+            case LeaveBody leave:
+                return LeaveBodyBehind(unit, leave, point);
             case AffectUnits affect:
                 return IsExplored(unit.Side, point) ? Affect(unit, affect, point) : OrderRejection.TargetNotVisible;
             default:

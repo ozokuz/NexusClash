@@ -71,6 +71,9 @@ public sealed record BotTuningRecord
     /// <summary>The share of a site's work left that makes calling Workers to it worth it.</summary>
     public float HeroSiteWorkLeft { get; init; }
 
+    /// <summary>How many busy buildings near the Hero make Cranking them all at once worth it.</summary>
+    public int HeroBuildingsToCrank { get; init; }
+
     /// <summary>How long Units sent through a portal may take before they get other Orders, in seconds.</summary>
     public float HeroTravelMaxSeconds { get; init; }
 

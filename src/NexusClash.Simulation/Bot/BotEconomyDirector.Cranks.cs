@@ -5,7 +5,8 @@ namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// Cranks the factories whose Good is short for fighters, where the Bot's Faction can: a sound one that has
-/// work, until it has worn down to the tuning's share of its HP, is attacked or its Good is no longer short.
+/// work, until it has worn down to the tuning's share of its HP, is attacked or its Good is no longer short. One a Hero
+/// Cranks for free is left as it is.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
@@ -14,7 +15,7 @@ internal sealed partial class BotEconomyDirector
         foreach (BuildingState building in w.Buildings)
         {
             BuildingRecord record = w.Match.Definitions.GetBuilding(building.Definition);
-            if (record.Crank == null || !building.IsOperational || building.AutomaticFactory is not { } factory
+            if (record.Crank == null || !building.IsOperational || building.Conditions.IsKicked || building.AutomaticFactory is not { } factory
                 || !w.Match.Definitions.TryGetRecipe(record.Id, out FactoryRecipeRecord? recipe))
             {
                 continue;

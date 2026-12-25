@@ -88,6 +88,9 @@ public sealed class BotTuningValues
     /// <summary>The share of a site's work left that makes calling Workers to it worth it.</summary>
     public float HeroSiteWorkLeft { get; set; }
 
+    /// <summary>How many busy buildings near the Hero make Cranking them all at once worth it.</summary>
+    public int HeroBuildingsToCrank { get; set; }
+
     /// <summary>How long Units sent through a portal may take before they get other Orders, in seconds.</summary>
     public float HeroTravelMaxSeconds { get; set; }
 
@@ -155,6 +158,7 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public int HeroLineStockFactor { get; set; }
     [Export] public float HeroHurtBuildingShare { get; set; }
     [Export] public float HeroSiteWorkLeft { get; set; }
+    [Export] public int HeroBuildingsToCrank { get; set; }
     [Export] public float HeroTravelMaxSeconds { get; set; }
     [Export] public float HeroTravellerRadius { get; set; }
     [Export] public int PileWorkers { get; set; }
@@ -205,6 +209,7 @@ public sealed partial class BotTuningDefinition : Resource
             HeroLineStockFactor = HeroLineStockFactor,
             HeroHurtBuildingShare = HeroHurtBuildingShare,
             HeroSiteWorkLeft = HeroSiteWorkLeft,
+            HeroBuildingsToCrank = HeroBuildingsToCrank,
             HeroTravelMaxSeconds = HeroTravelMaxSeconds,
             HeroTravellerRadius = HeroTravellerRadius,
             PileWorkers = PileWorkers,
@@ -255,6 +260,7 @@ public sealed partial class BotTuningDefinition : Resource
         HeroLineStockFactor = HeroLineStockFactor,
         HeroHurtBuildingShare = HeroHurtBuildingShare,
         HeroSiteWorkLeft = HeroSiteWorkLeft,
+        HeroBuildingsToCrank = HeroBuildingsToCrank,
         HeroTravelMaxSeconds = HeroTravelMaxSeconds,
         HeroTravellerRadius = HeroTravellerRadius,
         PileWorkers = PileWorkers,

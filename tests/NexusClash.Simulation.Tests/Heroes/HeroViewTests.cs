@@ -220,9 +220,10 @@ public sealed class HeroViewTests
     [Fact]
     public void HeroesAreThreeQuartersOfACellWideAndOtherUnitsAtMostHalf()
     {
-        foreach (UnitRecord unit in ShippedDefinitions.Create().Units)
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        foreach (UnitRecord unit in shipped.Units)
         {
-            Assert.True(unit.Hero != null ? unit.Radius == 0.375f : unit.Radius <= 0.25f, $"{unit.Id} is {unit.Radius * 2f} m wide.");
+            Assert.True(TestHeroes.IsHeroBody(shipped, unit) ? unit.Radius == 0.375f : unit.Radius <= 0.25f, $"{unit.Id} is {unit.Radius * 2f} m wide.");
         }
     }
 

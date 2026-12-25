@@ -193,6 +193,7 @@ internal static class ShippedDefinitions
         HeroLineStockFactor = 2,
         HeroHurtBuildingShare = 0.7f,
         HeroSiteWorkLeft = 0.4f,
+        HeroBuildingsToCrank = 2,
         HeroTravelMaxSeconds = 5f,
         HeroTravellerRadius = 5f,
         PileWorkers = 3,

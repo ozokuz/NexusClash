@@ -16,6 +16,10 @@ public sealed partial class MatchDefinitions
 
     public AbilityRecord GetAbility(DefinitionId id) => Get(_abilitiesById, id, "ability");
 
+    /// <summary>True when <paramref name="unit"/> is the Hero of <paramref name="home"/>, in its own body or on foot (<see cref="LeaveBody"/>).</summary>
+    public bool IsHomeOf(HeroHomeRecord? home, DefinitionId unit) =>
+        home != null && (home.Hero == unit || GetUnit(home.Hero).Hero?.EffectOf<LeaveBody>()?.OnFoot == unit);
+
     private static Dictionary<DefinitionId, AbilityRecord> IndexAbilities(ValueList<UnitRecord> units)
     {
         ValueList<AbilityRecord> abilities = [.. units.SelectMany(unit => unit.Hero?.Abilities ?? [])];
@@ -67,15 +71,24 @@ public sealed partial class MatchDefinitions
             ValidateCast(ability);
             RequireEffectIds(ability.Effect, $"ability \"{ability.Id}\"");
             RequireSaneEffect(ability.Effect, $"ability \"{ability.Id}\"");
+            if (ability.Effect is LeaveBody leave && (GetUnit(leave.OnFoot).Hero != null || (GetUnit(leave.OnFoot).Weapon == null) != (unit.Weapon == null)))
+            {
+                throw new ArgumentException($"{owner} goes on as \"{leave.OnFoot}\", which must be no Hero itself and attack when the Hero does.");
+            }
         }
     }
 
     /// <summary>Refuses conditions and forced movement whose numbers would do nothing or never end.</summary>
     private static void RequireSaneEffect(AbilityEffect effect, string owner)
     {
-        if (effect is LeapToPoint { Speed: not > 0f })
+        if (effect is LeapToPoint { Speed: not > 0f } or LeaveBody { Leap.Speed: not > 0f })
         {
             throw new ArgumentException($"{owner} leaps without a speed.");
+        }
+
+        if (effect is LeaveBody { RebuildGoods: < 1 } or PileArmour { ArmourPerGood: < 1 } or RocketVolley { ArmourPerRocket: < 1 })
+        {
+            throw new ArgumentException($"{owner} gets something for no Goods or no armour.");
         }
 
         if (effect is not AffectUnits affect)
@@ -150,6 +163,7 @@ public sealed partial class MatchDefinitions
         AffectUnits affect => affect.Units,
         TemporaryJob job => [job.From, job.To],
         FreeShotAura aura => aura.Units,
+        LeaveBody leave => [leave.OnFoot],
         _ => [],
     };
 
@@ -160,7 +174,14 @@ public sealed partial class MatchDefinitions
         _ => [],
     };
 
-    private static ValueList<DefinitionId> GoodsNamedBy(AbilityEffect effect) => effect is PiercingLine line ? [line.Good] : [];
+    private static ValueList<DefinitionId> GoodsNamedBy(AbilityEffect effect) => effect switch
+    {
+        PiercingLine line => [line.Good],
+        PileArmour armour => [armour.Good],
+        LeaveBody leave => [leave.Good],
+        PileMagnet magnet => [magnet.Good],
+        _ => [],
+    };
 
     private void ValidateHeroHome(BuildingRecord building)
     {

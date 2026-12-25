@@ -128,6 +128,7 @@ public sealed partial class Match
 
     private void TickPiles()
     {
+        RollPiles();
         foreach (GroundPile pile in _piles)
         {
             pile.Tick(TickRate.TickSeconds);

@@ -11,7 +11,7 @@ using Xunit;
 namespace NexusClash.Simulation.Tests.Bot;
 
 /// <summary>
-/// Whole matches in which Bots play all four Heroes, in the Soak category: every match must finish,
+/// Whole matches in which Bots play every Hero, in the Soak category: every match must finish,
 /// and every ability the Bot can cast must be used in some match. The test output lists how often.
 /// </summary>
 [Trait("Category", "Soak")]
@@ -24,9 +24,9 @@ public sealed class HeroBotMatchTests
     private sealed record Played(int Seed, long Seconds, bool IsOver, List<DefinitionId> Heroes, List<DefinitionId> Casts, int Deaths);
 
     [Fact]
-    public void BotsBuildReviveAndCastWithAllFourHeroesAndTheirMatchesFinish()
+    public void BotsBuildReviveAndCastWithEveryHeroAndTheirMatchesFinish()
     {
-        DefinitionId[][] pairs = [[TestFactions.Clankers, TestFactions.Clankers], [ShippedElarans.Id, ShippedElarans.Id], [TestFactions.Clankers, ShippedElarans.Id]];
+        DefinitionId[][] pairs = [[TestFactions.Clankers, TestFactions.Clankers], [ShippedElarans.Id, ShippedElarans.Id], [TestFactions.Clankers, ShippedElarans.Id], [ShippedSnaggletooths.Id, TestFactions.Clankers], [ShippedElarans.Id, ShippedSnaggletooths.Id]];
         (int Seed, DefinitionId[] Factions)[] runs = [.. pairs.SelectMany(pair => _seeds.Select(seed => (seed, pair)))];
 
         Played[] played = ParallelWork.Run(runs, run => Play(run.Seed, run.Factions));
@@ -43,8 +43,9 @@ public sealed class HeroBotMatchTests
         }
 
         Assert.All(played, match => Assert.True(match.IsOver, $"Seed {match.Seed} didn't finish."));
-        Assert.Equal(4, played.SelectMany(match => match.Heroes).Distinct().Count());
-        string[] castable = [.. ShippedDefinitions.Create().Units.Where(unit => unit.Hero != null)
+        UnitRecord[] all = [.. ShippedDefinitions.Create().Units.Where(unit => unit.Hero != null)];
+        Assert.Equal(all.Select(hero => hero.Id).ToHashSet(), played.SelectMany(match => match.Heroes).ToHashSet());
+        string[] castable = [.. all
             .SelectMany(unit => unit.Hero!.Abilities).Where(ability => ability.Kind != AbilityKind.Passive).Select(ability => ability.Id.Value)];
         Assert.Empty(castable.Except(played.SelectMany(match => match.Casts).Select(cast => cast.Value)));
     }
@@ -65,9 +66,9 @@ public sealed class HeroBotMatchTests
                 bool isAlive = match.HeroOf(side).IsAlive;
                 deaths += alive.GetValueOrDefault(side) && !isAlive ? 1 : 0;
                 alive[side] = isAlive;
-                if (isAlive && match.TryGetUnit(match.HeroOf(side).Unit, out UnitState hero) && !heroes.Contains(hero.Definition))
+                if (isAlive && match.TryGetUnit(match.HeroOf(side).Unit, out UnitState hero) && !heroes.Contains(hero.HeroDefinition))
                 {
-                    heroes.Add(hero.Definition);
+                    heroes.Add(hero.HeroDefinition);
                 }
             }
         }

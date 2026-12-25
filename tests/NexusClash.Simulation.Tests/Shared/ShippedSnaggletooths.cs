@@ -22,17 +22,17 @@ internal static class ShippedSnaggletooths
     public static DefinitionId Stabber { get; } = new("stabber");
     public static DefinitionId Boomer { get; } = new("boomer");
 
-
     /// <summary>What Cranking any building but the HQ and the Stations does.</summary>
-    private static readonly CrankRecord _crank = new() { WorkFactor = 2f, HpShareLostPerSecond = 0.03f, BlastDamage = 40, BlastRadius = 3f };
+    public static CrankRecord Crank { get; } = new() { WorkFactor = 2f, HpShareLostPerSecond = 0.03f, BlastDamage = 40, BlastRadius = 3f };
 
-    public static ShippedFaction Content() => new(Faction(), Goods(), Units(), Buildings(), Recipes());
+    public static ShippedFaction Content() => new(
+        Faction(), Goods(), [.. Units(), .. ShippedHeroes.SnaggletoothUnits()], [.. Buildings(), .. ShippedHeroes.SnaggletoothBuildings()], Recipes());
 
     public static FactionRecord Faction() => new()
     {
         Id = Id,
         Hq = Hq,
-        Buildings = [WoodStation, OreStation, CrystalStation, Hovel, FightPit, ScrapWorkshop, RocketPost, Hq],
+        Buildings = [WoodStation, OreStation, CrystalStation, Hovel, FightPit, ScrapWorkshop, RocketPost, ShippedHeroes.WalkerShed, Hq],
         OpeningUnits = [new OpeningUnits(Worker, 4)],
         OpeningGoods = ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, scrap: 24),
         UnitCap = 32,
@@ -137,6 +137,6 @@ internal static class ShippedSnaggletooths
         SightRange = 10f,
         WidthCells = cells,
         DepthCells = cells,
-        Crank = _crank,
+        Crank = Crank,
     };
 }

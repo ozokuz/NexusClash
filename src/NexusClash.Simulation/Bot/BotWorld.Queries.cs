@@ -221,7 +221,7 @@ internal sealed partial class BotWorld
         _units.Count(unit => unit.IsAlive && counts(JobOf(unit)))
         + Match.UnitsInside.Count(unit => unit.Side == Side && unit.IsAlive && counts(JobOf(unit)));
 
-    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Muster?.From ?? unit.Retraining?.To ?? unit.Definition);
+    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Muster?.From ?? unit.Retraining?.To ?? unit.HeroDefinition);
 
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
@@ -231,7 +231,7 @@ internal sealed partial class BotWorld
 
     /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building or fights only for a while.</summary>
     public bool IsFighter(UnitState unit) =>
-        unit.Muster == null && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
+        unit is { Muster: null, Hero: null } && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
 
     /// <summary>The Good <paramref name="unit"/>'s weapon fires; null when it has no Magazine.</summary>
     public DefinitionId? MagazineGoodOf(UnitState unit) => Match.Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;

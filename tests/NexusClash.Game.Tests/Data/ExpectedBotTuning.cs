@@ -47,6 +47,7 @@ internal static class ExpectedBotTuning
         HeroLineStockFactor = v.HeroLineStockFactor,
         HeroHurtBuildingShare = v.HeroHurtBuildingShare,
         HeroSiteWorkLeft = v.HeroSiteWorkLeft,
+        HeroBuildingsToCrank = v.HeroBuildingsToCrank,
         HeroTravelMaxSeconds = v.HeroTravelMaxSeconds,
         HeroTravellerRadius = v.HeroTravellerRadius,
         PileWorkers = v.PileWorkers,

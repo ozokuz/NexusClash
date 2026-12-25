@@ -35,8 +35,16 @@ public sealed class WeaponState
     {
     }
 
-    internal WeaponState(WeaponRecord record, float interactionReach)
+    internal WeaponState(WeaponRecord record, float interactionReach) => Take(record, interactionReach);
+
+    /// <summary>Takes the values of <paramref name="record"/>; its Order and target stay, but for a charge, which it lets go.</summary>
+    internal void Take(WeaponRecord record, float interactionReach)
     {
+        if (Order == CombatOrder.Charging)
+        {
+            ClearOrder();
+        }
+
         _picksTargets = record.PicksTargets;
         _firesFreely = record.FiresFreely;
         _magazineCapacity = record.Magazine is MagazineRecord magazine ? SimMath.Max(1, magazine.Capacity) : 0;

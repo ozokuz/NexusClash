@@ -54,12 +54,12 @@ public sealed partial class Match
     private CrankRecord? CrankOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Crank;
 
     /// <summary>How fast its Crank makes <paramref name="building"/> work, as a share of its rate without; 1 while it is off.</summary>
-    private float CrankFactorOf(BuildingState building) => building.IsCranked ? CrankOf(building)?.WorkFactor ?? 1f : 1f;
+    private float CrankFactorOf(BuildingState building) => building.RunsCranked ? CrankOf(building)?.WorkFactor ?? 1f : 1f;
 
     /// <summary>Wears a Cranked building down by one tick. That is no attack: it neither opens the under-attack window nor shows as a hit.</summary>
     private void WearDown(BuildingState building)
     {
-        if (building.IsCranked && CrankOf(building) is CrankRecord crank)
+        if (building.IsCranked && !building.Conditions.IsKicked && CrankOf(building) is CrankRecord crank)
         {
             int lost = building.AdvanceCrank(crank.HpShareLostPerSecond * TickRate.TickSeconds);
             if (lost > 0)
@@ -67,6 +67,22 @@ public sealed partial class Match
                 DamageBuilding(building.Id, lost, isAttack: false);
             }
         }
+    }
+
+    /// <summary>Cranks every building of the Hero's Side near it that can be, for free and for a while.</summary>
+    private OrderRejection KickCranksNear(UnitState hero, KickCranks kick)
+    {
+        bool any = false;
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == hero.Side && building.IsOperational && CrankOf(building) != null && DistanceToEdge(building, hero.Position) <= kick.Radius)
+            {
+                building.Conditions.Kick(kick.Seconds);
+                any = true;
+            }
+        }
+
+        return any ? OrderRejection.None : OrderRejection.NothingToAffect;
     }
 
     private void ResolveExplosions()
