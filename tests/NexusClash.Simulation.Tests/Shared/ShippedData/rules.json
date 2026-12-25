@@ -985,7 +985,7 @@
     {
       "Id": "gas_rig",
       "Factory": "gas_rig",
-      "Outputs": { "gas": 1 },
+      "Outputs": { "gas": 4 },
       "CycleSeconds": 6,
       "OnDeposit": "gas",
       "Modes": ["short_economy", "long_combined"]
