@@ -68,6 +68,19 @@ offset_top = -23.0
 offset_bottom = -7.0
 grow_horizontal = 2
 
+[node name="CreditsCost" type="Label" parent="Content" index="8"]
+visible = false
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -23.0
+offset_bottom = -7.0
+mouse_filter = 2
+theme_type_variation = &"ButtonLabelSmall"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Ring" type="Panel" parent="." index="1"]
 visible = false
 layout_mode = 1
@@ -80,7 +93,7 @@ offset_bottom = 3.0
 mouse_filter = 2
 theme_type_variation = &"BuildCardRing"
 
-[node name="CardLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("_button", "_preview", "_fallbackName", "_badge", "_costRow", "_moreCostRow", "_ring")]
+[node name="CardLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("_button", "_preview", "_fallbackName", "_badge", "_costRow", "_moreCostRow", "_creditsCost", "_ring")]
 unique_name_in_owner = true
 script = ExtResource("4")
 _button = NodePath("..")
@@ -89,6 +102,7 @@ _fallbackName = NodePath("../Content/Name")
 _badge = NodePath("../Content/Hotkey")
 _costRow = NodePath("../Content/CostRow")
 _moreCostRow = NodePath("../Content/MoreCostRow")
+_creditsCost = NodePath("../Content/CreditsCost")
 _ring = NodePath("../Ring")
 
 [connection signal="pressed" from="." to="CardLogic" method="OnPressed"]

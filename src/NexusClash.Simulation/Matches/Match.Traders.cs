@@ -102,7 +102,7 @@ public sealed partial class Match
         // One that has nothing to trade is turned away at once and costs the others no time.
         while (_trader is { Left: > 0 } visit && NextInLineAt(visit.Id) is UnitState runner)
         {
-            bool traded = TakeBill(visit, runner.Side, rules.GoodsPerBill * RaceWeightOf(runner));
+            bool traded = TakeBill(visit, runner.Side, BillOf(runner, rules));
             LeaveRace(runner.Id);
             if (runner.Queue.Count == 0)
             {

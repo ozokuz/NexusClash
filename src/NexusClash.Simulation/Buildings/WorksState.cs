@@ -32,6 +32,9 @@ public sealed class WorksState
         _ticksClosed = seconds * TickRate.TicksPerSecond;
     }
 
+    /// <summary>Takes <paramref name="seconds"/> off the time it is still closed, up to the last tick, which opens it.</summary>
+    internal void HurryUp(float seconds) => _ticksClosed = SimMath.Max(1, _ticksClosed - (int)(seconds * TickRate.TicksPerSecond));
+
     /// <summary>One tick of the building work.</summary>
     internal void Tick() => _ticksClosed = SimMath.Max(0, _ticksClosed - 1);
 

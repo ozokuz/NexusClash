@@ -116,9 +116,45 @@ public sealed class BuyoutHudTests
         AssertThat(match.OwnerOf(SideId.Orange)).IsEqual(SideId.Lime);
     }
 
-    private NavSceneRoot Start()
+    [TestCase]
+    public void APlayerSendsAPartnerThingsAndMovesInWithItOnceBought()
     {
-        SceneRoutes.UseMatchSettings(BuyoutRules.FreeForAll(SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot));
+        NavSceneRoot nav = Start(BuyoutRules.TwoVsTwo(SeatOccupant.Bot));
+        MatchController match = nav.MatchController;
+        SideId partner = BuyoutRules.Partner;
+        RivalRow row = nav.Hud!.Rivals.Rows[(int)partner];
+        AssertThat(nav.Hud.Rivals.Rows.Count(each => each.SendButtons.Length > 0)).IsEqual(1);
+        Credits before = match.Simulation!.BooksOf(partner)!.Credits;
+        row.SendButtons[0].InvokeClick();
+        DefinitionId good = match.LastView!.Market!.Goods.First(each => match.GoodsOf(SideId.Cyan)[each.Good] > 0).Good;
+        int had = match.GoodsOf(partner)[good];
+        nav.Hud.Market.Pick(good);
+        nav.Hud.Market.GoodPanel.SendButtons[0].InvokeClick();
+        match.RunTicks(1);
+        AssertThat(match.Simulation.BooksOf(partner)!.Credits > before).IsTrue();
+        AssertThat(match.GoodsOf(partner)[good]).IsEqual(had + 1);
+
+        BuyoutRules.BuyOut(match, BuyoutRules.Rival, SideId.Cyan);
+        Redraw(nav);
+        nav.Hud.Market.Refresh();
+
+        AssertThat(match.IsSpectating).IsFalse();
+        AssertThat(match.LocalSide).IsEqual(partner);
+        AssertThat(nav.Hud.BuildBar.Panel.Visible).IsTrue();
+        AssertThat(nav.Hud.Rivals.Rows.Single(each => each.NameText.EndsWith("(you)")).NameText).StartsWith(SideNames.Of(partner));
+        AssertThat(nav.Hud.Rivals.Rows.Sum(each => each.SendButtons.Length) + nav.Hud.Market.GoodPanel.SendButtons.Length).IsEqual(0);
+        int stock = match.GoodsOf(partner)[good];
+        nav.Hud.Market.GoodPanel.SellFewButton.InvokeClick();
+        match.RunTicks(1);
+        AssertThat(match.GoodsOf(partner)[good]).IsEqual(stock - 1);
+
+        BuyoutRules.BuyOut(match, BuyoutRules.Rival, partner);
+        AssertThat(match.IsSpectating).IsTrue();
+    }
+
+    private NavSceneRoot Start(MatchSettings? settings = null)
+    {
+        SceneRoutes.UseMatchSettings(settings ?? BuyoutRules.FreeForAll(SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot));
         SceneRoutes.SceneChanger = _ => { };
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;

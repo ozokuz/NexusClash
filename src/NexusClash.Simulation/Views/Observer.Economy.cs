@@ -19,6 +19,9 @@ public static partial class Observer
             Contracts = [.. match.Contracts],
             Landings = [.. match.Landings],
             Trader = match.Trader,
+            SentToTrader = match.Trader is { Id: EntityId place }
+                ? [.. MatchFormats.Sides(match.Settings.Format).Select(side => new RaceCount(side, match.SentTo(place, side))).Where(race => race.Sent > 0)]
+                : [],
         };
 
     /// <summary>

@@ -28,7 +28,7 @@ public sealed partial class Match
     /// <summary>True while a chimney beside <paramref name="building"/>, whoever owns it, slows its work.</summary>
     internal bool IsSmoked(BuildingState building)
     {
-        if (NeighbourhoodRules == null || !Definitions.GetBuilding(building.Definition).MindsSmoke)
+        if (NeighbourhoodRules == null || !Definitions.GetBuilding(building.Definition).MindsSmoke || CostFactorOf(building.Side, LoweredCost.Smoke, building) <= 0f)
         {
             return false;
         }
@@ -44,7 +44,7 @@ public sealed partial class Match
         return false;
     }
 
-    private float SmokeFactorOf(BuildingState building) => IsSmoked(building) ? 1f - (NeighbourhoodRules!.SmokeSlowsPerMille / 1000f) : 1f;
+    private float SmokeFactorOf(BuildingState building) => IsSmoked(building) ? 1f - (CostFactorOf(building.Side, LoweredCost.Smoke, building) * NeighbourhoodRules!.SmokeSlowsPerMille / 1000f) : 1f;
 
     /// <summary>True for a finished building that is neither being taken down nor closed to be made Bigger.</summary>
     private static bool IsOpen(BuildingState building) => building.IsOperational && !building.Works.IsClosed;

@@ -10,11 +10,11 @@ public readonly record struct SharePrices(Credits Open, Credits Held, Credits Sa
 {
     private const int PerMille = 1000;
 
-    /// <summary>The prices by <paramref name="rules"/>, with a held Share at <paramref name="heldPerMille"/> of the plain price, of a Side worth <paramref name="worth"/> with <paramref name="open"/> Shares open.</summary>
-    internal static SharePrices Of(ShareRecord rules, int heldPerMille, Credits worth, int open)
+    /// <summary>The prices by <paramref name="rules"/>, with a held Share at <paramref name="heldPerMille"/> of the plain price, of a Side that is worth <paramref name="worth"/> to a buyer and <paramref name="toSeller"/> to a seller, with <paramref name="open"/> Shares open.</summary>
+    internal static SharePrices Of(ShareRecord rules, int heldPerMille, Credits worth, Credits toSeller, int open)
     {
         Credits plain = PlainPrice(rules, worth, open);
-        return new SharePrices(plain, new Credits(plain.Hundredths * heldPerMille / PerMille), PlainPrice(rules, worth, open + 1));
+        return new SharePrices(plain, new Credits(plain.Hundredths * heldPerMille / PerMille), PlainPrice(rules, toSeller, open + 1));
     }
 
     private static Credits PlainPrice(ShareRecord rules, Credits worth, int open)

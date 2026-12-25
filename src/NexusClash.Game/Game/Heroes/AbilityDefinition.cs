@@ -35,6 +35,9 @@ public sealed partial class AbilityDefinition : Resource
     /// <summary>What it leaves on the ground for a while, drawn by an <see cref="AbilityAreaVisual"/>; none for most.</summary>
     [Export] public PackedScene? AreaScene { get; set; }
 
+    /// <summary>What it is in a Match mode without combat, for one that would mean nothing there; null when it stays the same.</summary>
+    [Export] public AbilityDefinition? WithoutCombat { get; set; }
+
     /// <summary>The seconds it counts down from once used, a Passive one after it did something; 0 when it never does.</summary>
     public float FullCooldown => Kind == AbilityKind.Passive ? Effect?.RechargeSeconds ?? 0f : CooldownSeconds;
 
@@ -54,5 +57,6 @@ public sealed partial class AbilityDefinition : Resource
         CastRange = CastRange,
         Choices = [.. Choices],
         Effect = Effect?.ToRecord() ?? throw new InvalidOperationException($"Ability '{Id}' has no Effect."),
+        WithoutCombat = WithoutCombat?.ToRecord(),
     };
 }

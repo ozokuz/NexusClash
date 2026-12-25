@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://Game/Heroes/Effects/ShorterOathPenaltyDefinition.cs" id="ShorterOathPenalty"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/swear_it_loud.svg" id="swear_it_loud_icon"]
 [ext_resource type="Script" path="res://Game/Heroes/Effects/ChangeOathDefinition.cs" id="ChangeOath"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/LowerCostDefinition.cs" id="LowerCost"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/PostponeContractDefinition.cs" id="PostponeContract"]
 
 [sub_resource type="Resource" id="undying"]
 script = ExtResource("condition")
@@ -73,6 +75,19 @@ Effect = SubResource("bloodroar_effect")
 script = ExtResource("ShorterOathPenalty")
 TimeFactor = 0.5
 
+[sub_resource type="Resource" id="oath_keeper_in_trade_effect"]
+script = ExtResource("LowerCost")
+Cost = 2
+Factor = 0.5
+
+[sub_resource type="Resource" id="oath_keeper_in_trade"]
+script = ExtResource("ability")
+Id = "oath_keeper_in_trade"
+DisplayName = "Oath-Keeper"
+Description = "A contract you don't keep costs you {Effect.Factor:share} of its penalty."
+Icon = ExtResource("oath_keeper_icon")
+Effect = SubResource("oath_keeper_in_trade_effect")
+
 [sub_resource type="Resource" id="oath_keeper"]
 script = ExtResource("ability")
 Id = "oath_keeper"
@@ -80,9 +95,23 @@ DisplayName = "Oath-Keeper"
 Description = "While she lives, a broken Oath weakens your Units for only half the time."
 Icon = ExtResource("oath_keeper_icon")
 Effect = SubResource("oath_keeper_effect")
+WithoutCombat = SubResource("oath_keeper_in_trade")
 
 [sub_resource type="Resource" id="swear_it_loud_effect"]
 script = ExtResource("ChangeOath")
+
+[sub_resource type="Resource" id="swear_it_loud_in_trade_effect"]
+script = ExtResource("PostponeContract")
+Seconds = 45.0
+
+[sub_resource type="Resource" id="swear_it_loud_in_trade"]
+script = ExtResource("ability")
+Id = "swear_it_loud_in_trade"
+DisplayName = "Swear It Loud"
+Description = "The contract you signed is due {Effect.Seconds} seconds later."
+Icon = ExtResource("swear_it_loud_icon")
+Kind = 1
+Effect = SubResource("swear_it_loud_in_trade_effect")
 
 [sub_resource type="Resource" id="swear_it_loud"]
 script = ExtResource("ability")
@@ -94,6 +123,7 @@ Kind = 1
 CooldownSeconds = 90.0
 Choices = PackedFloat32Array(1, 2)
 Effect = SubResource("swear_it_loud_effect")
+WithoutCombat = SubResource("swear_it_loud_in_trade")
 
 [resource]
 script = ExtResource("unit")

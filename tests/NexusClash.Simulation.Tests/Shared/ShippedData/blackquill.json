@@ -123,7 +123,14 @@
             "CooldownSeconds": 12,
             "Effect": { "$type": "BladeFlurry", "Radius": 2.5, "Damage": 25, "WeakestDamage": 25 }
           },
-          { "Id": "light_fingers", "Effect": { "$type": "StealOnHit", "Amount": 1 } },
+          {
+            "Id": "light_fingers",
+            "Effect": { "$type": "StealOnHit", "Amount": 1 },
+            "WithoutCombat": {
+              "Id": "light_fingers_in_trade",
+              "Effect": { "$type": "LowerCost", "Cost": "Freight", "Factor": 0, "Radius": 8 }
+            }
+          },
           {
             "Id": "everything_not_nailed_down",
             "Kind": "Castable",
@@ -131,7 +138,15 @@
             "TargetLimits": "NoHqs, OnlyFinished",
             "CooldownSeconds": 60,
             "CastRange": 3,
-            "Effect": { "$type": "GutBuilding", "Seconds": 5, "HpShareLost": 0.3 }
+            "Effect": { "$type": "GutBuilding", "Seconds": 5, "HpShareLost": 0.3 },
+            "WithoutCombat": {
+              "Id": "everything_not_nailed_down_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Building",
+              "TargetLimits": "OnlyOwnSide, NoHqs",
+              "CastRange": 3,
+              "Effect": { "$type": "TakeApart" }
+            }
           }
         ]
       },

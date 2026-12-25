@@ -26,6 +26,8 @@ public sealed partial class BuildCard : Node
     [Export] private UiCostRow _costRow = null!;
     /// <summary>The second line of a cost too wide for one.</summary>
     [Export] private UiCostRow _moreCostRow = null!;
+    /// <summary>The cost of what is paid for in Credits.</summary>
+    [Export] private Label _creditsCost = null!;
     [Export] private float _costLineHeight = 16f;
     [Export] private Panel _ring = null!;
     [Export] private float _narrowCostIconSize = 8f;
@@ -47,6 +49,7 @@ public sealed partial class BuildCard : Node
     public UiHotkeyBadge Badge => _badge;
     public UiCostRow CostRow => _costRow;
     public UiCostRow MoreCostRow => _moreCostRow;
+    public string CreditsText => _creditsCost.Visible ? _creditsCost.Text : string.Empty;
     public Panel Ring => _ring;
     public UiTooltipTrigger Tooltip { get; private set; } = null!;
     public bool IsAffordable { get; private set; } = true;
@@ -84,7 +87,7 @@ public sealed partial class BuildCard : Node
     /// Shows the cost against the Stockpile, and whether this building is being placed. A card past
     /// its building limit (<paramref name="withinLimit"/> false) is muted like an unaffordable one.
     /// </summary>
-    public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true, MatchGoods? goods = null)
+    public void Refresh(GoodAmounts cost, GoodAmounts? available, bool affordable, bool active, bool withinLimit = true, MatchGoods? goods = null, int credits = 0)
     {
         IsAffordable = affordable;
         IsAvailable = withinLimit;
@@ -97,6 +100,9 @@ public sealed partial class BuildCard : Node
         _available = available;
         _goods = goods;
         ShowCost();
+        UiKit.SetActive(_creditsCost, credits > 0);
+        UiKit.SetText(_creditsCost, $"{credits} Credits");
+        _creditsCost.ThemeTypeVariation = (affordable ? UiTextStyle.ButtonSmall : UiTextStyle.ButtonSmallMuted).Variation;
         _button.ThemeTypeVariation = Variation(affordable, active);
         _preview.Modulate = affordable ? Colors.White : UiTheme.Palette("preview_unaffordable");
         _fallbackName.ThemeTypeVariation = (affordable ? UiTextStyle.CardName : UiTextStyle.CardNameMuted).Variation;

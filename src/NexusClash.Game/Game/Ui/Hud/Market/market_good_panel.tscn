@@ -96,6 +96,42 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 
+[node name="Sends" type="HBoxContainer" parent="Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Many" parent="Margin/Content/Sends" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(60, 26)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Content/Sends/Many/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Send 10"
+
+[node name="Few" parent="Margin/Content/Sends" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(60, 26)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Content/Sends/Few/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Send 1"
+
+[node name="To" type="Label" parent="Margin/Content/Sends"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
 [node name="SellLine" parent="Margin/Content" instance=ExtResource("line")]
 layout_mode = 2
 
@@ -165,7 +201,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 
-[node name="MarketGoodLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_title", "_range", "_close", "_trades", "_sellMany", "_sellFew", "_buyFew", "_buyMany", "_sums", "_sellLine", "_buyLine", "_sideLines", "_keys", "_broker")]
+[node name="MarketGoodLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_title", "_range", "_close", "_trades", "_sellMany", "_sellFew", "_buyFew", "_buyMany", "_sums", "_sellLine", "_buyLine", "_sideLines", "_keys", "_broker", "_sends", "_sendFew", "_sendMany", "_sendTo")]
 script = ExtResource("good")
 _panel = NodePath("..")
 _title = NodePath("../Margin/Content/Top/Title")
@@ -182,12 +218,18 @@ _buyLine = NodePath("../Margin/Content/BuyLine/MarketLineLogic")
 _sideLines = NodePath("../Margin/Content/SideLines")
 _keys = NodePath("../Margin/Content/Keys")
 _broker = NodePath("../Margin/Content/Broker/BrokerLogic")
+_sends = NodePath("../Margin/Content/Sends")
+_sendFew = NodePath("../Margin/Content/Sends/Few")
+_sendMany = NodePath("../Margin/Content/Sends/Many")
+_sendTo = NodePath("../Margin/Content/Sends/To")
 
 [editable path="Margin/Content/Top/Close"]
 [editable path="Margin/Content/Trades/SellMany"]
 [editable path="Margin/Content/Trades/SellFew"]
 [editable path="Margin/Content/Trades/BuyFew"]
 [editable path="Margin/Content/Trades/BuyMany"]
+[editable path="Margin/Content/Sends/Many"]
+[editable path="Margin/Content/Sends/Few"]
 [editable path="Margin/Content/SellLine"]
 [editable path="Margin/Content/BuyLine"]
 [editable path="Margin/Content/Broker/Borrow"]

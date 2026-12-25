@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Rivals/play_as_button.tscn" id="play"]
 
-[node name="RivalRow" type="VBoxContainer" node_paths=PackedStringArray("_head", "_name", "_worth", "_debt", "_mark", "_parts", "_credits", "_stockpile", "_claims", "_buildings", "_debtTaken", "_share", "_shares", "_call", "_callText", "_takeShare", "_branchesSpace", "_branches", "_playAs", "_playAsList")]
+[node name="RivalRow" type="VBoxContainer" node_paths=PackedStringArray("_head", "_name", "_worth", "_debt", "_mark", "_parts", "_credits", "_stockpile", "_claims", "_buildings", "_debtTaken", "_share", "_shares", "_call", "_callText", "_takeShare", "_branchesSpace", "_branches", "_playAs", "_playAsList", "_sends", "_sendFew", "_sendMany")]
 mouse_filter = 2
 theme_override_constants/separation = 2
 script = ExtResource("row")
@@ -31,6 +31,11 @@ _branches = NodePath("BranchesSpace/Branches")
 _playAs = NodePath("PlayAsSpace")
 _playAsList = NodePath("PlayAsSpace/PlayAs/List")
 _playAsScene = ExtResource("play")
+_sends = NodePath("SendsSpace")
+_sendFew = NodePath("SendsSpace/Sends/Few")
+_sendMany = NodePath("SendsSpace/Sends/Many")
+_fewCredits = 100
+_manyCredits = 500
 
 [node name="Head" type="Button" parent="."]
 custom_minimum_size = Vector2(298, 22)
@@ -180,6 +185,48 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
+[node name="SendsSpace" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="Sends" type="HBoxContainer" parent="SendsSpace"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Caption" type="Label" parent="SendsSpace/Sends"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Send Credits"
+
+[node name="Few" parent="SendsSpace/Sends" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(52, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="SendsSpace/Sends/Few/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "100"
+
+[node name="Many" parent="SendsSpace/Sends" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(52, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="SendsSpace/Sends/Many/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "500"
+
 [node name="PartsSpace" type="MarginContainer" parent="."]
 visible = false
 layout_mode = 2
@@ -261,3 +308,5 @@ theme_type_variation = &"SmallBoldLabel"
 horizontal_alignment = 2
 
 [editable path="CallSpace/Call/TakeShare"]
+[editable path="SendsSpace/Sends/Few"]
+[editable path="SendsSpace/Sends/Many"]

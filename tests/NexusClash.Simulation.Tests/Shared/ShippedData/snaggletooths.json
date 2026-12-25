@@ -129,7 +129,11 @@
               "RebuildGoods": 30
             }
           },
-          { "Id": "magpie", "Effect": { "$type": "PileMagnet", "Good": "scrap", "Radius": 8, "Speed": 2 } },
+          {
+            "Id": "magpie",
+            "Effect": { "$type": "PileMagnet", "Good": "scrap", "Radius": 8, "Speed": 2 },
+            "WithoutCombat": { "Id": "magpie_in_trade", "Effect": { "$type": "LowerCost", "Cost": "Freight", "Factor": 0, "Radius": 8 } }
+          },
           { "Id": "kick_it", "Kind": "Castable", "CooldownSeconds": 60, "Effect": { "$type": "KickCranks", "Radius": 10, "Seconds": 10 } }
         ]
       },
@@ -169,7 +173,11 @@
             "CooldownSeconds": 20,
             "Effect": { "$type": "RollingBarrel", "Length": 14, "Speed": 6, "Radius": 0.3, "BlastRadius": 2.5, "Damage": 60 }
           },
-          { "Id": "tidy_bang", "Effect": { "$type": "RicherWrecks", "Good": "scrap", "Radius": 8, "Factor": 2 } },
+          {
+            "Id": "tidy_bang",
+            "Effect": { "$type": "RicherWrecks", "Good": "scrap", "Radius": 8, "Factor": 2 },
+            "WithoutCombat": { "Id": "tidy_bang_in_trade", "Effect": { "$type": "LowerCost", "Cost": "Smoke", "Factor": 0, "Radius": 8 } }
+          },
           {
             "Id": "finders_keepers",
             "Kind": "Castable",
@@ -177,7 +185,15 @@
             "TargetLimits": "OnlySites",
             "CooldownSeconds": 30,
             "CastRange": 3,
-            "Effect": { "$type": "StripSite", "Good": "scrap", "ShareLostPerSecond": 0.05, "RefundShare": 0.5 }
+            "Effect": { "$type": "StripSite", "Good": "scrap", "ShareLostPerSecond": 0.05, "RefundShare": 0.5 },
+            "WithoutCombat": {
+              "Id": "finders_keepers_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Building",
+              "TargetLimits": "OnlyOwnSide, NoHqs",
+              "CastRange": 3,
+              "Effect": { "$type": "TakeApart" }
+            }
           }
         ]
       },

@@ -721,22 +721,44 @@ A Glade or an event gives something the Market doesn't sell: a Claim, a strange 
 
 ### Heroes
 
-Each Side can have its one Hero from the start of Growth. The Hero's Home needs no Claim and costs Credits, more or less the price of a good building. A Hero can't die here.
+Each Side can have its one Hero from the start of Growth. The Hero's Home needs no Claim and costs Credits, more or less the price of a good building. A site you give up pays them back, a finished Home doesn't. A Hero can't die here.
 
 - **You decide:** when to pay for one, and where it stands. Its passive support ability works around it, so a Hero is a very mobile good neighbour. Its cast support ability has a long cooldown of about two minutes.
-- **What you see:** all Sides see where every Hero is. A Hero counts as two Workers in a race, and sees through a Toll Gate or a Forged Claim in five seconds instead of ten or fifteen.
+- **What you see:** all Sides see where every Hero is, and what it casts. A Hero counts as two Workers in a race, and sees through a Toll Gate or a Forged Claim in five seconds instead of ten or fifteen.
 - **How rivals meet them:** by timing. After a cast, everybody knows that you can't do it again for two minutes.
 
-Four examples of how existing support abilities read in this mode:
+A support ability that makes sense without combat works here as it does everywhere. The others have a second meaning that is only for modes without combat. What the Heroes that are in the game do:
 
 | Hero | Ability | What it means here |
 | --- | --- | --- |
-| Foreman-01 | *Double Shift*: one building at double speed, then a rest | A free Lights On every two minutes. Rivals listen for the lever |
-| Bulwark | *Load Bearer*: carries a full load of Goods | Walks to the Trader with bills for 20 Goods in one hand. Slowly |
-| Captain Maren Vale | *Many Hands*: all Workers near help with one building | A Charter or a *Bigger* finished before rivals can sell |
-| Archmage Ysolde Tarn | *Open the Way*: two linked portals, for anyone | The fastest way to a landing. Rivals may use it too, and they will |
+| Foreman-01 | *On Schedule* | Unchanged |
+| | *Double Shift*: one building at double speed, then a rest | Unchanged. A free Lights On every two minutes. Rivals listen for the lever |
+| Bulwark | *Load Bearer*: carries a full load of Goods | Walks to the Trader with bills for 20 Goods in one hand. Slowly. It fetches only from Deposits that no rival uses |
+| | *Hold the Door* | A building of yours that is closed, to be made Bigger or for another recipe, opens 30 seconds sooner |
+| Captain Maren Vale | *Many Hats* | Recipe changes near her take half as long |
+| | *Many Hands*: all Workers near help with one building | Unchanged. A new building finished before rivals can sell. It does nothing for a Charter or for *Bigger*, as nobody builds those by hand |
+| Archmage Ysolde Tarn | *Wellspring* | Farms, Hothouses, Apothecaries, Paste Vats, Stills and Fizz Works near her are half as fast again |
+| | *Open the Way*: two linked portals, for anyone | Unchanged. The fastest way to a landing. Rivals may use it too, and they will |
+| Boss Grizzik | *Magpie* | Your buildings near him pay no Freight |
+| | *Kick It* | Unchanged |
+| Fizz | *Tidy Bang* | Smoke doesn't slow your buildings near her |
+| | *Finders Keepers* | Takes one of your finished buildings apart at once. All it cost comes back, and its Claim is free |
+| Ursha | *Oath-Keeper* | A contract you break costs half the penalty |
+| | *Swear It Loud* | The contract you signed is due 45 seconds later |
+| Skarn | *Work Song* | Unchanged |
+| | *Sound the Moot* | Everybody of your Team near him walks faster for 20 seconds |
+| Vexarra | *Dragon's Nose* | Unchanged |
+| | *Airlift* | Brings up to 20 Goods from a Deposit in sight, and pays Freight for them. Not from a Deposit that a rival uses, nor from one that never runs out |
+| Skitch | *Audit* | You pay half the interest on your Debt |
+| | *Tax Season* | Every rival pays you a tenth of what it sold since the last settlement |
+| Captain Jackdaw Finch | *Light Fingers* | Your buildings near him pay no Freight |
+| | *Everything Not Nailed Down* | Takes one of your finished buildings apart at once. All it cost comes back, and its Claim is free |
+| Queen Amberlyn IV | *Royal Presence* | Unchanged. New Workers arrive beside her |
+| | *Royal Decree* | Unchanged. For 20 seconds one of your buildings counts two more neighbours |
+| Sir Bumble | *Waggle Dance* | Unchanged. The way to a landing he has just walked is faster for everybody |
+| | *Seal the Cell* | A building of yours that is closed, to be made Bigger or for another recipe, opens 30 seconds sooner |
 
-Combat-only support abilities, such as those that reveal hidden enemies, need a second meaning in this mode. The Faction economies give one where it matters.
+Numbers are tunable. The table shows the first try.
 
 ## Bots and formats
 
@@ -797,10 +819,10 @@ Three or four Sides, 25 to 30 minutes. This is the mode at its best.
 
 Two Teams of two, on one side of the Map each.
 
-- **What changes:** the Shares that both partners hold count together in a buyout. Partners can hold each other's Shares, and can't buy each other out. They can send Goods for free, and Credits for a fee of 10%.
+- **What changes:** the Shares that both partners hold count together in a buyout. Partners can hold each other's Shares, and can't buy each other out. They can send Goods for free, and Credits for a fee of 10%. The fee is also on a building's price when one buys it from the other.
+- **What stays impossible:** making money by sending it round. A partner can send only what it has: no borrowed Goods, no Credits it would have to go into Debt for, and nothing that carries its Debt. While a Final Call runs on a Side it can't send anything away. For the two partners a Share of either costs what it would cost if they had never sent each other anything, when that is worse for them. Otherwise one could empty itself, have its Shares bought for nothing, and be filled again.
 - **The plan:** one partner makes the Raw resources and the other the Fine Goods, so most of the trade never touches the Market. It is strong and brittle. Whoever stops one partner stops both.
-- **When one is bought:** that player moves in with the partner. Both now give Orders to the same Side, and each sees what the other is doing. The Team is out when both Sides are bought.
-- **Cost to build:** medium. Two Seats that control one Side is new for the network code and the Order queue.
+- **When one is bought:** that player moves in with the partner. Both now give Orders to the same Side, and each sees what the other is doing. Only the partner can surrender that Side, and leaving counts as that. The Team is out when both Sides are bought.
 
 ## Open questions
 

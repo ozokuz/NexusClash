@@ -89,7 +89,7 @@ public static partial class Observer
             }
 
             bool team = IsTeam(match, side, unit.Side);
-            if (!team && !fog.IsVisibleTo(side!.Value, unit.Id))
+            if (!team && !match.KnowsWhere(side!.Value, unit))
             {
                 continue;
             }
@@ -255,7 +255,7 @@ public static partial class Observer
             viewer,
             before,
             match.ViewEpoch,
-            id => match.Fog.IsVisibleTo(side, id),
+            id => match.TryGetUnit(id, out UnitState unit) ? match.KnowsWhere(side, unit) : match.Fog.IsVisibleTo(side, id),
             at => match.Fog.IsVisible(side, at),
             owner => match.AreAllies(owner, side),
             id => SideIn(match, id) ?? (before != null && before.Epoch == match.ViewEpoch ? SideIn(before, id) : null));

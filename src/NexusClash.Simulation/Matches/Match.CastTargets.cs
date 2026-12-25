@@ -153,6 +153,12 @@ public sealed partial class Match
             case (BraceBuilding brace, { Building: BuildingState building }):
                 building.Conditions.Brace(brace.Seconds);
                 return OrderRejection.None;
+            case (OpenSooner open, { Building: BuildingState building }):
+                return OpenSooner(building, open.Seconds);
+            case (TakeApart, { Building: BuildingState building }):
+                return ReturnAllOf(building);
+            case (FetchFromDeposit { IsFair: true }, { Unit: null, Building: null }) when !MayFetchFairly(hero.Side, GetDeposit(target.Id)):
+                return OrderRejection.DepositNotFree;
             case (CallBuilders call, { Building: BuildingState building }):
                 return SendBuilders(hero, call, building);
             case (FetchFromDeposit fetch, { Unit: null, Building: null }):

@@ -79,9 +79,9 @@ public sealed partial class MatchController : Node
 
     /// <summary>
     /// True when the local player controls no Side: the Host of a match with a Bot in every Seat, or
-    /// a player whose Side is Defeated. Orders and building placement are refused while spectating.
+    /// a player whose Side is Defeated and who has no say over a partner's. Orders and building placement are refused while spectating.
     /// </summary>
-    public bool IsSpectating => !HoldsSeat || IsDefeated(SeatSide);
+    public bool IsSpectating => !HoldsSeat || (IsDefeated(SeatSide) && !HasMovedIn);
 
     /// <summary>True when the local player holds a Seat (a Side), Defeated or not.</summary>
     public bool HoldsSeat => ActiveLanSession != null && ActiveLanSession.IsLanMatch

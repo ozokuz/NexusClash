@@ -68,6 +68,7 @@ public sealed partial class MatchController
         _nodes.ShowExchange(view);
         _fogOfWar?.Redraw();
         PlayViewedEvents(snapshot.Events);
+        AnnounceLocalSide();
         ViewUpdated?.Invoke(view);
     }
 

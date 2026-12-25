@@ -23,7 +23,7 @@ public sealed partial class MatchDefinitions
 
     private static Dictionary<DefinitionId, AbilityRecord> IndexAbilities(ValueList<UnitRecord> units)
     {
-        ValueList<AbilityRecord> abilities = [.. units.SelectMany(unit => unit.Hero?.Abilities ?? [])];
+        ValueList<AbilityRecord> abilities = [.. units.SelectMany(unit => (unit.Hero?.Abilities ?? []).SelectMany(ability => ability.WithoutCombat is AbilityRecord other ? new[] { ability, other } : [ability]))];
         return IndexById(abilities, ability => ability.Id, "ability");
     }
 
@@ -72,14 +72,29 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"{owner} has the {ability.Kind} ability \"{ability.Id}\" in the {(AbilitySlot)i} slot.");
             }
 
-            ValidateCast(ability);
-            RequireEffectIds(ability.Effect, $"ability \"{ability.Id}\"");
-            RequireSaneEffect(ability.Effect, $"ability \"{ability.Id}\"");
+            ValidateAbility(ability);
+            if (ability.WithoutCombat is AbilityRecord other)
+            {
+                if (other.WithoutCombat != null || other.Id == ability.Id || other.Kind != ability.Kind || other.IsForCombat((AbilitySlot)i))
+                {
+                    throw new ArgumentException($"{owner} has \"{other.Id}\" for \"{ability.Id}\" without combat, which must be of its kind, with an id of its own and of use there.");
+                }
+
+                ValidateAbility(other);
+            }
+
             if (ability.Effect is LeaveBody leave && (GetUnit(leave.OnFoot).Hero != null || (GetUnit(leave.OnFoot).Weapon == null) != (unit.Weapon == null)))
             {
                 throw new ArgumentException($"{owner} goes on as \"{leave.OnFoot}\", which must be no Hero itself and attack when the Hero does.");
             }
         }
+    }
+
+    private void ValidateAbility(AbilityRecord ability)
+    {
+        ValidateCast(ability);
+        RequireEffectIds(ability.Effect, $"ability \"{ability.Id}\"");
+        RequireSaneEffect(ability.Effect, $"ability \"{ability.Id}\"");
     }
 
     /// <summary>Refuses conditions and forced movement whose numbers would do nothing or never end.</summary>
@@ -125,6 +140,11 @@ public sealed partial class MatchDefinitions
             or CheaperRetraining { Discount: not (> 0f and < 1f) } or TaxBuildings { Amount: < 1 } or TaxBuildings { Goods.Count: 0 })
         {
             throw new ArgumentException($"{owner} would do nothing, or give Retraining away.");
+        }
+
+        if (effect is LowerCost { Factor: not (>= 0f and < 1f) } or LowerCost { Radius: < 0f } or OpenSooner { Seconds: not > 0f } or PostponeContract { Seconds: not > 0f } or TaxSales { Share: not (> 0f and <= 1f) })
+        {
+            throw new ArgumentException($"{owner} would lower, bring or gain nothing.");
         }
 
         if (effect is SwingToEdge { Speed: not > 0f } or SwingToEdge { EdgeReach: not > 0f } or SwingToEdge { PushMetres: > 0f, PushSpeed: not > 0f }

@@ -18,6 +18,9 @@ public sealed class TooltipContent : IEquatable<TooltipContent>
     public GoodAmounts? Cost;
     public GoodAmounts? Available;
 
+    /// <summary>What it costs in Credits, in words; null for nothing.</summary>
+    public string? Credits;
+
     /// <summary>What paying the cost would do to one's own Side by its Faction's rules (<see cref="NexusClash.Match.MatchController.DescribePurchase"/>).</summary>
     public string? CostEffect;
 
@@ -48,6 +51,7 @@ public sealed class TooltipContent : IEquatable<TooltipContent>
             && Nullable.Equals(Cost, other.Cost)
             && Nullable.Equals(Available, other.Available)
             && ReferenceEquals(Goods, other.Goods)
+            && Credits == other.Credits
             && CostEffect == other.CostEffect
             && Warning == other.Warning;
     }

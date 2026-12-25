@@ -1420,6 +1420,8 @@
           "LeastAskedPerMille": 500,
           "MostAskedPerMille": 700
         },
+        "Heroes": { "HomeCredits": 400, "FromSeconds": 180, "SupportCooldownSeconds": 120, "RaceWeight": 2 },
+        "Partners": { "SendFeePerMille": 100 },
         "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 }
       },
       "BusinessBot": {

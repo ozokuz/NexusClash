@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://Game/Heroes/Effects/PileMagnetDefinition.cs" id="PileMagnet"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/kick_it.svg" id="kick_it_icon"]
 [ext_resource type="Script" path="res://Game/Heroes/Effects/KickCranksDefinition.cs" id="KickCranks"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/LowerCostDefinition.cs" id="LowerCost"]
 
 [sub_resource type="Resource" id="bolt_it_on_effect"]
 script = ExtResource("PileArmour")
@@ -77,6 +78,20 @@ Good = "scrap"
 Radius = 8.0
 Speed = 2.0
 
+[sub_resource type="Resource" id="magpie_in_trade_effect"]
+script = ExtResource("LowerCost")
+Cost = 1
+Factor = 0.0
+Radius = 8.0
+
+[sub_resource type="Resource" id="magpie_in_trade"]
+script = ExtResource("ability")
+Id = "magpie_in_trade"
+DisplayName = "Magpie"
+Description = "What comes in at your buildings within {Effect.Radius} m of him pays no Freight."
+Icon = ExtResource("magpie_icon")
+Effect = SubResource("magpie_in_trade_effect")
+
 [sub_resource type="Resource" id="magpie"]
 script = ExtResource("ability")
 Id = "magpie"
@@ -84,6 +99,7 @@ DisplayName = "Magpie"
 Description = "Scrap nearby rolls toward him."
 Icon = ExtResource("magpie_icon")
 Effect = SubResource("magpie_effect")
+WithoutCombat = SubResource("magpie_in_trade")
 
 [sub_resource type="Resource" id="kick_it_effect"]
 script = ExtResource("KickCranks")

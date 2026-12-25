@@ -34,22 +34,28 @@ public sealed partial class Match
     /// </summary>
     private OrderRejection Pay(SideId side, Credits cost, GoodAmounts goods = default)
     {
-        SideBooks books = BooksOf(side)!;
-        if (cost > books.Credits)
+        OrderRejection rejection = CheckPay(side, cost, goods);
+        if (rejection == OrderRejection.None && cost > default(Credits))
         {
-            if (Mode.Economy?.Debt == null)
-            {
-                return OrderRejection.NotEnoughCredits;
-            }
-
-            if (cost > books.Credits + DebtLimitOf(side, goods))
-            {
-                return OrderRejection.DebtLimitReached;
-            }
+            BooksOf(side)!.Owe(cost);
         }
 
-        books.Owe(cost);
-        return OrderRejection.None;
+        return rejection;
+    }
+
+    /// <summary>What <see cref="Pay"/> would answer, without paying.</summary>
+    private OrderRejection CheckPay(SideId side, Credits cost, GoodAmounts goods = default)
+    {
+        if (cost <= default(Credits))
+        {
+            return OrderRejection.None;
+        }
+
+        Credits has = BooksOf(side)!.Credits;
+        return cost <= has ? OrderRejection.None
+            : Mode.Economy?.Debt == null ? OrderRejection.NotEnoughCredits
+            : cost > has + DebtLimitOf(side, goods) ? OrderRejection.DebtLimitReached
+            : OrderRejection.None;
     }
 
     /// <summary>Every Side in Debt owes a share of it on top, in Seat order, but never so much that this alone takes it past its limit.</summary>
@@ -70,7 +76,7 @@ public sealed partial class Match
             Credits room = DebtLimitOf(books.Side) - books.Debt;
             if (room > default(Credits))
             {
-                books.Owe(new Credits(SimMath.Min(room.Hundredths, books.Debt.Hundredths * rules.InterestPerMille / 1000)));
+                books.Owe(new Credits(SimMath.Min(room.Hundredths, Lowered(books.Debt, CostFactorOf(books.Side, LoweredCost.Interest)).Hundredths * rules.InterestPerMille / 1000)));
             }
         }
     }

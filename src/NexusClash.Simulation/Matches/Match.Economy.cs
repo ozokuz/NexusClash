@@ -253,6 +253,10 @@ public sealed partial class Match
         foreach (SideBooks books in _books)
         {
             books.Walk(walker);
+            if (PartnerRules != null)
+            {
+                books.WalkPartners(walker);
+            }
         }
 
         WalkLand(walker);

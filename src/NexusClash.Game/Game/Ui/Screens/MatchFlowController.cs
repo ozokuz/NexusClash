@@ -351,7 +351,7 @@ public sealed partial class MatchFlowController : CanvasLayer
     /// <summary>Surrenders the match for the local side; the other side wins at once. A Spectator has none.</summary>
     public void SurrenderMatch()
     {
-        if (_boundMatch?.ControlledSeat is not SideId side)
+        if (_boundMatch?.SideToSurrender is not SideId side)
         {
             return;
         }
@@ -379,7 +379,7 @@ public sealed partial class MatchFlowController : CanvasLayer
     public void LeaveLanMatch()
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        if (_boundMatch?.ControlledSeat is SideId side)
+        if (_boundMatch?.SideToSurrender is SideId side)
         {
             _boundMatch.Surrender(side);
         }
@@ -557,7 +557,7 @@ public sealed partial class MatchFlowController : CanvasLayer
 
         if (next == MatchFlowScreen.Paused)
         {
-            _pauseMenu.ConfigureForMode(IsLanMatch, _boundMatch != null && _boundMatch.IsSpectating);
+            _pauseMenu.ConfigureForMode(IsLanMatch, _boundMatch is { SideToSurrender: null });
         }
         else if (next == MatchFlowScreen.Victory || next == MatchFlowScreen.Defeat)
         {
@@ -585,7 +585,7 @@ public sealed partial class MatchFlowController : CanvasLayer
     private string BuildMatchSummaryText()
     {
         int? units = _boundMatch != null && _boundMatch.IsInitialized && _boundMatch.HoldsSeat
-            ? _boundMatch.GetSide(_boundMatch.SeatSide).AliveUnitCount
+            ? _boundMatch.GetSide(_boundMatch.ControlledSeat ?? _boundMatch.SeatSide).AliveUnitCount
             : null;
         return MatchSummary.Format(MatchElapsedSeconds, units);
     }

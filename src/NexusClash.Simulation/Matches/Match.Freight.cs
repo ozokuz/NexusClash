@@ -26,16 +26,19 @@ public sealed partial class Match
 
     private Credits FreightOf(BuildingState building) =>
         Mode.Logistics == LogisticsKind.FreightedStockpile && Mode.Economy?.Freight is FreightRecord freight
-            ? freight.CostOf(WaysOf(building.Side).From(building.NavFootprint))
+            ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostFactorOf(building.Side, LoweredCost.Freight, building))
             : default;
 
     /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods and charges the Freight.</summary>
-    private void Deliver(BuildingState building, GoodAmounts goods)
+    private void Deliver(BuildingState building, GoodAmounts goods) =>
+        Deliver(building.Side, new GoodsContext(building.Id, building.Position), goods, FreightOf(building));
+
+    /// <summary>Puts <paramref name="goods"/> into <paramref name="side"/>'s and charges <paramref name="each"/> a piece for their way.</summary>
+    private void Deliver(SideId side, GoodsContext at, GoodAmounts goods, Credits each)
     {
-        Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), goods);
-        if (BooksOf(building.Side) is SideBooks books)
+        Goods.Deposit(side, at, goods);
+        if (BooksOf(side) is SideBooks books)
         {
-            Credits each = FreightOf(building);
             books.Owe(new Credits(each.Hundredths * goods.Sum(amount => (long)SimMath.Max(0, amount.Amount))));
             SellForDebt(books, goods);
         }

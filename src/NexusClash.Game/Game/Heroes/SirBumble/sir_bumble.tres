@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://Game/Heroes/Effects/KnownWaysDefinition.cs" id="KnownWays"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/seal_the_cell.svg" id="seal_the_cell_icon"]
 [ext_resource type="Script" path="res://Game/Heroes/Effects/BraceBuildingDefinition.cs" id="BraceBuilding"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/OpenSoonerDefinition.cs" id="OpenSooner"]
 
 [sub_resource type="Resource" id="lance_stun"]
 script = ExtResource("condition")
@@ -98,6 +99,21 @@ Effect = SubResource("waggle_dance_effect")
 script = ExtResource("BraceBuilding")
 Seconds = 8.0
 
+[sub_resource type="Resource" id="seal_the_cell_in_trade_effect"]
+script = ExtResource("OpenSooner")
+Seconds = 30.0
+
+[sub_resource type="Resource" id="seal_the_cell_in_trade"]
+script = ExtResource("ability")
+Id = "seal_the_cell_in_trade"
+DisplayName = "Seal the Cell"
+Description = "A friendly building that is closed to be made Bigger or to change its recipe opens {Effect.Seconds} seconds sooner."
+Icon = ExtResource("seal_the_cell_icon")
+Kind = 1
+Targeting = 2
+CastRange = 8.0
+Effect = SubResource("seal_the_cell_in_trade_effect")
+
 [sub_resource type="Resource" id="seal_the_cell"]
 script = ExtResource("ability")
 Id = "seal_the_cell"
@@ -109,6 +125,7 @@ Targeting = 2
 CooldownSeconds = 45.0
 CastRange = 8.0
 Effect = SubResource("seal_the_cell_effect")
+WithoutCombat = SubResource("seal_the_cell_in_trade")
 
 [resource]
 script = ExtResource("unit")

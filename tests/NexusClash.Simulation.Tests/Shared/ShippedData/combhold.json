@@ -214,7 +214,14 @@
             "Targeting": "Building",
             "CooldownSeconds": 45,
             "CastRange": 8,
-            "Effect": { "$type": "BraceBuilding", "Seconds": 8 }
+            "Effect": { "$type": "BraceBuilding", "Seconds": 8 },
+            "WithoutCombat": {
+              "Id": "seal_the_cell_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Building",
+              "CastRange": 8,
+              "Effect": { "$type": "OpenSooner", "Seconds": 30 }
+            }
           }
         ]
       },

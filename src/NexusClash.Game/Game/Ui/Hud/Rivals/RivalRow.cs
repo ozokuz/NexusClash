@@ -48,6 +48,7 @@ public sealed partial class RivalRow : VBoxContainer
     {
         UiKit.AddTooltip(_head, Tooltip);
         ReadyBuyouts();
+        ReadySends();
     }
 
     /// <summary>Shows <paramref name="side"/>, played by the Bot <paramref name="character"/> unless that is empty, with the lines of its Worth when they are <paramref name="open"/> and known.</summary>

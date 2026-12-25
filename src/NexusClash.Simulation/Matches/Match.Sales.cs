@@ -83,13 +83,26 @@ public sealed partial class Match
             return OrderRejection.BuildingLimitReached;
         }
 
-        OrderRejection rejection = Pay(buyer, Credits.Of(price));
+        bool isPartners = ArePartners(building.Side, buyer);
+        OrderRejection rejection = isPartners ? CheckSaleToPartner(building, Credits.Of(price)) : OrderRejection.None;
+        rejection = rejection == OrderRejection.None ? Pay(buyer, Credits.Of(price)) : rejection;
         if (rejection != OrderRejection.None)
         {
             return rejection;
         }
 
-        BooksOf(building.Side)!.Receive(Credits.Of(price));
+        if (isPartners)
+        {
+            Credits worth = WorthOfBuilding(building);
+            BooksOf(buyer)!.NoteFromPartner(worth - Credits.Of(price));
+            BooksOf(building.Side)!.NoteFromPartner(new Credits(-worth.Hundredths));
+            ReceiveFromPartner(BooksOf(building.Side)!, Credits.Of(price));
+        }
+        else
+        {
+            BooksOf(building.Side)!.Receive(Credits.Of(price));
+        }
+
         ChangeOwner(building, buyer);
         return OrderRejection.None;
     }
