@@ -149,6 +149,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side lets everybody read its Stockpile for a while, which ends a Scheme that lives on what they believe of it.</summary>
     OpenBooks = 111,
+
+    /// <summary>The Side pays to read in the forecast how strong the coming shock will be.</summary>
+    ReadForecast = 150,
+
+    /// <summary>The Side covers one of its buildings with a Good it has, so that it works through the shock.</summary>
+    CoverBuilding = 151,
 }
 
 /// <summary>

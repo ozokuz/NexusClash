@@ -68,6 +68,7 @@ public static partial class MatchViewCodec
         WriteBackMarket(writer, view.BackMarket);
         WriteCards(writer, view.Cards);
         WriteTells(writer, view.Tells);
+        WriteShocks(writer, view.Shocks);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -123,6 +124,7 @@ public static partial class MatchViewCodec
             BackMarket = ReadBackMarket(reader),
             Cards = ReadCards(reader),
             Tells = ReadTells(reader),
+            Shocks = ReadShocks(reader),
         };
     }
 

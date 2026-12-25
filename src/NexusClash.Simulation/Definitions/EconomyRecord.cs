@@ -86,4 +86,7 @@ public sealed record EconomyRecord
 
     /// <summary>The Back Market and the Schemes it sells; null when there are none.</summary>
     public SchemesRecord? Schemes { get; init; }
+
+    /// <summary>The rules for the shocks of the world; null when none come.</summary>
+    public ShocksRecord? Shocks { get; init; }
 }

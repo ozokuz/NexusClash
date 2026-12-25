@@ -61,6 +61,8 @@ public sealed partial class MatchDefinitions
                 SpreadFalseNews news => card.Target == (news.Kind == FalseNewsKind.ShipComing ? CardTargetKind.Good : CardTargetKind.RivalSide),
                 ReadBooks => card.Target == CardTargetKind.RivalSide,
                 HideTrades hidden => card.Target == CardTargetKind.OwnSide && hidden is { Trades: > 0, TellSeconds: >= 0 },
+                SlowSources slowed => card.Target == CardTargetKind.World && slowed is { Goods.Count: > 0, PerMille: >= 0 and < 1000 },
+                WorkThroughShocks => card.Target == CardTargetKind.OwnBuilding,
                 _ => true,
             };
             if (!isSound)

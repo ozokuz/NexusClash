@@ -56,6 +56,9 @@ public sealed record MatchView(
     /// <summary>The Tells the viewer can look into; a Spectator gets every one, with the sender.</summary>
     public ValueList<TellView> Tells { get; init; } = [];
 
+    /// <summary>The forecast and the shock that is on; null in a match without shocks.</summary>
+    public ShocksView? Shocks { get; init; }
+
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
 

@@ -100,7 +100,6 @@ public sealed partial class Match
             FillStall(market, SchemeRules!);
             EmptyPocketsOfTheGone(market);
             ForgetOldHits(SchemeRules!);
-            TickCards();
         }
     }
 
@@ -121,13 +120,12 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The Back Market, the cards in play and whom Schemes hit lately. Nothing at all in a mode without one.</summary>
+    /// <summary>The Back Market and whom Schemes hit lately. Nothing at all in a mode without one.</summary>
     private void WalkSchemes(IStateWalker walker)
     {
         if (_backMarket is BackMarket market)
         {
             market.Walk(walker);
-            WalkList<CardInPlay>(walker, _cards, card => CardInPlay.Walk(walker, card));
             WalkList<SchemeHit>(walker, _schemeHits, hit => SchemeHit.Walk(walker, hit));
             foreach (SideBooks books in _books)
             {

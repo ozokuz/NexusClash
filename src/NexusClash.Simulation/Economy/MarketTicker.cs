@@ -39,6 +39,8 @@ public enum TickerEntryKind : byte
     FalseNews = 28,
     SideInTrouble = 29,
     BooksOpened = 30,
+    ShockAnnounced = 31,
+    ForecastRead = 32,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -164,6 +166,22 @@ public sealed record BooksOpened(long Tick, SideId? Side) : TickerEntry(Tick, Si
     public override TickerEntryKind Kind => TickerEntryKind.BooksOpened;
 }
 
+/// <summary>The board shows the forecast of <paramref name="Shock"/>. How strong it will be isn't known here, not even on the Host.</summary>
+public sealed record ShockAnnounced(long Tick, DefinitionId Shock) : TickerEntry(Tick, null)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.ShockAnnounced;
+}
+
+/// <summary>A Side paid to read how strong <paramref name="Shock"/> will be. Everybody is told that it did, and nobody what it read.</summary>
+public sealed record ForecastRead(long Tick, SideId? Side, DefinitionId Shock) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.ForecastRead;
+}
+
 /// <summary>The newest <see cref="EconomyRecord.TickerLength"/> pieces of news of a match, with every name.</summary>
 public sealed class MarketTicker
 {
@@ -286,6 +304,14 @@ public sealed class MarketTicker
                 return entry ?? new SideInTrouble(tick, troubled ?? throw new InvalidDataException("No Side is in trouble."));
             case TickerEntryKind.BooksOpened:
                 return entry ?? new BooksOpened(tick, who);
+            case TickerEntryKind.ShockAnnounced:
+                string coming = (entry as ShockAnnounced)?.Shock.Value ?? string.Empty;
+                walker.Walk(ref coming);
+                return entry ?? new ShockAnnounced(tick, new DefinitionId(coming));
+            case TickerEntryKind.ForecastRead:
+                string read = (entry as ForecastRead)?.Shock.Value ?? string.Empty;
+                walker.Walk(ref read);
+                return entry ?? new ForecastRead(tick, who, new DefinitionId(read));
             case TickerEntryKind.FalseNews when !isShown:
                 TickerEntry shown = WalkEntry(walker, (entry as FalseNews)?.Shown, isShown: true);
                 return entry ?? new FalseNews(tick, who, shown);

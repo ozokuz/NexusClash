@@ -213,6 +213,7 @@ public static partial class Observer
             BackMarket = BackMarketOf(match),
             Cards = CardsOf(match, side, seat),
             Tells = TellsOf(match, seat),
+            Shocks = ShocksOf(match, seat),
         };
     }
 

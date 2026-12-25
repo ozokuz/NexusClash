@@ -30,6 +30,9 @@ public sealed record EconomySettings
     /// <summary>False when nobody sells Schemes.</summary>
     public bool HasSchemes { get; init; } = true;
 
+    /// <summary>False when no shock hits the Market.</summary>
+    public bool HasShocks { get; init; } = true;
+
     /// <summary>True when a match can be played with these numbers; what comes over LAN or from a file may not be.</summary>
     public bool IsSound => LengthSeconds is null or (>= 1 and <= MostSeconds) && OpeningCredits is null or (>= 0 and <= MostCredits);
 
@@ -51,6 +54,7 @@ public sealed record EconomySettings
             Land = HasClaims ? economy.Land : null,
             Traders = HasTraders ? economy.Traders : null,
             Schemes = HasSchemes ? economy.Schemes : null,
+            Shocks = HasShocks ? economy.Shocks : null,
         };
         if (LengthSeconds is int seconds && economy.Buyouts is BuyoutRecord buyouts)
         {

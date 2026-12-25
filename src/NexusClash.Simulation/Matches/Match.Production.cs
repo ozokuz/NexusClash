@@ -248,7 +248,7 @@ public sealed partial class Match
 
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
     private ProductionBlock StandstillOf(BuildingState building) =>
-        CardOn<StopWork>(building) != null ? ProductionBlock.Stopped
+        CardOn<StopWork>(building) != null || WorldFactorOf(building) <= 0f ? ProductionBlock.Stopped
         : building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : ProductionBlock.NoCrew;
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)

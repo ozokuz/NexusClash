@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew gives times what Heroes' abilities, its Crank, its neighbours and their smoke do; not at all while a card stops it.</summary>
+    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew gives times what Heroes' abilities, its Crank, its neighbours and their smoke do, and what goes on in the whole world; not at all while a card stops it.</summary>
     internal float WorkSpeedOf(BuildingState building)
     {
         if (CardOn<StopWork>(building) != null)
@@ -23,7 +23,7 @@ public sealed partial class Match
             return 0f;
         }
 
-        float crew = CrewSpeedOf(building);
+        float crew = CrewSpeedOf(building) * WorldFactorOf(building);
         return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) * SmokeFactorOf(building) : 0f;
     }
 

@@ -85,6 +85,7 @@ public sealed partial class Match
         OpenLand();
         OpenBrokerage();
         OpenBackMarket();
+        OpenShocks();
     }
 
     /// <summary>Stands the Exchange on <paramref name="map"/>, once the HQs and Deposits are there.</summary>
@@ -192,7 +193,7 @@ public sealed partial class Match
     /// <summary>
     /// Settles the economy for this tick, after its Orders and its production. In order: contracts and loans that are due are settled; the Trader takes a bill; every Side
     /// sells what its Stockpile has no room for; the automatic lines trade; trades over the fence that can't go on end; at a settlement every Side pays its Upkeep, then every
-    /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted; Final Calls run out and the Closing Bell rings; the Back Market fills its stall. Sides go in Seat order, Goods in their authored order.
+    /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted; Final Calls run out and the Closing Bell rings; the Back Market fills its stall; a shock ends, hits or is announced; cards begin and end. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
     {
@@ -235,6 +236,8 @@ public sealed partial class Match
         TickWorths();
         TickBuyouts();
         TickBackMarket();
+        TickShocks();
+        TickCards();
     }
 
     private void SellWhatDoesNotFit(SideId side, Market market)
@@ -289,7 +292,7 @@ public sealed partial class Match
         return amount;
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks, and the Back Market with the cards in play. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks, the Back Market, the shocks, and the cards in play. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -313,5 +316,7 @@ public sealed partial class Match
         WalkTraders(walker);
         WalkBrokerage(walker);
         WalkSchemes(walker);
+        WalkShocks(walker);
+        WalkCards(walker);
     }
 }

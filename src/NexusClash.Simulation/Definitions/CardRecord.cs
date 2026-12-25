@@ -17,6 +17,9 @@ public enum CardTargetKind
 
     /// <summary>The player's own Side.</summary>
     OwnSide = 4,
+
+    /// <summary>The whole world, and everybody in it alike.</summary>
+    World = 5,
 }
 
 /// <summary>
