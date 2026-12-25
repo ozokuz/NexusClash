@@ -112,7 +112,7 @@ public static class ParityUiStaging
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot)
+        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot && shotId != ClaimsShot)
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
         }
