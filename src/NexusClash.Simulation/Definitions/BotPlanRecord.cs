@@ -27,6 +27,12 @@ public sealed record BotPlanRecord
     public int SpareHousing { get; init; }
 
     /// <summary>
+    /// The Bot stops paying for arrivals while the Stockpile holds less than this of the Good they take, and starts
+    /// again at twice as much; 0 always pays. Unused without paid arrivals.
+    /// </summary>
+    public int ArrivalPriceReserve { get; init; }
+
+    /// <summary>
     /// The Bot lets a factory's crew go once the Stockpile holds this many times what its fighters need
     /// of the Good; 0 keeps them inside. Unused without buildings that need a crew.
     /// </summary>

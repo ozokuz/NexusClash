@@ -24,8 +24,17 @@ public sealed record BuildingRecord
     /// <summary>The Good this building gathers as a Resource Station; null when it is not one.</summary>
     public DefinitionId? StationGood { get; init; }
 
+    /// <summary>
+    /// True for a Station whose Workers get its <see cref="StationGood"/> beside a Deposit of any Raw resource, as long as
+    /// that lasts. The Deposit loses nothing by it, and any number of Stations can share it.
+    /// </summary>
+    public bool GathersAroundDeposits { get; init; }
+
     /// <summary>The Good from Piles that Workers bring here; null when they bring none. A Station takes its <see cref="StationGood"/> without this.</summary>
     public DefinitionId? DeliveryGood { get; init; }
+
+    /// <summary>True when its Side's Units bring the Goods they stole here; they always bring them to an HQ too.</summary>
+    public bool TakesStolenGoods { get; init; }
 
     /// <summary>What it does while Cranked; null when it can't be.</summary>
     public CrankRecord? Crank { get; init; }
@@ -79,6 +88,9 @@ public sealed record BuildingRecord
 
     /// <summary>The shots it stands with, all it ever fires: it leaves once they are gone; 0 when it fires the Side's Goods.</summary>
     public int Magazine { get; init; }
+
+    /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
+    public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);
 
     /// <summary>The change from <paramref name="from"/> to <paramref name="to"/> it offers; null when it offers none.</summary>
     public RetrainRecord? RetrainOf(DefinitionId from, DefinitionId to)

@@ -174,6 +174,7 @@ public sealed partial class Match
         if (result == ShotResult.Hit)
         {
             DealDamage(target, damage, shooter);
+            DrainMagazine(shooter, target);
         }
     }
 
@@ -188,7 +189,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it: with what
-    /// Heroes add and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
+    /// Heroes, Hoards and neighbours change and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
     /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. With combat off no Side's damage reaches another's, a Cranked building's explosion included.
     /// </summary>
     /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>

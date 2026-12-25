@@ -64,6 +64,7 @@ public static class OrderRejections
         QueueRejection.CannotGatherGood => OrderRejection.CannotGatherGood,
         QueueRejection.NotAMunitionsFactory => OrderRejection.NotAMunitionsFactory,
         QueueRejection.CannotCrew => OrderRejection.CannotCrew,
+        QueueRejection.CannotSteal => OrderRejection.CannotSteal,
         QueueRejection.CannotRetrain => OrderRejection.CannotRetrain,
         _ => OrderRejection.NotQueueable,
     };

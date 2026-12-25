@@ -301,7 +301,7 @@ internal sealed class GuestViewSync
         }
 
         GoodDefinition definition = _match.Config.GetGoodDefinition(shown.Good) ?? Deposit.GetGoodDefinition(shown.Good);
-        var deposit = Deposit.Instantiate(shown.Good, definition);
+        var deposit = Deposit.Instantiate(shown.Good, definition, definition.DepositYield, _match.Config.EnvironmentDepositScene(shown.Good));
         deposit.Name = $"Deposit_{shown.Good.Value.ToPascalCase()}_{id.Value}";
         deposit.Position = shown.Position.ToGodot();
         deposit.SetId(id);

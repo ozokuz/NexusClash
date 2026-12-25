@@ -28,6 +28,7 @@ public sealed class CombatOffTests
         // Everybody can still open and work.
         Assert.All(peaceful.Factions, faction => Assert.Contains(faction.Buildings, building => peaceful.GetBuilding(building) is { IsProductionBuilding: true } or { Arrivals: not null }));
         Assert.Same(all, all.PlayedIn(TestMatches.ShortCombat));
+        Assert.Null(TestHoarders.AddTo(all).PlayedIn(TestEconomy.Mode).GetFaction(TestHoarders.Hoarders).Hoard);
     }
 
     [Fact]
@@ -44,6 +45,20 @@ public sealed class CombatOffTests
         Assert.Equal(OrderRejection.CombatIsOff, attack.Rejection);
         Assert.Equal(OrderRejection.CombatIsOff, attackMove.Rejection);
         Assert.Equal(match.Definitions.GetUnit(TestMatches.Worker).MaxHp, match.GetUnit(target).Hp);
+    }
+
+    [Fact]
+    public void NobodyCanSteal()
+    {
+        MatchDefinitions peaceful = TestThieves.AddTo(TestEconomy.Definitions()).PlayedIn(TestEconomy.Mode);
+        Match match = TestEconomy.OnFlatGround();
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new(0f, 0f, 0f));
+        EntityId hq = match.AddBuilding(SideId.Orange, TestMatches.Hq, new System.Numerics.Vector3(8f, 0f, 0f));
+
+        Assert.DoesNotContain(peaceful.Units, one => one.Stealing != null);
+        Assert.Empty(peaceful.GetFaction(TestThieves.Thieves).OpeningUnits);
+        Assert.DoesNotContain(TestThieves.Stall, peaceful.GetFaction(TestThieves.Thieves).Buildings);
+        Assert.Equal(OrderRejection.CombatIsOff, TestOrders.For(match, MatchOrderKind.Steal, [unit], hq).Rejection);
     }
 
     [Fact]

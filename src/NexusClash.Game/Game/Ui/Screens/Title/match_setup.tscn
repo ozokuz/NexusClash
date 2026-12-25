@@ -20,7 +20,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_picker.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/seat_row.tscn" id="20"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -37,6 +37,7 @@ _orangeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/O
 _opponentStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus")
 _opponentStatusText = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus/Text")
 _modeRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/ModeRow")
+_environmentRow = NodePath("Center/Card/Margin/Content/Columns/MapScroll/MapSection/EnvironmentRow")
 _formatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/FormatRow")
 _cyanSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow")
 _orangeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow")
@@ -65,7 +66,7 @@ _seedField = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/SeedRow
 _preview = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/Preview")
 _mapStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/MapStatus")
 _matchPresetRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MatchPresetRow")
-_mapPresetRow = NodePath("Center/Card/Margin/Content/Columns/MapSection/MapPresetRow")
+_mapPresetRow = NodePath("Center/Card/Margin/Content/Columns/MapScroll/MapSection/MapPresetRow")
 _nameDialog = NodePath("PresetNameDialog")
 _lanRoster = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/LanRoster")
 _factionPicker = NodePath("FactionPicker")
@@ -102,13 +103,13 @@ theme_type_variation = &"CardTopStripMask"
 
 [node name="Heading" type="Label" parent="Center/Card/Margin/Content"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"HeadingAccentLabel"
 text = "Match setup"
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Columns" type="HBoxContainer" parent="Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 560)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 24
@@ -121,7 +122,6 @@ theme_override_constants/separation = 6
 
 [node name="Caption" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Players"
 vertical_alignment = 1
@@ -141,7 +141,6 @@ theme_type_variation = &"TopStripPlayer"
 [node name="CyanSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/CyanRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_type_variation = &"Heading2PlayerLabel"
 text = "Host (you)"
 vertical_alignment = 1
@@ -161,7 +160,6 @@ theme_type_variation = &"TopStripEnemy"
 [node name="OrangeSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_type_variation = &"Heading2EnemyLabel"
 text = "Bot"
 vertical_alignment = 1
@@ -175,7 +173,6 @@ theme_type_variation = &"StatusChipWaiting"
 
 [node name="Text" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"StatusChipWaitingLabel"
 text = "WAITING"
 horizontal_alignment = 1
@@ -197,7 +194,6 @@ color = Color(0.5176471, 0.8, 0.08627451, 1)
 [node name="LimeSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/LimeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_type_variation = &"Heading2Label"
 vertical_alignment = 1
 
@@ -217,7 +213,6 @@ color = Color(0.8392157, 0.2509804, 0.7294118, 1)
 [node name="MagentaSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_type_variation = &"Heading2Label"
 vertical_alignment = 1
 
@@ -231,14 +226,12 @@ layout_mode = 2
 [node name="LanStatus" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
 visible = false
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"BodyMutedLabel"
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="MapCaption" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Map seed"
 vertical_alignment = 1
@@ -290,7 +283,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_type_variation = &"LeadMutedLabel"
 text = "Generating Map…"
 horizontal_alignment = 1
@@ -300,7 +292,6 @@ vertical_alignment = 1
 visible = false
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"BodyErrorLabel"
 autowrap_mode = 3
 
@@ -318,7 +309,6 @@ theme_override_constants/separation = 4
 
 [node name="Caption" type="Label" parent="Center/Card/Margin/Content/Columns/SettingsSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Match"
 vertical_alignment = 1
@@ -384,9 +374,8 @@ OptionName = "Hidden map"
 
 [node name="MapCaption" type="Label" parent="Center/Card/Margin/Content/Columns/SettingsSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
-text = "Map"
+text = "Map size"
 vertical_alignment = 1
 
 [node name="ShapeRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
@@ -416,36 +405,44 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"Divider"
 
-[node name="MapSection" type="VBoxContainer" parent="Center/Card/Margin/Content/Columns"]
+[node name="MapScroll" type="ScrollContainer" parent="Center/Card/Margin/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="MapSection" type="VBoxContainer" parent="Center/Card/Margin/Content/Columns/MapScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="MapPresetCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapSection"]
+[node name="MapPresetCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
-text = "Presets"
+text = "Map"
 vertical_alignment = 1
 
-[node name="MapPresetRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("14")]
+[node name="EnvironmentRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Environment"
+
+[node name="MapPresetRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("14")]
 layout_mode = 2
 OptionName = "Map preset"
 
-[node name="TerrainCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapSection"]
+[node name="TerrainCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Terrain"
 vertical_alignment = 1
 
-[node name="ElevationLevelsRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("8")]
+[node name="ElevationLevelsRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Elevation levels"
 ItemNames = PackedStringArray("Flat", "1 level", "2 levels", "3 levels")
 
-[node name="ElevationCoverageRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+[node name="ElevationCoverageRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("9")]
 layout_mode = 2
 OptionName = "Raised ground"
 ValueSuffix = "%"
@@ -453,7 +450,7 @@ MinValue = 0
 MaxValue = 60
 Step = 5
 
-[node name="ObstacleDensityRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+[node name="ObstacleDensityRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("9")]
 layout_mode = 2
 OptionName = "Obstacle density"
 ValueSuffix = "%"
@@ -461,7 +458,7 @@ MinValue = 0
 MaxValue = 100
 Step = 5
 
-[node name="ObstacleBiasRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+[node name="ObstacleBiasRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("9")]
 layout_mode = 2
 OptionName = "Obstacle bias"
 ValueSuffix = "%"
@@ -469,19 +466,18 @@ MinValue = 0
 MaxValue = 100
 Step = 5
 
-[node name="ClustersCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapSection"]
+[node name="ClustersCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Clusters"
 vertical_alignment = 1
 
-[node name="ClusterRows" type="VBoxContainer" parent="Center/Card/Margin/Content/Columns/MapSection"]
+[node name="ClusterRows" type="VBoxContainer" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
-[node name="StarterClustersRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+[node name="StarterClustersRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("9")]
 layout_mode = 2
 OptionName = "Starter Clusters"
 ValueSuffix = ""
@@ -489,7 +485,7 @@ MinValue = 0
 MaxValue = 4
 Step = 1
 
-[node name="ClusterSpreadRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("9")]
+[node name="ClusterSpreadRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("9")]
 layout_mode = 2
 OptionName = "Cluster spread"
 ValueSuffix = "%"
@@ -497,7 +493,7 @@ MinValue = 0
 MaxValue = 100
 Step = 10
 
-[node name="HighGroundRow" parent="Center/Card/Margin/Content/Columns/MapSection" instance=ExtResource("8")]
+[node name="HighGroundRow" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection" instance=ExtResource("8")]
 layout_mode = 2
 OptionName = "Crystal on"
 ItemNames = PackedStringArray("Anywhere", "High ground")
@@ -541,15 +537,15 @@ script = ExtResource("11")
 _shapeRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/ShapeRow")
 _widthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/WidthRow")
 _depthRow = NodePath("../Center/Card/Margin/Content/Columns/SettingsSection/DepthRow")
-_elevationLevelsRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ElevationLevelsRow")
-_elevationCoverageRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ElevationCoverageRow")
-_obstacleDensityRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleDensityRow")
-_obstacleBiasRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ObstacleBiasRow")
-_clusterRows = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ClusterRows")
+_elevationLevelsRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/ElevationLevelsRow")
+_elevationCoverageRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/ElevationCoverageRow")
+_obstacleDensityRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/ObstacleDensityRow")
+_obstacleBiasRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/ObstacleBiasRow")
+_clusterRows = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/ClusterRows")
 _clusterRowScene = ExtResource("9")
-_starterClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/StarterClustersRow")
-_clusterSpreadRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/ClusterSpreadRow")
-_highGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapSection/HighGroundRow")
+_starterClustersRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/StarterClustersRow")
+_clusterSpreadRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/ClusterSpreadRow")
+_highGroundRow = NodePath("../Center/Card/Margin/Content/Columns/MapScroll/MapSection/HighGroundRow")
 
 [node name="FactionPicker" parent="." instance=ExtResource("19")]
 layout_mode = 1
@@ -567,6 +563,7 @@ layout_mode = 1
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow/Faction" to="." method="OnLimeFactionPressed"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction" to="." method="OnMagentaFactionPressed"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/ModeRow" to="." method="OnModeChosen"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/MapScroll/MapSection/EnvironmentRow" to="." method="OnEnvironmentChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/FormatRow" to="." method="OnFormatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow" to="." method="OnStartingResourcesChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow" to="." method="OnDepositYieldChosen"]

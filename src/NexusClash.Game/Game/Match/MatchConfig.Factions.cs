@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
@@ -84,7 +85,7 @@ public sealed partial class MatchConfig
         List<UnitDefinition> units = [];
         foreach (UnitDefinition unit in Units.All)
         {
-            if (ids.Contains(unit.Id) && !(IsCombatOff && unit.IsCombatUnit))
+            if (ids.Contains(unit.Id) && !(IsCombatOff && unit.ToRecord().IsOnlyForHarm))
             {
                 units.Add(unit);
             }
@@ -114,7 +115,7 @@ public sealed partial class MatchConfig
     public string GetFactionDisplayName(DefinitionId id) => GetFactionDefinition(id)?.DisplayName ?? id.Value;
 
     /// <summary>The rules of <paramref name="side"/>'s Faction that show a Rule state.</summary>
-    public IEnumerable<RuleDefinition> RulesOf(SideId side) => GetFactionDefinition(FactionOf(side).Id)?.Rules ?? [];
+    public IEnumerable<RuleDefinition> RulesOf(SideId side) => GetFactionDefinition(FactionOf(side).Id)?.Rules.Where(rule => !(IsCombatOff && rule is HoardDefinition)) ?? [];
 
     /// <summary>How the rule <paramref name="rule"/> of <paramref name="side"/>'s Faction is worded; null when it authors none.</summary>
     public RuleDefinition? GetRule(SideId side, DefinitionId rule)

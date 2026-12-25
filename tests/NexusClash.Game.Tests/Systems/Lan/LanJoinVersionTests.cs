@@ -80,25 +80,27 @@ public sealed class LanJoinVersionTests
         AssertThat(_host.HasGuest).IsFalse();
     }
 
-    [TestCase]
-    public void AGuestWithoutTheHostsMatchModeIsTurnedAwayWithTheReason()
+    [TestCase("gone", "forest_world", "The Host picked a Match mode this game doesn't have (gone).")]
+    [TestCase("short_combat", "gone", "The Host picked an Environment this game doesn't have (gone).")]
+    public void AGuestWithoutTheHostsMatchModeOrEnvironmentIsTurnedAwayWithTheReason(string mode, string environment, string reason)
     {
-        _host.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Mode = new DefinitionId("gone") });
+        _host.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Mode = new DefinitionId(mode), Environment = new DefinitionId(environment) });
 
         ushort port = LanTestHelper.HostOnFreePort(_host);
         AssertThat(_guest!.StartGuest($"127.0.0.1:{port}")).IsTrue();
         bool rejected = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.Idle, TimeoutMs, _host, _guest);
 
         AssertThat(rejected).IsTrue();
-        AssertThat(_guest.LastError).IsEqual("The Host picked a Match mode this game doesn't have (gone).");
+        AssertThat(_guest.LastError).IsEqual(reason);
         AssertThat(LanTestHelper.PumpUntil(() => !_host.HasGuest, TimeoutMs, _host, _guest)).IsTrue();
     }
 
     [TestCase]
     public void ANewGuestOnAHostWithoutTheVersionCheckIsToldWhyInsteadOfReadingItsSettings()
     {
-        using var oldHost = PreHandshakeLanPeer.Host(17864);
-        AssertThat(_guest!.StartGuest("127.0.0.1:17864")).IsTrue();
+        ushort port = LanTestHelper.FreePort();
+        using var oldHost = PreHandshakeLanPeer.Host(port);
+        AssertThat(_guest!.StartGuest($"127.0.0.1:{port}")).IsTrue();
 
         bool rejected = PumpWith(oldHost, () => _guest.Phase == LanSessionPhase.Idle, _guest);
 
@@ -113,13 +115,14 @@ public sealed class LanJoinVersionTests
     [TestCase]
     public void TheJoinMatchDialogExplainsAHostWithoutTheVersionCheck()
     {
-        using var oldHost = PreHandshakeLanPeer.Host(17866);
+        ushort port = LanTestHelper.FreePort();
+        using var oldHost = PreHandshakeLanPeer.Host(port);
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D titleHost);
         try
         {
             TitleScreenController title = scene.TitleController;
             title.JoinMatchButton.InvokeClick();
-            title.JoinMatch.AddressInput.Text = "127.0.0.1:17866";
+            title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
             title.JoinMatch.ConnectButton.InvokeClick();
 
             bool rejected = PumpWith(oldHost, () => _host.Phase == LanSessionPhase.Idle, _host);

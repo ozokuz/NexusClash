@@ -51,14 +51,20 @@ public enum MatchOrderKind : byte
     /// <summary>The Side takes one of the choices its Faction's rule offers it, such as an Oath to swear.</summary>
     Choose = 29,
 
+    /// <summary>Units take Goods from an enemy building and bring them home, again and again.</summary>
+    Steal = 30,
+
+    /// <summary>A building takes a Good to bring its next Unit sooner by itself (Value 1) or not (0).</summary>
+    SetPaidArrivals = 31,
+
     /// <summary>A factory gets ready for another of its recipes, which loses the cycle it is on.</summary>
-    SwitchRecipe = 30,
+    SwitchRecipe = 32,
 
     /// <summary>The Side buys an amount of a Good at the Exchange, all of it or nothing.</summary>
-    BuyGood = 31,
+    BuyGood = 33,
 
     /// <summary>The Side sells an amount of a Good at the Exchange, all of it or nothing.</summary>
-    SellGood = 32,
+    SellGood = 34,
 
     // Claims. The numbers up to 39 are the Market's.
 

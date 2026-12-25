@@ -3,18 +3,16 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
-using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens.Pause;
-using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Ui.Screens.Title;
 
 /// <summary>
 /// Match setup over the orbiting title arena, authored in match_setup.tscn: the player list, Map
 /// seed and Map preview on the left (one row per Seat, "(you)" marking the viewer) and the Match
-/// settings, each a dropdown, slider or toggle (Match mode, Format, Seats and their Factions included), on the right. The Host edits the Match settings;
+/// settings, each a dropdown, slider or toggle (Match mode, Environment, Format, Seats and their Factions included), on the right. The Host edits the Match settings;
 /// each change except the Map seed is saved so the next Match setup opens with the same choices
 /// and a fresh seed. The preview shows the Map the settings and seed generate unless Hidden map is
 /// on; Start waits until the current seed and settings are checked, and when they can't generate a
@@ -256,16 +254,12 @@ public sealed partial class MatchSetupPanel : Panel
     {
         if (!_configured)
         {
-            MatchRulesResource matchRules = MatchConfig.LoadDefaultRules();
-            var rules = MapGenerationRules.FromConfig(MatchConfig.FromRules(matchRules));
-            _preview.SetRules(rules);
-            _mapControls.ApplyLimits(rules, matchRules.MapGeneration!.MaxClustersOf);
-            _mapRules = rules;
             ApplyTooltips();
             _configured = true;
         }
 
         ShowModeChoices();
+        ShowEnvironmentChoices();
         ShowFactionChoices();
         _seedError = string.Empty;
         _seedField.Display(Settings.MapSeed);
@@ -424,6 +418,7 @@ public sealed partial class MatchSetupPanel : Panel
     private void RefreshRows()
     {
         RefreshModeRow();
+        RefreshEnvironmentRow();
         RefreshSeatRows();
         RefreshStartingResourcesTooltip();
         _startingResourcesRow.Select((int)Settings.StartingResources);
@@ -443,7 +438,7 @@ public sealed partial class MatchSetupPanel : Panel
 
     private void SetControlsReadOnly(bool readOnly)
     {
-        foreach (MatchDropdownRow row in new[] { _modeRow, _formatRow, _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow,
+        foreach (MatchDropdownRow row in new[] { _modeRow, _environmentRow, _formatRow, _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow,
             _startingResourcesRow, _depositYieldRow })
         {
             row.SetReadOnly(readOnly);
@@ -552,10 +547,7 @@ public sealed partial class MatchSetupPanel : Panel
 
     private void ApplyTooltips()
     {
-        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
         ApplySeatTooltips();
-        _depositYieldRow.SetDescriptions(level => MatchSettingsDescriptions.DepositYield(rules, (DepositYieldLevel)level));
         _hiddenMapRow.SetDescription(MatchSettingsDescriptions.HiddenMap);
-        _mapControls.ApplyDescriptions();
     }
 }

@@ -8,9 +8,13 @@ using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
-/// <summary>What the game ships besides its Factions: the Map generator's rules are those of a 1v1 match, the Factions are in catalogue order, and the buildings are those only a Match mode adds.</summary>
+/// <summary>
+/// What the game ships besides its Factions: the Map generator's rules are those of a 1v1 match in the first Environment, the Factions
+/// are in catalogue order, and the buildings are those only a Match mode adds.
+/// </summary>
 internal sealed record ShippedRules(
-    DefinitionId[] Factions, MatchModeRecord[] Modes, BuildingRecord[] ModeBuildings, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules);
+    DefinitionId[] Factions, MatchModeRecord[] Modes, BuildingRecord[] ModeBuildings, EnvironmentRecord[] Environments, MatchRulesRecord Rules, BotTuningRecord BotTuning,
+    MapSettings StandardMap, MapGenerationRules MapRules);
 
 /// <summary>
 /// The files in Shared/ShippedData: every shipped number, generated from the game's Resources with
@@ -53,9 +57,10 @@ internal static class ShippedData
     {
         HashSet<DefinitionId> goods = [], units = [], buildings = [];
         List<ShippedFaction> factions = [];
+        DefinitionId[] mapGoods = [.. shipped.Environments.SelectMany(environment => environment.RawResources).Select(raw => raw.Good).Distinct()];
         foreach (FactionRecord faction in shipped.Factions)
         {
-            MatchDefinitions used = shipped.ReachableBy([faction.Id], mapRules.RawResources.Select(raw => raw.Good));
+            MatchDefinitions used = shipped.ReachableBy([faction.Id], mapGoods);
             BuildingRecord[] ownBuildings = [.. used.Buildings.Where(building => buildings.Add(building.Id))];
             factions.Add(new ShippedFaction(
                 faction,
@@ -68,7 +73,7 @@ internal static class ShippedData
         var files = factions.ToDictionary(faction => $"{faction.Faction.Id}.json", ShippedJson.Write);
         BuildingRecord[] modeBuildings = [.. shipped.Buildings.Where(building => !buildings.Contains(building.Id) && shipped.Modes.Any(mode => mode.Buildings.Contains(building.Id)))];
         files.Add(RulesFile, ShippedJson.Write(new ShippedRules(
-            [.. shipped.Factions.Select(faction => faction.Id)], [.. shipped.Modes], modeBuildings, shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
+            [.. shipped.Factions.Select(faction => faction.Id)], [.. shipped.Modes], modeBuildings, [.. shipped.Environments], shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
 
         (ShippedRules rules, ShippedFaction[] read) = Parse(files);
         RequireSame("Goods", shipped.Goods, read.SelectMany(faction => faction.Goods), good => good.Id);
@@ -77,6 +82,7 @@ internal static class ShippedData
         RequireSame("recipes", shipped.Recipes, read.SelectMany(faction => faction.Recipes), recipe => recipe.Id);
         RequireSame("Factions", shipped.Factions, read.Select(faction => faction.Faction), faction => faction.Id);
         RequireSame("Match modes", shipped.Modes, rules.Modes, mode => mode.Id);
+        RequireSame("Environments", shipped.Environments, rules.Environments, environment => environment.Id);
         if (rules.Rules != shipped.Rules || rules.BotTuning != shipped.BotTuning || rules.StandardMap != standardMap || ShippedJson.Write(rules) != files[RulesFile])
         {
             throw new InvalidOperationException($"{RulesFile} doesn't read back as what the game ships: look at {nameof(ShippedJson)}.");

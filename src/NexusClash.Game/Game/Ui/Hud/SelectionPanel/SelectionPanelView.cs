@@ -61,6 +61,7 @@ public sealed partial class SelectionPanelView : Node
     [Export] private RecipeList _recipeList = null!;
     [Export] private CrankBar _crankBar = null!;
     [Export] private LandBar _landBar = null!;
+    [Export] private PaidArrivalBar _paidArrivalBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
     private readonly Dictionary<DefinitionId, UnitCountTile> _groups = [];
@@ -85,6 +86,7 @@ public sealed partial class SelectionPanelView : Node
     public RecipeList RecipeList => _recipeList;
     public CrankBar CrankBar => _crankBar;
     public LandBar LandBar => _landBar;
+    public PaidArrivalBar PaidArrivalBar => _paidArrivalBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 
     public UiButton GroupButton(DefinitionId type) => _groups[type].Button;

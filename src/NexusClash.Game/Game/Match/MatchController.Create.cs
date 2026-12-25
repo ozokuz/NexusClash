@@ -27,6 +27,7 @@ public sealed partial class MatchController
     internal MatchStartSettings StartSettings() => new(_config!.Format, _map?.Seed ?? _config.MapSeed)
     {
         Mode = _config.Mode,
+        Environment = _config.Environment,
         Map = _map,
         DepositYieldMultiplier = _config.DepositYieldMultiplier,
         Factions = _config.SideFactions,

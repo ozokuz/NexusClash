@@ -193,6 +193,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _boundMatch = match;
         _ruleStates.Bind(match);
         _market.Bind(match);
+        _theftNotice.Bind(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;
@@ -424,6 +425,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
                     config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    NeighbourText.Bonus(_placementController!.Neighbours?.Bonus),
                     _placementController!.SetsStake, _placementController!.FreightText);
             }
             else
@@ -436,6 +438,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _hqAlertPanel.OffsetTop = isPlacing ? HqAlertTop + 42f : HqAlertTop;
         }
+
+        _theftNotice.PlaceUnderAlert(isPlacing);
     }
 
     private void UnbindAll()

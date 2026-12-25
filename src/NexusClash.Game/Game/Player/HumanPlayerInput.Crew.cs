@@ -45,7 +45,7 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, a Pile to gather or a stake to pull out; empty anywhere else.</summary>
+    /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, a Pile to gather, a stake to pull out, or a building to rob; empty anywhere else.</summary>
     public string RightClickHintAt(Vector2 screenPos)
     {
         if (!_selection.HasUnitSelection || _mainCamera == null || _isBoxDragging || PickedRetrainJob != null
@@ -61,8 +61,10 @@ public sealed partial class HumanPlayerInput
 
         return PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake ? StakeHintFor(stake)
             : PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile ? PileHintFor(pile)
-            : CrewHintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode));
+            : HintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode));
     }
+
+    private string HintFor(Building? building) => StealHintFor(building) is { Length: > 0 } steal ? steal : CrewHintFor(building);
 
     /// <summary>The hint of <see cref="RightClickHintAt"/> for <paramref name="building"/> under the cursor.</summary>
     public string CrewHintFor(Building? building)

@@ -30,7 +30,7 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
     [Export] public float RecipeSwitchSeconds { get; set; }
 
-    /// <summary>On when nobody can fight: no weapons, no Combat units and no buildings only for fighting.</summary>
+    /// <summary>On when nobody can fight: no weapons, no Combat units, no stealing and no buildings only for fighting.</summary>
     [Export] public bool CombatOff { get; set; }
 
     /// <summary>The Market and the Credits of each Side; null for a mode without them.</summary>

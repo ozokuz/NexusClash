@@ -140,7 +140,7 @@ public sealed partial class BuildingPlacementController : Node
                 _previewObject.Visible = false;
             }
             _gridOverlay?.Hide();
-            ClearUnitsToMove();
+            ClearMarks();
             CursorMessageHidden?.Invoke(false);
             return;
         }
@@ -333,7 +333,7 @@ public sealed partial class BuildingPlacementController : Node
                 _previewObject.Visible = false;
             }
             _gridOverlay?.Hide();
-            ClearUnitsToMove();
+            ClearMarks();
             CursorMessageHidden?.Invoke(false);
             return;
         }
@@ -373,6 +373,7 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         ShowGridOverlay(match, localSide);
+        ShowNeighbours(match, localSide);
 
         if (_previewState == PlacementPreviewState.Invalid)
         {
@@ -480,7 +481,7 @@ public sealed partial class BuildingPlacementController : Node
         // Refused: keep the preview active, leave the Stockpile intact, flash the
         // cursor box with the reason (no second message box).
         _lastValidation = result;
-        ClearUnitsToMove();
+        ClearMarks();
         _previewState = result.Reason == PlacementRejection.InsufficientResources
             ? PlacementPreviewState.WaitingForGoods
             : PlacementPreviewState.Invalid;
@@ -522,7 +523,7 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         _lastValidation = result;
-        ClearUnitsToMove();
+        ClearMarks();
         _previewState = result.Reason == PlacementRejection.InsufficientResources
             ? PlacementPreviewState.WaitingForGoods
             : PlacementPreviewState.Invalid;
@@ -586,7 +587,7 @@ public sealed partial class BuildingPlacementController : Node
         }
         _previewObject = null;
         _previewRenderers = null;
-        ClearUnitsToMove();
+        ClearMarks();
         if (_gridOverlay != null && GodotObject.IsInstanceValid(_gridOverlay.Root) && !_gridOverlay.Root.IsQueuedForDeletion())
         {
             _gridOverlay.Root.Visible = false;

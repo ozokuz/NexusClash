@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>Checks what the definitions say about neighbours, Stations that gather around any Deposit, paid arrivals and weapons that kill their user.</summary>
+public sealed partial class MatchDefinitions
+{
+    private void ValidateNeighbours(FactionRecord faction)
+    {
+        if (faction.Neighbours is not NeighboursRecord rule)
+        {
+            return;
+        }
+
+        string owner = $"the neighbours of Faction \"{faction.Id}\"";
+        if (!(rule.Share >= 0f) || !(rule.FittingShare >= rule.Share) || rule.MostCounted <= 0)
+        {
+            throw new ArgumentException($"{owner} count for nothing, or for less when they fit.");
+        }
+
+        HashSet<(DefinitionId One, DefinitionId Other)> known = [];
+        foreach (FittingPair pair in rule.Fitting)
+        {
+            RequireBuilding(pair.One, owner);
+            RequireBuilding(pair.Other, owner);
+            if (known.Contains((pair.Other, pair.One)) || !known.Add((pair.One, pair.Other)))
+            {
+                throw new ArgumentException($"{owner} list \"{pair.One}\" and \"{pair.Other}\" twice.");
+            }
+        }
+    }
+
+    private static void ValidateGathersAroundDeposits(BuildingRecord building)
+    {
+        if (building.GathersAroundDeposits && building.StationGood == null)
+        {
+            throw new ArgumentException($"building \"{building.Id}\" gathers around Deposits but names no Good.");
+        }
+    }
+
+    private void ValidateArrivalPrice(BuildingRecord building)
+    {
+        if (building.Arrivals?.Price is not ArrivalPriceRecord price)
+        {
+            return;
+        }
+
+        string owner = $"the arrivals of building \"{building.Id}\"";
+        RequireGood(price.Cost.Good, owner);
+        if (price.Cost.Amount <= 0 || price.TimeCut is not (> 0f and <= 1f))
+        {
+            throw new ArgumentException($"{owner} take no Goods, or save no time or more than there is.");
+        }
+    }
+
+    private static void ValidateKillsUser(UnitRecord unit)
+    {
+        if (unit.Weapon is { KillsUser: true } weapon && (weapon.Magazine != null || weapon.FiresFreely || unit.Hero != null))
+        {
+            throw new ArgumentException($"Unit \"{unit.Id}\" dies by its own strike, which only an ordinary Unit's melee weapon can do.");
+        }
+    }
+}

@@ -201,7 +201,7 @@ public static partial class Observer
     /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
     /// target end and the target's Side; a destroyed entity plays only when it was seen, so
     /// leaving sight never looks like a destruction. Combat stops, HQ alerts and produced Units are only
-    /// for the owner's Team; a finished building also for whoever sees it. A view can't tell which ground is seen,
+    /// for the owner's Team, and stolen Goods for the robbed Side alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
     /// so an ability's blast shows only to its own Team here.
     /// </summary>
     public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
@@ -322,6 +322,14 @@ public static partial class Observer
                     }
 
                     break;
+                case GoodsStolen:
+                    // A Stockpile is private, so not even an ally hears of it.
+                    if (tickEvent.Side == viewer.Side)
+                    {
+                        visible.Add(tickEvent);
+                    }
+
+                    break;
                 case BuildingExploded exploded:
                     if (isTeam(exploded.Side) || Saw(exploded.Building))
                     {
@@ -388,8 +396,8 @@ public static partial class Observer
         WeaponState? combat = unit.Weapon;
         return new UnitDetail(
             gathering?.Phase,
-            gathering?.CargoType ?? unit.Hero?.CargoType,
-            gathering?.CargoAmount ?? unit.Hero?.CargoAmount ?? 0,
+            gathering?.CargoType ?? unit.Stolen?.Good ?? unit.Hero?.CargoType,
+            gathering?.CargoAmount ?? unit.Stolen?.Amount ?? unit.Hero?.CargoAmount ?? 0,
             builder?.Phase,
             combat?.Order,
             combat?.Stop ?? CombatStop.None,
@@ -452,7 +460,7 @@ public static partial class Observer
                 GatheringPhase.MovingToDeposit when !gathering.Pile.IsNone => new UnitActivity(UnitActivityKind.MovingToPile, null, pileGood),
                 GatheringPhase.Gathering when !gathering.Pile.IsNone => new UnitActivity(UnitActivityKind.Gathering, null, pileGood),
                 GatheringPhase.MovingToDeposit => new UnitActivity(UnitActivityKind.MovingToDeposit, null, depositGood),
-                GatheringPhase.Gathering => new UnitActivity(UnitActivityKind.Gathering, null, depositGood),
+                GatheringPhase.Gathering => new UnitActivity(UnitActivityKind.Gathering, null, depositGood == null ? null : match.GoodGatheredAt(gathering.Station, deposit)),
                 GatheringPhase.Unloading => new UnitActivity(UnitActivityKind.Unloading, Subject(gathering.Station)),
                 _ => gathering.IsOneTimeDelivery
                     ? new UnitActivity(UnitActivityKind.DeliveringCargo, Subject(gathering.Station), gathering.CargoType)
@@ -466,6 +474,11 @@ public static partial class Observer
                 builder.RepairHpPerSecond > 0f ? UnitActivityKind.Repairing
                     : builder.Phase == BuilderPhase.Building ? UnitActivityKind.Building : UnitActivityKind.MovingToBuild,
                 Subject(builder.ConstructionSite));
+        }
+
+        if (StealingActivityOf(match, unit, viewer) is UnitActivity stealing)
+        {
+            return stealing;
         }
 
         if (unit.Retraining is RetrainState retraining)

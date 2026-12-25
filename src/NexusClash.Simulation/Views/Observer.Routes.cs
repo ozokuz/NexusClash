@@ -77,6 +77,11 @@ public static partial class Observer
             target = builder.ConstructionSite;
             kind = MatchOrderKind.Build;
         }
+        else if (unit.Stealing is { IsUnderWay: true } theft)
+        {
+            target = theft.Phase == StealingPhase.CarryingHome ? theft.Home : theft.Building;
+            kind = theft.Building.IsNone ? MatchOrderKind.DeliverCargo : MatchOrderKind.Steal;
+        }
         else if (unit.Retraining is RetrainState retraining)
         {
             target = retraining.Building;

@@ -117,9 +117,10 @@ public sealed class MatchSetupFormatsTests
     [TestCase]
     public void AGuestSeatInTwoVsTwoStartsHosting()
     {
+        ushort port = LanTestHelper.FreePort();
         MatchSetupPanel setup = OpenMatchSetup();
 
-        setup.LanPort = 18531;
+        setup.LanPort = port;
         setup.ChooseFormat(MatchFormat.TwoVsTwo);
         setup.ChooseSeat(SideId.Lime, SeatOccupant.Guest);
 

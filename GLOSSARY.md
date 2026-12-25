@@ -74,6 +74,10 @@ _Avoid_: Gorrakai (when meaning one Orc), greenskin, brute
 The rules a match is played by: how it is won, and how **Goods** are stored and moved. The modes are Short Combat, Short Economy and Long Combined. The **Host** chooses one in **Match setup** from those that are offered.
 _Avoid_: Game mode, Format (that is how many **Sides** play)
 
+**Environment**:
+The world a match takes place in, such as the Forest World. It decides which **Raw resources** the **Map** has, how many **Elevation levels** it can have, and how it looks. The **Host** chooses one in **Match setup**.
+_Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
 _Avoid_: Mode, game mode (see **Match mode**)
@@ -109,14 +113,14 @@ The screen before every match, where the **Host** chooses the **Match settings**
 _Avoid_: Lobby, pre-game
 
 **Match settings**:
-The choices that shape a match before it starts: its **Match mode**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
+The choices that shape a match before it starts: its **Match mode**, its **Environment**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
 _Avoid_: Options, game settings (those are the player's own settings such as graphics and audio)
 
 **Map settings**:
 The **Match settings** that shape the generated **Map**: its shape and size, **Elevation levels**, **Obstacles** and **Clusters**.
 
 **Map preset**:
-A named set of **Map settings**. Some come with the game and can't be changed; the **Host** can save their own.
+A named set of **Map settings**. It works in every **Environment** and doesn't name one. Some come with the game and can't be changed; the **Host** can save their own.
 
 **Match preset**:
 A named set of the **Match settings** other than the **Map settings**, **Format**, **Seats** and **Map seed**. It names the **Map preset** to use with it. The **Host** can save their own.
@@ -154,7 +158,7 @@ Any item that can sit in a building's inventory and be carried by a **Unit**.
 _Avoid_: Item, resource (when meaning any good), material
 
 **Raw resource**:
-A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The match rules say which ones a map has.
+A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The **Environment** says which ones a **Map** has.
 _Avoid_: Natural resource, raw material
 
 **Wood**:
@@ -194,6 +198,14 @@ How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gathe
 An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
 _Avoid_: Deposit (that is a source of a **Raw resource** placed with the map), loot, drop, corpse
 
+**Steal**:
+A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once. Nobody can steal in a **Match mode** without combat.
+_Avoid_: Loot, raid (when meaning the Order), pickpocket, capture
+
+**Stolen Goods**:
+**Goods** a **Unit** took with a **Steal** Order and still carries. They belong to neither **Stockpile** until it brings them to an **HQ** of its own **Side**, or to another building that takes them. If it dies on the way they go back to the Side they were stolen from. A Good its **Faction** doesn't use is delivered as another one instead, one for one.
+_Avoid_: Loot, plunder, booty, cargo (when meaning Goods that were stolen)
+
 **Scrap**:
 The **Good** left in a **Pile** where a **Unit** or building is destroyed near a **Side** whose **Faction** lives off wrecks. Buildings leave a share of what they cost and Units a share of theirs. Taking a building down with **Deconstruct** or **Demolish** leaves none. The **Snaggletooths** build and **Retrain** with it, and their rockets use it up. They also make it from **Wood** and **Ore**.
 _Avoid_: Metal (when meaning Scrap), salvage, wreckage (when meaning the Good), debris
@@ -203,7 +215,7 @@ A group of **Deposits** of one **Raw resource** placed slightly apart from each 
 _Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
 
 **Starter Cluster**:
-A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them: **Wood** and **Ore**, but not **Crystal**.
+A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them. In the Forest World those are **Wood** and **Ore**, but not **Crystal**.
 _Avoid_: Home Cluster
 
 ## Market
@@ -314,7 +326,7 @@ The **Units** a **Production building** has been ordered to build, waiting in or
 _Avoid_: Build order, wish list
 
 **Magazine**:
-The limited supply of **Ammo**, **Mana** or **Scrap** carried by a **Combat unit** that fires it, refillable where it can **Rearm**. A **Guard** or **Stabber** has none.
+The limited supply of **Ammo**, **Mana** or **Scrap** carried by a **Combat unit** that fires it, refillable where it can **Rearm**. Some weapons take from it with each hit. A **Guard** or **Stabber** has none.
 
 **Rearm**:
 The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**, a **Scrap Workshop** for **Scrap**.
@@ -333,6 +345,10 @@ _Avoid_: Make way, yield (as the behaviour's name)
 
 **Reserve**:
 The **Bot**'s **Combat units** held near its **HQ** to defend it while other Units attack.
+
+**One-strike weapon**:
+A melee weapon that kills the **Unit** using it as its strike lands. That Unit counts as lost, and nobody gets the credit. If the target is gone before the strike, the Unit lives.
+_Avoid_: Suicide attack, kamikaze, sacrifice, self-destruct
 
 ## Humans
 
@@ -403,6 +419,18 @@ _Avoid_: Base, headquarters, main base
 **Resource Station**:
 A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**. A **Faction** may have its own of each.
 
+**Gathering around a Deposit**:
+How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but once it is gone the gathering there stops.
+_Avoid_: Infinite Deposit, free resource, farming, tapping
+
+**Neighbour**:
+A finished building that shares at least one cell edge with another of the same **Side**. Touching at a corner doesn't count, nor does an ally's building, a **Construction site** or one being **Deconstructed**. In a **Faction** with this rule each Neighbour makes a building that works or shoots faster, and any other take less damage, up to a most that count.
+_Avoid_: Adjacent building, cluster, connected building, aura
+
+**Fit**:
+Said of two kinds of building that give each other more as **Neighbours** than others do. Which kinds Fit is part of the **Faction**, and it always holds both ways.
+_Avoid_: Match, combo, synergy, pair bonus
+
 **Construction site**:
 A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes. It may be placed over its **Team**'s **Idle** **Units**, which **step aside** off it; Workers make no progress while any Unit stands on it.
 
@@ -447,6 +475,10 @@ _Avoid_: Home, hut
 **Housing**:
 The room for **Units** in a **Side**'s **HQs** and **Houses** or **Hovels**, which sets how many it may have. The **Faction**'s maximum also limits it, and so the arrivals: Housing beyond that maximum brings nobody more. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
 _Avoid_: Shelter (that is protection from hazards), population, supply
+
+**Paid arrival**:
+An arrival of a new **Unit** that its building brings sooner by taking some of a **Good**: once per countdown, it cuts the time left. The building pays by itself whenever its **Side** can, until its player turns that off.
+_Avoid_: Bribe, rush, boost, buying Units
 
 **Barracks**:
 The **Elaran** building where **Humans** **Retrain**.

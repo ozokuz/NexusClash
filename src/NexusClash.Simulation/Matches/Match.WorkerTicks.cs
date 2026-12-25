@@ -32,7 +32,11 @@ public sealed partial class Match
             case BuilderPhase.Building: TickBuildingSite(unit); break;
         }
 
-        if (unit.Retraining is RetrainState retraining)
+        if (unit.Stealing is { IsUnderWay: true } theft)
+        {
+            TickStealing(unit, theft);
+        }
+        else if (unit.Retraining is RetrainState retraining)
         {
             TickRetrainOrder(unit, retraining);
         }
@@ -100,7 +104,8 @@ public sealed partial class Match
         float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) / capacity;
 
         // Never discard mismatched cargo; stop and keep it.
-        if (job.CargoAmount > 0 && job.CargoType != deposit.Good)
+        DefinitionId good = GoodGatheredAt(job.Station, deposit);
+        if (job.CargoAmount > 0 && job.CargoType != good)
         {
             HandleStationLost(worker);
             return;
@@ -110,13 +115,13 @@ public sealed partial class Match
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
         {
             job.GatherUnitTimer -= secondsPerUnit;
-            int extracted = Extract(deposit, 1);
+            int extracted = good == deposit.Good ? Extract(deposit, 1) : 1;
             if (extracted <= 0)
             {
                 break;
             }
 
-            job.CargoType = deposit.Good;
+            job.CargoType = good;
             job.CargoAmount += extracted;
         }
 
@@ -292,13 +297,13 @@ public sealed partial class Match
     private void MoveToNextDepositOrIdle(UnitState worker)
     {
         GatheringState job = worker.Gathering!;
-        if (!IsStationStanding(job.Station) || !TryGetStationGood(_buildingsById[job.Station], out DefinitionId stationGood))
+        if (!IsStationStanding(job.Station) || !TryGetStationGood(job.Station, out _))
         {
             HandleStationLost(worker);
             return;
         }
 
-        if (TryFindReachableDeposit(worker, _buildingsById[job.Station], stationGood, out EntityId deposit, out Vector3 point, out Vector3[]? path))
+        if (TryFindReachableDeposit(worker, _buildingsById[job.Station], out EntityId deposit, out Vector3 point, out Vector3[]? path))
         {
             job.Deposit = deposit;
             job.Phase = GatheringPhase.MovingToDeposit;

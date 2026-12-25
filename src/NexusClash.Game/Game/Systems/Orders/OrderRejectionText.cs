@@ -22,6 +22,7 @@ public static class OrderRejectionText
     public const string CannotBuild = "Needs a Unit that builds";
     public const string CannotAttack = "Needs a Unit with a weapon";
     public const string CannotRearm = "Needs a Unit with a Magazine";
+    public const string CannotSteal = "Needs a Unit that steals";
 
     public const string PileGone = "That pile is gone";
 
@@ -53,12 +54,13 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked => BuildingGone,
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
                 _ => "Invalid target",
             },
+            OrderRejection.FriendlyTarget when kind == MatchOrderKind.Steal => "Can't steal from your own Team",
             OrderRejection.FriendlyTarget => "Cannot attack friendly entity",
             OrderRejection.StakeStillHeld => "That stake hasn't expired yet",
             OrderRejection.NeedsHq => "Needs a finished HQ",
@@ -75,6 +77,8 @@ public static class OrderRejectionText
             OrderRejection.CannotGather => CannotGather,
             OrderRejection.CannotGatherGood => stationGood != null ? $"Needs a Unit that gathers {stationGood}" : CannotGather,
             OrderRejection.CannotBuild => CannotBuild,
+            OrderRejection.CannotSteal => CannotSteal,
+            OrderRejection.NothingToSteal => "Nothing to steal there",
             OrderRejection.CannotAttack => CannotAttack,
             OrderRejection.CannotRearm => CannotRearm,
             OrderRejection.NotAStation => "Not a Resource Station",
@@ -106,9 +110,11 @@ public static class OrderRejectionText
             OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
             OrderRejection.NotInCrew => "Not in its crew",
             OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-                or MatchOrderKind.SetCranked => "Building not operational",
+                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => "Building not operational",
+            OrderRejection.NotOperational when kind == MatchOrderKind.Steal => "Still under construction",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.CannotCrank => "That building can't be Cranked",
+            OrderRejection.NoPaidArrivals => "That building takes nothing to bring its Units sooner",
             OrderRejection.InvalidUnitType => "Invalid Unit type",
             OrderRejection.UnitNotProducedHere => "This Factory cannot make that Unit",
             OrderRejection.BuildingNotInFaction => "Your Faction cannot build that",
@@ -167,7 +173,7 @@ public static class OrderRejectionText
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-            or MatchOrderKind.SetCranked or MatchOrderKind.OfferBuilding => "Cannot control an enemy building",
+            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

@@ -98,8 +98,9 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void SwitchingModeToLanStartsHostingAndShowsACopyableAddressInTheOrangeSlot()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
-        MatchSetupPanel setup = HostInLanMode(title, 17851);
+        MatchSetupPanel setup = HostInLanMode(title, port);
 
         AssertThat(setup.IsLan).IsTrue();
         AssertThat(Session.IsLanHost).IsTrue();
@@ -108,7 +109,7 @@ public sealed class LanMatchSetupTests
         AssertThat(setup.OpponentStatusLabel.Text).IsEqual("WAITING");
         AssertThat(setup.HostAddressLabel.IsVisibleInTree()).IsTrue();
         AssertThat(setup.HostAddressLabel.Text).IsEqual(Session.HostAddressDisplay);
-        AssertThat(setup.HostAddressLabel.Text).EndsWith(":17851");
+        AssertThat(setup.HostAddressLabel.Text).EndsWith($":{port}");
         AssertThat(setup.CopyAddressButton.IsVisibleInTree()).IsTrue();
         AssertThat(setup.StartButton.Interactable).IsFalse();
 
@@ -127,11 +128,12 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void GuestJoiningEnablesStartWithoutLoadingTheArenaAndStartLoadsItForBoth()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
-        MatchSetupPanel setup = HostInLanMode(title, 17852);
+        MatchSetupPanel setup = HostInLanMode(title, port);
         setup.StartingResourcesRow.Pick(0);
 
-        AssertThat(_standIn!.StartGuest("127.0.0.1:17852")).IsTrue();
+        AssertThat(_standIn!.StartGuest($"127.0.0.1:{port}")).IsTrue();
         bool joined = LanTestHelper.PumpUntil(() => _standIn.Phase == LanSessionPhase.InMatchSetup, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
 
@@ -163,6 +165,7 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void JoinMatchWithABadAddressKeepsTheDialogOpenWithTheError()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
         JoinMatchDialog join = title.JoinMatch;
@@ -177,7 +180,7 @@ public sealed class LanMatchSetupTests
         AssertThat(join.StatusLabel.ThemeTypeVariation.ToString()).IsEqual(UiTextStyle.BodyError.Variation);
 
         // Nobody listens on this port, so the connect attempt times out.
-        join.AddressInput.Text = "127.0.0.1:17853";
+        join.AddressInput.Text = $"127.0.0.1:{port}";
         join.ConnectButton.InvokeClick();
         AssertThat(join.StatusLabel.Text).Contains("Connecting");
         bool failed = LanTestHelper.PumpUntil(() => Session.Phase == LanSessionPhase.Idle, TimeoutMs, 0.5, Session);
@@ -195,12 +198,13 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void GuestSeesTheHostsSettingsReadOnlyAndLiveWithABriefHighlight()
     {
-        AssertThat(_standIn!.StartHost(17854)).IsTrue();
+        ushort port = LanTestHelper.FreePort();
+        AssertThat(_standIn!.StartHost(port)).IsTrue();
         _standIn.UpdateMatchSettings(_hostChoice);
 
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
-        title.JoinMatch.AddressInput.Text = "127.0.0.1:17854";
+        title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
         title.JoinMatch.ConnectButton.InvokeClick();
         bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
@@ -258,17 +262,18 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void GuestSeesTheMapSettingsSeedAndPreviewReadOnly()
     {
+        ushort port = LanTestHelper.FreePort();
         MatchSettings hostMap = _hostChoice with
         {
             MapSeed = 2468,
             Map = TestMapSettings.Standard(MapShape.Rectangle, 112, 80) with { Clusters = TestMapSettings.Clusters(wood: 10) }
         };
-        AssertThat(_standIn!.StartHost(17855)).IsTrue();
+        AssertThat(_standIn!.StartHost(port)).IsTrue();
         _standIn.UpdateMatchSettings(hostMap);
 
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
-        title.JoinMatch.AddressInput.Text = "127.0.0.1:17855";
+        title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
         title.JoinMatch.ConnectButton.InvokeClick();
         bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
@@ -323,13 +328,14 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void JoinMatchOnAnotherVersionKeepsTheDialogOpenWithTheReason()
     {
-        AssertThat(_standIn!.StartHost(17856)).IsTrue();
+        ushort port = LanTestHelper.FreePort();
+        AssertThat(_standIn!.StartHost(port)).IsTrue();
         _standIn.UseBuildVersion(new LanBuildVersion("9.9.9", MapGenerator.Version));
 
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
         JoinMatchDialog join = title.JoinMatch;
-        join.AddressInput.Text = "127.0.0.1:17856";
+        join.AddressInput.Text = $"127.0.0.1:{port}";
         join.ConnectButton.InvokeClick();
         bool rejected = LanTestHelper.PumpUntil(() => Session.Phase == LanSessionPhase.Idle, TimeoutMs, Session, _standIn);
 
@@ -349,18 +355,19 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void GuestSeesHiddenMapAndTheObstacleSettingsLive()
     {
+        ushort port = LanTestHelper.FreePort();
         MatchSettings hostMap = _hostChoice with
         {
             HiddenMap = true,
             MapSeed = 8642,
             Map = TestMapSettings.Standard(MapShape.Square, 96, 96) with { ObstacleDensity = 40, ObstacleBias = 70 }
         };
-        AssertThat(_standIn!.StartHost(17857)).IsTrue();
+        AssertThat(_standIn!.StartHost(port)).IsTrue();
         _standIn.UpdateMatchSettings(hostMap);
 
         TitleScreenController title = OpenTitle();
         title.JoinMatchButton.InvokeClick();
-        title.JoinMatch.AddressInput.Text = "127.0.0.1:17857";
+        title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
         title.JoinMatch.ConnectButton.InvokeClick();
         bool joined = LanTestHelper.PumpUntil(() => title.IsMatchSetupOpen, TimeoutMs, Session, _standIn);
         AssertThat(joined).IsTrue();
@@ -396,11 +403,12 @@ public sealed class LanMatchSetupTests
     [TestCase]
     public void HostSeesWhenAGuestOnAnotherVersionIsTurnedAway()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
-        MatchSetupPanel setup = HostInLanMode(title, 17858);
+        MatchSetupPanel setup = HostInLanMode(title, port);
         _standIn!.UseBuildVersion(new LanBuildVersion("1.0.0", MapGenerator.Version));
 
-        AssertThat(_standIn.StartGuest("127.0.0.1:17858")).IsTrue();
+        AssertThat(_standIn.StartGuest($"127.0.0.1:{port}")).IsTrue();
         bool rejected = LanTestHelper.PumpUntil(() => _standIn.Phase == LanSessionPhase.Idle, TimeoutMs, Session, _standIn);
 
         AssertThat(rejected).IsTrue();
