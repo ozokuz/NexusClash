@@ -22,6 +22,18 @@ _Avoid_: Race, species, civilization
 The one thing that makes a **Faction** play differently from every other. The Faction picker gives it in one sentence.
 _Avoid_: Mechanic, trait, gimmick
 
+**Rule state**:
+What a **Side**'s **Rule** has going right now, such as a sworn **Oath** with its progress and time left. Each part of it is public or private: every player sees the public parts, and only the Side itself and **Spectators** see the private ones. The HUD shows one's own in one place and the others' in another.
+_Avoid_: Faction status, buff (when meaning a Rule state), resource bar
+
+**Oath**:
+A public promise a **Side** makes: to do something within a set time. A Side whose **Faction** swears is offered a few at a time at one of its buildings and swears one of them. It is **kept**, which pays **Glory**, or **broken** once its time runs out, which weakens all its **Units** for a while.
+_Avoid_: Quest, mission, objective, challenge, bet
+
+**Swear**:
+To choose one of the **Oaths** on offer. A **Side** has at most one sworn Oath at a time, and can't take it back.
+_Avoid_: Accept, pick, activate
+
 **Clankers**:
 The **Faction** whose **Units** are **Robots**.
 _Avoid_: Robots (when meaning the Faction), Clanker (when meaning one Robot)
@@ -144,6 +156,10 @@ A **Good** made from **Metal** and consumed when **Combat robots** and **Turrets
 A **Good** made from **Crystal** and consumed when **Mages** and **Arcane Towers** fire. The **Elarans** use it where the **Clankers** use **Ammo**.
 _Avoid_: Energy, magic
 
+**Glory**:
+A **Good** a **Side** gets only by keeping its **Oaths**. Nobody can gather, carry or make it.
+_Avoid_: Honour, fame, points, score
+
 **Stockpile**:
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
 
@@ -199,6 +215,10 @@ A **Hero** ability toggled on and off by an **Order**, keeping its effect until 
 **Condition**:
 Something done to a **Unit** for a while: a change of its move speed, attack speed, damage dealt or damage taken, or being stunned, silenced, marked or armoured. Of two of the same kind the stronger counts; different kinds combine.
 
+**Aura**:
+What an ordinary **Unit** does for certain Units of its **Team** near it, by standing there: it gives them a **Condition** for as long as they stay near. Auras of the same kind don't add up.
+_Avoid_: Buff, song, field
+
 **Stunned**:
 A **Condition** in which a **Unit** can't move, attack, work or use abilities.
 
@@ -226,7 +246,7 @@ An order for a **Worker** to repeatedly gather a **Raw resource** and deliver it
 A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**.
 
 **Combat unit**:
-A **Unit** whose main job is fighting. One that fires **Ammo**, **Mana** or **Scrap** carries it in a **Magazine**.
+A **Unit** whose main job is fighting, or helping those who fight with its **Aura**, in which case it may have no weapon. One that fires **Ammo**, **Mana** or **Scrap** carries it in a **Magazine**.
 _Avoid_: Soldier, battle unit
 
 **Combat robot**:
@@ -299,7 +319,7 @@ An instruction a player or **Bot** gives its own **Units** or buildings, such as
 _Avoid_: Command (when meaning one instruction)
 
 **Attack-move**:
-An **Order** to move to a point and fight the enemy **Units** and buildings met on the way, then carry on to the point.
+An **Order** to move to a point and fight the enemy **Units** and buildings met on the way, then carry on to the point. A **Combat unit** without a weapon goes along behind the fighters it helps.
 _Avoid_: A-move, attack-ground
 
 **Charge**:
