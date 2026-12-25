@@ -115,10 +115,10 @@ internal sealed class BotRoster
         ReferenceEquals(_definitions, match.Definitions) && ReferenceEquals(Faction, match.FactionOf(side));
 
     /// <summary>
-    /// True for a Unit the Bot fights with: it picks targets by itself and does no other work. A Hero has its own director. One
+    /// True for a Unit the Bot fights with: a Combat unit, with a weapon or without, that does no other work. A Hero has its own director. One
     /// that also gathers or builds is a Worker to the Bot, so that only one of its directors orders it.
     /// </summary>
-    public static bool IsFighter(UnitRecord unit) => unit is { Weapon.PicksTargets: true, Gathering: null, CanBuild: false, Hero: null };
+    public static bool IsFighter(UnitRecord unit) => unit is { IsCombatUnit: true, Gathering: null, CanBuild: false };
 
     /// <summary>The place of <paramref name="good"/> in <see cref="StationGoods"/>; -1 when none of its Stations gathers it.</summary>
     public int StationIndexOf(DefinitionId? good) => good is DefinitionId raw ? _stationGoods.IndexOf(raw) : -1;

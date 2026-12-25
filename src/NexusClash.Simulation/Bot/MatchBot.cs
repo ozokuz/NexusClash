@@ -22,6 +22,7 @@ public sealed class MatchBot : IOrderSource
     private readonly BotEconomyDirector _economy;
     private readonly BotCombatDirector _combat;
     private readonly BotHeroDirector _hero = new();
+    private readonly BotOathDirector _oaths = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
     private float _decisionAccumulator;
@@ -31,8 +32,8 @@ public sealed class MatchBot : IOrderSource
     {
         Side = side;
         _decisionInterval = decisionInterval;
-        _economy = new BotEconomyDirector(_placement);
-        _combat = new BotCombatDirector(_hero);
+        _economy = new BotEconomyDirector(_placement, _oaths);
+        _combat = new BotCombatDirector(_hero, _oaths);
     }
 
     public SideId Side { get; }
@@ -67,6 +68,7 @@ public sealed class MatchBot : IOrderSource
         _economy.Reset();
         _combat.Reset();
         _hero.Reset();
+        _oaths.Reset();
         _paths.Clear();
     }
 
@@ -143,12 +145,14 @@ public sealed class MatchBot : IOrderSource
 
         _combat.PruneDead(w);
         KeepAutoRearmOn(w);
+        _oaths.Tick(w, _combat);
         _economy.DeconstructDepletedStations(w);
         _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
         _economy.TickWorkers(w);
         _economy.TickCrews(w);
         _economy.TickUnitProduction(w, _combat.HasFullReserve(w));
         _economy.TickRetraining(w, _combat.HasFullReserve(w));
+        _economy.TickEliteTraining(w, _combat);
         _economy.TickExtraCrews(w, _combat.HasFullReserve(w));
         _economy.TickCranks(w);
         _combat.TickCombatAndDefense(w, deltaTime, MatchElapsedSeconds);

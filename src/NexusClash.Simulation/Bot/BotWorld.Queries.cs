@@ -226,8 +226,8 @@ internal sealed partial class BotWorld
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
 
-    /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
-    public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
+    /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon or none.</summary>
+    public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true } unit && (unit.Weapon == null || unit.Weapon.IsMagazineFull);
 
     /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building or fights only for a while.</summary>
     public bool IsFighter(UnitState unit) =>

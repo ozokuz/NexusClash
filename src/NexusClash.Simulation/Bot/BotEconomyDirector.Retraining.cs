@@ -136,7 +136,7 @@ internal sealed partial class BotEconomyDirector
         foreach (RetrainRecord change in changes)
         {
             if (!IsWorker(w.Match.Definitions.GetUnit(change.From)) || !BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To))
-                || !CanPayAfterPending(w, change.Cost))
+                || !CanPayAfterPending(w, change.Cost) || !IsWanted(w, change.To))
             {
                 continue;
             }

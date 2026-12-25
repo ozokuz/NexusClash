@@ -10,10 +10,12 @@ namespace NexusClash.Simulation.Bot;
 internal sealed partial class BotEconomyDirector
 {
     private readonly BotPlacementPlanner _placement;
+    private readonly BotOathDirector _oaths;
 
-    public BotEconomyDirector(BotPlacementPlanner placementPlanner)
+    public BotEconomyDirector(BotPlacementPlanner placementPlanner, BotOathDirector oaths)
     {
         _placement = placementPlanner;
+        _oaths = oaths;
     }
 
     /// <summary>True once every building of the opening build order stands or is being built.</summary>
@@ -48,6 +50,12 @@ internal sealed partial class BotEconomyDirector
         }
 
         IsOpeningComplete = true;
+
+        // An Oath to build comes first: its time runs, and it wants no more than it takes.
+        if (_oaths.BuildingToAdd(w) is DefinitionId sworn && _placement.TryPlaceNearHq(w, sworn, w.Hq))
+        {
+            return;
+        }
 
         // Save up for Housing too, unless it has no spot: nobody else arrives without it.
         if (HousingDue(w) is BuildingRecord home && (_placement.TryPlaceNearHq(w, home.Id, w.Hq) || !w.CanAfford(home.Cost)))

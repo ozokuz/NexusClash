@@ -160,6 +160,7 @@ public sealed partial class MatchDefinitions
         foreach (RetrainRecord change in building.Retrains)
         {
             AddGoods(used, change.Cost);
+            AddGoods(used, change.Refund);
             AddGood(used, GetUnit(change.To).Weapon?.Magazine?.Good);
         }
     }
@@ -273,6 +274,7 @@ public sealed partial class MatchDefinitions
             RequireUnit(change.From, owner);
             RequireUnit(change.To, owner);
             RequireGoods(change.Cost, owner);
+            RequireGoods(change.Refund, owner);
             if (change.From == change.To || !offered.Add((change.From, change.To)))
             {
                 throw new ArgumentException($"{owner} lists the change from \"{change.From}\" to \"{change.To}\", which is no change or listed already.");

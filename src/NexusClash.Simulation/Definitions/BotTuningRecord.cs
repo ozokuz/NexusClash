@@ -91,4 +91,19 @@ public sealed record BotTuningRecord
 
     /// <summary>The share of its HP at which the Bot turns a Crank off, well before the building explodes.</summary>
     public float CrankStopHpShare { get; init; }
+
+    /// <summary>How many fighters with a weapon the Bot has for each one without, that only strengthens them.</summary>
+    public int FightersPerHelper { get; init; }
+
+    /// <summary>The Bot swears no Oath it is less likely to keep than this, from 0 to 1.</summary>
+    public float OathMinChance { get; init; }
+
+    /// <summary>How many Workers gather while the Bot has sworn to Retrain fighters.</summary>
+    public int OathWorkersMin { get; init; }
+
+    /// <summary>Of how many of a building at most the Bot adds another only for an Oath to finish some.</summary>
+    public int OathBuildingsMax { get; init; }
+
+    /// <summary>How far past the middle between the two HQs the Bot stands to hold ground, as a share of the way between them.</summary>
+    public float OathGroundShare { get; init; }
 }

@@ -44,6 +44,11 @@ internal sealed partial class BotEconomyDirector
         int desiredWorkers = IsOpeningComplete && hasFullReserve
             ? SimMath.Max(tuning.PostOpeningDesiredWorkersMin, activeStationTypes * 2)
             : SimMath.Max(tuning.OpeningDesiredWorkersMin, activeStationTypes);
+        if (_oaths.WantsFighters)
+        {
+            desiredWorkers = SimMath.Min(desiredWorkers, tuning.OathWorkersMin);
+        }
+
         return SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers) + CountCrewWorkers(w);
     }
 

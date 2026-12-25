@@ -140,6 +140,7 @@ public sealed partial class MatchDefinitions
             foreach (RetrainRecord change in building.Retrains)
             {
                 AddGoods(Goods, change.Cost);
+                AddGoods(Goods, change.Refund);
                 AddUnits([change.From, change.To]);
             }
 

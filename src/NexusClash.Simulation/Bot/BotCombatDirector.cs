@@ -23,13 +23,15 @@ internal sealed partial class BotCombatDirector
     private readonly List<EntityId> _groupMoveBuffer = new();
 
     private readonly BotHeroDirector _hero;
+    private readonly BotOathDirector _oaths;
     private bool _hasEverHadFullReserve;
     private float _hqThreatClearTimer;
     private float _lastHqDamagedTime = -100f;
 
-    public BotCombatDirector(BotHeroDirector hero)
+    public BotCombatDirector(BotHeroDirector hero, BotOathDirector oaths)
     {
         _hero = hero;
+        _oaths = oaths;
     }
 
     public IReadOnlyList<EntityId> ReserveUnits => _reserveUnits;
@@ -72,6 +74,7 @@ internal sealed partial class BotCombatDirector
         HqThreat = EntityId.None;
         IsLastPush = false;
         IsAllIn = false;
+        _oathTarget = EntityId.None;
         NoteWave(null);
     }
 
@@ -88,6 +91,12 @@ internal sealed partial class BotCombatDirector
     {
         w.KeepLiveFighters(_reserveUnits);
         w.KeepLiveFighters(_attackGroup);
+
+        // Those without a weapon have nobody left to help there.
+        if (!_attackGroup.Exists(id => w.Unit(id)?.Weapon != null))
+        {
+            _attackGroup.Clear();
+        }
     }
 
     public bool IsInAttackGroup(EntityId unit) => _attackGroup.Contains(unit);
@@ -160,8 +169,16 @@ internal sealed partial class BotCombatDirector
 
         Vector3 hqRallyPoint = w.GetHqRallyPoint(ownHq);
         DriveHomeCombatUnits(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
+        DriveHomeHelpers(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
 
-        if (!IsHqRecallActive && hqThreat.IsNone && hasFullReserve)
+        bool holdsBack = !IsAllIn && !IsLastPush && _oaths.Stance is BotStance.HoldBack or BotStance.ComeHome;
+        if (holdsBack && _oaths.Stance == BotStance.ComeHome && _attackGroup.Count > 0)
+        {
+            w.Move(_attackGroup, hqRallyPoint, 1.5f);
+            _attackGroup.Clear();
+        }
+
+        if (!IsHqRecallActive && hqThreat.IsNone && hasFullReserve && !holdsBack)
         {
             TryLaunchAttackGroup(w, hqRallyPoint, matchElapsedSeconds);
         }
@@ -223,7 +240,7 @@ internal sealed partial class BotCombatDirector
         List<UnitState> candidates = new();
         foreach (UnitState r in w.Units)
         {
-            if (r.IsAlive && w.IsFighter(r) && !_reserveUnits.Contains(r.Id) && !_attackGroup.Contains(r.Id))
+            if (r.IsAlive && r.Weapon != null && w.IsFighter(r) && !_reserveUnits.Contains(r.Id) && !_attackGroup.Contains(r.Id))
             {
                 candidates.Add(r);
             }
@@ -314,7 +331,8 @@ internal sealed partial class BotCombatDirector
     {
         BotTuningRecord tuning = w.Tuning;
         float regroupRadiusSqr = tuning.RegroupRadius * tuning.RegroupRadius;
-        if (IsAwaitingRegroup)
+        bool presses = _oaths.Stance == BotStance.Press;
+        if (IsAwaitingRegroup && !presses)
         {
             foreach (EntityId id in _reserveUnits)
             {
@@ -338,7 +356,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (IsAwaitingRegroup && BotWorld.HorizontalSqrDistance(r.Position, hqRallyPoint) > regroupRadiusSqr)
+            if (IsAwaitingRegroup && !presses && BotWorld.HorizontalSqrDistance(r.Position, hqRallyPoint) > regroupRadiusSqr)
             {
                 continue;
             }
@@ -347,7 +365,7 @@ internal sealed partial class BotCombatDirector
         }
 
         // All in, small waves have failed for long enough: the next ones are twice as strong.
-        int strength = IsAllIn ? 2 : 1;
+        int strength = IsAllIn && !presses ? 2 : 1;
         int normalThreshold = IsLastPush ? 1 : SimMath.Max(1, tuning.AttackLaunchCount * strength);
         int fallbackThreshold = SimMath.Max(1, tuning.FallbackLaunchCount * strength);
         float fallbackWait = SimMath.Max(1f, tuning.FallbackWaitSeconds);
@@ -359,17 +377,24 @@ internal sealed partial class BotCombatDirector
             readyHalfPlaces += w.Match.Definitions.GetUnit(w.Unit(id)!.Definition).HalfPlaces;
         }
 
+        // In a hurry, those that are out already count too, and the new ones join them.
+        if (presses && readyHalfPlaces > 0)
+        {
+            readyHalfPlaces += _attackGroup.Count * UnitRecord.WholePlace;
+        }
+
         bool normalReady = readyHalfPlaces >= normalThreshold * UnitRecord.WholePlace;
         bool fallbackReady = FallbackTimerRunning
             && FallbackTimerElapsed >= fallbackWait
             && readyHalfPlaces >= fallbackThreshold * UnitRecord.WholePlace;
 
-        if ((!normalReady && !fallbackReady) || (!IsLastPush && _hero.IsHealing(w)))
+        if ((!normalReady && !fallbackReady) || (!IsLastPush && !presses && _hero.IsHealing(w)))
         {
             return false;
         }
 
         _attackGroup.AddRange(_readyAttackersBuffer);
+        AddHelpers(w);
         IsAwaitingRegroup = false;
         LaunchCount++;
         if (FirstAttackLaunchSeconds < 0f)

@@ -175,9 +175,16 @@ public sealed partial class Match
 
     private void CompleteRetraining(UnitState unit, RetrainState order, BuildingState building)
     {
-        if (Definitions.GetBuilding(building.Definition).RetrainOf(order.To, unit.Definition) is RetrainRecord undone)
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        GoodsContext at = new(building.Id, building.Position);
+        if (record.RetrainOf(order.To, unit.Definition) is RetrainRecord undone)
         {
-            RefundShare(unit.Side, new GoodsContext(building.Id, building.Position), undone.Cost, Definitions.Rules.DeconstructRefundFraction);
+            RefundShare(unit.Side, at, undone.Cost, Definitions.Rules.DeconstructRefundFraction);
+        }
+
+        if (record.RetrainOf(unit.Definition, order.To) is RetrainRecord done)
+        {
+            RefundShare(unit.Side, at, done.Refund, 1f);
         }
 
         unit.Retraining = null;

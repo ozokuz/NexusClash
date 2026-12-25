@@ -18,6 +18,7 @@ internal static class ShippedDefinitions
         new(Clankers(), Goods(), [.. Units(), .. ShippedHeroes.ClankerUnits()], [.. Buildings(), .. ShippedHeroes.ClankerBuildings()], Recipes()),
         ShippedElarans.Content(),
         ShippedSnaggletooths.Content(),
+        ShippedGorrakai.Content(),
     ];
 
     /// <summary>The whole catalogue. A match holds only what its Factions reach of it (<see cref="For"/>).</summary>
@@ -200,6 +201,11 @@ internal static class ShippedDefinitions
         PileMaxDistance = 45f,
         CrankStartHpShare = 0.9f,
         CrankStopHpShare = 0.5f,
+        FightersPerHelper = 4,
+        OathMinChance = 0.5f,
+        OathWorkersMin = 3,
+        OathBuildingsMax = 10,
+        OathGroundShare = 0.1f,
     };
 
     private static GoodRecord[] Goods() =>
