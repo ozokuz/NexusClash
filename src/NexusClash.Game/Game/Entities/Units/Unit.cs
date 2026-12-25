@@ -34,6 +34,9 @@ public sealed partial class Unit : SideEntity
     /// <summary>Its look with empty hands and, for a Unit that steals, the one it has while it carries what it stole.</summary>
     [Export] private Node3D? _model;
     [Export] private Node3D? _modelWithSack;
+    /// <summary>What grows while a Hero makes the Unit larger, and to how many times its size.</summary>
+    [Export] private Node3D? _visuals;
+    [Export] private float _enlargedScale = 1.35f;
     [Export] public UnitDefinition? Definition { get; set; }
 
     private int _magazineCapacity;
@@ -57,6 +60,7 @@ public sealed partial class Unit : SideEntity
     public UnitConditionRing? ConditionRing => _conditionRing;
     public bool IsWallShown => _wall is { Visible: true };
     public bool IsSackShown => _modelWithSack is { Visible: true } && _model is { Visible: false };
+    public bool IsShownEnlarged => _visuals != null && _visuals.Scale.Y > 1f;
     public WorkerBehavior? Worker => _workerBehavior;
     public CombatUnitLogic? Combat => _combatLogic;
     public float MoveSpeed => _moveSpeed;
@@ -64,7 +68,7 @@ public sealed partial class Unit : SideEntity
     public int CurrentAmmo => Combat != null ? Combat.CurrentAmmo : 0;
     public float CollisionRadius => Mathf.Max(0.25f, Mover?.Radius ?? 0f);
     public float MoveSpeedOrDefault => _moveSpeed;
-    public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y : (Combat != null ? 1.06f : 1.167f);
+    public override float HealthBarHeight => _healthBarAnchor != null ? _healthBarAnchor.Position.Y * (_visuals?.Scale.Y ?? 1f) : (Combat != null ? 1.06f : 1.167f);
     public override float HealthBarWidth => Combat != null ? 1.35f : 1.15f;
 
     public static Unit SpawnFromDefinition(
@@ -142,11 +146,16 @@ public sealed partial class Unit : SideEntity
         _combatLogic?.ObserveSync();
     }
 
-    /// <summary>Shows what is done to the Unit now: the ring round it, the icons over it, the wall a Hero stands as and the sack a thief carries.</summary>
+    /// <summary>Shows what is done to the Unit now: the ring round it, the icons over it, its size, the wall a Hero stands as and the sack a thief carries.</summary>
     private void ShowConditions(UnitConditionFlags conditions)
     {
         _conditionRing?.Show(conditions);
         _conditionIcons?.Show(conditions);
+        if (_visuals != null)
+        {
+            _visuals.Scale = Vector3.One * (conditions.HasFlag(UnitConditionFlags.Enlarged) ? _enlargedScale : 1f);
+        }
+
         if (_wall != null)
         {
             _wall.Visible = conditions.HasFlag(UnitConditionFlags.Wall);

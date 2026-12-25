@@ -21,7 +21,7 @@ internal static class CombholdStage
     {
         MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [ShippedCombhold.Id, TestFactions.Clankers] };
 
-        Match match = new(settings, ShippedDefinitions.For(settings.Factions), TestMaps.FlatPathfinder(64, 64));
+        Match match = new(settings, TestDamage.WithAttackers(ShippedDefinitions.For(settings.Factions)), TestMaps.FlatPathfinder(64, 64));
         EntityId hq = match.AddBuilding(SideId.Cyan, ShippedCombhold.Hq, CyanHq);
         TestOrders.OnBuilding(match, MatchOrderKind.SetPaidArrivals, SideId.Cyan, hq, 0);
         match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(28f, 0f, 28f));

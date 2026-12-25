@@ -30,6 +30,8 @@ public sealed partial class UnitMover
         }
         else
         {
+            // One that follows walks by itself, so what stops it from walking stops it here.
+            speed = forced.IsFollowing && !_owner.CanAct ? 0f : speed;
             if (forced.IsDragOver || !match.TryGetUnit(forced.Puller, out UnitState puller) || !puller.IsAlive)
             {
                 match.EndForcedMove(_owner);

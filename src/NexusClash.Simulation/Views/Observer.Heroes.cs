@@ -38,6 +38,11 @@ public static partial class Observer
         }
 
         HeroRecord record = match.Definitions.GetUnit(unit.HeroDefinition).Hero!;
+        if (record.EffectOf<IgnoreHit>() is IgnoreHit ignore)
+        {
+            cooldowns[(int)AbilitySlot.CombatPassive] = SimMath.Max(0f, ignore.AfterSeconds - unit.SecondsSinceLastDamage);
+        }
+
         return new HeroUnitView([.. cooldowns], unit.HeroDefinition, hero.GoodsToRebuild)
         {
             RhythmSlot = hero.RhythmSlot,
@@ -66,6 +71,7 @@ public static partial class Observer
     {
         UnitConditions conditions = unit.Conditions;
         return When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: true), UnitConditionFlags.MovesFaster)
+            | When(team && conditions.Has(UnitConditionKind.KnowsTheWay), UnitConditionFlags.MovesFaster)
             | When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: false), UnitConditionFlags.MovesSlower)
             | When(conditions.HasFactor(UnitConditionKind.AttackSpeed, above: true), UnitConditionFlags.AttacksFaster)
             | When(conditions.HasFactor(UnitConditionKind.AttackSpeed, above: false), UnitConditionFlags.AttacksSlower)
@@ -79,7 +85,12 @@ public static partial class Observer
             | When(conditions.Armour > 0, UnitConditionFlags.Armoured)
             | When(conditions.IsBlocking, UnitConditionFlags.Blocking)
             | When(conditions.IsUndying, UnitConditionFlags.Undying)
+            | When(conditions.SightLimit != null, UnitConditionFlags.SeesLess)
+            | When(conditions.Has(UnitConditionKind.SurvivesStrike) && match.Definitions.GetUnit(unit.Definition).Weapon is { KillsUser: true }, UnitConditionFlags.SurvivesStrike)
+            | When(conditions.Has(UnitConditionKind.Enlarged), UnitConditionFlags.Enlarged)
             | When(!match.OpponentOf(unit).IsNone, UnitConditionFlags.Challenged)
+            | When(match.IgnoresNextHit(unit), UnitConditionFlags.IgnoresNextHit)
+            | When(conditions.Has(UnitConditionKind.Taunted), UnitConditionFlags.Taunted)
             | When(unit.Forced.Kind == ForcedMoveKind.Drag, UnitConditionFlags.Pulled)
             | When(unit.Forced.Kind == ForcedMoveKind.Push, UnitConditionFlags.Pushed)
             | When(unit.Forced.Kind == ForcedMoveKind.Leap, UnitConditionFlags.Leaping)
@@ -100,11 +111,12 @@ public static partial class Observer
         | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0)
         | (building.IsCranked ? BuildingConditionFlags.Cranked : 0)
         | (building.Conditions.IsKicked ? BuildingConditionFlags.Kicked : 0)
+        | (building.Conditions.ExtraNeighbours > 0 ? BuildingConditionFlags.ExtraNeighbours : 0)
         | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0)
         | (building.Conditions.IsBroken ? BuildingConditionFlags.Broken : 0);
 
     /// <summary>
-    /// The storms, portal mouths, barrels and burning ground <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb shows with
+    /// The storms, portal mouths, barrels and burning ground <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb or a swarm shows with
     /// the Unit it sticks to, or on the ground to who sees that: it doesn't tell the Team that threw it where its Unit went. A trap shows to nobody else.
     /// </summary>
     private static ValueList<AbilityAreaView> AreasFor(Match match, FogOfWar fog, SideId? side)
@@ -112,7 +124,7 @@ public static partial class Observer
         List<AbilityAreaView> areas = [];
         foreach (AbilityArea area in match.AbilityAreas)
         {
-            if (match.Definitions.GetAbility(area.Ability).Effect is StickyBomb)
+            if (match.Definitions.GetAbility(area.Ability).Effect is StickyBomb or SwarmUnit)
             {
                 UnitState? carrier = match.CarrierOf(area);
                 Vector3 at = carrier?.Position ?? area.Position;

@@ -20,6 +20,9 @@ public sealed partial class NeighboursDefinition : Resource
     /// <summary>How many neighbours count at most.</summary>
     [Export] public int MostCounted { get; set; } = 1;
 
+    /// <summary>The least damage a building takes, whatever its neighbours save it, as a share of 1.</summary>
+    [Export(PropertyHint.Range, "0.01,1,0.01")] public float LeastDamageTaken { get; set; } = 0.04f;
+
     /// <summary>The buildings that fit each other, each pair once.</summary>
     [Export] public FittingPairDefinition[] Fitting { get; set; } = [];
 
@@ -28,6 +31,7 @@ public sealed partial class NeighboursDefinition : Resource
         Share = Share,
         FittingShare = FittingShare,
         MostCounted = MostCounted,
+        LeastDamageTaken = LeastDamageTaken,
         Fitting = [.. Array.ConvertAll(Fitting, pair => pair.ToRecord())],
     };
 }
