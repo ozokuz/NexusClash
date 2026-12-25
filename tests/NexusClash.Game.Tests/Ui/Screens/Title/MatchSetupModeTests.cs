@@ -135,16 +135,16 @@ public sealed class MatchSetupModeTests
         DefinitionId shortEconomy = new("short_economy");
         MatchSetupPanel setup = OpenMatchSetup();
         AssertThat(setup.StartingResourcesRow.Visible).IsTrue();
-        AssertThat(setup.LengthRow.Visible || setup.CreditsRow.Visible || setup.ClaimsRow.Visible || setup.TradersRow.Visible).IsFalse();
+        AssertThat(setup.EconomyRows.LengthRow.Visible || setup.EconomyRows.CreditsRow.Visible || setup.EconomyRows.ClaimsRow.Visible || setup.EconomyRows.TradersRow.Visible).IsFalse();
         setup.StartingResourcesRow.Pick((int)StartingResourcesLevel.Plentiful);
 
         setup.ModeRow.Pick(MatchConfig.OfferedModes.ToList().FindIndex(mode => mode.Id == shortEconomy.Value));
         AssertThat(setup.StartingResourcesRow.Visible).IsFalse();
-        AssertThat(setup.LengthRow.SelectedText).Contains("standard");
-        setup.LengthRow.Pick(0);
-        setup.CreditsRow.Pick(0);
-        setup.ClaimsRow.Toggle.InvokeClick();
-        setup.TradersRow.Toggle.InvokeClick();
+        AssertThat(setup.EconomyRows.LengthRow.SelectedText).Contains("standard");
+        setup.EconomyRows.LengthRow.Pick(0);
+        setup.EconomyRows.CreditsRow.Pick(0);
+        setup.EconomyRows.ClaimsRow.Toggle.InvokeClick();
+        setup.EconomyRows.TradersRow.Toggle.InvokeClick();
         EconomyRecord usual = MatchConfig.FindMode(shortEconomy)!.ToRecord().Economy!;
 
         CloseTitle();

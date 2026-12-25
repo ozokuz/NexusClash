@@ -19,8 +19,9 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_field.tscn" id="18"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_picker.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/seat_row.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/economy_rows.tscn" id="21"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_lengthRow", "_creditsRow", "_claimsRow", "_tradersRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -53,10 +54,7 @@ _limeFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection
 _magentaFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction")
 _startingResourcesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow")
 _depositYieldRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow")
-_lengthRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/LengthRow")
-_creditsRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CreditsRow")
-_claimsRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/ClaimsRow")
-_tradersRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/TradersRow")
+_economyRows = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/EconomyRows")
 _startButton = NodePath("Center/Card/Margin/Content/Actions/StartButton")
 _cancelButton = NodePath("Center/Card/Margin/Content/Actions/CancelButton")
 _hostAddressRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow")
@@ -362,25 +360,8 @@ ItemNames = PackedStringArray("Bot", "Guest", "Host")
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow" instance=ExtResource("18")]
 layout_mode = 2
 
-[node name="LengthRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
-visible = false
+[node name="EconomyRows" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("21")]
 layout_mode = 2
-OptionName = "Match length"
-
-[node name="CreditsRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
-visible = false
-layout_mode = 2
-OptionName = "Opening Credits"
-
-[node name="ClaimsRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("10")]
-visible = false
-layout_mode = 2
-OptionName = "Claims"
-
-[node name="TradersRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("10")]
-visible = false
-layout_mode = 2
-OptionName = "Traders"
 
 [node name="StartingResourcesRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
@@ -591,10 +572,6 @@ layout_mode = 1
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/FormatRow" to="." method="OnFormatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow" to="." method="OnStartingResourcesChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow" to="." method="OnDepositYieldChosen"]
-[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/LengthRow" to="." method="OnLengthChosen"]
-[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/CreditsRow" to="." method="OnCreditsChosen"]
-[connection signal="ToggleChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/ClaimsRow" to="." method="OnClaimsChosen"]
-[connection signal="ToggleChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/TradersRow" to="." method="OnTradersChosen"]
 [connection signal="ToggleChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/HiddenMapRow" to="." method="OnHiddenMapChosen"]
 [connection signal="text_changed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/SeedEdit" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnSeedTextChanged"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton" to="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow" method="OnRerollPressed"]

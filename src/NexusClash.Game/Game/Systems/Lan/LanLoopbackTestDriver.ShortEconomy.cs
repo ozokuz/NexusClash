@@ -53,7 +53,7 @@ public sealed partial class LanLoopbackTestDriver
         {
             title.EnsureTitleUi();
             OpenLanMatchSetup(title, PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, _shortEconomy) with { Economy = new EconomySettings { LengthSeconds = ShortEconomySeconds } });
-            title.MatchSetup.TradersRow.Toggle.InvokeClick();
+            title.MatchSetup.EconomyRows.TradersRow.Toggle.InvokeClick();
             AdvanceStep(1);
         }
         else if (_step == 1 && !TryStartFromMatchSetup() && RunningShortEconomy() != null)
@@ -91,7 +91,7 @@ public sealed partial class LanLoopbackTestDriver
     {
         TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
         bool isShown = title is { IsMatchSetupOpen: true, MatchSetup: { IsGuestView: true } setup } && IsShortEconomyAsChosen(setup.Settings)
-            && setup.LengthRow.IsVisibleInTree() && setup.TradersRow is { IsOn: false } && setup.TradersRow.IsVisibleInTree();
+            && setup.EconomyRows.LengthRow.IsVisibleInTree() && setup.EconomyRows.TradersRow is { IsOn: false } && setup.EconomyRows.TradersRow.IsVisibleInTree();
         if (_step == 0)
         {
             JoinHostFromTitle();

@@ -9,48 +9,61 @@ namespace NexusClash.Ui.Screens.Title;
 
 /// <summary>
 /// The Match settings only some Match modes have, shown as the chosen mode's data says (<see cref="MatchModeDefinition.OwnSettings"/>): when the Closing Bell
-/// rings, the opening Credits, and whether there are Claims and Traders. What the mode has by itself is always one of the choices.
+/// rings, the opening Credits, and whether there are Claims and Traders. What the mode has by itself is always one of the choices. Authored in economy_rows.tscn.
 /// </summary>
-public sealed partial class MatchSetupPanel
+public sealed partial class EconomyRowsView : VBoxContainer
 {
     [Export] private MatchDropdownRow _lengthRow = null!;
     [Export] private MatchDropdownRow _creditsRow = null!;
     [Export] private MatchToggleRow _claimsRow = null!;
     [Export] private MatchToggleRow _tradersRow = null!;
 
+    private EconomyDefinition? _economy;
+    private EconomySettings _settings = null!;
     private int[] _lengthChoices = [];
     private int[] _creditChoices = [];
+
+    /// <summary>Raised with the settings as the player changed them.</summary>
+    public event Action<EconomySettings>? SettingsChosen;
 
     public MatchDropdownRow LengthRow => _lengthRow;
     public MatchDropdownRow CreditsRow => _creditsRow;
     public MatchToggleRow ClaimsRow => _claimsRow;
     public MatchToggleRow TradersRow => _tradersRow;
 
+    public override void _Ready()
+    {
+        _claimsRow.SetDescription(MatchSettingsDescriptions.Claims);
+        _tradersRow.SetDescription(MatchSettingsDescriptions.Traders);
+    }
+
     /// <summary>The chosen mode when it has an economy the Host can change.</summary>
     private static EconomyDefinition? EconomyOf(MatchModeDefinition? mode) => mode?.OwnSettings == null ? null : mode.Economy;
 
-    private void RefreshEconomyRows()
+    /// <summary>Shows <paramref name="settings"/> in the rows <paramref name="mode"/> has; hidden when it has none.</summary>
+    public void Refresh(MatchModeDefinition? mode, EconomySettings settings)
     {
-        MatchModeDefinition? mode = MatchConfig.FindMode(Settings.Mode);
-        _startingResourcesRow.Visible = mode is not { HidesStartingResources: true };
         EconomyDefinition? economy = EconomyOf(mode);
+        _economy = economy;
+        _settings = settings;
         ModeSettingsDefinition? own = economy == null ? null : mode!.OwnSettings;
         _lengthRow.Visible = economy?.Buyouts != null && own!.LengthMinutes.Length > 0;
         _creditsRow.Visible = own is { OpeningCredits.Length: > 0 };
         _claimsRow.Visible = own is { ClaimsCanBeOff: true };
         _tradersRow.Visible = own is { TradersCanBeOff: true };
+        Visible = _lengthRow.Visible || _creditsRow.Visible || _claimsRow.Visible || _tradersRow.Visible;
         if (_lengthRow.Visible)
         {
-            _lengthChoices = Show(_lengthRow, own!.LengthMinutes.Select(minutes => minutes * 60), economy!.Buyouts!.ClosingBellSeconds, Settings.Economy.LengthSeconds, MatchSettingsDescriptions.LengthName, MatchSettingsDescriptions.Length);
+            _lengthChoices = Show(_lengthRow, own!.LengthMinutes.Select(minutes => minutes * 60), economy!.Buyouts!.ClosingBellSeconds, settings.LengthSeconds, MatchSettingsDescriptions.LengthName, MatchSettingsDescriptions.Length);
         }
 
         if (_creditsRow.Visible)
         {
-            _creditChoices = Show(_creditsRow, own!.OpeningCredits, economy!.OpeningCredits, Settings.Economy.OpeningCredits, MatchSettingsDescriptions.CreditsName, MatchSettingsDescriptions.OpeningCredits);
+            _creditChoices = Show(_creditsRow, own!.OpeningCredits, economy!.OpeningCredits, settings.OpeningCredits, MatchSettingsDescriptions.CreditsName, MatchSettingsDescriptions.OpeningCredits);
         }
 
-        _claimsRow.Display(Settings.Economy.HasClaims);
-        _tradersRow.Display(Settings.Economy.HasTraders);
+        _claimsRow.Display(settings.HasClaims);
+        _tradersRow.Display(settings.HasTraders);
     }
 
     /// <summary>Lists <paramref name="offered"/> with the mode's <paramref name="usual"/> number and the <paramref name="chosen"/> one, and selects the one that counts.</summary>
@@ -72,18 +85,16 @@ public sealed partial class MatchSetupPanel
     private static int? Unless(int usual, int choice) => choice == usual ? null : choice;
 
     private void OnLengthChosen(int index) =>
-        ChooseEconomy(Settings.Economy with { LengthSeconds = Unless(MatchConfig.FindMode(Settings.Mode)!.Economy!.Buyouts!.ClosingBellSeconds, _lengthChoices[index]) });
+        SettingsChosen?.Invoke(_settings with { LengthSeconds = Unless(_economy!.Buyouts!.ClosingBellSeconds, _lengthChoices[index]) });
 
     private void OnCreditsChosen(int index) =>
-        ChooseEconomy(Settings.Economy with { OpeningCredits = Unless(MatchConfig.FindMode(Settings.Mode)!.Economy!.OpeningCredits, _creditChoices[index]) });
+        SettingsChosen?.Invoke(_settings with { OpeningCredits = Unless(_economy!.OpeningCredits, _creditChoices[index]) });
 
-    private void OnClaimsChosen(bool on) => ChooseEconomy(Settings.Economy with { HasClaims = on });
+    private void OnClaimsChosen(bool on) => SettingsChosen?.Invoke(_settings with { HasClaims = on });
 
-    private void OnTradersChosen(bool on) => ChooseEconomy(Settings.Economy with { HasTraders = on });
+    private void OnTradersChosen(bool on) => SettingsChosen?.Invoke(_settings with { HasTraders = on });
 
-    private void ChooseEconomy(EconomySettings economy) => Choose(Settings with { Economy = economy });
-
-    private void SetEconomyReadOnly(bool readOnly)
+    public void SetReadOnly(bool readOnly)
     {
         foreach (MatchDropdownRow row in new[] { _lengthRow, _creditsRow })
         {
@@ -98,7 +109,8 @@ public sealed partial class MatchSetupPanel
         }
     }
 
-    private void HighlightEconomyChanges(EconomySettings previous, EconomySettings received)
+    /// <summary>Marks the rows in which what the Host sent differs.</summary>
+    public void HighlightChanges(EconomySettings previous, EconomySettings received)
     {
         if (previous.LengthSeconds != received.LengthSeconds)
         {
