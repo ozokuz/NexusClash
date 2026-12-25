@@ -55,7 +55,8 @@ internal static class LargeLongMatch
 
     /// <summary>The largest Map the generator makes, with raised ground and Obstacles.</summary>
     public static MapSettings Map => TestMapSettings.Standard(MapShape.Square, TestMapRules.Shipped().MaxMapSide, TestMapRules.Shipped().MaxMapSide)
-        with { ElevationLevels = 2, ElevationCoverage = 30, ObstacleDensity = 15 };
+        with
+    { ElevationLevels = 2, ElevationCoverage = 30, ObstacleDensity = 15 };
 
     public static ScenarioBuilder Declare(MatchFormat format, int seed, LargeLongMatchSize size, DefinitionId? world = null)
     {
