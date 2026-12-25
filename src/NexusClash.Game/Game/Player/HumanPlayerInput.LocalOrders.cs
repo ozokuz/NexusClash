@@ -211,7 +211,7 @@ public sealed partial class HumanPlayerInput
 
     private bool RearmSelectedCombatUnits(MatchController match, bool queued)
     {
-        if (!_selection.HasUnitSelection)
+        if (!_selection.CanTakeOrders)
         {
             return false;
         }

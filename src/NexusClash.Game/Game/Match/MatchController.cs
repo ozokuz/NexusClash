@@ -457,10 +457,7 @@ public sealed partial class MatchController : Node
         CreateSimulation();
         _hostViews = new HostViewSync(this, _nodes, _simulation!);
 
-        foreach (SideId side in Sides)
-        {
-            _nodes.Sides[side] = new SideState(side);
-        }
+        _nodes.StartSides(Sides);
 
         foreach (SideId side in Sides)
         {

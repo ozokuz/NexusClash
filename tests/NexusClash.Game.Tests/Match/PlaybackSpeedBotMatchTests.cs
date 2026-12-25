@@ -64,6 +64,7 @@ public sealed class PlaybackSpeedBotMatchTests
         try
         {
             var nav = NavSceneRoot.Instantiate();
+            nav.MatchController.RecordedEventSeed = 1; // Every match draws its own otherwise, and that is part of the state hash.
             host.AddChild(nav);
             MatchController match = nav.MatchController;
             match.InitializeMatch();

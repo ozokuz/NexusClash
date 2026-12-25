@@ -213,7 +213,8 @@ public sealed partial class SelectionPanelView
 
     private void ShowUnit(UnitView unit)
     {
-        UnitDetail? detail = unit.Detail;
+        // A neutral Unit shows what it does and no more, even to a Spectator.
+        UnitDetail? detail = unit.Goal == null ? unit.Detail : null;
         bool combat = detail is { HasMagazine: true };
         UnitDefinition? definition = (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition);
         int carry = detail != null ? definition?.CargoCapacity ?? 0 : 0;
@@ -222,6 +223,7 @@ public sealed partial class SelectionPanelView
         SetHp(unit.Hp, unit.MaxHp);
         if (detail == null)
         {
+            AddDetailsLine(StatusText.Goal(unit.Goal));
             AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
             return;
         }

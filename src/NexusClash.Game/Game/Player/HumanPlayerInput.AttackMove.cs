@@ -19,7 +19,7 @@ public sealed partial class HumanPlayerInput
     /// </summary>
     public void HandleMinimapOrder(Vector3 worldPoint, bool attackMove, bool queued = false)
     {
-        if (!_selection.HasUnitSelection || IsSpectating)
+        if (!_selection.CanTakeOrders || IsSpectating)
         {
             return;
         }
