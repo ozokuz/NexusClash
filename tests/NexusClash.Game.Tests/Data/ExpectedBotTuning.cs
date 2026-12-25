@@ -60,5 +60,11 @@ internal static class ExpectedBotTuning
         OathWorkersMin = v.OathWorkersMin,
         OathBuildingsMax = v.OathBuildingsMax,
         OathGroundShare = v.OathGroundShare,
+        ThiefDangerRadius = v.ThiefDangerRadius,
+        ThiefWarySeconds = v.ThiefWarySeconds,
+        ThiefPatienceSeconds = v.ThiefPatienceSeconds,
+        ThiefScoutRadius = v.ThiefScoutRadius,
+        ThiefHunters = v.ThiefHunters,
+        ThiefHuntRadius = v.ThiefHuntRadius,
     };
 }

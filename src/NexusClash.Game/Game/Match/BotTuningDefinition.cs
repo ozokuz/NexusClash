@@ -127,6 +127,24 @@ public sealed class BotTuningValues
     /// <summary>How far past the middle of the way to the enemy's HQ it holds ground for an Oath, as a share of that way.</summary>
     public float OathGroundShare { get; set; }
 
+    /// <summary>How near a thief or the building it robs an enemy that fights may come before the Bot pulls the thief back, in meters.</summary>
+    public float ThiefDangerRadius { get; set; }
+
+    /// <summary>How long the Bot leaves a building alone after enemies were there or it held nothing, in seconds.</summary>
+    public float ThiefWarySeconds { get; set; }
+
+    /// <summary>How long a thief that is ready waits at a building with nothing to take, or for its turn, before it tries another, in seconds.</summary>
+    public float ThiefPatienceSeconds { get; set; }
+
+    /// <summary>How far round an enemy's starting HQ thieves look for its Stations, at the Deposits there, in meters.</summary>
+    public float ThiefScoutRadius { get; set; }
+
+    /// <summary>How many fighters at home the Bot sends after each enemy thief it sees.</summary>
+    public int ThiefHunters { get; set; }
+
+    /// <summary>How far from the nearest of its own buildings they follow it, in meters.</summary>
+    public float ThiefHuntRadius { get; set; }
+
     public BotTuningValues Clone()
     {
         return (BotTuningValues)MemberwiseClone();
@@ -189,6 +207,12 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public int OathWorkersMin { get; set; }
     [Export] public int OathBuildingsMax { get; set; }
     [Export] public float OathGroundShare { get; set; }
+    [Export] public float ThiefDangerRadius { get; set; }
+    [Export] public float ThiefWarySeconds { get; set; }
+    [Export] public float ThiefPatienceSeconds { get; set; }
+    [Export] public float ThiefScoutRadius { get; set; }
+    [Export] public int ThiefHunters { get; set; }
+    [Export] public float ThiefHuntRadius { get; set; }
 
     public BotTuningValues ToValues()
     {
@@ -246,6 +270,12 @@ public sealed partial class BotTuningDefinition : Resource
             OathWorkersMin = OathWorkersMin,
             OathBuildingsMax = OathBuildingsMax,
             OathGroundShare = OathGroundShare,
+            ThiefDangerRadius = ThiefDangerRadius,
+            ThiefWarySeconds = ThiefWarySeconds,
+            ThiefPatienceSeconds = ThiefPatienceSeconds,
+            ThiefScoutRadius = ThiefScoutRadius,
+            ThiefHunters = ThiefHunters,
+            ThiefHuntRadius = ThiefHuntRadius,
         };
     }
 
@@ -303,5 +333,11 @@ public sealed partial class BotTuningDefinition : Resource
         OathWorkersMin = OathWorkersMin,
         OathBuildingsMax = OathBuildingsMax,
         OathGroundShare = OathGroundShare,
+        ThiefDangerRadius = ThiefDangerRadius,
+        ThiefWarySeconds = ThiefWarySeconds,
+        ThiefPatienceSeconds = ThiefPatienceSeconds,
+        ThiefScoutRadius = ThiefScoutRadius,
+        ThiefHunters = ThiefHunters,
+        ThiefHuntRadius = ThiefHuntRadius,
     };
 }

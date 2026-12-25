@@ -46,6 +46,10 @@ COLOR_ORC = rgb(112, 140, 96)
 COLOR_BONE = rgb(226, 216, 190)
 COLOR_GLORY = rgb(222, 176, 74)
 COLOR_BLOOD = rgb(178, 66, 54)
+COLOR_CROW = rgb(74, 82, 104)
+COLOR_BEAK = rgb(226, 170, 70)
+COLOR_SACK = rgb(188, 156, 108)
+COLOR_SHINIES = rgb(236, 150, 196)
 COLOR_STEEL = hex_color("#dbe6f0")
 COLOR_HANDLE = hex_color("#9c6a40")
 COLOR_STRAW = rgb(224, 190, 108)
@@ -210,6 +214,29 @@ def orc_unit_shapes(name: str) -> list[Shape]:
     return s
 
 
+def crow_unit_shapes(name: str) -> list[Shape]:
+    """The Blackquill's Units, told apart by a hammer, a sack or a hooked blade."""
+    s: list[Shape] = []
+    s.append(polygon(COLOR_UNIT, 7.6, 7.0, 14.2, 18.5, 1.0, 18.5))
+    s.append(Ellipse(7.6, 6.4, 4.2, 4.2, COLOR_CROW))
+    s.append(polygon(COLOR_CROW, 4.0, 5.0, 2.6, 1.0, 7.0, 2.8))
+    s.append(polygon(COLOR_BEAK, 10.8, 4.8, 17.0, 7.4, 10.8, 8.8))
+    s.append(Ellipse(8.8, 5.4, 1.1, 1.1, COLOR_STEEL))
+    if name == "crow_worker":
+        s.append(RoundRect(15.6, 9.0, 1.7, 9.8, 0.6, COLOR_HANDLE))
+        s.append(RoundRect(12.8, 8.2, 7.0, 3.6, 0.8, COLOR_METAL))
+    elif name == "pilferer":
+        s.append(Ellipse(14.0, 14.6, 5.2, 4.4, COLOR_SACK))
+        s.append(polygon(COLOR_SACK, 12.4, 11.4, 11.6, 8.8, 16.2, 8.8, 15.4, 11.4))
+        s.append(RoundRect(11.9, 10.2, 4.0, 1.3, 0.5, COLOR_BLOOD))
+    else:
+        blade = (15.4, 13.0, 15.0, 5.4, 11.8, 3.6, 13.0, 1.0, 17.2, 1.6, 19.2, 5.4, 18.0, 13.0)
+        s.append(polygon(COLOR_STEEL, *blade))
+        s.append(RoundRect(13.6, 12.6, 6.0, 1.5, 0.5, COLOR_BEAK))
+        s.append(RoundRect(15.8, 13.8, 1.9, 4.8, 0.6, COLOR_HANDLE))
+    return s
+
+
 def oath_shapes(name: str) -> list[Shape]:
     """What each Oath of the Gorrakai is about, in few big shapes: they are drawn small."""
     s: list[Shape] = []
@@ -365,6 +392,17 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(Ellipse(10.0, 8.0, 7.2, 7.2, COLOR_GLORY))
         s.append(Ellipse(10.0, 8.0, 5.6, 5.6, hex_color("#8f6a2a")))
         add_star(s, 10.0, 8.2, 5.2, hex_color("#ffe2a0"))
+    elif name == "shinies":
+        # A ring with a cut stone, and a button beside it.
+        s.append(Ellipse(8.4, 12.4, 6.4, 6.4, COLOR_GLORY))
+        s.append(Ellipse(8.4, 12.4, 4.0, 4.0, hex_color("#6b5426")))
+        s.append(polygon(COLOR_SHINIES, 4.4, 4.0, 6.4, 1.2, 10.4, 1.2, 12.4, 4.0, 8.4, 8.4))
+        s.append(polygon(hex_color("#ffd9ec"), 6.4, 1.2, 10.4, 1.2, 8.4, 4.4))
+        s.append(Ellipse(15.8, 14.8, 3.6, 3.6, COLOR_STEEL))
+        s.append(Ellipse(14.6, 14.8, 0.7, 0.7, hex_color("#4a5568")))
+        s.append(Ellipse(17.0, 14.8, 0.7, 0.7, hex_color("#4a5568")))
+    elif name in CROW_UNITS:
+        s = crow_unit_shapes(name)
     elif name in ORC_UNITS:
         s = orc_unit_shapes(name)
     elif name.startswith("oath_"):
@@ -389,6 +427,8 @@ ORC_UNITS: tuple[str, ...] = (
     "elite_cleaver",
     "elite_drummer",
 )
+
+CROW_UNITS: tuple[str, ...] = ("crow_worker", "pilferer", "hookblade")
 
 ICON_NAMES: tuple[str, ...] = (
     "wood",
@@ -418,6 +458,8 @@ ICON_NAMES: tuple[str, ...] = (
     "oath_hold_the_ground",
     "oath_call_to_arms",
     "oath_raise_the_hall",
+    "shinies",
+    *CROW_UNITS,
 )
 
 

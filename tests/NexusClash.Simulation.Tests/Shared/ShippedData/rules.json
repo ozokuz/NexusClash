@@ -1,5 +1,5 @@
 {
-  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai"],
+  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "blackquill"],
   "Rules": {
     "MaxWaitingUnits": 24,
     "MovingAvoidancePriority": 40,
@@ -119,7 +119,13 @@
     "OathChangeLag": 0.5,
     "OathWorkersMin": 3,
     "OathBuildingsMax": 10,
-    "OathGroundShare": 0.1
+    "OathGroundShare": 0.1,
+    "ThiefDangerRadius": 10,
+    "ThiefWarySeconds": 20,
+    "ThiefPatienceSeconds": 4,
+    "ThiefScoutRadius": 30,
+    "ThiefHunters": 2,
+    "ThiefHuntRadius": 16
   },
   "StandardMap": {
     "Shape": "Square",

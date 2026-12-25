@@ -33,6 +33,9 @@ public sealed partial class BotPlanDefinition : Resource
     /// </summary>
     [Export] public int CrewReleaseStock { get; set; }
 
+    /// <summary>How many Units that steal the Bot keeps; unused without a Unit that steals.</summary>
+    [Export] public int Thieves { get; set; }
+
     /// <summary>How long into a match, in seconds, the Bot goes all in: no Reserve, waves twice as strong, no attack called back, no Hero that goes home to heal. 0 for never.</summary>
     [Export] public float AllInAfterSeconds { get; set; }
 
@@ -55,6 +58,7 @@ public sealed partial class BotPlanDefinition : Resource
         StockedFighterCosts = StockedFighterCosts,
         SpareHousing = SpareHousing,
         CrewReleaseStock = CrewReleaseStock,
+        Thieves = Thieves,
         AllInAfterSeconds = AllInAfterSeconds > 0f ? AllInAfterSeconds : null,
         StaffFirst = AuthoredIds.ToIds(StaffFirst),
         ScarceGoods = [.. Array.ConvertAll(ScarceGoods, scarce => scarce.ToRecord())],

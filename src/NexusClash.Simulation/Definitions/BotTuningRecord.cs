@@ -109,4 +109,22 @@ public sealed record BotTuningRecord
 
     /// <summary>How far past the middle between the two HQs the Bot stands to hold ground, as a share of the way between them.</summary>
     public float OathGroundShare { get; init; }
+
+    /// <summary>How near a thief or the building it robs an enemy that fights may come before the Bot pulls the thief back, in meters.</summary>
+    public float ThiefDangerRadius { get; init; }
+
+    /// <summary>How long the Bot leaves a building alone after enemies were there or it held nothing, in seconds.</summary>
+    public float ThiefWarySeconds { get; init; }
+
+    /// <summary>How long a thief that is ready waits at a building with nothing to take, or for its turn, before it tries another, in seconds.</summary>
+    public float ThiefPatienceSeconds { get; init; }
+
+    /// <summary>How far round an enemy's starting HQ thieves look for its Stations, at the Deposits there, in meters.</summary>
+    public float ThiefScoutRadius { get; init; }
+
+    /// <summary>How many fighters at home the Bot sends after each enemy thief it sees.</summary>
+    public int ThiefHunters { get; init; }
+
+    /// <summary>How far from the nearest of its own buildings they follow it, in meters.</summary>
+    public float ThiefHuntRadius { get; init; }
 }

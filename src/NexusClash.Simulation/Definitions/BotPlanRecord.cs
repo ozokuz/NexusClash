@@ -32,6 +32,9 @@ public sealed record BotPlanRecord
     /// </summary>
     public int CrewReleaseStock { get; init; }
 
+    /// <summary>How many Units that steal the Bot keeps, whatever else it can Retrain; unused without a Unit that steals.</summary>
+    public int Thieves { get; init; }
+
     /// <summary>
     /// How long into a match the Bot goes all in: it keeps no Reserve, sends waves twice as strong, no longer calls its attacks
     /// back to its HQ, and its Hero no longer goes home to heal, so that a match nobody is winning ends. Null for never.
