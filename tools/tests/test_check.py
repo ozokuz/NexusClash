@@ -99,7 +99,7 @@ class CheckCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(
             "dotnet test tests/NexusClash.Simulation.Tests/NexusClash.Simulation.Tests.csproj"
-            " --configuration Release --filter Category!=Soak"
+            " --configuration Release --no-build --filter Category!=Soak"
             f" in {self.root}",
             result.stdout,
         )
@@ -155,9 +155,9 @@ class CheckCliTests(unittest.TestCase):
                 "dotnet test tests/NexusClash.Game.Tests/NexusClash.Game.Tests.csproj"
                 " --settings .runsettings --no-build"
             ),
-            12,  # six shards, each echoed when started and by the fake dotnet
+            14,  # seven shards, each echoed when started and by the fake dotnet
         )
-        self.assertIn("All 6 gdUnit4 shards passed", result.stdout)
+        self.assertIn("All 7 gdUnit4 shards passed", result.stdout)
 
     def test_a_full_pass_stamps_the_tree_for_status(self) -> None:
         self.stub("godot")
@@ -176,6 +176,29 @@ class CheckCliTests(unittest.TestCase):
 
         (self.game / "Changed.txt").write_text("edit\n", encoding="utf-8")
         self.assertEqual(self.run_check("--status").returncode, 1)
+
+    def test_a_failed_build_fails_the_check_and_runs_no_suite(self) -> None:
+        dotnet = '#!/bin/sh\necho "dotnet $*"\n[ "$1" != build ]\n'
+        (self.bin / "dotnet").write_text(dotnet, encoding="utf-8")
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("--- build: FAILED in", result.stdout)
+        self.assertIn("The build failed, so no test suite runs.", result.stderr)
+        self.assertIn("--- dotnet format: passed in", result.stdout)
+        self.assertNotIn("dotnet test", result.stdout)
+        self.assertNotIn("Stamped tree", result.stdout)
+
+    def test_a_failing_suite_fails_the_check(self) -> None:
+        dotnet = '#!/bin/sh\necho "dotnet $*"\n[ "$1" != test ]\n'
+        (self.bin / "dotnet").write_text(dotnet, encoding="utf-8")
+
+        result = self.run_check()
+
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("--- simulation suite: FAILED in", result.stdout)
+        self.assertNotIn("Stamped tree", result.stdout)
 
     def test_status_rejects_a_run_without_gdunit4(self) -> None:
         result = self.run_check()

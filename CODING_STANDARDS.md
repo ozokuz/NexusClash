@@ -33,7 +33,7 @@ Run `uv run tools/check.py` before every PR. It runs:
 - per project, for every project under `src/` and `tests/`: the 600-line limit, folder and namespace naming, PascalCase C# filenames, snake_case Godot asset names,
 - mechanical C# rules: sealed classes, XML `<summary>` on top-level types outside tests, and no non-`%` string paths in `GetNode` in Godot code.
 
-Each stage prints its time and is flagged SLOW past 180 s (the full test stage takes about 130 s today); treat a slow stage as a bug to fix, not a cost to route around. A passing run stamps the tree it checked, and `check.py --status [REV]` reports whether a full run passed on that tree.
+The source checks run first, then the build; the rest runs side by side against that build. Each stage prints its time and is flagged SLOW past 120 s; treat a slow stage as a bug to fix, not a cost to route around. A passing run stamps the tree it checked, and `check.py --status [REV]` reports whether a full run passed on that tree.
 
 Remove a file from the line-count allowlist when it falls within the limit, and update its path when you move it.
 
@@ -133,12 +133,12 @@ Tools/          tool scenes and their C# bridges (namespace NexusClash.Tools)
 ## Tests
 
 - Test behaviour through public interfaces: give orders, advance ticks, and assert on order outcomes, tick events, the match result and what a viewer observes. Don't reach into private state.
-- Simulation rules are tested with xUnit v3 in `NexusClash.Simulation.Tests` under plain `dotnet test`, without Godot. Build matches from Match settings and definition records, and use the real generated Map and pathfinder rather than fakes.
+- Simulation rules are tested with xUnit v3 in `NexusClash.Simulation.Tests` under plain `dotnet test`, without Godot. Build matches from Match settings and definition records, and use the real generated Map and pathfinder rather than fakes. Get them from `Shared/TestMaps.cs`, which makes each once and gives every match its own copy of the navmesh; only tests of Map generation, the navmesh or determinism make their own.
 - A test of a later stage of a match starts there: it stages the stage with the Scenario Builder (`Shared/Scenarios/`) instead of playing a match from the start to reach it. A whole match played from the start for minutes is a Soak test (`[Trait("Category", "Soak")]`), which `tools/run_tests.py` and `tools/check.py` leave out by default (plain `dotnet test` runs them).
 - Determinism-sensitive scenarios also check that two runs give the same state hashes and that a keyframe restore continues to the same hash as an uninterrupted run.
 - `MatchTraceTests` pins how matches play: fixed scenarios are sampled every five seconds and compared exactly with the baselines in `Matches/TraceBaselines/`. A refactor must leave them unchanged, even when it changes the state walk and so every state hash. If a refactor renames or reshapes the state the trace reads, adapt `Shared/Traces/MatchTraceReader.cs` to give the same text. Record new baselines with `uv run tools/update_match_traces.py` **only for an intended gameplay change**, commit them with that change and say why in the PR.
 - Test helpers that stage a match take trigonometry from `SimMath`, not `MathF`, whose results differ between C library versions.
 - gdUnit4 tests cover only scenes, views, input and Resource conversion. They need `GODOT_BIN` and run headless through `uv run tools/run_tests.py`.
 - Test folders mirror the folders of the project under test, with shared helpers in `Shared/`. A test class is named after its subject with a `Tests` suffix.
-- Tests don't depend on each other or on run order, and share no static state.
+- Tests don't depend on each other or on run order, and share no static state (the Maps `TestMaps` shares are never written to).
 - Python tooling has unit tests in `tools/tests/`, run by the checker.

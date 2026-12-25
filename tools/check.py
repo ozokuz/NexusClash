@@ -8,6 +8,9 @@ Usage:
 
 The gdUnit4 suite needs GODOT_BIN; without it (or with --no-godot-tests) only the xUnit suite runs.
 
+The quick source checks run first, then the build; after it the formatter, the linter, the tool
+tests and both suites run side by side, and each prints its output in one piece when it ends.
+
 Each stage prints its time, and one over SLOW_STAGE_SECONDS is flagged: treat it as a bug to fix.
 
 A passing run records a stamp for the tree it checked (the working tree, untracked files included)
@@ -27,11 +30,14 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from typing import IO
 
 from godot_env import SOLUTION, ensure_venv_gdignore
+from run_tests import build_commands
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_LIMIT = 600
@@ -51,7 +57,7 @@ PASCAL_CS_RE = re.compile(r"^[A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)*$")
 ASSET_SUFFIXES = {".tscn", ".tres", ".png", ".svg", ".webp", ".gdshader", ".shader"}
 ROOT_NAMESPACE_RE = re.compile(r"<RootNamespace>\s*([\w.]+)\s*</RootNamespace>")
 NAMESPACE_RE = re.compile(r"^\s*namespace\s+([\w.]+)", re.MULTILINE)
-SLOW_STAGE_SECONDS = 180
+SLOW_STAGE_SECONDS = 120
 STAMPS_DIR = "nexusclash-check-stamps"
 """The folder under the git common directory holding one `<tree>.json` stamp per passing run."""
 FULL_GATES = ("static", "xunit", "gdunit4")
@@ -311,43 +317,75 @@ def _check_csharp_file(project: Project, relative_path: str) -> bool:
     return passed
 
 
-def check_tool_tests() -> bool:
-    tests_dir = ROOT / "tools/tests"
-    if not tests_dir.is_dir():
-        return True
-    return run_check(sys.executable, "-m", "unittest", "discover", "-s", "tools/tests")
+def build_test_projects(godot_tests: bool) -> bool:
+    """Build what the later stages test, one project after another: they share their obj folders."""
+    commands = build_commands("all" if godot_tests else "simulation")
+    return all([run_check(*command) for command in commands])
 
 
-def check_test_suites(godot_tests: bool) -> bool:
-    run_tests = (sys.executable, "tools/run_tests.py")
-    simulation = (*run_tests, "--suite", "simulation")
-    if not godot_tests:
-        print("Skipping the gdUnit4 suite (--no-godot-tests).", flush=True)
-    elif not os.environ.get("GODOT_BIN", "").strip():
-        print("Skipping the gdUnit4 suite: GODOT_BIN is not set.", flush=True)
-    else:
-        return run_suites_concurrently(simulation, (*run_tests, "--suite", "godot"))
-    return run_check(*simulation)
+def suite_command(suite: str) -> tuple[str, ...]:
+    return (sys.executable, "tools/run_tests.py", "--suite", suite, "--no-build")
 
 
-def run_suites_concurrently(simulation: tuple[str, ...], godot: tuple[str, ...]) -> bool:
-    """Run the xUnit suite in the background while the gdUnit4 suite runs, then print its output."""
-    print(f"Running {' '.join(simulation)} (in the background)", flush=True)
-    with tempfile.TemporaryFile() as output:
-        try:
-            background = subprocess.Popen(
-                simulation, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT
-            )
-        except OSError as error:
-            print(f"Could not run {simulation[0]}: {error}", file=sys.stderr)
-            return False
-        godot_passed = run_check(*godot)
-        simulation_passed = background.wait() == 0
+@dataclass(frozen=True)
+class Background:
+    """A stage running as a process of its own, its output kept until it is done."""
+
+    name: str
+    command: tuple[str, ...]
+    process: subprocess.Popen[bytes]
+    output: IO[bytes]
+    started: float
+
+
+def start_in_background(name: str, command: tuple[str, ...]) -> Background | None:
+    print(f"Starting {name}: {' '.join(command)}", flush=True)
+    output = tempfile.TemporaryFile()  # noqa: SIM115 - closed by finish_background
+    try:
+        process = subprocess.Popen(command, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)
+    except OSError as error:
+        print(f"Could not run {command[0]}: {error}", file=sys.stderr)
+        output.close()
+        return None
+    return Background(name, command, process, output, time.monotonic())
+
+
+def finish_background(stage: Background, ended: float) -> bool:
+    """Print a finished stage's output in one piece, so parallel stages never interleave."""
+    print(f"\n=== {stage.name}: {' '.join(stage.command)} ===", flush=True)
+    with stage.output as output:
         output.seek(0)
-        print(f"\n=== Output of {' '.join(simulation)} ===", flush=True)
         sys.stdout.buffer.write(output.read())
-        sys.stdout.flush()
-    return simulation_passed and godot_passed
+    sys.stdout.flush()
+    return report(stage.name, ended - stage.started, stage.process.returncode == 0)
+
+
+def run_concurrently(
+    commands: list[tuple[str, tuple[str, ...]]], times: list[tuple[str, float, bool]]
+) -> bool:
+    """Run every command at once and report each as it ends; one failing doesn't stop the rest."""
+    passed = True
+    with ThreadPoolExecutor(max_workers=max(1, len(commands))) as pool:
+        waiting: dict[Future[float], Background] = {}
+        for name, command in commands:
+            stage = start_in_background(name, command)
+            if stage is None:
+                times.append((name, 0.0, False))
+                passed = False
+                continue
+            waiting[pool.submit(wait_until_done, stage.process)] = stage
+        for done in as_completed(waiting):
+            stage = waiting[done]
+            ended = done.result()
+            stage_passed = finish_background(stage, ended)
+            times.append((stage.name, ended - stage.started, stage_passed))
+            passed = stage_passed and passed
+    return passed
+
+
+def wait_until_done(process: subprocess.Popen[bytes]) -> float:
+    process.wait()
+    return time.monotonic()
 
 
 def git_env() -> dict[str, str]:
@@ -416,22 +454,26 @@ def report_status(rev: str | None) -> int:
     return 0
 
 
-def timed(name: str, stage: Callable[[], bool], times: list[tuple[str, float, bool]]) -> bool:
-    started = time.monotonic()
-    passed = stage()
-    elapsed = time.monotonic() - started
-    times.append((name, elapsed, passed))
+def report(name: str, elapsed: float, passed: bool) -> bool:
     slow = f" SLOW: over {SLOW_STAGE_SECONDS} s" if elapsed > SLOW_STAGE_SECONDS else ""
     print(f"--- {name}: {'passed' if passed else 'FAILED'} in {elapsed:.0f} s{slow}", flush=True)
     return passed
 
 
-def print_times(times: list[tuple[str, float, bool]]) -> None:
+def timed(name: str, stage: Callable[[], bool], times: list[tuple[str, float, bool]]) -> bool:
+    started = time.monotonic()
+    passed = stage()
+    elapsed = time.monotonic() - started
+    times.append((name, elapsed, passed))
+    return report(name, elapsed, passed)
+
+
+def print_times(times: list[tuple[str, float, bool]], total: float) -> None:
     print("\nStage times:", flush=True)
     for name, elapsed, passed in times:
         slow = "  SLOW" if elapsed > SLOW_STAGE_SECONDS else ""
         print(f"  {elapsed:6.0f} s  {'ok  ' if passed else 'FAIL'}  {name}{slow}")
-    print(f"  {sum(elapsed for _, elapsed, _ in times):6.0f} s  total", flush=True)
+    print(f"  {total:6.0f} s  total (the stages after the build overlap)", flush=True)
 
 
 def main() -> int:
@@ -460,9 +502,6 @@ def main() -> int:
     relative_paths = list_project_files(*PROJECT_ROOTS)
     projects = find_projects(relative_paths) if relative_paths is not None else None
     stages: list[tuple[str, Callable[[], bool]]] = [
-        ("dotnet format", lambda: run_check("dotnet", "format", SOLUTION, "--verify-no-changes")),
-        ("ruff", lambda: run_check("ruff", "check", ".")),
-        ("tool tests", check_tool_tests),
         (
             "line counts",
             lambda: check_line_counts(relative_paths) if relative_paths is not None else False,
@@ -475,11 +514,32 @@ def main() -> int:
             "C# standards",
             lambda: check_csharp_standards(projects) if projects is not None else False,
         ),
-        ("test suites", lambda: check_test_suites(godot_tests=not args.no_godot_tests)),
     ]
+    if args.no_godot_tests:
+        print("Skipping the gdUnit4 suite (--no-godot-tests).", flush=True)
+    elif not godot_tests:
+        print("Skipping the gdUnit4 suite: GODOT_BIN is not set.", flush=True)
+    started = time.monotonic()
     times: list[tuple[str, float, bool]] = []
     results = [timed(name, stage, times) for name, stage in stages]
-    print_times(times)
+
+    # Built first and only here: the stages below read the same obj and bin folders side by side.
+    built = timed("build", lambda: build_test_projects(godot_tests), times)
+    parallel: list[tuple[str, tuple[str, ...]]] = [
+        ("dotnet format", ("dotnet", "format", SOLUTION, "--verify-no-changes")),
+        ("ruff", ("ruff", "check", ".")),
+    ]
+    if (ROOT / "tools/tests").is_dir():
+        unittest = (sys.executable, "-m", "unittest", "discover", "-s", "tools/tests")
+        parallel.append(("tool tests", unittest))
+    if built:
+        parallel.append(("simulation suite", suite_command("simulation")))
+        if godot_tests:
+            parallel.append(("gdUnit4 suite", suite_command("godot")))
+    else:
+        print("The build failed, so no test suite runs.", file=sys.stderr)
+    results += [built, run_concurrently(parallel, times)]
+    print_times(times, time.monotonic() - started)
     if not all(results):
         return 1
     if tree_before is not None and working_tree_hash() == tree_before:
