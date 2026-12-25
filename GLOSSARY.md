@@ -70,6 +70,14 @@ _Avoid_: Orcs (when meaning the Faction), Gorrakais
 A **Unit** of the **Gorrakai**.
 _Avoid_: Gorrakai (when meaning one Orc), greenskin, brute
 
+**Blackquill**:
+The **Faction** whose **Units** are **Crows**, and whose **Rule** is to **Steal**. The name is also the adjective, as in "a Blackquill building".
+_Avoid_: Crows (when meaning the Faction), Blackquills, pirates
+
+**Crow**:
+A **Unit** of the **Blackquill**.
+_Avoid_: Blackquill (when meaning one Crow), raven, bird
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
 _Avoid_: Mode, game mode
@@ -175,6 +183,10 @@ _Avoid_: Energy, magic
 **Glory**:
 A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha** for the enemies she defeats. Nobody can gather, carry or make it. The **Gorrakai** turn fighters into **Elites** with it.
 _Avoid_: Honour, fame, points, score
+
+**Shinies**:
+A **Good** of the **Blackquill**, which **Stolen Goods** they have no use for become. The **Crew** of a **Fence's Stall** also trades **Crystal** for it. **Hookblades** and **Hook Towers** cost it. The word is always plural.
+_Avoid_: Shiny, coins, gold, treasure, loot
 
 **Stockpile**:
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
@@ -327,7 +339,7 @@ A **Combat unit** of the **Elarans**: a **Human** who fights at range with **Man
 _Avoid_: Wizard, marksman
 
 **Retrain**:
-An **Order** for a **Human**, **Goblin** or **Orc** to go to a building that trains them, such as a **Barracks**, **Fight Pit** or **Fighting Ring**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
+An **Order** for a **Human**, **Goblin**, **Orc** or **Crow** to go to a building that trains them, such as a **Barracks**, **Fight Pit**, **Fighting Ring** or **Boarding School**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
 _Avoid_: Produce, upgrade, convert
 
 ## Goblins
@@ -354,6 +366,16 @@ _Avoid_: Bard, musician, support, healer
 A **Cleaver** or **Drummer** who has **Retrained** at a **Moot Stone** for **Glory**, and is a stronger one of the same kind: an _Elite Cleaver_ or _Elite Drummer_.
 _Avoid_: Veteran, champion, level, upgrade
 
+## Crows
+
+**Pilferer**:
+A **Crow** who **Steals**: fast, and weak in a fight. Enemies fire at one as at a **Combat unit**.
+_Avoid_: Thief (as the Unit's name), rogue, scout
+
+**Hookblade**:
+A **Combat unit** of the **Blackquill**: a **Crow** who fights in melee and takes a shot out of the target's **Magazine** with each hit.
+_Avoid_: Swordsman, pirate, rogue
+
 ## Commands
 
 **Order**:
@@ -365,7 +387,7 @@ An **Order** to move to a point and fight the enemy **Units** and buildings met 
 _Avoid_: A-move, attack-ground
 
 **Charge**:
-A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers** and **Cleavers** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers**, **Cleavers** and **Hookblades** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
 _Avoid_: Chase, aggro, rush
 
 **Order queue**:
@@ -475,6 +497,26 @@ _Avoid_: Altar, shrine, totem, oath stone
 The **Gorrakai** stationary defense building, which throws **Ore**.
 _Avoid_: Turret (that is the Clankers' building), catapult
 
+**Crow's Nest**:
+A **Blackquill** building that provides **Housing**, that new **Workers** arrive at and that sees far.
+_Avoid_: House, Hovel, Hide Tent (those are other Factions' buildings), watchtower
+
+**Boarding School**:
+The **Blackquill** building where **Workers** **Retrain** into **Pilferers** and **Hookblades**, and either back into Workers.
+_Avoid_: Barracks, Fight Pit, Fighting Ring (those are other Factions' buildings), academy
+
+**Smithy**:
+The **Blackquill** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Forge, Smelter (those are other Factions' buildings)
+
+**Fence's Stall**:
+The **Blackquill** building that takes **Stolen Goods** in, as an **HQ** does, and whose **Crew** trades **Crystal** for **Shinies**.
+_Avoid_: Market, shop, black market
+
+**Hook Tower**:
+The **Blackquill** stationary defense building, which throws **Metal** hooks.
+_Avoid_: Turret (that is the Clankers' building), harpoon tower
+
 **The Walker Shed**:
 The **Snaggletooth** building that spawns, revives, and shelters **Boss Grizzik**, and where he gets a new walker for **Scrap** from the **Stockpile**.
 
@@ -494,7 +536,7 @@ The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale*
 The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tarn**.
 
 **Crew**:
-The **Humans**, **Goblins** or **Orcs** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop** or **Forge** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
+The **Humans**, **Goblins**, **Orcs** or **Crows** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Smithy** or **Fence's Stall** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
 **Evacuate**:

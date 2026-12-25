@@ -49,15 +49,13 @@ Count = 4
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Blackquill: Stealing"
-Body = "Select Pilferers and right-click an enemy Station, factory or HQ you can see. After a few seconds beside it without being hit, each takes a sack of what it holds, carries it to your HQ or a Fence's Stall, and goes back for more. A dead thief gives everything back.
+Body = "Select Pilferers and right-click an enemy Station, factory or HQ you can see. After a few seconds there without being hit, each takes a sack of its Goods to your HQ or a Fence's Stall, and goes back for more. A dead thief gives them back. At most three rob a building at once.
 
-Goods the crows don't use become Shinies. With Metal they pay for Hookblades, who fight in melee and empty the Magazines they hit. Hook Towers cost Shinies too, and throw Metal.
+Goods the crows don't use become Shinies. With Metal they pay for Hookblades, who fight in melee and empty the Magazines they hit. Hook Towers throw Metal.
 
-Workers arrive while there is room; Crow's Nests add some, and see far. A Boarding School Retrains Workers into fighters and back. A Smithy makes Metal. When there is nothing to steal, a crew in the Fence's Stall trades Crystal for Shinies.
+Workers arrive while there is room; Crow's Nests add some, and see far. A Boarding School Retrains them. A Smithy makes Metal, and a crew in the Fence's Stall trades Crystal for Shinies.
 
-Your victim is told what was taken and where, so expect fighters there next time. At most three rob a building at once: spread out.
-
-Weakness: a guarded base leaves them poor, and thieves don't win fights."
+Weakness: a victim is told where it was robbed. A guarded base leaves the crows poor, and thieves don't win fights."
 Picture = ExtResource("guide_picture")
 
 [resource]

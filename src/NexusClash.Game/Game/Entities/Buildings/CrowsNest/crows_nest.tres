@@ -17,6 +17,6 @@ SightRange = 16.0
 FootprintCells = Vector2i(3, 3)
 Housing = 4
 ArrivingUnit = "crow_worker"
-ArrivalSeconds = 60.0
+ArrivalSeconds = 45.0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

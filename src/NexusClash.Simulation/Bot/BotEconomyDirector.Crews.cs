@@ -39,7 +39,7 @@ internal sealed partial class BotEconomyDirector
             }
 
             bool isShort = IsShortForFighters(w.Roster, factory.Good, stockpile) || IsShortForHero(w, factory.Good, stockpile);
-            if (inside > 1 && !HoldsUpFighters(w, factory.Good))
+            if (inside > 1 && !HoldsUpFighters(w, factory.Good, factories))
             {
                 w.ReleaseCrew(factory.Building, AllButOneInside(w, factory.Building));
             }
@@ -58,10 +58,11 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        foreach (CrewedFactory factory in CrewedFactories(w))
+        List<CrewedFactory> factories = CrewedFactories(w);
+        foreach (CrewedFactory factory in factories)
         {
             int crew = CrewOf(w, factory.Building);
-            if (crew == 0 || crew >= factory.Record.Places || !CanRun(w, factory) || !HoldsUpFighters(w, factory.Good))
+            if (crew == 0 || crew >= factory.Record.Places || !CanRun(w, factory) || !HoldsUpFighters(w, factory.Good, factories))
             {
                 continue;
             }
@@ -221,10 +222,10 @@ internal sealed partial class BotEconomyDirector
         roster.Plan.CrewReleaseStock > 0 && stockpile[good] >= NeededForFighters(roster, good) * roster.Plan.CrewReleaseStock;
 
     /// <summary>
-    /// True when <paramref name="good"/> alone is what the Side waits for to get its next fighter, or what one of
-    /// its fighters waits for to fill its Magazine.
+    /// True when <paramref name="good"/> is what the Side waits for to get its next fighter, alone or with other Goods that
+    /// <paramref name="factories"/> make, or what one of its fighters waits for to fill its Magazine.
     /// </summary>
-    private static bool HoldsUpFighters(BotWorld w, DefinitionId good)
+    private static bool HoldsUpFighters(BotWorld w, DefinitionId good, List<CrewedFactory> factories)
     {
         GoodAmounts stockpile = w.Stockpile;
         foreach (UnitState unit in w.Units)
@@ -245,7 +246,7 @@ internal sealed partial class BotEconomyDirector
             BuildingRecord record = w.Match.Definitions.GetBuilding(building.Definition);
             foreach (RetrainRecord change in record.Retrains)
             {
-                if (BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To)) && IsAllThatIsMissing(good, change.Cost, stockpile))
+                if (BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To)) && IsMissing(good, change.Cost, stockpile, factories))
                 {
                     return true;
                 }
@@ -254,7 +255,7 @@ internal sealed partial class BotEconomyDirector
             foreach (DefinitionId id in record.Produces)
             {
                 UnitRecord unit = w.Match.Definitions.GetUnit(id);
-                if (BotRoster.IsFighter(unit) && IsAllThatIsMissing(good, unit.BuildCost, stockpile))
+                if (BotRoster.IsFighter(unit) && IsMissing(good, unit.BuildCost, stockpile, factories))
                 {
                     return true;
                 }
@@ -264,19 +265,20 @@ internal sealed partial class BotEconomyDirector
         return false;
     }
 
-    private static bool IsAllThatIsMissing(DefinitionId good, GoodAmounts cost, GoodAmounts stockpile)
+    /// <summary>True when the Stockpile lacks <paramref name="good"/> for <paramref name="cost"/>, and besides it nothing that <paramref name="factories"/> don't make.</summary>
+    private static bool IsMissing(DefinitionId good, GoodAmounts cost, GoodAmounts stockpile, List<CrewedFactory> factories)
     {
         bool isMissing = false;
         foreach (GoodAmount amount in cost)
         {
             if (stockpile[amount.Good] < amount.Amount)
             {
-                if (amount.Good != good)
+                if (amount.Good != good && !factories.Exists(factory => factory.Good == amount.Good))
                 {
                     return false;
                 }
 
-                isMissing = true;
+                isMissing |= amount.Good == good;
             }
         }
 

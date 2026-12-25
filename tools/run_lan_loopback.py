@@ -4,8 +4,8 @@ Spawns a Host and a Guest instance of NexusClash via GODOT_BIN (--headless),
 passes -lanLoopbackRole / -lanLoopbackPort / -lanLoopbackResult / -lanLoopbackScenario,
 verifies both write PASS JSON result files, and exits 0. The "version" scenario launches the
 Guest as another game version (-lanLoopbackGameVersion) and expects it to be turned away; the
-"factions" scenario has the Host play the Snaggletooths and the Guest the Gorrakai until the Guest
-destroys the Host's HQ. Every scenario but "version" also checks that Host and Guest generated
+"factions" scenario has the Host play the Blackquill, who rob the Guest, and the Guest the Gorrakai,
+until the Guest destroys the Host's HQ. Every scenario but "version" also checks that Host and Guest generated
 the same Map.
 """
 

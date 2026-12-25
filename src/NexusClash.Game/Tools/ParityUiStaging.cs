@@ -62,6 +62,7 @@ public static class ParityUiStaging
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
+            case "screen_field_guide_blackquill":
                 return StageTitle(parent, shotId);
         }
 
@@ -78,6 +79,11 @@ public static class ParityUiStaging
         if (GorrakaiStaging.IsGorrakaiShot(shotId))
         {
             GorrakaiStaging.ChooseFactions(shotId);
+        }
+
+        if (BlackquillStaging.IsBlackquillShot(shotId))
+        {
+            BlackquillStaging.ChooseFactions();
         }
 
         if (HeroStaging.IsHeroShot(shotId))
@@ -180,6 +186,11 @@ public static class ParityUiStaging
             case SnaggletoothStaging.BaseShot:
             case SnaggletoothStaging.FightShot:
                 focus = SnaggletoothStaging.Stage(arena, shotId);
+                break;
+
+            case BlackquillStaging.BaseShot:
+            case BlackquillStaging.RobberyShot:
+                focus = BlackquillStaging.Stage(arena, shotId);
                 break;
 
             case "screen_pause":
@@ -326,6 +337,9 @@ public static class ParityUiStaging
                 break;
             case "screen_field_guide_gorrakai":
                 OpenFieldGuideAt(title, "The Gorrakai");
+                break;
+            case "screen_field_guide_blackquill":
+                OpenFieldGuideAt(title, "The Blackquill");
                 break;
         }
 

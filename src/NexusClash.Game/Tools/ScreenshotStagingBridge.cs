@@ -37,6 +37,7 @@ public sealed partial class ScreenshotStagingBridge : Node
             "Elarans",
             "Snaggletooths",
             "Gorrakai",
+            "Blackquill",
             "Heroes",
             "Combat",
             "Recovery"
@@ -95,6 +96,10 @@ public sealed partial class ScreenshotStagingBridge : Node
         {
             GorrakaiStaging.ChooseFactions();
         }
+        else if (shotId == "Blackquill")
+        {
+            BlackquillStaging.ChooseFactions();
+        }
         else
         {
             SceneRoutes.UseMatchSettings(MatchSettings.Default);
@@ -147,6 +152,10 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Gorrakai":
                 stagedFocus = GorrakaiStaging.Stage(arena, GorrakaiStaging.BaseShot);
+                break;
+
+            case "Blackquill":
+                stagedFocus = BlackquillStaging.Stage(arena, BlackquillStaging.BaseShot);
                 break;
 
             case "Heroes":

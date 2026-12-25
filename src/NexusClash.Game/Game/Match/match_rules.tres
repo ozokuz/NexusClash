@@ -63,7 +63,7 @@ CycleSeconds = 6.0
 script = ExtResource("2")
 Factory = "smithy"
 OutputGood = "metal"
-OutputAmount = 2
+OutputAmount = 3
 Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
 CycleSeconds = 6.0
 
@@ -71,7 +71,7 @@ CycleSeconds = 6.0
 script = ExtResource("2")
 Factory = "fences_stall"
 OutputGood = "shinies"
-OutputAmount = 2
+OutputAmount = 3
 Inputs = Dictionary[String, int]({"crystal": 1})
 CycleSeconds = 10.0
 

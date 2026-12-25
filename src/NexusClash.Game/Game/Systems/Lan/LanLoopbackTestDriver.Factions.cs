@@ -20,8 +20,9 @@ using NexusClash.Systems.Orders;
 namespace NexusClash.Systems.Lan;
 
 /// <summary>
-/// The "factions" two-process scenario: the Host plays the Snaggletooths and the Guest the Gorrakai, from
-/// Match setup to a result won in play. The Host stages a finished Fighting Ring and Moot Stone; the Guest swears the
+/// The "factions" two-process scenario: the Host plays the Blackquill and the Guest the Gorrakai, from
+/// Match setup to a result won in play. The Host stages a finished Fighting Ring and Moot Stone, and a Pilferer that robs
+/// the Guest's HQ, which the Guest is told of; the Guest swears the
 /// first Oath it is offered, Retrains two Workers into a Cleaver and a Drummer, and the Cleaver into an elite for its
 /// opening Glory. Once the Host sees the Oath and the elite it stages Cleavers at its own HQ, and the Guest orders them
 /// all to destroy it.
@@ -31,7 +32,7 @@ public sealed partial class LanLoopbackTestDriver
     private const int FactionsOpeningWorkers = 4;
     private const int FactionsStagedCleavers = 12;
 
-    private static readonly DefinitionId _snaggletooths = new("snaggletooths");
+    private static readonly DefinitionId _blackquill = new("blackquill");
     private static readonly DefinitionId _gorrakai = new("gorrakai");
     private static readonly DefinitionId _orcHq = new("orc_hq");
     private static readonly DefinitionId _fightingRing = new("fighting_ring");
@@ -41,7 +42,13 @@ public sealed partial class LanLoopbackTestDriver
     private static readonly DefinitionId _drummer = new("drummer");
     private static readonly DefinitionId _eliteCleaver = new("elite_cleaver");
 
+    private static readonly DefinitionId _pilferer = new("pilferer");
+
     private bool _hasOrderedElite;
+    private EntityId _thief = EntityId.None;
+
+    /// <summary>True once the Host's thief carried Goods, or the Guest was told of them.</summary>
+    private bool _hasSeenTheft;
 
     private void TickFactionsHost()
     {
@@ -56,7 +63,7 @@ public sealed partial class LanLoopbackTestDriver
 
             title.EnsureTitleUi();
             OpenLanMatchSetup(title);
-            title.MatchSetup.ChooseFaction(SideId.Cyan, _snaggletooths);
+            title.MatchSetup.ChooseFaction(SideId.Cyan, _blackquill);
             title.MatchSetup.ChooseFaction(SideId.Orange, _gorrakai);
             AdvanceStep(1);
         }
@@ -67,7 +74,7 @@ public sealed partial class LanLoopbackTestDriver
                 return;
             }
 
-            if (match.Config.FactionOf(SideId.Cyan).Id != _snaggletooths || match.Config.FactionOf(SideId.Orange).Id != _gorrakai)
+            if (match.Config.FactionOf(SideId.Cyan).Id != _blackquill || match.Config.FactionOf(SideId.Orange).Id != _gorrakai)
             {
                 Fail($"Host match has the Factions {match.Config.FactionOf(SideId.Cyan).Id} and {match.Config.FactionOf(SideId.Orange).Id}.");
                 return;
@@ -82,12 +89,18 @@ public sealed partial class LanLoopbackTestDriver
                 return;
             }
 
-            GD.Print("[LanLoopback:Host] Staged the Guest's Fighting Ring and Moot Stone.");
+            // It robs the HQ before the Guest has a fighter to stop it.
+            Building guestHq = match.GetHq(SideId.Orange)!;
+            _thief = MatchStaging.SpawnUnit(match, SideId.Cyan, _pilferer, match.OnGround(guestHq.GlobalPosition + new Vector3(-5f, 0f, 0f)));
+            match.RunTicks(1);
+            match.Submit(MatchOrder.ForUnits(MatchOrderKind.Steal, SideId.Cyan, [_thief], guestHq.Id));
+            GD.Print("[LanLoopback:Host] Staged the Guest's Fighting Ring and Moot Stone, and sent a Pilferer to its HQ.");
             AdvanceStep(2);
         }
         else if (_step == 2)
         {
-            if (match?.Simulation == null || !match.Simulation.Units.Any(unit => unit.Side == SideId.Orange && unit.Definition == _eliteCleaver)
+            _hasSeenTheft |= match?.Simulation?.Units.Any(unit => unit.Id == _thief && unit.Stolen != null) == true;
+            if (match?.Simulation == null || !_hasSeenTheft || !match.Simulation.Units.Any(unit => unit.Side == SideId.Orange && unit.Definition == _eliteCleaver)
                 || !HasSwornOath(match, SideId.Orange))
             {
                 return;
@@ -106,7 +119,7 @@ public sealed partial class LanLoopbackTestDriver
                 MatchStaging.SpawnUnit(match, SideId.Orange, _cleaver, hq + (new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 5f));
             }
 
-            GD.Print("[LanLoopback:Host] Sees the Guest's Oath and its elite; staged Cleavers at the Host's HQ.");
+            GD.Print("[LanLoopback:Host] Robbed the Guest, sees its Oath and its elite; staged Cleavers at the Host's HQ.");
             AdvanceStep(3);
         }
         else if (_step == 3)
@@ -118,7 +131,7 @@ public sealed partial class LanLoopbackTestDriver
         }
         else if (_stepElapsed > 2.5f)
         {
-            Pass("Host's Snaggletooths saw the Guest's Oath, lost their HQ to its Gorrakai and reached the Defeat result screen.");
+            Pass("Host's Blackquill robbed the Guest, saw its Oath, lost their HQ to its Gorrakai and reached the Defeat result screen.");
         }
     }
 
@@ -136,7 +149,7 @@ public sealed partial class LanLoopbackTestDriver
         {
             if (_stepElapsed > 1f)
             {
-                Pass("Guest's Gorrakai swore an Oath, Retrained a Cleaver, a Drummer and an elite, destroyed the Snaggletooths' HQ and reached the Victory result screen.");
+                Pass("Guest's Gorrakai were told of a theft, swore an Oath, Retrained a Cleaver, a Drummer and an elite, destroyed the Blackquill's HQ and reached the Victory result screen.");
             }
 
             return;
@@ -167,6 +180,7 @@ public sealed partial class LanLoopbackTestDriver
 
         HumanPlayerInput input = arena.PlayerInput;
         IReadOnlyList<Unit> units = match.GetUnits(SideId.Orange);
+        _hasSeenTheft |= nav.Hud.TheftNotice.IsVisible;
         if (_step == 1)
         {
             DefinitionId? hq = match.GetHq(SideId.Orange)?.Type;
@@ -215,7 +229,7 @@ public sealed partial class LanLoopbackTestDriver
             }
 
             DefinitionId?[] kinds = [.. units.Select(unit => unit.Definition?.DefinitionId)];
-            if (kinds.Contains(_eliteCleaver) && kinds.Contains(_drummer))
+            if (_hasSeenTheft && kinds.Contains(_eliteCleaver) && kinds.Contains(_drummer))
             {
                 AdvanceStep(5);
             }

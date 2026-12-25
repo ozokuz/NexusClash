@@ -57,11 +57,11 @@
     },
     {
       "Id": "hookblade",
-      "MaxHp": 105,
+      "MaxHp": 125,
       "Speed": 3.6,
       "SightRange": 10,
       "Weapon": {
-        "Damage": 11,
+        "Damage": 13,
         "Interval": 1,
         "Range": 1.25,
         "PicksTargets": true,
@@ -115,7 +115,7 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "Housing": 4,
-      "Arrivals": { "Unit": "crow_worker", "Seconds": 60 }
+      "Arrivals": { "Unit": "crow_worker", "Seconds": 45 }
     },
     {
       "Id": "boarding_school",
@@ -187,11 +187,11 @@
       "DepthCells": 4,
       "IsHq": true,
       "Housing": 8,
-      "Arrivals": { "Unit": "crow_worker", "Seconds": 50 }
+      "Arrivals": { "Unit": "crow_worker", "Seconds": 40 }
     }
   ],
   "Recipes": [
-    { "Factory": "smithy", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
-    { "Factory": "fences_stall", "OutputGood": "shinies", "OutputAmount": 2, "Inputs": { "crystal": 1 }, "CycleSeconds": 10 }
+    { "Factory": "smithy", "OutputGood": "metal", "OutputAmount": 3, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
+    { "Factory": "fences_stall", "OutputGood": "shinies", "OutputAmount": 3, "Inputs": { "crystal": 1 }, "CycleSeconds": 10 }
   ]
 }
