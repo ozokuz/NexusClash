@@ -58,6 +58,7 @@ public static partial class MatchViewCodec
 
         WriteOutcome(writer, view.Outcome);
         WriteAreas(writer, view.Areas);
+        WritePiles(writer, view.Piles);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -103,6 +104,7 @@ public static partial class MatchViewCodec
         return new MatchView(tick, epoch, viewer, [.. sides], [.. units], [.. buildings], [.. deposits], null, outcome)
         {
             Areas = ReadAreas(reader),
+            Piles = ReadPiles(reader),
         };
     }
 
@@ -165,6 +167,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, side.UnitCount);
         writer.Write(side.UnitCap);
         WriteHero(writer, side.Hero);
+        WriteOptional(writer, side.HalfPlacesUsed);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -174,7 +177,7 @@ public static partial class MatchViewCodec
         DefinitionId faction = reader.ReadDefinitionId();
         bool defeated = reader.ReadBool();
         GoodAmounts? goods = reader.ReadBool() ? ReadGoods(reader) : null;
-        return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32(), ReadHero(reader));
+        return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32(), ReadHero(reader), ReadOptionalInt(reader));
     }
 
     private static void WriteUnit(PacketWriter writer, UnitView unit)

@@ -45,6 +45,9 @@ public enum BuildingConditionFlags : byte
 
     /// <summary>It loses no HP and does no work.</summary>
     Braced = 4,
+
+    /// <summary>Its player has its Crank on.</summary>
+    Cranked = 8,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

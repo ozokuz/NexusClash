@@ -109,12 +109,15 @@ public enum UnitActivityKind
 
     /// <summary>On its way to a damaged building, or at it, to repair it.</summary>
     Repairing = 16,
+
+    /// <summary>On its way to a Pile to carry it off.</summary>
+    MovingToPile = 17,
 }
 
 /// <summary>
 /// A Unit's activity with what it works on: <see cref="Subject"/> is the Definition of the building
 /// or Unit it heads for, builds, unloads at or attacks (null when none or hidden from the viewer);
-/// <see cref="Good"/> the Raw resource of the Deposit it gathers from or the cargo it delivers;
+/// <see cref="Good"/> the Good of the Deposit or Pile it gathers from or the cargo it delivers;
 /// <see cref="Job"/> the Unit it Retrains into.
 /// </summary>
 public readonly record struct UnitActivity(UnitActivityKind Kind, DefinitionId? Subject = null, DefinitionId? Good = null, DefinitionId? Job = null);

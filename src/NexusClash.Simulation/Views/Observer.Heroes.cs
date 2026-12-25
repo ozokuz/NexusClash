@@ -56,7 +56,8 @@ public static partial class Observer
     private static BuildingConditionFlags ConditionsOf(BuildingState building) =>
         (building.Conditions.IsBursting ? BuildingConditionFlags.Bursting : 0)
         | (building.Conditions.IsResting ? BuildingConditionFlags.Resting : 0)
-        | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0);
+        | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0)
+        | (building.IsCranked ? BuildingConditionFlags.Cranked : 0);
 
     /// <summary>The storms and portal mouths <paramref name="side"/>'s Team made or sees now, in the order they were cast.</summary>
     private static ValueList<AbilityAreaView> AreasFor(Match match, FogOfWar fog, SideId? side)

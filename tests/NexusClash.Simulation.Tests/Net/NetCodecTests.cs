@@ -62,6 +62,7 @@ public sealed class NetCodecTests
             new ConstructionFinished(9, SideId.Lime, Vector3.UnitX, new EntityId(11)),
             new HqDamaged(9, SideId.Cyan, Vector3.UnitZ, new EntityId(1), 25),
             new UnitProduced(10, SideId.Cyan, Vector3.One, new EntityId(12), new EntityId(13)),
+            new BuildingExploded(11, SideId.Cyan, Vector3.UnitX, new EntityId(14)),
         ];
 
         using PacketWriter writer = new();
@@ -82,6 +83,8 @@ public sealed class NetCodecTests
             MatchOrder.PlaceBuilding(SideId.Cyan, new DefinitionId("robot_factory"), new BuildPlacement(-4, 57, BuildRotation.Deg270)),
             MatchOrder.EnqueueUnit(SideId.Lime, new EntityId(22), new DefinitionId("combat_robot")),
             MatchOrder.SetAutoRearm(SideId.Cyan, [new(1), new(2)], true),
+            MatchOrder.ForUnits(MatchOrderKind.GatherPile, SideId.Cyan, [new(3), new(5)], new EntityId(31)),
+            MatchOrder.SetCranked(SideId.Lime, new EntityId(8), true),
             MatchOrder.Surrender(SideId.Magenta),
         ];
 

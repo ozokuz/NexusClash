@@ -34,6 +34,9 @@ public sealed record MatchView(
     /// <summary>The storms and portals the viewer's Team made or sees, in the order they were cast.</summary>
     public ValueList<AbilityAreaView> Areas { get; init; } = [];
 
+    /// <summary>What lies on the ground where the viewer sees now, in entity-id order.</summary>
+    public ValueList<GroundPileView> Piles { get; init; } = [];
+
     public bool TryGetUnit(EntityId id, out UnitView unit)
     {
         unit = Find(Units, id, static r => r.Id)!;
@@ -50,6 +53,12 @@ public sealed record MatchView(
     {
         deposit = Find(Deposits, id, static d => d.Id)!;
         return deposit != null;
+    }
+
+    public bool TryGetPile(EntityId id, out GroundPileView pile)
+    {
+        pile = Find(Piles, id, static p => p.Id)!;
+        return pile != null;
     }
 
     /// <summary>True when a Unit or building <paramref name="id"/> is in the view (seen or remembered).</summary>

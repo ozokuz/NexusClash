@@ -181,6 +181,7 @@ public static partial class Observer
             match.Outcome)
         {
             Areas = AreasFor(match, fog, side),
+            Piles = PilesFor(match, side),
         };
     }
 
@@ -308,6 +309,13 @@ public static partial class Observer
                     }
 
                     break;
+                case BuildingExploded exploded:
+                    if (isTeam(exploded.Side) || Saw(exploded.Building))
+                    {
+                        visible.Add(exploded);
+                    }
+
+                    break;
                 case ConstructionFinished finished:
                     if (isTeam(finished.Side) || Saw(finished.Building))
                     {
@@ -412,9 +420,12 @@ public static partial class Observer
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
         {
+            DefinitionId? pileGood = match.TryGetPile(gathering.Pile, out GroundPile? pile) ? pile.Good : null;
             DefinitionId? depositGood = match.TryGetDeposit(gathering.Deposit, out DepositState deposit) ? deposit.Good : null;
             return gathering.Phase switch
             {
+                GatheringPhase.MovingToDeposit when !gathering.Pile.IsNone => new UnitActivity(UnitActivityKind.MovingToPile, null, pileGood),
+                GatheringPhase.Gathering when !gathering.Pile.IsNone => new UnitActivity(UnitActivityKind.Gathering, null, pileGood),
                 GatheringPhase.MovingToDeposit => new UnitActivity(UnitActivityKind.MovingToDeposit, null, depositGood),
                 GatheringPhase.Gathering => new UnitActivity(UnitActivityKind.Gathering, null, depositGood),
                 GatheringPhase.Unloading => new UnitActivity(UnitActivityKind.Unloading, Subject(gathering.Station)),
@@ -515,8 +526,13 @@ public static partial class Observer
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
         {
+            if (PilePointOf(gathering) is RoutePoint atPile)
+            {
+                return atPile;
+            }
+
             target = gathering.Station;
-            kind = MatchOrderKind.AssignWorker;
+            kind = gathering.Pile.IsNone ? MatchOrderKind.AssignWorker : MatchOrderKind.GatherPile;
         }
         else if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
         {

@@ -68,6 +68,10 @@ public sealed record MatchOrder(
     public static MatchOrder ForBuilding(MatchOrderKind kind, SideId side, EntityId building, int value = 0) =>
         new(kind, side, Array.Empty<EntityId>(), building, Value: value);
 
+    /// <summary>Turns the Crank of <paramref name="side"/>'s <paramref name="building"/> on or off: <see cref="Value"/> is 1 for on, 0 for off.</summary>
+    public static MatchOrder SetCranked(SideId side, EntityId building, bool cranked) =>
+        ForBuilding(MatchOrderKind.SetCranked, side, building, cranked ? 1 : 0);
+
     /// <summary>Unit definition <paramref name="unit"/> joins Production building <paramref name="factory"/>'s queue.</summary>
     public static MatchOrder EnqueueUnit(SideId side, EntityId factory, DefinitionId unit) =>
         new(MatchOrderKind.EnqueueUnit, side, Array.Empty<EntityId>(), factory, Definition: unit);
