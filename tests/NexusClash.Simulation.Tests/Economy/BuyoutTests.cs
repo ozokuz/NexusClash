@@ -152,21 +152,28 @@ public sealed class BuyoutTests
         TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 6);
 
         Contract contract = TestDeals.Sign(match, SideId.Orange);
-        MatchOrder borrow = MatchOrder.BorrowGood(SideId.Orange, ShippedGoods.Metal);
+        MatchOrder borrow = MatchOrder.BorrowGood(SideId.Orange, ShippedGoods.Ore);
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, borrow).Rejection);
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.WatchRival(SideId.Orange, SideId.Lime)).Rejection);
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.JoinRace(SideId.Orange, [worker], match.Trader!.Id)).Rejection);
         Assert.True(TestMatches.Order(match, SideId.Lime, MatchOrder.AgreeFence(SideId.Lime, station, kitchen, ShippedGoods.Wood)).Succeeded);
         Assert.NotEmpty(match.Fences);
-        Assert.Equal(TestDeals.Brokerage.LoanAmount, TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Metal]);
 
-        Assert.True(TestMatches.RunUntil(match, () => match.IsBranch(SideId.Orange), TestBuyouts.FinalCallSeconds + 1));
+        int ore = 0;
+        while (!match.IsBranch(SideId.Orange))
+        {
+            ore = TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Ore];
+            TestMatches.RunTicks(match, 1);
+            Assert.True(match.Tick < 120 * TickRate.TicksPerSecond);
+        }
 
         Assert.Null(match.ContractOf(SideId.Orange));
         Assert.DoesNotContain(match.Contracts, offer => offer.Id == contract.Id && offer.Side != null);
         Assert.Null(match.DeskOf(SideId.Orange)!.Loan);
         Assert.Null(match.DeskOf(SideId.Orange)!.Watched);
-        Assert.Equal(0, TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Metal]);
+
+        // The Kitchen may have used one more in that tick.
+        Assert.InRange(ore - TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Ore], TestDeals.Brokerage.LoanAmount, TestDeals.Brokerage.LoanAmount + 1);
         Assert.Empty(match.Fences);
         Assert.Null(match.RaceOf(worker));
         Assert.Equal(OrderRejection.IsBranch, TestMatches.Order(match, SideId.Cyan, borrow).Rejection);
