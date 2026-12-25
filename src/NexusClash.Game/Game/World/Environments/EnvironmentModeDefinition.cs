@@ -1,0 +1,30 @@
+using System.Linq;
+using Godot;
+using NexusClash.Simulation.Definitions;
+using NexusClash.World.MapGeneration;
+
+namespace NexusClash.World.Environments;
+
+/// <summary>Editor-authored: what an <see cref="EnvironmentDefinition"/> is like in one Match mode.</summary>
+[GlobalClass]
+public sealed partial class EnvironmentModeDefinition : Resource
+{
+    /// <summary>The id of the Match mode it is for.</summary>
+    [Export] public string Mode { get; set; } = string.Empty;
+
+    /// <summary>What playing there is like in that mode, in one sentence; empty for the Environment's own.</summary>
+    [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
+
+    /// <summary>Every Raw resource its Maps have in that mode, in the order Match setup lists them. Reordering them changes the Map a Map seed generates.</summary>
+    [Export] public RawResourceDefinition[] RawResources { get; set; } = [];
+
+    /// <summary>How far apart the centres of two Clusters stay in that mode, in metres; 0 for the Map generator's own distance. Closer Clusters leave room for more of them.</summary>
+    [Export] public float ClusterSpacing { get; set; }
+
+    public EnvironmentModeRecord ToRecord() => new()
+    {
+        Mode = new DefinitionId(Mode),
+        RawResources = [.. RawResources.Select(raw => raw.ToRecord())],
+        ClusterSpacing = ClusterSpacing,
+    };
+}

@@ -6,6 +6,7 @@ using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
@@ -24,25 +25,32 @@ public sealed class ShippedEnvironmentTests
     /// <summary>The Environments besides the first, whose Maps <see cref="ShippedMapBaselineTests"/> pins.</summary>
     private static IEnumerable<EnvironmentRecord> Others => _shipped.Environments.Skip(1);
 
+    /// <summary>Every Environment as each Match mode with Raw resources of its own plays it, and as the others do, without the one <see cref="ShippedMapBaselineTests"/> pins.</summary>
+    private static (EnvironmentRecord World, DefinitionId Mode)[] Played =>
+    [
+        .. Others.Select(world => (world, _shipped.Modes[0].Id)),
+        .. _shipped.Environments.SelectMany(world => world.Modes.Select(own => (world, own.Mode))),
+    ];
+
     public static TheoryData<string> Factions => [.. _shipped.Factions.Select(faction => faction.Id.Value)];
 
     [Fact]
     public void EveryMapPresetGivesFairMapsInEveryFormat()
     {
-        (EnvironmentRecord World, string Preset, MapSettings Map, MatchFormat Format, int Seed)[] cases =
+        (EnvironmentRecord World, DefinitionId Mode, string Preset, MapSettings Map, MatchFormat Format, int Seed)[] cases =
         [
-            .. from world in Others
+            .. from played in Played
                from preset in TestMapSettings.BuiltIn
                from format in Enum.GetValues<MatchFormat>()
                from seed in Enumerable.Range(0, SeedsPerPreset)
-               select (world, preset.Name, world.Fit(preset.Map), format, 1000 + (seed * 7919)),
+               select (played.World.PlayedIn(played.Mode), played.Mode, preset.Name, played.World.Fit(preset.Map, played.Mode), format, 1000 + (seed * 7919)),
         ];
 
         string[] problems = ParallelWork.Run(cases, c =>
         {
             MapGenerationResult result = Generate(c.World, c.Map, c.Format, c.Seed);
             string problem = result.Map is not GeneratedMap map ? result.FailureReason : string.Join(" ", UnfairOrMissing(c.World, map));
-            return problem.Length == 0 ? "" : $"{c.World.Id}, {c.Preset}, {c.Format}, seed {c.Seed}: {problem}";
+            return problem.Length == 0 ? "" : $"{c.World.Id}, {c.Mode}, {c.Preset}, {c.Format}, seed {c.Seed}: {problem}";
         });
 
         Assert.Equal([], problems.Where(problem => problem.Length > 0));
@@ -51,21 +59,24 @@ public sealed class ShippedEnvironmentTests
     [Fact]
     public void ABuildingFitsOnEveryDepositThatOneCanStandOn()
     {
-        (EnvironmentRecord World, MapSettings Map, MatchFormat Format)[] cases =
+        (EnvironmentRecord World, DefinitionId Mode, MapSettings Map, MatchFormat Format)[] cases =
         [
-            .. from world in Others
+            .. from played in Played
+               let world = played.World.PlayedIn(played.Mode)
+               where world.RawResources.Any(raw => raw.SiteCells > 0)
                from preset in TestMapSettings.BuiltIn
                from format in new[] { MatchFormat.OneVsOne, MatchFormat.FreeForAllFour }
-               select (world, world.Fit(preset.Map), format),
+               select (world, played.Mode, played.World.Fit(preset.Map, played.Mode), format),
         ];
 
         int[] built = ParallelWork.Run(cases, c =>
         {
             GeneratedMap map = Generate(c.World, c.Map, c.Format, 4242).Map!;
             Match match = new(
-                new MatchStartSettings(c.Format, map.Seed) { Environment = c.World.Id, Map = map, FogOfWar = false },
-                _shipped.ReachableBy([], c.World.RawResources.Select(raw => raw.Good)), new DotRecastPathfinder(map.Terrain));
-            TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(5000, 5000));
+                new MatchStartSettings(c.Format, map.Seed) { Mode = c.Mode, Environment = c.World.Id, Map = map, FogOfWar = false },
+                _shipped.ReachableBy([], c.World.RawResources.Select(raw => raw.Good), c.Mode), new DotRecastPathfinder(map.Terrain));
+            TestMatches.SetGoods(match, SideId.Cyan, GoodAmounts.Create([.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, 5000))]));
+            // Two buildings may work the same Deposit, so none is placed for good.
             (DefinitionId Building, Vector3 At)[] sites =
             [
                 .. from deposit in match.Deposits
@@ -75,8 +86,8 @@ public sealed class ShippedEnvironmentTests
             ];
             foreach ((DefinitionId building, Vector3 at) in sites)
             {
-                OrderOutcome outcome = TestMatches.Place(match, SideId.Cyan, building, at);
-                Assert.True(outcome.Succeeded, $"{building} at {at}: {outcome.Rejection}");
+                PlacementRejection rejection = match.CheckPlacement(SideId.Cyan, building, at).Rejection;
+                Assert.True(rejection == PlacementRejection.None, $"{building} at {at}: {rejection}");
             }
 
             return sites.Length;

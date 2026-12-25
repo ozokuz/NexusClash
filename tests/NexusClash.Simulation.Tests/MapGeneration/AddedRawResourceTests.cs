@@ -158,6 +158,27 @@ public sealed class AddedRawResourceTests
         Assert.Equal(fitted, _environment.Fit(fitted));
     }
 
+    /// <summary>The counts of a Map preset are meant for the usual few kinds of Cluster; those chosen in such a mode stay.</summary>
+    [Fact]
+    public void AModeWithRawResourcesOfItsOwnBringsItsOwnClusterCounts()
+    {
+        DefinitionId colony = new("test_colony");
+        RawResourceRules stone = _environment.RawResources[0];
+        EnvironmentRecord world = _environment with
+        {
+            RawResources = [stone],
+            Modes = [new EnvironmentModeRecord { Mode = colony, RawResources = [stone with { DefaultClusters = 6 }, _environment.RawResources[2]] }],
+        };
+        MapSettings usual = TestMapSettings.Default with { Clusters = [new ClusterCount(_stone, 12)] };
+
+        MapSettings fitted = world.Fit(usual, colony);
+        MapSettings chosen = fitted.WithClusters(_stone, 8);
+
+        Assert.Equal([new ClusterCount(_stone, 6), new ClusterCount(_ice, 7)], fitted.Clusters);
+        Assert.Equal(chosen, world.Fit(chosen, colony));
+        Assert.Equal([new ClusterCount(_stone, 12)], world.Fit(usual, TestMatches.ShortCombat.Id).Clusters);
+    }
+
     [Fact]
     public void GroundHigherThanTheEnvironmentAllowsIsRefused()
     {

@@ -5,72 +5,71 @@ using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Definitions;
 
-/// <summary>The shipped buildings and recipes fit together: on every world, whatever is needed can be made there.</summary>
+/// <summary>The shipped worlds, buildings and recipes fit together: on every world, whatever is needed can be made there.</summary>
 public sealed class ProductionWebTests
 {
-    private static readonly DefinitionId _nexusCores = new("nexus_cores");
+    private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
     private static readonly DefinitionId _parts = new("parts");
 
-    /// <summary>Both worlds in each Match mode that has the shared buildings.</summary>
-    public static TheoryData<string, string> WorldsAndModes()
-    {
-        TheoryData<string, string> all = [];
-        foreach (EnvironmentRecord world in Worlds)
-        {
-            all.Add(world.Id.ToString(), "short_economy");
-            all.Add(world.Id.ToString(), "long_combined");
-        }
-
-        return all;
-    }
-
+    /// <summary>
+    /// The Elarans can make everything but Ammo, and what each world lacks: on the Forest World whatever starts from Salt, Sulphur, Gas,
+    /// Ice or Petrified Wood, and on the Mineral Planet what starts from Coal, Clay or Berries. Those only come from Traders. Meat comes from pens, or
+    /// from wildlife, and Short Economy has neither, nor the Goods whose steps it skips.
+    /// </summary>
     [Theory]
-    [MemberData(nameof(WorldsAndModes))]
-    public void OnBothWorldsEveryGoodUpToNexusCoresCanBeMade(string world, string mode)
+    [InlineData("forest_world", "short_economy", "salt sulphur gas ice petrified_wood paste fizz clay water meat bricks cloth steel bread slag sawdust manure")]
+    [InlineData("forest_world", "long_combined", "salt sulphur gas ice petrified_wood paste fizz")]
+    [InlineData("mineral_planet", "short_economy", "coal clay berries brandy water meat bricks cloth steel bread slag sawdust manure")]
+    [InlineData("mineral_planet", "long_combined", "coal clay berries brandy")]
+    public void EveryGoodThatAWorldIsMeantToGiveCanBeMadeThere(string world, string mode, string exceptions)
     {
-        ProductionWeb web = BuildersOn(world, mode, TestBuilders.Catalogue());
+        ProductionWeb web = WebOf(_shipped, "elarans", world, mode);
 
         Assert.Empty(web.Problems());
-        Assert.Contains(_nexusCores, web.Goods);
+        Assert.Equal(
+            exceptions.Split(' ').Order(),
+            ShippedData.Rules.Goods.Select(good => good.Id).Except(web.Goods).Select(good => good.Value).Order());
     }
 
     [Fact]
     public void ARecipeWhoseInputNothingMakesIsAProblem()
     {
-        MatchDefinitions all = TestBuilders.Catalogue();
+        MatchDefinitions without = _shipped.With(recipes: [.. _shipped.Recipes.Where(recipe => recipe.MainGood != _parts)]);
 
-        string[] problems = BuildersOn("test_forest", "long_combined", all.With(recipes: [.. all.Recipes.Where(recipe => recipe.MainGood != _parts)])).Problems();
-
-        Assert.Contains("engine_works needs parts", problems);
+        Assert.Contains("engine_works needs parts", WebOf(without, "elarans", "forest_world", "long_combined").Problems());
     }
 
+    /// <summary>
+    /// In a Match mode with shared buildings, some need a Good that not every Faction makes: only the Elarans make Mana, and the
+    /// Snaggletooths make Scrap where others make Metal. Those two are named here as bought. Nothing else may be missing.
+    /// </summary>
     [Fact]
     public void EveryShippedFactionCanMakeWhatItsRecipesNeed()
     {
-        MatchDefinitions shipped = ShippedDefinitions.Create();
-        List<string> problems = [];
-        foreach (EnvironmentRecord world in shipped.Environments)
-        {
-            foreach (MatchModeRecord mode in shipped.Modes)
-            {
-                foreach (FactionRecord faction in shipped.Factions)
-                {
-                    DefinitionId[] raw = [.. TestBuilders.RawResourcesOf(world)];
-                    MatchDefinitions played = shipped.ReachableBy([faction.Id], raw, mode.Id);
-                    problems.AddRange(new ProductionWeb(played, played.Factions[0], raw).Problems().Select(problem => $"{faction.Id} on {world.Id} in {mode.Id}: {problem}"));
-                }
-            }
-        }
+        string[] problems =
+        [
+            .. from world in _shipped.Environments
+               from mode in _shipped.Modes
+               from faction in _shipped.Factions
+               from problem in WebOf(_shipped, faction.Id.Value, world.Id.Value, mode.Id.Value, mode.Buildings.Count > 0 ? BoughtBy(faction.Id.Value) : []).Problems()
+               select $"{faction.Id} on {world.Id} in {mode.Id}: {problem}",
+        ];
 
         Assert.Empty(problems);
     }
 
-    private static EnvironmentRecord[] Worlds => [TestBuilders.Forest, TestBuilders.MineralPlanet];
-
-    private static ProductionWeb BuildersOn(string worldId, string mode, MatchDefinitions all)
+    private static string[] BoughtBy(string faction) => faction switch
     {
-        DefinitionId[] raw = [.. TestBuilders.RawResourcesOf(Worlds.Single(world => world.Id == new DefinitionId(worldId)))];
-        MatchDefinitions played = all.ReachableBy([TestBuilders.Builders], raw, new DefinitionId(mode));
-        return new ProductionWeb(played, played.Factions[0], raw);
+        "elarans" => [],
+        "snaggletooths" => ["mana", "metal"],
+        _ => ["mana"],
+    };
+
+    private static ProductionWeb WebOf(MatchDefinitions all, string faction, string world, string mode, params string[] bought)
+    {
+        DefinitionId id = new(faction);
+        DefinitionId[] raw = [.. all.EnvironmentOrDefault(new DefinitionId(world)).PlayedIn(new DefinitionId(mode)).RawResources.Select(resource => resource.Good)];
+        MatchDefinitions played = all.ReachableBy([id], raw, new DefinitionId(mode));
+        return new ProductionWeb(played, played.Factions[0], [.. raw, .. bought.Select(good => new DefinitionId(good))]);
     }
 }

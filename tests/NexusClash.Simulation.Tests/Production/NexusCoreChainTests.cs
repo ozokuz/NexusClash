@@ -24,7 +24,7 @@ public sealed class NexusCoreChainTests
     [Fact]
     public void OnTheForestWorldRawResourcesBecomeANexusCore()
     {
-        Match match = Begin(TestBuilders.Forest);
+        Match match = Begin("forest_world");
         Gather(match, "wood", "ore", "coal", "stone", "crystal");
         AddFactories(match);
 
@@ -35,7 +35,7 @@ public sealed class NexusCoreChainTests
     [Fact]
     public void OnTheMineralPlanetRawResourcesBecomeANexusCore()
     {
-        Match match = Begin(TestBuilders.MineralPlanet);
+        Match match = Begin("mineral_planet");
         Gather(match, "ore", "stone", "crystal");
         Vector3 vent = new(24f, 0f, -20f);
         match.AddDeposit(new DefinitionId("gas"), vent, 500);
@@ -48,16 +48,19 @@ public sealed class NexusCoreChainTests
         AssertMakesANexusCore(match);
     }
 
-    private static Match Begin(EnvironmentRecord world)
+    private static Match Begin(string world)
     {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        EnvironmentRecord played = shipped.EnvironmentOrDefault(new DefinitionId(world)).PlayedIn(_longCombined);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7)
         {
             Mode = _longCombined,
-            Environment = world.Id,
+            Environment = played.Id,
+            Factions = [ShippedElarans.Id, ShippedElarans.Id],
             FogOfWar = false,
             MapSize = new Vector2(64f, 64f),
         };
-        Match match = new(settings, TestBuilders.For(world, _longCombined), TestMaps.FlatPathfinder(64, 64));
+        Match match = new(settings, shipped.ReachableBy([ShippedElarans.Id], played.RawResources.Select(raw => raw.Good), _longCombined), TestMaps.FlatPathfinder(64, 64));
         TestMatches.SetGoods(match, SideId.Cyan, []);
         return match;
     }
@@ -92,7 +95,7 @@ public sealed class NexusCoreChainTests
 
     private static void Send(Match match, MatchOrderKind order, int workers, Vector3 from, EntityId building)
     {
-        EntityId[] sent = [.. Enumerable.Range(0, workers).Select(i => match.SpawnUnit(SideId.Cyan, TestBuilders.Worker, from + new Vector3(0f, 0f, i - 1f)))];
+        EntityId[] sent = [.. Enumerable.Range(0, workers).Select(i => match.SpawnUnit(SideId.Cyan, new DefinitionId("human_worker"), from + new Vector3(0f, 0f, i - 1f)))];
         OrderOutcome outcome = TestOrders.For(match, order, sent, building);
         Assert.True(outcome.Succeeded, $"{order} at {match.GetBuilding(building).Definition}: {outcome.Rejection}.");
     }
