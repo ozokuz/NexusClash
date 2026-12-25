@@ -237,11 +237,8 @@ public sealed partial class Match
             return false;
         }
 
-        GoodAmounts inputs = recipe.Inputs;
-        GoodsContext at = new(building.Id, building.Position);
-        if (!Goods.TryCharge(building.Side, at, inputs))
+        if (!TryPayForBatch(building, cycle, recipe))
         {
-            cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, inputs, cycle.Missing));
             return false;
         }
 

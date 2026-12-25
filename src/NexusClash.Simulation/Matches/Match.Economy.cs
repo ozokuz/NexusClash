@@ -218,7 +218,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order, then their lines, the ticker and the past prices. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines, the ticker and the past prices, and what buildings keep. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -231,5 +231,6 @@ public sealed partial class Match
         WalkMarketLines(walker);
         _ticker?.Walk(walker);
         _priceHistory?.Walk(walker);
+        WalkWorks(walker);
     }
 }

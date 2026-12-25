@@ -128,6 +128,9 @@ public sealed class BuildingState
     /// <summary>True after it was evacuated, until its HP is high enough again: no Unit can go in.</summary>
     public bool IsClosedToUnits { get => _isClosedToUnits; internal set => _isClosedToUnits = value; }
 
+    /// <summary>What it keeps for the rules of a mode with an economy.</summary>
+    public WorksState Works { get; } = new();
+
     /// <summary>What Heroes' abilities do to it for now.</summary>
     public BuildingConditions Conditions { get; } = new();
 

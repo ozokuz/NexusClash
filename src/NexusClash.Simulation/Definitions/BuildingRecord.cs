@@ -43,6 +43,12 @@ public sealed record BuildingRecord
     public bool IsHq { get; init; }
     public bool IsAutomaticFactory { get; init; }
 
+    /// <summary>True when it smokes: where the Match mode says so, it slows every building beside it that <see cref="MindsSmoke"/>.</summary>
+    public bool HasChimney { get; init; }
+
+    /// <summary>True for a factory that makes food, cloth or medicine, which a chimney beside it slows.</summary>
+    public bool MindsSmoke { get; init; }
+
     /// <summary>The Units this building manufactures as a Production building, in the order the UI shows them; empty when it is not one.</summary>
     public ValueList<DefinitionId> Produces { get; init; } = [];
     public bool IsProductionBuilding => Produces.Count > 0;
@@ -64,6 +70,9 @@ public sealed record BuildingRecord
 
     /// <summary>True when it stands on a Claim where the Match mode has those: anything that makes, stores or studies, but no HQ, home or Hero building.</summary>
     public bool NeedsClaim => !IsHq && Housing == 0 && HeroHome == null;
+
+    /// <summary>True when it takes in or puts out Goods, so that it can be made Bigger.</summary>
+    public bool CanBeBigger => IsAutomaticFactory || StationGood != null;
 
     /// <summary>True when Goods can be brought here: Freight is measured to the nearest one.</summary>
     public bool IsStore => IsHq || StockpileRoom > 0;

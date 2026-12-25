@@ -33,6 +33,12 @@ public sealed record EconomyRecord
     /// <summary>What Goods cost on their way to the Stockpile; needed by <see cref="Goods.LogisticsKind.FreightedStockpile"/> and by nothing else.</summary>
     public FreightRecord? Freight { get; init; }
 
+    /// <summary>What buildings that touch do to each other; null when nothing.</summary>
+    public NeighbourhoodRecord? Neighbourhood { get; init; }
+
+    /// <summary>What making a building Bigger takes; null when nobody can.</summary>
+    public BiggerRecord? Bigger { get; init; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     public int LineTradesPerSecond { get; init; }
 
