@@ -31,6 +31,9 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     private readonly List<UnitState> _units = new();
+
+    /// <summary>Those who move this tick: a Hero that lands can damage a building so much that its crew comes out meanwhile.</summary>
+    private readonly List<UnitState> _movingUnits = new();
     private readonly Dictionary<EntityId, UnitState> _unitsById = new();
     private UnitAvoidance? _avoidance;
 
@@ -333,7 +336,9 @@ public sealed partial class Match
 
         float dt = TickRate.TickSeconds;
         _avoidance.Resolve(dt);
-        foreach (UnitState unit in _units)
+        _movingUnits.Clear();
+        _movingUnits.AddRange(_units);
+        foreach (UnitState unit in _movingUnits)
         {
             if (unit.IsAlive && unit.Forced.IsLeap)
             {
