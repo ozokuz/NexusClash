@@ -217,7 +217,7 @@ internal static class LogisticsStaging
 
     private static void SetLamp(Node3D model, bool lit)
     {
-        var lamp = Part<MeshInstance3D>(model, "Lamp");
+        MeshInstance3D lamp = Part<MeshInstance3D>(model, "Lamp");
         lamp.MaterialOverride = lit ? null : new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.11f, 0.13f) };
     }
 
