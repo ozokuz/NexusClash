@@ -255,4 +255,12 @@ public enum OrderRejection : byte
 
     /// <summary>The building is offered at another price than the Side agreed to.</summary>
     PriceChanged = 195,
+
+    // Shares.
+
+    /// <summary>Whoever the Share should come from has none of that Side, or no open one is left.</summary>
+    ShareNotHeld = 240,
+
+    /// <summary>The Side bought a Share of the same Side too short a time ago.</summary>
+    ShareWait = 241,
 }

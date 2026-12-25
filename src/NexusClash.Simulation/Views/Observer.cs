@@ -69,6 +69,7 @@ public static partial class Observer
                 RuleStates = RuleStatesOf(match, each, side, mine),
                 Books = mine ? BooksViewOf(match, each) : null,
                 Worth = WorthViewOf(match, each, mine),
+                Shares = SharesViewOf(match, each, side),
                 Land = mine ? LandViewOf(match, each) : null,
                 MarketLines = mine ? match.MarketLinesOf(each)?.Set : null,
             });

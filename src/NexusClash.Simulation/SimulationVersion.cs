@@ -66,5 +66,6 @@ public static class SimulationVersion
         "66: Sides may set lines that trade a Good by themselves, and the Market remembers its prices and large trades (#148)",
         "67: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
         "68: Sides may have a Worth that everyone sees and may go into Debt, which costs interest and has a limit (#151)",
+        "69: Sides may be split into Shares, which anyone buys and sells and which pay rivals a dividend (#152)",
     ];
 }

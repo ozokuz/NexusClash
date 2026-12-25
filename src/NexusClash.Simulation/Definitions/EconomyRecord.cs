@@ -39,6 +39,9 @@ public sealed record EconomyRecord
     /// <summary>The rules for Debt; null when only what a Side can't help takes it below zero.</summary>
     public DebtRecord? Debt { get; init; }
 
+    /// <summary>What Shares cost and pay; null when Sides can't be bought.</summary>
+    public ShareRecord? Shares { get; init; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     public int LineTradesPerSecond { get; init; }
 
