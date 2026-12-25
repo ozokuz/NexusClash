@@ -228,6 +228,27 @@ def scheme_tells():
     lantern(2.28, 0.05, 1.05, 1.15)
 
 
+@model(1.5)
+def covered():
+    """What stands before a building that is Covered against a shock: boards nailed over a frame, a canvas thrown over the top, and sandbags at the foot."""
+    rnd = random.Random(3)
+    for x in (-0.85, 0.0, 0.85):
+        limb("bark", (x, 0.16, 0.0), (x, 0.1, 1.45), 0.045)
+        limb("bark", (x, 0.14, 0.95), (x, 0.42, 0.02), 0.03)
+    for i in range(6):
+        z = 0.2 + i * 0.22
+        box("wood" if i % 2 else "woodlight", (rnd.uniform(-0.05, 0.05), 0.07, z), (2.0, 0.05, 0.19), rot=(0, rnd.uniform(-0.025, 0.025), 0))
+        for x in (-0.85, 0.0, 0.85):
+            ball("dark", (x, 0.035, z), 0.018, sub=1)
+    sheet("canvas", (-1.05, 0.02, 1.02), (0.35, -0.02, 1.12), (0.4, 0.2, 1.5), (-1.0, 0.2, 1.48))
+    sheet("canvasdark", (0.35, 0.0, 1.12), (0.98, 0.02, 0.98), (1.02, 0.2, 1.46), (0.4, 0.2, 1.5))
+    limb("gold", (-0.35, -0.0, 1.06), (-0.35, 0.02, 0.62), 0.012)
+    limb("gold", (0.7, 0.0, 1.04), (0.7, 0.02, 0.66), 0.012)
+    for row, n in ((0, 5), (1, 4)):
+        for i in range(n):
+            ball("canvas" if (i + row) % 2 else "canvasdark", ((i - (n - 1) / 2) * 0.42, -0.16 + row * 0.02, 0.1 + row * 0.17), (0.23, 0.15, 0.1), sub=1)
+
+
 @model(3.6)
 def back_market():
     box("stonedark", (0, 0.2, 0.06), (4.4, 3.4, 0.12))

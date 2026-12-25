@@ -15,7 +15,7 @@ public sealed partial class MatchDefinitions
     /// name in an ability, directly or through each other.
     /// <list type="bullet">
     /// <item>The <paramref name="mapGoods"/>, the Raw resources the Map's Deposits hold, stay whoever uses them.</item>
-    /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/>, and so do the
+    /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/> and a Weather Vane only where shocks come, and so do the
     /// Goods its Charters cost. With a Market every Good that can be traded stays, and can be gathered, though nobody here makes or uses it.</item>
     /// <item>Only recipes that can ever run in that mode on that Map stay (<see cref="RunnableRecipes"/>). A factory without any
     /// can't be placed, and a Good that only they name goes.</item>
@@ -50,7 +50,8 @@ public sealed partial class MatchDefinitions
         }
 
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
-        HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id))];
+        HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
+            || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
         FactionRecord Offered(FactionRecord faction) => faction with { Buildings = [.. faction.Buildings.Except(withoutWork)] };
         foreach (DefinitionId id in played)

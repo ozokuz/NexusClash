@@ -202,6 +202,13 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> opens its Stockpile to everybody to end what a Scheme makes them believe.</summary>
     public static MatchOrder OpenBooks(SideId side) => new(MatchOrderKind.OpenBooks, side, Array.Empty<EntityId>());
 
+    /// <summary><paramref name="side"/> pays to read how strong the coming shock will be.</summary>
+    public static MatchOrder ReadForecast(SideId side) => new(MatchOrderKind.ReadForecast, side, Array.Empty<EntityId>());
+
+    /// <summary><paramref name="side"/> covers its <paramref name="building"/> against a shock and pays in <paramref name="good"/>.</summary>
+    public static MatchOrder CoverBuilding(SideId side, EntityId building, DefinitionId good) =>
+        new(MatchOrderKind.CoverBuilding, side, Array.Empty<EntityId>(), building, Definition: good);
+
     /// <summary><paramref name="side"/> looks into <paramref name="tell"/>, the Tell of a Scheme that hit it.</summary>
     public static MatchOrder ExposeScheme(SideId side, EntityId tell) => ForBuilding(MatchOrderKind.ExposeScheme, side, tell);
 

@@ -112,10 +112,5 @@ public sealed partial class Match
         {
             shares.WalkDisguises(walker);
         }
-
-        if (walker.IsReading)
-        {
-            MoveShelves();
-        }
     }
 }

@@ -384,6 +384,14 @@ public enum OrderRejection : ushort
     /// <summary>There is no such licence or offer, or no longer.</summary>
     LicenceGone = 337,
 
+    // Shocks.
+
+    /// <summary>The Side has no forecast of a shock. It isn't told whether somebody else has.</summary>
+    NoForecast = 350,
+
+    /// <summary>The Side has read this forecast.</summary>
+    AlreadyRead = 351,
+
     // Trays and Depots.
 
     /// <summary>The Unit is no Worker, or nothing is carried in this Match mode.</summary>

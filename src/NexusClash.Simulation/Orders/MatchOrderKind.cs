@@ -162,6 +162,12 @@ public enum MatchOrderKind : byte
     /// <summary>The Side ends a licence it gave or has, takes its offer back, or turns one down.</summary>
     EndLicence = 133,
 
+    /// <summary>The Side pays to read in the forecast how strong the coming shock will be.</summary>
+    ReadForecast = 150,
+
+    /// <summary>The Side covers one of its buildings with a Good it has, so that it works through the shock.</summary>
+    CoverBuilding = 151,
+
     /// <summary>Workers fetch Goods at one of their Side's buildings and bring them to another, trip by trip, until there is no more to bring.</summary>
     Carry = 160,
 

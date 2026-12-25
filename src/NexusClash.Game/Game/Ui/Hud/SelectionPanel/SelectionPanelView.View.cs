@@ -42,6 +42,7 @@ public sealed partial class SelectionPanelView
                 _landBar.Clear();
                 _neighbourhoodBar.Clear();
                 _cardBar.Clear();
+                _coverBar.Clear();
                 _recipeList.Clear();
                 _paidArrivalBar.Clear();
                 _storeBar.Clear();
@@ -72,6 +73,7 @@ public sealed partial class SelectionPanelView
             _recipeList.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side, StockpileAmounts(), Goods);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _cardBar.Refresh(building, _match);
+            _coverBar.Refresh(building, _match);
             _neighbourhoodBar.Refresh(building, _match);
             _landBar.Refresh(building, _match);
             _paidArrivalBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
@@ -89,6 +91,7 @@ public sealed partial class SelectionPanelView
         _landBar.Clear();
         _neighbourhoodBar.Clear();
         _cardBar.Clear();
+        _coverBar.Clear();
         _recipeList.Clear();
         _paidArrivalBar.Clear();
         _storeBar.Clear();

@@ -218,6 +218,7 @@ public static partial class Observer
             Cards = CardsOf(match, side, seat),
             Tells = TellsOf(match, seat),
             AuctionHouse = AuctionHouseOf(match, seat),
+            Shocks = ShocksOf(match, seat),
         };
     }
 
