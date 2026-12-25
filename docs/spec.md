@@ -227,7 +227,7 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 | Drummer | 80 | 3.4 m/s | — | — | — |
 | Elite Drummer | 110 | 3.4 m/s | — | — | — |
 | Boulder Tower | 220 | — | 24 | 2.2 s | 9 m |
-| Spearling | 95 | 3.6 m/s | 12 | 1 s | 1.6 m |
+| Spearling | 75 | 3.6 m/s | 9 | 1 s | 1.6 m |
 | Ember Priest | 80 | 3 m/s | 19 | 2 s | 7 m |
 | Ember Spitter | 180 | — | 18 | 1.8 s | 9 m |
 | Foreman-01 | 300 | 3.2 m/s | 14 | 1 s | 7 m |

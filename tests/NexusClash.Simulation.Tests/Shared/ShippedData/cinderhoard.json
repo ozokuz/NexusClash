@@ -49,10 +49,10 @@
     },
     {
       "Id": "spearling",
-      "MaxHp": 95,
+      "MaxHp": 75,
       "Speed": 3.6,
       "SightRange": 10,
-      "Weapon": { "Damage": 12, "Interval": 1, "Range": 1.6, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Weapon": { "Damage": 9, "Interval": 1, "Range": 1.6, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
       "InteractionReach": 1.25
     },
     {
