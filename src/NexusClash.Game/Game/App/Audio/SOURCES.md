@@ -29,3 +29,8 @@ account that generated them.
 | `defeat_1.ogg`, `defeat_2.ogg` | Short sad defeat jingle, slow descending synth notes ending on a low minor chord, video game lose sting |
 | `error_1.ogg` – `error_4.ogg` | Short low electronic error buzz, UI denied action, dull double beep |
 | `alert.ogg` | Soft warm two-note alert chime, gentle descending marimba and synth pad tones, round and full, mellow attack, short |
+
+## Made by `tools/build_sounds.py`
+
+Added up from sine waves by our own script, so they carry no licence. Change them there and run it again:
+`sale.wav`, `share_bought.wav`, `bell.wav`, `buyout.wav`.

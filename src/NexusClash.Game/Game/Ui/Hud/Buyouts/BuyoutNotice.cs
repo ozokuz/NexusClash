@@ -98,7 +98,7 @@ public sealed partial class BuyoutNotice : Node
                 Add($"The Final Call on {(stopped.Side == reader ? "you" : SideNames.Of(stopped.Side))} stopped", false, stopped.Side);
                 break;
             case SideBoughtOut bought:
-                Add($"{(bought.Buyer == reader ? "You" : SideNames.Of(bought.Buyer))} bought {SideNames.Of(bought.Side)}. It is a Branch now", false, bought.Side);
+                Add($"{(bought.Buyer == reader ? "You" : SideNames.Of(bought.Buyer))} bought {SideNames.Of(bought.Side)}. It is a Branch now", false, bought.Side, AudioCue.Buyout);
                 break;
         }
     }
@@ -123,7 +123,7 @@ public sealed partial class BuyoutNotice : Node
         long notice = NoticeTicksOf(_match);
         if (tickBefore < now.ClosingBellTick - notice && view.Tick >= now.ClosingBellTick - notice)
         {
-            Add($"The Closing Bell rings in {BuyoutText.Clock(now.ClosingBellTick - view.Tick)}. The highest Worth wins", false, null);
+            Add($"The Closing Bell rings in {BuyoutText.Clock(now.ClosingBellTick - view.Tick)}. The highest Worth wins", false, null, AudioCue.Bell);
         }
     }
 
@@ -131,9 +131,9 @@ public sealed partial class BuyoutNotice : Node
     public static long NoticeTicksOf(MatchController match) =>
         (long)(match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Buyouts?.BellNoticeSeconds ?? 0) * TickRate.TicksPerSecond;
 
-    private void Add(string text, bool isUrgent, SideId? about)
+    private void Add(string text, bool isUrgent, SideId? about, AudioCue cue = AudioCue.Alert)
     {
-        NexusClashAudio.PlayCue(this, AudioCue.Alert);
+        NexusClashAudio.PlayCue(this, cue);
         _lines.RemoveAll(line => about != null && line.About == about);
         _lines.Add(new Line(text, isUrgent, about));
         if (_lines.Count > MaxLines)

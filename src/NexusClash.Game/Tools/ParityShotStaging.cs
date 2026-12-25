@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.App;
+using NexusClash.Ui.Hud.Hints;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
@@ -86,6 +87,7 @@ public static class ParityShotStaging
         MarketStaging.DealsShot,
         MarketStaging.TraderShot,
         BuyoutStaging.FinalCallShot,
+        BuyoutStaging.HintShot,
         BuyoutStaging.ResultShot,
         BuyoutStaging.PartnersShot,
         MarketStaging.IndustryShot,
@@ -191,6 +193,7 @@ public static class ParityShotStaging
         "screen_field_guide",
         "screen_field_guide_worlds",
         "screen_field_guide_longer_modes",
+        "screen_field_guide_short_economy",
         "screen_field_guide_heroes",
         "screen_field_guide_snaggletooths",
         "screen_field_guide_gorrakai",
@@ -225,6 +228,11 @@ public static class ParityShotStaging
         settings?.UseSettingsPath(settingsPath);
         settings?.Reload();
         settings?.SetFullscreen(false);
+        foreach (string hint in FirstMatchHints.All)
+        {
+            settings?.SetHintSeen(hint);
+        }
+
         if (System.Enum.TryParse(quality, ignoreCase: true, out QualityPreset preset))
         {
             settings?.SetQuality(preset);
