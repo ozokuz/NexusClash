@@ -44,6 +44,14 @@ public sealed partial class MatchDefinitions
                 RequireGood(deposit, owner);
             }
 
+            foreach (DefinitionId mode in recipe.Modes)
+            {
+                if (!_modesById.ContainsKey(mode))
+                {
+                    throw new ArgumentException($"{owner} is for a Match mode \"{mode}\", which doesn't exist.");
+                }
+            }
+
             if (recipe.Outputs.IsEmpty)
             {
                 throw new ArgumentException($"{owner} makes nothing.");

@@ -27,6 +27,9 @@ public sealed partial class FactoryRecipeDefinition : Resource
     /// <summary>The Good of the Deposit the building has to stand on for this recipe; empty when it runs anywhere.</summary>
     [Export] public string OnDeposit { get; set; } = string.Empty;
 
+    /// <summary>The ids of the Match modes that have this recipe; empty for all of them.</summary>
+    [Export] public string[] Modes { get; set; } = [];
+
     public FactoryRecipeRecord ToRecord() => new()
     {
         Id = new DefinitionId(string.IsNullOrEmpty(Id) ? Factory : Id),
@@ -35,5 +38,6 @@ public sealed partial class FactoryRecipeDefinition : Resource
         Inputs = AuthoredGoods.ToAmounts(Inputs),
         CycleSeconds = CycleSeconds,
         OnDeposit = AuthoredGoods.ToOptionalId(OnDeposit),
+        Modes = AuthoredIds.ToIds(Modes),
     };
 }

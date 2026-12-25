@@ -22,10 +22,15 @@ public sealed partial class Match
         return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) : 0f;
     }
 
+    /// <summary>The crew <paramref name="building"/> takes; null when it needs none for its Side's Faction. A neutral building has no Faction.</summary>
+    internal CrewRecord? CrewOf(BuildingState building) => building.Side == SideId.Neutral
+        ? Definitions.GetBuilding(building.Definition).Crew
+        : Definitions.CrewOf(FactionOf(building.Side), building.Definition);
+
     /// <summary>How fast the crew of <paramref name="building"/> makes it work: 1 for one that takes none.</summary>
     private float CrewSpeedOf(BuildingState building)
     {
-        if (Definitions.GetBuilding(building.Definition).Crew is not CrewRecord crew)
+        if (CrewOf(building) is not CrewRecord crew)
         {
             return 1f;
         }
@@ -152,7 +157,7 @@ public sealed partial class Match
             return rejection;
         }
 
-        if (Definitions.GetBuilding(building.Definition) is { Crew: null, HeroHome: null })
+        if (CrewOf(building) == null && Definitions.GetBuilding(building.Definition).HeroHome == null)
         {
             return OrderRejection.TakesNoCrew;
         }
@@ -164,7 +169,7 @@ public sealed partial class Match
     private OrderRejection CanCrew(DefinitionId job, BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        return record.Crew?.MemberOf(job) != null || Definitions.IsHomeOf(record.HeroHome, job) ? OrderRejection.None : OrderRejection.CannotCrew;
+        return CrewOf(building)?.MemberOf(job) != null || Definitions.IsHomeOf(record.HeroHome, job) ? OrderRejection.None : OrderRejection.CannotCrew;
     }
 
     private QueueRejection QueueRejectionOf(UnitState unit, QueuedOrder order) =>

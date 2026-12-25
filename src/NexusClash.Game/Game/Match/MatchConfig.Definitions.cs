@@ -15,10 +15,10 @@ public sealed partial class MatchConfig
 {
     /// <summary>
     /// The definitions this match plays with: of <see cref="BuildDefinitions"/>, only what the Factions its Sides
-    /// play can reach, and the Raw resources of its Environment. A LAN Guest gets the same ones as its Host.
+    /// play can reach, the recipes of its Match mode and the Raw resources of its Environment. A LAN Guest gets the same ones as its Host.
     /// </summary>
     public MatchDefinitions BuildMatchDefinitions() =>
-        BuildDefinitions().ReachableBy(SideFactions, PlayedEnvironment.ToRecord().RawResources.Select(resource => resource.Good));
+        BuildDefinitions().ReachableBy(SideFactions, PlayedEnvironment.ToRecord().RawResources.Select(resource => resource.Good), Mode);
 
     /// <summary>
     /// Converts the Resources this config was built from into the simulation's definition records:
