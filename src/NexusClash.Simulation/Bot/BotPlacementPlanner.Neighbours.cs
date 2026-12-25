@@ -118,7 +118,7 @@ internal sealed partial class BotPlacementPlanner
         int hq = CellUnder(terrain, w.RequiredHq.Position);
         _openGround ??= GroundDistanceField.From(terrain, hq, _solids);
         Vector2 footprint = w.Footprint(type);
-        GroundDistanceField after = GroundDistanceField.From(terrain, hq, [.. _solids, Solid(position, footprint)]);
+        var after = GroundDistanceField.From(terrain, hq, [.. _solids, Solid(position, footprint)]);
         bool closes = !after.StillReachesEverywhere(_openGround)
             || after.CountApproaches(position, footprint, w.Roster.WorkerInteractionReach) < w.Tuning.NeighbourOpenSpots
             || w.Buildings.Any(building => building.IsAlive && IsHemmedIn(building.Position, building.Footprint))

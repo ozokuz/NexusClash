@@ -45,6 +45,11 @@ internal sealed partial class BotCombatDirector
         }
 
         List<StrikeTarget> targets = StrikeTargets(w);
+        if (HqWithinTheirMeans(w, strikers) is BuildingState hq)
+        {
+            targets.Insert(0, new StrikeTarget(hq.Id, hq.Position, IsHero: false, hq.MaxHp) { HpLeft = hq.Hp });
+        }
+
         if (!hqThreat.IsNone && !targets.Exists(target => target.Id == hqThreat) && w.Unit(hqThreat) is UnitState intruder)
         {
             targets.Add(new StrikeTarget(intruder.Id, intruder.Position, IsHero: false, intruder.MaxHp) { HpLeft = intruder.Hp });
@@ -67,6 +72,18 @@ internal sealed partial class BotCombatDirector
                 _strikes[striker.Id] = target.Id;
             }
         }
+    }
+
+    /// <summary>
+    /// An enemy HQ in sight that those of the attack beside it can bring down together, or any there once the Bot is all in:
+    /// that ends the match, while every fighter struck instead is made again. Null when there is none.
+    /// </summary>
+    private BuildingState? HqWithinTheirMeans(BotWorld w, UnitState[] strikers)
+    {
+        w.GetVisibleEnemyBuildings(_visibleEnemyBuildingsBuffer);
+        return _visibleEnemyBuildingsBuffer.Find(building => w.Match.Definitions.GetBuilding(building.Definition).IsHq
+            && strikers.Where(unit => _attackGroup.Contains(unit.Id) && BotWorld.HorizontalDistance(unit.Position, building.Position) <= w.Tuning.LocalThreatRadius)
+                .Sum(unit => w.Match.Definitions.GetUnit(unit.Definition).Weapon!.Damage) >= (IsAllIn ? 1 : building.Hp));
     }
 
     /// <summary>The enemies in sight worth a fighter's life, the strongest first: Heroes, then those that fight and defence buildings by their HP.</summary>

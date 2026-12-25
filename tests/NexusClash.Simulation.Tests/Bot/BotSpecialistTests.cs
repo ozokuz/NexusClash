@@ -73,7 +73,8 @@ public sealed class BotSpecialistTests
     public void FightersBestAtHomeStayThereWhenTheRestAttack()
     {
         Match match = CombholdStage.OnFlatGround();
-        for (int i = 0; i < 12; i++)
+        int wave = match.Definitions.GetFaction(ShippedCombhold.Id).BotPlan!.WaveSize;
+        for (int i = 0; i < wave + 4; i++)
         {
             CombholdStage.Unit(match, i < 4 ? ShippedCombhold.DroneGuard : ShippedCombhold.Stinger, -20f + i, -20f);
         }
