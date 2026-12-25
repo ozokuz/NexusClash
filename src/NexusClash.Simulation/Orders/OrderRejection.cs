@@ -230,4 +230,13 @@ public enum OrderRejection : byte
 
     /// <summary>The Side has raised every Charter there is.</summary>
     NoMoreCharters = 192,
+
+    /// <summary>The building needs no Claim, and only one that does can be sold.</summary>
+    CannotBeSold = 193,
+
+    /// <summary>Nobody offers the building, or it is the Side's own.</summary>
+    NotForSale = 194,
+
+    /// <summary>The building is offered at another price than the Side agreed to.</summary>
+    PriceChanged = 195,
 }

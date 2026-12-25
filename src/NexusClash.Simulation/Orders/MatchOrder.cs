@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Orders;
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
 /// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade is about, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding or SetStake order names; <see cref="Value"/> is
-/// the waiting index, the on/off flag, the amount traded or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
+/// the waiting index, the on/off flag, the amount traded, the price of a building or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
 /// of replacing its current Order.
 /// </summary>
@@ -86,6 +86,12 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="side"/> raises its next Charter.</summary>
     public static MatchOrder RaiseCharter(SideId side) => new(MatchOrderKind.RaiseCharter, side, Array.Empty<EntityId>());
+
+    /// <summary><paramref name="side"/> offers its <paramref name="building"/> for <paramref name="price"/> Credits; 0 takes it off sale.</summary>
+    public static MatchOrder OfferBuilding(SideId side, EntityId building, int price) => ForBuilding(MatchOrderKind.OfferBuilding, side, building, price);
+
+    /// <summary><paramref name="side"/> buys <paramref name="building"/> for the <paramref name="price"/> it is offered at.</summary>
+    public static MatchOrder BuyBuilding(SideId side, EntityId building, int price) => ForBuilding(MatchOrderKind.BuyBuilding, side, building, price);
 
     /// <summary>An order of <paramref name="kind"/> on building <paramref name="building"/>.</summary>
     public static MatchOrder ForBuilding(MatchOrderKind kind, SideId side, EntityId building, int value = 0) =>

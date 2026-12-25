@@ -321,6 +321,13 @@ public sealed class BuildingState
     /// <summary>A Construction site loses <paramref name="share"/> of its whole construction, as far as it got.</summary>
     internal void LoseProgress(float share) => _constructionElapsed = SimMath.Max(0f, _constructionElapsed - (_constructionDuration * share));
 
+    /// <summary>It belongs to <paramref name="side"/> now. The match does the rest (<see cref="Match"/>.ChangeOwner).</summary>
+    internal void PassTo(SideId side)
+    {
+        _side = side;
+        _builders.Clear();
+    }
+
     internal void MarkRemoved()
     {
         _isDeconstructing = false;

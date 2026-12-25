@@ -144,6 +144,8 @@ public sealed partial class Match
             MatchOrderKind.SetStake => SubmitSetStake(issuer, order, tag),
             MatchOrderKind.PullStake => SubmitPullStake(issuer, order, tag),
             MatchOrderKind.RaiseCharter => SubmitRaiseCharter(issuer, tag),
+            MatchOrderKind.OfferBuilding => SubmitOfferBuilding(issuer, order, tag),
+            MatchOrderKind.BuyBuilding => SubmitBuyBuilding(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

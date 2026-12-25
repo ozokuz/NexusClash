@@ -157,6 +157,7 @@ public sealed partial class Match
 
         building.StopCrank();
         Evacuate(building);
+        WithdrawOffer(building.Id);
         MatchRulesRecord rules = Definitions.Rules;
         if (building.IsUnderConstruction && building.ConstructionElapsed <= 0f)
         {
@@ -460,6 +461,7 @@ public sealed partial class Match
     private void ReleaseFootprint(BuildingState building)
     {
         NoteHqLost(building);
+        WithdrawOffer(building.Id);
         if (IsHq(building) && !building.IsUnderConstruction)
         {
             CancelHqDeconstructsWithoutAnotherHq(building.Side);

@@ -108,7 +108,7 @@ public sealed partial class Match
         _stakeErrands.RemoveAll(errand => !_unitsById.TryGetValue(errand.Unit, out Units.UnitState? unit) || unit.Side == side);
     }
 
-    /// <summary>Each Side's Claims in Seat order, then the stakes and the Workers' errands to them. Nothing at all in a mode without Claims.</summary>
+    /// <summary>Each Side's Claims in Seat order, then the stakes, the Workers' errands to them and the buildings for sale. Nothing at all in a mode without Claims.</summary>
     private void WalkLand(IStateWalker walker)
     {
         if (_land.Length == 0)
@@ -128,6 +128,7 @@ public sealed partial class Match
             return walked;
         });
         WalkList(walker, _stakeErrands, errand => StakeErrand.Walk(walker, errand));
+        WalkList(walker, _forSale, offer => BuildingOffer.Walk(walker, offer));
     }
 
     /// <summary>The count of <paramref name="list"/>, then each entry through <paramref name="walk"/>, which gets the default when reading.</summary>

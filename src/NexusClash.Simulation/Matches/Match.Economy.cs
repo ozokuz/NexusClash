@@ -73,6 +73,21 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>How much of each Good on the Market the Stockpile of <paramref name="side"/> holds: what the mode gives every Side, and more for each finished Warehouse.</summary>
+    public int RoomOf(SideId side)
+    {
+        int room = Mode.Economy?.StockpileRoom ?? 0;
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && IsStore(building))
+            {
+                room += Definitions.GetBuilding(building.Definition).StockpileRoom;
+            }
+        }
+
+        return room;
+    }
+
     private OrderOutcome SubmitTrade(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = order.Value < 1 ? OrderRejection.InvalidOrder
@@ -90,7 +105,7 @@ public sealed partial class Match
             return OrderRejection.ShelfTooEmpty;
         }
 
-        if (amount > Mode.Economy!.StockpileRoom - Goods.Available(side, GoodsContext.SideWide, good))
+        if (amount > RoomOf(side) - Goods.Available(side, GoodsContext.SideWide, good))
         {
             return OrderRejection.StockpileFull;
         }
@@ -146,9 +161,10 @@ public sealed partial class Match
 
     private void SellWhatDoesNotFit(SideBooks books, Market market)
     {
+        int room = RoomOf(books.Side);
         foreach (GoodRecord good in market.Goods)
         {
-            int over = Goods.Available(books.Side, GoodsContext.SideWide, good.Id) - Mode.Economy!.StockpileRoom;
+            int over = Goods.Available(books.Side, GoodsContext.SideWide, good.Id) - room;
             if (over > 0)
             {
                 Sell(books.Side, market, good.Id, over);

@@ -70,6 +70,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side raises its next Charter at the HQ, for more Claims.</summary>
     RaiseCharter = 42,
+
+    /// <summary>The Side offers one of its buildings for sale with its Claim, changes the price, or takes it off sale.</summary>
+    OfferBuilding = 43,
+
+    /// <summary>The Side buys a building another one offers.</summary>
+    BuyBuilding = 44,
 }
 
 /// <summary>

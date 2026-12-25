@@ -59,4 +59,24 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"Match mode \"{mode.Id}\" has something that costs more than a Stockpile holds, and no Warehouse that a Side could pay for first.");
         }
     }
+
+    /// <summary>
+    /// What a <paramref name="unit"/> does in the crew of <paramref name="building"/> when a Side of <paramref name="owner"/> has it; null when it
+    /// can't join. In a building of another Faction, which a Side can only have bought, any Unit that builds stands in for the first
+    /// Unit of its crew: the buyer has none of those.
+    /// </summary>
+    public CrewMemberRecord? CrewMemberOf(FactionRecord owner, BuildingRecord building, DefinitionId unit)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(building);
+        if (building.Crew is not CrewRecord crew)
+        {
+            return null;
+        }
+
+        CrewMemberRecord? own = crew.MemberOf(unit);
+        return own == null && crew.Members.Count > 0 && building.Id != owner.Hq && !owner.CanPlace(building.Id) && GetUnit(unit).CanBuild
+            ? crew.Members[0] with { Unit = unit }
+            : own;
+    }
 }

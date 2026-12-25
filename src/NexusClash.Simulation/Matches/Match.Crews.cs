@@ -35,12 +35,16 @@ public sealed partial class Match
         {
             if (unit.Inside == building.Id)
             {
-                speed += crew.MemberOf(unit.Definition)?.Speed ?? 0f;
+                speed += CrewMemberOf(building, unit.Definition)?.Speed ?? 0f;
             }
         }
 
         return speed;
     }
+
+    /// <summary>What a <paramref name="unit"/> does in the crew of <paramref name="building"/>; null when it can't join.</summary>
+    private CrewMemberRecord? CrewMemberOf(BuildingState building, DefinitionId unit) =>
+        Definitions.CrewMemberOf(FactionOf(building.Side), Definitions.GetBuilding(building.Definition), unit);
 
     private OrderOutcome SubmitCrew(SideId issuer, MatchOrder order, OrderTag tag)
     {
@@ -164,7 +168,7 @@ public sealed partial class Match
     private OrderRejection CanCrew(DefinitionId job, BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        return record.Crew?.MemberOf(job) != null || Definitions.IsHomeOf(record.HeroHome, job) ? OrderRejection.None : OrderRejection.CannotCrew;
+        return CrewMemberOf(building, job) != null || Definitions.IsHomeOf(record.HeroHome, job) ? OrderRejection.None : OrderRejection.CannotCrew;
     }
 
     private QueueRejection QueueRejectionOf(UnitState unit, QueuedOrder order) =>

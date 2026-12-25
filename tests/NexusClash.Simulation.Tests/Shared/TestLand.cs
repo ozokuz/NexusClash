@@ -15,6 +15,8 @@ internal static class TestLand
     public const int StakeSeconds = 5;
     public const int TakeDownSeconds = 4;
 
+    public const int WarehouseRoom = 100;
+
     /// <summary>What one piece costs for each ten cells, in hundredths of a Credit.</summary>
     public const int FreightRate = 20;
 
@@ -42,14 +44,14 @@ internal static class TestLand
             buildings:
             [
                 .. from.Buildings,
-                shed with { Id = Warehouse, WidthCells = 4, DepthCells = 4, StockpileRoom = TestEconomy.Room, Cost = ShippedGoods.Of(wood: 40) },
+                shed with { Id = Warehouse, WidthCells = 4, DepthCells = 4, StockpileRoom = WarehouseRoom, Cost = ShippedGoods.Of(wood: 40) },
             ],
             modes: [.. from.Modes.Select(mode => mode.Id != TestEconomy.Mode.Id ? mode : mode with { Economy = economy, Logistics = LogisticsKind.FreightedStockpile, Buildings = [Warehouse] })]);
     }
 
     /// <summary>1v1 on <paramref name="size"/> m of flat ground without HQs, Units or Deposits; both Sides open with 500 Credits, 20 Wood and 20 Ore.</summary>
-    public static Match OnFlatGround(int size = 48, bool fogOfWar = false, MatchDefinitions? definitions = null) => new(
-        new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = TestEconomy.Mode.Id, MapSize = new(size, size), FogOfWar = fogOfWar },
+    public static Match OnFlatGround(int size = 48, bool fogOfWar = false, MatchDefinitions? definitions = null, ValueList<DefinitionId>? factions = null) => new(
+        new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = TestEconomy.Mode.Id, MapSize = new(size, size), FogOfWar = fogOfWar, Factions = factions ?? [] },
         definitions ?? Definitions(),
         TestMaps.FlatPathfinder(size, size));
 
