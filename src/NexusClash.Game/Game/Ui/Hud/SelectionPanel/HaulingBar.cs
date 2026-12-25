@@ -63,7 +63,9 @@ public sealed partial class HaulingBar : VBoxContainer
             _moreButton.Interactable = haulers.Wanted < rules.MaxHaulers;
         }
 
-        string status = detail.Haulers is { } own ? HaulingText.Of(own) : HaulingText.Of(detail.Hauling, NameOf(match, detail.Hauling));
+        string status = detail.Haulers is { } own ? HaulingText.Of(own)
+            : detail.Standstill != null ? string.Empty // The chain of reasons says it.
+            : HaulingText.Of(detail.Hauling, NameOf(match, detail.Hauling));
         UiKit.SetText(_statusLabel, status);
         UiKit.SetActive(_statusLabel, status.Length > 0);
 

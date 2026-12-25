@@ -109,6 +109,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForDeals();
         MakeRoomForPlacementHint();
         MakeRoomForHints();
+        MakeRoomForAlarms();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
@@ -205,6 +206,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _theftNotice.Bind(match);
         BindBuyouts(match);
         BindHints(match);
+        BindReasons(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;
@@ -454,6 +456,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         BindBuyouts(null);
         BindHints(null);
+        BindReasons(null);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged -= HandleHqDamaged;

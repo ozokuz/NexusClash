@@ -14,6 +14,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Production;
+using NexusClash.Ui.Hud.Reasons;
 using NexusClash.Ui.World;
 using NexusClash.World;
 using SimulationMatch = NexusClash.Simulation.Matches.Match;
@@ -301,12 +302,19 @@ public sealed partial class Building : SideEntity
     /// <summary>What <paramref name="side"/> opens with; a neutral building's nothing.</summary>
     private IEnumerable<OpeningUnits> OpeningUnitsOf(SideId side) => side == SideId.Neutral ? [] : Config?.FactionOf(side).OpeningUnits ?? [];
 
+    /// <summary>One sign at most says why it stands still: with the one that knows the whole chain in the HUD, the icons for single reasons stay away.</summary>
     private void ShowIcons(BuildingView view)
     {
+        bool hasSign = StandstillSign.IsFor(view);
         _noCrewIcon?.ShowFor(view, Definition, OpeningUnitsOf(view.Side));
         _recipeSwitchIcon?.ShowFor(view, view.Switching == null ? null : MatchController.FindFor(this)?.Definitions);
         _conditionIcon?.ShowFor(view);
-        _haulingIcons?.ShowFor(view, _footprintSize);
+        _haulingIcons?.ShowFor(view, _footprintSize, isStopSignShown: hasSign || _noCrewIcon?.Visible == true);
+        if (hasSign)
+        {
+            _noCrewIcon?.Hide();
+            _conditionIcon?.Hide();
+        }
     }
 
     /// <summary>
