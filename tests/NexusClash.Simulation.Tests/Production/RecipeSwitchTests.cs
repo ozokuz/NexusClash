@@ -113,6 +113,23 @@ public sealed class RecipeSwitchTests
         TestMatches.RunUntil(match, () => !CycleOf(match, works).IsSwitching, TestMatches.ShortCombat.RecipeSwitchSeconds / 2f + 0.2f);
     }
 
+    /// <summary>The first recipe burns what is gathered slowly here, or not at all; the second needs only what is gathered at full speed.</summary>
+    [Theory]
+    [InlineData(1f, "test_rich")]
+    [InlineData(0.5f, "test_plain")]
+    [InlineData(null, "test_plain")]
+    public void ANewFactoryStartsWithTheFirstRecipeWhoseRawResourcesAreGatheredAtFullSpeed(float? woodSpeed, string expected)
+    {
+        MatchDefinitions from = TestRecipes.Definitions();
+        RawResourceRules ore = new() { Good = ShippedGoods.Ore, Deposits = new DepositCountRange(1, 1), ClusterRadius = 1f };
+        ValueList<RawResourceRules> raw = woodSpeed is float speed ? [ore, ore with { Good = ShippedGoods.Wood, GatherSpeed = speed }] : [ore];
+        Match match = TestMatches.OnFlatGround(definitions: from.With(
+            recipes: [from.Recipes.Single(recipe => recipe.Id == Rich), .. from.Recipes.Where(recipe => recipe.Id != Rich)],
+            environments: [TestMatches.Forest with { RawResources = raw }]));
+
+        Assert.Equal(new DefinitionId(expected), CycleOf(match, match.AddBuilding(SideId.Cyan, Works, WorksSpot)).Recipe);
+    }
+
     [Fact]
     public void ASwitchIsRefusedForARecipeTheBuildingDoesNotHaveOrCannotRunThere()
     {
@@ -140,6 +157,8 @@ public sealed class RecipeSwitchTests
         EntityId onCrystal = match.AddBuilding(SideId.Cyan, Works, -WorksSpot);
 
         Assert.Equal(OrderRejection.RecipeNeedsDeposit, Switch(match, onWood, OnCrystal).Rejection);
+        Assert.Equal(OnCrystal, CycleOf(match, onCrystal).Recipe);
+        Assert.True(Switch(match, onCrystal, Plain).Succeeded);
         Assert.True(Switch(match, onCrystal, OnCrystal).Succeeded);
     }
 

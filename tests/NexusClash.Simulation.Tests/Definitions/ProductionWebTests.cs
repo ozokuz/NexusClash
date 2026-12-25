@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
@@ -11,32 +12,16 @@ public sealed class ProductionWebTests
     private static readonly MatchDefinitions _shipped = ShippedDefinitions.Create();
     private static readonly DefinitionId _parts = new("parts");
 
-    /// <summary>
-    /// The Elarans can make everything but Ammo, and what each world lacks: on the Forest World whatever starts from Salt, Sulphur, Gas,
-    /// Ice or Petrified Wood, and on the Mineral Planet what starts from Coal, Clay or Berries. Those only come from Traders. Meat comes from pens, or
-    /// from wildlife, and Short Economy has neither, nor the Goods whose steps it skips.
-    /// </summary>
-    [Theory]
-    [InlineData("forest_world", "short_economy", "salt sulphur gas ice petrified_wood paste fizz clay water meat bricks cloth steel bread slag sawdust manure")]
-    [InlineData("forest_world", "long_combined", "salt sulphur gas ice petrified_wood paste fizz")]
-    [InlineData("mineral_planet", "short_economy", "coal clay berries brandy water meat bricks cloth steel bread slag sawdust manure")]
-    [InlineData("mineral_planet", "long_combined", "coal clay berries brandy")]
-    public void EveryGoodThatAWorldIsMeantToGiveCanBeMadeThere(string world, string mode, string exceptions)
-    {
-        ProductionWeb web = WebOf(_shipped, "elarans", world, mode);
-
-        Assert.Empty(web.Problems());
-        Assert.Equal(
-            exceptions.Split(' ').Order(),
-            ShippedData.Rules.Goods.Select(good => good.Id).Except(web.Goods).Select(good => good.Value).Order());
-    }
-
     [Fact]
     public void ARecipeWhoseInputNothingMakesIsAProblem()
     {
         MatchDefinitions without = _shipped.With(recipes: [.. _shipped.Recipes.Where(recipe => recipe.MainGood != _parts)]);
 
-        Assert.Contains("engine_works needs parts", WebOf(without, "elarans", "forest_world", "long_combined").Problems());
+        Assert.Contains("engine_works needs parts", ProblemsIn(without));
+        Assert.DoesNotContain("engine_works needs parts", ProblemsIn(_shipped));
+
+        static string[] ProblemsIn(MatchDefinitions all) =>
+            WebOf(all, all.GetFaction(ShippedElarans.Id), all.Environments[0], all.Modes.Single(mode => mode.Id.Value == "long_combined")).Problems();
     }
 
     /// <summary>
@@ -44,19 +29,27 @@ public sealed class ProductionWebTests
     /// Snaggletooths make Scrap where others make Metal. Those two are named here as bought. Nothing else may be missing.
     /// </summary>
     [Fact]
-    public void EveryShippedFactionCanMakeWhatItsRecipesNeed()
-    {
-        string[] problems =
-        [
-            .. from world in _shipped.Environments
-               from mode in _shipped.Modes
-               from faction in _shipped.Factions
-               from problem in WebOf(_shipped, faction.Id.Value, world.Id.Value, mode.Id.Value, mode.Buildings.Count > 0 ? BoughtBy(faction.Id.Value) : []).Problems()
-               select $"{faction.Id} on {world.Id} in {mode.Id}: {problem}",
-        ];
+    public void EveryShippedFactionCanMakeWhatItsRecipesNeed() =>
+        Assert.Empty(ForEveryMatch((faction, world, mode) => WebOf(_shipped, faction, world, mode).Problems()));
 
-        Assert.Empty(problems);
-    }
+    /// <summary>What a match offers is worked out apart from this web, from what every Faction can make, so the two check each other.</summary>
+    [Fact]
+    public void AMatchHoldsExactlyTheRecipesThatCanRunOnItsWorld() =>
+        Assert.Empty(ForEveryMatch((faction, world, mode) =>
+        {
+            DefinitionId[] offered = [.. _shipped.ReachableBy([faction.Id], RawOf(world, mode), mode.Id).Recipes.Select(recipe => recipe.Id)];
+            DefinitionId[] runnable = [.. WebOf(_shipped, faction, world, mode).Runnable];
+            return offered.Except(runnable).Select(id => $"{id} can't run").Concat(runnable.Except(offered).Select(id => $"{id} is missing"));
+        }));
+
+    private static string[] ForEveryMatch(Func<FactionRecord, EnvironmentRecord, MatchModeRecord, IEnumerable<string>> problems) =>
+    [
+        .. from world in _shipped.Environments
+           from mode in _shipped.Modes
+           from faction in _shipped.Factions
+           from problem in problems(faction, world, mode)
+           select $"{faction.Id} on {world.Id} in {mode.Id}: {problem}",
+    ];
 
     private static string[] BoughtBy(string faction) => faction switch
     {
@@ -65,11 +58,8 @@ public sealed class ProductionWebTests
         _ => ["mana"],
     };
 
-    private static ProductionWeb WebOf(MatchDefinitions all, string faction, string world, string mode, params string[] bought)
-    {
-        DefinitionId id = new(faction);
-        DefinitionId[] raw = [.. all.EnvironmentOrDefault(new DefinitionId(world)).PlayedIn(new DefinitionId(mode)).RawResources.Select(resource => resource.Good)];
-        MatchDefinitions played = all.ReachableBy([id], raw, new DefinitionId(mode));
-        return new ProductionWeb(played, played.Factions[0], [.. raw, .. bought.Select(good => new DefinitionId(good))]);
-    }
+    private static ProductionWeb WebOf(MatchDefinitions all, FactionRecord faction, EnvironmentRecord world, MatchModeRecord mode) =>
+        new(all, faction, mode, RawOf(world, mode), mode.Buildings.Count > 0 ? BoughtBy(faction.Id.Value).Select(good => new DefinitionId(good)) : []);
+
+    private static IEnumerable<DefinitionId> RawOf(EnvironmentRecord world, MatchModeRecord mode) => world.PlayedIn(mode.Id).RawResources.Select(resource => resource.Good);
 }

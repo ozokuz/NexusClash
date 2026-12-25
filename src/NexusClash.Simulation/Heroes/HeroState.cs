@@ -187,7 +187,7 @@ public sealed class HeroState
         _focusSeconds = seconds;
     }
 
-    /// <summary>Works <paramref name="seconds"/> at a Deposit; true each time that makes one more Good.</summary>
+    /// <summary>Works <paramref name="seconds"/> at a Deposit, fewer than passed where it gives slowly; true each time that makes one more Good.</summary>
     internal bool AdvanceHauling(float seconds, float secondsPerGood)
     {
         _haulSeconds += seconds;

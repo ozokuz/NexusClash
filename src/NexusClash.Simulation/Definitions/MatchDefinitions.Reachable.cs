@@ -9,22 +9,27 @@ namespace NexusClash.Simulation.Definitions;
 public sealed partial class MatchDefinitions
 {
     /// <summary>
-    /// The definitions a match between <paramref name="factions"/> needs, each list still in its authored
-    /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
-    /// they open with, place, make, bring, Retrain into, house as a Hero or name in an ability,
-    /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
-    /// Map's Deposits hold, whoever uses them, and what the <paramref name="mode"/> adds: its buildings, which every one of those Factions
-    /// can then place, but a Resource Station only for the <paramref name="mapGoods"/>. A recipe for a Deposit of any other Good goes, with what only it uses. So does every Match mode and Environment. What a Bot plan names besides is
-    /// dropped from the plan, and a Raw resource only a Worker's gathering names is dropped from its gathering.
-    /// Of the recipes only those of <paramref name="mode"/> stay (the default mode when null), and a factory that has recipes but none in that
-    /// mode and on that Map can't be placed. A Unit that nobody can have is dropped from the crews that would take it.
+    /// The definitions a match between <paramref name="factions"/> (the first one when none is named) needs, each list still in
+    /// its authored order: those Factions, and every Good, Unit, building and recipe they open with, place, make, bring, Retrain
+    /// into, house as a Hero or name in an ability, directly or through each other.
+    /// <list type="bullet">
+    /// <item>The <paramref name="mapGoods"/>, the Raw resources the Map's Deposits hold, stay whoever uses them.</item>
+    /// <item>Every one of the Factions may place the buildings of <paramref name="mode"/> (the default mode when null), of which a
+    /// Resource Station stays only for one of the <paramref name="mapGoods"/>.</item>
+    /// <item>Only recipes that can ever run in that mode on that Map stay (<see cref="RunnableRecipes"/>). A factory without any
+    /// can't be placed, and a Good that only they name goes.</item>
+    /// <item>What a Bot plan, a Worker's gathering or a crew names besides is dropped from it.</item>
+    /// <item>Every Match mode and Environment stays, the other modes without their buildings.</item>
+    /// </list>
+    /// Narrow a whole catalogue, never one already narrowed: what can be bought depends on the Factions that aren't in the match.
     /// </summary>
     public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods, DefinitionId? mode = null)
     {
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
         MatchModeRecord chosen = ModeOrDefault(mode);
-        Reach reach = new(this, chosen, [.. mapGoods]);
+        HashSet<DefinitionId> onMap = [.. mapGoods];
+        Reach reach = new(this, onMap, RunnableRecipes(chosen, onMap));
         foreach (DefinitionId good in reach.MapGoods)
         {
             RequireGood(good, "the Map");
@@ -52,7 +57,7 @@ public sealed partial class MatchDefinitions
             [.. Goods.Where(good => reach.Goods.Contains(good.Id))],
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
-            [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.IsPlayed(recipe))],
+            [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.TrimFaction).Select(faction => faction with { Buildings = [.. faction.Buildings.Union(chosen.Buildings)] })],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
@@ -65,19 +70,15 @@ public sealed partial class MatchDefinitions
     /// The ids found so far. A Unit or building found adds every id its record names, so that the narrowed
     /// definitions pass the same checks as the whole catalogue.
     /// </summary>
-    private sealed class Reach(MatchDefinitions all, MatchModeRecord? mode, HashSet<DefinitionId> mapGoods)
+    private sealed class Reach(MatchDefinitions all, HashSet<DefinitionId> mapGoods, HashSet<DefinitionId>? runnable)
     {
         public HashSet<DefinitionId> MapGoods => mapGoods;
         public HashSet<DefinitionId> Goods { get; } = [];
         public HashSet<DefinitionId> Units { get; } = [];
         public HashSet<DefinitionId> Buildings { get; } = [];
 
-        /// <summary>
-        /// True when <paramref name="recipe"/> is one of the match's mode (every one is without a mode) and can run
-        /// somewhere on the Map: anywhere, or on a Deposit the Map has.
-        /// </summary>
-        public bool IsPlayed(FactoryRecipeRecord recipe) => mode == null
-            || ((recipe.Modes.Count == 0 || recipe.Modes.Contains(mode.Id)) && (recipe.OnDeposit is not DefinitionId deposit || mapGoods.Contains(deposit)));
+        /// <summary>True when <paramref name="recipe"/> can run in the match; every one can when nothing says which.</summary>
+        public bool CanRun(FactoryRecipeRecord recipe) => runnable == null || runnable.Contains(recipe.Id);
 
         public void AddFaction(FactionRecord faction)
         {
@@ -113,7 +114,7 @@ public sealed partial class MatchDefinitions
                 BotPlan = plan with
                 {
                     Opening = [.. plan.Opening.Where(Buildings.Contains)],
-                    Expansions = [.. plan.Expansions.Where(expansion => Buildings.Contains(expansion.Building) && HoldsAll(expansion.MinStockpile))],
+                    Expansions = [.. plan.Expansions.Where(expansion => Buildings.Contains(expansion.Building) && HasAll(Goods, expansion.MinStockpile))],
                     StaffFirst = [.. plan.StaffFirst.Where(Goods.Contains)],
                     ScarceGoods = [.. plan.ScarceGoods.Where(scarce => Goods.Contains(scarce.Good) && (scarce.ComparedTo is not DefinitionId other || Goods.Contains(other)))],
                 },
@@ -144,8 +145,8 @@ public sealed partial class MatchDefinitions
             return members.Length > 0 ? building with { Crew = crew with { Members = [.. members] } } : building with { Crew = null, Places = 0 };
         }
 
-        /// <summary>False for a factory whose every recipe belongs to other modes or needs a Deposit the Map hasn't.</summary>
-        public bool HasWork(DefinitionId building) => all.RecipesOf(building) is not { Count: > 0 } recipes || recipes.Any(IsPlayed);
+        /// <summary>False for a factory none of whose recipes can run in the match.</summary>
+        public bool HasWork(DefinitionId building) => all.RecipesOf(building) is not { Count: > 0 } recipes || recipes.Any(CanRun);
 
         private void AddUnit(DefinitionId id)
         {
@@ -190,7 +191,7 @@ public sealed partial class MatchDefinitions
             AddGood(Goods, building.DeliveryGood);
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);
-            foreach (FactoryRecipeRecord recipe in all.RecipesOf(id).Where(IsPlayed))
+            foreach (FactoryRecipeRecord recipe in all.RecipesOf(id).Where(CanRun))
             {
                 AddGoods(Goods, recipe.Outputs);
                 AddGoods(Goods, recipe.Inputs);
@@ -217,18 +218,18 @@ public sealed partial class MatchDefinitions
                 AddUnit(home.Hero);
             }
         }
+    }
 
-        private bool HoldsAll(GoodAmounts amounts)
+    private static bool HasAll(HashSet<DefinitionId> goods, GoodAmounts amounts)
+    {
+        foreach (GoodAmount amount in amounts)
         {
-            foreach (GoodAmount amount in amounts)
+            if (!goods.Contains(amount.Good))
             {
-                if (!Goods.Contains(amount.Good))
-                {
-                    return false;
-                }
+                return false;
             }
-
-            return true;
         }
+
+        return true;
     }
 }

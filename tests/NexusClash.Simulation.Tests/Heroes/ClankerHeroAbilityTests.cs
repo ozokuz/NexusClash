@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
@@ -292,6 +293,19 @@ public sealed class ClankerHeroAbilityTests
     }
 
     [Fact]
+    public void TheLoadBearerTakesFromADepositAtTheSpeedOfTheEnvironment()
+    {
+        PassiveHauling hauling = ShippedDefinitions.Effect<PassiveHauling>(ShippedHeroes.Bulwark);
+        RawResourceRules wood = new() { Good = ShippedGoods.Wood, Deposits = new DepositCountRange(1, 1), ClusterRadius = 1f, GatherSpeed = 0.5f };
+        (Match match, UnitState hero) = With(ShippedHeroes.Bulwark, TestMatches.Forest with { RawResources = [wood] });
+        match.AddDeposit(ShippedGoods.Wood, hero.Position + new Vector3(3f, 0f, 0f), 100);
+
+        TestHeroes.RunSeconds(match, (4f * hauling.SecondsPerGood) + 0.5f);
+
+        Assert.Equal(2, hero.Hero!.CargoAmount);
+    }
+
+    [Fact]
     public void HoldTheDoorKeepsABuildingWholeAndStopsItsWork()
     {
         (Match match, UnitState hero) = With(ShippedHeroes.Bulwark);
@@ -313,11 +327,11 @@ public sealed class ClankerHeroAbilityTests
 
     private static float Elapsed(Match match, EntityId factory) => match.GetBuilding(factory).AutomaticFactory!.Elapsed;
 
-    private static (Match Match, UnitState Hero) With(DefinitionId hero)
+    private static (Match Match, UnitState Hero) With(DefinitionId hero, EnvironmentRecord? world = null)
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
         UnitRecord runner = TestMatches.Definitions().GetUnit(TestMatches.Runner);
-        Match match = TestHeroes.Match(TestHeroes.Clankers, definitions: shipped.With(units: [.. shipped.Units, runner]));
+        Match match = TestHeroes.Match(TestHeroes.Clankers, definitions: shipped.With(units: [.. shipped.Units, runner], environments: world == null ? null : [world]));
         return (match, match.GetUnit(match.SpawnUnit(SideId.Cyan, hero, Vector3.Zero)));
     }
 

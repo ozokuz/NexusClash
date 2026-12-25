@@ -17,7 +17,7 @@ public static class DepositSites
 
     /// <summary>
     /// The recipe <paramref name="building"/> would start with at <paramref name="placement"/>, its middle at
-    /// <paramref name="position"/>, as far as <paramref name="view"/> tells: the first it can run there. Null for a building without recipes.
+    /// <paramref name="position"/>, as far as <paramref name="view"/> tells (<see cref="MatchDefinitions.FirstRecipeOf"/>). Null for a building without recipes.
     /// </summary>
     public static FactoryRecipeRecord? RecipeAt(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, DefinitionId building, Vector3 position, BuildPlacement placement)
@@ -26,15 +26,8 @@ public static class DepositSites
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
         Vector2 half = BuildGrid.FootprintOf(definitions.GetBuilding(building), placement.Rotation) * 0.5f;
-        foreach (FactoryRecipeRecord recipe in definitions.RecipesOf(building))
-        {
-            if (recipe.OnDeposit is not DefinitionId good || CoversOne(good))
-            {
-                return recipe;
-            }
-        }
-
-        return null;
+        EnvironmentRecord environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(definitions.ModeOrDefault(settings.Mode).Id);
+        return definitions.FirstRecipeOf(building, environment, recipe => recipe.OnDeposit is not DefinitionId good || CoversOne(good));
 
         bool CoversOne(DefinitionId good)
         {
