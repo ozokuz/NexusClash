@@ -25,6 +25,18 @@ namespace NexusClash.Tools;
 /// </summary>
 public sealed partial class ScreenshotStagingBridge : Node
 {
+    /// <summary>The Field Guide pages that show a Faction or a Hero, with the parity shot each is staged like.</summary>
+    private static readonly Dictionary<string, string> _factionShots = new()
+    {
+        ["Elarans"] = ElaranStaging.BaseShot,
+        ["Snaggletooths"] = SnaggletoothStaging.BaseShot,
+        ["Gorrakai"] = GorrakaiStaging.BaseShot,
+        ["Cinderhoard"] = CinderhoardStaging.BaseShot,
+        ["Blackquill"] = BlackquillStaging.BaseShot,
+        ["Combhold"] = CombholdStaging.BaseShot,
+        ["Heroes"] = HeroStaging.ForemanShot,
+    };
+
     public Godot.Collections.Array<string> GetFieldGuideShots()
     {
         return new Godot.Collections.Array<string>
@@ -86,34 +98,10 @@ public sealed partial class ScreenshotStagingBridge : Node
             return titleRoot;
         }
 
-        if (shotId == "Elarans")
-        {
-            ElaranStaging.ChooseFactions();
-        }
-        else if (shotId == "Snaggletooths")
-        {
-            SnaggletoothStaging.ChooseFactions();
-        }
-        else if (shotId == "Gorrakai")
-        {
-            GorrakaiStaging.ChooseFactions();
-        }
-        else if (shotId == "Cinderhoard")
-        {
-            CinderhoardStaging.ChooseFactions();
-        }
-        else if (shotId == "Blackquill")
-        {
-            BlackquillStaging.ChooseFactions();
-        }
-        else if (shotId == "Combhold")
-        {
-            CombholdStaging.ChooseFactions();
-        }
-        else
-        {
-            SceneRoutes.UseMatchSettings(MatchSettings.Default);
-        }
+        SceneRoutes.UseMatchSettings(MatchSettings.Default);
+        string factionShot = _factionShots.GetValueOrDefault(shotId, string.Empty);
+        var staging = ShotStaging.For(factionShot);
+        staging?.ChooseFactions(factionShot);
 
         var navRoot = NavSceneRoot.Instantiate();
         parent.AddChild(navRoot);
@@ -128,7 +116,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         // Disable autonomous Bot ticking during deterministic screenshot staging
         match.SetBotEnabled(false);
 
-        Vector3? stagedFocus = null;
+        Vector3? stagedFocus = staging?.Stage(arena, factionShot);
         switch (shotId)
         {
             case "Arena":
@@ -150,34 +138,6 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Production":
                 StageProduction(arena);
-                break;
-
-            case "Elarans":
-                stagedFocus = ElaranStaging.Stage(arena, ElaranStaging.BaseShot);
-                break;
-
-            case "Snaggletooths":
-                stagedFocus = SnaggletoothStaging.Stage(arena, SnaggletoothStaging.BaseShot);
-                break;
-
-            case "Gorrakai":
-                stagedFocus = GorrakaiStaging.Stage(arena, GorrakaiStaging.BaseShot);
-                break;
-
-            case "Cinderhoard":
-                stagedFocus = CinderhoardStaging.Stage(arena, CinderhoardStaging.BaseShot);
-                break;
-
-            case "Blackquill":
-                stagedFocus = BlackquillStaging.Stage(arena, BlackquillStaging.BaseShot);
-                break;
-
-            case "Combhold":
-                stagedFocus = CombholdStaging.Stage(arena, CombholdStaging.BaseShot);
-                break;
-
-            case "Heroes":
-                stagedFocus = HeroStaging.Stage(arena, HeroStaging.ForemanShot);
                 break;
 
             case "Combat":

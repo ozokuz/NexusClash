@@ -68,41 +68,8 @@ public static class ParityUiStaging
                 return StageTitle(parent, shotId);
         }
 
-        if (ElaranStaging.IsElaranShot(shotId))
-        {
-            ElaranStaging.ChooseFactions();
-        }
-
-        if (SnaggletoothStaging.IsSnaggletoothShot(shotId))
-        {
-            SnaggletoothStaging.ChooseFactions();
-        }
-
-        if (GorrakaiStaging.IsGorrakaiShot(shotId))
-        {
-            GorrakaiStaging.ChooseFactions(shotId);
-        }
-
-        if (CinderhoardStaging.IsCinderhoardShot(shotId))
-        {
-            CinderhoardStaging.ChooseFactions();
-        }
-
-        if (BlackquillStaging.IsBlackquillShot(shotId))
-        {
-            BlackquillStaging.ChooseFactions();
-        }
-
-        if (CombholdStaging.IsCombholdShot(shotId))
-        {
-            CombholdStaging.ChooseFactions();
-        }
-
-        if (HeroStaging.IsHeroShot(shotId))
-        {
-            HeroStaging.ChooseFaction(shotId);
-        }
-
+        var staging = ShotStaging.For(shotId);
+        staging?.ChooseFactions(shotId);
         NavSceneRoot navRoot = BuildMatch(parent);
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
@@ -110,7 +77,7 @@ public static class ParityUiStaging
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (!GorrakaiStaging.IsGorrakaiShot(shotId))
+        if (staging == null)
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
         }
@@ -188,30 +155,6 @@ public static class ParityUiStaging
                 StageMinimap(arena);
                 break;
 
-            case ElaranStaging.BaseShot:
-            case ElaranStaging.BarracksShot:
-            case ElaranStaging.CrewShot:
-            case ElaranStaging.FightShot:
-                focus = ElaranStaging.Stage(arena, shotId);
-                break;
-
-            case SnaggletoothStaging.BaseShot:
-            case SnaggletoothStaging.FightShot:
-                focus = SnaggletoothStaging.Stage(arena, shotId);
-                break;
-
-            case var _ when CinderhoardStaging.IsCinderhoardShot(shotId):
-                focus = CinderhoardStaging.Stage(arena, shotId);
-                break;
-
-            case var _ when BlackquillStaging.IsBlackquillShot(shotId):
-                focus = BlackquillStaging.Stage(arena, shotId);
-                break;
-
-            case var _ when CombholdStaging.IsCombholdShot(shotId):
-                focus = CombholdStaging.Stage(arena, shotId);
-                break;
-
             case "screen_pause":
                 navRoot.MatchFlow!.PauseMatch();
                 break;
@@ -225,21 +168,9 @@ public static class ParityUiStaging
                 break;
         }
 
-        if (HeroStaging.IsHeroShot(shotId))
+        if (staging != null)
         {
-            focus = HeroStaging.Stage(arena, shotId);
-        }
-        else if (GorrakaiStaging.IsGorrakaiShot(shotId))
-        {
-            focus = GorrakaiStaging.Stage(arena, shotId);
-        }
-        else if (GrizzikStaging.IsGrizzikShot(shotId))
-        {
-            focus = GrizzikStaging.Stage(arena, shotId);
-        }
-        else if (FizzStaging.IsFizzShot(shotId))
-        {
-            focus = FizzStaging.Stage(arena, shotId);
+            focus = staging.Stage(arena, shotId);
         }
 
         arena.CameraController.CenterOn(focus);
