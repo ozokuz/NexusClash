@@ -29,9 +29,9 @@ internal static class BotDuels
         return ParallelWork.Run(runs, run => Play(run.Seed, MatchFormat.OneVsOne, run.Factions));
     }
 
-    public static Played Play(int seed, MatchFormat format, IReadOnlyList<DefinitionId> factions)
+    public static Played Play(int seed, MatchFormat format, IReadOnlyList<DefinitionId> factions, DefinitionId? environment = null)
     {
-        MatchRunner runner = BotMatches.Create(seed, format, factions: factions);
+        MatchRunner runner = BotMatches.Create(seed, format, environment: environment, factions: factions);
         Match match = runner.Match;
         MatchBot[] bots = [.. runner.Sources.OfType<MatchBot>()];
         for (int tick = 0; tick < MaxMinutes * 60 * TickRate.TicksPerSecond && !match.Outcome.IsOver; tick++)
@@ -39,7 +39,7 @@ internal static class BotDuels
             runner.Step();
         }
 
-        string state = $"{format}, seed {seed}, {match.Tick / TickRate.TicksPerSecond} s; "
+        string state = $"{match.Environment.Id}, {format}, seed {seed}, {match.Tick / TickRate.TicksPerSecond} s; "
             + string.Join("; ", bots.Select(bot => $"{match.FactionOf(bot.Side).Id}: {bot.LaunchCount} waves, {match.UnitCountOf(bot.Side)} Units, {match.Goods.Available(bot.Side, GoodsContext.SideWide)}"));
         int? winner = match.Outcome is { IsOver: true, WinningTeam: TeamId team }
             ? System.Array.FindIndex(bots, bot => MatchFormats.TeamOf(format, bot.Side) == team)
