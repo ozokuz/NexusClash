@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -6,7 +7,7 @@ using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Heroes;
 
-/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, its drum and rhythm, what it strikes and how often in a row, whom it flies at, where it was and what it hauls. What its abilities do stands in its definition.</summary>
+/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, its drum and rhythm, what it strikes and how often in a row, whom it flies at, where it was, and what it hauls and smells. What its abilities do stands in its definition.</summary>
 public sealed class HeroState
 {
     private readonly float[] _cooldowns = new float[Enum.GetValues<AbilitySlot>().Length];
@@ -28,6 +29,9 @@ public sealed class HeroState
     private int _lastCast;
     private float _lastCastBonus;
     private float _rhythmSeconds;
+    private float _awaySeconds;
+    private float _noseSeconds;
+    private readonly List<Scent> _scents = [];
     private int _hitTarget;
     private int _hitsInARow;
     private float _hitSeconds;
@@ -71,6 +75,13 @@ public sealed class HeroState
     /// <summary>The enemy Construction site it takes apart now (<see cref="StripSite"/>); none while it doesn't.</summary>
     public EntityId StrippedSite => new(_strippedSite);
     public bool IsStripping => _strippedSite != 0;
+
+    /// <summary>Seconds until it is back from the Deposit it flew to (<see cref="FetchFromDeposit"/>); 0 while it isn't away.</summary>
+    public float AwaySeconds => _awaySeconds;
+    public bool IsAway => _awaySeconds > 0f;
+
+    /// <summary>What it smelled last (<see cref="DeliveryScent"/>), in Seat order of the Sides.</summary>
+    public IReadOnlyList<Scent> Scents => _scents;
 
     /// <summary>The HP it gets back with its body.</summary>
     internal int LostBodyHp => _lostBodyHp;
@@ -203,6 +214,40 @@ public sealed class HeroState
         _cargoAmount = 0;
     }
 
+    internal void FlyOff(float seconds) => _awaySeconds = seconds;
+
+    /// <summary>Counts down the time it is away; true once that is over, with a hair of slack for float drift.</summary>
+    internal bool AdvanceAway(float seconds)
+    {
+        _awaySeconds -= seconds;
+        if (_awaySeconds > 1e-3f)
+        {
+            return false;
+        }
+
+        _awaySeconds = 0f;
+        return true;
+    }
+
+    /// <summary>True when it smells again: at once, then every <paramref name="everySeconds"/>.</summary>
+    internal bool AdvanceNose(float seconds, float everySeconds)
+    {
+        _noseSeconds -= seconds;
+        if (_noseSeconds > 0f)
+        {
+            return false;
+        }
+
+        _noseSeconds += everySeconds;
+        return true;
+    }
+
+    internal void Smell(List<Scent> scents)
+    {
+        _scents.Clear();
+        _scents.AddRange(scents);
+    }
+
     internal void Tick(float seconds)
     {
         for (int i = 0; i < _cooldowns.Length; i++)
@@ -246,5 +291,33 @@ public sealed class HeroState
         walker.Walk(ref _flightTarget);
         walker.Walk(ref _flightStart);
         Trail.Walk(walker);
+        walker.Walk(ref _awaySeconds);
+        walker.Walk(ref _noseSeconds);
+        WalkScents(walker);
+    }
+
+    private void WalkScents(IStateWalker walker)
+    {
+        int count = _scents.Count;
+        walker.Walk(ref count);
+        if (walker.IsReading)
+        {
+            _scents.Clear();
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            Scent scent = walker.IsReading ? default : _scents[i];
+            int side = (int)scent.Side;
+            Vector3 position = scent.Position;
+            DefinitionId good = scent.Good;
+            walker.Walk(ref side);
+            walker.Walk(ref position);
+            walker.Walk(ref good);
+            if (walker.IsReading)
+            {
+                _scents.Add(new Scent((SideId)side, position, good));
+            }
+        }
     }
 }

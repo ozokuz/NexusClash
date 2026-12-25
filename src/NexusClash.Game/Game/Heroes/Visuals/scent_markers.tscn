@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/ScentMarkers.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/scent_marker.tscn" id="2"]
+
+[node name="ScentMarkers" type="Node3D"]
+script = ExtResource("1")
+_markerScene = ExtResource("2")

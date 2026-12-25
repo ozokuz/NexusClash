@@ -120,7 +120,12 @@ public sealed partial class HumanPlayerInput
 
         bool isTooFar = ability.Targeting != AbilityTargeting.Direction && ability.CastRange > 0f
             && new Vector2(point.X - from.X, point.Z - from.Z).Length() > ability.CastRange;
-        return isTooFar ? OrderRejectionText.OutOfCastRange : null;
+        if (isTooFar)
+        {
+            return OrderRejectionText.OutOfCastRange;
+        }
+
+        return ability.Effect is FlyToPointDefinition && ActiveMatch?.FogOfWar?.IsVisibleToPlayer(point) == false ? OrderRejectionText.TargetNotVisible : null;
     }
 
     /// <summary>The pointer to show at <paramref name="screenPos"/>: a cross over what an aimed ability can be cast on, a barred one elsewhere, the usual one when none is aimed.</summary>

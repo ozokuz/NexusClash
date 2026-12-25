@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/ability_areas.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Piles/piles.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://Game/Systems/Combat/explosions.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/scent_markers.tscn" id="17"]
 
 [node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer")]
 script = ExtResource("1")
@@ -65,6 +66,9 @@ _playerInput = NodePath("../HumanPlayerInput")
 _matchController = NodePath("../MatchController")
 
 [node name="AbilityAreas" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("14")]
+_matchController = NodePath("../MatchController")
+
+[node name="ScentMarkers" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("17")]
 _matchController = NodePath("../MatchController")
 
 [node name="Piles" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("15")]

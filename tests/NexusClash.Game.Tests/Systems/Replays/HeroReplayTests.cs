@@ -38,9 +38,9 @@ public sealed class HeroReplayTests
     {
         Open("clankers", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50, ["ammo"] = 24 });
         Open("snaggletooths", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["scrap"] = 100 });
-        Open("gorrakai", new() { ["wood"] = 200, ["ore"] = 200, ["metal"] = 50 });
         Open("cinderhoard", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
         Open("combhold", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
+        Open("gorrakai", new() { ["wood"] = 200, ["ore"] = 200, ["metal"] = 50 });
     }
 
     [AfterTest]
@@ -163,6 +163,29 @@ public sealed class HeroReplayTests
     }
 
     [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysAnAirliftDragonfireAndAFlightBackInSync()
+    {
+        await PlaysBackInSync(
+            (match, hero) =>
+            {
+                EntityId deposit = match.Simulation!.Deposits.First(each => match.Simulation.Fog.IsDepositVisible(SideId.Cyan, each.Id)).Id;
+                match.Submit(MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, target: deposit));
+                AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+                match.RunTicks(7 * TickRate.TicksPerSecond);
+                System.Numerics.Vector3 at = match.Simulation.GetUnit(hero.Id).Position;
+                return
+                [
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, at + new System.Numerics.Vector3(3f, 0f, 3f)),
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, at + new System.Numerics.Vector3(3f, 0f, 3f)),
+                ];
+            },
+            "cinderhoard",
+            HeroIds.VolcanoNest,
+            seconds: 70,
+            castsBefore: 1);
+    }
+
+    [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysATrapASpentHoardAndTaxesBackInSync() => await PlaysBackInSync(
         (match, hero) =>
         {
@@ -207,7 +230,8 @@ public sealed class HeroReplayTests
     }
 
     /// <summary>Records a match in which the Hero, once it is there, gets the <paramref name="casts"/>, all of which must go off, and plays it back.</summary>
-    private static async Task PlaysBackInSync(Func<MatchController, Unit, MatchOrder[]> casts, string faction = "clankers", DefinitionId? heroHome = null, int seconds = RecordedSeconds)
+    /// <param name="castsBefore">How many <paramref name="casts"/> ordered itself before it returned the others.</param>
+    private static async Task PlaysBackInSync(Func<MatchController, Unit, MatchOrder[]> casts, string faction = "clankers", DefinitionId? heroHome = null, int seconds = RecordedSeconds, int castsBefore = 0)
     {
         int castCount = 0;
         DefinitionId home = heroHome ?? HeroIds.SwitchRoom;
@@ -224,7 +248,7 @@ public sealed class HeroReplayTests
 
             Unit hero = HeroOf(match)!;
             MatchOrder[] orders = casts(match, hero);
-            castCount = orders.Length;
+            castCount = castsBefore + orders.Length;
             foreach (MatchOrder order in orders)
             {
                 match.Submit(order);

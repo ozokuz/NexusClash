@@ -233,6 +233,12 @@ public sealed partial class HumanPlayerInput
             return true;
         }
 
+        if (hero.AwaySeconds > 0f)
+        {
+            OrderRefused?.Invoke($"Your Hero is back in {Mathf.CeilToInt(hero.AwaySeconds)} s");
+            return true;
+        }
+
         Vector3 position;
         if (!hero.Inside.IsNone)
         {
