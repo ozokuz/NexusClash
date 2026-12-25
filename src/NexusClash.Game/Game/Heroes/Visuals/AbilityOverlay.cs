@@ -104,11 +104,12 @@ public sealed partial class AbilityOverlay : Node3D
         }
 
         bool isLine = ability.Targeting == AbilityTargeting.Direction;
-        float radius = !cast.Target.IsNone ? (ability.Targeting is AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit ? _unitPulseRadius : _buildingPulseRadius) : ability.Targeting == AbilityTargeting.Self ? ability.Effect?.Reach ?? 0f : 0f;
+        bool isParry = ability.Effect is RiposteDefinition;
+        float radius = isParry || !cast.Target.IsNone ? (isParry || ability.Targeting is AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit ? _unitPulseRadius : _buildingPulseRadius) : ability.Targeting == AbilityTargeting.Self ? ability.Effect?.Reach ?? 0f : 0f;
         Color colour = SidePaletteResource.Default.Of(cast.Side).Colour;
         float width = ability.Effect switch { PiercingLineDefinition line => line.Width, BurningLineDefinition line => line.Width, RollingBarrelDefinition barrel => barrel.Radius * 2f, _ => 0f };
         _pulses.Add(new Pulse(cast.Position.ToGodot(), cast.Point.ToGodot(), isLine ? 0f : Mathf.Max(radius, 1f), width, colour, 0f));
-        NexusClashAudio.PlayCue(this, isLine ? AudioCue.Shoot : AudioCue.Build);
+        NexusClashAudio.PlayCue(this, isLine || isParry ? AudioCue.Shoot : AudioCue.Build);
     }
 
     private void DrawPulse(Pulse pulse)
@@ -167,6 +168,10 @@ public sealed partial class AbilityOverlay : Node3D
                 Vector3 end = from + (((point - from) with { Y = 0f }).Normalized() * barrel.Length);
                 AddBand(from, end, barrel.Radius * 2f, new Color(_targetColour, 0.35f));
                 AddRing(end, barrel.BlastRadius, _lineThickness, _rangeColour);
+                break;
+            case SwingToEdgeDefinition swing:
+                AddBand(from, point, swing.PathRadius * 2f, new Color(colour, 0.35f));
+                AddRing(point, swing.EdgeReach, _lineThickness, colour);
                 break;
             case DeployBuildingDefinition deploy:
                 DrawFootprint(new DefinitionId(deploy.Building), point, colour);

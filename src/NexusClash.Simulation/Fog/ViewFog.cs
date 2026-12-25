@@ -87,7 +87,8 @@ public sealed class ViewFog
         {
             if (IsOnTeam(view, unit.Side))
             {
-                Stamp(cells, unit.Position, _definitions.GetUnit(unit.Definition).SightRange);
+                float range = _definitions.GetUnit(unit.Definition).SightRange;
+                Stamp(cells, unit.Position, unit.SightLimit is float limit ? SimMath.Min(range, limit) : range);
             }
         }
 

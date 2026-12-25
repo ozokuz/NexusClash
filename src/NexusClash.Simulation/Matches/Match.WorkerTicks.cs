@@ -205,8 +205,8 @@ public sealed partial class Match
 
         BuildingState station = _buildingsById[job.Station];
 
-        // A Station being Deconstructed or made Bigger takes no deliveries: the Worker waits at it with its cargo.
-        if (station.IsDeconstructing || station.Works.IsClosed)
+        // A Station being Deconstructed, made Bigger or broken takes no deliveries: the Worker waits at it with its cargo.
+        if (!station.IsOperational || station.Works.IsClosed)
         {
             return;
         }

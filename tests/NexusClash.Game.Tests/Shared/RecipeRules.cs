@@ -1,4 +1,3 @@
-using System;
 using NexusClash.Entities.Buildings;
 using NexusClash.Tools;
 using NexusClash.Match;
@@ -6,18 +5,14 @@ using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Tests.Shared;
 
-/// <summary>
-/// A Metal Factory with a second recipe, 1 Wood → 3 Metal and 2 Crystal, in the default match rules for as long as
-/// the returned token lives. No shipped building has two.
-/// </summary>
+/// <summary>Match rules in which the Metal Factory has a second recipe that runs anywhere, 1 Wood → 3 Metal and 2 Crystal.</summary>
 internal static class RecipeRules
 {
     public static readonly DefinitionId Second = new("test_second");
 
-    public static IDisposable Install()
+    public static MatchRulesResource Create()
     {
-        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
-        var restore = new Restore(rules, rules.AutomaticRecipes);
+        var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
         rules.AutomaticRecipes =
         [
             .. rules.AutomaticRecipes,
@@ -27,11 +22,6 @@ internal static class RecipeRules
                 OutputGood = "metal", OutputAmount = 3, ByProducts = new() { ["crystal"] = 2 }, CycleSeconds = 5f,
             },
         ];
-        return restore;
-    }
-
-    private sealed class Restore(MatchRulesResource rules, FactoryRecipeDefinition[] recipes) : IDisposable
-    {
-        public void Dispose() => rules.AutomaticRecipes = recipes;
+        return rules;
     }
 }

@@ -110,7 +110,7 @@ public sealed class RivalsPanelTests
     private NavSceneRoot Start(DefinitionId? mode)
     {
         MatchSettings settings = MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot };
-        SceneRoutes.UseMatchSettings(mode is DefinitionId named ? settings.InMode(named) : settings);
+        SceneRoutes.UseMatchSettings(mode is DefinitionId named ? PresetLibrary.BuiltIn.ApplyMode(settings, named) : settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);

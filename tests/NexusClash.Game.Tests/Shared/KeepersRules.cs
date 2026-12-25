@@ -59,6 +59,7 @@ internal static class KeepersRules
             Share = 0.08f,
             FittingShare = 0.16f,
             MostCounted = 6,
+            LeastDamageTaken = 0.04f,
             Fitting =
             [
                 new FittingPairDefinition { One = BuildingIds.Turret.Value, Other = BuildingIds.Hq.Value },

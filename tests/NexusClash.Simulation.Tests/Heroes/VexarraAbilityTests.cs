@@ -139,6 +139,23 @@ public sealed class VexarraAbilityTests
     }
 
     [Fact]
+    public void LandingBesideACrewedBuildingAboutToFallLetsItsCrewOut()
+    {
+        Match match = WithVexarra(out UnitState vexarra);
+        EntityId pit = CinderhoardStage.Building(match, ShippedCinderhoard.MeltingPit, 12f, 0f, SideId.Orange);
+        EntityId worker = CinderhoardStage.Unit(match, ShippedCinderhoard.Worker, 15f, 0f, SideId.Orange);
+        TestCrews.Crew(match, pit, worker);
+        TestRetraining.AwaitInside(match, worker);
+        TestDamage.Deal(match, pit, match.GetBuilding(pit).MaxHp * 3 / 4);
+        Assert.Single(match.UnitsInside);
+
+        TestHeroes.MustCast(match, vexarra.Id, TakeWing, new Vector3(9f, 0f, 0f));
+        CinderhoardStage.SecondsUntil(match, () => match.UnitsInside.Count == 0, 3f);
+
+        Assert.True(match.GetUnit(worker).IsAlive);
+    }
+
+    [Fact]
     public void TakeWingNeedsAPointInReachThatHerTeamSeesNow()
     {
         Match match = TestHeroes.Match(ShippedCinderhoard.Id, fogOfWar: true);

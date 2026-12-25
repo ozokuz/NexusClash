@@ -14,6 +14,7 @@ public sealed class ChargeState
     private float _engageRange;
     private float _leash;
     private int _target;
+    private bool _isCalled;
     private bool _hasHome;
     private Vector3 _home;
     private int _scanFrom;
@@ -35,7 +36,25 @@ public sealed class ChargeState
     public float Leash => _leash;
 
     /// <summary>The enemy it charges or fights; none when it isn't charging, or is walking back.</summary>
-    public EntityId Target { get => new(_target); internal set => _target = value.Value; }
+    public EntityId Target
+    {
+        get => new(_target);
+        internal set
+        {
+            _isCalled &= value.Value == _target;
+            _target = value.Value;
+        }
+    }
+
+    /// <summary>True while it goes for the one that hit its Hero (<see cref="GuardedByUnits"/>), before any other enemy.</summary>
+    internal bool IsCalled => _isCalled;
+
+    /// <summary>Sends it for <paramref name="attacker"/>, which it keeps to until it loses that one.</summary>
+    internal void Call(EntityId attacker)
+    {
+        _target = attacker.Value;
+        _isCalled = true;
+    }
 
     /// <summary>
     /// Where it stood Idle: its leash is measured from there and it walks back there. It keeps this
@@ -61,6 +80,7 @@ public sealed class ChargeState
         walker.Walk(ref _engageRange);
         walker.Walk(ref _leash);
         walker.Walk(ref _target);
+        walker.Walk(ref _isCalled);
         walker.Walk(ref _hasHome);
         walker.Walk(ref _home);
         walker.Walk(ref _scanFrom);

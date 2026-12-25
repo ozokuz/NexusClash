@@ -30,6 +30,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         return new Godot.Collections.Array<string>
         {
             "Arena",
+            "MineralPlanet",
             "Orders",
             "StationOrders",
             "Construction",
@@ -106,6 +107,10 @@ public sealed partial class ScreenshotStagingBridge : Node
         {
             BlackquillStaging.ChooseFactions();
         }
+        else if (shotId == "MineralPlanet")
+        {
+            MineralPlanetStaging.ChooseEnvironment();
+        }
         else if (shotId == "Combhold")
         {
             CombholdStaging.ChooseFactions();
@@ -170,6 +175,10 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Blackquill":
                 stagedFocus = BlackquillStaging.Stage(arena, BlackquillStaging.BaseShot);
+                break;
+
+            case "MineralPlanet":
+                stagedFocus = MineralPlanetStaging.Stage(arena, MineralPlanetStaging.VentShot);
                 break;
 
             case "Combhold":

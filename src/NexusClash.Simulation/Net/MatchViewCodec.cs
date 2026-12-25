@@ -104,7 +104,7 @@ public static partial class MatchViewCodec
                 reader.ReadInt32(),
                 reader.ReadInt32(),
                 reader.ReadBool(),
-                (DepositKind)reader.ReadByte());
+                reader.ReadEnum<DepositKind>());
         }
 
         MatchOutcome outcome = ReadOutcome(reader);
@@ -224,6 +224,11 @@ public static partial class MatchViewCodec
         writer.Write((uint)unit.Conditions);
         writer.Write(unit.Armour);
         WriteOptionalByte(writer, unit.Goal is NeutralGoalKind goal ? (byte)goal : null);
+        if (unit.Conditions.HasFlag(UnitConditionFlags.SeesLess))
+        {
+            writer.Write(unit.SightLimit ?? 0f);
+        }
+
         writer.Write(unit.Detail != null);
         if (unit.Detail is not UnitDetail detail)
         {
@@ -293,6 +298,7 @@ public static partial class MatchViewCodec
         var conditions = (UnitConditionFlags)reader.ReadUInt32();
         int armour = reader.ReadInt32();
         NeutralGoalKind? goal = reader.ReadBool() ? reader.ReadEnum<NeutralGoalKind>() : null;
+        float? sightLimit = conditions.HasFlag(UnitConditionFlags.SeesLess) ? reader.ReadSingle() : null;
         UnitDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -343,7 +349,7 @@ public static partial class MatchViewCodec
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero);
         }
 
-        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour) { Goal = goal };
+        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour, sightLimit) { Goal = goal };
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)
@@ -361,7 +367,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, building.ConstructionProgress);
         WriteOptionalBool(writer, building.IsDeconstructing);
         WriteOptional(writer, building.DeconstructProgress);
-        writer.Write((byte)building.Conditions);
+        writer.Write((uint)building.Conditions);
         WriteSwitch(writer, building.Switching);
         WriteOptional(writer, building.Bigger?.SecondsLeft);
         writer.Write(building.Detail != null);
@@ -407,7 +413,7 @@ public static partial class MatchViewCodec
         float? constructionProgress = ReadOptionalFloat(reader);
         bool? deconstructing = ReadOptionalBool(reader);
         float? deconstructProgress = ReadOptionalFloat(reader);
-        var conditions = (BuildingConditionFlags)reader.ReadByte();
+        var conditions = (BuildingConditionFlags)reader.ReadUInt32();
         RecipeSwitchView? switching = ReadSwitch(reader);
         BiggerView? bigger = ReadOptionalFloat(reader) is float closed ? new BiggerView(closed) : null;
         BuildingDetail? detail = null;

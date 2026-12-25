@@ -58,59 +58,79 @@ public sealed class RecipeSwitchTests
         Assert.True(CycleOf(match, works).IsProducing);
     }
 
-    [Fact]
-    public void APausedFactorySwitchesInTheSameTimeAndStaysPaused()
-    {
-        Match match = OnFlatGround(ShippedGoods.Of(wood: 9, ore: 9), out EntityId works);
-        TestMatches.RunTicks(match, 5);
-        TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, works, 1);
-        Switch(match, works, Rich);
-
-        // Resuming and pausing on the way starts nothing early.
-        TestMatches.RunTicks(match, 10);
-        TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, works, 0);
-        TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, works, 1);
-        Assert.False(CycleOf(match, works).IsProducing);
-        TestMatches.RunTicks(match, SwitchTicks - 10);
-
-        Assert.False(CycleOf(match, works).IsSwitching);
-        Assert.True(CycleOf(match, works).IsPaused);
-        Assert.False(CycleOf(match, works).IsProducing);
-        TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, works, 0);
-        Assert.True(CycleOf(match, works).IsProducing);
-    }
-
-    [Fact]
-    public void AFactoryWithoutACrewSwitchesInTheSameTime()
+    /// <summary>What holds a factory up, and pausing or hitting it again on the way, changes nothing about the switch, nor does the switch about that.</summary>
+    [Theory]
+    [InlineData(Holdup.Paused)]
+    [InlineData(Holdup.NoCrew)]
+    [InlineData(Holdup.UnderAttack)]
+    public void ASwitchTakesTheSameTimeWhateverHoldsTheFactoryUp(Holdup holdup)
     {
         MatchDefinitions crewed = TestCrews.Definitions();
         DefinitionId other = new("test_bloomery_other");
-        FactoryRecipeRecord first = crewed.RecipesOf(TestCrews.Bloomery)[0];
-        Match match = TestCrews.OnFlatGround(
-            TestCrews.Bloomery, out EntityId bloomery, definitions: crewed.With(recipes: [.. crewed.Recipes, first with { Id = other }]));
-        TestMatches.RunTicks(match, 2);
+        EntityId factory;
+        Match match = holdup == Holdup.NoCrew
+            ? TestCrews.OnFlatGround(
+                TestCrews.Bloomery, out factory, definitions: crewed.With(recipes: [.. crewed.Recipes, crewed.RecipesOf(TestCrews.Bloomery)[0] with { Id = other }]))
+            : OnFlatGround(ShippedGoods.Of(wood: 9, ore: 9), out factory);
+        TestMatches.RunTicks(match, 5);
+        HoldUp();
 
-        Assert.True(Switch(match, bloomery, other).Succeeded);
-        TestMatches.RunTicks(match, SwitchTicks - 2);
-        Assert.Equal(ProductionBlock.Switching, CycleOf(match, bloomery).Block);
-        TestMatches.RunTicks(match, 4);
+        Assert.True(Switch(match, factory, holdup == Holdup.NoCrew ? other : Rich).Succeeded);
+        long ready = match.Tick + SwitchTicks;
+        TestMatches.RunTicks(match, SwitchTicks / 2);
+        HoldUp(); // Which may take a few ticks.
+        TestMatches.RunTicks(match, (int)(ready - match.Tick) - 4);
+        Assert.True(CycleOf(match, factory).IsSwitching);
+        Assert.False(CycleOf(match, factory).IsProducing);
+        TestMatches.RunTicks(match, 8);
 
-        Assert.Equal(ProductionBlock.NoCrew, CycleOf(match, bloomery).Block);
-        Assert.Equal(other, CycleOf(match, bloomery).Recipe);
+        AutomaticFactoryState cycle = CycleOf(match, factory);
+        Assert.False(cycle.IsSwitching);
+        Assert.Equal(holdup == Holdup.Paused, cycle.IsPaused);
+        Assert.Equal(holdup == Holdup.NoCrew, cycle.Block == ProductionBlock.NoCrew);
+        Assert.Equal(holdup == Holdup.UnderAttack, cycle.IsProducing);
+        if (holdup == Holdup.Paused)
+        {
+            TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, factory, 0);
+            Assert.True(CycleOf(match, factory).IsProducing);
+        }
+
+        void HoldUp()
+        {
+            if (holdup == Holdup.Paused)
+            {
+                TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, factory, 0);
+                TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, factory, 1);
+            }
+            else if (holdup == Holdup.UnderAttack)
+            {
+                TestDamage.Deal(match, factory, 10, from: WorksSpot + new Vector3(0f, 0f, -5f));
+            }
+        }
     }
 
-    [Fact]
-    public void AnAttackNeitherBlocksNorDelaysASwitch()
+    public enum Holdup
     {
-        Match match = OnFlatGround(ShippedGoods.Of(wood: 9, ore: 9), out EntityId works);
-        TestDamage.Deal(match, works, 10, from: WorksSpot + new Vector3(0f, 0f, -5f));
-        Assert.True(match.GetBuilding(works).UnderAttackRemaining > 0f);
+        Paused,
+        NoCrew,
+        UnderAttack,
+    }
 
-        Assert.True(Switch(match, works, Rich).Succeeded);
-        TestMatches.RunTicks(match, SwitchTicks / 2);
-        TestDamage.Deal(match, works, 10, from: WorksSpot + new Vector3(0f, 0f, -5f));
-        Assert.True(CycleOf(match, works).IsSwitching);
-        TestMatches.RunUntil(match, () => !CycleOf(match, works).IsSwitching, TestMatches.ShortCombat.RecipeSwitchSeconds / 2f + 0.2f);
+    /// <summary>The first recipe burns what is gathered slowly here, or not at all; the second needs only what is gathered at full speed.</summary>
+    [Theory]
+    [InlineData(1f, "test_rich")]
+    [InlineData(0.5f, "test_plain")]
+    [InlineData(null, "test_plain")]
+    public void ANewFactoryStartsWithTheFirstRecipeWhoseRawResourcesAreGatheredAtFullSpeed(float? woodSpeed, string expected)
+    {
+        MatchDefinitions from = TestRecipes.Definitions();
+        RawResourceRules ore = new() { Good = ShippedGoods.Ore, Deposits = new DepositCountRange(1, 1), ClusterRadius = 1f };
+        ValueList<RawResourceRules> raw = woodSpeed is float speed ? [ore, ore with { Good = ShippedGoods.Wood, GatherSpeed = speed }] : [ore];
+        Match match = TestMatches.OnFlatGround(definitions: from.With(
+            recipes: [from.Recipes.Single(recipe => recipe.Id == Rich), .. from.Recipes.Where(recipe => recipe.Id != Rich)],
+            environments: [TestMatches.Forest with { RawResources = raw }]));
+
+        Assert.Equal(new DefinitionId(expected), CycleOf(match, match.AddBuilding(SideId.Cyan, Works, WorksSpot)).Recipe);
     }
 
     [Fact]
@@ -140,6 +160,8 @@ public sealed class RecipeSwitchTests
         EntityId onCrystal = match.AddBuilding(SideId.Cyan, Works, -WorksSpot);
 
         Assert.Equal(OrderRejection.RecipeNeedsDeposit, Switch(match, onWood, OnCrystal).Rejection);
+        Assert.Equal(OnCrystal, CycleOf(match, onCrystal).Recipe);
+        Assert.True(Switch(match, onCrystal, Plain).Succeeded);
         Assert.True(Switch(match, onCrystal, OnCrystal).Succeeded);
     }
 

@@ -7,7 +7,7 @@ using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Heroes;
 
-/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, its drum and rhythm, what it strikes and how often in a row, and what it hauls and smells. What its abilities do stands in its definition.</summary>
+/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, its drum and rhythm, what it strikes and how often in a row, whom it flies at, where it was, whether it was in a fight, and what it hauls and smells. What its abilities do stands in its definition.</summary>
 public sealed class HeroState
 {
     private readonly float[] _cooldowns = new float[Enum.GetValues<AbilitySlot>().Length];
@@ -25,6 +25,10 @@ public sealed class HeroState
     private int _goodsToRebuild;
     private int _strippedSite;
     private float _strippedGoods;
+    private float _gutSeconds;
+    private float _fightSeconds;
+    private bool _isSwinging;
+    private readonly List<int> _kicked = [];
     private float _drumFactor;
     private int _lastCast;
     private float _lastCastBonus;
@@ -35,6 +39,8 @@ public sealed class HeroState
     private int _hitTarget;
     private int _hitsInARow;
     private float _hitSeconds;
+    private int _flightTarget;
+    private Vector3 _flightStart;
 
     /// <summary>Seconds until the ability in <paramref name="slot"/> can be used again.</summary>
     public float CooldownOf(AbilitySlot slot) => _cooldowns[(int)slot];
@@ -70,9 +76,21 @@ public sealed class HeroState
     /// <summary>How many Goods it still needs for that; 0 while it has its body.</summary>
     public int GoodsToRebuild => _goodsToRebuild;
 
-    /// <summary>The enemy Construction site it takes apart now (<see cref="StripSite"/>); none while it doesn't.</summary>
+    /// <summary>The enemy building it takes apart now: a Construction site (<see cref="StripSite"/>) or a finished one (<see cref="GutBuilding"/>); none while it doesn't.</summary>
     public EntityId StrippedSite => new(_strippedSite);
     public bool IsStripping => _strippedSite != 0;
+
+    /// <summary>True while that is a finished building, which it breaks once it is done.</summary>
+    internal bool IsGutting => IsStripping && _gutSeconds > 0f;
+
+    /// <summary>True for a while after it hit an enemy or was hit by one; only for a Hero with a <see cref="Riposte"/>.</summary>
+    internal bool IsFighting => _fightSeconds > 0f;
+
+    /// <summary>How long until it counts as out of the fight.</summary>
+    internal float FightSecondsLeft => _fightSeconds;
+
+    /// <summary>True in the middle of a <see cref="SwingToEdge"/>.</summary>
+    internal bool IsSwinging => _isSwinging;
 
     /// <summary>Seconds until it is back from the Deposit it flew to (<see cref="FetchFromDeposit"/>); 0 while it isn't away.</summary>
     public float AwaySeconds => _awaySeconds;
@@ -143,13 +161,72 @@ public sealed class HeroState
         _hitSeconds = growing.ResetSeconds;
     }
 
+    /// <summary>The enemy it flies at now (<see cref="FlyAtUnit"/>), until it struck; none otherwise.</summary>
+    public EntityId FlightTarget => new(_flightTarget);
+
+    /// <summary>Where it took off for that.</summary>
+    internal Vector3 FlightStart => _flightStart;
+
+    /// <summary>Where it was lately, while that counts for <see cref="KnownWays"/>.</summary>
+    public HeroTrail Trail { get; } = new();
+
+    internal void FlyAt(EntityId target, Vector3 from)
+    {
+        _flightTarget = target.Value;
+        _flightStart = from;
+    }
+
+    internal void EndFlight() => FlyAt(EntityId.None, default);
+
     internal void StartStripping(EntityId site)
     {
         _strippedSite = site.Value;
         _strippedGoods = 0f;
+        _gutSeconds = 0f;
     }
 
     internal void StopStripping() => _strippedSite = 0;
+
+    internal void StartGutting(float seconds) => _gutSeconds = seconds;
+
+    /// <summary>Works <paramref name="seconds"/> on breaking the building; true once it is done, with a hair of slack for float drift.</summary>
+    internal bool AdvanceGutting(float seconds)
+    {
+        _gutSeconds -= seconds;
+        if (_gutSeconds > 1e-3f)
+        {
+            return false;
+        }
+
+        _gutSeconds = 0f;
+        return true;
+    }
+
+    internal void NoteFight(float quietSeconds) => _fightSeconds = quietSeconds;
+
+    internal void StartSwing()
+    {
+        _isSwinging = true;
+        _kicked.Clear();
+    }
+
+    internal void EndSwing()
+    {
+        _isSwinging = false;
+        _kicked.Clear();
+    }
+
+    /// <summary>True the first time its swing passes <paramref name="unit"/>, and never again on that swing.</summary>
+    internal bool KicksFirstTime(EntityId unit)
+    {
+        if (_kicked.Contains(unit.Value))
+        {
+            return false;
+        }
+
+        _kicked.Add(unit.Value);
+        return true;
+    }
 
     /// <summary>Takes <paramref name="goods"/> out of the site; returns the whole ones it has together now.</summary>
     internal int Strip(float goods)
@@ -168,7 +245,7 @@ public sealed class HeroState
         _focusSeconds = seconds;
     }
 
-    /// <summary>Works <paramref name="seconds"/> at a Deposit; true each time that makes one more Good.</summary>
+    /// <summary>Works <paramref name="seconds"/> at a Deposit, fewer than passed where it gives slowly; true each time that makes one more Good.</summary>
     internal bool AdvanceHauling(float seconds, float secondsPerGood)
     {
         _haulSeconds += seconds;
@@ -239,6 +316,7 @@ public sealed class HeroState
         _focusSeconds = SimMath.Max(0f, _focusSeconds - seconds);
         _rhythmSeconds = SimMath.Max(0f, _rhythmSeconds - seconds);
         _hitSeconds = SimMath.Max(0f, _hitSeconds - seconds);
+        _fightSeconds = SimMath.Max(0f, _fightSeconds - seconds);
     }
 
     internal void Walk(IStateWalker walker)
@@ -269,9 +347,36 @@ public sealed class HeroState
         walker.Walk(ref _hitTarget);
         walker.Walk(ref _hitsInARow);
         walker.Walk(ref _hitSeconds);
+        walker.Walk(ref _flightTarget);
+        walker.Walk(ref _flightStart);
+        Trail.Walk(walker);
         walker.Walk(ref _awaySeconds);
         walker.Walk(ref _noseSeconds);
+        walker.Walk(ref _gutSeconds);
+        walker.Walk(ref _fightSeconds);
+        walker.Walk(ref _isSwinging);
+        WalkKicked(walker);
         WalkScents(walker);
+    }
+
+    private void WalkKicked(IStateWalker walker)
+    {
+        int count = _kicked.Count;
+        walker.Walk(ref count);
+        if (walker.IsReading)
+        {
+            _kicked.Clear();
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            int unit = walker.IsReading ? 0 : _kicked[i];
+            walker.Walk(ref unit);
+            if (walker.IsReading)
+            {
+                _kicked.Add(unit);
+            }
+        }
     }
 
     private void WalkScents(IStateWalker walker)

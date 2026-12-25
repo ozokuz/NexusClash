@@ -27,11 +27,11 @@ internal static class BuyoutStaging
         ShareDefinition shares = MatchConfig.AvailableModes.Single(each => each.Id == mode.Value).Economy!.Shares!;
         (int worth, int wait) = (shares.WorthPerMille, shares.WaitSeconds);
         (shares.WorthPerMille, shares.WaitSeconds) = (1, 0);
-        SceneRoutes.UseMatchSettings((MatchSettings.Default with
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with
         {
             Format = MatchFormat.FreeForAllFour,
             Seats = MatchSeats.Of(SeatOccupant.Host, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot),
-        }).InMode(mode));
+        }, mode));
         NavSceneRoot nav = ParityUiStaging.BuildMatch(parent);
         (shares.WorthPerMille, shares.WaitSeconds) = (worth, wait);
         return nav;

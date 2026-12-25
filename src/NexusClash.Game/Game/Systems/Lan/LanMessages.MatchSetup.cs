@@ -146,22 +146,21 @@ public static partial class LanMessages
     }
 
     /// <summary>
-    /// Reads settings written by <see cref="WriteMatchSettings"/>; throws on an unknown level. Without
-    /// <paramref name="hasMode"/> they are from a build before Match modes, and in Short Combat; without
-    /// <paramref name="hasEnvironment"/> from one before Environments, and in the Forest World.
+    /// Reads settings written by <see cref="WriteMatchSettings"/>; throws on an unknown level. Those
+    /// in an older <paramref name="format"/> are in Short Combat or in the Forest World where they name neither.
     /// </summary>
-    public static MatchSettings ReadMatchSettings(PacketReader reader, bool hasMode = true, bool hasEnvironment = true)
+    public static MatchSettings ReadMatchSettings(PacketReader reader, MatchSettingsFormat format = MatchSettingsFormat.Current)
     {
         ArgumentNullException.ThrowIfNull(reader);
         // Read in wire order before constructing: the Map comes last on the wire but is a constructor
         // argument, and supplying it keeps decoding free of the match rules.
-        DefinitionId mode = hasMode ? reader.ReadDefinitionId() : MatchSettings.ShortCombat;
-        DefinitionId environment = hasEnvironment ? reader.ReadDefinitionId() : MatchSettings.ForestWorld;
-        MatchFormat format = ReadLevel<MatchFormat>(reader);
+        DefinitionId mode = format >= MatchSettingsFormat.WithMode ? reader.ReadDefinitionId() : MatchSettings.ShortCombat;
+        DefinitionId environment = format >= MatchSettingsFormat.Current ? reader.ReadDefinitionId() : MatchSettings.ForestWorld;
+        MatchFormat matchFormat = ReadLevel<MatchFormat>(reader);
         int seatCount = reader.ReadByte();
-        if (seatCount != MatchFormats.SideCount(format))
+        if (seatCount != MatchFormats.SideCount(matchFormat))
         {
-            throw new InvalidDataException($"{seatCount} Seats don't fit Format {format}.");
+            throw new InvalidDataException($"{seatCount} Seats don't fit Format {matchFormat}.");
         }
 
         var seats = new SeatOccupant[seatCount];
@@ -193,7 +192,7 @@ public static partial class LanMessages
         {
             Mode = mode,
             Environment = environment,
-            Format = format,
+            Format = matchFormat,
             Seats = MatchSeats.Of(seats),
             Factions = [.. factions],
             HiddenMap = hiddenMap,
