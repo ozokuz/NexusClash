@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Net;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Kit;
@@ -59,6 +60,7 @@ public sealed class MatchSetupModeTests
     [TestCase]
     public void TheOnlyOfferedModeShowsDisabledWithItsDescription()
     {
+        using OfferedModes onlyOne = new(MatchSettings.ShortCombat);
         MatchSetupPanel setup = OpenMatchSetup();
 
         AssertThat(setup.ModeRow.IsVisibleInTree()).IsTrue();
@@ -124,6 +126,45 @@ public sealed class MatchSetupModeTests
         AssertThat(setup.SeatRow(SideId.Orange).SelectedText).IsEqual("Bot: Shark");
         setup.ModeRow.Pick(0);
         AssertThat(setup.SeatRow(SideId.Orange).SelectedText).IsEqual("Bot");
+    }
+
+    [TestCase]
+    public void AModeShowsOnlyTheSettingsThatMeanSomethingInItAndTheMatchFollowsThem()
+    {
+        DefinitionId shortEconomy = new("short_economy");
+        MatchSetupPanel setup = OpenMatchSetup();
+        AssertThat(setup.StartingResourcesRow.Visible).IsTrue();
+        AssertThat(setup.LengthRow.Visible || setup.CreditsRow.Visible || setup.ClaimsRow.Visible || setup.TradersRow.Visible).IsFalse();
+        setup.StartingResourcesRow.Pick((int)StartingResourcesLevel.Plentiful);
+
+        setup.ModeRow.Pick(MatchConfig.OfferedModes.ToList().FindIndex(mode => mode.Id == shortEconomy.Value));
+        AssertThat(setup.StartingResourcesRow.Visible).IsFalse();
+        AssertThat(setup.LengthRow.SelectedText).Contains("standard");
+        setup.LengthRow.Pick(0);
+        setup.CreditsRow.Pick(0);
+        setup.ClaimsRow.Toggle.InvokeClick();
+        setup.TradersRow.Toggle.InvokeClick();
+        EconomyRecord usual = MatchConfig.FindMode(shortEconomy)!.ToRecord().Economy!;
+
+        CloseTitle();
+        GameSettings.From(null)!.Reload();
+        MatchSettings saved = OpenMatchSetup().Settings;
+        using PacketWriter writer = new();
+        LanMessages.WriteMatchSettings(writer, saved);
+        using PacketReader reader = new(writer.ToArray());
+        MatchSettings received = LanMessages.ReadMatchSettings(reader);
+        AssertThat(received).IsEqual(saved);
+
+        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
+        var config = MatchConfig.FromRules(rules);
+        received.ApplyTo(config, rules);
+        EconomyRecord played = config.BuildMatchDefinitions().ModeOrDefault(shortEconomy).Economy!;
+        AssertThat(played.Buyouts!.ClosingBellSeconds).IsLess(usual.Buyouts!.ClosingBellSeconds);
+        AssertThat(played.OpeningCredits).IsLess(usual.OpeningCredits);
+        AssertThat(played.Land).IsNull();
+        AssertThat(played.Traders).IsNull();
+        AssertThat(config.StartingResourcesMultiplier).IsEqual(1f);
+        AssertThat((received with { Mode = MatchSettings.ShortCombat }).PlayedEconomy).IsEqual(new EconomySettings());
     }
 
     [TestCase]

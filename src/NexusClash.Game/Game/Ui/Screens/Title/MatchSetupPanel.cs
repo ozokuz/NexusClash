@@ -424,6 +424,7 @@ public sealed partial class MatchSetupPanel : Panel
         RefreshStartingResourcesTooltip();
         _startingResourcesRow.Select((int)Settings.StartingResources);
         _depositYieldRow.Select((int)Settings.DepositYield);
+        RefreshEconomyRows();
         _hiddenMapRow.Display(Settings.HiddenMap);
         _mapControls.Display(Settings.Map);
         // Leave what the Host is typing alone unless it names a different seed (a re-roll).
@@ -452,6 +453,7 @@ public sealed partial class MatchSetupPanel : Panel
             FactionField(side).ClearHighlight();
         }
 
+        SetEconomyReadOnly(readOnly);
         _hiddenMapRow.SetReadOnly(readOnly);
         _hiddenMapRow.ClearHighlight();
         _mapControls.SetReadOnly(readOnly);
@@ -550,5 +552,7 @@ public sealed partial class MatchSetupPanel : Panel
     {
         ApplySeatTooltips();
         _hiddenMapRow.SetDescription(MatchSettingsDescriptions.HiddenMap);
+        _claimsRow.SetDescription(MatchSettingsDescriptions.Claims);
+        _tradersRow.SetDescription(MatchSettingsDescriptions.Traders);
     }
 }

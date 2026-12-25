@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://Game/Match/HeroRulesDefinition.cs" id="19"]
 [ext_resource type="Script" path="res://Game/Match/PartnersDefinition.cs" id="20"]
 [ext_resource type="Resource" path="res://Game/Match/Modes/short_economy_bots.tres" id="21"]
+[ext_resource type="Script" path="res://Game/Match/ModeSettingsDefinition.cs" id="22"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -208,11 +209,21 @@ ReturnSeconds = 240.0
 ReturnShare = 0.1
 SteadySeconds = 150.0
 
+[sub_resource type="Resource" id="own_settings"]
+script = ExtResource("22")
+LengthMinutes = PackedInt32Array(15, 20, 30, 45)
+OpeningCredits = PackedInt32Array(250, 500, 1000, 2000)
+ClaimsCanBeOff = true
+TradersCanBeOff = true
+
 [resource]
 script = ExtResource("1")
 Id = "short_economy"
 DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
+Offered = true
+OwnSettings = SubResource("own_settings")
+HidesStartingResources = true
 Victory = 2
 Logistics = 2
 RecipeSwitchSeconds = 40.0

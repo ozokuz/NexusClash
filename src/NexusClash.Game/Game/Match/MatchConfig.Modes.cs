@@ -39,6 +39,9 @@ public sealed partial class MatchConfig
     /// <summary>The id of the Match mode this match is played in, also when it is the default one.</summary>
     public DefinitionId PlayedMode => Mode ?? new DefinitionId(ModesOf(_rules ?? LoadDefaultRules())[0].Id);
 
+    /// <summary>What the Host changed about the economy of that mode.</summary>
+    public EconomySettings Economy = new();
+
     /// <summary>What the Factions as played were worked out for.</summary>
     private sealed record PlayedFor(DefinitionId Mode, DefinitionId? Environment, MapSettings Map, IReadOnlyList<DefinitionId> SideFactions);
 

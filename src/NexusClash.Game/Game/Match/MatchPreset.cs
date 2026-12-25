@@ -14,4 +14,8 @@ public sealed record MatchPreset(
     DepositYieldLevel DepositYield,
     bool HiddenMap,
     string MapPresetName,
-    bool IsBuiltIn);
+    bool IsBuiltIn)
+{
+    /// <summary>What it changes about the economy of its Match mode.</summary>
+    public EconomySettings Economy { get; init; } = new();
+}
