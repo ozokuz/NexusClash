@@ -423,6 +423,7 @@ public static partial class Observer
             gathering?.Phase,
             gathering?.CargoType ?? unit.Stolen?.Good ?? unit.Hero?.CargoType,
             gathering?.CargoAmount ?? unit.Stolen?.Amount ?? unit.Hero?.CargoAmount ?? 0,
+            match.CargoCapacityOf(unit),
             builder?.Phase,
             combat?.Order,
             combat?.Stop ?? CombatStop.None,

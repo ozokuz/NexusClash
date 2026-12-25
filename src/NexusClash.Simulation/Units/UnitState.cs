@@ -186,6 +186,9 @@ public sealed class UnitState
     /// <summary>False for a Hero standing as a wall and for one in the middle of a leap.</summary>
     internal bool CanBeForced => IsAlive && !Forced.IsLeap && Hero is not { IsWall: true };
 
+    /// <summary>False for a dead one and one in flight (<see cref="ForcedMoveKind.Flight"/>): no enemy can target it, and nothing that strikes where it is reaches it.</summary>
+    internal bool CanBeHit => IsAlive && !Forced.IsFlight;
+
     /// <summary>What it goes back to; null unless a Hero gave it another job for a while.</summary>
     public MusterState? Muster { get; internal set; }
 

@@ -18,17 +18,6 @@ public sealed partial class Match
     // Filled and emptied within one tick, so not part of the walked state.
     private readonly Queue<Explosion> _explosions = new();
 
-    private OrderOutcome SubmitSetCranked(SideId issuer, MatchOrder order, OrderTag tag)
-    {
-        OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
-        if (rejection == OrderRejection.None && building != null)
-        {
-            rejection = SetCranked(building, order.Value != 0);
-        }
-
-        return OrderOutcome.Of(tag, order.Kind, rejection);
-    }
-
     private OrderRejection SetCranked(BuildingState building, bool cranked)
     {
         if (CrankOf(building) == null)

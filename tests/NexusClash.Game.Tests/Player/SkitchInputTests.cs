@@ -9,6 +9,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
@@ -106,15 +107,17 @@ public sealed class SkitchInputTests
             Refresh();
         }
 
-        AssertThat(ButtonOf(AbilitySlot.CombatPassive).BonusText).IsEqual("+3");
+        AssertThat(ButtonOf(AbilitySlot.CombatPassive).BonusText).IsEqual($"+{ShippedAbilities.Effect<GrowingHits>(HeroIds.Skitch).BonusPerHit}");
 
         _match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500));
         Building cave = UiTestHelper.PlacePlayerBuilding(_match, Kobolds.DrillCave);
         MatchStaging.FinishConstruction(cave);
         _input.Selection.SelectSingleUnit(_match.GetUnits(SideId.Cyan).First(unit => unit.Type == Kobolds.Worker));
-        AssertThat(PriceBeside(cave.GlobalPosition + new Vector3(0f, 0f, 60f))).IsEqual(6);
-        AssertThat(PriceBeside(cave.GlobalPosition + new Vector3(4f, 0f, 0f))).IsEqual(5);
-        AssertThat(_panel.RetrainTooltip(Kobolds.Spearling)!.Body).Contains("20% less");
+        GoodAmounts full = cave.Definition!.ToRecord().Retrains.Single(change => change.To == Kobolds.Spearling).Cost;
+        float discount = ShippedAbilities.Effect<CheaperRetraining>(HeroIds.Skitch).Discount;
+        AssertThat(PriceBeside(cave.GlobalPosition + new Vector3(0f, 0f, 60f))).IsEqual(full[ShippedGoods.Wood]);
+        AssertThat(PriceBeside(cave.GlobalPosition + new Vector3(4f, 0f, 0f))).IsEqual(CheaperRetraining.CostOf(full, discount)[ShippedGoods.Wood]);
+        AssertThat(_panel.RetrainTooltip(Kobolds.Spearling)!.Body).Contains($"{discount * 100f:0}% less");
 
         int PriceBeside(Vector3 at)
         {

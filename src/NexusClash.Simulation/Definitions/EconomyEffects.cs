@@ -20,19 +20,31 @@ public enum LoweredCost
 }
 
 /// <summary>Passive: the Hero's own Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>; at a building only within <paramref name="Radius"/> of the Hero, unless that is 0.</summary>
-public sealed record LowerCost(LoweredCost Cost, int PerMille, float Radius) : AbilityEffect;
+public sealed record LowerCost(LoweredCost Cost, int PerMille, float Radius) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(PerMille is >= 0 and < 1000 && Radius >= 0f, owner, "lowers nothing");
+}
 
 /// <summary>Cast on a building that is closed to be made Bigger, or that changes to another recipe: it is ready <paramref name="Seconds"/> sooner.</summary>
-public sealed record OpenSooner(float Seconds) : AbilityEffect;
+public sealed record OpenSooner(float Seconds) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(Seconds > 0f, owner, "opens nothing sooner");
+}
 
 /// <summary>Cast on a finished building of the Hero's own Side: it is gone at once, and all of what it cost comes back.</summary>
 public sealed record TakeApart : AbilityEffect;
 
 /// <summary>Cast: the contract the Hero's Side has signed is due <paramref name="Seconds"/> later.</summary>
-public sealed record PostponeContract(float Seconds) : AbilityEffect;
+public sealed record PostponeContract(float Seconds) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(Seconds > 0f, owner, "puts nothing off");
+}
 
 /// <summary>Cast: every rival pays the Hero's Side <paramref name="PerMille"/> thousandths of what it got for Goods since the last settlement.</summary>
-public sealed record TaxSales(int PerMille) : AbilityEffect;
+public sealed record TaxSales(int PerMille) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => Require(PerMille is > 0 and <= 1000, owner, "collects nothing, or more than was sold");
+}
 
 /// <summary>Nothing: what is left of an ability in a Match mode that leaves it out.</summary>
 public sealed record SwitchedOff : AbilityEffect;

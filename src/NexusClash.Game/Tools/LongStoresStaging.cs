@@ -21,7 +21,7 @@ internal static class LongStoresStaging
     public const string DepotShot = "hud_long_depot";
     public const string SiteShot = "hud_long_site";
 
-    public static bool IsStoresShot(string shotId) => shotId is TraysShot or DepotShot or SiteShot;
+    public static readonly string[] Shots = [TraysShot, DepotShot, SiteShot];
 
     /// <summary>Stands the colony beside the HQ of <paramref name="arena"/>, selects what <paramref name="shotId"/> is about and returns the point to look at.</summary>
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)

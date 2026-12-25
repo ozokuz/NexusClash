@@ -14,8 +14,10 @@ namespace NexusClash.Tools;
 /// <summary>Stages matches where Cyan plays the Cinderhoard, for the parity screenshot set (see <see cref="ParityShotStaging"/>).</summary>
 internal static class CinderhoardStaging
 {
-    public const string BaseShot = "hud_cinderhoard_base";
-    public const string FightShot = "hud_cinderhoard_fight";
+    public const string ShotPrefix = "hud_cinderhoard_";
+
+    public const string BaseShot = ShotPrefix + "base";
+    public const string FightShot = ShotPrefix + "fight";
 
     private static readonly DefinitionId _warrenHole = new("warren_hole");
     private static readonly DefinitionId _drillCave = new("drill_cave");
@@ -28,8 +30,6 @@ internal static class CinderhoardStaging
     /// <summary>Enough for level 5 of the Hoard.</summary>
     private static GoodAmounts Treasure =>
         [new GoodAmount(StagedGoods.Wood, 60), new GoodAmount(StagedGoods.Ore, 50), new GoodAmount(StagedGoods.Crystal, 14), new GoodAmount(new DefinitionId("metal"), 12), new GoodAmount(new DefinitionId("embers"), 30)];
-
-    public static bool IsCinderhoardShot(string shotId) => shotId is BaseShot or FightShot || VexarraStaging.IsVexarraShot(shotId) || SkitchStaging.IsSkitchShot(shotId);
 
     /// <summary>Has the next match scene pit the Cinderhoard, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>
@@ -47,8 +47,7 @@ internal static class CinderhoardStaging
         Building? shrine = ParityUiStaging.PlaceCompleted(match, _emberShrine, hq + new Vector3(8f, 0f, 6f));
         if (VexarraStaging.IsVexarraShot(shotId))
         {
-            MatchStaging.SetGoods(match, SideId.Cyan, Treasure);
-            return VexarraStaging.Stage(arena, shotId, hq);
+            return VexarraStaging.Stage(arena, shotId, hq, Treasure);
         }
 
         if (shotId == FightShot)

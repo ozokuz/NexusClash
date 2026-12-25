@@ -1,0 +1,45 @@
+using System;
+using System.Linq;
+using Godot;
+using NexusClash.Match;
+using NexusClash.World;
+
+namespace NexusClash.Tools;
+
+/// <summary>
+/// Who stages the match shots whose names begin with a prefix: picks the Factions, the Environment or the Match mode the match scene is then set up with, and
+/// stages the shot in it, with Goods of its own, returning the point to look at. A Faction, Hero, Environment or part of a Match mode with shots of its own is a row here.
+/// </summary>
+internal sealed record ShotStaging(string Prefix, Action<string> ChooseFactions, Func<ArenaBuildResult, string, Vector3> Stage)
+{
+    /// <summary>Builds the match scene of a shot that needs more than its Factions chosen; null for the usual one.</summary>
+    public Func<Node, string, NavSceneRoot>? Build { get; init; }
+
+    /// <summary>What to do once the HUD has its size, such as opening a panel; null for nothing.</summary>
+    public Action<NavSceneRoot, string>? Settle { get; init; }
+
+    /// <summary>The first one that fits counts, so the Heroes whose Faction doesn't stage them stand before it.</summary>
+    private static readonly ShotStaging[] _all =
+    [
+        new(HeroStaging.ShotPrefix, HeroStaging.ChooseFaction, HeroStaging.Stage),
+        new(ElaranStaging.ShotPrefix, _ => ElaranStaging.ChooseFactions(), ElaranStaging.Stage),
+        new(GrizzikStaging.ShotPrefix, _ => SnaggletoothStaging.ChooseFactions(), GrizzikStaging.Stage),
+        new(FizzStaging.ShotPrefix, _ => SnaggletoothStaging.ChooseFactions(), FizzStaging.Stage),
+        new(SnaggletoothStaging.ShotPrefix, _ => SnaggletoothStaging.ChooseFactions(), SnaggletoothStaging.Stage),
+        new(GorrakaiStaging.ShotPrefix, GorrakaiStaging.ChooseFactions, GorrakaiStaging.Stage),
+        new(CinderhoardStaging.ShotPrefix, _ => CinderhoardStaging.ChooseFactions(), CinderhoardStaging.Stage),
+        new(BlackquillStaging.ShotPrefix, _ => BlackquillStaging.ChooseFactions(), BlackquillStaging.Stage),
+        new(CombholdStaging.ShotPrefix, _ => CombholdStaging.ChooseFactions(), CombholdStaging.Stage),
+        new(MineralPlanetStaging.ShotPrefix, _ => MineralPlanetStaging.ChooseEnvironment(), MineralPlanetStaging.Stage),
+        .. MarketStaging.Shots.Select(shot => new ShotStaging(shot, _ => { }, MarketStaging.Stage) { Build = MarketStaging.BuildMatch, Settle = MarketStaging.Settle }),
+        .. BuyoutStaging.Shots.Select(shot => new ShotStaging(shot, _ => { }, BuyoutStaging.Stage) { Build = BuyoutStaging.BuildMatch, Settle = BuyoutStaging.Settle }),
+        .. LongBuildStaging.Shots.Select(shot => new ShotStaging(shot, LongBuildStaging.ChooseMode, LongBuildStaging.Stage) { Settle = LongBuildStaging.Settle }),
+        .. LongStoresStaging.Shots.Select(shot => new ShotStaging(shot, LongBuildStaging.ChooseMode, LongStoresStaging.Stage)),
+        new(ClaimsStaging.ClaimsShot, _ => ClaimsStaging.ChooseShortEconomy(), ClaimsStaging.Stage),
+        new(NeighbourhoodStaging.PreviewShot, _ => ClaimsStaging.ChooseShortEconomy(), NeighbourhoodStaging.Stage),
+        new(NeighbourhoodStaging.FenceShot, _ => ClaimsStaging.ChooseShortEconomy(), NeighbourhoodStaging.Stage),
+    ];
+
+    /// <summary>Who stages <paramref name="shotId"/>; null for a shot of the plain HUD, a screen or an entity.</summary>
+    public static ShotStaging? For(string shotId) => _all.FirstOrDefault(staging => shotId.StartsWith(staging.Prefix, StringComparison.Ordinal));
+}

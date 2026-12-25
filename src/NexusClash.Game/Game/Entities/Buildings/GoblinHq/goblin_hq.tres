@@ -8,7 +8,7 @@
 script = ExtResource("1")
 Id = "goblin_hq"
 DisplayName = "HQ"
-Description = "Your starting building and storage, with Housing for 8. A new Worker arrives every 50 s while there is room, and Workers bring Scrap here. You may build one more; lose every HQ and you lose the match."
+Description = "Your starting building and storage, with Housing for {Housing}. A new Worker arrives every {ArrivalSeconds} s while there is room, and Workers bring Scrap here. You may build one more; lose every HQ and you lose the match."
 Buildable = true
 Cost = Dictionary[String, int]({"wood": 120, "ore": 80})
 ConstructionSeconds = 40.0

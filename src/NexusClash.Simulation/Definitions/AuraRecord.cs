@@ -17,6 +17,12 @@ public sealed record AuraRecord
 
     /// <summary>How far behind the foremost Unit it helps one without a weapon stays on an Attack-move, in metres.</summary>
     public float StandBehind { get; init; }
+
+    /// <summary>How much further than that those it helps must be ahead before one without a weapon that waits walks on, in metres, so it doesn't start for every step of theirs.</summary>
+    public float EscortSlack { get; init; }
+
+    /// <summary>How far round it one without a weapon looks for Units to follow on an Attack-move, in radii of the aura.</summary>
+    public float EscortReach { get; init; }
 }
 
 /// <summary>One thing an aura changes about a Unit near it, by the factor <paramref name="Strength"/>.</summary>

@@ -103,7 +103,7 @@ public sealed partial class Match
 
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
         int times = TimesOf(_buildingsById[job.Station]);
-        int capacity = LoadFrom(job.Station, record) * times;
+        int capacity = LoadFrom(job.Station, record);
         float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) * times / capacity;
 
         // Never discard mismatched cargo; stop and keep it.
