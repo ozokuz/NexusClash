@@ -39,8 +39,12 @@ public sealed partial class Match
             }
         }
 
-        return bonus > 0f ? (int)SimMath.Floor((amount * (1f + bonus)) + 0.5f) : amount;
+        return Scaled(amount, (1f + bonus) * unit.Conditions.DamageDealtFactor);
     }
+
+    /// <summary><paramref name="damage"/> times <paramref name="factor"/>, rounded; at least 1 unless the factor is 0.</summary>
+    private static int Scaled(int damage, float factor) =>
+        factor == 1f || damage <= 0 ? damage : SimMath.Max(factor > 0f ? 1 : 0, (int)SimMath.Floor((damage * factor) + 0.5f));
 
     /// <summary>How fast Heroes make <paramref name="building"/> work, as a share of its own rate; 0 while it rests or stands braced.</summary>
     private float HeroWorkFactorOf(BuildingState building)
@@ -148,7 +152,7 @@ public sealed partial class Match
 
     private void PickUpHaul(UnitState unit, HeroState hero, PassiveHauling hauling)
     {
-        if (hero.CargoAmount >= hauling.Capacity || !IsStandingIdle(unit) || NearestDepositFor(unit, hero, hauling.PickupRange) is not DepositState deposit)
+        if (hero.CargoAmount >= hauling.Capacity || !unit.CanWork || !IsStandingIdle(unit) || NearestDepositFor(unit, hero, hauling.PickupRange) is not DepositState deposit)
         {
             hero.StopHauling();
             return;

@@ -187,7 +187,8 @@ public static partial class MatchViewCodec
         writer.Write(unit.Hp);
         writer.Write(unit.MaxHp);
         writer.Write(unit.IsMoving);
-        writer.Write((byte)unit.Conditions);
+        writer.Write((uint)unit.Conditions);
+        writer.Write(unit.Armour);
         writer.Write(unit.Detail != null);
         if (unit.Detail is not UnitDetail detail)
         {
@@ -254,7 +255,8 @@ public static partial class MatchViewCodec
         int hp = reader.ReadInt32();
         int maxHp = reader.ReadInt32();
         bool moving = reader.ReadBool();
-        var conditions = (UnitConditionFlags)reader.ReadByte();
+        var conditions = (UnitConditionFlags)reader.ReadUInt32();
+        int armour = reader.ReadInt32();
         UnitDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -305,7 +307,7 @@ public static partial class MatchViewCodec
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero);
         }
 
-        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions);
+        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour);
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)

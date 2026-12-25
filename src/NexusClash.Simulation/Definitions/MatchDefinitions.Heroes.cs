@@ -62,6 +62,34 @@ public sealed partial class MatchDefinitions
             }
 
             RequireEffectIds(ability.Effect, $"ability \"{ability.Id}\"");
+            RequireSaneEffect(ability.Effect, $"ability \"{ability.Id}\"");
+        }
+    }
+
+    /// <summary>Refuses conditions and forced movement whose numbers would do nothing or never end.</summary>
+    private static void RequireSaneEffect(AbilityEffect effect, string owner)
+    {
+        if (effect is LeapToPoint { Speed: not > 0f })
+        {
+            throw new ArgumentException($"{owner} leaps without a speed.");
+        }
+
+        if (effect is not AffectUnits affect)
+        {
+            return;
+        }
+
+        if (affect.PushMetres < 0f || (affect.PushMetres > 0f && !(affect.PushSpeed > 0f)))
+        {
+            throw new ArgumentException($"{owner} pushes without a distance or a speed.");
+        }
+
+        foreach (UnitCondition condition in affect.Conditions)
+        {
+            if (!(condition.Seconds > 0f) || !(condition.Strength >= 0f) || !float.IsFinite(condition.Strength))
+            {
+                throw new ArgumentException($"{owner} gives {condition.Kind} for {condition.Seconds} s at {condition.Strength}.");
+            }
         }
     }
 
@@ -93,6 +121,7 @@ public sealed partial class MatchDefinitions
         OverclockBurst burst => burst.Units,
         SalvageAura aura => aura.Units,
         BlockShots block => block.Units,
+        AffectUnits affect => affect.Units,
         TemporaryJob job => [job.From, job.To],
         FreeShotAura aura => aura.Units,
         _ => [],

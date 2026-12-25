@@ -1,0 +1,58 @@
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>What a condition changes about a Unit. Resources and Keyframes hold the numbers: append only.</summary>
+public enum UnitConditionKind
+{
+    /// <summary>How fast it moves, by a factor.</summary>
+    MoveSpeed = 0,
+
+    /// <summary>How fast it attacks, by a factor.</summary>
+    AttackSpeed = 1,
+
+    /// <summary>The damage it deals, by a factor.</summary>
+    DamageDealt = 2,
+
+    /// <summary>The damage it takes, by a factor.</summary>
+    DamageTaken = 3,
+
+    /// <summary>It can't move, attack, work or cast.</summary>
+    Stunned = 4,
+
+    /// <summary>It can't cast.</summary>
+    Silenced = 5,
+
+    /// <summary>The damage it takes from the Side that marked it, by a factor.</summary>
+    Marked = 6,
+
+    /// <summary>So much damage is taken from it before its HP.</summary>
+    Armour = 7,
+
+    /// <summary>Its shield blocks every shot.</summary>
+    BlocksShots = 8,
+}
+
+/// <summary>
+/// A condition an ability, a Unit or a building puts on a Unit for <paramref name="Seconds"/>. Two of the
+/// same kind don't add up: the strongest counts for as long as it lasts, and one given again starts its
+/// time anew. Different kinds combine, and so do a factor that helps and one that hurts.
+/// </summary>
+/// <param name="Kind">What it changes.</param>
+/// <param name="Seconds">How long it lasts; <see cref="Forever"/> for armour that stays until it is used up.</param>
+/// <param name="Strength">The factor, or the amount of armour; unused for one that is only there or not.</param>
+public sealed record UnitCondition(UnitConditionKind Kind, float Seconds, float Strength = 1f)
+{
+    public const float Forever = float.PositiveInfinity;
+}
+
+/// <summary>Whom an <see cref="AffectUnits"/> works on.</summary>
+public enum AffectedUnits
+{
+    /// <summary>The Hero itself.</summary>
+    Self = 0,
+
+    /// <summary>Other Units of the Hero's own Side.</summary>
+    OwnSide = 1,
+
+    /// <summary>Enemy Units the Hero's Side sees.</summary>
+    Enemies = 2,
+}

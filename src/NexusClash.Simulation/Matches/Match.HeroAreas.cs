@@ -78,7 +78,7 @@ public sealed partial class Match
 
         foreach (EntityId target in inside)
         {
-            DealDamage(target, storm.Damage, area.Caster);
+            DealDamage(target, storm.Damage, area.Caster, area.Side);
         }
     }
 
@@ -109,7 +109,7 @@ public sealed partial class Match
 
             foreach (UnitState unit in _units)
             {
-                if (unit.IsAlive && IsOnMoveOrder(unit)
+                if (unit.IsAlive && unit.CanAct && IsOnMoveOrder(unit)
                     && UnitMover.FlatDistance(unit.Mover.Destination, area.Position) <= portal.Radius
                     && UnitMover.FlatDistance(unit.Position, area.Position) <= portal.Radius + unit.CollisionRadius)
                 {

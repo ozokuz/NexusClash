@@ -6,29 +6,49 @@ using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Views;
 
-/// <summary>What Heroes' abilities do to a Unit now, for everyone who sees it.</summary>
+/// <summary>What is done to a Unit now, for everyone who sees it.</summary>
 [System.Flags]
-public enum UnitConditionFlags : byte
+public enum UnitConditionFlags : uint
 {
     None = 0,
+    MovesFaster = 1,
+    MovesSlower = 1 << 1,
 
-    /// <summary>It moves and fires faster.</summary>
-    Overclocked = 1,
-
-    /// <summary>It moves and fires slower after having been faster.</summary>
-    Tired = 2,
-
-    /// <summary>It blocks every shot and walks slowly.</summary>
-    Blocking = 4,
+    /// <summary>It blocks every shot.</summary>
+    Blocking = 1 << 2,
 
     /// <summary>It has another job for a while.</summary>
-    Mustered = 8,
+    Mustered = 1 << 3,
 
     /// <summary>A Hero that stands as a wall.</summary>
-    Wall = 16,
+    Wall = 1 << 4,
 
-    /// <summary>A Hero drags it.</summary>
-    Pulled = 32,
+    /// <summary>Another Unit drags it.</summary>
+    Pulled = 1 << 5,
+    AttacksFaster = 1 << 6,
+    AttacksSlower = 1 << 7,
+    DealsMoreDamage = 1 << 8,
+    DealsLessDamage = 1 << 9,
+    TakesLessDamage = 1 << 10,
+    TakesMoreDamage = 1 << 11,
+
+    /// <summary>It can't move, attack, work or cast.</summary>
+    Stunned = 1 << 12,
+
+    /// <summary>It can't cast.</summary>
+    Silenced = 1 << 13,
+
+    /// <summary>One Side deals more damage to it.</summary>
+    Marked = 1 << 14,
+
+    /// <summary>It has armour left, as much as its view says.</summary>
+    Armoured = 1 << 15,
+
+    /// <summary>It is being pushed.</summary>
+    Pushed = 1 << 16,
+
+    /// <summary>It is in the air and can't act until it lands.</summary>
+    Leaping = 1 << 17,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>

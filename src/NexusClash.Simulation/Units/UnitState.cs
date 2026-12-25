@@ -85,7 +85,7 @@ public sealed class UnitState
     /// <summary>The way it faces: the turn about the vertical axis, in radians (0 faces +z).</summary>
     public float Yaw { get => _yaw; set => _yaw = value; }
 
-    /// <summary>Metres per second, with what Heroes' abilities do to it.</summary>
+    /// <summary>Metres per second, with its conditions.</summary>
     public float Speed => _speed * Conditions.MoveFactor;
 
     /// <summary>Its radius for avoidance, picking and reach, in metres.</summary>
@@ -120,8 +120,20 @@ public sealed class UnitState
     /// <summary>Its abilities' state as a Hero; null for any other Unit.</summary>
     public HeroState? Hero { get; private set; }
 
-    /// <summary>What Heroes' abilities do to it for now.</summary>
+    /// <summary>What abilities, Units and buildings do to it for now.</summary>
     public UnitConditions Conditions { get; } = new();
+
+    /// <summary>What moves it against its own way now.</summary>
+    public ForcedMove Forced { get; } = new();
+
+    /// <summary>False while it is stunned or in the middle of a leap: it can't walk, attack, work or cast.</summary>
+    public bool CanAct => !Conditions.IsStunned && !Forced.IsLeap;
+
+    /// <summary>False while something pushes or drags it too: its gathering, building and the like wait.</summary>
+    internal bool CanWork => CanAct && !Forced.IsActive;
+
+    /// <summary>False for a Hero standing as a wall and for one in the middle of a leap.</summary>
+    internal bool CanBeForced => IsAlive && !Forced.IsLeap && Hero is not { IsWall: true };
 
     /// <summary>What it goes back to; null unless a Hero gave it another job for a while.</summary>
     public MusterState? Muster { get; internal set; }
@@ -177,6 +189,13 @@ public sealed class UnitState
         _secondsSinceLastDamage = 0f;
         _healRemainder = 0f;
         return _hp == 0;
+    }
+
+    /// <summary>A hit its armour took whole: it still counts as one, so the Unit doesn't recover.</summary>
+    internal void NoteHit()
+    {
+        _secondsSinceLastDamage = 0f;
+        _healRemainder = 0f;
     }
 
     internal int Heal(int amount)
@@ -297,5 +316,6 @@ public sealed class UnitState
         Hero?.Walk(walker);
         Muster?.Walk(walker);
         Conditions.Walk(walker);
+        Forced.Walk(walker);
     }
 }
