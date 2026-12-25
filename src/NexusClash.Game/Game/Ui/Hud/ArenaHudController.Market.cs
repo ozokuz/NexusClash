@@ -12,12 +12,15 @@ namespace NexusClash.Ui.Hud;
 public sealed partial class ArenaHudController
 {
     private const float MarketGap = 8f;
+    private const int MostPlacingRounds = 4;
 
     [Export] private MarketPanelView _market = null!;
     [Export] private TickerView _ticker = null!;
     [Export] private Control _idleFinderRoot = null!;
 
     private Vector2 _idleFinderCorner;
+    private bool _isPlacingAroundMarket;
+    private bool _mustPlaceAgain;
 
     public MarketPanelView Market => _market;
     public TickerView Ticker => _ticker;
@@ -40,7 +43,26 @@ public sealed partial class ArenaHudController
         PlaceAroundMarket();
     }
 
+    /// <summary>Places everything. Moving a panel can resize it, which asks for this again halfway through; then it starts over once it is done.</summary>
     private void PlaceAroundMarket()
+    {
+        _mustPlaceAgain = true;
+        if (_isPlacingAroundMarket)
+        {
+            return;
+        }
+
+        _isPlacingAroundMarket = true;
+        for (int round = 0; _mustPlaceAgain && round < MostPlacingRounds; round++)
+        {
+            _mustPlaceAgain = false;
+            PlaceOnceAroundMarket();
+        }
+
+        _isPlacingAroundMarket = false;
+    }
+
+    private void PlaceOnceAroundMarket()
     {
         Control list = _market.Panel;
         _notice.Lift = _ticker.Panel.Visible ? _ticker.Panel.Size.Y + MarketGap : 0f;

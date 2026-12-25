@@ -103,7 +103,7 @@ public static class ParityUiStaging
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot)
+        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot)
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
         }
@@ -182,7 +182,7 @@ public static class ParityUiStaging
                 break;
 
             case MarketStaging.OpenShot:
-            case MarketStaging.FullShot:
+            case MarketStaging.StationsShot:
             case MarketStaging.SpectatorShot:
                 focus = MarketStaging.Stage(arena, shotId);
                 break;
@@ -280,7 +280,7 @@ public static class ParityUiStaging
                 }
 
             case MarketStaging.OpenShot:
-            case MarketStaging.FullShot:
+            case MarketStaging.StationsShot:
             case MarketStaging.SpectatorShot:
                 MarketStaging.Settle(navRoot);
                 break;
