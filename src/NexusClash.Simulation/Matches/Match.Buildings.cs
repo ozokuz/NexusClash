@@ -427,6 +427,7 @@ public sealed partial class Match
         BuildingState building = new(AllocateId(), side, record, placement, GroundCenterOf(record, placement), underConstruction);
         _buildings.Add(building);
         _buildingsById.Add(building.Id, building);
+        ChooseFirstRecipe(building);
         if (record.IsHq && _startingHqs[(int)side].IsNone)
         {
             _startingHqs[(int)side] = building.Id;

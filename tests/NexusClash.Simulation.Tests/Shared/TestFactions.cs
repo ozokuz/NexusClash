@@ -68,7 +68,7 @@ internal static class TestFactions
                 .. definitions.Recipes,
                 new FactoryRecipeRecord
                 {
-                    Factory = Fletcher, OutputGood = ShippedGoods.Ammo, OutputAmount = 10, CycleSeconds = 6f,
+                    Id = Fletcher, Factory = Fletcher, Outputs = [new GoodAmount(ShippedGoods.Ammo, 10)], CycleSeconds = 6f,
                     Inputs = [new GoodAmount(ShippedGoods.Metal, 1)],
                 },
             ],

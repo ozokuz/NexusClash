@@ -9,3 +9,4 @@ DisplayName = "Long Combined"
 Description = "Grow a colony with roads, power and food, and win in one of several ways."
 Victory = 1
 Logistics = 1
+RecipeSwitchSeconds = 20.0

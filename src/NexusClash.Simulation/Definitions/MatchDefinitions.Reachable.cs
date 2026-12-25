@@ -134,10 +134,11 @@ public sealed partial class MatchDefinitions
             AddGood(Goods, building.DeliveryGood);
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);
-            if (all.TryGetRecipe(id, out FactoryRecipeRecord? recipe))
+            foreach (FactoryRecipeRecord recipe in all.RecipesOf(id))
             {
-                Goods.Add(recipe.OutputGood);
+                AddGoods(Goods, recipe.Outputs);
                 AddGoods(Goods, recipe.Inputs);
+                AddGood(Goods, recipe.OnDeposit);
             }
 
             AddUnits(building.Produces);

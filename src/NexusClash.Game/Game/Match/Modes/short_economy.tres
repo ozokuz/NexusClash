@@ -20,5 +20,6 @@ DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
 Victory = 1
 Logistics = 1
+RecipeSwitchSeconds = 40.0
 CombatOff = true
 Economy = SubResource("economy")

@@ -16,7 +16,7 @@ internal sealed partial class BotEconomyDirector
         {
             BuildingRecord record = w.Match.Definitions.GetBuilding(building.Definition);
             if (record.Crank == null || !building.IsOperational || building.Conditions.IsKicked || building.AutomaticFactory is not { } factory
-                || !w.Match.Definitions.TryGetRecipe(record.Id, out FactoryRecipeRecord? recipe))
+                || w.Match.ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
             {
                 continue;
             }
@@ -26,7 +26,7 @@ internal sealed partial class BotEconomyDirector
                 && building.UnderAttackRemaining <= 0f
                 && factory.IsProducing
                 && (record.Crew is not { EmptySpeed: <= 0f } || w.Match.CountInside(building.Id) > 0)
-                && IsShortForFighters(w.Roster, recipe.OutputGood, w.Stockpile);
+                && IsShortForFighters(w.Roster, recipe.MainGood, w.Stockpile);
             if (isWanted != building.IsCranked)
             {
                 w.SetCranked(building, isWanted);

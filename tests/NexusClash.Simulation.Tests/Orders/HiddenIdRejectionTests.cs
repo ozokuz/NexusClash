@@ -56,7 +56,7 @@ public sealed class HiddenIdRejectionTests
     {
         Match match = HiddenEnemyMatch(out _, out _, out EntityId hiddenStation);
 
-        foreach (MatchOrderKind kind in new[] { MatchOrderKind.Deconstruct, MatchOrderKind.PauseAutomaticFactory, MatchOrderKind.EnqueueUnit })
+        foreach (MatchOrderKind kind in new[] { MatchOrderKind.Deconstruct, MatchOrderKind.PauseAutomaticFactory, MatchOrderKind.SwitchRecipe, MatchOrderKind.EnqueueUnit })
         {
             OrderRejection onNothing = TestOrders.OnBuilding(match, kind, SideId.Cyan, _unused).Rejection;
             Assert.Equal(onNothing, TestOrders.OnBuilding(match, kind, SideId.Cyan, hiddenStation).Rejection);

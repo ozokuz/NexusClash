@@ -20,4 +20,7 @@ public enum ProductionBlock
 
     /// <summary>A Hero's ability made it stand still: it rests after working faster, or stands braced. It keeps its progress.</summary>
     Resting = 5,
+
+    /// <summary>The factory is being set up for another recipe, which lost the cycle it was on.</summary>
+    Switching = 6,
 }

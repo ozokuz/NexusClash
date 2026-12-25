@@ -51,11 +51,14 @@ public enum MatchOrderKind : byte
     /// <summary>The Side takes one of the choices its Faction's rule offers it, such as an Oath to swear.</summary>
     Choose = 29,
 
+    /// <summary>A factory gets ready for another of its recipes, which loses the cycle it is on.</summary>
+    SwitchRecipe = 30,
+
     /// <summary>The Side buys an amount of a Good at the Exchange, all of it or nothing.</summary>
-    BuyGood = 30,
+    BuyGood = 31,
 
     /// <summary>The Side sells an amount of a Good at the Exchange, all of it or nothing.</summary>
-    SellGood = 31,
+    SellGood = 32,
 }
 
 /// <summary>

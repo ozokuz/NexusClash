@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/unit_tile_grid.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/building_removal_bar.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/crank_bar.tscn" id="crank_bar"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/recipe_list.tscn" id="recipe_list"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/unit_queue_button.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/crew_row.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/ability_button.tscn" id="15"]
@@ -136,6 +137,9 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 vertical_alignment = 1
+
+[node name="RecipeList" parent="Margin/Content/Scroll/Sections" instance=ExtResource("recipe_list")]
+layout_mode = 2
 
 [node name="HpBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("5")]
 layout_mode = 2
@@ -329,7 +333,7 @@ layout_mode = 2
 [node name="RemovalBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_crankBar", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_choiceRoot", "_choicePrompt", "_choiceRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_recipeList", "_crankBar", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_choiceRoot", "_choicePrompt", "_choiceRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton")]
 script = ExtResource("2")
 _panel = NodePath("..")
 _scroll = NodePath("../Margin/Content/Scroll")
@@ -349,6 +353,7 @@ _autoProgressBar = NodePath("../Margin/Content/Scroll/Sections/AutoFactory/Progr
 _autoPauseButton = NodePath("../Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton")
 _factoryPanel = NodePath("../Margin/Content/Scroll/Sections/FactoryControls")
 _unitTiles = NodePath("../Margin/Content/Scroll/Sections/UnitTiles")
+_recipeList = NodePath("../Margin/Content/Scroll/Sections/RecipeList")
 _crankBar = NodePath("../Margin/Content/Scroll/Sections/CrankBar")
 _removalBar = NodePath("../Margin/Content/Scroll/Sections/RemovalBar")
 _autoRearmButton = NodePath("../Margin/Content/Scroll/Sections/AutoRearmButton")

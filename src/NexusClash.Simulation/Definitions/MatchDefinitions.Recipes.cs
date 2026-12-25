@@ -1,0 +1,53 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>The factory recipes, by building and by id.</summary>
+public sealed partial class MatchDefinitions
+{
+    private readonly Dictionary<DefinitionId, FactoryRecipeRecord> _recipesById;
+    private readonly Dictionary<DefinitionId, ValueList<FactoryRecipeRecord>> _recipesByFactory;
+
+    /// <summary>
+    /// The recipes building <paramref name="factory"/> can run, in their authored order; empty for one that runs none.
+    /// The match, its Bots, its Guests and the HUD all ask here, of the definitions narrowed for that match
+    /// (<see cref="ReachableBy"/>), so whatever gives a building other recipes in some match changes those definitions.
+    /// </summary>
+    public ValueList<FactoryRecipeRecord> RecipesOf(DefinitionId factory) =>
+        _recipesByFactory.TryGetValue(factory, out ValueList<FactoryRecipeRecord>? recipes) ? recipes : [];
+
+    public bool TryGetRecipe(DefinitionId id, [NotNullWhen(true)] out FactoryRecipeRecord? recipe) => _recipesById.TryGetValue(id, out recipe);
+
+    private static Dictionary<DefinitionId, ValueList<FactoryRecipeRecord>> GroupByFactory(ValueList<FactoryRecipeRecord> recipes)
+    {
+        Dictionary<DefinitionId, ValueList<FactoryRecipeRecord>> byFactory = [];
+        foreach (FactoryRecipeRecord recipe in recipes)
+        {
+            byFactory[recipe.Factory] = byFactory.TryGetValue(recipe.Factory, out ValueList<FactoryRecipeRecord>? others) ? [.. others, recipe] : [recipe];
+        }
+
+        return byFactory;
+    }
+
+    private void ValidateRecipes()
+    {
+        foreach (FactoryRecipeRecord recipe in Recipes)
+        {
+            string owner = $"recipe \"{recipe.Id}\"";
+            RequireBuilding(recipe.Factory, owner);
+            RequireGoods(recipe.Outputs, owner);
+            RequireGoods(recipe.Inputs, owner);
+            if (recipe.OnDeposit is DefinitionId deposit)
+            {
+                RequireGood(deposit, owner);
+            }
+
+            if (recipe.Outputs.IsEmpty)
+            {
+                throw new ArgumentException($"{owner} makes nothing.");
+            }
+        }
+    }
+}

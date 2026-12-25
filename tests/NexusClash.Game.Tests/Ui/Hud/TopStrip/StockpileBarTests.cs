@@ -1,6 +1,7 @@
 using NexusClash.Simulation.Definitions;
 using System.IO;
 using System;
+using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.Data;
@@ -108,10 +109,13 @@ public sealed class StockpileBarTests
             AssertThat(row.AmountColor(ShippedGoods.Ore)).IsNotEqual(UiTheme.Red);
             AssertThat(row.HasOutput).IsFalse();
 
-            row.SetRecipe(ShippedGoods.Of(1, 2), ShippedGoods.Metal, 1);
+            row.SetRecipe(ShippedGoods.Of(1, 2), [new GoodAmount(ShippedGoods.Metal, 1), new GoodAmount(ShippedGoods.Crystal, 3)]);
             AssertThat(row.HasOutput).IsTrue();
             AssertThat(row.OutputGood).IsEqual(ShippedGoods.Metal);
             AssertThat(row.OutputAmountText).IsEqual("1");
+            AssertThat(row.ByProducts.ToArray()).IsEqual(new[] { (ShippedGoods.Crystal, "3") });
+            row.SetRecipe(ShippedGoods.Of(1, 2), ShippedGoods.Of(metal: 1));
+            AssertThat(row.ByProducts.Any()).IsFalse();
             AssertThat(row.IsShown(ShippedGoods.Wood)).IsTrue();
             AssertThat(row.IsShown(ShippedGoods.Ore)).IsTrue();
             AssertThat(row.IsShown(ShippedGoods.Metal)).IsFalse();
@@ -207,11 +211,11 @@ public sealed class StockpileBarTests
 
             UiCostRow? recipe = hud.SelectionRecipeRow;
             AssertThat(recipe!.IsVisibleInTree()).IsTrue();
-            AssertThat(metalFactory.AutomaticFactory!.TryGetRecipe(out FactoryRecipeTuning tuning)).IsTrue();
+            FactoryRecipeRecord tuning = metalFactory.AutomaticFactory!.ActiveRecipe(match)!;
             AssertThat(recipe.HasOutput).IsTrue();
             AssertThat(recipe.OutputGood).IsEqual(ShippedGoods.Metal);
-            AssertThat(recipe.OutputAmountText).IsEqual(tuning.OutputAmount.ToString());
-            AssertThat(recipe.AmountText(ShippedGoods.Ore)).IsEqual(tuning.InputCost.Ore.ToString());
+            AssertThat(recipe.OutputAmountText).IsEqual(tuning.Outputs[ShippedGoods.Metal].ToString());
+            AssertThat(recipe.AmountText(ShippedGoods.Ore)).IsEqual(tuning.Inputs.Ore.ToString());
         }
         finally
         {

@@ -246,22 +246,6 @@ public sealed partial class MatchConfig : Resource
         return MatchSettings.Scale(definition?.DepositYield ?? 0, multiplier);
     }
 
-    /// <summary>The recipe the automatic factory <paramref name="factory"/> runs, if the match rules author one.</summary>
-    public bool TryGetAutomaticRecipe(DefinitionId factory, out FactoryRecipeTuning recipe)
-    {
-        foreach (FactoryRecipeDefinition? authored in (_rules ?? LoadDefaultRules()).AutomaticRecipes)
-        {
-            if (authored != null && authored.Factory == factory.Value)
-            {
-                recipe = authored.ToFactoryRecipeTuning();
-                return true;
-            }
-        }
-
-        recipe = default;
-        return false;
-    }
-
     /// <summary>The player's name for Unit or building <paramref name="id"/> in <paramref name="config"/>'s match, or in the default catalogues without one.</summary>
     public static string DisplayNameOf(DefinitionId id, MatchConfig? config) =>
         (config?.Buildings ?? BuildingCatalog.Default).TryFind(id, out BuildingDefinition? building) ? building.DisplayName
