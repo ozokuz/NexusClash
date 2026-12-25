@@ -71,6 +71,9 @@ internal sealed partial class BotHeroDirector
                 case RocketVolley volley when (DensestSpot(w, unit, ability.CastRange, volley.SpreadRadius) ?? NearestDefence(unit, ability.CastRange)) is Vector3 aim:
                     Cast(w, unit, slot, aim, choice: choice);
                     break;
+                case RollingBarrel barrel when BarrelAim(w, unit, barrel) is Vector3 target:
+                    Cast(w, unit, slot, target, choice: choice);
+                    break;
                 case LeaveBody:
                     TryLeaveBody(w, unit, hero, record);
                     break;

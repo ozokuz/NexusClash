@@ -149,6 +149,9 @@ public sealed partial class Match
                 return Leap(unit, leap, point);
             case RocketVolley volley:
                 return FireRockets(unit, volley, point);
+            case RollingBarrel barrel:
+                StartBarrel(unit, ability.Id, barrel, ref point);
+                return OrderRejection.None;
             case LeaveBody leave:
                 return LeaveBodyBehind(unit, leave, point);
             case AffectUnits affect:

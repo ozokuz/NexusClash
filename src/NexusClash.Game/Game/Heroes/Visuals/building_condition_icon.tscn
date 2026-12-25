@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/double_shift.svg" id="2"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/hold_the_door.svg" id="3"]
 [ext_resource type="Texture2D" path="res://Game/Entities/Buildings/Icons/crank.svg" id="4"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/stripped.svg" id="5"]
 
 [node name="ConditionIcon" type="Sprite3D"]
 visible = false
@@ -16,3 +17,4 @@ script = ExtResource("1")
 _burst = ExtResource("2")
 _brace = ExtResource("3")
 _crank = ExtResource("4")
+_strip = ExtResource("5")

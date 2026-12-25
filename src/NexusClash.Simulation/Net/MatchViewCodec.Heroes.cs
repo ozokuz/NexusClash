@@ -92,6 +92,7 @@ public static partial class MatchViewCodec
             writer.Write(area.Ability);
             writer.Write(area.Position);
             writer.Write(area.SecondsLeft);
+            writer.Write(area.Carrier);
         }
     }
 
@@ -101,7 +102,7 @@ public static partial class MatchViewCodec
         for (int i = 0; i < areas.Length; i++)
         {
             areas[i] = new AbilityAreaView(
-                reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadSingle());
+                reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadEntityId());
         }
 
         return [.. areas];

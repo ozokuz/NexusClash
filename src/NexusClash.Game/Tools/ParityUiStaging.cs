@@ -193,6 +193,10 @@ public static class ParityUiStaging
         {
             focus = GrizzikStaging.Stage(arena, shotId);
         }
+        else if (FizzStaging.IsFizzShot(shotId))
+        {
+            focus = FizzStaging.Stage(arena, shotId);
+        }
 
         arena.CameraController.CenterOn(focus);
         arena.FogOfWar?.RefreshVisibility();

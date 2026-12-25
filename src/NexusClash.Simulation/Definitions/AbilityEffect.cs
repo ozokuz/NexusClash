@@ -124,3 +124,32 @@ public sealed record PileMagnet(DefinitionId Good, float Radius, float Speed) : 
 
 /// <summary>Cast: the Side's buildings nearby that can be Cranked work as if they were for <paramref name="Seconds"/>, without wearing down.</summary>
 public sealed record KickCranks(float Radius, float Seconds) : AbilityEffect;
+
+/// <summary>
+/// Passive: a building of the Hero's own Side that is destroyed within the radius does <paramref name="Damage"/> to enemies within
+/// <paramref name="BlastRadius"/> of its edge, and the explosion of a Cranked one there hurts enemies alone. One its owner takes down does neither.
+/// </summary>
+public sealed record RiggedBuildings(float Radius, float BlastRadius, int Damage) : AbilityEffect;
+
+/// <summary>
+/// Cast on an enemy Unit: a bomb sticks to it and after <paramref name="Seconds"/> does <paramref name="Damage"/> to it, wherever it is then,
+/// and <paramref name="NearDamage"/> to other enemies within <paramref name="BlastRadius"/>. When the Unit dies first, it goes off where that fell.
+/// </summary>
+public sealed record StickyBomb(float Seconds, int Damage, float BlastRadius, int NearDamage) : AbilityEffect;
+
+/// <summary>
+/// Cast in a direction: a barrel rolls up to <paramref name="Length"/> metres at <paramref name="Speed"/> metres per second. The first enemy, building,
+/// Deposit, Obstacle or Cliff in its way sets it off, for <paramref name="Damage"/> to enemies within <paramref name="BlastRadius"/>. One that meets nothing is lost.
+/// </summary>
+/// <param name="Radius">How wide the barrel is from its middle, in metres: what comes this near is in its way.</param>
+public sealed record RollingBarrel(float Length, float Speed, float Radius, float BlastRadius, int Damage) : AbilityEffect;
+
+/// <summary>Passive: a building of the Hero's own Side that is destroyed within the radius leaves <paramref name="Factor"/> times as much <paramref name="Good"/>.</summary>
+public sealed record RicherWrecks(DefinitionId Good, float Radius, float Factor) : AbilityEffect;
+
+/// <summary>
+/// Cast on an enemy Construction site: while the Hero stands beside it, the site loses <paramref name="ShareLostPerSecond"/> of its full HP and of its
+/// construction each second, and the Hero's Side gets <paramref name="RefundShare"/> of that share of what it cost as <paramref name="Good"/>.
+/// It ends when the Hero moves, attacks or is stunned.
+/// </summary>
+public sealed record StripSite(DefinitionId Good, float ShareLostPerSecond, float RefundShare) : AbilityEffect;

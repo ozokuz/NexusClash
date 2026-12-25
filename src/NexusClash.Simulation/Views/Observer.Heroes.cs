@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
@@ -71,20 +72,34 @@ public static partial class Observer
         static UnitConditionFlags When(bool holds, UnitConditionFlags flag) => holds ? flag : UnitConditionFlags.None;
     }
 
-    private static BuildingConditionFlags ConditionsOf(BuildingState building) =>
+    private static BuildingConditionFlags ConditionsOf(Match match, BuildingState building) =>
         (building.Conditions.IsBursting ? BuildingConditionFlags.Bursting : 0)
         | (building.Conditions.IsResting ? BuildingConditionFlags.Resting : 0)
         | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0)
         | (building.IsCranked ? BuildingConditionFlags.Cranked : 0)
-        | (building.Conditions.IsKicked ? BuildingConditionFlags.Kicked : 0);
+        | (building.Conditions.IsKicked ? BuildingConditionFlags.Kicked : 0)
+        | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0);
 
-    /// <summary>The storms and portal mouths <paramref name="side"/>'s Team made or sees now, in the order they were cast.</summary>
+    /// <summary>
+    /// The storms, portal mouths and barrels <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb shows with
+    /// the Unit it sticks to, or on the ground to who sees that: it doesn't tell the Team that threw it where its Unit went.
+    /// </summary>
     private static ValueList<AbilityAreaView> AreasFor(Match match, FogOfWar fog, SideId? side)
     {
         List<AbilityAreaView> areas = [];
         foreach (AbilityArea area in match.AbilityAreas)
         {
-            if (side is not SideId viewer || IsTeam(match.Settings.Format, viewer, area.Side) || fog.IsVisible(viewer, area.Position))
+            if (match.Definitions.GetAbility(area.Ability).Effect is StickyBomb)
+            {
+                UnitState? carrier = match.CarrierOf(area);
+                Vector3 at = carrier?.Position ?? area.Position;
+                if (side is not SideId seer || (carrier == null ? fog.IsVisible(seer, at)
+                    : carrier.Inside.IsNone ? fog.IsVisibleTo(seer, carrier.Id) : IsTeam(match.Settings.Format, seer, carrier.Side)))
+                {
+                    areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, at, area.SecondsLeft, carrier?.Id ?? EntityId.None));
+                }
+            }
+            else if (side is not SideId viewer || IsTeam(match.Settings.Format, viewer, area.Side) || fog.IsVisible(viewer, area.Position))
             {
                 areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft));
             }

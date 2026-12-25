@@ -33,7 +33,7 @@ public sealed partial class Match
         hero.LoseBody(unit.Definition, unit.Hp, leave.RebuildGoods);
         unit.ChangeBody(Definitions.GetUnit(leave.OnFoot));
         unit.Conditions.DropArmour();
-        BlowUp(unit, from, from, leave.BlastRadius, leave.Damage);
+        BlowUp(unit.Side, unit.Id, from, from, leave.BlastRadius, leave.Damage);
         return OrderRejection.None;
     }
 
@@ -87,20 +87,17 @@ public sealed partial class Match
             double angle = Random.NextDouble() * SimMath.Pi * 2.0;
             float distance = SimMath.Sqrt((float)Random.NextDouble()) * volley.SpreadRadius;
             Vector3 at = point + new Vector3((float)SimMath.Cos(angle) * distance, 0f, (float)SimMath.Sin(angle) * distance);
-            BlowUp(unit, at with { Y = GroundHeightAt(at) }, unit.Position, volley.BlastRadius, volley.Damage);
+            BlowUp(unit.Side, unit.Id, at with { Y = GroundHeightAt(at) }, unit.Position, volley.BlastRadius, volley.Damage);
         }
 
         return OrderRejection.None;
     }
 
-    /// <summary>Something of <paramref name="hero"/>'s, which came flying <paramref name="from"/> somewhere, blows up at <paramref name="at"/> and hurts every enemy near there.</summary>
-    private void BlowUp(UnitState hero, Vector3 at, Vector3 from, float radius, int damage)
+    /// <summary>Something of <paramref name="side"/>'s Hero <paramref name="hero"/>, which came flying <paramref name="from"/> somewhere, blows up at <paramref name="at"/> and hurts every enemy near there.</summary>
+    private void BlowUp(SideId side, EntityId hero, Vector3 at, Vector3 from, float radius, int damage)
     {
-        List<EntityId> near = EnemiesNear(hero.Side, at, radius);
-        _tickEvents.Add(new AbilityBlast(_tick, hero.Side, at, hero.Id, from, radius));
-        foreach (EntityId target in near)
-        {
-            DealDamage(target, damage, hero.Id, hero.Side);
-        }
+        List<EntityId> near = EnemiesNear(side, at, radius);
+        _tickEvents.Add(new AbilityBlast(_tick, side, at, hero, from, radius));
+        HurtAll(near, damage, hero, side);
     }
 }

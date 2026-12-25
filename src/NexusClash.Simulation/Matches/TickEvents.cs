@@ -79,9 +79,9 @@ public sealed record AbilityCast(long Tick, SideId Side, Vector3 Position, Entit
 /// <summary>
 /// Something an ability of <paramref name="Side"/>'s Hero <paramref name="Caster"/> threw or left blew up at <paramref name="Position"/> and hurt enemies within
 /// <paramref name="Radius"/>; each it hit has an <see cref="EntityDamaged"/> event of its own. <paramref name="From"/> is where it came flying from, the same place when it didn't.
-/// Everyone who sees the place sees the blast; the Hero and where it stood only show to those who see it too.
+/// Everyone who sees the place sees the blast, and with <paramref name="IsKnownToTeam"/> the Hero's Team wherever it is; the Hero and where it stood only show to those who see it too.
 /// </summary>
-public sealed record AbilityBlast(long Tick, SideId Side, Vector3 Position, EntityId Caster, Vector3 From, float Radius)
+public sealed record AbilityBlast(long Tick, SideId Side, Vector3 Position, EntityId Caster, Vector3 From, float Radius, bool IsKnownToTeam = true)
     : TickEvent(Tick, Side, Position);
 
 /// <summary><paramref name="Unit"/> of <paramref name="Side"/> joined the match and stands beside <paramref name="Factory"/>: the Production building that finished it, or the building it arrived at.</summary>

@@ -109,6 +109,7 @@ public static class TickEventCodec
                 writer.Write(blast.Caster);
                 writer.Write(blast.From);
                 writer.Write(blast.Radius);
+                writer.Write(blast.IsKnownToTeam);
                 break;
             case AbilityCast cast:
                 writer.Write(cast.Caster);
@@ -138,7 +139,7 @@ public static class TickEventCodec
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
-            Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle()),
+            Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
             Kind.AbilityCast => new AbilityCast(
                 tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId()),
             _ => new MatchEnded(tick, side, position, MatchViewCodec.ReadOutcome(reader)),

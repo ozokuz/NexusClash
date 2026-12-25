@@ -133,11 +133,7 @@ public sealed partial class Match
             return false;
         }
 
-        if (building.RunsCranked)
-        {
-            _explosions.Enqueue(building);
-        }
-
+        NoteExplosion(building);
         KillUnitsInside(building);
         ReleaseFootprint(building);
         return true;

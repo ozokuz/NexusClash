@@ -32,7 +32,7 @@ internal static class ShippedSnaggletooths
     {
         Id = Id,
         Hq = Hq,
-        Buildings = [WoodStation, OreStation, CrystalStation, Hovel, FightPit, ScrapWorkshop, RocketPost, ShippedHeroes.WalkerShed, Hq],
+        Buildings = [WoodStation, OreStation, CrystalStation, Hovel, FightPit, ScrapWorkshop, RocketPost, ShippedHeroes.WalkerShed, ShippedHeroes.BangHut, Hq],
         OpeningUnits = [new OpeningUnits(Worker, 4)],
         OpeningGoods = ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, scrap: 24),
         UnitCap = 32,

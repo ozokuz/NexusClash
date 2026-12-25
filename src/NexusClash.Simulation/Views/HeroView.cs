@@ -71,6 +71,9 @@ public enum BuildingConditionFlags : byte
 
     /// <summary>A Hero Cranked it for a while: it works faster without wearing down.</summary>
     Kicked = 16,
+
+    /// <summary>An enemy Hero takes this Construction site apart.</summary>
+    Stripped = 32,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>
@@ -97,5 +100,6 @@ public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero,
 /// </summary>
 public sealed record HeroHomeView(bool IsHeroAlive, float RespawnSeconds, GoodAmounts? ReviveCost);
 
-/// <summary>A storm or a portal's mouth on the ground (<see cref="AbilityArea"/>) the viewer's Team made or sees.</summary>
-public sealed record AbilityAreaView(EntityId Id, SideId Side, DefinitionId Ability, Vector3 Position, float SecondsLeft);
+/// <summary>A storm, a portal's mouth or a barrel (<see cref="AbilityArea"/>) the viewer's Team made or sees, or a bomb it sees.</summary>
+/// <param name="Carrier">The Unit a bomb sticks to; none for one that lies on the ground, and for any other.</param>
+public sealed record AbilityAreaView(EntityId Id, SideId Side, DefinitionId Ability, Vector3 Position, float SecondsLeft, EntityId Carrier = default);

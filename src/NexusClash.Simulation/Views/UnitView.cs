@@ -116,6 +116,9 @@ public enum UnitActivityKind
 
     /// <summary>On its way to a Pile to carry it off.</summary>
     MovingToPile = 17,
+
+    /// <summary>A Hero taking an enemy Construction site apart.</summary>
+    Stripping = 18,
 }
 
 /// <summary>

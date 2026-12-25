@@ -396,6 +396,9 @@ _Avoid_: Turret (that is the Clankers' building), rocket tower
 **The Walker Shed**:
 The **Snaggletooth** building that spawns, revives, and shelters **Boss Grizzik**, and where he gets a new walker for **Scrap** from the **Stockpile**.
 
+**The Bang Hut**:
+The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**.
+
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
 

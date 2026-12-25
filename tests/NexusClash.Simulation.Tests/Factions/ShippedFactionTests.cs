@@ -149,7 +149,7 @@ public sealed class ShippedFactionTests
     }
 
     /// <summary>
-    /// With one of each of the Side's Units and buildings, a Construction site and an enemy of each Unit
+    /// With one of each of the Side's Units and buildings, a Construction site of each Side and an enemy of each Unit
     /// around the Hero, some target lets every cast go off.
     /// </summary>
     [Theory]
@@ -211,6 +211,7 @@ public sealed class ShippedFactionTests
             match.AddBuilding(SideId.Cyan, buildings[i % buildings.Length], Around(i, buildings.Length + 1, StageRadius), underConstruction: i == buildings.Length);
         }
 
+        match.AddBuilding(SideId.Orange, buildings[0], new Vector3(4f, 0f, 0f), underConstruction: true);
         DefinitionId[] units = [.. match.Definitions.Units.Where(unit => unit.Hero == null).Select(unit => unit.Id)];
         for (int i = 0; i < units.Length; i++)
         {
