@@ -58,6 +58,9 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>True for a Resource Station whose Workers get its Good beside a Deposit of any Raw resource, which loses nothing by it.</summary>
     [Export] public bool GathersAroundDeposits { get; set; }
 
+    /// <summary>The most a Worker carries here from one visit to a Deposit; 0 for its full load.</summary>
+    [Export] public int StationLoad { get; set; }
+
     /// <summary>The id of the Good Workers bring here from Piles; empty when they bring none.</summary>
     [Export] public string DeliveryGood { get; set; } = string.Empty;
 
@@ -138,6 +141,7 @@ public sealed partial class BuildingDefinition : Resource
         DepthCells = FootprintCells.Y,
         StationGood = StationGoodId,
         GathersAroundDeposits = GathersAroundDeposits,
+        StationLoad = StationLoad,
         DeliveryGood = AuthoredGoods.ToOptionalId(DeliveryGood),
         TakesStolenGoods = TakesStolenGoods,
         IsAutomaticFactory = IsAutomaticFactory,

@@ -107,6 +107,14 @@ public sealed partial class UnitDefinition : Resource
     [ExportGroup("Aura")]
     [Export] public AuraDefinition? Aura { get; set; }
 
+    /// <summary>How near a finished building of its Side must be for it to fight better, in metres; 0 when buildings change nothing.</summary>
+    [ExportGroup("Home ground")]
+    [Export] public float HomeGroundRadius { get; set; }
+    /// <summary>What the damage it deals there is multiplied by.</summary>
+    [Export] public float HomeDamageFactor { get; set; } = 1f;
+    /// <summary>What the damage it takes there is multiplied by.</summary>
+    [Export] public float HomeDamageTakenFactor { get; set; } = 1f;
+
     /// <summary>A Hero's five abilities: combat Passive, first and second combat, support Passive, support; empty for any other Unit.</summary>
     [ExportGroup("Hero")]
     [Export] public AbilityDefinition[] Abilities { get; set; } = [];
@@ -196,6 +204,9 @@ public sealed partial class UnitDefinition : Resource
         Hero = Abilities.Length > 0 ? new HeroRecord([.. Abilities.Select(ability => ability.ToRecord())]) : null,
         ShieldBlockChance = ShieldBlockChance,
         Aura = Aura?.ToRecord(),
+        HomeGround = HomeGroundRadius > 0f
+            ? new HomeGroundRecord { Radius = HomeGroundRadius, DamageFactor = HomeDamageFactor, DamageTakenFactor = HomeDamageTakenFactor }
+            : null,
         InteractionReach = InteractionReach,
         Radius = Radius,
         Height = Height,
