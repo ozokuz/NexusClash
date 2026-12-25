@@ -33,6 +33,15 @@ public sealed record BusinessBotRecord
     /// <summary>How many ideas for growth a Bot works through in one decision.</summary>
     public int IdeasPerDecision { get; init; }
 
+    /// <summary>How many things a Bot builds, enlarges or raises at the same time.</summary>
+    public int ProjectsAtOnce { get; init; }
+
+    /// <summary>What pays for itself within this many seconds may be bought on more Debt than a Bot has otherwise.</summary>
+    public int QuickPaybackSeconds { get; init; }
+
+    /// <summary>The share of its Debt limit a Bot borrows for such things, in thousandths.</summary>
+    public int QuickDebtPerMille { get; init; }
+
     /// <summary>How many places for a building a Bot tries in one decision.</summary>
     public int PlacesPerDecision { get; init; }
 

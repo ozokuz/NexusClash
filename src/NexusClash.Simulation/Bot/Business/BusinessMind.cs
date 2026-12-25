@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -18,6 +19,7 @@ internal sealed class BusinessMind
     private readonly DealDirector _deals;
     private readonly BusinessBotRecord _rules;
     private readonly BotCharacterRecord _character;
+    private readonly Dictionary<EntityId, FactoryRecipeRecord> _wanted = [];
     private MarketOutlook? _outlook;
 
     public BusinessMind(BusinessBotRecord rules, BotCharacterRecord character, BotGroundPaths paths)
@@ -38,7 +40,7 @@ internal sealed class BusinessMind
 
         _outlook ??= new MarketOutlook(match.Market, match.Mode.Economy, _rules);
         _outlook.Look();
-        BusinessWorld world = new(match, seat, sink, _rules, _character, _outlook, _paths);
+        BusinessWorld world = new(match, seat, sink, _rules, _character, _outlook, _paths, _wanted);
         _trade.CountUpkeep(world);
         _work.Tick(world, _trade.Upkeep);
         _trade.Prepare(world, _work.Now);

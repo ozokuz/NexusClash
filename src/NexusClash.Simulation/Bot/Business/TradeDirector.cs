@@ -130,7 +130,7 @@ internal sealed class TradeDirector
         int keep = home.KeepOf(index);
         bool isFull = home.StockOf(index) > keep + ((home.Room - keep) * 2 / 3);
         double floor = isFull ? 0d : good.Price * world.Character.PatiencePerMille / 1000d;
-        if (lines.Sell == null || IsOff(lines.Sell.Keep, keep) || IsOff(BusinessWorld.ToDouble(lines.Sell.Above), floor))
+        if (lines.Sell == null || IsOff(lines.Sell.Keep, keep) || lines.Sell.Above != BusinessWorld.ToCredits(floor))
         {
             world.Submit(MatchOrder.SetSellLine(home.Side, good.Id, keep, BusinessWorld.ToCredits(floor)));
         }
@@ -148,7 +148,7 @@ internal sealed class TradeDirector
         }
     }
 
-    private static bool IsOff(double now, double wanted) => SimMath.Abs(now - wanted) > SimMath.Max(0.01d, wanted * 0.15d);
+    private static bool IsOff(double now, double wanted) => SimMath.Abs(now - wanted) > SimMath.Max(1.5d, wanted * 0.25d);
 
     private static void BuyOnDebt(BusinessWorld world, OwnBase home, int index, Need need)
     {

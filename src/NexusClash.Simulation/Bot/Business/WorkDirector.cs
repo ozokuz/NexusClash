@@ -20,6 +20,7 @@ internal sealed class WorkDirector
     private readonly List<UnitState> _idle = [];
     private readonly Dictionary<EntityId, int> _jobOf = [];
     private readonly HashSet<Vector3> _looked = [];
+    private readonly Dictionary<EntityId, double> _toggled = [];
     private WorkPlan? _plan;
     private WorkPlan? _now;
     private EntityId _scout;
@@ -174,9 +175,15 @@ internal sealed class WorkDirector
             }
 
             double gain = factory.IsPaused ? Now.GainOf(job, 1) : -Now.GainOf(job, -1);
+            if (_toggled.TryGetValue(job.Building, out double at) && world.Seconds - at < world.Rules.SettleInSeconds)
+            {
+                continue;
+            }
+
             if (factory.IsPaused ? gain > world.Rules.MoveGain : gain < -world.Rules.MoveGain)
             {
                 world.Submit(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, job.Side, job.Building, factory.IsPaused ? 0 : 1));
+                _toggled[job.Building] = world.Seconds;
             }
         }
     }

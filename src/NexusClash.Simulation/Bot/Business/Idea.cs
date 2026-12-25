@@ -36,6 +36,9 @@ internal sealed record Idea(IdeaKind Kind, SideId Side, BuildingRecord? Building
     /// <summary>All it costs at today's prices.</summary>
     public double Cost { get; init; }
 
+    /// <summary>The job it gives Workers to do; null when it gives none.</summary>
+    public Job? Job { get; init; }
+
     /// <summary>What it adds a minute.</summary>
     public double Gain { get; init; }
 

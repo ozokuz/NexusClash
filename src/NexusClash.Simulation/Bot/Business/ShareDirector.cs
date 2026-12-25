@@ -206,7 +206,7 @@ internal sealed class ShareDirector
     private static void Invest(BusinessWorld world, double bestReturn)
     {
         const double Spare = 1.5d;
-        double free = world.Cash - world.PutAside;
+        double free = world.Cash - world.PutAside - world.Committed;
         double hurry = world.Character.RivalSharesBySeconds > 0 ? SimMath.Min(1d, world.Seconds / world.Character.RivalSharesBySeconds) : 1d;
         int wanted = (int)SimMath.Floor((world.Character.RivalShares * hurry) + 0.001d);
         foreach (SideId rival in world.Rivals())

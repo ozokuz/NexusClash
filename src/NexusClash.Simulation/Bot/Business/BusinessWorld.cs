@@ -16,7 +16,7 @@ internal sealed class BusinessWorld
 {
     private readonly List<OwnBase> _bases = [];
 
-    public BusinessWorld(Match match, SideId seat, IOrderSink sink, BusinessBotRecord rules, BotCharacterRecord character, MarketOutlook outlook, BotGroundPaths paths)
+    public BusinessWorld(Match match, SideId seat, IOrderSink sink, BusinessBotRecord rules, BotCharacterRecord character, MarketOutlook outlook, BotGroundPaths paths, Dictionary<EntityId, FactoryRecipeRecord> wanted)
     {
         Match = match;
         Seat = seat;
@@ -25,6 +25,7 @@ internal sealed class BusinessWorld
         Character = character;
         Outlook = outlook;
         Paths = paths;
+        Wanted = wanted;
         Economy = match.Mode.Economy!;
         Books = match.BooksOf(seat)!;
         _bases.Add(new OwnBase(this, seat));
@@ -45,6 +46,10 @@ internal sealed class BusinessWorld
     public MarketOutlook Outlook { get; }
     public BotGroundPaths Paths { get; }
     public EconomyRecord Economy { get; }
+
+    /// <summary>The recipe each site was started for, until the finished factory is switched to it.</summary>
+    public Dictionary<EntityId, FactoryRecipeRecord> Wanted { get; }
+
     public SideBooks Books { get; }
 
     /// <summary>The Bot's own base, then those of its Branches.</summary>
@@ -72,6 +77,17 @@ internal sealed class BusinessWorld
     /// <summary>What it lets itself spend on its base now.</summary>
     public double BasePurse => Cash + (BaseDebtShare * DebtLimit) - PutAside;
 
+    /// <summary>What its projects still have to pay for.</summary>
+    public double Committed { get; set; }
+
+    /// <summary>What it lets itself spend on <paramref name="idea"/>: more than usual when that soon pays for itself, as paying off Debt first would only cost it.</summary>
+    public double PurseFor(Idea idea)
+    {
+        double seconds = idea.Gain > 0d ? idea.Cost / idea.Gain * 60d : double.PositiveInfinity;
+        double share = seconds <= Rules.QuickPaybackSeconds ? SimMath.Max(BaseDebtShare, Rules.QuickDebtPerMille / 1000d) : BaseDebtShare;
+        return Cash + (share * DebtLimit) - PutAside;
+    }
+
     /// <summary>What it can spend when it is about being bought out or buying out.</summary>
     public double FightPurse => Cash + (Character.FightDebtPerMille / 1000d * DebtLimit);
 
@@ -83,9 +99,13 @@ internal sealed class BusinessWorld
 
     public bool Does(MatchOrder order) => Submit(order).Rejection == OrderRejection.None;
 
-    /// <summary>What <paramref name="goods"/> cost <paramref name="home"/>: the missing ones at today's price, those it has at what they would bring. Infinite when they can't be had.</summary>
+    /// <summary>
+    /// What <paramref name="goods"/> cost <paramref name="home"/>: the missing ones at today's price, those it has at what they would bring. What no Shelf holds
+    /// costs dearly, as it takes a while to come. Infinite when they can't be had at all.
+    /// </summary>
     public double CostOf(OwnBase home, GoodAmounts goods)
     {
+        const double WaitTimes = 3d;
         double cost = 0d;
         foreach (GoodAmount amount in goods)
         {
@@ -97,13 +117,17 @@ internal sealed class BusinessWorld
                 return double.PositiveInfinity;
             }
 
-            cost += index < 0 ? 0d : Outlook.CostOf(index, missing) + Outlook.SaleOf(index, amount.Amount - missing);
+            if (index >= 0)
+            {
+                int bought = SimMath.Min(missing, Outlook.Market.ShelfOf(amount.Good));
+                cost += Outlook.CostOf(index, bought) + ((missing - bought) * WaitTimes * Outlook.Market.Goods[index].Price) + Outlook.SaleOf(index, amount.Amount - missing);
+            }
         }
 
         return cost;
     }
 
-    /// <summary>What it has to pay the Market for what <paramref name="home"/> lacks of <paramref name="goods"/>; infinite when the Shelves haven't got it.</summary>
+    /// <summary>What it has to pay the Market now for what <paramref name="home"/> lacks of <paramref name="goods"/>, as far as the Shelves have it; infinite when it can't have them all.</summary>
     public double PriceOfMissing(OwnBase home, GoodAmounts goods)
     {
         double cost = 0d;
@@ -113,14 +137,14 @@ internal sealed class BusinessWorld
             int index = Outlook.IndexOf(amount.Good);
             if (missing > 0)
             {
-                cost += index < 0 || amount.Amount > home.Room ? double.PositiveInfinity : Outlook.CostOf(index, missing);
+                cost += index < 0 || amount.Amount > home.Room ? double.PositiveInfinity : Outlook.CostOf(index, SimMath.Min(missing, Outlook.Market.ShelfOf(amount.Good)));
             }
         }
 
         return cost;
     }
 
-    /// <summary>Buys what <paramref name="home"/> lacks of <paramref name="goods"/>; false when it still lacks something.</summary>
+    /// <summary>Buys what <paramref name="home"/> lacks of <paramref name="goods"/>, or as much of it as there is; false while it still lacks something.</summary>
     public bool BuyMissing(OwnBase home, GoodAmounts goods)
     {
         bool hasAll = true;
@@ -129,7 +153,8 @@ internal sealed class BusinessWorld
             int missing = amount.Amount - home.StockOf(amount.Good);
             if (missing > 0)
             {
-                hasAll &= Outlook.IndexOf(amount.Good) >= 0 && Does(MatchOrder.BuyGood(home.Side, amount.Good, missing));
+                int bought = Outlook.IndexOf(amount.Good) >= 0 ? SimMath.Min(missing, Outlook.Market.ShelfOf(amount.Good)) : 0;
+                hasAll &= bought > 0 && Does(MatchOrder.BuyGood(home.Side, amount.Good, bought)) && bought == missing;
             }
         }
 

@@ -35,6 +35,15 @@ public sealed partial class BusinessBotDefinition : Resource
     /// <summary>How many ideas for growth a Bot works through in one decision.</summary>
     [Export] public int IdeasPerDecision { get; set; }
 
+    /// <summary>How many things a Bot builds, enlarges or raises at the same time.</summary>
+    [Export] public int ProjectsAtOnce { get; set; }
+
+    /// <summary>What pays for itself within this many seconds may be bought on more Debt than a Bot has otherwise.</summary>
+    [Export] public int QuickPaybackSeconds { get; set; }
+
+    /// <summary>The share of its Debt limit a Bot borrows for such things, in thousandths.</summary>
+    [Export] public int QuickDebtPerMille { get; set; }
+
     /// <summary>How many places for a building a Bot tries in one decision.</summary>
     [Export] public int PlacesPerDecision { get; set; }
 
@@ -61,6 +70,9 @@ public sealed partial class BusinessBotDefinition : Resource
         SettleInSeconds = SettleInSeconds,
         MoveGain = MoveGain,
         IdeasPerDecision = IdeasPerDecision,
+        ProjectsAtOnce = ProjectsAtOnce,
+        QuickPaybackSeconds = QuickPaybackSeconds,
+        QuickDebtPerMille = QuickDebtPerMille,
         PlacesPerDecision = PlacesPerDecision,
         Reach = Reach,
         ScoutUntilSeconds = ScoutUntilSeconds,

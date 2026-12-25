@@ -19,41 +19,51 @@ internal sealed class GrowthDirector
 {
     private readonly WorkDirector _work;
     private readonly List<Idea> _ideas = [];
-    private readonly List<Job> _jobs = [];
-    private readonly List<Job> _tried = [];
-    private readonly Dictionary<DefinitionId, SiteSearch> _stations = [];
+    private readonly List<Project> _projects = [];
     private readonly Dictionary<Idea, double> _unlucky = [];
-    private WorkPlan? _plan;
+    private readonly Appraiser _appraiser = new();
     private int _next;
+    private bool _hasLooked;
     private Idea? _best;
     private Idea? _bestInReach;
     private Idea? _bestWithoutClaim;
-    private Project? _project;
 
     public GrowthDirector(WorkDirector work) => _work = work;
 
-    /// <summary>What the best thing it could still do for its bases brings a minute for each Credit; 0 when nothing is worth it.</summary>
-    public double BestReturn { get; private set; }
+    /// <summary>What the best thing it could still do for its bases brings a minute for each Credit; 0 when nothing is worth it, and without end until it has looked at everything once.</summary>
+    public double BestReturn { get; private set; } = double.PositiveInfinity;
 
-    /// <summary>What it is about to pay for; 0 while it has nothing in hand.</summary>
-    public double Committed => _project == null ? 0d : _project.Idea.Cost;
-
-    /// <summary>Has the bases keep the Goods for what it is about to build.</summary>
+    /// <summary>Has the bases keep the Goods for what it is about to build, and counts what it still has to pay for that.</summary>
     public void Reserve(BusinessWorld world)
     {
-        if (_project != null)
+        foreach (Project project in _projects)
         {
-            world.Home.Keep(_project.Idea.Goods);
+            if (!project.IsPaid && FindBase(world, project.Idea.Side) is OwnBase home)
+            {
+                home.Keep(project.Idea.Goods);
+                world.Committed += world.PriceOfMissing(home, project.Idea.Goods) + project.Idea.Fee;
+            }
         }
     }
 
     public void Tick(BusinessWorld world, IReadOnlyList<Pace> always)
     {
         ClearAway(world);
-        if (_project != null)
+        SetUpFactories(world);
+        for (int i = _projects.Count - 1; i >= 0; i--)
         {
-            _project = Continue(world, _project);
-            return;
+            Project project = _projects[i];
+            ProjectState state = FindBase(world, project.Idea.Side) is OwnBase home ? project.Step(world, home, _work) : ProjectState.GivenUp;
+            if (state != ProjectState.Going)
+            {
+                _projects.RemoveAt(i);
+            }
+
+            if (state == ProjectState.GivenUp)
+            {
+                const double ForgetSeconds = 45d;
+                _unlucky[Bare(project.Idea)] = world.Seconds + ForgetSeconds;
+            }
         }
 
         if (_next >= _ideas.Count)
@@ -63,58 +73,36 @@ internal sealed class GrowthDirector
             return;
         }
 
-        _plan ??= new WorkPlan(world.Outlook);
-        _jobs.Clear();
-        foreach (OwnBase home in world.Bases)
-        {
-            JobBook.AddJobs(world, home, planned: true, _jobs);
-        }
-
-        int[] hands = FutureHands(world);
-        double now = ValueWith(_jobs, hands, always);
+        _appraiser.Open(world, always, _projects);
         for (int i = 0; i < world.Rules.IdeasPerDecision && _next < _ideas.Count; i++, _next++)
         {
-            Weigh(world, _ideas[_next], now, hands, always);
+            Weigh(world, _ideas[_next]);
         }
     }
 
-    /// <summary>The Workers each base will have soon, by the number of its Side.</summary>
-    private static int[] FutureHands(BusinessWorld world)
+    /// <summary><paramref name="idea"/> without what was worked out about it, to know it again by.</summary>
+    private static Idea Bare(Idea idea) => new(idea.Kind, idea.Side, idea.Building, idea.Recipe, idea.Target);
+
+    /// <summary>Switches each new factory to the recipe it was built for, as it starts with the first of its own.</summary>
+    private static void SetUpFactories(BusinessWorld world)
     {
-        const int Soon = 4;
-        int[] hands = new int[SideIds.All.Count];
         foreach (OwnBase home in world.Bases)
         {
-            int coming = home.Buildings.Exists(building => home.RecordOf(building).Arrivals != null) ? RoomSoon(world, home) - world.Match.UnitCountOf(home.Side) : 0;
-            hands[(int)home.Side] = home.Workers.Count + SimMath.Clamp(coming, 0, Soon);
+            foreach (BuildingState building in home.Buildings)
+            {
+                if (building.IsOperational && world.Wanted.Remove(building.Id, out FactoryRecipeRecord? wanted) && building.AutomaticFactory is { } factory && factory.Recipe != wanted.Id)
+                {
+                    world.Submit(MatchOrder.SwitchRecipe(home.Side, building.Id, wanted.Id));
+                }
+            }
         }
-
-        return hands;
-    }
-
-    /// <summary>The Unit cap of <paramref name="home"/> once what it builds is finished.</summary>
-    private static int RoomSoon(BusinessWorld world, OwnBase home)
-    {
-        int room = world.Match.UnitCapOf(home.Side);
-        foreach (BuildingState building in home.Buildings)
-        {
-            room += building.IsUnderConstruction ? home.RecordOf(building).Housing : 0;
-        }
-
-        return SimMath.Min(room, home.Faction.UnitCap);
-    }
-
-    private double ValueWith(List<Job> jobs, int[] hands, IReadOnlyList<Pace> always)
-    {
-        _plan!.Open(jobs, always);
-        _plan.Fill(hands);
-        return _plan.Value;
     }
 
     /// <summary>Lists everything there is to think about.</summary>
     private void Collect(BusinessWorld world)
     {
         _ideas.Clear();
+        _appraiser.Forget();
         _next = 0;
         _best = _bestInReach = _bestWithoutClaim = null;
         OwnBase own = world.Home;
@@ -126,12 +114,7 @@ internal sealed class GrowthDirector
                 continue;
             }
 
-            if (building.StationGood != null)
-            {
-                _stations[id] = SiteSearch.ForStation(world, own, building);
-            }
-
-            if (building.StationGood != null || building.Housing > 0 || Makes(world, own, building) != null)
+            if (building.StationGood != null || building.Housing > 0 || Appraiser.Makes(world, own, building) != null)
             {
                 _ideas.Add(new Idea(IdeaKind.Build, own.Side, building, null, EntityId.None));
             }
@@ -165,7 +148,7 @@ internal sealed class GrowthDirector
                     }
                 }
 
-                if (building.ProductionBuilding is { HasActiveBuild: false, Waiting.Count: 0 } && Makes(world, home, record) != null)
+                if (building.ProductionBuilding is { HasActiveBuild: false, Waiting.Count: 0 } && Appraiser.Makes(world, home, record) != null)
                 {
                     _ideas.Add(new Idea(IdeaKind.Hire, home.Side, record, null, building.Id));
                 }
@@ -173,53 +156,60 @@ internal sealed class GrowthDirector
         }
     }
 
-    /// <summary>The Worker that <paramref name="building"/> makes; null when it makes none.</summary>
-    private static UnitRecord? Makes(BusinessWorld world, OwnBase home, BuildingRecord building)
-    {
-        foreach (DefinitionId id in building.Produces)
-        {
-            if (world.Match.Definitions.GetUnit(id) is { Gathering: not null, CanBuild: true } unit && home.Workers.Exists(worker => worker.Definition == id))
-            {
-                return unit;
-            }
-        }
-
-        return null;
-    }
-
     /// <summary>Works out what <paramref name="idea"/> costs and brings, and remembers it when it is the best so far.</summary>
-    private void Weigh(BusinessWorld world, Idea idea, double now, int[] hands, IReadOnlyList<Pace> always)
+    private void Weigh(BusinessWorld world, Idea idea)
     {
         OwnBase? home = FindBase(world, idea.Side);
-        if (home == null || (_unlucky.TryGetValue(idea, out double until) && world.Seconds < until))
+        if (home == null || (_unlucky.TryGetValue(idea, out double until) && world.Seconds < until) || IsInHand(idea))
         {
             return;
         }
 
-        Idea? weighed = idea.Kind switch
-        {
-            IdeaKind.Build => WeighBuilding(world, home, idea, now, hands, always),
-            IdeaKind.Enlarge => WeighEnlarging(world, home, idea, now, hands, always),
-            IdeaKind.Switch => WeighSwitch(world, home, idea, now, hands, always),
-            _ => WeighHire(world, home, idea, now, hands, always),
-        };
+        Idea? weighed = _appraiser.Weigh(world, home, idea);
         if (weighed is not { Gain: > 0d } || double.IsInfinity(weighed.Cost) || !PaysOff(world, weighed))
         {
             return;
         }
 
-        bool waitsForClaim = weighed is { Kind: IdeaKind.Build, Building.NeedsClaim: true } && world.Match.ClaimsInUseOf(home.Side) >= world.Match.ClaimsOf(home.Side);
-        if (waitsForClaim)
+        if (weighed is { Kind: IdeaKind.Build, Building.NeedsClaim: true } && world.Match.ClaimsInUseOf(home.Side) + ClaimsInHand() >= world.Match.ClaimsOf(home.Side))
         {
             _bestWithoutClaim = Better(_bestWithoutClaim, weighed);
             return;
         }
 
         _best = Better(_best, weighed);
-        if (weighed.Cost <= world.BasePurse)
+        if (weighed.Cost <= world.PurseFor(weighed) - world.Committed)
         {
             _bestInReach = Better(_bestInReach, weighed);
         }
+    }
+
+    /// <summary>True when it does already what <paramref name="idea"/> is about. More people come one building after the other, as each makes the next worth less.</summary>
+    private bool IsInHand(Idea idea)
+    {
+        foreach (Project project in _projects)
+        {
+            Idea other = project.Idea;
+            if ((!idea.Target.IsNone && other.Target == idea.Target) || (other.Kind == IdeaKind.Build && idea.Kind == IdeaKind.Build && other.Building == idea.Building)
+                || (other.Kind == IdeaKind.Charter && idea.Kind == IdeaKind.Charter))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>How many Claims what it is about to stake will take.</summary>
+    private int ClaimsInHand()
+    {
+        int claims = 0;
+        foreach (Project project in _projects)
+        {
+            claims += project is { Idea: { Kind: IdeaKind.Build, Building.NeedsClaim: true }, HasClaim: false } ? 1 : 0;
+        }
+
+        return claims;
     }
 
     private static Idea Better(Idea? known, Idea found) => known == null || found.Return > known.Return ? found : known;
@@ -230,167 +220,35 @@ internal sealed class GrowthDirector
         return seconds <= world.Character.PaybackSeconds && seconds <= world.SecondsLeft * 0.5d;
     }
 
-    private Idea? WeighBuilding(BusinessWorld world, OwnBase home, Idea idea, double now, int[] hands, IReadOnlyList<Pace> always)
-    {
-        BuildingRecord building = idea.Building!;
-        Idea priced = idea with { Goods = building.Cost, Cost = world.CostOf(home, building.Cost) };
-        if (building.Housing > 0 || building.IsProductionBuilding)
-        {
-            return WeighPeople(world, home, priced, now, hands, always);
-        }
-
-        Job? job;
-        if (building.StationGood != null)
-        {
-            SiteSearch search = _stations[building.Id];
-            job = search.IsExhausted ? null : search.StationJobAtNext(world, home);
-        }
-        else
-        {
-            // On a Deposit it is far from home, everywhere else there is room by the HQ.
-            double freight = idea.Recipe!.OnDeposit != null ? SiteSearch.FreightAt(world, home, DepositFor(world, home, idea.Recipe)) : 0.1d;
-            job = double.IsNaN(freight) ? null : JobBook.FactoryJob(world, home, EntityId.None, building, idea.Recipe, freight, 1d, 1, []);
-        }
-
-        return job == null ? null : priced with { Gain = GainWith(job, null, now, hands, always) };
-    }
-
-    /// <summary>Where the nearest free Deposit for <paramref name="recipe"/> is; nowhere when the Bot knows none.</summary>
-    private static System.Numerics.Vector3 DepositFor(BusinessWorld world, OwnBase home, FactoryRecipeRecord recipe)
-    {
-        System.Numerics.Vector3 nearest = new(float.NaN);
-        float least = world.Rules.Reach;
-        foreach (DepositState deposit in world.Match.Deposits)
-        {
-            if (deposit.Good == recipe.OnDeposit && home.Knows(deposit) && !home.Buildings.Exists(building => BotWorld.HorizontalSqrDistance(building.Position, deposit.Position) < 4f)
-                && home.FromHq(deposit.Position) is float way && way < least)
-            {
-                (nearest, least) = (deposit.Position, way);
-            }
-        }
-
-        return nearest;
-    }
-
-    /// <summary>What more Workers bring, who come slowly and eat.</summary>
-    private Idea? WeighPeople(BusinessWorld world, OwnBase home, Idea idea, double now, int[] hands, IReadOnlyList<Pace> always)
-    {
-        const double ComeSlowly = 0.6d;
-        BuildingRecord building = idea.Building!;
-        int more;
-        if (building.Housing > 0)
-        {
-            more = SimMath.Min(building.Housing, home.Faction.UnitCap - RoomSoon(world, home));
-        }
-        else
-        {
-            more = home.Buildings.Exists(other => other.Definition == building.Id) ? 0 : SimMath.Min(4, world.Match.UnitCapOf(home.Side) - world.Match.UnitCountOf(home.Side));
-            if (more > 0 && Makes(world, home, building) is UnitRecord worker)
-            {
-                idea = idea with { Cost = idea.Cost + (world.CostOf(home, worker.BuildCost) * more) };
-            }
-        }
-
-        return more <= 0 ? null : idea with { Gain = GainOfHands(world, home, more, now, hands, always) * ComeSlowly };
-    }
-
-    private Idea? WeighHire(BusinessWorld world, OwnBase home, Idea idea, double now, int[] hands, IReadOnlyList<Pace> always)
-    {
-        if (Makes(world, home, idea.Building!) is not UnitRecord worker || !world.Match.HasRoomFor(home.Side, worker.HalfPlaces))
-        {
-            return null;
-        }
-
-        return idea with { Goods = worker.BuildCost, Cost = world.CostOf(home, worker.BuildCost), Gain = GainOfHands(world, home, 1, now, hands, always) };
-    }
-
-    private double GainOfHands(BusinessWorld world, OwnBase home, int more, double now, int[] hands, IReadOnlyList<Pace> always)
-    {
-        hands[(int)home.Side] += more;
-        double gain = ValueWith(_jobs, hands, always) - now;
-        hands[(int)home.Side] -= more;
-        if (home.Faction.Upkeep is UpkeepRecord upkeep && world.Outlook.IndexOf(upkeep.Good) is >= 0 and int food)
-        {
-            gain -= world.Outlook.PriceAt(food, _plan!.PaceOf(food)) * more / upkeep.UnitsPerGood * 60d / world.Economy.SettlementSeconds;
-        }
-
-        return gain;
-    }
-
-    private Idea? WeighEnlarging(BusinessWorld world, OwnBase home, Idea idea, double now, int[] hands, IReadOnlyList<Pace> always)
-    {
-        BiggerRecord rules = world.Economy.Bigger!;
-        if (!world.Match.TryGetBuilding(idea.Target, out BuildingState building) || JobBook.JobIn(world, home, building, rules.Times, null) is not Job bigger)
-        {
-            return null;
-        }
-
-        GoodAmounts goods = rules.GoodsFor(idea.Building!);
-        // While it is closed it brings nothing.
-        double lost = LostWithout(idea.Target, now, hands, always) * rules.Seconds / 60d;
-        return idea with { Goods = goods, Fee = rules.Credits, Cost = world.CostOf(home, goods) + rules.Credits + lost, Gain = GainWith(bigger, idea.Target, now, hands, always) };
-    }
-
-    private Idea? WeighSwitch(BusinessWorld world, OwnBase home, Idea idea, double now, int[] hands, IReadOnlyList<Pace> always)
-    {
-        const double Bother = 40d;
-        if (!world.Match.TryGetBuilding(idea.Target, out BuildingState building)
-            || JobBook.JobIn(world, home, building, world.Match.TimesOf(building), idea.Recipe) is not Job other)
-        {
-            return null;
-        }
-
-        double lost = LostWithout(idea.Target, now, hands, always) * world.Match.Mode.RecipeSwitchSeconds / 60d;
-        return idea with { Cost = lost + Bother, Gain = GainWith(other, idea.Target, now, hands, always) };
-    }
-
-    /// <summary>What all the work brings more with <paramref name="job"/>, in place of the one in building <paramref name="instead"/> if there is one.</summary>
-    private double GainWith(Job job, EntityId? instead, double now, int[] hands, IReadOnlyList<Pace> always)
-    {
-        _tried.Clear();
-        foreach (Job known in _jobs)
-        {
-            if (known.Building != instead)
-            {
-                _tried.Add(known);
-            }
-        }
-
-        _tried.Add(job);
-        return ValueWith(_tried, hands, always) - now;
-    }
-
-    private double LostWithout(EntityId building, double now, int[] hands, IReadOnlyList<Pace> always)
-    {
-        _tried.Clear();
-        _tried.AddRange(_jobs.FindAll(job => job.Building != building));
-        return SimMath.Max(0d, now - ValueWith(_tried, hands, always));
-    }
-
     /// <summary>Starts on the best idea of the round that just ended.</summary>
     private void Decide(BusinessWorld world)
     {
         const double WorthWaiting = 1.6d;
         Idea? best = _best;
-        if (_bestWithoutClaim != null && CharterFor(world, _bestWithoutClaim) is Idea charter && (best == null || charter.Return > best.Return))
+        if (_bestWithoutClaim != null && CharterFor(world, _bestWithoutClaim) is Idea charter && !IsInHand(charter) && (best == null || charter.Return > best.Return))
         {
             best = charter;
-            _bestInReach = charter.Cost <= world.BasePurse ? charter : _bestInReach;
+            _bestInReach = charter.Cost <= world.PurseFor(charter) - world.Committed ? charter : _bestInReach;
         }
 
-        BestReturn = best?.Return ?? 0d;
-        if (best == null)
+        if (_hasLooked)
+        {
+            BestReturn = best?.Return ?? 0d;
+        }
+
+        _hasLooked = _ideas.Count > 0;
+        if (best == null || _projects.Count >= world.Rules.ProjectsAtOnce)
         {
             return;
         }
 
-        double purse = world.BasePurse;
+        double purse = world.PurseFor(best) - world.Committed;
         if (best.Cost > purse && best.Cost <= purse + (world.SpareGoodsValue() * 0.9d))
         {
             world.SellUntil(world.Cash + best.Cost - purse, everything: false);
         }
 
-        if (best.Cost > world.BasePurse)
+        if (best.Cost > world.PurseFor(best) - world.Committed)
         {
             if (_bestInReach == null || best.Return > _bestInReach.Return * WorthWaiting)
             {
@@ -400,7 +258,13 @@ internal sealed class GrowthDirector
             best = _bestInReach;
         }
 
-        Start(world, best);
+        if (best.Kind == IdeaKind.Switch)
+        {
+            world.Submit(MatchOrder.SwitchRecipe(best.Side, best.Target, best.Recipe!.Id));
+            return;
+        }
+
+        _projects.Add(new Project(best, world.Seconds));
     }
 
     /// <summary>The next Charter for the sake of <paramref name="wanted"/>, as if it brought a third of what waits for a Claim, for each of the Claims it gives; null when there is none.</summary>
@@ -426,151 +290,6 @@ internal sealed class GrowthDirector
         return double.IsInfinity(idea.Cost) || !PaysOff(world, idea) ? null : idea;
     }
 
-    private void Start(BusinessWorld world, Idea idea)
-    {
-        OwnBase home = FindBase(world, idea.Side)!;
-        switch (idea.Kind)
-        {
-            case IdeaKind.Switch:
-                world.Submit(MatchOrder.SwitchRecipe(home.Side, idea.Target, idea.Recipe!.Id));
-                break;
-            case IdeaKind.Enlarge when world.BuyMissing(home, idea.Goods):
-                world.Submit(MatchOrder.MakeBigger(home.Side, idea.Target));
-                break;
-            case IdeaKind.Hire when world.BuyMissing(home, idea.Goods):
-                world.Submit(MatchOrder.EnqueueUnit(home.Side, idea.Target, Makes(world, home, idea.Building!)!.Id));
-                break;
-            case IdeaKind.Charter when world.BuyMissing(home, idea.Goods):
-                world.Submit(MatchOrder.RaiseCharter(home.Side));
-                break;
-            case IdeaKind.Build:
-                SiteSearch search = idea.Building!.StationGood != null
-                    ? SiteSearch.ForStation(world, home, idea.Building)
-                    : SiteSearch.ForBuilding(world, home, idea.Building, idea.Recipe);
-                _project = new Project(idea, search, world.Seconds);
-                break;
-        }
-    }
-
-    /// <summary>Takes the next step of <paramref name="project"/>; null once it is done or given up.</summary>
-    private Project? Continue(BusinessWorld world, Project project)
-    {
-        const double PatienceSeconds = 60d;
-        OwnBase home = world.Home;
-        BuildingRecord building = project.Idea.Building!;
-        StakeState? stake = OwnStake(world, building.Id);
-        if (stake != null)
-        {
-            return Build(world, home, project, stake);
-        }
-
-        if (project.Worker is EntityId sent)
-        {
-            if (world.Match.StakeErrandOf(sent) != null)
-            {
-                return project;
-            }
-
-            // The Worker is there. It started at once when the Goods were in stock.
-            if (project.Placement is BuildPlacement staked && SiteAt(world, home, building, staked) is BuildingState site)
-            {
-                return Finish(world, home, project, site);
-            }
-
-            project.Search.Skip();
-            project = project with { Worker = null, Placement = null };
-        }
-
-        if (world.Seconds - project.StartedAt > PatienceSeconds || project.Search.IsExhausted)
-        {
-            return GiveUp(world, project);
-        }
-
-        if (project.Search.Find(world, home, world.Rules.PlacesPerDecision) is not BuildPlacement place)
-        {
-            return project;
-        }
-
-        if (world.PriceOfMissing(home, building.Cost) > world.BasePurse)
-        {
-            return GiveUp(world, project);
-        }
-
-        System.Numerics.Vector3 center = world.Match.BuildGrid.CenterOf(building, place);
-        if (_work.Nearest(world, home, center) is not UnitState worker || !world.BuyMissing(home, building.Cost))
-        {
-            return project;
-        }
-
-        if (!building.NeedsClaim)
-        {
-            if (world.Does(MatchOrder.PlaceBuilding(home.Side, building.Id, place)) && SiteAt(world, home, building, place) is BuildingState site)
-            {
-                world.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, home.Side, [worker.Id], site.Id));
-                return null;
-            }
-
-            project.Search.Skip();
-            return project;
-        }
-
-        if (world.Does(MatchOrder.SetStake(home.Side, [worker.Id], building.Id, place)))
-        {
-            return project with { Worker = worker.Id, Placement = place };
-        }
-
-        project.Search.Skip();
-        return project;
-    }
-
-    /// <summary>Builds on <paramref name="stake"/>, or pulls it out when the Bot can't pay for that any more.</summary>
-    private Project? Build(BusinessWorld world, OwnBase home, Project project, StakeState stake)
-    {
-        const double PatienceSeconds = 15d;
-        BuildingRecord building = project.Idea.Building!;
-        BuildPlacement place = project.Placement ?? world.Match.BuildGrid.Near(building, stake.Position);
-        if (world.BuyMissing(home, building.Cost) && world.Does(MatchOrder.PlaceBuilding(home.Side, building.Id, place)) && SiteAt(world, home, building, place) is BuildingState site)
-        {
-            if (_work.Nearest(world, home, site.Position) is UnitState builder)
-            {
-                world.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, home.Side, [builder.Id], site.Id));
-            }
-
-            return Finish(world, home, project, site);
-        }
-
-        if (project.StakedAt is not double since)
-        {
-            return project with { StakedAt = world.Seconds };
-        }
-
-        if (world.Seconds - since > PatienceSeconds && _work.Nearest(world, home, stake.Position) is UnitState puller && world.Match.StakeErrandOf(puller.Id) == null)
-        {
-            world.Submit(MatchOrder.ForUnits(MatchOrderKind.PullStake, home.Side, [puller.Id], stake.Id));
-            return project with { StakedAt = world.Seconds };
-        }
-
-        return project;
-    }
-
-    private static Project? Finish(BusinessWorld world, OwnBase home, Project project, BuildingState site)
-    {
-        if (project.Idea.Recipe is FactoryRecipeRecord wanted && site.AutomaticFactory is { } factory && factory.Recipe != wanted.Id && wanted.OnDeposit == null)
-        {
-            // The switch runs while it is being built.
-            world.Submit(MatchOrder.SwitchRecipe(home.Side, site.Id, wanted.Id));
-        }
-
-        return null;
-    }
-
-    private Project? GiveUp(BusinessWorld world, Project project)
-    {
-        const double ForgetSeconds = 45d;
-        _unlucky[new Idea(project.Idea.Kind, project.Idea.Side, project.Idea.Building, project.Idea.Recipe, project.Idea.Target)] = world.Seconds + ForgetSeconds;
-        return null;
-    }
-
     private static OwnBase? FindBase(BusinessWorld world, SideId side)
     {
         foreach (OwnBase home in world.Bases)
@@ -578,32 +297,6 @@ internal sealed class GrowthDirector
             if (home.Side == side)
             {
                 return home;
-            }
-        }
-
-        return null;
-    }
-
-    private static StakeState? OwnStake(BusinessWorld world, DefinitionId building)
-    {
-        foreach (StakeState stake in world.Match.Stakes)
-        {
-            if (stake.Side == world.Seat && stake.Building == building)
-            {
-                return stake;
-            }
-        }
-
-        return null;
-    }
-
-    private static BuildingState? SiteAt(BusinessWorld world, OwnBase home, BuildingRecord building, BuildPlacement placement)
-    {
-        foreach (BuildingState each in world.Match.Buildings)
-        {
-            if (each.Side == home.Side && each.IsAlive && each.Definition == building.Id && each.Placement == placement)
-            {
-                return each;
             }
         }
 
@@ -649,14 +342,4 @@ internal sealed class GrowthDirector
     }
 
     private static bool GrowsBack(BusinessWorld world, DefinitionId good) => world.Match.DepositKindOf(good) != DepositKind.Finite;
-
-    /// <summary>A building under way: the places left to try, the Worker who sets the stake and the place it was sent to.</summary>
-    private sealed record Project(Idea Idea, SiteSearch Search, double StartedAt)
-    {
-        public EntityId? Worker { get; init; }
-        public BuildPlacement? Placement { get; init; }
-
-        /// <summary>Since when its stake stands without a site, in seconds of match time.</summary>
-        public double? StakedAt { get; init; }
-    }
 }

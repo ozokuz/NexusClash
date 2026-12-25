@@ -40,7 +40,7 @@ internal static class JobBook
             return StationJob(world, home, building.Id, record, building.Position, freight, times);
         }
 
-        recipe ??= building.IsUnderConstruction && building.AutomaticFactory?.Recipe == null ? FirstRecipe(world, record) : world.Match.ActiveRecipeOf(building);
+        recipe ??= world.Wanted.TryGetValue(building.Id, out FactoryRecipeRecord? wanted) ? wanted : building.IsUnderConstruction && building.AutomaticFactory?.Recipe == null ? FirstRecipe(world, record) : world.Match.ActiveRecipeOf(building);
         if (!record.IsAutomaticFactory || recipe == null)
         {
             return null;
