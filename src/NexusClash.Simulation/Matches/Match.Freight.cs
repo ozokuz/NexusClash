@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Navigation;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Freight: Goods a building makes or takes in are in the Stockpile at once, and their Side pays for the way from there to its nearest
+/// HQ or Warehouse. A Side always pays, and goes below zero when it must. The ways of a Side are searched once and kept
+/// until a building, a Deposit or one of its stores changes, never for a load.
+/// </summary>
+public sealed partial class Match
+{
+    private readonly Dictionary<SideId, SideWays> _ways = new();
+    private GroundCorners? _groundCorners;
+
+    /// <summary>How often the ways of a Side were searched; tests ask it.</summary>
+    internal int WaySearches { get; private set; }
+
+    /// <summary>What <paramref name="side"/> pays for each piece that comes in at <paramref name="building"/>; nothing without Freight.</summary>
+    public Credits FreightOf(EntityId building) => _buildingsById.TryGetValue(building, out BuildingState? state) ? FreightOf(state) : default;
+
+    private Credits FreightOf(BuildingState building) =>
+        Mode.Logistics == LogisticsKind.FreightedStockpile && Mode.Economy?.Freight is FreightRecord freight
+            ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostPerMilleOf(building.Side, LoweredCost.Freight, building))
+            : default;
+
+    /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods and charges the Freight.</summary>
+    private void Deliver(BuildingState building, GoodAmounts goods) =>
+        Deliver(building.Side, new GoodsContext(building.Id, building.Position), goods, FreightOf(building));
+
+    /// <summary>Puts <paramref name="goods"/> into <paramref name="side"/>'s and charges <paramref name="each"/> a piece for their way.</summary>
+    private void Deliver(SideId side, GoodsContext at, GoodAmounts goods, Credits each)
+    {
+        Goods.Deposit(side, at, goods);
+        if (BooksOf(side) is SideBooks books)
+        {
+            books.Owe(new Credits(each.Hundredths * goods.Sum(amount => (long)SimMath.Max(0, amount.Amount))));
+            SellForDebt(side, books, goods);
+        }
+    }
+
+    /// <summary>Puts <paramref name="amount"/> of <paramref name="good"/> that a Unit brought to <paramref name="building"/> into its Side's Goods, with the Freight and the scent of it.</summary>
+    private void HandIn(BuildingState building, DefinitionId good, int amount)
+    {
+        Deliver(building, [new GoodAmount(good, amount)]);
+        LeaveScent(building.Id, good, amount);
+    }
+
+    private SideWays WaysOf(SideId side)
+    {
+        List<NavFootprint> stores = [];
+        List<EntityId> ids = [];
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && IsStore(building))
+            {
+                stores.Add(building.NavFootprint);
+                ids.Add(building.Id);
+            }
+        }
+
+        if (_ways.TryGetValue(side, out SideWays? known) && known.IsStill(Pathfinder, ids))
+        {
+            return known;
+        }
+
+        WaySearches++;
+        WalkingGround ground = new(GroundCorners, AllSolids());
+        SideWays ways = new(ground, ground.DistancesFrom(stores), Pathfinder.NavigationVersion, Pathfinder.PendingRemovals.Count, ids);
+        _ways[side] = ways;
+        return ways;
+    }
+
+    /// <summary>True for a finished HQ or Warehouse, where Goods can go.</summary>
+    private bool IsStore(BuildingState building) =>
+        building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).IsStore;
+
+    private GroundCorners GroundCorners => _groundCorners ??= new GroundCorners(BuildGrid, Map?.Terrain);
+
+    /// <summary>Everything that stands on the Map, whoever knows of it.</summary>
+    private IEnumerable<NavFootprint> AllSolids()
+    {
+        IEnumerable<NavFootprint> solids = _buildings.Where(building => building.IsAlive).Select(building => building.NavFootprint)
+            .Concat(_deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf));
+        return _exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
+    }
+
+    /// <summary>What <paramref name="side"/>'s Team knows to stand on the Map, as its view shows it.</summary>
+    private IEnumerable<NavFootprint> KnownSolids(SideId side)
+    {
+        IEnumerable<NavFootprint> solids = _buildings.Where(building => building.IsAlive && Fog.HasDiscovered(side, building.Id)).Select(building => building.NavFootprint)
+            .Concat(_deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(FootprintOf));
+        return _exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
+    }
+
+    /// <summary>In a mode with an economy no building may close the last way between the HQs, with Claims or without: Freight, Traders and races need it.</summary>
+    private bool WaysStayOpen => Mode.Economy != null;
+
+    /// <summary>True when a building on <paramref name="added"/> leaves a way between the HQs, among <paramref name="solids"/>.</summary>
+    private bool KeepsWaysOpen(NavFootprint added, IEnumerable<NavFootprint> solids, System.Func<BuildingState, bool> counts) =>
+        new WalkingGround(GroundCorners, solids).KeepsWaysOpen(
+            added,
+            [.. _buildings.Where(building => building.IsAlive && IsHq(building) && counts(building)).Select(building => building.NavFootprint)]);
+
+    /// <summary>The ways of one Side to its stores, and what they were searched for.</summary>
+    private sealed record SideWays(WalkingGround Ground, int[] Distances, int NavigationVersion, int PendingRemovals, List<EntityId> Stores)
+    {
+        public bool IsStill(IPathfinder pathfinder, List<EntityId> stores) =>
+            NavigationVersion == pathfinder.NavigationVersion && PendingRemovals == pathfinder.PendingRemovals.Count && Stores.SequenceEqual(stores);
+
+        public int? From(NavFootprint building) => Ground.WayFrom(Distances, building);
+    }
+}

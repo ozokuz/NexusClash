@@ -60,6 +60,8 @@ public sealed partial class SelectionPanelView : Node
     [Export] private ProductionBuildingPanelView _factoryPanel = null!;
     [Export] private RecipeList _recipeList = null!;
     [Export] private CrankBar _crankBar = null!;
+    [Export] private LandBar _landBar = null!;
+    [Export] private NeighbourhoodBar _neighbourhoodBar = null!;
     [Export] private PaidArrivalBar _paidArrivalBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
@@ -84,6 +86,8 @@ public sealed partial class SelectionPanelView : Node
     public ProductionBuildingPanelView FactoryPanel => _factoryPanel;
     public RecipeList RecipeList => _recipeList;
     public CrankBar CrankBar => _crankBar;
+    public LandBar LandBar => _landBar;
+    public NeighbourhoodBar NeighbourhoodBar => _neighbourhoodBar;
     public PaidArrivalBar PaidArrivalBar => _paidArrivalBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 

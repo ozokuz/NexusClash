@@ -24,11 +24,15 @@ public sealed partial class GoodDefinition : Resource
     [Export] public DepositKind DepositKind { get; set; }
     /// <summary>How much one of it adds to the Hoard of a Side that has one: 1 for a Good that is gathered or made in plenty, more for a scarce one.</summary>
     [Export] public int HoardWeight { get; set; } = 1;
+    /// <summary>What one costs at the Exchange with <see cref="NormalShelf"/> of them there, in Credits; 0 for a Good that isn't traded.</summary>
+    [Export] public int Price { get; set; }
+    /// <summary>How many of it the Exchange has when nobody has traded, which its Shelf drifts back to. Unused without a <see cref="Price"/>.</summary>
+    [Export] public int NormalShelf { get; set; }
     /// <summary>What a Pile of it looks like, a scene with a Pile at its root; null for the plain heap in its <see cref="BarColor"/>.</summary>
     [Export] public PackedScene? PileScene { get; set; }
 
     /// <summary><see cref="Id"/> as a definition id; throws when it is empty or malformed.</summary>
     public DefinitionId GoodId => new(Id);
 
-    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, DepositKind = DepositKind, HoardWeight = HoardWeight };
+    public GoodRecord ToRecord() => new() { Id = GoodId, DepositYield = DepositYield, DepositKind = DepositKind, HoardWeight = HoardWeight, Price = Price, NormalShelf = NormalShelf };
 }

@@ -34,6 +34,7 @@
         { "One": "sting_post", "Other": "honey_press" }
       ]
     },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
     "BotPlan": {
       "Opening": ["bee_wood_station", "bee_ore_station", "honey_press", "royal_yard", "wax_smelter"],
       "Expansions": [{ "Building": "hex_hive", "MaxCount": 6, "MinStockpile": { "wood": 40 } }],
@@ -54,14 +55,35 @@
       "CargoDonorPenalty": 50
     }
   },
-  "Goods": [{ "Id": "honey" }],
+  "Goods": [{ "Id": "honey", "Price": 16, "NormalShelf": 30 }],
   "Units": [
     {
       "Id": "bee_worker",
       "MaxHp": 80,
       "Speed": 3.5,
       "SightRange": 10,
-      "Gathering": { "Goods": ["wood", "ore", "crystal", "honey"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "Gathering": {
+        "Goods": [
+          "wood",
+          "ore",
+          "crystal",
+          "honey",
+          "stone",
+          "clay",
+          "coal",
+          "berries",
+          "herbs",
+          "water",
+          "ice",
+          "salt",
+          "sulphur",
+          "gas",
+          "petrified_wood"
+        ],
+        "CarryCapacity": 10,
+        "FillSeconds": 8,
+        "UnloadSeconds": 1
+      },
       "CanBuild": true,
       "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
       "InteractionReach": 1.25
@@ -192,7 +214,14 @@
             "Targeting": "Building",
             "CooldownSeconds": 45,
             "CastRange": 8,
-            "Effect": { "$type": "BraceBuilding", "Seconds": 8 }
+            "Effect": { "$type": "BraceBuilding", "Seconds": 8 },
+            "WithoutCombat": {
+              "Id": "seal_the_cell_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Building",
+              "CastRange": 8,
+              "Effect": { "$type": "OpenSooner", "Seconds": 30 }
+            }
           }
         ]
       },
@@ -286,6 +315,7 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": { "Members": [{ "Unit": "bee_worker", "Speed": 0.5 }] }
     },

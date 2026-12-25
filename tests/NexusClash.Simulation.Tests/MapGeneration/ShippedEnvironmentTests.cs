@@ -82,12 +82,15 @@ public sealed class ShippedEnvironmentTests
             [
                 .. from deposit in match.Deposits
                    from recipe in match.Definitions.Recipes
-                   where recipe.OnDeposit == deposit.Good
+                   where recipe.OnDeposit == deposit.Good && match.FactionOf(SideId.Cyan).CanPlace(recipe.Factory)
                    select (recipe.Factory, deposit.Position),
             ];
             foreach ((DefinitionId building, Vector3 at) in sites)
             {
-                PlacementRejection rejection = match.CheckPlacement(SideId.Cyan, building, at).Rejection;
+                // Where ground needs a Claim, what stands there begins as a stake.
+                PlacementRejection rejection = match.Mode.Economy?.Land != null
+                    ? match.CheckStake(SideId.Cyan, building, match.BuildGrid.Near(match.Definitions.GetBuilding(building), at)).Rejection
+                    : match.CheckPlacement(SideId.Cyan, building, at).Rejection;
                 Assert.True(rejection == PlacementRejection.None, $"{building} at {at}: {rejection}");
             }
 

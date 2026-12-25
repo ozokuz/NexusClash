@@ -15,17 +15,28 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew gives times what Heroes' abilities, its Crank and its neighbours do.</summary>
+    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew gives times what Heroes' abilities, its Crank, its neighbours and their smoke do.</summary>
     internal float WorkSpeedOf(BuildingState building)
     {
         float crew = CrewSpeedOf(building);
-        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) : 0f;
+        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) * SmokeFactorOf(building) : 0f;
     }
 
-    /// <summary>The crew <paramref name="building"/> takes; null when it needs none for its Side's Faction. A neutral building has no Faction.</summary>
-    internal CrewRecord? CrewOf(BuildingState building) => building.Side == SideId.Neutral
-        ? Definitions.GetBuilding(building.Definition).Crew
-        : Definitions.CrewOf(FactionOf(building.Side), building.Definition);
+    /// <summary>
+    /// The crew <paramref name="building"/> takes; null when it needs none for its Side's Faction. A neutral building has no Faction.
+    /// Where buildings can be bought, one of another Faction keeps its crew: the buyer's own people stand in (<see cref="MatchDefinitions.CrewMemberOf"/>).
+    /// </summary>
+    internal CrewRecord? CrewOf(BuildingState building)
+    {
+        if (building.Side == SideId.Neutral)
+        {
+            return Definitions.GetBuilding(building.Definition).Crew;
+        }
+
+        FactionRecord faction = FactionOf(building.Side);
+        bool isBought = AreBuildingsBought && building.Definition != faction.Hq && !faction.CanPlace(building.Definition);
+        return isBought ? Definitions.GetBuilding(building.Definition).Crew : Definitions.CrewOf(faction, building.Definition);
+    }
 
     /// <summary>How fast the crew of <paramref name="building"/> makes it work: 1 for one that takes none.</summary>
     private float CrewSpeedOf(BuildingState building)
@@ -40,12 +51,17 @@ public sealed partial class Match
         {
             if (unit.Inside == building.Id)
             {
-                speed += crew.MemberOf(unit.Definition)?.Speed ?? 0f;
+                speed += CrewMemberOf(building, unit.Definition)?.Speed ?? 0f;
             }
         }
 
         return speed;
     }
+
+    /// <summary>What a <paramref name="unit"/> does in the crew of <paramref name="building"/>; null when it can't join.</summary>
+    private CrewMemberRecord? CrewMemberOf(BuildingState building, DefinitionId unit) => CrewOf(building) == null
+        ? null
+        : Definitions.CrewMemberOf(FactionOf(building.Side), Definitions.GetBuilding(building.Definition), unit);
 
     private OrderOutcome SubmitCrew(SideId issuer, MatchOrder order, OrderTag tag)
     {
@@ -169,7 +185,7 @@ public sealed partial class Match
     private OrderRejection CanCrew(DefinitionId job, BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        return CrewOf(building)?.MemberOf(job) != null || Definitions.IsHomeOf(record.HeroHome, job) ? OrderRejection.None : OrderRejection.CannotCrew;
+        return CrewMemberOf(building, job) != null || Definitions.IsHomeOf(record.HeroHome, job) ? OrderRejection.None : OrderRejection.CannotCrew;
     }
 
     private QueueRejection QueueRejectionOf(UnitState unit, QueuedOrder order) =>
@@ -251,7 +267,7 @@ public sealed partial class Match
         unit.Mover.Stop(this);
         if (HasFreePlace(building) && !IsUnhurtHero(unit))
         {
-            HandInCargo(unit, new GoodsContext(building.Id, building.Position));
+            HandInCargo(unit, building);
             EnterBuilding(unit, building);
         }
     }

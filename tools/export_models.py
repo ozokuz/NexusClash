@@ -16,6 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 if __name__ == "__main__":  # Blender doesn't look for modules beside the script it runs.
@@ -25,7 +26,8 @@ from model_glb import Part, read_parts
 from model_table import Model, chosen
 
 ROOT = Path(__file__).resolve().parent.parent
-CONCEPT_ART = ROOT / "docs" / "ideas" / "concept-art"
+IDEAS = ROOT / "docs" / "ideas"
+CONCEPT_ART = IDEAS / "concept-art"
 GAME = ROOT / "src" / "NexusClash.Game" / "Game"
 SIDE_COLOR = "side_color"
 
@@ -52,6 +54,10 @@ WALL_BOXES: tuple[tuple[str, tuple[float, ...], tuple[float, ...]], ...] = tuple
         ("dark", (side * 1.2, 0.2, 0.2), (0.1, 0.1, 0.28)),
     )
 ) + (("steel", (0.0, -0.31, 0.5), (0.5, 0.1, 0.86)),)
+
+
+def blend_of(model: Model) -> Path:
+    return IDEAS / model.blend if model.blend else CONCEPT_ART / f"{model.faction}.blend"
 
 
 def path_of(model: Model) -> Path:
@@ -154,7 +160,7 @@ def _export(model: Model) -> None:
     import bmesh
     import bpy
 
-    bpy.ops.wm.open_mainfile(filepath=str(CONCEPT_ART / f"{model.faction}.blend"))
+    bpy.ops.wm.open_mainfile(filepath=str(blend_of(model)))
     source = bpy.data.objects[model.source]
     _strip_colour_nodes(source.data.materials)
     names = [material.name for material in source.data.materials]
@@ -163,6 +169,8 @@ def _export(model: Model) -> None:
     whole = bmesh.new()
     whole.from_mesh(source.data)
     whole.transform(source.matrix_world.to_3x3().to_4x4())
+    if model.keeps:
+        _keep(whole, model)
     apart = _faces_apart(whole, model)
     xs, ys = ([v.co[axis] for v in whole.verts] for axis in (0, 1))
     scale = 1.0
@@ -216,11 +224,43 @@ def _export(model: Model) -> None:
     _write_glb(model.target)
 
 
+def _keep(mesh, model: Model) -> None:
+    """Drops the loose parts of the picture that the model doesn't take in."""
+    import bmesh
+
+    dropped = []
+    for part in _loose_parts(mesh):
+        verts = {vert for face in part for vert in face.verts}
+        middle = []
+        for axis in range(3):
+            along = [vert.co[axis] for vert in verts]
+            middle.append((min(along) + max(along)) / 2)
+        if not any(
+            all(low[axis] <= middle[axis] <= high[axis] for axis in range(3))
+            for low, high in model.keeps
+        ):
+            dropped.extend(verts)
+    bmesh.ops.delete(mesh, geom=dropped, context="VERTS")
+
+
 def _faces_apart(mesh, model: Model) -> set[int]:
     """The faces of the loose parts outside the body: a Turret's head, a Unit's arms and gear."""
+    apart: set[int] = set()
+    for part in _loose_parts(mesh):
+        verts = [vert.co for face in part for vert in face.verts]
+        is_head = model.head_above is not None and min(v.z for v in verts) > model.head_above
+        is_gear = (
+            model.body_reach is not None and max(v.xy.length for v in verts) > model.body_reach
+        )
+        if is_head or is_gear:
+            apart.update(face.index for face in part)
+    return apart
+
+
+def _loose_parts(mesh) -> Iterator[list]:
+    """The faces of the mesh, in lists of those that hang together."""
     mesh.faces.ensure_lookup_table()
     mesh.faces.index_update()
-    apart: set[int] = set()
     seen: set[int] = set()
     for start in mesh.faces:
         if start.index in seen:
@@ -235,14 +275,7 @@ def _faces_apart(mesh, model: Model) -> set[int]:
                     if neighbour.index not in seen:
                         seen.add(neighbour.index)
                         queue.append(neighbour)
-        verts = [vert.co for face in part for vert in face.verts]
-        is_head = model.head_above is not None and min(v.z for v in verts) > model.head_above
-        is_gear = (
-            model.body_reach is not None and max(v.xy.length for v in verts) > model.body_reach
-        )
-        if is_head or is_gear:
-            apart.update(face.index for face in part)
-    return apart
+        yield part
 
 
 def main(factions: list[str]) -> None:

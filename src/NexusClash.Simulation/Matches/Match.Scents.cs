@@ -36,11 +36,10 @@ public sealed partial class Match
         return longest;
     }
 
-    /// <summary>Puts <paramref name="amount"/> of <paramref name="good"/> that a Unit brought into its Side's Goods.</summary>
-    private void Deliver(SideId side, GoodsContext at, DefinitionId good, int amount)
+    /// <summary>Notes that a Unit brought <paramref name="amount"/> of <paramref name="good"/> to <paramref name="building"/>, for as long as a Hero could smell it.</summary>
+    private void LeaveScent(EntityId building, DefinitionId good, int amount)
     {
-        Goods.Deposit(side, at, good, amount);
-        if (_scentWindowTicks <= 0 || at.Building.IsNone || amount <= 0)
+        if (_scentWindowTicks <= 0 || building.IsNone || amount <= 0)
         {
             return;
         }
@@ -52,7 +51,7 @@ public sealed partial class Match
         }
 
         _deliveries.RemoveRange(0, old);
-        _deliveries.Add(new Delivery(_tick, at.Building, good, amount));
+        _deliveries.Add(new Delivery(_tick, building, good, amount));
     }
 
     /// <summary>For each enemy of <paramref name="side"/> in Seat order, the finished building that was brought the most lately, the one with the lower id of two alike.</summary>
@@ -60,8 +59,13 @@ public sealed partial class Match
     {
         long since = _tick - TicksOf(nose.WindowSeconds);
         List<Scent> scents = [];
-        foreach (SideId enemy in MatchFormats.EnemiesOf(Settings.Format, side))
+        foreach (SideId enemy in _sides)
         {
+            if (AreAllies(enemy, side))
+            {
+                continue;
+            }
+
             BuildingState? strongest = null;
             int most = 0;
             foreach (BuildingState building in _buildings)

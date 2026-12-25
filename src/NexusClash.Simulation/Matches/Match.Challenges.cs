@@ -60,7 +60,7 @@ public sealed partial class Match
     /// <summary><paramref name="source"/> just defeated <paramref name="unit"/>: a Hero that earns something by that is paid.</summary>
     private void RewardDefeat(EntityId source, UnitState unit)
     {
-        if (!_unitsById.TryGetValue(source, out UnitState? hero) || hero.Hero == null || MatchFormats.AreAllies(Settings.Format, hero.Side, unit.Side)
+        if (!_unitsById.TryGetValue(source, out UnitState? hero) || hero.Hero == null || AreAllies(hero.Side, unit.Side)
             || HeroRecordOf(hero).EffectOf<DefeatReward>() is not DefeatReward reward)
         {
             return;

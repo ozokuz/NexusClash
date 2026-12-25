@@ -11,17 +11,24 @@ namespace NexusClash.Simulation.Victory;
 public sealed class VictoryContext
 {
     private readonly Action<IReadOnlyList<SideId>, MatchEndReason> _defeat;
+    private readonly Action<IReadOnlyList<SideId>, MatchEndReason> _placeOut;
     private readonly Action<TeamId?, MatchEndReason> _end;
 
     internal VictoryContext(
         IReadOnlyList<SideId> hqLosses,
         IReadOnlyList<SideId> surrenders,
+        IReadOnlyList<SideId> boughtOut,
+        bool isClosingBell,
         Action<IReadOnlyList<SideId>, MatchEndReason> defeat,
+        Action<IReadOnlyList<SideId>, MatchEndReason> placeOut,
         Action<TeamId?, MatchEndReason> end)
     {
         SidesThatLostAnHq = hqLosses;
         Surrenders = surrenders;
+        BoughtOut = boughtOut;
+        IsClosingBell = isClosingBell;
         _defeat = defeat;
+        _placeOut = placeOut;
         _end = end;
     }
 
@@ -31,8 +38,17 @@ public sealed class VictoryContext
     /// <summary>Sides that surrendered since the last evaluation.</summary>
     public IReadOnlyList<SideId> Surrenders { get; }
 
+    /// <summary>Sides that were bought out since the last evaluation. They live on as Branches.</summary>
+    public IReadOnlyList<SideId> BoughtOut { get; }
+
+    /// <summary>True when the Closing Bell rings: the match has to end now.</summary>
+    public bool IsClosingBell { get; }
+
     /// <summary>Defeats <paramref name="sides"/> together: they share a placing, and everything they have is destroyed.</summary>
     public void Defeat(IReadOnlyList<SideId> sides, MatchEndReason reason) => _defeat(sides, reason);
+
+    /// <summary>Defeats <paramref name="sides"/> together as <see cref="Defeat"/> does, but what they have stays where it is.</summary>
+    public void PlaceOut(IReadOnlyList<SideId> sides, MatchEndReason reason) => _placeOut(sides, reason);
 
     /// <summary>Ends the match with <paramref name="winner"/> winning, or in a Draw when it is null.</summary>
     public void End(TeamId? winner, MatchEndReason reason) => _end(winner, reason);

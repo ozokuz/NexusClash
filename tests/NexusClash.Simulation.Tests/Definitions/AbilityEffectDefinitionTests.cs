@@ -13,6 +13,7 @@ public sealed class AbilityEffectDefinitionTests
         new RollingBarrel(Length: 10f, Speed: 5f, Radius: 0f, BlastRadius: 2f, Damage: 30),
         new LeaveBody(new DefinitionId("worker"), Damage: 30, BlastRadius: 2f, new LeapToPoint(0f, OverBuildings: true, OverCliffs: true), ShippedGoods.Wood, RebuildGoods: 5),
         new AffectUnits(AffectedUnits.Enemies, 5f, [], [new UnitCondition(UnitConditionKind.Stunned, 0f)]),
+        new PostponeContract(0f),
     ];
 
     [Theory]
@@ -21,5 +22,6 @@ public sealed class AbilityEffectDefinitionTests
     {
         ArgumentException error = Assert.Throws<ArgumentException>(() => TargetCaster.With(TargetCaster.Cast(effect, AbilityTargeting.Point)));
         Assert.Contains("test_cast", error.Message, StringComparison.Ordinal);
+        Assert.Throws<ArgumentException>(() => TestTradingHero.Definitions(cast: effect));
     }
 }

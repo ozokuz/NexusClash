@@ -61,4 +61,7 @@ Buildings = PackedStringArray("wood_station", "ore_station", "crystal_station", 
 OpeningUnits = Array[Resource]([SubResource("opening_workers")])
 OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "mana": 24})
 UnitCap = 32
+UpkeepGood = "rations"
+OtherUpkeepGood = "paste"
+UnitsPerUpkeepGood = 2
 BotPlan = SubResource("bot_plan")

@@ -12,3 +12,5 @@ Use = "Made from Engines, Instruments and Mana. The Wonder is built from them."
 Icon = ExtResource("2")
 BarColor = Color(0.6039216, 0.4235294, 0.9411765, 1)
 HoardWeight = 60
+Price = 480
+NormalShelf = 12

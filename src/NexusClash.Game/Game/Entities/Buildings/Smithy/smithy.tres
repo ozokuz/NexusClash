@@ -22,6 +22,7 @@ MaxHp = 240
 SightRange = 10.0
 FootprintCells = Vector2i(4, 4)
 IsAutomaticFactory = true
+HasChimney = true
 Places = 3
 CrewMembers = Array[Resource]([SubResource("crew_crow_worker")])
 PreviewIcon = ExtResource("2")

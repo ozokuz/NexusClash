@@ -100,8 +100,9 @@ public sealed partial class Match
         }
 
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
+        int times = TimesOf(_buildingsById[job.Station]);
         int capacity = LoadFrom(job.Station, record);
-        float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) / capacity;
+        float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) * times / capacity;
 
         // Never discard mismatched cargo; stop and keep it.
         DefinitionId good = GoodGatheredAt(job.Station, deposit);
@@ -112,7 +113,7 @@ public sealed partial class Match
         }
 
         // A Station that leaves the Deposit's own Good alone gathers at its usual speed.
-        job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * (good == deposit.Good ? Environment.GatherSpeedOf(good) : 1f);
+        job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * (good == deposit.Good ? GatherSpeedAt(deposit) : 1f);
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
         {
             if (good == deposit.Good && !deposit.HasSomethingReady)
@@ -122,8 +123,11 @@ public sealed partial class Match
                 break;
             }
 
-            job.GatherUnitTimer -= secondsPerUnit;
-            int extracted = good == deposit.Good ? Extract(deposit, 1) : 1;
+            int wanted = SimMath.Min(times, capacity - job.CargoAmount);
+            int extracted = good == deposit.Good ? Extract(deposit, wanted) : wanted;
+
+            // One that gives less than was asked for takes only that share of the work, so a Bigger Station gets all a Steady Deposit gives.
+            job.GatherUnitTimer -= extracted < wanted ? secondsPerUnit * extracted / wanted : secondsPerUnit;
             if (extracted <= 0)
             {
                 break;
@@ -201,8 +205,8 @@ public sealed partial class Match
 
         BuildingState station = _buildingsById[job.Station];
 
-        // A Station being Deconstructed or broken takes no deliveries: the Worker waits at it with its cargo.
-        if (!station.IsOperational)
+        // A Station being Deconstructed, made Bigger or broken takes no deliveries: the Worker waits at it with its cargo.
+        if (!station.IsOperational || station.Works.IsClosed)
         {
             return;
         }
@@ -216,7 +220,7 @@ public sealed partial class Match
 
         if (job.HasCargo && job.CargoType is DefinitionId cargo && TakesDeliveryOf(station, cargo))
         {
-            Deliver(worker.Side, new GoodsContext(station.Id, station.Position), cargo, job.CargoAmount);
+            HandIn(station, cargo, job.CargoAmount);
             job.CargoAmount = 0;
         }
 

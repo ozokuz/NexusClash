@@ -27,15 +27,23 @@ public sealed partial class Match
             rejection = CastAbility(units[0], order.Slot, order.Point, order.Target, order.Choice);
         }
 
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
+        return OrderOutcome.Of(tag, order.Kind, rejection, refused: order.Units.Count);
     }
 
     private OrderRejection CastAbility(UnitState unit, AbilitySlot slot, Vector3 point, EntityId targetId, int choice)
     {
         if (unit.Hero is not HeroState hero
             || Definitions.GetUnit(unit.HeroDefinition).Hero?.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability)
+        {
+            return OrderRejection.NotCastable;
+        }
+
+        if (Mode.IsCombatOff && ability.IsForCombat(slot))
+        {
+            return OrderRejection.CombatIsOff;
+        }
+
+        if (!Mode.Allows(ability, slot))
         {
             return OrderRejection.NotCastable;
         }
@@ -133,6 +141,10 @@ public sealed partial class Match
                 return Flurry(unit, flurry);
             case TaxBuildings tax:
                 return CollectTax(unit, tax);
+            case PostponeContract postpone:
+                return PostponeContractOf(unit.Side, postpone.Seconds);
+            case TaxSales tax:
+                return TaxSalesFor(unit.Side, tax.PerMille);
             case DrumBeat beat:
                 SwitchDrum(unit, hero, beat);
                 return OrderRejection.None;
@@ -232,7 +244,7 @@ public sealed partial class Match
         bool any = false;
         foreach (UnitState other in _units)
         {
-            if (other.CanBeForced && !MatchFormats.AreAllies(Settings.Format, other.Side, hero.Side)
+            if (other.CanBeForced && !AreAllies(other.Side, hero.Side)
                 && UnitEdgeDistance(other, hero.Position) <= pull.Radius && IsVisibleTo(hero.Side, other.Id))
             {
                 other.Forced.Drag(hero.Id, pull.Speed, pull.Seconds);
@@ -254,7 +266,7 @@ public sealed partial class Match
         BuildingRecord record = Definitions.GetBuilding(deploy.Building);
         BuildPlacement placement = BuildGrid.Near(record, point);
         Vector3 position = GroundCenterOf(record, placement);
-        PlacementRejection room = Reject(side, record with { Buildable = true, MaxPerSide = 0, Cost = default }, placement, position, findRoom: false);
+        PlacementRejection room = Reject(side, record with { Buildable = true, MaxPerSide = 0, Cost = default }, placement, position, PlacementPurpose.Cell);
         if (room == PlacementRejection.None && _unitsToStepOff.Count > 0)
         {
             room = PlacementRejection.BlockedByUnit;
@@ -334,7 +346,7 @@ public sealed partial class Match
         List<EntityId> hit = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.CanBeHit && !MatchFormats.AreAllies(Settings.Format, unit.Side, side)
+            if (unit.CanBeHit && !AreAllies(unit.Side, side)
                 && UnitMover.FlatDistanceToSegment(unit.Position, from, to) <= (width * 0.5f) + unit.CollisionRadius)
             {
                 hit.Add(unit.Id);
@@ -343,7 +355,7 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings)
         {
-            if (building.IsAlive && !MatchFormats.AreAllies(Settings.Format, building.Side, side) && LineTouches(building, from, to, width * 0.5f))
+            if (building.IsAlive && !AreAllies(building.Side, side) && LineTouches(building, from, to, width * 0.5f))
             {
                 hit.Add(building.Id);
             }

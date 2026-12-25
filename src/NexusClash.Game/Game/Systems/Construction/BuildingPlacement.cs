@@ -59,14 +59,16 @@ public static class BuildingPlacementService
 {
     /// <summary>
     /// Checks <paramref name="side"/>'s placement of <paramref name="type"/>, turned by
-    /// <paramref name="rotation"/>, on the Build grid cells nearest <paramref name="worldPosition"/>.
+    /// <paramref name="rotation"/>, on the Build grid cells nearest <paramref name="worldPosition"/>, as a
+    /// Construction site or as a stake for one.
     /// </summary>
     public static PlacementValidationResult ValidatePlacement(
         SideId side,
         DefinitionId type,
         Vector3 worldPosition,
         MatchController? match = null,
-        BuildRotation rotation = BuildRotation.Deg0)
+        BuildRotation rotation = BuildRotation.Deg0,
+        PlacementPurpose purpose = PlacementPurpose.Site)
     {
         MatchController? controller = match ?? MatchController.FindFor(null);
         Vector3 flat = new(worldPosition.X, 0f, worldPosition.Z);
@@ -83,16 +85,18 @@ public static class BuildingPlacementService
         PlacementCheck check;
         if (controller.Simulation is Simulation.Matches.Match simulation)
         {
-            check = simulation.CheckPlacement(side, type, flat.ToNumerics(), rotation);
+            check = purpose == PlacementPurpose.Stake && controller.Definitions!.HasBuilding(type)
+                ? simulation.CheckStake(side, type, simulation.BuildGrid.Near(controller.Definitions.GetBuilding(type), flat.ToNumerics(), rotation))
+                : simulation.CheckPlacement(side, type, flat.ToNumerics(), rotation);
         }
         else if (controller.LastView is MatchView view)
         {
             // A LAN Guest runs no match: it previews from what its view knows, and the Host answers the order.
             check = PlacementPreview.Check(
-                view, controller.Definitions!, controller.StartSettings(), side, type, flat.ToNumerics(), rotation);
+                view, controller.Definitions!, controller.StartSettings(), side, type, flat.ToNumerics(), rotation, purpose);
             // Whether the Units that step off have room needs the Host's navmesh: a refusal in its answer,
             // once in, decides. Whether the Side can afford it stays the view's: the answer may be older.
-            if (check.UnitsToMove.Count > 0 && controller.LanSync is LanMatchSync sync
+            if (purpose == PlacementPurpose.Site && check.UnitsToMove.Count > 0 && controller.LanSync is LanMatchSync sync
                 && sync.TryGetHostPlacement(new PlacementQuery(type, check.Placement), view.Tick, out PlacementAnswer answer)
                 && answer.Rejection is not (PlacementRejection.None or PlacementRejection.InsufficientResources))
             {
@@ -279,6 +283,12 @@ public static class PlacementRejectionText
         PlacementRejection.DepositNotCovered => "Cover the whole Deposit",
         PlacementRejection.BlockedByObstacle => "Blocked by terrain",
         PlacementRejection.UnbuildableGround => "Unbuildable ground",
+        PlacementRejection.NeedsStake => "Needs your stake here first",
+        PlacementRejection.NoClaimFree => "No Claim free: raise a Charter at your HQ",
+        PlacementRejection.Staked => "Already staked",
+        PlacementRejection.TooEarlyForHero => "Heroes come later in the match",
+        PlacementRejection.NotEnoughCredits => "Not enough Credits",
+        PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };
 

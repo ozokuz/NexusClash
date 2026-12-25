@@ -18,6 +18,7 @@
     "OpeningUnits": [{ "Unit": "human_worker", "Count": 5 }],
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "mana": 24 },
     "UnitCap": 32,
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
     "BotPlan": {
       "Opening": ["wood_station", "ore_station", "smelter", "crystal_station", "barracks", "mana_well"],
       "StockedFighterCosts": 2,
@@ -102,7 +103,14 @@
             "CooldownSeconds": 60,
             "Effect": { "$type": "TemporaryJob", "Radius": 8, "Seconds": 15, "From": "human_worker", "To": "guard" }
           },
-          { "Id": "many_hats", "Effect": { "$type": "RetrainSpeed", "Factor": 1.5 } },
+          {
+            "Id": "many_hats",
+            "Effect": { "$type": "RetrainSpeed", "Factor": 1.5 },
+            "WithoutCombat": {
+              "Id": "many_hats_in_trade",
+              "Effect": { "$type": "LowerCost", "Cost": "RecipeSwitch", "PerMille": 500, "Radius": 0 }
+            }
+          },
           {
             "Id": "many_hands",
             "Kind": "Castable",
@@ -158,7 +166,19 @@
               "MoveSpeed": 0
             }
           },
-          { "Id": "wellspring", "Effect": { "$type": "WorkSpeedAura", "Radius": 10, "Factor": 1.5, "Buildings": ["mana_well"] } },
+          {
+            "Id": "wellspring",
+            "Effect": { "$type": "WorkSpeedAura", "Radius": 10, "Factor": 1.5, "Buildings": ["mana_well"] },
+            "WithoutCombat": {
+              "Id": "wellspring_in_trade",
+              "Effect": {
+                "$type": "WorkSpeedAura",
+                "Radius": 10,
+                "Factor": 1.5,
+                "Buildings": ["farm", "hothouse", "apothecary", "paste_vats", "still", "fizz_works"]
+              }
+            }
+          },
           {
             "Id": "open_the_way",
             "Kind": "Castable",
@@ -213,8 +233,18 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
-      "Crew": { "Members": [{ "Unit": "human_worker", "Speed": 0.5 }] }
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      }
     },
     {
       "Id": "mana_well",

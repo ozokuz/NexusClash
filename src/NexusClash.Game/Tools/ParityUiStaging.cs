@@ -1,11 +1,14 @@
 using System.Collections.Generic;
 using Godot;
+using NexusClash.App;
+using NexusClash.Simulation.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Systems.Construction;
@@ -25,10 +28,8 @@ namespace NexusClash.Tools;
 /// Pointer-driven HUD (tooltips, placement ghost, cursor messages) is staged at fixed screen
 /// points and frozen, so the real mouse cannot change the capture.
 /// </summary>
-public static class ParityUiStaging
+public static partial class ParityUiStaging
 {
-    private const string FixedHostAddress = "192.168.1.10:7777";
-    private const string FixedMapSeed = "12345";
     private static readonly Vector2 _cursorPoint = new(560f, 300f);
 
     public static NavSceneRoot BuildMatch(Node parent, MatchRulesResource? rules = null)
@@ -53,6 +54,7 @@ public static class ParityUiStaging
             case "screen_title":
             case "screen_lan_host":
             case "screen_match_setup_four":
+            case EconomySetupShot:
             case MineralPlanetStaging.SetupShot:
             case MineralPlanetStaging.LongSetupShot:
             case FactionPickerStaging.PickerShot:
@@ -65,6 +67,7 @@ public static class ParityUiStaging
             case "screen_field_guide":
             case "screen_field_guide_worlds":
             case "screen_field_guide_longer_modes":
+            case "screen_field_guide_short_economy":
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
@@ -82,7 +85,7 @@ public static class ParityUiStaging
             GorrakaiStaging.ChooseFactions();
         }
 
-        NavSceneRoot navRoot = BuildMatch(parent, SharedGoodsStaging.RulesFor(shotId));
+        NavSceneRoot navRoot = staging?.Build != null ? staging.Build(parent, shotId) : BuildMatch(parent, SharedGoodsStaging.RulesFor(shotId));
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
         SideState side = match.GetSide(SideId.Cyan);
@@ -212,7 +215,7 @@ public static class ParityUiStaging
                     MineralPlanetStaging.SettleLongSetup(title.TitleController);
                 }
             }
-            else if (shotId is "screen_lan_host" or "screen_match_setup_four")
+            else if (shotId is "screen_lan_host" or "screen_match_setup_four" or EconomySetupShot)
             {
                 PinHostAddressText(title.TitleController);
                 title.TitleController.MatchSetup.Preview.WaitForMap();
@@ -229,6 +232,7 @@ public static class ParityUiStaging
         ArenaBuildResult arena = navRoot.Arena!;
         ArenaHudController hud = navRoot.Hud!;
         Camera3D cam = arena.MainCamera!;
+        ShotStaging.For(shotId)?.Settle?.Invoke(navRoot, shotId);
 
         switch (shotId)
         {
@@ -249,6 +253,10 @@ public static class ParityUiStaging
 
             case "hud_placement_valid":
                 StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingIds.WoodStation, arena.PlayerHq.GlobalPosition + new Vector3(7f, 0f, 1f)));
+                break;
+
+            case NeighbourhoodStaging.PreviewShot:
+                StagePlacementGhost(arena, cam, arena.CameraController.FocusPoint, BuildingIds.MetalFactory);
                 break;
 
             case MineralPlanetStaging.PlaceShot:
@@ -287,116 +295,10 @@ public static class ParityUiStaging
         }
     }
 
-    private static Node StageTitle(Node parent, string shotId)
-    {
-        var titleRoot = TitleSceneRoot.Instantiate();
-        parent.AddChild(titleRoot);
-        TitleScreenController title = titleRoot.TitleController;
-
-        switch (shotId)
-        {
-            case "screen_lan_host":
-                title.OpenMatchSetup();
-                title.MatchSetup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
-                PinHostAddressText(title);
-                PinMapSeed(title);
-                break;
-            case "screen_match_setup_four":
-                title.OpenMatchSetup();
-                title.MatchSetup.ChooseFormat(MatchFormat.FreeForAllFour);
-                title.MatchSetup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
-                title.MatchSetup.ChooseFaction(SideId.Orange, ElaranStaging.Elarans);
-                title.MatchSetup.ChooseFaction(SideId.Magenta, ElaranStaging.Elarans);
-                PinHostAddressText(title);
-                PinMapSeed(title);
-                break;
-            case FactionPickerStaging.PickerShot:
-            case FactionPickerStaging.LargePickerShot:
-            case FactionPickerStaging.SearchShot:
-            case FactionPickerStaging.LargeSetupShot:
-                FactionPickerStaging.Stage(title, shotId);
-                PinMapSeed(title);
-                break;
-            case MineralPlanetStaging.SetupShot:
-            case MineralPlanetStaging.LongSetupShot:
-                MineralPlanetStaging.OpenSetup(title, shotId);
-                PinMapSeed(title);
-                break;
-            case "screen_lan_join":
-                title.OpenJoinMatch();
-                break;
-            case "screen_settings":
-                title.OpenSettings();
-                break;
-            case "screen_controls":
-                title.OpenControls();
-                break;
-            case "screen_field_guide":
-                title.OpenFieldGuide();
-                break;
-            case "screen_field_guide_worlds":
-                OpenFieldGuideAt(title, "Match modes");
-                break;
-            case "screen_field_guide_longer_modes":
-                OpenFieldGuideAt(title, "What the longer modes");
-                break;
-            case "screen_field_guide_heroes":
-                OpenFieldGuideAt(title, "Heroes");
-                break;
-            case "screen_field_guide_snaggletooths":
-                OpenFieldGuideAt(title, "The Snaggletooths");
-                break;
-            case "screen_field_guide_gorrakai":
-                OpenFieldGuideAt(title, "The Gorrakai");
-                break;
-            case "screen_field_guide_cinderhoard":
-                OpenFieldGuideAt(title, "The Cinderhoard");
-                break;
-            case "screen_field_guide_blackquill":
-                OpenFieldGuideAt(title, "The Blackquill");
-                break;
-            case "screen_field_guide_combhold":
-                OpenFieldGuideAt(title, "The Combhold");
-                break;
-        }
-
-        return titleRoot;
-    }
-
-    /// <summary>Opens the Field Guide at the page whose title starts with <paramref name="start"/>.</summary>
-    private static void OpenFieldGuideAt(TitleScreenController title, string start)
-    {
-        title.OpenFieldGuide();
-        FieldGuide guide = FieldGuide.Find(title)!;
-        while (!guide.PageTitleLabel.Text.StartsWith(start) && guide.PageIndex < guide.PageCount - 1)
-        {
-            guide.NextButton.InvokeClick();
-        }
-    }
-
-    // LAN Match setup shows this machine's LAN address; pin a sample one so the baseline is stable.
-    private static void PinHostAddressText(TitleScreenController title)
-    {
-        if (title?.MatchSetup == null)
-        {
-            return;
-        }
-
-        UiKit.SetText(title.MatchSetup.HostAddressLabel, FixedHostAddress);
-    }
-
-    // Match setup draws a fresh Map seed each visit; type a fixed one so the Map preview is stable.
-    private static void PinMapSeed(TitleScreenController title)
-    {
-        LineEdit seed = title.MatchSetup.SeedField.SeedEdit;
-        seed.Text = FixedMapSeed;
-        seed.EmitSignal(LineEdit.SignalName.TextChanged, FixedMapSeed);
-    }
-
-    private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint)
+    private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint, DefinitionId? type = null)
     {
         BuildingPlacementController placement = arena.PlacementController;
-        placement.BeginPlacement(BuildingIds.WoodStation);
+        placement.BeginPlacement(type ?? BuildingIds.WoodStation);
         Vector2 screen = cam.UnprojectPosition(groundPoint);
         placement.UpdatePreviewAt(groundPoint, screen);
         // Freeze the ghost where it is staged instead of following the real mouse.
@@ -484,6 +386,17 @@ public static class ParityUiStaging
 
     internal static Building? PlaceCompleted(MatchController match, DefinitionId type, Vector3 preferred)
     {
+        if (StakePlacement.IsNeeded(match, SideId.Cyan, type, preferred, BuildRotation.Deg0))
+        {
+            Building? site = LandStaging.Stake(match, SideId.Cyan, type, preferred);
+            if (site != null)
+            {
+                MatchStaging.FinishConstruction(site);
+            }
+
+            return site;
+        }
+
         Vector3 position = FindFreeSpot(match, type, preferred);
         if (!match.TryPlaceBuilding(SideId.Cyan, type, position, out Building? placed, out PlacementValidationResult validation))
         {

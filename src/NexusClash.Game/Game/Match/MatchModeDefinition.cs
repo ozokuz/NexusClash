@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
@@ -30,11 +31,26 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
     [Export] public float RecipeSwitchSeconds { get; set; }
 
+    /// <summary>On when nobody can fight: no weapons, no Combat units, no stealing and no buildings only for fighting.</summary>
+    [Export] public bool CombatOff { get; set; }
+
+    /// <summary>The Market and the Credits of each Side; null for a mode without them.</summary>
+    [Export] public EconomyDefinition? Economy { get; set; }
+
     /// <summary>The ids of the buildings every Faction can place in this mode besides its own, in the order the build bar shows them. A Resource Station is only offered where the Map has its Raw resource.</summary>
     [Export] public string[] Buildings { get; set; } = [];
 
     /// <summary>How living Deposits grow back and steady ones give; null when every Deposit runs out.</summary>
     [Export] public DepositGrowthDefinition? DepositGrowth { get; set; }
+
+    /// <summary>How Bots play it when it is won on the Market; null when they fight.</summary>
+    [Export] public BusinessBotDefinition? BusinessBot { get; set; }
+
+    /// <summary>The Match settings only this mode has; null for none.</summary>
+    [Export] public ModeSettingsDefinition? OwnSettings { get; set; }
+
+    /// <summary>On when Match setup doesn't show the Starting resources, because the mode's own settings take their place. They are Standard then.</summary>
+    [Export] public bool HidesStartingResources { get; set; }
 
     public MatchModeRecord ToRecord() => new()
     {
@@ -42,7 +58,10 @@ public sealed partial class MatchModeDefinition : Resource
         Victory = Victory,
         Logistics = Logistics,
         RecipeSwitchSeconds = RecipeSwitchSeconds,
+        IsCombatOff = CombatOff,
+        Economy = Economy?.ToRecord(),
         Buildings = AuthoredIds.ToIds(Buildings),
         DepositGrowth = DepositGrowth?.ToRecord(),
+        BusinessBot = BusinessBot?.ToRecord(),
     };
 }

@@ -10,3 +10,5 @@ DisplayName = "Shinies"
 Use = "Any stolen Good the crows have no use for, or Crystal traded at the Fence's Stall. Used for Hookblades and Hook Towers."
 Icon = ExtResource("2")
 BarColor = Color(0.93, 0.58, 0.77, 1)
+Price = 12
+NormalShelf = 40

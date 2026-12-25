@@ -19,6 +19,7 @@
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "embers": 16 },
     "UnitCap": 36,
     "Hoard": { "WeightPerLevel": 40, "MaxLevel": 6, "DamagePerLevel": 0.05, "ProtectionPerLevel": 0.04 },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
     "BotPlan": {
       "Opening": ["kobold_wood_station", "kobold_ore_station", "melting_pit", "kobold_crystal_station", "drill_cave", "ember_shrine"],
       "Expansions": [
@@ -45,7 +46,27 @@
       "MaxHp": 80,
       "Speed": 3.5,
       "SightRange": 10,
-      "Gathering": { "Goods": ["wood", "ore", "crystal"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "Gathering": {
+        "Goods": [
+          "wood",
+          "ore",
+          "crystal",
+          "stone",
+          "clay",
+          "coal",
+          "berries",
+          "herbs",
+          "water",
+          "ice",
+          "salt",
+          "sulphur",
+          "gas",
+          "petrified_wood"
+        ],
+        "CarryCapacity": 10,
+        "FillSeconds": 8,
+        "UnloadSeconds": 1
+      },
       "CanBuild": true,
       "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
       "InteractionReach": 1.25
@@ -104,7 +125,13 @@
             "Kind": "Castable",
             "Targeting": "Deposit",
             "CooldownSeconds": 90,
-            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6, "ReturnDistance": 16 }
+            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6, "ReturnDistance": 16, "IsFair": false },
+            "WithoutCombat": {
+              "Id": "airlift_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Deposit",
+              "Effect": { "$type": "FetchFromDeposit", "Amount": 20, "AwaySeconds": 6, "ReturnDistance": 16, "IsFair": true }
+            }
           }
         ]
       },
@@ -149,12 +176,20 @@
               "Units": ["kobold_worker", "spearling", "ember_priest", "skitch"]
             }
           },
-          { "Id": "audit", "Effect": { "$type": "CheaperRetraining", "Radius": 10, "Discount": 0.2 } },
+          {
+            "Id": "audit",
+            "Effect": { "$type": "CheaperRetraining", "Radius": 10, "Discount": 0.2 },
+            "WithoutCombat": {
+              "Id": "audit_in_trade",
+              "Effect": { "$type": "LowerCost", "Cost": "Interest", "PerMille": 500, "Radius": 0 }
+            }
+          },
           {
             "Id": "tax_season",
             "Kind": "Castable",
             "CooldownSeconds": 75,
-            "Effect": { "$type": "TaxBuildings", "Amount": 2, "Goods": ["wood", "ore"] }
+            "Effect": { "$type": "TaxBuildings", "Amount": 2, "Goods": ["wood", "ore"] },
+            "WithoutCombat": { "Id": "tax_season_in_trade", "Kind": "Castable", "Effect": { "$type": "TaxSales", "PerMille": 100 } }
           }
         ]
       },
@@ -235,6 +270,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": { "Members": [{ "Unit": "kobold_worker", "Speed": 0.5 }] }
     },
@@ -248,6 +284,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": { "Members": [{ "Unit": "kobold_worker", "Speed": 0.5 }] },
       "RearmGood": "embers"

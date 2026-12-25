@@ -36,7 +36,7 @@ public static class StartHeading
 
         if (match.Map != null)
         {
-            return For(match.Map, match.LocalSide);
+            return For(match.Map, match.SeatSide);
         }
 
         Building? hq = match.LocalHq;

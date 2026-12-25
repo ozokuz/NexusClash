@@ -12,3 +12,5 @@ Use = "Distilled from Berries. People like it, and in an emergency it is Medicin
 Icon = ExtResource("2")
 BarColor = Color(0.7843137, 0.4392157, 0.1647059, 1)
 HoardWeight = 5
+Price = 35
+NormalShelf = 20

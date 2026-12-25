@@ -78,7 +78,7 @@ At the end you look at three numbers: your Credits, your Share price and theirs.
 - **You watch for:** the third Side, which has been quiet. In an FFA, the winner of the first buyout is usually the next target, because it has just spent everything.
 - **It goes wrong when:** you defend with borrowed money. It feels like fighting back, and it makes you cheaper. See the worked example under Shares.
 
-From 25:00 the match also closes by itself. Taking somebody's Share costs one and a half times the price instead of twice, and from 28:00 only the plain price. At 30:00 the **Closing Bell** rings: the most valuable Team buys out everyone, whether it can pay or not.
+From 25:00 the match also closes by itself. Taking somebody's Share costs one and a half times the price instead of twice, and from 28:00 only the plain price. At 30:00 the **Closing Bell** rings and the match is over. The Team with the highest Worth wins, and the others are placed by theirs. A Final Call that runs out in the same moment still counts first.
 
 ### What stops a leader from running away
 
@@ -111,13 +111,13 @@ An FFA with three Sides in the Forest World: Clankers, Elarans and the Gilded Mi
 
 **11:00 to 14:00.** The Elarans now lead with Glass. They sign a contract: 30 Glass by 14:00, at 45 Credits each. It would pay 1,350. Both rivals can read it. The Clankers buy most of the Coal on the Market, and the toads buy the rest a second later. The price of Coal doubles, then doubles again. The Elarans have only 19 Glass at 14:00 and pay the penalty of 675. They go into Debt.
 
-**18:50.** The Clankers are worth 7,470 and have 1,870 Credits. The Elarans have become cheap: 3,600 in assets, 800 Debt, so a Worth of 2,000. The Clankers buy the four open Shares for 1,080 in all, then two that the Gilded Mire had held since minute 12, for 640 each. The toads get half of that and thank them. It is 20:05, the Clankers hold six Shares, and the **Final Call** begins.
+**18:50.** The Clankers are worth 7,470 and have 1,870 Credits. The Elarans have become cheap: 3,600 in assets, 1,200 Debt, so a Worth of 1,200. The Clankers buy the four open Shares for 900 in all, then two that the Gilded Mire had held since minute 12, for 600 each. The toads get half of that and thank them. It is 20:05, the Clankers hold six Shares, and the **Final Call** begins.
 
-**20:46.** The Elarans borrow 640 and buy one Share back. Their Debt is now 1,440, and their Worth drops to 720. The next Share costs only 230. At 21:00 the Clankers take it back. The clock starts again, and at 22:00 the Elaran flag comes down.
+**20:46.** The Elarans borrow 600, all they still can, and buy one Share back. Their Debt is now 1,800, half of what they own, and their Worth drops to nothing. The next Share costs only 40. At 21:00 the Clankers take it back. The clock starts again with half the time, and at 21:30 the Elaran flag comes down.
 
-**22:00.** The Clankers now own two bases, and 1,325 of Elaran Debt on top of their own 400. Worth: 5,750. They have no Credits. The toads have held three of their Shares for fourteen minutes and have been paid by them all that time.
+**21:30.** The Clankers now own two bases, and 1,780 of Elaran Debt against 30 Credits of their own. Worth: 5,700. The toads have held three of their Shares for fourteen minutes and have been paid by them all that time.
 
-**22:50.** The Gilded Mire buys the three open Clanker Shares, fifteen seconds apart, for 748, 805 and 863. The Clankers do what the Elarans did: they borrow, take one back, and become cheaper. The toads take it again for 662. At 25:05 there is one Side left. It never owned more than eleven buildings.
+**22:50.** The Gilded Mire buys the three open Clanker Shares, fifteen seconds apart, for 998, 1,140 and 1,283. The Clankers do what the Elarans did: they borrow 2,850, take one back, and are worth nothing. The toads take it again for 40. At 25:05 there is one Side left. It never owned more than eleven buildings.
 
 ## The Market
 
@@ -132,20 +132,21 @@ One Market serves everybody, and it has one price per Good. It stands on the Map
 The left third of the screen is the Market, and it never closes. The Map is in the middle. Rivals are on the right, each with ten small boxes that show who holds their Shares.
 
 - **You see:** for every Good its price, three minutes of history, how full the **shelf** is, and how much you have. The strip of paper below reports what just happened.
-- **You decide:** with one click on a Good you get its panel: buy or sell 1 or 10, borrow, and two automatic lines. "Keep 10, sell the rest above 40." "Buy up to 20 when it is below 15."
+- **You decide:** with one click on a Good you get its panel: buy or sell 1 or 10, borrow, and two automatic lines. "Keep 10, sell the rest above 40." "Buy up to 20 when it is below 15." M gives the Market the keyboard, and then all of this works without the mouse.
+- **How a line works:** it trades a few pieces at a time, several times a second, at the same prices as trading by hand. It never buys what your other line would sell straight back, and it never takes you into Debt. Its trades are too small for the ticker.
 - **Goes wrong:** you set a line and forget it. A False Shortage above your line sells everything you own in four seconds, and you may even be happy about it until you need Glass.
 
 ### How prices move
 
-Every Good has a shelf at the Exchange. Buying takes from it, selling puts something on it. An emptier shelf means a higher price.
+Every Good has a shelf at the Exchange. Buying takes from it, selling puts something on it. An emptier shelf means a higher price. Prices and Credits are counted in hundredths of a Credit, so a small price still moves with every piece. A purchase happens whole or not at all: it is refused when the shelf, your Credits or the room in your Stockpile is too small.
 
-- **You see:** the shelf as a bar with a mark at the normal amount. At the mark, the Good costs its usual price. At a quarter of normal it costs double. At four times normal it costs half.
+- **You see:** the shelf as a bar with a mark at the normal amount. At the mark, the Good costs its usual price. At a quarter of normal it costs double. At four times normal it costs half. Wood has the largest normal amount, 160: every base needs it at the start, and the Mineral Planet has no trees.
 - **You decide:** when to sell, and how much at once. Ten Glass sold together earn less than ten sold one by one, because each piece makes the next one cheaper. The Exchange also keeps 5% of every sale, so buying and selling in a circle loses money.
 - **Goes wrong:** you wait for the top. The shelf drifts back towards normal by a tenth of the gap each minute, because the outside world also trades. High prices don't last.
 
 ### Upkeep
 
-Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste. Factions without mouths pay in their own way, such as Credits for power. If your Stockpile has no food, it is bought for you at today's price, even into Debt.
+Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units, or half as many once its field is tired. Factions without mouths pay in their own way: the Clankers use up Wood. The Blackquill eat less than others: one Rations for three Units instead of two. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt, but not past your Debt limit: what you can't pay for you go without, and nobody dies of it. If the shelf is empty too, the rest comes from outside at the price of the last piece.
 
 - **You see:** a small line at the top: "9 Rations, next in 0:22".
 - **You decide:** make your own food and spend a Claim on it, or trust the Market.
@@ -155,7 +156,7 @@ Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste
 
 The strip of paper shows every large trade, every Share sold, every Scheme sold, and every contract signed.
 
-- **You see:** "unknown buys 12 Coal". Share trades and contracts always carry a name. Trades in Goods don't.
+- **You see:** "unknown buys 12 Coal". Share trades and contracts always carry a name. Trades in Goods don't, except that your own say "you".
 - **You decide:** whether to build a **Broker's Office** to see the names.
 - **Goes wrong:** you believe it. It never lies about what happened, but people buy 12 Coal just so that you read about it.
 
@@ -167,16 +168,22 @@ About every four minutes a Trader's skyship lands at one of three landings on th
 
 - **You see:** an offer at a fixed price, better than the Market, for a limited amount. "Wants 30 Glass at 60." Or it brings Goods that don't exist on this Map.
 - **You decide:** how many Workers to send. Each one carries a paper bill for five Goods and hands it in at the gangway. First come, first served, and those Workers aren't in your buildings meanwhile.
+- **The bill:** the Goods and Credits move between your Stockpile and the ship when the bill is stamped, not when the Worker leaves. If you have less than five, the bill is for what you have. A Worker with nothing to trade is turned away at once, so nobody can block the gangway. After one bill a Worker goes home.
+- **Where:** the landings are chosen at the start, on open ground that every Side reaches about equally soon: the longest way is at most a quarter longer than the shortest. With three or four Sides such places are all near the middle, and there may be only two. A Map with fewer than two takes the next fairest places, where the shortest way is at least 60% of the longest. A few still have only one. Nobody can build on a landing.
+- **Paying:** Goods sold to a Trader count as sales for dividends. Buying from one may take you into Debt, up to your limit.
 - **Goes wrong:** you send six Workers across the Map and arrive to see somebody else's sixth bill being stamped.
 
 ### Contracts
 
 ![The contract board, with one contract already sealed](art/short-economy/contract_board.webp)
 
-The board next to the Exchange always shows three contracts, such as "30 Glass by 14:00, 45 each". One Side can sign each. Its name and seal are then visible to all.
+The board next to the Exchange has three open contracts, such as "30 Glass by 14:00, 45 each". One Side can sign each. Its name and seal are then visible to all, and the contract stays on the board until it is kept or broken. A new offer takes its place 45 seconds after the signature.
 
 - **You see:** the Good, the amount, the price, the time, and the penalty, which is half of what the contract would have paid.
+- **How much:** every contract is worth about the same, whatever it asks for. A Good so dear that even one of it is worth more, such as a Nexus Core, is never asked for. The same goes for Traders.
 - **You decide:** a contract is safety against falling prices. It is also a public promise that you will need certain Goods very soon. You can have one at a time.
+- **Keeping it:** you hand over all of it at once, whenever you have it. If you haven't by the time it is due, it is taken from your Stockpile then. If that lacks even one piece, nothing is taken and you pay the penalty, into Debt and past its limit if you must. What a contract pays counts as sales for dividends.
+- **What is on offer:** only Goods that this match can make, or that the last Trader brought. All offers are worth about the same at usual prices.
 - **Goes wrong:** rivals buy the inputs you need. This is the best attack in the game that isn't a Scheme, and it is completely legal.
 
 ### Betting against a Good
@@ -184,8 +191,11 @@ The board next to the Exchange always shows three contracts, such as "30 Glass b
 At a Broker's Office you can **borrow** 20 of a Good from the shelf, sell them at once, and return them within three minutes. If the price has fallen by then, you keep the difference.
 
 - **You see:** a line on the ticker for everybody: "20 Metal borrowed, due 14:00". You must leave the value of the loan in Credits as a deposit.
+- **The price stays:** what is lent can't be bought, but the price goes on as if it lay on the shelf. Borrowing and returning are free, so if they moved the price, you could sell your own Goods while the loan makes them dear, return it, and buy them back for less.
 - **You decide:** when you know something the others don't, such as that your own second Smelter opens in a minute.
 - **Goes wrong:** everyone knows you must buy 20 Metal by 14:00. If they buy it first, you pay whatever they like.
+- **When it is due:** what you have goes back by itself, and what is missing is bought for you at the price of that moment, even into Debt and past its limit. You get your deposit back. One loan at a time. It stays when you lose the office.
+- **Your Worth:** borrowed Goods don't count, your deposit does, and if buying the Goods back would cost more than the deposit, the rest counts as Debt.
 
 This is the only bet of its kind. **Futures** are left out, because contracts already do that and are easier to read. Betting against a rival's **Shares** is left out too. It would reward beating up a Side that is already losing.
 
@@ -199,15 +209,15 @@ Money is never the main limit. Room is. Good players know what they would do wit
 
 A Claim is the right to put one building on one place, on a Deposit or on free ground. Everything that makes, stores or studies something needs one. The HQ, the houses of your people and your Hero's Home don't.
 
-- **Rule:** you start with six. The second, third and fourth **Charter** at the HQ give three more each. They cost Credits and Goods: first Planks and Stone, then Tools and Glass, then Instruments and Clothes. More Claims come only from auctions, Glades and Map events.
+- **Rule:** you start with six. The second, third and fourth **Charter** at the HQ give three more each. They cost Credits and Goods: first Planks and Stone, then Tools and Glass, then Instruments and Clothes. What they cost can be bought from a normal Shelf by three Sides. More Claims come only from auctions, Glades and Map events.
 - **You decide:** a Claim on a rich Deposit far away, or on plain ground at home. Or on a spot you don't need, because your neighbour does.
-- **Rival's answer:** a stake without a building is only yours for 45 seconds. After that anyone may pull it out.
+- **Rival's answer:** a stake without a building is only yours for 45 seconds. After that anyone may pull it out. Until somebody does, you can still build on it.
 
 ### Distance and Freight
 
-Goods go straight into your Stockpile, but not for free. A building far from your HQ pays **Freight** for every load, a few Credits for each ten cells of walking distance. Cliffs and Ramps count, so the shortest line on the Map isn't always the cheapest.
+Goods go straight into your Stockpile, but not for free. A building far from your HQ pays **Freight** for every Good that comes from it, a fifth of a Credit for each ten cells of walking distance. Cliffs and Ramps count, so the shortest line on the Map isn't always the cheapest.
 
-- **Rule:** Freight is measured to your HQ or your nearest Warehouse. It is shown before you place the stake.
+- **Rule:** Freight is measured to your HQ or your nearest Warehouse. It is shown before you place the stake. It is always paid, even when that puts you below zero.
 - **You decide:** pay a little forever, or spend one Claim on a Warehouse out there.
 - **Rival's answer:** put buildings into the only gap in the Cliff. Your Freight now goes the long way round.
 
@@ -215,7 +225,7 @@ Goods go straight into your Stockpile, but not for free. A building far from you
 
 A building that touches the one that feeds it wastes less. Every fifth batch needs no input from that neighbour.
 
-- **Rule:** the two must share an edge on the Build grid and one must make what the other uses. Each building can have two good neighbours.
+- **Rule:** the two must share an edge on the Build grid and one must make what the other uses. Each building can have two good neighbours, both of its own Side and each for a different Good. A neighbour that is closed or switching feeds nobody. One building can feed any number of others.
 - **You decide:** a tight block with everything touching, or loose buildings on better Deposits. A tight block is also a tight target for a neighbour with a bad smell.
 - **Rival's answer:** claim the middle cell. One quarry in the wrong place breaks a whole plan.
 
@@ -223,23 +233,24 @@ A building that touches the one that feeds it wastes less. Every fifth batch nee
 
 Smelters, Glassworks and everything else with a chimney are bad neighbours. Farms, Weavers, Cookhouses and Apothecaries next to one work a quarter slower, **whoever owns them**.
 
-- **Rule:** one cell of free space is enough to stop it.
+- **Rule:** one cell of free space is enough to stop it. A second chimney makes it no worse. It is the building that minds smoke, not the recipe.
 - **You decide:** where your dirty buildings stand. Next to your own farm is stupid. Next to somebody else's is policy.
-- **Rival's answer:** switch the farm to something that doesn't mind smoke, or buy the Smelter's owner.
+- **Rival's answer:** leave one cell of air when you build the farm, or buy the Smelter's owner.
 
 ### Over the fence
 
 If your building touches a rival's building that makes something you need, you can both agree to trade **over the fence**.
 
-- **Rule:** the Good goes straight across at today's Market price. There is no 5% fee, and the shelf and the price don't move. Either side can end it with one click.
+- **Rule:** the Good goes straight across at today's Market price. There is no 5% fee, and the shelf and the price don't move. Either side can end it with one click. It also ends when one of the buildings closes, switches, is sold or is taken down, and when the buyer has no Credits left: a trade over the fence never makes Debt. What the maker doesn't have, the buyer takes from its own Goods.
+- **You see:** what the building on the other side of the fence makes or uses, but only while the two touch.
 - **You decide:** to help a rival because it helps you more. Two enemies who share a fence are very careful with each other.
-- **Rival's answer:** a third Side can't see the trade on the ticker. It can only see two buildings touching and draw its own conclusions.
+- **Rival's answer:** a third Side can't see the trade on the ticker. It can only see two buildings touching, and Worth, which everyone sees, move a little. The rest is its own conclusions.
 
 ### Upgrading and switching
 
-Every building can be made *Bigger* once, and most can switch to another recipe. Details are in [Production chains](production-chains.md).
+Every factory and Station can be made *Bigger* once, and most factories can switch to another recipe. Details are in [Production chains](production-chains.md).
 
-- **Rule:** *Bigger* doubles input and output on the same Claim. It costs Credits and Goods, and closes the building for a while. Switching takes 40 seconds.
+- **Rule:** *Bigger* doubles input and output on the same Claim. It costs Credits and Goods, and closes the building for a minute; the batch it was working on is lost. The Crew stays the same. Its free batch from a good neighbour is a doubled batch too, but comes no more often, and a Bigger neighbour or chimney does no more to the others. Sold, it stays Bigger. Taken down, it gives back half the Goods it cost, but no Credits. Switching takes 40 seconds.
 - **You decide:** double what you do well, or stay small and quick. A bigger building also brings the price down twice as fast.
 - **Rival's answer:** everybody sees the scaffolding. They have a minute to sell before your Goods arrive.
 
@@ -247,7 +258,8 @@ Every building can be made *Bigger* once, and most can switch to another recipe.
 
 A Deposit can run out, and a good spot can turn bad. You can take a building down and get the Claim back.
 
-- **Rule:** taking down returns half the cost and the Claim after 45 seconds. You can also sell a building **with** its Claim: name a price, and it is shown to all.
+- **Rule:** a rock Deposit that is empty is gone for good. A living one comes back small after a few minutes, but not under a building or a stake. Either way the Claim stays yours and counts in full towards your Worth. A vent never runs out, but gives only so much a minute.
+- **Rule:** taking down returns half the cost and the Claim after 45 seconds. You can also sell a building **with** its Claim: name a price, and it is shown to all. A rival pays at most what the building counts for in your Worth: half of what it cost, plus the 100 of its Claim. Without that ceiling two Sides that hold each other's Shares could make Credits, by overpaying each other and selling the Shares each time the other looks rich. A partner may pay more. The buyer gets it as it stands, and it goes on working. Your people inside walk home, and Units waiting in its queue are lost.
 - **You decide:** when to leave. Most players do it two minutes too late.
 - **Rival's answer:** a stake on the spot you left, before you have finished folding the roof.
 
@@ -258,6 +270,7 @@ A Deposit can run out, and a good spot can turn bad. You can take a building dow
 Your Stockpile holds 60 of each Good. A Warehouse adds 60 more, and Freight is measured to it.
 
 - **Rule:** what doesn't fit is sold at once, at whatever the Market pays.
+- **Rule:** nothing that costs more than 60 of one Good can be built without a Warehouse. A second HQ is such a building.
 - **You decide:** a Claim that makes nothing, but lets you wait for a price or empty a shelf completely.
 - **Rival's answer:** anyone can count the crates through the open front. A full Warehouse is a warning that a lot of something is coming.
 
@@ -267,7 +280,7 @@ Your Stockpile holds 60 of each Good. A Warehouse adds 60 more, and Freight is m
 
 A Claim that makes nothing and knows everything.
 
-- **Rule:** it puts names on the ticker, lets you borrow Goods, and shows one rival's sell and buy lines. You choose the rival, and changing takes a minute.
+- **Rule:** it puts names on the ticker, lets you borrow Goods, and shows one rival's sell and buy lines. You choose the rival. The first one you read at once, and changing takes a minute. Without a finished office you lose all of it, except a loan you still have to return.
 - **You decide:** information instead of a twelfth building. It pays off when you act on it, and costs a Claim when you only enjoy reading.
 - **Rival's answer:** trade in small lots, trade over the fence, or do something loud and wrong for the clerk with the telescope.
 
@@ -276,7 +289,7 @@ A Claim that makes nothing and knows everything.
 Everything that decides the match has a place, and somebody has to walk there.
 
 - **Deposits** are few, uneven and next to somebody.
-- **Paths** decide Freight, and buildings can narrow or close them. One free lane to every HQ always stays open.
+- **Paths** decide Freight, and buildings can narrow or close them. One free lane to every HQ always stays open: a building or stake that would close the last one is refused.
 - **Landings, Glades and Map events** are won by being near, so a poor Claim in the middle can be worth more than a rich one in the corner.
 - **Sight** matters. You can only see what a rival's building makes while a Unit or building of yours is near it. The Market tells you that something happens. The Map tells you who does it.
 
@@ -288,7 +301,10 @@ This is how you win. It needs only two numbers, and both are on the screen all t
 
 What a Side is worth if it were sold today.
 
-- **Rule:** Credits, plus the Stockpile at Market prices, plus 100 for each Claim in use, plus half of what the buildings cost, **minus twice the Debt**.
+- **Rule:** Credits, plus what the Stockpile would bring if it were sold now, plus 100 for each Claim in use, plus half of what the buildings cost, **minus twice the Debt**.
+- **The Stockpile** counts for what the Exchange would really pay: the price falls with each piece, and it keeps its 5%. If every piece counted at today's price, a Side could empty a shelf on Debt, be worth more for it, and borrow more to go on.
+- **The buildings** count at the usual prices of their Goods, not today's, so a shortage of Wood makes no base dearer. A building counts from its first day as a site until it is gone, the HQ too.
+- **You see:** the Worth and Debt of every Side, new each second. Your own opens into its lines. Those of a rival don't, because they would give away its Credits and Goods.
 - **Why twice:** so that Debt really makes you cheap. Borrow 100, buy something worth 100, and you are worth 100 less than before.
 - **What doesn't count:** Shares you hold in others. An investor looks poorer than they are, and is easier to buy.
 
@@ -296,19 +312,25 @@ What a Side is worth if it were sold today.
 
 Every Side is split into ten. You start with four of your own. Six are **open**: they belong to nobody.
 
-- **Rule:** the price of one Share is a tenth of the Worth, plus 10% for each Share above four that is no longer open. The least it can cost is 20.
+- **Rule:** the price of one Share is a tenth of the Worth, plus 25% for each Share above four that is no longer open. So six open Shares cost about what the whole Side is worth. The least one can cost is 20. The first try was 10%, and between Bots matches then took only about 16 minutes.
+- **A moving price:** the Worth changes every second. Your click names the most you will pay, 5% above the price you saw, and you pay the price of the moment it counts. If someone else bought the Share first, the next one costs more than that 5%, so you are refused instead of paying for their speed.
 - **Open Shares:** you pay the price. The Credits leave the match.
 - **Shares that someone holds:** you pay **twice** the price, and the holder can't refuse. They get half of it, and the other half leaves the match. This also works on the owner's own four.
-- **The wait:** after you buy a Share of a Side, you must wait 15 seconds before the next one of the same Side.
-- **Selling:** you can sell any Share you hold back to the open pile for the plain price, your own included.
-- **Dividend:** each Share pays its holder 5% of that Side's sales every minute, if the holder is a rival. The Side pays.
+- **The wait:** after you buy a Share of a Side, you must wait 15 seconds before the next one of the same Side, your own included.
+- **Selling:** you can sell any Share you hold back to the open pile for the plain price, your own included. It is the price the next buyer would pay, one step below what an open Share costs while you still hold yours, so buying and selling in a circle earns nothing.
+- **Dividend:** each Share pays its holder 5% of that Side's sales every minute, if the holder is a rival. The Side pays, into Debt and past its limit if it must.
+- **What counts as sales:** what the Side got for Goods since the last settlement. From the Exchange that is after its fee: by hand, by lines, what didn't fit, and what is sold at the Debt limit. What a contract or a Trader pays counts too. Buildings, Shares and dividends don't count, and trades over the fence don't either, as the dividend would give the trade away. Your own Shares and those a partner holds pay nothing.
 
 ### Debt
 
 Everyone can go below zero Credits. You don't ask. You just keep buying.
 
-- **Rule:** Debt costs 5% interest a minute. It can't grow above half of what you own, not counting the Debt. At exactly that point your Worth is zero and your Shares cost about 20 each.
-- **At the limit:** you can't buy anything by hand, and a third of your production is sold automatically. You are still in the match, and anyone with 200 Credits can end that.
+- **Rule:** Debt costs 5% interest a minute. You can't borrow more than half of what you own besides Credits. At exactly that point your Worth is zero and your Shares cost about 20 each.
+- **What counts:** what you own before you buy. Goods that are part of the price, as for a Charter, no longer count.
+- **Past the limit:** interest and Upkeep stop at the limit. Food off an empty shelf costs so much that a poor Side would sink without end. Freight, dividends and penalties are always paid, even past it, and falling prices or a lost building can put you over it as well. Then your Worth is below zero until you sell something.
+- **From the first second:** the HQ alone lets you borrow about 900 to 1,050 Credits. That is meant: it is the choice between a quick start and dear Shares. With the 500 you open with, it is never enough for six Shares of a rival that has done nothing yet. A rival that has borrowed everything is cheaper, and that is its own risk.
+- **Lines** never borrow. Only what you buy by hand does.
+- **At the limit:** you can't buy anything by hand, and every third piece of each Good that comes in at your buildings is sold at once. Your lines go on selling, and you can sell by hand. You are still in the match, and anyone with 200 Credits can end that.
 - **Used well:** a Charter at 2:30 instead of 4:00, for about 10 Credits of interest. Most good players are in Debt until minute 8 and never after minute 15.
 
 ### Buying a Side out
@@ -318,11 +340,17 @@ Everyone can go below zero Credits. You don't ask. You just keep buying.
 Whoever holds **six** of ten Shares starts a **Final Call**. A bell rings for everybody, and a clock of 60 seconds appears over that HQ.
 
 - **To stop it:** take one Share away from the buyer, at twice the price. You, or anyone else who likes you better than them, or hates them more.
-- **If it stops:** the buyer may take a Share again. The clock then starts from 60.
-- **If the clock runs out:** the buyer gets the buildings, the Claims, the Stockpile, the Patents, every Share that Side held in others, **and the Debt**. Other holders are paid the plain price for theirs.
+- **If it stops:** the buyer may take a Share again. Each time another Team stops a Final Call, the next one on the same Side is half as long: 60 seconds, 30, 15, and then 10. With two Teams it is 40, 20, 10. Those last 10 seconds are all there is: when a call of 10 seconds stops with 4 left, the next one has 4. A Side worth nothing can be saved for 40 Credits, so without this it could be saved for ever.
+- **No hurrying:** a buyer that sells a Share itself, to buy it back or to let its partner buy it, stops its own clock, and the next one is as long as this one was.
+- **If the clock runs out:** the buyer gets the buildings, the Claims, the Stockpile, the Patents, every Share that Side held in others, **and the Debt**. The buyer pays other holders the plain price for theirs, into Debt if it must, and then holds all ten.
+- **What ends:** the Side's contract is off without a penalty. Its loan is settled at once, and what is missing is bought on the buyer's bill. Its trades over the fence stop, and its Workers leave the queue at a Trader.
+- **Two at once:** Final Calls that run out in the same moment go in the order they started. If two Sides are buying each other, the first one wins, and the other's Final Call is over: whoever is bought buys nobody.
 - **A chain:** those extra Shares can give the buyer six of a third Side at once. Look at who holds what before you look at who is weak.
-- **Afterwards:** the bought base becomes a **Branch**. It keeps its Faction, its people and its settings, and works for the buyer. The buyer can switch recipes, sell from it and take buildings down, but can't place new buildings of that Faction.
-- **Cost to build:** medium. In the simulation the bought Side should live on as a Side, with its Orders and its income going to another Seat. That is much easier than mixing two Factions in one.
+- **Afterwards:** the bought base becomes a **Branch**. It keeps its Faction, its people and its settings, and works for the buyer. The buyer can switch recipes, sell from it and take buildings down, but can't place new buildings of that Faction. A Branch also can't buy buildings, claim land, trade Shares, sign contracts or borrow Goods: its owner does that.
+- **One purse, two stores:** a Branch pays from and earns for the buyer's Credits, and the Claims are added up. Its Stockpile stays apart, with its own room, lines and Upkeep, and Freight goes to its own Warehouses. If the two were mixed, Goods would jump across the Map for free. Everything it has counts once, in the Worth of the buyer, so the buyer's Shares get dearer. A Branch has no Shares of its own any more.
+- **Bought in turn:** when the buyer is bought, its Branches go along.
+- **Giving up:** who surrenders or leaves during a Final Call is bought at once. At any other time the base and its Branches are torn down, rivals get the plain selling price for their Shares of it, and the Shares it held are open again. Losing the HQ doesn't lose the match.
+- **Cost to build:** medium. In the simulation the bought Side should live on as a Side, with its Orders and its income going to another Seat. That is much easier than mixing two Factions in one. See [ADR 0023](../../adr/0023-a-seat-can-give-orders-for-several-sides.md).
 
 ### A worked example
 
@@ -331,15 +359,16 @@ The Elarans have 1,100 in Claims, 1,900 in buildings, 600 in Goods and a Debt of
 | Step | What happens | Price | Clankers have paid | Elaran Worth |
 | --- | --- | --- | --- | --- |
 | 1 | Clankers buy the first open Share | 220 | 220 | 2,200 |
-| 2 | The second | 242 | 462 | 2,200 |
-| 3 | The third | 264 | 726 | 2,200 |
-| 4 | The Elarans borrow 286 and take the fourth | 286 | 726 | 1,628 |
-| 5 | Clankers take the fifth | 228 | 954 | 1,628 |
-| 6 | Clankers take the last open one. They hold five | 244 | 1,198 | 1,628 |
-| 7 | Clankers take one from the Elarans, at double | 521 | 1,719 | about 2,150 |
+| 2 | The second | 275 | 495 | 2,200 |
+| 3 | The third | 330 | 825 | 2,200 |
+| 4 | The Elarans borrow 385 and take the fourth | 385 | 825 | 1,430 |
+| 5 | Clankers take the fifth | 286 | 1,111 | 1,430 |
+| 6 | Clankers take the last open one. They hold five | 322 | 1,432 | 1,430 |
+| 7 | Clankers take one from the Elarans, at double | 715 | 2,147 | about 2,150 |
 
-- **Without step 4** the six Shares would have cost 1,650. By borrowing 286, the Elarans made their own buyout only 69 Credits dearer. That is a bad trade.
-- **Better:** sell the Goods at step 4 and pay off Debt. 600 in Goods brings about 500 Credits after the price falls. The Debt drops to 200 and the Worth rises to 2,600. Every Share left costs 18% more, and the Clankers may not have it.
+- **Without step 4** the six Shares would have cost 2,145. By borrowing 385, the Elarans made their own buyout only 2 Credits dearer. That is a bad trade.
+- **It goes on:** the Clankers now hold six. The Elarans borrow 1,072, take one back, and stop the clock. That is all they can borrow, and it leaves them worth nothing, so the Clankers take it again for 40. Half a minute later they own the base and its Debt.
+- **Better:** sell the Goods at step 4 and pay off Debt. The Goods bring the 600 they count for. The Debt drops to 100 and the Worth rises to 2,800. Every Share left costs 27% more, and the Clankers may not have it.
 - **Best:** do that at minute 15, when nobody is asking.
 
 ### Comeback tools
@@ -695,32 +724,58 @@ A Glade or an event gives something the Market doesn't sell: a Claim, a strange 
 
 ### Heroes
 
-Each Side can have its one Hero from the start of Growth. The Hero's Home needs no Claim and costs Credits, more or less the price of a good building. A Hero can't die here.
+Each Side can have its one Hero from the start of Growth. The Hero's Home needs no Claim and costs Credits, more or less the price of a good building. A site you give up pays them back, a finished Home doesn't. A Hero can't die here.
 
 - **You decide:** when to pay for one, and where it stands. Its passive support ability works around it, so a Hero is a very mobile good neighbour. Its cast support ability has a long cooldown of about two minutes.
-- **What you see:** all Sides see where every Hero is. A Hero counts as two Workers in a race, and sees through a Toll Gate or a Forged Claim in five seconds instead of ten or fifteen.
+- **What you see:** all Sides see where every Hero is, and what it casts. A Hero counts as two Workers in a race, and sees through a Toll Gate or a Forged Claim in five seconds instead of ten or fifteen.
 - **How rivals meet them:** by timing. After a cast, everybody knows that you can't do it again for two minutes.
 
-Four examples of how existing support abilities read in this mode:
+A support ability that makes sense without combat works here as it does everywhere. The others have a second meaning that is only for modes without combat. What the Heroes that are in the game do:
 
 | Hero | Ability | What it means here |
 | --- | --- | --- |
-| Foreman-01 | *Double Shift*: one building at double speed, then a rest | A free Lights On every two minutes. Rivals listen for the lever |
-| Bulwark | *Load Bearer*: carries a full load of Goods | Walks to the Trader with bills for 20 Goods in one hand. Slowly |
-| Captain Maren Vale | *Many Hands*: all Workers near help with one building | A Charter or a *Bigger* finished before rivals can sell |
-| Archmage Ysolde Tarn | *Open the Way*: two linked portals, for anyone | The fastest way to a landing. Rivals may use it too, and they will |
+| Foreman-01 | *On Schedule* | Unchanged |
+| | *Double Shift*: one building at double speed, then a rest | Unchanged. A free Lights On every two minutes. Rivals listen for the lever |
+| Bulwark | *Load Bearer*: carries a full load of Goods | Walks to the Trader with bills for 20 Goods in one hand. Slowly. It fetches only from Deposits that no rival uses |
+| | *Hold the Door* | A building of yours that is closed, to be made Bigger or for another recipe, opens 30 seconds sooner |
+| Captain Maren Vale | *Many Hats* | Recipe changes near her take half as long |
+| | *Many Hands*: all Workers near help with one building | Unchanged. A new building finished before rivals can sell. It does nothing for a Charter or for *Bigger*, as nobody builds those by hand |
+| Archmage Ysolde Tarn | *Wellspring* | Farms, Hothouses, Apothecaries, Paste Vats, Stills and Fizz Works near her are half as fast again |
+| | *Open the Way*: two linked portals, for anyone | Unchanged. The fastest way to a landing. Rivals may use it too, and they will |
+| Boss Grizzik | *Magpie* | Your buildings near him pay no Freight |
+| | *Kick It* | Unchanged |
+| Fizz | *Tidy Bang* | Smoke doesn't slow your buildings near her |
+| | *Finders Keepers* | Takes one of your finished buildings apart at once. All it cost comes back, and its Claim is free |
+| Ursha | *Oath-Keeper* | A contract you break costs half the penalty |
+| | *Swear It Loud* | The contract you signed is due 45 seconds later |
+| Skarn | *Work Song* | Unchanged |
+| | *Sound the Moot* | Everybody of your Team near him walks faster for 20 seconds |
+| Vexarra | *Dragon's Nose* | Unchanged |
+| | *Airlift* | Brings up to 20 Goods from a Deposit in sight, and pays Freight for them. Not from a Deposit that a rival uses, nor from one that never runs out |
+| Skitch | *Audit* | You pay half the interest on your Debt |
+| | *Tax Season* | Every rival pays you a tenth of what it sold since the last settlement |
+| Captain Jackdaw Finch | *Light Fingers* | Your buildings near him pay no Freight |
+| | *Everything Not Nailed Down* | Takes one of your finished buildings apart at once. All it cost comes back, and its Claim is free |
+| Madam Corvina | *Informants* | Unchanged. You see the Stockpile of every other Side with a building in her sight |
+| | *Counterfeit* | Never a rival's batch here. She forges the papers: the contract you signed is due 45 seconds later |
+| Queen Amberlyn IV | *Royal Presence* | Unchanged. New Workers arrive beside her |
+| | *Royal Decree* | Unchanged. For 20 seconds one of your buildings counts two more neighbours |
+| Sir Bumble | *Waggle Dance* | Unchanged. The way to a landing he has just walked is faster for everybody |
+| | *Seal the Cell* | A building of yours that is closed, to be made Bigger or for another recipe, opens 30 seconds sooner |
 
-Combat-only support abilities, such as those that reveal hidden enemies, need a second meaning in this mode. The Faction economies give one where it matters.
+Numbers are tunable. The table shows the first try.
 
 ## Bots and formats
 
-A Bot plays by the same rules and prices as a human. It doesn't see through the Fog of war, and it doesn't get cheaper Goods. What makes Bots interesting here is that they have a character you can learn.
+A Bot plays by the same rules and prices as a human. It doesn't see through the Fog of war, and it doesn't get cheaper Goods. What makes Bots interesting here is that they have a character you can learn. The Host picks one for each Bot's Seat or leaves it to chance, and everyone sees its name.
+
+All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking.
 
 ### The Miller
 
 A patient Bot that believes in Bread, and is sad that this mode has only Rations.
 
-- **Plays:** full chains, few Schemes, never in Debt after minute 6. Buys its own Shares when it has nothing better to do.
+- **Plays:** full chains, few Schemes, and after minute 6 no new Debt for its base. It still borrows to buy somebody out or to stay its own. Buys its own Shares when it has nothing better to do.
 - **You notice it by:** automatic lines that sell in lots of five, every ten seconds, like a clock.
 - **Beat it by:** its habits. It always buys the same inputs. Empty that shelf, and the clock stops.
 
@@ -736,6 +791,7 @@ It doesn't want to make anything. It wants to own things that others made.
 
 This one lives behind the Back Market and knows everybody.
 
+- **Until there are secrets:** it buys what a contract, a Trader or an empty Shelf will soon make dear, sends the most Workers to landings, and stops other people's buyouts.
 - **Plays:** always has two Schemes. Uses them when a building of yours is busiest, and likes to blame it on the third Side.
 - **You notice it by:** "sold at the Back Market" on the ticker every ninety seconds.
 - **Beat it by:** finding Tells. Each one you click takes money from it. An Inspector is nearly always right about this Bot, and a Watchman ruins its evening.
@@ -744,7 +800,7 @@ This one lives behind the Back Market and knows everybody.
 
 It has a system. The system isn't good, but it is fast.
 
-- **Plays:** deep in Debt from the first minute. Signs the largest contract on the board, borrows Goods, and bids on everything.
+- **Plays:** deep in Debt from the first minute. Signs the largest contract on the board, and bids on everything.
 - **You notice it by:** being behind it at minute 8. Everybody is.
 - **Beat it by:** reading its promises, which are all public. Buy what it must deliver. Then wait, because a Gambler falls down by itself. If you don't push, one time in four the system works.
 
@@ -768,10 +824,10 @@ Three or four Sides, 25 to 30 minutes. This is the mode at its best.
 
 Two Teams of two, on one side of the Map each.
 
-- **What changes:** the Shares that both partners hold count together in a buyout. Partners can hold each other's Shares, and can't buy each other out. They can send Goods for free, and Credits for a fee of 10%.
+- **What changes:** the Shares that both partners hold count together in a buyout. Partners can hold each other's Shares, and can't buy each other out. They can send Goods for free, and Credits for a fee of 10%. The fee is also on a building's price when one buys it from the other.
+- **What stays impossible:** making money by sending it round. A partner can send only what it has: no borrowed Goods, no Credits it would have to go into Debt for, and nothing that carries its Debt. While a Final Call runs on a Side it can't send anything away. For the two partners a Share of either costs what it would cost if they had never sent each other anything, when that is worse for them. Otherwise one could empty itself, have its Shares bought for nothing, and be filled again.
 - **The plan:** one partner makes the Raw resources and the other the Fine Goods, so most of the trade never touches the Market. It is strong and brittle. Whoever stops one partner stops both.
-- **When one is bought:** that player moves in with the partner. Both now give Orders to the same Side, and each sees what the other is doing. The Team is out when both Sides are bought.
-- **Cost to build:** medium. Two Seats that control one Side is new for the network code and the Order queue.
+- **When one is bought:** that player moves in with the partner. Both now give Orders to the same Side, and each sees what the other is doing. Only the partner can surrender that Side, and leaving counts as that. The Team is out when both Sides are bought.
 
 ## Open questions
 

@@ -30,6 +30,9 @@ public sealed record UnitRecord
     /// <summary>True when it can work on Construction sites.</summary>
     public bool CanBuild { get; init; }
 
+    /// <summary>True when it can be sent to race for something, such as with a bill to a Trader: any Unit that builds, and a Hero where the Match mode says for how many it counts.</summary>
+    public bool CanRace => Hero != null || CanBuild;
+
     /// <summary>Its weapon; null when it can't attack.</summary>
     public WeaponRecord? Weapon { get; init; }
 
@@ -41,6 +44,9 @@ public sealed record UnitRecord
 
     /// <summary>True when fighting is its main job: its weapon picks targets by itself, or it strengthens those who fight. A Hero is no Combat unit.</summary>
     public bool IsCombatUnit => Hero == null && (Aura != null || Weapon is { PicksTargets: true });
+
+    /// <summary>True when all it does is harm other Sides: a Combat unit, or one that steals and has no other work. A Match mode without combat has none.</summary>
+    public bool IsOnlyForHarm => IsCombatUnit || (Hero == null && Stealing != null && !CanBuild);
 
     /// <summary>Its abilities as a Hero; null for any other Unit.</summary>
     public HeroRecord? Hero { get; init; }

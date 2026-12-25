@@ -52,9 +52,7 @@ public sealed partial class Match
             rejection = ApplyFactoryOrder(order, building!);
         }
 
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection ApplyFactoryOrder(MatchOrder order, BuildingState building)
@@ -189,9 +187,7 @@ public sealed partial class Match
             rejection = set(building, order.Value != 0);
         }
 
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     /// <remarks>

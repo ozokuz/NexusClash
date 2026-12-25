@@ -138,6 +138,18 @@ public enum UnitActivityKind
 
     /// <summary>On its way home with what it stole.</summary>
     CarryingStolenGoods = 22,
+
+    /// <summary>On its way to a place to stake it.</summary>
+    MovingToStake = 23,
+
+    /// <summary>On its way to a stake to pull it out.</summary>
+    PullingStake = 24,
+
+    /// <summary>On its way to a Trader with a bill, or to another place Units race to.</summary>
+    Racing = 30,
+
+    /// <summary>There, until it is its turn.</summary>
+    WaitingInLine = 31,
 }
 
 /// <summary>

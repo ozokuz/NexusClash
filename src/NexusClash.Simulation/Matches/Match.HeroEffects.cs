@@ -83,7 +83,7 @@ public sealed partial class Match
     private bool TryGetHeroEffect<T>(SideId side, SideId other, [NotNullWhen(true)] out UnitState? hero, [NotNullWhen(true)] out T? effect)
         where T : AbilityEffect
     {
-        hero = MatchFormats.AreAllies(Settings.Format, side, other) ? HeroInPlay(side) : null;
+        hero = AreAllies(side, other) ? HeroInPlay(side) : null;
         effect = hero == null ? null : HeroRecordOf(hero).EffectOf<T>();
         return effect != null && hero != null;
     }
@@ -181,7 +181,7 @@ public sealed partial class Match
                 && (IsHq(building) || (TryGetStationGood(building, out DefinitionId good) && good == cargo))
                 && DistanceToEdge(building, unit.Position) <= hauling.DropRange)
             {
-                Deliver(unit.Side, new GoodsContext(building.Id, building.Position), cargo, hero.CargoAmount);
+                HandIn(building, cargo, hero.CargoAmount);
                 hero.Unload();
                 return;
             }
@@ -190,7 +190,7 @@ public sealed partial class Match
 
     private void PickUpHaul(UnitState unit, HeroState hero, PassiveHauling hauling)
     {
-        if (hero.CargoAmount >= hauling.Capacity || !unit.CanWork || !IsStandingIdle(unit) || NearestDepositFor(unit, hero, hauling.PickupRange) is not DepositState deposit)
+        if (hero.CargoAmount >= hauling.Capacity || !unit.CanWork || !IsStandingIdle(unit) || NearestDepositFor(unit, hero, hauling) is not DepositState deposit)
         {
             hero.StopHauling();
             return;
@@ -202,11 +202,11 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The nearest Deposit with Yield left within <paramref name="range"/> of the Hero, of the Good it already hauls if any.</summary>
-    private DepositState? NearestDepositFor(UnitState unit, HeroState hero, float range)
+    /// <summary>The nearest Deposit with Yield left that the Hero may haul from where it stands, of the Good it already hauls if any.</summary>
+    private DepositState? NearestDepositFor(UnitState unit, HeroState hero, PassiveHauling hauling)
     {
         DepositState? nearest = null;
-        float best = range;
+        float best = hauling.PickupRange;
         foreach (DepositState deposit in _deposits)
         {
             if (!IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
@@ -216,7 +216,7 @@ public sealed partial class Match
 
             Vector3 edge = ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, unit.Position);
             float distance = Movement.UnitMover.FlatDistance(edge, unit.Position);
-            if (distance <= best && (nearest == null || distance < best))
+            if (distance <= best && (nearest == null || distance < best) && (!hauling.IsFair || MayFetchFairly(unit.Side, deposit)))
             {
                 best = distance;
                 nearest = deposit;
@@ -229,7 +229,7 @@ public sealed partial class Match
     /// <summary>Sends every Unit of the Side near <paramref name="hero"/> that can build to <paramref name="building"/> of its Team, in place of its Orders: to build it, or to repair it when it is finished.</summary>
     private Orders.OrderRejection SendBuilders(UnitState hero, CallBuilders call, BuildingState building)
     {
-        if (!MatchFormats.AreAllies(Settings.Format, building.Side, hero.Side))
+        if (!AreAllies(building.Side, hero.Side))
         {
             return Orders.OrderRejection.NotOwned;
         }

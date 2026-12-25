@@ -41,6 +41,9 @@ internal sealed class ProductionWeb
         while (_goods.Count > before);
     }
 
+    /// <summary>Every Good that can be had.</summary>
+    public IReadOnlyCollection<DefinitionId> Goods => _goods;
+
     /// <summary>The recipes that can run.</summary>
     public IEnumerable<DefinitionId> Runnable => Recipes.Where(CanRun).Select(recipe => recipe.Id);
 
@@ -64,7 +67,7 @@ internal sealed class ProductionWeb
 
     private bool Fights(DefinitionId unit) => _definitions.GetUnit(unit).Weapon != null;
 
-    private IEnumerable<FactoryRecipeRecord> Recipes => _buildings.SelectMany(_definitions.RecipesOf).Where(recipe => recipe.Modes.Count == 0 || recipe.Modes.Contains(_mode.Id));
+    private IEnumerable<FactoryRecipeRecord> Recipes => _buildings.SelectMany(_definitions.RecipesOf).Where(recipe => recipe.IsPartOf(_mode));
 
     private bool CanRun(FactoryRecipeRecord recipe) => CanPlace(recipe.Factory) && StandsHere(recipe) && Missing(recipe.Inputs).Length == 0;
 

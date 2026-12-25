@@ -31,6 +31,8 @@ public static class UiStyles
     public const string SegmentSelectedButton = "SegmentSelectedButton";
     public const string ToggleButton = "ToggleButton";
     public const string ToggleOnButton = "ToggleOnButton";
+    public const string MarketRowButton = "MarketRowButton";
+    public const string MarketRowSelectedButton = "MarketRowSelectedButton";
     public const string SettingsDropdown = "SettingsDropdown";
     public const string SettingsDropdownPopup = "SettingsDropdownPopup";
 

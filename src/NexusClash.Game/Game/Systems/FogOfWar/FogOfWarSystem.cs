@@ -72,6 +72,9 @@ public sealed partial class FogOfWarSystem : Node3D
     public SideId LocalViewerSide => _localViewerSideOverride ?? (_match != null ? _match.LocalSide : SideId.Cyan);
     public SideId LocalSide => LocalViewerSide;
 
+    /// <summary>The Side of the Seat the local viewer watches from, whichever of its Sides they play now.</summary>
+    public SideId LocalViewerSeat => _localViewerSideOverride ?? _match?.SeatSide ?? SideId.Cyan;
+
     /// <summary>What the local viewer may know of the match, once this system is initialized.</summary>
     private MatchView? View => _initialized ? _match?.LastView : null;
 

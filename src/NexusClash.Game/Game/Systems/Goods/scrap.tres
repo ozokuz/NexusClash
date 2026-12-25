@@ -12,3 +12,5 @@ Use = "Left by whatever is destroyed near your Units and buildings, or made from
 Icon = ExtResource("2")
 BarColor = Color(0.62, 0.47, 0.36, 1)
 PileScene = ExtResource("3")
+Price = 12
+NormalShelf = 40

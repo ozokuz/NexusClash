@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// Deposits that give more over time, in the Match modes that have them. A Renewable one grows from the Yield that is left,
 /// whoever took the rest. Emptied, it is gone like any other: nobody gathers at it or around it, and its place is free to walk
-/// and build on. After a long while it comes back small, but only once no building and no Unit is in its place.
+/// and build on. After a long while it comes back small, but only once no building, no stake and no Unit is in its place and it closes no way between HQs.
 /// </summary>
 public sealed partial class Match
 {
@@ -39,13 +39,15 @@ public sealed partial class Match
 
     /// <summary>
     /// True when nothing is in the place of the empty <paramref name="deposit"/>, with the room around it that placement
-    /// leaves around a Deposit: no building or Construction site, no Unit of any Side and no Hero standing as a wall.
+    /// leaves around a Deposit: no building or Construction site, no stake, no Unit of any Side and no Hero standing as a wall. In a mode with
+    /// Claims it must also leave a way between the HQs, as every building there must.
     /// </summary>
     private bool IsPlaceFree(DepositState deposit)
     {
         Vector2 half = Settings.DepositFootprint * 0.5f;
         float padding = Definitions.Rules.PlacementDepositClearancePadding;
-        if (OverlapsBuilding(deposit.Position, half.X + padding, half.Y + padding, _ => true))
+        if (OverlapsBuilding(deposit.Position, half.X + padding, half.Y + padding, _ => true)
+            || _stakes.Exists(stake => stake.Overlaps(deposit.Position, half.X + padding, half.Y + padding)))
         {
             return false;
         }
@@ -61,6 +63,7 @@ public sealed partial class Match
             }
         }
 
-        return true;
+        // Searching the ways takes a while, so one that waits for a way looks once a second.
+        return !WaysStayOpen || (_tick % TickRate.TicksPerSecond == 0 && KeepsWaysOpen(FootprintOf(deposit), AllSolids(), _ => true));
     }
 }

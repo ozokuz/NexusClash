@@ -19,6 +19,7 @@
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "shinies": 6 },
     "UnitCap": 32,
     "UnusedGoodsBecome": "shinies",
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 3, "OtherGood": "paste" },
     "BotPlan": {
       "Opening": ["crow_wood_station", "crow_ore_station", "smithy", "fences_stall", "crow_crystal_station", "boarding_school"],
       "Expansions": [{ "Building": "crows_nest", "MaxCount": 6, "MinStockpile": { "wood": 100 } }],
@@ -36,14 +37,34 @@
       "CargoDonorPenalty": 50
     }
   },
-  "Goods": [{ "Id": "shinies" }],
+  "Goods": [{ "Id": "shinies", "Price": 12, "NormalShelf": 40 }],
   "Units": [
     {
       "Id": "crow_worker",
       "MaxHp": 80,
       "Speed": 3.5,
       "SightRange": 10,
-      "Gathering": { "Goods": ["wood", "ore", "crystal"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "Gathering": {
+        "Goods": [
+          "wood",
+          "ore",
+          "crystal",
+          "stone",
+          "clay",
+          "coal",
+          "berries",
+          "herbs",
+          "water",
+          "ice",
+          "salt",
+          "sulphur",
+          "gas",
+          "petrified_wood"
+        ],
+        "CarryCapacity": 10,
+        "FillSeconds": 8,
+        "UnloadSeconds": 1
+      },
       "CanBuild": true,
       "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
       "InteractionReach": 1.25
@@ -103,7 +124,14 @@
             "CooldownSeconds": 12,
             "Effect": { "$type": "BladeFlurry", "Radius": 2.5, "Damage": 25, "WeakestDamage": 25 }
           },
-          { "Id": "light_fingers", "Effect": { "$type": "StealOnHit", "Amount": 1 } },
+          {
+            "Id": "light_fingers",
+            "Effect": { "$type": "StealOnHit", "Amount": 1 },
+            "WithoutCombat": {
+              "Id": "light_fingers_in_trade",
+              "Effect": { "$type": "LowerCost", "Cost": "Freight", "PerMille": 0, "Radius": 8 }
+            }
+          },
           {
             "Id": "everything_not_nailed_down",
             "Kind": "Castable",
@@ -111,7 +139,15 @@
             "TargetLimits": "NoHqs, OnlyFinished",
             "CooldownSeconds": 60,
             "CastRange": 3,
-            "Effect": { "$type": "GutBuilding", "Seconds": 5, "HpShareLost": 0.3 }
+            "Effect": { "$type": "GutBuilding", "Seconds": 5, "HpShareLost": 0.3 },
+            "WithoutCombat": {
+              "Id": "everything_not_nailed_down_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Building",
+              "TargetLimits": "OnlyOwnSide, NoHqs",
+              "CastRange": 3,
+              "Effect": { "$type": "TakeApart" }
+            }
           }
         ]
       },
@@ -171,7 +207,8 @@
             "TargetLimits": "OnlyGoodsFactories, OnlyFinished",
             "CooldownSeconds": 45,
             "CastRange": 8,
-            "Effect": { "$type": "SpoilBatch" }
+            "Effect": { "$type": "SpoilBatch" },
+            "WithoutCombat": { "Id": "counterfeit_in_trade", "Kind": "Castable", "Effect": { "$type": "PostponeContract", "Seconds": 45 } }
           }
         ]
       },
@@ -252,6 +289,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": { "Members": [{ "Unit": "crow_worker", "Speed": 0.5 }] }
     },

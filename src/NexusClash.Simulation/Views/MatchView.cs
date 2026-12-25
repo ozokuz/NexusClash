@@ -38,6 +38,24 @@ public sealed record MatchView(
     /// <summary>What lies on the ground where the viewer sees now, in entity-id order.</summary>
     public ValueList<GroundPileView> Piles { get; init; } = [];
 
+    /// <summary>The Market, which everyone sees alike; null in a Match mode without one.</summary>
+    public MarketView? Market { get; init; }
+
+    /// <summary>The Sides the viewer's Seat gives Orders for, in Seat order: its own, and any it was given (ADR 0023). None for a spectator.</summary>
+    public ValueList<SideId> Controlled { get; init; } = [];
+
+    /// <summary>The Final Calls, the buyouts so far and the Closing Bell, which everyone knows; null in a Match mode without buyouts.</summary>
+    public BuyoutsView? Buyouts { get; init; }
+
+    /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
+    public LandView? Land { get; init; }
+
+    /// <summary>
+    /// What the viewer's Side trades over the fence, is offered or could offer; a Spectator gets every trade offered or running. Nobody else is
+    /// told of one, not even an ally.
+    /// </summary>
+    public ValueList<FenceView> Fences { get; init; } = [];
+
     public bool TryGetUnit(EntityId id, out UnitView unit)
     {
         unit = Find(Units, id, static r => r.Id)!;

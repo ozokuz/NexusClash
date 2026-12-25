@@ -128,6 +128,9 @@ public sealed class BuildingState
     /// <summary>True after it was evacuated, until its HP is high enough again: no Unit can go in.</summary>
     public bool IsClosedToUnits { get => _isClosedToUnits; internal set => _isClosedToUnits = value; }
 
+    /// <summary>What it keeps for the rules of a mode with an economy.</summary>
+    public WorksState Works { get; } = new();
+
     /// <summary>What Heroes' abilities do to it for now.</summary>
     public BuildingConditions Conditions { get; } = new();
 
@@ -320,6 +323,13 @@ public sealed class BuildingState
 
     /// <summary>A Construction site loses <paramref name="share"/> of its whole construction, as far as it got.</summary>
     internal void LoseProgress(float share) => _constructionElapsed = SimMath.Max(0f, _constructionElapsed - (_constructionDuration * share));
+
+    /// <summary>It belongs to <paramref name="side"/> now. The match does the rest (<see cref="Match"/>.ChangeOwner).</summary>
+    internal void PassTo(SideId side)
+    {
+        _side = side;
+        _builders.Clear();
+    }
 
     internal void MarkRemoved()
     {

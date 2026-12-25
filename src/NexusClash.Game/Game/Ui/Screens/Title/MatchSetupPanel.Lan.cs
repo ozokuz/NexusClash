@@ -141,7 +141,7 @@ public sealed partial class MatchSetupPanel
         for (int i = 0; i < received.Seats.Count; i++)
         {
             var side = (SideId)i;
-            if (i >= previous.Seats.Count || previous.Seats[side] != received.Seats[side])
+            if (i >= previous.Seats.Count || previous.Seats[side] != received.Seats[side] || previous.CharacterOf(side) != received.CharacterOf(side))
             {
                 SeatRow(side).Highlight();
             }
@@ -162,6 +162,7 @@ public sealed partial class MatchSetupPanel
             _depositYieldRow.Highlight();
         }
 
+        _economyRows.HighlightChanges(previous.Economy, received.Economy);
         if (previous.HiddenMap != received.HiddenMap)
         {
             _hiddenMapRow.Highlight();

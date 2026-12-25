@@ -39,26 +39,33 @@ public sealed partial class Match
         ArgumentNullException.ThrowIfNull(definitions);
         ArgumentNullException.ThrowIfNull(pathfinder);
         Settings = settings;
+        Mode = definitions.ModeOrDefault(settings.Mode);
+        definitions = definitions.PlayedIn(Mode);
         Definitions = definitions;
         Pathfinder = pathfinder;
         Random = new MatchRandom(settings.MapSeed);
         EventRandom = MatchRandom.ForEvents(settings.EventSeed);
         BuildGrid = BuildGrid.For(settings);
         _sides = MatchFormats.Sides(settings.Format);
-        Mode = definitions.ModeOrDefault(settings.Mode);
         Environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(Mode.Id);
         _victoryRule = VictoryRules.Create(Mode.Victory);
         Factions = FactionsOf(settings, definitions, _sides.Count);
         _scentWindowTicks = LongestScentWindow();
         _oaths = [.. Factions.Select(faction => faction.Oaths != null ? new SideOaths() : null)];
         _stockpiles = CreateLogistics();
+        Control = new SideControl(_sides);
+        OpenEconomy();
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
             SpawnHqs(settings.Map);
             SpawnDeposits(settings.Map);
+            StandExchange(settings.Map);
+            ChooseLandings(settings.Map);
             Pathfinder.ApplyChanges();
         }
+
+        UpdateWorths();
 
         Fog = new FogOfWar(this);
         Fog.DiscoverKnownEnemyHqs();
@@ -73,6 +80,8 @@ public sealed partial class Match
     }
 
     public MatchStartSettings Settings { get; }
+
+    /// <summary>What the match plays with: the definitions it was made from, as its <see cref="Mode"/> plays them (<see cref="MatchDefinitions.PlayedIn"/>).</summary>
     public MatchDefinitions Definitions { get; }
 
     /// <summary>The Match mode the match is played in. Fixed when the match is made, so not part of the walked state.</summary>
@@ -232,6 +241,8 @@ public sealed partial class Match
         Walk(reader);
         reader.EnsureFinished();
         ForgetTickInProgress();
+        _ways.Clear();
+        _shownDebtLimits.Clear();
         ViewEpoch++;
     }
 
@@ -239,7 +250,7 @@ public sealed partial class Match
     /// The one walk over the match state. Order: tick, RNG, event RNG, next entity id, the navigation version, every Side's Goods (Sides
     /// in Seat order, Goods in their authored order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
-    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell,
+    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell, which Seats give Orders for which Sides in a mode where that changes, the economy of a mode that has one,
     /// then each Team's Fog of war in Team order (cells as runs,
     /// found Deposits, last-seen Yields, found enemy buildings, timed reveals; all in entity-id order),
     /// then the <see cref="Victory.MatchOutcome"/> with the HQ losses and Surrenders not yet evaluated,
@@ -282,6 +293,8 @@ public sealed partial class Match
             WalkPiles(walker);
             WalkOaths(walker);
             WalkDeliveries(walker);
+            WalkControl(walker);
+            WalkEconomy(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
             Fog.Walk(walker);
             WalkOutcome(walker);
@@ -302,6 +315,8 @@ public sealed partial class Match
         WalkPiles(walker);
         WalkOaths(walker);
         WalkDeliveries(walker);
+        WalkControl(walker);
+        WalkEconomy(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);
@@ -310,7 +325,8 @@ public sealed partial class Match
     /// <summary>The logistics the Match mode names, holding each Side's opening Goods.</summary>
     private SideStockpiles CreateLogistics() => Mode.Logistics switch
     {
-        LogisticsKind.SideStockpile => new SideStockpiles(
+        // Freight changes what a delivery costs, not where Goods lie.
+        LogisticsKind.SideStockpile or LogisticsKind.FreightedStockpile => new SideStockpiles(
             _sides,
             Definitions.Goods,
             [.. Factions.Select(faction => faction.OpeningGoodsAt(Settings.StartingResourcesMultiplier))]),

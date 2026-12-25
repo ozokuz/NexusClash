@@ -34,13 +34,14 @@ public static class MatchSettingsDescriptions
         };
     }
 
-    public static TooltipContent Seat(SideId side, SeatOccupant occupant)
+    public static TooltipContent Seat(SideId side, SeatOccupant occupant, BotCharacterDefinition? character = null)
     {
         string colour = SideNames.Of(side);
         string description = occupant switch
         {
             SeatOccupant.Host => $"You play {colour} on this computer.",
             SeatOccupant.Guest => $"A Guest on your local network plays {colour}. Hosting starts at once; the Guest joins with Join Match and your address.",
+            _ when character != null => $"The {character.DisplayName}, a Bot, plays {colour}. {character.Description}",
             _ => $"The Bot plays {colour}. With a Bot in every Seat, you watch the Bots play.",
         };
         return Tooltip(SeatOccupants.Name(occupant), description);
@@ -104,6 +105,25 @@ public static class MatchSettingsDescriptions
         string share = percent == 100 ? "its normal Yield" : $"{percent}% of normal";
         return Tooltip(level.ToString(), $"Each Deposit holds {share}: {JoinList(yields)} per Deposit.");
     }
+
+    /// <summary>"25 min", or "1:30 min" for one that isn't whole.</summary>
+    public static string LengthName(int seconds) => seconds % 60 == 0 ? $"{seconds / 60} min" : $"{seconds / 60}:{seconds % 60:00} min";
+
+    public static TooltipContent Length(int seconds) => Tooltip(
+        LengthName(seconds),
+        $"The Closing Bell ends the match after {LengthName(seconds)}, and the highest Worth wins. It ends sooner when only one Team is left that nobody has bought.");
+
+    public static string CreditsName(int credits) => $"{credits.ToString("N0", CultureInfo.InvariantCulture)} Credits";
+
+    public static TooltipContent OpeningCredits(int credits) => Tooltip(CreditsName(credits), $"Each Side starts with {CreditsName(credits)}. The opening Goods stay the same.");
+
+    public static TooltipContent Claims => Tooltip(
+        "Claims",
+        "With Claims, a Side can only have as many buildings as it has Claims, stakes the ground first and buys more with Charters. Without them everybody builds wherever there is room, and nobody sells buildings.");
+
+    public static TooltipContent Traders => Tooltip(
+        "Traders",
+        "Every few minutes a Trader lands somewhere on the Map and pays more than the Market, or sells for less, to the Workers who get there first.");
 
     public static TooltipContent HiddenMap => Tooltip(
         "Hidden map",

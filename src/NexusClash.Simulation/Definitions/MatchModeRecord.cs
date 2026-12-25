@@ -26,4 +26,23 @@ public sealed record MatchModeRecord
 
     /// <summary>How Deposits grow back or give without end, by the kind each Good names; null when every Deposit is <see cref="DepositKind.Finite"/>.</summary>
     public DepositGrowthRecord? DepositGrowth { get; init; }
+
+    /// <summary>True when nobody can fight: no Unit or building has a weapon, nobody steals, and what is only for fighting isn't there (<see cref="MatchDefinitions.PlayedIn"/>).</summary>
+    public bool IsCombatOff { get; init; }
+
+    /// <summary>The Market and the Credits of each Side; null when the mode has neither.</summary>
+    public EconomyRecord? Economy { get; init; }
+
+    /// <summary>How Bots play the mode when it is won on the Market; null when they fight.</summary>
+    public BusinessBotRecord? BusinessBot { get; init; }
+
+    /// <summary>
+    /// True when a Hero can use <paramref name="ability"/> from <paramref name="slot"/> in this mode: not what is for combat when nobody can
+    /// fight, and with an economy not one that brings in Goods nobody made, gathered or paid for.
+    /// </summary>
+    public bool Allows(AbilityRecord ability, AbilitySlot slot)
+    {
+        System.ArgumentNullException.ThrowIfNull(ability);
+        return ability.Effect is not SwitchedOff && !(IsCombatOff && ability.IsForCombat(slot)) && !(Economy != null && ability.Effect is TaxBuildings);
+    }
 }

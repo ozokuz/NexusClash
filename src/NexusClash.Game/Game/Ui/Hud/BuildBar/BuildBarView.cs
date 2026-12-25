@@ -2,11 +2,15 @@ using System.Collections.Generic;
 using System;
 using System.Linq;
 using Godot;
+using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Economy;
+using NexusClash.Ui.Hud.Market;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -17,7 +21,8 @@ namespace NexusClash.Ui.Hud.BuildBar;
 
 /// <summary>
 /// The build bar at the bottom of the HUD, authored in build_bar.tscn: one card (build_card.tscn)
-/// per building the Side's Faction can place, in the Faction's order. The script binds affordability and the active placement to the
+/// per building the Side's Faction can place, in the Faction's order. When there are more than there are keys, it shows one page of
+/// them at a time, with a tab (build_tab.tscn) for each. The script binds affordability and the active placement to the
 /// cards, keeps the bar between the minimap and the screen edge, and narrows the cards when they would not fit there.
 /// </summary>
 public sealed partial class BuildBarView : Node
@@ -32,8 +37,13 @@ public sealed partial class BuildBarView : Node
     [Export] private UiPanel _panel = null!;
     [Export] private Control _cardRow = null!;
     [Export] private PackedScene _cardScene = null!;
+    [Export] private Control _tabColumn = null!;
+    [Export] private PackedScene _tabScene = null!;
 
     private readonly List<BuildCard> _cards = [];
+    private readonly List<UiButton> _tabs = [];
+    private BuildMenu _menu = BuildMenu.OnOnePage([]);
+    private int _page;
     private float _authoredCardWidth;
     private int _authoredSeparation;
     private float _shownCardWidth;
@@ -46,7 +56,17 @@ public sealed partial class BuildBarView : Node
     public event Action<DefinitionId>? BuildingPicked;
 
     public UiPanel Panel => _panel;
+
+    /// <summary>The cards of every page, by page.</summary>
     public IReadOnlyList<BuildCard> Cards => _cards;
+
+    /// <summary>One for each page; none when there is only one.</summary>
+    public IReadOnlyList<UiButton> Tabs => _tabs;
+
+    /// <summary>The page that shows, from 0.</summary>
+    public int Page => _page;
+
+    private IEnumerable<BuildCard> ShownCards => _cards.Where(card => card.Button.Visible);
     public float TopEdge => BottomOffset + CardHeight + Padding * 2f;
 
     public BuildCard? CardFor(DefinitionId type)
@@ -71,8 +91,59 @@ public sealed partial class BuildBarView : Node
 
     private void OnCardPicked(string buildingId) => BuildingPicked?.Invoke(new DefinitionId(buildingId));
 
-    /// <summary>Gives each building of <paramref name="roster"/> its card, in order, and fits the panel to them.</summary>
-    private void ShowBuildings(BuildingCatalog buildings, IReadOnlyList<DefinitionId> roster)
+    /// <summary>Shows page <paramref name="page"/> of the build menu, from 0.</summary>
+    public void ShowPage(int page)
+    {
+        _page = Mathf.Clamp(page, 0, _menu.Pages.Count - 1);
+        foreach (BuildCard card in _cards)
+        {
+            UiKit.SetActive(card.Button, _menu.PageOf(card.Type) == _page);
+        }
+
+        for (int i = 0; i < _tabs.Count; i++)
+        {
+            _tabs[i].ThemeTypeVariation = i == _page ? UiStyles.SegmentSelectedButton : UiStyles.SegmentButton;
+        }
+
+        _shownCardWidth = 0f;
+        UpdateHorizontalPosition();
+    }
+
+    /// <summary>Gives each page of <paramref name="menu"/> its tab, when it has several.</summary>
+    private void ShowTabs(BuildMenu menu)
+    {
+        foreach (UiButton tab in _tabs)
+        {
+            _tabColumn.RemoveChild(tab);
+            tab.QueueFree();
+        }
+
+        _tabs.Clear();
+        UiKit.SetActive(_tabColumn, menu.HasPages);
+        float gap = _tabColumn.GetThemeConstant("separation");
+        float mostHeight = Mathf.Floor((CardHeight + gap) / menu.Pages.Count) - gap;
+        for (int i = 0; menu.HasPages && i < menu.Pages.Count; i++)
+        {
+            int page = i;
+            UiButton tab = _tabScene.Instantiate<UiButton>();
+            tab.Name = $"BuildTab_{i}";
+            _tabColumn.AddChild(tab);
+            tab.CustomMinimumSize = tab.CustomMinimumSize with { Y = Mathf.Min(tab.CustomMinimumSize.Y, mostHeight) };
+            tab.Text = menu.TitleOf(i);
+            tab.Badge!.Key = ControlBindings.KeyLabel(ControlBindings.BuildPageKey(i));
+            tab.Pressed += () => ClickTab(page);
+            _tabs.Add(tab);
+        }
+    }
+
+    private void ClickTab(int page)
+    {
+        NexusClashAudio.PlayCue(this, AudioCue.UiClick);
+        ShowPage(page);
+    }
+
+    /// <summary>Gives each building of <paramref name="roster"/> its card, in the order of its page in <paramref name="menuOf"/>, and fits the panel to them.</summary>
+    private void ShowBuildings(BuildingCatalog buildings, IReadOnlyList<DefinitionId> roster, Func<BuildMenu> menuOf)
     {
         if (ReferenceEquals(_shownBuildings, buildings) && _shownRoster.SequenceEqual(roster))
         {
@@ -81,6 +152,8 @@ public sealed partial class BuildBarView : Node
 
         _shownBuildings = buildings;
         _shownRoster = roster;
+        _menu = menuOf();
+        ShowTabs(_menu);
         foreach (BuildCard card in _cards)
         {
             _cardRow.RemoveChild(card.Button);
@@ -88,35 +161,36 @@ public sealed partial class BuildBarView : Node
         }
 
         _cards.Clear();
-        foreach (DefinitionId id in roster)
+        foreach (DefinitionId id in _menu.Pages.SelectMany(page => page.Buildings))
         {
             UiButton button = _cardScene.Instantiate<UiButton>();
             button.Name = $"BuildBtn_{id}";
             _cardRow.AddChild(button);
             BuildCard card = button.GetNode<BuildCard>("%CardLogic");
-            card.Bind(buildings.Find(id)!, roster, () => _availableProvider());
+            card.Bind(buildings.Find(id)!, _menu, () => _availableProvider());
             card.Picked += OnCardPicked;
             _authoredCardWidth = button.CustomMinimumSize.X;
             _cards.Add(card);
         }
 
-        _shownCardWidth = 0f;
-        UpdateHorizontalPosition();
+        ShowPage(0);
     }
 
-    /// <summary>Makes the cards as wide as authored, or as narrow as it takes to fit them all in <paramref name="room"/>.</summary>
+    /// <summary>Makes the cards of the page as wide as authored, or as narrow as it takes to fit them all in <paramref name="room"/> beside the tabs.</summary>
     private void FitCards(float room)
     {
-        if (_cards.Count == 0)
+        int count = ShownCards.Count();
+        if (count == 0)
         {
             return;
         }
 
-        int gaps = _cards.Count - 1;
-        float inner = room - (Padding * 2f);
-        bool isNarrow = (_cards.Count * _authoredCardWidth) + (gaps * _authoredSeparation) > inner;
+        int gaps = count - 1;
+        float tabs = _menu.HasPages ? _tabColumn.GetCombinedMinimumSize().X + _authoredSeparation : 0f;
+        float inner = room - (Padding * 2f) - tabs;
+        bool isNarrow = (count * _authoredCardWidth) + (gaps * _authoredSeparation) > inner;
         int separation = isNarrow ? NarrowSeparation : _authoredSeparation;
-        float cardWidth = isNarrow ? Mathf.Floor((inner - (gaps * separation)) / _cards.Count) : _authoredCardWidth;
+        float cardWidth = isNarrow ? Mathf.Floor((inner - (gaps * separation)) / count) : _authoredCardWidth;
         if (cardWidth == _shownCardWidth)
         {
             return;
@@ -129,7 +203,7 @@ public sealed partial class BuildBarView : Node
             card.SetWidth(cardWidth, isNarrow);
         }
 
-        float width = (Padding * 2f) + (_cards.Count * cardWidth) + (gaps * separation);
+        float width = (Padding * 2f) + tabs + (count * cardWidth) + (gaps * separation);
         _panel.ConfigureSizing(width, 0f, 0f, 0f);
         _panel.CustomMinimumSize = new Vector2(width, _panel.CustomMinimumSize.Y);
     }
@@ -173,11 +247,11 @@ public sealed partial class BuildBarView : Node
     {
         if (config != null)
         {
-            ShowBuildings(config.Buildings, config.BuildableBy(side));
+            ShowBuildings(config.Buildings, config.BuildableBy(side), () => config.BuildMenuOf(side));
         }
         else if (_shownBuildings == null)
         {
-            ShowBuildings(BuildingCatalog.Default, BuildingCatalog.Default.Buildable);
+            ShowBuildings(BuildingCatalog.Default, BuildingCatalog.Default.Buildable, () => BuildMenu.OnOnePage(BuildingCatalog.Default.Buildable));
         }
 
         MatchController? match = config != null ? MatchController.FindFor(_panel) : null;
@@ -185,10 +259,11 @@ public sealed partial class BuildBarView : Node
         {
             BuildCard card = _cards[i];
             GoodAmounts cost = config != null ? config.GetBuildingCost(card.Type) : default;
+            int credits = config?.GetBuildingCredits(card.Type) ?? 0;
             bool affordable = config == null || !available.HasValue
-                || string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value));
+                || (string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value)) && CreditsWarning(match, credits) == null);
             bool withinLimit = LimitWarning(match, card.Type) == null;
-            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods);
+            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods, credits);
         }
     }
 
@@ -200,8 +275,20 @@ public sealed partial class BuildBarView : Node
             return null;
         }
 
-        return BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string message) ? message : null;
+        return BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string message) ? message : TooEarlyWarning(match, type);
     }
+
+    /// <summary>"Heroes come at 3:00" for a Hero building that nobody may build yet, or null.</summary>
+    private static string? TooEarlyWarning(MatchController match, DefinitionId type) =>
+        match.Config.Buildings.Find(type) is { IsHeroHome: true } && match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Heroes is { } rules && match.LastView is { } view && rules.IsTooEarly(view.Tick)
+            ? $"Heroes come at {TickerText.Span(rules.FromSeconds)}"
+            : null;
+
+    /// <summary>"Not enough Credits" when the local Side can't pay <paramref name="credits"/>, on Debt neither, or null.</summary>
+    private static string? CreditsWarning(MatchController? match, int credits) =>
+        credits > 0 && match?.ControlledSide is SideId side && match.LastView?.SideOf(side)?.Books is { } books && books.SpendingRoom < Credits.Of(credits)
+            ? PlacementRejectionText.OfGround(PlacementRejection.NotEnoughCredits)
+            : null;
 
     public static TooltipContent TooltipFor(DefinitionId type, GoodAmounts? available, Node? context = null)
     {
@@ -211,7 +298,7 @@ public sealed partial class BuildBarView : Node
         TooltipContent content = new()
         {
             Title = buildings.GetDisplayName(type),
-            Hotkey = ControlBindings.PickBuildingLabel(type, match != null && config != null ? config.BuildableBy(match.LocalSide) : buildings.Buildable),
+            Hotkey = (match != null && config != null ? config.BuildMenuOf(match.LocalSide) : BuildMenu.OnOnePage(buildings.Buildable)).LabelOf(type),
             Body = buildings.Find(type)?.Describe() ?? string.Empty
         };
 
@@ -222,6 +309,9 @@ public sealed partial class BuildBarView : Node
             content.Available = available;
             content.Goods = config.Goods;
             content.CostEffect = match?.DescribePurchase(cost);
+            int credits = config.GetBuildingCredits(type);
+            content.Credits = credits > 0 ? $"{credits} Credits" : null;
+            content.Warning = CreditsWarning(match, credits);
             if (available.HasValue)
             {
                 string missing = config.Goods.FormatMissing(cost, available.Value, "more ");

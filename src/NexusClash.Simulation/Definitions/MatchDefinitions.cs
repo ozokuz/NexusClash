@@ -98,9 +98,10 @@ public sealed partial class MatchDefinitions
     /// <summary>
     /// The Goods a Side of <paramref name="faction"/> can hold or needs, in the match's Good order: what
     /// it opens with, gathers, makes, pays with, fires or Rearms with, from its HQ, the buildings it may
-    /// place, the Units those produce and the ones it opens with.
+    /// place, the Units those produce and the ones it opens with. What only a Hero's combat abilities
+    /// name doesn't count when <paramref name="isCombatOff"/>.
     /// </summary>
-    public ValueList<DefinitionId> GoodsUsedBy(FactionRecord faction)
+    public ValueList<DefinitionId> GoodsUsedBy(FactionRecord faction, bool isCombatOff = false)
     {
         ArgumentNullException.ThrowIfNull(faction);
         HashSet<DefinitionId> used = [];
@@ -113,12 +114,12 @@ public sealed partial class MatchDefinitions
             AddGood(used, GetUnit(opening.Unit).Weapon?.Magazine?.Good);
         }
 
-        AddGoodsOfUsing(used, GetBuilding(faction.Hq));
+        AddGoodsOfUsing(used, GetBuilding(faction.Hq), isCombatOff);
         foreach (DefinitionId id in faction.Buildings)
         {
             BuildingRecord building = GetBuilding(id);
             AddGoods(used, building.Cost);
-            AddGoodsOfUsing(used, building);
+            AddGoodsOfUsing(used, building, isCombatOff);
         }
 
         List<DefinitionId> ordered = [];
@@ -134,7 +135,7 @@ public sealed partial class MatchDefinitions
     }
 
     /// <summary>Adds the Goods a Side deals in once it has <paramref name="building"/>, its own cost aside.</summary>
-    private void AddGoodsOfUsing(HashSet<DefinitionId> used, BuildingRecord building)
+    private void AddGoodsOfUsing(HashSet<DefinitionId> used, BuildingRecord building, bool isCombatOff)
     {
         AddGood(used, building.StationGood);
         AddGood(used, building.DeliveryGood);
@@ -152,7 +153,7 @@ public sealed partial class MatchDefinitions
             AddGood(used, arrivals.Price?.Cost.Good);
         }
 
-        AddGoodsOfHeroHome(used, building);
+        AddGoodsOfHeroHome(used, building, isCombatOff);
         foreach (DefinitionId id in building.Produces)
         {
             UnitRecord unit = GetUnit(id);
@@ -249,6 +250,7 @@ public sealed partial class MatchDefinitions
             ValidateHeroHome(building);
             ValidateCrankAndDelivery(building);
             ValidateGathersAroundDeposits(building);
+            ValidateSmoke(building);
             ValidateField(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
@@ -257,6 +259,7 @@ public sealed partial class MatchDefinitions
         ValidateRecipes();
         ValidateHqFootprints();
         ValidateFactions();
+        ValidateMarket();
         ValidateModes();
         ValidateEnvironments();
     }

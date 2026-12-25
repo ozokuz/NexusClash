@@ -49,7 +49,7 @@ A `FactoryRecipeDefinition` with **OnDeposit** runs only in a building that stan
 
 Bots place such a building on the nearest Deposit within `DepositSiteMaxDistance` of their HQ, and in their opening they send a Worker to find one for up to `DepositScoutSeconds` (both in `match_rules.tres`). Without one they build it anywhere, or pass over it when every recipe it has needs a Deposit.
 
-The Gas Vents of the Mineral Planet work this way. In Short Combat they are only places to build on. In Short Economy and Long Combined a Gas Station gathers from them as well.
+The Gas Vents of the Mineral Planet work this way. In Short Combat they are only places to build on. In Short Economy and Long Combined a Gas Station gathers from them as well. In a mode with an economy it can only do so while no building stands on the vent.
 
 ## Deposits that grow back
 

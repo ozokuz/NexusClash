@@ -197,7 +197,7 @@ public sealed partial class Match
             return false;
         }
 
-        if (cycle.IsPaused)
+        if (building.Works.IsClosed || cycle.IsPaused)
         {
             return false;
         }
@@ -227,13 +227,14 @@ public sealed partial class Match
 
         FieldRecord? field = Definitions.GetBuilding(building.Definition).Field;
         GoodAmounts outputs = field != null && cycle.IsTired ? field.TiredHarvestOf(recipe.Outputs) : recipe.Outputs;
+        GoodAmounts batch = outputs.Times(TimesOf(building));
         if (cycle.TakeSpoiled())
         {
-            _tickEvents.Add(new BatchSpoiled(_tick, building.Side, building.Position, building.Id, recipe.MainGood, outputs[recipe.MainGood]));
+            _tickEvents.Add(new BatchSpoiled(_tick, building.Side, building.Position, building.Id, recipe.MainGood, batch[recipe.MainGood]));
         }
         else
         {
-            Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), outputs);
+            Deliver(building, batch);
         }
 
         if (field != null)
@@ -251,7 +252,7 @@ public sealed partial class Match
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)
     {
-        if (!building.IsOperational || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching
+        if (!IsOpen(building) || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching
             || ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
         {
             return false;
@@ -263,11 +264,8 @@ public sealed partial class Match
             return false;
         }
 
-        GoodAmounts inputs = recipe.Inputs;
-        GoodsContext at = new(building.Id, building.Position);
-        if (!Goods.TryCharge(building.Side, at, inputs))
+        if (!TryPayForBatch(building, cycle, recipe))
         {
-            cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, inputs, cycle.Missing));
             return false;
         }
 

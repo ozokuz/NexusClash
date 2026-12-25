@@ -36,7 +36,7 @@ public sealed partial class FogOfWarSystem
                 return Array.Empty<FogView>();
             }
 
-            if (_match.HoldsSeat && _match.HasStandingAlly(_match.LocalSide))
+            if (_match.HoldsSeat && _match.HasStandingAlly(_match.SeatSide))
             {
                 return [FogView.Of([.. _match.AlliesOf(_match.LocalSide)])];
             }

@@ -47,7 +47,7 @@ public sealed partial class Match
     /// <summary>True when <paramref name="side"/> fights <paramref name="unit"/> without being told to: any enemy's, and between a Side and what is neutral only one that attacks the other.</summary>
     internal bool IsHostile(UnitState unit, SideId side)
     {
-        if (MatchFormats.AreAllies(Settings.Format, unit.Side, side))
+        if (AreAllies(unit.Side, side))
         {
             return false;
         }
@@ -59,11 +59,11 @@ public sealed partial class Match
 
     /// <summary>As <see cref="IsHostile(UnitState, SideId)"/>, for a building: a neutral one is only while its Turret aims at the Team.</summary>
     internal bool IsHostile(BuildingState building, SideId side) =>
-        !MatchFormats.AreAllies(Settings.Format, building.Side, side)
+        !AreAllies(building.Side, side)
         && ((building.Side != SideId.Neutral && side != SideId.Neutral) || (building.Turret != null && IsOnTeamOf(building.Turret.Target, side)));
 
     private bool IsOnTeamOf(EntityId id, SideId side) =>
-        !id.IsNone && SideOf(id) is SideId owner && MatchFormats.AreAllies(Settings.Format, owner, side);
+        !id.IsNone && SideOf(id) is SideId owner && AreAllies(owner, side);
 
     /// <summary>Remembers who just hurt a neutral Unit, for its goal to answer.</summary>
     private static void NoteAttacker(UnitState unit, EntityId source, SideId? attacker)

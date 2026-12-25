@@ -42,7 +42,7 @@ public sealed partial class Match
             return OrderRejection.RecipeNeedsDeposit;
         }
 
-        cycle.SwitchTo(named, Mode.RecipeSwitchSeconds);
+        cycle.SwitchTo(named, Mode.RecipeSwitchSeconds * CostPerMilleOf(building.Side, LoweredCost.RecipeSwitch, building) / 1000f);
         return OrderRejection.None;
     }
 

@@ -205,11 +205,17 @@ public sealed partial class Match
     /// <summary>
     /// Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it: with what
     /// Heroes, Hoards and neighbours change and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
-    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. False when it does nothing because a Hero turned the hit away (<see cref="Riposte"/>) or is in flight.
+    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. With combat off no Side's damage reaches another's, a Cranked building's explosion included.
+    /// False when the hit does nothing: because of that, because a Hero turned it away (<see cref="Riposte"/>), or because its target is in flight.
     /// </summary>
     /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>
     private bool DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
     {
+        if (Mode.IsCombatOff && !source.IsNone && (by ?? SideOf(source)) is SideId from && SideOf(target) != from)
+        {
+            return false;
+        }
+
         amount = DamageWithBonuses(amount, source, target, by);
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {

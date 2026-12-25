@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://Game/Heroes/Effects/CheaperRetrainingDefinition.cs" id="CheaperRetraining"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/tax_season.svg" id="tax_season_icon"]
 [ext_resource type="Script" path="res://Game/Heroes/Effects/TaxBuildingsDefinition.cs" id="TaxBuildings"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/LowerCostDefinition.cs" id="LowerCost"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/TaxSalesDefinition.cs" id="TaxSales"]
 
 [sub_resource type="Resource" id="trapped"]
 script = ExtResource("condition")
@@ -82,6 +84,19 @@ script = ExtResource("CheaperRetraining")
 Radius = 10.0
 Discount = 0.2
 
+[sub_resource type="Resource" id="audit_in_trade_effect"]
+script = ExtResource("LowerCost")
+Cost = 0
+PerMille = 500
+
+[sub_resource type="Resource" id="audit_in_trade"]
+script = ExtResource("ability")
+Id = "audit_in_trade"
+DisplayName = "Audit"
+Description = "You pay {Effect.PerMille:permille} of the interest on your Debt."
+Icon = ExtResource("audit_icon")
+Effect = SubResource("audit_in_trade_effect")
+
 [sub_resource type="Resource" id="audit"]
 script = ExtResource("ability")
 Id = "audit"
@@ -89,11 +104,25 @@ DisplayName = "Audit"
 Description = "Retraining in your buildings near him costs {Effect.Discount:share} less, rounded up."
 Icon = ExtResource("audit_icon")
 Effect = SubResource("audit_effect")
+WithoutCombat = SubResource("audit_in_trade")
 
 [sub_resource type="Resource" id="tax_season_effect"]
 script = ExtResource("TaxBuildings")
 Amount = 2
 Goods = PackedStringArray("wood", "ore")
+
+[sub_resource type="Resource" id="tax_season_in_trade_effect"]
+script = ExtResource("TaxSales")
+PerMille = 100
+
+[sub_resource type="Resource" id="tax_season_in_trade"]
+script = ExtResource("ability")
+Id = "tax_season_in_trade"
+DisplayName = "Tax Season"
+Description = "Every rival pays you {Effect.PerMille:permille} of what it got for Goods since the last settlement."
+Icon = ExtResource("tax_season_icon")
+Kind = 1
+Effect = SubResource("tax_season_in_trade_effect")
 
 [sub_resource type="Resource" id="tax_season"]
 script = ExtResource("ability")
@@ -104,6 +133,7 @@ Icon = ExtResource("tax_season_icon")
 Kind = 1
 CooldownSeconds = 75.0
 Effect = SubResource("tax_season_effect")
+WithoutCombat = SubResource("tax_season_in_trade")
 
 [resource]
 script = ExtResource("unit")

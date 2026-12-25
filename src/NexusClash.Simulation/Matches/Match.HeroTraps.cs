@@ -44,7 +44,7 @@ public sealed partial class Match
         foreach (UnitState unit in _units)
         {
             float distance = UnitEdgeDistance(unit, area.Position);
-            if (unit.IsAlive && !unit.Forced.IsLeap && !MatchFormats.AreAllies(Settings.Format, unit.Side, area.Side)
+            if (unit.IsAlive && !unit.Forced.IsLeap && !AreAllies(unit.Side, area.Side)
                 && (victim == null ? distance <= nearest : distance < nearest))
             {
                 victim = unit;

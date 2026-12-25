@@ -51,9 +51,7 @@ public sealed partial class Match
     private OrderOutcome SubmitChoose(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = SwearOath(issuer, order.Definition);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection SwearOath(SideId side, DefinitionId? choice)
@@ -147,7 +145,7 @@ public sealed partial class Match
             }
 
             SideId side = _sides[i];
-            if (IsDefeated(side))
+            if (IsOutOfPlay(side))
             {
                 state.Clear();
                 continue;
@@ -243,7 +241,7 @@ public sealed partial class Match
             {
                 own = SimMath.Min(own, distance);
             }
-            else if (!MatchFormats.AreAllies(Settings.Format, building.Side, unit.Side) && KnowsHq(unit.Side, building))
+            else if (!AreAllies(building.Side, unit.Side) && KnowsHq(unit.Side, building))
             {
                 enemy = SimMath.Min(enemy, distance);
             }
@@ -258,7 +256,7 @@ public sealed partial class Match
     /// <summary>Notes that <paramref name="by"/> took <paramref name="hp"/> off something of <paramref name="victim"/>.</summary>
     private void NoteHurt(SideId? by, SideId victim, int hp)
     {
-        if (hp > 0 && victim != SideId.Neutral && Counting(by, OathTask.LoseNobody) is SideOaths state && !MatchFormats.AreAllies(Settings.Format, by!.Value, victim))
+        if (hp > 0 && victim != SideId.Neutral && Counting(by, OathTask.LoseNobody) is SideOaths state && !AreAllies(by!.Value, victim))
         {
             state.Count = 1;
         }
@@ -267,7 +265,7 @@ public sealed partial class Match
     /// <summary>Notes that <paramref name="by"/> killed <paramref name="unit"/>.</summary>
     private void NoteDefeated(SideId? by, UnitState unit)
     {
-        if (unit.IsCombatUnit && unit.Side != SideId.Neutral && Counting(by, OathTask.DefeatCombatUnits) is SideOaths state && !MatchFormats.AreAllies(Settings.Format, by!.Value, unit.Side))
+        if (unit.IsCombatUnit && unit.Side != SideId.Neutral && Counting(by, OathTask.DefeatCombatUnits) is SideOaths state && !AreAllies(by!.Value, unit.Side))
         {
             state.Count++;
         }
@@ -276,7 +274,7 @@ public sealed partial class Match
     /// <summary>Notes that <paramref name="by"/> destroyed <paramref name="building"/>.</summary>
     private void NoteDestroyed(SideId? by, BuildingState building)
     {
-        if (building.Side != SideId.Neutral && Counting(by, OathTask.DestroyBuildings) is SideOaths state && !MatchFormats.AreAllies(Settings.Format, by!.Value, building.Side))
+        if (building.Side != SideId.Neutral && Counting(by, OathTask.DestroyBuildings) is SideOaths state && !AreAllies(by!.Value, building.Side))
         {
             state.Count++;
         }

@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://Game/Heroes/Effects/KnownStockpilesDefinition.cs" id="KnownStockpiles"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/counterfeit.svg" id="counterfeit_icon"]
 [ext_resource type="Script" path="res://Game/Heroes/Effects/SpoilBatchDefinition.cs" id="SpoilBatch"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/PostponeContractDefinition.cs" id="PostponeContract"]
 
 [sub_resource type="Resource" id="marked"]
 script = ExtResource("condition")
@@ -93,6 +94,19 @@ Effect = SubResource("informants_effect")
 [sub_resource type="Resource" id="counterfeit_effect"]
 script = ExtResource("SpoilBatch")
 
+[sub_resource type="Resource" id="counterfeit_in_trade_effect"]
+script = ExtResource("PostponeContract")
+Seconds = 45.0
+
+[sub_resource type="Resource" id="counterfeit_in_trade"]
+script = ExtResource("ability")
+Id = "counterfeit_in_trade"
+DisplayName = "Counterfeit"
+Description = "She forges the papers: the contract you signed is due {Effect.Seconds} seconds later."
+Icon = ExtResource("counterfeit_icon")
+Kind = 1
+Effect = SubResource("counterfeit_in_trade_effect")
+
 [sub_resource type="Resource" id="counterfeit"]
 script = ExtResource("ability")
 Id = "counterfeit"
@@ -105,6 +119,7 @@ TargetLimits = 48
 CooldownSeconds = 45.0
 CastRange = 8.0
 Effect = SubResource("counterfeit_effect")
+WithoutCombat = SubResource("counterfeit_in_trade")
 
 [resource]
 script = ExtResource("unit")

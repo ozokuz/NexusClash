@@ -150,17 +150,25 @@ public sealed class ReplaysScreenTests
         AssertThat(SceneRoutes.CurrentReplay!.Header.MatchSettings().MapSeed).IsEqual(5);
     }
 
-    [TestCase(56, false)]
-    [TestCase(58, true)]
-    public void AReplayFromBeforeMatchModesOrEnvironmentsIsStillListed(int version, bool hasMode)
+    [TestCase(56, false, false, false)]
+    [TestCase(58, true, false, false)]
+    [TestCase(92, true, true, false)]
+    [TestCase(93, true, true, true)]
+    public void AReplayFromBeforeMatchModesEnvironmentsBotCharactersOrEconomySettingsIsStillListed(int version, bool hasMode, bool hasEnvironment, bool hasCharacters)
     {
         Replay old = Sample(new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc), MatchFormat.TwoVsTwo, MatchSeats.DefaultFor(MatchFormat.TwoVsTwo), 3, 900, SideId.Lime);
-        using PacketWriter mode = new();
-        mode.Write(MatchSettings.ShortCombat);
-        int modeEnd = mode.ToArray().Length;
-        mode.Write(MatchSettings.ForestWorld);
-        byte[] settings = [.. hasMode ? old.Header.Settings[..modeEnd] : [], .. old.Header.Settings[mode.ToArray().Length..]];
-        Library.Save(old.WithHeader(old.Header with { SimulationVersion = version, Mode = hasMode ? old.Header.Mode : null, Environment = null, Settings = settings }));
+        byte[] now = old.Header.Settings;
+        using PacketWriter start = new();
+        start.Write(MatchSettings.ShortCombat);
+        int modeEnd = start.ToArray().Length;
+        start.Write(MatchSettings.ForestWorld);
+        int environmentEnd = start.ToArray().Length;
+        // The Format, the count of Seats, four Seats and the count of Factions, none of them named, come before the count of characters.
+        int factionsEnd = environmentEnd + 7;
+        // Without anything set, what the Host changed about the economy is four bytes, before the count of Sides that know the enemy HQs.
+        int economyStart = now.Length - 8;
+        byte[] settings = [.. hasMode ? now[..modeEnd] : [], .. hasEnvironment ? now[modeEnd..environmentEnd] : [], .. now[environmentEnd..factionsEnd], .. now[(hasCharacters ? factionsEnd : factionsEnd + 1)..economyStart], .. now[(economyStart + 4)..]];
+        Library.Save(old.WithHeader(old.Header with { SimulationVersion = version, Mode = hasMode ? old.Header.Mode : null, Environment = hasEnvironment ? old.Header.Environment : null, Settings = settings }));
 
         ReplayRow row = OpenReplays().Replays.Rows.Single();
 

@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://Game/Heroes/Effects/StealOnHitDefinition.cs" id="StealOnHit"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/everything_not_nailed_down.svg" id="everything_not_nailed_down_icon"]
 [ext_resource type="Script" path="res://Game/Heroes/Effects/GutBuildingDefinition.cs" id="GutBuilding"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/LowerCostDefinition.cs" id="LowerCost"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/TakeApartDefinition.cs" id="TakeApart"]
 
 [sub_resource type="Resource" id="riposte_effect"]
 script = ExtResource("Riposte")
@@ -70,6 +72,20 @@ Effect = SubResource("cutlass_flurry_effect")
 script = ExtResource("StealOnHit")
 Amount = 1
 
+[sub_resource type="Resource" id="light_fingers_in_trade_effect"]
+script = ExtResource("LowerCost")
+Cost = 1
+PerMille = 0
+Radius = 8.0
+
+[sub_resource type="Resource" id="light_fingers_in_trade"]
+script = ExtResource("ability")
+Id = "light_fingers_in_trade"
+DisplayName = "Light Fingers"
+Description = "Your buildings within {Effect.Radius} m of him pay no Freight."
+Icon = ExtResource("light_fingers_icon")
+Effect = SubResource("light_fingers_in_trade_effect")
+
 [sub_resource type="Resource" id="light_fingers"]
 script = ExtResource("ability")
 Id = "light_fingers"
@@ -77,11 +93,27 @@ DisplayName = "Light Fingers"
 Description = "Each of his hits takes {Effect.Amount} of what the target's owner has most of, straight to your Stockpile. Goods the crows don't use become Shinies."
 Icon = ExtResource("light_fingers_icon")
 Effect = SubResource("light_fingers_effect")
+WithoutCombat = SubResource("light_fingers_in_trade")
 
 [sub_resource type="Resource" id="everything_not_nailed_down_effect"]
 script = ExtResource("GutBuilding")
 Seconds = 5.0
 HpShareLost = 0.3
+
+[sub_resource type="Resource" id="everything_not_nailed_down_in_trade_effect"]
+script = ExtResource("TakeApart")
+
+[sub_resource type="Resource" id="everything_not_nailed_down_in_trade"]
+script = ExtResource("ability")
+Id = "everything_not_nailed_down_in_trade"
+DisplayName = "Everything Not Nailed Down"
+Description = "Takes one of your finished buildings apart at once and gives you back all it cost. Its Claim is free again."
+Icon = ExtResource("everything_not_nailed_down_icon")
+Kind = 1
+Targeting = 2
+TargetLimits = 6
+CastRange = 3.0
+Effect = SubResource("everything_not_nailed_down_in_trade_effect")
 
 [sub_resource type="Resource" id="everything_not_nailed_down"]
 script = ExtResource("ability")
@@ -95,6 +127,7 @@ TargetLimits = 36
 CooldownSeconds = 60.0
 CastRange = 3.0
 Effect = SubResource("everything_not_nailed_down_effect")
+WithoutCombat = SubResource("everything_not_nailed_down_in_trade")
 
 [resource]
 script = ExtResource("unit")

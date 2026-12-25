@@ -12,3 +12,5 @@ Use = "Built from Steel and Parts. Used for large Generators and Nexus Cores."
 Icon = ExtResource("2")
 BarColor = Color(0.7215686, 0.2823529, 0.227451, 1)
 HoardWeight = 16
+Price = 190
+NormalShelf = 14

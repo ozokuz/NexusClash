@@ -1,10 +1,10 @@
 """Every model that tools/export_models.py exports, and how each is fitted to the game.
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
-with the Faction's. deposits.blend holds the Deposits and mineral.blend
-the Obstacles of the Mineral Planet, which are nobody's, and production.blend the production
-buildings all Factions share. Add a line
-per model to MODELS; its target is relative to src/NexusClash.Game/Game, without the ending.
+with the Faction's. deposits.blend holds the Deposits, mineral.blend the Obstacles of the Mineral
+Planet and production.blend the production buildings all Factions share, which are nobody's. A model
+from another .blend names that file. Add a line per model to MODELS; its target is relative to
+src/NexusClash.Game/Game, without the ending.
 """
 
 from __future__ import annotations
@@ -16,6 +16,8 @@ UNIT_WIDTH = 0.5
 HERO_WIDTH = 0.75
 # What the art of a Deposit covers. Its scene scales that to its footprint (Deposit.ArtFootprint).
 DEPOSIT_WIDTH = 1.3
+
+Point = tuple[float, float, float]
 
 
 @dataclass(frozen=True)
@@ -38,6 +40,11 @@ class Model:
     grows: bool = False
     # Parts whose lowest point lies above this height, in metres as authored, are the turning head.
     head_above: float | None = None
+    # The .blend it is in when that isn't its Faction's, from docs/ideas.
+    blend: str | None = None
+    # Where in its picture the model is, when that shows more, as boxes from corner to corner in
+    # metres as authored: of its loose parts, those whose middle lies in one of them are exported.
+    keeps: tuple[tuple[Point, Point], ...] = ()
 
     @property
     def faction(self) -> str:
@@ -71,6 +78,87 @@ def prop(source: str, target: str, widest: float = 2.0) -> Model:
 
 
 MODELS: tuple[Model, ...] = (
+    Model(
+        "exchange",
+        "World/Exchange/exchange",
+        6,
+        has_side_color=False,
+        longest_side=5.8,
+        blend="modes/art/short-economy/blend/exchange.blend",
+    ),
+    Model(
+        "claim_stake",
+        "World/Stakes/claim_stake",
+        2,
+        longest_side=1.6,
+        blend="modes/art/short-economy/blend/claim_stake.blend",
+        keeps=(((-0.75, -0.6, 0.5), (0.9, -0.2, 3.0)),),  # the post with its flag and sign
+    ),
+    Model(
+        "claim_stake",
+        "World/Stakes/claim_peg",
+        1,
+        longest_side=0.2,
+        blend="modes/art/short-economy/blend/claim_stake.blend",
+        keeps=(((-1.8, -1.4, 0.2), (-1.6, -1.2, 0.7)),),
+    ),
+    Model(
+        "warehouse",
+        "Entities/Buildings/Warehouse/warehouse",
+        4,
+        longest_side=3.8,
+        blend="modes/art/short-economy/blend/warehouse.blend",
+        # Without its Worker, the cart and the crate on the hoist, which stand in front.
+        keeps=(((-4.0, -1.5, 0.0), (4.0, 3.0, 5.0)), ((-3.0, -1.9, 2.3), (3.0, -1.5, 4.0))),
+    ),
+    # The pier and the skyship keep their size and place, so that they fit together.
+    Model(
+        "trader_skyship",
+        "World/Traders/trader_landing",
+        8,
+        has_side_color=False,
+        blend="modes/art/short-economy/blend/trader_skyship.blend",
+        # The pier with its ladder, the crates below and the crane, without the two who trade on it.
+        keeps=(((-3.0, -2.7, -0.1), (4.0, -0.45, 1.7)), ((-2.2, -1.9, 1.7), (0.1, -0.5, 4.2))),
+    ),
+    Model(
+        "trader_skyship",
+        "World/Traders/trader_skyship",
+        8,
+        has_side_color=False,
+        blend="modes/art/short-economy/blend/trader_skyship.blend",
+        keeps=(((-4.0, -0.3, 0.9), (4.0, 3.0, 6.0)),),
+    ),
+    Model(
+        "contract_board",
+        "World/Exchange/contract_board",
+        2,
+        has_side_color=False,
+        longest_side=2.0,
+        blend="modes/art/short-economy/blend/contract_board.blend",
+        # Without the Side that signs and its seal.
+        keeps=(
+            ((-2.0, -0.15, -0.1), (0.1, 1.0, 3.0)),
+            ((0.25, -0.15, -0.1), (2.0, 1.0, 3.0)),
+            ((-1.4, -0.35, 1.7), (-1.0, 0.0, 2.2)),
+        ),
+    ),
+    Model(
+        "brokers_office",
+        "Entities/Buildings/BrokersOffice/brokers_office",
+        3,
+        longest_side=2.8,
+        blend="modes/art/short-economy/blend/brokers_office.blend",
+        # The house, its balcony and the ticker machine, without the people and the notices.
+        keeps=(
+            ((-1.4, -0.62, 0.0), (1.4, 1.5, 5.1)),
+            ((-1.25, -1.1, 1.7), (1.25, -0.62, 2.22)),
+            ((-1.25, -1.4, 2.2), (1.25, -1.1, 2.7)),
+            ((-1.25, -1.1, 2.2), (-1.0, -0.62, 2.7)),
+            ((1.0, -1.1, 2.2), (1.25, -0.62, 2.7)),
+            ((0.25, -1.25, 0.1), (0.75, -0.8, 1.1)),
+        ),
+    ),
     hero("clankers_foreman_01", "Heroes/Foreman01/foreman_01", body_reach=0.42),
     hero("clankers_bulwark", "Heroes/Bulwark/bulwark", body_reach=0.5),
     building("clankers_switch_room", "Heroes/SwitchRoom/switch_room", 4, 3.8),

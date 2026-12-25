@@ -43,6 +43,7 @@ public sealed partial class Match
         }
 
         _inStep = true;
+        _shownDebtLimits.Clear();
         ISimulationProfiler? profiler = _profiler;
         long tick = _tick;
         profiler?.BeginTick(tick);
@@ -205,11 +206,18 @@ public sealed partial class Match
             units[i] = new EntityId(id);
         }
 
+        long price = order?.Price.Hundredths ?? 0;
+        if (((MatchOrderKind)kind).HasPrice())
+        {
+            walker.Walk(ref price);
+        }
+
         return walker.IsReading
             ? new MatchOrder(
                 (MatchOrderKind)kind, (SideId)side, units, new EntityId(target), point, spacing, stopping, value,
                 definition.Length == 0 ? null : new DefinitionId(definition),
                 new Buildings.BuildPlacement(gridX, gridZ, (Buildings.BuildRotation)rotation))
+            { Price = new Economy.Credits(price) }
             : order!;
     }
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AudioCueLibrary" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="AudioCueLibrary" load_steps=25 format=3]
 
 [ext_resource type="Script" uid="uid://ctjo4u3gbh8la" path="res://Game/App/AudioCueLibrary.cs" id="1"]
 [ext_resource type="AudioStream" uid="uid://dx30cfv47e0dk" path="res://Game/App/Audio/ui_click.ogg" id="2"]
@@ -17,6 +17,10 @@
 [ext_resource type="AudioStream" uid="uid://b08lyjmc8t431" path="res://Game/App/Audio/error_3.ogg" id="15"]
 [ext_resource type="AudioStream" uid="uid://5n0t87yjg5cq" path="res://Game/App/Audio/error_4.ogg" id="16"]
 [ext_resource type="AudioStream" uid="uid://biwkmnk7e0ujo" path="res://Game/App/Audio/alert.ogg" id="17"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/sale.wav" id="18"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/share_bought.wav" id="19"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/bell.wav" id="20"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/buyout.wav" id="21"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_shoot"]
 random_pitch = 1.0
@@ -52,3 +56,7 @@ Victory = ExtResource("10")
 Defeat = SubResource("AudioStreamRandomizer_defeat")
 Error = SubResource("AudioStreamRandomizer_error")
 Alert = ExtResource("17")
+Sale = ExtResource("18")
+ShareBought = ExtResource("19")
+Bell = ExtResource("20")
+Buyout = ExtResource("21")

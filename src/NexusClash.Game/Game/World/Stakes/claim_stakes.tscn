@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Stakes/ClaimStakeViews.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stake.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Stakes/price_tag.tscn" id="3"]
+
+[node name="ClaimStakes" type="Node3D"]
+script = ExtResource("1")
+_stakeScene = ExtResource("2")
+_priceTagScene = ExtResource("3")

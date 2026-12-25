@@ -25,4 +25,22 @@ public enum PlacementRejection
 
     /// <summary>The building may stand on that Deposit, but only with all of it under itself.</summary>
     DepositNotCovered = 15,
+
+    /// <summary>The building needs a Claim, and its Side has no stake here.</summary>
+    NeedsStake = 16,
+
+    /// <summary>A stake costs a Claim, and all of the Side's are in use.</summary>
+    NoClaimFree = 17,
+
+    /// <summary>Somebody's stake keeps this place.</summary>
+    Staked = 18,
+
+    /// <summary>It would close the last way from one HQ to another.</summary>
+    ClosesLastWay = 19,
+
+    /// <summary>It is a Hero building, and the Match mode has no Heroes yet.</summary>
+    TooEarlyForHero = 20,
+
+    /// <summary>It costs more Credits than the Side has or may owe.</summary>
+    NotEnoughCredits = 21,
 }

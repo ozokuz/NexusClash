@@ -17,8 +17,8 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// The HUD's Stockpile bar ("StockpileBar"), authored in stockpile_bar.tscn: a rounded pill at
 /// top centre with an icon and number per good, then the Unit cap as used/cap (amber at the cap).
 /// The script adds an entry (stockpile_entry.tscn) for each Good of the match, shows those the
-/// Side's Faction uses and those the Side has held, and binds the Side's Goods and Unit cap. A few Goods stand
-/// in one row in catalogue order, as in Short Combat. More are grouped by <see cref="GoodStep"/>
+/// Side's Faction uses and those the Side has held (without those on the Market, which lists them itself), and
+/// binds the Side's Goods and Unit cap. A few Goods stand in one row in catalogue order, as in Short Combat. More are grouped by <see cref="GoodStep"/>
 /// (stockpile_group.tscn), in as many rows as it takes to fit beside the rest of the top strip. The Goods have no change
 /// event: the bar polls them from the local viewer's <see cref="MatchView"/> every frame and redraws
 /// only when they change.
@@ -48,6 +48,9 @@ public sealed partial class StockpileBarView : Node
     private readonly Dictionary<DefinitionId, StockpileEntry> _entries = new();
     private readonly List<StockpileGroup> _groups = [];
     private readonly HashSet<DefinitionId> _shown = [];
+
+    /// <summary>The Goods the Market lists, with what the Side has of them.</summary>
+    private readonly HashSet<DefinitionId> _onMarket = [];
     private SideState? _side;
     private MatchController? _match;
     private GoodAmounts? _shownGoods;
@@ -75,6 +78,8 @@ public sealed partial class StockpileBarView : Node
         MakeEntries(MatchGoods.Shipped);
         _ = new UiHoverHighlight(_unitCapEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
         UiKit.AddTooltip(_unitCapEntry, UnitCapTooltip);
+        _ = new UiHoverHighlight(_booksEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
+        UiKit.AddTooltip(_booksEntry, BooksTooltip);
     }
 
     /// <summary>Gives the bar an entry for each of <paramref name="goods"/>, none of which shows yet.</summary>
@@ -154,13 +159,20 @@ public sealed partial class StockpileBarView : Node
     /// <summary>Shows the Goods the Side's Faction uses, and none that only an earlier Side had.</summary>
     private void ShowGoodsUsed()
     {
-        if (_side == null || _match?.Definitions == null)
+        if (_side == null || _match?.Definitions is not MatchDefinitions definitions)
         {
             return;
         }
 
+        _onMarket.Clear();
+        if (definitions.ModeOrDefault(_match.Config.Mode).Economy != null)
+        {
+            _onMarket.UnionWith(definitions.Goods.Where(good => good.IsOnMarket).Select(good => good.Id));
+        }
+
         _shown.Clear();
         _shown.UnionWith(_match.GoodsUsedBy(_side.Side));
+        _shown.ExceptWith(_onMarket);
         Arrange();
     }
 
@@ -247,6 +259,8 @@ public sealed partial class StockpileBarView : Node
             ShowGoods(goods.Value);
         }
 
+        RefreshBooks();
+        RefreshLand();
         UiKit.SetText(_unitCapUsed, UnitPlaces.Format(HalfPlacesUsed()));
         UiKit.SetText(_unitCapMax, "/" + UnitCap);
         string capVariation = (IsAtUnitCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;
@@ -286,7 +300,7 @@ public sealed partial class StockpileBarView : Node
         bool isNew = false;
         foreach ((DefinitionId good, Label amount) in _amounts)
         {
-            isNew |= goods[good] > 0 && _shown.Add(good);
+            isNew |= goods[good] > 0 && !_onMarket.Contains(good) && _shown.Add(good);
             UiKit.SetText(amount, goods[good].ToString());
         }
 

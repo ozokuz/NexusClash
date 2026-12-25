@@ -44,7 +44,7 @@ public sealed partial class Match
         List<EntityId> near = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.CanBeHit && !MatchFormats.AreAllies(Settings.Format, unit.Side, side) && UnitEdgeDistance(unit, at) <= radius)
+            if (unit.CanBeHit && !AreAllies(unit.Side, side) && UnitEdgeDistance(unit, at) <= radius)
             {
                 near.Add(unit.Id);
             }
@@ -52,7 +52,7 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings)
         {
-            if (building.IsAlive && !MatchFormats.AreAllies(Settings.Format, building.Side, side) && DistanceToEdge(building, at) <= radius)
+            if (building.IsAlive && !AreAllies(building.Side, side) && DistanceToEdge(building, at) <= radius)
             {
                 near.Add(building.Id);
             }

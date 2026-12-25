@@ -23,6 +23,28 @@ theme_override_constants/margin_bottom = 6
 [node name="Content" parent="Margin" index="0"]
 theme_override_constants/separation = 6
 
+[node name="Books" type="PanelContainer" parent="Margin/Content"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"StockpileEntry"
+
+[node name="Row" type="HBoxContainer" parent="Margin/Content/Books"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Credits" type="Label" parent="Margin/Content/Books/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"StockpileAmountLabel"
+vertical_alignment = 1
+
+[node name="Upkeep" type="Label" parent="Margin/Content/Books/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+
 [node name="Unshown" type="HBoxContainer" parent="Margin/Content"]
 visible = false
 layout_mode = 2
@@ -78,7 +100,14 @@ theme_type_variation = &"StockpileCapLabel"
 text = "/24"
 vertical_alignment = 1
 
-[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_unshown", "_groupsRoot", "_panel", "_unitCapEntry", "_unitCapUsed", "_unitCapMax")]
+[node name="Claims" type="Label" parent="Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"StockpileCapLabel"
+vertical_alignment = 1
+
+[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_unshown", "_groupsRoot", "_panel", "_unitCapEntry", "_unitCapUsed", "_unitCapMax", "_booksEntry", "_credits", "_upkeep", "_claims")]
 script = ExtResource("3")
 _entryScene = ExtResource("2")
 _groupScene = ExtResource("5")
@@ -88,3 +117,7 @@ _panel = NodePath("..")
 _unitCapEntry = NodePath("../Margin/Content/UnitCap")
 _unitCapUsed = NodePath("../Margin/Content/UnitCap/Row/Numbers/Used")
 _unitCapMax = NodePath("../Margin/Content/UnitCap/Row/Numbers/Cap")
+_claims = NodePath("../Margin/Content/Claims")
+_booksEntry = NodePath("../Margin/Content/Books")
+_credits = NodePath("../Margin/Content/Books/Row/Credits")
+_upkeep = NodePath("../Margin/Content/Books/Row/Upkeep")

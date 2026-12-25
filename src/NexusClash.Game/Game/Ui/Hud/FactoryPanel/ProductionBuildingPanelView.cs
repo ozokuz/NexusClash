@@ -148,7 +148,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
         _side = playerSide;
         _match = matchController;
         MatchConfig? config = _match != null ? _match.Config : null;
-        ShowUnits(config?.Units ?? UnitCatalog.Default, productionBuilding.Produced);
+        ShowUnits(config?.Units ?? UnitCatalog.Default, productionBuilding.ProducedIn(_match));
         GoodAmounts goods = StockpileAmounts() ?? default;
         _waitingReason = productionBuilding.GetWaitingReason(_side, goods, config);
         _status = productionBuilding.GetStatus(_side, goods, config);

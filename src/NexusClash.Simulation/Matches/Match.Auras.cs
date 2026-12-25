@@ -26,7 +26,7 @@ public sealed partial class Match
 
             foreach (UnitState other in _units)
             {
-                if (MatchFormats.AreAllies(Settings.Format, other.Side, source.Side) && IsUnitNear(source, other, aura.Radius, aura.Units))
+                if (AreAllies(other.Side, source.Side) && IsUnitNear(source, other, aura.Radius, aura.Units))
                 {
                     foreach (AuraEffect effect in aura.Effects)
                     {

@@ -23,11 +23,11 @@ public sealed partial class MatchDefinitions
 
     private static Dictionary<DefinitionId, AbilityRecord> IndexAbilities(ValueList<UnitRecord> units)
     {
-        ValueList<AbilityRecord> abilities = [.. units.SelectMany(unit => unit.Hero?.Abilities ?? [])];
+        ValueList<AbilityRecord> abilities = [.. units.SelectMany(unit => (unit.Hero?.Abilities ?? []).SelectMany(ability => ability.WithoutCombat is AbilityRecord other ? new[] { ability, other } : [ability]))];
         return IndexById(abilities, ability => ability.Id, "ability");
     }
 
-    private void AddGoodsOfHeroHome(HashSet<DefinitionId> used, BuildingRecord building)
+    private void AddGoodsOfHeroHome(HashSet<DefinitionId> used, BuildingRecord building, bool isCombatOff)
     {
         if (building.HeroHome is not HeroHomeRecord home)
         {
@@ -35,9 +35,12 @@ public sealed partial class MatchDefinitions
         }
 
         AddGoods(used, home.ReviveCost);
-        foreach (AbilityRecord ability in GetUnit(home.Hero).Hero?.Abilities ?? [])
+        foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
         {
-            used.UnionWith(GoodsNamedBy(ability.Effect));
+            if (GetUnit(home.Hero).Hero?.AbilityIn(slot) is AbilityRecord ability && !(isCombatOff && ability.IsForCombat(slot)))
+            {
+                used.UnionWith(GoodsNamedBy(ability.Effect));
+            }
         }
     }
 
@@ -69,14 +72,29 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"{owner} has the {ability.Kind} ability \"{ability.Id}\" in the {(AbilitySlot)i} slot.");
             }
 
-            ValidateCast(ability);
-            RequireEffectIds(ability.Effect, $"ability \"{ability.Id}\"");
-            ability.Effect.RequireSane($"ability \"{ability.Id}\"");
+            ValidateAbility(ability);
+            if (ability.WithoutCombat is AbilityRecord other)
+            {
+                if (other.WithoutCombat != null || other.Id == ability.Id || other.Kind != ability.Kind || other.IsForCombat((AbilitySlot)i))
+                {
+                    throw new ArgumentException($"{owner} has \"{other.Id}\" for \"{ability.Id}\" without combat, which must be of its kind, with an id of its own and of use there.");
+                }
+
+                ValidateAbility(other);
+            }
+
             if (ability.Effect is LeaveBody leave && (GetUnit(leave.OnFoot).Hero != null || (GetUnit(leave.OnFoot).Weapon == null) != (unit.Weapon == null)))
             {
                 throw new ArgumentException($"{owner} goes on as \"{leave.OnFoot}\", which must be no Hero itself and attack when the Hero does.");
             }
         }
+    }
+
+    private void ValidateAbility(AbilityRecord ability)
+    {
+        ValidateCast(ability);
+        RequireEffectIds(ability.Effect, $"ability \"{ability.Id}\"");
+        ability.Effect.RequireSane($"ability \"{ability.Id}\"");
     }
 
     /// <summary>A choice is between two or more, and an ability limits only what its targeting takes.</summary>

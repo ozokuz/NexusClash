@@ -24,7 +24,10 @@ public static class TickEventCodec
         BuildingExploded = 12,
         AbilityBlast = 13,
         GoodsStolen = 14,
-        BatchSpoiled = 15,
+        FinalCallStarted = 15,
+        FinalCallStopped = 16,
+        SideBoughtOut = 17,
+        BatchSpoiled = 18,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -93,6 +96,16 @@ public static class TickEventCodec
             case MatchEnded ended:
                 MatchViewCodec.WriteOutcome(writer, ended.Outcome);
                 break;
+            case FinalCallStarted started:
+                writer.Write(started.Buyer);
+                writer.Write(started.EndsAt);
+                break;
+            case FinalCallStopped stop:
+                writer.Write(stop.Buyer);
+                break;
+            case SideBoughtOut bought:
+                writer.Write(bought.Buyer);
+                break;
             case ConstructionFinished finished:
                 writer.Write(finished.Building);
                 break;
@@ -149,6 +162,9 @@ public static class TickEventCodec
             Kind.CombatStopped => new CombatStopped(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<CombatStop>()),
             Kind.SideDefeated => new SideDefeated(tick, side, position, reader.ReadInt32(), reader.ReadEnum<MatchEndReason>()),
             Kind.ConstructionFinished => new ConstructionFinished(tick, side, position, reader.ReadEntityId()),
+            Kind.FinalCallStarted => new FinalCallStarted(tick, side, position, reader.ReadSide(), reader.ReadInt64()),
+            Kind.FinalCallStopped => new FinalCallStopped(tick, side, position, reader.ReadSide()),
+            Kind.SideBoughtOut => new SideBoughtOut(tick, side, position, reader.ReadSide()),
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
@@ -176,6 +192,9 @@ public static class TickEventCodec
         AbilityCast => Kind.AbilityCast,
         BuildingExploded => Kind.BuildingExploded,
         GoodsStolen => Kind.GoodsStolen,
+        FinalCallStarted => Kind.FinalCallStarted,
+        FinalCallStopped => Kind.FinalCallStopped,
+        SideBoughtOut => Kind.SideBoughtOut,
         BatchSpoiled => Kind.BatchSpoiled,
         AbilityBlast => Kind.AbilityBlast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),

@@ -13,5 +13,8 @@ public sealed partial class FetchFromDepositDefinition : AbilityEffectDefinition
     /// <summary>How far from where it left it may land at the most, in metres.</summary>
     [Export] public float ReturnDistance { get; set; }
 
-    public override AbilityEffect ToRecord() => new FetchFromDeposit(Amount, AwaySeconds, ReturnDistance);
+    /// <summary>Only from a Deposit no rival uses and that runs out, and for its Freight.</summary>
+    [Export] public bool IsFair { get; set; }
+
+    public override AbilityEffect ToRecord() => new FetchFromDeposit(Amount, AwaySeconds, ReturnDistance, IsFair);
 }

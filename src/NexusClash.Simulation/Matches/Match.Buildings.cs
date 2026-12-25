@@ -90,7 +90,11 @@ public sealed partial class Match
             return PlacementRejection.InsufficientResources;
         }
 
+        // CheckPlacement found that it can.
+        Pay(side, Economy.Credits.Of(record.Credits));
+
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
+        BuildOverStakes(side, site.NavFootprint);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
         created = site.Id;
@@ -156,6 +160,7 @@ public sealed partial class Match
 
         building.StopCrank();
         Evacuate(building);
+        WithdrawOffer(building.Id);
         MatchRulesRecord rules = Definitions.Rules;
         if (building.IsUnderConstruction && building.ConstructionElapsed <= 0f)
         {
@@ -166,6 +171,11 @@ public sealed partial class Match
 
         float full = SimMath.Max(0f, Definitions.GetBuilding(building.Definition).ConstructionSeconds);
         float duration = (building.IsUnderConstruction ? building.ConstructionElapsed : full) * rules.DeconstructDurationFraction;
+        if (LandRules is LandRecord land && !building.IsUnderConstruction)
+        {
+            duration = land.TakeDownSeconds;
+        }
+
         building.StartDeconstruct(duration);
         if (duration > 0f)
         {
@@ -282,6 +292,7 @@ public sealed partial class Match
         if (building.Side != SideId.Neutral)
         {
             ReopenWhenRecovered(building);
+            TickBigger(building);
         }
 
         if (!building.IsDamaged)
@@ -329,6 +340,7 @@ public sealed partial class Match
             }
         }
 
+        ForgetBuildingIndex(isChanged: kept < _buildings.Count);
         _buildings.RemoveRange(kept, _buildings.Count - kept);
         // The tick's one navmesh batch: removed buildings and depleted Deposits leave it together, and Deposits that came back enter it.
         Pathfinder.ApplyChanges();
@@ -393,6 +405,11 @@ public sealed partial class Match
             }
         }
 
+        if (_exchange is Economy.Exchange exchange)
+        {
+            obstacles.Add(new(exchange.Id, exchange.NavFootprint));
+        }
+
         Pathfinder.Restore(obstacles, removing, navigationVersion);
     }
 
@@ -439,6 +456,7 @@ public sealed partial class Match
 
         BuildingState building = new(AllocateId(), side, record, placement, GroundCenterOf(record, placement), underConstruction);
         _buildings.Add(building);
+        ForgetBuildingIndex();
         _buildingsById.Add(building.Id, building);
         ChooseFirstRecipe(building);
         if (record.IsHq && _startingHqs[(int)side].IsNone)
@@ -467,6 +485,7 @@ public sealed partial class Match
     private void ReleaseFootprint(BuildingState building)
     {
         NoteHqLost(building);
+        WithdrawOffer(building.Id);
         if (IsHq(building) && !building.IsUnderConstruction)
         {
             CancelHqDeconstructsWithoutAnotherHq(building.Side);
@@ -490,24 +509,6 @@ public sealed partial class Match
             }
         }
     }
-
-    /// <summary>Puts <paramref name="fraction"/> of the building's cost, each Good rounded down, back into its Side's Goods there.</summary>
-    private void Refund(BuildingState building, float fraction)
-    {
-        GoodsContext at = new(building.Id, building.Position);
-        RefundShare(building.Side, at, Definitions.GetBuilding(building.Definition).Cost, fraction);
-    }
-
-    /// <summary>Gives <paramref name="fraction"/> of <paramref name="cost"/>, each Good rounded down, to <paramref name="side"/>.</summary>
-    private void RefundShare(SideId side, GoodsContext at, GoodAmounts cost, float fraction)
-    {
-        foreach (GoodAmount amount in cost)
-        {
-            Goods.Deposit(side, at, amount.Good, RoundDown(amount.Amount * fraction));
-        }
-    }
-
-    private static int RoundDown(float value) => (int)SimMath.Floor(value);
 
     private void SpawnHqs(GeneratedMap map)
     {
@@ -573,6 +574,7 @@ public sealed partial class Match
         if (walker.IsReading)
         {
             _buildings.Clear();
+            ForgetBuildingIndex();
             _buildingsById.Clear();
             for (int i = 0; i < count; i++)
             {

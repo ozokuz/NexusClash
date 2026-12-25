@@ -9,24 +9,43 @@ public sealed partial class Match
 {
     /// <summary>True when there is something to gather at <paramref name="deposit"/>: it has Yield left and isn't only a place to build on.
     /// An empty one that will grow back counts as gone until it does, also for a Station that only gathers around it.</summary>
-    internal bool IsGatherable(DepositState deposit) => !deposit.IsDepleted && Environment.GatherSpeedOf(deposit.Good) > 0f;
+    internal bool IsGatherable(DepositState deposit) => !deposit.IsDepleted && GatherSpeedAt(deposit) > 0f;
+
+    /// <summary>
+    /// How fast Workers gather the Good of <paramref name="deposit"/>, as a share of their usual speed; 0 when they can't. In a mode with
+    /// an economy whoever builds on a Deposit has it to itself.
+    /// </summary>
+    private float GatherSpeedAt(DepositState deposit)
+    {
+        float speed = Environment.GatherSpeedOf(deposit.Good);
+        return speed > 0f && Mode.Economy != null && IsBuiltOver(deposit) ? 0f : speed;
+    }
+
+    private bool IsBuiltOver(DepositState deposit)
+    {
+        System.Numerics.Vector2 half = Settings.DepositFootprint * 0.5f;
+        return OverlapsPlace(deposit.Position, half.X, half.Y) || BuildingsOver(deposit).Exists(building => building.IsAlive);
+    }
 
     /// <summary>What a Worker of <paramref name="station"/> gets at <paramref name="deposit"/>; the Deposit's own Good once the Station is gone.</summary>
     internal DefinitionId GoodGatheredAt(EntityId station, DepositState deposit) =>
         _buildingsById.TryGetValue(station, out BuildingState? building) && Definitions.GetBuilding(building.Definition) is { GathersAroundDeposits: true, StationGood: DefinitionId good } ? good : deposit.Good;
 
-    /// <summary>How much a Worker takes from a Deposit before it goes back to <paramref name="station"/>.</summary>
+    /// <summary>How much a Worker takes from a Deposit before it goes back to <paramref name="station"/>: more for a Bigger one.</summary>
     private int LoadFrom(EntityId station, GatheringRecord worker)
     {
         int full = SimMath.Max(1, worker.CarryCapacity);
-        return _buildingsById.TryGetValue(station, out BuildingState? building) && Definitions.GetBuilding(building.Definition).StationLoad is > 0 and int load
-            ? SimMath.Min(load, full)
-            : full;
+        if (!_buildingsById.TryGetValue(station, out BuildingState? building))
+        {
+            return full;
+        }
+
+        return (Definitions.GetBuilding(building.Definition).StationLoad is > 0 and int load ? SimMath.Min(load, full) : full) * TimesOf(building);
     }
 
     /// <summary>
-    /// How much <paramref name="unit"/> brings back at a time; 0 when it never carries anything. For one with a cargo the Station of its Side
-    /// that takes that Good says, wherever it was sent since.
+    /// How much <paramref name="unit"/> brings back at a time; 0 when it never carries anything. For one with a cargo the Station it works for says
+    /// when that takes the Good, else whichever of its Side would, wherever it was sent since.
     /// </summary>
     internal int CargoCapacityOf(UnitState unit)
     {
@@ -36,9 +55,10 @@ public sealed partial class Match
             return record.Stealing?.Amount ?? (unit.Hero == null ? 0 : HeroRecordOf(unit).EffectOf<PassiveHauling>()?.Capacity ?? 0);
         }
 
-        if (job.CargoAmount == 0)
+        bool isAtWork = _buildingsById.TryGetValue(job.Station, out BuildingState? workplace) && Definitions.GetBuilding(workplace.Definition).StationGood == job.CargoType;
+        if (job.CargoAmount == 0 || isAtWork)
         {
-            return LoadFrom(job.Station, gathering);
+            return SimMath.Max(LoadFrom(job.Station, gathering), job.CargoAmount);
         }
 
         int full = SimMath.Max(1, gathering.CarryCapacity);

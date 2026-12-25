@@ -31,7 +31,7 @@ public static class GameReplays
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(sidesKnowingEnemyHqs);
         using PacketWriter writer = new(128);
-        LanMessages.WriteMatchSettings(writer, settings);
+        LanMessages.WriteMatchSettings(writer, settings.WithCharactersDrawn());
         writer.WriteCount(sidesKnowingEnemyHqs.Count);
         foreach (SideId side in sidesKnowingEnemyHqs)
         {
@@ -78,10 +78,23 @@ public static class GameReplays
         return sides;
     }
 
-    /// <summary>Reads the Match settings at the start of the header's own; a header that names no Match mode or no Environment is from before they held one.</summary>
-    private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) =>
-        LanMessages.ReadMatchSettings(
-            reader, header.Mode == null ? MatchSettingsFormat.Original : header.Environment == null ? MatchSettingsFormat.WithMode : MatchSettingsFormat.Current);
+    /// <summary>The first <see cref="SimulationVersion"/> whose Replays carry the characters of the Bots.</summary>
+    private const int CharactersSince = 93;
+
+    /// <summary>The first one whose Replays carry what the Host changed about the economy.</summary>
+    private const int EconomySince = 94;
+
+    private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) => LanMessages.ReadMatchSettings(reader, FormatOf(header));
+
+    /// <summary>What the header's Match settings hold: one that names no Match mode or no Environment is from before they did.</summary>
+    private static MatchSettingsFormat FormatOf(ReplayHeader header) => header switch
+    {
+        { Mode: null } => MatchSettingsFormat.Original,
+        { Environment: null } => MatchSettingsFormat.WithMode,
+        { SimulationVersion: < CharactersSince } => MatchSettingsFormat.WithEnvironment,
+        { SimulationVersion: < EconomySince } => MatchSettingsFormat.WithCharacters,
+        _ => MatchSettingsFormat.Current,
+    };
 
     /// <summary>The build that recorded the Replay, as players see it: "v2.0.0+sim2 (Map generator 4)".</summary>
     public static string VersionOf(ReplayHeader header)
@@ -104,6 +117,6 @@ public static class GameReplays
         MatchSettings recorded = replay.Header.MatchSettings();
         var bots = new SeatOccupant[recorded.Seats.Count];
         Array.Fill(bots, SeatOccupant.Bot);
-        return recorded with { Seats = MatchSeats.Of(bots), Factions = replay.Header.Factions };
+        return recorded with { Seats = MatchSeats.Of(bots), Factions = replay.Header.Factions, AreCharactersDrawn = true };
     }
 }

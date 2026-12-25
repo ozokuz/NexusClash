@@ -15,6 +15,9 @@ using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Screens;
+using NexusClash.World;
+using NexusClash.World.Stakes;
+using NexusClash.World.Traders;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Player;
@@ -75,6 +78,7 @@ public sealed partial class HumanPlayerInput : Node
         if (placement != null)
         {
             _placementController = placement;
+            placement.Selection = _selection;
         }
     }
 
@@ -97,6 +101,10 @@ public sealed partial class HumanPlayerInput : Node
     {
         ControlBindings.EnsureInputMapActions();
         _selection.SelectionChanged += KeepRetrainJobForSelection;
+        if (_placementController != null)
+        {
+            _placementController.Selection = _selection;
+        }
     }
 
     public override void _Process(double delta)
@@ -204,12 +212,9 @@ public sealed partial class HumanPlayerInput : Node
             return Choose(choice);
         }
 
-        // B arms only the very next key: a digit then picks a building instead of a Command group.
-        bool buildMenuArmed = _isBuildMenuArmed;
-        _isBuildMenuArmed = false;
-        if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, match.Config.BuildableBy(match.LocalSide), out DefinitionId building))
+        if (IsForBuildMenu(key, match, out bool isUsed))
         {
-            return PickBuilding(building);
+            return isUsed;
         }
 
         if (key == ControlBindings.RotatePlacement && _placementController is { IsPlacing: true })
@@ -232,8 +237,7 @@ public sealed partial class HumanPlayerInput : Node
         switch (key)
         {
             case ControlBindings.BuildMenu:
-                _isBuildMenuArmed = _placementController != null;
-                return _isBuildMenuArmed;
+                return ArmBuildMenu();
             case ControlBindings.ToggleProductionPause:
                 return TogglePauseOnSelectedFactory(match);
             case ControlBindings.SelectHero:
@@ -278,7 +282,7 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
-        if (factory == null || !ControlBindings.TryGetUnitForKey(key, factory.Produced, out DefinitionId type))
+        if (factory == null || !ControlBindings.TryGetUnitForKey(key, factory.ProducedIn(match), out DefinitionId type))
         {
             return false;
         }
@@ -302,20 +306,6 @@ public sealed partial class HumanPlayerInput : Node
 
         factory.TogglePaused(match);
         return true;
-    }
-
-    /// <summary>B, then its key: start placing <paramref name="type"/>, or cancel if it is already being placed.</summary>
-    private bool PickBuilding(DefinitionId type)
-    {
-        if (_placementController == null)
-        {
-            return false;
-        }
-
-        CancelAim();
-        bool wasPlacingThis = _placementController.IsPlacing && _placementController.ActiveBuildingType == type;
-        _placementController.BeginPlacement(type);
-        return wasPlacingThis ? !_placementController.IsPlacing : _placementController.IsPlacing;
     }
 
     public void HandleLeftMouseButton(bool pressed, Vector2 screenPos, bool shiftHeld)
@@ -412,6 +402,16 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
+        if (PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake && TryRightClickStake(stake))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<TraderLanding>(hitNode) is TraderLanding landing && TryRightClickLanding(landing))
+        {
+            return;
+        }
+
         SideId localSide = LocalSide;
 
         // Right-clicking a visible enemy Unit or Building orders eligible selected Units to attack, and those that steal to rob a building.
@@ -484,6 +484,13 @@ public sealed partial class HumanPlayerInput : Node
 
     public void PerformClickSelection(Vector2 screenPos, bool shiftHeld)
     {
+        // A click on something of another Side the player has gives Orders for that one from now on.
+        if (!shiftHeld && _mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hit, out _)
+            && PlayerWorldPicking.FindAncestor<SideEntity>(hit) is { IsAlive: true } entity)
+        {
+            ActiveMatch?.PlayAs(entity.Side);
+        }
+
         PlayerWorldPicking.PerformClickSelection(_mainCamera, SelectableSide, _selection, screenPos, shiftHeld);
     }
 

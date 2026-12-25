@@ -84,6 +84,18 @@ public enum OrderRejection : byte
     /// <summary>The building may stand on that Deposit, but only with all of it under itself.</summary>
     DepositNotCovered = 85,
 
+    /// <summary>The building needs a Claim, and its Side has no stake there.</summary>
+    NeedsStake = 86,
+
+    /// <summary>A stake costs a Claim, and all of the Side's are in use.</summary>
+    NoClaimFree = 87,
+
+    /// <summary>Somebody's stake keeps the place.</summary>
+    Staked = 88,
+
+    /// <summary>It would close the last way from one HQ to another.</summary>
+    ClosesLastWay = 89,
+
     // Factories.
     NotAFactory = 90,
     NotAProductionBuilding = 91,
@@ -211,4 +223,109 @@ public enum OrderRejection : byte
 
     /// <summary>The enemy flies where nothing can hit it.</summary>
     TargetInFlight = 165,
+
+    // The Market.
+
+    /// <summary>The match has no Market, or the Good isn't on it.</summary>
+    NotOnMarket = 170,
+
+    /// <summary>The Exchange has fewer of the Good than the Side wants to buy.</summary>
+    ShelfTooEmpty = 171,
+
+    /// <summary>The Side can't pay what the trade costs.</summary>
+    NotEnoughCredits = 172,
+
+    /// <summary>The Side has fewer of the Good than it wants to sell.</summary>
+    NotEnoughGoods = 173,
+
+    /// <summary>The Side's Stockpile has no room for what it wants to buy.</summary>
+    StockpileFull = 174,
+
+    /// <summary>The Match mode has no combat, and the Order or ability is for fighting.</summary>
+    CombatIsOff = 175,
+
+    /// <summary>It would take the Side further into Debt than what it owns allows.</summary>
+    DebtLimitReached = 176,
+
+    // Claims. The numbers from 176 on are the Market's.
+
+    /// <summary>The stake is another Side's and hasn't expired.</summary>
+    StakeStillHeld = 190,
+
+    /// <summary>The Side has no finished HQ to do it at.</summary>
+    NeedsHq = 191,
+
+    /// <summary>The Side has raised every Charter there is.</summary>
+    NoMoreCharters = 192,
+
+    /// <summary>The building needs no Claim, and only one that does can be sold.</summary>
+    CannotBeSold = 193,
+
+    /// <summary>Nobody offers the building, or it is the Side's own.</summary>
+    NotForSale = 194,
+
+    /// <summary>The building is offered at another price than the Side agreed to.</summary>
+    PriceChanged = 195,
+
+    /// <summary>The building costs more than it counts for in a Worth, which no rival may pay.</summary>
+    PriceTooHigh = 196,
+
+    // Neighbours and Bigger buildings.
+
+    /// <summary>No such trade can go over the fence: the two don't touch, or one doesn't make what the other uses.</summary>
+    NothingOverTheFence = 200,
+
+    /// <summary>The building is no factory or Station, or nothing is made Bigger in this Match mode.</summary>
+    CannotBeBigger = 201,
+
+    /// <summary>The building was made Bigger before; that goes only once.</summary>
+    AlreadyBigger = 202,
+
+    // Contracts, Traders and the Broker's Office.
+
+    /// <summary>The contract is off the board, or signed.</summary>
+    ContractGone = 220,
+
+    /// <summary>The Side has a contract to keep first.</summary>
+    HasContract = 221,
+
+    /// <summary>The Side has signed no contract.</summary>
+    NoContract = 222,
+
+    /// <summary>The Unit is no Worker, and only those can be sent to a Trader.</summary>
+    CannotRace = 223,
+
+    /// <summary>The Side has no finished Broker's Office.</summary>
+    NeedsBrokersOffice = 224,
+
+    /// <summary>The Side has a loan to bring back first.</summary>
+    HasLoan = 225,
+
+    /// <summary>The Side has borrowed nothing.</summary>
+    NoLoan = 226,
+
+    // Heroes and partners in an economy.
+
+    /// <summary>The Match mode has no Heroes yet.</summary>
+    TooEarlyForHero = 227,
+
+    /// <summary>A rival uses the Deposit, or it gives without end, so a Hero can't fetch from it here.</summary>
+    DepositNotFree = 228,
+
+    /// <summary>The Side has no such partner to send to: it is on another Team or out, or it was bought.</summary>
+    NoPartner = 229,
+
+    /// <summary>A Side that is being bought can't give what it has to its partner.</summary>
+    CannotSendInFinalCall = 230,
+
+    // Shares.
+
+    /// <summary>Whoever the Share should come from has none of that Side, or no open one is left.</summary>
+    ShareNotHeld = 240,
+
+    /// <summary>The Side bought a Share of the same Side too short a time ago.</summary>
+    ShareWait = 241,
+
+    /// <summary>The Side is a Branch: it can't build anything new, raise a Charter, trade Shares or surrender.</summary>
+    IsBranch = 250,
 }

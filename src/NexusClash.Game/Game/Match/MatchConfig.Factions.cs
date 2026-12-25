@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Factions;
 using NexusClash.Factions.Rules;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
@@ -62,6 +64,9 @@ public sealed partial class MatchConfig
         return buildable;
     }
 
+    /// <summary>What <paramref name="side"/> can place, with the keys that pick it.</summary>
+    public BuildMenu BuildMenuOf(SideId side) => BuildMenu.Of(BuildableBy(side), id => Buildings.Find(id)!.Group);
+
     /// <summary>
     /// The Units <paramref name="side"/> can have, in catalogue order: those its Faction opens with and
     /// those its HQ and buildings make, bring, house as a Hero or Retrain.
@@ -84,7 +89,7 @@ public sealed partial class MatchConfig
         List<UnitDefinition> units = [];
         foreach (UnitDefinition unit in Units.All)
         {
-            if (ids.Contains(unit.Id))
+            if (ids.Contains(unit.Id) && !(IsCombatOff && unit.ToRecord().IsOnlyForHarm))
             {
                 units.Add(unit);
             }
@@ -114,7 +119,7 @@ public sealed partial class MatchConfig
     public string GetFactionDisplayName(DefinitionId id) => GetFactionDefinition(id)?.DisplayName ?? id.Value;
 
     /// <summary>The rules of <paramref name="side"/>'s Faction that show a Rule state.</summary>
-    public IEnumerable<RuleDefinition> RulesOf(SideId side) => GetFactionDefinition(FactionOf(side).Id)?.Rules ?? [];
+    public IEnumerable<RuleDefinition> RulesOf(SideId side) => GetFactionDefinition(FactionOf(side).Id)?.Rules.Where(rule => !(IsCombatOff && rule is HoardDefinition)) ?? [];
 
     /// <summary>How the rule <paramref name="rule"/> of <paramref name="side"/>'s Faction is worded; null when it authors none.</summary>
     public RuleDefinition? GetRule(SideId side, DefinitionId rule)

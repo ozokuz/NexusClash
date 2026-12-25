@@ -35,7 +35,9 @@ public sealed record DeliveryScent(float EverySeconds, float WindowSeconds) : Ab
 /// back where it left with that for its Side's Goods. Its Orders are over.
 /// </summary>
 /// <param name="ReturnDistance">How far from there it may land at the most when something stands there by then, in metres.</param>
-public sealed record FetchFromDeposit(int Amount, float AwaySeconds, float ReturnDistance) : AbilityEffect
+/// <param name="IsFair">True when it follows the rules for Goods that cost their Side something: it pays the Freight from the Deposit, and takes
+/// nothing from one that gives without end or that a rival uses, with Workers, a building or a stake.</param>
+public sealed record FetchFromDeposit(int Amount, float AwaySeconds, float ReturnDistance, bool IsFair = false) : AbilityEffect
 {
     internal override void RequireSane(string owner) => Require(Amount >= 1 && AwaySeconds > 0f && ReturnDistance > 0f, owner, "is away for no time or for nothing, or can't land again");
 }

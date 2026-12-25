@@ -23,7 +23,6 @@ public sealed partial class TheftNotice : Node
     public const float DurationSeconds = 8f;
 
     private const float Top = 106f;
-    private const float PlacementHintHeight = 42f;
     private const float SidePadding = 18f;
 
     [Export] private UiButton _button = null!;
@@ -58,8 +57,8 @@ public sealed partial class TheftNotice : Node
         }
     }
 
-    /// <summary>Keeps the notice below the HQ alert, which makes room for the placement hint and stands <paramref name="down"/> lower under a tall Stockpile bar.</summary>
-    public void PlaceUnderAlert(float down, bool isPlacing) => _button.OffsetTop = Top + down + (isPlacing ? PlacementHintHeight : 0f);
+    /// <summary>Keeps the notice below the HQ alert, which stands <paramref name="down"/> lower under a tall Stockpile bar and the placement hint.</summary>
+    public void PlaceUnderAlert(float down) => _button.OffsetTop = Top + down;
 
     public override void _Process(double delta)
     {
@@ -82,7 +81,7 @@ public sealed partial class TheftNotice : Node
     private void Show(Loss loss)
     {
         // A Spectator hears of every loss, but none is theirs.
-        if (_match == null || loss.Side != _match.ControlledSide)
+        if (_match?.Controls(loss.Side) != true)
         {
             return;
         }

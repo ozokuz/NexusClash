@@ -46,6 +46,10 @@ public static class StatusText
             UnitActivityKind.MovingToCrew when activity.Subject is { } home && (config?.Buildings ?? BuildingCatalog.Default).Find(home) is { IsHeroHome: true }
                 => $"Going into {subject} to heal",
             UnitActivityKind.MovingToCrew => subject != null ? $"Moving to crew {subject}" : "Moving to crew",
+            UnitActivityKind.MovingToStake => subject != null ? $"Going to stake ground for {subject}" : "Going to stake ground",
+            UnitActivityKind.PullingStake => "Going to pull out a stake",
+            UnitActivityKind.Racing => "Running to the Trader with a bill",
+            UnitActivityKind.WaitingInLine => "Waiting for its turn at the Trader",
             UnitActivityKind.MovingToSteal => subject != null ? $"Moving to steal from {subject}" : "Moving to steal",
             UnitActivityKind.Stealing => subject != null ? $"Stealing from {subject}" : "Stealing",
             UnitActivityKind.WaitingToSteal => subject != null ? $"Waiting for its turn at {subject}" : "Waiting for its turn to steal",
@@ -261,6 +265,11 @@ public static class StatusText
         if (factory.Block == ProductionBlock.Switching)
         {
             return factory.IsPaused ? "Switching recipe, then paused" : "Switching recipe";
+        }
+
+        if (factory.Block == ProductionBlock.Closed)
+        {
+            return factory.IsPaused ? "Closed, then paused" : "Closed";
         }
 
         if (factory.IsPaused)

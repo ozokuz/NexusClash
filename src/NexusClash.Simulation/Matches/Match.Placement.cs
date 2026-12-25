@@ -2,10 +2,12 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -20,7 +22,7 @@ public sealed partial class Match
     /// <paramref name="placement"/> on the Build grid now, as far as its Team knows, without changing
     /// anything. Checks in order: the Side's Faction, building limit, the grid and the Map outline, Ramps and level
     /// ground, sight, Units, buildings and Deposits the Side sees or remembers, the Map's static
-    /// obstacles, room for the Units that step off, then Goods. Buildings may stand flush: only
+    /// obstacles, stakes and Claims, room for the Units that step off, then Goods. Buildings may stand flush: only
     /// overlapping cells block. The Team's Idle Units on the footprint or its clearance ring don't
     /// block (#54): they are <see cref="PlacementCheck.UnitsToMove"/>, refused as blocking only when
     /// one has no free place to step off to. Every answer but that room can be worked out from the
@@ -28,7 +30,10 @@ public sealed partial class Match
     /// hides; the order itself is also refused when something hidden stands on the footprint
     /// (<see cref="CheckPhysicalRoom"/>).
     /// </summary>
-    public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement)
+    public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement) =>
+        CheckPlacement(side, definition, placement, PlacementPurpose.Site);
+
+    private PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement, PlacementPurpose purpose)
     {
         if (!Definitions.HasBuilding(definition))
         {
@@ -42,7 +47,7 @@ public sealed partial class Match
             return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
         }
 
-        PlacementRejection rejection = Reject(side, record, placement, position, findRoom: true);
+        PlacementRejection rejection = Reject(side, record, placement, position, purpose);
         ValueList<EntityId> moving = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources
             ? [.. _stepOffs.Select(stepOff => stepOff.Unit.Id)]
             : [];
@@ -74,7 +79,7 @@ public sealed partial class Match
     public PlacementRejection CheckCell(SideId side, int x, int z, DefinitionId? building = null)
     {
         BuildPlacement cell = new(x, z);
-        return Reject(side, BuildGrid.CellProbe, cell, GroundCenterOf(BuildGrid.CellProbe, cell), findRoom: false, building);
+        return Reject(side, BuildGrid.CellProbe, cell, GroundCenterOf(BuildGrid.CellProbe, cell), PlacementPurpose.Cell, building);
     }
 
     /// <summary>The centre of <paramref name="record"/>'s footprint at <paramref name="placement"/>, on the ground.</summary>
@@ -85,10 +90,10 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The placement checks; with <paramref name="findRoom"/>, the places the Units that step off
+    /// The placement checks; for a <see cref="PlacementPurpose.Site"/>, the places the Units that step off
     /// go to are left in <see cref="_stepOffs"/> when the answer is none or the cost.
     /// </summary>
-    private PlacementRejection Reject(SideId side, BuildingRecord record, BuildPlacement placement, Vector3 position, bool findRoom, DefinitionId? partOf = null)
+    private PlacementRejection Reject(SideId side, BuildingRecord record, BuildPlacement placement, Vector3 position, PlacementPurpose purpose, DefinitionId? partOf = null)
     {
         _stepOffs.Clear();
         if (!record.Buildable)
@@ -145,7 +150,7 @@ public sealed partial class Match
         // Only what the Side sees or knows of blocks by name: the clearance rings reach past the
         // footprint, and naming a hidden blocker there would reveal it.
         SiteArea area = new(position, halfX, halfZ, rules.PlacementUnitClearancePadding);
-        if (!SortUnitsOnSite(side, area))
+        if (purpose != PlacementPurpose.Stake && !SortUnitsOnSite(side, area))
         {
             return PlacementRejection.BlockedByUnit;
         }
@@ -167,14 +172,25 @@ public sealed partial class Match
             return PlacementRejection.BlockedByObstacle;
         }
 
-        if (findRoom && !TryFindStepOffPlaces(side, area))
+        PlacementRejection land = CheckLand(side, record, position, halfX, halfZ, purpose);
+        if (land != PlacementRejection.None)
+        {
+            return land;
+        }
+
+        if (purpose == PlacementPurpose.Site && !TryFindStepOffPlaces(side, area))
         {
             return PlacementRejection.BlockedByUnit;
         }
 
-        return Goods.CanAfford(side, GoodsContext.At(position), record.Cost)
-            ? PlacementRejection.None
-            : PlacementRejection.InsufficientResources;
+        if (purpose == PlacementPurpose.Stake)
+        {
+            return PlacementRejection.None;
+        }
+
+        return !Goods.CanAfford(side, GoodsContext.At(position), record.Cost) ? PlacementRejection.InsufficientResources
+            : CheckPay(side, Credits.Of(record.Credits), record.Cost) != OrderRejection.None ? PlacementRejection.NotEnoughCredits
+            : PlacementRejection.None;
     }
 
     private int CountLive(SideId side, DefinitionId definition)
@@ -191,8 +207,17 @@ public sealed partial class Match
         return count;
     }
 
+    /// <summary>True over the Exchange or a landing. Everyone knows where they are.</summary>
+    private bool OverlapsPlace(Vector3 center, float halfX, float halfZ) =>
+        _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ));
+
     private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, System.Func<EntityId, bool> counts)
     {
+        if (OverlapsPlace(center, halfX, halfZ))
+        {
+            return true;
+        }
+
         foreach (BuildingState building in _buildings)
         {
             if (building.IsAlive && counts(building.Id)
@@ -239,6 +264,11 @@ public sealed partial class Match
         float halfZ = footprint.Y * 0.5f;
         if (OverlapsBuilding(position, halfX, halfZ, _ => true)
             || CheckDeposits(record.Id, null, position, footprint, 0f, _ => true) != PlacementRejection.None)
+        {
+            return PlacementRejection.InFogOfWar;
+        }
+
+        if (WaysStayOpen && !KeepsWaysOpen(new NavFootprint(position, footprint), AllSolids(), _ => true))
         {
             return PlacementRejection.InFogOfWar;
         }

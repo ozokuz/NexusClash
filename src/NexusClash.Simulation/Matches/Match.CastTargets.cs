@@ -92,7 +92,7 @@ public sealed partial class Match
 
     private OrderRejection CheckCastSide(SideId side, AbilityRecord ability, SideId target)
     {
-        bool isAlly = MatchFormats.AreAllies(Settings.Format, target, side);
+        bool isAlly = AreAllies(target, side);
         if (ability.Targeting is AbilityTargeting.EnemyUnit or AbilityTargeting.EnemyBuilding)
         {
             return isAlly ? OrderRejection.FriendlyTarget : OrderRejection.None;
@@ -161,6 +161,12 @@ public sealed partial class Match
             case (BraceBuilding brace, { Building: BuildingState building }):
                 building.Conditions.Brace(brace.Seconds);
                 return OrderRejection.None;
+            case (OpenSooner open, { Building: BuildingState building }):
+                return OpenSooner(building, open.Seconds);
+            case (TakeApart, { Building: BuildingState building }):
+                return ReturnAllOf(building);
+            case (FetchFromDeposit { IsFair: true }, { Unit: null, Building: null }) when !MayFetchFairly(hero.Side, GetDeposit(target.Id)):
+                return OrderRejection.DepositNotFree;
             case (CallBuilders call, { Building: BuildingState building }):
                 return SendBuilders(hero, call, building);
             case (FetchFromDeposit fetch, { Unit: null, Building: null }):

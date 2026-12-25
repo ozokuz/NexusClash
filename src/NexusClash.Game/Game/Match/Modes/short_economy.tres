@@ -1,10 +1,210 @@
-[gd_resource type="Resource" script_class="MatchModeDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="MatchModeDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchModeDefinition.cs" id="1"]
-[ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Match/EconomyDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Match/LandDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Match/CharterDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Match/FreightDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Match/WorthDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/Match/DebtDefinition.cs" id="7"]
+[ext_resource type="Script" path="res://Game/Match/NeighbourhoodDefinition.cs" id="8"]
+[ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="9"]
+[ext_resource type="Script" path="res://Game/Match/ShareDefinition.cs" id="10"]
+[ext_resource type="Script" path="res://Game/Match/ContractsDefinition.cs" id="11"]
+[ext_resource type="Script" path="res://Game/Match/TradersDefinition.cs" id="12"]
+[ext_resource type="Script" path="res://Game/Match/EventTimesDefinition.cs" id="13"]
+[ext_resource type="Script" path="res://Game/Match/EventGroundsDefinition.cs" id="14"]
+[ext_resource type="Script" path="res://Game/Match/BrokerageDefinition.cs" id="15"]
+[ext_resource type="Script" path="res://Game/Match/LateSharePriceDefinition.cs" id="16"]
+[ext_resource type="Script" path="res://Game/Match/BuyoutDefinition.cs" id="17"]
+[ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="18"]
+[ext_resource type="Script" path="res://Game/Match/HeroRulesDefinition.cs" id="19"]
+[ext_resource type="Script" path="res://Game/Match/PartnersDefinition.cs" id="20"]
+[ext_resource type="Resource" path="res://Game/Match/Modes/short_economy_bots.tres" id="21"]
+[ext_resource type="Script" path="res://Game/Match/ModeSettingsDefinition.cs" id="22"]
+
+[sub_resource type="Resource" id="charter_1"]
+script = ExtResource("4")
+Credits = 200
+Goods = Dictionary[String, int]({"planks": 12, "stone": 12})
+
+[sub_resource type="Resource" id="charter_2"]
+script = ExtResource("4")
+Credits = 350
+Goods = Dictionary[String, int]({"tools": 6, "glass": 9})
+
+[sub_resource type="Resource" id="charter_3"]
+script = ExtResource("4")
+Credits = 500
+Goods = Dictionary[String, int]({"instruments": 5, "clothes": 5})
+
+[sub_resource type="Resource" id="land"]
+script = ExtResource("3")
+OpeningClaims = 6
+ClaimsPerCharter = 3
+Charters = Array[Resource]([SubResource("charter_1"), SubResource("charter_2"), SubResource("charter_3")])
+StakeSeconds = 45
+TakeDownSeconds = 45
+
+[sub_resource type="Resource" id="freight"]
+script = ExtResource("5")
+HundredthsPerGood = 20
+Cells = 10
+
+[sub_resource type="Resource" id="worth"]
+script = ExtResource("6")
+ClaimCredits = 100
+BuildingSharePerMille = 500
+DebtFactor = 2
+UpdateSeconds = 1
+
+[sub_resource type="Resource" id="debt"]
+script = ExtResource("7")
+InterestPerMille = 50
+LimitPerMille = 500
+SaleOneIn = 3
+
+[sub_resource type="Resource" id="late_price_1"]
+script = ExtResource("16")
+FromSeconds = 1500
+HeldPricePerMille = 1500
+
+[sub_resource type="Resource" id="late_price_2"]
+script = ExtResource("16")
+FromSeconds = 1680
+HeldPricePerMille = 1000
+
+[sub_resource type="Resource" id="buyouts"]
+script = ExtResource("17")
+SharesNeeded = 6
+FinalCallSeconds = 60
+TwoTeamFinalCallSeconds = 40
+NextCallPerMille = 500
+LeastFinalCallSeconds = 10
+ClosingBellSeconds = 1800
+BellNoticeSeconds = 300
+
+[sub_resource type="Resource" id="neighbourhood"]
+script = ExtResource("8")
+MostGoodNeighbours = 2
+FreeBatchEvery = 5
+SmokeSlowsPerMille = 250
+TradesOverTheFence = true
+
+[sub_resource type="Resource" id="bigger"]
+script = ExtResource("9")
+Times = 2
+Credits = 150
+CostPerMille = 1000
+Seconds = 60
+
+[sub_resource type="Resource" id="contracts"]
+script = ExtResource("11")
+Offers = 3
+OpensAtSeconds = 90
+RefillSeconds = 45
+LeastWorth = 300
+MostWorth = 450
+LeastPricePerMille = 1250
+MostPricePerMille = 1600
+LeastTermSeconds = 120
+MostTermSeconds = 240
+LastCallSeconds = 75
+PenaltyPerMille = 500
+
+[sub_resource type="Resource" id="trader_times"]
+script = ExtResource("13")
+FirstAtSeconds = 360
+EverySeconds = 240
+NoticeSeconds = 60
+StaySeconds = 60
+
+[sub_resource type="Resource" id="landings"]
+script = ExtResource("14")
+Count = 3
+Cells = 4
+ClearCells = 1
+UnfairPerMille = 250
+MostUnfairPerMille = 400
+LeastCount = 2
+LeastSpacing = 10
+
+[sub_resource type="Resource" id="traders"]
+script = ExtResource("12")
+Times = SubResource("trader_times")
+Landings = SubResource("landings")
+QueueReach = 3.0
+GoodsPerBill = 5
+BillSeconds = 2.0
+WantsPerMille = 600
+LeastWorth = 400
+MostWorth = 600
+LeastPaidPerMille = 1500
+MostPaidPerMille = 1800
+LeastAskedPerMille = 500
+MostAskedPerMille = 700
+
+[sub_resource type="Resource" id="brokerage"]
+script = ExtResource("15")
+LoanAmount = 20
+ReturnSeconds = 180
+WatchChangeSeconds = 60
+
+[sub_resource type="Resource" id="shares"]
+script = ExtResource("10")
+OpeningOwn = 4
+WorthPerMille = 100
+StepPerMille = 250
+LeastPrice = 20
+HeldPricePerMille = 2000
+LatePrices = Array[Resource]([SubResource("late_price_1"), SubResource("late_price_2")])
+HolderPerMille = 500
+WaitSeconds = 15
+DividendPerMille = 50
+
+[sub_resource type="Resource" id="heroes"]
+script = ExtResource("19")
+HomeCredits = 400
+FromSeconds = 180
+SupportCooldownSeconds = 120
+RaceWeight = 2
+AreSeenByAll = true
+
+[sub_resource type="Resource" id="partners"]
+script = ExtResource("20")
+SendFeePerMille = 100
+
+[sub_resource type="Resource" id="economy"]
+script = ExtResource("2")
+OpeningCredits = 500
+StockpileRoom = 60
+SettlementSeconds = 60
+SaleFeePerMille = 50
+ShelfDriftPerMille = 100
+ExchangeCells = 6
+ExchangeClearCells = 2
+Land = SubResource("land")
+Freight = SubResource("freight")
+Worth = SubResource("worth")
+Debt = SubResource("debt")
+Neighbourhood = SubResource("neighbourhood")
+Bigger = SubResource("bigger")
+Contracts = SubResource("contracts")
+Traders = SubResource("traders")
+Brokerage = SubResource("brokerage")
+Shares = SubResource("shares")
+Buyouts = SubResource("buyouts")
+Heroes = SubResource("heroes")
+Partners = SubResource("partners")
+LineTradesPerSecond = 5
+LineTradeAmount = 3
+PriceSampleSeconds = 5
+PriceSamples = 37
+LargeTrade = 10
+TickerLength = 12
 
 [sub_resource type="Resource" id="deposit_growth"]
-script = ExtResource("2")
+script = ExtResource("18")
 HealthyShare = 0.33
 RefillSeconds = 180.0
 SlowRefillSeconds = 240.0
@@ -12,13 +212,26 @@ ReturnSeconds = 240.0
 ReturnShare = 0.1
 SteadySeconds = 150.0
 
+[sub_resource type="Resource" id="own_settings"]
+script = ExtResource("22")
+LengthMinutes = PackedInt32Array(15, 20, 30, 45)
+OpeningCredits = PackedInt32Array(250, 500, 1000, 2000)
+ClaimsCanBeOff = true
+TradersCanBeOff = true
+
 [resource]
 script = ExtResource("1")
 Id = "short_economy"
 DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
-Victory = 1
-Logistics = 1
+Offered = true
+OwnSettings = SubResource("own_settings")
+HidesStartingResources = true
+Victory = 2
+Logistics = 2
 RecipeSwitchSeconds = 40.0
-Buildings = PackedStringArray("stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "toolmaker", "farm", "cookhouse", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")
 DepositGrowth = SubResource("deposit_growth")
+CombatOff = true
+Buildings = PackedStringArray("warehouse", "brokers_office", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
+Economy = SubResource("economy")
+BusinessBot = ExtResource("21")

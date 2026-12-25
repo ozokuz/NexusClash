@@ -4,8 +4,10 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
+using NexusClash.Ui.Hud.Buyouts;
 using NexusClash.Ui.Kit;
 using NexusClash.Simulation.Victory;
 using NexusClash.Simulation.Replays;
@@ -37,6 +39,7 @@ public sealed partial class MatchResultScreen : Panel
     [Export] private Label _heading = null!;
     [Export] private Label _reasonText = null!;
     [Export] private Label _standingsText = null!;
+    [Export] private Label _buyoutsText = null!;
     [Export] private Label _summaryText = null!;
     [Export] private HBoxContainer _stockpileContainer = null!;
     [Export] private UiCostRow _stockpileRow = null!;
@@ -52,6 +55,8 @@ public sealed partial class MatchResultScreen : Panel
     public Label ReasonText => _reasonText;
     /// <summary>The winning Team with its Sides (1v1, 2v2) or the FFA placings.</summary>
     public Label StandingsText => _standingsText;
+    /// <summary>Who bought whom and when, in a match where that happened.</summary>
+    public Label BuyoutsText => _buyoutsText;
     public Label SummaryText => _summaryText;
     public HBoxContainer StockpileContainer => _stockpileContainer;
     public UiCostRow StockpileRow => _stockpileRow;
@@ -103,12 +108,23 @@ public sealed partial class MatchResultScreen : Panel
         _standingsText.Visible = !string.IsNullOrEmpty(text);
     }
 
-    /// <summary>States why the match ended: "HQ destroyed" or "&lt;side&gt; surrendered".</summary>
+    /// <summary>Lists who bought whom and when.</summary>
+    public void ShowBuyouts(IReadOnlyList<Buyout> buyouts)
+    {
+        UiKit.SetText(_buyoutsText, BuyoutText.Lines(buyouts));
+        _buyoutsText.Visible = buyouts.Count > 0;
+    }
+
+    /// <summary>States why the match ended, such as "HQ destroyed" or "&lt;side&gt; surrendered".</summary>
     public void ShowReason(MatchEndReason reason, SideId? losingSide)
     {
-        _reasonText.Text = reason == MatchEndReason.Surrendered && losingSide.HasValue
-            ? $"{SideNames.Of(losingSide.Value)} surrendered"
-            : "HQ destroyed";
+        _reasonText.Text = reason switch
+        {
+            MatchEndReason.Surrendered when losingSide.HasValue => $"{SideNames.Of(losingSide.Value)} surrendered",
+            MatchEndReason.BoughtOut => "All rivals bought out",
+            MatchEndReason.ClosingBell => "Closing Bell: the highest Worth wins",
+            _ => "HQ destroyed",
+        };
     }
 
     /// <summary>Fills the summary line and, when known, the final Stockpile: what is left, and the <paramref name="used"/> Goods even at 0.</summary>

@@ -105,10 +105,15 @@ public sealed class ShippedFactionTests
             Assert.All(shipped.Goods, good => Assert.Contains(good, definitions.Goods));
             // By id: a match narrows what a Worker gathers.
             Assert.All(shipped.Units, unit => Assert.Contains(definitions.Units, reached => reached.Id == unit.Id));
-            Assert.All(shipped.Buildings, building => Assert.Contains(building, definitions.Buildings));
+            // A crew shared with other Factions is narrowed to the Units this match has.
+            Assert.All(shipped.Buildings, building => Assert.Contains(WithCrewOf(definitions, building), definitions.Buildings));
             Assert.All(shipped.Recipes, recipe => Assert.Contains(recipe, recipes));
         }
     }
+
+    private static BuildingRecord WithCrewOf(MatchDefinitions definitions, BuildingRecord building) => building.Crew is CrewRecord crew
+        ? building with { Crew = crew with { Members = [.. crew.Members.Where(member => definitions.Units.Any(unit => unit.Id == member.Unit))] } }
+        : building;
 
     [Fact]
     public void AbilityIdsAreUniqueAcrossAllFactions()

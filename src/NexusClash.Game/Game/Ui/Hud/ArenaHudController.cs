@@ -45,6 +45,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     [Export] private Control _hudRoot = null!;
     [Export] private StockpileBarView _stockpileBar = null!;
     [Export] private HBoxContainer _topLeftButtons = null!;
+    [Export] private Control _matchTimer = null!;
     [Export] private Label _matchTimerText = null!;
     [Export] private BuildBarView _buildBar = null!;
     [Export] private PlacementHintChip _placementHint = null!;
@@ -103,6 +104,11 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         _lastTicksUsec = Time.GetTicksUsec();
         KeepRuleStatesClear();
+        MakeRoomForMarket();
+        MakeRoomForRivals();
+        MakeRoomForDeals();
+        MakeRoomForPlacementHint();
+        MakeRoomForHints();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
@@ -192,7 +198,13 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         _boundMatch = match;
         _ruleStates.Bind(match);
+        BindMarket(match);
+        _rivals.Bind(match);
+        BindFences(match);
+        _deals.Bind(match);
         _theftNotice.Bind(match);
+        BindBuyouts(match);
+        BindHints(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;
@@ -283,6 +295,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
+            _boundInput.BuildPageOpened -= _buildBar.ShowPage;
             _boundInput.OrderRefused -= RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
             UnbindRetrainJobs();
@@ -294,6 +307,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated += ShowSelectionBox;
             _boundInput.SelectionBoxHidden += HideSelectionBox;
+            _boundInput.BuildPageOpened += _buildBar.ShowPage;
             _boundInput.OrderRefused += RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor += RefuseAtCursor;
             BindSelection(_boundInput.Selection);
@@ -424,7 +438,8 @@ public sealed partial class ArenaHudController : CanvasLayer
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
                     config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
-                    _shownSpot = PlacementSpotText());
+                    _shownSpot = PlacementSpotText(),
+                    _placementController!.SetsStake, _placementController!.FreightText);
             }
             else
             {
@@ -435,19 +450,10 @@ public sealed partial class ArenaHudController : CanvasLayer
         PlaceUnderStockpileBar();
     }
 
-    /// <summary>Puts the placement hint, the HQ alert and the theft notice under the Stockpile bar, however many rows it has.</summary>
-    private void PlaceUnderStockpileBar()
-    {
-        UiPanel bar = _stockpileBar.Panel;
-        float down = bar.Visible ? Mathf.Max(0f, bar.OffsetTop + bar.Size.Y + HqAlertGap - HqAlertTop) : 0f;
-        bool isPlacing = _placementController != null && _placementController.IsPlacing;
-        _placementHint.Panel.OffsetTop = PlacementHintChip.TopOffset + down;
-        _hqAlertPanel.OffsetTop = HqAlertTop + down + (isPlacing ? 42f : 0f);
-        _theftNotice.PlaceUnderAlert(down, isPlacing);
-    }
-
     private void UnbindAll()
     {
+        BindBuyouts(null);
+        BindHints(null);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged -= HandleHqDamaged;
@@ -487,8 +493,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     private void HandleHqDamaged(SideId side, NexusClash.Simulation.Matches.EntityId hq, int damage)
     {
-        SideId? controlledSide = _boundMatch != null ? _boundMatch.ControlledSide : SideId.Cyan;
-        if (side == controlledSide)
+        if (_boundMatch?.Controls(side) ?? side == SideId.Cyan)
         {
             ShowHqUnderAttackAlert();
         }
@@ -524,8 +529,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         Unit? unit = combat?.GetParent<Unit>();
-        SideId? controlledSide = _boundMatch != null ? _boundMatch.ControlledSide : SideId.Cyan;
-        if (unit != null && unit.Side == controlledSide)
+        if (unit != null && (_boundMatch?.Controls(unit.Side) ?? unit.Side == SideId.Cyan))
         {
             ShowNotice(note);
         }

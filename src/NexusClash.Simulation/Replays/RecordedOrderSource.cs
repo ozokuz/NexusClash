@@ -6,7 +6,7 @@ namespace NexusClash.Simulation.Replays;
 
 /// <summary>
 /// Feeds a Replay's recorded orders back in on the tick and phase they were applied (ADR 0009),
-/// each as its own Side's. While it plays, the match's Bots stay off: their orders are among these.
+/// each from the Seat that gave it. While it plays, the match's Bots stay off: their orders are among these.
 /// </summary>
 public sealed class RecordedOrderSource : IOrderSource
 {
@@ -37,7 +37,7 @@ public sealed class RecordedOrderSource : IOrderSource
             }
 
             _next++;
-            sink.Submit(recorded.Order.Side, recorded.Order);
+            sink.Submit(recorded.Issuer, recorded.Order);
         }
     }
 

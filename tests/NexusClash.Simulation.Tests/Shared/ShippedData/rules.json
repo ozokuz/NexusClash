@@ -1,41 +1,41 @@
 {
   "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "blackquill", "combhold"],
   "Goods": [
-    { "Id": "stone", "DepositYield": 200 },
+    { "Id": "stone", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
     { "Id": "clay", "DepositYield": 200 },
-    { "Id": "coal", "DepositYield": 200 },
-    { "Id": "berries", "DepositYield": 150, "DepositKind": "Renewable" },
+    { "Id": "coal", "DepositYield": 200, "Price": 8, "NormalShelf": 50 },
+    { "Id": "berries", "DepositYield": 150, "DepositKind": "Renewable", "Price": 9, "NormalShelf": 40 },
     { "Id": "meat", "DepositKind": "Renewable" },
-    { "Id": "herbs", "DepositYield": 100, "DepositKind": "Renewable" },
+    { "Id": "herbs", "DepositYield": 100, "DepositKind": "Renewable", "Price": 15, "NormalShelf": 30 },
     { "Id": "water", "DepositYield": 300, "DepositKind": "Steady" },
-    { "Id": "grain" },
-    { "Id": "fibre" },
-    { "Id": "ice", "DepositYield": 200 },
-    { "Id": "salt", "DepositYield": 150 },
-    { "Id": "sulphur", "DepositYield": 100 },
-    { "Id": "gas", "DepositYield": 150, "DepositKind": "Steady" },
-    { "Id": "petrified_wood", "DepositYield": 200 },
-    { "Id": "planks", "HoardWeight": 2 },
+    { "Id": "grain", "Price": 8, "NormalShelf": 50 },
+    { "Id": "fibre", "Price": 8, "NormalShelf": 40 },
+    { "Id": "ice", "DepositYield": 200, "Price": 8, "NormalShelf": 40 },
+    { "Id": "salt", "DepositYield": 150, "Price": 10, "NormalShelf": 30 },
+    { "Id": "sulphur", "DepositYield": 100, "Price": 12, "NormalShelf": 30 },
+    { "Id": "gas", "DepositYield": 150, "DepositKind": "Steady", "Price": 12, "NormalShelf": 40 },
+    { "Id": "petrified_wood", "DepositYield": 200, "Price": 8, "NormalShelf": 40 },
+    { "Id": "planks", "HoardWeight": 2, "Price": 15, "NormalShelf": 40 },
     { "Id": "bricks", "HoardWeight": 2 },
     { "Id": "cloth", "HoardWeight": 2 },
-    { "Id": "rations", "HoardWeight": 2 },
-    { "Id": "paste", "HoardWeight": 2 },
-    { "Id": "tools", "HoardWeight": 4 },
-    { "Id": "glass", "HoardWeight": 3 },
+    { "Id": "rations", "HoardWeight": 2, "Price": 20, "NormalShelf": 60 },
+    { "Id": "paste", "HoardWeight": 2, "Price": 14, "NormalShelf": 60 },
+    { "Id": "tools", "HoardWeight": 4, "Price": 80, "NormalShelf": 20 },
+    { "Id": "glass", "HoardWeight": 3, "Price": 25, "NormalShelf": 30 },
     { "Id": "bread", "HoardWeight": 3 },
-    { "Id": "medicine", "HoardWeight": 4 },
-    { "Id": "parts", "HoardWeight": 4 },
+    { "Id": "medicine", "HoardWeight": 4, "Price": 52, "NormalShelf": 20 },
+    { "Id": "parts", "HoardWeight": 4, "Price": 42, "NormalShelf": 24 },
     { "Id": "steel", "HoardWeight": 8 },
-    { "Id": "instruments", "HoardWeight": 8 },
-    { "Id": "clothes", "HoardWeight": 6 },
-    { "Id": "engines", "HoardWeight": 16 },
-    { "Id": "nexus_cores", "HoardWeight": 60 },
+    { "Id": "instruments", "HoardWeight": 8, "Price": 80, "NormalShelf": 16 },
+    { "Id": "clothes", "HoardWeight": 6, "Price": 60, "NormalShelf": 16 },
+    { "Id": "engines", "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
+    { "Id": "nexus_cores", "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
     { "Id": "slag" },
     { "Id": "sawdust" },
     { "Id": "manure" },
-    { "Id": "brandy", "HoardWeight": 5 },
-    { "Id": "fizz", "HoardWeight": 5 },
-    { "Id": "jewels", "HoardWeight": 12 }
+    { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 20 },
+    { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 20 },
+    { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 }
   ],
   "Buildings": [
     {
@@ -191,6 +191,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": {
         "Members": [
@@ -213,6 +214,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -235,6 +237,7 @@
       "WidthCells": 6,
       "DepthCells": 6,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Field": { "CyclesUntilTired": 25, "RestSeconds": 240, "TiredOutput": 0.5 },
       "Places": 4,
       "Crew": {
@@ -258,6 +261,7 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -280,6 +284,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -302,6 +307,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -324,6 +330,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 3,
       "Crew": {
         "Members": [
@@ -346,6 +353,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": {
         "Members": [
@@ -390,6 +398,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -434,6 +443,7 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 4,
       "Crew": {
         "Members": [
@@ -456,6 +466,7 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 4,
       "Crew": {
         "Members": [
@@ -522,6 +533,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -599,6 +611,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -654,6 +667,29 @@
           { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
+    },
+    {
+      "Id": "brokers_office",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "wood": 40, "ore": 30 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 260,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsBrokersOffice": true
+    },
+    {
+      "Id": "warehouse",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 20 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "StockpileRoom": 60
     }
   ],
   "Recipes": [
@@ -717,6 +753,126 @@
     {
       "Id": "smelter_sulphur_economy",
       "Factory": "smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "metal_factory_coal_economy",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "metal_factory_gas_economy",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "metal_factory_sulphur_economy",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "forge_coal_economy",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "forge_gas_economy",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "forge_sulphur_economy",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "melting_pit_coal_economy",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "melting_pit_gas_economy",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "melting_pit_sulphur_economy",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "smithy_coal_economy",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "smithy_gas_economy",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "smithy_sulphur_economy",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "wax_smelter_coal_economy",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "wax_smelter_gas_economy",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "wax_smelter_sulphur_economy",
+      "Factory": "wax_smelter",
       "Outputs": { "metal": 2 },
       "Inputs": { "ore": 2, "sulphur": 1 },
       "CycleSeconds": 6,
@@ -1079,7 +1235,7 @@
     {
       "Id": "hothouse_wood_economy",
       "Factory": "hothouse",
-      "Outputs": { "wood": 1 },
+      "Outputs": { "wood": 8 },
       "Inputs": { "ice": 4 },
       "CycleSeconds": 12,
       "Modes": ["short_economy"]
@@ -1087,7 +1243,7 @@
     {
       "Id": "hothouse_fibre_economy",
       "Factory": "hothouse",
-      "Outputs": { "fibre": 1 },
+      "Outputs": { "fibre": 4 },
       "Inputs": { "ice": 3 },
       "CycleSeconds": 12,
       "Modes": ["short_economy"]
@@ -1095,7 +1251,7 @@
     {
       "Id": "hothouse_herbs_economy",
       "Factory": "hothouse",
-      "Outputs": { "herbs": 1 },
+      "Outputs": { "herbs": 2 },
       "Inputs": { "ice": 3 },
       "CycleSeconds": 12,
       "Modes": ["short_economy"]
@@ -1137,10 +1293,31 @@
     { "Id": "short_combat", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 },
     {
       "Id": "short_economy",
-      "Victory": "HqDestruction",
-      "Logistics": "SideStockpile",
+      "Victory": "Buyout",
+      "Logistics": "FreightedStockpile",
       "RecipeSwitchSeconds": 40,
       "Buildings": [
+        "warehouse",
+        "brokers_office",
+        "sawmill",
+        "smelter",
+        "toolmaker",
+        "glassworks",
+        "parts_workshop",
+        "instrument_maker",
+        "engine_works",
+        "core_foundry",
+        "stone_saw",
+        "gas_rig",
+        "farm",
+        "cookhouse",
+        "weaver",
+        "apothecary",
+        "paste_vats",
+        "hothouse",
+        "still",
+        "fizz_works",
+        "jeweller",
         "stone_station",
         "coal_station",
         "berries_station",
@@ -1149,25 +1326,7 @@
         "salt_station",
         "sulphur_station",
         "gas_station",
-        "petrified_wood_station",
-        "sawmill",
-        "stone_saw",
-        "gas_rig",
-        "toolmaker",
-        "farm",
-        "cookhouse",
-        "paste_vats",
-        "glassworks",
-        "apothecary",
-        "weaver",
-        "parts_workshop",
-        "instrument_maker",
-        "engine_works",
-        "core_foundry",
-        "hothouse",
-        "still",
-        "fizz_works",
-        "jeweller"
+        "petrified_wood_station"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -1176,6 +1335,243 @@
         "ReturnSeconds": 240,
         "ReturnShare": 0.1,
         "SteadySeconds": 150
+      },
+      "IsCombatOff": true,
+      "Economy": {
+        "OpeningCredits": 500,
+        "StockpileRoom": 60,
+        "SettlementSeconds": 60,
+        "SaleFeePerMille": 50,
+        "ShelfDriftPerMille": 100,
+        "ExchangeCells": 6,
+        "ExchangeClearCells": 2,
+        "Land": {
+          "OpeningClaims": 6,
+          "ClaimsPerCharter": 3,
+          "Charters": [
+            { "Credits": 200, "Goods": { "planks": 12, "stone": 12 } },
+            { "Credits": 350, "Goods": { "tools": 6, "glass": 9 } },
+            { "Credits": 500, "Goods": { "instruments": 5, "clothes": 5 } }
+          ],
+          "StakeSeconds": 45,
+          "TakeDownSeconds": 45
+        },
+        "Freight": { "HundredthsPerGood": 20, "Cells": 10 },
+        "Worth": { "ClaimCredits": 100, "BuildingSharePerMille": 500, "DebtFactor": 2, "UpdateSeconds": 1 },
+        "Debt": { "InterestPerMille": 50, "LimitPerMille": 500, "SaleOneIn": 3 },
+        "Neighbourhood": { "MostGoodNeighbours": 2, "FreeBatchEvery": 5, "SmokeSlowsPerMille": 250, "TradesOverTheFence": true },
+        "Bigger": { "Times": 2, "Credits": 150, "CostPerMille": 1000, "Seconds": 60 },
+        "Shares": {
+          "OpeningOwn": 4,
+          "WorthPerMille": 100,
+          "StepPerMille": 250,
+          "LeastPrice": 20,
+          "HeldPricePerMille": 2000,
+          "LatePrices": [{ "FromSeconds": 1500, "HeldPricePerMille": 1500 }, { "FromSeconds": 1680, "HeldPricePerMille": 1000 }],
+          "HolderPerMille": 500,
+          "WaitSeconds": 15,
+          "DividendPerMille": 50
+        },
+        "Buyouts": {
+          "SharesNeeded": 6,
+          "FinalCallSeconds": 60,
+          "TwoTeamFinalCallSeconds": 40,
+          "NextCallPerMille": 500,
+          "LeastFinalCallSeconds": 10,
+          "ClosingBellSeconds": 1800,
+          "BellNoticeSeconds": 300
+        },
+        "LineTradesPerSecond": 5,
+        "LineTradeAmount": 3,
+        "PriceSampleSeconds": 5,
+        "PriceSamples": 37,
+        "LargeTrade": 10,
+        "TickerLength": 12,
+        "Contracts": {
+          "Offers": 3,
+          "OpensAtSeconds": 90,
+          "RefillSeconds": 45,
+          "LeastWorth": 300,
+          "MostWorth": 450,
+          "LeastPricePerMille": 1250,
+          "MostPricePerMille": 1600,
+          "LeastTermSeconds": 120,
+          "MostTermSeconds": 240,
+          "LastCallSeconds": 75,
+          "PenaltyPerMille": 500
+        },
+        "Traders": {
+          "Times": { "FirstAtSeconds": 360, "EverySeconds": 240, "NoticeSeconds": 60, "StaySeconds": 60 },
+          "Landings": {
+            "Count": 3,
+            "Cells": 4,
+            "ClearCells": 1,
+            "UnfairPerMille": 250,
+            "MostUnfairPerMille": 400,
+            "LeastCount": 2,
+            "LeastSpacing": 10
+          },
+          "QueueReach": 3,
+          "GoodsPerBill": 5,
+          "BillSeconds": 2,
+          "WantsPerMille": 600,
+          "LeastWorth": 400,
+          "MostWorth": 600,
+          "LeastPaidPerMille": 1500,
+          "MostPaidPerMille": 1800,
+          "LeastAskedPerMille": 500,
+          "MostAskedPerMille": 700
+        },
+        "Heroes": { "HomeCredits": 400, "FromSeconds": 180, "SupportCooldownSeconds": 120, "RaceWeight": 2, "AreSeenByAll": true },
+        "Partners": { "SendFeePerMille": 100 },
+        "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 }
+      },
+      "BusinessBot": {
+        "DecisionSeconds": 0.5,
+        "OutlookMinutes": 6,
+        "InputSeconds": 30,
+        "UpkeepSettlements": 2,
+        "FoodPricePerMille": 3000,
+        "WorkersPerDeposit": 3,
+        "SettleInSeconds": 15,
+        "MoveGain": 15,
+        "IdeasPerDecision": 6,
+        "ProjectsAtOnce": 3,
+        "QuickPaybackSeconds": 150,
+        "QuickDebtPerMille": 800,
+        "HeroGain": 80,
+        "PlacesPerDecision": 2,
+        "Reach": 45,
+        "ScoutUntilSeconds": 300,
+        "SellSharesBeforeBellSeconds": 20,
+        "ScarcityTimes": 4,
+        "ShelfFreshnessPerMille": 200,
+        "MissingGoodTimes": 3,
+        "SaleLot": 5,
+        "LeastInput": 4,
+        "InputMarginPerMille": 950,
+        "DearestInputTimes": 3,
+        "SellOffRoomOneIn": 3,
+        "DebtReliefPerMille": 950,
+        "ArrivalsExpected": 4,
+        "NewcomersPerMille": 600,
+        "TrainedWorkers": 4,
+        "HomeFreightHundredths": 10,
+        "SwitchBother": 40,
+        "ForgetSeconds": 45,
+        "SitesPerMinute": 1.5,
+        "PaybackOfRestPerMille": 500,
+        "WorthWaitingPerMille": 1600,
+        "SpareGoodsForGrowthPerMille": 900,
+        "CharterFollowersPerMille": 1600,
+        "ProjectPatienceSeconds": 75,
+        "StakePatienceSeconds": 15,
+        "BusyWorkerMeters": 12,
+        "LadenWorkerMeters": 6,
+        "ScoutFromWorkers": 4,
+        "ScoutHomePerMille": 600,
+        "SiteMetersFromHq": 26,
+        "LaneMeters": 2,
+        "GoodNeighbourMeters": 25,
+        "SmokeMeters": 60,
+        "CrowdMeters": 6,
+        "StationHands": 4,
+        "ContractLastSeconds": 25,
+        "ContractPauseSeconds": 8,
+        "RaceEarlySeconds": 4,
+        "RacePurchaseSeconds": 12,
+        "RunnersOneIn": 2,
+        "RaceShelfOneIn": 4,
+        "RaceWaitBills": 3,
+        "RaceSpendPerMille": 900,
+        "RumourLot": 8,
+        "RumourShelfOneIn": 3,
+        "ContestedShares": 3,
+        "WorryingShares": 3,
+        "DefenceMarginSeconds": 6,
+        "DefenceGatherSeconds": 20,
+        "SpareGoodsForAttackPerMille": 850,
+        "SmallSharePerMille": 120,
+        "RescueLastSeconds": 8,
+        "InvestmentReservePerMille": 1500,
+        "Characters": [
+          {
+            "Id": "miller",
+            "EarlyDebtPerMille": 500,
+            "EarlyUntilSeconds": 360,
+            "FightDebtPerMille": 600,
+            "PaybackSeconds": 420,
+            "PatiencePerMille": 500,
+            "AttackFromSeconds": 600,
+            "AttackPursePerMille": 1300,
+            "RivalShares": 1,
+            "RivalSharesBySeconds": 900,
+            "OwnShares": 6,
+            "RescuePerMille": 150,
+            "MostRescues": 1,
+            "ContractGainPerMille": 250,
+            "ContractHopePerMille": 500,
+            "MostRunners": 3
+          },
+          {
+            "Id": "shark",
+            "EarlyDebtPerMille": 300,
+            "EarlyUntilSeconds": 240,
+            "FightDebtPerMille": 700,
+            "PaybackSeconds": 240,
+            "PatiencePerMille": 400,
+            "AttackFromSeconds": 420,
+            "AttackPursePerMille": 1050,
+            "RivalShares": 2,
+            "RivalSharesBySeconds": 480,
+            "OwnShares": 4,
+            "RescuePerMille": 300,
+            "MostRescues": 1,
+            "ContractGainPerMille": 200,
+            "ContractHopePerMille": 500,
+            "MostRunners": 3
+          },
+          {
+            "Id": "gambler",
+            "EarlyDebtPerMille": 800,
+            "EarlyUntilSeconds": 1800,
+            "LateDebtPerMille": 650,
+            "FightDebtPerMille": 950,
+            "PaybackSeconds": 360,
+            "PatiencePerMille": 350,
+            "AttackFromSeconds": 480,
+            "AttackPursePerMille": 1000,
+            "RivalShares": 1,
+            "RivalSharesBySeconds": 600,
+            "OwnShares": 4,
+            "RescuePerMille": 400,
+            "MostRescues": 2,
+            "ContractHopePerMille": 900,
+            "SignsLargest": true,
+            "MostRunners": 4
+          },
+          {
+            "Id": "gossip",
+            "EarlyDebtPerMille": 400,
+            "EarlyUntilSeconds": 300,
+            "LateDebtPerMille": 150,
+            "FightDebtPerMille": 700,
+            "PaybackSeconds": 360,
+            "PatiencePerMille": 450,
+            "AttackFromSeconds": 540,
+            "AttackPursePerMille": 1200,
+            "RivalShares": 1,
+            "RivalSharesBySeconds": 600,
+            "OwnShares": 5,
+            "RescuePerMille": 350,
+            "MostRescues": 2,
+            "ContractGainPerMille": 120,
+            "ContractHopePerMille": 600,
+            "MostRunners": 6,
+            "RumourCredits": 250,
+            "RumourSeconds": 75
+          }
+        ]
       }
     },
     {

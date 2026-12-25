@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Matches;
 /// The one way in for orders (ADR 0009): local input and LAN Guests (through the Host, which only says
 /// which Side a peer controls) queue through <see cref="Submit"/>; Bots and Replays give theirs as
 /// order sources inside the tick. Every order is checked (the match has not ended, the issuer is not
-/// Defeated, owns every Unit and building it names, sees its target, can afford it, may place there)
+/// Defeated, its Seat may order for the Side, which owns every Unit and building it names, sees its target, can afford it, may place there)
 /// when it applies, and answered with a tagged <see cref="OrderOutcome"/>. Applied orders and every outcome are collected for the tick's
 /// <see cref="TickResult"/>. Orders a Unit later takes off its own queue follow from the queued
 /// order already applied, so they are never submitted again.
@@ -49,11 +49,11 @@ public sealed partial class Match
         OrderRejection rejection = ValidateIssuer(issuer, order);
         OrderOutcome outcome = rejection != OrderRejection.None
             ? OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count)
-            : ValidateAndApply(issuer, order, tag);
+            : ValidateAndApply(order.Side, order, tag);
         _orderOutcomes.Add(outcome);
         if (outcome.Applied)
         {
-            _appliedOrders.Add(new AppliedOrder(_tick, _phase, order));
+            _appliedOrders.Add(new AppliedOrder(_tick, _phase, order, issuer == order.Side ? null : issuer));
         }
 
         return outcome;
@@ -79,7 +79,18 @@ public sealed partial class Match
             return OrderRejection.MatchEnded;
         }
 
-        if (order.Side != issuer || issuer == SideId.Neutral)
+        if (issuer == SideId.Neutral || order.Side == SideId.Neutral || !Control.MayOrder(issuer, order.Side))
+        {
+            return IsDefeated(issuer) && order.Side == issuer ? OrderRejection.SideDefeated : OrderRejection.NotOwned;
+        }
+
+        if (IsBranch(order.Side) && IsNotForABranch(order.Kind))
+        {
+            return OrderRejection.IsBranch;
+        }
+
+        // A player who moved in with a partner can do everything for it but give up.
+        if (order.Kind == MatchOrderKind.Surrender && issuer != order.Side)
         {
             return OrderRejection.NotOwned;
         }
@@ -89,8 +100,13 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        return IsDefeated(issuer) ? OrderRejection.SideDefeated : OrderRejection.None;
+        return IsOutOfPlay(order.Side) ? OrderRejection.SideDefeated : OrderRejection.None;
     }
+
+    /// <summary>True for what a Branch can't do: it gets no new building, no Claims, no Shares, no contract and no loan of its own, and only its owner can give up.</summary>
+    private static bool IsNotForABranch(MatchOrderKind kind) => kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.SetStake or MatchOrderKind.RaiseCharter
+        or MatchOrderKind.BuyBuilding or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.Surrender
+        or MatchOrderKind.SignContract or MatchOrderKind.BorrowGood or MatchOrderKind.WatchRival or MatchOrderKind.SendGoods or MatchOrderKind.SendCredits;
 
     /// <summary>
     /// False when <paramref name="order"/> carries a number no input could give (not finite, a point off the map,
@@ -107,8 +123,14 @@ public sealed partial class Match
             && float.IsFinite(order.StoppingDistance) && SimMath.Abs(order.StoppingDistance) <= reach;
     }
 
+    /// <summary>Applies an Order that came from a Seat that may give it: from here on <paramref name="issuer"/> is the Side it is for.</summary>
     private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)
     {
+        if (Mode.IsCombatOff && order.Kind is (MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm or MatchOrderKind.SetAutoRearm or MatchOrderKind.Steal))
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.CombatIsOff, order.Units.Count);
+        }
+
         if (order.IsQueued && order.Kind != MatchOrderKind.Crew)
         {
             return SubmitQueued(issuer, order, tag);
@@ -137,6 +159,21 @@ public sealed partial class Match
             MatchOrderKind.SetCranked => SubmitBuildingSwitch(issuer, order, tag, SetCranked),
             MatchOrderKind.SetPaidArrivals => SubmitBuildingSwitch(issuer, order, tag, SetPaidArrivals),
             MatchOrderKind.Choose => SubmitChoose(issuer, order, tag),
+            MatchOrderKind.BuyGood or MatchOrderKind.SellGood => SubmitTrade(issuer, order, tag),
+            MatchOrderKind.SetStake => SubmitSetStake(issuer, order, tag),
+            MatchOrderKind.PullStake => SubmitPullStake(issuer, order, tag),
+            MatchOrderKind.RaiseCharter => SubmitRaiseCharter(issuer, tag),
+            MatchOrderKind.OfferBuilding => SubmitOfferBuilding(issuer, order, tag),
+            MatchOrderKind.BuyBuilding => SubmitBuyBuilding(issuer, order, tag),
+            MatchOrderKind.AgreeFence or MatchOrderKind.EndFence => SubmitFence(issuer, order, tag),
+            MatchOrderKind.MakeBigger => SubmitMakeBigger(issuer, order, tag),
+            MatchOrderKind.BorrowGood or MatchOrderKind.ReturnLoan or MatchOrderKind.WatchRival => SubmitBrokerOrder(issuer, order, tag),
+            MatchOrderKind.JoinRace => SubmitJoinRace(issuer, order, tag),
+            MatchOrderKind.SignContract or MatchOrderKind.DeliverContract => SubmitContractOrder(issuer, order, tag),
+            MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearSellLine
+                or MatchOrderKind.ClearBuyLine => SubmitLine(issuer, order, tag),
+            MatchOrderKind.BuyShare or MatchOrderKind.SellShare => SubmitShareTrade(issuer, order, tag),
+            MatchOrderKind.SendGoods or MatchOrderKind.SendCredits => SubmitSend(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

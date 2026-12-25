@@ -37,7 +37,7 @@ public sealed partial class MatchController
         List<SideId> sides = new();
         foreach (SideId side in Sides)
         {
-            if (!HoldsSeat || !AreAllies(side, LocalSide))
+            if (!HoldsSeat || !AreAllies(side, SeatSide))
             {
                 sides.Add(side);
             }

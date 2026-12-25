@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 /// <summary>Match definitions built from others with some of their lists or rules replaced.</summary>
 internal static class DefinitionEdits
 {
-    /// <summary><paramref name="from"/> with every list given here in place of its own.</summary>
+    /// <summary><paramref name="from"/> with every list given here in place of its own. Other Match modes take with them the recipes and Deposits only the old ones had.</summary>
     public static MatchDefinitions With(
         this MatchDefinitions from,
         MatchRulesRecord? rules = null,
@@ -24,12 +24,23 @@ internal static class DefinitionEdits
         goods ?? from.Goods,
         units ?? from.Units,
         buildings ?? from.Buildings,
-        recipes ?? from.Recipes,
+        recipes ?? (modes == null ? from.Recipes : InModes(from.Recipes, modes)),
         factions ?? from.Factions,
         modes ?? from.Modes,
-        environments ?? from.Environments);
+        environments ?? (modes == null ? from.Environments : InModes(from.Environments, modes)));
 
     /// <summary><paramref name="from"/> with its first Faction, the one a match plays by default, changed by <paramref name="change"/>.</summary>
     public static MatchDefinitions WithFaction(this MatchDefinitions from, System.Func<FactionRecord, FactionRecord> change) =>
         from.With(factions: [change(from.Factions[0]), .. from.Factions.Skip(1)]);
+
+    /// <summary>The <paramref name="recipes"/> that <paramref name="modes"/> have, naming none that isn't among them.</summary>
+    private static FactoryRecipeRecord[] InModes(IReadOnlyList<FactoryRecipeRecord> recipes, IReadOnlyList<MatchModeRecord> modes) =>
+    [
+        .. recipes.Where(recipe => modes.Any(recipe.IsPartOf))
+            .Select(recipe => recipe with { Modes = [.. recipe.Modes.Where(id => modes.Any(mode => mode.Id == id))] }),
+    ];
+
+    /// <summary>The <paramref name="environments"/> with Raw resources of their own only for <paramref name="modes"/>.</summary>
+    private static EnvironmentRecord[] InModes(IReadOnlyList<EnvironmentRecord> environments, IReadOnlyList<MatchModeRecord> modes) =>
+        [.. environments.Select(world => world with { Modes = [.. world.Modes.Where(own => modes.Any(mode => mode.Id == own.Mode))] })];
 }

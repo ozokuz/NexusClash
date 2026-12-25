@@ -7,7 +7,7 @@ Pruned from RoboRTS's glossary; the roster ticket on this repo's map decides whi
 ## Matches
 
 **Side**:
-One player's part of a match: one **HQ**, one **Stockpile** and one **Unit cap**, controlled from one **Seat**. It plays one **Faction**.
+One player's part of a match: one **HQ**, one **Stockpile** and one **Unit cap**, controlled from one **Seat**. It plays one **Faction**. A Side that was bought out is a **Branch**, and its owner's Seat controls both.
 _Avoid_: Player (when meaning the Side), faction (when meaning the Side), team (when meaning one Side)
 
 **Neutral**:
@@ -111,15 +111,15 @@ How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with t
 _Avoid_: Mode, game mode (see **Match mode**)
 
 **Seat**:
-The place for one **Side** in **Match setup**, taken by the **Host**, a **Guest** or a **Bot**.
+The place for one **Side** in **Match setup**, taken by the **Host**, a **Guest** or a **Bot**. During the match it gives the **Orders** for that Side and for its **Branches**.
 _Avoid_: Slot
 
 **Defeated**:
-Out of the match: a **Side** is Defeated when it has no **HQ** left or it **surrenders**, and everything it still has is destroyed. A **Team** loses when all its Sides are Defeated; the last Team left wins.
+Out of the match: a **Side** is Defeated when it has no **HQ** left or it **surrenders**, and everything it still has is destroyed. In a **Match mode** with **Buyouts** losing the HQ decides nothing: a Side is Defeated when it is bought out, and lives on as a **Branch**, or when it surrenders. A **Team** loses when all its Sides are Defeated; the last Team left wins.
 _Avoid_: Eliminated, dead, knocked out
 
 **Draw**:
-The end of a match with no winner: the HQs of the last **Teams** standing are destroyed in the same simulation tick. **Sides** **Defeated** in the same tick share a placing.
+The end of a match with no winner: the HQs of the last **Teams** standing are destroyed in the same simulation tick. At a **Closing Bell** it is two Teams with the same highest **Worth**. **Sides** **Defeated** in the same tick share a placing.
 
 **Spectator**:
 Someone watching a match without controlling a **Side**: a **Host** or **Guest** who takes no **Seat**, a player whose Side is **Defeated**, or anyone watching a **Replay**.
@@ -141,7 +141,7 @@ The screen before every match, where the **Host** chooses the **Match settings**
 _Avoid_: Lobby, pre-game
 
 **Match settings**:
-The choices that shape a match before it starts: its **Match mode**, its **Environment**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
+The choices that shape a match before it starts: its **Match mode**, its **Environment**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. A **Match mode** can have settings of its own, such as the **Match length** in Short Economy, and hide those that mean nothing in it. They apply equally to every **Side**.
 _Avoid_: Options, game settings (those are the player's own settings such as graphics and audio)
 
 **Map settings**:
@@ -161,6 +161,14 @@ _Avoid_: Blind map
 **Map preview**:
 The picture of the generated **Map** in **Match setup**, drawn like the Minimap with the whole **Map** revealed. It follows every change to the **Map settings** and the **Map seed**; **Hidden map** hides it.
 
+**Match length**:
+The **Match setting** for when the **Closing Bell** rings, in a **Match mode** that has one.
+_Avoid_: Time limit, duration
+
+**Opening Credits**:
+The **Match setting** for how many **Credits** each **Side** starts with, in a **Match mode** with a **Market**. It takes the place of **Starting resources** there.
+_Avoid_: Starting money, start capital
+
 **Starting resources**:
 The **Match setting** for how much of its **Faction**'s opening **Goods** each side's **Stockpile** holds when the match starts.
 _Avoid_: Starting money, starting cash
@@ -175,8 +183,12 @@ A player who joins the **Host**'s **LAN match**, either taking a **Seat** or spe
 A computer-controlled **Side**. It plays by the same rules, buildings and **Units** as a human.
 _Avoid_: AI, mirrored AI, CPU, computer
 
+**Character**:
+How a **Bot** plays a **Match mode** that is won on the **Market**: how much **Debt** it dares, when it buys rivals out and what it signs. The **Host** picks one for each Bot's **Seat** in **Match setup** or leaves it to chance, and everyone sees its name: Miller, Shark, Gambler or Gossip.
+_Avoid_: Personality, difficulty, profile
+
 **Surrender**:
-Conceding defeat for one's own **Side**. Leaving a **LAN match** while playing a **Seat** counts as a surrender.
+Conceding defeat for one's own **Side**. Leaving a **LAN match** while playing a **Seat** counts as a surrender. During a **Final Call** on the Side it completes the **Buyout** at once.
 _Avoid_: Forfeit, concede, resign
 
 ## Goods
@@ -237,10 +249,10 @@ A **Good** of the **Combhold**, got by **Gathering around a Deposit** at a **Hon
 _Avoid_: Nectar, food, wax
 
 **Stockpile**:
-A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
+A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once.
 
 **Deposit**:
-A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. In Short Combat every Deposit is finite. In Short Economy and Long Combined, living Deposits (**Wood**, Berries, Herbs and Meat) grow back, and Water and Gas are steady: they never run out, but give only so much a minute. An emptied living Deposit is gone for a long while and then comes back small, once no building and no **Unit** is in its place. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits, and they never grow back.
+A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. In Short Combat every Deposit is finite. In Short Economy and Long Combined, living Deposits (**Wood**, Berries, Herbs and Meat) grow back, and Water and Gas are steady: they never run out, but give only so much a minute. An emptied living Deposit is gone for a long while and then comes back small, once no building, no stake and no **Unit** is in its place. Where ground takes **Claims** it also waits while it would close the last way between two HQs. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits, and they never grow back.
 _Avoid_: Node, field, vein
 
 **Gas Vent**:
@@ -255,7 +267,7 @@ An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. *
 _Avoid_: Deposit (that is a source of a **Raw resource** placed with the map), loot, drop, corpse
 
 **Steal**:
-A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once.
+A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once. Nobody can steal in a **Match mode** without combat.
 _Avoid_: Loot, raid (when meaning the Order), pickpocket, capture
 
 **Stolen Goods**:
@@ -274,6 +286,138 @@ _Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
 A **Cluster** within easy reach of a side's **HQ** at the start of the match. Every side is guaranteed the same number of them, of each **Raw resource** that forms them. In the Forest World those are **Wood** and **Ore**, but not **Crystal**. The longer **Match modes** add Stone.
 _Avoid_: Home Cluster
 
+## Market
+
+**Market**:
+The trade in **Goods** that every **Side** of a match shares, in a **Match mode** that has one. Each Good has one price for everybody. The more of it is on its **Shelf**, the cheaper it is. A Good that is traded is on the Market from the start, even when no Side of the match can make it.
+_Avoid_: Shop, bazaar, stock market
+
+**Credits**:
+The money of the **Market**. A **Side** gets them by selling **Goods**, keeping a **Contract** or trading with a **Trader**, and pays with them. Below zero they are its **Debt**. They are counted in hundredths and are not a Good.
+_Avoid_: Gold, coins, cash
+
+**Worth**:
+What a **Side** would be worth if it were sold now, in a **Match mode** that has it: its **Credits**, what its **Stockpile** would bring at the **Exchange**, its **Claims** in use and part of what its buildings cost, minus its **Debt**, which counts more than once. **Goods** it holds on a **Loan** don't count, but the deposit does. Everyone sees the Worth of every Side. Only the Side itself and a **Spectator** see what it is made of.
+_Avoid_: Value, score, net worth
+
+**Debt**:
+How far a **Side**'s **Credits** are below zero. A Side goes into Debt by buying on by hand, up to a limit that follows from what it owns, or because of **Upkeep** and **Freight**, which have no limit. Debt costs interest at every settlement. At the limit the Side can buy nothing by hand, and part of the **Goods** that come in is sold at once. What the Aeonshell owe is not Debt but **Owed Goods**, as they owe Goods and not Credits.
+_Avoid_: **Loan** (that is of Goods), negative Credits, **Owed Goods**
+
+**Share**:
+One of the ten parts every **Side** is split into, in a **Match mode** that has them. The Side starts with some of its own and the rest are open, which means nobody holds them. Its price follows the Side's **Worth** and goes up with each one sold. Anyone can buy an open one, or take one from whoever holds it at a higher price, of which the holder gets a part and which it can't refuse. A holder can sell one back to the open ones. Everyone sees who holds which. Shares don't count towards the Worth of their holder.
+_Avoid_: Stock, stake (that is a **Stake** on land), bond
+
+**Dividend**:
+What each **Share** pays a rival who holds it at every settlement: a part of what the **Side** got for **Goods** since the last one, at the **Exchange**, on a **Contract** or from a **Trader**. The Side pays it even when that takes it into **Debt**. Its own Shares and those a partner holds pay none.
+_Avoid_: Interest, rent, payout
+
+**Final Call**:
+The time between a rival **Team** holding six **Shares** of a **Side** and the **Buyout**. Everyone sees the clock. It stops when somebody takes a Share away from the buyer, and another starts when the buyer has six again. Each one that another Team stopped makes the next on that Side shorter, and one that follows a shortest one goes on where that ended.
+_Avoid_: Takeover, countdown, last call
+
+**Buyout**:
+The end of a **Final Call** that nobody stopped. The buyer gets everything the **Side** has: buildings, **Claims**, **Credits** or **Debt**, and the Shares it held in others. Other holders of its Shares are paid their price. The Side's **Contract**, **Loan**, trades **Over the fence** and places in a **Race** end.
+_Avoid_: Takeover, merger, conquest
+
+**Branch**:
+A **Side** that was bought out and works for its owner. It keeps its **Faction**, people, buildings, **Stockpile** and **Lines**, uses its owner's **Credits** and **Claims**, and counts towards its owner's **Worth**. It takes **Orders** from its owner's **Seat**, but can't get new buildings or land, or make deals of its own on **Shares**, Contracts or Loans.
+_Avoid_: Colony, subsidiary, vassal, puppet
+
+**Partner**:
+Another **Side** of the same **Team** in a **Match mode** with **Buyouts**. Partners send each other **Goods** and **Credits**, their **Shares** of a rival count together, and they can't buy each other out. The **Seat** of one that was bought gives **Orders** for the other from then on, together with the Seat it started with.
+_Avoid_: Ally (when meaning these rules), teammate
+
+**Closing Bell**:
+The end of a match in a **Match mode** with **Buyouts** when its time is up. The **Team** with the highest **Worth** wins. In the last minutes before it, taking a **Share** from a holder gets cheaper. When it rings follows from the **Match length**.
+_Avoid_: Time limit, sudden death, overtime
+
+**Exchange**:
+The building near the middle of the **Map** where the **Market** is. It belongs to nobody, can't be damaged, and everyone knows where it stands. It keeps a small share of every sale.
+_Avoid_: Market (when meaning the building), trading post
+
+**Shelf**:
+How many of one **Good** the **Exchange** has to sell. Buying takes from it and selling adds to it. What is on **Loan** can't be bought, but the price goes on as if it were there. A Shelf drifts back towards its normal amount, where the Good has its normal price.
+_Avoid_: Stock, supply, inventory, **Stockpile** (that is a **Side**'s own)
+
+**Upkeep**:
+The **Goods** a **Side**'s **Units** use up once a minute in a **Match mode** with a **Market**. A living Side eats Rations first and Paste after them. What its **Stockpile** lacks is bought at the current price, even when the Side can't pay.
+_Avoid_: Maintenance, wages, food
+
+**Line**:
+A standing **Order** to trade one **Good** on the **Market**: keep so many and sell the rest above a price, or buy up to so many below a price. A **Side** may have one of each per Good.
+_Avoid_: Auto-trade, limit order, rule
+
+**Ticker**:
+The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, and every **Loan**, naming nobody but the reader, and every trade in **Shares** and what becomes of each **Contract**, naming who did it. A **Side** with a **Broker's Office** and a **Spectator** see every name. It also announces each **Trader**.
+_Avoid_: Log, feed, notifications
+
+**Contract**:
+An offer on the board beside the **Exchange** to pay a fixed price for an amount of one **Good** by a certain time. One **Side** signs it, and everyone sees who. A Side that lacks the Goods when it is due pays a penalty. A Side can have one at a time.
+_Avoid_: Quest, job, order (that is an **Order**), deal
+
+**Trader**:
+A skyship that comes for a short time, belongs to nobody and trades a limited amount of one **Good** at a fixed price. Everyone is told a minute before what it wants or brings and at which **Landing**.
+_Avoid_: Merchant, caravan, the **Exchange**
+
+**Landing**:
+A place on the **Map** where a **Trader** may land, chosen when the match starts so that every **Side** has about the same way to it. Nothing can be built there.
+_Avoid_: Dock, harbour, landing zone
+
+**Bill**:
+The paper a **Worker** carries to a **Trader**, good for a few **Goods**. The Goods and **Credits** move when it is stamped, one Bill at a time.
+_Avoid_: Ticket, receipt, cargo
+
+**Race**:
+Sending **Workers** to a place where there is a limited amount to be had, such as a **Trader**. They are served in the order they arrive. A **Hero** counts as more than one Worker. Everyone sees how many each **Side** has sent.
+_Avoid_: Queue (when meaning the whole race), rush
+
+**Broker's Office**:
+A building that makes nothing. Its **Side** reads every name on the **Ticker**, sees the **Lines** of one rival it chooses, and may take a **Loan**.
+_Avoid_: Spy office, bank, trading house
+
+**Loan**:
+An amount of one **Good** that a **Side** borrows from its **Shelf** for a deposit in **Credits**, to sell now and bring back in time. What is missing when it is due is bought at the price of that moment. A Side can have one at a time.
+_Avoid_: **Debt** (that is of Credits), short sale, futures
+
+## Land
+
+**Claim**:
+A **Side**'s right to one building on one place, in a **Match mode** that has Claims. Everything that makes, stores or studies something uses one. An **HQ**, a building with **Housing** and a **Hero**'s building don't. A Claim is in use from the **Stake** until the building is gone, and goes along when the building is sold.
+_Avoid_: Plot, permit, licence
+
+**Stake**:
+The post a **Worker** sets to keep a place and a **Claim** for its **Side**. Everyone sees it, but only its **Team** knows what is meant to stand there. The Worker starts the building at once when the Side can pay. A Stake without a building expires after a while: it stays up and its Side may still build there, but any Worker may pull it out.
+_Avoid_: **Claim** (when meaning the post), flag, marker
+
+**Charter**:
+What a **Side** raises at a finished **HQ** for more **Claims**. Each costs **Credits** and **Goods**, more than the one before, and there are only a few.
+_Avoid_: Upgrade, HQ level
+
+**Freight**:
+The **Credits** a **Side** pays for each **Good** that enters its **Stockpile** at one of its buildings. It follows the shortest way on foot from there to the Side's **HQ** or nearest **Warehouse**, whichever is nearer, and changes when a building makes that way longer or shorter. Goods that are bought, given back or picked up by a **Hero** pay none.
+_Avoid_: Transport cost, delivery fee, toll
+
+**Warehouse**:
+The building any **Faction** can have in a **Match mode** with **Claims**. It adds room to its **Side**'s **Stockpile**, and **Freight** is measured to it.
+_Avoid_: Storage, depot
+
+**Good neighbour**:
+A building that touches another of the same **Side** and makes a **Good** the other uses, in a **Match mode** with this rule. Every few batches the other needs none of that Good. A building has at most two. This is not the **Neighbour** bonus of a **Faction**, though both ask for a shared edge.
+_Avoid_: Feeder, supplier, adjacency bonus
+
+**Chimney**:
+What makes a building smoke, in a **Match mode** with this rule. A building that minds smoke works slower while it touches one, whichever **Side** owns either.
+_Avoid_: Pollution, bad smell, dirty building
+
+**Over the fence**:
+A trade between two **Sides** whose buildings touch: one makes a **Good** the other uses, and the Good goes straight across at the **Exchange**'s price, without its fee, its **Shelf** or **Freight**. Both must agree and either can end it. Only the two Sides and a **Spectator** see it.
+_Avoid_: Fence trade (in text for players), contract, direct deal
+
+**Bigger**:
+Said of a factory or **Resource Station** that was upgraded once, in a **Match mode** with this rule. It takes in and gives out twice as much with the same **Crew**. The building is closed while it is made Bigger, and everyone who sees it sees the scaffolding.
+_Avoid_: Level 2, upgraded, large
+
 ## Units
 
 **Unit**:
@@ -284,8 +428,12 @@ _Avoid_: Robot (when meaning any Faction's Unit), troop
 A **Unit** of the **Clankers**.
 
 **Hero**:
-A unique **Unit** specific to its **Faction**, spawned from its own building. A **Side** can have only one at a time, and it does not count toward the **Unit cap** or **Housing**. Each Hero has three combat abilities and two support abilities, which are **Passive**, **Castable**, or **Active**.
+A unique **Unit** specific to its **Faction**, spawned from its own building. A **Side** can have only one at a time, and it does not count toward the **Unit cap** or **Housing**. Each Hero has three combat abilities and two support abilities, which are **Passive**, **Castable**, or **Active**. In a **Match mode** without combat only the support abilities work, some with a **Second meaning**.
 _Avoid_: Commander, champion
+
+**Second meaning**:
+What a support ability of a **Hero** does in a **Match mode** without combat when what it does elsewhere would be nothing there. It keeps its name.
+_Avoid_: Alternate ability, economy version
 
 **On foot**:
 What a **Hero** is that has left the machine it rides, such as **Boss Grizzik** after he leaps out of his walker: the same Hero and the same **Orders** in a weaker body, until the Side has given it what a new machine takes.
@@ -493,7 +641,7 @@ The starting building and storage for a side, where idle friendly **Units** can 
 _Avoid_: Base, headquarters, main base
 
 **Resource Station**:
-A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all.
+A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all. A **Match mode** may offer these to every **Side**, each only where the **Map** has **Deposits** for it.
 
 **Tired land**:
 The state of a Farm's field after many harvests without a rest. It then gives half as much until it has rested. A field rests whenever the Farm runs no cycle: paused, without a crew or without its **Goods**.
@@ -799,5 +947,9 @@ _Avoid_: Match mode
 ## Player help
 
 **Field Guide**:
-The illustrated, read-only guide to playing a first match, from surveying the map to attacking the enemy **HQ**.
-_Avoid_: Tutorial
+The illustrated, read-only guide to playing a first match, from surveying the map to attacking the enemy **HQ**, with a page for each **Faction** and one for Short Economy.
+_Avoid_: Tutorial, manual, **First-match hint** (that comes up by itself in a match)
+
+**First-match hint**:
+A short text that explains something in Short Economy at the moment it first happens to a player: a **Claim**, a sale, a **Charter** and a **Final Call**. Each comes once and can be closed.
+_Avoid_: Tutorial, tip, notice

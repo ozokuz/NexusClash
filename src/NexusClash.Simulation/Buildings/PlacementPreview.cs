@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
@@ -16,7 +18,7 @@ namespace NexusClash.Simulation.Buildings;
 /// <see cref="Match.CheckPlacement(SideId, DefinitionId, BuildPlacement)"/> does, in the same order:
 /// the Side's Faction, building limit, the Build grid and the Map outline, Ramps
 /// and level ground, sight (the Team fog's Visible cells), the Units, buildings and Deposits in
-/// the view, the Map's Obstacles, then the Side's Goods. The match answers the same from the same
+/// the view, the Map's Obstacles, stakes and Claims, then the Side's Goods. The match answers the same from the same
 /// knowledge; only the order itself also checks what the view hides on the footprint and the navmesh,
 /// and whether the Team's Idle Units there find free places to step off to (#54), which needs the
 /// navmesh: the preview lists them in <see cref="PlacementCheck.UnitsToMove"/> as the match does,
@@ -29,7 +31,8 @@ public static class PlacementPreview
 
     /// <summary>Whether the view's Side could place <paramref name="definition"/> at <paramref name="placement"/>, as far as <paramref name="view"/> tells.</summary>
     public static PlacementCheck Check(
-        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, BuildPlacement placement)
+        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, BuildPlacement placement,
+        PlacementPurpose purpose = PlacementPurpose.Site)
     {
         System.ArgumentNullException.ThrowIfNull(view);
         System.ArgumentNullException.ThrowIfNull(definitions);
@@ -53,7 +56,7 @@ public static class PlacementPreview
         }
 
         List<EntityId> moving = new();
-        PlacementRejection rejection = Reject(view, definitions, settings, side, record, grid, placement, position, moving);
+        PlacementRejection rejection = Reject(view, definitions, settings, side, record, grid, placement, position, moving, purpose);
         return new PlacementCheck(rejection, position, placement)
         {
             UnitsToMove = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources ? [.. moving] : [],
@@ -61,12 +64,12 @@ public static class PlacementPreview
     }
 
     /// <summary>
-    /// <see cref="Check(MatchView, MatchDefinitions, MatchStartSettings, SideId, DefinitionId, BuildPlacement)"/>
+    /// <see cref="Check(MatchView, MatchDefinitions, MatchStartSettings, SideId, DefinitionId, BuildPlacement, PlacementPurpose)"/>
     /// at the placement turned by <paramref name="rotation"/> whose footprint centre is nearest <paramref name="near"/>.
     /// </summary>
     public static PlacementCheck Check(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, Vector3 near,
-        BuildRotation rotation = BuildRotation.Deg0)
+        BuildRotation rotation = BuildRotation.Deg0, PlacementPurpose purpose = PlacementPurpose.Site)
     {
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
@@ -76,7 +79,7 @@ public static class PlacementPreview
         }
 
         BuildPlacement placement = BuildGrid.For(settings).Near(definitions.GetBuilding(definition), near, rotation);
-        return Check(view, definitions, settings, side, definition, placement);
+        return Check(view, definitions, settings, side, definition, placement, purpose);
     }
 
     /// <summary>
@@ -97,7 +100,7 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position, null, building);
+        return Reject(view, definitions, settings, side, BuildGrid.CellProbe, grid, cell, position, null, PlacementPurpose.Cell, building);
     }
 
     /// <summary>
@@ -112,7 +115,7 @@ public static class PlacementPreview
     /// <summary>The placement checks; the Team's Idle Units on the footprint or its ring go into <paramref name="moving"/> when given.</summary>
     private static PlacementRejection Reject(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record, BuildGrid grid,
-        BuildPlacement placement, Vector3 position, List<EntityId>? moving, DefinitionId? partOf = null)
+        BuildPlacement placement, Vector3 position, List<EntityId>? moving, PlacementPurpose purpose, DefinitionId? partOf = null)
     {
         if (!record.Buildable)
         {
@@ -124,7 +127,7 @@ public static class PlacementPreview
             return PlacementRejection.BuildingLimitReached;
         }
 
-        if (CheckHeroBuilding(view, definitions, side, record) is var hero and not PlacementRejection.None)
+        if (CheckHeroBuilding(view, definitions, settings, side, record) is var hero and not PlacementRejection.None)
         {
             return hero;
         }
@@ -163,7 +166,7 @@ public static class PlacementPreview
             return PlacementRejection.InFogOfWar;
         }
 
-        foreach (UnitView unit in view.Units)
+        foreach (UnitView unit in purpose == PlacementPurpose.Stake ? [] : view.Units)
         {
             float r = definitions.GetUnit(unit.Definition).Radius + rules.PlacementUnitClearancePadding;
             float dx = unit.Position.X - SimMath.Clamp(unit.Position.X, position.X - halfX, position.X + halfX);
@@ -174,12 +177,18 @@ public static class PlacementPreview
             }
 
             // Only the Team's Units carry a Detail: an Idle one steps off, anything else blocks.
-            if (unit.Detail is not { IsIdle: true } || !MatchFormats.AreAllies(settings.Format, side, unit.Side))
+            if (unit.Detail is not { IsIdle: true } || view.SideOf(unit.Side)?.Team != view.SideOf(side)?.Team)
             {
                 return PlacementRejection.BlockedByUnit;
             }
 
             moving?.Add(unit.Id);
+        }
+
+        if (view.Market is MarketView market
+            && (market.Exchange?.Overlaps(position, halfX, halfZ) == true || market.Landings.Any(landing => landing.Overlaps(position, halfX, halfZ))))
+        {
+            return PlacementRejection.BlockedByBuilding;
         }
 
         foreach (BuildingView building in view.Buildings)
@@ -214,14 +223,25 @@ public static class PlacementPreview
             }
         }
 
+        PlacementRejection land = LandPreview.Check(view, definitions, settings, side, record, new NavFootprint(position, footprint), purpose);
+        if (land != PlacementRejection.None)
+        {
+            return land;
+        }
+
         GoodAmounts goods = view.SideOf(side)?.Goods ?? default;
-        return goods.Covers(record.Cost)
-            ? PlacementRejection.None
-            : PlacementRejection.InsufficientResources;
+        if (purpose == PlacementPurpose.Stake)
+        {
+            return PlacementRejection.None;
+        }
+
+        return !goods.Covers(record.Cost) ? PlacementRejection.InsufficientResources
+            : record.Credits > 0 && !(view.SideOf(side)?.Books is SideBooksView books && Credits.Of(record.Credits) <= books.Credits + books.DebtLimit) ? PlacementRejection.NotEnoughCredits
+            : PlacementRejection.None;
     }
 
-    /// <summary>As the match answers: one Hero building per Side, and only the living Hero's.</summary>
-    private static PlacementRejection CheckHeroBuilding(MatchView view, MatchDefinitions definitions, SideId side, BuildingRecord record)
+    /// <summary>As the match answers: one Hero building per Side, and only the living Hero's, once the Match mode has them.</summary>
+    private static PlacementRejection CheckHeroBuilding(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record)
     {
         if (record.HeroHome is not HeroHomeRecord home)
         {
@@ -236,9 +256,12 @@ public static class PlacementPreview
             }
         }
 
-        return view.SideOf(side)?.Hero?.Definition is DefinitionId alive && alive != home.Hero
-            ? PlacementRejection.OtherHeroAlive
-            : PlacementRejection.None;
+        if (view.SideOf(side)?.Hero?.Definition is DefinitionId alive && alive != home.Hero)
+        {
+            return PlacementRejection.OtherHeroAlive;
+        }
+
+        return definitions.ModeOrDefault(settings.Mode).Economy?.Heroes?.IsTooEarly(view.Tick) == true ? PlacementRejection.TooEarlyForHero : PlacementRejection.None;
     }
 
     private static int CountOwn(MatchView view, SideId side, DefinitionId definition)
@@ -280,7 +303,7 @@ public static class PlacementPreview
         return x >= 0 && x < width && z >= 0 && z < height && fog.Cells[(z * width) + x] == VisibilityState.Visible;
     }
 
-    private static bool Overlaps(NavFootprint obstacle, Vector3 center, float reachX, float reachZ)
+    internal static bool Overlaps(NavFootprint obstacle, Vector3 center, float reachX, float reachZ)
     {
         float minX = float.MaxValue;
         float maxX = float.MinValue;

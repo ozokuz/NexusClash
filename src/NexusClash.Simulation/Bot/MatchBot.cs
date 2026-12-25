@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Bot.Business;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
@@ -12,7 +14,8 @@ namespace NexusClash.Simulation.Bot;
 /// Stockpile, production, order and sight rules as a player, since every order it gives goes through
 /// <see cref="Match.Submit"/>. It acts in the tick's Bot step: it answers damage to its HQs every
 /// tick and decides once its decision interval has passed. Its own state (Reserve, wave, timers,
-/// ground-path fields) is not match state: neither keyframed nor hashed.
+/// ground-path fields) is not match state: neither keyframed nor hashed. In a Match mode that is won on the Market it
+/// thinks with <see cref="BusinessMind"/> and as its <see cref="Character"/> instead.
 /// </summary>
 public sealed class MatchBot : IOrderSource
 {
@@ -27,12 +30,17 @@ public sealed class MatchBot : IOrderSource
     private readonly BotThiefDirector _thieves = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
+    private BusinessMind? _business;
     private float _decisionAccumulator;
 
-    /// <summary>A Bot for <paramref name="side"/>; a positive <paramref name="decisionInterval"/> overrides the tuning's.</summary>
-    public MatchBot(SideId side, float decisionInterval = 0f)
+    /// <summary>
+    /// A Bot for <paramref name="side"/>; a positive <paramref name="decisionInterval"/> overrides the tuning's. Its <paramref name="character"/> counts in a Match mode
+    /// with characters, where it is the first of them when none is named.
+    /// </summary>
+    public MatchBot(SideId side, float decisionInterval = 0f, DefinitionId? character = null)
     {
         Side = side;
+        Character = character;
         _decisionInterval = decisionInterval;
         _economy = new BotEconomyDirector(_placement, _oaths, _hoard);
         _hero = new BotHeroDirector(_oaths);
@@ -40,6 +48,9 @@ public sealed class MatchBot : IOrderSource
     }
 
     public SideId Side { get; }
+
+    /// <summary>The character it was given (<see cref="BotCharacterRecord"/>); null for none.</summary>
+    public DefinitionId? Character { get; }
 
     /// <summary>False stops the Bot deciding; it gives no orders until enabled again.</summary>
     public bool Enabled { get; set; } = true;
@@ -71,6 +82,17 @@ public sealed class MatchBot : IOrderSource
             return;
         }
 
+        if (match.Mode.BusinessBot is BusinessBotRecord business)
+        {
+            if (IsMyTurn(match, business))
+            {
+                MatchElapsedSeconds = (float)TickRate.SecondsOf(match.Tick);
+                DoBusiness(match, business, sink);
+            }
+
+            return;
+        }
+
         BotWorld w = World(match, sink);
         AnswerHqDamage(w);
 
@@ -89,9 +111,44 @@ public sealed class MatchBot : IOrderSource
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(sink);
-        if (Enabled && !match.Outcome.IsOver)
+        if (!Enabled || match.Outcome.IsOver)
         {
-            Decide(World(match, sink), deltaTime);
+            return;
+        }
+
+        if (match.Mode.BusinessBot is BusinessBotRecord business)
+        {
+            MatchElapsedSeconds += deltaTime;
+            DoBusiness(match, business, sink);
+            return;
+        }
+
+        Decide(World(match, sink), deltaTime);
+    }
+
+    /// <summary>
+    /// True once in each decision interval. The Bots take turns within it and the first of one interval is not the first of the next: all of them buy from the same Shelves, and when they
+    /// chose in Seat order the last Seat found the opening Wood gone.
+    /// </summary>
+    private bool IsMyTurn(Match match, BusinessBotRecord rules)
+    {
+        int interval = SimMath.Max(1, (int)SimMath.Round((_decisionInterval > 0f ? _decisionInterval : rules.DecisionSeconds) * TickRate.TicksPerSecond));
+        IReadOnlyList<SideId> sides = MatchFormats.Sides(match.Settings.Format);
+        long turn = match.Tick / interval;
+        for (int i = 0; i < sides.Count; i++)
+        {
+            turn += sides[i] == Side ? i : 0;
+        }
+
+        return match.Tick % interval == turn % sides.Count % interval;
+    }
+
+    private void DoBusiness(Match match, BusinessBotRecord rules, IOrderSink sink)
+    {
+        if (rules.CharacterOrDefault(Character) is BotCharacterRecord character)
+        {
+            _business ??= new BusinessMind(rules, character, _paths);
+            _business.Decide(match, Side, sink);
         }
     }
 

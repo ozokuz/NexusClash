@@ -26,7 +26,7 @@ public sealed class ProductionWebTests
 
     /// <summary>
     /// In a Match mode with shared buildings, some need a Good that not every Faction makes: only the Elarans make Mana, and the
-    /// Snaggletooths make Scrap where others make Metal. Those two are named here as bought. Nothing else may be missing.
+    /// Snaggletooths make Scrap where others make Metal. The Gorrakai don't gather Crystal. Those are named here as bought. Nothing else may be missing.
     /// </summary>
     [Fact]
     public void EveryShippedFactionCanMakeWhatItsRecipesNeed() =>
@@ -44,7 +44,7 @@ public sealed class ProductionWebTests
 
     [Fact]
     public void EveryShippedFactionCanPayForAFighterOnEveryWorld() =>
-        Assert.Empty(ForEveryMatch((faction, world, mode) => WebOf(_shipped, faction, world, mode).CanPayForAFighter() ? [] : ["no fighter"]));
+        Assert.Empty(ForEveryMatch((faction, world, mode) => mode.IsCombatOff || WebOf(_shipped, faction, world, mode).CanPayForAFighter() ? [] : ["no fighter"]));
 
     private static string[] ForEveryMatch(Func<FactionRecord, EnvironmentRecord, MatchModeRecord, IEnumerable<string>> problems) =>
     [
@@ -55,15 +55,54 @@ public sealed class ProductionWebTests
            select $"{faction.Id} on {world.Id} in {mode.Id}: {problem}",
     ];
 
+    /// <summary>
+    /// What a Side in Short Economy can only get from others: Raw resources the world lacks, what is made only of those, and the own Goods of
+    /// other Factions. The Gorrakai gather no Crystal anywhere, so they buy it too, and can then make everything else.
+    /// </summary>
+    [Theory]
+    [InlineData("forest_world", "salt sulphur gas ice petrified_wood paste fizz")]
+    [InlineData("mineral_planet", "coal berries brandy")]
+    public void EveryShippedFactionCanMakeAllOfShortEconomyButWhatTheWorldLacks(string world, string bought)
+    {
+        string[] own = ["scrap", "shinies", "honey"];
+        Assert.All(_shipped.Factions, faction =>
+        {
+            ProductionWeb web = WebWithoutMarket(
+                faction, _shipped.EnvironmentOrDefault(new(world)), _shipped.ModeOrDefault(new("short_economy")), faction.Id.Value == "gorrakai" ? [ShippedGoods.Crystal] : []);
+
+            Assert.Equal(
+                bought.Split(' ').Order(),
+                _shipped.Goods.Where(good => good.IsOnMarket).Select(good => good.Id).Except(web.Goods).Select(good => good.Value).Except(own).Order());
+        });
+    }
+
     private static string[] BoughtBy(string faction) => faction switch
     {
         "elarans" => [],
         "snaggletooths" => ["mana", "metal"],
+        "gorrakai" => ["mana", "crystal"],
         _ => ["mana"],
     };
 
-    private static ProductionWeb WebOf(MatchDefinitions all, FactionRecord faction, EnvironmentRecord world, MatchModeRecord mode) =>
-        new(all, faction, mode, RawOf(world, mode), mode.Buildings.Count > 0 ? BoughtBy(faction.Id.Value).Select(good => new DefinitionId(good)) : []);
+    /// <summary>Where the <paramref name="mode"/> has a Market, everything it trades is bought; elsewhere only what the Faction is named for above.</summary>
+    private static ProductionWeb WebOf(MatchDefinitions all, FactionRecord faction, EnvironmentRecord world, MatchModeRecord mode)
+    {
+        MatchDefinitions played = all.PlayedIn(mode);
+        IEnumerable<DefinitionId> bought = mode.Economy != null ? played.Goods.Where(good => good.IsOnMarket).Select(good => good.Id)
+            : mode.Buildings.Count > 0 ? BoughtBy(faction.Id.Value).Select(good => new DefinitionId(good))
+            : [];
+        return new ProductionWeb(played, played.GetFaction(faction.Id), mode, RawOf(world, mode), bought);
+    }
+
+    /// <summary>What the Faction can make in a match in <paramref name="mode"/> from what it gathers itself and <paramref name="bought"/>, though it could buy more.</summary>
+    private static ProductionWeb WebWithoutMarket(FactionRecord faction, EnvironmentRecord world, MatchModeRecord mode, params DefinitionId[] bought)
+    {
+        MatchDefinitions played = _shipped.ReachableBy([faction.Id], RawOf(world, mode), mode.Id);
+        FactionRecord offered = played.GetFaction(faction.Id);
+        IEnumerable<DefinitionId> gathered = RawOf(world, mode).Where(good =>
+            offered.Buildings.Any(building => played.GetBuilding(building).StationGood == good) && played.Units.Any(unit => unit.Gathering?.Gathers(good) == true));
+        return new ProductionWeb(played, offered, played.ModeOrDefault(mode.Id), gathered, bought);
+    }
 
     private static IEnumerable<DefinitionId> RawOf(EnvironmentRecord world, MatchModeRecord mode) => world.PlayedIn(mode.Id).RawResources.Select(resource => resource.Good);
 }

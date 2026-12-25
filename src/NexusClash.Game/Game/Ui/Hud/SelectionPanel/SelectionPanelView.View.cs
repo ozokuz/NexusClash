@@ -26,6 +26,9 @@ public sealed partial class SelectionPanelView
     /// <summary>The match's Goods, which name and draw what the panel shows; the shipped ones without a match.</summary>
     private MatchGoods Goods => _match?.Config?.Goods ?? MatchGoods.Shipped;
 
+    /// <summary>The rules of the match's mode; null without a match.</summary>
+    private MatchModeRecord? ModeRules => _match is { Config: { } config, Definitions: { } definitions } ? definitions.ModeOrDefault(config.Mode) : null;
+
     private void RefreshFromView(MatchView view)
     {
         if (_selection.HasBuildingSelection)
@@ -34,6 +37,8 @@ public sealed partial class SelectionPanelView
             {
                 _removalBar.Clear();
                 _crankBar.Clear();
+                _landBar.Clear();
+                _neighbourhoodBar.Clear();
                 _recipeList.Clear();
                 _paidArrivalBar.Clear();
                 Hide();
@@ -51,7 +56,9 @@ public sealed partial class SelectionPanelView
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
                 AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
-                AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours));
+                AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));
+                AddDetailsLine(NeighbourhoodText.Bigger(building.Bigger, ModeRules?.Economy?.Bigger));
+                AddDetailsLine(NeighbourhoodText.Status(building.Detail?.Neighbourhood, ModeRules?.Economy?.Neighbourhood, Goods));
                 AddDetailsLine(StockpileText(view, building.Side));
             }
 
@@ -60,6 +67,8 @@ public sealed partial class SelectionPanelView
             RefreshHeroHome(isWorking ? building : null);
             _recipeList.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side, StockpileAmounts(), Goods);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _neighbourhoodBar.Refresh(building, _match);
+            _landBar.Refresh(building, _match);
             _paidArrivalBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -71,6 +80,8 @@ public sealed partial class SelectionPanelView
 
         _removalBar.Clear();
         _crankBar.Clear();
+        _landBar.Clear();
+        _neighbourhoodBar.Clear();
         _recipeList.Clear();
         _paidArrivalBar.Clear();
         _selectedViews.Clear();
@@ -159,16 +170,18 @@ public sealed partial class SelectionPanelView
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
             ValueList<FactoryRecipeRecord> recipes = _match?.Definitions?.RecipesOf(building.Definition) ?? [];
+            int times = building.Bigger is { IsClosed: false } ? ModeRules?.Economy?.Bigger?.Times ?? 1 : 1;
             FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
             if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)
             {
                 active = active with { Outputs = field.TiredHarvestOf(active.Outputs) };
             }
 
+            active = active?.Times(times);
             ResetSections(true, false, false, false, true, false, recipes.Count == 1, true);
             if (recipes.Count == 1)
             {
-                _recipeRow.SetRecipe(recipes[0].Inputs, recipes[0].Outputs, StockpileAmounts(), _match?.Config?.Goods);
+                _recipeRow.SetRecipe(recipes[0].Inputs.Times(times), recipes[0].Outputs.Times(times), StockpileAmounts(), _match?.Config?.Goods);
                 UiKit.SetText(_recipeTime, StatusText.CycleTime(recipes[0].CycleSeconds));
             }
 
@@ -263,6 +276,9 @@ public sealed partial class SelectionPanelView
             DefinitionId? good = detail.Cargo;
             MatchGoods goods = Goods;
             _cargoBar.SetIcon(goods.GetIcon(good ?? goods.All[0]), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));
+
+            // From a Bigger Station's Deposit it brings more than it carries for others.
+            carry = Mathf.Max(carry, detail.CargoAmount);
             _cargoBar.Set(carry > 0 ? detail.CargoAmount / (float)carry : 0f,
                 $"Cargo {detail.CargoAmount}/{carry}", UiStyles.BarFillGood, good is { } held ? goods.Find(held)?.BarColor ?? Colors.White : Colors.White);
         }

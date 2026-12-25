@@ -1,0 +1,277 @@
+using System;
+using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
+
+namespace NexusClash.Simulation.Economy;
+
+/// <summary>
+/// The ground between buildings as Freight and the rule of the open way see it: the corners of the Build grid's cells, with steps
+/// between those a Unit can stand on. Buildings, Deposits and the Exchange cover the cells they stand on. One free cell between two
+/// of them is a way, and buildings that stand flush close it, as on the navmesh. Costs are integers
+/// (<see cref="GroundDistanceField.StraightCost"/> a cell), so they are the same on every machine.
+/// </summary>
+internal sealed class WalkingGround
+{
+    private const int Unreachable = GroundDistanceField.Unreachable;
+
+    private readonly GroundCorners _ground;
+    private readonly BuildGrid _grid;
+    private readonly int _cornersX;
+    private readonly bool[] _covered;
+
+    public WalkingGround(GroundCorners ground, IEnumerable<NavFootprint> solids)
+    {
+        _ground = ground;
+        _grid = ground.Grid;
+        _cornersX = _grid.CellsX + 1;
+        _covered = new bool[_grid.CellsX * _grid.CellsZ];
+        foreach (NavFootprint solid in solids)
+        {
+            SetCovered(CoveredBy(solid), true);
+        }
+    }
+
+    /// <summary>
+    /// The way in tenths of a cell from <paramref name="building"/> to the nearest of <paramref name="stores"/>, both by their edges; null
+    /// when there is none. A building shut in on all sides is measured from the nearest ground outside that a store can be reached from.
+    /// </summary>
+    public int? WayBetween(NavFootprint building, IEnumerable<NavFootprint> stores) => WayFrom(DistancesFrom(stores), building);
+
+    /// <summary>The way from every corner to the nearest of <paramref name="stores"/>, for <see cref="WayFrom"/>.</summary>
+    public int[] DistancesFrom(IEnumerable<NavFootprint> stores)
+    {
+        int[] cost = new int[_cornersX * (_grid.CellsZ + 1)];
+        Array.Fill(cost, Unreachable);
+        CostBuckets open = new();
+        foreach (NavFootprint store in stores)
+        {
+            foreach (int corner in EdgeCorners(CellsOf(store)))
+            {
+                if (IsOpen(corner) && cost[corner] != 0)
+                {
+                    cost[corner] = 0;
+                    open.Enqueue(corner, 0);
+                }
+            }
+        }
+
+        while (open.TryDequeue(out int corner, out int current))
+        {
+            if (current != cost[corner])
+            {
+                continue;
+            }
+
+            // An open corner never lies on the grid's edge, so all eight neighbours exist.
+            for (int dz = -1; dz <= 1; dz++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int next = corner + (dz * _cornersX) + dx;
+                    int total = current + (dx != 0 && dz != 0 ? GroundDistanceField.DiagonalCost : GroundDistanceField.StraightCost);
+                    if (total < cost[next] && CanStep(corner, dx, dz))
+                    {
+                        cost[next] = total;
+                        open.Enqueue(next, total);
+                    }
+                }
+            }
+        }
+
+        return cost;
+    }
+
+    /// <summary>The way in tenths of a cell from <paramref name="building"/>, by the <paramref name="distances"/> from its Side's stores; null when there is none.</summary>
+    public int? WayFrom(int[] distances, NavFootprint building)
+    {
+        CellRect cells = CellsOf(building);
+        int most = SimMath.Max(_grid.CellsX, _grid.CellsZ);
+        for (int ring = 0; ring < most; ring++)
+        {
+            int best = Unreachable;
+            foreach (int corner in EdgeCorners(cells.Grown(ring)))
+            {
+                best = SimMath.Min(best, distances[corner]);
+            }
+
+            if (best != Unreachable)
+            {
+                return best + (ring * GroundDistanceField.StraightCost);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// True when a building on <paramref name="added"/> leaves a way between every two of <paramref name="hqs"/> that have one now.
+    /// It closes none, without a search, when somebody could walk all the way round it.
+    /// </summary>
+    public bool KeepsWaysOpen(NavFootprint added, IReadOnlyList<NavFootprint> hqs)
+    {
+        if (hqs.Count < 2)
+        {
+            return true;
+        }
+
+        // Not what was covered before: a building may stand on a Deposit, which closed those cells already.
+        List<int> closed = CoveredBy(added);
+        SetCovered(closed, true);
+        bool keeps = CanWalkRound(CellsOf(added)) || KeepsEveryWay(closed, hqs);
+        SetCovered(closed, false);
+        return keeps;
+    }
+
+    private bool KeepsEveryWay(List<int> closed, IReadOnlyList<NavFootprint> hqs)
+    {
+        for (int i = 0; i < hqs.Count - 1; i++)
+        {
+            int[] after = DistancesFrom([hqs[i]]);
+            SetCovered(closed, false);
+            int[] before = DistancesFrom([hqs[i]]);
+            SetCovered(closed, true);
+            for (int j = i + 1; j < hqs.Count; j++)
+            {
+                if (IsReached(before, hqs[j]) && !IsReached(after, hqs[j]))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private bool IsReached(int[] distances, NavFootprint hq)
+    {
+        foreach (int corner in EdgeCorners(CellsOf(hq)))
+        {
+            if (distances[corner] != Unreachable)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool CanWalkRound(CellRect cells)
+    {
+        for (int x = cells.X; x < cells.EndX; x++)
+        {
+            if (!CanWalk(x, cells.Z, 1, 0) || !CanWalk(x, cells.EndZ, 1, 0))
+            {
+                return false;
+            }
+        }
+
+        for (int z = cells.Z; z < cells.EndZ; z++)
+        {
+            if (!CanWalk(cells.X, z, 0, 1) || !CanWalk(cells.EndX, z, 0, 1))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool CanWalk(int x, int z, int dx, int dz) => IsOpen(x, z) && CanStep((z * _cornersX) + x, dx, dz);
+
+    /// <summary>True when a Unit at open corner <paramref name="corner"/> can step to the neighbour (<paramref name="dx"/>, <paramref name="dz"/>) away.</summary>
+    private bool CanStep(int corner, int dx, int dz)
+    {
+        int x = corner % _cornersX;
+        int z = corner / _cornersX;
+        if (!IsOpen(x + dx, z + dz))
+        {
+            return false;
+        }
+
+        // Along an edge two cells wide: closed when both are covered. Across a cell: that one and the corners beside it have to be free.
+        int left = dx < 0 ? x - 1 : x;
+        int top = dz < 0 ? z - 1 : z;
+        return dz == 0 ? !(IsCovered(left, z - 1) && IsCovered(left, z))
+            : dx == 0 ? !(IsCovered(x - 1, top) && IsCovered(x, top))
+            : !IsCovered(left, top) && IsOpen(x + dx, z) && IsOpen(x, z + dz);
+    }
+
+    private bool IsOpen(int corner) => IsOpen(corner % _cornersX, corner / _cornersX);
+
+    /// <summary>True when a Unit can stand on the corner: the ground is walkable and the cells round it leave more than a point.</summary>
+    private bool IsOpen(int x, int z)
+    {
+        if (!_ground.IsClear(x, z))
+        {
+            return false;
+        }
+
+        bool northWest = IsCovered(x - 1, z - 1);
+        bool northEast = IsCovered(x, z - 1);
+        bool southWest = IsCovered(x - 1, z);
+        bool southEast = IsCovered(x, z);
+        return !(northWest && southEast) && !(northEast && southWest);
+    }
+
+    private bool IsCovered(int x, int z) => _covered[(z * _grid.CellsX) + x];
+
+    private void SetCovered(List<int> cells, bool covered)
+    {
+        foreach (int cell in cells)
+        {
+            _covered[cell] = covered;
+        }
+    }
+
+    /// <summary>The free cells that <paramref name="solid"/> would cover.</summary>
+    private List<int> CoveredBy(NavFootprint solid)
+    {
+        List<int> free = [];
+        CellRect cells = CellsOf(solid);
+        for (int z = cells.Z; z < cells.EndZ; z++)
+        {
+            for (int x = cells.X; x < cells.EndX; x++)
+            {
+                if (x >= 0 && z >= 0 && x < _grid.CellsX && z < _grid.CellsZ && !IsCovered(x, z))
+                {
+                    free.Add((z * _grid.CellsX) + x);
+                }
+            }
+        }
+
+        return free;
+    }
+
+    /// <summary>The cells under <paramref name="footprint"/>, which covers whole ones.</summary>
+    private CellRect CellsOf(NavFootprint footprint) => new(
+        CellAt(footprint.Center.X - (footprint.Size.X * 0.5f) - _grid.Origin.X),
+        CellAt(footprint.Center.Z - (footprint.Size.Y * 0.5f) - _grid.Origin.Y),
+        CellAt(footprint.Center.X + (footprint.Size.X * 0.5f) - _grid.Origin.X),
+        CellAt(footprint.Center.Z + (footprint.Size.Y * 0.5f) - _grid.Origin.Y));
+
+    private static int CellAt(float offset) => (int)SimMath.Floor((offset / BuildGrid.CellSize) + 0.5f);
+
+    /// <summary>The corners along the edge of <paramref name="cells"/> that lie on the grid.</summary>
+    private IEnumerable<int> EdgeCorners(CellRect cells)
+    {
+        for (int z = SimMath.Max(cells.Z, 0); z <= SimMath.Min(cells.EndZ, _grid.CellsZ); z++)
+        {
+            bool isRow = z == cells.Z || z == cells.EndZ;
+            for (int x = cells.X; x <= cells.EndX; x += isRow ? 1 : cells.EndX - cells.X)
+            {
+                if (x >= 0 && x < _cornersX)
+                {
+                    yield return (z * _cornersX) + x;
+                }
+            }
+        }
+    }
+
+    /// <summary>Whole cells from (<paramref name="X"/>, <paramref name="Z"/>) up to but without the end ones.</summary>
+    private readonly record struct CellRect(int X, int Z, int EndX, int EndZ)
+    {
+        public CellRect Grown(int by) => new(X - by, Z - by, EndX + by, EndZ + by);
+    }
+}

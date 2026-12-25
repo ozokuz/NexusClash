@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Entities.Units;
+using NexusClash.Heroes;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
@@ -21,21 +23,37 @@ public sealed partial class MatchConfig
     /// <summary>The Match mode's name for the player, or its id when this build doesn't have it.</summary>
     public static string GetModeDisplayName(DefinitionId id) => FindMode(id)?.DisplayName ?? id.Value;
 
+    /// <summary>The characters a Bot can have in the Match mode <paramref name="mode"/>; empty when its Bots have none.</summary>
+    public static IReadOnlyList<BotCharacterDefinition> CharactersIn(DefinitionId mode) => FindMode(mode)?.BusinessBot?.Characters ?? [];
+
+    /// <summary>The character of the Bot that plays <paramref name="side"/>; null for a player and for a Bot without one.</summary>
+    public DefinitionId? CharacterOf(SideId side) => (int)side < Characters.Count ? Characters[(int)side] : null;
+
+    /// <summary>The name of <see cref="CharacterOf"/> for the player; empty for none.</summary>
+    public string CharacterNameOf(SideId side) =>
+        CharacterOf(side) is DefinitionId id ? CharactersIn(PlayedMode).FirstOrDefault(character => character.Id == id.Value)?.DisplayName ?? id.Value : string.Empty;
+
     /// <summary>The Match mode this match is played in; null plays the default one.</summary>
     public DefinitionId? Mode;
 
     /// <summary>The id of the Match mode this match is played in, also when it is the default one.</summary>
     public DefinitionId PlayedMode => Mode ?? new DefinitionId(ModesOf(_rules ?? LoadDefaultRules())[0].Id);
 
+    /// <summary>What the Host changed about the economy of that mode.</summary>
+    public EconomySettings Economy = new();
+
     /// <summary>What the Factions as played were worked out for.</summary>
-    private sealed record PlayedFor(DefinitionId Mode, DefinitionId? Environment, IReadOnlyList<DefinitionId> SideFactions);
+    private sealed record PlayedFor(DefinitionId Mode, DefinitionId? Environment, MapSettings Map, IReadOnlyList<DefinitionId> SideFactions);
+
+    /// <summary>True when nobody can fight in this match.</summary>
+    public bool IsCombatOff => Mode is DefinitionId mode && FindMode(mode) is { CombatOff: true };
 
     private (PlayedFor For, ValueList<FactionRecord> Factions)? _playedFactions;
 
-    /// <summary><see cref="FactionOf"/> as this match plays it: with the buildings its Match mode adds, and without those that have no use in it.</summary>
+    /// <summary><see cref="FactionOf"/> as this match plays it: with the buildings its Match mode adds, and without those that have no use in it, such as what is only for fighting when nobody can.</summary>
     private FactionRecord PlayedFactionOf(SideId side)
     {
-        PlayedFor now = new(PlayedMode, Environment, SideFactions);
+        PlayedFor now = new(PlayedMode, Environment, MapSettings, SideFactions);
         if (_playedFactions is not { } played || played.For != now)
         {
             _playedFactions = played = (now, BuildMatchDefinitions().Factions);
@@ -43,6 +61,56 @@ public sealed partial class MatchConfig
 
         DefinitionId id = FactionOf(side).Id;
         return played.Factions.First(one => one.Id == id);
+    }
+
+    /// <summary>What Heroes cost and count for in this match; null in a Match mode in which they are what they are elsewhere.</summary>
+    public HeroRulesDefinition? HeroRules => Mode is DefinitionId mode ? FindMode(mode)?.Economy?.Heroes : null;
+
+    /// <summary>What building <paramref name="id"/> costs in Credits in this match; 0 for one paid for in Goods.</summary>
+    public int GetBuildingCredits(DefinitionId id) => Buildings.Find(id) is { IsHeroHome: true } ? HeroRules?.HomeCredits ?? 0 : 0;
+
+    private readonly Dictionary<(AbilityDefinition Ability, float Cooldown), AbilityDefinition> _slowed = [];
+
+    /// <summary>Whether each Match mode allows an ability in a slot, once asked: the HUD asks every frame.</summary>
+    private readonly Dictionary<(MatchModeDefinition Mode, AbilityDefinition Ability, AbilitySlot Slot), bool> _allowed = [];
+
+    /// <summary>
+    /// The ability <paramref name="hero"/> has in <paramref name="slot"/> in this match, as it is in its Match mode; null for none, and for one the mode leaves out.
+    /// </summary>
+    public AbilityDefinition? AbilityOf(UnitDefinition hero, AbilitySlot slot)
+    {
+        AbilityDefinition? ability = hero.AbilityIn(slot);
+        if (ability == null || Mode is not DefinitionId mode || FindMode(mode) is not { } played)
+        {
+            return ability;
+        }
+
+        ability = played.CombatOff ? ability.WithoutCombat ?? ability : ability;
+        if (!_allowed.TryGetValue((played, ability, slot), out bool isAllowed))
+        {
+            isAllowed = played.ToRecord().Allows(ability.ToRecord(), slot);
+            _allowed.Add((played, ability, slot), isAllowed);
+        }
+
+        if (!isAllowed)
+        {
+            return null;
+        }
+
+        return ability.Kind != AbilityKind.Passive && played.Economy?.Heroes is { } rules ? Slowed(ability, rules.SupportCooldownSeconds) : ability;
+    }
+
+    /// <summary><paramref name="ability"/> with the cooldown of the Match mode; the same one each time.</summary>
+    private AbilityDefinition Slowed(AbilityDefinition ability, float cooldown)
+    {
+        if (!_slowed.TryGetValue((ability, cooldown), out AbilityDefinition? slowed))
+        {
+            slowed = (AbilityDefinition)ability.Duplicate();
+            slowed.CooldownSeconds = cooldown;
+            _slowed.Add((ability, cooldown), slowed);
+        }
+
+        return slowed;
     }
 
     /// <summary>The Match modes of <paramref name="rules"/>; match rules that list none take the shipped ones.</summary>

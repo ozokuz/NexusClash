@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 82;
+    public const int Current = 98;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -80,5 +80,21 @@ public static class SimulationVersion
         "80: an Environment may have Raw resources of its own for each Match mode, and a mode shared buildings that every Side may place (#238)",
         "81: the debug order that adds Goods may name one Good (#146)",
         "82: a match has only recipes whose inputs can be had there, a new factory starts with one supplied at full speed, and a Hero hauls from a Deposit at the speed of the Environment (#127)",
+        "83: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
+        "84: Sides may set lines that trade a Good by themselves, and the Market remembers its prices and large trades (#148)",
+        "85: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
+        "86: Sides may have a Worth that everyone sees and may go into Debt, which costs interest and has a limit (#151)",
+        "87: Sides may be split into Shares, which anyone buys and sells and which pay rivals a dividend (#152)",
+        "88: in a Match mode that says so neighbours save input or smoke, Sides trade over the fence, and a building can be made Bigger once (#150)",
+        "89: a Match mode may have a contract board, Traders that land for a while and a Broker's Office that lends Goods (#154)",
+        "90: a Match mode offers no shared factory to a Faction with its own for the same Good, Upkeep may take a second Good, and deals keep to their worth (#128)",
+        "91: a Seat may give Orders for several Sides, and a Side may be bought out, live on as a Branch of its buyer, and win when it is the last or at the Closing Bell (#153)",
+        "92: in a Match mode that says so Heroes cost Credits and their support abilities have a second meaning, and partners send each other Goods and Credits and share the Side that is left (#155)",
+        "93: Bots play Short Economy, each as a character that Match settings over LAN and Replays carry (#156)",
+        "94: the Host sets the length and the opening Credits of Short Economy, and may play it without Claims or Traders, which Match settings over LAN and Replays carry (#157)",
+        "95: no rival pays more for a building than it counts for in a Worth, Upkeep takes no Side past its Debt limit, and each Final Call that is stopped makes the next one on that Side shorter, and Upkeep and Bots start with another Seat each time (#157)",
+        "96: a loan moves no price, a Final Call counts as stopped only when another Team took the Share, and calls on one Side can't go on for ever, what a Branch delivers is sold from its own Stockpile, its Shares can't be sold, and the last way to an HQ stays open without Claims too (#128)",
+        "97: the Exchange keeps four times as much Wood, and a Hothouse grows twice as much of it in Short Economy (#157)",
+        "98: a match without combat has the arrivals, crews, loads and Heroes of the Factions as they were changed in 50 to 82, and a Worker of a bigger Station shows the load it brings there (#128)",
     ];
 }

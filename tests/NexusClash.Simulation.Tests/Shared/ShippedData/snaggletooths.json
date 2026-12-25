@@ -18,6 +18,7 @@
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "scrap": 28 },
     "UnitCap": 32,
     "Wreckage": { "Good": "scrap", "Range": 10, "BuildingShare": 0.25, "UnitShare": 0.5, "UnitMinimum": 2, "Seconds": 120 },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
     "BotPlan": {
       "Opening": ["goblin_wood_station", "goblin_ore_station", "fight_pit", "scrap_workshop", "goblin_crystal_station"],
       "Expansions": [
@@ -38,7 +39,7 @@
       "CargoDonorPenalty": 50
     }
   },
-  "Goods": [{ "Id": "scrap" }],
+  "Goods": [{ "Id": "scrap", "Price": 12, "NormalShelf": 40 }],
   "Units": [
     {
       "Id": "goblin_worker",
@@ -128,7 +129,11 @@
               "RebuildGoods": 30
             }
           },
-          { "Id": "magpie", "Effect": { "$type": "PileMagnet", "Good": "scrap", "Radius": 8, "Speed": 2 } },
+          {
+            "Id": "magpie",
+            "Effect": { "$type": "PileMagnet", "Good": "scrap", "Radius": 8, "Speed": 2 },
+            "WithoutCombat": { "Id": "magpie_in_trade", "Effect": { "$type": "LowerCost", "Cost": "Freight", "PerMille": 0, "Radius": 8 } }
+          },
           { "Id": "kick_it", "Kind": "Castable", "CooldownSeconds": 60, "Effect": { "$type": "KickCranks", "Radius": 10, "Seconds": 10 } }
         ]
       },
@@ -168,7 +173,14 @@
             "CooldownSeconds": 20,
             "Effect": { "$type": "RollingBarrel", "Length": 14, "Speed": 6, "Radius": 0.3, "BlastRadius": 2.5, "Damage": 60 }
           },
-          { "Id": "tidy_bang", "Effect": { "$type": "RicherWrecks", "Good": "scrap", "Radius": 8, "Factor": 2 } },
+          {
+            "Id": "tidy_bang",
+            "Effect": { "$type": "RicherWrecks", "Good": "scrap", "Radius": 8, "Factor": 2 },
+            "WithoutCombat": {
+              "Id": "tidy_bang_in_trade",
+              "Effect": { "$type": "LowerCost", "Cost": "Smoke", "PerMille": 0, "Radius": 8 }
+            }
+          },
           {
             "Id": "finders_keepers",
             "Kind": "Castable",
@@ -176,7 +188,15 @@
             "TargetLimits": "OnlySites",
             "CooldownSeconds": 30,
             "CastRange": 3,
-            "Effect": { "$type": "StripSite", "Good": "scrap", "ShareLostPerSecond": 0.05, "RefundShare": 0.5 }
+            "Effect": { "$type": "StripSite", "Good": "scrap", "ShareLostPerSecond": 0.05, "RefundShare": 0.5 },
+            "WithoutCombat": {
+              "Id": "finders_keepers_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Building",
+              "TargetLimits": "OnlyOwnSide, NoHqs",
+              "CastRange": 3,
+              "Effect": { "$type": "TakeApart" }
+            }
           }
         ]
       },

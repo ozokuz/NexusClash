@@ -62,7 +62,7 @@ From Tier II you can upgrade a building where it stands. Tier III asks a questio
 - **You see:** scaffolding, then a taller chimney. At Tier III the two versions look different from far away.
 - **You decide:** at Tier III, one of two. *Bigger:* a second machine, twice the output, twice the Crew, and it now needs power; *Cleaner:* the same speed and no power, but it makes no waste and needs one fuel less in every two batches.
 - **Goes wrong:** the building is closed for a full minute while it is upgraded. Do the only Smelter first and you will learn how many things need Metal.
-- **In Short Economy:** one upgrade per building, always *Bigger*. It costs Credits as well as Goods, and it raises the price of your Shares.
+- **In Short Economy:** one upgrade per factory or Station, always *Bigger*, with the same Crew and no power. It costs Credits as well as Goods, and it raises the price of your Shares.
 
 ### First call
 
@@ -79,7 +79,9 @@ A match of 25 minutes has no time for Sawdust. Short Economy follows three rules
 
 - **No fetching.** Water isn't a Good there. Farms and vats have their own well.
 - **Nothing is further than four buildings from the ground.** Steps that only prepare the next step are gone: Bricks, Cloth and Steel.
-- **Nobody shoots, so nobody makes Ammo or Mana**, unless a Faction has its own use for them. Everything a building made for a fight now goes to the market.
+- **Nobody shoots, so nobody makes Ammo or Mana**, unless a Faction has its own use for them. They aren't traded either, and neither are the Cinderhoard's Embers. A building that only makes them isn't offered.
+
+Every other Good is on the Market from the start, also when nobody in the match can make it. The skipped ones aren't: Water, Clay, Slag, Sawdust, Manure, Bricks, Cloth, Steel, Bread and Meat. Each step of a chain is worth more than what goes into it, even after the Exchange's fee, and luxuries have the smallest Shelves. A Side may place the shared Station of every traded Raw resource that the Map has.
 
 | Chain | Long Combined | Short Economy |
 | --- | --- | --- |
@@ -109,12 +111,14 @@ These are the only recipes that are different in Short Economy, apart from the w
 1 Engines + 1 Instruments + 3 Crystal -> Core foundry -> 1 Nexus Cores
 1 Salt + 2 Ice -> Paste vats -> 3 Paste
 2 Ice + 1 Gas -> Fizz works -> 3 Fizz
-4 Ice -> Hothouse -> 1 Wood
-3 Ice -> Hothouse -> 1 Fibre
-3 Ice -> Hothouse -> 1 Herbs
+4 Ice -> Hothouse -> 8 Wood
+3 Ice -> Hothouse -> 4 Fibre
+3 Ice -> Hothouse -> 2 Herbs
 ```
 
 The Farm grows its 2 Grain or 2 Fibre from its own well, for nothing. The Engine works can burn Gas or Sulphur instead of Coal, like every furnace.
+
+A Faction's own Metal building, such as the Metal Factory or the Forge, burns Coal, Gas or Sulphur as well as Wood here, like the Smelter. So a Faction that has one isn't offered the Smelter too: in general, a shared building is left out for a Faction whose own building already makes the same Goods.
 
 What a Nexus Core is for in Short Economy: selling. It is the most expensive thing on the market, and making one tells everybody you are about to be very rich or very overstretched.
 

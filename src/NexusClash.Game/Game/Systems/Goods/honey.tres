@@ -12,3 +12,5 @@ Use = "Collected beside any Deposit near a Honey Press. Used for Hex Hives, Stin
 Icon = ExtResource("2")
 BarColor = Color(0.95, 0.7, 0.18, 1)
 PileScene = ExtResource("3")
+Price = 16
+NormalShelf = 30

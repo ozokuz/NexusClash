@@ -11,6 +11,8 @@ public sealed partial class PassiveHaulingDefinition : AbilityEffectDefinition
     [Export] public float DropRange { get; set; }
     [Export] public float SecondsPerGood { get; set; }
     [Export] public int Capacity { get; set; }
+    /// <summary>True when it leaves alone the Deposits that give without end or that a rival uses.</summary>
+    [Export] public bool IsFair { get; set; }
 
-    public override AbilityEffect ToRecord() => new PassiveHauling(PickupRange, DropRange, SecondsPerGood, Capacity);
+    public override AbilityEffect ToRecord() => new PassiveHauling(PickupRange, DropRange, SecondsPerGood, Capacity, IsFair);
 }

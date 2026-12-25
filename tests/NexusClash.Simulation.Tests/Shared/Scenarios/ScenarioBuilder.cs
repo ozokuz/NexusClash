@@ -25,6 +25,7 @@ internal sealed class ScenarioBuilder
     private readonly List<SideId> _botSides = new();
     private MapSettings _mapSettings;
     private MatchDefinitions? _definitions;
+    private DefinitionId? _mode;
     private bool _fogOfWar = true;
 
     private ScenarioBuilder(int seed, MatchFormat format)
@@ -59,6 +60,13 @@ internal sealed class ScenarioBuilder
     public ScenarioBuilder WithDefinitions(MatchDefinitions definitions)
     {
         _definitions = definitions;
+        return this;
+    }
+
+    /// <summary>Plays the Match mode <paramref name="mode"/> of the definitions instead of their first.</summary>
+    public ScenarioBuilder InMode(DefinitionId mode)
+    {
+        _mode = mode;
         return this;
     }
 
@@ -135,6 +143,7 @@ internal sealed class ScenarioBuilder
             ?? throw new InvalidOperationException($"Seed {Seed} made no {Format} Map.");
         MatchStartSettings settings = new(Format, Seed)
         {
+            Mode = _mode,
             Map = map,
             FogOfWar = _fogOfWar,
             SidesKnowingEnemyHqs = Sides,

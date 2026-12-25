@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/warehouse.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Warehouse/warehouse.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "warehouse"
+DisplayName = "Warehouse"
+Description = "Room for {StockpileRoom} more of every Good, and Freight only has to be paid as far as here."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 50, "ore": 20})
+ConstructionSeconds = 15.0
+MaxHp = 300
+SightRange = 8.0
+FootprintCells = Vector2i(4, 3)
+StockpileRoom = 60
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

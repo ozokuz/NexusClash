@@ -224,7 +224,7 @@ internal sealed class BotThiefDirector
         if (w.Building(aim) is BuildingState building)
         {
             return building.IsAlive && !building.IsUnderConstruction && w.Match.Definitions.CanBeRobbed(building.Definition)
-                && !MatchFormats.AreAllies(w.Match.Settings.Format, building.Side, w.Side) && !IsInDanger(w, building.Position);
+                && !w.Match.AreAllies(building.Side, w.Side) && !IsInDanger(w, building.Position);
         }
 
         return PlaceOf(w, aim) is Vector3 place && !IsInDanger(w, place);
@@ -279,7 +279,7 @@ internal sealed class BotThiefDirector
 
         foreach (BuildingState building in w.Match.Buildings)
         {
-            if (building.IsOperational && w.IsDefensive(building) && !MatchFormats.AreAllies(w.Match.Settings.Format, building.Side, w.Side)
+            if (building.IsOperational && w.IsDefensive(building) && !w.Match.AreAllies(building.Side, w.Side)
                 && w.Match.Fog.HasDiscovered(w.Side, building.Id))
             {
                 _dangers.Add(building.Position);

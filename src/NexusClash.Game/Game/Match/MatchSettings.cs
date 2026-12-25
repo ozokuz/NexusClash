@@ -12,14 +12,14 @@ using NexusClash.World.Environments;
 namespace NexusClash.Match;
 
 /// <summary>
-/// The Host's Match settings: Match mode, Environment, Format, Seats and their Factions, economy options, Hidden map, the Map settings and the Map seed.
+/// The Host's Match settings: Match mode, Environment, Format, Seats, their Factions and Bot characters, economy options, Hidden map, the Map settings and the Map seed.
 /// Applied to a <see cref="MatchConfig"/> built from the match rules, equally for both sides.
 /// </summary>
 /// <param name="Map">
 /// The Shape, size, Elevation and Cluster rules of the generated Map. Supplying it never loads the
 /// match rules; the constructor without it takes the Standard Map preset's (authored in match_rules.tres).
 /// </param>
-public sealed record MatchSettings(
+public sealed partial record MatchSettings(
     StartingResourcesLevel StartingResources,
     DepositYieldLevel DepositYield,
     MapSettings Map)
@@ -140,8 +140,9 @@ public sealed record MatchSettings(
 
         config.Mode = Mode;
         config.Environment = Environment;
-        config.StartingResourcesMultiplier = rules.GetStartingResourcesMultiplier(StartingResources);
+        config.StartingResourcesMultiplier = rules.GetStartingResourcesMultiplier(PlayedStartingResources);
         config.DepositYieldMultiplier = rules.GetDepositYieldMultiplier(DepositYield);
+        config.Economy = PlayedEconomy;
         config.MapSettings = Map;
         config.MapSeed = MapSeed;
         config.Format = Format;
@@ -153,6 +154,7 @@ public sealed record MatchSettings(
         }
 
         config.SideFactions = factions;
+        config.Characters = WithCharactersDrawn().Characters;
     }
 
     /// <summary>Stores these settings in <paramref name="section"/> of <paramref name="file"/>.</summary>
@@ -164,9 +166,11 @@ public sealed record MatchSettings(
         file.SetValue(section, FormatKey, (int)Format);
         file.SetValue(section, SeatsKey, Array.ConvertAll(Seats.ToArray(), occupant => (int)occupant));
         file.SetValue(section, FactionsKey, Array.ConvertAll<DefinitionId, string>([.. Factions], faction => faction.Value));
+        WriteCharacters(file, section, Characters);
         file.SetValue(section, StartingResourcesKey, (int)StartingResources);
         file.SetValue(section, DepositYieldKey, (int)DepositYield);
         file.SetValue(section, HiddenMapKey, HiddenMap);
+        WriteEconomy(file, section, Economy);
         WriteMap(file, section, Map);
     }
 
@@ -175,16 +179,19 @@ public sealed record MatchSettings(
     {
         ArgumentNullException.ThrowIfNull(file);
         MatchFormat format = ReadLevel(file, section, FormatKey, MatchFormat.OneVsOne);
+        DefinitionId mode = ReadMode(file, section);
         MatchSettings read = new(
             ReadLevel(file, section, StartingResourcesKey, Default.StartingResources),
             ReadLevel(file, section, DepositYieldKey, Default.DepositYield))
         {
-            Mode = ReadMode(file, section),
+            Mode = mode,
             Environment = ReadEnvironment(file, section),
             Format = format,
             Seats = ReadSeats(file, section, format),
             Factions = ReadFactions(file, section, format),
+            Characters = ReadCharacters(file, section, format, mode),
             HiddenMap = ReadBool(file, section, HiddenMapKey, Default.HiddenMap),
+            Economy = ReadEconomy(file, section),
         };
         return read with { Map = read.Fit(ReadMap(file, section)) };
     }

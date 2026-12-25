@@ -89,7 +89,7 @@ public sealed partial class Match
         }
 
         // Only a Hero's call sends a Side's Workers to an ally's building.
-        if (building.Side != worker.Side && (repairHpPerSecond <= 0f || !MatchFormats.AreAllies(Settings.Format, building.Side, worker.Side)))
+        if (building.Side != worker.Side && (repairHpPerSecond <= 0f || !AreAllies(building.Side, worker.Side)))
         {
             return WorkerOrderRejection.EnemyConstructionSite;
         }
@@ -136,7 +136,7 @@ public sealed partial class Match
     {
         return _unitsById.TryGetValue(unit, out UnitState? worker) && worker.IsAlive && worker.CanWork && worker.Builder != null
             && _buildingsById.TryGetValue(site, out BuildingState? building)
-            && building.IsAlive && building.IsUnderConstruction && MatchFormats.AreAllies(Settings.Format, building.Side, worker.Side)
+            && building.IsAlive && building.IsUnderConstruction && AreAllies(building.Side, worker.Side)
             && worker.Builder.Phase == BuilderPhase.Building && worker.Builder.ConstructionSite == site
             && IsInBuildReach(worker, building);
     }
@@ -168,6 +168,8 @@ public sealed partial class Match
     private void ClearWork(UnitState unit)
     {
         ReleaseConstructionSite(unit);
+        DropStakeErrand(unit.Id);
+        LeaveRace(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
         unit.Escort?.End();
@@ -376,7 +378,7 @@ public sealed partial class Match
 
     private bool TryGetLiveDeposit(EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
     {
-        return _depositsById.TryGetValue(id, out deposit) && !deposit.IsDepleted;
+        return _depositsById.TryGetValue(id, out deposit) && IsGatherable(deposit);
     }
 
     private bool TryGetStationGood(BuildingState building, out DefinitionId good)

@@ -40,6 +40,12 @@ public sealed partial class ProductionBuilding : Node
     /// <summary>The Units it makes, in production panel and hotkey order.</summary>
     public IReadOnlyList<DefinitionId> Produced => Building?.Definition is { } definition ? AuthoredIds.ToIds(definition.Produces) : [];
 
+    /// <summary>The <see cref="Produced"/> Units <paramref name="match"/> lets it make: no Combat units when nobody can fight.</summary>
+    public IReadOnlyList<DefinitionId> ProducedIn(MatchController? match) =>
+        match?.Definitions is { } definitions && Building?.Definition is { } definition && new DefinitionId(definition.Id) is var id && definitions.HasBuilding(id)
+            ? definitions.GetBuilding(id).Produces
+            : Produced;
+
     /// <summary>The factory's queue as the match view shows it; null outside a match or to another Team.</summary>
     public FactoryView? Shown => Building?.ShownDetail?.ProductionBuilding;
 

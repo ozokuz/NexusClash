@@ -12,3 +12,5 @@ Use = "Melted from Stone. Used for Medicine, Instruments and hothouses."
 Icon = ExtResource("2")
 BarColor = Color(0.5607843, 0.8627451, 0.8941176, 1)
 HoardWeight = 3
+Price = 25
+NormalShelf = 30

@@ -11,6 +11,9 @@ public sealed record BuildingRecord
     /// <summary>How many of this building (Construction sites included) a Side may have at once; 0 means no limit.</summary>
     public int MaxPerSide { get; init; }
     public GoodAmounts Cost { get; init; } = [];
+
+    /// <summary>What it costs in Credits as well; 0 for all but a Hero building in a Match mode that says so (<see cref="HeroRulesRecord"/>).</summary>
+    public int Credits { get; init; }
     public float ConstructionSeconds { get; init; }
     public int MaxHp { get; init; }
     public float SightRange { get; init; }
@@ -46,6 +49,12 @@ public sealed record BuildingRecord
     public bool IsHq { get; init; }
     public bool IsAutomaticFactory { get; init; }
 
+    /// <summary>True when it smokes: where the Match mode says so, it slows every building beside it that <see cref="MindsSmoke"/>.</summary>
+    public bool HasChimney { get; init; }
+
+    /// <summary>True for a factory that makes food, cloth or medicine, which a chimney beside it slows.</summary>
+    public bool MindsSmoke { get; init; }
+
     /// <summary>The field its cycles tire, for an automatic factory; null when they tire nothing.</summary>
     public FieldRecord? Field { get; init; }
 
@@ -64,6 +73,21 @@ public sealed record BuildingRecord
 
     /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
     public int Housing { get; init; }
+
+    /// <summary>How many more of each Good its Side's Stockpile holds once it is finished; 0 for all but a Warehouse. Freight is measured to it too.</summary>
+    public int StockpileRoom { get; init; }
+
+    /// <summary>True for the Broker's Office, which does for its Side what the mode's <see cref="BrokerageRecord"/> says once it is finished.</summary>
+    public bool IsBrokersOffice { get; init; }
+
+    /// <summary>True when it stands on a Claim where the Match mode has those: anything that makes, stores or studies, but no HQ, home or Hero building.</summary>
+    public bool NeedsClaim => !IsHq && Housing == 0 && HeroHome == null;
+
+    /// <summary>True when it takes in or puts out Goods, so that it can be made Bigger.</summary>
+    public bool CanBeBigger => IsAutomaticFactory || StationGood != null;
+
+    /// <summary>True when Goods can be brought here: Freight is measured to the nearest one.</summary>
+    public bool IsStore => IsHq || StockpileRoom > 0;
 
     /// <summary>The Units it brings over time once finished; null when it brings none.</summary>
     public ArrivalRecord? Arrivals { get; init; }

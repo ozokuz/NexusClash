@@ -31,12 +31,12 @@ public sealed partial class Match
         _unitsToStepOff.Clear();
         foreach (UnitState unit in _units)
         {
-            if (!unit.IsAlive || !Fog.IsVisibleTo(side, unit.Id) || area.DistanceTo(unit.Position) > unit.Radius + area.Padding)
+            if (!unit.IsAlive || !KnowsWhere(side, unit) || area.DistanceTo(unit.Position) > unit.Radius + area.Padding)
             {
                 continue;
             }
 
-            if (!MatchFormats.AreAllies(Settings.Format, side, unit.Side) || !IsUnitIdle(unit.Id))
+            if (!AreAllies(side, unit.Side) || !IsUnitIdle(unit.Id))
             {
                 return false;
             }
@@ -100,7 +100,7 @@ public sealed partial class Match
             var area = SiteArea.Of(site, Definitions.Rules.PlacementUnitClearancePadding);
             foreach (UnitState unit in _units)
             {
-                if (unit.IsAlive && MatchFormats.AreAllies(Settings.Format, site.Side, unit.Side) && IsOnFootprint(unit, area)
+                if (unit.IsAlive && AreAllies(site.Side, unit.Side) && IsOnFootprint(unit, area)
                     && IsUnitIdle(unit.Id)
                     && TryFindStepAsidePlace(unit, _stepAsideClaims, area, null, out Vector3 place, out Vector3[] path))
                 {

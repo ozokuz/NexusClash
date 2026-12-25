@@ -68,6 +68,12 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool TakesStolenGoods { get; set; }
 
     [Export] public bool IsAutomaticFactory { get; set; }
+    /// <summary>True for a factory of what people eat, wear and enjoy, which the build bar keeps apart from the others.</summary>
+    [Export] public bool IsHousehold { get; set; }
+    /// <summary>True when its smoke slows buildings beside it that mind smoke, in a Match mode with that rule.</summary>
+    [Export] public bool HasChimney { get; set; }
+    /// <summary>True for a factory of food, cloth or medicine, which smoke slows.</summary>
+    [Export] public bool MindsSmoke { get; set; }
     /// <summary>The field an automatic factory's cycles tire; null when they tire nothing.</summary>
     [Export] public FieldDefinition? Field { get; set; }
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
@@ -89,6 +95,10 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public float EmptyCrewSpeed { get; set; }
     /// <summary>How many Units of its Side's Unit cap it has room for once finished; 0 when it houses nobody.</summary>
     [Export] public int Housing { get; set; }
+    /// <summary>How much more of every Good its Side's Stockpile holds once it is finished, where Stockpiles have limited room; such a building is a Warehouse.</summary>
+    [Export] public int StockpileRoom { get; set; }
+    /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
+    [Export] public bool IsBrokersOffice { get; set; }
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
     [Export] public string ArrivingUnit { get; set; } = string.Empty;
     [Export] public float ArrivalSeconds { get; set; }
@@ -117,6 +127,12 @@ public sealed partial class BuildingDefinition : Resource
 
     /// <summary>True for a Hero building.</summary>
     public bool IsHeroHome => Hero.Length > 0;
+
+    /// <summary>Where the build bar puts it when it has groups.</summary>
+    public BuildGroup Group => StationGoodId != null ? BuildGroup.Stations
+        : !IsAutomaticFactory ? BuildGroup.Base
+        : IsHousehold ? BuildGroup.Household
+        : BuildGroup.Industry;
 
     public bool IsFactory => IsAutomaticFactory || IsProductionBuilding;
     [Export] public Texture2D? PreviewIcon { get; set; }
@@ -147,6 +163,8 @@ public sealed partial class BuildingDefinition : Resource
         DeliveryGood = AuthoredGoods.ToOptionalId(DeliveryGood),
         TakesStolenGoods = TakesStolenGoods,
         IsAutomaticFactory = IsAutomaticFactory,
+        HasChimney = HasChimney,
+        MindsSmoke = MindsSmoke,
         Field = Field?.ToRecord(),
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),
@@ -156,6 +174,8 @@ public sealed partial class BuildingDefinition : Resource
             ? new CrewRecord { Members = [.. System.Array.ConvertAll(crew, member => member.ToRecord())], EmptySpeed = EmptyCrewSpeed }
             : null,
         Housing = Housing,
+        StockpileRoom = StockpileRoom,
+        IsBrokersOffice = IsBrokersOffice,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),

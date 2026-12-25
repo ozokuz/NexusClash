@@ -16,17 +16,26 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>True while <paramref name="viewer"/>'s own Hero makes the Stockpile of <paramref name="other"/> known to it.</summary>
-    internal bool KnowsStockpileOf(SideId viewer, SideId other)
+    /// <summary>True while a Hero of a Side the Seat of <paramref name="seat"/> gives Orders for makes the Stockpile of <paramref name="other"/> known to it.</summary>
+    internal bool KnowsStockpileOf(SideId seat, SideId other)
     {
-        if (HeroInPlay(viewer) is not UnitState hero || HeroRecordOf(hero).EffectOf<KnownStockpiles>() == null)
+        foreach (SideId side in _sides)
         {
-            return false;
+            if (Control.MayOrder(seat, side) && HeroInPlay(side) is UnitState hero && HeroRecordOf(hero).EffectOf<KnownStockpiles>() != null
+                && HasBuildingInSightOf(other, hero))
+            {
+                return true;
+            }
         }
 
+        return false;
+    }
+
+    private bool HasBuildingInSightOf(SideId owner, UnitState hero)
+    {
         foreach (BuildingState building in _buildings)
         {
-            if (building.Side == other && building.IsAlive && Fog.IsInSightOf(hero, building))
+            if (building.Side == owner && building.IsAlive && Fog.IsInSightOf(hero, building))
             {
                 return true;
             }
@@ -45,7 +54,7 @@ public sealed partial class Match
 
         foreach (SideId side in _sides)
         {
-            if (cycle.IsSpoiledBy(side) && MatchFormats.AreAllies(Settings.Format, side, viewer))
+            if (cycle.IsSpoiledBy(side) && AreAllies(side, viewer))
             {
                 return true;
             }
@@ -122,7 +131,7 @@ public sealed partial class Match
     {
         foreach (UnitState unit in _units)
         {
-            if (unit.CanBeHit && !MatchFormats.AreAllies(Settings.Format, unit.Side, area.Side) && UnitEdgeDistance(unit, area.Position) <= storm.Radius)
+            if (unit.CanBeHit && !AreAllies(unit.Side, area.Side) && UnitEdgeDistance(unit, area.Position) <= storm.Radius)
             {
                 unit.Conditions.Give(new UnitCondition(UnitConditionKind.AttackSpeed, OneTickOfCondition, storm.AttackFactor), area.Side);
             }
@@ -135,7 +144,7 @@ public sealed partial class Match
         float factor = 1f;
         foreach (AbilityArea area in _abilityAreas)
         {
-            if (Definitions.GetAbility(area.Ability).Effect is DamageStorm { AttackFactor: < 1f } storm && !MatchFormats.AreAllies(Settings.Format, turret.Side, area.Side)
+            if (Definitions.GetAbility(area.Ability).Effect is DamageStorm { AttackFactor: < 1f } storm && !AreAllies(turret.Side, area.Side)
                 && DistanceToEdge(turret, area.Position) <= storm.Radius)
             {
                 factor = SimMath.Min(factor, storm.AttackFactor);

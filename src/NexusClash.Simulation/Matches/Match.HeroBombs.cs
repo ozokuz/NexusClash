@@ -120,7 +120,7 @@ public sealed partial class Match
     {
         foreach (UnitState unit in _units)
         {
-            if (unit.CanBeHit && !MatchFormats.AreAllies(Settings.Format, unit.Side, side) && UnitEdgeDistance(unit, at) <= radius)
+            if (unit.CanBeHit && !AreAllies(unit.Side, side) && UnitEdgeDistance(unit, at) <= radius)
             {
                 return true;
             }

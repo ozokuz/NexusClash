@@ -1,11 +1,17 @@
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Entities.Buildings;
 
 public sealed partial class Building
 {
+    private BiggerVisuals? _biggerVisuals;
+
+    /// <summary>What shows that it was made Bigger; null on one that wasn't.</summary>
+    public BiggerVisuals? BiggerVisuals => _biggerVisuals;
+
     /// <summary>Applies the owning side's material to all authored side material slots and the construction core.</summary>
     public void ApplySideMaterials(SideId ownerSide)
     {
@@ -33,6 +39,25 @@ public sealed partial class Building
         for (int i = 0; i < _levelVisuals.Length; i++)
         {
             _levelVisuals[i].Visible = i < level;
+        }
+    }
+
+    private void ShowBigger(BiggerView? bigger)
+    {
+        if (bigger != null)
+        {
+            _biggerVisuals ??= BiggerVisuals.Create(this, _footprintSize);
+            _biggerVisuals.Show(bigger, _operationalVisuals);
+        }
+        else if (_biggerVisuals != null)
+        {
+            // A Replay went back to before it was made Bigger.
+            _biggerVisuals.QueueFree();
+            _biggerVisuals = null;
+            if (_operationalVisuals != null)
+            {
+                _operationalVisuals.Scale = Vector3.One;
+            }
         }
     }
 

@@ -54,6 +54,9 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The Faction each Side plays, in Seat order; empty when every Side plays the default one.</summary>
     public IReadOnlyList<DefinitionId> SideFactions = [];
 
+    /// <summary>The character of the Bot in each Seat, in Side order; null for a Seat without one. Empty in a Match mode whose Bots have none.</summary>
+    public IReadOnlyList<DefinitionId?> Characters = [];
+
     /// <summary>Starting resources Match setting: multiplies each Faction's opening Goods.</summary>
     public float StartingResourcesMultiplier = 1f;
 
@@ -231,8 +234,8 @@ public sealed partial class MatchConfig : Resource
     /// <summary>The unturned footprint of building <paramref name="id"/> in metres; zero when the match has no such building.</summary>
     public Vector2 GetBuildingFootprint(DefinitionId id) => Buildings.Find(id)?.FootprintSize ?? Vector2.Zero;
 
-    /// <summary>What building <paramref name="id"/> costs; nothing when the match has no such building.</summary>
-    public GoodAmounts GetBuildingCost(DefinitionId id) => Buildings.Find(id)?.GetCost() ?? default;
+    /// <summary>What building <paramref name="id"/> costs in Goods; nothing for one paid for in Credits (<see cref="GetBuildingCredits"/>), or when the match has no such building.</summary>
+    public GoodAmounts GetBuildingCost(DefinitionId id) => GetBuildingCredits(id) > 0 ? default : Buildings.Find(id)?.GetCost() ?? default;
 
     /// <summary>The Yield each new Deposit of <paramref name="good"/> holds, after the Deposit yield multiplier.</summary>
     public int GetDepositYield(DefinitionId good)

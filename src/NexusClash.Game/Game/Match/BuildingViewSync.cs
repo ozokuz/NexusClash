@@ -143,12 +143,12 @@ internal sealed class BuildingViewSync
         DefinitionId type = shown.Definition;
         if (_nodes.Entities.TryGetBuilding(id, out Building? existing))
         {
-            if (existing.Type == type)
+            if (existing.Type == type && existing.Side == shown.Side)
             {
                 return existing;
             }
 
-            // A restored match handed the id to another building.
+            // A restored match handed the id to another building, or another Side has it now: its node is made anew in that Side's colour.
             Hide(id, destroyed: false);
         }
 

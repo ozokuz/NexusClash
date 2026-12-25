@@ -59,6 +59,78 @@ public enum MatchOrderKind : byte
 
     /// <summary>A factory gets ready for another of its recipes, which loses the cycle it is on.</summary>
     SwitchRecipe = 32,
+
+    /// <summary>The Side buys an amount of a Good at the Exchange, all of it or nothing.</summary>
+    BuyGood = 33,
+
+    /// <summary>The Side sells an amount of a Good at the Exchange, all of it or nothing.</summary>
+    SellGood = 34,
+
+    /// <summary>The Side sells a Good by itself from now on: whatever it has over an amount, while the price is above the Order's.</summary>
+    SetSellLine = 35,
+
+    /// <summary>The Side buys a Good by itself from now on: up to an amount, while the price is below the Order's.</summary>
+    SetBuyLine = 36,
+
+    /// <summary>The Side no longer sells a Good by itself.</summary>
+    ClearSellLine = 37,
+
+    /// <summary>The Side no longer buys a Good by itself.</summary>
+    ClearBuyLine = 38,
+
+    /// <summary>A Worker walks to a place and stakes it for a building, which it starts at once when its Side can pay.</summary>
+    SetStake = 40,
+
+    /// <summary>A Worker walks to a stake and pulls it out: its own Side's, or anyone's once it has expired.</summary>
+    PullStake = 41,
+
+    /// <summary>The Side raises its next Charter at the HQ, for more Claims.</summary>
+    RaiseCharter = 42,
+
+    /// <summary>The Side offers one of its buildings for sale with its Claim, changes the price, or takes it off sale.</summary>
+    OfferBuilding = 43,
+
+    /// <summary>The Side buys a building another one offers.</summary>
+    BuyBuilding = 44,
+
+    /// <summary>The Side agrees that a Good goes over the fence from one building to the one beside it: an offer, or the yes to one.</summary>
+    AgreeFence = 50,
+
+    /// <summary>The Side ends a trade over the fence, turns an offer of one down, or takes its own back.</summary>
+    EndFence = 51,
+
+    /// <summary>The Side makes one of its buildings Bigger.</summary>
+    MakeBigger = 52,
+
+    /// <summary>The Side signs an open contract on the board.</summary>
+    SignContract = 60,
+
+    /// <summary>The Side hands over all the Goods its contract asks for.</summary>
+    DeliverContract = 61,
+
+    /// <summary>Units walk to a place where there is something to be had and wait their turn there, first come first served.</summary>
+    JoinRace = 62,
+
+    /// <summary>A Side with a Broker's Office borrows a Good from the Exchange for a deposit.</summary>
+    BorrowGood = 63,
+
+    /// <summary>The Side brings back what it borrowed, before it is due.</summary>
+    ReturnLoan = 64,
+
+    /// <summary>A Side with a Broker's Office reads the lines of a rival.</summary>
+    WatchRival = 65,
+
+    /// <summary>The Side buys a Share of a Side, open or from whoever holds it, for no more than the price it names.</summary>
+    BuyShare = 70,
+
+    /// <summary>The Side puts a Share it holds back on the open pile, for no less than the price it names.</summary>
+    SellShare = 71,
+
+    /// <summary>The Side sends a Good to a partner on its Team, for free.</summary>
+    SendGoods = 90,
+
+    /// <summary>The Side sends Credits to a partner on its Team, who gets them less a fee.</summary>
+    SendCredits = 91,
 }
 
 /// <summary>
@@ -74,6 +146,10 @@ public enum MatchOrderPhase : byte
 /// <summary>Questions about a <see cref="MatchOrderKind"/>.</summary>
 public static class MatchOrderKinds
 {
+    /// <summary>True for an Order that names a price, which only then is saved, sent and hashed with it.</summary>
+    public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine
+        or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits;
+
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>
         kind is MatchOrderKind.DebugSpawnUnit or MatchOrderKind.DebugExploreMap or MatchOrderKind.DebugAddGoods

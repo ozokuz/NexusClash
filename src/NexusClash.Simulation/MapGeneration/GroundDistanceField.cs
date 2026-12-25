@@ -339,7 +339,7 @@ public sealed class GroundDistanceField
     }
 
     /// <summary>The four cells around corner (x, z) are walkable and meet there within a Unit's climb.</summary>
-    private static bool IsGroundClear(MapTerrain terrain, int x, int z, Vector3 point)
+    internal static bool IsGroundClear(MapTerrain terrain, int x, int z, Vector3 point)
     {
         float low = float.MaxValue;
         float high = float.MinValue;

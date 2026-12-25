@@ -2,7 +2,7 @@
 
 This spec describes the game as it is now. [vision.md](vision.md) says where it is going, and [GLOSSARY.md](../GLOSSARY.md) defines the terms used here. When a number here disagrees with the shipped Resources (`match_rules.tres` and the Faction, building, Unit and Good `.tres` files), the Resource is right.
 
-NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood, Ore and Crystal, turns them into Metal and what its weapons fire, and fields Combat units to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. Each Side plays one of seven Factions: the Clankers, who build Robots in factories; the Elarans, Humans who arrive in their Housing and Retrain into fighters; the Snaggletooths, Goblins who do the same with the Scrap of what is destroyed near them; the Gorrakai, Orcs whose public Oaths pay for their best fighters; the Cinderhoard, Kobolds whom unspent Goods make stronger; the Blackquill, Crows who steal Goods from their enemies; or the Combhold, Bees whose buildings help those they touch. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
+NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood, Ore and Crystal, turns them into Metal and what its weapons fire, and fields Combat units to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. In a second mode, Short Economy, Sides trade and buy each other instead. Each Side plays one of seven Factions: the Clankers, who build Robots in factories; the Elarans, Humans who arrive in their Housing and Retrain into fighters; the Snaggletooths, Goblins who do the same with the Scrap of what is destroyed near them; the Gorrakai, Orcs whose public Oaths pay for their best fighters; the Cinderhoard, Kobolds whom unspent Goods make stronger; the Blackquill, Crows who steal Goods from their enemies; or the Combhold, Bees whose buildings help those they touch. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
 
 The game includes resource gathering, construction, production, combat, High ground, fog of war, generated Maps, matches for two to four Sides in Teams, Bots, Spectators, LAN matches, Replays, presets, a HUD, simple 3D graphics and sound. It has no roads, logistics dispatch, docks, lanes or saved games.
 
@@ -19,8 +19,11 @@ The game includes resource gathering, construction, production, combat, High gro
 
 A Match mode sets how a match is won, how Goods are stored and moved, how long a factory takes to switch recipes, whether Deposits grow back, and which shared buildings every Faction may place. It is data that the simulation reads ([ADR 0021](adr/0021-a-match-mode-is-data.md)). There are three:
 
-- **Short Combat** is the only one offered in Match setup. Everything below describes it unless it says otherwise.
-- **Short Economy** and **Long Combined** have their own Deposits, Goods, recipes and [shared buildings](#shared-buildings-and-the-goods-of-the-longer-modes), and their [Deposits grow back](#gathering-and-construction). They are still won by destroying the enemy HQs, with one Stockpile per Side, until their own rules are built. Until then only the debug menu starts them.
+- **Short Combat** is won by destroying the enemy HQs. Everything below describes it unless it says otherwise.
+- **[Short Economy](#short-economy)** has no fighting. It is won by buying the other Sides out, or by the highest Worth when its time is up.
+- **Long Combined** is still being built and isn't offered in Match setup; only the debug menu starts it. It is won by destroying the enemy HQs, with one Stockpile per Side, until its own rules are built.
+
+Short Economy and Long Combined have their own Deposits, Goods, recipes and [shared buildings](#shared-buildings-and-the-goods-of-the-longer-modes), and their [Deposits grow back](#gathering-and-construction).
 
 ## Environments
 
@@ -284,7 +287,7 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 
 ### Shared buildings and the Goods of the longer modes
 
-Short Economy and Long Combined have Resource Stations for their other Raw resources and **shared production buildings**, from the Sawmill and the Farm to the Core Foundry. Every Faction may place them besides its own. The Workers of the living Factions crew them, and those of the Clankers run by themselves. A building that the match's world gives nothing to work with is left out, and Short Combat has none.
+Short Economy and Long Combined have Resource Stations for their other Raw resources and **shared production buildings**, from the Sawmill and the Farm to the Core Foundry. Every Faction may place them besides its own. The Workers of the living Factions crew them, and those of the Clankers run by themselves. A building that has nothing to work with in the match is left out, and Short Combat has none. In Short Economy whatever the Market trades counts as something to work with, as it can be bought.
 
 They lead from the Raw resources of either world to Nexus Cores, in Steps:
 
@@ -532,6 +535,34 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and defence buildings that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
 - The Reserve answers threats near the HQ. The attack group is called back only when the Bot's HQ takes damage. Survivors regroup and rearm before the next attack.
 
+## Short Economy
+
+Nobody can hurt anybody here: there are no fighters, defence buildings or combat abilities. Sides claim land, make Goods, sell them on one shared Market and buy each other. The last Team that hasn't been bought wins. [The ideas page](ideas/modes/short-economy.md) explains the rules at length and has more that isn't built: auctions and Patents, Schemes and the Back Market, Glades, Map events and the Trader's chair.
+
+The mode's numbers are in `Game/Match/Modes/short_economy.tres` and those of its Bots in `short_economy_bots.tres`, and are still being tuned.
+
+- **Market:** everyone trades with the **Exchange** near the middle of the Map, at one price for each Good. Buying empties a Good's Shelf and makes it dearer, selling fills it and makes it cheaper, and the Shelf drifts back to normal over time. The Exchange keeps part of every sale. Each Good can have a line that sells what the Side doesn't keep above a price, and one that buys up to an amount below a price. Lines never go into Debt.
+- **Ticker:** a strip reports large trades without a name, and trades in Shares, contracts and loans with one.
+- **Upkeep:** at every settlement each Side uses up Goods for its Units, such as food for the living Factions and Wood for the Clankers. What is missing is bought for it, on Debt if need be.
+- **Claims:** everything that makes, stores or studies something needs a Claim. A Worker first sets a **Stake**, which everyone sees, and starts the building once the Side can pay. A Stake left alone for long may be pulled out by anyone. **Charters** at the HQ bring more Claims. A building can be taken down, which frees its Claim, or offered for sale with it.
+- **Room and Freight:** the Stockpile has room for only so much of each Good, and the rest is sold at once. Goods from a building far from the HQ cost **Freight**. A **Warehouse** adds room and shortens the way.
+- **Neighbours:** a factory that touches the building that feeds it saves some of that Good. Farms and the like work slower beside a chimney. Rivals whose buildings touch can agree to trade **over the fence**, which only they know of. Every factory and Station can be made **Bigger** once.
+- **Contracts:** a board shows a few orders for a Good by a set time. A Side can sign one at a time, in public. It is paid for keeping it and pays a penalty for breaking it.
+- **Traders:** now and then a skyship lands at a place told in advance, and wants or brings one Good at a good price. Workers run there with bills, and the first come are served first.
+- **Broker's Office:** it puts the names on the ticker, shows one rival's lines and lends Goods against a deposit.
+- **Heroes:** they cost Credits and count as more than one Worker with a Trader. Support abilities that only make sense in a fight mean something else here.
+- **Worth and Debt:** the **Worth** of a Side is what it would bring if it were sold now, and counts Debt more than once. Everyone sees it. A Side can buy by hand on Debt up to a limit, and pays interest.
+- **Shares:** every Side has ten, a few its own and the rest open. A Share costs a tenth of the Worth, and more as fewer are open. Anyone can buy an open one, or take one from its holder at a higher price. A rival who holds Shares gets part of that Side's sales.
+- **Buyout:** more than half of a Side's Shares in the hands of one Team starts a **Final Call**. Taking a Share from the buyer stops it, and makes the next one on that Side shorter; what is left of a shortest one is all the next gets. If its clock runs out, the Side becomes a **Branch** of the buyer, who gives it Orders and takes over its Debt ([ADR 0023](adr/0023-a-seat-can-give-orders-for-several-sides.md)).
+- **Closing Bell:** when the match length is up, the Team with the highest Worth wins. Shares that somebody holds get cheaper towards the end.
+- **2v2:** the Shares of partners count together, and partners can send each other Goods and Credits. A player who is bought moves in with their partner.
+
+A Bot plays one of four characters, the Miller, the Shark, the Gossip or the Gambler, which the Host picks or leaves to chance. All are the same Bot with other numbers.
+
+In Match setup the mode has settings of its own: the match length, the opening Credits, and whether there are Claims and Traders. It has no Starting resources setting, as the Credits take its place. Without Claims anybody builds wherever there is room, there are no Charters, and buildings can't be sold.
+
+The first time a player takes a Claim, sells something, needs or raises a Charter, or sees a Final Call, a short hint explains it. Each comes once on a machine, and never to a Spectator or in a Replay.
+
 ## Player controls
 
 All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules.
@@ -542,7 +573,7 @@ All controls are listed in the Controls overlay (`F1`), and the Field Guide expl
 - **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
 - **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
 - **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts the Idle Units of each kind the player's Faction has, without the Hero, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
-- **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid, and over a Gas Vent the recipe the building would run there. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
+- **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. With more than eleven buildings, as in Short Economy, the bar has a page for each kind (Base, Stations, Industry, Household): press `B`, the page's number and the building's digit. The preview shows the footprint on the Build grid and why a spot is invalid, and over a Gas Vent the recipe the building would run there. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
 - **Hero:** `H` selects the Hero, or the building it is inside, a double-tap also centers the camera, and Shift+`H` adds the Hero to the selection. With it selected, `Z` and `X` use its combat abilities and `C` its support one, as do the buttons in the selection panel. An ability that needs a target is aimed first: left-click casts it, and right-click, Esc or its key puts it back. While it is aimed, rings mark every Unit, building or Deposit it can be cast on, and the pointer is a cross over one and barred elsewhere. An ability with a choice first shows its choices in the selection panel: click one, or press its digit. Right-click its Hero building to send a hurt Hero inside.
 - **Produce:** with a Robot Factory selected, `Z` queues a Worker, `X` queues a Combat robot and `P` pauses production.
 - **Retrain:** with Units of any Faction but the Clankers selected, pick the job in the selection panel and right-click a building that offers it.
@@ -573,7 +604,7 @@ Path markers show where the player's selected Units are heading: the path of the
 
 The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Its menu offers Create Match, Join Match, Replays, Settings, Controls, Field Guide, Changelog and Quit. Settings hold the master volume, UI scale, graphics quality and fullscreen.
 
-**Match setup** holds the Match mode, the Environment, the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. The Match mode and the Environment can't be changed while there is only one to choose, and their tooltips describe them. Picking another Environment or Match mode changes which Clusters the Map settings offer and the preview shows. The Map settings scroll when an Environment has more Raw resources than fit. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
+**Match setup** holds the Match mode, the Environment, the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the settings only the chosen Match mode has, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. The tooltips of the Match mode and the Environment describe them. A setting that means nothing in the chosen mode is hidden and does nothing. Picking another Environment or Match mode changes which Clusters the Map settings offer and the preview shows. The Map settings scroll when an Environment has more Raw resources than fit. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
 
 The Faction beside a Seat opens the Faction picker. It lists every Faction with its people, its Rule in one sentence and its two Heroes, which are authored on the Faction. Typing filters the list by any of these, the arrow keys and Page Up and Page Down move through it, Enter picks and Esc cancels. The focus then returns to the Seat. A Guest can't open it, and reads the same texts in the tooltip.
 
@@ -581,7 +612,7 @@ Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc first cancels an a
 
 The result screen shows victory or defeat, how the Sides placed, and **Watch Replay**. From a Solo match the player can restart, go back to Match setup or quit to the title.
 
-The art is low-poly, with cyan, orange, lime and magenta Side colours. Short sounds mark UI clicks, gathering, construction, shots, hits, refused actions and HQ alerts, with distinct stings for victory and defeat.
+The art is low-poly, with cyan, orange, lime and magenta Side colours. Short sounds mark UI clicks, gathering, construction, shots, hits, refused actions and HQ alerts, with distinct stings for victory and defeat. In Short Economy a sale by hand, a Share bought from the player, the bell and a buyout have sounds too; what lines sell is silent.
 
 ## Replays
 

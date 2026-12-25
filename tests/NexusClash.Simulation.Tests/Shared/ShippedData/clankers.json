@@ -17,6 +17,7 @@
     "OpeningUnits": [{ "Unit": "worker", "Count": 4 }],
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "ammo": 24 },
     "UnitCap": 24,
+    "Upkeep": { "Good": "wood", "UnitsPerGood": 2 },
     "BotPlan": {
       "Opening": ["wood_station", "ore_station", "metal_factory", "crystal_station", "robot_factory", "munitions_factory"],
       "Expansions": [
@@ -35,10 +36,10 @@
     }
   },
   "Goods": [
-    { "Id": "wood", "DepositYield": 200, "DepositKind": "Renewable" },
-    { "Id": "ore", "DepositYield": 200 },
-    { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3 },
-    { "Id": "metal", "HoardWeight": 3 },
+    { "Id": "wood", "DepositYield": 200, "DepositKind": "Renewable", "Price": 10, "NormalShelf": 160 },
+    { "Id": "ore", "DepositYield": 200, "Price": 12, "NormalShelf": 40 },
+    { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3, "Price": 30, "NormalShelf": 20 },
+    { "Id": "metal", "HoardWeight": 3, "Price": 30, "NormalShelf": 30 },
     { "Id": "ammo" }
   ],
   "Units": [
@@ -151,7 +152,25 @@
           },
           {
             "Id": "load_bearer",
-            "Effect": { "$type": "PassiveHauling", "PickupRange": 3, "DropRange": 2.5, "SecondsPerGood": 1, "Capacity": 20 }
+            "Effect": {
+              "$type": "PassiveHauling",
+              "PickupRange": 3,
+              "DropRange": 2.5,
+              "SecondsPerGood": 1,
+              "Capacity": 20,
+              "IsFair": false
+            },
+            "WithoutCombat": {
+              "Id": "load_bearer_in_trade",
+              "Effect": {
+                "$type": "PassiveHauling",
+                "PickupRange": 3,
+                "DropRange": 2.5,
+                "SecondsPerGood": 1,
+                "Capacity": 20,
+                "IsFair": true
+              }
+            }
           },
           {
             "Id": "hold_the_door",
@@ -159,7 +178,14 @@
             "Targeting": "Building",
             "CooldownSeconds": 45,
             "CastRange": 8,
-            "Effect": { "$type": "BraceBuilding", "Seconds": 6 }
+            "Effect": { "$type": "BraceBuilding", "Seconds": 6 },
+            "WithoutCombat": {
+              "Id": "hold_the_door_in_trade",
+              "Kind": "Castable",
+              "Targeting": "Building",
+              "CastRange": 8,
+              "Effect": { "$type": "OpenSooner", "Seconds": 30 }
+            }
           }
         ]
       },
@@ -210,7 +236,8 @@
       "SightRange": 10,
       "WidthCells": 4,
       "DepthCells": 4,
-      "IsAutomaticFactory": true
+      "IsAutomaticFactory": true,
+      "HasChimney": true
     },
     {
       "Id": "robot_factory",
@@ -233,6 +260,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "RearmGood": "ammo"
     },
     {

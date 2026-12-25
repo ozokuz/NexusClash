@@ -17,7 +17,7 @@ public sealed partial class Match
 {
     /// <summary>True when the next hit on <paramref name="unit"/> will do nothing.</summary>
     internal bool IgnoresNextHit(UnitState unit) =>
-        unit.Hero != null && HeroRecordOf(unit).EffectOf<IgnoreHit>() is IgnoreHit ignore && unit.SecondsSinceLastDamage >= ignore.AfterSeconds;
+        !Mode.IsCombatOff && unit.Hero != null && HeroRecordOf(unit).EffectOf<IgnoreHit>() is IgnoreHit ignore && unit.SecondsSinceLastDamage >= ignore.AfterSeconds;
 
     /// <summary>What is left of a hit of <paramref name="amount"/> on <paramref name="unit"/> outside: all of it, or nothing. One that is ignored still ends its time without damage.</summary>
     private int AfterIgnoredHit(UnitState unit, int amount)
@@ -138,7 +138,7 @@ public sealed partial class Match
     /// <summary>True for an enemy of <paramref name="taunter"/> that can attack now and sees it. A challenge to someone else comes first.</summary>
     private bool MustAttack(UnitState unit, UnitState taunter) =>
         unit.IsAlive && unit.Weapon is { IsLoaded: true } && unit.Hero is not ({ IsWall: true } or { IsDrumming: true }) && !unit.Forced.IsLeap
-        && !MatchFormats.AreAllies(Settings.Format, unit.Side, taunter.Side) && MayAttack(unit, taunter.Id)
+        && !AreAllies(unit.Side, taunter.Side) && MayAttack(unit, taunter.Id)
         && Fog.CanTarget(unit.Side, taunter.Id) && IsVisibleTo(taunter.Side, unit.Id);
 
     /// <summary>The Unit <paramref name="unit"/> has to attack now; null when none taunts it, and then what it did before goes on.</summary>

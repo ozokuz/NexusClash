@@ -1,0 +1,69 @@
+using Godot;
+using NexusClash.Ui.Kit;
+using NexusClash.Ui.World;
+
+namespace NexusClash.Ui.Hud;
+
+/// <summary>What hangs below the Stockpile bar: the placement hint, and under it and the deals the alerts and notices.
+/// In a match with a Market the hint stands between the Market's list and the rivals panel, below the deals.</summary>
+public sealed partial class ArenaHudController
+{
+    private const float LeastHintWidth = 400f;
+    private const float HintGap = 10f;
+
+    private void MakeRoomForPlacementHint()
+    {
+        foreach (Control panel in new[] { _market.Panel, _deals.Panel, _rivals.Panel })
+        {
+            panel.ItemRectChanged += PlaceUnderStockpileBar;
+            panel.VisibilityChanged += PlaceUnderStockpileBar;
+        }
+    }
+
+    /// <summary>Puts the placement hint, the HQ alert and the notices under the Stockpile bar, however many rows it has.</summary>
+    private void PlaceUnderStockpileBar()
+    {
+        UiPanel bar = _stockpileBar.Panel;
+        float down = bar.Visible ? Mathf.Max(0f, bar.OffsetTop + bar.Size.Y + HqAlertGap - HqAlertTop) : 0f;
+        float top = PlacementHintChip.TopOffset + down;
+        float belowHint = down;
+        if (_placementController is { IsPlacing: true })
+        {
+            belowHint = PlacePlacementHint(top) + HintGap - PlacementHintChip.TopOffset;
+        }
+
+        // What the deals panel shows can be clicked, so nothing hangs over it.
+        float belowDeals = _deals.Panel.Visible ? _deals.Panel.GetGlobalRect().End.Y + MarketGap : 0f;
+        _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, belowDeals);
+        _theftNotice.PlaceUnderAlert(belowHint);
+        _buyoutNotice.PlaceUnderAlerts(belowHint, belowDeals);
+    }
+
+    /// <summary>Places the hint at <paramref name="top"/>, or lower where a panel leaves it no room.</summary>
+    /// <returns>Where it ends.</returns>
+    private float PlacePlacementHint(float top)
+    {
+        float left = MarketGap;
+        float right = _hudRoot.Size.X - MarketGap;
+        if (_market.Panel.Visible)
+        {
+            left = _market.Panel.GetGlobalRect().End.X + MarketGap;
+            top = _deals.Panel.Visible ? Mathf.Max(top, _deals.Panel.GetGlobalRect().End.Y + MarketGap) : top;
+        }
+
+        Rect2 rivals = _rivals.Panel.GetGlobalRect();
+        if (_rivals.Panel.Visible && rivals.Position.X - MarketGap - left >= LeastHintWidth)
+        {
+            right = rivals.Position.X - MarketGap;
+        }
+        else if (_rivals.Panel.Visible)
+        {
+            top = Mathf.Max(top, rivals.End.Y + MarketGap);
+        }
+
+        Vector2 size = _placementHint.FitTo(right - left);
+        float middle = Mathf.Clamp(_hudRoot.Size.X * 0.5f, left + (size.X * 0.5f), Mathf.Max(left, right - (size.X * 0.5f)));
+        MoveTo(_placementHint.Panel, new Vector2(middle - (_hudRoot.Size.X * 0.5f), top));
+        return top + size.Y;
+    }
+}

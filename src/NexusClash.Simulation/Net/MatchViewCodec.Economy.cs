@@ -1,0 +1,78 @@
+using System.Numerics;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Net;
+
+/// <summary>The Market and a Side's books on the wire.</summary>
+public static partial class MatchViewCodec
+{
+    private static void WriteMarket(PacketWriter writer, MarketView? market)
+    {
+        writer.Write(market != null);
+        if (market == null)
+        {
+            return;
+        }
+
+        writer.WriteCount(market.Goods.Count);
+        foreach (MarketGoodView good in market.Goods)
+        {
+            writer.Write(good.Good);
+            writer.Write(good.Price.Hundredths);
+            writer.Write(good.Shelf);
+            writer.Write(good.Lent);
+            WriteHistory(writer, good);
+        }
+
+        writer.Write(market.SecondsToSettlement);
+        writer.Write(market.Exchange != null);
+        if (market.Exchange is Exchange exchange)
+        {
+            writer.Write(exchange.Id);
+            writer.Write(exchange.Position);
+            writer.Write(exchange.Footprint.X);
+            writer.Write(exchange.Footprint.Y);
+        }
+
+        WriteTicker(writer, market.Ticker);
+        WriteContracts(writer, market.Contracts);
+        WriteTraders(writer, market);
+        WriteRace(writer, market.SentToTrader);
+    }
+
+    private static MarketView? ReadMarket(PacketReader reader)
+    {
+        if (!reader.ReadBool())
+        {
+            return null;
+        }
+
+        var goods = new MarketGoodView[reader.ReadCount()];
+        for (int i = 0; i < goods.Length; i++)
+        {
+            MarketGoodView good = new(reader.ReadDefinitionId(), new Credits(reader.ReadInt64()), reader.ReadInt32()) { Lent = reader.ReadInt32() };
+            goods[i] = good with { History = ReadHistory(reader, good) };
+        }
+
+        float seconds = reader.ReadSingle();
+        Exchange? exchange = reader.ReadBool()
+            ? new Exchange(reader.ReadEntityId(), reader.ReadVector3(), new Vector2(reader.ReadSingle(), reader.ReadSingle()))
+            : null;
+        return new MarketView([.. goods], seconds, exchange) { Ticker = ReadTicker(reader), Contracts = ReadContracts(reader), Landings = ReadLandings(reader), Trader = ReadTrader(reader), SentToTrader = ReadRace(reader) };
+    }
+
+    private static void WriteBooks(PacketWriter writer, SideBooksView? books)
+    {
+        writer.Write(books != null);
+        if (books != null)
+        {
+            writer.Write(books.Credits.Hundredths);
+            WriteGoods(writer, books.Upkeep);
+            writer.Write(books.DebtLimit.Hundredths);
+        }
+    }
+
+    private static SideBooksView? ReadBooks(PacketReader reader) =>
+        reader.ReadBool() ? new SideBooksView(ReadCredits(reader), ReadGoods(reader), ReadCredits(reader)) : null;
+}

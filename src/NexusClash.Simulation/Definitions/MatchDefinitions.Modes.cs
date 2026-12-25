@@ -53,6 +53,40 @@ public sealed partial class MatchDefinitions
             {
                 throw new ArgumentException($"Match mode \"{mode.Id}\" lets Deposits grow by a share or in a time that can't be.");
             }
+
+            ValidateEconomy(mode);
+            ValidateBuyouts(mode);
+            ValidateLand(mode);
+            ValidateNeighbourhood(mode);
+            ValidateDeals(mode);
+            ValidateBusinessBot(mode);
+        }
+    }
+
+    private static void ValidateBusinessBot(MatchModeRecord mode)
+    {
+        if (mode.BusinessBot is not { } bot)
+        {
+            return;
+        }
+
+        if (mode.Economy == null || bot.Characters.Count == 0 || !(bot.DecisionSeconds > 0f))
+        {
+            throw new ArgumentException($"The Bots of Match mode \"{mode.Id}\" need a Market, a character and a time between decisions.");
+        }
+
+        if (bot.SellOffRoomOneIn < 1 || bot.RunnersOneIn < 1 || bot.RaceShelfOneIn < 1 || bot.RumourShelfOneIn < 1 || bot.ContractPauseSeconds < 1)
+        {
+            throw new ArgumentException($"A share of one in so many of the Bots of Match mode \"{mode.Id}\", or their pause between purchases, is below 1.");
+        }
+
+        HashSet<DefinitionId> named = [];
+        foreach (BotCharacterRecord character in bot.Characters)
+        {
+            if (!named.Add(character.Id))
+            {
+                throw new ArgumentException($"Match mode \"{mode.Id}\" has two Bot characters \"{character.Id}\".");
+            }
         }
     }
 }

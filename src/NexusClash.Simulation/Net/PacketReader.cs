@@ -40,6 +40,13 @@ public sealed class PacketReader : IDisposable
     public float ReadSingle() => Guard(static r => r.ReadSingle());
     public string ReadString() => Guard(static r => r.ReadString());
 
+    /// <summary>Reads a number written by <see cref="PacketWriter.WriteCompact"/>.</summary>
+    public long ReadCompact()
+    {
+        ulong folded = (ulong)Guard(static r => r.Read7BitEncodedInt64());
+        return (long)(folded >> 1) ^ -(long)(folded & 1);
+    }
+
     /// <summary>Reads <paramref name="count"/> bytes.</summary>
     public byte[] ReadBytes(int count)
     {

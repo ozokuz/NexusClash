@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BiggerVisuals.cs" id="1"]
+[ext_resource type="BoxMesh" path="res://Game/Entities/Buildings/Meshes/unit_box.tres" id="2"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/construction_scaffold.tres" id="3"]
+
+[node name="BiggerVisuals" type="Node3D" node_paths=PackedStringArray("_scaffold", "_band")]
+script = ExtResource("1")
+_scaffold = NodePath("Scaffold")
+_band = NodePath("Band")
+
+[node name="Scaffold" type="Node3D" parent="."]
+
+[node name="PostNW" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.04, 0, 0, 0, 3.4, 0, 0, 0, 0.04, -0.475, 1.7, 0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="PostNE" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.04, 0, 0, 0, 3.4, 0, 0, 0, 0.04, 0.475, 1.7, 0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="PostSW" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.04, 0, 0, 0, 3.4, 0, 0, 0, 0.04, -0.475, 1.7, -0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="PostSE" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.04, 0, 0, 0, 3.4, 0, 0, 0, 0.04, 0.475, 1.7, -0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="RailN1" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.99, 0, 0, 0, 0.1, 0, 0, 0, 0.03, 0, 1.3, 0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="RailS1" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.99, 0, 0, 0, 0.1, 0, 0, 0, 0.03, 0, 1.3, -0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="RailW1" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.03, 0, 0, 0, 0.1, 0, 0, 0, 0.99, -0.475, 1.3, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="RailE1" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.03, 0, 0, 0, 0.1, 0, 0, 0, 0.99, 0.475, 1.3, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="RailN2" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.99, 0, 0, 0, 0.1, 0, 0, 0, 0.03, 0, 2.6, 0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="RailS2" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.99, 0, 0, 0, 0.1, 0, 0, 0, 0.03, 0, 2.6, -0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="RailW2" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.03, 0, 0, 0, 0.1, 0, 0, 0, 0.99, -0.475, 2.6, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="RailE2" type="MeshInstance3D" parent="Scaffold"]
+transform = Transform3D(0.03, 0, 0, 0, 0.1, 0, 0, 0, 0.99, 0.475, 2.6, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="Band" type="Node3D" parent="."]
+visible = false
+
+[node name="North" type="MeshInstance3D" parent="Band"]
+transform = Transform3D(0.99, 0, 0, 0, 0.28, 0, 0, 0, 0.03, 0, 0.14, 0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="South" type="MeshInstance3D" parent="Band"]
+transform = Transform3D(0.99, 0, 0, 0, 0.28, 0, 0, 0, 0.03, 0, 0.14, -0.475)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="West" type="MeshInstance3D" parent="Band"]
+transform = Transform3D(0.03, 0, 0, 0, 0.28, 0, 0, 0, 0.99, -0.475, 0.14, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="East" type="MeshInstance3D" parent="Band"]
+transform = Transform3D(0.03, 0, 0, 0, 0.28, 0, 0, 0, 0.99, 0.475, 0.14, 0)
+material_override = ExtResource("3")
+mesh = ExtResource("2")

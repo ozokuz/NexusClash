@@ -12,3 +12,5 @@ Use = "Made from Glass and Crystal. Used for Observatories, research and Nexus C
 Icon = ExtResource("2")
 BarColor = Color(0.9411765, 0.7843137, 0.4705882, 1)
 HoardWeight = 8
+Price = 80
+NormalShelf = 16

@@ -326,8 +326,12 @@ public sealed partial class HumanPlayerInput
         }
     }
 
-    private AbilityDefinition? AbilityOf(UnitView hero, AbilitySlot slot) =>
-        (ActiveMatch?.Config?.Units ?? UnitCatalog.Default).Find(hero.Detail?.Hero?.Hero ?? hero.Definition)?.AbilityIn(slot);
+    private AbilityDefinition? AbilityOf(UnitView hero, AbilitySlot slot)
+    {
+        MatchConfig? config = ActiveMatch?.Config;
+        UnitDefinition? definition = (config?.Units ?? UnitCatalog.Default).Find(hero.Detail?.Hero?.Hero ?? hero.Definition);
+        return definition == null || config == null ? definition?.AbilityIn(slot) : config.AbilityOf(definition, slot);
+    }
 
     private string GoodName(string good) => (ActiveMatch?.Config?.Goods ?? MatchGoods.Shipped).GetDisplayName(new DefinitionId(good));
 

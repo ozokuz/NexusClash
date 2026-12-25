@@ -13,4 +13,13 @@ public sealed record GoodRecord
 
     /// <summary>How much one of it adds to the Hoard of a Side whose Faction has one (<see cref="HoardRecord"/>).</summary>
     public int HoardWeight { get; init; } = 1;
+
+    /// <summary>What one costs at the Exchange while its Shelf is normal, in Credits; 0 for a Good that isn't on the Market.</summary>
+    public int Price { get; init; }
+
+    /// <summary>How many the Exchange holds when the match starts, and drifts back to; 0 for a Good that isn't on the Market.</summary>
+    public int NormalShelf { get; init; }
+
+    /// <summary>True for a Good Sides can trade at the Exchange.</summary>
+    public bool IsOnMarket => Price > 0 && NormalShelf > 0;
 }

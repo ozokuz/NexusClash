@@ -16,7 +16,7 @@ public static partial class Observer
             AddOaths(states, match, side, oaths, rule);
         }
 
-        if (match.FactionOf(side).Hoard is HoardRecord hoard && !match.IsDefeated(side))
+        if (match.FactionOf(side).Hoard is HoardRecord hoard && !match.IsOutOfPlay(side))
         {
             states.Add(HoardState(match, side, viewer, hoard, withPrivate));
         }
@@ -31,7 +31,7 @@ public static partial class Observer
 
     private static void AddOaths(List<RuleStateView> states, Match match, SideId side, SideOaths oaths, OathsRecord rule)
     {
-        if (match.IsDefeated(side))
+        if (match.IsOutOfPlay(side))
         {
             return;
         }

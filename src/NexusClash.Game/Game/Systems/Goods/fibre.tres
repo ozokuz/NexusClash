@@ -11,3 +11,5 @@ Step = 0
 Use = "Grown on a farm and woven into Cloth."
 Icon = ExtResource("2")
 BarColor = Color(0.8941176, 0.8627451, 0.7843137, 1)
+Price = 8
+NormalShelf = 40
