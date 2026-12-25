@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Factions.Rules;
@@ -53,11 +54,14 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The Oaths its Sides may swear; null when they swear none.</summary>
     [Export] public OathsDefinition? Oaths { get; set; }
 
+    /// <summary>What its Sides' unspent Goods do for their Units; null when nothing.</summary>
+    [Export] public HoardDefinition? Hoard { get; set; }
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
 
     /// <summary>Its rules that show a Rule state on the HUD.</summary>
-    public IEnumerable<RuleDefinition> Rules => Oaths != null ? [Oaths] : [];
+    public IEnumerable<RuleDefinition> Rules => new RuleDefinition?[] { Oaths, Hoard }.OfType<RuleDefinition>();
 
     public FactionRecord ToRecord() => new()
     {
@@ -69,6 +73,7 @@ public sealed partial class FactionDefinition : Resource
         UnitCap = UnitCap,
         Wreckage = Wreckage?.ToRecord(),
         Oaths = Oaths?.ToRecord(),
+        Hoard = Hoard?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

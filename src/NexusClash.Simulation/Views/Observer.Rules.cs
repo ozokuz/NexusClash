@@ -8,12 +8,17 @@ namespace NexusClash.Simulation.Views;
 /// <summary>What a viewer knows of each Side's Rule state. Each rule adds its own; what is private is left out here.</summary>
 public static partial class Observer
 {
-    private static ValueList<RuleStateView> RuleStatesOf(Match match, SideId side, bool withPrivate)
+    private static ValueList<RuleStateView> RuleStatesOf(Match match, SideId side, SideId? viewer, bool withPrivate)
     {
         List<RuleStateView> states = [];
         if (match.OathsOf(side) is SideOaths oaths && match.FactionOf(side).Oaths is OathsRecord rule)
         {
             AddOaths(states, match, side, oaths, rule);
+        }
+
+        if (match.FactionOf(side).Hoard is HoardRecord hoard && !match.IsDefeated(side))
+        {
+            states.Add(HoardState(match, side, viewer, hoard, withPrivate));
         }
 
         if (!withPrivate)
