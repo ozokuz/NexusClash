@@ -41,7 +41,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 [node name="NoCrewIcon" parent="HealthBarAnchor" instance=ExtResource("8")]
 
 [node name="RecipeSwitchIcon" parent="HealthBarAnchor" instance=ExtResource("recipe_switch_icon")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 
 [node name="ConditionIcon" parent="HealthBarAnchor" instance=ExtResource("condition_icon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
