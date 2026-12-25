@@ -45,5 +45,5 @@ public sealed partial record MatchSettings
     private static void WriteOptional(ConfigFile file, string section, string key, int? value) => file.SetValue(section, key, value is int number ? number : default(Variant));
 
     private static int? ReadOptional(ConfigFile file, string section, string key) =>
-        file.GetValue(section, key, default) is { VariantType: Variant.Type.Int } saved ? saved.AsInt32() : null;
+        file.HasSectionKey(section, key) && file.GetValue(section, key) is { VariantType: Variant.Type.Int } saved ? saved.AsInt32() : null;
 }

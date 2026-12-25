@@ -123,14 +123,19 @@ public sealed class HudLayoutTests
         }
     }
 
-    /// <summary>Combhold brings Honey, which makes the longest list of Goods there is.</summary>
+    /// <summary>Combhold brings Honey, which makes the longest list of Goods there is. The UI was smaller before.</summary>
     [TestCase]
     public async Task TheMarketShowsAllItsGoodsAtOnce()
     {
         NavSceneRoot nav = Start(new DefinitionId("combhold"), 1f, _shortEconomy);
         nav.MatchController.RunTicks(1);
         MarketPanelView market = nav.Hud!.Market;
+        Root.ContentScaleFactor = 0.6f;
+        await LayOut();
         market.Refresh();
+        await LayOut();
+        AssertThat(market.Panel.Size.Y).IsGreater(600f);
+        Root.ContentScaleFactor = 1f;
         await LayOut();
 
         Rect2 screen = Screen();

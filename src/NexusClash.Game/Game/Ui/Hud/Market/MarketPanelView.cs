@@ -45,6 +45,9 @@ public sealed partial class MarketPanelView : Node
     private DefinitionId? _picked;
     private bool _hasKeys;
 
+    /// <summary>The player sold a Good by hand, or set a line that sells it.</summary>
+    public event Action? SaleMade;
+
     public Control Panel => _panel;
 
     /// <summary>The rows, in the Market's order of Goods.</summary>
@@ -63,7 +66,7 @@ public sealed partial class MarketPanelView : Node
         _heads.Add(_ownHead);
         _goodPanel.OrderAsked += Give;
         _goodPanel.CloseAsked += Close;
-        _area.Resized += FitRows;
+        _area.GetParentControl().Resized += FitRows;
     }
 
     /// <summary>Shows the Market in <paramref name="match"/>'s views from now on.</summary>
@@ -301,7 +304,9 @@ public sealed partial class MarketPanelView : Node
         }
 
         float gap = _list.GetThemeConstant("separation");
-        float room = _area.Size.Y - (_panel.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
+        // What the anchors give, as the area itself never gets smaller than the rows it holds now.
+        float given = (_area.GetParentControl().Size.Y * (_area.AnchorBottom - _area.AnchorTop)) + _area.OffsetBottom - _area.OffsetTop;
+        float room = given - (_panel.GetCombinedMinimumSize().Y - _scroll.GetCombinedMinimumSize().Y);
         float height = Mathf.Clamp(Mathf.Floor((room + gap) / _rows.Count) - gap, _minRowHeight, _maxRowHeight);
         var size = new Vector2(_rows[0].ContentSize.X, height);
         foreach (MarketRow row in _rows)
@@ -342,6 +347,24 @@ public sealed partial class MarketPanelView : Node
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order(match.LocalSide), outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
+        match.Submit(order(match.LocalSide), outcome =>
+        {
+            match.ReportRefusal(OrderRejectionText.Format(outcome));
+            HearOutcome(outcome);
+        });
+    }
+
+    /// <summary>Only a sale by hand is heard: a line may sell every few seconds.</summary>
+    private void HearOutcome(OrderOutcome outcome)
+    {
+        if (outcome is { Succeeded: true, Kind: MatchOrderKind.SellGood })
+        {
+            NexusClashAudio.PlayCue(this, AudioCue.Sale);
+        }
+
+        if (outcome is { Succeeded: true, Kind: MatchOrderKind.SellGood or MatchOrderKind.SetSellLine })
+        {
+            SaleMade?.Invoke();
+        }
     }
 }
