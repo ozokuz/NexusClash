@@ -193,7 +193,11 @@ Roads lie on the Build grid. One cell of road has two files, one for each direct
 - **You decide:** where the good road ends. A Paved road to the front brings your Ammo in two minutes. It also brings their army to your Granary in two minutes. You can tear up a piece of your own road at any time, and people do, at midnight, swearing.
 - **Goes wrong:** Rail-bed through the middle of a Town. It cuts the Town in two, and everyone who lives on the left works on the right.
 
-Clankers can't leave the road at all. They pay for each piece, Dirt too, and it is there at once. Elarans walk anywhere and dig Dirt for free. The other Factions say in their own entry what they do.
+You draw a road by dragging, pay for all of it at once, and Workers lay it cell by cell. It goes up and down only on Ramps. Workers can tear up any road you see, yours or not, and nothing comes back.
+
+**Clankers** are slow off the road, and carry Goods from one building to another only where a road joins the two. They pay for each piece, Dirt too, and it is there at once. What a Robot gathers it may bring to its own station over open ground, and fighters walk anywhere, slowly. (They were meant never to leave the road. But then the first Workers can't get from the HQ to the trees, and no army reaches an enemy who has no road.) **Elarans** walk anywhere and dig Dirt for free. The other Factions say in their own entry what they do.
+
+*Not in yet:* that Rail-bed needs space to turn, wear on busy roads, and mud.
 
 ### Junctions and jams
 
@@ -214,8 +218,9 @@ A Cart never enters a crossing unless there is a free place behind it. So a ring
 This is the most important screen in the mode. If the player can't see why something is stuck, hauling is only punishment.
 
 - **You see:** one small sign on any building that stands still, and never more than one: the *first* reason. Click it, and it tells the whole story as a chain, with the camera ready to jump: *Toolmaker: no Planks. Planks: 12 in the Sawmill, nobody to carry them. East Depot: 2 haulers, both on a long walk to the Farm.*
-- **You decide:** at the end of the chain are one or two buttons that would help, such as *add a hauler* or *show the crossing*. They do nothing clever. They save you the search.
-- **Goes wrong:** ten signs at once. Hold one key for the **flow view**: houses go grey, Goods become coloured dots on the roads, and the ten signs become one red crossing. It is nearly always one crossing.
+- **You decide:** at the end of the chain are one or two buttons that would help, such as *add a hauler* or *show the crossing*. They do nothing clever. They save you the search. A missing road has no button: where it goes is yours to choose.
+- **How it works:** amber means somebody has to do something. Grey means you wanted it so, or it will pass. Something that is already on its way gets no sign. Two buildings that wait for each other say so. A chain never names what your Team can't see.
+- **Goes wrong:** ten signs at once. The alarm list counts them by cause. Hold one key for the **flow view**: houses go grey, Goods become coloured dots on the roads, and the ten signs become one red crossing. It is nearly always one crossing.
 
 The Bots use the same chain to find their own mistakes. If a Bot has a jam, it really has a jam.
 

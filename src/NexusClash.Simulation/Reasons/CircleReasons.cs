@@ -1,5 +1,5 @@
-using System.Collections.Immutable;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -20,10 +20,10 @@ internal static class CircleReasons
     public static BuildingStores? DepotOf(ReasonSearch search, EntityId building) =>
         search.Stores.At(building) is { Depot: not null } depot ? depot : search.Stores.CircleOf(building)?.Depot;
 
-    /// <summary>One idle Worker carries it there, whatever the circles; null when there is none or nothing takes it.</summary>
+    /// <summary>One idle Worker carries it there, whatever the circles; null when there is none, nothing takes it or no road leads there.</summary>
     public static MatchOrder? CarryByHand(ReasonSearch search, Question question)
     {
-        if (search.BuildingAt(question.From) is not { } from || question.At.IsNone)
+        if (search.BuildingAt(question.From) is not { } from || question.At.IsNone || search.Match.LacksRoad(search.Side, question.From, question.At))
         {
             return null;
         }

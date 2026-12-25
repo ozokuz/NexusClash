@@ -56,6 +56,7 @@ public sealed partial class MatchDefinitions
             }
 
             ValidateStores(mode);
+            ValidateRoads(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);
@@ -86,6 +87,56 @@ public sealed partial class MatchDefinitions
             && hauled.HqHaulers <= hauled.MaxHaulers && hauled.DepotHaulers <= hauled.MaxHaulers))
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" starts Depots with more haulers than they may have, or its haulers never look for a job.");
+        }
+    }
+
+    private void ValidateRoads(MatchModeRecord mode)
+    {
+        if (mode.Roads is not RoadsRecord roads)
+        {
+            return;
+        }
+
+        string owner = $"The roads of Match mode \"{mode.Id}\"";
+        foreach (RoadKindRecord kind in new[] { roads.Dirt, roads.Paved, roads.RailBed })
+        {
+            if (kind is not { DigSeconds: > 0f, FootSpeed: > 0f, CartSpeed: > 0f })
+            {
+                throw new ArgumentException($"{owner} have one without a speed or a time to lay it.");
+            }
+
+            foreach (RoadPriceRecord price in kind.Prices)
+            {
+                ValidateRoadPrice(price, owner);
+            }
+        }
+
+        ValidateRoadPrice(roads.Crossing, owner);
+        if (roads is not { TearUpSeconds: > 0f, DoorReach: > 0f, WorkReach: > 0f, RailBatchSeconds: > 0f })
+        {
+            throw new ArgumentException($"{owner} name no time to tear one up, no reach or no time between batches.");
+        }
+    }
+
+    private void ValidateRoads(FactionRecord faction, string owner)
+    {
+        if (faction.Roads is { OffRoadSpeed: not > 0f })
+        {
+            throw new ArgumentException($"{owner} can't move without a road.");
+        }
+
+        if (faction.Roads?.DirtPrice is RoadPriceRecord price)
+        {
+            ValidateRoadPrice(price, owner);
+        }
+    }
+
+    private void ValidateRoadPrice(RoadPriceRecord price, string owner)
+    {
+        RequireGoods(price.Goods, owner);
+        if (price.Cells < 1)
+        {
+            throw new ArgumentException($"{owner} have a price for no cell at all.");
         }
     }
 

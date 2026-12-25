@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 101;
+    public const int Current = 102;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -98,6 +98,7 @@ public static class SimulationVersion
         "98: a match without combat has the arrivals, crews, loads and Heroes of the Factions as they were changed in 50 to 82, and a Worker of a bigger Station shows the load it brings there (#128)",
         "99: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
         "100: idle Workers haul by themselves for an HQ or Depot, as many as their Side says, and one building of a Side may have First call (#168)",
-        "101: what a viewer sees of a building without a Stockpile says why it stands still (#169)",
+        "101: a Match mode may have Dirt and Paved roads and Rail-bed, which change how fast Units go, and a Faction may carry on roads only (#170)",
+        "102: what a viewer sees of a building without a Stockpile says why it stands still (#169)",
     ];
 }

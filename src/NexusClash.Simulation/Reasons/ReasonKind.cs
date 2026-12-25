@@ -95,4 +95,7 @@ public enum ReasonKind : ushort
 
     /// <summary>A free hauler of the Depot takes it next.</summary>
     HaulerComes = 39,
+
+    /// <summary>No road joins it with <see cref="ReasonStep.Other"/>, and its Side carries on roads only.</summary>
+    NoRoad = 40,
 }

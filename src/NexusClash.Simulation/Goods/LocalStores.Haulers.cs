@@ -110,7 +110,8 @@ public sealed partial class LocalStores
     /// none; everything else goes to the Depot. Of equal jobs the one nearest the Depot comes first. What is on its way counts as there.
     /// </summary>
     /// <param name="isOpen">Whether Goods can be brought to a building and fetched from it now.</param>
-    internal Haul? NextJob(EntityId carrier, Circle circle, LocalStoresRecord rules, long tick, Func<EntityId, bool> isOpen)
+    /// <param name="lacksRoad">Whether nothing may be carried between two buildings because no road joins them.</param>
+    internal Haul? NextJob(EntityId carrier, Circle circle, LocalStoresRecord rules, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
     {
         GoodsStore hub = circle.Depot.Depot!;
         int hubRoom = hub.RoomFor(0);
@@ -136,7 +137,7 @@ public sealed partial class LocalStores
                     }
 
                     float filled = 1f - (room / (float)taker.LimitOf(good));
-                    if (Beats((rank, filled), best) && SourceIn(circle, at, good, tick, isOpen) is BuildingStores source)
+                    if (Beats((rank, filled), best) && SourceIn(circle, at, good, tick, isOpen, lacksRoad) is BuildingStores source)
                     {
                         // A walk with one plank to a tray that is nearly full would keep hands from the rest.
                         bool isWorthIt = rank == JobRank.FirstCall || taker.Role == StoreRole.Site || filled < rules.LowTrayShare
@@ -146,7 +147,7 @@ public sealed partial class LocalStores
                 }
             }
 
-            if (hubRoom <= 0 || best.Rank < JobRank.FullTray)
+            if (hubRoom <= 0 || best.Rank < JobRank.FullTray || lacksRoad(at.Building, circle.Depot.Building))
             {
                 continue;
             }
@@ -172,10 +173,10 @@ public sealed partial class LocalStores
     private static bool Beats((JobRank Rank, float Order) job, (JobRank Rank, float Order) best) =>
         job.Rank < best.Rank || (job.Rank == best.Rank && job.Order < best.Order);
 
-    /// <summary>Where in <paramref name="circle"/> a hauler gets <paramref name="good"/> for <paramref name="taker"/>: its Depot, else the Out-tray with the most; null when there is none.</summary>
-    private static BuildingStores? SourceIn(Circle circle, BuildingStores taker, int good, long tick, Func<EntityId, bool> isOpen)
+    /// <summary>Where in <paramref name="circle"/> a hauler gets <paramref name="good"/> for <paramref name="taker"/>: its Depot, else the Out-tray with the most; null when there is none that may be carried from there.</summary>
+    private static BuildingStores? SourceIn(Circle circle, BuildingStores taker, int good, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
     {
-        if (circle.Depot.Depot!.Fetchable(good) > 0)
+        if (circle.Depot.Depot!.Fetchable(good) > 0 && !lacksRoad(circle.Depot.Building, taker.Building))
         {
             return circle.Depot;
         }
@@ -184,7 +185,8 @@ public sealed partial class LocalStores
         int most = 0;
         foreach (BuildingStores each in circle.Served)
         {
-            if (each != taker && each.OutTray?.Fetchable(good) is int amount && amount > most && tick >= each.UnreachableUntil && isOpen(each.Building))
+            if (each != taker && each.OutTray?.Fetchable(good) is int amount && amount > most && tick >= each.UnreachableUntil && isOpen(each.Building)
+                && !lacksRoad(each.Building, taker.Building))
             {
                 (richest, most) = (each, amount);
             }

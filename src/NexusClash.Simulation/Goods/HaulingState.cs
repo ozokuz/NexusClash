@@ -17,4 +17,7 @@ public enum HaulingState
 
     /// <summary>A hauler found no way to it, and they try again in a while.</summary>
     NoWayThere = 4,
+
+    /// <summary>Its Side's Faction carries on roads only, and none joins it to its HQ or Depot.</summary>
+    NoRoad = 5,
 }

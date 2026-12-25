@@ -143,6 +143,15 @@ public enum MatchOrderKind : byte
 
     /// <summary>A building of the Side gets every Good first (Value 1), in place of the one that did, or no longer does (0).</summary>
     SetFirstCall = 166,
+
+    /// <summary>The Side draws a road from one cell to another and pays for it; Workers named with it go and lay it.</summary>
+    PlaceRoad = 172,
+
+    /// <summary>The Side tears up the roads from one cell to another, and takes back what it planned there.</summary>
+    TearUpRoad = 173,
+
+    /// <summary>Workers lay and tear up the roads their Side has planned, from the named cell on.</summary>
+    WorkOnRoads = 174,
 }
 
 /// <summary>

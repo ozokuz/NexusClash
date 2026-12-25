@@ -14,6 +14,7 @@ public static class HaulingText
         HaulingState.InNoCircle => InNoCircle,
         HaulingState.NoHaulersWanted => $"Nobody hauls for it: the {depot} has 0 haulers",
         HaulingState.NoIdleWorkers => $"Nobody hauls for it: no Worker near the {depot} is idle",
+        HaulingState.NoRoad => $"Nobody hauls for it: no road joins it to the {depot}",
         HaulingState.NoWayThere => "Haulers find no way to it",
         _ => string.Empty,
     };

@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -88,6 +89,9 @@ internal static class LongStoresStaging
             return hq + (inward * new Vector3(18f, 0f, 3f));
         }
 
+        // The Clankers carry only where a road leads.
+        RoadStaging.Lay(match, RoadKind.Dirt, hq, hq + (inward * new Vector3(10f, 0f, 1f)));
+        RoadStaging.Lay(match, RoadKind.Dirt, hq, hq + (inward * new Vector3(3f, 0f, 9f)));
         match.Submit(MatchOrder.SetHaulers(SideId.Cyan, match.PlayerHq!.Id, 3));
         match.RunTicks(SecondsOfHauling * TickRate.TicksPerSecond);
         arena.PlayerInput.Selection.SelectSingleBuilding(match.PlayerHq);
@@ -101,6 +105,8 @@ internal static class LongStoresStaging
         EntityId toolmaker = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("toolmaker"), hq + (inward * new Vector3(3f, 0f, 9f)));
         EntityId brickworks = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("brickworks"), hq + (inward * new Vector3(14f, 0f, 9f)));
         MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("glassworks"), hq + (inward * new Vector3(19f, 0f, -4f)));
+        RoadStaging.Lay(match, RoadKind.Dirt, hq, hq + (inward * new Vector3(10f, 0f, 1f)));
+        RoadStaging.Lay(match, RoadKind.Dirt, hq, hq + (inward * new Vector3(3f, 0f, 9f)));
         MatchStaging.SetGoods(match, SideId.Cyan, []);
         MatchStaging.AddGoods(match, mill, StoreRole.OutTray, Goods(("planks", 60)));
         MatchStaging.AddGoods(match, toolmaker, StoreRole.InTray, Goods(("metal", 4)));

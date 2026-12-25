@@ -11,7 +11,9 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Reasons;
+using NexusClash.Simulation.Roads;
 using NexusClash.Tests.Shared;
+using NexusClash.Tools;
 using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.Reasons;
 using static GdUnit4.Assertions;
@@ -54,6 +56,7 @@ public sealed class ReasonHudTests
     public void AStoppedBuildingHasOneSignAndItsChainEndsInAButtonThatHelps()
     {
         Building mill = AddMill(9f);
+        RoadStaging.Lay(_match, RoadKind.Dirt, _match.PlayerHq!.GlobalPosition, mill.GlobalPosition);
         MatchStaging.AddGoods(_match, mill.Id, StoreRole.OutTray, [new GoodAmount(new DefinitionId("planks"), 60)]);
         _match.RunTicks(ReasonsShownAgain);
         _hud.StandstillSigns.Refresh();

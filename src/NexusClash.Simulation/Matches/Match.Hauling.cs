@@ -110,7 +110,7 @@ public sealed partial class Match
         ISimulationProfiler? profiler = _profiler;
         profiler?.BeginSection(SimulationProfileSection.Hauling);
         LocalStores.Circle circle = _stores!.Circles.Find(each => each.Depot.Building == depot)!;
-        Haul? trip = _stores.NextJob(hauler.Id, circle, Mode.Stores!, _tick, IsOpenForGoods);
+        Haul? trip = _stores.NextJob(hauler.Id, circle, Mode.Stores!, _tick, IsOpenForGoods, (from, to) => LacksRoad(hauler.Side, from, to));
         profiler?.EndSection(SimulationProfileSection.Hauling);
         return trip;
     }
@@ -241,6 +241,7 @@ public sealed partial class Match
 
         return (depot.Building, depot.Haulers == 0 ? HaulingState.NoHaulersWanted
             : !_stores.HasHaulers(depot.Building) ? HaulingState.NoIdleWorkers
+            : LacksRoad(building.Side, depot.Building, building.Id) ? HaulingState.NoRoad
             : _tick < at.UnreachableUntil ? HaulingState.NoWayThere
             : HaulingState.Served);
     }

@@ -436,7 +436,11 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         if (_placementHint != null)
         {
-            if (isPlacing)
+            if (_placementController is { IsDrawingRoad: true })
+            {
+                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config?.Roads)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
+            }
+            else if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
                     config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),

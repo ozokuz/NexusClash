@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Buildings;
@@ -197,6 +198,12 @@ public static class PlacementPreview
             {
                 return PlacementRejection.BlockedByBuilding;
             }
+        }
+
+        if (view.Roads is RoadsView roads
+            && RoadGround.CellsUnder(grid, new NavFootprint(position, footprint)).Any(cell => new RoadCell(roads.Codes[cell]).Kind == RoadKind.RailBed))
+        {
+            return PlacementRejection.OnRailBed;
         }
 
         foreach (DepositView deposit in view.Deposits)

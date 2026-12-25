@@ -12,6 +12,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.SelectionPanel;
+using NexusClash.Simulation.Roads;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.SelectionPanel;
@@ -75,6 +76,8 @@ public sealed class StoreBarTests
     {
         EntityId id = MatchStaging.AddSite(_match, SideId.Cyan, new DefinitionId("depot"), Beside(8f));
         Building site = BuildingOf(id);
+        // Clankers carry only where a road leads.
+        RoadStaging.Lay(_match, RoadKind.Dirt, _match.PlayerHq!.GlobalPosition, site.GlobalPosition);
         _input.Selection.AddUnits(_match.GetUnits(SideId.Cyan));
         AssertThat(_input.CarryHintFor(site)).IsEqual("Right-click to bring Goods and build the Depot");
 

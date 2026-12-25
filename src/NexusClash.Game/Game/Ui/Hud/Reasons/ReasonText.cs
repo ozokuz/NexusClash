@@ -55,6 +55,7 @@ public static class ReasonText
         [ReasonKind.NoWayThere] = told => $"Haulers find no way to the {told.At}",
         [ReasonKind.HaulersBusy] = told => $"The {told.At} has {(told.Amount == 1 ? "1 hauler, who is" : $"{told.Amount} haulers, all")} busy{(told.Step.Other.IsNone ? string.Empty : $" carrying to the {told.Other}")}",
         [ReasonKind.WaitsForLoad] = told => $"Haulers wait there for a whole load of {told.Good}",
+        [ReasonKind.NoRoad] = told => $"No road joins the {told.At} and the {told.Other}",
         [ReasonKind.HaulerComes] = told => $"A hauler of the {told.At} takes it next",
     };
 

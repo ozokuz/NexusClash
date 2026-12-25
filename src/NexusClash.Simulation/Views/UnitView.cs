@@ -165,6 +165,9 @@ public enum UnitActivityKind
 
     /// <summary>Hauling for an HQ or a Depot that has nothing to carry now.</summary>
     WaitingToHaul = 110,
+
+    /// <summary>Laying or tearing up a road, or on its way to it.</summary>
+    WorkingOnRoad = 120,
 }
 
 /// <summary>

@@ -6,6 +6,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Reasons;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 using Xunit;
@@ -133,6 +134,20 @@ public sealed class StandstillTests
         AssertChain(why, (ReasonKind.LacksGood, toolmaker), (ReasonKind.MadeAt, mill), (ReasonKind.LacksGood, mill), (ReasonKind.MadeAt, station), (ReasonKind.NobodyGathers, station));
         GiveHelp(match, why);
         Assert.True(TestMatches.RunUntil(match, () => Why(match, toolmaker) == null, 120f));
+    }
+
+    [Fact]
+    public void AFactionThatCarriesOnRoadsIsToldWhichTwoNoRoadJoins()
+    {
+        Match match = TestRoads.BeginAtOnce();
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId mill = CrewedMill(match);
+        Standstill why = Why(match, mill)!;
+        AssertChain(why, (ReasonKind.LacksGood, mill), (ReasonKind.LiesAt, hq), (ReasonKind.NoRoad, hq));
+        Assert.Equal(mill, why.Cause.Other);
+
+        TestRoads.Lay(match, RoadKind.Dirt, match.GetBuilding(hq).Position, match.GetBuilding(mill).Position);
+        AssertChain(Why(match, mill)!, (ReasonKind.LacksGood, mill), (ReasonKind.LiesAt, hq), (ReasonKind.NoHaulersWanted, hq));
     }
 
     /// <summary>What a later system adds: a kind of reason nobody else knows, in front of the others, at a place and with an Order. A Guest gets it unchanged.</summary>

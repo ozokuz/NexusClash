@@ -1,5 +1,5 @@
-using System.Collections.Immutable;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 
 namespace NexusClash.Simulation.Reasons;
 
@@ -20,7 +20,7 @@ internal static class ReasonRules
         // Why doesn't anybody carry it? Lines between Depots (#171) go before the circles.
         .. CircleReasons.Rules,
 
-        // A missing road (#170: Match.LacksRoad) goes here.
+        .. RoadReasons.Rules,
         .. HaulerReasons.Rules,
     ];
 }
