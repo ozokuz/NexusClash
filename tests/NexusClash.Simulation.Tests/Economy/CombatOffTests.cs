@@ -1,0 +1,60 @@
+using System.Linq;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Economy;
+
+/// <summary>In a Match mode without combat nobody can hurt anybody, and nothing that is only for fighting is offered.</summary>
+public sealed class CombatOffTests
+{
+    [Fact]
+    public void NoFactionIsOfferedAFighterAWeaponOrABuildingOnlyForFighting()
+    {
+        MatchDefinitions all = ShippedDefinitions.Create();
+        MatchDefinitions peaceful = all.PlayedIn(TestEconomy.Mode);
+        DefinitionId[] fighters = [.. all.Units.Where(unit => unit.IsCombatUnit).Select(unit => unit.Id)];
+
+        Assert.NotEmpty(fighters);
+        Assert.DoesNotContain(peaceful.Units, unit => unit.Weapon != null);
+        Assert.DoesNotContain(peaceful.Buildings, building => building.WeaponDamage > 0 || building.Produces.Any(fighters.Contains) || building.Retrains.Any(change => fighters.Contains(change.To)));
+        Assert.DoesNotContain(peaceful.Factions, faction => faction.OpeningUnits.Any(opening => fighters.Contains(opening.Unit)));
+        Assert.DoesNotContain(new DefinitionId("turret"), peaceful.Factions[0].Buildings);
+
+        // Everybody can still open and work.
+        Assert.All(peaceful.Factions, faction => Assert.Contains(faction.Buildings, building => peaceful.GetBuilding(building) is { IsProductionBuilding: true } or { Arrivals: not null }));
+        Assert.Same(all, all.PlayedIn(TestMatches.ShortCombat));
+    }
+
+    [Fact]
+    public void NoUnitCanAttackAndNothingIsHurt()
+    {
+        Match match = TestEconomy.OnFlatGround();
+        EntityId fighter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new(0f, 0f, 0f));
+        EntityId target = match.SpawnUnit(SideId.Orange, TestMatches.Worker, new(2f, 0f, 0f));
+
+        OrderOutcome attack = TestMatches.Order(match, SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Cyan, [fighter], target));
+        OrderOutcome attackMove = TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.AttackMove, SideId.Cyan, [fighter], new(4f, 0f, 0f), 1f, 1f));
+        TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
+
+        Assert.Equal(OrderRejection.CombatIsOff, attack.Rejection);
+        Assert.Equal(OrderRejection.CombatIsOff, attackMove.Rejection);
+        Assert.Equal(match.Definitions.GetUnit(TestMatches.Worker).MaxHp, match.GetUnit(target).Hp);
+    }
+
+    [Fact]
+    public void AHeroKeepsItsWorkAbilitiesOnly()
+    {
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { MapSize = new(32f, 32f) };
+        Match match = new(settings, ShippedDefinitions.For().With(modes: [TestEconomy.Mode]), TestMaps.FlatPathfinder(32, 32));
+        EntityId hero = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Foreman, new(0f, 0f, 0f));
+
+        Assert.Equal(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.FirstCombat, new(3f, 0f, 0f)).Rejection);
+        Assert.Equal(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.SecondCombat, new(3f, 0f, 0f)).Rejection);
+        Assert.NotEqual(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.Support, new(3f, 0f, 0f)).Rejection);
+    }
+}
