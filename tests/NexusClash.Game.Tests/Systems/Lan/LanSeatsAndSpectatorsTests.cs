@@ -89,12 +89,13 @@ public sealed class LanSeatsAndSpectatorsTests
     [TestCase]
     public void UpToSevenGuestsJoinAsSpectatorsAndAnEighthIsTurnedAway()
     {
+        ushort port = LanTestHelper.FreePort();
         Host.UpdateMatchSettings(_twoVsTwo);
-        AssertThat(Host.StartHost(18541)).IsTrue();
+        AssertThat(Host.StartHost(port)).IsTrue();
 
         for (int i = 0; i < LanSession.MaxGuests; i++)
         {
-            Join(18541);
+            Join(port);
         }
 
         AssertThat(Host.GuestCount).IsEqual(7);
@@ -108,7 +109,7 @@ public sealed class LanSeatsAndSpectatorsTests
 
         LanSession eighth = LanTestHelper.CreateStandInSession(out Node3D root);
         _guests.Add((eighth, root));
-        AssertThat(eighth.StartGuest("127.0.0.1:18541")).IsTrue();
+        AssertThat(eighth.StartGuest($"127.0.0.1:{port}")).IsTrue();
         AssertThat(LanTestHelper.PumpUntil(() => eighth.Phase == LanSessionPhase.Idle, TimeoutMs, 0.5, All())).IsTrue();
         AssertThat(Host.GuestCount).IsEqual(7);
     }
@@ -116,10 +117,11 @@ public sealed class LanSeatsAndSpectatorsTests
     [TestCase]
     public void GuestsTakeOpenSeatsAndTheHostMovesThem()
     {
+        ushort port = LanTestHelper.FreePort();
         Host.UpdateMatchSettings(_twoVsTwo);
-        AssertThat(Host.StartHost(18542)).IsTrue();
-        LanSession first = Join(18542);
-        LanSession second = Join(18542);
+        AssertThat(Host.StartHost(port)).IsTrue();
+        LanSession first = Join(port);
+        LanSession second = Join(port);
 
         AssertThat(LanTestHelper.TakeSeat(Host, first, SideId.Orange)).IsTrue();
         AssertThat(Host.CanBeginMatch).IsFalse();
@@ -147,15 +149,16 @@ public sealed class LanSeatsAndSpectatorsTests
     [TestCase]
     public void TwoVsTwoWithThreeHumansFiltersEachViewAndAGuestDroppingSurrenders()
     {
+        ushort port = LanTestHelper.FreePort();
         Host.UpdateMatchSettings(_twoVsTwo);
-        AssertThat(Host.StartHost(18543)).IsTrue();
-        LanSession orange = Join(18543);
-        LanSession lime = Join(18543);
+        AssertThat(Host.StartHost(port)).IsTrue();
+        LanSession orange = Join(port);
+        LanSession lime = Join(port);
         AssertThat(LanTestHelper.TakeSeat(Host, orange, SideId.Orange)).IsTrue();
         AssertThat(LanTestHelper.TakeSeat(Host, lime, SideId.Lime)).IsTrue();
 
         // A Spectator joins while the others already sit.
-        LanSession spectator = Join(18543);
+        LanSession spectator = Join(port);
         AssertThat(spectator.LocalSeat).IsNull();
         AssertThat(Host.CanBeginMatch).IsTrue();
 
@@ -227,11 +230,12 @@ public sealed class LanSeatsAndSpectatorsTests
     [TestCase]
     public void BackToMatchSetupReturnsEveryoneStillSeated()
     {
+        ushort port = LanTestHelper.FreePort();
         Host.UpdateMatchSettings(_twoVsTwo);
-        AssertThat(Host.StartHost(18544)).IsTrue();
-        LanSession orange = Join(18544);
-        LanSession lime = Join(18544);
-        LanSession spectator = Join(18544);
+        AssertThat(Host.StartHost(port)).IsTrue();
+        LanSession orange = Join(port);
+        LanSession lime = Join(port);
+        LanSession spectator = Join(port);
         AssertThat(LanTestHelper.TakeSeat(Host, orange, SideId.Orange)).IsTrue();
         AssertThat(LanTestHelper.TakeSeat(Host, lime, SideId.Lime)).IsTrue();
 
@@ -265,10 +269,11 @@ public sealed class LanSeatsAndSpectatorsTests
     [TestCase]
     public void BotVsBotWatchedByALanSpectatorRunsOverLan()
     {
+        ushort port = LanTestHelper.FreePort();
         MatchSettings botVsBot = MatchSettings.Default with { Seats = MatchSeats.BotVsBot, MapSeed = 9183 };
         Host.UpdateMatchSettings(botVsBot);
-        AssertThat(Host.StartHost(18545)).IsTrue();
-        LanSession spectator = Join(18545);
+        AssertThat(Host.StartHost(port)).IsTrue();
+        LanSession spectator = Join(port);
         AssertThat(spectator.LocalSeat).IsNull();
         AssertThat(Host.CanBeginMatch).IsTrue();
 
@@ -309,10 +314,11 @@ public sealed class LanSeatsAndSpectatorsTests
     [TestCase]
     public void AGuestJoiningMidMatchIsTurnedAwayWithTheReason()
     {
+        ushort port = LanTestHelper.FreePort();
         MatchSettings botVsBot = MatchSettings.Default with { Seats = MatchSeats.BotVsBot, MapSeed = 9184 };
         Host.UpdateMatchSettings(botVsBot);
-        AssertThat(Host.StartHost(18546)).IsTrue();
-        LanSession spectator = Join(18546);
+        AssertThat(Host.StartHost(port)).IsTrue();
+        LanSession spectator = Join(port);
         Host.BeginMatch();
         AssertThat(Pump(() => spectator.Phase == LanSessionPhase.LoadingArena)).IsTrue();
         Host.NotifyLocalArenaLoaded();
@@ -321,7 +327,7 @@ public sealed class LanSeatsAndSpectatorsTests
 
         LanSession late = LanTestHelper.CreateStandInSession(out Node3D root);
         _guests.Add((late, root));
-        AssertThat(late.StartGuest("127.0.0.1:18546")).IsTrue();
+        AssertThat(late.StartGuest($"127.0.0.1:{port}")).IsTrue();
         AssertThat(Pump(() => late.Phase == LanSessionPhase.Idle)).IsTrue();
 
         AssertThat(late.LastError).Contains("already started");

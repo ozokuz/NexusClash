@@ -189,4 +189,7 @@ public enum OrderRejection : byte
 
     /// <summary>The target is no Resource Station, factory that makes a Good, or HQ.</summary>
     NothingToSteal = 160,
+
+    /// <summary>The building takes nothing to bring its Units sooner.</summary>
+    NoPaidArrivals = 161,
 }

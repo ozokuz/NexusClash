@@ -59,6 +59,7 @@ public sealed partial class SelectionPanelView : Node
 
     [Export] private ProductionBuildingPanelView _factoryPanel = null!;
     [Export] private CrankBar _crankBar = null!;
+    [Export] private PaidArrivalBar _paidArrivalBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
     private readonly Dictionary<DefinitionId, UnitCountTile> _groups = [];
@@ -81,6 +82,7 @@ public sealed partial class SelectionPanelView : Node
     public bool IsVisible => GodotObject.IsInstanceValid(_panel) && _panel.Visible;
     public ProductionBuildingPanelView FactoryPanel => _factoryPanel;
     public CrankBar CrankBar => _crankBar;
+    public PaidArrivalBar PaidArrivalBar => _paidArrivalBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 
     public UiButton GroupButton(DefinitionId type) => _groups[type].Button;

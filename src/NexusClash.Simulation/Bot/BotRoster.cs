@@ -15,6 +15,7 @@ internal sealed class BotRoster
 {
     private readonly MatchDefinitions _definitions;
     private readonly List<DefinitionId> _stationGoods = [];
+    private readonly List<DefinitionId> _goodsAroundDeposits = [];
     private readonly List<int> _staffingOrder = [];
     private readonly List<UnitRecord> _fighters = [];
 
@@ -41,6 +42,10 @@ internal sealed class BotRoster
             if (building.StationGood is DefinitionId good && !_stationGoods.Contains(good))
             {
                 _stationGoods.Add(good);
+                if (building.GathersAroundDeposits)
+                {
+                    _goodsAroundDeposits.Add(good);
+                }
             }
 
             if (building is { Housing: > 0, IsHq: false })
@@ -92,7 +97,7 @@ internal sealed class BotRoster
 
     public BotPlanRecord Plan => Faction.BotPlan;
 
-    /// <summary>The Raw resources the Faction's Stations gather, in the order it lists its Stations.</summary>
+    /// <summary>The Goods the Faction's Stations gather, in the order it lists its Stations.</summary>
     public IReadOnlyList<DefinitionId> StationGoods => _stationGoods;
 
     /// <summary>The indices of <see cref="StationGoods"/> in the order their Stations get a first Worker.</summary>
@@ -125,6 +130,9 @@ internal sealed class BotRoster
 
     /// <summary>The place of <paramref name="good"/> in <see cref="StationGoods"/>; -1 when none of its Stations gathers it.</summary>
     public int StationIndexOf(DefinitionId? good) => good is DefinitionId raw ? _stationGoods.IndexOf(raw) : -1;
+
+    /// <summary>True when the Faction's Station for <paramref name="good"/> gathers at a Deposit of <paramref name="depositGood"/>.</summary>
+    public bool GathersAt(DefinitionId good, DefinitionId depositGood) => good == depositGood || _goodsAroundDeposits.Contains(good);
 
     /// <summary>What each way to a fighter costs.</summary>
     public IReadOnlyList<GoodAmounts> FighterCosts => _fighterCosts;

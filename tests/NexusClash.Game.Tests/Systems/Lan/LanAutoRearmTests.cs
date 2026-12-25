@@ -26,7 +26,6 @@ namespace NexusClash.Tests.Systems.Lan;
 public sealed class LanAutoRearmTests
 {
     private const int TimeoutMs = 6000;
-    private const ushort Port = 18636;
 
     private static readonly MatchSettings _hostVsGuest = MatchSettings.Default with
     {
@@ -65,9 +64,9 @@ public sealed class LanAutoRearmTests
     public void AGuestsToggleTakesEffectOnTheHostAndIsRecorded()
     {
         Host.UpdateMatchSettings(_hostVsGuest);
-        AssertThat(Host.StartHost(Port)).IsTrue();
+        ushort port = LanTestHelper.HostOnFreePort(Host);
         _guest = LanTestHelper.CreateStandInSession(out _guestRoot);
-        AssertThat(_guest.StartGuest($"127.0.0.1:{Port}")).IsTrue();
+        AssertThat(_guest.StartGuest($"127.0.0.1:{port}")).IsTrue();
         AssertThat(Pump(() => _guest.Phase == LanSessionPhase.InMatchSetup && _guest.LocalGuestNumber > 0)).IsTrue();
         AssertThat(LanTestHelper.TakeSeat(Host, _guest, SideId.Orange)).IsTrue();
 

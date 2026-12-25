@@ -15,14 +15,14 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>Read-only queries the Bot's directors share.</summary>
 internal sealed partial class BotWorld
 {
-    /// <summary>Live Deposits of <paramref name="good"/> within <paramref name="range"/> of <paramref name="center"/>, across the ground.</summary>
+    /// <summary>Live Deposits a Station for <paramref name="good"/> gathers at within <paramref name="range"/> of <paramref name="center"/>, across the ground.</summary>
     public int CountDepositsInRange(Vector3 center, DefinitionId good, float range)
     {
         float rangeSqr = range * range;
         int count = 0;
         foreach (DepositState deposit in Match.Deposits)
         {
-            if (!deposit.IsDepleted && deposit.Good == good && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
+            if (!deposit.IsDepleted && Roster.GathersAt(good, deposit.Good) && HorizontalSqrDistance(deposit.Position, center) <= rangeSqr)
             {
                 count++;
             }
@@ -99,7 +99,7 @@ internal sealed partial class BotWorld
         Vector2 footprint = Match.Settings.DepositFootprint;
         foreach (DepositState d in Match.Deposits)
         {
-            if (d.IsDepleted || d.Good != good)
+            if (d.IsDepleted || !Roster.GathersAt(good, d.Good))
             {
                 continue;
             }
