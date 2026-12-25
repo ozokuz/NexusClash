@@ -140,6 +140,7 @@ public static class ParityShotStaging
         "screen_lan_host",
         "screen_match_setup_four",
         MineralPlanetStaging.SetupShot,
+        MineralPlanetStaging.LongSetupShot,
         FactionPickerStaging.PickerShot,
         FactionPickerStaging.LargePickerShot,
         FactionPickerStaging.SearchShot,

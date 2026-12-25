@@ -150,16 +150,26 @@ public sealed partial class PresetLibrary
         return WithPresetNames(settings with { Map = settings.Fit(preset.Map), MapPresetName = preset.Name });
     }
 
-    /// <summary>
-    /// <paramref name="settings"/> in <paramref name="environment"/>, with the Map settings fitted to it: those
-    /// of the Map preset they match, so that going there and back loses nothing, or else as they are.
-    /// </summary>
+    /// <summary><paramref name="settings"/> in <paramref name="environment"/>, with the Map settings fitted to it.</summary>
     public MatchSettings ApplyEnvironment(MatchSettings settings, DefinitionId environment)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        MatchSettings moved = settings with { Environment = environment };
-        return WithPresetNames(moved with { Map = moved.Fit(FindMap(settings.MapPresetName)?.Map ?? settings.Map) });
+        return Refit(settings with { Environment = environment });
     }
+
+    /// <summary><paramref name="settings"/> in the Match mode <paramref name="mode"/>, with the Map settings fitted to it.</summary>
+    public MatchSettings ApplyMode(MatchSettings settings, DefinitionId mode)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return Refit(settings with { Mode = mode });
+    }
+
+    /// <summary>
+    /// <paramref name="moved"/>, just put in another Environment or Match mode, with the Map settings fitted to it: those
+    /// of the Map preset they match, so that going there and back loses nothing, or else as they are.
+    /// </summary>
+    private MatchSettings Refit(MatchSettings moved) =>
+        WithPresetNames(moved with { Map = moved.Fit(FindMap(moved.MapPresetName)?.Map ?? moved.Map) });
 
     /// <summary>
     /// <paramref name="settings"/> with everything the Match preset <paramref name="name"/> holds,

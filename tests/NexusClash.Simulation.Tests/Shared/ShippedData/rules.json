@@ -107,7 +107,7 @@
     {
       "Id": "ice_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -118,7 +118,7 @@
     {
       "Id": "salt_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -129,7 +129,7 @@
     {
       "Id": "sulphur_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -140,7 +140,7 @@
     {
       "Id": "gas_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -151,7 +151,7 @@
     {
       "Id": "petrified_wood_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -1140,6 +1140,35 @@
       "Victory": "HqDestruction",
       "Logistics": "SideStockpile",
       "RecipeSwitchSeconds": 40,
+      "Buildings": [
+        "stone_station",
+        "coal_station",
+        "berries_station",
+        "herbs_station",
+        "ice_station",
+        "salt_station",
+        "sulphur_station",
+        "gas_station",
+        "petrified_wood_station",
+        "sawmill",
+        "stone_saw",
+        "gas_rig",
+        "toolmaker",
+        "farm",
+        "cookhouse",
+        "paste_vats",
+        "glassworks",
+        "apothecary",
+        "weaver",
+        "parts_workshop",
+        "instrument_maker",
+        "engine_works",
+        "core_foundry",
+        "hothouse",
+        "still",
+        "fizz_works",
+        "jeweller"
+      ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
         "RefillSeconds": 180,
@@ -1154,6 +1183,42 @@
       "Victory": "HqDestruction",
       "Logistics": "SideStockpile",
       "RecipeSwitchSeconds": 20,
+      "Buildings": [
+        "stone_station",
+        "clay_station",
+        "coal_station",
+        "berries_station",
+        "herbs_station",
+        "water_station",
+        "ice_station",
+        "salt_station",
+        "sulphur_station",
+        "gas_station",
+        "petrified_wood_station",
+        "sawmill",
+        "stone_saw",
+        "gas_rig",
+        "ice_melter",
+        "brickworks",
+        "toolmaker",
+        "farm",
+        "boar_pen",
+        "cookhouse",
+        "bakery",
+        "paste_vats",
+        "glassworks",
+        "apothecary",
+        "weaver",
+        "parts_workshop",
+        "instrument_maker",
+        "steelworks",
+        "engine_works",
+        "core_foundry",
+        "hothouse",
+        "still",
+        "fizz_works",
+        "jeweller"
+      ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
         "RefillSeconds": 600,
@@ -1172,6 +1237,60 @@
         { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true }
       ],
+      "Modes": [
+        {
+          "Mode": "short_economy",
+          "RawResources": [
+            {
+              "Good": "wood",
+              "Deposits": { "Min": 3, "Max": 6 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 4,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "coal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "berries", "Deposits": { "Min": 2, "Max": 4 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "herbs", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 }
+          ],
+          "ClusterSpacing": 9
+        },
+        {
+          "Mode": "long_combined",
+          "RawResources": [
+            {
+              "Good": "wood",
+              "Deposits": { "Min": 3, "Max": 6 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 4,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "clay", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "coal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "berries", "Deposits": { "Min": 2, "Max": 4 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "herbs", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "water", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4 }
+          ],
+          "ClusterSpacing": 9
+        }
+      ],
       "MaxElevationLevels": 3
     },
     {
@@ -1189,6 +1308,60 @@
         { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true },
         { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "GatherSpeed": 0, "SiteCells": 4 }
+      ],
+      "Modes": [
+        {
+          "Mode": "short_economy",
+          "RawResources": [
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 8,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "salt", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "SiteCells": 4 },
+            { "Good": "sulphur", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            {
+              "Good": "petrified_wood",
+              "Deposits": { "Min": 2, "Max": 4 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            }
+          ],
+          "ClusterSpacing": 9
+        },
+        {
+          "Mode": "long_combined",
+          "RawResources": [
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 8,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "salt", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "SiteCells": 4 },
+            { "Good": "sulphur", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            {
+              "Good": "petrified_wood",
+              "Deposits": { "Min": 2, "Max": 4 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            }
+          ],
+          "ClusterSpacing": 9
+        }
       ],
       "MaxElevationLevels": 3
     }

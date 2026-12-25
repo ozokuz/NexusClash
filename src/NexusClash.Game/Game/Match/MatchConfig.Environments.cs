@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Simulation.Definitions;
 using NexusClash.World.Environments;
+using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Match;
 
@@ -30,8 +31,14 @@ public sealed partial class MatchConfig
         }
     }
 
+    /// <summary>How the Raw resources of this match's Maps are authored: those of its Environment in its Match mode.</summary>
+    public IReadOnlyList<RawResourceDefinition> PlayedRawResources => PlayedEnvironment.RawResourcesIn(PlayedMode);
+
+    /// <summary><see cref="PlayedEnvironment"/> as the simulation plays it in this match's Match mode.</summary>
+    public EnvironmentRecord PlayedEnvironmentRecord => PlayedEnvironment.ToRecord().PlayedIn(PlayedMode);
+
     /// <summary>The scene of this match's Deposits of <paramref name="good"/> when its Environment gives them one; null leaves them the Good's own.</summary>
-    public PackedScene? EnvironmentDepositScene(DefinitionId good) => PlayedEnvironment.FindRawResource(good)?.DepositScene;
+    public PackedScene? EnvironmentDepositScene(DefinitionId good) => Array.Find([.. PlayedRawResources], raw => raw.Good == good.Value)?.DepositScene;
 
     private static EnvironmentDefinition? Find(EnvironmentDefinition[] environments, DefinitionId id) => Array.Find(environments, environment => environment.Id == id.Value);
 

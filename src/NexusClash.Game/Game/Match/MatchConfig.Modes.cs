@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Match;
 
@@ -20,6 +23,28 @@ public sealed partial class MatchConfig
 
     /// <summary>The Match mode this match is played in; null plays the default one.</summary>
     public DefinitionId? Mode;
+
+    /// <summary>The id of the Match mode this match is played in, also when it is the default one.</summary>
+    public DefinitionId PlayedMode => Mode ?? new DefinitionId(AvailableModes[0].Id);
+
+    private (DefinitionId Mode, DefinitionId? Environment, MapSettings Map, IReadOnlyList<DefinitionId> SideFactions, ValueList<FactionRecord> Factions)? _playedFactions;
+
+    /// <summary><see cref="FactionOf"/> as the Match mode of this match plays it: with the buildings the mode adds.</summary>
+    private FactionRecord PlayedFactionOf(SideId side)
+    {
+        FactionRecord faction = FactionOf(side);
+        if (Mode is not DefinitionId mode)
+        {
+            return faction;
+        }
+
+        if (_playedFactions is not { } played || played.Mode != mode || played.Environment != Environment || played.Map != MapSettings || !ReferenceEquals(played.SideFactions, SideFactions))
+        {
+            _playedFactions = played = (mode, Environment, MapSettings, SideFactions, BuildMatchDefinitions().Factions);
+        }
+
+        return played.Factions.First(one => one.Id == faction.Id);
+    }
 
     /// <summary>The Match modes as definition records; match rules that list none take the shipped ones.</summary>
     private static MatchModeRecord[] ModeRecords(MatchRulesResource rules) =>

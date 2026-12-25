@@ -29,11 +29,25 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
 
 Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
 
+## Deposits for a Match mode
+
+**RawResources** is what every Match mode gets, unless the mode has a set of its own. To give it one:
+
+1. Add an `EnvironmentModeDefinition` to the Environment's **Modes**. **Mode** is the id of a Match mode in `Game/Match/Modes/`.
+2. List *all* **RawResources** of that mode, as above. The list replaces the usual one, so repeat what both have, with new sub-resources when the numbers differ. Never change the usual list for this: its order and numbers decide the Maps of Short Combat.
+3. Set **DefaultClusters** for each. The built-in Map presets only know the usual counts, so in a mode with its own set each Raw resource gets this number instead. Use at least 4, because a Map for four Sides needs a Cluster near each. Raw resources that form Starter Clusters need 8.
+4. Set **ClusterSpacing** if the Clusters don't fit. It is the least distance between two Clusters, in metres, and 0 keeps the generator's own. The two worlds use 9 for about nine Raw resources.
+5. Write a **Description** if the usual one is wrong for that mode. Leave it empty to keep the usual one.
+6. Check that the mode's **Buildings** (in its own file) have a Station for every new Raw resource and a factory for what is made of it. Every Faction may place these. Buildings whose Raw resource or recipes the match doesn't have are left out, so one list serves every Environment.
+7. Regenerate the shipped numbers. Then run `ProductionWebTests`, which names each Good that can't be made in a world and mode, and `ShippedEnvironmentTests`, which generates Maps with every built-in Map preset and Format.
+
+If a Map is too small for its Clusters, Match setup says which ones found no room in place of the preview. Modes that aren't offered can be started from the debug menu.
+
 ## Recipes for a Deposit
 
 A `FactoryRecipeDefinition` with **OnDeposit** runs only in a building that stands on a Deposit of that Good and covers all of it. Buildings with such a recipe may be placed there, and no others. The recipe is only in matches whose Map has the Deposit, so the other Environments show no sign of it. List it before the building's plain recipe in `match_rules.tres`: a new factory starts with the first recipe it can run.
 
-The Gas Vents of the Mineral Planet work this way.
+The Gas Vents of the Mineral Planet work this way. In Short Combat they are only places to build on. In Short Economy and Long Combined a Gas Station gathers from them as well.
 
 ## Deposits that grow back
 
