@@ -1,6 +1,6 @@
 # Faction and Hero ideas
 
-The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The Snaggletooths are built, and the Gorrakai all but their second Hero; the details of the others are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
+The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The Snaggletooths and the Gorrakai are built; the details of the others are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
 
 It builds on [vision.md](../vision.md), [ADR 0017](../adr/0017-living-factions-share-a-baseline.md) and the names decided in #55. Except for the built Factions, all names are placeholders. There are no balance numbers: those of a built Faction are in the [spec](../spec.md).
 

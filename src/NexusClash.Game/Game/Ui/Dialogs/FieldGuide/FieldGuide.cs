@@ -34,7 +34,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "Objective: protect your HQ while building an economy and Combat units to destroy the enemy HQ. "
             + "Destroying the enemy HQ wins the match; losing your own HQs means defeat (you may build one more HQ).\n\n"
             + "The Host picks a Faction for every Seat in Match setup, and each has a page of its own in this guide. "
-            + "All start with an HQ, a few Workers and a Stockpile of 40 Wood, 20 Ore, 8 Crystal and 0 Metal.\n\n"
+            + "Most start with an HQ, a few Workers and a Stockpile of 40 Wood, 20 Ore, 8 Crystal and 0 Metal.\n\n"
             + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
             "Arena"),
         new("Select Units and give orders",

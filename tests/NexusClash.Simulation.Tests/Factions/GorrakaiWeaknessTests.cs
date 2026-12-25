@@ -19,7 +19,7 @@ public sealed class GorrakaiWeaknessTests
     }
 
     /// <summary>
-    /// Whether four Cleavers beat four others after they swore that nobody falls. The enemy lets it be kept, and the Glory
+    /// Whether three Cleavers beat three others after they swore that nobody falls. The enemy lets it be kept, and the Glory
     /// makes Elites, or kills one lone Worker to break it and attacks while they are weak.
     /// </summary>
     private static bool WinAnEvenFight(bool enemyStopsTheOath)
@@ -32,7 +32,7 @@ public sealed class GorrakaiWeaknessTests
         GorrakaiStage.SecondsUntil(match, () => match.OathsOf(SideId.Cyan)!.Count > 0, 5f);
         if (enemyStopsTheOath)
         {
-            TestDamage.Destroy(match, worker, by: SideId.Orange);
+            TestDamage.Deal(match, worker, match.GetUnit(worker).Hp, by: SideId.Orange);
         }
         else
         {
@@ -42,14 +42,17 @@ public sealed class GorrakaiWeaknessTests
             GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.EliteCleaver) == 2, 15f);
         }
 
-        Cleavers(match, SideId.Orange, z: 14f);
-        TestOrders.Move(match, [.. match.Units.Where(unit => IsFighter(unit, SideId.Cyan)).Select(unit => unit.Id)], new Vector3(0f, 0f, 14f), MatchOrderKind.AttackMove);
+        EntityId[] band = [.. match.Units.Where(unit => IsFighter(unit, SideId.Cyan)).Select(unit => unit.Id)];
+        TestOrders.Move(match, band, new Vector3(0f, 0f, 4f));
+        GorrakaiStage.Seconds(match, 5f);
+        TestOrders.Move(match, Cleavers(match, SideId.Orange, z: 14f), new Vector3(0f, 0f, 4f), MatchOrderKind.AttackMove);
+        TestOrders.Move(match, band, new Vector3(0f, 0f, 14f), MatchOrderKind.AttackMove);
         GorrakaiStage.SecondsUntil(match, () => !match.Units.Any(unit => IsFighter(unit, SideId.Cyan)) || !match.Units.Any(unit => IsFighter(unit, SideId.Orange)), 60f);
         return match.Units.Any(unit => IsFighter(unit, SideId.Cyan));
     }
 
     private static EntityId[] Cleavers(Match match, SideId side, float z) =>
-        [.. Enumerable.Range(0, 4).Select(i => GorrakaiStage.Unit(match, ShippedGorrakai.Cleaver, i - 1.5f, z, side))];
+        [.. Enumerable.Range(0, 3).Select(i => GorrakaiStage.Unit(match, ShippedGorrakai.Cleaver, i - 1f, z, side))];
 
     private static bool IsFighter(UnitState unit, SideId side) => unit.Side == side && unit.IsAlive && unit.IsCombatUnit;
 }

@@ -94,9 +94,9 @@ internal static class ShippedGorrakai
             Gathering = new GatheringRecord { Goods = [ShippedGoods.Wood, ShippedGoods.Ore], CarryCapacity = 10, FillSeconds = 8f, UnloadSeconds = 1f },
             Weapon = new WeaponRecord { Damage = 5, Interval = 1f, Range = 1.25f },
         },
-        Fighter(Cleaver, hp: 110) with { Weapon = Cleaves(12) },
+        Fighter(Cleaver, hp: 110) with { Weapon = Cleaves(11) },
         Fighter(Drummer, hp: 80) with { Aura = Drums(damage: 1.15f, speed: 1.1f) },
-        Fighter(EliteCleaver, hp: 160) with { Weapon = Cleaves(16) },
+        Fighter(EliteCleaver, hp: 160) with { Weapon = Cleaves(15) },
         Fighter(EliteDrummer, hp: 110) with { Aura = Drums(damage: 1.25f, speed: 1.15f) },
     ];
 
@@ -104,7 +104,7 @@ internal static class ShippedGorrakai
     [
         Building(WoodStation, ShippedGoods.Of(wood: 20, ore: 10), seconds: 6f, hp: 160, cells: 3) with { StationGood = ShippedGoods.Wood },
         Building(OreStation, ShippedGoods.Of(wood: 20, ore: 10), seconds: 6f, hp: 160, cells: 3) with { StationGood = ShippedGoods.Ore },
-        Building(HideTent, ShippedGoods.Of(wood: 35), seconds: 10f, hp: 150, cells: 3) with { Housing = 4, Arrivals = new ArrivalRecord(Worker, 60f) },
+        Building(HideTent, ShippedGoods.Of(wood: 35), seconds: 10f, hp: 150, cells: 3) with { Housing = 4, Arrivals = new ArrivalRecord(Worker, 90f) },
         Building(FightingRing, ShippedGoods.Of(wood: 45, ore: 25), seconds: 14f, hp: 260, cells: 4) with
         {
             Places = 4,

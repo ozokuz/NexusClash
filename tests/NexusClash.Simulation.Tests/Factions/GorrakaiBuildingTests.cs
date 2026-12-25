@@ -106,7 +106,7 @@ public sealed class GorrakaiBuildingTests
         EntityId enemy = GorrakaiStage.Building(broken, ShippedGorrakai.HideTent, 13f, side: SideId.Orange);
         TestOrders.For(broken, MatchOrderKind.Attack, [cleaver], enemy);
         GorrakaiStage.SecondsUntil(broken, () => broken.GetBuilding(enemy).Hp < 150, 5f);
-        Assert.Equal(150 - 10, broken.GetBuilding(enemy).Hp); // 80% of 12.
+        Assert.Equal(150 - 9, broken.GetBuilding(enemy).Hp); // 80% of 11.
     }
 
     [Theory]

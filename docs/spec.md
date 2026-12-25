@@ -151,7 +151,7 @@ Factories draw from their Side's Stockpile. Inputs are charged when a cycle star
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
-The Clankers buy their Units, up to 24 a Side. The other Factions get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 50 s, a House, Hovel or Hide Tent houses 4 and brings one every 60 s, and the maximum is 32. A Stabber takes half a place, so two fit where one other Unit does. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
+The Clankers buy their Units, up to 24 a Side. The other Factions get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 50 s, a House, Hovel or Hide Tent houses 4 and brings one every 60 s, or 90 s for the Hide Tent, and the maximum is 32. A Stabber takes half a place, so two fit where one other Unit does. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
 
 The Units of these three Factions also Retrain: they change job inside a Barracks, Fight Pit or Fighting Ring, which holds four at once, instead of being built as a fighter for good. The Clankers' don't. The player selects Units, picks the job in the selection panel and right-clicks a finished building that offers it. A Unit walks there and waits until a place inside is free and the Stockpile covers the change. Then the Goods are taken, its cargo and the shots left in its Magazine go to the Stockpile, and it trains. Until then any other Order releases it; after that nothing cancels it. It comes out beside the building as the same Unit, in the same Command groups and with the same share of its HP. A new fighter's Magazine is empty. Going back to Worker is free and refunds half of what the change to that fighter costs, once it is done. One fighter becomes another by way of the Worker, which Shift queues.
 
@@ -207,8 +207,8 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 | Stabber | 50 | 4 m/s | 7 | 0.8 s | 1.25 m |
 | Boomer | 75 | 3 m/s | 24 in a blast | 2.5 s | 8 m |
 | Rocket Post | 160 | — | 18 in a blast | 1.8 s | 9 m |
-| Cleaver | 110 | 3.4 m/s | 12 | 1.1 s, faster when hurt | 1.25 m |
-| Elite Cleaver | 160 | 3.4 m/s | 16 | 1.1 s, faster when hurt | 1.25 m |
+| Cleaver | 110 | 3.4 m/s | 11 | 1.1 s, faster when hurt | 1.25 m |
+| Elite Cleaver | 160 | 3.4 m/s | 15 | 1.1 s, faster when hurt | 1.25 m |
 | Drummer | 80 | 3.4 m/s | — | — | — |
 | Elite Drummer | 110 | 3.4 m/s | — | — | — |
 | Boulder Tower | 220 | — | 24 | 2.2 s | 9 m |
