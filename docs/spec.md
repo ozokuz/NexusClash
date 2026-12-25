@@ -154,7 +154,7 @@ A Gorrakai Side with a finished Moot Stone is offered three of these **Oaths** a
 | Tear It Down | Destroy an enemy building or Construction site | 120 s | 20 |
 | First Blood | Defeat 3 enemy Combat units | 90 s | 15 |
 | Nobody Falls | Hurt an enemy, and lose no Unit until the time is up | 60 s | 12 |
-| Hold the Ground | Keep 4 fighters closer to an enemy HQ than to one's own for 40 s without a break | 120 s | 15 |
+| Hold the Ground | Keep 4 fighters closer to an enemy HQ the Side knows of than to one's own for 40 s without a break | 120 s | 15 |
 | Call to Arms | Retrain 4 Units into fighters, Elites included | 90 s | 8 |
 | Raise the Hall | Finish 2 buildings | 120 s | 8 |
 

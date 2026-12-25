@@ -268,12 +268,12 @@ internal sealed partial class BotWorld
             bool anyKnown = false;
             foreach (BuildingState hq in enemyHqs)
             {
-                anyKnown |= IsKnownEnemyHq(hq);
+                anyKnown |= Match.KnowsHq(Side, hq);
             }
 
             foreach (BuildingState hq in enemyHqs)
             {
-                if (anyKnown && !IsKnownEnemyHq(hq))
+                if (anyKnown && !Match.KnowsHq(Side, hq))
                 {
                     continue;
                 }
@@ -306,9 +306,6 @@ internal sealed partial class BotWorld
 
         return hqs;
     }
-
-    private bool IsKnownEnemyHq(BuildingState hq) =>
-        hq.Id == Match.StartingHqOf(hq.Side) || Match.Fog.HasDiscovered(Side, hq.Id);
 
     public Vector3 GetHqRallyPoint(BuildingState ownHq)
     {
