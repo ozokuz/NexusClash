@@ -1,102 +1,95 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Game/Ui/Hud/Market/MarketRow.cs" id="1"]
-[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Market/MarketRow.cs" id="row"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Market/TrendMark.cs" id="trend"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Market/PriceGraph.cs" id="graph"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Market/ShelfBar.cs" id="shelf"]
 
-[node name="MarketRow" type="HBoxContainer"]
+[node name="MarketRow" type="Button" node_paths=PackedStringArray("_content", "_icon", "_name", "_price", "_trend", "_graph", "_shelf", "_stocks", "_stock", "_line")]
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"MarketRowButton"
+script = ExtResource("row")
+_content = NodePath("Content")
+_icon = NodePath("Content/Icon")
+_name = NodePath("Content/Name")
+_price = NodePath("Content/Price")
+_trend = NodePath("Content/Trend")
+_graph = NodePath("Content/Graph")
+_shelf = NodePath("Content/Shelf")
+_stocks = NodePath("Content/Stocks")
+_stock = NodePath("Content/Stocks/Stock")
+_line = NodePath("Content/Line")
+
+[node name="Content" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_right = -3.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
-[node name="Icon" type="TextureRect" parent="."]
-custom_minimum_size = Vector2(20, 20)
+[node name="Icon" type="TextureRect" parent="Content"]
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="."]
-custom_minimum_size = Vector2(58, 0)
+[node name="Name" type="Label" parent="Content"]
+custom_minimum_size = Vector2(78, 0)
 layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"SmallBoldLabel"
 size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="Price" type="Label" parent="."]
-custom_minimum_size = Vector2(46, 0)
+[node name="Price" type="Label" parent="Content"]
+custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallBoldLabel"
 horizontal_alignment = 2
 
-[node name="Shelf" type="Label" parent="."]
-custom_minimum_size = Vector2(36, 0)
+[node name="Trend" type="Control" parent="Content"]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("trend")
+
+[node name="Graph" type="Control" parent="Content"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("graph")
+
+[node name="Shelf" type="Control" parent="Content"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("shelf")
+
+[node name="Stocks" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Stock" type="Label" parent="Content/Stocks"]
+custom_minimum_size = Vector2(34, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallBoldLabel"
 horizontal_alignment = 2
 
-[node name="Stock" type="Label" parent="."]
-custom_minimum_size = Vector2(48, 0)
+[node name="Line" type="Label" parent="Content"]
+custom_minimum_size = Vector2(7, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"SmallBoldLabel"
-horizontal_alignment = 2
-
-[node name="SellMany" parent="." instance=ExtResource("2")]
-custom_minimum_size = Vector2(38, 28)
-layout_mode = 2
-theme_type_variation = &"HudSmallButton"
-
-[node name="Label" parent="SellMany/Content" index="1"]
-offset_left = 0.0
-offset_right = 0.0
-text = "-10"
-
-[node name="SellFew" parent="." instance=ExtResource("2")]
-custom_minimum_size = Vector2(38, 28)
-layout_mode = 2
-theme_type_variation = &"HudSmallButton"
-
-[node name="Label" parent="SellFew/Content" index="1"]
-offset_left = 0.0
-offset_right = 0.0
-text = "-1"
-
-[node name="BuyFew" parent="." instance=ExtResource("2")]
-custom_minimum_size = Vector2(38, 28)
-layout_mode = 2
-theme_type_variation = &"HudSmallButton"
-
-[node name="Label" parent="BuyFew/Content" index="1"]
-offset_left = 0.0
-offset_right = 0.0
-text = "+1"
-
-[node name="BuyMany" parent="." instance=ExtResource("2")]
-custom_minimum_size = Vector2(38, 28)
-layout_mode = 2
-theme_type_variation = &"HudSmallButton"
-
-[node name="Label" parent="BuyMany/Content" index="1"]
-offset_left = 0.0
-offset_right = 0.0
-text = "+10"
-
-[node name="MarketRowLogic" type="Node" parent="." node_paths=PackedStringArray("_icon", "_name", "_price", "_shelf", "_stock", "_sellMany", "_sellFew", "_buyFew", "_buyMany")]
-unique_name_in_owner = true
-script = ExtResource("1")
-_icon = NodePath("../Icon")
-_name = NodePath("../Name")
-_price = NodePath("../Price")
-_shelf = NodePath("../Shelf")
-_stock = NodePath("../Stock")
-_sellMany = NodePath("../SellMany")
-_sellFew = NodePath("../SellFew")
-_buyFew = NodePath("../BuyFew")
-_buyMany = NodePath("../BuyMany")
-
-[editable path="SellMany"]
-[editable path="SellFew"]
-[editable path="BuyFew"]
-[editable path="BuyMany"]
+theme_type_variation = &"SmallBoldAmberLabel"
+horizontal_alignment = 1

@@ -21,6 +21,12 @@ internal static class TestEconomy
         ShelfDriftPerMille = 100,
         ExchangeCells = 6,
         ExchangeClearCells = 2,
+        LineTradesPerSecond = 5,
+        LineTradeAmount = 3,
+        PriceSampleSeconds = 5,
+        PriceSamples = 36,
+        LargeTrade = 10,
+        TickerLength = 8,
     };
 
     public static MatchModeRecord Mode { get; } = TestMatches.ShortCombat with { Id = new DefinitionId("test_economy"), IsCombatOff = true, Economy = Economy };
@@ -35,8 +41,8 @@ internal static class TestEconomy
             goods: [.. TestMatches.Definitions().Goods.Select(Priced)],
             modes: [TestMatches.ShortCombat, Mode with { Economy = economy ?? Economy }]);
 
-    public static Match OnFlatGround(EconomyRecord? economy = null, bool fogOfWar = false) => new(
-        new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = Mode.Id, MapSize = new(32f, 32f), FogOfWar = fogOfWar },
+    public static Match OnFlatGround(EconomyRecord? economy = null, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne) => new(
+        new MatchStartSettings(format, 7) { Mode = Mode.Id, MapSize = new(32f, 32f), FogOfWar = fogOfWar },
         Definitions(economy),
         TestMaps.FlatPathfinder(32, 32));
 

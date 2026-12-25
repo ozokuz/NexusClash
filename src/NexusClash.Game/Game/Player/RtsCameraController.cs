@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Ui.Kit;
 
 namespace NexusClash.Player;
 
@@ -253,7 +254,7 @@ public sealed partial class RtsCameraController : Camera3D
 
     private void HandlePan(float deltaTime)
     {
-        Vector2 panInput = Input.GetVector(
+        Vector2 panInput = IsKeyboardTaken ? Vector2.Zero : Input.GetVector(
             ControlBindings.ActionCameraPanLeft,
             ControlBindings.ActionCameraPanRight,
             ControlBindings.ActionCameraPanDown,
@@ -274,8 +275,16 @@ public sealed partial class RtsCameraController : Camera3D
         }
     }
 
+    /// <summary>True while a part of the HUD has the keyboard, so the camera leaves its keys alone.</summary>
+    private bool IsKeyboardTaken => GetTree().GetFirstNodeInGroup(UiGroups.KeyboardHolder) != null;
+
     private void HandleRotate(float deltaTime)
     {
+        if (IsKeyboardTaken)
+        {
+            return;
+        }
+
         float turn = Input.GetAxis(ControlBindings.ActionCameraRotateRight, ControlBindings.ActionCameraRotateLeft);
         if (Mathf.Abs(turn) > 0.0001f)
         {
@@ -290,7 +299,7 @@ public sealed partial class RtsCameraController : Camera3D
 
     private void HandleCenterOnHq()
     {
-        if (Input.IsActionJustPressed(ControlBindings.ActionCameraCenterHq))
+        if (!IsKeyboardTaken && Input.IsActionJustPressed(ControlBindings.ActionCameraCenterHq))
         {
             CenterOnSelectionOrHq();
         }

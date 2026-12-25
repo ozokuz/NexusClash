@@ -39,7 +39,9 @@ public sealed partial class MatchDefinitions
         }
 
         if (economy.OpeningCredits < 0 || economy.StockpileRoom < 1 || economy.SettlementSeconds < 1 || economy.ExchangeCells < 1 || economy.ExchangeClearCells < 1
-            || economy.SaleFeePerMille is < 0 or > 1000 || economy.ShelfDriftPerMille is < 0 or > 1000)
+            || economy.SaleFeePerMille is < 0 or > 1000 || economy.ShelfDriftPerMille is < 0 or > 1000
+            || economy.LineTradesPerSecond is < 1 or > TickRate.TicksPerSecond || economy.LineTradeAmount < 1 || economy.PriceSampleSeconds < 1 || economy.PriceSamples < 1
+            || economy.LargeTrade < 1 || economy.TickerLength < 1)
         {
             throw new ArgumentException($"the economy of Match mode \"{mode.Id}\" has a number that makes no sense.");
         }

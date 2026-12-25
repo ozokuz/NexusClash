@@ -1,77 +1,94 @@
-using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
-using NexusClash.Simulation.Definitions;
-using NexusClash.Simulation.Economy;
+using NexusClash.Match;
 using NexusClash.Simulation.Views;
-using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Market;
 
-/// <summary>One Good in the Market panel, authored in market_row.tscn: its price, its Shelf, what the player has of it, and buttons to sell and buy 1 or 10.</summary>
-public sealed partial class MarketRow : Node
+/// <summary>
+/// One Good in the Market panel, authored in market_row.tscn: its price and where that is going, its past prices, its Shelf and what the
+/// player has of it, or for a Spectator what every Side has. Clicking it opens the Good's panel.
+/// </summary>
+public sealed partial class MarketRow : Button
 {
-    private const int Few = 1;
-    private const int Many = 10;
-
+    [Export] private Control _content = null!;
     [Export] private TextureRect _icon = null!;
     [Export] private Label _name = null!;
     [Export] private Label _price = null!;
-    [Export] private Label _shelf = null!;
+    [Export] private TrendMark _trend = null!;
+    [Export] private PriceGraph _graph = null!;
+    [Export] private ShelfBar _shelf = null!;
+    [Export] private Container _stocks = null!;
     [Export] private Label _stock = null!;
-    [Export] private UiButton _sellMany = null!;
-    [Export] private UiButton _sellFew = null!;
-    [Export] private UiButton _buyFew = null!;
-    [Export] private UiButton _buyMany = null!;
+    [Export] private Label _line = null!;
 
-    /// <summary>Raised with how many the player wants to buy, or to sell when it is below 0.</summary>
-    public event Action<int>? TradeAsked;
+    private readonly List<Label> _stockLabels = [];
+    private MarketGood? _shown;
 
+    /// <summary>How wide and high it must be to show everything; a Button doesn't ask that of what is in it.</summary>
+    public Vector2 ContentSize => _content.GetCombinedMinimumSize() + new Vector2(_content.OffsetLeft - _content.OffsetRight, 0f);
+
+    public Label NameLabel => _name;
     public Label PriceLabel => _price;
-    public Label ShelfLabel => _shelf;
-    public Label StockLabel => _stock;
-    public UiButton BuyFewButton => _buyFew;
-    public UiButton BuyManyButton => _buyMany;
-    public UiButton SellFewButton => _sellFew;
-    public UiButton SellManyButton => _sellMany;
+
+    /// <summary>What each Side it shows has, in Seat order.</summary>
+    public IReadOnlyList<Label> StockLabels => _stockLabels;
+
+    /// <summary>The mark that a Side it shows has an automatic line on the Good.</summary>
+    public Label LineMark => _line;
 
     public override void _Ready()
     {
-        _sellMany.Pressed += () => TradeAsked?.Invoke(-Many);
-        _sellFew.Pressed += () => TradeAsked?.Invoke(-Few);
-        _buyFew.Pressed += () => TradeAsked?.Invoke(Few);
-        _buyMany.Pressed += () => TradeAsked?.Invoke(Many);
+        _stockLabels.Add(_stock);
+        UiKit.AddTooltip(this, Tooltip);
     }
 
-    /// <summary>
-    /// Shows <paramref name="shown"/> to a player with <paramref name="stock"/> of it and <paramref name="books"/>;
-    /// both are null for a viewer who has no Side to trade for, who sees no buttons.
-    /// </summary>
-    public void ShowGood(MarketGoodView shown, GoodRecord good, GoodDefinition? look, EconomyRecord economy, int? stock, SideBooksView? books)
+    public void ShowGood(MarketGood good, bool isSelected)
     {
-        _icon.Texture = look?.Icon;
-        UiKit.SetText(_name, look?.DisplayName ?? shown.Good.Value);
-        UiKit.SetText(_price, CreditsText.Exact(shown.Price));
-        UiKit.SetText(_shelf, shown.Shelf.ToString());
-        UiKit.SetText(_stock, stock is int own ? $"{own}/{economy.StockpileRoom}" : string.Empty);
-        ShowBuy(_buyFew, Few);
-        ShowBuy(_buyMany, Many);
-        ShowSell(_sellFew, Few);
-        ShowSell(_sellMany, Many);
-
-        void ShowBuy(UiButton button, int amount)
+        _shown = good;
+        _icon.Texture = good.Look?.Icon;
+        UiKit.SetText(_name, good.Name);
+        UiKit.SetText(_price, CreditsText.Exact(good.Shown.Price));
+        _trend.Trend = good.Trend;
+        string variation = isSelected ? UiStyles.MarketRowSelectedButton : UiStyles.MarketRowButton;
+        if (ThemeTypeVariation != variation)
         {
-            Credits cost = MarketPrices.CostOf(good, shown.Shelf, amount);
-            UiKit.SetActive(button, books != null);
-            button.Interactable = books != null && amount <= shown.Shelf && amount + stock <= economy.StockpileRoom && cost <= books.Credits;
-            button.TooltipText = $"Buy {amount} for {CreditsText.Exact(cost)} Credits";
+            ThemeTypeVariation = variation;
         }
 
-        void ShowSell(UiButton button, int amount)
+        _graph.ShowPrices(good.Shown.History, good.Shown.Price, good.Economy.PriceSamples);
+        _shelf.ShowShelf(good.Shown.Shelf, good.Good.NormalShelf);
+        ShowStocks(good);
+        UiKit.SetText(_line, good.Sides.Any(side => good.LinesOf(side) != null) ? "•" : string.Empty);
+    }
+
+    private void ShowStocks(MarketGood good)
+    {
+        while (_stockLabels.Count < good.Sides.Count)
         {
-            UiKit.SetActive(button, books != null);
-            button.Interactable = books != null && stock >= amount;
-            button.TooltipText = $"Sell {amount} for {CreditsText.Exact(MarketPrices.EarnedBy(good, shown.Shelf, amount, economy.SaleFeePerMille))} Credits";
+            var more = (Label)_stock.Duplicate();
+            _stocks.AddChild(more);
+            _stockLabels.Add(more);
+        }
+
+        for (int i = 0; i < _stockLabels.Count; i++)
+        {
+            UiKit.SetActive(_stockLabels[i], i < good.Sides.Count);
+            if (i < good.Sides.Count)
+            {
+                SideView side = good.Sides[i];
+                UiKit.SetText(_stockLabels[i], good.StockOf(side).ToString());
+                _stockLabels[i].SelfModulate = good.IsOwn ? Colors.White : SidePaletteResource.Default.Of(side.Side).Colour;
+            }
         }
     }
+
+    private TooltipContent Tooltip() => new()
+    {
+        Title = _shown?.Name ?? string.Empty,
+        Body = _shown == null ? string.Empty
+            : $"{_shown.Look?.Use} The Exchange has {_shown.Shown.Shelf}. With {_shown.Good.NormalShelf} on its Shelf one costs {_shown.Good.Price} Credits: more when there are fewer, less when there are more.",
+    };
 }

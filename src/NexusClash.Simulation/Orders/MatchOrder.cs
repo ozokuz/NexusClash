@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Orders;
@@ -36,6 +37,9 @@ public sealed record MatchOrder(
     public const int MaxChoice = byte.MaxValue;
 
     private const int ChoiceShift = 8;
+
+    /// <summary>The price an Order of a kind that <see cref="MatchOrderKinds.HasPrice"/> names; 0 for any other.</summary>
+    public Credits Price { get; init; }
 
     /// <summary>True for an order that joins its Units' Order queues.</summary>
     public bool IsQueued => (Value & QueuedFlag) != 0;
@@ -103,6 +107,20 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> sells <paramref name="amount"/> of <paramref name="good"/> at the Exchange.</summary>
     public static MatchOrder SellGood(SideId side, DefinitionId good, int amount) =>
         new(MatchOrderKind.SellGood, side, Array.Empty<EntityId>(), Value: amount, Definition: good);
+
+    /// <summary><paramref name="side"/> keeps <paramref name="keep"/> of <paramref name="good"/> and sells the rest while its price is above <paramref name="above"/>.</summary>
+    public static MatchOrder SetSellLine(SideId side, DefinitionId good, int keep, Credits above) =>
+        new(MatchOrderKind.SetSellLine, side, Array.Empty<EntityId>(), Value: keep, Definition: good) { Price = above };
+
+    /// <summary><paramref name="side"/> buys <paramref name="good"/> until it has <paramref name="upTo"/>, while its price is below <paramref name="below"/>.</summary>
+    public static MatchOrder SetBuyLine(SideId side, DefinitionId good, int upTo, Credits below) =>
+        new(MatchOrderKind.SetBuyLine, side, Array.Empty<EntityId>(), Value: upTo, Definition: good) { Price = below };
+
+    public static MatchOrder ClearSellLine(SideId side, DefinitionId good) =>
+        new(MatchOrderKind.ClearSellLine, side, Array.Empty<EntityId>(), Definition: good);
+
+    public static MatchOrder ClearBuyLine(SideId side, DefinitionId good) =>
+        new(MatchOrderKind.ClearBuyLine, side, Array.Empty<EntityId>(), Definition: good);
 
     /// <summary>Unit definition <paramref name="unit"/> joins Production building <paramref name="factory"/>'s queue.</summary>
     public static MatchOrder EnqueueUnit(SideId side, EntityId factory, DefinitionId unit) =>

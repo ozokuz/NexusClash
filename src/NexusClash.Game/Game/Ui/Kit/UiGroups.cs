@@ -15,6 +15,9 @@ public static class UiGroups
     public static readonly StringName FieldGuide = "ui_field_guide";
     public static readonly StringName MatchFlow = "ui_match_flow";
 
+    /// <summary>What has the keyboard to itself now, so that keys read outside of input events, such as the camera's, do nothing.</summary>
+    public static readonly StringName KeyboardHolder = "ui_keyboard_holder";
+
     /// <summary>The first live <typeparamref name="T"/> in <paramref name="group"/> of <paramref name="context"/>'s tree.</summary>
     public static T? First<T>(Node? context, StringName group) where T : Node
     {

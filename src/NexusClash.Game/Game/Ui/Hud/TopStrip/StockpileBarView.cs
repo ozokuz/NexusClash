@@ -17,7 +17,7 @@ namespace NexusClash.Ui.Hud.TopStrip;
 /// The HUD's Stockpile bar ("StockpileBar"), authored in stockpile_bar.tscn: a rounded pill at
 /// top centre with an icon and number per good, then the Unit cap as used/cap (amber at the cap).
 /// The script adds an entry (stockpile_entry.tscn) for each Good of the match, shows those the
-/// Side's Faction uses and binds the Side's Goods and Unit cap. The Goods have no change
+/// Side's Faction uses (without those on the Market, which lists them itself) and binds the Side's Goods and Unit cap. The Goods have no change
 /// event: the bar polls them from the local viewer's <see cref="MatchView"/> every frame and redraws
 /// only when they change.
 /// </summary>
@@ -54,6 +54,8 @@ public sealed partial class StockpileBarView : Node
         MakeEntries(MatchGoods.Shipped);
         _ = new UiHoverHighlight(_unitCapEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
         UiKit.AddTooltip(_unitCapEntry, UnitCapTooltip);
+        _ = new UiHoverHighlight(_booksEntry, UiStyles.StockpileEntry, UiStyles.StockpileEntryHover);
+        UiKit.AddTooltip(_booksEntry, BooksTooltip);
     }
 
     /// <summary>Gives the bar an entry for each of <paramref name="goods"/>, in their order, before the Unit cap.</summary>
@@ -138,10 +140,11 @@ public sealed partial class StockpileBarView : Node
             return;
         }
 
+        bool hasMarket = definitions.ModeOrDefault(_match.Config.Mode).Economy != null;
         ValueList<DefinitionId> used = definitions.GoodsUsedBy(_match.Config.FactionOf(_side.Side));
         foreach ((DefinitionId good, StockpileEntry entry) in _entries)
         {
-            entry.Visible = used.Contains(good);
+            entry.Visible = used.Contains(good) && !(hasMarket && definitions.GetGood(good).IsOnMarket);
         }
     }
 
@@ -162,6 +165,7 @@ public sealed partial class StockpileBarView : Node
             ShowGoods(goods.Value);
         }
 
+        RefreshBooks();
         UiKit.SetText(_unitCapUsed, UnitPlaces.Format(HalfPlacesUsed()));
         UiKit.SetText(_unitCapMax, "/" + UnitCap);
         string capVariation = (IsAtUnitCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;

@@ -37,6 +37,9 @@ public sealed class PacketWriter : IDisposable
     public void Write(float value) => _writer.Write(value);
     public void Write(string? value) => _writer.Write(value ?? string.Empty);
 
+    /// <summary>Writes a number that is mostly near zero, either way, in as few bytes as it needs: one below 64.</summary>
+    public void WriteCompact(long value) => _writer.Write7BitEncodedInt64((value << 1) ^ (value >> 63));
+
     /// <summary>Appends <paramref name="bytes"/> as they are, with no length prefix.</summary>
     public void WriteRaw(ReadOnlySpan<byte> bytes) => _writer.Write(bytes);
 

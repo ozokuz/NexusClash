@@ -8,10 +8,12 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Kit;
+using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.Market;
@@ -21,6 +23,9 @@ namespace NexusClash.Tests.Ui.Hud.Market;
 [RequireGodotRuntime]
 public sealed class MarketPanelTests
 {
+    private static readonly DefinitionId _shortEconomy = new("short_economy");
+    private static readonly DefinitionId _wood = new("wood");
+
     private Node3D? _host;
 
     [AfterTest]
@@ -36,34 +41,110 @@ public sealed class MarketPanelTests
     }
 
     [TestCase]
-    public void ItsButtonsTradeAtTheExchange()
+    public void AGoodsPanelTradesItAtTheExchange()
     {
-        NavSceneRoot nav = Start(new DefinitionId("short_economy"));
+        NavSceneRoot nav = Start(_shortEconomy);
         MatchController match = nav.MatchController;
         MarketPanelView market = nav.Hud!.Market;
-        DefinitionId wood = new("wood");
-        int row = match.LastView!.Market!.Goods.ToList().FindIndex(good => good.Good == wood);
+        MarketRow row = RowOf(match, market, _wood);
         int before = WoodOf(match);
-        string price = market.Rows[row].PriceLabel.Text;
+        string price = row.PriceLabel.Text;
 
         AssertThat(market.Panel.Visible).IsTrue();
-        market.Rows[row].BuyManyButton.InvokeClick();
-        market.Rows[row].SellFewButton.InvokeClick();
-        match.RunTicks(1);
-        market.Refresh();
+        AssertThat(market.GoodPanel.Panel.Visible).IsFalse();
+        row.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(market.GoodPanel.Panel.Visible).IsTrue();
+        market.GoodPanel.BuyManyButton.InvokeClick();
+        market.GoodPanel.SellFewButton.InvokeClick();
+        Play(nav, 1);
 
         AssertThat(WoodOf(match)).IsEqual(before + 9);
-        AssertThat(match.Simulation!.BooksOf(match.LocalSide)!.Credits < Credits.Of(500)).IsTrue();
-        AssertThat(market.Rows[row].PriceLabel.Text).IsNotEqual(price);
-        AssertThat(market.CreditsLabel.Text).IsEqual($"{match.Simulation.BooksOf(match.LocalSide)!.Credits.Whole} Credits");
-        AssertThat(match.Simulation.Exchange).IsNotNull();
+        AssertThat(row.PriceLabel.Text).IsNotEqual(price);
+        AssertThat(nav.Hud.StockpileBar.CreditsText).IsEqual($"{match.Simulation!.BooksOf(match.LocalSide)!.Credits.Whole} Credits");
+        AssertThat(nav.Hud.StockpileBar.IsShown(_wood)).IsFalse();
+        AssertThat(nav.Hud.Ticker.Entries[0].Text).Contains("you buy 10 Wood");
         AssertThat(match.FindChild("Exchange", recursive: true, owned: false) ?? nav.FindChild("Exchange", recursive: true, owned: false)).IsNotNull();
+    }
+
+    [TestCase]
+    public void TheKeyboardAloneTradesAndSetsALine()
+    {
+        NavSceneRoot nav = Start(_shortEconomy);
+        MatchController match = nav.MatchController;
+        MarketPanelView market = nav.Hud!.Market;
+        int before = WoodOf(match);
+
+        Press(nav, Key.Right);
+        AssertThat(market.HasKeys).IsFalse();
+        Press(nav, Key.M);
+        while (market.Picked != _wood)
+        {
+            Press(nav, Key.Down);
+        }
+
+        AssertThat(market.IsInGroup(UiGroups.KeyboardHolder)).IsTrue();
+        Press(nav, Key.Right, shift: true);
+        Press(nav, Key.Left);
+        Play(nav, 1);
+        AssertThat(WoodOf(match)).IsEqual(before + 9);
+
+        Press(nav, Key.Enter);
+        MarketLineRow line = market.GoodPanel.SellLine;
+        AssertThat(line.AmountField.HasFocus()).IsTrue();
+        Press(nav, Key.Key7);
+        Press(nav, Key.M);
+        Press(nav, Key.Tab);
+        foreach (Key key in new[] { Key.Key9, Key.Key0, Key.Key0, Key.Period, Key.Key5, Key.Enter })
+        {
+            Press(nav, key);
+        }
+
+        AssertThat(market.GoodPanel.IsTyping).IsFalse();
+        Play(nav, 1);
+        AssertThat(LinesOnWood(match)!.Sell).IsEqual(new SellLine(7, new Credits(90050)));
+        AssertThat(line.ToggleButton.Text).IsEqual("Stop");
+
+        // What was typed for one Good stays with it when another is picked.
+        line.AmountField.GrabFocus();
+        line.AmountField.Text = "8";
+        market.Pick(match.LastView!.Market!.Goods.First(good => good.Good != _wood).Good);
+        Play(nav, 1);
+        AssertThat(LinesOnWood(match)!.Sell!.Keep).IsEqual(8);
+        AssertThat(match.LastView.SideOf(match.LocalSide)!.MarketLines!.Count).IsEqual(1);
+
+        market.Pick(_wood);
+        line.ToggleButton.InvokeClick();
+        Play(nav, 1);
+        AssertThat(LinesOnWood(match)).IsNull();
+
+        Press(nav, Key.Escape);
+        AssertThat(market.GoodPanel.Panel.Visible).IsFalse();
+        AssertThat(market.IsInGroup(UiGroups.KeyboardHolder)).IsFalse();
+        AssertThat(MatchFlowController.IsOverlayActiveIn(nav)).IsFalse();
+    }
+
+    [TestCase]
+    public void ASpectatorReadsEverySidesStockCreditsAndLines()
+    {
+        NavSceneRoot nav = Start(_shortEconomy, MatchSeats.BotVsBot);
+        MatchController match = nav.MatchController;
+        MarketPanelView market = nav.Hud!.Market;
+        match.Submit(MatchOrder.SetBuyLine(SideId.Orange, _wood, 12, Credits.Of(1)));
+        Play(nav, 1);
+
+        market.Pick(_wood);
+
+        AssertThat(RowOf(match, market, _wood).StockLabels.Select(label => label.Text))
+            .ContainsExactly(match.LastView!.Sides.Select(side => side.Goods!.Value[_wood].ToString()));
+        AssertThat(market.GoodPanel.SideLinesLabel.Text).IsEqual("Cyan: no lines\nOrange: buys up to 12 below 1");
+        AssertThat(market.GoodPanel.BuyFewButton.IsVisibleInTree()).IsFalse();
+        AssertThat(nav.Hud.SpectatorPanel.SideRows.All(row => row.Stockpile.CreditsText.EndsWith("Credits"))).IsTrue();
     }
 
     [TestCase]
     public void ThereIsNothingToFightWithInAModeWithoutCombat()
     {
-        NavSceneRoot nav = Start(new DefinitionId("short_economy"));
+        NavSceneRoot nav = Start(_shortEconomy);
         MatchConfig config = nav.MatchController.Config;
 
         AssertThat(nav.Hud!.BuildBar.CardFor(new DefinitionId("turret"))).IsNull();
@@ -79,21 +160,41 @@ public sealed class MarketPanelTests
         NavSceneRoot nav = Start(null);
 
         AssertThat(nav.Hud!.Market.Panel.Visible).IsFalse();
+        AssertThat(nav.Hud.Ticker.Panel.Visible).IsFalse();
         AssertThat(nav.Hud.BuildBar.CardFor(new DefinitionId("turret"))).IsNotNull();
     }
 
-    private NavSceneRoot Start(DefinitionId? mode)
+    private NavSceneRoot Start(DefinitionId? mode, MatchSeats? seats = null)
     {
-        MatchSettings settings = MatchSettings.Default with { MapSeed = 4242 };
+        MatchSettings settings = MatchSettings.Default with { MapSeed = 4242, Seats = seats ?? MatchSeats.HostVsBot };
         SceneRoutes.UseMatchSettings(mode is DefinitionId named ? settings with { Mode = named } : settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);
-        nav.MatchController.RunTicks(1);
-        nav.Hud!.Market.Refresh();
-        nav.Hud.RefreshBuildMenuVisuals();
+        Play(nav, 1);
+        nav.Hud!.RefreshBuildMenuVisuals();
         return nav;
     }
 
-    private static int WoodOf(MatchController match) => match.Simulation!.Goods.Available(match.LocalSide, GoodsContext.SideWide, new DefinitionId("wood"));
+    private static void Press(NavSceneRoot nav, Key key, bool shift = false)
+    {
+        long unicode = key is Key.Period or Key.M or (>= Key.Key0 and <= Key.Key9) ? (long)key : 0;
+        nav.GetViewport().PushInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, Unicode = unicode, Pressed = true, ShiftPressed = shift });
+        nav.GetViewport().PushInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, ShiftPressed = shift });
+    }
+
+    private static void Play(NavSceneRoot nav, int ticks)
+    {
+        nav.MatchController.RunTicks(ticks);
+        nav.Hud!.Market.Refresh();
+        nav.Hud.Ticker.Refresh();
+    }
+
+    private static MarketRow RowOf(MatchController match, MarketPanelView market, DefinitionId good) =>
+        market.Rows[match.LastView!.Market!.Goods.ToList().FindIndex(shown => shown.Good == good)];
+
+    private static GoodLines? LinesOnWood(MatchController match) =>
+        match.LastView!.SideOf(match.LocalSide)!.MarketLines!.FirstOrDefault(lines => lines.Good == _wood);
+
+    private static int WoodOf(MatchController match) => match.Simulation!.Goods.Available(match.LocalSide, GoodsContext.SideWide, _wood);
 }

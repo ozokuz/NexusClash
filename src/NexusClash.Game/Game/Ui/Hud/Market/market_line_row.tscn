@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Market/MarketLineRow.cs" id="line"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+
+[node name="MarketLineRow" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Before" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+text = "Keep"
+
+[node name="Amount" type="LineEdit" parent="."]
+custom_minimum_size = Vector2(52, 26)
+layout_mode = 2
+theme_type_variation = &"MarketLineEdit"
+alignment = 2
+max_length = 8
+context_menu_enabled = false
+
+[node name="Between" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+text = "and sell the rest above"
+
+[node name="Price" type="LineEdit" parent="."]
+custom_minimum_size = Vector2(62, 26)
+layout_mode = 2
+theme_type_variation = &"MarketLineEdit"
+alignment = 2
+max_length = 8
+context_menu_enabled = false
+
+[node name="After" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+
+[node name="Toggle" parent="." instance=ExtResource("btn")]
+custom_minimum_size = Vector2(58, 26)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Toggle/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Start"
+
+[node name="MarketLineLogic" type="Node" parent="." node_paths=PackedStringArray("_root", "_amount", "_price", "_toggle")]
+unique_name_in_owner = true
+script = ExtResource("line")
+_root = NodePath("..")
+_amount = NodePath("../Amount")
+_price = NodePath("../Price")
+_toggle = NodePath("../Toggle")
+
+[editable path="Toggle"]

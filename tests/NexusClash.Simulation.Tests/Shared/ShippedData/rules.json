@@ -15,7 +15,13 @@
         "SaleFeePerMille": 50,
         "ShelfDriftPerMille": 100,
         "ExchangeCells": 6,
-        "ExchangeClearCells": 2
+        "ExchangeClearCells": 2,
+        "LineTradesPerSecond": 5,
+        "LineTradeAmount": 3,
+        "PriceSampleSeconds": 5,
+        "PriceSamples": 37,
+        "LargeTrade": 10,
+        "TickerLength": 12
       }
     },
     { "Id": "long_combined", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 }
