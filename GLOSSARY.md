@@ -78,6 +78,14 @@ _Avoid_: Kobolds (when meaning the Faction), Cinderhoards
 A **Unit** of the **Cinderhoard**.
 _Avoid_: Cinderhoard (when meaning one Kobold), lizard, dragonling
 
+**Combhold**:
+The **Faction** whose **Units** are **Bees**, and whose buildings help their **Neighbours**. The name is also the adjective, as in "a Combhold building".
+_Avoid_: Bees (when meaning the Faction), Combholds, the hive
+
+**Bee**:
+A **Unit** of the **Combhold**.
+_Avoid_: Combhold (when meaning one Bee), insect, wasp
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
 _Avoid_: Mode, game mode
@@ -184,6 +192,10 @@ _Avoid_: Energy, magic
 A **Good** made from **Wood** and **Crystal** and consumed when **Ember Priests** and **Ember Spitters** fire. The **Cinderhoard** use it where the **Clankers** use **Ammo**.
 _Avoid_: Fire, coal, ash, cinders
 
+**Honey**:
+A **Good** of the **Combhold**, got by **Gathering around a Deposit** at a **Honey Press**. It pays for fighters, **Hex Hives** and new **Workers**, and **Sting Posts** fire it.
+_Avoid_: Nectar, food, wax
+
 **Glory**:
 A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha** for the enemies she defeats. Nobody can gather, carry or make it. The **Gorrakai** turn fighters into **Elites** with it.
 _Avoid_: Honour, fame, points, score
@@ -247,6 +259,10 @@ A **Hero** ability triggered once by an **Order** and then unavailable until its
 
 **Active ability**:
 A **Hero** ability toggled on and off by an **Order**, keeping its effect until turned off.
+
+**Trap**:
+What a **Hero** such as **Skitch the Taxman** lays on the ground for the first enemy **Unit** that comes near. Only its **Team** sees it until it goes off.
+_Avoid_: Mine, bomb (that sticks to a **Unit**)
 
 **Condition**:
 Something done to a **Unit** for a while: a change of its move speed, attack speed, damage dealt or damage taken, or being stunned, silenced, marked or armoured. Of two of the same kind the stronger counts; different kinds combine.
@@ -343,7 +359,7 @@ A **Combat unit** of the **Elarans**: a **Human** who fights at range with **Man
 _Avoid_: Wizard, marksman
 
 **Retrain**:
-An **Order** for a **Human**, **Goblin**, **Orc** or **Kobold** to go to a building that trains them, such as a **Barracks**, **Fight Pit**, **Fighting Ring** or **Drill Cave**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
+An **Order** for a **Human**, **Goblin**, **Orc**, **Kobold** or **Bee** to go to a building that trains them, such as a **Barracks**, **Fight Pit**, **Fighting Ring**, **Drill Cave** or **Royal Yard**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
 _Avoid_: Produce, upgrade, convert
 
 ## Goblins
@@ -380,6 +396,20 @@ _Avoid_: Spearman, pikeman, lancer
 A **Combat unit** of the **Cinderhoard**: a **Kobold** who throws fire from range, using **Embers** from a **Magazine**.
 _Avoid_: Mage (that is the Elarans' fighter), shaman, pyromancer, priest (alone)
 
+## Bees
+
+**Stinger**:
+A **Combat unit** of the **Combhold**: a **Bee** whose one strike is very strong and kills it.
+_Avoid_: Bomber, suicide unit, kamikaze
+
+**Drone Guard**:
+A **Combat unit** of the **Combhold**: a **Bee** who fights in melee and has a **Home ground**.
+_Avoid_: Guard (that is the Elarans' fighter), drone (alone), Royal Guard
+
+**Home ground**:
+The ground near the finished buildings of a **Unit**'s own **Side**, where a Unit with this rule deals more damage and takes less.
+_Avoid_: Home turf, territory, defender's bonus, aura
+
 ## Commands
 
 **Order**:
@@ -391,7 +421,7 @@ An **Order** to move to a point and fight the enemy **Units** and buildings met 
 _Avoid_: A-move, attack-ground
 
 **Charge**:
-A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers**, **Cleavers** and **Spearlings** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers**, **Cleavers**, **Spearlings**, **Stingers** and **Drone Guards** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
 _Avoid_: Chase, aggro, rush
 
 **Order queue**:
@@ -537,6 +567,26 @@ _Avoid_: Altar, temple, Mana Well (that is the Elarans' building)
 The **Cinderhoard** stationary defense building, which consumes **Embers** to fire.
 _Avoid_: Turret (that is the Clankers' building), flame tower, dragon head
 
+**Honey Press**:
+The **Combhold** **Resource Station** for **Honey**. It can stand by any **Deposit**.
+_Avoid_: Honey Station, apiary, farm
+
+**Hex Hive**:
+A **Combhold** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: House, Hovel (those are other Factions' buildings), comb, cell
+
+**Royal Yard**:
+The **Combhold** building where **Bees** **Retrain**.
+_Avoid_: Barracks (that is the Elarans' building), Queen's Court, court
+
+**Wax Smelter**:
+The **Combhold** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Smelter (alone, that is the Elarans' building), forge
+
+**Sting Post**:
+The **Combhold** stationary defense building, which consumes **Honey** to fire.
+_Avoid_: Turret (that is the Clankers' building), stinger tower
+
 **The Walker Shed**:
 The **Snaggletooth** building that spawns, revives, and shelters **Boss Grizzik**, and where he gets a new walker for **Scrap** from the **Stockpile**.
 
@@ -549,6 +599,9 @@ The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
 
+**The Tax Vault**:
+The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.
+
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
 
@@ -556,7 +609,7 @@ The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale*
 The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tarn**.
 
 **Crew**:
-The **Humans**, **Goblins**, **Orcs** or **Kobolds** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit** or **Ember Shrine** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
+The **Humans**, **Goblins**, **Orcs**, **Kobolds** or **Bees** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit**, **Ember Shrine** or **Wax Smelter** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
 **Evacuate**:

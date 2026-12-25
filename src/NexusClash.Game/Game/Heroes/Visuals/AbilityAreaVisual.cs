@@ -2,7 +2,7 @@ using Godot;
 
 namespace NexusClash.Heroes.Visuals;
 
-/// <summary>What an ability leaves for a while: a disc as wide as it reaches with particles that fall or rise in it, a bomb on a Unit, or a barrel that rolls. One scene per ability.</summary>
+/// <summary>What an ability leaves for a while: a disc as wide as it reaches with particles that fall or rise in it, a bomb on a Unit, a barrel that rolls, or a trap. One scene per ability.</summary>
 public sealed partial class AbilityAreaVisual : Node3D
 {
     [Export] private Node3D? _disc;
@@ -13,6 +13,9 @@ public sealed partial class AbilityAreaVisual : Node3D
     [Export] private Node3D? _roller;
     /// <summary>How thick that is from its middle, in metres.</summary>
     [Export] private float _rollerRadius = 0.3f;
+
+    /// <summary>What shows once something can set it off; none for what works at once.</summary>
+    [Export] private Node3D? _readyMark;
 
     private Vector3 _from;
     private Vector3 _to;
@@ -34,6 +37,18 @@ public sealed partial class AbilityAreaVisual : Node3D
         if (_particles?.ProcessMaterial is ParticleProcessMaterial material)
         {
             material.EmissionRingRadius = radius;
+        }
+    }
+
+    /// <summary>True unless it still takes a while until something can set it off.</summary>
+    public bool IsReady { get; private set; } = true;
+
+    public void ShowReady(bool isReady)
+    {
+        IsReady = isReady;
+        if (_readyMark != null)
+        {
+            _readyMark.Visible = isReady;
         }
     }
 

@@ -40,7 +40,7 @@ internal sealed partial class BotEconomyDirector
         int fewest = int.MaxValue;
         foreach (RetrainRecord change in changes)
         {
-            if (!IsUpgrade(w, change) || !CanPayAfterPending(w, change.Cost) || !IsWanted(w, change.To))
+            if (!IsUpgrade(w, change) || !CanPayAfterPending(w, w.Match.RetrainCostAt(building, change)) || !IsWanted(w, change.To))
             {
                 continue;
             }

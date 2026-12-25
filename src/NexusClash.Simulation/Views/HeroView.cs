@@ -124,6 +124,9 @@ public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero,
     /// <summary>How much stronger any other cast would be now, 0.2 for 20%.</summary>
     public float RhythmBonus { get; init; }
 
+    /// <summary>How much more its next hit on the enemy it hit last does (<see cref="GrowingHits"/>); 0 once it starts anew.</summary>
+    public int HitBonus { get; init; }
+
     /// <summary>How much stronger a cast of <paramref name="slot"/> would be now, 0.2 for 20%.</summary>
     public float BonusOf(AbilitySlot slot) => RhythmSlot is AbilitySlot last && last != slot ? RhythmBonus : 0f;
 
@@ -136,6 +139,8 @@ public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero,
 /// </summary>
 public sealed record HeroHomeView(bool IsHeroAlive, float RespawnSeconds, GoodAmounts? ReviveCost);
 
-/// <summary>A storm, a portal's mouth or a barrel (<see cref="AbilityArea"/>) the viewer's Team made or sees, or a bomb it sees.</summary>
+/// <summary>A storm, a portal's mouth or a barrel (<see cref="AbilityArea"/>) the viewer's Team made or sees, a trap it laid, or a bomb it sees.</summary>
 /// <param name="Carrier">The Unit a bomb sticks to; none for one that lies on the ground, and for any other.</param>
-public sealed record AbilityAreaView(EntityId Id, SideId Side, DefinitionId Ability, Vector3 Position, float SecondsLeft, EntityId Carrier = default);
+/// <param name="SecondsUntilReady">How long nothing sets off a trap yet; 0 for any other.</param>
+public sealed record AbilityAreaView(
+    EntityId Id, SideId Side, DefinitionId Ability, Vector3 Position, float SecondsLeft, EntityId Carrier = default, float SecondsUntilReady = 0f);

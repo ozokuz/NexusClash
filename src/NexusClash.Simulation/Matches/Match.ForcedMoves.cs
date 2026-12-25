@@ -41,14 +41,19 @@ public sealed partial class Match
     /// <summary>Gives <paramref name="unit"/> the conditions of <paramref name="effect"/> from <paramref name="side"/>, and pushes it away from <paramref name="middle"/>.</summary>
     private static void AffectOne(UnitState unit, AffectUnits effect, SideId side, Vector3 middle)
     {
-        foreach (UnitCondition condition in effect.Conditions)
-        {
-            unit.Conditions.Give(condition, side);
-        }
+        GiveConditions(unit, effect.Conditions, side);
 
         if (effect.PushMetres > 0f)
         {
             PushAway(unit, middle, effect.PushMetres, effect.PushSpeed);
+        }
+    }
+
+    private static void GiveConditions(UnitState unit, ValueList<UnitCondition> conditions, SideId side)
+    {
+        foreach (UnitCondition condition in conditions)
+        {
+            unit.Conditions.Give(condition, side);
         }
     }
 
