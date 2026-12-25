@@ -30,6 +30,12 @@ public sealed record UnitRecord
     /// <summary>Its weapon; null when it can't attack.</summary>
     public WeaponRecord? Weapon { get; init; }
 
+    /// <summary>What it does for the Units near it; null when nothing.</summary>
+    public AuraRecord? Aura { get; init; }
+
+    /// <summary>True when fighting is its main job: its weapon picks targets by itself, or it strengthens those who fight. A Hero is no Combat unit.</summary>
+    public bool IsCombatUnit => Hero == null && (Aura != null || Weapon is { PicksTargets: true });
+
     /// <summary>Its abilities as a Hero; null for any other Unit.</summary>
     public HeroRecord? Hero { get; init; }
 

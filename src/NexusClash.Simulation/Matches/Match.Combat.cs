@@ -50,11 +50,12 @@ public sealed partial class Match
 
     /// <summary>
     /// Starts an Attack-move for Unit <paramref name="id"/> along a validated path, replacing its
-    /// Orders: a Unit whose weapon picks targets fights on the way, any other only moves.
+    /// Orders: a Unit whose weapon picks targets fights on the way, one that helps those who fight keeps behind them, any other only moves.
     /// </summary>
     private void StartAttackMove(EntityId id, Vector3 destination, Vector3[]? path, float stoppingDistance)
     {
         StartMove(id, destination, path, stoppingDistance);
+        BeginEscort(id, destination, stoppingDistance);
         BeginAttackMove(id, destination, stoppingDistance);
     }
 
@@ -418,7 +419,7 @@ public sealed partial class Match
     }
 
     /// <summary>An Attack-move's priority for an enemy, lowest first: Units that pick targets, finished Turrets, other Units, other buildings.</summary>
-    private static int AttackMovePriorityOf(UnitState candidate) => candidate.PicksTargets ? 0 : 2;
+    private static int AttackMovePriorityOf(UnitState candidate) => candidate.DrawsFire ? 0 : 2;
 
     private static int AttackMovePriorityOf(BuildingState candidate) => candidate.Turret != null && !candidate.IsUnderConstruction ? 1 : 3;
 

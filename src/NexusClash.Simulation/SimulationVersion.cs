@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 50;
+    public const int Current = 51;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -48,5 +48,6 @@ public static class SimulationVersion
         "48: Heroes may take Piles as armour and draw them in, fire rockets, go on foot without their body, and Crank buildings for free (#96)",
         "49: Heroes may stick bombs to Units, roll barrels, take enemy Construction sites apart, and blow up and enrich their Side's wrecks (#97)",
         "50: a Bot may add buildings that bring Units while it has goods to spare, and the Snaggletooths have new numbers (#99)",
+        "51: Sides may swear Oaths, Units may strengthen those near them and follow them on an Attack-move, and weapons may strike faster by wounds (#100)",
     ];
 }

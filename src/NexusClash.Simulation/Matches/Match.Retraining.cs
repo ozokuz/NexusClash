@@ -182,6 +182,7 @@ public sealed partial class Match
 
         unit.Retraining = null;
         unit.Become(Definitions.GetUnit(order.To));
+        NoteRetrained(unit);
         LeaveBuilding(unit, building);
     }
 

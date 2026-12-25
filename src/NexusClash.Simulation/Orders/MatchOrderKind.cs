@@ -47,6 +47,9 @@ public enum MatchOrderKind : byte
 
     /// <summary>A building's Crank goes on (Value 1) or off (0).</summary>
     SetCranked = 28,
+
+    /// <summary>The Side takes one of the choices its Faction's rule offers it, such as an Oath to swear.</summary>
+    Choose = 29,
 }
 
 /// <summary>

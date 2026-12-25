@@ -27,6 +27,9 @@ public sealed record WeaponRecord
     /// <summary>True when it shoots without a Magazine, as a ranged Hero does.</summary>
     public bool FiresFreely { get; init; }
 
+    /// <summary>How fast it attacks with no HP left, as a share of its speed unhurt; it rises evenly as the Unit's HP falls. 1 when wounds change nothing.</summary>
+    public float WoundedAttackSpeed { get; init; } = 1f;
+
     /// <summary>How its shots burst where they land; null when a shot hurts only what it hits. Unused in melee.</summary>
     public BlastRecord? Blast { get; init; }
 }

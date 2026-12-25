@@ -133,12 +133,18 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The Side phase of a tick: each Side in Seat order runs its Units in entity-id order, then its
+    /// The Side phase of a tick: what auras and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order runs its Units in entity-id order, then its
     /// buildings (<see cref="TickBuildingsOf"/>); then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
     {
+        if (!matchEnded)
+        {
+            TickAuras();
+            WeakenOathbreakers();
+        }
+
         foreach (SideId side in MatchFormats.Sides(Settings.Format))
         {
             foreach (EntityId id in UnitIdsOf(side))
@@ -227,9 +233,10 @@ public sealed partial class Match
             return;
         }
 
+        TickEscort(unit);
         if (unit.Weapon is WeaponState weapon)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor));
+            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon)));
             if (profiler == null)
             {
                 TickCombat(unit, weapon);
@@ -320,6 +327,7 @@ public sealed partial class Match
         ApplyUnitRemovals();
         ApplyInsideRemovals();
         ApplyBuildingRemovals();
+        TickOaths();
     }
 
     /// <summary>The footprints in the navmesh, in entity-id order: the order their avoidance walls are visited in.</summary>
@@ -350,6 +358,7 @@ public sealed partial class Match
             _unitsById.Remove(unit.Id);
             NoteHeroLost(unit);
             SalvageFrom(unit);
+            NoteLost(unit.Side);
             LeaveWreckOf(unit);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
@@ -425,6 +434,7 @@ public sealed partial class Match
             && (unit.Mover.IsMoving
                 || unit.IsWorking
                 || unit.Hero is { IsStripping: true }
+                || unit.Escort is { IsUnderWay: true }
                 || unit.Weapon is { Order: not CombatOrder.Idle });
     }
 
@@ -457,6 +467,7 @@ public sealed partial class Match
             && !unit.Mover.IsMoving
             && !unit.IsWorking
             && unit.Hero is not ({ IsWall: true } or { IsStripping: true })
+            && unit.Escort is not { IsUnderWay: true }
             && !(unit.Weapon is WeaponState weapon && (weapon.Order != CombatOrder.Idle || IsAutoFiring(unit, weapon)));
     }
 

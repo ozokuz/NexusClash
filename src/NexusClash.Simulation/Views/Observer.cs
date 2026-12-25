@@ -64,7 +64,10 @@ public static partial class Observer
                 mine ? match.UnitCountOf(each) : null,
                 mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap,
                 mine ? HeroOf(match, each) : null,
-                mine ? match.HalfPlacesUsedBy(each) : null));
+                mine ? match.HalfPlacesUsedBy(each) : null)
+            {
+                RuleStates = RuleStatesOf(match, each, mine),
+            });
         }
 
         List<UnitView> units = new();
@@ -486,6 +489,11 @@ public static partial class Observer
                 CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge => new UnitActivity(UnitActivityKind.Attacking, Subject(charge.Target)),
                 _ => new UnitActivity(UnitActivityKind.Moving),
             };
+        }
+
+        if (unit.Escort is { IsUnderWay: true })
+        {
+            return new UnitActivity(UnitActivityKind.AttackMoving);
         }
 
         return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : UnitActivityKind.Idle);

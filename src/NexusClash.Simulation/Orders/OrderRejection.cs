@@ -163,4 +163,10 @@ public enum OrderRejection : byte
 
     /// <summary>The building has no Crank to turn on or off.</summary>
     CannotCrank = 152,
+
+    /// <summary>The Side isn't offered that choice now.</summary>
+    NotOffered = 153,
+
+    /// <summary>The Side has no finished building to make that choice at.</summary>
+    NeedsRuleBuilding = 154,
 }

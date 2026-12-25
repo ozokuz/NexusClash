@@ -56,6 +56,7 @@ public sealed partial class MatchDefinitions
         {
             AddGoods(Goods, faction.OpeningGoods);
             AddGood(Goods, faction.Wreckage?.Good);
+            AddGood(Goods, faction.Oaths?.Good);
             foreach (OpeningUnits opening in faction.OpeningUnits)
             {
                 AddUnit(opening.Unit);
@@ -95,6 +96,7 @@ public sealed partial class MatchDefinitions
             AddGoods(Goods, unit.BuildCost);
             AddGood(Goods, unit.Weapon?.Magazine?.Good);
             Goods.UnionWith(unit.Gathering?.Goods ?? []);
+            AddUnits(unit.Aura?.Units ?? []);
             foreach (AbilityRecord ability in unit.Hero?.Abilities ?? [])
             {
                 Goods.UnionWith(GoodsNamedBy(ability.Effect));

@@ -30,6 +30,11 @@ public static partial class Observer
     {
         EntityId target = EntityId.None;
         MatchOrderKind kind = MatchOrderKind.Move;
+        if (unit.Escort is { IsUnderWay: true } escort)
+        {
+            return new RoutePoint(MatchOrderKind.AttackMove, escort.Point);
+        }
+
         if (unit.Weapon is WeaponState combat)
         {
             switch (combat.Order)

@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding, EnqueueUnit or Retrain order names, by its stable id; <see cref="Placement"/>
+/// definition a PlaceBuilding, EnqueueUnit or Retrain order names, or what a Choose order takes, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding order names; <see cref="Value"/> is
 /// the waiting index, the on/off flag or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
@@ -87,6 +87,10 @@ public sealed record MatchOrder(
     /// <summary>Turns the Crank of <paramref name="side"/>'s <paramref name="building"/> on or off: <see cref="Value"/> is 1 for on, 0 for off.</summary>
     public static MatchOrder SetCranked(SideId side, EntityId building, bool cranked) =>
         ForBuilding(MatchOrderKind.SetCranked, side, building, cranked ? 1 : 0);
+
+    /// <summary><paramref name="side"/> takes <paramref name="choice"/>, one of those its Rule state offers.</summary>
+    public static MatchOrder Choose(SideId side, DefinitionId choice) =>
+        new(MatchOrderKind.Choose, side, Array.Empty<EntityId>(), Definition: choice);
 
     /// <summary>Unit definition <paramref name="unit"/> joins Production building <paramref name="factory"/>'s queue.</summary>
     public static MatchOrder EnqueueUnit(SideId side, EntityId factory, DefinitionId unit) =>

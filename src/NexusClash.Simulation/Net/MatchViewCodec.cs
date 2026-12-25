@@ -168,6 +168,7 @@ public static partial class MatchViewCodec
         writer.Write(side.UnitCap);
         WriteHero(writer, side.Hero);
         WriteOptional(writer, side.HalfPlacesUsed);
+        WriteRuleStates(writer, side.RuleStates);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -177,7 +178,10 @@ public static partial class MatchViewCodec
         DefinitionId faction = reader.ReadDefinitionId();
         bool defeated = reader.ReadBool();
         GoodAmounts? goods = reader.ReadBool() ? ReadGoods(reader) : null;
-        return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32(), ReadHero(reader), ReadOptionalInt(reader));
+        return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32(), ReadHero(reader), ReadOptionalInt(reader))
+        {
+            RuleStates = ReadRuleStates(reader),
+        };
     }
 
     private static void WriteUnit(PacketWriter writer, UnitView unit)

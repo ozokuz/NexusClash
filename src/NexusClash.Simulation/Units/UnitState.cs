@@ -32,6 +32,7 @@ public sealed class UnitState
     private float _repathCooldown;
     private int _inside;
     private int _crewing;
+    private bool _hasAura;
 
     internal UnitState()
     {
@@ -91,6 +92,8 @@ public sealed class UnitState
         _maxHp = SimMath.Max(1, record.MaxHp);
         Gathering = record.Gathering != null ? new GatheringState() : null;
         Builder = record.CanBuild ? new BuilderState() : null;
+        _hasAura = record.Aura != null;
+        Escort = _hasAura && record.Weapon == null ? new EscortState() : null;
         Weapon = record.Weapon is WeaponRecord weapon ? new WeaponState(weapon, record.InteractionReach) : null;
         Hero = record.Hero != null ? new HeroState() : null;
     }
@@ -140,6 +143,9 @@ public sealed class UnitState
     /// <summary>Its weapon, Magazine and combat Orders; null when it can't attack.</summary>
     public WeaponState? Weapon { get; private set; }
 
+    /// <summary>Its Attack-move behind the Units it strengthens; null unless it does that without a weapon.</summary>
+    public EscortState? Escort { get; private set; }
+
     /// <summary>Its abilities' state as a Hero; null for any other Unit.</summary>
     public HeroState? Hero { get; private set; }
 
@@ -170,8 +176,17 @@ public sealed class UnitState
     /// <summary>The building it is inside; none while it stands on the ground.</summary>
     public EntityId Inside { get => new(_inside); internal set => _inside = value.Value; }
 
-    /// <summary>True when it fights by itself: enemies fire at it by themselves, and an Attack-move fights it first.</summary>
+    /// <summary>True when it fights by itself.</summary>
     public bool PicksTargets => Weapon is { PicksTargets: true };
+
+    /// <summary>True when it strengthens the Units near it.</summary>
+    public bool HasAura => _hasAura;
+
+    /// <summary>True when it fights by itself or helps those who do: enemies fire at it by themselves, and an Attack-move fights it first.</summary>
+    public bool DrawsFire => PicksTargets || _hasAura;
+
+    /// <summary>True when fighting is its main job; false for a Hero.</summary>
+    public bool IsCombatUnit => Hero == null && DrawsFire;
 
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Weapon is { HasMagazine: true };
@@ -306,16 +321,19 @@ public sealed class UnitState
         walker.Walk(ref gathers);
         walker.Walk(ref builds);
         walker.Walk(ref armed);
+        walker.Walk(ref _hasAura);
         if (walker.IsReading)
         {
             Gathering = gathers ? new GatheringState() : null;
             Builder = builds ? new BuilderState() : null;
             Weapon = armed ? new WeaponState() : null;
+            Escort = _hasAura && !armed ? new EscortState() : null;
         }
 
         Gathering?.Walk(walker);
         Builder?.Walk(walker);
         Weapon?.Walk(walker);
+        Escort?.Walk(walker);
         walker.Walk(ref _inside);
         walker.Walk(ref _crewing);
         bool retrains = Retraining != null;

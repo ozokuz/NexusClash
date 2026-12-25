@@ -120,7 +120,8 @@ public sealed partial class Match
     /// under-attack window. True when the hit destroyed it: its footprint leaves the navmesh at the
     /// next <see cref="ApplyBuildingRemovals"/>.
     /// </summary>
-    private bool DamageBuilding(EntityId id, int amount, bool isAttack = true)
+    /// <param name="by">The Side that gets the credit for destroying it; none when nobody attacked.</param>
+    private bool DamageBuilding(EntityId id, int amount, bool isAttack = true, SideId? by = null)
     {
         if (!_buildingsById.TryGetValue(id, out BuildingState? building))
         {
@@ -134,7 +135,8 @@ public sealed partial class Match
         }
 
         NoteExplosion(building);
-        KillUnitsInside(building);
+        NoteDestroyed(by, building);
+        KillUnitsInside(building, by);
         ReleaseFootprint(building);
         return true;
     }
@@ -260,6 +262,7 @@ public sealed partial class Match
             if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
             {
                 ReleaseBuildersOf(building.Id);
+                NoteFinished(building.Side);
                 _tickEvents.Add(new ConstructionFinished(_tick, building.Side, building.Position, building.Id));
             }
         }

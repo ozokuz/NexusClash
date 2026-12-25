@@ -18,6 +18,7 @@ public sealed class WeaponState
     private int _ammo;
     private int _damagePerShot;
     private float _shotInterval;
+    private float _woundedAttackSpeed;
     private float _weaponRange;
     private float _rearmReach;
     private float _shotCooldown;
@@ -50,6 +51,7 @@ public sealed class WeaponState
         _magazineCapacity = record.Magazine is MagazineRecord magazine ? SimMath.Max(1, magazine.Capacity) : 0;
         _damagePerShot = SimMath.Max(1, record.Damage);
         _shotInterval = SimMath.Max(0.05f, record.Interval);
+        _woundedAttackSpeed = record.WoundedAttackSpeed;
         _weaponRange = SimMath.Max(0.5f, record.Range);
         _rearmReach = interactionReach;
         Charge = record.Charge is ChargeRecord charge ? new ChargeState(charge) : null;
@@ -75,6 +77,9 @@ public sealed class WeaponState
     public bool IsLoaded => !HasMagazine || _ammo > 0;
     public int DamagePerShot => _damagePerShot;
     public float ShotInterval => _shotInterval;
+
+    /// <summary>How fast it attacks when its Unit has no HP left, as a share of its speed unhurt.</summary>
+    public float WoundedAttackSpeed => _woundedAttackSpeed;
     public float WeaponRange => _weaponRange;
 
     /// <summary>How close to a Munitions Factory's edge it must stand to Rearm.</summary>
@@ -142,6 +147,7 @@ public sealed class WeaponState
         walker.Walk(ref _ammo);
         walker.Walk(ref _damagePerShot);
         walker.Walk(ref _shotInterval);
+        walker.Walk(ref _woundedAttackSpeed);
         walker.Walk(ref _weaponRange);
         walker.Walk(ref _rearmReach);
         walker.Walk(ref _shotCooldown);

@@ -164,6 +164,7 @@ public sealed partial class Match
         ReleaseConstructionSite(unit);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
+        unit.Escort?.End();
         if (unit.Gathering is not GatheringState job)
         {
             return;

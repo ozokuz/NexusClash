@@ -64,7 +64,8 @@ public sealed partial class Match
         int lost = site.WearDown(share);
         if (lost > 0)
         {
-            DamageBuilding(site.Id, lost);
+            NoteHurt(unit.Side, site.Side, lost);
+            DamageBuilding(site.Id, lost, by: unit.Side);
             _tickEvents.Add(new EntityDamaged(_tick, site.Side, site.Position, site.Id, unit.Id, lost, site.Hp));
         }
 

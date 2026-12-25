@@ -97,14 +97,14 @@ public sealed partial class Match
         ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage, record.WeaponBlast);
     }
 
-    /// <summary>The nearest live, visible enemy Unit (only those that pick targets by themselves with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>.</summary>
+    /// <summary>The nearest live, visible enemy Unit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>.</summary>
     private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly)
     {
         UnitState? nearest = null;
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
         {
-            if (!candidate.IsAlive || (fightersOnly && !candidate.PicksTargets) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
+            if (!candidate.IsAlive || (fightersOnly && !candidate.DrawsFire) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
             {
                 continue;
             }
@@ -198,17 +198,25 @@ public sealed partial class Match
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
             int toHp = amount;
+            SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
             if (!source.IsNone)
             {
-                toHp = AfterConditions(unit, ref amount, by ?? SideOf(source));
+                toHp = AfterConditions(unit, ref amount, attacker);
             }
 
-            DamageUnit(target, toHp);
+            NoteHurt(attacker, unit.Side, toHp);
+            if (DamageUnit(target, toHp))
+            {
+                NoteDefeated(attacker, unit);
+            }
+
             _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
         }
         else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive && (source.IsNone || !building.Conditions.IsBraced))
         {
-            DamageBuilding(target, amount);
+            SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
+            NoteHurt(attacker, building.Side, amount);
+            DamageBuilding(target, amount, by: attacker);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));
             if (IsHq(building) && !building.IsUnderConstruction && amount > 0)
             {
@@ -222,7 +230,12 @@ public sealed partial class Match
     {
         amount = DamageWithBonuses(amount, source, unit.Id);
         int toHp = AfterConditions(unit, ref amount, by);
-        unit.TakeDamage(toHp);
+        NoteHurt(by, unit.Side, toHp);
+        if (unit.TakeDamage(toHp))
+        {
+            NoteDefeated(by, unit);
+        }
+
         _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, unit.Id, source, amount, unit.Hp));
     }
 
