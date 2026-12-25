@@ -1,0 +1,64 @@
+using Godot;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Heroes.Visuals;
+
+/// <summary>
+/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened or armoured;
+/// authored in unit_condition_icons.tscn. Each shows once, however many conditions it stands for.
+/// </summary>
+public sealed partial class UnitConditionIcons : Node3D
+{
+    private const UnitConditionFlags Strengthening = UnitConditionFlags.MovesFaster | UnitConditionFlags.AttacksFaster
+        | UnitConditionFlags.DealsMoreDamage | UnitConditionFlags.TakesLessDamage;
+    private const UnitConditionFlags Weakening = UnitConditionFlags.AttacksSlower | UnitConditionFlags.DealsLessDamage
+        | UnitConditionFlags.TakesMoreDamage | UnitConditionFlags.Marked;
+
+    [Export] private Sprite3D _stunned = null!;
+    [Export] private Sprite3D _silenced = null!;
+    [Export] private Sprite3D _slowed = null!;
+    [Export] private Sprite3D _strengthened = null!;
+    [Export] private Sprite3D _weakened = null!;
+    [Export] private Sprite3D _armoured = null!;
+
+    /// <summary>From the middle of one icon to the next, in pixels of the icon.</summary>
+    [Export] private float _spacing = 136f;
+
+    private UnitConditionFlags _shown;
+
+    /// <summary>Shows the icons of <paramref name="conditions"/> side by side.</summary>
+    public void Show(UnitConditionFlags conditions)
+    {
+        if (conditions == _shown)
+        {
+            return;
+        }
+
+        _shown = conditions;
+        (Sprite3D Icon, UnitConditionFlags For)[] icons =
+        [
+            (_stunned, UnitConditionFlags.Stunned),
+            (_silenced, UnitConditionFlags.Silenced),
+            (_slowed, UnitConditionFlags.MovesSlower),
+            (_weakened, Weakening),
+            (_strengthened, Strengthening),
+            (_armoured, UnitConditionFlags.Armoured),
+        ];
+        int count = 0;
+        foreach ((Sprite3D icon, UnitConditionFlags shownFor) in icons)
+        {
+            icon.Visible = (conditions & shownFor) != 0;
+            count += icon.Visible ? 1 : 0;
+        }
+
+        float x = -(count - 1) * _spacing / 2f;
+        foreach ((Sprite3D icon, _) in icons)
+        {
+            if (icon.Visible)
+            {
+                icon.Offset = new Vector2(x, 0f);
+                x += _spacing;
+            }
+        }
+    }
+}

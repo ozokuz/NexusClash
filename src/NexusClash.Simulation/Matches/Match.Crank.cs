@@ -102,7 +102,7 @@ public sealed partial class Match
         _tickEvents.Add(new BuildingExploded(_tick, exploding.Side, exploding.Position, exploding.Id));
         foreach (EntityId target in hit)
         {
-            DealDamage(target, crank.BlastDamage, exploding.Id);
+            DealDamage(target, crank.BlastDamage, exploding.Id, exploding.Side);
         }
     }
 

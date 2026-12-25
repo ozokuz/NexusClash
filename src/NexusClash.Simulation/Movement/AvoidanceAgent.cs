@@ -33,6 +33,9 @@ public sealed class AvoidanceAgent
     /// </summary>
     public bool IsMoving { get; set; }
 
+    /// <summary>True for one that can't move at all: whoever meets it does all of the dodging.</summary>
+    public bool IsRooted { get; set; }
+
     /// <summary>The path-following velocity the Unit wants this tick.</summary>
     public Vector2 PreferredVelocity { get; set; }
 

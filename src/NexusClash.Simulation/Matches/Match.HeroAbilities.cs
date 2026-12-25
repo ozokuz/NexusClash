@@ -40,7 +40,12 @@ public sealed partial class Match
             return OrderRejection.NotCastable;
         }
 
-        if (hero.CooldownOf(slot) > 0f)
+        if (unit.Conditions.IsStunned || unit.Conditions.IsSilenced)
+        {
+            return unit.Conditions.IsStunned ? OrderRejection.Stunned : OrderRejection.Silenced;
+        }
+
+        if (hero.CooldownOf(slot) > 0f || unit.Forced.IsLeap)
         {
             return OrderRejection.AbilityNotReady;
         }
@@ -99,13 +104,19 @@ public sealed partial class Match
         switch (ability.Effect)
         {
             case OverclockBurst burst:
-                return ForEachOwnUnitNear(unit, burst.Radius, burst.Units, other => other.Conditions.Overclock(burst));
+                return ForEachOwnUnitNear(unit, burst.Radius, burst.Units, other => other.Conditions.Overclock(burst, unit.Side));
             case BlockShots block:
-                return ForEachOwnUnitNear(unit, block.Radius, block.Units, other => other.Conditions.Block(block));
+                return ForEachOwnUnitNear(unit, block.Radius, block.Units, other =>
+                {
+                    other.Conditions.Give(new UnitCondition(UnitConditionKind.BlocksShots, block.Seconds), unit.Side);
+                    other.Conditions.Give(new UnitCondition(UnitConditionKind.MoveSpeed, block.Seconds, block.MoveFactor), unit.Side);
+                });
             case TemporaryJob job:
                 return ForEachOwnUnitNear(unit, job.Radius, [job.From], other => Muster(other, job));
             case MagnetPull pull:
                 return PullEnemies(unit, pull);
+            case AffectUnits affect:
+                return Affect(unit, affect, unit.Position);
             case StandAsWall wall:
                 SwitchWall(unit, hero, wall);
                 return OrderRejection.None;
@@ -156,6 +167,10 @@ public sealed partial class Match
                 return OrderRejection.None;
             case PortalPair portal:
                 return OpenPortals(unit, ability.Id, portal, point);
+            case LeapToPoint leap:
+                return Leap(unit, leap, point);
+            case AffectUnits affect:
+                return IsExplored(unit.Side, point) ? Affect(unit, affect, point) : OrderRejection.TargetNotVisible;
             default:
                 return OrderRejection.NotCastable;
         }
@@ -188,10 +203,10 @@ public sealed partial class Match
         bool any = false;
         foreach (UnitState other in _units)
         {
-            if (other.IsAlive && !MatchFormats.AreAllies(Settings.Format, other.Side, hero.Side) && other.Hero is not { IsWall: true }
+            if (other.CanBeForced && !MatchFormats.AreAllies(Settings.Format, other.Side, hero.Side)
                 && UnitEdgeDistance(other, hero.Position) <= pull.Radius && IsVisibleTo(hero.Side, other.Id))
             {
-                other.Conditions.Pull(hero.Id, pull);
+                other.Forced.Drag(hero.Id, pull.Speed, pull.Seconds);
                 any = true;
             }
         }

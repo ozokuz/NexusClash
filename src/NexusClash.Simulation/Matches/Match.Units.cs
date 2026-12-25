@@ -166,7 +166,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Runs one tick of Unit <paramref name="id"/>'s Side-phase step alone: what Heroes' abilities do to it, HQ healing, its Order
+    /// Runs one tick of Unit <paramref name="id"/>'s Side-phase step alone: its conditions, HQ healing, its Order
     /// queue, its gathering or building, then its weapon. <see cref="RunSidePhase"/> runs it for every Unit.
     /// </summary>
     private void TickUnit(EntityId id, bool matchEnded)
@@ -187,6 +187,11 @@ public sealed partial class Match
         }
 
         TickHqHealing(unit, matchEnded);
+        if (!unit.CanAct)
+        {
+            return;
+        }
+
         TickOrderQueue(unit);
         if (matchEnded)
         {
@@ -196,7 +201,7 @@ public sealed partial class Match
         const float dt = TickRate.TickSeconds;
         unit.RepathCooldown = SimMath.Max(0f, unit.RepathCooldown - dt);
         ISimulationProfiler? profiler = _profiler;
-        if (unit.IsWorking)
+        if (unit.IsWorking && unit.CanWork)
         {
             if (profiler == null)
             {
@@ -224,7 +229,7 @@ public sealed partial class Match
 
         if (unit.Weapon is WeaponState weapon)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.FireFactor));
+            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor));
             if (profiler == null)
             {
                 TickCombat(unit, weapon);
@@ -292,7 +297,7 @@ public sealed partial class Match
         _avoidance.Clear();
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Hero is not { IsWall: true })
+            if (unit.IsAlive && unit.Hero is not { IsWall: true } && !unit.Forced.IsLeap)
             {
                 _avoidance.Add(unit.Mover.PrepareAvoidance(this));
             }
@@ -302,7 +307,11 @@ public sealed partial class Match
         _avoidance.Resolve(dt);
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Hero is not { IsWall: true })
+            if (unit.IsAlive && unit.Forced.IsLeap)
+            {
+                unit.Mover.ApplyLeap(this, dt);
+            }
+            else if (unit.IsAlive && unit.Hero is not { IsWall: true })
             {
                 unit.Mover.ApplyAvoided(this, dt);
             }
@@ -392,7 +401,7 @@ public sealed partial class Match
     /// </summary>
     public bool IsUnitIdle(EntityId id)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || HasCurrentOrder(unit) || unit.Hero is { IsWall: true })
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || HasCurrentOrder(unit) || unit.Forced.IsLeap || unit.Hero is { IsWall: true })
         {
             return false;
         }

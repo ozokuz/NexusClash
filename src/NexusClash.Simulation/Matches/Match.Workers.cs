@@ -129,7 +129,7 @@ public sealed partial class Match
     /// <summary>True when Unit <paramref name="unit"/> is in reach of <paramref name="site"/> and building it.</summary>
     internal bool IsActivelyBuilding(EntityId unit, EntityId site)
     {
-        return _unitsById.TryGetValue(unit, out UnitState? worker) && worker.IsAlive && worker.Builder != null
+        return _unitsById.TryGetValue(unit, out UnitState? worker) && worker.IsAlive && worker.CanWork && worker.Builder != null
             && _buildingsById.TryGetValue(site, out BuildingState? building)
             && building.IsAlive && building.IsUnderConstruction && MatchFormats.AreAllies(Settings.Format, building.Side, worker.Side)
             && worker.Builder.Phase == BuilderPhase.Building && worker.Builder.ConstructionSite == site

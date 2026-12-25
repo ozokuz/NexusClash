@@ -218,7 +218,7 @@ public sealed partial class SelectionPanelView
         SetHp(unit.Hp, unit.MaxHp);
         if (detail == null)
         {
-            AddDetailsLine(StatusText.Conditions(unit.Conditions, NameOf(unit.Definition)));
+            AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
             return;
         }
 
@@ -236,7 +236,7 @@ public sealed partial class SelectionPanelView
         }
 
         UiKit.SetText(_detailsText, activity);
-        AddDetailsLine(StatusText.Conditions(unit.Conditions, NameOf(unit.Definition)));
+        AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
         if (carry > 0)
         {
             DefinitionId? good = detail.Cargo;

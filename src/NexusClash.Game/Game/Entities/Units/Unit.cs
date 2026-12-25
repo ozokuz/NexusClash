@@ -27,6 +27,7 @@ public sealed partial class Unit : SideEntity
     [Export] private SidePaletteResource? _sidePalette;
     [Export] private MeshInstance3D[] _sideColorMeshes = [];
     [Export] private UnitConditionRing? _conditionRing;
+    [Export] private UnitConditionIcons? _conditionIcons;
     /// <summary>What a Hero that can stand as a wall shows round it while it does.</summary>
     [Export] private Node3D? _wall;
     [Export] public UnitDefinition? Definition { get; set; }
@@ -135,10 +136,11 @@ public sealed partial class Unit : SideEntity
         _combatLogic?.ObserveSync();
     }
 
-    /// <summary>Shows what Heroes' abilities do to the Unit now: the ring round it, and the wall a Hero stands as.</summary>
+    /// <summary>Shows what is done to the Unit now: the ring round it, the icons over it, and the wall a Hero stands as.</summary>
     private void ShowConditions(UnitConditionFlags conditions)
     {
         _conditionRing?.Show(conditions);
+        _conditionIcons?.Show(conditions);
         if (_wall != null)
         {
             _wall.Visible = conditions.HasFlag(UnitConditionFlags.Wall);

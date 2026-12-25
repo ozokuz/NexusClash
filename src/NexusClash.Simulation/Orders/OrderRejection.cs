@@ -149,6 +149,12 @@ public enum OrderRejection : byte
     /// <summary>The Hero has all its HP, so it has nothing to go into its Hero building for.</summary>
     HeroUnhurt = 147,
 
+    /// <summary>The Hero is stunned: it can't cast until that ends.</summary>
+    Stunned = 148,
+
+    /// <summary>The Hero is silenced: it can't cast until that ends.</summary>
+    Silenced = 149,
+
     /// <summary>The building has no Crank to turn on or off.</summary>
     CannotCrank = 150,
 }

@@ -4,6 +4,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
@@ -45,13 +46,30 @@ public static partial class Observer
         return new HeroHomeView(hero.IsAlive, hero.RespawnSeconds, ownGoods ? match.ReviveCostOf(building.Side, building.Definition) : null);
     }
 
-    private static UnitConditionFlags ConditionsOf(UnitState unit) =>
-        (unit.Conditions.IsOverclocked ? UnitConditionFlags.Overclocked : 0)
-        | (unit.Conditions.IsTired ? UnitConditionFlags.Tired : 0)
-        | (unit.Conditions.IsBlocking ? UnitConditionFlags.Blocking : 0)
-        | (unit.Conditions.PulledBy.IsNone ? 0 : UnitConditionFlags.Pulled)
-        | (unit.Muster != null ? UnitConditionFlags.Mustered : 0)
-        | (unit.Hero is { IsWall: true } ? UnitConditionFlags.Wall : 0);
+    private static UnitConditionFlags ConditionsOf(UnitState unit)
+    {
+        UnitConditions conditions = unit.Conditions;
+        return When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: true), UnitConditionFlags.MovesFaster)
+            | When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: false), UnitConditionFlags.MovesSlower)
+            | When(conditions.HasFactor(UnitConditionKind.AttackSpeed, above: true), UnitConditionFlags.AttacksFaster)
+            | When(conditions.HasFactor(UnitConditionKind.AttackSpeed, above: false), UnitConditionFlags.AttacksSlower)
+            | When(conditions.HasFactor(UnitConditionKind.DamageDealt, above: true), UnitConditionFlags.DealsMoreDamage)
+            | When(conditions.HasFactor(UnitConditionKind.DamageDealt, above: false), UnitConditionFlags.DealsLessDamage)
+            | When(conditions.HasFactor(UnitConditionKind.DamageTaken, above: true), UnitConditionFlags.TakesMoreDamage)
+            | When(conditions.HasFactor(UnitConditionKind.DamageTaken, above: false), UnitConditionFlags.TakesLessDamage)
+            | When(conditions.IsStunned, UnitConditionFlags.Stunned)
+            | When(conditions.IsSilenced, UnitConditionFlags.Silenced)
+            | When(conditions.Has(UnitConditionKind.Marked), UnitConditionFlags.Marked)
+            | When(conditions.Armour > 0, UnitConditionFlags.Armoured)
+            | When(conditions.IsBlocking, UnitConditionFlags.Blocking)
+            | When(unit.Forced.Kind == ForcedMoveKind.Drag, UnitConditionFlags.Pulled)
+            | When(unit.Forced.Kind == ForcedMoveKind.Push, UnitConditionFlags.Pushed)
+            | When(unit.Forced.Kind == ForcedMoveKind.Leap, UnitConditionFlags.Leaping)
+            | When(unit.Muster != null, UnitConditionFlags.Mustered)
+            | When(unit.Hero is { IsWall: true }, UnitConditionFlags.Wall);
+
+        static UnitConditionFlags When(bool holds, UnitConditionFlags flag) => holds ? flag : UnitConditionFlags.None;
+    }
 
     private static BuildingConditionFlags ConditionsOf(BuildingState building) =>
         (building.Conditions.IsBursting ? BuildingConditionFlags.Bursting : 0)

@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/UnitConditionIcons.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/stunned.svg" id="stunned"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/silenced.svg" id="silenced"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/slowed.svg" id="slowed"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/strengthened.svg" id="strengthened"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/weakened.svg" id="weakened"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/armoured.svg" id="armoured"]
+
+[node name="ConditionIcons" type="Node3D" node_paths=PackedStringArray("_stunned", "_silenced", "_slowed", "_strengthened", "_weakened", "_armoured")]
+script = ExtResource("1")
+_stunned = NodePath("Stunned")
+_silenced = NodePath("Silenced")
+_slowed = NodePath("Slowed")
+_strengthened = NodePath("Strengthened")
+_weakened = NodePath("Weakened")
+_armoured = NodePath("Armoured")
+
+[node name="Stunned" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.0032
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("stunned")
+
+[node name="Silenced" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.0032
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("silenced")
+
+[node name="Slowed" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.0032
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("slowed")
+
+[node name="Strengthened" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.0032
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("strengthened")
+
+[node name="Weakened" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.0032
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("weakened")
+
+[node name="Armoured" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.0032
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("armoured")

@@ -163,6 +163,11 @@ public sealed class UnitAvoidance
     private Vector2 ResolveVelocity(int index, float tickSeconds)
     {
         AvoidanceAgent self = _agents[index];
+        if (self.IsRooted)
+        {
+            return Vector2.Zero;
+        }
+
         OrcaVector position = ToOrca(self.Position);
         OrcaVector velocity = ToOrca(self.Velocity);
         _lines.Clear();
@@ -305,7 +310,7 @@ public sealed class UnitAvoidance
     /// </summary>
     private static float YieldShare(AvoidanceAgent self, AvoidanceAgent other)
     {
-        if (IsStandingEnemyOf(other, self))
+        if (other.IsRooted || IsStandingEnemyOf(other, self))
         {
             return 1f;
         }

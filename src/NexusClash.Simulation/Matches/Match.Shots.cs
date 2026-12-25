@@ -179,13 +179,29 @@ public sealed partial class Match
             : unit.Conditions.IsBlocking ? 1f
             : Definitions.GetUnit(unit.Definition).ShieldBlockChance;
 
-    /// <summary>Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building, with what Heroes add to it, and records it. A braced building takes none, unless the rules themselves deal it (from <see cref="EntityId.None"/>).</summary>
-    private void DealDamage(EntityId target, int amount, EntityId source)
+    /// <summary>
+    /// Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it: with what
+    /// Heroes add and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
+    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is.
+    /// </summary>
+    /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>
+    private void DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
     {
         amount = DamageWithBonuses(amount, source, target);
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
-            DamageUnit(target, amount);
+            int toHp = amount;
+            if (!source.IsNone)
+            {
+                amount = Scaled(amount, unit.Conditions.DamageTakenFactor(by ?? SideOf(source)));
+                toHp = unit.Conditions.Absorb(amount);
+                if (amount > 0)
+                {
+                    unit.NoteHit();
+                }
+            }
+
+            DamageUnit(target, toHp);
             _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
         }
         else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive && (source.IsNone || !building.Conditions.IsBraced))
@@ -198,4 +214,8 @@ public sealed partial class Match
             }
         }
     }
+
+    private SideId? SideOf(EntityId source) =>
+        _unitsById.TryGetValue(source, out UnitState? unit) ? unit.Side
+            : _buildingsById.TryGetValue(source, out BuildingState? building) ? building.Side : null;
 }

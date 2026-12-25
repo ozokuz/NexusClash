@@ -146,6 +146,14 @@ _Avoid_: Node, field, vein
 **Yield**:
 How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it.
 
+**Pile**:
+An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
+_Avoid_: Deposit (that is a source of a **Raw resource** placed with the map), loot, drop, corpse
+
+**Scrap**:
+The **Good** left in a **Pile** where a **Unit** or building is destroyed near a **Side** whose **Faction** lives off wrecks. Buildings leave a share of what they cost and Units a share of theirs. Taking a building down with **Deconstruct** or **Demolish** leaves none.
+_Avoid_: Metal (when meaning Scrap), salvage, wreckage (when meaning the Good), debris
+
 **Cluster**:
 A group of **Deposits** of one **Raw resource** placed slightly apart from each other on the map.
 _Avoid_: Patch, grove, vein, deposit (when meaning the whole group)
@@ -175,6 +183,24 @@ A **Hero** ability triggered once by an **Order** and then unavailable until its
 
 **Active ability**:
 A **Hero** ability toggled on and off by an **Order**, keeping its effect until turned off.
+
+**Condition**:
+Something done to a **Unit** for a while: a change of its move speed, attack speed, damage dealt or damage taken, or being stunned, silenced, marked or armoured. Of two of the same kind the stronger counts; different kinds combine.
+
+**Stunned**:
+A **Condition** in which a **Unit** can't move, attack, work or use abilities.
+
+**Silenced**:
+A **Condition** in which a **Unit** can't use abilities.
+
+**Marked**:
+A **Condition** in which a **Unit** takes more damage from the **Side** that marked it.
+
+**Armour**:
+A **Condition** that takes damage in place of the **Unit**'s HP until it is used up.
+
+**Forced movement**:
+A push, a drag or a leap: movement that isn't a **Unit**'s own walk. Its **Order** waits meanwhile.
 _Avoid_: Toggle, stance
 
 **Worker**:
@@ -197,6 +223,10 @@ The **Clankers**' **Combat unit**, which shoots enemy Units and buildings.
 **Unit cap**:
 The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count, and a **Hero** does not count.
 _Avoid_: Population, supply, unit limit
+
+**Half place**:
+The room under a **Unit cap** that a small **Unit** takes: two of them fit where one other Unit does. A small Unit that **Retrains** for a larger job needs the room for it first.
+_Avoid_: Population, slot, half a Unit
 
 **Production building**:
 A building that makes **Units**, such as the **Robot Factory**.
@@ -281,6 +311,10 @@ _Avoid_: Sell, recycle, salvage
 **Demolish**:
 To destroy one's own building or **Construction site** at once, getting nothing back. An **HQ** cannot be Demolished.
 _Avoid_: Self-destruct, scuttle
+
+**Crank**:
+An **Order** that makes a building work faster until its player turns it off. While Cranked it doesn't heal and steadily loses HP. A building that reaches 0 HP while Cranked explodes, which hurts everything close to it, its own **Side**'s too.
+_Avoid_: Overclock (that is a **Hero** ability on **Units**), overdrive, boost
 
 **Metal Factory**:
 The building that refines **Ore** into **Metal** using **Wood** as fuel.

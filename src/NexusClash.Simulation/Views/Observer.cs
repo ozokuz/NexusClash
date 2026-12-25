@@ -89,9 +89,10 @@ public static partial class Observer
                 unit.Yaw,
                 unit.Hp,
                 unit.MaxHp,
-                unit.Mover.IsMoving,
+                unit.Mover.IsMoving && unit.CanAct,
                 team ? DetailOf(match, unit, side == null || side == unit.Side, side) : null,
-                ConditionsOf(unit)));
+                ConditionsOf(unit),
+                unit.Conditions.Armour));
         }
 
         List<BuildingView> buildings = new();

@@ -23,6 +23,11 @@ internal sealed partial class BotHeroDirector
 
     private void UseAbilities(BotWorld w, UnitState unit, HeroState hero, HeroRecord record, BotCombatDirector combat)
     {
+        if (!unit.CanAct || unit.Conditions.IsSilenced)
+        {
+            return;
+        }
+
         foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
         {
             if (record.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability || hero.CooldownOf(slot) > 0f)

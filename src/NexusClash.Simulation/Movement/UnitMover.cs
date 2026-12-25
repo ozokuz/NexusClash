@@ -17,7 +17,7 @@ namespace NexusClash.Simulation.Movement;
 /// Avoidance priorities come as the match rules' 0..99 numbers (lower = higher precedence) and map
 /// onto 0..1 (higher = higher precedence): moving 40 → 0.60, idle 60 → 0.40.
 /// </summary>
-public sealed class UnitMover
+public sealed partial class UnitMover
 {
     private const float AngularSpeedRadians = (float)(2 * SimMath.Pi);
 
@@ -217,15 +217,16 @@ public sealed class UnitMover
         _agent.Team = MatchFormats.TeamOf(match.Settings.Format, _owner.Side).Index;
         _agent.PreferredVelocity = Vector2.Zero;
         _agent.IsMoving = false;
+        _agent.IsRooted = _owner.Conditions.IsStunned;
         Vector3 position = _owner.Position;
         _agent.Position = new Vector2(position.X, position.Z);
-        if (_navigationEnabled && match.TryGetUnit(_owner.Conditions.PulledBy, out UnitState puller) && puller.IsAlive)
+        if (_navigationEnabled && _owner.Forced.IsActive && PrepareForced(match))
         {
-            PrepareDrag(match, puller);
+            _agent.IsRooted = false;
             return _agent;
         }
 
-        if (!_navigationEnabled || !_isMoving)
+        if (!_navigationEnabled || !_isMoving || _agent.IsRooted)
         {
             return _agent;
         }
@@ -261,18 +262,6 @@ public sealed class UnitMover
             : Vector2.Zero;
         _agent.IsMoving = true;
         return _agent;
-    }
-
-    /// <summary>A Hero drags the Unit straight towards itself, until they touch; its own move waits.</summary>
-    private void PrepareDrag(Match match, UnitState puller)
-    {
-        Vector2 toPuller = new(puller.Position.X - _owner.Position.X, puller.Position.Z - _owner.Position.Z);
-        float gap = SimMath.Length(toPuller) - puller.CollisionRadius - _agent.Radius;
-        float speed = SimMath.Clamp(gap / TickRate.TickSeconds, 0f, _owner.Conditions.PullSpeed);
-        _agent.MaxSpeed = speed;
-        _agent.PreferredVelocity = FlatVectors.Scale(FlatVectors.Normalized(toPuller), speed);
-        _agent.IsMoving = true;
-        _agent.Priority = MapAvoidancePriority(match.Definitions.Rules.MovingAvoidancePriority);
     }
 
     /// <summary>
@@ -364,7 +353,13 @@ public sealed class UnitMover
             return;
         }
 
-        if (!_agent.IsMoving || !_isMoving || !_owner.Conditions.PulledBy.IsNone)
+        if (_owner.Forced.IsActive)
+        {
+            ApplyForced(match, tickSeconds);
+            return;
+        }
+
+        if (!_agent.IsMoving || !_isMoving)
         {
             ApplyShove(match, _agent.Velocity, tickSeconds);
             return;
@@ -433,10 +428,15 @@ public sealed class UnitMover
             return;
         }
 
-        Vector3 position = _owner.Position;
-        Vector3 next = ClampToNavMesh(match, new Vector3(position.X + shove.X * dt, position.Y, position.Z + shove.Y * dt));
-        next.Y = match.GroundHeightAt(next);
-        _owner.Position = next;
+        int steps = SimMath.Max(1, (int)SimMath.Ceiling(SimMath.Length(shove) * dt / LongestShove));
+        float step = dt / steps;
+        for (int i = 0; i < steps; i++)
+        {
+            Vector3 position = _owner.Position;
+            Vector3 next = ClampToNavMesh(match, new Vector3(position.X + shove.X * step, position.Y, position.Z + shove.Y * step));
+            next.Y = match.GroundHeightAt(next);
+            _owner.Position = next;
+        }
     }
 
     private static Vector3 ClampToNavMesh(Match match, Vector3 position)

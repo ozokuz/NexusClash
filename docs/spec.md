@@ -211,6 +211,10 @@ All four have 300 HP and a 4 × 4 footprint, see 12 m and take 20 s to construct
 
 Every Hero has five abilities: a Passive one and two others for combat, and a Passive one and one other for support ([ADR 0020](adr/0020-heroes-have-combat-and-support-abilities.md)). A **Passive ability** is always on, a **Castable ability** works once and then has a cooldown, and an **Active ability** stays on until it is turned off. An ability cast out of its range, or that would do nothing, is refused and costs nothing. Passive abilities, and those cast on a building, work for the whole Team, except Many Hats, which is for the Side alone; the others that change Units work on the Hero's own Side.
 
+What is done to a Unit for a while is a **Condition**, and all abilities share the same rules. Its move speed, attack speed, damage dealt or damage taken may change. It may be **stunned** (it can't move, attack, work or cast), **silenced** (it can't cast) or **marked** (it takes more damage from the Side that marked it), or have **armour**, which damage uses up before its HP. Conditions of one kind don't add up: the strongest counts, and a new one starts the time again. A weaker one that lasts longer counts once the stronger one ends. Different kinds combine, and so do a slow and a speed-up. An icon over the Unit shows everyone who sees it that it is stunned, silenced, slowed, weakened, strengthened or armoured.
+
+A push, a drag or a leap moves a Unit against its own way. A pushed or dragged Unit stays on walkable ground and stops at a Cliff, a building or the Map's edge; a leap crosses a Cliff or a building only when the ability says so, and lands on free ground. Its Order goes on afterwards if it still can.
+
 | Hero | Ability | Use | What it does | Cooldown |
 | --- | --- | --- | --- | ---: |
 | Foreman-01 | Hazard Pay | Combat, Passive | Robots within 8 m deal up to 50% more damage the lower their HP is | |
@@ -280,7 +284,7 @@ Path markers show where the player's selected Units are heading: the path of the
 - The selection panel shows health and activity, counts for a group, a single Worker's cargo, the shots left in a single Combat unit's Magazine, and Deconstruct and Demolish for the player's own buildings. Demolish needs a second press to confirm.
 - An HQ or House shows its Housing and the time to the next Worker, and a Barracks who is inside and how far their Retraining is.
 - A building that takes a crew shows how many are inside and its speed, such as **Crew 2/3, speed 100%**, with a button to release each of them and one for all. One that stands still without a crew shows **No crew** and has an icon above it in the world. Only its Team and Spectators see any of this.
-- A selected Hero shows its five abilities with their keys and cooldowns. Its Hero building shows that the Hero is out, how far it has healed inside with an **Exit** button, or the time until it comes back with **Revive Now** and what that costs at the moment. What an ability does to Units and buildings shows as a coloured ring on the ground or an icon above.
+- A selected Hero shows its five abilities with their keys and cooldowns. Its Hero building shows that the Hero is out, how far it has healed inside with an **Exit** button, or the time until it comes back with **Revive Now** and what that costs at the moment. What an ability does to Units and buildings shows as a coloured ring on the ground or icons above.
 - A Production building offers the Units it makes and shows its active build, its queue and what the next build is waiting for.
 - Selected or damaged Units and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
 - A Spectator gives no Orders. They see each Side's Faction, Stockpile and Units, and can switch between the whole Map and one Side's or Team's fog.

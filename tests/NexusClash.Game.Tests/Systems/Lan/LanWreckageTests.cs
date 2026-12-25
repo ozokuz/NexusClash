@@ -108,6 +108,7 @@ public sealed class LanWreckageTests
 
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, cranked);
         AssertThat(drawnTurret!.ConditionIcon!.Visible).IsTrue();
+        panel.Refresh(input.Selection, guest.GetSide(SideId.Orange), guest);
         AssertThat(panel.CrankBar.Button.Text).IsEqual("Stop Cranking");
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, exploded!);
         AssertThat(guest.TryGetBuilding(turret, out _)).IsFalse();
