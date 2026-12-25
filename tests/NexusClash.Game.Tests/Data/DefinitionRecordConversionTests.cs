@@ -380,7 +380,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.GetBuilding(BuildingIds.MunitionsFactory).RearmGood).IsEqual(_ammo);
 
         AssertThat(definitions.TryGetRecipe(BuildingIds.MetalFactory, out FactoryRecipeRecord? metal)).IsTrue();
-        AssertThat(definitions.RecipesOf(BuildingIds.MetalFactory).ToArray()).IsEqual(new[] { metal! });
+        AssertThat(definitions.RecipesOf(BuildingIds.MetalFactory).Where(recipe => recipe.OnDeposit == null).ToArray()).IsEqual(new[] { metal! });
         AssertThat(definitions.TryGetRecipe(BuildingIds.MunitionsFactory, out FactoryRecipeRecord? ammo)).IsTrue();
         AssertThat(ammo!.MainGood).IsEqual(_ammo);
 

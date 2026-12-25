@@ -83,8 +83,11 @@ public sealed class DepositSiteTests
 
     private static MatchView ViewOf(Match match) => Observer.Observe(match, Viewer.Of(SideId.Cyan));
 
-    private static DefinitionId? Forecast(Match match, Vector3 at) =>
-        DepositSites.RecipeAt(ViewOf(match), match.Definitions, match.Settings, TestRecipes.Works, match.CheckPlacement(SideId.Cyan, TestRecipes.Works, at))?.Id;
+    private static DefinitionId? Forecast(Match match, Vector3 at)
+    {
+        PlacementCheck check = match.CheckPlacement(SideId.Cyan, TestRecipes.Works, at);
+        return DepositSites.RecipeAt(ViewOf(match), match.Definitions, match.Settings, TestRecipes.Works, check.Position, check.Placement)?.Id;
+    }
 
     private static DefinitionId? RunBy(Match match, EntityId building) => match.GetBuilding(building).AutomaticFactory!.Recipe;
 

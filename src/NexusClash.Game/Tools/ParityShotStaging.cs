@@ -98,6 +98,10 @@ public static class ParityShotStaging
         SkarnStaging.HomeShot,
         CinderhoardStaging.BaseShot,
         CinderhoardStaging.FightShot,
+        MineralPlanetStaging.BaseShot,
+        MineralPlanetStaging.PlaceShot,
+        MineralPlanetStaging.VentShot,
+        MineralPlanetStaging.RocksShot,
         GrizzikStaging.AimShot,
         GrizzikStaging.RocketsShot,
         GrizzikStaging.OnFootShot,
@@ -120,6 +124,7 @@ public static class ParityShotStaging
         "screen_title",
         "screen_lan_host",
         "screen_match_setup_four",
+        MineralPlanetStaging.SetupShot,
         FactionPickerStaging.PickerShot,
         FactionPickerStaging.LargePickerShot,
         FactionPickerStaging.SearchShot,
@@ -150,7 +155,7 @@ public static class ParityShotStaging
 
     public static bool IsParityShot(string shotId) => System.Array.IndexOf(Shots, shotId) >= 0;
 
-    public static void PrepareCapture(string settingsPath)
+    public static void PrepareCapture(string settingsPath, string quality)
     {
         // A fresh settings file means defaults (UI scale 100%, default quality); the only
         // override is windowed mode so the capture stays at the fixed resolution.
@@ -163,6 +168,10 @@ public static class ParityShotStaging
         settings?.UseSettingsPath(settingsPath);
         settings?.Reload();
         settings?.SetFullscreen(false);
+        if (System.Enum.TryParse(quality, ignoreCase: true, out QualityPreset preset))
+        {
+            settings?.SetQuality(preset);
+        }
     }
 
     public static Node Stage(Node parent, string shotId)

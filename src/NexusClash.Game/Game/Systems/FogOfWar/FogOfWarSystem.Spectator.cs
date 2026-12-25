@@ -157,7 +157,7 @@ public sealed partial class FogOfWarSystem
                 : GetPlayerVisibilityAt(GetWorldPosition(deposit)) == VisibilityState.Unexplored
                     ? VisibilityState.Unexplored
                     : VisibilityState.Explored;
-            deposit.SetPlayerVisibility(state, fullReveal);
+            ShowDeposit(deposit, state, fullReveal);
         }
 
         IReadOnlyList<SideId> allSides = _match.SideIds;

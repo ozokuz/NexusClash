@@ -16,16 +16,16 @@ public static class DepositSites
     private const float CoverTolerance = 0.01f;
 
     /// <summary>
-    /// The recipe <paramref name="building"/> would start with where <paramref name="check"/> puts it, as far as
-    /// <paramref name="view"/> tells: the first it can run there. Null for a building without recipes.
+    /// The recipe <paramref name="building"/> would start with at <paramref name="placement"/>, its middle at
+    /// <paramref name="position"/>, as far as <paramref name="view"/> tells: the first it can run there. Null for a building without recipes.
     /// </summary>
     public static FactoryRecipeRecord? RecipeAt(
-        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, DefinitionId building, PlacementCheck check)
+        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, DefinitionId building, Vector3 position, BuildPlacement placement)
     {
         System.ArgumentNullException.ThrowIfNull(view);
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
-        Vector2 half = BuildGrid.FootprintOf(definitions.GetBuilding(building), check.Placement.Rotation) * 0.5f;
+        Vector2 half = BuildGrid.FootprintOf(definitions.GetBuilding(building), placement.Rotation) * 0.5f;
         foreach (FactoryRecipeRecord recipe in definitions.RecipesOf(building))
         {
             if (recipe.OnDeposit is not DefinitionId good || CoversOne(good))
@@ -40,7 +40,7 @@ public static class DepositSites
         {
             foreach (DepositView deposit in view.Deposits)
             {
-                if (!deposit.IsDepleted && deposit.Good == good && Covers(check.Position, half, deposit.Position, settings.DepositFootprint))
+                if (!deposit.IsDepleted && deposit.Good == good && Covers(position, half, deposit.Position, settings.DepositFootprint))
                 {
                     return true;
                 }
@@ -48,6 +48,22 @@ public static class DepositSites
 
             return false;
         }
+    }
+
+    /// <summary>True when <paramref name="view"/> shows a building that stands on the Deposit of <paramref name="good"/> at <paramref name="deposit"/>, or a site for one.</summary>
+    public static bool IsBuiltOver(MatchView view, MatchDefinitions definitions, DefinitionId good, Vector3 deposit)
+    {
+        System.ArgumentNullException.ThrowIfNull(view);
+        System.ArgumentNullException.ThrowIfNull(definitions);
+        foreach (BuildingView building in view.Buildings)
+        {
+            if (definitions.StandsOn(building.Definition, good) && Covers(building.Position, building.Footprint * 0.5f, deposit, Vector2.Zero))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

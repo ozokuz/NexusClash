@@ -62,7 +62,7 @@ public sealed partial class ScreenshotStagingBridge : Node
     }
 
     /// <summary>Pins the settings parity shots are captured with: defaults, windowed.</summary>
-    public void PrepareParityCapture(string settingsPath) => ParityShotStaging.PrepareCapture(settingsPath);
+    public void PrepareParityCapture(string settingsPath, string quality) => ParityShotStaging.PrepareCapture(settingsPath, quality);
 
     /// <summary>Second staging pass, run once the staged scene has laid out (parity shots only).</summary>
     public void SettleShot(Node parent, string shotId) => ParityShotStaging.Settle(parent, shotId);

@@ -1,19 +1,23 @@
-[gd_resource type="Resource" script_class="EnvironmentLook" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="EnvironmentLook" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://Game/World/Environments/EnvironmentLook.cs" id="1"]
+[ext_resource type="Material" path="res://Game/World/Environments/MineralPlanet/regolith.tres" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_low.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_deep.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Environments/MineralPlanet/rocks_wide.tscn" id="5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.385, 0.454, 0.55, 1)
-sky_horizon_color = Color(0.646, 0.656, 0.67, 1)
-ground_bottom_color = Color(0.2, 0.169, 0.133, 1)
-ground_horizon_color = Color(0.646, 0.656, 0.67, 1)
+sky_top_color = Color(0.42, 0.42, 0.5, 1)
+sky_horizon_color = Color(0.52, 0.5, 0.58, 1)
+ground_bottom_color = Color(0.2, 0.18, 0.26, 1)
+ground_horizon_color = Color(0.52, 0.5, 0.58, 1)
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_material")
 
 [sub_resource type="Environment" id="atmosphere"]
 background_mode = 1
-background_color = Color(0.1254902, 0.1764706, 0.21176471, 1)
+background_color = Color(0.012, 0.011, 0.022, 1)
 sky = SubResource("sky")
 ambient_light_source = 3
 ambient_light_energy = 0.85
@@ -28,18 +32,19 @@ glow_strength = 0.8
 glow_bloom = 0.12
 glow_blend_mode = 0
 
-[sub_resource type="StandardMaterial3D" id="ground"]
-cull_mode = 2
-albedo_color = Color(0.44313726, 0.49803922, 0.4117647, 1)
-
 [sub_resource type="StandardMaterial3D" id="obstacles"]
-albedo_color = Color(0.3254902, 0.35686275, 0.39607844, 1)
+albedo_color = Color(0.25, 0.23, 0.29, 1)
 
 [resource]
 script = ExtResource("1")
 Atmosphere = SubResource("atmosphere")
-SunColor = Color(1, 0.965, 0.915, 1)
-SunEnergy = 1.45
-SunRotationDegrees = Vector3(-50, -60, 0)
-Ground = SubResource("ground")
+SunColor = Color(1, 0.95, 0.87, 1)
+SunEnergy = 1.6
+SunRotationDegrees = Vector3(-44, -60, 0)
+Ground = ExtResource("2")
 Obstacles = SubResource("obstacles")
+ObstacleScenes = Dictionary[Vector3, PackedScene]({
+Vector3(3, 2, 3): ExtResource("3"),
+Vector3(3, 3, 7): ExtResource("4"),
+Vector3(7, 3, 3): ExtResource("5")
+})
