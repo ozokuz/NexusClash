@@ -112,9 +112,9 @@ public sealed class DebtTests
         Assert.Equal(match.DebtLimitOf(SideId.Cyan), match.BooksOf(SideId.Cyan)!.Debt);
     }
 
-    /// <summary>Upkeep is always paid, by a Side at its limit too. It comes before the interest of the same settlement.</summary>
+    /// <summary>Upkeep is bought on Debt, before the interest of the same settlement, but a Side at its limit goes without: food off an empty Shelf would sink it without end.</summary>
     [Fact]
-    public void UpkeepPushesASideIntoDebtAndEvenPastItsLimit()
+    public void UpkeepPushesASideIntoDebtButNeverPastItsLimit()
     {
         Match match = Start(0, ShippedGoods.Of(ore: 10));
         for (int i = 0; i < 6; i++)
@@ -126,15 +126,16 @@ public sealed class DebtTests
         TestEconomy.RunToSettlement(match);
         Assert.Equal(upkeep + new Credits(upkeep.Hundredths / 10), match.BooksOf(SideId.Cyan)!.Debt);
 
-        TestEconomy.RunToSettlement(match);
-        TestEconomy.RunToSettlement(match);
-        Credits debt = match.BooksOf(SideId.Cyan)!.Debt;
-        Assert.True(debt > match.DebtLimitOf(SideId.Cyan));
+        for (int i = 0; i < 4; i++)
+        {
+            TestEconomy.RunToSettlement(match);
+        }
 
-        // Past it there is no interest: only the next Upkeep is added.
-        upkeep = match.Market.CostOf(ShippedGoods.Wood, 3);
+        Assert.Equal(match.DebtLimitOf(SideId.Cyan), match.BooksOf(SideId.Cyan)!.Debt);
+        int shelf = match.Market.ShelfOf(ShippedGoods.Wood);
         TestEconomy.RunToSettlement(match);
-        Assert.Equal(debt + upkeep, match.BooksOf(SideId.Cyan)!.Debt);
+        Assert.Equal(match.DebtLimitOf(SideId.Cyan), match.BooksOf(SideId.Cyan)!.Debt);
+        Assert.Equal(shelf, match.Market.ShelfOf(ShippedGoods.Wood));
     }
 
     [Fact]

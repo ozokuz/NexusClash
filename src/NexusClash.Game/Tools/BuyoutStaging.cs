@@ -17,10 +17,11 @@ namespace NexusClash.Tools;
 internal static class BuyoutStaging
 {
     public const string FinalCallShot = "hud_buyout";
+    public const string HintShot = "hud_first_match_hint";
     public const string ResultShot = "screen_bought_out";
     public const string PartnersShot = "hud_partners";
 
-    public static bool IsBuyoutShot(string shotId) => shotId is FinalCallShot or ResultShot or PartnersShot;
+    public static bool IsBuyoutShot(string shotId) => shotId is FinalCallShot or HintShot or ResultShot or PartnersShot;
 
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
     {
@@ -51,6 +52,12 @@ internal static class BuyoutStaging
         Wait(match);
         BuyShares(match, shotId == ResultShot ? SideId.Cyan : SideId.Magenta, SideId.Lime);
         Wait(match);
+        if (shotId == HintShot)
+        {
+            // The capture starts with every hint seen.
+            GameSettings.From(match)?.ForgetHints();
+        }
+
         BuyShares(match, shotId == ResultShot ? SideId.Cyan : SideId.Magenta, shotId == ResultShot ? SideId.Magenta : SideId.Cyan);
         if (shotId == ResultShot)
         {

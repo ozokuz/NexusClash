@@ -39,7 +39,7 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
             "Arena"),
         new("Match modes and worlds",
-            "Match setup asks for a Match mode and an Environment. Short Combat is the mode you can play now: gather, build an army and destroy every enemy HQ. Short Economy and Long Combined are still being built.\n\n"
+            "Match setup asks for a Match mode and an Environment. In Short Combat you gather, build an army and destroy every enemy HQ. In Short Economy nobody fights: you trade, and buy the other Sides out. It has a page of its own in this guide. Long Combined is still being built.\n\n"
             + "The Environment is the world the match takes place in, and decides which Deposits its Map has. The Forest World has Wood, Ore and Crystal. On the Mineral Planet petrified trees stand where Wood would, and Workers need longer to cut them.\n\n"
             + "The Mineral Planet also has Gas Vents. In Short Combat nobody gathers from them, but a building that makes Metal or Scrap may stand on one if it covers it whole. There it needs no Wood to run. The placement preview shows what it would make.",
             "MineralPlanet"),
@@ -72,11 +72,17 @@ public sealed partial class FieldGuide : CanvasLayer
             + "A recipe for a Deposit runs only where the factory stands on one.",
             "MineralPlanet"),
         new("What the longer modes add",
-            "In Short Combat every Deposit runs out, so build new Stations further out in time. Short Economy and Long Combined, which can’t be picked yet, differ.\n\n"
+            "In Short Combat every Deposit runs out, so build new Stations further out in time. Short Economy differs, and so will Long Combined.\n\n"
             + "There living Deposits such as Wood and Berries grow back, faster while enough is left. An emptied one stays gone for a long while, then comes back small if nothing stands in its place. Water and Gas never run out, but give only so much a minute.\n\n"
             + "There are also many more Goods, from Stone and Coal to Tools and Medicine, and buildings to make them that every Faction may place. The Stockpile groups them by how much work is in them.\n\n"
             + "Grey Units and buildings are neutral: they belong to no Side. Click a neutral Unit to read what it does. Your Units leave it alone until it attacks your Team or you order them to attack. No Map has any yet.",
             "StationOrders"),
+        new("Short Economy",
+            "Nobody fights here. Earn more than the others, then buy them out.\n\n"
+            + "Almost every building needs a Claim. Place one, and a Worker sets a stake there and builds once you can pay. For more Claims, raise a Charter at your HQ or buy a building that somebody has for sale.\n\n"
+            + "Click a Good in the Market on the left to trade it. Every sale lowers its price for a while, so sell some of everything. A line under the Good trades for you at your price. Your Units use up Goods every minute, as the top strip shows.\n\n"
+            + "The list on the right shows each Side’s Worth and its ten Shares. More than half of a Side’s Shares starts a Final Call. If nobody takes one back in time, that Side becomes the buyer’s Branch. Buy out every rival to win. If the Closing Bell rings first, the highest Worth wins.",
+            "ShortEconomy"),
     ];
 
     /// <summary>The pages about fighting, after those of the Factions.</summary>

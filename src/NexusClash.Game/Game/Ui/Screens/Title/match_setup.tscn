@@ -19,8 +19,9 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_field.tscn" id="18"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_picker.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/seat_row.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/economy_rows.tscn" id="21"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_environmentRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_economyRows", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -53,6 +54,7 @@ _limeFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection
 _magentaFactionField = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction")
 _startingResourcesRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow")
 _depositYieldRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow")
+_economyRows = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/EconomyRows")
 _startButton = NodePath("Center/Card/Margin/Content/Actions/StartButton")
 _cancelButton = NodePath("Center/Card/Margin/Content/Actions/CancelButton")
 _hostAddressRow = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/HostAddressRow")
@@ -356,6 +358,9 @@ OptionName = "Magenta Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
 
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow" instance=ExtResource("18")]
+layout_mode = 2
+
+[node name="EconomyRows" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("21")]
 layout_mode = 2
 
 [node name="StartingResourcesRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]

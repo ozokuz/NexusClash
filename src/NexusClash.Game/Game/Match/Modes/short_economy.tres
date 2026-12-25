@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://Game/Match/PartnersDefinition.cs" id="20"]
 [ext_resource type="Resource" path="res://Game/Match/Modes/short_economy_bots.tres" id="21"]
 [ext_resource type="Script" path="res://Game/Match/BuildPageDefinition.cs" id="build_page"]
+[ext_resource type="Script" path="res://Game/Match/ModeSettingsDefinition.cs" id="22"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -79,6 +80,8 @@ script = ExtResource("17")
 SharesNeeded = 6
 FinalCallSeconds = 60
 TwoTeamFinalCallSeconds = 40
+NextCallPerMille = 500
+LeastFinalCallSeconds = 10
 ClosingBellSeconds = 1800
 BellNoticeSeconds = 300
 
@@ -229,11 +232,21 @@ script = ExtResource("build_page")
 Title = "Household"
 Groups = PackedInt32Array(3)
 
+[sub_resource type="Resource" id="own_settings"]
+script = ExtResource("22")
+LengthMinutes = PackedInt32Array(15, 20, 30, 45)
+OpeningCredits = PackedInt32Array(250, 500, 1000, 2000)
+ClaimsCanBeOff = true
+TradersCanBeOff = true
+
 [resource]
 script = ExtResource("1")
 Id = "short_economy"
 DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
+Offered = true
+OwnSettings = SubResource("own_settings")
+HidesStartingResources = true
 Victory = 2
 Logistics = 2
 RecipeSwitchSeconds = 40.0

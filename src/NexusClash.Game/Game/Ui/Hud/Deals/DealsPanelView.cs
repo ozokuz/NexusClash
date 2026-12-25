@@ -207,6 +207,13 @@ public sealed partial class DealsPanelView : Node
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order(player), outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
+        match.Submit(order(player), outcome =>
+        {
+            match.ReportRefusal(OrderRejectionText.Format(outcome));
+            if (outcome is { Succeeded: true, Kind: MatchOrderKind.DeliverContract })
+            {
+                NexusClashAudio.PlayCue(this, AudioCue.Sale);
+            }
+        });
     }
 }

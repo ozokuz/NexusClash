@@ -1,4 +1,5 @@
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Tools;
 using System;
 using System.Collections.Generic;
@@ -110,6 +111,31 @@ public sealed class ReplayKeyframeTests
 
         await scene.SeekAsync(replay.Header.LengthTicks);
         AssertThat(scene.Player.IsOutOfSync).IsFalse();
+        AssertThat(scene.Player.VerifiedHashCount).IsEqual(replay.Hashes.Count);
+    }
+
+    /// <summary>From its start to the Closing Bell, with everything the Bots built, traded and bought in it.</summary>
+    [TestCase(Timeout = 180000)]
+    public async Task AWholeMatchOfShortEconomyPlaysBackInSyncAndJumps()
+    {
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(ReplayTestMatches.BotDuel(MapSeed), new DefinitionId("short_economy")) with
+        {
+            Economy = new EconomySettings { LengthSeconds = MatchSeconds, OpeningCredits = 2000 },
+        };
+        Replay replay = await ReplayTestMatches.RecordAsync(settings, MatchSeconds + 10);
+        AssertThat(replay.Header.LengthTicks).IsEqual(MatchSeconds * Second);
+
+        await using PlaybackScene scene = await PlaybackScene.OpenAsync(replay);
+        await scene.SeekAsync(replay.Header.LengthTicks);
+        AssertThat(scene.Match.HasMatchEnded).IsTrue();
+        AssertThat(scene.Player.SeekTo(70 * Second)).IsTrue();
+        AssertThat(scene.Match.CurrentTick).IsEqual(60 * Second);
+        AssertThat(scene.Match.HasMatchEnded).IsFalse();
+        AssertThat(scene.Match.ComputeStateHash()).IsEqual(RecordedHashAt(replay, 60 * Second));
+
+        await scene.SeekAsync(replay.Header.LengthTicks);
+        AssertThat(scene.Player.IsOutOfSync).IsFalse();
+        AssertThat(scene.Match.HasMatchEnded).IsTrue();
         AssertThat(scene.Player.VerifiedHashCount).IsEqual(replay.Hashes.Count);
     }
 

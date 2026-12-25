@@ -57,6 +57,7 @@ public static partial class ParityUiStaging
             case "screen_title":
             case "screen_lan_host":
             case "screen_match_setup_four":
+            case EconomySetupShot:
             case MineralPlanetStaging.SetupShot:
             case MineralPlanetStaging.LongSetupShot:
             case FactionPickerStaging.PickerShot:
@@ -69,6 +70,7 @@ public static partial class ParityUiStaging
             case "screen_field_guide":
             case "screen_field_guide_worlds":
             case "screen_field_guide_longer_modes":
+            case "screen_field_guide_short_economy":
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
@@ -339,7 +341,7 @@ public static partial class ParityUiStaging
                     MineralPlanetStaging.SettleLongSetup(title.TitleController);
                 }
             }
-            else if (shotId is "screen_lan_host" or "screen_match_setup_four")
+            else if (shotId is "screen_lan_host" or "screen_match_setup_four" or EconomySetupShot)
             {
                 PinHostAddressText(title.TitleController);
                 title.TitleController.MatchSetup.Preview.WaitForMap();

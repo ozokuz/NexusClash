@@ -49,6 +49,12 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How Bots play it when it is won on the Market; null when they fight.</summary>
     [Export] public BusinessBotDefinition? BusinessBot { get; set; }
 
+    /// <summary>The Match settings only this mode has; null for none.</summary>
+    [Export] public ModeSettingsDefinition? OwnSettings { get; set; }
+
+    /// <summary>On when Match setup doesn't show the Starting resources, because the mode's own settings take their place. They are Standard then.</summary>
+    [Export] public bool HidesStartingResources { get; set; }
+
     public MatchModeRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),

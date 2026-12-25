@@ -12,6 +12,12 @@ public sealed record BuyoutRecord
     /// <summary>How long it lasts in a Format with two Teams, where nobody else can step in.</summary>
     public int TwoTeamFinalCallSeconds { get; init; }
 
+    /// <summary>How long a Final Call lasts after one on the same Side was stopped, as a share of that one, in thousandths.</summary>
+    public int NextCallPerMille { get; init; } = 1000;
+
+    /// <summary>The shortest a Final Call gets that way, in seconds.</summary>
+    public int LeastFinalCallSeconds { get; init; }
+
     /// <summary>When the Closing Bell ends the match, in seconds from its start.</summary>
     public int ClosingBellSeconds { get; init; }
 

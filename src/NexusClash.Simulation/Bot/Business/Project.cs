@@ -111,7 +111,7 @@ internal sealed class Project
             return ProjectState.Going;
         }
 
-        if (building.NeedsClaim)
+        if (building.NeedsClaim && world.Economy.Land != null)
         {
             if (world.Does(MatchOrder.SetStake(home.Side, [worker.Id], building.Id, place)))
             {
