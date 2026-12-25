@@ -220,7 +220,7 @@ internal sealed class GrowthDirector
             return;
         }
 
-        if (weighed is { Kind: IdeaKind.Build, Building.NeedsClaim: true } && world.Match.ClaimsInUseOf(home.Side) + ClaimsInHand() >= world.Match.ClaimsOf(home.Side))
+        if (weighed is { Kind: IdeaKind.Build, Building.NeedsClaim: true } && ClaimsInHand() >= world.FreeClaimsOf(home.Side))
         {
             _bestWithoutClaim = Better(_bestWithoutClaim, weighed);
             return;

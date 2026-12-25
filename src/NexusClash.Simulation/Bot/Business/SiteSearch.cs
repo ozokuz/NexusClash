@@ -44,7 +44,7 @@ internal sealed class SiteSearch
     {
         for (int tried = 0; tried < most && !IsExhausted; tried++)
         {
-            PlacementCheck check = Building.NeedsClaim
+            PlacementCheck check = Building.NeedsClaim && world.Economy.Land != null
                 ? world.Match.CheckStake(home.Side, Building.Id, Next)
                 : world.Match.CheckPlacement(home.Side, Building.Id, Next);
             if (check.IsValid || check.Rejection == PlacementRejection.InsufficientResources)

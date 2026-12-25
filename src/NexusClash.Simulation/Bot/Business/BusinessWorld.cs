@@ -94,6 +94,9 @@ internal sealed class BusinessWorld
     /// <summary>What it can spend when it is about being bought out or buying out.</summary>
     public double FightPurse => Cash + (Character.FightDebtPerMille / 1000d * DebtLimit);
 
+    /// <summary>How many more buildings that need a Claim <paramref name="side"/> has Claims for; no end of them in a match without Claims.</summary>
+    public int FreeClaimsOf(SideId side) => Economy.Land == null ? int.MaxValue : Match.ClaimsOf(side) - Match.ClaimsInUseOf(side);
+
     public static double ToDouble(Credits credits) => credits.Hundredths / 100d;
 
     public static Credits ToCredits(double credits) => new((long)SimMath.Ceiling(credits * 100d));
