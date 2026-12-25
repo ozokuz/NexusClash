@@ -31,8 +31,8 @@ internal static class BalanceMatches
 
     private static readonly JsonSerializerOptions _json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-    /// <summary>A match to play: its Map seed, the Faction in each Seat, and the numbers to change for it (<see cref="DefinitionOverrides"/>).</summary>
-    private sealed record Job(string Variant, int Seed, string[] Factions, string[] Set);
+    /// <summary>A match to play: its Map seed, the Faction in each Seat, the numbers to change for it (<see cref="DefinitionOverrides"/>), and its Environment, the first one when null.</summary>
+    private sealed record Job(string Variant, int Seed, string[] Factions, string[] Set, string? Environment = null);
 
     /// <summary>One Side of a match that ended.</summary>
     private sealed record SideReport(
@@ -106,13 +106,15 @@ internal static class BalanceMatches
     private static Match CreateMatch(Job job, MatchFormat format)
     {
         DefinitionId[] factions = [.. job.Factions.Select(faction => new DefinitionId(faction))];
-        MapGenerationRules rules = TestMapRules.Shipped() with { Format = format };
-        MapSettings settings = format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128);
+        MatchDefinitions catalogue = DefinitionOverrides.With(ShippedDefinitions.Create(), job.Set);
+        DefinitionId? environment = job.Environment is string named ? new DefinitionId(named) : null;
+        EnvironmentRecord world = catalogue.EnvironmentOrDefault(environment);
+        MapGenerationRules rules = world.ApplyTo(TestMapRules.Shipped()) with { Format = format };
+        MapSettings settings = world.Fit(format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128));
         GeneratedMap map = MapGenerator.Generate(settings, job.Seed, rules).Map
             ?? throw new InvalidOperationException($"Seed {job.Seed} made no {format} Map.");
-        MatchStartSettings start = new(format, job.Seed) { Map = map, Factions = factions, SidesKnowingEnemyHqs = MatchFormats.Sides(format) };
-        MatchDefinitions definitions = DefinitionOverrides.With(ShippedDefinitions.Create(), job.Set)
-            .ReachableBy(factions, rules.RawResources.Select(resource => resource.Good));
+        MatchStartSettings start = new(format, job.Seed) { Environment = environment, Map = map, Factions = factions, SidesKnowingEnemyHqs = MatchFormats.Sides(format) };
+        MatchDefinitions definitions = catalogue.ReachableBy(factions, rules.RawResources.Select(resource => resource.Good));
         return new Match(start, definitions, new DotRecastPathfinder(map.Terrain));
     }
 

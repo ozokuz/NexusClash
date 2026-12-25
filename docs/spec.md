@@ -10,21 +10,26 @@ The game includes resource gathering, construction, production, combat, High gro
 
 - The game uses the **Forward+** renderer and ships for Windows x86_64 and Linux x86_64. Follow the [coding standards](../CODING_STANDARDS.md) for editor-authored content and feature placement ([ADR 0006](adr/0006-editor-authored-content-and-feature-folders.md)). Verify changes with [`uv run tools/check.py`](../tools/check.py).
 - The match simulation is a plain C# library outside Godot ([ADR 0011](adr/0011-simulation-is-a-plain-csharp-library.md)). The Godot game draws it, drives its clock and turns input into Orders. Players and Bots give the same Orders under the same rules.
-- The simulation advances in a fixed tick, 30 per second, and is deterministic within one version ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). Orders apply on tick boundaries, and gameplay randomness comes from one generator seeded from the Map seed. Drawing interpolates between ticks.
+- The simulation advances in a fixed tick, 30 per second, and is deterministic within one version ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). Orders apply on tick boundaries, and gameplay randomness comes from a generator seeded from the Map seed, or for neutral Units from one seeded from the Event seed. Drawing interpolates between ticks.
 - The simulation owns pathfinding through DotRecast ([ADR 0012](adr/0012-dotrecast-pathfinding-owned-by-the-simulation.md)). The navmesh is built from the generated Map. Placing or losing a building or Construction site, or depleting a Deposit, updates it at once, so paths and placement checks are never out of date.
 - Buildings sit on a 1 m Build grid while Units move freely ([ADR 0014](adr/0014-build-grid-with-continuous-navmesh-movement.md)). Units are half a cell wide ([ADR 0016](adr/0016-robots-are-half-a-build-grid-cell-wide.md)) and avoid each other with ORCA, with the navmesh edges as walls ([ADR 0015](adr/0015-robot-avoidance-is-orca-with-navmesh-walls.md)). Moving Units give way to idle ones. In a group move each Unit gets its own reachable goal, about 1.6 m apart.
 - An Idle Unit steps aside when it holds up a moving teammate. It never steps aside for an enemy.
 
 ## Match modes
 
-A Match mode sets how a match is won and how Goods are stored and moved. It is data that the simulation reads ([ADR 0021](adr/0021-a-match-mode-is-data.md)). Short Combat, Short Economy and Long Combined exist, but only Short Combat is offered in Match setup. Long Combined plays by Short Combat's rules until its own are built. Short Economy is won by buying the other Sides out, or by the highest Worth when its time is up; [the ideas page](ideas/modes/short-economy.md#buying-a-side-out) has the rules.
+A Match mode sets how a match is won, how Goods are stored and moved, how long a factory takes to switch recipes, whether Deposits grow back, and which shared buildings every Faction may place. It is data that the simulation reads ([ADR 0021](adr/0021-a-match-mode-is-data.md)). There are three:
+
+- **Short Combat** is the only one offered in Match setup. Everything below describes it unless it says otherwise.
+- **Short Economy** and **Long Combined** have their own Deposits, Goods, recipes and [shared buildings](#shared-buildings-and-the-goods-of-the-longer-modes), and their [Deposits grow back](#gathering-and-construction). Until they are finished, only the debug menu starts them. Short Economy is won by buying the other Sides out, or by the highest Worth when its time is up; [the ideas page](ideas/modes/short-economy.md#buying-a-side-out) has the rules. Long Combined is still won by destroying the enemy HQs, with one Stockpile per Side, until its own rules are built.
 
 ## Environments
 
 An Environment sets which Raw resources a Map has, how many Elevation levels it can have and how it looks. It is data ([ADR 0022](adr/0022-an-environment-is-data.md), [how to add one](environments.md)). There are two:
 
-- The **Forest World** has Wood, Ore and Crystal, up to three Elevation levels and green ground.
-- The **Mineral Planet** is grey dust under a black sky, also with up to three Elevation levels. Petrified trees stand where Wood would and give Wood at half speed. Ore and Crystal are as in the Forest World. It also has four contested **Gas Vents**, which nobody gathers from: a Metal Factory, Smelter, Scrap Workshop, Forge or Melting Pit on one needs no Wood to run. It has no air or weather to fight yet.
+- The **Forest World** has green ground with Wood, Ore and Crystal.
+- The **Mineral Planet** is grey dust under a black sky. Petrified trees stand where Wood would and give Wood too, but take longer to gather. Ore and Crystal are as in the Forest World. It also has contested **Gas Vents**, which nobody gathers from in Short Combat: they are places to build. A building that makes Metal or Scrap may stand on one, and needs no Wood to run there. It has no air or weather to fight yet.
+
+In Short Economy and Long Combined each world has a longer list of Raw resources. The Forest World adds Stone, Coal, Berries and Herbs, and in Long Combined Clay and Water. The Mineral Planet adds Stone, Salt, Ice and Sulphur, and has Petrified Wood, a Good of its own that a Sawmill cuts into Planks, in place of Wood. Its Gas Vents can also be gathered from there.
 
 ![The Mineral Planet from above](images/mineral-planet/rocks_high.webp)
 
@@ -47,7 +52,7 @@ Every match generates a new Map from the Map settings and a Map seed ([ADR 0008]
 - Elevation levels (up to three, or fewer if the Environment says so) and coverage (up to 60%), and Obstacle density and bias.
 - The number of Clusters of each of the Environment's Raw resources (Wood, Ore and Crystal in the Forest World), Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
 
-Nothing outside the Map's outline can be walked on. Map presets work in every Environment, which supplies the number of Clusters for a Raw resource the preset doesn't name. Four are built in:
+Nothing outside the Map's outline can be walked on. Map presets work in every Environment, which supplies the number of Clusters for a Raw resource the preset doesn't name. In a Match mode with Deposits of its own the Environment supplies all of them. Four are built in:
 
 | Map preset | Shape and size | Wood / Ore / Crystal Clusters | Character |
 | --- | --- | --- | --- |
@@ -68,7 +73,7 @@ On the Standard preset in 1v1 the Clusters are:
 | Ore | Two Starter Clusters per Side, plus eight contested | 2–3 | 200 |
 | Crystal | Six contested | 1–3 | 75 |
 
-The game also has 14 more Raw resources and the Goods made from them, such as Stone, Bricks and Clothes, but no Match mode or Environment lets anyone gather them yet. A match holds only the Goods its Factions and its Map use.
+A match holds only the Goods its Factions, its Match mode and its Map use.
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
@@ -89,6 +94,14 @@ High ground matters in three ways:
 ## Gathering and construction
 
 **Assign to Station** gives a Worker a recurring job at one of its Side's operational Resource Stations. It gathers from reachable Deposits of the matching Raw resource within 12 m of the Station and delivers there. A Worker carries up to 10, takes 8 s to fill a load and 1 s to unload. When a Deposit runs out the Worker delivers what it has and moves on to the next reachable matching Deposit in range, or goes Idle if there is none. A Worker whose Station is destroyed goes Idle with its cargo.
+
+In Short Combat every Deposit is finite. In Short Economy and Long Combined it depends on the Good:
+
+- **Living** Deposits, such as Wood, Berries and Herbs, grow back: slowly while little is left, faster above that. An emptied one is gone for a long while and then comes back small, once no building and no Unit is in its place.
+- **Steady** ones, Water and Gas, never run out, but give only so much a minute.
+- All others are finite, and so are the petrified trees of the Mineral Planet.
+
+Pointing at a Deposit shows how full it is and whether it grows. One out of sight shows what the Team last saw.
 
 **Deliver Cargo** replaces the Worker's current Order with one trip to unload at a chosen Station that accepts its cargo. The Worker then goes Idle. Other valid Orders take effect at once and keep the cargo. A Worker carrying cargo unloads before it starts a new assignment. If the new Station takes a different resource, the Worker first unloads at the closest reachable Station that accepts its cargo. If there is none, the assignment is refused and the Worker keeps its Order and cargo.
 
@@ -177,7 +190,7 @@ A kept Oath pays its **Glory** at once. One not kept in time is broken, Nobody F
 
 ## The Hoard
 
-The Goods a Cinderhoard Side has in its Stockpile are its **Hoard**. Metal and Crystal weigh 3 each and other Goods 1. Every 40 make a level, up to 6, and for each level all its Units deal 5% more damage and take 4% less. Embers in a Magazine, cargo and Goods already paid don't count. The level follows the Stockpile at once, so a price also says what paying it does to the level; for a Retraining it counts every selected Unit the Stockpile can pay for. Every player sees the level, and treasure piles up around the Side's starting HQ with it. Only the Side itself and Spectators see how much is in it.
+The Goods a Cinderhoard Side has in its Stockpile are its **Hoard**. Metal and Crystal weigh 3 each and the other Goods of Short Combat 1. Every 40 make a level, up to 6, and for each level all its Units deal 5% more damage and take 4% less. Embers in a Magazine, cargo and Goods already paid don't count. The level follows the Stockpile at once, so a price also says what paying it does to the level; for a Retraining it counts every selected Unit the Stockpile can pay for. Every player sees the level, and treasure piles up around the Side's starting HQ with it. Only the Side itself and Spectators see how much is in it.
 
 ## Stealing and Shinies
 
@@ -189,7 +202,7 @@ A stolen Good that no Blackquill building or Unit uses, such as Ammo, Mana, Scra
 
 ## Neighbours and Honey
 
-Finished Combhold buildings of one Side that share at least one cell edge are **Neighbours**. Each gives the other 8%, or 16% when the two kinds **Fit**, for up to six of them, the best counting first. A building that makes Goods, Retrains or shoots works that much faster; any other, such as an HQ, a Hex Hive or a Station, takes that much less damage instead. The placement preview shows what a spot would give, and the selection panel what a building gets.
+Finished Combhold buildings of one Side that share at least one cell edge are **Neighbours**. Each gives the other 8%, or 16% when the two kinds **Fit**, for up to six of them, the best counting first. A building that makes Goods, Retrains or shoots works that much faster; any other, such as an HQ, a Hex Hive or a Station, takes that much less damage instead, but always at least 4% of it. The placement preview shows what a spot would give, and the selection panel what a building gets.
 
 | Building | Fits |
 | --- | --- |
@@ -204,9 +217,9 @@ A Honey Press gathers **Honey** around any Deposit near it without using the Dep
 
 Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters, Mana Wells, Scrap Workshops, Forges, Melting Pits, Ember Shrines, Smithies, Fence's Stalls and Wax Smelters run on their own while supplied, the last nine only with a crew inside.
 
-A factory can know several recipes, each with any number of inputs and outputs, though only those that a Gas Vent helps have a second one, and only on Maps with vents. One is active, at first the first one listed that it can run where it stands. The player switches with the cards in the selection panel. The batch in the machine is then lost with its inputs, and the factory stands still for the time its Match mode sets: 20 s in Short Combat and Long Combined, 40 s in Short Economy. Pausing, an empty crew, a Crank or an attack doesn't change that time, a Deconstruct holds it up, and a second switch starts it again in full. Everyone who sees the factory sees what it is switching to.
+A factory can know several recipes, each with any number of inputs and outputs. One is active, at first the first one listed that it can run where it stands. The player switches with the cards in the selection panel. The batch in the machine is then lost with its inputs, and the factory stands still for a time its Match mode sets, longest in Short Economy. Pausing, an empty crew, a Crank or an attack doesn't change that time, a Deconstruct holds it up, and a second switch starts it again in full. Everyone who sees the factory sees what it is switching to.
 
-A recipe can belong to some Match modes only. Short Economy and Long Combined, which aren't offered yet, have 23 **shared production buildings**, from the Sawmill and the Farm to the Core Foundry, with other recipes in each of the two, and more fuels for the Smelter. With Resource Stations they lead from the Raw resources of a world to Nexus Cores. No Faction lists them yet, and Short Combat has none.
+A recipe can need a Deposit under the factory, as on a Gas Vent, and is then only in matches whose Map has that Deposit. A recipe can also belong to some Match modes only. In Short Combat the only factories with a choice are those that make Metal or Scrap, on Maps with vents.
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
@@ -269,6 +282,23 @@ A Unit inside a building can't be seen, targeted, selected or ordered and gives 
 
 The Unit cap counts live Units and active builds. Entries wait in the Production queue while Goods or room under the cap are missing.
 
+### Shared buildings and the Goods of the longer modes
+
+Short Economy and Long Combined have Resource Stations for their other Raw resources and **shared production buildings**, from the Sawmill and the Farm to the Core Foundry. Every Faction may place them besides its own. The Workers of the living Factions crew them, and those of the Clankers run by themselves. A building that the match's world gives nothing to work with is left out, and Short Combat has none.
+
+They lead from the Raw resources of either world to Nexus Cores, in Steps:
+
+| Step | Goods |
+| --- | --- |
+| Raw, besides Wood, Ore, Crystal and those of the Deposits above | Grain, Fibre and Meat, grown in buildings such as the Farm and the Boar Pen |
+| Simple | Planks, Bricks, Metal, Cloth, Rations, Paste |
+| Skilled | Tools, Glass, Bread, Medicine, Parts, Ammo, Mana |
+| Fine | Steel, Instruments, Clothes, Engines |
+| Wonder | Nexus Cores |
+| By-products and luxuries | Slag, Sawdust and Manure; Brandy, Fizz and Jewels |
+
+Short Economy has fewer of these than Long Combined, and some of its recipes differ. Where a furnace burns Coal, it has other recipes that burn Gas or Sulphur. A Farm's field tires after many harvests without a rest and then gives less, until the Farm has stood still for a while. No Bot builds shared buildings, and nothing but other recipes uses the new Goods yet.
+
 ## Combat and recovery
 
 | Entity | HP | Speed | Damage per hit | Attack interval | Range |
@@ -293,8 +323,8 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 | Pilferer | 60 | 4.2 m/s | 6 | 1 s | 1.25 m |
 | Hookblade | 125 | 3.6 m/s | 13 | 1 s | 1.25 m |
 | Hook Tower | 200 | — | 16 | 1.6 s | 9 m |
-| Stinger | 45 | 4.2 m/s | 70, once | — | 1.25 m |
-| Drone Guard | 110 | 3.2 m/s | 12 | 1 s | 1.25 m |
+| Stinger | 45 | 4.2 m/s | 60, once | — | 1.25 m |
+| Drone Guard | 80 | 3.2 m/s | 10 | 1 s | 1.25 m |
 | Sting Post | 180 | — | 18 | 1.8 s | 9 m |
 | Foreman-01 | 300 | 3.2 m/s | 14 | 1 s | 7 m |
 | Bulwark | 420 | 3.2 m/s | 18 | 1.2 s | 1.4 m |
@@ -330,7 +360,7 @@ Finished buildings, HQs included, heal 2.5% of their maximum HP per second once 
 
 A **Hero** is a strong Unit of which a Side has at most one. It doesn't count under the Unit cap and needs no Housing. It is 0.75 m wide where other Units are at most 0.5 m ([ADR 0019](adr/0019-heroes-are-three-quarters-of-a-cell-wide.md)), sees 12 m, has no Magazine and never rearms. It doesn't level up during a match.
 
-Every Faction has two Heroes, except the Blackquill and the Combhold, who have none yet. Each has a building of its own, which brings it:
+Every Faction has two Heroes, except the Blackquill, who have none yet. Each has a building of its own, which brings it:
 
 | Faction | Hero building | Hero | Cost | Full price of Revive Now |
 | --- | --- | --- | --- | --- |
@@ -344,6 +374,8 @@ Every Faction has two Heroes, except the Blackquill and the Combhold, who have n
 | Gorrakai | The Great Drum | Skarn One-Drum | 60 Wood + 35 Ore + 14 Metal | 20 Metal + 6 Glory |
 | Cinderhoard | The Volcano Nest | Vexarra, the Waking Dream | 50 Wood + 25 Ore + 10 Metal + 6 Crystal | 14 Metal + 8 Crystal |
 | Cinderhoard | The Tax Vault | Skitch the Taxman | 50 Wood + 25 Ore + 10 Metal + 6 Crystal | 14 Metal + 8 Crystal |
+| Combhold | The Queen Cell | Queen Amberlyn IV | 50 Wood + 25 Ore + 10 Metal + 6 Crystal | 12 Metal + 4 Crystal + 12 Honey |
+| Combhold | The Wax Gate | Sir Bumble of the Wax Gate | 50 Wood + 25 Ore + 10 Metal + 6 Crystal | 12 Metal + 4 Crystal + 12 Honey |
 
 All of them have 300 HP and a 4 × 4 footprint, see 12 m and take 20 s to construct.
 
@@ -355,7 +387,7 @@ All of them have 300 HP and a 4 × 4 footprint, see 12 m and take 20 s to constr
 
 Every Hero has five abilities: a Passive one and two others for combat, and a Passive one and one other for support ([ADR 0020](adr/0020-heroes-have-combat-and-support-abilities.md)). A **Passive ability** is always on, a **Castable ability** works once and then has a cooldown, and an **Active ability** stays on until it is turned off. An ability is cast on the Hero itself, at a point or in a direction, or on a friendly Unit, an enemy Unit, a friendly or enemy building or a Deposit. An enemy or a Deposit has to be in the Team's sight at that moment, and an ability for ordinary Units doesn't work on a Hero. Some abilities ask for a **choice**, such as how much of a Good to spend, which goes with the Order. An ability cast out of its range, on a target that is gone, hidden or of the wrong kind, with a choice it doesn't offer, or that would do nothing, is refused and costs nothing. Passive abilities, and those cast on a building, work for the whole Team, except Many Hats and what concerns Oaths, which are for the Side alone; the others that change Units work on the Hero's own Side, except Bloodroar.
 
-What is done to a Unit for a while is a **Condition**, and all abilities share the same rules. Its move speed, attack speed, damage dealt or damage taken may change. It may be **stunned** (it can't move, attack, work or cast), **silenced** (it can't cast) or **marked** (it takes more damage from the Side that marked it), or have **armour**, which damage uses up before its HP. Conditions of one kind don't add up: the strongest counts, and a new one starts the time again. A weaker one that lasts longer counts once the stronger one ends. Different kinds combine, and so do a slow and a speed-up. An icon over the Unit shows everyone who sees it that it is stunned, silenced, slowed, weakened, strengthened, armoured, in a duel, kept from dying or drumming.
+What is done to a Unit for a while is a **Condition**, and all abilities share the same rules. Its move speed, attack speed, damage dealt or damage taken may change. It may be **stunned** (it can't move, attack, work or cast), **silenced** (it can't cast) or **marked** (it takes more damage from the Side that marked it), or have **armour**, which damage uses up before its HP. Conditions of one kind don't add up: the strongest counts, and a new one starts the time again. A weaker one that lasts longer counts once the stronger one ends. Different kinds combine, and so do a slow and a speed-up. An icon over the Unit shows everyone who sees it that it is stunned, silenced, slowed, weakened, strengthened, armoured, in a duel, taunted, kept from dying or drumming.
 
 A push, a drag or a leap moves a Unit against its own way. A pushed or dragged Unit stays on walkable ground and stops at a Cliff, a building or the Map's edge; a leap crosses a Cliff or a building only when the ability says so, and lands on free ground. Its Order goes on afterwards if it still can.
 
@@ -411,6 +443,16 @@ A push, a drag or a leap moves a Unit against its own way. A pushed or dragged U
 | | For the Hoard! | Combat 2, a choice | Spends a quarter, half or all of every Good. His Side's kobolds within 10 m, himself included, share out 1.5 armour for each 1 of Hoard spent, up to 60 each, for 12 s | 60 s |
 | | Audit | Support, Passive | Retraining in his Side's buildings within 10 m costs 20% less, rounded up | |
 | | Tax Season | Support | Each finished building of his Side adds 2 Wood or 2 Ore, whichever it has less of | 75 s |
+| Queen Amberlyn IV | Royal Guard | Combat, Passive | Her Side's bees within 8 m deal 15% more damage, and the Idle fighters among them charge whoever hits her | |
+| | Royal Jelly | Combat 1, a friendly Unit within 8 m, not a Hero | For 10 s it deals 50% more damage, has 60 armour and is drawn larger. A Stinger survives its strike once | 20 s |
+| | Swarm | Combat 2, an enemy Unit within 10 m | For 6 s it takes 6 damage per second and sees only 2 m | 20 s |
+| | Royal Presence | Support, Passive | While she is Idle, her Side's new Workers arrive beside her | |
+| | Royal Decree | Support, a building of her Side within 12 m | For 20 s it counts as touching two more Neighbours that Fit, also above six | 45 s |
+| Sir Bumble of the Wax Gate | Waxen Plate | Combat, Passive | After 6 s without damage, the next hit on him does nothing | |
+| | Lance Charge | Combat 1, an enemy Unit within 10 m | He flies at it, over Units but not over Cliffs or buildings. It takes 20 damage and 4 more per metre flown, and is stunned for 1.5 s | 18 s |
+| | Hold the Gate | Combat 2 | For 4 s enemy Units within 5 m must attack him, and he takes 40% less damage | 30 s |
+| | Waggle Dance | Support, Passive | His Side's Units move 15% faster while their Order leads to within 10 m of a place he was at in the last 90 s | |
+| | Seal the Cell | Support, a friendly building within 8 m | It can't lose HP for 8 s, and does no work meanwhile | 45 s |
 
 **Boss Grizzik on foot** has 120 HP, hits for 8 instead of 14 and has lost his armour, but he keeps his Orders and his other abilities. 30 Scrap give him a new walker with the HP the old one had: he takes it from Piles as he does his armour, or from the Stockpile inside The Walker Shed, which he may enter for this unhurt. Dying on foot is a Hero's death like any other, and he comes back with his walker.
 
@@ -424,7 +466,19 @@ A push, a drag or a leap moves a Unit against its own way. A pushed or dragged U
 
 **Skitch the Taxman's traps** stay until an enemy sets them off, also when he dies or goes inside, and go when his Side is Defeated. Only his Team and Spectators are told of one, or that he laid it; everyone who sees the ground sees it go off. It needs explored ground a Unit can stand on. Buildings and Units in the air don't set it off, and of several in reach it hits the nearest. For the Hoard! rounds each Good's share down and is refused when that leaves nothing to spend, or less than 1 armour for each; the choices say what level the Hoard would drop to. The price of a Retraining counts when the Unit goes in, so the Hero has to be there then, and each Good of it is rounded up: a small price may not fall at all. Refunds go by the full price. Tax Season counts building by building, so it evens Wood and Ore out.
 
+**Queen Amberlyn IV's guards** go no further than their leash and then walk back. One who couldn't reach the attacker within it stays, and one with an Order carries it out. She gets no bonus herself. Royal Guard and Royal Jelly don't add up: the larger bonus counts. The swarm stings at once and then every second, follows its Unit into a building, and ends when the Unit dies, not when she does. Everyone who sees the Unit sees the swarm. Workers arrive at their building when there is no room beside her. A decreed building gives nothing more to those it touches, and is refused while it is unfinished. One that takes less damage from its Neighbours still takes 4% of it, and at least 1 of every hit, however many it counts.
+
+**Sir Bumble's plate** ignores a hit from outside whatever it would have done, but not what comes with it, such as a stun. The ignored hit starts the 6 s again, as any damage does. Everyone who sees him sees whether it is up. **Lance Charge** follows its target while he can see it, and hits only if it is still there when he lands. It is refused when a Cliff or a building is in the way or no ground beside the target is free. **Hold the Gate** draws only Units that can attack him: they need a loaded weapon and sight of him, and may not be drumming, standing as a wall, in a duel or in the air. A Unit goes back to its Order when the 4 s are over, or when he dies or goes inside. **Waggle Dance** counts the place he stands at too. Only his own Side and Spectators are shown why its Units are faster, so an enemy never learns where he was.
+
 The Walker Shed and The Bang Hut have a Crank like the Snaggletooths' other buildings; Cranked, they heal their Hero twice as fast. While Kick It works on a Cranked building, that one doesn't lose HP either. It still explodes if it is shot down.
+
+## Neutral Units
+
+A match can hold **neutral** Units and buildings, which belong to no Side. They are grey in the world and on the Minimap, have no Goods, HQ or Hero, take no Orders and don't count for winning. They move, see, fight and die by the ordinary rules, share what they see, and their weapons never run out.
+
+Each neutral Unit follows one goal: it stands at a post, walks a route, wanders, guards a place, flees from who comes near, carries Goods that it drops when it dies, or attacks only who attacks it. A click on it says which. No Unit attacks what is neutral by itself until that attacks its Team, but an attack Order always may.
+
+What they decide at random comes from an Event seed. It is drawn anew for each match and kept secret until the Replay, so a known Map seed gives nothing away. No Match mode places any neutral Units yet.
 
 ## Defeat and victory
 
@@ -449,15 +503,16 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - Where its Faction steals, each thief goes for a Station or factory the Bot knows and sees nobody guard, first one whose Good its fighters are short of. When it knows none it looks round the Deposits near an enemy's starting HQ, and it tries the HQ last. A thief that carries nothing turns back when an enemy that fights or a known defence building is within 10 m, and leaves that target alone for 20 s, as it does a building where there is nothing left to take. Thieves are no fighters: they join neither the Reserve nor an attack.
 - A Bot of any Faction sends up to two loaded fighters who aren't with an attack after each enemy thief it sees within 16 m of one of its buildings, and calls them home once it is dead or out of sight.
 - Where its Faction swears Oaths, it swears the offered one it is likeliest to keep by what it has and sees, and waits while none has an even chance. Then it acts on it: it attacks early, stays home, holds ground, Retrains or builds as the Oath asks. It spends Glory on Elites as soon as it has enough. When the share of its time that is gone is more than half ahead of the share that is done, Warmother Ursha changes the Oath for one it has at least an even chance to keep.
+- On the Mineral Planet a Bot builds the factory that a Gas Vent saves Wood for on a vent near its HQ. If it sees none, a Worker looks for one for up to 25 seconds. It also keeps an extra Worker, sends more of them to the petrified trees, and finishes its opening before it adds homes.
 - A Bot of any Faction reads an enemy's sworn Oath and tries to break it, as by holding its waves back from an enemy that has to defeat Combat units, or attacking the weakest Unit of one that may lose none. Its own Oath comes first.
 - After the opening it replaces lost buildings first, puts idle Workers to work, builds a second of some Factories where its Faction's plan says so and its Stockpile allows, adds homes beyond what it needs room for where that plan says so (a Snaggletooth Bot with 300 Wood builds up to six Hovels, so that it recovers from heavy losses), and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build defence buildings.
 - Where its Faction has buildings that stop without a crew, it first keeps a Worker gathering at each Station, then sends one into each building whose Good its fighters are short of. More join, of those it could Retrain, only while that Good, alone or with others such crews make, is all that holds up a fighter. They come out when the Stockpile holds several times what its fighters need of it (its Faction's plan says how many), or when a Station has nobody. For a Good no fighter takes, such as the Gorrakai's Metal, it sends one Worker only until its Hero building is paid for.
 - Where its Faction lives off wrecks, up to three Workers at a time carry off the Piles in sight within 45 m of its HQ, the nearest first. One Worker stays at each Station, and nobody goes near enemies that fight.
 - Where its Faction has a Crank, it Cranks a sound factory whose Good its fighters are short of. It turns the Crank off at half of the factory's HP, when it is attacked, or once the Good is no longer short.
 - It sends one of its Reserve into each defence building a crew speeds up while enemy fighters are near it, and lets them out once none have been for 3 s.
-- With its opening complete it builds one of its Faction's Hero buildings before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. Warmother Ursha challenges the enemy that deals the most damage when own fighters are beside her, and roars when at least two Orcs near her are badly hurt and under attack. Skarn One-Drum drums while at least three Orcs near him are striking and stops when fewer than two are. Meanwhile he keeps to the middle of his wave. He breaks the beat of an enemy Hero or of three melee fighters close to him, or of whoever hits him on his way home, and sounds the moot when the HQ is threatened or his wave fights and enough of those needed are far off. Skitch the Taxman traps the nearest enemy fighter, and the ground behind him on his way home under fire. In a fight beside at least two fighters, once one was hit, he spends the least that gives each kobold full armour, else the most, but outside a last stand or a threat to the HQ no more than one level of the Hoard, and never too little to take a hit. He collects taxes whenever he can. Vexarra breathes fire along a line that catches at least two enemies, lands on a cluster of them, or flies part of the way home when she is hurt and under fire. While there is no attack and no enemy near her or the HQ, she fetches the Raw resource the Stockpile has least of from a Deposit that still holds 30. The Bot makes no use of what she smells. Auntie Fizz takes a site apart only while no enemy fighter is near and the HQ is safe. A Hero on foot goes to The Walker Shed when the Stockpile has the Scrap it needs, and otherwise to the nearest safe Pile near its base; no new attack sets out while that can get it a walker. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
+- With its opening complete it builds one of its Faction's Hero buildings before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. Warmother Ursha challenges the enemy that deals the most damage when own fighters are beside her, and roars when at least two Orcs near her are badly hurt and under attack. Skarn One-Drum drums while at least three Orcs near him are striking and stops when fewer than two are. Meanwhile he keeps to the middle of his wave. He breaks the beat of an enemy Hero or of three melee fighters close to him, or of whoever hits him on his way home, and sounds the moot when the HQ is threatened or his wave fights and enough of those needed are far off. Skitch the Taxman traps the nearest enemy fighter, and the ground behind him on his way home under fire. In a fight beside at least two fighters, once one was hit, he spends the least that gives each kobold full armour, else the most, but outside a last stand or a threat to the HQ no more than one level of the Hoard, and never too little to take a hit. He collects taxes whenever he can. Vexarra breathes fire along a line that catches at least two enemies, lands on a cluster of them, or flies part of the way home when she is hurt and under fire. While there is no attack and no enemy near her or the HQ, she fetches the Raw resource the Stockpile has least of from a Deposit that still holds 30. The Bot makes no use of what she smells. Sir Bumble flies at the enemy that deals the most damage, and draws a cluster of enemies to himself, when own fighters are beside him; he seals a building that is about to fall. In a fight Queen Amberlyn IV sends her swarm after the sturdiest enemy fighter in reach, and gives Royal Jelly to the nearest Stinger that is after an enemy, or else to her sturdiest fighter. She decrees for a building that is at work, or for one that has just been hit where Neighbours only protect it. Auntie Fizz takes a site apart only while no enemy fighter is near and the HQ is safe. A Hero on foot goes to The Walker Shed when the Stockpile has the Scrap it needs, and otherwise to the nearest safe Pile near its base; no new attack sets out while that can get it a walker. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
 - It keeps two Combat units, their Magazines full, near its HQ as the Reserve. It attacks with four more (two Stabbers count as one, and Drummers don't count), or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack. A Bot with a Hero that can make no more fighters attacks with everything it has left, the Reserve included.
-- Where its Faction's plan says when, a Bot goes **all in**, so that a match nobody is winning ends. A Snaggletooth, Gorrakai, Cinderhoard or Blackquill Bot does so after 15 minutes, and a Combhold Bot after 10. It then keeps no Reserve, waits for waves twice as strong, doesn't call an attack back when its HQ is hit, and its Hero no longer goes home to heal.
+- Where its Faction's plan says when, a Bot goes **all in**, so that a match nobody is winning ends. A Snaggletooth, Gorrakai, Cinderhoard or Blackquill Bot does so after 15 minutes, and a Combhold Bot after 10. On the Mineral Planet a Bot of any other Faction does so after 15 minutes too. It then keeps no Reserve, waits for waves twice as strong, doesn't call an attack back when its HQ is hit, and its Hero no longer goes home to heal.
 - An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and defence buildings that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
 - The Reserve answers threats near the HQ. The attack group is called back only when the Bot's HQ takes damage. Survivors regroup and rearm before the next attack.
 
@@ -496,7 +551,7 @@ Path markers show where the player's selected Units are heading: the path of the
 - Selected or damaged Units and buildings show a health bar in the world. An **HQ under attack** alert appears when an HQ is hit.
 - A Spectator gives no Orders. They see each Side's Faction, Stockpile and Units, and can switch between the whole Map and one Side's or Team's fog.
 - A Solo match with no human in any Seat, and any Replay, can be paused and played at 0.5×, 1×, 2×, 4× or 8×.
-- `F3` opens a debug menu that explores or reveals the Map, adds Goods, spawns Units and restarts in a Match mode that isn't offered. It isn't available in LAN matches.
+- `F3` opens a debug menu that explores or reveals the Map, adds one Good or all of them, spawns Units, and starts a new match with the same settings in any Match mode and Environment, also a mode that isn't offered. It isn't available in LAN matches.
 
 ## Screens, graphics and sound
 
@@ -514,7 +569,7 @@ The art is low-poly, with cyan, orange, lime and magenta Side colours. Short sou
 
 ## Replays
 
-The game saves every match as a Replay when it ends ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). In a LAN match the Host records and sends the Replay to every Guest. A Replay stores the Match settings with their Match mode and Environment, the Faction each Side plays and every Order, and playback runs the match again from them. It also holds regular Keyframes, so the viewer can jump forward and back.
+The game saves every match as a Replay when it ends ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). In a LAN match the Host records and sends the Replay to every Guest. A Replay stores the Match settings with their Match mode and Environment, the Faction each Side plays, the Event seed and every Order, and playback runs the match again from them. It also holds regular Keyframes, so the viewer can jump forward and back.
 
 The Replays screen lists them newest first. The newest 30 are kept, along with any marked Kept. A Replay plays only on the version that recorded it. Older ones stay listed but can't be watched. If playback ever differs from the recording, it stops with "This Replay is out of sync".
 

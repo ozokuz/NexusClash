@@ -16,6 +16,9 @@ public enum ForcedMoveKind
 
     /// <summary>It flies to a point over what is in the way, and can't act until it lands.</summary>
     Leap = 3,
+
+    /// <summary>It goes straight for the Unit that taunts it, at its own speed, and stands still where it can strike.</summary>
+    Follow = 4,
 }
 
 /// <summary>
@@ -37,8 +40,8 @@ public sealed class ForcedMove
     public bool IsActive => Kind != ForcedMoveKind.None;
     public bool IsLeap => Kind == ForcedMoveKind.Leap;
 
-    /// <summary>The Unit that drags it; none when none does.</summary>
-    internal EntityId Puller => new(Kind == ForcedMoveKind.Drag ? _puller : 0);
+    /// <summary>The Unit that drags it, or that it follows; none when there is none.</summary>
+    internal EntityId Puller => new(Kind is ForcedMoveKind.Drag or ForcedMoveKind.Follow ? _puller : 0);
 
     /// <summary>The unit heading of a push, or where a leap lands.</summary>
     internal Vector3 Way => _way;
@@ -46,11 +49,20 @@ public sealed class ForcedMove
     /// <summary>Metres per second.</summary>
     internal float Speed => _speed;
 
+    /// <summary>True while it goes for a Unit that taunts it.</summary>
+    internal bool IsFollowing => Kind == ForcedMoveKind.Follow;
+
     internal bool IsPushOver => Kind == ForcedMoveKind.Push && _secondsLeft <= Drift;
 
     internal void Drag(EntityId puller, float speed, float seconds) => Start(ForcedMoveKind.Drag, puller, default, speed, seconds);
 
     internal void Push(Vector3 heading, float metres, float speed) => Start(ForcedMoveKind.Push, EntityId.None, heading, speed, metres / speed);
+
+    /// <summary>Goes for <paramref name="target"/> at <paramref name="speed"/>, 0 to stand still, until <see cref="End"/>.</summary>
+    internal void Follow(EntityId target, float speed) => Start(ForcedMoveKind.Follow, target, default, speed, 0f);
+
+    /// <summary>Lets a leap land at <paramref name="to"/> instead.</summary>
+    internal void Redirect(Vector3 to) => _way = to;
 
     internal void Leap(Vector3 to, float speed) => Start(ForcedMoveKind.Leap, EntityId.None, to, speed, 0f);
 

@@ -39,7 +39,9 @@ public sealed class HeroReplayTests
         Open("clankers", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50, ["ammo"] = 24 });
         Open("snaggletooths", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["scrap"] = 100 });
         Open("cinderhoard", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
+        Open("combhold", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
         Open("gorrakai", new() { ["wood"] = 200, ["ore"] = 200, ["metal"] = 50 });
+        Open("combhold", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
     }
 
     [AfterTest]
@@ -199,6 +201,34 @@ public sealed class HeroReplayTests
         },
         "cinderhoard",
         HeroIds.TaxVault,
+        seconds: 110);
+
+    [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysAJellyASwarmAndADecreeBackInSync() => await PlaysBackInSync(
+        (match, hero) =>
+        [
+            MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, target: NearestWorker(match, hero)),
+            MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, target: BringAnEnemyNear(match, hero.GlobalPosition)),
+            MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, target: match.PlayerHq!.Id),
+        ],
+        "combhold",
+        HeroIds.QueenCell,
+        seconds: 110);
+
+    [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysALanceATauntAndASealedBuildingBackInSync() => await PlaysBackInSync(
+        (match, hero) =>
+        {
+            EntityId enemy = BringAnEnemyNear(match, hero.GlobalPosition);
+            return
+            [
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, target: match.GetBuildings(SideId.Cyan).Single(building => building.Type == HeroIds.WaxGate).Id),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, target: enemy),
+            ];
+        },
+        "combhold",
+        HeroIds.WaxGate,
         seconds: 110);
 
     [TestCase(Timeout = 120000)]

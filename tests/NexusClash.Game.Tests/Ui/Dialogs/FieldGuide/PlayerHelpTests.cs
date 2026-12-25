@@ -59,7 +59,7 @@ public sealed class PlayerHelpTests
             foreach (string instruction in new[]
             {
                 "Objective:", "destroy the enemy HQ", "losing your own HQ",
-                "four Workers and 24 Ammo", "five Workers and 24 Mana", "40 Wood", "20 Ore", "8 Crystal", "0 Metal", "without a crew",
+                "without a crew",
                 "Scrap", "Crank", "Stabbers", "Boomers", "Boss Grizzik", "Auntie Fizz", "Warmother Ursha", "Weakness:", "Munitions Factory", "Mana Well", "House", "Retrain", "Guards", "Mages", "Smelter", "Arcane Towers",
                 "Wood Station (B 1), then an Ore Station (B 2)", "Command group", "Left-click a valid preview",
                 "right-click a friendly Construction site", "Waiting for Worker",
@@ -68,12 +68,14 @@ public sealed class PlayerHelpTests
                 "melee", "right-click a visible enemy", "only attack when ordered",
                 "Ctrl-right-click the ground or the Minimap to Attack-move", "Workers just move",
                 "Nothing can be queued after Assign to Station", "unless Auto-rearm is on",
-                "idle Units", "Shift+I", "Press H to select your Hero", "Revive Now", "20 HP per second", "60 seconds", "8 m", "5 HP per second", "2.5%", "five seconds"
+                "idle Units", "Shift+I", "Press H to select your Hero", "Revive Now"
             })
             {
                 AssertThat(allCopy.Contains(instruction, StringComparison.OrdinalIgnoreCase)).IsTrue();
             }
 
+            // Every number is filled in from the Resource it is about.
+            AssertThat(allCopy).NotContains("{");
             AssertThat(allCopy.Contains("Gatherer", StringComparison.OrdinalIgnoreCase)).IsFalse();
 
             guide.CloseButton.InvokeClick();

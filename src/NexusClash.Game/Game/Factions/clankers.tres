@@ -56,7 +56,7 @@ Count = 4
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Clankers: Robots and Ammo"
-Body = "The Clankers make Robots. They start with four Workers and 24 Ammo. Build a Metal Factory to turn Wood and Ore into Metal. Add a Crystal Station near Crystal Deposits and assign Workers.
+Body = "The Clankers make Robots. They start with {OpeningUnits.0.Count} Workers and {OpeningGoods.ammo} Ammo. Build a Metal Factory to turn Wood and Ore into Metal. Add a Crystal Station near Crystal Deposits and assign Workers.
 
 Select a finished Robot Factory and use its queue buttons to build Workers and Combat robots from Metal and Crystal.
 

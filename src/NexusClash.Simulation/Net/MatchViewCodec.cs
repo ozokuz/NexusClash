@@ -224,6 +224,11 @@ public static partial class MatchViewCodec
         writer.Write((uint)unit.Conditions);
         writer.Write(unit.Armour);
         WriteOptionalByte(writer, unit.Goal is NeutralGoalKind goal ? (byte)goal : null);
+        if (unit.Conditions.HasFlag(UnitConditionFlags.SeesLess))
+        {
+            writer.Write(unit.SightLimit ?? 0f);
+        }
+
         writer.Write(unit.Detail != null);
         if (unit.Detail is not UnitDetail detail)
         {
@@ -293,6 +298,7 @@ public static partial class MatchViewCodec
         var conditions = (UnitConditionFlags)reader.ReadUInt32();
         int armour = reader.ReadInt32();
         NeutralGoalKind? goal = reader.ReadBool() ? reader.ReadEnum<NeutralGoalKind>() : null;
+        float? sightLimit = conditions.HasFlag(UnitConditionFlags.SeesLess) ? reader.ReadSingle() : null;
         UnitDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -343,7 +349,7 @@ public static partial class MatchViewCodec
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero);
         }
 
-        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour) { Goal = goal };
+        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour, sightLimit) { Goal = goal };
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)

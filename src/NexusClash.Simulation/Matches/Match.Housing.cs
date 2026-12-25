@@ -49,7 +49,10 @@ public sealed partial class Match
         PayForArrival(building, arrivals, record);
         if (arrivals.Advance(TickRate.TickSeconds * CrankFactorOf(building), record.Seconds))
         {
-            SpawnBeside(building, record.Unit);
+            if (!TryArriveAtHero(building, record.Unit))
+            {
+                SpawnBeside(building, record.Unit);
+            }
         }
     }
 }

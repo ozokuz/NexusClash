@@ -208,6 +208,7 @@ public sealed partial class Match
             SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
             if (!source.IsNone)
             {
+                amount = AfterIgnoredHit(unit, amount);
                 toHp = AfterConditions(unit, ref amount, attacker);
             }
 
@@ -220,6 +221,7 @@ public sealed partial class Match
             }
 
             _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
+            CallGuards(unit, source);
         }
         else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive && (source.IsNone || !building.Conditions.IsBraced))
         {

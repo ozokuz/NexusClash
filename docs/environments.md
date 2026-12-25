@@ -27,7 +27,7 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
 6. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes.
 7. Start a match in it from Match setup, and re-roll the Map seed with each built-in Map preset and Format. If Maps often fail, lower the Cluster radius or the number of Clusters.
 
-Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
+Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. They put more Workers on a Raw resource with a low **GatherSpeed**, and let their opening have it before Housing. `EnvironmentBotMatchTests` plays every Faction against itself in each Environment (a Soak test), or run `uv run tools/balance.py <faction> --against self --environment <id>`. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
 
 ## Deposits for a Match mode
 
@@ -46,6 +46,8 @@ If a Map is too small for its Clusters, Match setup says which ones found no roo
 ## Recipes for a Deposit
 
 A `FactoryRecipeDefinition` with **OnDeposit** runs only in a building that stands on a Deposit of that Good and covers all of it. Buildings with such a recipe may be placed there, and no others. The recipe is only in matches whose Map has the Deposit, so the other Environments show no sign of it. List it before the building's plain recipe in `match_rules.tres`: a new factory starts with the first recipe it can run.
+
+Bots place such a building on the nearest Deposit within `DepositSiteMaxDistance` of their HQ, and in their opening they send a Worker to find one for up to `DepositScoutSeconds` (both in `match_rules.tres`). Without one they build it anywhere, or pass over it when every recipe it has needs a Deposit.
 
 The Gas Vents of the Mineral Planet work this way. In Short Combat they are only places to build on. In Short Economy and Long Combined a Gas Station gathers from them as well. In a mode with an economy it can only do so while no building stands on the vent.
 

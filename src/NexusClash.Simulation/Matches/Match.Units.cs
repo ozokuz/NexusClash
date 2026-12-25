@@ -31,6 +31,9 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     private readonly List<UnitState> _units = new();
+
+    /// <summary>Those who move this tick: a Hero that lands can damage a building so much that its crew comes out meanwhile.</summary>
+    private readonly List<UnitState> _movingUnits = new();
     private readonly Dictionary<EntityId, UnitState> _unitsById = new();
     private UnitAvoidance? _avoidance;
 
@@ -139,7 +142,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The Side phase of a tick: what auras and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, then its
+    /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, then its
     /// buildings (<see cref="TickBuildingsOf"/>); then what is neutral, in the same way; then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
@@ -149,6 +152,9 @@ public sealed partial class Match
         {
             TickAuras();
             TickDrums();
+            TickGuards();
+            TickTaunts();
+            TickKnownWays();
             WeakenOathbreakers();
         }
 
@@ -217,8 +223,15 @@ public sealed partial class Match
         }
 
         TickHqHealing(unit, matchEnded);
+        UnitState? taunter = TaunterOf(unit, matchEnded);
         if (!unit.CanAct)
         {
+            return;
+        }
+
+        if (taunter != null && unit.Weapon is WeaponState taunted)
+        {
+            AttackTaunter(unit, taunted, taunter);
             return;
         }
 
@@ -343,7 +356,9 @@ public sealed partial class Match
 
         float dt = TickRate.TickSeconds;
         _avoidance.Resolve(dt);
-        foreach (UnitState unit in _units)
+        _movingUnits.Clear();
+        _movingUnits.AddRange(_units);
+        foreach (UnitState unit in _movingUnits)
         {
             if (unit.IsAlive && unit.Forced.IsLeap)
             {
