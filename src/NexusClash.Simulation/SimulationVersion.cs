@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 76;
+    public const int Current = 77;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -65,14 +65,15 @@ public static class SimulationVersion
         "65: Queen Amberlyn IV and The Queen Cell; a building always takes a least share of damage whatever its neighbours save it, and Stingers and Drone Guards are weaker (#120)",
         "66: Heroes may ignore a hit, fly at an enemy, make enemies attack them and show their Units the way (#121)",
         "67: Heroes may turn a hit away, swing to edges, steal with each hit, and break buildings until they are repaired; the Blackquill have Captain Jackdaw Finch, and Hookblades are weaker (#114)",
-        "68: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
-        "69: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
-        "70: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
-        "71: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
-        "72: buildings may stand on a Deposit that one of their recipes is for, and an Environment sets how fast its Raw resources are gathered (#142)",
-        "73: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
-        "74: an Environment may have Raw resources of its own for each Match mode, and a mode shared buildings that every Side may place (#238)",
-        "75: the debug order that adds Goods may name one Good (#146)",
-        "76: a match has only recipes whose inputs can be had there, a new factory starts with one supplied at full speed, and a Hero hauls from a Deposit at the speed of the Environment (#127)",
+        "68: a Unit exactly level with a building's corner no longer loses its position for the rest of the match (#123)",
+        "69: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
+        "70: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
+        "71: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
+        "72: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
+        "73: buildings may stand on a Deposit that one of their recipes is for, and an Environment sets how fast its Raw resources are gathered (#142)",
+        "74: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
+        "75: an Environment may have Raw resources of its own for each Match mode, and a mode shared buildings that every Side may place (#238)",
+        "76: the debug order that adds Goods may name one Good (#146)",
+        "77: a match has only recipes whose inputs can be had there, a new factory starts with one supplied at full speed, and a Hero hauls from a Deposit at the speed of the Environment (#127)",
     ];
 }
