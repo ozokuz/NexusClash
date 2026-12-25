@@ -175,6 +175,7 @@ public static class ParityShotStaging
         "screen_title",
         "screen_lan_host",
         "screen_match_setup_four",
+        ParityUiStaging.EconomySetupShot,
         MineralPlanetStaging.SetupShot,
         MineralPlanetStaging.LongSetupShot,
         FactionPickerStaging.PickerShot,

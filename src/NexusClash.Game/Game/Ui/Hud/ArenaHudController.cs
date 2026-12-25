@@ -106,6 +106,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForMarket();
         MakeRoomForRivals();
         MakeRoomForDeals();
+        MakeRoomForPlacementHint();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
@@ -444,18 +445,6 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         PlaceUnderStockpileBar();
-    }
-
-    /// <summary>Puts the placement hint, the HQ alert and the theft notice under the Stockpile bar, however many rows it has.</summary>
-    private void PlaceUnderStockpileBar()
-    {
-        UiPanel bar = _stockpileBar.Panel;
-        float down = bar.Visible ? Mathf.Max(0f, bar.OffsetTop + bar.Size.Y + HqAlertGap - HqAlertTop) : 0f;
-        bool isPlacing = _placementController != null && _placementController.IsPlacing;
-        _placementHint.Panel.OffsetTop = PlacementHintChip.TopOffset + down;
-        _hqAlertPanel.OffsetTop = HqAlertTop + down + (isPlacing ? 42f : 0f);
-        _theftNotice.PlaceUnderAlert(down, isPlacing);
-        _buyoutNotice.PlaceUnderAlerts(down + (isPlacing ? 42f : 0f));
     }
 
     private void UnbindAll()

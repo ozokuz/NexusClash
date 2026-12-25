@@ -17,6 +17,7 @@ using NexusClash.Ui.Hud;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Kit;
+using NexusClash.Ui.World;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
 using static GdUnit4.Assertions;
 
@@ -144,6 +145,34 @@ public sealed class HudLayoutTests
         // One more Good would still fit.
         float pitch = market.Rows[1].GlobalPosition.Y - market.Rows[0].GlobalPosition.Y;
         AssertThat(market.Panel.GetGlobalRect().End.Y + pitch).IsLessEqual(market.Panel.GetParentControl().GetGlobalRect().End.Y);
+    }
+
+    /// <summary>With a stake to set, Goods to wait for and Freight to pay, it says the most it ever does.</summary>
+    [TestCase(1f)]
+    [TestCase(1.5f)]
+    public async Task ThePlacementHintStandsBetweenThePanelsOfShortEconomy(float uiScale)
+    {
+        NavSceneRoot nav = Start(_clankers, uiScale, _shortEconomy);
+        MatchController match = nav.MatchController;
+        MatchStaging.SetGoods(match, SideId.Cyan, default);
+        match.RunTicks(1);
+        nav.PlacementController.SetProcess(false);
+        nav.PlacementController.BeginPlacement(BuildingIds.RobotFactory);
+        Vector3 spot = LandStaging.FindSpot(match, SideId.Cyan, BuildingIds.RobotFactory, match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 0f))!.Value.PlacementPosition;
+        nav.PlacementController.UpdatePreviewAt(spot, Vector2.Zero);
+        nav.Hud!.RefreshBuildMenuVisuals();
+        await LayOut();
+
+        Control hint = nav.Hud.PlacementHint.Panel;
+        AssertThat(nav.Hud.PlacementHint.ActionText).Contains(PlacementHintChip.StakeText).Contains("waiting for").Contains("Freight");
+        AssertInside(Screen(), hint, "the hint");
+        foreach (Control panel in new Control[] { nav.Hud.Market.Panel, nav.Hud.Rivals.Panel, nav.Hud.Deals.Panel })
+        {
+            AssertThat(panel.Visible).IsTrue();
+            AssertThat(panel.GetGlobalRect().Intersects(hint.GetGlobalRect()))
+                .OverrideFailureMessage($"The hint {hint.GetGlobalRect()} covers {panel.Name} {panel.GetGlobalRect()}.")
+                .IsFalse();
+        }
     }
 
     [TestCase(1f)]
