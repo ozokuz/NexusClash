@@ -217,7 +217,7 @@ public sealed partial class UnitMover
         _agent.Team = MatchFormats.TeamOf(match.Settings.Format, _owner.Side).Index;
         _agent.PreferredVelocity = Vector2.Zero;
         _agent.IsMoving = false;
-        _agent.IsRooted = _owner.Conditions.IsStunned;
+        _agent.IsRooted = _owner.Conditions.IsStunned || _owner.Hero is { IsStripping: true };
         Vector3 position = _owner.Position;
         _agent.Position = new Vector2(position.X, position.Z);
         if (_navigationEnabled && _owner.Forced.IsActive && PrepareForced(match))

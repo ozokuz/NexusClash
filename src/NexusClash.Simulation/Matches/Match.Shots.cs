@@ -200,12 +200,7 @@ public sealed partial class Match
             int toHp = amount;
             if (!source.IsNone)
             {
-                amount = Scaled(amount, unit.Conditions.DamageTakenFactor(by ?? SideOf(source)));
-                toHp = unit.Conditions.Absorb(amount);
-                if (amount > 0)
-                {
-                    unit.NoteHit();
-                }
+                toHp = AfterConditions(unit, ref amount, by ?? SideOf(source));
             }
 
             DamageUnit(target, toHp);
@@ -220,6 +215,28 @@ public sealed partial class Match
                 _tickEvents.Add(new HqDamaged(_tick, building.Side, building.Position, target, amount));
             }
         }
+    }
+
+    /// <summary>Damage to a Unit inside a building, where only what stuck to it reaches it; one it kills leaves at the tick's removal point.</summary>
+    private void DamageUnitInside(UnitState unit, int amount, EntityId source, SideId by)
+    {
+        amount = DamageWithBonuses(amount, source, unit.Id);
+        int toHp = AfterConditions(unit, ref amount, by);
+        unit.TakeDamage(toHp);
+        _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, unit.Id, source, amount, unit.Hp));
+    }
+
+    /// <summary>What of <paramref name="amount"/> damage from <paramref name="by"/> reaches the HP of <paramref name="unit"/>: its conditions change the amount, then its armour takes its part.</summary>
+    private static int AfterConditions(UnitState unit, ref int amount, SideId? by)
+    {
+        amount = Scaled(amount, unit.Conditions.DamageTakenFactor(by));
+        int toHp = unit.Conditions.Absorb(amount);
+        if (amount > 0)
+        {
+            unit.NoteHit();
+        }
+
+        return toHp;
     }
 
     private SideId? SideOf(EntityId source) =>

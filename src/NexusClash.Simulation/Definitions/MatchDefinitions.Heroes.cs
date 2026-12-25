@@ -91,6 +91,11 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} gets something for no Goods or no armour.");
         }
 
+        if (effect is StickyBomb { Seconds: not > 0f } or RollingBarrel { Length: not > 0f } or RollingBarrel { Speed: not > 0f } or StripSite { ShareLostPerSecond: not > 0f })
+        {
+            throw new ArgumentException($"{owner} would never go off or end.");
+        }
+
         if (effect is not AffectUnits affect)
         {
             return;
@@ -180,6 +185,8 @@ public sealed partial class MatchDefinitions
         PileArmour armour => [armour.Good],
         LeaveBody leave => [leave.Good],
         PileMagnet magnet => [magnet.Good],
+        RicherWrecks richer => [richer.Good],
+        StripSite strip => [strip.Good],
         _ => [],
     };
 

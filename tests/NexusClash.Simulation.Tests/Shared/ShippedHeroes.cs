@@ -15,11 +15,13 @@ internal static class ShippedHeroes
     public static DefinitionId Ysolde { get; } = new("ysolde_tarn");
     public static DefinitionId Grizzik { get; } = new("boss_grizzik");
     public static DefinitionId GrizzikOnFoot { get; } = new("boss_grizzik_on_foot");
+    public static DefinitionId Fizz { get; } = new("auntie_fizz");
     public static DefinitionId SwitchRoom { get; } = new("switch_room");
     public static DefinitionId BlastDock { get; } = new("blast_dock");
     public static DefinitionId CaptainsQuarters { get; } = new("captains_quarters");
     public static DefinitionId ManaSpire { get; } = new("mana_spire");
     public static DefinitionId WalkerShed { get; } = new("walker_shed");
+    public static DefinitionId BangHut { get; } = new("bang_hut");
     public static DefinitionId FieldTurret { get; } = new("field_turret");
 
     private static readonly DefinitionId _robotWorker = new("worker");
@@ -60,7 +62,7 @@ internal static class ShippedHeroes
             Cast("open_the_way", 60f, new PortalPair(0.75f, 10f, [1.2f, 1.9f, 2.6f, 3.3f], 12), AbilityTargeting.Point, 20f)),
     ];
 
-    /// <summary>Boss Grizzik, and what he is without his walker.</summary>
+    /// <summary>Boss Grizzik, what he is without his walker, and Auntie Fizz.</summary>
     public static UnitRecord[] SnaggletoothUnits() =>
     [
         Hero(Grizzik, hp: 340, speed: 3.2f, Ranged(damage: 14, interval: 1f, range: 6f),
@@ -70,11 +72,18 @@ internal static class ShippedHeroes
             Passive("magpie", new PileMagnet(ShippedGoods.Scrap, 8f, 2f)),
             Cast("kick_it", 60f, new KickCranks(10f, 10f))),
         Hero(GrizzikOnFoot, hp: 120, speed: 3.2f, Ranged(damage: 8, interval: 1f, range: 6f)) with { Hero = null },
+        Hero(Fizz, hp: 280, speed: 3.2f, Ranged(damage: 18, interval: 1.5f, range: 7f),
+            Passive("rigged", new RiggedBuildings(8f, 4f, 60)),
+            Cast("sticky_bomb", 14f, new StickyBomb(3f, 70, 2f, 35), AbilityTargeting.EnemyUnit, 8f),
+            Cast("fire_in_the_hole", 20f, new RollingBarrel(14f, 6f, 0.3f, 2.5f, 60), AbilityTargeting.Direction),
+            Passive("tidy_bang", new RicherWrecks(ShippedGoods.Scrap, 8f, 2f)),
+            Cast("finders_keepers", 30f, new StripSite(ShippedGoods.Scrap, 0.05f, 0.5f), AbilityTargeting.EnemyBuilding, 3f) with { TargetLimits = AbilityTargetLimits.OnlySites }),
     ];
 
     public static BuildingRecord[] SnaggletoothBuildings() =>
     [
         Home(WalkerShed, Grizzik, ShippedGoods.Of(wood: 50, ore: 25, crystal: 6, scrap: 20), _snaggletoothRevive) with { Crank = ShippedSnaggletooths.Crank },
+        Home(BangHut, Fizz, ShippedGoods.Of(wood: 50, ore: 25, crystal: 6, scrap: 20), _snaggletoothRevive) with { Crank = ShippedSnaggletooths.Crank },
     ];
 
     public static BuildingRecord[] ClankerBuildings() =>

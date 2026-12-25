@@ -78,7 +78,7 @@ public sealed partial class Match
     /// </summary>
     private bool HasNothingToDo(UnitState unit)
     {
-        if (!unit.Mover.NavigationEnabled || !unit.CanWork || unit.Hero is { IsWall: true })
+        if (!unit.Mover.NavigationEnabled || !unit.CanWork || unit.Hero is { IsWall: true } or { IsStripping: true })
         {
             return false;
         }

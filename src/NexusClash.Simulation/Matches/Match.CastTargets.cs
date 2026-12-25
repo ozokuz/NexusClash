@@ -117,6 +117,12 @@ public sealed partial class Match
 
                 AffectOne(unit, affect, hero.Side, hero.Position);
                 return OrderRejection.None;
+            case (StickyBomb bomb, { Unit: UnitState unit }):
+                AddArea(hero, ability.Id, unit.Position, unit.Position, bomb.Seconds, unit.Id);
+                return OrderRejection.None;
+            case (StripSite, { Building: BuildingState { IsUnderConstruction: true } site }):
+                StartStripping(hero, site);
+                return OrderRejection.None;
             case (WorkBurst burst, { Building: BuildingState building }):
                 if (!building.IsOperational || !DoesWork(building) || building.Conditions.IsBursting || building.Conditions.IsResting)
                 {

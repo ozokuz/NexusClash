@@ -134,7 +134,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: each Side in Seat order runs its Units in entity-id order, then its
-    /// buildings (<see cref="TickBuildingsOf"/>); then come the storms and portals (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
+    /// buildings (<see cref="TickBuildingsOf"/>); then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
@@ -424,6 +424,7 @@ public sealed partial class Match
         return unit.Weapon is not { Order: CombatOrder.Charging }
             && (unit.Mover.IsMoving
                 || unit.IsWorking
+                || unit.Hero is { IsStripping: true }
                 || unit.Weapon is { Order: not CombatOrder.Idle });
     }
 
@@ -455,7 +456,7 @@ public sealed partial class Match
         return unit.IsAlive
             && !unit.Mover.IsMoving
             && !unit.IsWorking
-            && unit.Hero is not { IsWall: true }
+            && unit.Hero is not ({ IsWall: true } or { IsStripping: true })
             && !(unit.Weapon is WeaponState weapon && (weapon.Order != CombatOrder.Idle || IsAutoFiring(unit, weapon)));
     }
 

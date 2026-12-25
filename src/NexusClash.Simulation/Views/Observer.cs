@@ -122,7 +122,7 @@ public static partial class Observer
                     building.IsDeconstructing,
                     building.DeconstructProgress,
                     team ? DetailOf(match, building, ownGoods: side == null || side == building.Side, side) : null,
-                    ConditionsOf(building)));
+                    ConditionsOf(match, building)));
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
             {
@@ -322,7 +322,7 @@ public static partial class Observer
 
                     break;
                 case AbilityBlast blast:
-                    if (isTeam(blast.Side) || seesPlace(blast.Position))
+                    if ((blast.IsKnownToTeam && isTeam(blast.Side)) || seesPlace(blast.Position))
                     {
                         visible.Add(isTeam(blast.Side) || Saw(blast.Caster) ? blast : blast with { Caster = EntityId.None, From = blast.Position });
                     }
@@ -466,6 +466,11 @@ public static partial class Observer
         if (!unit.Crewing.IsNone)
         {
             return new UnitActivity(UnitActivityKind.MovingToCrew, Subject(unit.Crewing));
+        }
+
+        if (unit.Hero is { IsStripping: true } hero)
+        {
+            return new UnitActivity(UnitActivityKind.Stripping, Subject(hero.StrippedSite));
         }
 
         if (unit.Weapon is { Order: not CombatOrder.Idle } combat)

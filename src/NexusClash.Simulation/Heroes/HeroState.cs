@@ -22,6 +22,8 @@ public sealed class HeroState
     private DefinitionId? _lostBody;
     private int _lostBodyHp;
     private int _goodsToRebuild;
+    private int _strippedSite;
+    private float _strippedGoods;
 
     /// <summary>Seconds until the ability in <paramref name="slot"/> can be used again.</summary>
     public float CooldownOf(AbilitySlot slot) => _cooldowns[(int)slot];
@@ -44,6 +46,10 @@ public sealed class HeroState
 
     /// <summary>How many Goods it still needs for that; 0 while it has its body.</summary>
     public int GoodsToRebuild => _goodsToRebuild;
+
+    /// <summary>The enemy Construction site it takes apart now (<see cref="StripSite"/>); none while it doesn't.</summary>
+    public EntityId StrippedSite => new(_strippedSite);
+    public bool IsStripping => _strippedSite != 0;
 
     /// <summary>The HP it gets back with its body.</summary>
     internal int LostBodyHp => _lostBodyHp;
@@ -76,6 +82,25 @@ public sealed class HeroState
     }
 
     internal void PackUp() => _isWall = false;
+
+    internal void StartStripping(EntityId site)
+    {
+        _strippedSite = site.Value;
+        _strippedGoods = 0f;
+    }
+
+    internal void StopStripping() => _strippedSite = 0;
+
+    /// <summary>Takes <paramref name="goods"/> out of the site; returns the whole ones it has together now.</summary>
+    internal int Strip(float goods)
+    {
+        _strippedGoods += goods;
+
+        // A hair of slack, so float drift doesn't keep the last one back.
+        int whole = (int)SimMath.Floor(_strippedGoods + 1e-3f);
+        _strippedGoods = SimMath.Max(0f, _strippedGoods - whole);
+        return whole;
+    }
 
     internal void Focus(EntityId target, float seconds)
     {
@@ -139,5 +164,7 @@ public sealed class HeroState
         walker.Walk(ref _lostBody);
         walker.Walk(ref _lostBodyHp);
         walker.Walk(ref _goodsToRebuild);
+        walker.Walk(ref _strippedSite);
+        walker.Walk(ref _strippedGoods);
     }
 }

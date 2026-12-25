@@ -310,13 +310,16 @@ public sealed class BuildingState
     }
 
     /// <summary>Wears it by <paramref name="share"/> of its full HP; returns the whole points that come off now.</summary>
-    internal int AdvanceCrank(float share)
+    internal int WearDown(float share)
     {
         _wear += _maxHp * share;
         int whole = (int)SimMath.Floor(_wear + HealRoundingEpsilon);
         _wear = SimMath.Max(0f, _wear - whole);
         return whole;
     }
+
+    /// <summary>A Construction site loses <paramref name="share"/> of its whole construction, as far as it got.</summary>
+    internal void LoseProgress(float share) => _constructionElapsed = SimMath.Max(0f, _constructionElapsed - (_constructionDuration * share));
 
     internal void MarkRemoved()
     {

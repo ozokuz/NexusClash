@@ -78,6 +78,21 @@ public sealed partial class Match
         return effect != null && hero != null;
     }
 
+    /// <summary>The Hero of <paramref name="building"/>'s own Side when it has a <typeparamref name="T"/> and stands within <paramref name="radiusOf"/> it of the building's edge.</summary>
+    private bool TryGetOwnHeroNear<T>(
+        BuildingState building, [NotNullWhen(true)] out UnitState? hero, [NotNullWhen(true)] out T? effect, Func<T, float> radiusOf)
+        where T : AbilityEffect
+    {
+        if (TryGetHeroEffect(building.Side, building.Side, out hero, out effect) && DistanceToEdge(building, hero.Position) <= radiusOf(effect))
+        {
+            return true;
+        }
+
+        hero = null;
+        effect = null;
+        return false;
+    }
+
     /// <summary>How fast <paramref name="side"/>'s own Hero makes its Retraining; unlike other Passive abilities, this one does nothing for an ally.</summary>
     private float RetrainSpeedOf(SideId side) =>
         HeroInPlay(side) is UnitState hero && HeroRecordOf(hero).EffectOf<RetrainSpeed>() is RetrainSpeed speed ? speed.Factor : 1f;
@@ -96,9 +111,10 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>A Hero with <see cref="FocusDamage"/> struck <paramref name="target"/>: its Team's Units deal more to it for a while.</summary>
+    /// <summary>A Hero struck <paramref name="target"/>: it stops taking a site apart, and with <see cref="FocusDamage"/> its Team's Units deal more to it for a while.</summary>
     private void NoteStrike(UnitState unit, EntityId target)
     {
+        unit.Hero?.StopStripping();
         if (unit.Hero is HeroState hero && HeroRecordOf(unit).EffectOf<FocusDamage>() is FocusDamage focus)
         {
             hero.Focus(target, focus.Seconds);
@@ -118,10 +134,11 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>One tick of the Hero part of <paramref name="unit"/>: its cooldowns, hauling Raw resources and taking Piles.</summary>
+    /// <summary>One tick of the Hero part of <paramref name="unit"/>: its cooldowns, taking a site apart, hauling Raw resources and taking Piles.</summary>
     private void TickHero(UnitState unit, HeroState hero)
     {
         hero.Tick(TickRate.TickSeconds);
+        TickStripping(unit, hero);
         if (HeroRecordOf(unit).EffectOf<PassiveHauling>() is PassiveHauling hauling)
         {
             DropHaul(unit, hero, hauling);
