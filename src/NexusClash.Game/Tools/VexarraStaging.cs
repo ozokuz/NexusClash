@@ -8,6 +8,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.World;
@@ -27,11 +28,12 @@ internal static class VexarraStaging
 
     public static bool IsVexarraShot(string shotId) => shotId.StartsWith(ShotPrefix);
 
-    /// <summary>Stages <paramref name="shotId"/> on the base <see cref="CinderhoardStaging"/> made round <paramref name="hq"/>, and returns the point to look at.</summary>
-    public static Vector3 Stage(ArenaBuildResult arena, string shotId, Vector3 hq)
+    /// <summary>Stages <paramref name="shotId"/> on the base <see cref="CinderhoardStaging"/> made round <paramref name="hq"/>, with <paramref name="treasure"/> in store, and returns the point to look at.</summary>
+    public static Vector3 Stage(ArenaBuildResult arena, string shotId, Vector3 hq, GoodAmounts treasure)
     {
         MatchController match = arena.MatchController;
         HumanPlayerInput input = arena.PlayerInput;
+        MatchStaging.SetGoods(match, SideId.Cyan, StagedGoods.Of(100, 100, 50, 50, 0));
         Building? home = ParityUiStaging.PlaceCompleted(match, new DefinitionId("volcano_nest"), hq + new Vector3(-7f, 0f, 5f));
         match.RunTicks(2);
         Unit? hero = match.GetUnits(SideId.Cyan).FirstOrDefault(unit => unit.Definition is { IsHero: true });
@@ -41,6 +43,7 @@ internal static class VexarraStaging
             return hq;
         }
 
+        MatchStaging.SetGoods(match, SideId.Cyan, treasure);
         Vector3 front = hq + new Vector3(9f, 0f, 12f);
         MatchStaging.WalkUnit(hero, front);
         if (shotId is FireShot or AimShot or FlightShot)

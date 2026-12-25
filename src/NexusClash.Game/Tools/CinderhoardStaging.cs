@@ -47,8 +47,7 @@ internal static class CinderhoardStaging
         Building? shrine = ParityUiStaging.PlaceCompleted(match, _emberShrine, hq + new Vector3(8f, 0f, 6f));
         if (VexarraStaging.IsVexarraShot(shotId))
         {
-            MatchStaging.SetGoods(match, SideId.Cyan, Treasure);
-            return VexarraStaging.Stage(arena, shotId, hq);
+            return VexarraStaging.Stage(arena, shotId, hq, Treasure);
         }
 
         if (shotId == FightShot)
