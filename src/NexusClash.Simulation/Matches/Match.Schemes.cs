@@ -79,6 +79,7 @@ public sealed partial class Match
                 return rejection;
             }
 
+            BooksOf(side)!.HoldBack(price);
             market.PocketOf(side).Add(new HeldScheme(id, price));
             market.SetSlot(i, new StallSlot(EntityId.None, null, _tick + ((long)rules.RefillSeconds * TickRate.TicksPerSecond)));
             _ticker!.Add(new SchemeSold(_tick, id));
@@ -126,6 +127,10 @@ public sealed partial class Match
             market.Walk(walker);
             WalkList<CardInPlay>(walker, _cards, card => CardInPlay.Walk(walker, card));
             WalkList<SchemeHit>(walker, _schemeHits, hit => SchemeHit.Walk(walker, hit));
+            foreach (SideBooks books in _books)
+            {
+                books.WalkHeldBack(walker);
+            }
         }
     }
 }

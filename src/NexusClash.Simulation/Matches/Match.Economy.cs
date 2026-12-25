@@ -206,6 +206,10 @@ public sealed partial class Match
 
             ChargeInterest();
             PayDividends();
+            foreach (SideBooks books in _books)
+            {
+                books.ShowPlayed();
+            }
         }
 
         market.Drift(TicksPerSettlement);

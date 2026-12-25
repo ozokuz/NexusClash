@@ -53,13 +53,20 @@ public sealed partial class Match
 
         Credits loan = LoanValueOf(side, gone);
         Credits owed = new(SimMath.Max(0, -loan.Hundredths));
+
+        // As if it had bought no Scheme that it may keep to itself: everybody sees the Worth and the Debt.
+        Credits debt = books.DebtInPublic;
+        Credits has = books.Credits + books.Debt;
         return new WorthBreakdown(
-            books.Credits + books.Debt + loan + owed,
+            has + loan + owed,
             SaleValueOf(side, gone),
             Credits.Of(rules.ClaimCredits) * ClaimsInUseOf(side),
             new Credits(cost * rules.BuildingSharePerMille / 1000),
-            books.Debt,
-            (books.Debt * rules.DebtFactor) + owed);
+            debt,
+            (debt * rules.DebtFactor) + owed)
+        {
+            Schemes = books.Credits + books.HeldBack + debt - has,
+        };
     }
 
     /// <summary>What <paramref name="building"/> cost at normal prices, with what making it Bigger took.</summary>

@@ -66,24 +66,58 @@ public sealed class BackMarketTests
         static int[] Asked(Match match) => [.. MatchFormats.Sides(match.Settings.Format).Select(match.SchemePricePerMilleOf)];
     }
 
-    /// <summary>A third Side is sent the same to the byte whoever bought, but for the Worth, which everyone sees and may draw conclusions from.</summary>
-    [Fact]
-    public void NobodyIsSentWhoBoughtOrHoldsAScheme()
+    /// <summary>A third Side is sent the same to the byte whoever bought, on Debt or not, and whoever then played it: the Worth and the Debt that everyone sees show neither.</summary>
+    [Theory]
+    [InlineData(5000)]
+    [InlineData(-100)]
+    public void NobodyIsSentWhoBoughtOrPlayedAScheme(int credits)
     {
-        byte[] SentAfterSaleTo(SideId buyer)
+        byte[][] SentAfterSaleTo(SideId buyer)
         {
-            Match match = TestSchemes.OnFlatGround();
-            Assert.Equal(OrderRejection.None, TestSchemes.Buy(match, buyer));
+            Match match = TestSchemes.OnFlatGround(MatchFormat.FreeForAllFour);
+            foreach (SideId side in MatchFormats.Sides(MatchFormat.FreeForAllFour))
+            {
+                TestDebt.Give(match, side, credits, ShippedGoods.Of(ore: 50, wood: 50));
+            }
+
+            TestLand.RunSeconds(match, 1);
+            EntityId target = TestSchemes.Factory(match, SideId.Magenta, default);
+            TestMatches.SetGoods(match, SideId.Magenta, ShippedGoods.Of(ore: 50, wood: 50));
+            Assert.Equal(OrderRejection.None, TestSchemes.Buy(match, buyer, TestSchemes.Stop));
             Assert.NotEmpty(TestDeals.Seen(match, buyer).SideOf(buyer)!.Pocket!.Held);
             Assert.NotEmpty(TestDeals.Seen(match, null).SideOf(buyer)!.Pocket!.Held);
-            MatchView view = Observer.Observe(match, Viewer.Of(SideId.Lime));
-            return MatchSnapshot.Encode(view with { Sides = [.. view.Sides.Select(side => side with { Worth = null, Shares = null })] }, []);
+
+            // Past a settlement, where a Debt costs interest.
+            TestLand.RunSeconds(match, 61);
+            byte[] bought = MatchSnapshot.Encode(Observer.Observe(match, Viewer.Of(SideId.Lime)), []);
+            Assert.Equal(OrderRejection.None, TestSchemes.Play(match, buyer, TestSchemes.Stop, target));
+            TestLand.RunSeconds(match, 5);
+            return [bought, MatchSnapshot.Encode(Observer.Observe(match, Viewer.Of(SideId.Lime)), [])];
         }
 
-        byte[] sent = SentAfterSaleTo(SideId.Cyan);
+        byte[][] sent = SentAfterSaleTo(SideId.Cyan);
         Assert.Equal(sent, SentAfterSaleTo(SideId.Orange));
-        MatchView seen = MatchSnapshot.Decode(sent).View;
-        Assert.Null(Assert.IsType<SchemeSold>(Assert.Single(seen.Market!.Ticker)).Side);
-        Assert.Equal(TestSchemes.Schemes.Offers - 1, seen.BackMarket!.Slots.Count(slot => slot.Scheme != null));
+        MatchView seen = MatchSnapshot.Decode(sent[1]).View;
+        Assert.Null(Assert.IsType<SchemeSold>(Assert.Single(seen.Market!.Ticker, entry => entry is SchemeSold)).Side);
+    }
+
+    /// <summary>Once it is used up, what it cost leaves the Worth with the next settlement, when so much else changes.</summary>
+    [Fact]
+    public void WhatASchemeCostLeavesTheWorthWithTheSettlementAfterItWasPlayed()
+    {
+        Match match = TestSchemes.OnFlatGround();
+        EntityId target = TestSchemes.Factory(match, SideId.Orange, default);
+        TestSchemes.Buy(match, SideId.Cyan, TestSchemes.Stop);
+        TestLand.RunSeconds(match, 61);
+        Assert.Equal(Credits.Of(5000), WorthOf(match));
+        Assert.Equal(OrderRejection.None, TestSchemes.Play(match, SideId.Cyan, TestSchemes.Stop, target));
+
+        // It is played two seconds after a settlement.
+        TestLand.RunSeconds(match, TestEconomy.SettlementSeconds - 3);
+        Assert.Equal(Credits.Of(5000), WorthOf(match));
+        TestLand.RunSeconds(match, 2);
+        Assert.Equal(Credits.Of(5000 - 140), WorthOf(match));
+
+        static Credits WorthOf(Match match) => TestDeals.Seen(match, SideId.Lime).SideOf(SideId.Cyan)!.Worth!.Worth;
     }
 }

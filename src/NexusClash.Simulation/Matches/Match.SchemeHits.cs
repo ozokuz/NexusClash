@@ -69,6 +69,7 @@ public sealed partial class Match
         }
 
         pocket.RemoveAt(index);
+        BooksOf(side)!.ShowSoon(held.Paid, last: pocket.Count == 0);
         return OrderRejection.None;
     }
 
@@ -194,7 +195,13 @@ public sealed partial class Match
         {
             List<HeldScheme> pocket = market.PocketOf(side);
             List<HeldScheme> buyers = market.PocketOf(buyer);
-            buyers.AddRange(pocket.GetRange(0, SimMath.Clamp(SchemeRules!.MostHeld - buyers.Count, 0, pocket.Count)));
+            int kept = SimMath.Clamp(SchemeRules!.MostHeld - buyers.Count, 0, pocket.Count);
+            buyers.AddRange(pocket.GetRange(0, kept));
+            foreach (HeldScheme lost in pocket.GetRange(kept, pocket.Count - kept))
+            {
+                BooksOf(buyer)!.ShowSoon(lost.Paid, last: false);
+            }
+
             pocket.Clear();
         }
     }
