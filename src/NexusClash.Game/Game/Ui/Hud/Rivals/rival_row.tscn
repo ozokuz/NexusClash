@@ -3,8 +3,10 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/Rivals/RivalRow.cs" id="row"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Rivals/ShareLine.cs" id="line"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Rivals/share_box.tscn" id="box"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Rivals/play_as_button.tscn" id="play"]
 
-[node name="RivalRow" type="VBoxContainer" node_paths=PackedStringArray("_head", "_name", "_worth", "_debt", "_mark", "_parts", "_credits", "_stockpile", "_claims", "_buildings", "_debtTaken", "_share", "_shares")]
+[node name="RivalRow" type="VBoxContainer" node_paths=PackedStringArray("_head", "_name", "_worth", "_debt", "_mark", "_parts", "_credits", "_stockpile", "_claims", "_buildings", "_debtTaken", "_share", "_shares", "_call", "_callText", "_takeShare", "_branchesSpace", "_branches", "_playAs", "_playAsList")]
 mouse_filter = 2
 theme_override_constants/separation = 2
 script = ExtResource("row")
@@ -21,6 +23,14 @@ _buildings = NodePath("PartsSpace/Parts/Buildings")
 _debtTaken = NodePath("PartsSpace/Parts/DebtTaken")
 _share = NodePath("Head/Content/Share")
 _shares = NodePath("Shares")
+_call = NodePath("CallSpace")
+_callText = NodePath("CallSpace/Call/Text")
+_takeShare = NodePath("CallSpace/Call/TakeShare")
+_branchesSpace = NodePath("BranchesSpace")
+_branches = NodePath("BranchesSpace/Branches")
+_playAs = NodePath("PlayAsSpace")
+_playAsList = NodePath("PlayAsSpace/PlayAs/List")
+_playAsScene = ExtResource("play")
 
 [node name="Head" type="Button" parent="."]
 custom_minimum_size = Vector2(298, 22)
@@ -102,6 +112,74 @@ size_flags_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 
+[node name="CallSpace" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 4
+
+[node name="Call" type="HBoxContainer" parent="CallSpace"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Text" type="Label" parent="CallSpace/Call"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallBoldBadLabel"
+
+[node name="TakeShare" parent="CallSpace/Call" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(104, 24)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallAmberButton"
+
+[node name="Label" parent="CallSpace/Call/TakeShare/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Take a Share"
+
+[node name="BranchesSpace" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_bottom = 4
+
+[node name="Branches" type="Label" parent="BranchesSpace"]
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 3
+
+[node name="PlayAsSpace" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="PlayAs" type="HBoxContainer" parent="PlayAsSpace"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Caption" type="Label" parent="PlayAsSpace/PlayAs"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Orders for"
+
+[node name="List" type="HBoxContainer" parent="PlayAsSpace/PlayAs"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
 [node name="PartsSpace" type="MarginContainer" parent="."]
 visible = false
 layout_mode = 2
@@ -181,3 +259,5 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallBoldLabel"
 horizontal_alignment = 2
+
+[editable path="CallSpace/Call/TakeShare"]

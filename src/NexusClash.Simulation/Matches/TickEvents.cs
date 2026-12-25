@@ -58,8 +58,8 @@ public sealed record SideDefeated(long Tick, SideId Side, Vector3 Position, int 
 public sealed record MatchEnded(long Tick, SideId Side, Vector3 Position, MatchOutcome Outcome)
     : TickEvent(Tick, Side, Position);
 
-/// <summary><paramref name="Buyer"/> holds enough Shares of <paramref name="Side"/>: a Final Call began. Everybody hears it, so it names no place.</summary>
-public sealed record FinalCallStarted(long Tick, SideId Side, Vector3 Position, SideId Buyer)
+/// <summary><paramref name="Buyer"/> holds enough Shares of <paramref name="Side"/>: a Final Call began that runs out at <paramref name="EndsAt"/>. Everybody hears it, so it names no place.</summary>
+public sealed record FinalCallStarted(long Tick, SideId Side, Vector3 Position, SideId Buyer, long EndsAt)
     : TickEvent(Tick, Side, Position);
 
 /// <summary><paramref name="Buyer"/> no longer holds enough Shares of <paramref name="Side"/>: its Final Call stopped.</summary>

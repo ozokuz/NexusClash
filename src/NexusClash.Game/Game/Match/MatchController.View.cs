@@ -21,9 +21,9 @@ public sealed partial class MatchController
     /// full-map reveal watches as a spectator too, so every Unit and building is drawn.
     /// </summary>
     public Viewer LocalViewer =>
-        (IsSpectating && !(HoldsSeat && HasStandingAlly(LocalSide))) || _fogOfWar is { IsFullMapRevealEnabled: true }
+        (IsSpectating && !(HoldsSeat && HasStandingAlly(SeatSide))) || _fogOfWar is { IsFullMapRevealEnabled: true }
             ? Viewer.Spectator
-            : Viewer.Of(_fogOfWar?.LocalViewerSide ?? LocalSide);
+            : Viewer.Of(_fogOfWar?.LocalViewerSeat ?? SeatSide);
 
     /// <summary>What the local viewer may know of the match as of the last tick; null before the match starts (or, on a LAN Guest, before the Host's first view).</summary>
     public MatchView? LastView => _lastView;

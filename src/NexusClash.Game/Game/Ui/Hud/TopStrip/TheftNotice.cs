@@ -73,7 +73,7 @@ public sealed partial class TheftNotice : Node
     private void Show(GoodsStolen theft)
     {
         // A Spectator hears of every theft, but none is theirs.
-        if (_match == null || theft.Side != _match.ControlledSide)
+        if (_match?.Controls(theft.Side) != true)
         {
             return;
         }

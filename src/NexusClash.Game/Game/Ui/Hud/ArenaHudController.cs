@@ -197,6 +197,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindMarket(match);
         _rivals.Bind(match);
         _theftNotice.Bind(match);
+        BindBuyouts(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;
@@ -449,10 +450,12 @@ public sealed partial class ArenaHudController : CanvasLayer
         _placementHint.Panel.OffsetTop = PlacementHintChip.TopOffset + down;
         _hqAlertPanel.OffsetTop = HqAlertTop + down + (isPlacing ? 42f : 0f);
         _theftNotice.PlaceUnderAlert(down, isPlacing);
+        _buyoutNotice.PlaceUnderAlerts(down + (isPlacing ? 42f : 0f));
     }
 
     private void UnbindAll()
     {
+        BindBuyouts(null);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged -= HandleHqDamaged;
@@ -492,8 +495,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
     private void HandleHqDamaged(SideId side, NexusClash.Simulation.Matches.EntityId hq, int damage)
     {
-        SideId? controlledSide = _boundMatch != null ? _boundMatch.ControlledSide : SideId.Cyan;
-        if (side == controlledSide)
+        if (_boundMatch?.Controls(side) ?? side == SideId.Cyan)
         {
             ShowHqUnderAttackAlert();
         }
@@ -529,8 +531,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         Unit? unit = combat?.GetParent<Unit>();
-        SideId? controlledSide = _boundMatch != null ? _boundMatch.ControlledSide : SideId.Cyan;
-        if (unit != null && unit.Side == controlledSide)
+        if (unit != null && (_boundMatch?.Controls(unit.Side) ?? unit.Side == SideId.Cyan))
         {
             ShowNotice(note);
         }

@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_cost_row.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="5"]
 
-[node name="MatchResultScreen" type="Panel" node_paths=PackedStringArray("_card", "_heading", "_reasonText", "_standingsText", "_summaryText", "_stockpileContainer", "_stockpileRow", "_statusText", "_restartButton", "_backToMatchSetupButton", "_watchReplayButton", "_quitToTitleButton")]
+[node name="MatchResultScreen" type="Panel" node_paths=PackedStringArray("_card", "_heading", "_reasonText", "_standingsText", "_buyoutsText", "_summaryText", "_stockpileContainer", "_stockpileRow", "_statusText", "_restartButton", "_backToMatchSetupButton", "_watchReplayButton", "_quitToTitleButton")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -20,6 +20,7 @@ _card = NodePath("Center/Card")
 _heading = NodePath("Center/Card/Margin/Content/Heading")
 _reasonText = NodePath("Center/Card/Margin/Content/Detail")
 _standingsText = NodePath("Center/Card/Margin/Content/Standings")
+_buyoutsText = NodePath("Center/Card/Margin/Content/Buyouts")
 _summaryText = NodePath("Center/Card/Margin/Content/Summary")
 _stockpileContainer = NodePath("Center/Card/Margin/Content/StockpileSummary")
 _stockpileRow = NodePath("Center/Card/Margin/Content/StockpileSummary/Goods")
@@ -80,6 +81,14 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"BodyLabel"
 text = ""
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Buyouts" type="Label" parent="Center/Card/Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyMutedLabel"
 vertical_alignment = 1
 autowrap_mode = 3
 

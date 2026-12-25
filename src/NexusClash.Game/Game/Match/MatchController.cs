@@ -74,10 +74,6 @@ public sealed partial class MatchController : Node
     internal bool IsLanGuestView => ActiveLanSession?.IsLanGuest ?? false;
 
     private LanSession? ActiveLanSession => _recordedOrders != null ? null : _subscribedLanSession ?? LanSession.From(this);
-    /// <summary>The Side the local player sees the match as: the Seat they hold (or held), or Cyan while spectating from the start.</summary>
-    public SideId LocalSide => ActiveLanSession != null && ActiveLanSession.IsLanMatch
-        ? ActiveLanSession.LocalSide
-        : _localSideOverride ?? _config?.Seats.HostSide ?? SideId.Cyan;
     /// <summary>The HQ of the Side the local player controls, or null while spectating.</summary>
     public Building? LocalHq => IsSpectating ? null : GetHq(LocalSide);
 
@@ -85,7 +81,7 @@ public sealed partial class MatchController : Node
     /// True when the local player controls no Side: the Host of a match with a Bot in every Seat, or
     /// a player whose Side is Defeated. Orders and building placement are refused while spectating.
     /// </summary>
-    public bool IsSpectating => !HoldsSeat || IsDefeated(LocalSide);
+    public bool IsSpectating => !HoldsSeat || IsDefeated(SeatSide);
 
     /// <summary>True when the local player holds a Seat (a Side), Defeated or not.</summary>
     public bool HoldsSeat => ActiveLanSession != null && ActiveLanSession.IsLanMatch
@@ -122,7 +118,7 @@ public sealed partial class MatchController : Node
     public bool IsInitialized => _initialized;
 
     /// <summary>What the match's end means for the local Seat (or Spectator): None until it ends.</summary>
-    public MatchResult Result => _interrupted ? MatchResult.Interrupted : MatchResults.For(Outcome, HoldsSeat ? LocalSide : null, Format);
+    public MatchResult Result => _interrupted ? MatchResult.Interrupted : MatchResults.For(Outcome, HoldsSeat ? SeatSide : null, Format);
 
     /// <summary>Why the match ended; None before the end and for an Interrupted match.</summary>
     public MatchEndReason EndReason => _interrupted ? MatchEndReason.None : Outcome.EndReason;

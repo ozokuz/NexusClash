@@ -65,8 +65,9 @@ public sealed partial class Match
 
             if (buyer is SideId next)
             {
-                _finalCalls.Add(new FinalCall(side, next, _tick + FinalCallTicks(rules)));
-                _tickEvents.Add(new FinalCallStarted(_tick, side, Vector3.Zero, next));
+                FinalCall started = new(side, next, _tick + FinalCallTicks(rules));
+                _finalCalls.Add(started);
+                _tickEvents.Add(new FinalCallStarted(_tick, side, Vector3.Zero, next, started.EndsAt));
             }
         }
     }

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Buyouts/BuyoutNotice.cs" id="2"]
+
+[node name="BuyoutNotice" instance=ExtResource("1")]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 148.0
+offset_bottom = 148.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"NoticePanel"
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="Text" type="Label" parent="Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BuyoutNoticeLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_label")]
+script = ExtResource("2")
+_panel = NodePath("..")
+_label = NodePath("../Margin/Content/Text")

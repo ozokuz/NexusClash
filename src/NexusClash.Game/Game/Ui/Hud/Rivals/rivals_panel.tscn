@@ -77,9 +77,23 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="RivalsLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_list")]
+[node name="BellSpace" type="MarginContainer" parent="Margin/Content" index="2"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 3
+
+[node name="Bell" type="Label" parent="Margin/Content/BellSpace"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldAmberLabel"
+
+[node name="RivalsLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_list", "_bellSpace", "_bell")]
 script = ExtResource("view")
 _panel = NodePath("..")
 _list = NodePath("../Margin/Content/Rows")
+_bellSpace = NodePath("../Margin/Content/BellSpace")
+_bell = NodePath("../Margin/Content/BellSpace/Bell")
 _rowScene = ExtResource("row")
 _priceRoomPerMille = 50

@@ -235,6 +235,13 @@ public sealed partial class BuildingPlacementController : Node
             return;
         }
 
+        if (match != null && match.OwnerOf(match.LocalSide) != match.LocalSide)
+        {
+            CancelPlacement();
+            PlacementRefusedAtCursor?.Invoke("A Branch builds nothing new", GetViewport()?.GetMousePosition() ?? Vector2.Zero);
+            return;
+        }
+
         if (match?.ControlledSide is SideId side
             && BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string limitMessage))
         {

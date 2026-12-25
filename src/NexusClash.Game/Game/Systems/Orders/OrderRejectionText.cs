@@ -159,6 +159,7 @@ public static class OrderRejectionText
             OrderRejection.DebtLimitReached => "That would take you past your Debt limit",
             OrderRejection.NotEnoughGoods => "You don't have that many",
             OrderRejection.StockpileFull => "No room for that many in your Stockpile",
+            OrderRejection.IsBranch => "A Branch can't do that",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

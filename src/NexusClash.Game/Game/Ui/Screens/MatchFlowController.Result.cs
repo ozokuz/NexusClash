@@ -71,10 +71,10 @@ public sealed partial class MatchFlowController
 
         _resultRole = SessionRole;
         GoodAmounts? stockpile = _boundMatch != null && _boundMatch.IsInitialized && _boundMatch.HoldsSeat
-            ? _boundMatch.LastView?.SideOf(_boundMatch.LocalSide)?.Goods
+            ? _boundMatch.LastView?.SideOf(_boundMatch.SeatSide)?.Goods
             : null;
         IReadOnlyCollection<DefinitionId> used = _boundMatch is { HoldsSeat: true, Definitions: MatchDefinitions definitions } match
-            ? definitions.GoodsUsedBy(definitions.GetFaction(match.Config.FactionOf(match.LocalSide).Id), match.Config.IsCombatOff)
+            ? definitions.GoodsUsedBy(definitions.GetFaction(match.Config.FactionOf(match.SeatSide).Id), match.Config.IsCombatOff)
             : [];
         MatchEndReason reason = _boundMatch?.EndReason ?? MatchEndReason.HqDestroyed;
         SideId? losingSide = _boundMatch?.LosingSide;
@@ -82,6 +82,7 @@ public sealed partial class MatchFlowController
         {
             screen.ShowSummary(summary, stockpile, _boundMatch?.Config?.Goods, used);
             screen.ShowReason(reason, losingSide);
+            screen.ShowBuyouts(_boundMatch?.Buyouts ?? []);
             if (_boundMatch != null)
             {
                 screen.ShowStandings(_boundMatch.Format, _boundMatch.WinningSides, _boundMatch.Placings);

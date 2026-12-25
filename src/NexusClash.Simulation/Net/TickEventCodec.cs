@@ -97,6 +97,7 @@ public static class TickEventCodec
                 break;
             case FinalCallStarted started:
                 writer.Write(started.Buyer);
+                writer.Write(started.EndsAt);
                 break;
             case FinalCallStopped stop:
                 writer.Write(stop.Buyer);
@@ -155,7 +156,7 @@ public static class TickEventCodec
             Kind.CombatStopped => new CombatStopped(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<CombatStop>()),
             Kind.SideDefeated => new SideDefeated(tick, side, position, reader.ReadInt32(), reader.ReadEnum<MatchEndReason>()),
             Kind.ConstructionFinished => new ConstructionFinished(tick, side, position, reader.ReadEntityId()),
-            Kind.FinalCallStarted => new FinalCallStarted(tick, side, position, reader.ReadSide()),
+            Kind.FinalCallStarted => new FinalCallStarted(tick, side, position, reader.ReadSide(), reader.ReadInt64()),
             Kind.FinalCallStopped => new FinalCallStopped(tick, side, position, reader.ReadSide()),
             Kind.SideBoughtOut => new SideBoughtOut(tick, side, position, reader.ReadSide()),
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),

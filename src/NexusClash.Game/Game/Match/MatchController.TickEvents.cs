@@ -41,6 +41,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer hears that Goods were stolen: its own Side's, or as a Spectator anyone's.</summary>
     public event Action<GoodsStolen>? GoodsStolenSeen;
 
+    /// <summary>Raised when a Final Call started or stopped or a Side was bought out, which everybody hears.</summary>
+    public event Action<TickEvent>? BuyoutNews;
+
     /// <summary>Raised when every running effect has to go.</summary>
     public event Action? EffectsCleared;
 
@@ -145,6 +148,9 @@ public sealed partial class MatchController
                 break;
             case GoodsStolen stolen:
                 GoodsStolenSeen?.Invoke(stolen);
+                break;
+            case FinalCallStarted or FinalCallStopped or SideBoughtOut:
+                BuyoutNews?.Invoke(tickEvent);
                 break;
             case CombatStopped stopped:
                 if (_nodes.Entities.TryGetUnit(stopped.Unit, out Unit? unit) && unit.Combat != null)
