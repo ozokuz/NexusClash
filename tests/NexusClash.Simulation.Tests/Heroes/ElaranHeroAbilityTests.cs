@@ -292,8 +292,9 @@ public sealed class ElaranHeroAbilityTests
         Match match = TestHeroes.Match(ShippedElarans.Id, fogOfWar: true);
         EntityId hero = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Ysolde, Vector3.Zero);
         TestMatches.RunTicks(match, 1);
-        Assert.Equal(OrderRejection.TargetNotVisible, TestHeroes.Cast(match, hero, AbilitySlot.Support, new Vector3(0f, 0f, 18f)).Rejection);
-        Assert.Equal(OrderRejection.OutOfCastRange, TestHeroes.Cast(match, hero, AbilitySlot.Support, new Vector3(0f, 0f, 21f)).Rejection);
+        float range = ShippedDefinitions.Ability(ShippedHeroes.Ysolde, AbilitySlot.Support).CastRange;
+        Assert.Equal(OrderRejection.TargetNotVisible, TestHeroes.Cast(match, hero, AbilitySlot.Support, new Vector3(0f, 0f, range - 1f)).Rejection);
+        Assert.Equal(OrderRejection.OutOfCastRange, TestHeroes.Cast(match, hero, AbilitySlot.Support, new Vector3(0f, 0f, range + 1f)).Rejection);
         TestHeroes.MustCast(match, hero, AbilitySlot.Support, new Vector3(0f, 0f, 9f));
     }
 

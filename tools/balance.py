@@ -13,8 +13,8 @@ Usage:
 `--set` changes a number for every match and `--variant NAME=CHANGE[;CHANGE...]` adds a version to
 compare, without editing or building anything. A change is <kind>.<id>.<value>=<number>, with goods,
 units, buildings, recipes, factions or bot as kind; the rules are in DefinitionOverrides.cs in
-tests/NexusClash.Simulation.Tests/Shared/. The numbers come from Shipped*.cs beside it: put the
-final ones there and in the .tres files.
+tests/NexusClash.Simulation.Tests/Shared/. The numbers are those of the .tres files: put the final
+ones there and run `uv run tools/update_shipped_definitions.py`.
 
 Every match is written to build/balance/<name>.jsonl. `--report FILE...` prints such files again, so
 matches played in parts, or on two machines, make one table.
