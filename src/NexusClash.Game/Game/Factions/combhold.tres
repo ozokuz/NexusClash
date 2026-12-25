@@ -101,13 +101,13 @@ Count = 4
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Combhold: Neighbours"
-Body = "Build flush: buildings that touch help each other. Those that make, train or shoot work faster; the others take less damage. Neighbours that fit count double, such as a Honey Press by a Hex Hive or a Wax Smelter by a Station. The placement preview shows what a spot gives.
+Body = "Build flush: buildings that touch help each other. Those that make, train or shoot work faster; the others take less damage. Pairs that fit, such as a Honey Press and a Hex Hive, count double. The placement preview shows what a spot gives.
 
-A Honey Press collects Honey beside any Deposit without using it up. Select an HQ or Hex Hive to pay Honey and get its next Worker sooner.
+A Honey Press collects Honey beside any Deposit without using it up. An HQ or Hex Hive can pay Honey for its next Worker.
 
-A Royal Yard Retrains Workers. A Stinger strikes once, hard, and dies by it: spend them on Heroes and strong fighters. Drone Guards cost Metal and fight best near your buildings. Sting Posts fire Honey.
+A Royal Yard Retrains Workers. A Stinger dies by its one hard strike: spend them on Heroes and strong fighters. Drone Guards fight best near your buildings. Sting Posts fire Honey. Sir Bumble, a Hero, flies at enemies lance first and draws them to him.
 
-Leave gaps for Workers to walk through. Weakness: every blast hurts a packed base, and one lost building weakens those around it."
+Weakness: blasts hurt a packed base, and a lost building weakens its neighbours. Leave gaps for Workers."
 Picture = ExtResource("guide_picture")
 
 [resource]

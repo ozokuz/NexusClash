@@ -241,7 +241,7 @@ public sealed class FactionHudTests
 
         AssertThat(nav.Hud!.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
         {
-            Bees.WoodStation, Bees.OreStation, Bees.CrystalStation, Bees.HoneyPress, Bees.HexHive, Bees.RoyalYard, Bees.WaxSmelter, Bees.StingPost, Bees.Hq,
+            Bees.WoodStation, Bees.OreStation, Bees.CrystalStation, Bees.HoneyPress, Bees.HexHive, Bees.RoyalYard, Bees.WaxSmelter, Bees.StingPost, HeroIds.WaxGate, Bees.Hq,
         });
         AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Bees.Worker, Bees.Stinger, Bees.DroneGuard });
         AssertThat(match.Config.Goods.All.Where(nav.Hud.StockpileBar.IsShown).ToArray())
