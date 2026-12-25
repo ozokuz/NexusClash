@@ -54,12 +54,9 @@ internal sealed class TradeDirector
                 }
             }
 
-            if (home.Faction.Upkeep is UpkeepRecord upkeep && FoodOf(world, upkeep) is >= 0 and int food)
+            if (home.Faction.Upkeep is UpkeepRecord upkeep)
             {
-                int meals = upkeep.AmountFor(world.Match.UnitCountOf(home.Side)) * world.Rules.UpkeepSettlements;
-                double price = world.Outlook.Market.Goods[food].Price * world.Rules.FoodPricePerMille / 1000d;
-                needs[food] = new Need(needs[food].UpTo + meals, SimMath.Max(needs[food].Price, price));
-                home.Keep(food, meals);
+                NeedFood(world, home, upkeep, needs);
             }
         }
     }
@@ -76,6 +73,32 @@ internal sealed class TradeDirector
                 SetLines(world, home, lines.Of(world.Outlook.Market.Goods[i].Id), i, needs[i]);
                 BuyOnDebt(world, home, i, needs[i]);
             }
+        }
+    }
+
+    /// <summary>
+    /// Holds food for the next settlements, as those who lack it then pay whatever it costs. All it has of either Good counts, so that it doesn't sell the one when the
+    /// other gets cheaper; what it lacks it wants in the cheaper one.
+    /// </summary>
+    private static void NeedFood(BusinessWorld world, OwnBase home, UpkeepRecord upkeep, Need[] needs)
+    {
+        int meals = upkeep.AmountFor(world.Match.UnitCountOf(home.Side)) * world.Rules.UpkeepSettlements;
+        int missing = meals;
+        foreach (DefinitionId? kind in (ReadOnlySpan<DefinitionId?>)[upkeep.Good, upkeep.OtherGood])
+        {
+            if (kind is DefinitionId good && world.Outlook.IndexOf(good) is >= 0 and int index)
+            {
+                int stock = SimMath.Min(missing, home.StockOf(index));
+                home.Keep(index, stock);
+                missing -= stock;
+            }
+        }
+
+        if (missing > 0 && FoodOf(world, upkeep) is >= 0 and int food)
+        {
+            double price = world.Outlook.Market.Goods[food].Price * world.Rules.FoodPricePerMille / 1000d;
+            home.Keep(food, missing);
+            needs[food] = new Need(SimMath.Max(needs[food].UpTo, home.KeepOf(food)), SimMath.Max(needs[food].Price, price));
         }
     }
 
