@@ -1,0 +1,143 @@
+@font-face { font-family: "Protest Strike"; src: url(fonts/protest-strike.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Next"; src: url(fonts/atkinson-next.woff2) format("woff2"); font-weight: 200 800; }
+
+:root {
+  --ink: #1b1d27;
+  --white: #fff;
+  --gold: #ffc84a;
+  --c: #274f96;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+}
+.tile, .faction {
+  --tint: color-mix(in oklab, var(--c) 10%, white);
+  --deep: color-mix(in oklab, var(--c) 76%, black);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); background: #e9edf5; font: 400 1.125rem/1.55 "Atkinson Next", system-ui, sans-serif; }
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-family: "Protest Strike", Impact, sans-serif; font-weight: 400; line-height: 1.02; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+a { color: inherit; }
+img { display: block; }
+button { font: inherit; color: inherit; cursor: pointer; }
+main:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink); }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; left: -999px; z-index: 9; background: var(--gold); padding: .5rem 1rem; }
+.skip:focus { left: 0; }
+
+.keep { border: 2px solid currentColor; border-radius: 999px; background: none; padding: .45rem 1.2rem; font-weight: 700; white-space: nowrap; }
+.keep[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+
+/* The wall of factions */
+.top { padding: 3rem var(--gutter) 1.5rem; }
+.top h1 { font-size: clamp(2.6rem, 7vw, 5.2rem); }
+.top p { max-width: 38rem; margin-top: 1rem; font-size: 1.25rem; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; padding: .7rem var(--gutter); background: #e9edf5; }
+.filters { display: flex; flex-wrap: wrap; gap: .25rem; }
+.filters button { border: 0; background: none; padding: .4rem .9rem; border-radius: 999px; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: white; }
+.count { margin-left: auto; font-weight: 700; }
+.copy { border: 0; background: none; text-decoration: underline; text-underline-offset: .2em; padding: .4rem 0; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 3.5rem 1rem; padding: 3.5rem var(--gutter) 6rem; }
+.tile { position: relative; display: flex; flex-direction: column; background: var(--c); color: white; }
+.tile .figure { height: 13rem; margin-top: -2.5rem; display: flex; align-items: end; justify-content: center; background: radial-gradient(closest-side, rgb(255 255 255 / .34), transparent) center 60% / 100% 90% no-repeat; }
+.tile img { max-width: 78%; max-height: 100%; width: auto; height: auto; object-fit: contain; transition: transform .18s ease-out; transform-origin: bottom; }
+.tile:hover img, .tile:focus-within img { transform: scale(1.07); }
+.tile .words { background: var(--deep); padding: 1rem 1.1rem 1.1rem; flex: 1; display: flex; flex-direction: column; align-items: start; }
+.tile h2 { font-size: 1.75rem; }
+.tile h2 a { text-decoration: none; }
+.tile h2 a::after { content: ""; position: absolute; inset: 0; }
+.tile .people { opacity: .85; }
+.tile .short { margin: .6rem 0 1rem; line-height: 1.4; }
+.tile .keep, .tile .already { margin-top: auto; }
+.tile .keep { position: relative; padding: .25rem .9rem; font-size: 1rem; }
+.already { font-weight: 700; }
+.empty { grid-column: 1 / -1; font-size: 1.25rem; }
+
+/* One faction */
+.faction { background: var(--tint); }
+.stage { position: relative; isolation: isolate; background: var(--c); color: white; overflow: hidden; padding: 0 var(--gutter); }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; }
+.nav a { display: inline-block; padding: .3rem 0; text-underline-offset: .25em; }
+.cast { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; align-items: center; min-height: min(34rem, 72vh); padding-bottom: 2.5rem; }
+.title { container-type: inline-size; }
+/* --len is the longest word, so no name breaks in the middle. */
+.title h1 { font-size: min(6.2rem, 180cqi / var(--len)); }
+.title .people { font-size: 1.35rem; margin-top: .6rem; }
+.title .tagline { font-size: 1.35rem; line-height: 1.4; max-width: 26rem; margin: 1.2rem 0 1.6rem; }
+.models { display: flex; gap: .6rem; align-items: end; justify-content: center; }
+.models figure { flex: 1 1 0; min-width: 0; text-align: center; }
+.models .lead { flex-grow: 1.5; }
+.models img { width: 100%; height: clamp(11rem, 25vw, 23rem); object-fit: contain; object-position: bottom; }
+.models .lead img { height: clamp(14rem, 32vw, 29rem); }
+.models figcaption { margin-top: .7rem; line-height: 1.25; }
+@media (prefers-reduced-motion: no-preference) {
+  .models figure { animation: land .42s cubic-bezier(.3, 1.3, .6, 1) backwards; }
+  .models figure:nth-child(2) { animation-delay: .07s; }
+  .models figure:nth-child(3) { animation-delay: .14s; }
+  .models figure:nth-child(4) { animation-delay: .21s; }
+  @keyframes land { from { transform: translateY(-2.5rem); opacity: 0; } }
+}
+
+.section { padding: 4.5rem var(--gutter) 0; }
+.section > h2 { font-size: 2.2rem; color: var(--deep); margin-bottom: 1.5rem; }
+.rule-lead { font-size: clamp(1.5rem, 2.7vw, 2.2rem); line-height: 1.32; max-width: 52rem; text-wrap: pretty; }
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem 2.5rem; margin-top: 2.2rem; max-width: 72rem; }
+.points li { border-top: 4px solid var(--c); padding-top: .8rem; }
+.note { max-width: 40rem; margin-top: 1.5rem; }
+.rule b, .facts b { color: var(--deep); font-weight: 750; }
+
+.heroes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 4rem clamp(2rem, 5vw, 5rem); }
+.hero .who { display: grid; grid-template-columns: 11rem 1fr; gap: 1.4rem; align-items: end; background: var(--c); color: white; padding: 1.2rem 1.4rem 0; }
+.hero .who img { width: 100%; height: 13rem; object-fit: contain; object-position: bottom; }
+.hero .who div { padding-bottom: 1.2rem; }
+.hero h3 { font-size: 1.9rem; }
+.hero .who p { margin-top: .5rem; }
+.abilities li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.2rem; margin-top: 1.5rem; }
+.abilities img { width: 4.5rem; height: 4.5rem; }
+.abilities h4 { margin: 0; font-size: 1.2rem; line-height: 1.3; }
+.abilities h4 span { font-weight: 400; margin-left: .4rem; color: #4a4e5e; }
+
+/* The icon files are plain squares. These masks stand in for the HUD's own. */
+.abilities .passive { clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); }
+.abilities .castable { border-radius: .5rem; }
+
+.support { margin-top: 1.8rem; padding: 1.1rem 1.3rem 1.4rem; background: color-mix(in oklab, var(--c) 18%, white); }
+.support > h4 { margin: 0; font: 400 1.3rem/1.1 "Protest Strike", sans-serif; color: var(--deep); }
+.support li { grid-template-columns: 3.4rem 1fr; margin-top: 1rem; }
+.support img { width: 3.4rem; height: 3.4rem; }
+
+.home { display: grid; grid-template-columns: 13rem 1fr; gap: 1.4rem; align-items: center; margin-top: 1.8rem; }
+.home img { width: 100%; height: 13rem; object-fit: contain; }
+.home h4 { margin: 0 0 .3rem; font: 400 1.5rem/1.1 "Protest Strike", sans-serif; color: var(--deep); }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 2.5rem clamp(2rem, 5vw, 5rem); }
+.facts h3 { font-size: 1.4rem; color: var(--deep); margin-bottom: .5rem; }
+.facts p + p { margin-top: .5rem; }
+.facts p { max-width: 36rem; }
+
+.next { display: grid; grid-template-columns: 1fr 1fr; margin-top: 5rem; }
+.next a { --c: inherit; display: flex; align-items: end; gap: 1.2rem; height: 9rem; padding: 0 var(--gutter); background: var(--n); color: white; text-decoration: none; overflow: hidden; }
+.next a:last-child { flex-direction: row-reverse; text-align: right; }
+.next img { height: 8rem; width: 7rem; object-fit: contain; object-position: bottom; }
+.next span { align-self: center; }
+.next strong { display: block; font: 400 1.6rem/1.1 "Protest Strike", sans-serif; }
+.next a:focus-visible { outline-offset: -6px; box-shadow: none; }
+
+@media (max-width: 760px) {
+  .cast { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .models figcaption { font-size: .95rem; }
+  .count { margin-left: 0; }
+  .bar { position: static; }
+  .section { padding-top: 3.2rem; }
+  .hero .who { grid-template-columns: 7.5rem 1fr; }
+  .hero .who img { height: 9.5rem; }
+  .home { grid-template-columns: 9rem 1fr; }
+  .home img { height: 10rem; }
+  .next img { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .tile img { transition: none; } }
