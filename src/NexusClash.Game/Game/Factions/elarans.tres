@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
 [ext_resource type="Script" path="res://Game/Factions/BotScarceGoodDefinition.cs" id="4"]
 [ext_resource type="Script" path="res://Game/Factions/OpeningUnitsDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Factions/BotExpansionDefinition.cs" id="6"]
 
 [sub_resource type="Resource" id="scarce_wood"]
 script = ExtResource("4")
@@ -18,12 +19,19 @@ Good = "crystal"
 Below = 16
 DonorPenalty = 60.0
 
+[sub_resource type="Resource" id="late_smelter"]
+script = ExtResource("6")
+Building = "smelter"
+MaxCount = 2
+MinStockpile = Dictionary[String, int]({"wood": 600, "ore": 500})
+
 [sub_resource type="Resource" id="bot_plan"]
 script = ExtResource("2")
 Opening = PackedStringArray("wood_station", "ore_station", "smelter", "crystal_station", "barracks", "mana_well")
 StockedFighterCosts = 2
 CrewReleaseStock = 3
 SpareHousing = 2
+Expansions = Array[Resource]([SubResource("late_smelter")])
 StaffFirst = PackedStringArray("crystal")
 ScarceGoods = Array[Resource]([SubResource("scarce_wood"), SubResource("scarce_crystal")])
 UnderstaffedDonorPenalty = 200.0
