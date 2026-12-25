@@ -76,6 +76,30 @@ public sealed class BotEnvironmentTests
         Assert.Equal(woodWorkers, match.Units.Count(unit => unit.Gathering?.Station == woodStation));
     }
 
+    /// <summary>A Bot whose plan has no time for it goes all in only where something gathers slowly: seven Guards make a wave and a Reserve, but not a wave twice as strong.</summary>
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public void WhereARawResourceGathersSlowlyALongMatchTurnsAllIn(bool isSlow, int waves)
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchRunner runner = BotMatches.Create(
+            MapSeed,
+            environment: isSlow ? _world.Id : null,
+            catalogue: shipped.With(botTuning: shipped.BotTuning with { SlowAllInAfterSeconds = 0f }),
+            factions: [ShippedElarans.Id, ShippedElarans.Id]);
+        Match match = runner.Match;
+        Vector3 hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Position;
+        for (int i = 0; i < 7; i++)
+        {
+            match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, hq + (Vector3.Normalize(-hq) * 6f) + new Vector3(i % 3, 0f, i / 3));
+        }
+
+        runner.Run(3 * TickRate.TicksPerSecond);
+
+        Assert.Equal(waves, runner.Sources.OfType<MatchBot>().First().LaunchCount);
+    }
+
     private static MatchRunner Play(MatchDefinitions catalogue) =>
         BotMatches.Create(MapSeed, environment: _world.Id, catalogue: catalogue, factions: [TestFactions.Clankers, TestFactions.Clankers]);
 

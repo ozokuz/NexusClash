@@ -54,6 +54,7 @@ internal static class ExpectedBotTuning
         PileMaxDistance = v.PileMaxDistance,
         DepositSiteMaxDistance = v.DepositSiteMaxDistance,
         DepositScoutSeconds = v.DepositScoutSeconds,
+        SlowAllInAfterSeconds = v.SlowAllInAfterSeconds,
         CrankStartHpShare = v.CrankStartHpShare,
         CrankStopHpShare = v.CrankStopHpShare,
         FightersPerHelper = v.FightersPerHelper,

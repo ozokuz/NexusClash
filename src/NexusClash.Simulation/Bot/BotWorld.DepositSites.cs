@@ -13,6 +13,12 @@ internal sealed partial class BotWorld
     /// <summary>How fast a Station for <paramref name="good"/> gathers here, as a share of the usual speed: one that leaves the Deposits alone always at its usual one.</summary>
     public float GatherSpeedOf(DefinitionId good) => Roster.GathersAroundDeposits(good) ? 1f : Match.Environment.GatherSpeedOf(good);
 
+    /// <summary>
+    /// When a Bot goes all in whose plan doesn't say (<see cref="BotPlanRecord.AllInAfterSeconds"/>): never, unless its Faction
+    /// gathers something slowly here. Equal Sides then wear each other down no faster than they recover.
+    /// </summary>
+    public float? SlowAllInAfterSeconds => Roster.StationGoods.Any(good => GatherSpeedOf(good) < 1f) ? Tuning.SlowAllInAfterSeconds : null;
+
     /// <summary>True when <paramref name="building"/> has recipes and every one is for a Deposit: elsewhere it would stand still.</summary>
     public bool RunsOnlyOnDeposits(DefinitionId building)
     {

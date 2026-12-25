@@ -109,6 +109,9 @@ public sealed class BotTuningValues
     /// <summary>How long in a match the Bot waits for a Worker to look at such a Deposit before it builds elsewhere, in seconds.</summary>
     public float DepositScoutSeconds { get; set; }
 
+    /// <summary>How long into a match a Bot goes all in where a Raw resource it gathers comes in slowly, when its Faction's plan doesn't say, in seconds.</summary>
+    public float SlowAllInAfterSeconds { get; set; }
+
     /// <summary>The share of its HP a building must have for the Bot to Crank it.</summary>
     public float CrankStartHpShare { get; set; }
 
@@ -198,6 +201,7 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float PileMaxDistance { get; set; }
     [Export] public float DepositSiteMaxDistance { get; set; }
     [Export] public float DepositScoutSeconds { get; set; }
+    [Export] public float SlowAllInAfterSeconds { get; set; }
     [Export] public float CrankStartHpShare { get; set; }
     [Export] public float CrankStopHpShare { get; set; }
     [Export] public int FightersPerHelper { get; set; }
@@ -260,6 +264,7 @@ public sealed partial class BotTuningDefinition : Resource
             PileMaxDistance = PileMaxDistance,
             DepositSiteMaxDistance = DepositSiteMaxDistance,
             DepositScoutSeconds = DepositScoutSeconds,
+            SlowAllInAfterSeconds = SlowAllInAfterSeconds,
             CrankStartHpShare = CrankStartHpShare,
             CrankStopHpShare = CrankStopHpShare,
             FightersPerHelper = FightersPerHelper,
@@ -322,6 +327,7 @@ public sealed partial class BotTuningDefinition : Resource
         PileMaxDistance = PileMaxDistance,
         DepositSiteMaxDistance = DepositSiteMaxDistance,
         DepositScoutSeconds = DepositScoutSeconds,
+        SlowAllInAfterSeconds = SlowAllInAfterSeconds,
         CrankStartHpShare = CrankStartHpShare,
         CrankStopHpShare = CrankStopHpShare,
         FightersPerHelper = FightersPerHelper,

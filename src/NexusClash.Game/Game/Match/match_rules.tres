@@ -178,6 +178,7 @@ PileWorkers = 3
 PileMaxDistance = 45.0
 DepositSiteMaxDistance = 45.0
 DepositScoutSeconds = 25.0
+SlowAllInAfterSeconds = 900.0
 CrankStartHpShare = 0.9
 CrankStopHpShare = 0.5
 FightersPerHelper = 4

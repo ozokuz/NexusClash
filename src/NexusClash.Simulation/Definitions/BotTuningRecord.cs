@@ -92,6 +92,9 @@ public sealed record BotTuningRecord
     /// <summary>How long in a match the Bot waits for a Worker to look at such a Deposit before it builds elsewhere, in seconds.</summary>
     public float DepositScoutSeconds { get; init; }
 
+    /// <summary>How long into a match a Bot goes all in where a Raw resource it gathers comes in slowly, when its Faction's plan doesn't say, in seconds.</summary>
+    public float SlowAllInAfterSeconds { get; init; }
+
     /// <summary>The share of its HP a building must have for the Bot to Crank it.</summary>
     public float CrankStartHpShare { get; init; }
 

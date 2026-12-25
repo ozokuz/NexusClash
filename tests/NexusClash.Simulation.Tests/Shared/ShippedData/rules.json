@@ -1235,6 +1235,7 @@
     "PileMaxDistance": 45,
     "DepositSiteMaxDistance": 45,
     "DepositScoutSeconds": 25,
+    "SlowAllInAfterSeconds": 900,
     "CrankStartHpShare": 0.9,
     "CrankStopHpShare": 0.5,
     "FightersPerHelper": 4,
