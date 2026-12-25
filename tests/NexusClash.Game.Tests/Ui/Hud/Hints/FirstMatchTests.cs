@@ -82,9 +82,11 @@ public sealed class FirstMatchTests
         AssertThat(heard).NotContains(AudioCue.ShareBought);
         match.Submit(SideId.Orange, MatchOrder.BuyShare(SideId.Orange, SideId.Cyan, null, Credits.Of(100)));
         match.RunTicks(2);
-        AssertThat(heard).Contains(AudioCue.ShareBought).NotContains(AudioCue.Buyout);
+        AssertThat(heard).Contains(AudioCue.ShareBought).NotContains(AudioCue.Bell);
 
-        BuyoutRules.BuyOut(match, SideId.Lime, SideId.Orange);
+        BuyoutRules.StartFinalCall(match, SideId.Lime, SideId.Orange);
+        AssertThat(heard).Contains(AudioCue.Bell).NotContains(AudioCue.Buyout);
+        match.RunTicks(BuyoutRules.FinalCallSeconds * TickRate.TicksPerSecond);
         AssertThat(heard).Contains(AudioCue.Buyout);
     }
 

@@ -92,7 +92,7 @@ public sealed partial class BuyoutNotice : Node
         {
             case FinalCallStarted call:
                 bool isMe = call.Side == reader;
-                Add($"Final Call: {BuyoutText.Offer(call.Buyer, call.Side, reader)} in {BuyoutText.Clock(call.EndsAt - call.Tick)}{(isMe ? ". Take a Share from it to stop it" : string.Empty)}", isMe, call.Side);
+                Add($"Final Call: {BuyoutText.Offer(call.Buyer, call.Side, reader)} in {BuyoutText.Clock(call.EndsAt - call.Tick)}{(isMe ? ". Take a Share from it to stop it" : string.Empty)}", isMe, call.Side, AudioCue.Bell);
                 break;
             case FinalCallStopped stopped:
                 Add($"The Final Call on {(stopped.Side == reader ? "you" : SideNames.Of(stopped.Side))} stopped", false, stopped.Side);

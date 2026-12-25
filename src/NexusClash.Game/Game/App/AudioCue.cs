@@ -18,7 +18,7 @@ public enum AudioCue
     Sale = 9,
     /// <summary>Somebody bought a Share of the player's Side, or took one from it.</summary>
     ShareBought = 10,
-    /// <summary>The Closing Bell, when it is near and when it rings.</summary>
+    /// <summary>A Final Call starts, or the Closing Bell is near or rings.</summary>
     Bell = 11,
     /// <summary>A Side was bought out.</summary>
     Buyout = 12
