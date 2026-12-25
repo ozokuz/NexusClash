@@ -35,6 +35,9 @@ public sealed partial class AbilityDefinition : Resource
     /// <summary>What it leaves on the ground for a while, drawn by an <see cref="AbilityAreaVisual"/>; none for most.</summary>
     [Export] public PackedScene? AreaScene { get; set; }
 
+    /// <summary>The seconds it counts down from once used, a Passive one after it did something; 0 when it never does.</summary>
+    public float FullCooldown => Kind == AbilityKind.Passive ? Effect?.RechargeSeconds ?? 0f : CooldownSeconds;
+
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
     public string Describe() => DataText.Fill(Description, this);
 

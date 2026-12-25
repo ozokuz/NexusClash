@@ -79,7 +79,17 @@ public sealed record FreeShotAura(float Radius, float Chance, ValueList<Definiti
 public sealed record PiercingLine(float Width, int Damage, float Length, DefinitionId Good, int MaxGoods, float DamagePerGood, float LengthPerGood) : AbilityEffect;
 
 /// <summary>Cast at a point: every <paramref name="PulseSeconds"/> for <paramref name="Seconds"/>, enemies within the radius take <paramref name="Damage"/>.</summary>
-public sealed record DamageStorm(float Radius, float Seconds, float PulseSeconds, int Damage) : AbilityEffect;
+public sealed record DamageStorm(float Radius, float Seconds, float PulseSeconds, int Damage) : AbilityEffect
+{
+    /// <summary>How fast enemy Units and Turrets within the radius attack, as a share of their own rate.</summary>
+    public float AttackFactor { get; init; } = 1f;
+
+    /// <summary>How far the Hero's Team sees from its middle, in metres; 0 for not at all.</summary>
+    public float SightRange { get; init; }
+
+    /// <summary>With more than 0, casting it again while it lasts sends it to the new point at so many metres per second, whatever the cooldown, which goes on as it was. Its time goes on too.</summary>
+    public float MoveSpeed { get; init; }
+}
 
 /// <summary>Cast at an explored point: a portal at the Hero and one there are linked for <paramref name="Seconds"/>. A Unit of any Side that is sent into one comes out at the other.</summary>
 /// <param name="ExitRings">How far from the other mouth it may come out, in metres, nearest first.</param>

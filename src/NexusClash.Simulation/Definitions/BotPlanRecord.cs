@@ -38,6 +38,9 @@ public sealed record BotPlanRecord
     /// </summary>
     public int CrewReleaseStock { get; init; }
 
+    /// <summary>How many Units that steal the Bot keeps, whatever else it can Retrain; unused without a Unit that steals.</summary>
+    public int Thieves { get; init; }
+
     /// <summary>How many fighters that are stronger on their home ground the Bot trains; they stay at home. Unused without such a Unit.</summary>
     public int HomeGuards { get; init; }
 

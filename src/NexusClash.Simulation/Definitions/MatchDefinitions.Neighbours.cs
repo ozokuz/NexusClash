@@ -19,6 +19,11 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} count for nothing, or for less when they fit.");
         }
 
+        if (rule.LeastDamageTaken is not (> 0f and <= 1f))
+        {
+            throw new ArgumentException($"{owner} may keep all damage off a building, or add to it.");
+        }
+
         HashSet<(DefinitionId One, DefinitionId Other)> known = [];
         foreach (FittingPair pair in rule.Fitting)
         {

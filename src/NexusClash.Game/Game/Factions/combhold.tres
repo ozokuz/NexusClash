@@ -55,6 +55,7 @@ script = ExtResource("6")
 Share = 0.08
 FittingShare = 0.16
 MostCounted = 6
+LeastDamageTaken = 0.04
 Fitting = Array[Resource]([SubResource("fits_honey_press_hex_hive"), SubResource("fits_honey_press_royal_yard"), SubResource("fits_wax_smelter_bee_ore_station"), SubResource("fits_wax_smelter_bee_wood_station"), SubResource("fits_royal_yard_bee_hq"), SubResource("fits_royal_yard_wax_smelter"), SubResource("fits_sting_post_hex_hive"), SubResource("fits_sting_post_honey_press")])
 
 [sub_resource type="Resource" id="more_hives"]
@@ -101,13 +102,15 @@ Count = 4
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Combhold: Neighbours"
-Body = "Build flush: buildings that touch help each other. Those that make, train or shoot work faster; the others take less damage. Neighbours that fit count double, such as a Honey Press by a Hex Hive or a Wax Smelter by a Station. The placement preview shows what a spot gives.
+Body = "Build flush: buildings that touch help each other. Those that make, train or shoot work faster; the others take less damage. Those that fit count double, such as a Honey Press by a Hex Hive. The preview shows what a spot gives.
 
-A Honey Press collects Honey beside any Deposit without using it up. Select an HQ or Hex Hive to pay Honey and get its next Worker sooner.
+A Honey Press collects Honey beside any Deposit without using it up. Select an HQ or Hex Hive to pay Honey for its next Worker sooner.
 
-A Royal Yard Retrains Workers. A Stinger strikes once, hard, and dies by it: spend them on Heroes and strong fighters. Drone Guards cost Metal and fight best near your buildings. Sting Posts fire Honey.
+In a Royal Yard Workers Retrain. A Stinger strikes once, hard, and dies by it. Drone Guards fight best near your buildings.
 
-Leave gaps for Workers to walk through. Weakness: every blast hurts a packed base, and one lost building weakens those around it."
+Heroes: Queen Amberlyn strengthens one bee or building at a time. Sir Bumble charges enemies and draws them to him.
+
+Leave gaps to walk through. Weakness: blasts hurt a packed base."
 Picture = ExtResource("guide_picture")
 
 [resource]
@@ -118,9 +121,10 @@ People = "Bees"
 Rule = "Buildings that touch speed up and protect each other, more so when they fit; Honey brings Workers sooner."
 GuidePage = SubResource("guide_page")
 Hq = "bee_hq"
-Buildings = PackedStringArray("bee_wood_station", "bee_ore_station", "bee_crystal_station", "honey_press", "hex_hive", "royal_yard", "wax_smelter", "sting_post", "bee_hq")
+Buildings = PackedStringArray("bee_wood_station", "bee_ore_station", "bee_crystal_station", "honey_press", "hex_hive", "royal_yard", "wax_smelter", "sting_post", "queen_cell", "wax_gate", "bee_hq")
 OpeningUnits = Array[Resource]([SubResource("opening_workers")])
 OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "honey": 12})
 UnitCap = 34
+Heroes = PackedStringArray("Queen Amberlyn IV", "Sir Bumble of the Wax Gate")
 Neighbours = SubResource("neighbours")
 BotPlan = SubResource("bot_plan")

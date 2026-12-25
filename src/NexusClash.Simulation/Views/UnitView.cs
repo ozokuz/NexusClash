@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Views;
 
 /// <summary>
 /// A live Unit the viewer sees now. <see cref="Detail"/> is null for another Team's Unit. <see cref="Armour"/> is the
-/// damage it takes before its HP; everyone sees it, like its HP.
+/// damage it takes before its HP; everyone sees it, like its HP. <see cref="SightLimit"/> is how far it sees at most, null when nothing limits that.
 /// </summary>
 public sealed record UnitView(
     EntityId Id,
@@ -22,7 +22,8 @@ public sealed record UnitView(
     bool IsMoving,
     UnitDetail? Detail,
     UnitConditionFlags Conditions = UnitConditionFlags.None,
-    int Armour = 0);
+    int Armour = 0,
+    float? SightLimit = null);
 
 /// <summary>
 /// What only the Unit's Team (or a spectator) knows: its Order state, cargo, Magazine and, for the

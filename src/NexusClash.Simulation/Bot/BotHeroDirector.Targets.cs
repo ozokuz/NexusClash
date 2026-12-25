@@ -20,11 +20,15 @@ internal sealed partial class BotHeroDirector
     /// </summary>
     private EntityId TargetFor(BotWorld w, UnitState unit, AbilityRecord ability, BotCombatDirector combat) => ability.Targeting switch
     {
+        AbilityTargeting.FriendlyUnit when IsEngaged(w, unit) && SparesUser(ability) => UnitToSpare(w, unit, ability),
         AbilityTargeting.FriendlyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, w.Units),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) && ability.Effect is StickyBomb bomb => UnitToBomb(w, unit, ability, bomb),
         AbilityTargeting.EnemyUnit when ability.Effect is ChallengeUnit => UnitToChallenge(w, unit, ability),
+        AbilityTargeting.EnemyUnit when ability.Effect is FlyAtUnit => UnitToFlyAt(w, unit, ability),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, _enemies),
         AbilityTargeting.EnemyBuilding when ability.Effect is StripSite && IsEngaged(w, unit) => EntityId.None,
+        AbilityTargeting.EnemyBuilding when ability.Effect is GutBuilding =>
+            combat.HqThreat.IsNone ? BuildingToBreak(w, unit, ability, ability.CastRange)?.Id ?? EntityId.None : EntityId.None,
         AbilityTargeting.Deposit when ability.Effect is FetchFromDeposit fetch => DepositToFetchFrom(w, unit, fetch, combat),
         AbilityTargeting.EnemyBuilding => NearestEnemyBuilding(w, unit, ability, ability.CastRange > 0f ? ability.CastRange : float.PositiveInfinity)?.Id ?? EntityId.None,
         _ => EntityId.None,
@@ -56,7 +60,8 @@ internal sealed partial class BotHeroDirector
         {
             float distance = Match.DistanceToEdge(building, unit.Position);
             if (distance <= best && (nearest == null || distance < best)
-                && w.Match.Definitions.Allows(ability.TargetLimits, building.Definition, building.IsUnderConstruction))
+                && w.Match.Definitions.Allows(ability.TargetLimits, building.Definition, building.IsUnderConstruction)
+                && !(ability.Effect is SpoilBatch && w.Match.KnowsSpoiled(w.Side, building)))
             {
                 (nearest, best) = (building, distance);
             }

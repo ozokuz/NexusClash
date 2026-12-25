@@ -10,7 +10,7 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Abilities that work somewhere for a while; bombs and barrels are in <see cref="TickStickyBomb"/> and <see cref="RollBarrel"/>, burning ground in <see cref="BurnEnemiesOn"/>, traps in <see cref="SpringTrap"/>. A storm hurts the enemies inside it at each
+/// Abilities that work somewhere for a while; bombs and barrels are in <see cref="TickStickyBomb"/> and <see cref="RollBarrel"/>, burning ground in <see cref="BurnEnemiesOn"/>, traps in <see cref="SpringTrap"/>, swarms in <see cref="TickSwarm"/>. A storm hurts the enemies inside it at each
 /// pulse, after every Side's phase. A portal's mouth takes any Unit whose Move or Attack-move ends in
 /// it, once it gets there, and puts it down beside the other mouth: walking past one does nothing.
 /// </summary>
@@ -18,7 +18,7 @@ public sealed partial class Match
 {
     private readonly List<AbilityArea> _abilityAreas = new();
 
-    /// <summary>The storms, portals, bombs, barrels, traps and burning ground now, in the order they were cast.</summary>
+    /// <summary>The storms, portals, bombs, swarms, barrels, traps and burning ground now, in the order they were cast.</summary>
     public IReadOnlyList<AbilityArea> AbilityAreas => _abilityAreas;
 
     private void AddArea(UnitState hero, DefinitionId ability, Vector3 position, Vector3 exit, float seconds, EntityId carrier = default, float readyAfter = 0f) =>
@@ -49,13 +49,24 @@ public sealed partial class Match
             bool pulses = area.Advance(TickRate.TickSeconds, effect switch
             {
                 DamageStorm storm => storm.PulseSeconds,
+                SwarmUnit => 1f,
                 BurningLine line => line.PulseSeconds,
                 LayTrap => 0f,
                 _ => float.MaxValue,
             });
+            if (effect is DamageStorm { MoveSpeed: > 0f } moving)
+            {
+                MoveStorm(area, moving);
+            }
+
+            if (effect is DamageStorm { AttackFactor: < 1f } slowing)
+            {
+                SlowAttacksIn(area, slowing);
+            }
+
             switch (effect)
             {
-                case DamageStorm storm when pulses:
+                case DamageStorm storm when pulses && !IsOver(area):
                     HurtEnemiesIn(area, storm);
                     break;
                 case BurningLine line when pulses && !IsOver(area):
@@ -63,6 +74,9 @@ public sealed partial class Match
                     break;
                 case StickyBomb bomb:
                     TickStickyBomb(area, bomb);
+                    break;
+                case SwarmUnit swarm:
+                    TickSwarm(area, swarm, pulses);
                     break;
                 case RollingBarrel barrel:
                     RollBarrel(area, barrel);

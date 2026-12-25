@@ -6,7 +6,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// Neighbours (<see cref="NeighboursRecord"/>): the bonus a finished building gets for each finished building of
 /// its own Side it touches. It is found from where the buildings stand each time it is asked for, so it changes in
-/// the tick one of them is finished, destroyed or put under Deconstruction, and nothing of it is kept.
+/// the tick one of them is finished, destroyed or put under Deconstruction, and nothing of it is kept but what a Hero adds for a while.
 /// </summary>
 public sealed partial class Match
 {
@@ -30,7 +30,7 @@ public sealed partial class Match
             }
         }
 
-        return NeighbourBonus.Of(rule, Definitions.GetBuilding(building.Definition), count, fitting);
+        return NeighbourBonus.Of(rule, Definitions.GetBuilding(building.Definition), count, fitting, building.Conditions.ExtraNeighbours);
     }
 
     private float NeighbourWorkFactorOf(BuildingState building) => NeighbourBonusOf(building)?.WorkFactor ?? 1f;

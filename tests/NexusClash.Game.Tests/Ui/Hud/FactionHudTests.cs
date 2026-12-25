@@ -10,6 +10,8 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud;
@@ -22,6 +24,7 @@ using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using Bees = NexusClash.Simulation.Tests.Shared.ShippedCombhold;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
+using Crows = NexusClash.Simulation.Tests.Shared.ShippedBlackquill;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
 using Orcs = NexusClash.Simulation.Tests.Shared.ShippedGorrakai;
 using Kobolds = NexusClash.Simulation.Tests.Shared.ShippedCinderhoard;
@@ -234,6 +237,38 @@ public sealed class FactionHudTests
     }
 
     [TestCase]
+    public void ABlackquillPlayerSeesOnlyTheirOwnFactionsContent()
+    {
+        NavSceneRoot nav = Start(MatchSeats.HostVsBot, Crows.Id, SecondFaction.Clankers);
+        MatchController match = nav.MatchController;
+
+        AssertThat(nav.Hud!.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
+        {
+            Crows.WoodStation, Crows.OreStation, Crows.CrystalStation, Crows.CrowsNest, Crows.BoardingSchool, Crows.Smithy, Crows.FencesStall, Crows.HookTower, HeroIds.WreckedProw, HeroIds.BackRoom, Crows.Hq,
+        });
+        AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Crows.Worker, Crows.Pilferer, Crows.Hookblade });
+        AssertThat(match.Config.Goods.All.Where(nav.Hud.StockpileBar.IsShown).ToArray())
+            .IsEqual(new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal, ShippedGoods.Metal, ShippedGoods.Shinies });
+
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500, metal: 50, shinies: 50));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Crows.BoardingSchool));
+        match.RunTicks(1);
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
+        nav.Hud.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
+        AssertThat(nav.Hud.SelectionView.RetrainButtons.Select(button => button.Type).ToArray()).IsEqual(new[] { Crows.Pilferer, Crows.Hookblade });
+
+        // With what it stole, a Pilferer carries a sack.
+        Building robbed = match.GetHq(SideId.Orange)!;
+        Unit thief = match.SpawnUnit(SideId.Cyan, Crows.Pilferer, robbed.GlobalPosition + new Vector3(-5f, 0f, 0f));
+        match.RunTicks(1);
+        AssertThat(thief.IsSackShown).IsFalse();
+        match.Submit(MatchOrder.ForUnits(MatchOrderKind.Steal, SideId.Cyan, [thief.Id], robbed.Id));
+        match.RunTicks(6 * TickRate.TicksPerSecond);
+        AssertThat(thief.IsSackShown).IsTrue();
+    }
+
+    [TestCase]
     public void ACombholdPlayerSeesOnlyTheirOwnFactionsContentAndWhereAGuardIsAtHome()
     {
         NavSceneRoot nav = Start(MatchSeats.HostVsBot, Bees.Id, SecondFaction.Clankers);
@@ -241,7 +276,7 @@ public sealed class FactionHudTests
 
         AssertThat(nav.Hud!.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
         {
-            Bees.WoodStation, Bees.OreStation, Bees.CrystalStation, Bees.HoneyPress, Bees.HexHive, Bees.RoyalYard, Bees.WaxSmelter, Bees.StingPost, Bees.Hq,
+            Bees.WoodStation, Bees.OreStation, Bees.CrystalStation, Bees.HoneyPress, Bees.HexHive, Bees.RoyalYard, Bees.WaxSmelter, Bees.StingPost, HeroIds.QueenCell, HeroIds.WaxGate, Bees.Hq,
         });
         AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Bees.Worker, Bees.Stinger, Bees.DroneGuard });
         AssertThat(match.Config.Goods.All.Where(nav.Hud.StockpileBar.IsShown).ToArray())

@@ -45,7 +45,8 @@ public sealed partial class Match
             return unit.Conditions.IsStunned ? OrderRejection.Stunned : OrderRejection.Silenced;
         }
 
-        if (hero.CooldownOf(slot) > 0f || unit.Forced.IsLeap)
+        AbilityArea? sent = AreaToSend(unit.Side, ability);
+        if ((hero.CooldownOf(slot) > 0f && sent == null) || unit.Forced.IsLeap)
         {
             return OrderRejection.AbilityNotReady;
         }
@@ -90,7 +91,7 @@ public sealed partial class Match
         }
 
         // A Hero that left its body gets the cooldown with it.
-        if ((ability.Kind == AbilityKind.Castable && ability.Effect is not LeaveBody) || turnsOff)
+        if ((ability.Kind == AbilityKind.Castable && ability.Effect is not LeaveBody && sent == null) || turnsOff)
         {
             hero.StartCooldown(slot, ability.CooldownSeconds);
         }
@@ -102,7 +103,7 @@ public sealed partial class Match
 
         // Only a line's end and a target show in the event: a storm or a portal shows by itself, to whoever sees it.
         Vector3 at = !target.Id.IsNone ? target.Position : ability.Targeting == AbilityTargeting.Direction ? point : unit.Position;
-        _tickEvents.Add(new AbilityCast(_tick, unit.Side, unit.Position, unit.Id, ability.Id, at, target.Id, IsSecret: ability.Effect is LayTrap));
+        _tickEvents.Add(new AbilityCast(_tick, unit.Side, unit.Position, unit.Id, ability.Id, at, target.Id, IsSecret: ability.Effect is LayTrap or SpoilBatch));
         return OrderRejection.None;
     }
 
@@ -128,6 +129,8 @@ public sealed partial class Match
                 return CallFighters(unit, ability.Id, call);
             case SpendForArmour spend:
                 return SpendOnArmour(unit, spend, ability.Choices[choice - 1]);
+            case BladeFlurry flurry:
+                return Flurry(unit, flurry);
             case TaxBuildings tax:
                 return CollectTax(unit, tax);
             case DrumBeat beat:
@@ -164,6 +167,12 @@ public sealed partial class Match
                     return OrderRejection.TargetNotVisible;
                 }
 
+                if (AreaToSend(unit.Side, ability) is AbilityArea sent)
+                {
+                    sent.SendTo(point);
+                    return OrderRejection.None;
+                }
+
                 AddArea(unit, ability.Id, point, point, storm.Seconds);
                 return OrderRejection.None;
             case PortalPair portal:
@@ -172,6 +181,11 @@ public sealed partial class Match
                 return Leap(unit, leap, point);
             case FlyToPoint flight:
                 return FlyTo(unit, flight, point);
+            case BladeFan fan:
+                point = ThrowBlades(unit, fan, point);
+                return OrderRejection.None;
+            case SwingToEdge swing:
+                return SwingTo(unit, swing, point);
             case BurningLine line:
                 point = BreatheFire(unit, ability.Id, line, point);
                 return OrderRejection.None;
@@ -285,27 +299,33 @@ public sealed partial class Match
     {
         FaceUnit(hero.Id, point);
         Vector3 from = hero.Position;
-        Vector3 heading = new((float)SimMath.Sin(hero.Yaw), 0f, (float)SimMath.Cos(hero.Yaw));
-        Vector3 to = from + (heading * length);
-        UnitState? wall = WallAcross(hero.Side, from, to, EntityId.None, out Vector3 crossing);
+        Vector3 to = from + (HeadingOf(hero.Yaw) * length);
+        foreach (EntityId target in EnemiesUpToWall(hero.Side, from, ref to, width))
+        {
+            DealDamage(target, damage, hero.Id);
+        }
+
+        return to;
+    }
+
+    /// <summary>The enemies on a line, up to the first enemy Hero standing as a wall, which comes last.</summary>
+    /// <param name="to">Where the line ends; moved to where such a wall stops it.</param>
+    private List<EntityId> EnemiesUpToWall(SideId side, Vector3 from, ref Vector3 to, float width)
+    {
+        UnitState? wall = WallAcross(side, from, to, EntityId.None, out Vector3 crossing);
         if (wall != null)
         {
             to = crossing;
         }
 
-        List<EntityId> hit = EnemiesOnLine(hero.Side, from, to, width);
+        List<EntityId> hit = EnemiesOnLine(side, from, to, width);
         if (wall != null)
         {
             hit.Remove(wall.Id);
             hit.Add(wall.Id);
         }
 
-        foreach (EntityId target in hit)
-        {
-            DealDamage(target, damage, hero.Id);
-        }
-
-        return to;
+        return hit;
     }
 
     /// <summary>The living enemies of <paramref name="side"/> on a line <paramref name="width"/> metres wide: Units, then buildings, by id.</summary>

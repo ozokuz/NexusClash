@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Factions/BotExpansionDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Factions/BotScarceGoodDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Factions/OpeningUnitsDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/blackquill.png" id="guide_picture"]
+
+[sub_resource type="Resource" id="more_nests"]
+script = ExtResource("3")
+Building = "crows_nest"
+MaxCount = 6
+MinStockpile = Dictionary[String, int]({"wood": 100})
+
+[sub_resource type="Resource" id="scarce_wood"]
+script = ExtResource("4")
+Good = "wood"
+Below = 41
+ComparedTo = "ore"
+DonorPenalty = 80.0
+
+[sub_resource type="Resource" id="scarce_crystal"]
+script = ExtResource("4")
+Good = "crystal"
+Below = 6
+DonorPenalty = 60.0
+
+[sub_resource type="Resource" id="bot_plan"]
+script = ExtResource("2")
+Opening = PackedStringArray("crow_wood_station", "crow_ore_station", "boarding_school", "smithy", "fences_stall", "crow_crystal_station")
+Expansions = Array[Resource]([SubResource("more_nests")])
+Thieves = 3
+StockedFighterCosts = 2
+CrewReleaseStock = 3
+SpareHousing = 4
+AllInAfterSeconds = 900.0
+StaffFirst = PackedStringArray("wood")
+ScarceGoods = Array[Resource]([SubResource("scarce_wood"), SubResource("scarce_crystal")])
+UnderstaffedDonorPenalty = 200.0
+CargoDonorPenalty = 50.0
+
+[sub_resource type="Resource" id="opening_workers"]
+script = ExtResource("5")
+Unit = "crow_worker"
+Count = 4
+
+[sub_resource type="Resource" id="guide_page"]
+script = ExtResource("guide")
+Title = "The Blackquill: Stealing"
+Body = "Select Pilferers and right-click an enemy Station, factory or HQ in sight. After a few seconds there unhurt, each takes Goods to your HQ or a Fence's Stall, then goes back for more. A dead thief gives them back. At most three rob a building at once.
+
+Unused Goods become Shinies. With Metal they pay for Hookblades, who empty Magazines. Hook Towers throw Metal.
+
+Crow's Nests add room for Workers, and see far. A Boarding School Retrains them. A Smithy makes Metal; a Fence's Stall trades Crystal for Shinies.
+
+Heroes: Captain Jackdaw Finch swings over Cliffs and breaks buildings. Madam Corvina marks enemies and spoils what they make. Weakness: victims learn where they were robbed, and thieves don't win fights."
+Picture = ExtResource("guide_picture")
+
+[resource]
+script = ExtResource("1")
+Id = "blackquill"
+DisplayName = "Blackquill"
+People = "Crows"
+Rule = "They steal Goods from enemy Stations, factories and HQs, and carry them home; a thief killed on the way gives them back."
+GuidePage = SubResource("guide_page")
+Hq = "crow_hq"
+Buildings = PackedStringArray("crow_wood_station", "crow_ore_station", "crow_crystal_station", "crows_nest", "boarding_school", "smithy", "fences_stall", "hook_tower", "wrecked_prow", "back_room", "crow_hq")
+Heroes = PackedStringArray("Captain Jackdaw Finch", "Madam Corvina")
+OpeningUnits = Array[Resource]([SubResource("opening_workers")])
+OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "shinies": 6})
+UnitCap = 32
+UnusedGoodsBecome = "shinies"
+BotPlan = SubResource("bot_plan")

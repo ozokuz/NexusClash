@@ -49,6 +49,7 @@ public sealed partial class SelectionPanelView
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours));
+                AddDetailsLine(StockpileText(view, building.Side));
             }
 
             bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
@@ -170,6 +171,7 @@ public sealed partial class SelectionPanelView
         }
 
         ResetSections(true, false, false, false, false, false, false, true);
+        string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : "Operational";
         if (definition is { IsTurret: true })
         {
             string weapon = $"Damage {definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
@@ -179,11 +181,11 @@ public sealed partial class SelectionPanelView
         else if (definition?.StationGoodId is { } stationGood)
         {
             int inRange = CountDepositsServing(view, building);
-            UiKit.SetText(_detailsText, WithLine($"Operational  •  {Goods.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range", housing));
+            UiKit.SetText(_detailsText, WithLine($"{state}  •  {Goods.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range", housing));
         }
         else
         {
-            UiKit.SetText(_detailsText, WithLine((detail?.HeroHome == null ? InteriorText(detail?.Interior) : null) ?? "Operational", housing));
+            UiKit.SetText(_detailsText, WithLine((detail?.HeroHome == null ? InteriorText(detail?.Interior) : null) ?? state, housing));
         }
     }
 
@@ -242,6 +244,7 @@ public sealed partial class SelectionPanelView
         UiKit.SetText(_detailsText, activity);
         AddDetailsLine(OnFootText(unit));
         AddDetailsLine(ScentText(unit));
+        AddDetailsLine(InformantsText(unit));
         AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
         AddDetailsLine(StatusText.HomeGround(unit, _match?.Definitions?.GetUnit(unit.Definition).HomeGround));
         if (carry > 0)

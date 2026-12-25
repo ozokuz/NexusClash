@@ -196,6 +196,11 @@ public static partial class MatchViewCodec
         writer.Write(unit.IsMoving);
         writer.Write((uint)unit.Conditions);
         writer.Write(unit.Armour);
+        if (unit.Conditions.HasFlag(UnitConditionFlags.SeesLess))
+        {
+            writer.Write(unit.SightLimit ?? 0f);
+        }
+
         writer.Write(unit.Detail != null);
         if (unit.Detail is not UnitDetail detail)
         {
@@ -264,6 +269,7 @@ public static partial class MatchViewCodec
         bool moving = reader.ReadBool();
         var conditions = (UnitConditionFlags)reader.ReadUInt32();
         int armour = reader.ReadInt32();
+        float? sightLimit = conditions.HasFlag(UnitConditionFlags.SeesLess) ? reader.ReadSingle() : null;
         UnitDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -314,7 +320,7 @@ public static partial class MatchViewCodec
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero);
         }
 
-        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour);
+        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour, sightLimit);
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)
@@ -332,7 +338,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, building.ConstructionProgress);
         WriteOptionalBool(writer, building.IsDeconstructing);
         WriteOptional(writer, building.DeconstructProgress);
-        writer.Write((byte)building.Conditions);
+        writer.Write((uint)building.Conditions);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -375,7 +381,7 @@ public static partial class MatchViewCodec
         float? constructionProgress = ReadOptionalFloat(reader);
         bool? deconstructing = ReadOptionalBool(reader);
         float? deconstructProgress = ReadOptionalFloat(reader);
-        var conditions = (BuildingConditionFlags)reader.ReadByte();
+        var conditions = (BuildingConditionFlags)reader.ReadUInt32();
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {

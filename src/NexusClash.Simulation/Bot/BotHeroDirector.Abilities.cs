@@ -30,7 +30,18 @@ internal sealed partial class BotHeroDirector
 
         foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
         {
-            if (record.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability || hero.CooldownOf(slot) > 0f)
+            if (record.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability)
+            {
+                continue;
+            }
+
+            if (w.Match.AreaToSend(w.Side, ability) is AbilityArea flock)
+            {
+                SendOn(w, unit, slot, ability, flock);
+                continue;
+            }
+
+            if (hero.CooldownOf(slot) > 0f)
             {
                 continue;
             }
@@ -57,9 +68,10 @@ internal sealed partial class BotHeroDirector
                 case TemporaryJob job when AreThreatened(w, unit, job):
                 case StandAsWall when ShouldStandAsWall(w, unit) && unit.SecondsSinceLastDamage <= w.Tuning.HeroUnderFireSeconds:
                 case MagnetPull pull when IsWorthPulling(w, unit, pull):
-                case AffectUnits affect when AreDying(w, unit, affect) || IsWorthDrivingOff(w, unit, affect):
+                case AffectUnits affect when AreDying(w, unit, affect) || IsWorthDrivingOff(w, unit, affect) || IsWorthTaunting(w, unit, affect):
                 case DrumBeat beat when !hero.IsDrumming && CountStriking(w, unit, beat) >= w.Tuning.HeroUnitsToSpeedUp:
                 case CallCombatUnits when ShouldCallFighters(w, unit, combat):
+                case BladeFlurry flurry when IsWorthAFlurry(w, unit, flurry):
                 case ChangeOath or SpendForArmour or TaxBuildings:
                     Cast(w, unit, slot, choice: choice);
                     break;
@@ -72,8 +84,14 @@ internal sealed partial class BotHeroDirector
                 case BurningLine line when BestLine(w, unit, line.Length, line.Width) is Vector3 along:
                     Cast(w, unit, slot, along, choice: choice);
                     break;
+                case BladeFan fan when FanAim(w, unit, fan) is Vector3 middle:
+                    Cast(w, unit, slot, middle, choice: choice);
+                    break;
                 case FlyToPoint flight when DensestSpot(w, unit, ability.CastRange, flight.BlastRadius) is Vector3 crowd:
                     Cast(w, unit, slot, crowd, choice: choice);
+                    break;
+                case SwingToEdge swing when SwingThroughEnemies(w, unit, ability, swing) is Vector3 edge:
+                    Cast(w, unit, slot, edge, choice: choice);
                     break;
                 case DamageStorm storm when DensestSpot(w, unit, ability.CastRange, storm.Radius) is Vector3 spot:
                     Cast(w, unit, slot, spot, choice: choice);
@@ -96,7 +114,7 @@ internal sealed partial class BotHeroDirector
                 case PortalPair:
                     TryOpenWay(w, unit, hero, record, combat);
                     break;
-                case WorkBurst or BraceBuilding or CallBuilders when BuildingToHelp(w, unit, ability, ability.CastRange) is BuildingState building:
+                case WorkBurst or BraceBuilding or CallBuilders or ExtraNeighbours when BuildingToHelp(w, unit, ability, ability.CastRange) is BuildingState building:
                     Cast(w, unit, slot, target: building.Id, choice: choice);
                     break;
             }
@@ -377,6 +395,7 @@ internal sealed partial class BotHeroDirector
             bool helps = ability.Effect switch
             {
                 WorkBurst => IsWorking(w, building) && building.Conditions is { IsBursting: false, IsResting: false },
+                ExtraNeighbours => GainsFromNeighbours(w, building),
                 BraceBuilding => building.SecondsSinceLastDamage <= w.Tuning.HeroUnderFireSeconds && building.Hp < building.MaxHp * w.Tuning.HeroHurtBuildingShare,
                 CallBuilders call => NeedsBuilders(w, building)
                     && CountBuildersNear(w, unit, call.Radius) >= w.Tuning.HeroUnitsToHelp

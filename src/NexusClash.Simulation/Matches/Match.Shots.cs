@@ -45,7 +45,7 @@ public sealed partial class Match
             return;
         }
 
-        float speed = WorkSpeedOf(turret);
+        float speed = WorkSpeedOf(turret) * StormFactorOf(turret);
         if (weapon.ShotCooldown > 0f)
         {
             weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (seconds * speed));
@@ -173,8 +173,12 @@ public sealed partial class Match
         _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, aim, result));
         if (result == ShotResult.Hit)
         {
-            DealDamage(target, damage, shooter);
+            bool landed = DealDamage(target, damage, shooter);
             DrainMagazine(shooter, target);
+            if (landed)
+            {
+                GiveHitConditions(shooter, target);
+            }
         }
     }
 
@@ -190,18 +194,28 @@ public sealed partial class Match
     /// <summary>
     /// Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it: with what
     /// Heroes, Hoards and neighbours change and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
-    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is.
+    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. False when a Hero turned the hit away (<see cref="Riposte"/>), so that it does nothing.
     /// </summary>
     /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>
-    private void DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
+    private bool DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
     {
         amount = DamageWithBonuses(amount, source, target, by);
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
             int toHp = amount;
             SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
+            if (attacker is SideId enemy && amount > 0)
+            {
+                NoteHeroHits(source, unit.Side);
+                if (TurnsAway(unit, source, enemy))
+                {
+                    return false;
+                }
+            }
+
             if (!source.IsNone)
             {
+                amount = AfterIgnoredHit(unit, amount);
                 toHp = AfterConditions(unit, ref amount, attacker);
             }
 
@@ -213,18 +227,24 @@ public sealed partial class Match
             }
 
             _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
+            StealWithHit(source, target, unit.Side, unit.Position);
+            CallGuards(unit, source);
         }
         else if (_buildingsById.TryGetValue(target, out BuildingState? building) && building.IsAlive && (source.IsNone || !building.Conditions.IsBraced))
         {
             SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
+            NoteHeroHits(source, building.Side);
             NoteHurt(attacker, building.Side, amount);
             DamageBuilding(target, amount, by: attacker, source: source);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));
+            StealWithHit(source, target, building.Side, building.Position);
             if (IsHq(building) && !building.IsUnderConstruction && amount > 0)
             {
                 _tickEvents.Add(new HqDamaged(_tick, building.Side, building.Position, target, amount));
             }
         }
+
+        return true;
     }
 
     /// <summary>Damage to a Unit inside a building, where only what stuck to it reaches it; one it kills leaves at the tick's removal point.</summary>

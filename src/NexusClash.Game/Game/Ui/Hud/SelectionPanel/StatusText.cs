@@ -109,12 +109,17 @@ public static class StatusText
             (UnitConditionFlags.TakesMoreDamage, "Takes more damage"),
             (UnitConditionFlags.Marked, "Marked"),
             (UnitConditionFlags.Challenged, "In a duel: can only attack its opponent"),
+            (UnitConditionFlags.Taunted, "Taunted: must attack the Hero near it"),
+            (UnitConditionFlags.IgnoresNextHit, "Ignores the next hit"),
             (UnitConditionFlags.Undying, "Can't fall below 1 HP"),
+            (UnitConditionFlags.SurvivesStrike, "Survives its next strike"),
+            (UnitConditionFlags.SeesLess, $"Sees only {unit.SightLimit:0.#} m"),
             (UnitConditionFlags.Blocking, "Blocks every shot"),
             (UnitConditionFlags.Mustered, $"{job} for a while"),
             (UnitConditionFlags.WorksFaster, "Works faster"),
             (UnitConditionFlags.Wall, "Stands as a wall"),
             (UnitConditionFlags.Drumming, "Drumming"),
+            (UnitConditionFlags.OnGuard, "On guard: turns the next hit away"),
             (UnitConditionFlags.CarriesStolenGoods, "Carries stolen Goods"),
             (UnitConditionFlags.Pulled, "Dragged away"),
             (UnitConditionFlags.Pushed, "Pushed away"),
@@ -148,6 +153,11 @@ public static class StatusText
             parts.Add("A Hero is taking it apart");
         }
 
+        if (conditions.HasFlag(BuildingConditionFlags.Broken))
+        {
+            parts.Add("Broken: does no work until it is back at full HP");
+        }
+
         if (conditions.HasFlag(BuildingConditionFlags.Kicked))
         {
             parts.Add("Cranked by a Hero: works faster, loses no HP");
@@ -155,6 +165,16 @@ public static class StatusText
         else if (conditions.HasFlag(BuildingConditionFlags.Cranked))
         {
             parts.Add("Cranked: works faster, loses HP, explodes at 0 HP");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.ExtraNeighbours))
+        {
+            parts.Add("Counts more neighbours");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.Spoiled))
+        {
+            parts.Add("Its next batch is counterfeit");
         }
 
         if (conditions.HasFlag(BuildingConditionFlags.Bursting))
