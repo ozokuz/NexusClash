@@ -103,7 +103,6 @@ theme_type_variation = &"CardTopStripMask"
 
 [node name="Heading" type="Label" parent="Center/Card/Margin/Content"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"HeadingAccentLabel"
 text = "Match setup"
 vertical_alignment = 1
@@ -123,7 +122,6 @@ theme_override_constants/separation = 6
 
 [node name="Caption" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Players"
 vertical_alignment = 1
@@ -143,7 +141,6 @@ theme_type_variation = &"TopStripPlayer"
 [node name="CyanSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/CyanRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_type_variation = &"Heading2PlayerLabel"
 text = "Host (you)"
 vertical_alignment = 1
@@ -163,7 +160,6 @@ theme_type_variation = &"TopStripEnemy"
 [node name="OrangeSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_type_variation = &"Heading2EnemyLabel"
 text = "Bot"
 vertical_alignment = 1
@@ -177,7 +173,6 @@ theme_type_variation = &"StatusChipWaiting"
 
 [node name="Text" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"StatusChipWaitingLabel"
 text = "WAITING"
 horizontal_alignment = 1
@@ -199,7 +194,6 @@ color = Color(0.5176471, 0.8, 0.08627451, 1)
 [node name="LimeSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/LimeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_type_variation = &"Heading2Label"
 vertical_alignment = 1
 
@@ -219,7 +213,6 @@ color = Color(0.8392157, 0.2509804, 0.7294118, 1)
 [node name="MagentaSeat" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection/MagentaRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_type_variation = &"Heading2Label"
 vertical_alignment = 1
 
@@ -233,14 +226,12 @@ layout_mode = 2
 [node name="LanStatus" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
 visible = false
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"BodyMutedLabel"
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="MapCaption" type="Label" parent="Center/Card/Margin/Content/Columns/PlayersSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Map seed"
 vertical_alignment = 1
@@ -292,7 +283,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_type_variation = &"LeadMutedLabel"
 text = "Generating Map…"
 horizontal_alignment = 1
@@ -302,7 +292,6 @@ vertical_alignment = 1
 visible = false
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"BodyErrorLabel"
 autowrap_mode = 3
 
@@ -320,7 +309,6 @@ theme_override_constants/separation = 4
 
 [node name="Caption" type="Label" parent="Center/Card/Margin/Content/Columns/SettingsSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Match"
 vertical_alignment = 1
@@ -386,7 +374,6 @@ OptionName = "Hidden map"
 
 [node name="MapCaption" type="Label" parent="Center/Card/Margin/Content/Columns/SettingsSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Map size"
 vertical_alignment = 1
@@ -432,7 +419,6 @@ theme_override_constants/separation = 4
 
 [node name="MapPresetCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Map"
 vertical_alignment = 1
@@ -447,7 +433,6 @@ OptionName = "Map preset"
 
 [node name="TerrainCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Terrain"
 vertical_alignment = 1
@@ -483,7 +468,6 @@ Step = 5
 
 [node name="ClustersCaption" type="Label" parent="Center/Card/Margin/Content/Columns/MapScroll/MapSection"]
 layout_mode = 2
-mouse_filter = 2
 theme_type_variation = &"SectionCaptionLabel"
 text = "Clusters"
 vertical_alignment = 1
