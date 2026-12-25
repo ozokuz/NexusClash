@@ -18,6 +18,8 @@ namespace NexusClash.Ui.Screens.Title;
 /// </summary>
 public static class MatchSettingsDescriptions
 {
+    public static TooltipContent Mode(MatchModeDefinition mode) => Tooltip(mode.DisplayName, mode.Description);
+
     public static TooltipContent Format(MatchFormat format)
     {
         return format switch

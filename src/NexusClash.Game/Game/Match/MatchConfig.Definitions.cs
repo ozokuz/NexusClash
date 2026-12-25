@@ -23,7 +23,7 @@ public sealed partial class MatchConfig
     /// <summary>
     /// Converts the Resources this config was built from into the simulation's definition records:
     /// the match rules, the Bot tuning, the factory recipes, and every Good, Unit and building
-    /// definition this config resolves, and its <see cref="Factions"/>. Other field overrides made on this
+    /// definition this config resolves, its <see cref="Factions"/>, and the Match modes. Other field overrides made on this
     /// config are not included.
     /// </summary>
     public MatchDefinitions BuildDefinitions()
@@ -67,6 +67,7 @@ public sealed partial class MatchConfig
             units,
             buildings,
             recipes,
-            Factions);
+            Factions,
+            ModeRecords(rules));
     }
 }

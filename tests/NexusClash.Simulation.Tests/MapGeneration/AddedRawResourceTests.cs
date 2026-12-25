@@ -224,7 +224,8 @@ public sealed class AddedRawResourceTests
             [.. shipped.Units.Select(unit => unit.Gathering is { } gathering ? unit with { Gathering = gathering with { Goods = [_ice] } } : unit)],
             [.. shipped.Buildings, shipped.GetBuilding(TestMatches.Station) with { Id = _iceStation, StationGood = _ice }],
             shipped.Recipes,
-            [shipped.Factions[0] with { Buildings = [.. shipped.Factions[0].Buildings, _iceStation] }]);
+            [shipped.Factions[0] with { Buildings = [.. shipped.Factions[0].Buildings, _iceStation] }],
+            shipped.Modes);
         GeneratedMap map = Generate(_settings);
         return new Match(new MatchStartSettings(MatchFormat.OneVsOne, map.Seed) { Map = map, FogOfWar = false }, definitions, new DotRecastPathfinder(map.Terrain));
     }

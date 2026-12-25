@@ -45,6 +45,7 @@ public sealed partial class PresetLibrary
 
             string section = MatchSectionPrefix + index++;
             file.SetValue(section, NameKey, preset.Name);
+            MatchSettings.WriteMode(file, section, preset.Mode);
             file.SetValue(section, StartingResourcesKey, (int)preset.StartingResources);
             file.SetValue(section, DepositYieldKey, (int)preset.DepositYield);
             file.SetValue(section, HiddenMapKey, preset.HiddenMap);
@@ -81,6 +82,7 @@ public sealed partial class PresetLibrary
                 ReadLevel(file, section, StartingResourcesKey, StartingResourcesLevel.Standard),
                 ReadLevel(file, section, DepositYieldKey, DepositYieldLevel.Standard))
             {
+                Mode = MatchSettings.ReadMode(file, section),
                 HiddenMap = file.GetValue(section, HiddenMapKey, false) is { VariantType: Variant.Type.Bool } hidden && hidden.AsBool(),
                 MapPresetName = mapName,
             };

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchRulesResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Game/Match/MapPresetDefinition.cs" id="8"]
 [ext_resource type="Resource" path="res://Game/Data/faction_catalog.tres" id="9"]
 [ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="10"]
+[ext_resource type="Resource" path="res://Game/Data/match_mode_catalog.tres" id="11"]
 
 [sub_resource type="Resource" id="metal_recipe"]
 script = ExtResource("2")
@@ -270,6 +271,7 @@ GoodCatalog = ExtResource("4")
 BuildingCatalog = ExtResource("5")
 UnitCatalog = ExtResource("6")
 FactionCatalog = ExtResource("9")
+ModeCatalog = ExtResource("11")
 MapGeneration = SubResource("map_generation")
 BuiltInMapPresets = Array[Resource]([SubResource("map_preset_standard"), SubResource("map_preset_open_field"), SubResource("map_preset_highlands"), SubResource("map_preset_maze")])
 MaxWaitingUnits = 24

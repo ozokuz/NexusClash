@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MatchModeCatalogResource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Game/Data/MatchModeCatalogResource.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Match/Modes/short_combat.tres" id="2"]
+[ext_resource type="Resource" path="res://Game/Match/Modes/short_economy.tres" id="3"]
+[ext_resource type="Resource" path="res://Game/Match/Modes/long_combined.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+Modes = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4")])

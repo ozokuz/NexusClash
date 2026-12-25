@@ -48,7 +48,10 @@ public static class GameReplays
             finished,
             winner,
             endReason,
-            kept);
+            kept)
+        {
+            Mode = settings.Mode,
+        };
     }
 
     /// <summary>The Match settings the recorded match was played with.</summary>
@@ -56,7 +59,7 @@ public static class GameReplays
     {
         ArgumentNullException.ThrowIfNull(header);
         using PacketReader reader = new(header.Settings);
-        return LanMessages.ReadMatchSettings(reader);
+        return ReadMatchSettings(reader, header);
     }
 
     /// <summary>The Sides whose Team started knowing the enemy starting HQs in the recorded match.</summary>
@@ -64,7 +67,7 @@ public static class GameReplays
     {
         ArgumentNullException.ThrowIfNull(header);
         using PacketReader reader = new(header.Settings);
-        LanMessages.ReadMatchSettings(reader);
+        ReadMatchSettings(reader, header);
         var sides = new SideId[reader.ReadCount()];
         for (int i = 0; i < sides.Length; i++)
         {
@@ -73,6 +76,10 @@ public static class GameReplays
 
         return sides;
     }
+
+    /// <summary>Reads the Match settings at the start of the header's own; a header that names no Match mode is from before they held one.</summary>
+    private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) =>
+        LanMessages.ReadMatchSettings(reader, hasMode: header.Mode != null);
 
     /// <summary>The build that recorded the Replay, as players see it: "v2.0.0+sim2 (Map generator 4)".</summary>
     public static string VersionOf(ReplayHeader header)

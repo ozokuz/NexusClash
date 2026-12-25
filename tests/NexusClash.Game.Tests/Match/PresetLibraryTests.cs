@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.World.MapGeneration;
 using NexusClash.Tests.Shared;
@@ -26,6 +27,8 @@ public sealed class PresetLibraryTests
         Clusters = TestMapSettings.Clusters(wood: 10),
         ClusterSpread = 0.7f,
     };
+
+    private static readonly DefinitionId _longCombined = new("long_combined");
 
     private static MatchSettings Economy(StartingResourcesLevel starting, DepositYieldLevel yield, bool hidden, string mapPreset) =>
         new(starting, yield) { HiddenMap = hidden, MapPresetName = mapPreset };
@@ -173,6 +176,7 @@ public sealed class PresetLibraryTests
         MatchSettings economyChanged = library.WithPresetNames(rush with { DepositYield = DepositYieldLevel.Poor });
         AssertThat(economyChanged.MatchPresetName).IsEqual(PresetLibrary.CustomName);
         AssertThat(economyChanged.MapPresetName).IsEqual("Island");
+        AssertThat(library.WithPresetNames(rush with { Mode = _longCombined }).MatchPresetName).IsEqual(PresetLibrary.CustomName);
 
         MatchSettings mapChanged = library.WithPresetNames(rush with { Map = _islandMap with { Width = 120 } });
         AssertThat(mapChanged.MapPresetName).IsEqual(PresetLibrary.CustomName);
@@ -205,6 +209,7 @@ public sealed class PresetLibraryTests
     public void CustomPresetsSurviveARestartAndUnreadableEntriesAreSkipped()
     {
         const string path = "user://test_settings_presets_109.cfg";
+        using OfferedModes modes = new();
         DeleteIfExists(path);
         GameSettings standIn = new() { Name = "PresetsStandIn" };
         GameSettings restarted = new() { Name = "PresetsRestarted" };
@@ -215,12 +220,13 @@ public sealed class PresetLibraryTests
 
             PresetLibrary saved = standIn.Presets
                 .SaveMap("Island", _islandMap)
-                .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: true, "Island"));
+                .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: true, "Island") with { Mode = _longCombined });
             standIn.SetPresets(saved);
 
             restarted.UseSettingsPath(path);
             AssertThat(restarted.Presets.FindMap("Island")).IsEqual(saved.FindMap("Island"));
             AssertThat(restarted.Presets.FindMatch("Rush")).IsEqual(saved.FindMatch("Rush"));
+            AssertThat(restarted.Presets.ApplyMatchPreset(MatchSettings.Default, "Rush").Mode).IsEqual(_longCombined);
             AssertThat(restarted.Presets.MapPresets.Select(p => p.Name).ToArray())
                 .IsEqual(saved.MapPresets.Select(p => p.Name).ToArray());
 
@@ -239,6 +245,8 @@ public sealed class PresetLibraryTests
                     "[match_preset_1]\nname=\"Broken\"\nstarting_resources=99\n");
             }
             restarted.Reload();
+            // Saved before there were Match modes.
+            AssertThat(restarted.Presets.FindMatch("Lost")!.Mode).IsEqual(MatchSettings.ShortCombat);
             AssertThat(restarted.Presets.MapPresets.Select(p => p.Name).ToArray())
                 .IsEqual(new[] { "Standard", "Open field", "Highlands", "Maze", "Wide" });
             AssertThat(restarted.Presets.FindMap("Wide")!.Map.Width).IsEqual(160);

@@ -62,9 +62,13 @@ _Avoid_: Orcs (when meaning the Faction), Gorrakais
 A **Unit** of the **Gorrakai**.
 _Avoid_: Gorrakai (when meaning one Orc), greenskin, brute
 
+**Match mode**:
+The rules a match is played by: how it is won, and how **Goods** are stored and moved. The modes are Short Combat, Short Economy and Long Combined. The **Host** chooses one in **Match setup** from those that are offered.
+_Avoid_: Game mode, Format (that is how many **Sides** play)
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
-_Avoid_: Mode, game mode
+_Avoid_: Mode, game mode (see **Match mode**)
 
 **Seat**:
 The place for one **Side** in **Match setup**, taken by the **Host**, a **Guest** or a **Bot**.
@@ -97,7 +101,7 @@ The screen before every match, where the **Host** chooses the **Match settings**
 _Avoid_: Lobby, pre-game
 
 **Match settings**:
-The choices that shape a match before it starts: its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
+The choices that shape a match before it starts: its **Match mode**, its **Format**, who takes each **Seat**, and how many resources are available at the start and on the map. They apply equally to every **Side**.
 _Avoid_: Options, game settings (those are the player's own settings such as graphics and audio)
 
 **Map settings**:

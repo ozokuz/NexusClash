@@ -2,7 +2,11 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Victory;
+using NexusClash.Systems.Replays;
 using NexusClash.Simulation;
 using NexusClash.Tools;
 using NexusClash.Simulation.Matches;
@@ -18,8 +22,8 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Ui.Screens;
 
 /// <summary>
-/// The F3 debug menu's tools are orders for the local Side that the Solo Replay records, and a
-/// Replay being played takes no orders at all.
+/// The F3 debug menu's tools are orders for the local Side that the Solo Replay records, or start a match in a
+/// Match mode that isn't offered. A Replay being played takes no orders at all.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -60,6 +64,43 @@ public sealed class MatchDebugMenuTests
             UiTestHelper.CleanupUiSingletonsAndHost(host);
         }
     }
+
+    [TestCase]
+    public void AModeThatIsNotOfferedStartsWithTheSameSettingsAndIsPlayed()
+    {
+        DefinitionId longCombined = new("long_combined");
+        Node3D? host = null;
+        SceneRoutes.UseMatchSettings(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Plentiful, MapSeed = 4242 });
+        SceneRoutes.SceneChanger = _ => { };
+        var menu = MatchDebugMenu.Instantiate();
+        try
+        {
+            NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host);
+            host.AddChild(menu);
+            menu.Open(nav.MatchController);
+            menu.ModeButton(longCombined).InvokeClick();
+            MatchSettings started = SceneRoutes.CurrentMatchSettings;
+            AssertThat(started.StartingResources).IsEqual(StartingResourcesLevel.Plentiful);
+
+            // The clean-up resets the settings, so hand them to the next match scene again.
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
+            SceneRoutes.UseMatchSettings(started);
+
+            nav = UiTestHelper.CreateMatchScene(out host);
+
+            AssertThat(nav.MatchController.Simulation!.Mode.Id).IsEqual(longCombined);
+            nav.MatchController.RunTicks(30);
+            AssertThat(nav.MatchController.Recorder!.Finish(EmptyHeader()).Header.Mode).IsEqual(longCombined);
+        }
+        finally
+        {
+            SceneRoutes.SceneChanger = null;
+            TestSceneRoutes.Reset();
+            UiTestHelper.CleanupUiSingletonsAndHost(host!);
+        }
+    }
+
+    private static ReplayHeader EmptyHeader() => GameReplays.NewHeader(MatchSettings.Default, [], System.DateTime.UtcNow, 0, false, null, MatchEndReason.None);
 
     [TestCase(Timeout = 120000)]
     public async Task AReplayBeingPlayedRefusesEveryOrderAndTheDebugTools()

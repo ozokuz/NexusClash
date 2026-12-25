@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Definitions;
 
@@ -214,7 +215,8 @@ public sealed class MatchDefinitionsTests
             units: units ?? [Worker()],
             buildings: [.. buildings ?? [WoodStation(), new BuildingRecord { Id = _metalFactory, IsAutomaticFactory = true }], Hq()],
             recipes: recipes ?? [MetalRecipe()],
-            factions: factions ?? [Faction()]);
+            factions: factions ?? [Faction()],
+            modes: [TestMatches.ShortCombat]);
     }
 
     private static BuildingRecord Hq() => new() { Id = _hq, IsHq = true, WidthCells = 4, DepthCells = 4 };

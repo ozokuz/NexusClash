@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>What the game ships besides its Factions: the Map generator's rules are those of a 1v1 match, and the Factions are in catalogue order.</summary>
 internal sealed record ShippedRules(
-    DefinitionId[] Factions, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules);
+    DefinitionId[] Factions, MatchModeRecord[] Modes, MatchRulesRecord Rules, BotTuningRecord BotTuning, MapSettings StandardMap, MapGenerationRules MapRules);
 
 /// <summary>
 /// The files in Shared/ShippedData: every shipped number, generated from the game's Resources with
@@ -67,7 +67,7 @@ internal static class ShippedData
 
         var files = factions.ToDictionary(faction => $"{faction.Faction.Id}.json", ShippedJson.Write);
         files.Add(RulesFile, ShippedJson.Write(new ShippedRules(
-            [.. shipped.Factions.Select(faction => faction.Id)], shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
+            [.. shipped.Factions.Select(faction => faction.Id)], [.. shipped.Modes], shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
 
         (ShippedRules rules, ShippedFaction[] read) = Parse(files);
         RequireSame("Goods", shipped.Goods, read.SelectMany(faction => faction.Goods), good => good.Id);
@@ -75,6 +75,7 @@ internal static class ShippedData
         RequireSame("buildings", shipped.Buildings, read.SelectMany(faction => faction.Buildings), building => building.Id);
         RequireSame("recipes", shipped.Recipes, read.SelectMany(faction => faction.Recipes), recipe => recipe.Factory);
         RequireSame("Factions", shipped.Factions, read.Select(faction => faction.Faction), faction => faction.Id);
+        RequireSame("Match modes", shipped.Modes, rules.Modes, mode => mode.Id);
         if (rules.Rules != shipped.Rules || rules.BotTuning != shipped.BotTuning || rules.StandardMap != standardMap || ShippedJson.Write(rules) != files[RulesFile])
         {
             throw new InvalidOperationException($"{RulesFile} doesn't read back as what the game ships: look at {nameof(ShippedJson)}.");

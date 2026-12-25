@@ -10,6 +10,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Oaths;
 using NexusClash.Simulation.Profiling;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -43,12 +44,11 @@ public sealed partial class Match
         Random = new MatchRandom(settings.MapSeed);
         BuildGrid = BuildGrid.For(settings);
         _sides = MatchFormats.Sides(settings.Format);
+        Mode = definitions.ModeOrDefault(settings.Mode);
+        _victoryRule = VictoryRules.Create(Mode.Victory);
         Factions = FactionsOf(settings, definitions, _sides.Count);
         _oaths = [.. Factions.Select(faction => faction.Oaths != null ? new SideOaths() : null)];
-        _stockpiles = new SideStockpiles(
-            _sides,
-            definitions.Goods,
-            [.. Factions.Select(faction => faction.OpeningGoodsAt(settings.StartingResourcesMultiplier))]);
+        _stockpiles = CreateLogistics();
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
@@ -71,6 +71,9 @@ public sealed partial class Match
 
     public MatchStartSettings Settings { get; }
     public MatchDefinitions Definitions { get; }
+
+    /// <summary>The Match mode the match is played in. Fixed when the match is made, so not part of the walked state.</summary>
+    public MatchModeRecord Mode { get; }
 
     /// <summary>The Faction each Side plays, in Seat order. Fixed when the match is made, so not part of the walked state.</summary>
     public ValueList<FactionRecord> Factions { get; }
@@ -292,6 +295,16 @@ public sealed partial class Match
         WalkOutcome(walker);
         WalkPendingOrders(walker);
     }
+
+    /// <summary>The logistics the Match mode names, holding each Side's opening Goods.</summary>
+    private SideStockpiles CreateLogistics() => Mode.Logistics switch
+    {
+        LogisticsKind.SideStockpile => new SideStockpiles(
+            _sides,
+            Definitions.Goods,
+            [.. Factions.Select(faction => faction.OpeningGoodsAt(Settings.StartingResourcesMultiplier))]),
+        _ => throw new InvalidOperationException($"Unknown logistics {Mode.Logistics}."),
+    };
 
     private static ValueList<FactionRecord> FactionsOf(MatchStartSettings settings, MatchDefinitions definitions, int sideCount)
     {

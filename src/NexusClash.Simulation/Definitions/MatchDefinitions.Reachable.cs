@@ -13,7 +13,7 @@ public sealed partial class MatchDefinitions
     /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
     /// they open with, place, make, bring, Retrain into, crew with, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
-    /// Map's Deposits hold, whoever uses them. What a Bot plan names besides is dropped from the plan.
+    /// Map's Deposits hold, whoever uses them. So does every Match mode. What a Bot plan names besides is dropped from the plan.
     /// </summary>
     public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods)
     {
@@ -39,7 +39,8 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id))],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id))],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.TrimPlan)]);
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.TrimPlan)],
+            Modes);
     }
 
     /// <summary>

@@ -11,7 +11,7 @@ using NexusClash.World.MapGeneration;
 namespace NexusClash.Match;
 
 /// <summary>
-/// The Host's Match settings: Format, Seats and their Factions, economy options, Hidden map, the Map settings and the Map seed.
+/// The Host's Match settings: Match mode, Format, Seats and their Factions, economy options, Hidden map, the Map settings and the Map seed.
 /// Applied to a <see cref="MatchConfig"/> built from the match rules, equally for both sides.
 /// </summary>
 /// <param name="Map">
@@ -44,6 +44,29 @@ public sealed record MatchSettings(
     public static MatchSettings Default => new(
         StartingResourcesLevel.Standard,
         DepositYieldLevel.Standard);
+
+    /// <summary>The Match mode of settings that name none, such as those saved before there were Match modes.</summary>
+    public static readonly DefinitionId ShortCombat = new("short_combat");
+
+    /// <summary>The Match mode the match is played in, by id.</summary>
+    public DefinitionId Mode { get; init; } = ShortCombat;
+
+    /// <summary>These settings for Match setup: in Short Combat when their Match mode isn't offered there.</summary>
+    public MatchSettings WithOfferedMode() => this with { Mode = OfferedOrShortCombat(Mode.Value) };
+
+    /// <summary>The Match mode <paramref name="saved"/> names if Match setup offers it, or else Short Combat.</summary>
+    internal static DefinitionId OfferedOrShortCombat(string saved)
+    {
+        foreach (MatchModeDefinition mode in MatchConfig.OfferedModes)
+        {
+            if (mode.Id == saved)
+            {
+                return new DefinitionId(saved);
+            }
+        }
+
+        return ShortCombat;
+    }
 
     /// <summary>How many Sides the match has and how they form Teams.</summary>
     public MatchFormat Format { get; init; } = MatchFormat.OneVsOne;
@@ -108,6 +131,7 @@ public sealed record MatchSettings(
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(rules);
 
+        config.Mode = Mode;
         config.StartingResourcesMultiplier = rules.GetStartingResourcesMultiplier(StartingResources);
         config.DepositYieldMultiplier = rules.GetDepositYieldMultiplier(DepositYield);
         config.MapSettings = Map;
@@ -127,6 +151,7 @@ public sealed record MatchSettings(
     public void WriteTo(ConfigFile file, string section)
     {
         ArgumentNullException.ThrowIfNull(file);
+        WriteMode(file, section, Mode);
         file.SetValue(section, FormatKey, (int)Format);
         file.SetValue(section, SeatsKey, Array.ConvertAll(Seats.ToArray(), occupant => (int)occupant));
         file.SetValue(section, FactionsKey, Array.ConvertAll<DefinitionId, string>([.. Factions], faction => faction.Value));
@@ -145,6 +170,7 @@ public sealed record MatchSettings(
             ReadLevel(file, section, StartingResourcesKey, Default.StartingResources),
             ReadLevel(file, section, DepositYieldKey, Default.DepositYield))
         {
+            Mode = ReadMode(file, section),
             Format = format,
             Seats = ReadSeats(file, section, format),
             Factions = ReadFactions(file, section, format),
@@ -193,6 +219,7 @@ public sealed record MatchSettings(
         };
     }
 
+    private const string ModeKey = "match_mode";
     private const string FormatKey = "format";
     private const string SeatsKey = "seats";
     private const string FactionsKey = "factions";
@@ -299,6 +326,13 @@ public sealed record MatchSettings(
 
         return [.. factions];
     }
+
+    /// <summary>Stores <paramref name="mode"/> in <paramref name="section"/> of <paramref name="file"/>, for <see cref="ReadMode"/>.</summary>
+    internal static void WriteMode(ConfigFile file, string section, DefinitionId mode) => file.SetValue(section, ModeKey, mode.Value);
+
+    /// <summary>Reads a saved Match mode: Short Combat when there is none, or one Match setup doesn't offer.</summary>
+    internal static DefinitionId ReadMode(ConfigFile file, string section) =>
+        OfferedOrShortCombat(file.GetValue(section, ModeKey, string.Empty) is { VariantType: Variant.Type.String } saved ? saved.AsString() : string.Empty);
 
     private static int ReadInt(ConfigFile file, string section, string key, int fallback)
     {

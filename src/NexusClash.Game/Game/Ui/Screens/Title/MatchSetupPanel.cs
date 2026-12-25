@@ -14,7 +14,7 @@ namespace NexusClash.Ui.Screens.Title;
 /// <summary>
 /// Match setup over the orbiting title arena, authored in match_setup.tscn: the player list, Map
 /// seed and Map preview on the left (one row per Seat, "(you)" marking the viewer) and the Match
-/// settings, each a dropdown, slider or toggle (Format, Seats and their Factions included), on the right. The Host edits the Match settings;
+/// settings, each a dropdown, slider or toggle (Match mode, Format, Seats and their Factions included), on the right. The Host edits the Match settings;
 /// each change except the Map seed is saved so the next Match setup opens with the same choices
 /// and a fresh seed. The preview shows the Map the settings and seed generate unless Hidden map is
 /// on; Start waits until the current seed and settings are checked, and when they can't generate a
@@ -151,7 +151,7 @@ public sealed partial class MatchSetupPanel : Panel
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         IsGuestView = false;
         // Every visit to Match setup gets a new Map seed (debug options may pin it).
-        Settings = Presets.WithPresetNames(MapDebugOverrides.Apply(settings.WithFreshMapSeed()));
+        Settings = Presets.WithPresetNames(MapDebugOverrides.Apply(settings.WithOfferedMode().WithFreshMapSeed()));
         LastCopiedHostAddress = string.Empty;
         SetLanStatus(string.Empty, isError: false);
         SetControlsReadOnly(false);
@@ -265,6 +265,7 @@ public sealed partial class MatchSetupPanel : Panel
             _configured = true;
         }
 
+        ShowModeChoices();
         ShowFactionChoices();
         _seedError = string.Empty;
         _seedField.Display(Settings.MapSeed);
@@ -422,6 +423,7 @@ public sealed partial class MatchSetupPanel : Panel
 
     private void RefreshRows()
     {
+        RefreshModeRow();
         RefreshSeatRows();
         RefreshStartingResourcesTooltip();
         _startingResourcesRow.Select((int)Settings.StartingResources);
@@ -441,7 +443,7 @@ public sealed partial class MatchSetupPanel : Panel
 
     private void SetControlsReadOnly(bool readOnly)
     {
-        foreach (MatchDropdownRow row in new[] { _formatRow, _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow,
+        foreach (MatchDropdownRow row in new[] { _modeRow, _formatRow, _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow,
             _startingResourcesRow, _depositYieldRow })
         {
             row.SetReadOnly(readOnly);

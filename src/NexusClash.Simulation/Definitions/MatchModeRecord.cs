@@ -1,0 +1,19 @@
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Victory;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>
+/// A Match mode: the rules a match is played by, as data. A system that works differently between modes
+/// reads a value of this record; nothing compares its <see cref="Id"/>.
+/// </summary>
+public sealed record MatchModeRecord
+{
+    public required DefinitionId Id { get; init; }
+
+    /// <summary>The rule that decides Defeat and the match's end.</summary>
+    public VictoryRuleKind Victory { get; init; }
+
+    /// <summary>Where the Goods of a Side are held and how they get to where they are used.</summary>
+    public LogisticsKind Logistics { get; init; }
+}
