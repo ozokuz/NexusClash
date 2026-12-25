@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionCatalogResource" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="FactionCatalogResource" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://Game/Data/FactionCatalogResource.cs" id="1"]
 [ext_resource type="Resource" path="res://Game/Factions/clankers.tres" id="2"]
@@ -7,7 +7,8 @@
 [ext_resource type="Resource" path="res://Game/Factions/gorrakai.tres" id="5"]
 [ext_resource type="Resource" path="res://Game/Factions/cinderhoard.tres" id="6"]
 [ext_resource type="Resource" path="res://Game/Factions/blackquill.tres" id="7"]
+[ext_resource type="Resource" path="res://Game/Factions/combhold.tres" id="8"]
 
 [resource]
 script = ExtResource("1")
-Factions = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+Factions = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])

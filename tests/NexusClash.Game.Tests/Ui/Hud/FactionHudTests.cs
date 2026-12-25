@@ -22,6 +22,7 @@ using NexusClash.Ui.Hud.Spectator;
 using NexusClash.Ui.Hud.TopStrip;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
+using Bees = NexusClash.Simulation.Tests.Shared.ShippedCombhold;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using Crows = NexusClash.Simulation.Tests.Shared.ShippedBlackquill;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
@@ -265,6 +266,35 @@ public sealed class FactionHudTests
         match.Submit(MatchOrder.ForUnits(MatchOrderKind.Steal, SideId.Cyan, [thief.Id], robbed.Id));
         match.RunTicks(6 * TickRate.TicksPerSecond);
         AssertThat(thief.IsSackShown).IsTrue();
+    }
+
+    [TestCase]
+    public void ACombholdPlayerSeesOnlyTheirOwnFactionsContentAndWhereAGuardIsAtHome()
+    {
+        NavSceneRoot nav = Start(MatchSeats.HostVsBot, Bees.Id, SecondFaction.Clankers);
+        MatchController match = nav.MatchController;
+
+        AssertThat(nav.Hud!.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
+        {
+            Bees.WoodStation, Bees.OreStation, Bees.CrystalStation, Bees.HoneyPress, Bees.HexHive, Bees.RoyalYard, Bees.WaxSmelter, Bees.StingPost, Bees.Hq,
+        });
+        AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Bees.Worker, Bees.Stinger, Bees.DroneGuard });
+        AssertThat(match.Config.Goods.All.Where(nav.Hud.StockpileBar.IsShown).ToArray())
+            .IsEqual(new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal, ShippedGoods.Metal, ShippedGoods.Honey });
+
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500, metal: 50, honey: 50));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Bees.RoyalYard));
+        match.RunTicks(1);
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
+        nav.Hud.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
+        AssertThat(nav.Hud.SelectionView.RetrainButtons.Select(button => button.Type).ToArray()).IsEqual(new[] { Bees.Stinger, Bees.DroneGuard });
+
+        Unit guard = match.SpawnUnit(SideId.Cyan, Bees.DroneGuard, match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 4f));
+        match.RunTicks(1);
+        selection.SelectSingleUnit(guard);
+        nav.Hud.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
+        AssertThat(nav.Hud.SelectionView.DetailsLabel.Text).Contains("Near its buildings");
     }
 
     [TestCase]

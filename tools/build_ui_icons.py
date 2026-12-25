@@ -8,143 +8,51 @@ Shapes follow the HUD prototype's 20x20 SVG icons.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
 
 from godot_env import GAME_PROJECT
+from icon_shapes import (
+    COLOR_AMMO,
+    COLOR_BEAK,
+    COLOR_BEE_DARK,
+    COLOR_BLOOD,
+    COLOR_BONE,
+    COLOR_CROW,
+    COLOR_CRYSTAL,
+    COLOR_EMBER,
+    COLOR_GLORY,
+    COLOR_GOBLIN,
+    COLOR_HANDLE,
+    COLOR_HONEY,
+    COLOR_KOBOLD,
+    COLOR_MANA,
+    COLOR_METAL,
+    COLOR_ORC,
+    COLOR_ORE,
+    COLOR_SACK,
+    COLOR_SCRAP,
+    COLOR_SHINIES,
+    COLOR_SKIN,
+    COLOR_STEEL,
+    COLOR_STRAW,
+    COLOR_UNIT,
+    COLOR_WHITE,
+    COLOR_WING,
+    COLOR_WOOD,
+    Color,
+    Ellipse,
+    Poly,
+    RoundRect,
+    Shape,
+    add_cubic,
+    hex_color,
+    polygon,
+)
 from PIL import Image
 
 SIZE = 64
 SAMPLES = 5
 ICON_DIR = Path(__file__).resolve().parent.parent / GAME_PROJECT / "Game" / "Ui" / "Kit" / "Icons"
-
-Color = tuple[float, float, float]
-
-
-def rgb(r: int, g: int, b: int) -> Color:
-    return (r / 255.0, g / 255.0, b / 255.0)
-
-
-def hex_color(code: str) -> Color:
-    code = code.lstrip("#")
-    return rgb(int(code[0:2], 16), int(code[2:4], 16), int(code[4:6], 16))
-
-
-# Colours matching UiTheme.cs
-COLOR_WOOD = rgb(192, 138, 85)
-COLOR_ORE = rgb(208, 106, 63)
-COLOR_CRYSTAL = rgb(180, 140, 255)
-COLOR_METAL = rgb(169, 188, 207)
-COLOR_AMMO = rgb(224, 188, 92)
-COLOR_MANA = rgb(92, 122, 255)
-COLOR_UNIT = rgb(60, 199, 214)
-COLOR_SKIN = rgb(226, 178, 140)
-COLOR_SCRAP = rgb(158, 120, 92)
-COLOR_GOBLIN = rgb(134, 168, 92)
-COLOR_ORC = rgb(112, 140, 96)
-COLOR_BONE = rgb(226, 216, 190)
-COLOR_GLORY = rgb(222, 176, 74)
-COLOR_KOBOLD = rgb(176, 112, 80)
-COLOR_EMBER = rgb(236, 106, 52)
-COLOR_BLOOD = rgb(178, 66, 54)
-COLOR_CROW = rgb(74, 82, 104)
-COLOR_BEAK = rgb(226, 170, 70)
-COLOR_SACK = rgb(188, 156, 108)
-COLOR_SHINIES = rgb(236, 150, 196)
-COLOR_STEEL = hex_color("#dbe6f0")
-COLOR_HANDLE = hex_color("#9c6a40")
-COLOR_STRAW = rgb(224, 190, 108)
-COLOR_WHITE = (1.0, 1.0, 1.0)
-
-
-class Shape(Protocol):
-    color: Color
-
-    def contains(self, x: float, y: float) -> bool: ...
-
-
-@dataclass(frozen=True)
-class Poly:
-    points: tuple[tuple[float, float], ...]
-    color: Color
-
-    def contains(self, x: float, y: float) -> bool:
-        inside = False
-        pts = self.points
-        n = len(pts)
-        j = n - 1
-        for i in range(n):
-            ax, ay = pts[i]
-            bx, by = pts[j]
-            if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
-                inside = not inside
-            j = i
-        return inside
-
-
-@dataclass(frozen=True)
-class RoundRect:
-    x: float
-    y: float
-    w: float
-    h: float
-    r: float
-    color: Color
-
-    def contains(self, x: float, y: float) -> bool:
-        if x < self.x or x > self.x + self.w or y < self.y or y > self.y + self.h:
-            return False
-        cx = min(max(x, self.x + self.r), self.x + self.w - self.r)
-        cy = min(max(y, self.y + self.r), self.y + self.h - self.r)
-        dx = x - cx
-        dy = y - cy
-        return dx * dx + dy * dy <= self.r * self.r + 1e-4
-
-
-@dataclass(frozen=True)
-class Ellipse:
-    cx: float
-    cy: float
-    rx: float
-    ry: float
-    color: Color
-
-    def contains(self, x: float, y: float) -> bool:
-        dx = (x - self.cx) / self.rx
-        dy = (y - self.cy) / self.ry
-        return dx * dx + dy * dy <= 1.0
-
-
-def polygon(color: Color, *xy: float) -> Poly:
-    points = tuple((xy[i], xy[i + 1]) for i in range(0, len(xy), 2))
-    return Poly(points=points, color=color)
-
-
-def add_cubic(
-    points: list[tuple[float, float]],
-    p0: tuple[float, float],
-    p1: tuple[float, float],
-    p2: tuple[float, float],
-    p3: tuple[float, float],
-    steps: int = 16,
-) -> None:
-    for i in range(1, steps + 1):
-        t = i / steps
-        u = 1.0 - t
-        x = (
-            u * u * u * p0[0]
-            + 3.0 * u * u * t * p1[0]
-            + 3.0 * u * t * t * p2[0]
-            + t * t * t * p3[0]
-        )
-        y = (
-            u * u * u * p0[1]
-            + 3.0 * u * u * t * p1[1]
-            + 3.0 * u * t * t * p2[1]
-            + t * t * t * p3[1]
-        )
-        points.append((x, y))
 
 
 def add_round(shapes: list[Shape], x: float, color: Color) -> None:
@@ -236,6 +144,32 @@ def crow_unit_shapes(name: str) -> list[Shape]:
         s.append(polygon(COLOR_STEEL, *blade))
         s.append(RoundRect(13.6, 12.6, 6.0, 1.5, 0.5, COLOR_BEAK))
         s.append(RoundRect(15.8, 13.8, 1.9, 4.8, 0.6, COLOR_HANDLE))
+    return s
+
+
+def bee_unit_shapes(name: str) -> list[Shape]:
+    """The Combhold's Units, told apart by a honey jar, a long sting or a shield."""
+    s: list[Shape] = []
+    s.append(Ellipse(3.6, 11.0, 3.2, 4.8, COLOR_WING))
+    s.append(polygon(COLOR_UNIT, 8.4, 7.0, 14.2, 18.5, 2.6, 18.5))
+    s.append(Ellipse(8.4, 6.8, 4.6, 4.4, COLOR_HONEY))
+    s.append(RoundRect(4.2, 4.2, 8.4, 1.7, 0.6, COLOR_BEE_DARK))
+    s.append(polygon(COLOR_BEE_DARK, 5.8, 3.4, 3.4, 0.6, 4.6, 0.2, 7.2, 3.0))
+    s.append(polygon(COLOR_BEE_DARK, 11.0, 3.4, 13.4, 0.6, 12.2, 0.2, 9.6, 3.0))
+    s.append(Ellipse(6.6, 7.6, 1.0, 1.3, COLOR_BEE_DARK))
+    s.append(Ellipse(10.2, 7.6, 1.0, 1.3, COLOR_BEE_DARK))
+    if name == "bee_worker":
+        s.append(RoundRect(11.6, 11.0, 7.4, 7.6, 2.0, COLOR_HONEY))
+        s.append(RoundRect(11.2, 9.8, 8.2, 2.2, 0.7, COLOR_HANDLE))
+    elif name == "stinger":
+        s.append(polygon(COLOR_STEEL, 18.8, 1.2, 17.4, 12.6, 14.6, 12.0))
+        s.append(RoundRect(13.4, 11.6, 5.4, 1.5, 0.5, COLOR_HONEY))
+        s.append(RoundRect(15.0, 12.8, 1.8, 5.6, 0.6, COLOR_HANDLE))
+    else:
+        shield = (11.0, 10.2, 15.0, 8.0, 19.0, 10.2, 19.0, 15.4, 15.0, 18.8, 11.0, 15.4)
+        s.append(polygon(COLOR_METAL, *shield))
+        core = (12.8, 11.4, 15.0, 10.2, 17.2, 11.4, 17.2, 14.6, 15.0, 16.4, 12.8, 14.6)
+        s.append(polygon(COLOR_HONEY, *core))
     return s
 
 
@@ -453,6 +387,16 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(Ellipse(17.0, 14.8, 0.7, 0.7, hex_color("#4a5568")))
     elif name in CROW_UNITS:
         s = crow_unit_shapes(name)
+    elif name == "honey":
+        # A cell of comb with a drop of honey running out of it.
+        cell = (10.0, 0.8, 17.6, 5.0, 17.6, 12.4, 10.0, 16.6, 2.4, 12.4, 2.4, 5.0)
+        s.append(polygon(COLOR_HONEY, *cell))
+        inner = (10.0, 3.8, 14.8, 6.4, 14.8, 11.0, 10.0, 13.6, 5.2, 11.0, 5.2, 6.4)
+        s.append(polygon(hex_color("#a8641c"), *inner))
+        s.append(Ellipse(10.0, 14.8, 3.2, 3.8, hex_color("#ffd766")))
+        s.append(polygon(hex_color("#ffd766"), 7.2, 13.4, 10.0, 7.2, 12.8, 13.4))
+    elif name in BEE_UNITS:
+        s = bee_unit_shapes(name)
     elif name in ORC_UNITS:
         s = orc_unit_shapes(name)
     elif name in CINDERHOARD_ICONS:
@@ -490,6 +434,8 @@ CINDERHOARD_ICONS: tuple[str, ...] = (
 
 CROW_UNITS: tuple[str, ...] = ("crow_worker", "pilferer", "hookblade")
 
+BEE_UNITS: tuple[str, ...] = ("bee_worker", "stinger", "drone_guard")
+
 ICON_NAMES: tuple[str, ...] = (
     "wood",
     "ore",
@@ -521,6 +467,8 @@ ICON_NAMES: tuple[str, ...] = (
     *CINDERHOARD_ICONS,
     "shinies",
     *CROW_UNITS,
+    "honey",
+    *BEE_UNITS,
 )
 
 

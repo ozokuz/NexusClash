@@ -30,6 +30,7 @@ public sealed class BlackquillBotMatchTests
             (BotDuels.Seeds[0], MatchFormat.OneVsOne, [ShippedBlackquill.Id, ShippedGorrakai.Id]),
             (BotDuels.Seeds[0], MatchFormat.OneVsOne, [ShippedSnaggletooths.Id, ShippedBlackquill.Id]),
             (BotDuels.Seeds[0], MatchFormat.OneVsOne, [ShippedCinderhoard.Id, ShippedBlackquill.Id]),
+            (BotDuels.Seeds[0], MatchFormat.OneVsOne, [ShippedCombhold.Id, ShippedBlackquill.Id]),
         ];
 
         BotDuels.Played[] played = ParallelWork.Run(runs, run => BotDuels.Play(run.Seed, run.Format, run.Factions));

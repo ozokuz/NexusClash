@@ -57,6 +57,7 @@ public sealed class TurretBehaviorTests
     [TestCase("gorrakai", "boulder_tower", "ore")]
     [TestCase("cinderhoard", "ember_spitter", "embers")]
     [TestCase("blackquill", "hook_tower", "metal")]
+    [TestCase("combhold", "sting_post", "honey")]
     public void ATowerOfAFactionTurnsItsHeadToItsTargetAndFiresItsGood(string faction, string building, string good)
     {
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { Factions = [new DefinitionId(faction), new DefinitionId("clankers")] });

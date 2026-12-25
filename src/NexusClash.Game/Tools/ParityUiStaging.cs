@@ -64,6 +64,7 @@ public static class ParityUiStaging
             case "screen_field_guide_gorrakai":
             case "screen_field_guide_cinderhoard":
             case "screen_field_guide_blackquill":
+            case "screen_field_guide_combhold":
                 return StageTitle(parent, shotId);
         }
 
@@ -90,6 +91,11 @@ public static class ParityUiStaging
         if (BlackquillStaging.IsBlackquillShot(shotId))
         {
             BlackquillStaging.ChooseFactions();
+        }
+
+        if (CombholdStaging.IsCombholdShot(shotId))
+        {
+            CombholdStaging.ChooseFactions();
         }
 
         if (HeroStaging.IsHeroShot(shotId))
@@ -201,6 +207,11 @@ public static class ParityUiStaging
             case BlackquillStaging.BaseShot:
             case BlackquillStaging.RobberyShot:
                 focus = BlackquillStaging.Stage(arena, shotId);
+                break;
+
+            case CombholdStaging.BaseShot:
+            case CombholdStaging.FightShot:
+                focus = CombholdStaging.Stage(arena, shotId);
                 break;
 
             case "screen_pause":
@@ -353,6 +364,9 @@ public static class ParityUiStaging
                 break;
             case "screen_field_guide_blackquill":
                 OpenFieldGuideAt(title, "The Blackquill");
+                break;
+            case "screen_field_guide_combhold":
+                OpenFieldGuideAt(title, "The Combhold");
                 break;
         }
 

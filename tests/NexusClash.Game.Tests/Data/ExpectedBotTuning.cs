@@ -69,5 +69,9 @@ internal static class ExpectedBotTuning
         ThiefScoutRadius = v.ThiefScoutRadius,
         ThiefHunters = v.ThiefHunters,
         ThiefHuntRadius = v.ThiefHuntRadius,
+        NeighbourWalkPenalty = v.NeighbourWalkPenalty,
+        NeighbourOpenSpots = v.NeighbourOpenSpots,
+        NeighbourSitesTried = v.NeighbourSitesTried,
+        NeedStaffingMargin = v.NeedStaffingMargin,
     };
 }

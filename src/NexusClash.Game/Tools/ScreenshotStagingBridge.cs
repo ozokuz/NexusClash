@@ -39,6 +39,7 @@ public sealed partial class ScreenshotStagingBridge : Node
             "Gorrakai",
             "Cinderhoard",
             "Blackquill",
+            "Combhold",
             "Heroes",
             "Combat",
             "Recovery"
@@ -105,6 +106,10 @@ public sealed partial class ScreenshotStagingBridge : Node
         {
             BlackquillStaging.ChooseFactions();
         }
+        else if (shotId == "Combhold")
+        {
+            CombholdStaging.ChooseFactions();
+        }
         else
         {
             SceneRoutes.UseMatchSettings(MatchSettings.Default);
@@ -165,6 +170,10 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Blackquill":
                 stagedFocus = BlackquillStaging.Stage(arena, BlackquillStaging.BaseShot);
+                break;
+
+            case "Combhold":
+                stagedFocus = CombholdStaging.Stage(arena, CombholdStaging.BaseShot);
                 break;
 
             case "Heroes":

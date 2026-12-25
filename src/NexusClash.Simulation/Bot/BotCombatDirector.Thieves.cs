@@ -89,7 +89,7 @@ internal sealed partial class BotCombatDirector
         return false;
     }
 
-    /// <summary>The loaded fighter nearest to <paramref name="position"/> that is with no wave, hunts nobody yet and isn't rearming.</summary>
+    /// <summary>The loaded fighter nearest to <paramref name="position"/> that is with no wave, hunts nobody yet and isn't rearming; one that dies of its strike goes only where <see cref="AimOneStrikers"/> sends it.</summary>
     private UnitState? NearestFreeFighter(BotWorld w, Vector3 position)
     {
         UnitState? nearest = null;
@@ -97,7 +97,7 @@ internal sealed partial class BotCombatDirector
         foreach (UnitState unit in w.Units)
         {
             if (!unit.IsAlive || unit.Weapon is not { IsLoaded: true } weapon || !w.IsFighter(unit) || BotWorld.IsRearming(weapon)
-                || _attackGroup.Contains(unit.Id) || _hunts.ContainsKey(unit.Id) || _hero.IsTravelling(unit.Id))
+                || _attackGroup.Contains(unit.Id) || _hunts.ContainsKey(unit.Id) || StrikesOnce(w, unit) || _hero.IsTravelling(unit.Id))
             {
                 continue;
             }

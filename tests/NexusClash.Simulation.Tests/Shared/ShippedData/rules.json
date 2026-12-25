@@ -1,5 +1,5 @@
 {
-  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "blackquill"],
+  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "blackquill", "combhold"],
   "Rules": {
     "MaxWaitingUnits": 24,
     "MovingAvoidancePriority": 40,
@@ -128,7 +128,11 @@
     "ThiefPatienceSeconds": 4,
     "ThiefScoutRadius": 30,
     "ThiefHunters": 2,
-    "ThiefHuntRadius": 16
+    "ThiefHuntRadius": 16,
+    "NeighbourWalkPenalty": 0.01,
+    "NeighbourOpenSpots": 5,
+    "NeighbourSitesTried": 12,
+    "NeedStaffingMargin": 20
   },
   "StandardMap": {
     "Shape": "Square",

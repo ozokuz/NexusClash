@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 62;
+    public const int Current = 63;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -59,6 +59,7 @@ public static class SimulationVersion
         "59: buildings may help those they touch, Stations may gather around any Deposit, arrivals can be paid for, and a weapon may kill its user (#118)",
         "60: the Cinderhoard, whose Bot keeps a Hoard for its next attack (#107)",
         "61: Heroes may hit harder each time, lay hidden traps, spend Goods on armour, tax buildings and make Retraining cheaper (#109)",
-        "62: Bots steal, pull thieves back and hunt those of an enemy, and the Blackquill can be played (#113)",
+        "62: the Combhold; Units may fight better near their buildings, and a Station may limit the loads brought to it (#119)",
+        "63: Bots steal, pull thieves back and hunt those of an enemy, and the Blackquill can be played (#113)",
     ];
 }

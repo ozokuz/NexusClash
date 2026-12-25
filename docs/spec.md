@@ -2,7 +2,7 @@
 
 This spec describes the game as it is now. [vision.md](vision.md) says where it is going, and [GLOSSARY.md](../GLOSSARY.md) defines the terms used here. When a number here disagrees with the shipped Resources (`match_rules.tres` and the Faction, building, Unit and Good `.tres` files), the Resource is right.
 
-NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood, Ore and Crystal, turns them into Metal and what its weapons fire, and fields Combat units to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. Each Side plays one of six Factions: the Clankers, who build Robots in factories; the Elarans, Humans who arrive in their Housing and Retrain into fighters; the Snaggletooths, Goblins who do the same with the Scrap of what is destroyed near them; the Gorrakai, Orcs whose public Oaths pay for their best fighters; the Cinderhoard, Kobolds whom unspent Goods make stronger; or the Blackquill, Crows who steal Goods from their enemies. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
+NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood, Ore and Crystal, turns them into Metal and what its weapons fire, and fields Combat units to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. Each Side plays one of seven Factions: the Clankers, who build Robots in factories; the Elarans, Humans who arrive in their Housing and Retrain into fighters; the Snaggletooths, Goblins who do the same with the Scrap of what is destroyed near them; the Gorrakai, Orcs whose public Oaths pay for their best fighters; the Cinderhoard, Kobolds whom unspent Goods make stronger; the Blackquill, Crows who steal Goods from their enemies; or the Combhold, Bees whose buildings help those they touch. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
 
 The game includes resource gathering, construction, production, combat, High ground, fog of war, generated Maps, matches for two to four Sides in Teams, Bots, Spectators, LAN matches, Replays, presets, a HUD, simple 3D graphics and sound. It has no roads, logistics dispatch, docks, lanes or saved games.
 
@@ -57,13 +57,13 @@ On the Standard preset in 1v1 the Clusters are:
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
-A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). Every Faction starts with one HQ, and all but the Gorrakai with 40 Wood, 20 Ore and 8 Crystal. The Clankers also have four Workers and 24 Ammo, the Elarans five Workers and 24 Mana, and the Snaggletooths four Workers and 28 Scrap. The Gorrakai have four Workers, 50 Wood, 30 Ore and 6 Glory. The Cinderhoard have four Workers and 16 Embers, and the Blackquill four Workers and 6 Shinies. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
+A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). Every Faction starts with one HQ, and all but the Gorrakai with 40 Wood, 20 Ore and 8 Crystal. The Clankers also have four Workers and 24 Ammo, the Elarans five Workers and 24 Mana, and the Snaggletooths four Workers and 28 Scrap. The Gorrakai have four Workers, 50 Wood, 30 Ore and 6 Glory. The Cinderhoard have four Workers and 16 Embers, the Blackquill four Workers and 6 Shinies, and the Combhold four Workers and 12 Honey. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
 
 ## Fog of war and High ground
 
 Each Team sees what its Units and buildings see. Unexplored terrain and Deposits are hidden. Explored terrain and discovered Deposits stay visible under dimmed fog, with the Yield last seen. Enemy Units appear only in current sight. A discovered enemy building stays on the Map as it was last seen until its spot is seen empty. Only an enemy in current sight can be attacked.
 
-Combat robots, Mages, Ember Priests, Turrets, Arcane Towers and Ember Spitters see 12 m, HQs 18 m, and Workers, Guards and other buildings 10 m. A Construction site sees 6 m.
+Combat robots, Mages, Ember Priests, Turrets, Arcane Towers, Ember Spitters and Sting Posts see 12 m, HQs 18 m, and Workers, Guards and other buildings 10 m. A Construction site sees 6 m.
 
 High ground matters in three ways:
 
@@ -124,10 +124,15 @@ A build Order sends Workers to a site, and each contributes once it is in reach.
 | Smithy | 40 | 25 | 12 s | 240 | 4 × 4 |
 | Fence's Stall | 35 | 20 | 10 s | 220 | 4 × 4 |
 | Hook Tower (also 6 Shinies) | 30 | 15 | 10 s | 200 | 2 × 2 |
+| Honey Press | 25 | 15 | 8 s | 160 | 3 × 3 |
+| Hex Hive (also 10 Honey) | 25 | — | 9 s | 160 | 3 × 3 |
+| Royal Yard | 40 | 25 | 12 s | 240 | 3 × 3 |
+| Wax Smelter | 40 | 25 | 12 s | 240 | 3 × 3 |
+| Sting Post (also 10 Honey) | 35 | — | 10 s | 180 | 2 × 2 |
 
 A Hero building also costs Metal or Scrap, and Crystal; see [Heroes](#heroes).
 
-Every Faction builds Resource Stations and its own HQ, with the same numbers. The Snaggletooths', Gorrakai's, Cinderhoard's and Blackquill's Stations look like their own, and the Gorrakai have no Crystal Station. The Metal Factory, Robot Factory, Munitions Factory and Turret are the Clankers'; the House, Barracks, Smelter, Mana Well and Arcane Tower are the Elarans'; the Hovel, Fight Pit, Scrap Workshop and Rocket Post are the Snaggletooths'; the Hide Tent, Fighting Ring, Forge, Moot Stone and Boulder Tower are the Gorrakai's; the Warren Hole, Drill Cave, Melting Pit, Ember Shrine and Ember Spitter are the Cinderhoard's; the Crow's Nest, Boarding School, Smithy, Fence's Stall and Hook Tower are the Blackquill's. A Side has one Moot Stone at most.
+Every Faction builds Resource Stations and its own HQ, with the same numbers. The Snaggletooths', Gorrakai's, Cinderhoard's, Blackquill's and Combhold's Stations look like their own, and the Gorrakai have no Crystal Station. The Metal Factory, Robot Factory, Munitions Factory and Turret are the Clankers'; the House, Barracks, Smelter, Mana Well and Arcane Tower are the Elarans'; the Hovel, Fight Pit, Scrap Workshop and Rocket Post are the Snaggletooths'; the Hide Tent, Fighting Ring, Forge, Moot Stone and Boulder Tower are the Gorrakai's; the Warren Hole, Drill Cave, Melting Pit, Ember Shrine and Ember Spitter are the Cinderhoard's; the Crow's Nest, Boarding School, Smithy, Fence's Stall and Hook Tower are the Blackquill's; the Honey Press, Hex Hive, Royal Yard, Wax Smelter and Sting Post are the Combhold's. A Side has one Moot Stone at most.
 
 A player can remove their own buildings and Construction sites in two ways. Both are refused for 5 s after a hit.
 
@@ -167,19 +172,32 @@ If the thief dies on the way, the Goods go back to the Side they came from. The 
 
 A stolen Good that no Blackquill building or Unit uses, such as Ammo, Mana, Scrap or Glory, is delivered as as many **Shinies**. The crew of a Fence's Stall also trades Crystal for them. Shinies pay for Hookblades and Hook Towers.
 
+## Neighbours and Honey
+
+Finished Combhold buildings of one Side that share at least one cell edge are **Neighbours**. Each gives the other 8%, or 16% when the two kinds **Fit**, for up to six of them, the best counting first. A building that makes Goods, Retrains or shoots works that much faster; any other, such as an HQ, a Hex Hive or a Station, takes that much less damage instead. The placement preview shows what a spot would give, and the selection panel what a building gets.
+
+| Building | Fits |
+| --- | --- |
+| Honey Press | Hex Hive, Royal Yard |
+| Wax Smelter | Wood Station, Ore Station |
+| Royal Yard | HQ, Wax Smelter |
+| Sting Post | Hex Hive, Honey Press |
+
+A Honey Press gathers **Honey** around any Deposit near it without using the Deposit up. A Worker brings it 5 Honey at a time, half a usual load, and takes as long to collect it. Honey pays for Stingers, Drone Guards, Hex Hives, Sting Posts and their shots, and for new Workers: an HQ or Hex Hive takes 4 Honey once per countdown, if the Stockpile has it, and halves the time left. That is on from the start, and the player turns it off for each building in the selection panel.
+
 ## Production
 
-Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters, Mana Wells, Scrap Workshops, Forges, Melting Pits, Ember Shrines, Smithies and Fence's Stalls run on their own while supplied, the last eight only with a crew inside.
+Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters, Mana Wells, Scrap Workshops, Forges, Melting Pits, Ember Shrines, Smithies, Fence's Stalls and Wax Smelters run on their own while supplied, the last nine only with a crew inside.
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
-The Clankers buy their Units, up to 24 a Side. The other Factions get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 50 s, a House, Hovel or Hide Tent houses 4 and brings one every 60 s, or 90 s for the Hide Tent, and the maximum is 32. The Cinderhoard's HQ brings one every 40 s and their Warren Hole, which houses 4, one every 45 s, up to 36. The Blackquill's HQ and Crow's Nest, which also houses 4, bring them as fast, up to 32. A Stabber takes half a place, so two fit where one other Unit does. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
+The Clankers buy their Units, up to 24 a Side. The other Factions get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 50 s, a House, Hovel or Hide Tent houses 4 and brings one every 60 s, or 90 s for the Hide Tent, and the maximum is 32. The Cinderhoard's HQ brings one every 40 s and their Warren Hole, which houses 4, one every 45 s, up to 36. The Blackquill's HQ and Crow's Nest, which also houses 4, bring them as fast, up to 32. The Combhold's HQ brings one every 50 s and their Hex Hive, which houses 4, one every 60 s, or in half that when paid in Honey, up to 34. A Stabber takes half a place, so two fit where one other Unit does. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
 
-The Units of these five Factions also Retrain: they change job inside a Barracks, Fight Pit, Fighting Ring, Drill Cave or Boarding School, which holds four at once, instead of being built as a fighter for good. The Clankers' don't. The player selects Units, picks the job in the selection panel and right-clicks a finished building that offers it. A Unit walks there and waits until a place inside is free and the Stockpile covers the change. Then the Goods are taken, its cargo and the shots left in its Magazine go to the Stockpile, and it trains. Until then any other Order releases it; after that nothing cancels it. It comes out beside the building as the same Unit, in the same Command groups and with the same share of its HP. A new fighter's Magazine is empty. Going back to Worker is free and refunds half of what the change to that fighter costs, once it is done. One fighter becomes another by way of the Worker, which Shift queues.
+The Units of these six Factions also Retrain: they change job inside a Barracks, Fight Pit, Fighting Ring, Drill Cave, Boarding School or Royal Yard, which holds four at once, instead of being built as a fighter for good. The Clankers' don't. The player selects Units, picks the job in the selection panel and right-clicks a finished building that offers it. A Unit walks there and waits until a place inside is free and the Stockpile covers the change. Then the Goods are taken, its cargo and the shots left in its Magazine go to the Stockpile, and it trains. Until then any other Order releases it; after that nothing cancels it. It comes out beside the building as the same Unit, in the same Command groups and with the same share of its HP. A new fighter's Magazine is empty. Going back to Worker is free and refunds half of what the change to that fighter costs, once it is done. One fighter becomes another by way of the Worker, which Shift queues.
 
 The Fighting Ring trains Cleavers and Drummers for free. The Moot Stone, which holds two at once, makes an Elite of either for Glory. An Elite goes back to Worker at the Fighting Ring, which refunds half that Glory.
 
-Some buildings of these five Factions take a **Crew**. The player selects Units and right-clicks a finished building of their own that they can crew; Shift queues it. The nearest go in while there are places and the others keep to what they were doing. One that arrives at a full or closed building stops beside it, Idle.
+Some buildings of these six Factions take a **Crew**. The player selects Units and right-clicks a finished building of their own that they can crew; Shift queues it. The nearest go in while there are places and the others keep to what they were doing. One that arrives at a full or closed building stops beside it, Idle.
 
 | Building | Places | Who | Speed with nobody inside | Each one inside adds |
 | --- | ---: | --- | ---: | ---: |
@@ -192,6 +210,7 @@ Some buildings of these five Factions take a **Crew**. The player selects Units 
 | Ember Shrine | 3 | Workers | 0%, it stops | 50% |
 | Smithy | 3 | Workers | 0%, it stops | 50% |
 | Fence's Stall | 2 | Workers | 0%, it stops | 50% |
+| Wax Smelter | 3 | Workers | 0%, it stops | 50% |
 
 The speed divides the cycle or the time between shots; what a cycle or shot costs and does stays the same. A cycle keeps its progress when the crew changes, and waits when the last one leaves. On the way in a Worker's cargo goes to the Stockpile, while a Mage keeps the Mana in their Magazine. Nobody recovers HP inside. The selection panel lets one or all of them out at once, Idle beside the building. Nobody crews a building by themselves, not even those who built it or were evacuated from it. Mages can Rearm at a Mana Well without a crew, Boomers at a Scrap Workshop and Ember Priests at an Ember Shrine, so a right-click with them there means that.
 
@@ -211,6 +230,7 @@ A Unit inside a building can't be seen, targeted, selected or ordered and gives 
 | Ember Shrine, at 100% speed | 10 Embers | 1 Wood + 1 Crystal | 6 s |
 | Smithy, at 100% speed | 3 Metal | 2 Ore + 2 Wood | 6 s |
 | Fence's Stall, at 100% speed | 3 Shinies | 1 Crystal | 10 s |
+| Wax Smelter, at 100% speed | 2 Metal | 2 Ore + 2 Wood | 6 s |
 
 | Retrain | Cost | Time |
 | --- | --- | ---: |
@@ -224,6 +244,8 @@ A Unit inside a building can't be seen, targeted, selected or ordered and gives 
 | Worker into Ember Priest | 4 Crystal + 4 Metal | 16 s |
 | Worker into Pilferer | 6 Wood | 8 s |
 | Worker into Hookblade | 6 Metal + 2 Shinies | 13 s |
+| Worker into Stinger | 5 Honey | 6 s |
+| Worker into Drone Guard | 6 Metal + 4 Honey | 12 s |
 | Any of these into Worker | Free, half the cost above refunded | 6 s |
 
 The Unit cap counts live Units and active builds. Entries wait in the Production queue while Goods or room under the cap are missing.
@@ -252,22 +274,27 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 | Pilferer | 60 | 4.2 m/s | 6 | 1 s | 1.25 m |
 | Hookblade | 125 | 3.6 m/s | 13 | 1 s | 1.25 m |
 | Hook Tower | 200 | — | 16 | 1.6 s | 9 m |
+| Stinger | 45 | 4.2 m/s | 70, once | — | 1.25 m |
+| Drone Guard | 110 | 3.2 m/s | 12 | 1 s | 1.25 m |
+| Sting Post | 180 | — | 18 | 1.8 s | 9 m |
 | Foreman-01 | 300 | 3.2 m/s | 14 | 1 s | 7 m |
 | Bulwark | 420 | 3.2 m/s | 18 | 1.2 s | 1.4 m |
 | Captain Maren Vale | 360 | 3.5 m/s | 18 | 1 s | 1.4 m |
 | Archmage Ysolde Tarn | 280 | 3.2 m/s | 22 | 1.5 s | 8 m |
 
-- Workers attack only on Orders. Workers, Guards, Stabbers, Cleavers, Spearlings, Pilferers and Hookblades fight in melee and use no Goods. A Worker that is attacked keeps gathering or building.
+- Workers attack only on Orders. Workers, Guards, Stabbers, Cleavers, Spearlings, Pilferers, Hookblades, Stingers and Drone Guards fight in melee and use no Goods. A Worker that is attacked keeps gathering or building.
 - Idle Combat units fire at visible enemy Combat units in range. An attack Order can target any visible enemy Unit, building or Construction site, and ends when the target leaves sight.
 - On an **Attack-move**, Combat units fight visible enemies in weapon range on the way (Combat units first, then defence buildings, Workers and other buildings), then carry on to the point.
-- A Combat unit whose weapon has an **engage range** charges enemies past its weapon range. When Idle it charges the nearest visible enemy Combat unit within engage range that it can reach. It gives up once it is further than its **leash** from where it stood, and walks back there after the fight. On an Attack-move it charges by the priorities above without a leash, then carries on to the point. It leaves an enemy alone when the way there leads out of the leash, or on an Attack-move out of engage range of that enemy. Only Guards, Stabbers, Cleavers, Spearlings and Hookblades charge: their engage range is 8 m and their leash 12 m.
+- A Combat unit whose weapon has an **engage range** charges enemies past its weapon range. When Idle it charges the nearest visible enemy Combat unit within engage range that it can reach. It gives up once it is further than its **leash** from where it stood, and walks back there after the fight. On an Attack-move it charges by the priorities above without a leash, then carries on to the point. It leaves an enemy alone when the way there leads out of the leash, or on an Attack-move out of engage range of that enemy. Only Guards, Stabbers, Cleavers, Spearlings, Hookblades, Stingers and Drone Guards charge: their engage range is 8 m and their leash 12 m.
 - A Unit with a **shield** has a chance to block a shot from a Unit or defence building completely, from any direction; a Guard's is 30%. A blocked shot still uses its Ammo or Mana, and shows as a flash of the shield. Melee strikes are never blocked.
 - The rockets of Boomers and Rocket Posts burst where they land and hurt every enemy within 1 m by the full damage, buildings too. A quarter of a Boomer's rockets land up to 1.5 m off their mark. A shield saves its bearer from a rocket aimed at them, but not those beside them.
 - Each hit of a Hookblade takes one shot out of its target's Magazine.
+- A Stinger dies of its own strike, whatever the strike did.
+- A Unit with a **Home ground** fights better there: a Drone Guard within 15 m of a finished building of its own Side deals 25% more damage and takes 20% less. The selection panel says when it does.
 - A Cleaver strikes faster the more they are hurt, evenly up to 1.5 times as fast just before death.
 - A **Drummer** has no weapon but is a Combat unit, so enemies fire at them. Their **Aura** makes the other Orcs of their Team within 6 m deal 15% more damage and move 10% faster, or 25% and 15% for an Elite one. Two Drummers don't add up; the stronger counts. On an Attack-move they stay 3 m behind the foremost fighter.
-- Turrets, Arcane Towers, Rocket Posts, Boulder Towers, Ember Spitters and Hook Towers fire at the nearest visible enemy Unit in range.
-- Each shot uses one of the Good the weapon fires, Ammo for the Clankers, Mana for the Elarans, Scrap for the Snaggletooths, Embers for the Cinderhoard, Ore for the Gorrakai's Boulder Tower and Metal for the Blackquill's Hook Tower. It comes from the Combat unit's Magazine, or from the Stockpile for a defence building, which stops firing when the Stockpile has none.
+- Turrets, Arcane Towers, Rocket Posts, Boulder Towers, Ember Spitters, Hook Towers and Sting Posts fire at the nearest visible enemy Unit in range.
+- Each shot uses one of the Good the weapon fires, Ammo for the Clankers, Mana for the Elarans, Scrap for the Snaggletooths, Embers for the Cinderhoard, Ore for the Gorrakai's Boulder Tower, Metal for the Blackquill's Hook Tower and Honey for the Combhold's Sting Post. It comes from the Combat unit's Magazine, or from the Stockpile for a defence building, which stops firing when the Stockpile has none.
 
 A Combat robot's Magazine holds 24 Ammo, a Mage's 12 Mana, a Boomer's 8 Scrap and an Ember Priest's 10 Embers, and all start empty. A Guard, Stabber, Cleaver, Drummer or Spearling has none. A player can order Combat robots to rearm at one of their Munitions Factories, Mages at one of their Mana Wells, Boomers at one of their Scrap Workshops, and Ember Priests at one of their Ember Shrines. They clear any attack, fill up from the Stockpile, and wait there until the Magazine is full.
 
@@ -284,7 +311,7 @@ Finished buildings, HQs included, heal 2.5% of their maximum HP per second once 
 
 A **Hero** is a strong Unit of which a Side has at most one. It doesn't count under the Unit cap and needs no Housing. It is 0.75 m wide where other Units are at most 0.5 m ([ADR 0019](adr/0019-heroes-are-three-quarters-of-a-cell-wide.md)), sees 12 m, has no Magazine and never rearms. It doesn't level up during a match.
 
-Every Faction has two Heroes, except the Cinderhoard, who have one so far, and the Blackquill, who have none yet. Each has a building of its own, which brings it:
+Every Faction has two Heroes, except the Cinderhoard, who have one so far, and the Blackquill and the Combhold, who have none yet. Each has a building of its own, which brings it:
 
 | Faction | Hero building | Hero | Cost | Full price of Revive Now |
 | --- | --- | --- | --- | --- |
@@ -388,6 +415,10 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - With the Cinderhoard it opens with a Wood Station, Ore Station, Melting Pit, Crystal Station, Drill Cave and Ember Shrine, with Warren Holes as its Housing runs short, and Retrains into Spearlings and Ember Priests in the same way as the Elarans. With 40 Wood it builds up to six Warren Holes. It builds no Ember Spitter.
 - Where its Faction has a Hoard, it leaves level 3 of it unspent once it has fighters for the Reserve and a wave, and a ready wave waits up to 60 s for that level. It spends everything while it lacks fighters or a building of its opening, sees more enemy fighters than it has, or has an enemy at its HQ. While the Hoard is above its highest level, only three Workers gather and the others become fighters.
 - With the Blackquill it opens with a Wood Station, Ore Station, Boarding School, Smithy, Fence's Stall and Crystal Station, with Crow's Nests as its Housing runs short, and keeps three Pilferers and Retrains everyone else it can spare into Hookblades. With 100 Wood it builds up to six Crow's Nests.
+- With the Combhold it opens with a Wood Station, Ore Station, Honey Press, Royal Yard and Wax Smelter, with Hex Hives as its Housing runs short, and Retrains into Stingers and Drone Guards. With 40 Wood it builds up to six Hex Hives. Its Workers go to the Station whose Good it has least of, and it attacks with nine fighters. It builds no Sting Post.
+- Where its Faction has Neighbours, it places a building where it gets and gives the most, less a little for each metre from its HQ. It never closes in a Unit, a Deposit or a building, and leaves Workers room beside each.
+- It turns paid arrivals off while its Stockpile holds less of that Good than its Faction's plan keeps back, 8 Honey for the Combhold, and on again once it holds twice that.
+- Fighters that die of their strike go for the strongest enemies near them, Heroes first, and no more than each takes. Those of an attack go for an enemy HQ instead once they can destroy it together, or when the Bot is all in. Fighters with a Home ground stay near the HQ while the others attack, and it keeps at most eight of them.
 - Where its Faction steals, each thief goes for a Station or factory the Bot knows and sees nobody guard, first one whose Good its fighters are short of. When it knows none it looks round the Deposits near an enemy's starting HQ, and it tries the HQ last. A thief that carries nothing turns back when an enemy that fights or a known defence building is within 10 m, and leaves that target alone for 20 s, as it does a building where there is nothing left to take. Thieves are no fighters: they join neither the Reserve nor an attack.
 - A Bot of any Faction sends up to two loaded fighters who aren't with an attack after each enemy thief it sees within 16 m of one of its buildings, and calls them home once it is dead or out of sight.
 - Where its Faction swears Oaths, it swears the offered one it is likeliest to keep by what it has and sees, and waits while none has an even chance. Then it acts on it: it attacks early, stays home, holds ground, Retrains or builds as the Oath asks. It spends Glory on Elites as soon as it has enough. When the share of its time that is gone is more than half ahead of the share that is done, Warmother Ursha changes the Oath for one it has at least an even chance to keep.
@@ -399,7 +430,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - It sends one of its Reserve into each defence building a crew speeds up while enemy fighters are near it, and lets them out once none have been for 3 s.
 - With its opening complete it builds one of its Faction's Hero buildings before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. Warmother Ursha challenges the enemy that deals the most damage when own fighters are beside her, and roars when at least two Orcs near her are badly hurt and under attack. Skarn One-Drum drums while at least three Orcs near him are striking and stops when fewer than two are. Meanwhile he keeps to the middle of his wave. He breaks the beat of an enemy Hero or of three melee fighters close to him, or of whoever hits him on his way home, and sounds the moot when the HQ is threatened or his wave fights and enough of those needed are far off. Skitch the Taxman traps the nearest enemy fighter, and the ground behind him on his way home under fire. In a fight beside at least two fighters, once one was hit, he spends the least that gives each kobold full armour, else the most, but outside a last stand or a threat to the HQ no more than one level of the Hoard, and never too little to take a hit. He collects taxes whenever he can. Auntie Fizz takes a site apart only while no enemy fighter is near and the HQ is safe. A Hero on foot goes to The Walker Shed when the Stockpile has the Scrap it needs, and otherwise to the nearest safe Pile near its base; no new attack sets out while that can get it a walker. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
 - It keeps two Combat units, their Magazines full, near its HQ as the Reserve. It attacks with four more (two Stabbers count as one, and Drummers don't count), or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack. A Bot with a Hero that can make no more fighters attacks with everything it has left, the Reserve included.
-- Where its Faction's plan says when, a Bot goes **all in**, so that a match nobody is winning ends. A Snaggletooth, Gorrakai, Cinderhoard or Blackquill Bot does so after 15 minutes. It then keeps no Reserve, waits for waves twice as strong, doesn't call an attack back when its HQ is hit, and its Hero no longer goes home to heal.
+- Where its Faction's plan says when, a Bot goes **all in**, so that a match nobody is winning ends. A Snaggletooth, Gorrakai, Cinderhoard or Blackquill Bot does so after 15 minutes, and a Combhold Bot after 10. It then keeps no Reserve, waits for waves twice as strong, doesn't call an attack back when its HQ is hit, and its Hero no longer goes home to heal.
 - An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and defence buildings that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
 - The Reserve answers threats near the HQ. The attack group is called back only when the Bot's HQ takes damage. Survivors regroup and rearm before the next attack.
 

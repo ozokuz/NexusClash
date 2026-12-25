@@ -64,6 +64,9 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It carries Goods it stole.</summary>
     CarriesStolenGoods = 1 << 22,
+
+    /// <summary>It fights better, as a building of its Side is near. Only its own Team is told: an enemy may not know of that building.</summary>
+    OnHomeGround = 1 << 23,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>
