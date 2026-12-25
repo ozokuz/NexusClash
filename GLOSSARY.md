@@ -82,6 +82,14 @@ _Avoid_: Kobolds (when meaning the Faction), Cinderhoards
 A **Unit** of the **Cinderhoard**.
 _Avoid_: Cinderhoard (when meaning one Kobold), lizard, dragonling
 
+**Combhold**:
+The **Faction** whose **Units** are **Bees**, and whose buildings help their **Neighbours**. The name is also the adjective, as in "a Combhold building".
+_Avoid_: Bees (when meaning the Faction), Combholds, the hive
+
+**Bee**:
+A **Unit** of the **Combhold**.
+_Avoid_: Combhold (when meaning one Bee), insect, wasp
+
 **Match mode**:
 The rules a match is played by: how it is won, and how **Goods** are stored and moved. The modes are Short Combat, Short Economy and Long Combined. The **Host** chooses one in **Match setup** from those that are offered.
 _Avoid_: Game mode, Format (that is how many **Sides** play)
@@ -208,6 +216,10 @@ _Avoid_: Energy, magic
 A **Good** made from **Wood** and **Crystal** and consumed when **Ember Priests** and **Ember Spitters** fire. The **Cinderhoard** use it where the **Clankers** use **Ammo**.
 _Avoid_: Fire, coal, ash, cinders
 
+**Honey**:
+A **Good** of the **Combhold**, got by **Gathering around a Deposit** at a **Honey Press**. It pays for fighters, **Hex Hives** and new **Workers**, and **Sting Posts** fire it.
+_Avoid_: Nectar, food, wax
+
 **Glory**:
 A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha** for the enemies she defeats. Nobody can gather, carry or make it. The **Gorrakai** turn fighters into **Elites** with it.
 _Avoid_: Honour, fame, points, score
@@ -257,23 +269,23 @@ The trade in **Goods** that every **Side** of a match shares, in a **Match mode*
 _Avoid_: Shop, bazaar, stock market
 
 **Credits**:
-The money of the **Market**. A **Side** gets them by selling **Goods** and pays with them. Below zero they are its **Debt**. They are counted in hundredths and are not a Good.
+The money of the **Market**. A **Side** gets them by selling **Goods**, keeping a **Contract** or trading with a **Trader**, and pays with them. Below zero they are its **Debt**. They are counted in hundredths and are not a Good.
 _Avoid_: Gold, coins, cash
 
 **Worth**:
-What a **Side** would be worth if it were sold now, in a **Match mode** that has it: its **Credits**, what its **Stockpile** would bring at the **Exchange**, its **Claims** in use and part of what its buildings cost, minus its **Debt**, which counts more than once. Everyone sees the Worth of every Side. Only the Side itself and a **Spectator** see what it is made of.
+What a **Side** would be worth if it were sold now, in a **Match mode** that has it: its **Credits**, what its **Stockpile** would bring at the **Exchange**, its **Claims** in use and part of what its buildings cost, minus its **Debt**, which counts more than once. **Goods** it holds on a **Loan** don't count, but the deposit does. Everyone sees the Worth of every Side. Only the Side itself and a **Spectator** see what it is made of.
 _Avoid_: Value, score, net worth
 
 **Debt**:
 How far a **Side**'s **Credits** are below zero. A Side goes into Debt by buying on by hand, up to a limit that follows from what it owns, or because of **Upkeep** and **Freight**, which have no limit. Debt costs interest at every settlement. At the limit the Side can buy nothing by hand, and part of the **Goods** that come in is sold at once. What the Aeonshell owe is not Debt but **Owed Goods**, as they owe Goods and not Credits.
-_Avoid_: Loan, negative Credits, **Owed Goods**
+_Avoid_: **Loan** (that is of Goods), negative Credits, **Owed Goods**
 
 **Share**:
 One of the ten parts every **Side** is split into, in a **Match mode** that has them. The Side starts with some of its own and the rest are open, which means nobody holds them. Its price follows the Side's **Worth** and goes up with each one sold. Anyone can buy an open one, or take one from whoever holds it at a higher price, of which the holder gets a part and which it can't refuse. A holder can sell one back to the open ones. Everyone sees who holds which. Shares don't count towards the Worth of their holder.
 _Avoid_: Stock, stake (that is a **Stake** on land), bond
 
 **Dividend**:
-What each **Share** pays a rival who holds it at every settlement: a part of what the **Side** got for **Goods** at the **Exchange** since the last one. The Side pays it even when that takes it into **Debt**. Its own Shares and those a partner holds pay none.
+What each **Share** pays a rival who holds it at every settlement: a part of what the **Side** got for **Goods** since the last one, at the **Exchange**, on a **Contract** or from a **Trader**. The Side pays it even when that takes it into **Debt**. Its own Shares and those a partner holds pay none.
 _Avoid_: Interest, rent, payout
 
 **Exchange**:
@@ -293,8 +305,36 @@ A standing **Order** to trade one **Good** on the **Market**: keep so many and s
 _Avoid_: Auto-trade, limit order, rule
 
 **Ticker**:
-The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, naming nobody but the reader, and every trade in **Shares**, naming who did it. A **Spectator** sees every name.
+The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, and every **Loan**, naming nobody but the reader, and every trade in **Shares** and what becomes of each **Contract**, naming who did it. A **Side** with a **Broker's Office** and a **Spectator** see every name. It also announces each **Trader**.
 _Avoid_: Log, feed, notifications
+
+**Contract**:
+An offer on the board beside the **Exchange** to pay a fixed price for an amount of one **Good** by a certain time. One **Side** signs it, and everyone sees who. A Side that lacks the Goods when it is due pays a penalty. A Side can have one at a time.
+_Avoid_: Quest, job, order (that is an **Order**), deal
+
+**Trader**:
+A skyship that comes for a short time, belongs to nobody and trades a limited amount of one **Good** at a fixed price. Everyone is told a minute before what it wants or brings and at which **Landing**.
+_Avoid_: Merchant, caravan, the **Exchange**
+
+**Landing**:
+A place on the **Map** where a **Trader** may land, chosen when the match starts so that every **Side** has about the same way to it. Nothing can be built there.
+_Avoid_: Dock, harbour, landing zone
+
+**Bill**:
+The paper a **Worker** carries to a **Trader**, good for a few **Goods**. The Goods and **Credits** move when it is stamped, one Bill at a time.
+_Avoid_: Ticket, receipt, cargo
+
+**Race**:
+Sending **Workers** to a place where there is a limited amount to be had, such as a **Trader**. They are served in the order they arrive.
+_Avoid_: Queue (when meaning the whole race), rush
+
+**Broker's Office**:
+A building that makes nothing. Its **Side** reads every name on the **Ticker**, sees the **Lines** of one rival it chooses, and may take a **Loan**.
+_Avoid_: Spy office, bank, trading house
+
+**Loan**:
+An amount of one **Good** that a **Side** borrows from its **Shelf** for a deposit in **Credits**, to sell now and bring back in time. What is missing when it is due is bought at the price of that moment. A Side can have one at a time.
+_Avoid_: **Debt** (that is of Credits), short sale, futures
 
 ## Land
 
@@ -317,6 +357,22 @@ _Avoid_: Transport cost, delivery fee, toll
 **Warehouse**:
 The building any **Faction** can have in a **Match mode** with **Claims**. It adds room to its **Side**'s **Stockpile**, and **Freight** is measured to it.
 _Avoid_: Storage, depot
+
+**Good neighbour**:
+A building that touches another of the same **Side** and makes a **Good** the other uses, in a **Match mode** with this rule. Every few batches the other needs none of that Good. A building has at most two. This is not the **Neighbour** bonus of a **Faction**, though both ask for a shared edge.
+_Avoid_: Feeder, supplier, adjacency bonus
+
+**Chimney**:
+What makes a building smoke, in a **Match mode** with this rule. A building that minds smoke works slower while it touches one, whichever **Side** owns either.
+_Avoid_: Pollution, bad smell, dirty building
+
+**Over the fence**:
+A trade between two **Sides** whose buildings touch: one makes a **Good** the other uses, and the Good goes straight across at the **Exchange**'s price, without its fee, its **Shelf** or **Freight**. Both must agree and either can end it. Only the two Sides and a **Spectator** see it.
+_Avoid_: Fence trade (in text for players), contract, direct deal
+
+**Bigger**:
+Said of a factory or **Resource Station** that was upgraded once, in a **Match mode** with this rule. It takes in and gives out twice as much with the same **Crew**. The building is closed while it is made Bigger, and everyone who sees it sees the scaffolding.
+_Avoid_: Level 2, upgraded, large
 
 ## Units
 
@@ -443,7 +499,7 @@ A **Combat unit** of the **Elarans**: a **Human** who fights at range with **Man
 _Avoid_: Wizard, marksman
 
 **Retrain**:
-An **Order** for a **Human**, **Goblin**, **Orc** or **Kobold** to go to a building that trains them, such as a **Barracks**, **Fight Pit**, **Fighting Ring** or **Drill Cave**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
+An **Order** for a **Human**, **Goblin**, **Orc**, **Kobold** or **Bee** to go to a building that trains them, such as a **Barracks**, **Fight Pit**, **Fighting Ring**, **Drill Cave** or **Royal Yard**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
 _Avoid_: Produce, upgrade, convert
 
 ## Goblins
@@ -480,6 +536,20 @@ _Avoid_: Spearman, pikeman, lancer
 A **Combat unit** of the **Cinderhoard**: a **Kobold** who throws fire from range, using **Embers** from a **Magazine**.
 _Avoid_: Mage (that is the Elarans' fighter), shaman, pyromancer, priest (alone)
 
+## Bees
+
+**Stinger**:
+A **Combat unit** of the **Combhold**: a **Bee** whose one strike is very strong and kills it.
+_Avoid_: Bomber, suicide unit, kamikaze
+
+**Drone Guard**:
+A **Combat unit** of the **Combhold**: a **Bee** who fights in melee and has a **Home ground**.
+_Avoid_: Guard (that is the Elarans' fighter), drone (alone), Royal Guard
+
+**Home ground**:
+The ground near the finished buildings of a **Unit**'s own **Side**, where a Unit with this rule deals more damage and takes less.
+_Avoid_: Home turf, territory, defender's bonus, aura
+
 ## Commands
 
 **Order**:
@@ -491,7 +561,7 @@ An **Order** to move to a point and fight the enemy **Units** and buildings met 
 _Avoid_: A-move, attack-ground
 
 **Charge**:
-A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers**, **Cleavers** and **Spearlings** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers**, **Cleavers**, **Spearlings**, **Stingers** and **Drone Guards** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
 _Avoid_: Chase, aggro, rush
 
 **Order queue**:
@@ -539,7 +609,7 @@ An **Order** that makes a building work faster until its player turns it off. Wh
 _Avoid_: Overclock (that is a **Hero** ability on **Units**), overdrive, boost
 
 **Recipe**:
-What a factory takes and makes in one cycle. A building can know several, of which one is active. **Switching** to another loses the batch in the machine and keeps the building standing still for a while, which everyone who sees it can tell.
+What a factory takes and makes in one cycle. A building can know several, of which one is active. Some belong only to certain **Match modes**, and a building with none in the match's mode isn't in it. **Switching** to another loses the batch in the machine and keeps the building standing still for a while, which everyone who sees it can tell.
 _Avoid_: Formula, blueprint, production mode
 
 **Metal Factory**:
@@ -641,6 +711,26 @@ _Avoid_: Altar, temple, Mana Well (that is the Elarans' building)
 The **Cinderhoard** stationary defense building, which consumes **Embers** to fire.
 _Avoid_: Turret (that is the Clankers' building), flame tower, dragon head
 
+**Honey Press**:
+The **Combhold** **Resource Station** for **Honey**. It can stand by any **Deposit**.
+_Avoid_: Honey Station, apiary, farm
+
+**Hex Hive**:
+A **Combhold** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: House, Hovel (those are other Factions' buildings), comb, cell
+
+**Royal Yard**:
+The **Combhold** building where **Bees** **Retrain**.
+_Avoid_: Barracks (that is the Elarans' building), Queen's Court, court
+
+**Wax Smelter**:
+The **Combhold** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Smelter (alone, that is the Elarans' building), forge
+
+**Sting Post**:
+The **Combhold** stationary defense building, which consumes **Honey** to fire.
+_Avoid_: Turret (that is the Clankers' building), stinger tower
+
 **The Walker Shed**:
 The **Snaggletooth** building that spawns, revives, and shelters **Boss Grizzik**, and where he gets a new walker for **Scrap** from the **Stockpile**.
 
@@ -649,6 +739,10 @@ The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**
 
 **The Tusk Hall**:
 The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**.
+
+**Shared production building**:
+A factory that belongs to no **Faction**, such as the Sawmill or the Core Foundry: every Faction with it in its list builds the same one, and its own **Workers** crew it. A Faction whose Workers crew nothing, like the **Clankers**, runs it at full speed.
+_Avoid_: Common building, neutral factory
 
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
@@ -663,7 +757,7 @@ The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale*
 The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tarn**.
 
 **Crew**:
-The **Humans**, **Goblins**, **Orcs** or **Kobolds** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit** or **Ember Shrine** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
+The **Humans**, **Goblins**, **Orcs**, **Kobolds** or **Bees** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit**, **Ember Shrine** or **Wax Smelter** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
 **Evacuate**:

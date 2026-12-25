@@ -75,7 +75,8 @@ public static partial class Observer
                 Worth = WorthViewOf(match, each, mine),
                 Shares = SharesViewOf(match, each, seat),
                 Land = mine ? LandViewOf(match, each) : null,
-                MarketLines = mine ? match.MarketLinesOf(each)?.Set : null,
+                Broker = mine ? BrokerViewOf(match, each) : null,
+                MarketLines = mine || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
             });
         }
 
@@ -103,7 +104,7 @@ public static partial class Observer
                 unit.MaxHp,
                 unit.Mover.IsMoving && unit.CanAct,
                 team ? DetailOf(match, unit, Mine(unit.Side), side) : null,
-                ConditionsOf(match, unit),
+                ConditionsOf(match, unit, team),
                 unit.Conditions.Armour)
             {
                 Goal = unit.Neutral?.Goal.Kind,
@@ -138,7 +139,8 @@ public static partial class Observer
                     building.DeconstructProgress,
                     team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
                     ConditionsOf(match, building),
-                    SwitchOf(building)));
+                    SwitchOf(building),
+                    BiggerOf(building)));
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
             {
@@ -201,6 +203,7 @@ public static partial class Observer
             Piles = PilesFor(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
+            Fences = FencesOf(match, seat),
             Controlled = seat is SideId ordering ? [.. match.Control.SidesOf(ordering)] : [],
             Buyouts = BuyoutsOf(match),
         };
@@ -464,6 +467,11 @@ public static partial class Observer
         if (StakeActivityOf(match, unit) is UnitActivity atStake)
         {
             return atStake;
+        }
+
+        if (match.RaceOf(unit.Id) is Events.RaceEntry race)
+        {
+            return new UnitActivity(race.HasArrived ? UnitActivityKind.WaitingInLine : UnitActivityKind.Racing);
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)

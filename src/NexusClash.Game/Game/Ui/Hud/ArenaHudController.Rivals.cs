@@ -50,7 +50,7 @@ public sealed partial class ArenaHudController
             corner.X = selection.Position.X - MarketGap - _hudRoot.Size.X;
         }
 
-        MoveTo(rivals, corner);
+        MoveTo(rivals, BelowDeals(corner, size));
         _isPlacingRivals = false;
     }
 }

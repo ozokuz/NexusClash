@@ -100,8 +100,9 @@ public sealed partial class Match
         }
 
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
-        int capacity = SimMath.Max(1, record.CarryCapacity);
-        float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) / capacity;
+        int times = TimesOf(_buildingsById[job.Station]);
+        int capacity = LoadFrom(job.Station, record) * times;
+        float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) * times / capacity;
 
         // Never discard mismatched cargo; stop and keep it.
         DefinitionId good = GoodGatheredAt(job.Station, deposit);
@@ -116,7 +117,8 @@ public sealed partial class Match
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
         {
             job.GatherUnitTimer -= secondsPerUnit;
-            int extracted = good == deposit.Good ? Extract(deposit, 1) : 1;
+            int wanted = SimMath.Min(times, capacity - job.CargoAmount);
+            int extracted = good == deposit.Good ? Extract(deposit, wanted) : wanted;
             if (extracted <= 0)
             {
                 break;
@@ -194,8 +196,8 @@ public sealed partial class Match
 
         BuildingState station = _buildingsById[job.Station];
 
-        // A Station being Deconstructed takes no deliveries: the Worker waits at it with its cargo.
-        if (station.IsDeconstructing)
+        // A Station being Deconstructed or made Bigger takes no deliveries: the Worker waits at it with its cargo.
+        if (station.IsDeconstructing || station.Works.IsClosed)
         {
             return;
         }

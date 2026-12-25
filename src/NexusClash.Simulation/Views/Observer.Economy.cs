@@ -16,10 +16,20 @@ public static partial class Observer
             match.Exchange)
         {
             Ticker = [.. match.Ticker!.Entries.Select(entry => MayName(match, entry, viewer) ? entry : entry with { Side = null })],
+            Contracts = [.. match.Contracts],
+            Landings = [.. match.Landings],
+            Trader = match.Trader,
         };
 
-    /// <summary>Whether <paramref name="viewer"/>, null for a Spectator, may know who a ticker entry is about.</summary>
-    private static bool MayName(Match match, TickerEntry entry, SideId? viewer) => entry.IsNamePublic || viewer == null || (entry.Side is SideId side && match.Control.MayOrder(viewer.Value, side));
+    /// <summary>
+    /// Whether <paramref name="viewer"/>, null for a Spectator, may know who a ticker entry is about. This is the only place that says so: whatever
+    /// else hides or shows a name belongs here, and a name that is hidden never leaves the Host.
+    /// </summary>
+    private static bool MayName(Match match, TickerEntry entry, SideId? viewer) =>
+        entry.IsNamePublic || viewer is not SideId side || (entry.Side is SideId named && match.Control.MayOrder(side, named)) || match.HasBrokersOffice(side);
+
+    private static BrokerView? BrokerViewOf(Match match, SideId side) =>
+        match.DeskOf(side) is BrokerDesk desk && !match.IsBranch(side) ? new BrokerView(match.HasBrokersOffice(side), desk.Watched, desk.Next, desk.ChangesAt, desk.Loan) : null;
 
     private static SideBooksView? BooksViewOf(Match match, SideId side) =>
         match.BooksOf(side) is SideBooks books ? new SideBooksView(books.Credits, match.UpkeepOf(side), match.DebtLimitOf(side)) : null;

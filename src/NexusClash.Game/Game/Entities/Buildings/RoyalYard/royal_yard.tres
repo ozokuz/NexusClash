@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/royal_yard.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/RoyalYard/royal_yard.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/RetrainDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="bee_worker_to_stinger"]
+script = ExtResource("4")
+From = "bee_worker"
+To = "stinger"
+Cost = Dictionary[String, int]({"honey": 5})
+Seconds = 6.0
+
+[sub_resource type="Resource" id="bee_worker_to_drone_guard"]
+script = ExtResource("4")
+From = "bee_worker"
+To = "drone_guard"
+Cost = Dictionary[String, int]({"metal": 6, "honey": 4})
+Seconds = 12.0
+
+[sub_resource type="Resource" id="stinger_to_bee_worker"]
+script = ExtResource("4")
+From = "stinger"
+To = "bee_worker"
+Seconds = 6.0
+
+[sub_resource type="Resource" id="drone_guard_to_bee_worker"]
+script = ExtResource("4")
+From = "drone_guard"
+To = "bee_worker"
+Seconds = 6.0
+
+[resource]
+script = ExtResource("1")
+Id = "royal_yard"
+DisplayName = "Royal Yard"
+Description = "Retrains Workers into Stingers and Drone Guards, and back for half the cost. Holds {Places} at once."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 40, "ore": 25})
+ConstructionSeconds = 12.0
+MaxHp = 240
+SightRange = 10.0
+FootprintCells = Vector2i(3, 3)
+Places = 4
+Retrains = Array[Resource]([SubResource("bee_worker_to_stinger"), SubResource("bee_worker_to_drone_guard"), SubResource("stinger_to_bee_worker"), SubResource("drone_guard_to_bee_worker")])
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

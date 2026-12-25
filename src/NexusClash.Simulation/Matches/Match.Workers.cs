@@ -168,6 +168,7 @@ public sealed partial class Match
     {
         ReleaseConstructionSite(unit);
         DropStakeErrand(unit.Id);
+        LeaveRace(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
         unit.Escort?.End();

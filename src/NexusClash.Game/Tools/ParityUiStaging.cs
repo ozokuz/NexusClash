@@ -71,6 +71,7 @@ public static class ParityUiStaging
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
             case "screen_field_guide_cinderhoard":
+            case "screen_field_guide_combhold":
                 return StageTitle(parent, shotId);
         }
 
@@ -94,6 +95,11 @@ public static class ParityUiStaging
             CinderhoardStaging.ChooseFactions();
         }
 
+        if (CombholdStaging.IsCombholdShot(shotId))
+        {
+            CombholdStaging.ChooseFactions();
+        }
+
         if (MineralPlanetStaging.IsMineralPlanetShot(shotId))
         {
             MineralPlanetStaging.ChooseEnvironment();
@@ -104,7 +110,7 @@ public static class ParityUiStaging
             HeroStaging.ChooseFaction(shotId);
         }
 
-        if (shotId == ClaimsShot)
+        if (shotId == ClaimsShot || NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
         {
             SceneRoutes.UseMatchSettings(MatchSettings.Default with { Mode = new DefinitionId("short_economy") });
         }
@@ -119,7 +125,8 @@ public static class ParityUiStaging
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && !BuyoutStaging.IsBuyoutShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot && shotId != ClaimsShot)
+        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && !BuyoutStaging.IsBuyoutShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot && shotId != ClaimsShot
+            && !NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
         }
@@ -201,6 +208,8 @@ public static class ParityUiStaging
             case MarketStaging.StationsShot:
             case MarketStaging.SpectatorShot:
             case MarketStaging.WorthShot:
+            case MarketStaging.DealsShot:
+            case MarketStaging.TraderShot:
                 focus = MarketStaging.Stage(arena, shotId);
                 break;
 
@@ -225,6 +234,11 @@ public static class ParityUiStaging
                     break;
                 }
 
+            case NeighbourhoodStaging.PreviewShot:
+            case NeighbourhoodStaging.FenceShot:
+                focus = NeighbourhoodStaging.Stage(arena, shotId);
+                break;
+
             case ElaranStaging.BaseShot:
             case ElaranStaging.BarracksShot:
             case ElaranStaging.CrewShot:
@@ -239,6 +253,11 @@ public static class ParityUiStaging
 
             case var _ when CinderhoardStaging.IsCinderhoardShot(shotId):
                 focus = CinderhoardStaging.Stage(arena, shotId);
+                break;
+
+            case CombholdStaging.BaseShot:
+            case CombholdStaging.FightShot:
+                focus = CombholdStaging.Stage(arena, shotId);
                 break;
 
             case MineralPlanetStaging.BaseShot:
@@ -327,6 +346,8 @@ public static class ParityUiStaging
             case MarketStaging.StationsShot:
             case MarketStaging.SpectatorShot:
             case MarketStaging.WorthShot:
+            case MarketStaging.DealsShot:
+            case MarketStaging.TraderShot:
                 MarketStaging.Settle(navRoot, shotId);
                 break;
 
@@ -336,6 +357,10 @@ public static class ParityUiStaging
 
             case "hud_placement_valid":
                 StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingIds.WoodStation, arena.PlayerHq.GlobalPosition + new Vector3(7f, 0f, 1f)));
+                break;
+
+            case NeighbourhoodStaging.PreviewShot:
+                StagePlacementGhost(arena, cam, arena.CameraController.FocusPoint, BuildingIds.MetalFactory);
                 break;
 
             case MineralPlanetStaging.PlaceShot:
@@ -411,6 +436,9 @@ public static class ParityUiStaging
             case "screen_field_guide_cinderhoard":
                 OpenFieldGuideAt(title, "The Cinderhoard");
                 break;
+            case "screen_field_guide_combhold":
+                OpenFieldGuideAt(title, "The Combhold");
+                break;
         }
 
         return titleRoot;
@@ -446,10 +474,10 @@ public static class ParityUiStaging
         seed.EmitSignal(LineEdit.SignalName.TextChanged, FixedMapSeed);
     }
 
-    private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint)
+    private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint, DefinitionId? type = null)
     {
         BuildingPlacementController placement = arena.PlacementController;
-        placement.BeginPlacement(BuildingIds.WoodStation);
+        placement.BeginPlacement(type ?? BuildingIds.WoodStation);
         Vector2 screen = cam.UnprojectPosition(groundPoint);
         placement.UpdatePreviewAt(groundPoint, screen);
         // Freeze the ghost where it is staged instead of following the real mouse.

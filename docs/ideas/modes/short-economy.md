@@ -168,16 +168,21 @@ About every four minutes a Trader's skyship lands at one of three landings on th
 
 - **You see:** an offer at a fixed price, better than the Market, for a limited amount. "Wants 30 Glass at 60." Or it brings Goods that don't exist on this Map.
 - **You decide:** how many Workers to send. Each one carries a paper bill for five Goods and hands it in at the gangway. First come, first served, and those Workers aren't in your buildings meanwhile.
+- **The bill:** the Goods and Credits move between your Stockpile and the ship when the bill is stamped, not when the Worker leaves. If you have less than five, the bill is for what you have. A Worker with nothing to trade is turned away at once, so nobody can block the gangway. After one bill a Worker goes home.
+- **Where:** the landings are chosen at the start, on open ground that every Side reaches about equally soon: the longest way is at most a quarter longer than the shortest. With three or four Sides such places are all near the middle, and there may be only two. Nobody can build on a landing.
+- **Paying:** Goods sold to a Trader count as sales for dividends. Buying from one may take you into Debt, up to your limit.
 - **Goes wrong:** you send six Workers across the Map and arrive to see somebody else's sixth bill being stamped.
 
 ### Contracts
 
 ![The contract board, with one contract already sealed](art/short-economy/contract_board.webp)
 
-The board next to the Exchange always shows three contracts, such as "30 Glass by 14:00, 45 each". One Side can sign each. Its name and seal are then visible to all.
+The board next to the Exchange has three open contracts, such as "30 Glass by 14:00, 45 each". One Side can sign each. Its name and seal are then visible to all, and the contract stays on the board until it is kept or broken. A new offer takes its place 45 seconds after the signature.
 
 - **You see:** the Good, the amount, the price, the time, and the penalty, which is half of what the contract would have paid.
 - **You decide:** a contract is safety against falling prices. It is also a public promise that you will need certain Goods very soon. You can have one at a time.
+- **Keeping it:** you hand over all of it at once, whenever you have it. If you haven't by the time it is due, it is taken from your Stockpile then. If that lacks even one piece, nothing is taken and you pay the penalty, into Debt and past its limit if you must. What a contract pays counts as sales for dividends.
+- **What is on offer:** only Goods that this match can make, or that the last Trader brought. All offers are worth about the same at usual prices.
 - **Goes wrong:** rivals buy the inputs you need. This is the best attack in the game that isn't a Scheme, and it is completely legal.
 
 ### Betting against a Good
@@ -187,6 +192,8 @@ At a Broker's Office you can **borrow** 20 of a Good from the shelf, sell them a
 - **You see:** a line on the ticker for everybody: "20 Metal borrowed, due 14:00". You must leave the value of the loan in Credits as a deposit.
 - **You decide:** when you know something the others don't, such as that your own second Smelter opens in a minute.
 - **Goes wrong:** everyone knows you must buy 20 Metal by 14:00. If they buy it first, you pay whatever they like.
+- **When it is due:** what you have goes back by itself, and what is missing is bought for you at the price of that moment, even into Debt and past its limit. You get your deposit back. One loan at a time. It stays when you lose the office.
+- **Your Worth:** borrowed Goods don't count, your deposit does, and if buying the Goods back would cost more than the deposit, the rest counts as Debt.
 
 This is the only bet of its kind. **Futures** are left out, because contracts already do that and are easier to read. Betting against a rival's **Shares** is left out too. It would reward beating up a Side that is already losing.
 
@@ -216,7 +223,7 @@ Goods go straight into your Stockpile, but not for free. A building far from you
 
 A building that touches the one that feeds it wastes less. Every fifth batch needs no input from that neighbour.
 
-- **Rule:** the two must share an edge on the Build grid and one must make what the other uses. Each building can have two good neighbours.
+- **Rule:** the two must share an edge on the Build grid and one must make what the other uses. Each building can have two good neighbours, both of its own Side and each for a different Good. A neighbour that is closed or switching feeds nobody. One building can feed any number of others.
 - **You decide:** a tight block with everything touching, or loose buildings on better Deposits. A tight block is also a tight target for a neighbour with a bad smell.
 - **Rival's answer:** claim the middle cell. One quarry in the wrong place breaks a whole plan.
 
@@ -224,23 +231,24 @@ A building that touches the one that feeds it wastes less. Every fifth batch nee
 
 Smelters, Glassworks and everything else with a chimney are bad neighbours. Farms, Weavers, Cookhouses and Apothecaries next to one work a quarter slower, **whoever owns them**.
 
-- **Rule:** one cell of free space is enough to stop it.
+- **Rule:** one cell of free space is enough to stop it. A second chimney makes it no worse. It is the building that minds smoke, not the recipe.
 - **You decide:** where your dirty buildings stand. Next to your own farm is stupid. Next to somebody else's is policy.
-- **Rival's answer:** switch the farm to something that doesn't mind smoke, or buy the Smelter's owner.
+- **Rival's answer:** leave one cell of air when you build the farm, or buy the Smelter's owner.
 
 ### Over the fence
 
 If your building touches a rival's building that makes something you need, you can both agree to trade **over the fence**.
 
-- **Rule:** the Good goes straight across at today's Market price. There is no 5% fee, and the shelf and the price don't move. Either side can end it with one click.
+- **Rule:** the Good goes straight across at today's Market price. There is no 5% fee, and the shelf and the price don't move. Either side can end it with one click. It also ends when one of the buildings closes, switches, is sold or is taken down, and when the buyer has no Credits left: a trade over the fence never makes Debt. What the maker doesn't have, the buyer takes from its own Goods.
+- **You see:** what the building on the other side of the fence makes or uses, but only while the two touch.
 - **You decide:** to help a rival because it helps you more. Two enemies who share a fence are very careful with each other.
-- **Rival's answer:** a third Side can't see the trade on the ticker. It can only see two buildings touching and draw its own conclusions.
+- **Rival's answer:** a third Side can't see the trade on the ticker. It can only see two buildings touching, and Worth, which everyone sees, move a little. The rest is its own conclusions.
 
 ### Upgrading and switching
 
-Every building can be made *Bigger* once, and most can switch to another recipe. Details are in [Production chains](production-chains.md).
+Every factory and Station can be made *Bigger* once, and most factories can switch to another recipe. Details are in [Production chains](production-chains.md).
 
-- **Rule:** *Bigger* doubles input and output on the same Claim. It costs Credits and Goods, and closes the building for a while. Switching takes 40 seconds.
+- **Rule:** *Bigger* doubles input and output on the same Claim. It costs Credits and Goods, and closes the building for a minute; the batch it was working on is lost. The Crew stays the same. Its free batch from a good neighbour is a doubled batch too, but comes no more often, and a Bigger neighbour or chimney does no more to the others. Sold, it stays Bigger. Taken down, it gives back half the Goods it cost, but no Credits. Switching takes 40 seconds.
 - **You decide:** double what you do well, or stay small and quick. A bigger building also brings the price down twice as fast.
 - **Rival's answer:** everybody sees the scaffolding. They have a minute to sell before your Goods arrive.
 
@@ -269,7 +277,7 @@ Your Stockpile holds 60 of each Good. A Warehouse adds 60 more, and Freight is m
 
 A Claim that makes nothing and knows everything.
 
-- **Rule:** it puts names on the ticker, lets you borrow Goods, and shows one rival's sell and buy lines. You choose the rival, and changing takes a minute.
+- **Rule:** it puts names on the ticker, lets you borrow Goods, and shows one rival's sell and buy lines. You choose the rival. The first one you read at once, and changing takes a minute. Without a finished office you lose all of it, except a loan you still have to return.
 - **You decide:** information instead of a twelfth building. It pays off when you act on it, and costs a Claim when you only enjoy reading.
 - **Rival's answer:** trade in small lots, trade over the fence, or do something loud and wrong for the clerk with the telescope.
 
@@ -308,7 +316,7 @@ Every Side is split into ten. You start with four of your own. Six are **open**:
 - **The wait:** after you buy a Share of a Side, you must wait 15 seconds before the next one of the same Side, your own included.
 - **Selling:** you can sell any Share you hold back to the open pile for the plain price, your own included. It is the price the next buyer would pay, one step below what an open Share costs while you still hold yours, so buying and selling in a circle earns nothing.
 - **Dividend:** each Share pays its holder 5% of that Side's sales every minute, if the holder is a rival. The Side pays, into Debt and past its limit if it must.
-- **What counts as sales:** what the Exchange paid the Side for Goods since the last settlement, after its fee: by hand, by lines, what didn't fit, and what is sold at the Debt limit. Buildings, Shares and dividends don't count. Your own Shares and those a partner holds pay nothing.
+- **What counts as sales:** what the Side got for Goods since the last settlement. From the Exchange that is after its fee: by hand, by lines, what didn't fit, and what is sold at the Debt limit. What a contract or a Trader pays counts too. Buildings, Shares and dividends don't count, and trades over the fence don't either, as the dividend would give the trade away. Your own Shares and those a partner holds pay nothing.
 
 ### Debt
 

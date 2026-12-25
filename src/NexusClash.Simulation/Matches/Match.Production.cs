@@ -187,7 +187,7 @@ public sealed partial class Match
             return;
         }
 
-        if (cycle.IsPaused)
+        if (building.Works.IsClosed || cycle.IsPaused)
         {
             return;
         }
@@ -215,7 +215,7 @@ public sealed partial class Match
             return;
         }
 
-        Deliver(building, recipe.Outputs);
+        Deliver(building, recipe.Outputs.Times(TimesOf(building)));
         TryStartCycle(building, cycle);
     }
 
@@ -225,7 +225,7 @@ public sealed partial class Match
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)
     {
-        if (!building.IsOperational || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching
+        if (!IsOpen(building) || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching
             || ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
         {
             return false;
@@ -237,11 +237,8 @@ public sealed partial class Match
             return false;
         }
 
-        GoodAmounts inputs = recipe.Inputs;
-        GoodsContext at = new(building.Id, building.Position);
-        if (!Goods.TryCharge(building.Side, at, inputs))
+        if (!TryPayForBatch(building, cycle, recipe))
         {
-            cycle.SetBlock(ProductionBlock.MissingGoods, MissingGoods(building.Side, at, inputs, cycle.Missing));
             return false;
         }
 

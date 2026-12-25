@@ -38,7 +38,7 @@ public sealed partial class Match
             return OrderRejection.CannotCrank;
         }
 
-        if (!building.IsOperational)
+        if (!IsOpen(building))
         {
             return OrderRejection.NotOperational;
         }

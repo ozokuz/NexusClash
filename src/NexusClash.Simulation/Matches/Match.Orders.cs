@@ -97,9 +97,10 @@ public sealed partial class Match
         return IsOutOfPlay(order.Side) ? OrderRejection.SideDefeated : OrderRejection.None;
     }
 
-    /// <summary>True for what a Branch can't do: it gets no new building, no Claims and no Shares of its own, and only its owner can give up.</summary>
+    /// <summary>True for what a Branch can't do: it gets no new building, no Claims, no Shares, no contract and no loan of its own, and only its owner can give up.</summary>
     private static bool IsNotForABranch(MatchOrderKind kind) => kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.SetStake or MatchOrderKind.RaiseCharter
-        or MatchOrderKind.BuyBuilding or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.Surrender;
+        or MatchOrderKind.BuyBuilding or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.Surrender
+        or MatchOrderKind.SignContract or MatchOrderKind.BorrowGood or MatchOrderKind.WatchRival;
 
     /// <summary>
     /// False when <paramref name="order"/> carries a number no input could give (not finite, a point off the map,
@@ -158,6 +159,11 @@ public sealed partial class Match
             MatchOrderKind.RaiseCharter => SubmitRaiseCharter(issuer, tag),
             MatchOrderKind.OfferBuilding => SubmitOfferBuilding(issuer, order, tag),
             MatchOrderKind.BuyBuilding => SubmitBuyBuilding(issuer, order, tag),
+            MatchOrderKind.AgreeFence or MatchOrderKind.EndFence => SubmitFence(issuer, order, tag),
+            MatchOrderKind.MakeBigger => SubmitMakeBigger(issuer, order, tag),
+            MatchOrderKind.BorrowGood or MatchOrderKind.ReturnLoan or MatchOrderKind.WatchRival => SubmitBrokerOrder(issuer, order, tag),
+            MatchOrderKind.JoinRace => SubmitJoinRace(issuer, order, tag),
+            MatchOrderKind.SignContract or MatchOrderKind.DeliverContract => SubmitContractOrder(issuer, order, tag),
             MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearSellLine
                 or MatchOrderKind.ClearBuyLine => SubmitLine(issuer, order, tag),
             MatchOrderKind.BuyShare or MatchOrderKind.SellShare => SubmitShareTrade(issuer, order, tag),

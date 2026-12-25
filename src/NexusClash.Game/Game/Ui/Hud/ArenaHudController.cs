@@ -105,6 +105,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         KeepRuleStatesClear();
         MakeRoomForMarket();
         MakeRoomForRivals();
+        MakeRoomForDeals();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
@@ -196,6 +197,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         _ruleStates.Bind(match);
         BindMarket(match);
         _rivals.Bind(match);
+        BindFences(match);
+        _deals.Bind(match);
         _theftNotice.Bind(match);
         BindBuyouts(match);
         if (_boundMatch != null)

@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/IceMelter/ice_melter.glb" id="2"]
+[ext_resource type="Script" path="res://Game/Systems/Production/AutomaticFactory.cs" id="3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(4, 2.3, 4)
+
+[node name="IceMelter" node_paths=PackedStringArray("_sideMaterialSlots", "_automaticFactory") instance=ExtResource("1")]
+_footprintSize = Vector2(4, 4)
+_sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+_automaticFactory = NodePath("AutomaticFactory")
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("BoxShape3D_hit")
+
+[node name="HealthBarAnchor" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+
+[node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("_building")]
+script = ExtResource("3")
+_building = NodePath("..")

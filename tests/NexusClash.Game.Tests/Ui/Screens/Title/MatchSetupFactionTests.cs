@@ -110,7 +110,7 @@ public sealed class MatchSetupFactionTests
         AssertThat(cyan.IsVisibleInTree()).IsTrue();
         AssertThat(cyan.SelectedText).IsEqual("Clankers");
         cyan.EmitSignal(BaseButton.SignalName.Pressed);
-        AssertThat(string.Join(" ", setup.FactionPicker.Rows.Select(row => row.NameLabel.Text))).IsEqual("Clankers Elarans Snaggletooths Gorrakai Cinderhoard");
+        AssertThat(string.Join(" ", setup.FactionPicker.Rows.Select(row => row.NameLabel.Text))).IsEqual("Clankers Elarans Snaggletooths Gorrakai Cinderhoard Combhold");
         setup.CloseFactionPicker();
         setup.ChooseFaction(SideId.Cyan, new DefinitionId("elarans"));
         AssertThat(cyan.SelectedText).IsEqual("Elarans");

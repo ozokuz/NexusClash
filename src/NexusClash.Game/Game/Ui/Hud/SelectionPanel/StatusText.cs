@@ -48,6 +48,8 @@ public static class StatusText
             UnitActivityKind.MovingToCrew => subject != null ? $"Moving to crew {subject}" : "Moving to crew",
             UnitActivityKind.MovingToStake => subject != null ? $"Going to stake ground for {subject}" : "Going to stake ground",
             UnitActivityKind.PullingStake => "Going to pull out a stake",
+            UnitActivityKind.Racing => "Running to the Trader with a bill",
+            UnitActivityKind.WaitingInLine => "Waiting for its turn at the Trader",
             UnitActivityKind.MovingToSteal => subject != null ? $"Moving to steal from {subject}" : "Moving to steal",
             UnitActivityKind.Stealing => subject != null ? $"Stealing from {subject}" : "Stealing",
             UnitActivityKind.WaitingToSteal => subject != null ? $"Waiting for its turn at {subject}" : "Waiting for its turn to steal",
@@ -149,6 +151,11 @@ public static class StatusText
         return string.Join("  •  ", parts);
     }
 
+    /// <summary>"Near its buildings: +25% damage, -20% damage taken"; empty when the Unit gets nothing there or stands elsewhere.</summary>
+    public static string HomeGround(UnitView unit, HomeGroundRecord? home) => home != null && unit.Conditions.HasFlag(UnitConditionFlags.OnHomeGround)
+        ? $"Near its buildings: +{Mathf.RoundToInt((home.DamageFactor - 1f) * 100f)}% damage, -{Mathf.RoundToInt((1f - home.DamageTakenFactor) * 100f)}% damage taken"
+        : string.Empty;
+
     /// <summary>What its Crank and Heroes' abilities do to a building now, one line; empty when nothing does.</summary>
     public static string Conditions(BuildingConditionFlags conditions)
     {
@@ -230,6 +237,11 @@ public static class StatusText
         if (factory.Block == ProductionBlock.Switching)
         {
             return factory.IsPaused ? "Switching recipe, then paused" : "Switching recipe";
+        }
+
+        if (factory.Block == ProductionBlock.Closed)
+        {
+            return factory.IsPaused ? "Closed, then paused" : "Closed";
         }
 
         if (factory.IsPaused)

@@ -46,17 +46,19 @@ public sealed partial class Match
         {
             if (OwnerOf(building.Side) == side && building.IsAlive)
             {
-                cost += NormalPriceOf(Definitions.GetBuilding(building.Definition).Cost).Hundredths;
+                cost += (NormalPriceOf(Definitions.GetBuilding(building.Definition).Cost) + NormalPriceOf(PaidToEnlarge(building))).Hundredths;
             }
         }
 
+        Credits loan = LoanValueOf(side, gone);
+        Credits owed = new(SimMath.Max(0, -loan.Hundredths));
         return new WorthBreakdown(
-            books.Credits + books.Debt,
+            books.Credits + books.Debt + loan + owed,
             SaleValueOf(side, gone),
             Credits.Of(rules.ClaimCredits) * ClaimsInUseOf(side),
             new Credits(cost * rules.BuildingSharePerMille / 1000),
             books.Debt,
-            books.Debt * rules.DebtFactor);
+            (books.Debt * rules.DebtFactor) + owed);
     }
 
     /// <summary>
@@ -74,7 +76,7 @@ public sealed partial class Match
                 stored += OwnerOf(each) == side ? Goods.Available(each, GoodsContext.SideWide, good.Id) : 0;
             }
 
-            value += _market.EarnedBy(good.Id, SimMath.Max(0, stored - gone[good.Id]));
+            value += _market.EarnedBy(good.Id, SimMath.Max(0, stored - gone[good.Id] - OwedBy(side, good.Id)));
         }
 
         return value;

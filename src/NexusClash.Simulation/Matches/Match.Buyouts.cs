@@ -4,6 +4,8 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -129,6 +131,8 @@ public sealed partial class Match
         _finalCalls.Remove(call);
         SideShares shares = SharesOf(side)!;
         SideBooks purse = BooksOf(buyer)!;
+        List<SideId> group = GroupOf(side);
+        EndDealsOf(group);
         Credits plain = SharePricesOf(side)!.Value.Open;
         foreach (SideId holder in _sides)
         {
@@ -160,7 +164,6 @@ public sealed partial class Match
         }
 
         TeamId before = TeamOf(side);
-        List<SideId> group = GroupOf(side);
         _forSale.RemoveAll(offer => group.Contains(GetBuilding(offer.Building).Side));
         _buyouts.Add(new Buyout(_tick, side, buyer));
         FindOwners();
@@ -177,9 +180,50 @@ public sealed partial class Match
             }
         }
 
+        // Nobody goes on reading the lines of a Side that is on their own Team now.
+        foreach (BrokerDesk desk in _desks)
+        {
+            if (desk.Watched is SideId watched && AreAllies(watched, desk.Side))
+            {
+                desk.StopWatching();
+            }
+        }
+
         _tickEvents.Add(new SideBoughtOut(_tick, side, Vector3.Zero, buyer));
         UpdateWorths();
         CheckFinalCalls();
+    }
+
+    /// <summary>
+    /// Ends what the Sides of <paramref name="group"/> have going with others before they change hands: a loan is brought back at once, a contract is off without a penalty, trades over
+    /// the fence stop and their Workers leave the queue at a Trader.
+    /// </summary>
+    private void EndDealsOf(List<SideId> group)
+    {
+        foreach (SideId side in group)
+        {
+            if (DeskOf(side) is BrokerDesk desk)
+            {
+                if (desk.Loan is Loan loan)
+                {
+                    SettleLoan(desk, loan);
+                }
+
+                desk.StopWatching();
+            }
+
+            DropContractOf(side);
+            _fences.RemoveAll(trade => trade.IsBetween(side));
+        }
+
+        foreach (RaceEntry entry in _racers.ToArray())
+        {
+            if (_unitsById.TryGetValue(entry.Unit, out UnitState? unit) && group.Contains(unit.Side))
+            {
+                LeaveRace(entry.Unit);
+                unit.Mover.Stop(this);
+            }
+        }
     }
 
     /// <summary>

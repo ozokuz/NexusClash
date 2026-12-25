@@ -54,7 +54,7 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => BuildingGone,
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
@@ -68,6 +68,9 @@ public static class OrderRejectionText
             OrderRejection.CannotBeSold => "That building can't be sold",
             OrderRejection.NotForSale => "Not for sale any more",
             OrderRejection.PriceChanged => "Its price has changed",
+            OrderRejection.NothingOverTheFence => "Nothing to trade over that fence any more",
+            OrderRejection.CannotBeBigger => "That building can't be made Bigger",
+            OrderRejection.AlreadyBigger => "Already made Bigger",
             OrderRejection.ShareNotHeld => "That Share has just changed hands",
             OrderRejection.ShareWait => "Wait before you buy another Share of that Side",
             OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,
@@ -112,7 +115,7 @@ public static class OrderRejectionText
             OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
             OrderRejection.NotInCrew => "Not in its crew",
             OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => "Building not operational",
+                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger => "Building not operational",
             OrderRejection.NotOperational when kind == MatchOrderKind.Steal => "Still under construction",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.CannotCrank => "That building can't be Cranked",
@@ -159,6 +162,13 @@ public static class OrderRejectionText
             OrderRejection.DebtLimitReached => "That would take you past your Debt limit",
             OrderRejection.NotEnoughGoods => "You don't have that many",
             OrderRejection.StockpileFull => "No room for that many in your Stockpile",
+            OrderRejection.ContractGone => "That contract is gone",
+            OrderRejection.HasContract => "One contract at a time: keep yours first",
+            OrderRejection.NoContract => "You have signed no contract",
+            OrderRejection.CannotRace => "Only Workers carry bills to a Trader",
+            OrderRejection.NeedsBrokersOffice => "Needs a finished Broker's Office",
+            OrderRejection.HasLoan => "One loan at a time: bring yours back first",
+            OrderRejection.NoLoan => "You have borrowed nothing",
             OrderRejection.IsBranch => "A Branch can't do that",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
@@ -177,7 +187,7 @@ public static class OrderRejectionText
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding => "Cannot control an enemy building",
+            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

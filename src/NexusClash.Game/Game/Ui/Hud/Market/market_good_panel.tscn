@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/Market/MarketGoodPanel.cs" id="good"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Market/market_line_row.tscn" id="line"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Market/BrokerRow.cs" id="broker"]
 
 [node name="MarketGoodPanel" instance=ExtResource("panel")]
 visible = false
@@ -107,6 +108,53 @@ text = "Buy up to"
 [node name="Between" parent="Margin/Content/BuyLine" index="2"]
 text = "when one costs less than"
 
+[node name="Broker" type="HBoxContainer" parent="Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Borrow" parent="Margin/Content/Broker" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(78, 26)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Content/Broker/Borrow/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Borrow 20"
+
+[node name="Terms" type="Label" parent="Margin/Content/Broker"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="Read" type="Label" parent="Margin/Content/Broker"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Lines of"
+
+[node name="Rival" parent="Margin/Content/Broker" instance=ExtResource("btn")]
+custom_minimum_size = Vector2(72, 26)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Content/Broker/Rival/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[node name="BrokerLogic" type="Node" parent="Margin/Content/Broker" node_paths=PackedStringArray("_row", "_borrow", "_terms", "_rival")]
+script = ExtResource("broker")
+_row = NodePath("..")
+_borrow = NodePath("../Borrow")
+_terms = NodePath("../Terms")
+_rival = NodePath("../Rival")
+
 [node name="SideLines" type="Label" parent="Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
@@ -117,7 +165,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 
-[node name="MarketGoodLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_title", "_range", "_close", "_trades", "_sellMany", "_sellFew", "_buyFew", "_buyMany", "_sums", "_sellLine", "_buyLine", "_sideLines", "_keys")]
+[node name="MarketGoodLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_title", "_range", "_close", "_trades", "_sellMany", "_sellFew", "_buyFew", "_buyMany", "_sums", "_sellLine", "_buyLine", "_sideLines", "_keys", "_broker")]
 script = ExtResource("good")
 _panel = NodePath("..")
 _title = NodePath("../Margin/Content/Top/Title")
@@ -133,6 +181,7 @@ _sellLine = NodePath("../Margin/Content/SellLine/MarketLineLogic")
 _buyLine = NodePath("../Margin/Content/BuyLine/MarketLineLogic")
 _sideLines = NodePath("../Margin/Content/SideLines")
 _keys = NodePath("../Margin/Content/Keys")
+_broker = NodePath("../Margin/Content/Broker/BrokerLogic")
 
 [editable path="Margin/Content/Top/Close"]
 [editable path="Margin/Content/Trades/SellMany"]
@@ -141,3 +190,5 @@ _keys = NodePath("../Margin/Content/Keys")
 [editable path="Margin/Content/Trades/BuyMany"]
 [editable path="Margin/Content/SellLine"]
 [editable path="Margin/Content/BuyLine"]
+[editable path="Margin/Content/Broker/Borrow"]
+[editable path="Margin/Content/Broker/Rival"]

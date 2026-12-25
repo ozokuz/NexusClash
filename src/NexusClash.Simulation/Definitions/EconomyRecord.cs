@@ -39,6 +39,12 @@ public sealed record EconomyRecord
     /// <summary>The rules for Debt; null when only what a Side can't help takes it below zero.</summary>
     public DebtRecord? Debt { get; init; }
 
+    /// <summary>What buildings that touch do to each other; null when nothing.</summary>
+    public NeighbourhoodRecord? Neighbourhood { get; init; }
+
+    /// <summary>What making a building Bigger takes; null when nobody can.</summary>
+    public BiggerRecord? Bigger { get; init; }
+
     /// <summary>What Shares cost and pay; null in a mode without them.</summary>
     public ShareRecord? Shares { get; init; }
 
@@ -62,4 +68,13 @@ public sealed record EconomyRecord
 
     /// <summary>How many entries the ticker holds; the oldest make way for new ones.</summary>
     public int TickerLength { get; init; }
+
+    /// <summary>The contract board; null when there is none.</summary>
+    public ContractsRecord? Contracts { get; init; }
+
+    /// <summary>The Traders; null when none come.</summary>
+    public TradersRecord? Traders { get; init; }
+
+    /// <summary>What a Broker's Office does; null when there are none.</summary>
+    public BrokerageRecord? Brokerage { get; init; }
 }

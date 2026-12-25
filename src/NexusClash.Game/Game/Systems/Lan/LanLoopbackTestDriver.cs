@@ -73,6 +73,11 @@ public sealed partial class LanLoopbackTestDriver : Node
         }
 
         driver._guestGameVersion = GetArg(combinedArgs, "-lanLoopbackGameVersion");
+        if (GetArg(combinedArgs, "-lanLoopbackHostFaction") is { Length: > 0 } hostFaction)
+        {
+            driver._hostFaction = new DefinitionId(hostFaction);
+        }
+
         string? portStr = GetArg(combinedArgs, "-lanLoopbackPort");
         if (ushort.TryParse(portStr, out ushort parsedPort) && parsedPort > 0)
         {

@@ -162,6 +162,29 @@ public sealed class GroundDistanceField
     /// </summary>
     public float ApproachMeters(Vector3 center, Vector2 footprint, float reach)
     {
+        int best = Unreachable;
+        foreach (int cost in ReachableCostsNear(center, footprint, reach))
+        {
+            best = SimMath.Min(best, cost);
+        }
+
+        return ToMeters(best);
+    }
+
+    /// <summary>How many reachable cell corners lie within <paramref name="reach"/> of the edge of a <paramref name="footprint"/> centred on <paramref name="center"/>: how open the way up to it is.</summary>
+    public int CountApproaches(Vector3 center, Vector2 footprint, float reach)
+    {
+        int count = 0;
+        foreach (int _ in ReachableCostsNear(center, footprint, reach))
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    private IEnumerable<int> ReachableCostsNear(Vector3 center, Vector2 footprint, float reach)
+    {
         Vector2 origin = _terrain.Origin;
         Vector2 half = footprint * 0.5f;
         float range = SimMath.Max(half.X, half.Y) + reach;
@@ -169,13 +192,12 @@ public sealed class GroundDistanceField
         int maxX = SimMath.Min(_terrain.CellsX, (int)SimMath.Ceiling((center.X + range - origin.X) / MapTerrain.CellSize));
         int minZ = SimMath.Max(0, (int)SimMath.Floor((center.Z - range - origin.Y) / MapTerrain.CellSize));
         int maxZ = SimMath.Min(_terrain.CellsZ, (int)SimMath.Ceiling((center.Z + range - origin.Y) / MapTerrain.CellSize));
-        int best = Unreachable;
         for (int z = minZ; z <= maxZ; z++)
         {
             for (int x = minX; x <= maxX; x++)
             {
                 int corner = z * _cornersX + x;
-                if (_cost[corner] >= best)
+                if (_cost[corner] == Unreachable)
                 {
                     continue;
                 }
@@ -184,12 +206,10 @@ public sealed class GroundDistanceField
                 float gapZ = SimMath.Max(0f, SimMath.Abs(origin.Y + z * MapTerrain.CellSize - center.Z) - half.Y);
                 if (gapX * gapX + gapZ * gapZ <= reach * reach)
                 {
-                    best = _cost[corner];
+                    yield return _cost[corner];
                 }
             }
         }
-
-        return ToMeters(best);
     }
 
     /// <summary>

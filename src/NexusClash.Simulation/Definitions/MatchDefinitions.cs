@@ -51,6 +51,7 @@ public sealed partial class MatchDefinitions
         _environmentsById = IndexById(Environments, e => e.Id, "Environment");
         _abilitiesById = IndexAbilities(Units);
         Validate();
+        FindBuildingsWithoutCrew();
     }
 
     public MatchRulesRecord Rules { get; }
@@ -219,6 +220,7 @@ public sealed partial class MatchDefinitions
             ValidateAura(unit);
             ValidateStealing(unit);
             ValidateKillsUser(unit);
+            ValidateHomeGround(unit);
             ValidateBlast(unit.Weapon?.Blast, $"Unit \"{unit.Id}\"");
         }
 
@@ -247,6 +249,7 @@ public sealed partial class MatchDefinitions
             ValidateHeroHome(building);
             ValidateCrankAndDelivery(building);
             ValidateGathersAroundDeposits(building);
+            ValidateSmoke(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
