@@ -12,6 +12,7 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import balance  # noqa: E402
+import business_matches  # noqa: E402
 
 
 def match(winning_seat: int | None, *factions: str, seconds: int = 600) -> dict[str, Any]:
@@ -78,6 +79,45 @@ class ReportTests(unittest.TestCase):
 
         self.assertIn("boss won 1/2", play)
         self.assertIn("kick 4", play)
+
+
+class BusinessTests(unittest.TestCase):
+    def test_every_character_plays_every_seat_of_a_free_for_all(self) -> None:
+        jobs = business_matches.plan_business_jobs(
+            "short_economy", ["ffa4"], [1, 2, 3, 4], {"a": []}
+        )
+
+        for seat in range(4):
+            self.assertEqual(
+                set(business_matches.CHARACTERS), {job["characters"][seat] for job in jobs}
+            )
+
+    def test_the_report_counts_both_partners_and_names_goods_nobody_traded(self) -> None:
+        sides = [
+            {
+                "faction": "x",
+                "character": character,
+                "longestIdleStake": 1.0,
+                "longestStuck": 0,
+            }
+            for character in business_matches.CHARACTERS
+        ]
+        played = {
+            "variant": "now",
+            "teams": True,
+            "winningSeat": 2,
+            "seconds": 900,
+            "end": "BoughtOut",
+            "buyoutSeconds": 800.0,
+            "moved": {"ore": [5, 0], "fizz": [0, 0]},
+            "botMicroseconds": 50.0,
+            "sides": sides,
+        }
+
+        self.assertEqual([2, 3], business_matches.winners(played))
+        self.assertIn(
+            "Goods never traded: fizz\n", business_matches.format_business_report([played])
+        )
 
 
 if __name__ == "__main__":

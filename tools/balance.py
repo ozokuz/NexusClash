@@ -9,12 +9,19 @@ Usage:
   uv run tools/balance.py snaggletooths --set units.boomer.Weapon.Damage=25
   uv run tools/balance.py snaggletooths --variant "a=bot.PileWorkers=1" --variant "b=..."
   uwuki-run --pull build/balance uv run tools/balance.py snaggletooths --jobs 4
+  uv run tools/balance.py --mode short_economy --formats ffa3,ffa4 --seeds 1-24
 
 `--set` changes a number for every match and `--variant NAME=CHANGE[;CHANGE...]` adds a version to
 compare, without editing or building anything. A change is <kind>.<id>.<value>=<number>, with goods,
 units, buildings, recipes, factions or bot as kind; the rules are in DefinitionOverrides.cs in
 tests/NexusClash.Simulation.Tests/Shared/. The numbers are those of the .tres files: put the final
 ones there and run `uv run tools/update_shipped_definitions.py`.
+
+With `--mode` the Bots play a Match mode that is won on the Market instead, each with a character of
+its own, one match for each Format and seed (business_matches.py). The report says how long the
+matches took and how they ended, who won by character, Seat and Faction, and which Goods nobody
+traded. A change to such a mode starts with modes.<id>, such as
+modes.short_economy.BusinessBot.Characters.shark.AttackFromSeconds=600.
 
 Every match is written to build/balance/<name>.jsonl. `--report FILE...` prints such files again, so
 matches played in parts, or on two machines, make one table.
@@ -32,6 +39,7 @@ from pathlib import Path
 from statistics import mean
 from typing import Any
 
+from business_matches import FORMATS, format_business_report, plan_business_jobs
 from profile_sim import PROFILER_PROJECT, ROOT, build_profiler, render_table
 
 SEEDS = [4242, 7, 31, 12, 101, 202, 303, 404, 505, 606]
@@ -179,9 +187,25 @@ def play(jobs: list[Match], parallel: int, out: Path) -> tuple[int, list[Match]]
                 matches.append(json.loads(line))
                 print(f"\r{len(matches)}/{len(jobs)} matches", end="", file=sys.stderr, flush=True)
         print(file=sys.stderr)
-    order = {(j["variant"], j["seed"], *j["factions"]): i for i, j in enumerate(jobs)}
-    matches.sort(key=lambda m: order[m["variant"], m["seed"], *(s["faction"] for s in m["sides"])])
+    order = {
+        (j["variant"], j["seed"], j.get("teams", False), *j["factions"]): i
+        for i, j in enumerate(jobs)
+    }
+    matches.sort(
+        key=lambda m: order[
+            m["variant"], m["seed"], m.get("teams", False), *(s["faction"] for s in m["sides"])
+        ]
+    )
     return process.returncode, matches
+
+
+def parse_seeds(text: str) -> list[int]:
+    """Seeds, comma-separated; `1-24` is all from 1 to 24."""
+    seeds: list[int] = []
+    for part in text.split(","):
+        first, _, last = part.partition("-")
+        seeds += range(int(first), int(last or first) + 1)
+    return seeds
 
 
 def read_matches(paths: list[Path]) -> list[Match]:
@@ -192,14 +216,24 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("faction", help="The Faction's definition id, such as snaggletooths.")
+    parser.add_argument(
+        "faction", nargs="?", help="The Faction's definition id, such as snaggletooths."
+    )
+    parser.add_argument(
+        "--mode", help="Play this Match mode, won on the Market, with all Factions."
+    )
+    parser.add_argument(
+        "--formats", default=",".join(FORMATS), help="With --mode: the Formats, comma-separated."
+    )
     parser.add_argument(
         "--against",
         default="clankers,elarans,self,all",
         help="Opponents, comma-separated: Faction ids, `self`, `all` (an FFA with both references) "
         "or `a+b` (an FFA with those two).",
     )
-    parser.add_argument("--seeds", help="Map seeds, comma-separated (default: the 10 usual ones).")
+    parser.add_argument(
+        "--seeds", help="Map seeds, such as 7,12 or 1-24 (default: the 10 usual ones)."
+    )
     parser.add_argument(
         "--full", action="store_true", help="Play every seed in `self`, `all` and `a+b`."
     )
@@ -212,7 +246,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--no-build", action="store_true", help=f"Skip building {PROFILER_PROJECT}."
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if (args.faction is None) == (args.mode is None):
+        parser.error("name either a Faction or a --mode")
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -223,16 +260,17 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if not args.no_build and (code := build_profiler("Release")) != 0:
             return code
-        seeds = [int(seed) for seed in args.seeds.split(",")] if args.seeds else SEEDS
-        jobs = plan_jobs(
-            args.faction,
-            args.against.split(","),
-            FRESH_SEEDS if args.fresh else seeds,
-            parse_variants(args.variant, args.set),
-            args.full,
-        )
+        seeds = parse_seeds(args.seeds) if args.seeds else SEEDS
+        seeds = FRESH_SEEDS if args.fresh else seeds
+        versions = parse_variants(args.variant, args.set)
+        if args.mode:
+            jobs = plan_business_jobs(args.mode, args.formats.split(","), seeds, versions)
+        else:
+            jobs = plan_jobs(args.faction, args.against.split(","), seeds, versions, args.full)
         code, matches = play(jobs, args.jobs, ROOT / "build" / "balance" / f"{args.name}.jsonl")
-    if matches:
+    if matches and args.mode:
+        print(format_business_report(matches))
+    elif matches:
         print(format_report(matches, args.faction))
         for variant in dict.fromkeys(match["variant"] for match in matches):
             played = [match for match in matches if match["variant"] == variant]
