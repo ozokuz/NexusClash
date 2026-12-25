@@ -213,6 +213,16 @@
         "Freight": { "HundredthsPerGood": 20, "Cells": 10 },
         "Worth": { "ClaimCredits": 100, "BuildingSharePerMille": 500, "DebtFactor": 2, "UpdateSeconds": 1 },
         "Debt": { "InterestPerMille": 50, "LimitPerMille": 500, "SaleOneIn": 3 },
+        "Shares": {
+          "OpeningOwn": 4,
+          "WorthPerMille": 100,
+          "StepPerMille": 100,
+          "LeastPrice": 20,
+          "HeldPricePerMille": 2000,
+          "HolderPerMille": 500,
+          "WaitSeconds": 15,
+          "DividendPerMille": 50
+        },
         "LineTradesPerSecond": 5,
         "LineTradeAmount": 3,
         "PriceSampleSeconds": 5,

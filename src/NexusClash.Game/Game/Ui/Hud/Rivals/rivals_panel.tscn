@@ -58,6 +58,14 @@ theme_type_variation = &"SmallMutedLabel"
 text = "Debt"
 horizontal_alignment = 2
 
+[node name="Share" type="Label" parent="Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Share"
+horizontal_alignment = 2
+
 [node name="Mark" type="Label" parent="Margin/Content/HeadSpace/Heads"]
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
@@ -74,3 +82,4 @@ script = ExtResource("view")
 _panel = NodePath("..")
 _list = NodePath("../Margin/Content/Rows")
 _rowScene = ExtResource("row")
+_priceRoomPerMille = 50

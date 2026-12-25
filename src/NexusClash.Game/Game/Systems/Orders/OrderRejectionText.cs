@@ -68,6 +68,8 @@ public static class OrderRejectionText
             OrderRejection.CannotBeSold => "That building can't be sold",
             OrderRejection.NotForSale => "Not for sale any more",
             OrderRejection.PriceChanged => "Its price has changed",
+            OrderRejection.ShareNotHeld => "That Share has just changed hands",
+            OrderRejection.ShareWait => "Wait before you buy another Share of that Side",
             OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,
             OrderRejection.TargetNotVisible => "Target not visible",
             OrderRejection.TargetUnreachable => "Target unreachable",

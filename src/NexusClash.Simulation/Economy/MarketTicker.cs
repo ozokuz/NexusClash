@@ -23,6 +23,7 @@ public abstract record TickerEntry(long Tick, SideId? Side)
 public enum TickerEntryKind : byte
 {
     GoodTraded = 0,
+    ShareTraded = 1,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -31,6 +32,16 @@ public sealed record GoodTraded(long Tick, SideId? Side, DefinitionId Good, int 
     public override bool IsNamePublic => false;
 
     public override TickerEntryKind Kind => TickerEntryKind.GoodTraded;
+}
+
+/// <summary>
+/// Somebody bought a Share of <paramref name="Of"/>, from <paramref name="From"/> or from the open pile when that is null, or put one back on that pile. Everybody is told who.
+/// </summary>
+public sealed record ShareTraded(long Tick, SideId? Side, SideId Of, SideId? From, bool IsPurchase) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.ShareTraded;
 }
 
 /// <summary>The newest <see cref="EconomyRecord.TickerLength"/> pieces of news of a match, with every name.</summary>
@@ -97,6 +108,15 @@ public sealed class MarketTicker
                 walker.Walk(ref amount);
                 walker.Walk(ref isPurchase);
                 return entry ?? new GoodTraded(tick, who, new DefinitionId(good), amount, isPurchase);
+            case TickerEntryKind.ShareTraded:
+                var share = entry as ShareTraded;
+                int of = (int)(share?.Of ?? default);
+                int from = (int?)share?.From ?? NoSide;
+                bool isBought = share?.IsPurchase ?? false;
+                walker.Walk(ref of);
+                walker.Walk(ref from);
+                walker.Walk(ref isBought);
+                return entry ?? new ShareTraded(tick, who, (SideId)of, from == NoSide ? null : (SideId)from, isBought);
             default:
                 throw new InvalidOperationException($"Unknown ticker entry {kind}.");
         }

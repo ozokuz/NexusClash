@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/Rivals/RivalRow.cs" id="row"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Rivals/ShareLine.cs" id="line"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Rivals/share_box.tscn" id="box"]
 
-[node name="RivalRow" type="VBoxContainer" node_paths=PackedStringArray("_head", "_name", "_worth", "_debt", "_mark", "_parts", "_credits", "_stockpile", "_claims", "_buildings", "_debtTaken")]
+[node name="RivalRow" type="VBoxContainer" node_paths=PackedStringArray("_head", "_name", "_worth", "_debt", "_mark", "_parts", "_credits", "_stockpile", "_claims", "_buildings", "_debtTaken", "_share", "_shares")]
 mouse_filter = 2
 theme_override_constants/separation = 2
 script = ExtResource("row")
@@ -17,9 +19,11 @@ _stockpile = NodePath("PartsSpace/Parts/Stockpile")
 _claims = NodePath("PartsSpace/Parts/Claims")
 _buildings = NodePath("PartsSpace/Parts/Buildings")
 _debtTaken = NodePath("PartsSpace/Parts/DebtTaken")
+_share = NodePath("Head/Content/Share")
+_shares = NodePath("Shares")
 
 [node name="Head" type="Button" parent="."]
-custom_minimum_size = Vector2(248, 24)
+custom_minimum_size = Vector2(298, 22)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"MarketRowButton"
@@ -57,12 +61,46 @@ mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 horizontal_alignment = 2
 
+[node name="Share" type="Label" parent="Head/Content"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+horizontal_alignment = 2
+
 [node name="Mark" type="Label" parent="Head/Content"]
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 horizontal_alignment = 1
+
+[node name="Shares" type="HBoxContainer" parent="." node_paths=PackedStringArray("_list", "_wait")]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("line")
+_list = NodePath("Boxes/List")
+_wait = NodePath("Wait")
+_boxScene = ExtResource("box")
+
+[node name="Boxes" type="MarginContainer" parent="Shares"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="List" type="HBoxContainer" parent="Shares/Boxes"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Wait" type="Label" parent="Shares"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
 
 [node name="PartsSpace" type="MarginContainer" parent="."]
 visible = false

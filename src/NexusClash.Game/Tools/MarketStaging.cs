@@ -93,6 +93,7 @@ internal static class MarketStaging
         match.Submit(MatchOrder.SetBuyLine(sides[^1], StagedGoods.Ore, 30, Credits.Of(4)));
         if (shotId == WorthShot)
         {
+            TradeShares(match, sides);
             BuyIntoDebt(match, trader);
         }
 
@@ -128,6 +129,23 @@ internal static class MarketStaging
         }
 
         match.RunTicks(TickRate.TicksPerSecond);
+    }
+
+    /// <summary>Has every Side buy a Share of the next two, the last one take one of those from its holder, and the first one sell one of its own.</summary>
+    private static void TradeShares(MatchController match, SideId[] sides)
+    {
+        var any = Credits.Of(100_000);
+        for (int step = 1; step <= 2; step++)
+        {
+            for (int i = 0; i < sides.Length; i++)
+            {
+                match.Submit(MatchOrder.BuyShare(sides[i], sides[(i + step) % sides.Length], null, any));
+            }
+        }
+
+        match.Submit(MatchOrder.BuyShare(sides[^1], sides[2], sides[0], any));
+        match.Submit(MatchOrder.SellShare(sides[0], sides[0], default));
+        match.RunTicks(1);
     }
 
     private static void PlayTrades(MatchController match, SideId[] sides)

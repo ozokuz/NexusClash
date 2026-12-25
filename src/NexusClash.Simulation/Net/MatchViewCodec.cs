@@ -175,6 +175,7 @@ public static partial class MatchViewCodec
         WriteRuleStates(writer, side.RuleStates);
         WriteBooks(writer, side.Books);
         WriteWorth(writer, side.Worth);
+        WriteShares(writer, side.Shares);
         WriteSideLand(writer, side.Land);
         WriteLines(writer, side.MarketLines);
     }
@@ -191,6 +192,7 @@ public static partial class MatchViewCodec
             RuleStates = ReadRuleStates(reader),
             Books = ReadBooks(reader),
             Worth = ReadWorth(reader),
+            Shares = ReadShares(reader),
             Land = ReadSideLand(reader),
             MarketLines = ReadLines(reader),
         };

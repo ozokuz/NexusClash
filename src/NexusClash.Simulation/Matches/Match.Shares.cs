@@ -1,0 +1,165 @@
+using System;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Orders;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The Shares of every Side, in a Match mode that has them (<see cref="ShareRecord"/>). Their price follows the Worth everybody sees, which is
+/// new once a second. An open Share costs the plain price. One that somebody holds costs more, and the holder can't refuse. At a settlement a Side pays the rivals who hold
+/// its Shares a part of its sales. <see cref="SideShares"/> says who holds what.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>Every Side's Shares, in Seat order; empty in a mode without them.</summary>
+    private SideShares[] _shares = [];
+
+    /// <summary>The Shares of <paramref name="side"/>; null in a mode without them.</summary>
+    public SideShares? SharesOf(SideId side) => Array.Find(_shares, shares => shares.Side == side);
+
+    /// <summary>What a Share of <paramref name="side"/> costs and brings now; null in a mode without Shares.</summary>
+    public SharePrices? SharePricesOf(SideId side) =>
+        SharesOf(side) is SideShares shares ? SharePrices.Of(Mode.Economy!.Shares!, BooksOf(side)!.Worth.Worth, shares.Open) : null;
+
+    /// <summary>How many ticks <paramref name="buyer"/> still has to wait before it can buy a Share of <paramref name="side"/>.</summary>
+    public int ShareWaitOf(SideId buyer, SideId side) =>
+        SharesOf(side) is SideShares shares ? (int)SimMath.Max(0, shares.NextPurchaseOf(SeatOf(buyer)) - _tick) : 0;
+
+    private void OpenShares()
+    {
+        if (Mode.Economy?.Shares is ShareRecord rules)
+        {
+            _shares = new SideShares[_sides.Count];
+            for (int i = 0; i < _shares.Length; i++)
+            {
+                _shares[i] = new SideShares(_sides[i], rules.OpeningOwn, _sides.Count);
+            }
+        }
+    }
+
+    private int SeatOf(SideId side)
+    {
+        for (int i = 0; i < _sides.Count; i++)
+        {
+            if (_sides[i] == side)
+            {
+                return i;
+            }
+        }
+
+        throw new ArgumentException($"{side} doesn't play in this match.", nameof(side));
+    }
+
+    private OrderOutcome SubmitShareTrade(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        OrderRejection rejection = SharesOf(order.ShareOf) is not SideShares shares ? OrderRejection.InvalidOrder
+            : order.Kind == MatchOrderKind.BuyShare ? BuyShare(issuer, shares, order.ShareHolder, order.Price)
+            : SellShare(issuer, shares, order.Price);
+        return rejection == OrderRejection.None
+            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
+            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+    }
+
+    /// <summary>
+    /// <paramref name="buyer"/> buys one of <paramref name="shares"/> from <paramref name="holder"/>, null for an open one, at the price of now. That may be less
+    /// than the <paramref name="most"/> it agreed to, but not more: the price moves every second, so asking for the very price the buyer saw would refuse most Orders of a Guest.
+    /// </summary>
+    private OrderRejection BuyShare(SideId buyer, SideShares shares, SideId? holder, Credits most)
+    {
+        if (holder == buyer || IsDefeated(shares.Side))
+        {
+            return OrderRejection.InvalidOrder;
+        }
+
+        if (shares.HeldBy(holder) == 0)
+        {
+            return OrderRejection.ShareNotHeld;
+        }
+
+        if (ShareWaitOf(buyer, shares.Side) > 0)
+        {
+            return OrderRejection.ShareWait;
+        }
+
+        SharePrices prices = SharePricesOf(shares.Side)!.Value;
+        Credits price = holder == null ? prices.Open : prices.Held;
+        if (price > most)
+        {
+            return OrderRejection.PriceChanged;
+        }
+
+        OrderRejection rejection = Pay(buyer, price);
+        if (rejection != OrderRejection.None)
+        {
+            return rejection;
+        }
+
+        ShareRecord rules = Mode.Economy!.Shares!;
+        if (holder is SideId seller)
+        {
+            BooksOf(seller)!.Receive(new Credits(price.Hundredths * rules.HolderPerMille / 1000));
+        }
+
+        shares.TryPass(holder, buyer);
+        shares.HoldBack(SeatOf(buyer), _tick + (rules.WaitSeconds * TickRate.TicksPerSecond));
+        _ticker!.Add(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true));
+        return OrderRejection.None;
+    }
+
+    /// <summary><paramref name="seller"/> puts one of <paramref name="shares"/> back on the open pile, for no less than <paramref name="least"/>.</summary>
+    private OrderRejection SellShare(SideId seller, SideShares shares, Credits least)
+    {
+        if (shares.HeldBy(seller) == 0)
+        {
+            return OrderRejection.ShareNotHeld;
+        }
+
+        Credits price = SharePricesOf(shares.Side)!.Value.Sale;
+        if (price < least)
+        {
+            return OrderRejection.PriceChanged;
+        }
+
+        BooksOf(seller)!.Receive(price);
+        shares.TryPass(seller, null);
+        _ticker!.Add(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false));
+        return OrderRejection.None;
+    }
+
+    /// <summary>
+    /// Every Side, in Seat order, pays each rival that holds Shares of it a part of what it got for Goods since the last settlement, whether or not it has the Credits.
+    /// Its own Shares and those of its partners pay nothing.
+    /// </summary>
+    private void PayDividends()
+    {
+        foreach (SideBooks books in _books)
+        {
+            Credits sales = books.TakeSales();
+            if (SharesOf(books.Side) is not SideShares shares || IsDefeated(books.Side))
+            {
+                continue;
+            }
+
+            foreach (SideBooks holder in _books)
+            {
+                if (MatchFormats.AreAllies(Settings.Format, holder.Side, books.Side) || IsDefeated(holder.Side))
+                {
+                    continue;
+                }
+
+                var dividend = new Credits(sales.Hundredths * Mode.Economy!.Shares!.DividendPerMille * shares.HeldBy(holder.Side) / 1000);
+                books.Owe(dividend);
+                holder.Receive(dividend);
+            }
+        }
+    }
+
+    private void WalkShares(IStateWalker walker)
+    {
+        foreach (SideShares shares in _shares)
+        {
+            shares.Walk(walker);
+        }
+    }
+}
