@@ -90,7 +90,7 @@ public sealed partial class Match
         _unitsById.Add(unit.Id, unit);
         if (hero.CargoType is DefinitionId good)
         {
-            GoodsContext at = GoodsContext.At(unit.Position);
+            var at = GoodsContext.At(unit.Position);
             if (HeroRecordOf(unit).EffectOf<FetchFromDeposit>() is { IsFair: true })
             {
                 Deliver(side, at, [new GoodAmount(good, hero.CargoAmount)], FreightFrom(side, from));

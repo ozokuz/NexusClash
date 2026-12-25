@@ -86,13 +86,13 @@ public sealed partial class MatchController
     public void HaltSimulation() => _simulationHalted = true;
 
     /// <summary>
-    /// Submits <paramref name="order"/> from the Seat of its own Side, or from the local player's when it is for the Side they play now; <paramref name="answered"/> hears its outcome
+    /// Submits <paramref name="order"/> from the local player's Seat when it gives Orders for its Side, else from the Seat of that Side; <paramref name="answered"/> hears its outcome
     /// once its tick ran.
     /// </summary>
     public OrderTag Submit(MatchOrder order, Action<OrderOutcome>? answered = null)
     {
         ArgumentNullException.ThrowIfNull(order);
-        return Submit(order.Side == LocalSide && Controls(order.Side) ? SeatSide : order.Side, order, answered);
+        return Submit(Controls(order.Side) ? SeatSide : order.Side, order, answered);
     }
 
     /// <summary>

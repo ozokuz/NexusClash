@@ -66,6 +66,7 @@ public sealed partial class RivalsPanelView : Node
             _rows[i].ShowSide(sides[i], isOwn, open: sides[i].Side == _open);
             _rows[i].Shares.ShowSide(sides[i], player is SideId own ? _shown!.SideOf(own) : null, SharesOf(match));
             _rows[i].ShowBuyouts(sides[i], _shown!, player, isOwn ? match.LocalSide : null);
+            ShowSends(_rows[i], sides[i], match);
         }
 
         ShowBell(match);
@@ -97,6 +98,7 @@ public sealed partial class RivalsPanelView : Node
             row.Shares.BuyAsked += holder => BuyShare(index, holder);
             row.TakeShareAsked += holder => BuyShare(index, holder);
             row.PlayAsAsked += PlayAs;
+            row.SendAsked += SendCredits;
             row.Shares.SaleAsked += holder => SellShare(index, holder);
             _rows.Add(row);
         }

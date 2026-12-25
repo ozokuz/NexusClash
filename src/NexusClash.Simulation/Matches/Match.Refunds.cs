@@ -1,0 +1,31 @@
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>What a Side gets back for a building that goes.</summary>
+public sealed partial class Match
+{
+    /// <summary>Puts <paramref name="fraction"/> of the building's cost, and of what making it Bigger did, each Good rounded down, back into its Side's Goods there, and of a site as much of its Credits.</summary>
+    private void Refund(BuildingState building, float fraction)
+    {
+        GoodsContext at = new(building.Id, building.Position);
+        RefundShare(building.Side, at, Definitions.GetBuilding(building.Definition).Cost, fraction);
+        RefundShare(building.Side, at, PaidToEnlarge(building), fraction);
+        if (building.IsUnderConstruction)
+        {
+            // Once it is finished its Hero is there for good, and that was the price.
+            BooksOf(building.Side)?.Receive(Lowered(Economy.Credits.Of(Definitions.GetBuilding(building.Definition).Credits), fraction));
+        }
+    }
+
+    /// <summary>Gives <paramref name="fraction"/> of <paramref name="cost"/>, each Good rounded down, to <paramref name="side"/>.</summary>
+    private void RefundShare(SideId side, GoodsContext at, GoodAmounts cost, float fraction)
+    {
+        foreach (GoodAmount amount in cost)
+        {
+            Goods.Deposit(side, at, amount.Good, RoundDown(amount.Amount * fraction));
+        }
+    }
+}

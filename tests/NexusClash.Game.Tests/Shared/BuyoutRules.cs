@@ -17,18 +17,32 @@ internal sealed class BuyoutRules : IDisposable
 
     private readonly ShareDefinition _shares;
     private readonly BuyoutDefinition _buyouts;
-    private readonly (int Worth, int Least, int Wait, int Call) _shipped;
+    private readonly (int Worth, int Least, int Wait, int Call, int TwoTeamCall) _shipped;
 
     public BuyoutRules()
     {
         EconomyDefinition economy = MatchConfig.AvailableModes.Single(mode => mode.Id == Mode.Value).Economy!;
         (_shares, _buyouts) = (economy.Shares!, economy.Buyouts!);
-        _shipped = (_shares.WorthPerMille, _shares.LeastPrice, _shares.WaitSeconds, _buyouts.FinalCallSeconds);
-        (_shares.WorthPerMille, _shares.LeastPrice, _shares.WaitSeconds, _buyouts.FinalCallSeconds) = (1, 1, 0, FinalCallSeconds);
+        _shipped = (_shares.WorthPerMille, _shares.LeastPrice, _shares.WaitSeconds, _buyouts.FinalCallSeconds, _buyouts.TwoTeamFinalCallSeconds);
+        (_shares.WorthPerMille, _shares.LeastPrice, _shares.WaitSeconds, _buyouts.FinalCallSeconds, _buyouts.TwoTeamFinalCallSeconds) = (1, 1, 0, FinalCallSeconds, FinalCallSeconds);
     }
 
     public static MatchSettings FreeForAll(params SeatOccupant[] seats) =>
         (MatchSettings.Default with { MapSeed = 4242, Format = MatchFormat.FreeForAllThree, Seats = MatchSeats.Of(seats) }).InMode(Mode);
+
+    /// <summary>Cyan and its partner, in the hands of <paramref name="partner"/>, against two Bots.</summary>
+    public static MatchSettings TwoVsTwo(SeatOccupant partner) => (MatchSettings.Default with
+    {
+        MapSeed = 4242,
+        Format = MatchFormat.TwoVsTwo,
+        Seats = MatchSeats.Of([.. MatchFormats.Sides(MatchFormat.TwoVsTwo).Select(side => side == SideId.Cyan ? SeatOccupant.Host : side == Partner ? partner : SeatOccupant.Bot)]),
+    }).InMode(Mode);
+
+    /// <summary>The partner of Cyan in 2v2.</summary>
+    public static SideId Partner { get; } = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan).Single(side => side != SideId.Cyan);
+
+    /// <summary>A rival of Cyan in 2v2.</summary>
+    public static SideId Rival { get; } = MatchFormats.EnemiesOf(MatchFormat.TwoVsTwo, SideId.Cyan)[0];
 
     /// <summary>Has <paramref name="buyer"/> buy the six open Shares of <paramref name="side"/>, which starts the Final Call on it.</summary>
     public static void StartFinalCall(MatchController match, SideId buyer, SideId side)
@@ -48,5 +62,5 @@ internal sealed class BuyoutRules : IDisposable
         match.RunTicks(FinalCallSeconds * TickRate.TicksPerSecond);
     }
 
-    public void Dispose() => (_shares.WorthPerMille, _shares.LeastPrice, _shares.WaitSeconds, _buyouts.FinalCallSeconds) = _shipped;
+    public void Dispose() => (_shares.WorthPerMille, _shares.LeastPrice, _shares.WaitSeconds, _buyouts.FinalCallSeconds, _buyouts.TwoTeamFinalCallSeconds) = _shipped;
 }

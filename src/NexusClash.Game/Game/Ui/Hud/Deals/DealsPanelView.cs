@@ -201,12 +201,12 @@ public sealed partial class DealsPanelView : Node
 
     private void Give(Func<SideId, MatchOrder> order)
     {
-        if (_match is not MatchController match || match.IsSpectating || match.HasMatchEnded || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
+        if (_match is not MatchController match || match.ControlledSeat is not SideId player || match.HasMatchEnded || LanSession.From(this) is { IsLanMatch: true, IsGameplayReady: false })
         {
             return;
         }
 
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-        match.Submit(order(match.SeatSide), outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
+        match.Submit(order(player), outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
     }
 }

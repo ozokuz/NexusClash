@@ -164,7 +164,7 @@ public sealed class MarketPanelTests
         NavSceneRoot nav = Start(_shortEconomy);
         MatchConfig config = nav.MatchController.Config;
         HeroRulesDefinition rules = config.HeroRules!;
-        BuildCard card = nav.Hud!.BuildBar.CardFor(new DefinitionId("walker_shed"))!;
+        BuildCard card = nav.Hud!.BuildBar.CardFor(new DefinitionId("switch_room"))!;
         Play(nav, 1);
 
         AssertThat(card.CreditsText).IsEqual($"{rules.HomeCredits} Credits");

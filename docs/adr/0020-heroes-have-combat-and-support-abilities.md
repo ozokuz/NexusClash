@@ -18,5 +18,6 @@ We chose a fixed 3+2 split rather than combat-only kits because **Short — Econ
 
 - Every Hero's data record, HUD ability bar, and Bot logic expect the same five-slot shape (combat P / 1 / 2 and support SP / S).
 - Abilities fall into three canonical kinds in [GLOSSARY.md](../../GLOSSARY.md): **Passive ability** (always on), **Castable ability** (one-shot Order with cooldown), and **Active ability** (toggled state/stance, such as Bulwark's *Lockdown*).
+- A support ability that means nothing without combat names another one, `WithoutCombat`, that takes its place in **Match modes** without it (its **Second meaning**). The Hero, its slots and its keys stay the same, and in modes with combat nothing changes. A second meaning is made of effects any Hero can use, and no rule asks which Hero it is.
 - Heroes have no **Magazine** and never **Rearm** for basic attacks; abilities are gated by cooldowns and, only where an ability specifies it, an explicit **Good** cost from the **Stockpile**.
 - Hero progression (XP, levels, and talents) is deferred to post-v1 ([vision.md](../vision.md)).
