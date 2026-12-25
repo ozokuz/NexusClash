@@ -66,6 +66,7 @@ public sealed class LanJoinAndMovementTests
     [RequireGodotRuntime]
     public void LanSessionAutoloadCoexistsWithIsolatedStandIn()
     {
+        ushort port = LanTestHelper.FreePort();
         var autoload = LanSession.From(null);
         AssertThat(autoload).IsNotNull();
         AssertThat(autoload!.IsInsideTree()).IsTrue();
@@ -81,7 +82,7 @@ public sealed class LanJoinAndMovementTests
             AssertThat(GodotObject.IsInstanceValid(standIn)).IsTrue();
             AssertThat(standIn.IsQueuedForDeletion()).IsFalse();
 
-            AssertThat(standIn.StartGuest("127.0.0.1:17777")).IsTrue();
+            AssertThat(standIn.StartGuest($"127.0.0.1:{port}")).IsTrue();
             AssertThat(standIn.IsLanGuest).IsTrue();
             AssertThat(autoload.Mode).IsEqual(NetworkRole.Solo);
             AssertThat(LanSession.From(host)).IsSame(autoload);
@@ -99,6 +100,7 @@ public sealed class LanJoinAndMovementTests
     [RequireGodotRuntime]
     public void TitleLanFlowsCopyAddressAndCancel()
     {
+        ushort port = LanTestHelper.FreePort();
         using System.IDisposable isolated = UiTestHelper.UseIsolatedSettings("user://test_settings_title_lan_flows.cfg");
         Node3D? host = null;
         try
@@ -110,7 +112,7 @@ public sealed class LanJoinAndMovementTests
             // Host: Create Match, then Mode → LAN starts hosting with a copyable address.
             title.CreateMatchButton.InvokeClick();
             MatchSetupPanel setup = title.MatchSetup;
-            setup.LanPort = 17781;
+            setup.LanPort = port;
             setup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
             AssertThat(setup.HostAddressLabel.Text).Contains(":");
             AssertThat(session.Phase).IsEqual(LanSessionPhase.HostingWaiting);
