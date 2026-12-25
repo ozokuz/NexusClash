@@ -45,3 +45,12 @@ Largest Maps (192 x 192 m), 10 seeds each:
 | mineral_planet | raised | TwoVsTwo | 10 of 10 | 10 | 960 / 2836 | 193 / 198 |
 | mineral_planet | raised | FreeForAllThree | 10 of 10 | 13 | 1039 / 3130 | 193 / 196 |
 | mineral_planet | raised | FreeForAllFour | 10 of 10 | 10 | 1053 / 2799 | 195 / 199 |
+
+Drawing `long_4` in the game (`tools/measure_long_match_drawing.py`): a Spectator who sees all 384 Units, 1280 x 720 at the default
+quality, GeForce RTX 4050 Laptop, the game built optimised, no vsync, 12 s for each speed:
+
+| Speed | A frame | Its p95 | Ticks in a frame | Render CPU | GPU |
+| --- | --- | --- | --- | --- | --- |
+| paused | 10.6 | 14.1 | 0 | 1.5 | 2.3 |
+| 1x | 16.4 | 23.4 | 0.5 | 1.8 | 4.3 |
+| 4x | 78.8 | 97.3 | 9.5 | 2.3 | 12.5 |

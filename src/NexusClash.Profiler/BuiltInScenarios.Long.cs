@@ -9,8 +9,10 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Victory;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Profiler;
@@ -59,6 +61,19 @@ public static partial class BuiltInScenarios
             int settle = Math.Max(warmup, size.IsBattle ? BattleWarmupTicks : LongWarmupTicks);
             return ExecuteMeasured(name, description, seed, ticks, settle, mapGenMs, navInitMs, staged.Runner, onTick: null);
         });
+    }
+
+    /// <summary>
+    /// A Replay file of <c>long_4</c>, <paramref name="ticks"/> long, for the game to draw. Its staging is in no Order, so it plays only
+    /// from its first Keyframe, and its header lacks the game's own Match settings.
+    /// </summary>
+    internal static byte[] RecordLongMatch(int ticks)
+    {
+        StagedMatch staged = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, new LargeLongMatchSize()).Build();
+        MatchRunner recording = new(staged.Match, staged.Runner.Sources, record: true, keyframeIntervalTicks: LongWarmupTicks);
+        recording.Run(ticks);
+        ReplayHeader header = new(SimulationVersion.Current, MapGenerator.Version, string.Empty, 0, [], ticks, Finished: false, Winner: null, MatchEndReason.None);
+        return ReplayCodec.Encode(recording.Recorder!.Finish(header));
     }
 
     private static StateReport MeasureStates(MatchRunner runner, Viewer viewer)
