@@ -278,7 +278,7 @@
     }
   ],
   "Recipes": [
-    { "Factory": "metal_factory", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 1, "ore": 2 }, "CycleSeconds": 6 },
-    { "Factory": "munitions_factory", "OutputGood": "ammo", "OutputAmount": 12, "Inputs": { "metal": 1 }, "CycleSeconds": 6 }
+    { "Id": "metal_factory", "Factory": "metal_factory", "Outputs": { "metal": 2 }, "Inputs": { "wood": 1, "ore": 2 }, "CycleSeconds": 6 },
+    { "Id": "munitions_factory", "Factory": "munitions_factory", "Outputs": { "ammo": 12 }, "Inputs": { "metal": 1 }, "CycleSeconds": 6 }
   ]
 }

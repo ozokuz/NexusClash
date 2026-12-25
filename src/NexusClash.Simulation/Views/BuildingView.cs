@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Views;
 /// <summary>
 /// A building the viewer sees now, or an enemy one its Team found earlier and remembers
 /// (<see cref="IsRemembered"/>): a remembered building shows only what never changes (what and
-/// where it is); its HP and progress are null. <see cref="Detail"/> is null for another Team's building.
+/// where it is); its HP and progress are null. <see cref="Switching"/> is null while it isn't switching recipes. <see cref="Detail"/> is null for another Team's building.
 /// </summary>
 public sealed record BuildingView(
     EntityId Id,
@@ -26,7 +26,11 @@ public sealed record BuildingView(
     bool? IsDeconstructing,
     float? DeconstructProgress,
     BuildingDetail? Detail,
-    BuildingConditionFlags Conditions = BuildingConditionFlags.None);
+    BuildingConditionFlags Conditions = BuildingConditionFlags.None,
+    RecipeSwitchView? Switching = null);
+
+/// <summary>What everyone who sees a factory that is switching recipes sees: which <see cref="Recipe"/> it gets ready for, and how long that still takes.</summary>
+public sealed record RecipeSwitchView(DefinitionId Recipe, float SecondsLeft);
 
 /// <summary>
 /// What only the building's Team (or a spectator) knows: its builders, how long construction
@@ -60,6 +64,7 @@ public sealed record TurretView(bool OutOfAmmo, int? StockpileAmmo, DefinitionId
 /// </summary>
 /// <param name="Active">The Unit being built; null when none (or for an automatic factory).</param>
 /// <param name="IsProducing">True while a build or cycle runs.</param>
+/// <param name="Recipe">The active recipe of an automatic factory, also while it gets ready for it; null for a Production building.</param>
 public sealed record FactoryView(
     ValueList<DefinitionId> Waiting,
     DefinitionId? Active,
@@ -68,4 +73,5 @@ public sealed record FactoryView(
     float RemainingSeconds,
     bool IsPaused,
     ProductionBlock Block,
-    GoodAmounts Missing);
+    GoodAmounts Missing,
+    DefinitionId? Recipe = null);

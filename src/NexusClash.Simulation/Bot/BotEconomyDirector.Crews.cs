@@ -99,7 +99,7 @@ internal sealed partial class BotEconomyDirector
         {
             BuildingRecord record = w.Match.Definitions.GetBuilding(building.Definition);
             if (record.Crew is { EmptySpeed: <= 0f } crew && building is { IsOperational: true, IsClosedToUnits: false, AutomaticFactory: not null }
-                && w.Match.Definitions.TryGetRecipe(record.Id, out FactoryRecipeRecord? recipe))
+                && w.Match.ActiveRecipeOf(building) is FactoryRecipeRecord recipe)
             {
                 factories.Add(new CrewedFactory(building, record, crew, recipe));
             }
@@ -286,6 +286,6 @@ internal sealed partial class BotEconomyDirector
     /// <summary>A factory that stands still without a crew, with what it makes.</summary>
     private sealed record CrewedFactory(BuildingState Building, BuildingRecord Record, CrewRecord Crew, FactoryRecipeRecord Recipe)
     {
-        public DefinitionId Good => Recipe.OutputGood;
+        public DefinitionId Good => Recipe.MainGood;
     }
 }

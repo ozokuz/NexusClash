@@ -181,4 +181,10 @@ public enum OrderRejection : byte
 
     /// <summary>The Hero drums: it can't attack until it stops.</summary>
     Drumming = 158,
+
+    /// <summary>The factory has no recipe of that name.</summary>
+    RecipeNotRunHere = 159,
+
+    /// <summary>The recipe needs a building that stands on a Deposit, and this one doesn't.</summary>
+    RecipeNeedsDeposit = 160,
 }

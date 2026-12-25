@@ -16,4 +16,7 @@ public sealed record MatchModeRecord
 
     /// <summary>Where the Goods of a Side are held and how they get to where they are used.</summary>
     public LogisticsKind Logistics { get; init; }
+
+    /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
+    public float RecipeSwitchSeconds { get; init; }
 }

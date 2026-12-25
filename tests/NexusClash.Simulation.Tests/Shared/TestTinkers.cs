@@ -91,7 +91,7 @@ internal static class TestTinkers
             recipes:
             [
                 .. definitions.Recipes,
-                new FactoryRecipeRecord { Factory = Scrapyard, OutputGood = Scrap, OutputAmount = 2, CycleSeconds = 4f, Inputs = Goods(wood: 1, ore: 1) },
+                new FactoryRecipeRecord { Id = Scrapyard, Factory = Scrapyard, Outputs = [new GoodAmount(Scrap, 2)], CycleSeconds = 4f, Inputs = Goods(wood: 1, ore: 1) },
             ],
             factions:
             [

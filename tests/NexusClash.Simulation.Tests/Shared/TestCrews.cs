@@ -67,11 +67,11 @@ internal static class TestCrews
                 .. definitions.Recipes,
                 new FactoryRecipeRecord
                 {
-                    Factory = Bloomery, OutputGood = ShippedGoods.Metal, OutputAmount = 3, CycleSeconds = CycleSeconds, Inputs = [new GoodAmount(ShippedGoods.Ore, 2)],
+                    Id = Bloomery, Factory = Bloomery, Outputs = [new GoodAmount(ShippedGoods.Metal, 3)], CycleSeconds = CycleSeconds, Inputs = [new GoodAmount(ShippedGoods.Ore, 2)],
                 },
                 new FactoryRecipeRecord
                 {
-                    Factory = Shrine, OutputGood = ShippedGoods.Ammo, OutputAmount = 5, CycleSeconds = CycleSeconds, Inputs = [new GoodAmount(ShippedGoods.Crystal, 1)],
+                    Id = Shrine, Factory = Shrine, Outputs = [new GoodAmount(ShippedGoods.Ammo, 5)], CycleSeconds = CycleSeconds, Inputs = [new GoodAmount(ShippedGoods.Crystal, 1)],
                 },
             ],
             factions:

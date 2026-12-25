@@ -337,5 +337,5 @@
       "HeroHome": { "Hero": "skarn_one_drum", "ReviveCost": { "metal": 20, "glory": 6 } }
     }
   ],
-  "Recipes": [{ "Factory": "forge", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }]
+  "Recipes": [{ "Id": "forge", "Factory": "forge", "Outputs": { "metal": 2 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }]
 }

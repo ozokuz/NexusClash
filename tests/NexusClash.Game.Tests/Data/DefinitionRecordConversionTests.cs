@@ -209,15 +209,15 @@ public sealed class DefinitionRecordConversionTests
             Factory = "munitions_factory",
             OutputGood = "ammo",
             OutputAmount = 12,
+            ByProducts = new() { ["ore"] = 3 },
             Inputs = new() { ["metal"] = 1, ["crystal"] = 2 },
             CycleSeconds = 6f,
         };
 
         AssertThat(recipe.ToRecord()).IsEqual(new FactoryRecipeRecord
         {
-            Factory = new DefinitionId("munitions_factory"),
-            OutputGood = _ammo,
-            OutputAmount = 12,
+            Id = new DefinitionId("munitions_factory"), Factory = new DefinitionId("munitions_factory"),
+            Outputs = [new GoodAmount(_ammo, 12), new GoodAmount(_ore, 3)],
             Inputs = [new GoodAmount(_crystal, 2), new GoodAmount(_metal, 1)],
             CycleSeconds = 6f,
         });
@@ -379,11 +379,9 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.GetBuilding(BuildingIds.MunitionsFactory).RearmGood).IsEqual(_ammo);
 
         AssertThat(definitions.TryGetRecipe(BuildingIds.MetalFactory, out FactoryRecipeRecord? metal)).IsTrue();
-        AssertThat(config.TryGetAutomaticRecipe(BuildingIds.MetalFactory, out FactoryRecipeTuning metalTuning)).IsTrue();
-        AssertThat(metal!.OutputAmount).IsEqual(metalTuning.OutputAmount);
-        AssertThat(metal.CycleSeconds).IsEqual(metalTuning.CycleSeconds);
+        AssertThat(definitions.RecipesOf(BuildingIds.MetalFactory).ToArray()).IsEqual(new[] { metal! });
         AssertThat(definitions.TryGetRecipe(BuildingIds.MunitionsFactory, out FactoryRecipeRecord? ammo)).IsTrue();
-        AssertThat(ammo!.OutputGood).IsEqual(_ammo);
+        AssertThat(ammo!.MainGood).IsEqual(_ammo);
 
         AssertThat(definitions.Factions.ToArray()).IsEqual(config.Factions.ToArray());
         AssertThat(definitions.Rules.ResourceStationDepositRange).IsEqual(config.ResourceStationDepositRange);
