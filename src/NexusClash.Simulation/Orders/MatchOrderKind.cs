@@ -133,10 +133,10 @@ public enum MatchOrderKind : byte
     SendCredits = 91,
 
     /// <summary>Workers fetch Goods at one of their Side's buildings and bring them to another, trip by trip, until there is no more to bring.</summary>
-    Carry = 100,
+    Carry = 160,
 
     /// <summary>A building keeps more or less in its trays (<see cref="Goods.TraySize"/> in Value).</summary>
-    SetTraySize = 101,
+    SetTraySize = 161,
 
     /// <summary>The Side draws a road from one cell to another and pays for it; Workers named with it go and lay it.</summary>
     PlaceRoad = 172,

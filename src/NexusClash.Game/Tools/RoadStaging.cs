@@ -61,19 +61,19 @@ internal static class RoadStaging
         MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("sawmill"), At(15f, 2f));
         match.RunTicks(2);
         Lay(match, RoadKind.Paved, At(1f, 5f), At(17f, 5f));
-        Lay(match, RoadKind.Dirt, At(9f, 0f), At(9f, 11f));
+        Lay(match, RoadKind.Dirt, At(12.5f, 0f), At(12.5f, 11f));
         Lay(match, RoadKind.RailBed, At(1f, 8f), At(17f, 8f));
         if (shotId == MineralShot)
         {
             // Long enough for half of it, so that what is planned shows beside what is there.
             match.RunTicks(22 * TickRate.TicksPerSecond);
-            Lay(match, RoadKind.None, At(13f, 5f), At(17f, 5f));
+            Lay(match, RoadKind.None, At(1f, 5f), At(4f, 5f));
             match.RunTicks(1);
         }
         else
         {
             MatchStaging.SpawnUnit(match, SideId.Cyan, UnitIds.Worker, At(4f, 5f));
-            EntityId walker = MatchStaging.SpawnUnit(match, SideId.Cyan, UnitIds.Worker, At(9f, 9.5f));
+            EntityId walker = MatchStaging.SpawnUnit(match, SideId.Cyan, UnitIds.Worker, At(12.5f, 9.5f));
             match.RunTicks(2);
             arena.PlayerInput.Selection.SelectSingleUnit(match.GetUnits(SideId.Cyan).First(unit => unit.Id == walker));
         }
@@ -121,7 +121,7 @@ internal static class RoadStaging
         var grid = BuildGrid.For(match.StartSettings());
         grid.TryCellAt(from.ToNumerics(), out int fromX, out int fromZ);
         grid.TryCellAt(to.ToNumerics(), out int toX, out int toZ);
-        EntityId[] workers = [.. match.GetUnits(SideId.Cyan).Where(unit => unit.Type == UnitIds.Worker).Select(unit => unit.Id)];
+        EntityId[] workers = [.. match.GetUnits(SideId.Cyan).Where(unit => match.Definitions!.GetUnit(unit.Type).CanBuild).Select(unit => unit.Id)];
         MatchOrder order = kind == RoadKind.None
             ? MatchOrder.TearUpRoad(SideId.Cyan, (fromX, fromZ), (toX, toZ), units: workers)
             : MatchOrder.PlaceRoad(SideId.Cyan, kind, (fromX, fromZ), (toX, toZ), units: workers);
