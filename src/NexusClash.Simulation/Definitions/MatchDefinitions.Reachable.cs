@@ -43,6 +43,15 @@ public sealed partial class MatchDefinitions
         }
 
         AddGoods(reach.Goods, chosen.OpeningGoods);
+        if (chosen.Roads is RoadsRecord roads)
+        {
+            RoadPriceRecord[] prices = [.. roads.Dirt.Prices, .. roads.Paved.Prices, .. roads.RailBed.Prices, roads.Crossing];
+            foreach (RoadPriceRecord price in prices)
+            {
+                AddGoods(reach.Goods, price.Goods);
+            }
+        }
+
         bool hasEconomy = chosen.Economy != null;
         if (hasEconomy)
         {
@@ -52,7 +61,12 @@ public sealed partial class MatchDefinitions
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
-        FactionRecord Offered(FactionRecord faction) => faction with { Buildings = [.. faction.Buildings.Except(withoutWork)] };
+        FactionRecord Offered(FactionRecord faction) => faction with
+        {
+            Buildings = [.. faction.Buildings.Except(withoutWork)],
+            Roads = chosen.Roads == null ? null : faction.Roads,
+        };
+
         foreach (DefinitionId id in played)
         {
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
@@ -92,6 +106,7 @@ public sealed partial class MatchDefinitions
     {
         Buildings = [],
         OpeningGoods = [],
+        Roads = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 
@@ -112,6 +127,7 @@ public sealed partial class MatchDefinitions
         public void AddFaction(FactionRecord faction)
         {
             AddGoods(Goods, faction.OpeningGoods);
+            AddGoods(Goods, faction.Roads?.DirtPrice?.Goods ?? []);
             AddGood(Goods, faction.Wreckage?.Good);
             AddGood(Goods, faction.Oaths?.Good);
             AddGood(Goods, faction.UnusedGoodsBecome);

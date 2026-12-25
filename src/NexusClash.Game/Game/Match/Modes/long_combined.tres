@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="2"]
 [ext_resource type="Script" path="res://Game/Match/BuildPageDefinition.cs" id="build_page"]
 [ext_resource type="Script" path="res://Game/Match/LocalStoresDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Match/RoadsDefinition.cs" id="roads"]
+[ext_resource type="Script" path="res://Game/Match/RoadKindDefinition.cs" id="road_kind"]
+[ext_resource type="Script" path="res://Game/Match/RoadPriceDefinition.cs" id="road_price"]
 
 [sub_resource type="Resource" id="deposit_growth"]
 script = ExtResource("2")
@@ -24,6 +27,63 @@ TurretBatch = 4
 HqRoom = 300
 DepotReach = 12.0
 HandLoad = 4
+
+[sub_resource type="Resource" id="pay_stone"]
+script = ExtResource("road_price")
+Goods = Dictionary[String, int]({"stone": 1})
+Cells = 1
+
+[sub_resource type="Resource" id="pay_bricks"]
+script = ExtResource("road_price")
+Goods = Dictionary[String, int]({"bricks": 1})
+Cells = 1
+
+[sub_resource type="Resource" id="pay_steel"]
+script = ExtResource("road_price")
+Goods = Dictionary[String, int]({"steel": 1, "planks": 1})
+Cells = 4
+
+[sub_resource type="Resource" id="pay_crossing"]
+script = ExtResource("road_price")
+Goods = Dictionary[String, int]({"planks": 1})
+Cells = 1
+
+[sub_resource type="Resource" id="dirt"]
+script = ExtResource("road_kind")
+DisplayName = "Dirt road"
+Description = "Everyone walks a little faster on it, enemies too."
+DigSeconds = 1.0
+FootSpeed = 1.25
+CartSpeed = 1.0
+
+[sub_resource type="Resource" id="paved"]
+script = ExtResource("road_kind")
+DisplayName = "Paved road"
+Description = "Everyone walks faster on it, enemies too, and Carts go half as fast again."
+Prices = Array[Resource]([SubResource("pay_stone"), SubResource("pay_bricks")])
+DigSeconds = 2.0
+FootSpeed = 1.5
+CartSpeed = 1.5
+
+[sub_resource type="Resource" id="rail_bed"]
+script = ExtResource("road_kind")
+DisplayName = "Rail-bed"
+Description = "Carts go three times as fast. Nobody can walk across, except at a crossing: draw a road over it."
+Prices = Array[Resource]([SubResource("pay_steel")])
+DigSeconds = 3.0
+FootSpeed = 1.0
+CartSpeed = 3.0
+
+[sub_resource type="Resource" id="roads"]
+script = ExtResource("roads")
+Dirt = SubResource("dirt")
+Paved = SubResource("paved")
+RailBed = SubResource("rail_bed")
+Crossing = SubResource("pay_crossing")
+TearUpSeconds = 1.0
+DoorReach = 1.5
+WorkReach = 15.0
+RailBatchSeconds = 5.0
 
 [sub_resource type="Resource" id="page_base"]
 script = ExtResource("build_page")
@@ -74,6 +134,7 @@ Description = "Grow a colony with roads, power and food, and win in one of sever
 Victory = 1
 Logistics = 3
 Stores = SubResource("stores")
+Roads = SubResource("roads")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
 Buildings = PackedStringArray("depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")

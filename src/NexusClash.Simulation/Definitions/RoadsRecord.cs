@@ -77,7 +77,7 @@ public sealed record FactionRoadsRecord
     /// <summary>True when its Units carry Goods from one building to another only where a road joins the two.</summary>
     public bool CarriesOnRoadsOnly { get; init; }
 
-    /// <summary>True when its roads are there as soon as they are paid, and gone as soon as it says so; else Workers lay and tear them up.</summary>
+    /// <summary>True when its roads are there as soon as they are paid; else Workers lay them. Workers tear them up either way.</summary>
     public bool LaysAtOnce { get; init; }
 
     /// <summary>What a Dirt road costs it; null when that is what the Match mode says.</summary>

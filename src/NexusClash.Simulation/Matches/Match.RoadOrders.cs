@@ -15,8 +15,8 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// The Orders about roads. A road is drawn along cells, and its Goods are paid at once from wherever the Side has them: Depots first. Those
-/// that can't take it are left out. Workers then lay it cell by cell, or it lies there at once for a Faction that does it so. Tearing up works
-/// the same way and gives nothing back; a cell that was paid and never laid does.
+/// that can't take it are left out. Workers then lay it cell by cell, or it lies there at once for a Faction that does it so. Tearing up is
+/// Workers' work for every Faction, as anyone's road may go, and gives nothing back; a cell that was paid and never laid does.
 /// </summary>
 public sealed partial class Match
 {
@@ -141,7 +141,6 @@ public sealed partial class Match
         RoadNetwork roads = _roads!;
         List<int> cells = LineOf(order);
         bool found = CancelPlans(side, cells) > 0;
-        bool atOnce = LaysAtOnce(side);
         foreach (int cell in cells)
         {
             // It knows of the road and sees it; one it only remembers may be gone.
@@ -151,14 +150,7 @@ public sealed partial class Match
             }
 
             found = true;
-            if (atOnce)
-            {
-                roads.Set(cell, default);
-            }
-            else
-            {
-                roads.SetPlan(side, cell, default);
-            }
+            roads.SetPlan(side, cell, default);
         }
 
         return found ? OrderRejection.None : OrderRejection.NoRoadThere;
