@@ -217,8 +217,7 @@ public sealed partial class SelectionPanelView
     {
         UnitDetail? detail = unit.Detail;
         bool combat = detail is { HasMagazine: true };
-        UnitDefinition? definition = (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition);
-        int carry = detail != null ? definition?.CargoCapacity ?? 0 : 0;
+        int carry = detail?.CargoCapacity ?? 0;
         ResetSections(true, carry > 0, combat, false, false, false, false, detail != null);
         UiKit.SetText(_titleText, MatchConfig.DisplayNameOf(unit.Definition, _match?.Config));
         SetHp(unit.Hp, unit.MaxHp);
