@@ -79,7 +79,7 @@ public sealed partial class Match
             return OrderRejection.MatchEnded;
         }
 
-        if (order.Side != issuer)
+        if (order.Side != issuer || issuer == SideId.Neutral)
         {
             return OrderRejection.NotOwned;
         }

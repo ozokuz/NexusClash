@@ -95,7 +95,10 @@ public static partial class Observer
                 unit.Mover.IsMoving && unit.CanAct,
                 team ? DetailOf(match, unit, side == null || side == unit.Side, side) : null,
                 ConditionsOf(match, unit),
-                unit.Conditions.Armour));
+                unit.Conditions.Armour)
+            {
+                Goal = unit.Neutral?.Goal.Kind,
+            });
         }
 
         List<BuildingView> buildings = new();
@@ -124,7 +127,7 @@ public static partial class Observer
                     building.ConstructionProgress,
                     building.IsDeconstructing,
                     building.DeconstructProgress,
-                    team ? DetailOf(match, building, ownGoods: side == null || side == building.Side, side) : null,
+                    team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && (side == null || side == building.Side), side) : null,
                     ConditionsOf(match, building),
                     SwitchOf(building)));
             }

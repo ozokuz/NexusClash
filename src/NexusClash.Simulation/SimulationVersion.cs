@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 61;
+    public const int Current = 62;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -59,5 +59,6 @@ public static class SimulationVersion
         "59: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
         "60: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
         "61: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
+        "62: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
     ];
 }

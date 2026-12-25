@@ -20,6 +20,12 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
     /// <summary>The Environment the match is played in, which <see cref="Map"/> was generated for; null is the definitions' first.</summary>
     public DefinitionId? Environment { get; init; }
 
+    /// <summary>
+    /// Seeds <see cref="Match.EventRandom"/>. Whoever makes the match draws it apart from the Map seed. It is a secret until the match is over,
+    /// so it goes into no view, no Match settings and nothing else a Guest gets while the match runs.
+    /// </summary>
+    public int EventSeed { get; init; }
+
     /// <summary>The generated Map the match is played on; its Clusters give the Deposits. None in some tests.</summary>
     public GeneratedMap? Map { get; init; }
 

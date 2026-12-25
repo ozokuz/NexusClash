@@ -323,26 +323,26 @@ internal sealed partial class BotWorld
     /// <summary>Drops from <paramref name="list"/> the Units that died, went inside a building or took another job.</summary>
     public void KeepLiveFighters(List<EntityId> list) => list.RemoveAll(id => Unit(id) is not { IsAlive: true } unit || !IsFighter(unit));
 
-    /// <summary>The live enemy Units the Side sees now, in entity-id order.</summary>
+    /// <summary>The live enemy Units the Side sees now, in entity-id order; a neutral one only while it attacks the Side's Team.</summary>
     public void GetVisibleEnemyUnits(List<UnitState> results)
     {
         results.Clear();
         foreach (UnitState unit in Match.Units)
         {
-            if (unit.IsAlive && !MatchFormats.AreAllies(Match.Settings.Format, unit.Side, Side) && IsVisible(unit.Id))
+            if (unit.IsAlive && Match.IsHostile(unit, Side) && IsVisible(unit.Id))
             {
                 results.Add(unit);
             }
         }
     }
 
-    /// <summary>The live enemy buildings the Side sees now, in entity-id order.</summary>
+    /// <summary>The live enemy buildings the Side sees now, in entity-id order; a neutral one only while it attacks the Side's Team.</summary>
     public void GetVisibleEnemyBuildings(List<BuildingState> results)
     {
         results.Clear();
         foreach (BuildingState building in Match.Buildings)
         {
-            if (building.IsAlive && !MatchFormats.AreAllies(Match.Settings.Format, building.Side, Side) && IsVisible(building.Id))
+            if (building.IsAlive && Match.IsHostile(building, Side) && IsVisible(building.Id))
             {
                 results.Add(building);
             }
