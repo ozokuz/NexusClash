@@ -19,7 +19,10 @@ public sealed partial class MatchDefinitions
         return mode.IsCombatOff ? WithBuildingsOf(mode).WithoutCombat(mode) : WithBuildingsOf(mode);
     }
 
-    /// <summary>These definitions with the buildings of <paramref name="mode"/> among those each Faction may place, behind its own.</summary>
+    /// <summary>
+    /// These definitions with the buildings of <paramref name="mode"/> among those each Faction may place, behind its own. A factory is
+    /// left out for a Faction that has factories of its own for everything it makes.
+    /// </summary>
     private MatchDefinitions WithBuildingsOf(MatchModeRecord mode)
     {
         if (mode.Buildings.Count == 0)
@@ -34,10 +37,20 @@ public sealed partial class MatchDefinitions
             Units,
             Buildings,
             Recipes,
-            [.. Factions.Select(faction => faction with { Buildings = [.. faction.Buildings.Union(mode.Buildings)] })],
+            [.. Factions.Select(faction => faction with { Buildings = [.. faction.Buildings.Union(mode.Buildings.Where(building => !HasItsOwnFor(faction, building, mode)))] })],
             Modes,
             Environments);
     }
+
+    private bool HasItsOwnFor(FactionRecord faction, DefinitionId shared, MatchModeRecord mode)
+    {
+        HashSet<DefinitionId> made = MadeIn([shared], mode);
+        return made.Count > 0 && made.IsSubsetOf(MadeIn(faction.Buildings.Except(mode.Buildings), mode));
+    }
+
+    /// <summary>What <paramref name="factories"/> are for in <paramref name="mode"/>, by-products aside.</summary>
+    private HashSet<DefinitionId> MadeIn(IEnumerable<DefinitionId> factories, MatchModeRecord mode) =>
+        [.. factories.SelectMany(RecipesOf).Where(recipe => recipe.IsPartOf(mode)).Select(recipe => recipe.MainGood)];
 
     private MatchDefinitions WithoutCombat(MatchModeRecord mode)
     {
