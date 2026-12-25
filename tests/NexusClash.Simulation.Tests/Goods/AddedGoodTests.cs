@@ -20,6 +20,7 @@ namespace NexusClash.Simulation.Tests.Goods;
 /// A sixth Good, Alloy, added to the test match by its records alone: a match starts with it, spends,
 /// produces and refunds it, restores it from a keyframe, sends it to a Guest and fires it from weapons.
 /// </summary>
+[Collection(RunsAlone.Name)]
 public sealed class AddedGoodTests
 {
     private const int StartingAlloy = 60;
@@ -184,13 +185,13 @@ public sealed class AddedGoodTests
         GoodAmounts cost = [new GoodAmount(ShippedGoods.Wood, 1), new GoodAmount(_alloy, 1)];
         SpendAndRefund(goods, context, cost);
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        Assert.Equal(0, RunsAlone.BytesAllocatedBy(() =>
         {
-            SpendAndRefund(goods, context, cost);
-        }
-
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 1000; i++)
+            {
+                SpendAndRefund(goods, context, cost);
+            }
+        }));
     }
 
     private static void SpendAndRefund(ILogistics goods, GoodsContext context, GoodAmounts cost)

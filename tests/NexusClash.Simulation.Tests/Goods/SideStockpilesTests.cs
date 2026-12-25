@@ -10,6 +10,7 @@ using NexusClash.Simulation.Tests.Shared;
 namespace NexusClash.Simulation.Tests.Goods;
 
 /// <summary>A match's Goods, reached only through <see cref="ILogistics"/>: charges, refusals, deposits, keyframes and the hash.</summary>
+[Collection(RunsAlone.Name)]
 public sealed class SideStockpilesTests
 {
     private static readonly GoodsContext _atStation = GoodsContext.At(new Vector3(4f, 0f, 6f));
@@ -128,14 +129,14 @@ public sealed class SideStockpilesTests
         match.Goods.Available(SideId.Cyan, GoodsContext.SideWide);
         match.FactionOf(SideId.Orange);
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+        Assert.Equal(0, RunsAlone.BytesAllocatedBy(() =>
         {
-            match.Goods.Available(SideId.Cyan, GoodsContext.SideWide);
-            match.FactionOf(SideId.Orange);
-        }
-
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 100; i++)
+            {
+                match.Goods.Available(SideId.Cyan, GoodsContext.SideWide);
+                match.FactionOf(SideId.Orange);
+            }
+        }));
     }
 
     private static SideStockpiles Stockpiles(GoodAmounts each) =>
