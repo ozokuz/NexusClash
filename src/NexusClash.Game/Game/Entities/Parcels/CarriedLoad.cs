@@ -18,6 +18,10 @@ public sealed partial class CarriedLoad : Node3D
     [Export] private PackedScene _parcels = null!;
     [Export] private StandardMaterial3D _tint = null!;
 
+    /// <summary>The part of a parcel that takes the Good's colour, and what is round it on some.</summary>
+    [Export] private MeshInstance3D _goods = null!;
+    [Export] private MeshInstance3D _body = null!;
+
     /// <summary>The Good that is drawn; none with empty hands.</summary>
     public DefinitionId? Good { get; private set; }
 
@@ -37,21 +41,20 @@ public sealed partial class CarriedLoad : Node3D
         }
 
         Good = good;
-        foreach (Node old in GetChildren())
-        {
-            old.QueueFree();
-        }
-
+        Visible = good != null;
         if (good is not { } carried)
         {
             return;
         }
 
         GoodDefinition? look = goods.Find(carried);
+        _body.Mesh = null;
         foreach ((string _, Mesh mesh, bool isTinted) in ParcelMeshes.Of(_parcels, look?.Parcel ?? ParcelKind.Crate))
         {
-            AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = isTinted ? TintOf(look?.BarColor ?? Colors.White) : null });
+            (isTinted ? _goods : _body).Mesh = mesh;
         }
+
+        _goods.MaterialOverride = TintOf(look?.BarColor ?? Colors.White);
     }
 
     private StandardMaterial3D TintOf(Color color)
