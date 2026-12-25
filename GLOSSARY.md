@@ -468,6 +468,9 @@ The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**
 **The Tusk Hall**:
 The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**.
 
+**The Great Drum**:
+The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
+
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
 

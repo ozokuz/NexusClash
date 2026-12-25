@@ -484,7 +484,7 @@ Why get hit yourself when you can build something that gets hit for you?
 
 A promise shouted in front of witnesses is the only kind that counts.
 
-- **Built:** in the game since the Snaggletooths spec (#89), with Warmother Ursha; Skarn One-Drum is still to come. The Rule and both fighters are as below, with this change: the Moot Stone offers three of six Oaths at a time.
+- **Built:** in the game since the Snaggletooths spec (#89), with both Heroes. The Rule and both fighters are as below, with this change: the Moot Stone offers three of six Oaths at a time.
 - **Rule:** at the Moot Stone the player picks one of three **Oaths**, such as "destroy a building in two minutes" or "lose nobody for one minute". **Everyone can see it.** Keeping it pays **Glory**. Breaking it weakens the orcs for a while. Fighters Retrain for free, and only Glory makes them elite.
 - **Fighters:** *Cleaver*, melee, faster when wounded. *Drummer*, no weapon, strengthens those around it.
 - **Goods:** **Glory**, which can't be gathered, only earned.
