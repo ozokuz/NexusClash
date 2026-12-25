@@ -23,25 +23,35 @@ public sealed partial class EnvironmentDefinition : Resource
 
     /// <summary>
     /// The Raw resources its Maps have Clusters of, in the order Match setup lists them. Reordering
-    /// them changes the Map a Map seed generates.
+    /// them changes the Map a Map seed generates. A Match mode among the <see cref="Modes"/> has its own instead.
     /// </summary>
     [Export] public RawResourceDefinition[] RawResources { get; set; } = [];
+
+    /// <summary>How far apart the centres of two Clusters stay on its Maps, in metres; 0 for the Map generator's own distance. Closer Clusters leave room for more of them.</summary>
+    [Export] public float ClusterSpacing { get; set; }
+
+    /// <summary>What is different in some Match modes, such as the Raw resources their longer chains need.</summary>
+    [Export] public EnvironmentModeDefinition[] Modes { get; set; } = [];
 
     /// <summary>The most Elevation levels Match setup offers for its Maps; 0 allows only Flat ones.</summary>
     [Export(PropertyHint.Range, "0,3")] public int MaxElevationLevels { get; set; }
 
     [Export] public EnvironmentLook? Look { get; set; }
 
-    /// <summary>The most Clusters of <paramref name="good"/> Match setup offers; 0 when it is no Raw resource here.</summary>
-    public int MaxClustersOf(DefinitionId good) => FindRawResource(good)?.MaxClusters ?? 0;
+    /// <summary>The Raw resources its Maps have in <paramref name="mode"/>.</summary>
+    public RawResourceDefinition[] RawResourcesIn(DefinitionId mode) => FindMode(mode)?.RawResources ?? RawResources;
 
-    /// <summary>How its Clusters of <paramref name="good"/> are authored; null when it has none.</summary>
-    public RawResourceDefinition? FindRawResource(DefinitionId good) => Array.Find(RawResources, raw => raw.Good == good.Value);
+    /// <summary>What playing there is like in <paramref name="mode"/>.</summary>
+    public string DescriptionIn(DefinitionId mode) => FindMode(mode) is { Description.Length: > 0 } own ? own.Description : Description;
+
+    private EnvironmentModeDefinition? FindMode(DefinitionId mode) => Array.Find(Modes, own => own.Mode == mode.Value);
 
     public EnvironmentRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
         RawResources = [.. RawResources.Select(raw => raw.ToRecord())],
         MaxElevationLevels = MaxElevationLevels,
+        ClusterSpacing = ClusterSpacing,
+        Modes = [.. Modes.Select(own => own.ToRecord())],
     };
 }

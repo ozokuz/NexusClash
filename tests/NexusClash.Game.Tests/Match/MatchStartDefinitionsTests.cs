@@ -68,6 +68,7 @@ public sealed class MatchStartDefinitionsTests
         DefinitionId station = new("coal_station");
         var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
         var world = (EnvironmentDefinition)rules.EnvironmentCatalog!.Environments[0].Duplicate();
+        world.Modes = [];
         world.RawResources = [.. world.RawResources, new RawResourceDefinition { Good = coal.Value, DepositsPerClusterMin = 1, DepositsPerClusterMax = 1, ClusterRadius = 4f }];
         rules.EnvironmentCatalog = new EnvironmentCatalogResource { Environments = [world] };
         var config = MatchConfig.FromRules(rules);

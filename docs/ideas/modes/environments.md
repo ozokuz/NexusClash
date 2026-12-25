@@ -529,7 +529,7 @@ Short Combat has no Weather cycle and no food. A world is only its ground there,
 | World | In Short Combat |
 | --- | --- |
 | Forest World | Trees block sight and paths. No lee |
-| Mineral Planet | No air. Petrified trees are Wood Deposits that give Wood at half speed. A Smelter needs none on a vent, and neither does a Metal Factory, Forge, Melting Pit, Wax Smelter or Scrap Workshop. A vent is only a place to build there: nobody gathers its Gas |
+| Mineral Planet | No air. Petrified trees are Wood Deposits that give Wood at half speed. A Smelter needs none on a vent, and neither does a Metal Factory, Forge, Melting Pit, Wax Smelter, Smithy or Scrap Workshop. In Short Combat a vent is only a place to build: nobody gathers its Gas. In the longer modes a Gas Station does, and there is no Wood: trees give Petrified Wood, and the Stations for the world's own Raw resources cost Ore instead of Wood |
 | The Long Frost | Frozen water that slows, as a shortcut |
 | The Drowned Moor | The tide, on its clock |
 | The Restless Dunes | One Dust per match, announced |

@@ -20,9 +20,14 @@ internal static class MineralPlanetStaging
     public const string VentShot = "hud_mineral_planet_vent";
     public const string RocksShot = "hud_mineral_planet_rocks";
 
+    /// <summary>Match setup with the most Cluster controls: the Forest World in Long Combined, scrolled down to them.</summary>
+    public const string LongSetupShot = "screen_match_setup_long_combined";
+
     private const int MapSeed = 4242;
 
     private static readonly DefinitionId _world = new("mineral_planet");
+    private static readonly DefinitionId _longCombined = new("long_combined");
+    private static readonly DefinitionId _water = new("water");
     private static readonly DefinitionId _gas = new("gas");
 
     public static bool IsMineralPlanetShot(string shotId) => shotId is BaseShot or PlaceShot or VentShot or RocksShot;
@@ -34,12 +39,35 @@ internal static class MineralPlanetStaging
         SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) with { ObstacleDensity = 40, ElevationLevels = 1, ElevationCoverage = 30 } });
     }
 
-    /// <summary>Opens Match setup in <paramref name="title"/> with the Mineral Planet picked.</summary>
-    public static void OpenSetup(TitleScreenController title)
+    /// <summary>Opens Match setup in <paramref name="title"/> for <paramref name="shotId"/>.</summary>
+    public static void OpenSetup(TitleScreenController title, string shotId)
     {
         title.OpenMatchSetup();
-        title.MatchSetup.EnvironmentRow.Pick(1);
+        if (shotId == SetupShot)
+        {
+            title.MatchSetup.EnvironmentRow.Pick(1);
+            return;
+        }
+
+        OfferLongCombined(true);
+        title.MatchSetup.Open(MatchSettings.Default.InMode(_longCombined));
     }
+
+    /// <summary>Scrolls the opened setup of <see cref="LongSetupShot"/> down to the last Cluster control.</summary>
+    public static void SettleLongSetup(TitleScreenController title)
+    {
+        Node node = title.MatchSetup.MapControls.ClustersRow(_water);
+        while (node is not ScrollContainer)
+        {
+            node = node.GetParent();
+        }
+
+        ((ScrollContainer)node).EnsureControlVisible(title.MatchSetup.MapControls.ClustersRow(_water));
+        OfferLongCombined(false);
+    }
+
+    /// <summary>The mode isn't offered yet, and Match setup leaves a mode that isn't.</summary>
+    private static void OfferLongCombined(bool offered) => MatchConfig.FindMode(_longCombined)!.Offered = offered;
 
     /// <summary>Stages <paramref name="shotId"/> in <paramref name="arena"/> and returns the point to look at.</summary>
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)

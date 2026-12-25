@@ -119,6 +119,8 @@ Count = 3
 Cells = 4
 ClearCells = 1
 UnfairPerMille = 250
+MostUnfairPerMille = 400
+LeastCount = 2
 LeastSpacing = 10
 
 [sub_resource type="Resource" id="traders"]

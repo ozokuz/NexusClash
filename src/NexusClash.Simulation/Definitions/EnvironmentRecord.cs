@@ -15,12 +15,26 @@ public sealed record EnvironmentRecord
 
     /// <summary>
     /// The Raw resources its Maps have Clusters of, and which of them form Starter Clusters. The generator
-    /// draws them in this order, so reordering them changes every Map.
+    /// draws them in this order, so reordering them changes every Map. A Match mode among the <see cref="Modes"/> has its own instead.
     /// </summary>
     public required ValueList<RawResourceRules> RawResources { get; init; }
 
+    /// <summary>How far apart the centres of two Clusters stay on its Maps, in metres; 0 for the Map generator's own distance.</summary>
+    public float ClusterSpacing { get; init; }
+
+    /// <summary>What is different in some Match modes; the others are played as this record says.</summary>
+    public ValueList<EnvironmentModeRecord> Modes { get; init; } = [];
+
     /// <summary>The most Elevation levels its Maps may have above the base; 0 allows only Flat ones.</summary>
     public int MaxElevationLevels { get; init; }
+
+    /// <summary>
+    /// This Environment as a match in <paramref name="mode"/> is played in it, with that mode's Raw resources. Everything
+    /// that asks an Environment what its Maps hold asks this one.
+    /// </summary>
+    public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
+        ? this with { RawResources = played.RawResources, ClusterSpacing = played.ClusterSpacing, Modes = [] }
+        : this;
 
     /// <summary>How fast Workers gather <paramref name="good"/> from its Deposits here, as a share of their usual speed; 0 when they can't.</summary>
     public float GatherSpeedOf(DefinitionId good)
@@ -43,7 +57,12 @@ public sealed record EnvironmentRecord
     public MapGenerationRules ApplyTo(MapGenerationRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return rules with { RawResources = RawResources, MaxElevationLevels = MaxElevationLevels };
+        return rules with
+        {
+            RawResources = RawResources,
+            MaxElevationLevels = MaxElevationLevels,
+            ClusterSpacing = ClusterSpacing > 0f ? ClusterSpacing : rules.ClusterSpacing,
+        };
     }
 
     /// <summary>
@@ -51,6 +70,19 @@ public sealed record EnvironmentRecord
     /// Clusters of its own Raw resources, in its order, as many as <paramref name="map"/> has or else its
     /// default, and no more Elevation levels than it allows. Settings that fit already stay equal.
     /// </summary>
+    /// <param name="map">The settings to fit.</param>
+    /// <param name="mode">
+    /// The Match mode to fit them to. Where it has its own Raw resources here, counts that name only this Environment's usual ones,
+    /// as those of the built-in Map presets do, were meant for fewer kinds of Cluster, so the mode's default stands in for each.
+    /// </param>
+    public MapSettings Fit(MapSettings map, DefinitionId mode)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        bool isForUsual = Modes.Any(own => own.Mode == mode) && map.Clusters.All(clusters => RawResources.Any(raw => raw.Good == clusters.Good));
+        return PlayedIn(mode).Fit(isForUsual ? map with { Clusters = [] } : map);
+    }
+
+    /// <summary><see cref="Fit(MapSettings, DefinitionId)"/> in a Match mode without Raw resources of its own.</summary>
     public MapSettings Fit(MapSettings map)
     {
         ArgumentNullException.ThrowIfNull(map);

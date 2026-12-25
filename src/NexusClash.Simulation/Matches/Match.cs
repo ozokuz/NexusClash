@@ -47,7 +47,7 @@ public sealed partial class Match
         EventRandom = MatchRandom.ForEvents(settings.EventSeed);
         BuildGrid = BuildGrid.For(settings);
         _sides = MatchFormats.Sides(settings.Format);
-        Environment = definitions.EnvironmentOrDefault(settings.Environment);
+        Environment = definitions.EnvironmentOrDefault(settings.Environment).PlayedIn(Mode.Id);
         _victoryRule = VictoryRules.Create(Mode.Victory);
         Factions = FactionsOf(settings, definitions, _sides.Count);
         _scentWindowTicks = LongestScentWindow();
@@ -87,7 +87,7 @@ public sealed partial class Match
     /// <summary>The Match mode the match is played in. Fixed when the match is made, so not part of the walked state.</summary>
     public MatchModeRecord Mode { get; }
 
-    /// <summary>The Environment the match is played in. Fixed when the match is made, so not part of the walked state.</summary>
+    /// <summary>The Environment the match is played in, with the Raw resources of its Match mode. Fixed when the match is made, so not part of the walked state.</summary>
     public EnvironmentRecord Environment { get; }
 
     /// <summary>The Faction each Side plays, in Seat order. Fixed when the match is made, so not part of the walked state.</summary>

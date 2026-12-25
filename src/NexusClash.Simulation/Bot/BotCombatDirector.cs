@@ -63,6 +63,7 @@ internal sealed partial class BotCombatDirector
     {
         _reserveUnits.Clear();
         _attackGroup.Clear();
+        _hunts.Clear();
         _calmSeconds.Clear();
         _strikes.Clear();
         FirstAttackLaunchSeconds = -1f;
@@ -171,6 +172,7 @@ internal sealed partial class BotCombatDirector
         }
 
         Vector3 hqRallyPoint = w.GetHqRallyPoint(ownHq);
+        HuntThieves(w, hqThreat, hqRallyPoint);
         AimOneStrikers(w, hqThreat);
         DriveHomeCombatUnits(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
         DriveHomeHelpers(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
@@ -293,7 +295,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (_attackGroup.Contains(unit.Id) || _strikes.ContainsKey(unit.Id) || BotWorld.IsRearming(combat))
+            if (_attackGroup.Contains(unit.Id) || _hunts.ContainsKey(unit.Id) || _strikes.ContainsKey(unit.Id) || BotWorld.IsRearming(combat))
             {
                 continue;
             }
