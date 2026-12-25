@@ -18,6 +18,7 @@ public sealed partial class PlacementHintChip : Node
     public const string ScenePath = "res://Game/Ui/World/placement_hint_chip.tscn";
     public const float TopOffset = 70f;
     public const string ReadyText = "Left-click to place";
+    public const string StakeText = "Left-click to set a stake";
 
     [Export] private UiPanel _panel = null!;
     [Export] private Label _placingPrefixLabel = null!;
@@ -44,8 +45,10 @@ public sealed partial class PlacementHintChip : Node
         return panel.GetNode<PlacementHintChip>("%PlacementHintLogic");
     }
 
+    /// <param name="setsStake">A click sends a Worker to set a stake, whatever the Stockpile holds.</param>
+    /// <param name="freight">What bringing Goods from there costs; empty where nothing does.</param>
     /// <param name="costEffect">What paying for it would do to the player's Side, when it can.</param>
-    public void Show(DefinitionId type, string missing, MatchConfig? config = null, string costEffect = "")
+    public void Show(DefinitionId type, string missing, MatchConfig? config = null, string costEffect = "", bool setsStake = false, string freight = "")
     {
         _buildingName = (config?.Buildings ?? BuildingCatalog.Default).GetDisplayName(type);
         _missingGoods = missing ?? string.Empty;
@@ -53,10 +56,11 @@ public sealed partial class PlacementHintChip : Node
         UiKit.SetText(_buildingNameLabel, _buildingName);
 
         bool waiting = _missingGoods.Length > 0;
-        string action = waiting ? $"waiting for {_missingGoods}" : costEffect.Length > 0 ? $"{ReadyText} · {costEffect}" : ReadyText;
-        UiKit.SetText(_actionLabel, action);
+        string action = setsStake ? (waiting ? $"{StakeText}, then waiting for {_missingGoods}" : StakeText)
+            : waiting ? $"waiting for {_missingGoods}" : costEffect.Length > 0 ? $"{ReadyText} · {costEffect}" : ReadyText;
+        UiKit.SetText(_actionLabel, freight.Length > 0 ? $"{action} · {freight}" : action);
 
-        _actionLabel.ThemeTypeVariation = (waiting ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
+        _actionLabel.ThemeTypeVariation = (waiting && !setsStake ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
 
         if (!_panel.Visible)
         {

@@ -68,7 +68,7 @@ public static class PlacementPreview
     /// </summary>
     public static PlacementCheck Check(
         MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, DefinitionId definition, Vector3 near,
-        BuildRotation rotation = BuildRotation.Deg0)
+        BuildRotation rotation = BuildRotation.Deg0, PlacementPurpose purpose = PlacementPurpose.Site)
     {
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
@@ -78,7 +78,7 @@ public static class PlacementPreview
         }
 
         BuildPlacement placement = BuildGrid.For(settings).Near(definitions.GetBuilding(definition), near, rotation);
-        return Check(view, definitions, settings, side, definition, placement);
+        return Check(view, definitions, settings, side, definition, placement, purpose);
     }
 
     /// <summary>

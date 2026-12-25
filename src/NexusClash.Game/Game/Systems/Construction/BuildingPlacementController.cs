@@ -312,6 +312,7 @@ public sealed partial class BuildingPlacementController : Node
 
         _isPlacing = false;
         _hasGroundPoint = false;
+        SetsStake = false;
         ClearPreviewObject();
         CursorMessageHidden?.Invoke(true);
         PlacementModeChanged?.Invoke(false, _activeBuildingType);
@@ -348,7 +349,9 @@ public sealed partial class BuildingPlacementController : Node
 
         MatchController? match = ActiveMatch;
         SideId localSide = match != null ? match.LocalSide : SideId.Cyan;
-        _lastValidation = BuildingPlacementService.ValidatePlacement(localSide, _activeBuildingType, groundPoint, match, _rotation);
+        SetsStake = StakePlacement.IsNeeded(match, localSide, _activeBuildingType, groundPoint, _rotation);
+        _lastValidation = BuildingPlacementService.ValidatePlacement(
+            localSide, _activeBuildingType, groundPoint, match, _rotation, SetsStake ? PlacementPurpose.Stake : PlacementPurpose.Site);
         MarkUnitsToMove(match, _lastValidation.UnitsToMove);
 
         // Cost is checked last, so InsufficientResources means the spot itself is fine:
@@ -426,6 +429,11 @@ public sealed partial class BuildingPlacementController : Node
         }
 
         MatchController? match = ActiveMatch;
+        if (SetsStake && match != null)
+        {
+            return TryConfirmStake(match, screenPos, keepPlacing);
+        }
+
         if (lan != null && lan.IsLanGuest && match != null)
         {
             // Until the Host's first view arrives the Guest knows no Build grid cell to name.
@@ -483,7 +491,7 @@ public sealed partial class BuildingPlacementController : Node
     }
 
     /// <summary>
-    /// Applies the outcome of a LAN Guest's placement order, as the Host's match gave it.
+    /// Applies the outcome of a LAN Guest's placement order, or of anyone's Order to set a stake, as the match gave it.
     /// Accepted clears placement mode (unless Shift-kept); refused shows the cursor
     /// reason, leaves the Stockpile intact, and keeps the placement preview active.
     /// </summary>

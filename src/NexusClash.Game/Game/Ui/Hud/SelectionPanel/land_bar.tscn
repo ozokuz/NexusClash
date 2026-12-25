@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/LandBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/crew_row.tscn" id="3"]
+
+[node name="LandBar" type="VBoxContainer" node_paths=PackedStringArray("_statusLabel", "_charterButton", "_priceRow", "_offerButton", "_purchases")]
+visible = false
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_statusLabel = NodePath("Status")
+_charterButton = NodePath("CharterButton")
+_priceRow = NodePath("PriceRow")
+_offerButton = NodePath("PriceRow/OfferButton")
+_purchases = NodePath("Purchases")
+_purchaseScene = ExtResource("3")
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="CharterButton" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="CharterButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Charter"
+
+[node name="PriceRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LowerButton" parent="PriceRow" instance=ExtResource("2")]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="PriceRow/LowerButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "−"
+
+[node name="OfferButton" parent="PriceRow" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="PriceRow/OfferButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Offer"
+
+[node name="RaiseButton" parent="PriceRow" instance=ExtResource("2")]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="PriceRow/RaiseButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "+"
+
+[node name="Purchases" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[connection signal="pressed" from="CharterButton" to="." method="OnCharterPressed"]
+[connection signal="pressed" from="PriceRow/LowerButton" to="." method="OnLowerPressed"]
+[connection signal="pressed" from="PriceRow/OfferButton" to="." method="OnOfferPressed"]
+[connection signal="pressed" from="PriceRow/RaiseButton" to="." method="OnRaisePressed"]
+
+[editable path="CharterButton"]
+[editable path="PriceRow/LowerButton"]
+[editable path="PriceRow/OfferButton"]
+[editable path="PriceRow/RaiseButton"]

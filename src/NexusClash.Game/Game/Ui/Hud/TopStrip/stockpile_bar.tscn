@@ -66,10 +66,18 @@ theme_type_variation = &"StockpileCapLabel"
 text = "/24"
 vertical_alignment = 1
 
-[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_unitCapEntry", "_unitCapUsed", "_unitCapMax")]
+[node name="Claims" type="Label" parent="Margin/Content"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"StockpileCapLabel"
+vertical_alignment = 1
+
+[node name="StockpileBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_unitCapEntry", "_unitCapUsed", "_unitCapMax", "_claims")]
 script = ExtResource("3")
 _entryScene = ExtResource("2")
 _panel = NodePath("..")
 _unitCapEntry = NodePath("../Margin/Content/UnitCap")
 _unitCapUsed = NodePath("../Margin/Content/UnitCap/Row/Numbers/Used")
 _unitCapMax = NodePath("../Margin/Content/UnitCap/Row/Numbers/Cap")
+_claims = NodePath("../Margin/Content/Claims")

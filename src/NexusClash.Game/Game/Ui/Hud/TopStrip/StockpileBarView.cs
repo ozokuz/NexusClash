@@ -30,6 +30,8 @@ public sealed partial class StockpileBarView : Node
     [Export] private PanelContainer _unitCapEntry = null!;
     [Export] private Label _unitCapUsed = null!;
     [Export] private Label _unitCapMax = null!;
+    /// <summary>The Claims in use and owned, in a Match mode that has Claims.</summary>
+    [Export] private Label _claims = null!;
 
     private readonly Dictionary<DefinitionId, Label> _amounts = new();
     private readonly Dictionary<DefinitionId, StockpileEntry> _entries = new();
@@ -161,6 +163,10 @@ public sealed partial class StockpileBarView : Node
         {
             ShowGoods(goods.Value);
         }
+
+        SideLandView? land = _match?.LastView?.SideOf(_side.Side)?.Land;
+        UiKit.SetActive(_claims, land != null);
+        UiKit.SetText(_claims, land == null ? string.Empty : $"Claims {land.ClaimsInUse}/{land.Claims}");
 
         UiKit.SetText(_unitCapUsed, UnitPlaces.Format(HalfPlacesUsed()));
         UiKit.SetText(_unitCapMax, "/" + UnitCap);

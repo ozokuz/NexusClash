@@ -48,6 +48,7 @@ public static class OrderRejectionText
             OrderRejection.MatchEnded => "Match has ended",
             OrderRejection.SideDefeated => "You have been Defeated",
             OrderRejection.NotOwned => NotOwned(kind),
+            OrderRejection.NoUnits when kind == MatchOrderKind.SetStake => CannotBuild,
             OrderRejection.NoUnits => "No valid Units selected",
             OrderRejection.InvalidTarget => kind switch
             {
@@ -55,9 +56,16 @@ public static class OrderRejectionText
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
+                MatchOrderKind.PullStake => "That stake is gone",
                 _ => "Invalid target",
             },
             OrderRejection.FriendlyTarget => "Cannot attack friendly entity",
+            OrderRejection.StakeStillHeld => "That stake hasn't expired yet",
+            OrderRejection.NeedsHq => "Needs a finished HQ",
+            OrderRejection.NoMoreCharters => "You have raised every Charter",
+            OrderRejection.CannotBeSold => "That building can't be sold",
+            OrderRejection.NotForSale => "Not for sale any more",
+            OrderRejection.PriceChanged => "Its price has changed",
             OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,
             OrderRejection.TargetNotVisible => "Target not visible",
             OrderRejection.TargetUnreachable => "Target unreachable",
@@ -159,7 +167,7 @@ public static class OrderRejectionText
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-            or MatchOrderKind.SetCranked => "Cannot control an enemy building",
+            or MatchOrderKind.SetCranked or MatchOrderKind.OfferBuilding => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

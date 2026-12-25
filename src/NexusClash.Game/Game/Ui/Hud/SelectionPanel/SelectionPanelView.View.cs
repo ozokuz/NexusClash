@@ -34,6 +34,7 @@ public sealed partial class SelectionPanelView
             {
                 _removalBar.Clear();
                 _crankBar.Clear();
+                _landBar.Clear();
                 _recipeList.Clear();
                 Hide();
                 return;
@@ -56,6 +57,7 @@ public sealed partial class SelectionPanelView
             RefreshHeroHome(isWorking ? building : null);
             _recipeList.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side, StockpileAmounts(), Goods);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _landBar.Refresh(building, _match);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
                 _side != null && _match != null && !building.IsRemembered && building.Side == _match.ControlledSide,
@@ -66,6 +68,7 @@ public sealed partial class SelectionPanelView
 
         _removalBar.Clear();
         _crankBar.Clear();
+        _landBar.Clear();
         _recipeList.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)

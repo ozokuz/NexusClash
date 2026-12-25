@@ -11,6 +11,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
+using NexusClash.World;
 
 namespace NexusClash.Player;
 
@@ -44,7 +45,7 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, or a Pile to gather; empty anywhere else.</summary>
+    /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, a Pile to gather or a stake to pull out; empty anywhere else.</summary>
     public string RightClickHintAt(Vector2 screenPos)
     {
         if (!_selection.HasUnitSelection || _mainCamera == null || _isBoxDragging || PickedRetrainJob != null
@@ -58,8 +59,8 @@ public sealed partial class HumanPlayerInput
             return string.Empty;
         }
 
-        return PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile
-            ? PileHintFor(pile)
+        return PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake ? StakeHintFor(stake)
+            : PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile ? PileHintFor(pile)
             : CrewHintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode));
     }
 
@@ -69,7 +70,7 @@ public sealed partial class HumanPlayerInput
         if (building is not { IsAlive: true, Shown: BuildingView shown }
             || ActiveMatch is not { HasMatchEnded: false, LastView: MatchView view, Definitions: MatchDefinitions definitions }
             || shown.Detail?.Interior is not InteriorView interior
-            || !CrewRules.HasPlaceFor(SelectedViews(view), LocalSide, shown, definitions))
+            || !CrewRules.HasPlaceFor(SelectedViews(view), LocalSide, ActiveMatch.Config.FactionOf(LocalSide), shown, definitions))
         {
             return string.Empty;
         }
@@ -97,7 +98,7 @@ public sealed partial class HumanPlayerInput
 
         BuildingRecord record = definitions.GetBuilding(building.Type);
         List<Unit> able = [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown
-            && (CrewRules.CanJoin(shown, record, queued) || CrewRules.IsHomeOf(shown, record)))];
+            && (CrewRules.CanJoin(shown, record, definitions, ActiveMatch.Config.FactionOf(LocalSide), queued) || CrewRules.IsHomeOf(shown, record)))];
         if (able.Count == 0)
         {
             return false;

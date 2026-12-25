@@ -423,7 +423,8 @@ public sealed partial class ArenaHudController : CanvasLayer
             if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)));
+                    config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    _placementController!.SetsStake, _placementController!.FreightText);
             }
             else
             {

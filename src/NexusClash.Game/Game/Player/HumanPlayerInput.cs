@@ -15,6 +15,7 @@ using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Screens;
+using NexusClash.World;
 using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Player;
@@ -75,6 +76,7 @@ public sealed partial class HumanPlayerInput : Node
         if (placement != null)
         {
             _placementController = placement;
+            placement.Selection = _selection;
         }
     }
 
@@ -97,6 +99,10 @@ public sealed partial class HumanPlayerInput : Node
     {
         ControlBindings.EnsureInputMapActions();
         _selection.SelectionChanged += KeepRetrainJobForSelection;
+        if (_placementController != null)
+        {
+            _placementController.Selection = _selection;
+        }
     }
 
     public override void _Process(double delta)
@@ -408,6 +414,11 @@ public sealed partial class HumanPlayerInput : Node
 
         // A Pile sends those who gather its Good; for anyone else it is only ground.
         if (PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile && TryRightClickPile(pile, shiftHeld, cursorPos))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake && TryRightClickStake(stake))
         {
             return;
         }

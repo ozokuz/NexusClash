@@ -31,6 +31,9 @@ public static class ParityUiStaging
     /// <summary>Short Economy with the Market panel over a selected factory, looking at the Exchange.</summary>
     public const string MarketShot = "hud_market";
 
+    /// <summary>Short Economy with a stake waiting for its Goods, a building for sale and the next stake under the cursor.</summary>
+    public const string ClaimsShot = "hud_claims";
+
     private const string FixedHostAddress = "192.168.1.10:7777";
     private const string FixedMapSeed = "12345";
     private static readonly Vector2 _cursorPoint = new(560f, 300f);
@@ -90,7 +93,7 @@ public static class ParityUiStaging
             HeroStaging.ChooseFaction(shotId);
         }
 
-        if (shotId == MarketShot)
+        if (shotId is MarketShot or ClaimsShot)
         {
             SceneRoutes.UseMatchSettings(MatchSettings.Default with { Mode = new DefinitionId("short_economy") });
         }
@@ -193,6 +196,22 @@ public static class ParityUiStaging
                     }
 
                     focus = match.LastView?.Market?.Exchange?.Position.ToGodot() ?? focus;
+                    break;
+                }
+
+            case ClaimsShot:
+                {
+                    Building? sold = PlaceCompleted(match, new DefinitionId("warehouse"), hq + new Vector3(8f, 0f, 0f));
+                    MatchStaging.SetGoods(match, side.Side, default);
+                    LandStaging.Stake(match, side.Side, BuildingIds.RobotFactory, hq + new Vector3(2f, 0f, 9f));
+                    if (sold != null)
+                    {
+                        match.Submit(MatchOrder.OfferBuilding(side.Side, sold.Id, 300));
+                        selection.SelectSingleBuilding(sold);
+                    }
+
+                    match.RunTicks(1);
+                    focus = hq + new Vector3(4f, 0f, 4f);
                     break;
                 }
 
@@ -479,6 +498,17 @@ public static class ParityUiStaging
 
     internal static Building? PlaceCompleted(MatchController match, DefinitionId type, Vector3 preferred)
     {
+        if (StakePlacement.IsNeeded(match, SideId.Cyan, type, preferred, BuildRotation.Deg0))
+        {
+            Building? site = LandStaging.Stake(match, SideId.Cyan, type, preferred);
+            if (site != null)
+            {
+                MatchStaging.FinishConstruction(site);
+            }
+
+            return site;
+        }
+
         Vector3 position = FindFreeSpot(match, type, preferred);
         if (!match.TryPlaceBuilding(SideId.Cyan, type, position, out Building? placed, out PlacementValidationResult validation))
         {
