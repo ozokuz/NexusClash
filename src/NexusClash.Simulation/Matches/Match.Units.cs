@@ -157,6 +157,7 @@ public sealed partial class Match
         if (!matchEnded)
         {
             TickAbilityAreas();
+            TickPiles();
         }
 
         EvaluateVictory();
@@ -338,6 +339,7 @@ public sealed partial class Match
             _unitsById.Remove(unit.Id);
             NoteHeroLost(unit);
             SalvageFrom(unit);
+            LeaveWreckOf(unit);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
 

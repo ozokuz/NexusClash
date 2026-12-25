@@ -206,6 +206,7 @@ public sealed partial class Match
 
             _unitsInside.RemoveAt(i);
             NoteHeroLost(unit);
+            LeaveWreckOf(unit);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
     }

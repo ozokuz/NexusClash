@@ -39,6 +39,7 @@ public sealed class BuildingState
     private float _underAttackRemaining;
     private bool _isClosedToUnits;
     private float _repairRemainder;
+    private bool _isDemolished;
 
     internal BuildingState()
     {
@@ -94,6 +95,9 @@ public sealed class BuildingState
 
     /// <summary>True once a Deconstruct took it out of the match (it did not die).</summary>
     public bool IsRemoved => _isRemoved;
+
+    /// <summary>True once its owner Demolished it: it leaves the match destroyed, but as no wreck.</summary>
+    internal bool IsDemolished { get => _isDemolished; set => _isDemolished = value; }
 
     public bool IsDamaged => IsAlive && _hp < _maxHp;
     public bool IsUnderConstruction => _isUnderConstruction;
@@ -340,6 +344,7 @@ public sealed class BuildingState
         walker.Walk(ref _underAttackRemaining);
         walker.Walk(ref _isClosedToUnits);
         walker.Walk(ref _repairRemainder);
+        walker.Walk(ref _isDemolished);
         Conditions.Walk(walker);
         bool hasTurret = Turret != null;
         walker.Walk(ref hasTurret);

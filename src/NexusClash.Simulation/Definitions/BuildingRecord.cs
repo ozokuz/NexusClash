@@ -23,6 +23,13 @@ public sealed record BuildingRecord
 
     /// <summary>The Good this building gathers as a Resource Station; null when it is not one.</summary>
     public DefinitionId? StationGood { get; init; }
+
+    /// <summary>The Good from Piles that Workers bring here; null when they bring none. A Station takes its <see cref="StationGood"/> without this.</summary>
+    public DefinitionId? DeliveryGood { get; init; }
+
+    /// <summary>What it does while Cranked; null when it can't be.</summary>
+    public CrankRecord? Crank { get; init; }
+
     /// <summary>True for the HQ: each Side starts with one where the Map puts it, and loses when it has no finished HQ.</summary>
     public bool IsHq { get; init; }
     public bool IsAutomaticFactory { get; init; }

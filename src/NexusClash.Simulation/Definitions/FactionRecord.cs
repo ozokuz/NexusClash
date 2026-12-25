@@ -31,6 +31,9 @@ public sealed record FactionRecord
     /// </summary>
     public int UnitCap { get; init; }
 
+    /// <summary>What everything destroyed near its Sides leaves on the ground; null when nothing.</summary>
+    public WreckageRecord? Wreckage { get; init; }
+
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();
 

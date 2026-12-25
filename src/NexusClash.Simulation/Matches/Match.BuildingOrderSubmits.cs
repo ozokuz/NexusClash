@@ -126,8 +126,10 @@ public sealed partial class Match
                 CancelDeconstruct(id);
                 break;
             default:
-                Evacuate(GetBuilding(id));
-                DealDamage(id, GetBuilding(id).Hp, EntityId.None);
+                BuildingState demolished = GetBuilding(id);
+                Evacuate(demolished);
+                demolished.IsDemolished = true;
+                DealDamage(id, demolished.Hp, EntityId.None);
                 break;
         }
 

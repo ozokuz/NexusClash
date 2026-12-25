@@ -225,7 +225,7 @@ public sealed partial class Match
     /// The one walk over the match state. Order: tick, RNG, next entity id, the navigation version, every Side's Goods (Sides
     /// in Seat order, Goods in their authored order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
-    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, then each Side's
+    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, then each Side's
     /// reserved Unit cap slots (Seat order), then each Team's Fog of war in Team order (cells as runs,
     /// found Deposits, last-seen Yields, found enemy buildings, timed reveals; all in entity-id order),
     /// then the <see cref="Victory.MatchOutcome"/> with the HQ losses and Surrenders not yet evaluated,
@@ -262,6 +262,7 @@ public sealed partial class Match
             WalkUnitsInside(walker);
             WalkHeroes(walker);
             WalkAbilityAreas(walker);
+            WalkPiles(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
             WalkProduction(walker);
             Fog.Walk(walker);
@@ -280,6 +281,7 @@ public sealed partial class Match
         WalkUnitsInside(walker);
         WalkHeroes(walker);
         WalkAbilityAreas(walker);
+        WalkPiles(walker);
         WalkProduction(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);

@@ -295,6 +295,7 @@ public sealed partial class Match
             _buildingsById.Remove(building.Id);
             if (building.IsDestroyed)
             {
+                LeaveWreckOf(building);
                 _tickEvents.Add(new EntityDestroyed(_tick, building.Side, building.Position, building.Id));
             }
         }
