@@ -10,6 +10,9 @@ public readonly record struct GroundRect(Vector2 Position, Vector2 Size)
     {
     }
 
+    /// <summary>The rectangle of <paramref name="size"/> centred on <paramref name="center"/>.</summary>
+    public static GroundRect Around(Vector3 center, Vector2 size) => new(new Vector2(center.X, center.Z) - (size * 0.5f), size);
+
     /// <summary>The corner opposite <see cref="Position"/>.</summary>
     public Vector2 End => Position + Size;
 }

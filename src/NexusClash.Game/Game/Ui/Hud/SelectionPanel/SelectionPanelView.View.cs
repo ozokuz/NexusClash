@@ -243,6 +243,7 @@ public sealed partial class SelectionPanelView
         AddDetailsLine(OnFootText(unit));
         AddDetailsLine(ScentText(unit));
         AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
+        AddDetailsLine(StatusText.HomeGround(unit, _match?.Definitions?.GetUnit(unit.Definition).HomeGround));
         if (carry > 0)
         {
             DefinitionId? good = detail.Cargo;

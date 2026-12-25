@@ -62,7 +62,7 @@ public static partial class Observer
         return new HeroHomeView(hero.IsAlive, hero.RespawnSeconds, ownGoods ? match.ReviveCostOf(building.Side, building.Definition) : null);
     }
 
-    private static UnitConditionFlags ConditionsOf(Match match, UnitState unit)
+    private static UnitConditionFlags ConditionsOf(Match match, UnitState unit, bool team)
     {
         UnitConditions conditions = unit.Conditions;
         return When(conditions.HasFactor(UnitConditionKind.MoveSpeed, above: true), UnitConditionFlags.MovesFaster)
@@ -86,6 +86,7 @@ public static partial class Observer
             | When(unit.Muster != null, UnitConditionFlags.Mustered)
             | When(unit.Hero is { IsWall: true }, UnitConditionFlags.Wall)
             | When(unit.Hero is { IsDrumming: true }, UnitConditionFlags.Drumming)
+            | When(team && match.HomeGroundOf(unit) != null, UnitConditionFlags.OnHomeGround)
             | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
             | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
 

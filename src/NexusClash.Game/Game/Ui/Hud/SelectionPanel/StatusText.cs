@@ -134,6 +134,11 @@ public static class StatusText
         return string.Join("  •  ", parts);
     }
 
+    /// <summary>"Near its buildings: +25% damage, -20% damage taken"; empty when the Unit gets nothing there or stands elsewhere.</summary>
+    public static string HomeGround(UnitView unit, HomeGroundRecord? home) => home != null && unit.Conditions.HasFlag(UnitConditionFlags.OnHomeGround)
+        ? $"Near its buildings: +{Mathf.RoundToInt((home.DamageFactor - 1f) * 100f)}% damage, -{Mathf.RoundToInt((1f - home.DamageTakenFactor) * 100f)}% damage taken"
+        : string.Empty;
+
     /// <summary>What its Crank and Heroes' abilities do to a building now, one line; empty when nothing does.</summary>
     public static string Conditions(BuildingConditionFlags conditions)
     {

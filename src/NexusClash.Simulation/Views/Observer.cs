@@ -94,7 +94,7 @@ public static partial class Observer
                 unit.MaxHp,
                 unit.Mover.IsMoving && unit.CanAct,
                 team ? DetailOf(match, unit, side == null || side == unit.Side, side) : null,
-                ConditionsOf(match, unit),
+                ConditionsOf(match, unit, team),
                 unit.Conditions.Armour));
         }
 
