@@ -45,7 +45,8 @@ public static partial class Observer
                 cycle.IsPaused,
                 cycle.Block,
                 ownGoods ? cycle.Missing : default,
-                cycle.Recipe);
+                cycle.Recipe,
+                match.Definitions.GetBuilding(building.Definition).Field is FieldRecord field ? cycle.TirednessOf(field) : null);
         }
 
         TurretView? turret = null;

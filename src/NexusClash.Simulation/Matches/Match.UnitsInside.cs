@@ -122,7 +122,7 @@ public sealed partial class Match
         HandInStolen(unit, at);
         if (unit.Gathering is { HasCargo: true, CargoType: DefinitionId cargo } job)
         {
-            Goods.Deposit(unit.Side, at, cargo, job.CargoAmount);
+            Deliver(unit.Side, at, cargo, job.CargoAmount);
             job.CargoAmount = 0;
             job.CargoType = null;
         }

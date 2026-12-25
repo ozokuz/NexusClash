@@ -15,6 +15,7 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
    - **PrefersHighGround** lets the Map settings send its Clusters to High ground.
    - **DefaultClusters** is the number used when a Map preset doesn't say, which is the case for every Good the Forest World lacks. **MaxClusters** is the most that Match setup offers.
    - **GatherSpeed** is how fast Workers gather it here: 0.5 takes twice as long. 0 means that nobody gathers it, neither Workers nor Heroes, and its Deposits are only places to build on.
+   - **IsLifeless** keeps a living Good's Deposits from growing back here, as with petrified trees.
    - **SiteCells** keeps every Deposit where a building of that many cells a side fits over it. Give it to a Deposit that a recipe wants to stand on.
    - **DepositScene** replaces the Good's own Deposit scene, for example with petrified trees that give Wood. Leave it empty to keep the Good's own. The root needs the `Deposit` script, and the scene has to fit the Deposit footprint.
 4. Fill in the `EnvironmentLook`:
@@ -35,6 +36,10 @@ A `FactoryRecipeDefinition` with **OnDeposit** runs only in a building that stan
 Bots place such a building on the nearest Deposit within `DepositSiteMaxDistance` of their HQ, and in their opening they send a Worker to find one for up to `DepositScoutSeconds` (both in `match_rules.tres`). Without one they build it anywhere, or pass over it when every recipe it has needs a Deposit.
 
 The Gas Vents of the Mineral Planet work this way.
+
+## Deposits that grow back
+
+A Good's **DepositKind** says what becomes of its Deposits: finite, renewable or steady. It counts only in a Match mode with a **DepositGrowth**, which sets the pace. In the others every Deposit is finite.
 
 ## New rules
 

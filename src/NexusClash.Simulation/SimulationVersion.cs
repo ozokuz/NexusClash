@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 67;
+    public const int Current = 69;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -60,10 +60,12 @@ public static class SimulationVersion
         "60: the Cinderhoard, whose Bot keeps a Hoard for its next attack (#107)",
         "61: Heroes may hit harder each time, lay hidden traps, spend Goods on armour, tax buildings and make Retraining cheaper (#109)",
         "62: the Combhold; Units may fight better near their buildings, and a Station may limit the loads brought to it (#119)",
-        "63: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
-        "64: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
-        "65: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
-        "66: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
-        "67: buildings may stand on a Deposit that one of their recipes is for, and an Environment sets how fast its Raw resources are gathered (#142)",
+        "63: Heroes may grow with a Hoard, set ground on fire, fly where nothing hurts them, smell where enemies bring Goods, and fetch Goods from any Deposit in sight; Spearlings are weaker (#108)",
+        "64: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
+        "65: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
+        "66: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
+        "67: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
+        "68: buildings may stand on a Deposit that one of their recipes is for, and an Environment sets how fast its Raw resources are gathered (#142)",
+        "69: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
     ];
 }

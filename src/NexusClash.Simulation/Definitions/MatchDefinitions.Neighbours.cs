@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>Checks what the definitions say about neighbours, Stations that gather around any Deposit, paid arrivals, weapons that kill their user and home ground.</summary>
+/// <summary>Checks what the definitions say about neighbours, Stations that gather around any Deposit, fields, paid arrivals, weapons that kill their user and home ground.</summary>
 public sealed partial class MatchDefinitions
 {
     private void ValidateNeighbours(FactionRecord faction)
@@ -28,6 +28,15 @@ public sealed partial class MatchDefinitions
             {
                 throw new ArgumentException($"{owner} list \"{pair.One}\" and \"{pair.Other}\" twice.");
             }
+        }
+    }
+
+    private static void ValidateField(BuildingRecord building)
+    {
+        if (building.Field is { } field
+            && !(building.IsAutomaticFactory && field is { CyclesUntilTired: > 0, RestSeconds: > 0f, TiredOutput: > 0f and <= 1f }))
+        {
+            throw new ArgumentException($"building \"{building.Id}\" has a field but no cycle, or one that can't tire and rest.");
         }
     }
 

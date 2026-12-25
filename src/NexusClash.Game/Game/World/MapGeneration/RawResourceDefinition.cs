@@ -27,6 +27,8 @@ public sealed partial class RawResourceDefinition : Resource
     [Export] public int MaxClusters { get; set; }
     /// <summary>How fast Workers fill up at its Deposits, as a share of their usual speed; 0 for a place that is only built on.</summary>
     [Export] public float GatherSpeed { get; set; } = 1f;
+    /// <summary>True when its Deposits are dead here, such as petrified trees, and never grow back even if the Good's own do.</summary>
+    [Export] public bool IsLifeless { get; set; }
     /// <summary>The width and depth, in cells, of the largest building that stands on its Deposits; 0 when none does. The Map keeps room for it.</summary>
     [Export] public int SiteCells { get; set; }
     /// <summary>What its Deposits look like in this Environment, a <see cref="Entities.Deposits.Deposit"/> scene; null is the Good's own.</summary>
@@ -44,6 +46,7 @@ public sealed partial class RawResourceDefinition : Resource
             PrefersHighGround = PrefersHighGround,
             DefaultClusters = DefaultClusters,
             GatherSpeed = GatherSpeed,
+            IsLifeless = IsLifeless,
             SiteCells = SiteCells,
         };
     }

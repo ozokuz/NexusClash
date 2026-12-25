@@ -300,7 +300,7 @@ public sealed partial class Match
         DefinitionId good = faction.UnusedGoodsBecome is DefinitionId instead && !Definitions.GoodsUsedBy(faction).Contains(stolen.Good)
             ? instead
             : stolen.Good;
-        Goods.Deposit(unit.Side, at, good, stolen.Amount);
+        Deliver(unit.Side, at, good, stolen.Amount);
         unit.Stolen = null;
     }
 

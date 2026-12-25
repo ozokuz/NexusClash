@@ -115,6 +115,13 @@ public sealed partial class Match
         job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * (good == deposit.Good ? Environment.GatherSpeedOf(good) : 1f);
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
         {
+            if (good == deposit.Good && !deposit.HasSomethingReady)
+            {
+                // A Steady Deposit sets the pace: the Worker waits for the next one with its own work done.
+                job.GatherUnitTimer = secondsPerUnit;
+                break;
+            }
+
             job.GatherUnitTimer -= secondsPerUnit;
             int extracted = good == deposit.Good ? Extract(deposit, 1) : 1;
             if (extracted <= 0)
@@ -209,7 +216,7 @@ public sealed partial class Match
 
         if (job.HasCargo && job.CargoType is DefinitionId cargo && TakesDeliveryOf(station, cargo))
         {
-            Goods.Deposit(worker.Side, new GoodsContext(station.Id, station.Position), cargo, job.CargoAmount);
+            Deliver(worker.Side, new GoodsContext(station.Id, station.Position), cargo, job.CargoAmount);
             job.CargoAmount = 0;
         }
 
