@@ -231,6 +231,7 @@ public sealed partial class Match
         Walk(reader);
         reader.EnsureFinished();
         ForgetTickInProgress();
+        _ways.Clear();
         ViewEpoch++;
     }
 

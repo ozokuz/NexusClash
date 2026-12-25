@@ -130,7 +130,7 @@ public sealed partial class Match
         }
 
         Goods.TryCharge(unit.Side, at, change.Cost);
-        HandInCargo(unit, at);
+        HandInCargo(unit, building);
         HandInMagazine(unit, at);
         order.StartTraining(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, change.Seconds));
         EnterBuilding(unit, building);

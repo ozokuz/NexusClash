@@ -137,6 +137,12 @@ public sealed partial class Match
             }
         }
 
+        NavFootprint ground = new(position, new Vector2(halfX * 2f, halfZ * 2f));
+        if (purpose != PlacementPurpose.Cell && !KeepsWaysOpen(ground, KnownSolids(side), building => Fog.HasDiscovered(side, building.Id)))
+        {
+            return PlacementRejection.ClosesLastWay;
+        }
+
         return purpose switch
         {
             PlacementPurpose.Stake when !record.NeedsClaim => PlacementRejection.InvalidBuildingType,

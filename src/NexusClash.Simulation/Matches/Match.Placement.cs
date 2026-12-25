@@ -255,6 +255,11 @@ public sealed partial class Match
             return PlacementRejection.InFogOfWar;
         }
 
+        if (_land.Length > 0 && !KeepsWaysOpen(new NavFootprint(position, footprint), AllSolids(), _ => true))
+        {
+            return PlacementRejection.InFogOfWar;
+        }
+
         return IsBuildableGround(position, halfX, halfZ) ? PlacementRejection.None : PlacementRejection.UnbuildableGround;
     }
 

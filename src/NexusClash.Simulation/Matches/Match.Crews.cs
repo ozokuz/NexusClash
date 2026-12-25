@@ -246,7 +246,7 @@ public sealed partial class Match
         unit.Mover.Stop(this);
         if (HasFreePlace(building) && !IsUnhurtHero(unit))
         {
-            HandInCargo(unit, new GoodsContext(building.Id, building.Position));
+            HandInCargo(unit, building);
             EnterBuilding(unit, building);
         }
     }
