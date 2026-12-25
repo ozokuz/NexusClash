@@ -127,6 +127,15 @@ public sealed class BotTuningValues
     /// <summary>How far past the middle of the way to the enemy's HQ it holds ground for an Oath, as a share of that way.</summary>
     public float OathGroundShare { get; set; }
 
+    /// <summary>The Hoard level it wants before it attacks, and keeps from then on while it has fighters enough and nobody is at its HQ.</summary>
+    public int HoardAttackLevel { get; set; }
+
+    /// <summary>How many seconds at most a wave that is ready waits for that level.</summary>
+    public float HoardMaxWaitSeconds { get; set; }
+
+    /// <summary>How many Workers keep gathering once its Hoard is above the highest level; the others become fighters.</summary>
+    public int HoardWorkersMin { get; set; }
+
     /// <summary>How near a thief or the building it robs an enemy that fights may come before the Bot pulls the thief back, in meters.</summary>
     public float ThiefDangerRadius { get; set; }
 
@@ -207,6 +216,9 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public int OathWorkersMin { get; set; }
     [Export] public int OathBuildingsMax { get; set; }
     [Export] public float OathGroundShare { get; set; }
+    [Export] public int HoardAttackLevel { get; set; }
+    [Export] public float HoardMaxWaitSeconds { get; set; }
+    [Export] public int HoardWorkersMin { get; set; }
     [Export] public float ThiefDangerRadius { get; set; }
     [Export] public float ThiefWarySeconds { get; set; }
     [Export] public float ThiefPatienceSeconds { get; set; }
@@ -270,6 +282,9 @@ public sealed partial class BotTuningDefinition : Resource
             OathWorkersMin = OathWorkersMin,
             OathBuildingsMax = OathBuildingsMax,
             OathGroundShare = OathGroundShare,
+            HoardAttackLevel = HoardAttackLevel,
+            HoardMaxWaitSeconds = HoardMaxWaitSeconds,
+            HoardWorkersMin = HoardWorkersMin,
             ThiefDangerRadius = ThiefDangerRadius,
             ThiefWarySeconds = ThiefWarySeconds,
             ThiefPatienceSeconds = ThiefPatienceSeconds,
@@ -333,6 +348,9 @@ public sealed partial class BotTuningDefinition : Resource
         OathWorkersMin = OathWorkersMin,
         OathBuildingsMax = OathBuildingsMax,
         OathGroundShare = OathGroundShare,
+        HoardAttackLevel = HoardAttackLevel,
+        HoardMaxWaitSeconds = HoardMaxWaitSeconds,
+        HoardWorkersMin = HoardWorkersMin,
         ThiefDangerRadius = ThiefDangerRadius,
         ThiefWarySeconds = ThiefWarySeconds,
         ThiefPatienceSeconds = ThiefPatienceSeconds,

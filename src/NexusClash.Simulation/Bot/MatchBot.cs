@@ -23,6 +23,7 @@ public sealed class MatchBot : IOrderSource
     private readonly BotCombatDirector _combat;
     private readonly BotHeroDirector _hero;
     private readonly BotOathDirector _oaths = new();
+    private readonly BotHoardDirector _hoard = new();
     private readonly BotThiefDirector _thieves = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
@@ -33,9 +34,9 @@ public sealed class MatchBot : IOrderSource
     {
         Side = side;
         _decisionInterval = decisionInterval;
-        _economy = new BotEconomyDirector(_placement, _oaths);
+        _economy = new BotEconomyDirector(_placement, _oaths, _hoard);
         _hero = new BotHeroDirector(_oaths);
-        _combat = new BotCombatDirector(_hero, _oaths);
+        _combat = new BotCombatDirector(_hero, _oaths, _hoard);
     }
 
     public SideId Side { get; }
@@ -71,6 +72,7 @@ public sealed class MatchBot : IOrderSource
         _combat.Reset();
         _hero.Reset();
         _oaths.Reset();
+        _hoard.Reset();
         _thieves.Reset();
         _paths.Clear();
     }
@@ -149,6 +151,7 @@ public sealed class MatchBot : IOrderSource
         _combat.PruneDead(w);
         KeepAutoRearmOn(w);
         _oaths.Tick(w, _combat);
+        _hoard.Tick(w, _combat);
         _economy.DeconstructDepletedStations(w);
         _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
         _economy.TickWorkers(w);

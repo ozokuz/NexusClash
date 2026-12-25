@@ -95,6 +95,8 @@ public static class ParityShotStaging
         SkarnStaging.BreakShot,
         SkarnStaging.MootShot,
         SkarnStaging.HomeShot,
+        CinderhoardStaging.BaseShot,
+        CinderhoardStaging.FightShot,
         GrizzikStaging.AimShot,
         GrizzikStaging.RocketsShot,
         GrizzikStaging.OnFootShot,
@@ -131,6 +133,7 @@ public static class ParityShotStaging
         "screen_field_guide_heroes",
         "screen_field_guide_snaggletooths",
         "screen_field_guide_gorrakai",
+        "screen_field_guide_cinderhoard",
         "screen_field_guide_blackquill"
     };
 

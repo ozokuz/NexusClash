@@ -26,6 +26,7 @@ using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using Crows = NexusClash.Simulation.Tests.Shared.ShippedBlackquill;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
 using Orcs = NexusClash.Simulation.Tests.Shared.ShippedGorrakai;
+using Kobolds = NexusClash.Simulation.Tests.Shared.ShippedCinderhoard;
 using Goblins = NexusClash.Simulation.Tests.Shared.ShippedSnaggletooths;
 using static GdUnit4.Assertions;
 
@@ -208,6 +209,30 @@ public sealed class FactionHudTests
             nav.Hud!.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
             return [.. nav.Hud.SelectionView.RetrainButtons.Select(button => button.Type)];
         }
+    }
+
+    [TestCase]
+    public void ACinderhoardPlayerSeesOnlyTheirOwnFactionsContent()
+    {
+        NavSceneRoot nav = Start(MatchSeats.HostVsBot, Kobolds.Id, Elarans.Id);
+        MatchController match = nav.MatchController;
+
+        AssertThat(nav.Hud!.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
+        {
+            Kobolds.WoodStation, Kobolds.OreStation, Kobolds.CrystalStation, Kobolds.WarrenHole, Kobolds.DrillCave, Kobolds.MeltingPit, Kobolds.EmberShrine, Kobolds.EmberSpitter, Kobolds.Hq,
+        });
+        AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Kobolds.Worker, Kobolds.Spearling, Kobolds.EmberPriest });
+        AssertThat(match.Config.Goods.All.Where(nav.Hud.StockpileBar.IsShown).ToArray())
+            .IsEqual(new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal, ShippedGoods.Metal, ShippedGoods.Embers });
+        AssertThat(nav.Hud.RuleStates.Own.Single().TitleText).IsEqual("Hoard");
+
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Kobolds.DrillCave));
+        match.RunTicks(1);
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
+        nav.Hud.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
+        AssertThat(nav.Hud.SelectionView.RetrainButtons.Select(button => button.Type).ToArray()).IsEqual(new[] { Kobolds.Spearling, Kobolds.EmberPriest });
     }
 
     [TestCase]

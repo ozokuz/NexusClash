@@ -59,6 +59,22 @@ OutputAmount = 2
 Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
 CycleSeconds = 6.0
 
+[sub_resource type="Resource" id="melting_recipe"]
+script = ExtResource("2")
+Factory = "melting_pit"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
+CycleSeconds = 6.0
+
+[sub_resource type="Resource" id="ember_recipe"]
+script = ExtResource("2")
+Factory = "ember_shrine"
+OutputGood = "embers"
+OutputAmount = 10
+Inputs = Dictionary[String, int]({"wood": 1, "crystal": 1})
+CycleSeconds = 6.0
+
 [sub_resource type="Resource" id="smithy_recipe"]
 script = ExtResource("2")
 Factory = "smithy"
@@ -129,6 +145,9 @@ OathChangeLag = 0.5
 OathWorkersMin = 3
 OathBuildingsMax = 10
 OathGroundShare = 0.1
+HoardAttackLevel = 3
+HoardMaxWaitSeconds = 60.0
+HoardWorkersMin = 3
 ThiefDangerRadius = 10.0
 ThiefWarySeconds = 20.0
 ThiefPatienceSeconds = 4.0
@@ -338,7 +357,7 @@ ReopenAboveHpShare = 0.5
 UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
-AutomaticRecipes = Array[Resource]([SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_recipe"), SubResource("forge_recipe"), SubResource("smithy_recipe"), SubResource("shinies_recipe")])
+AutomaticRecipes = Array[Resource]([SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_recipe"), SubResource("forge_recipe"), SubResource("melting_recipe"), SubResource("ember_recipe"), SubResource("smithy_recipe"), SubResource("shinies_recipe")])
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)
 DepositYieldMultipliers = PackedFloat32Array(0.6, 1, 1.5)

@@ -27,11 +27,16 @@ public sealed partial class UnitQueueButton : Node
     [Signal]
     public delegate void PickedEventHandler(string unitId);
 
+    private Func<TooltipContent?>? _tooltip;
+
     /// <summary>The Unit this button queues.</summary>
     public DefinitionId Type { get; private set; }
     public UiButton Button => _button;
     public UiCostRow CostRow => _costRow;
     public bool IsShownFree => _free.Visible;
+
+    /// <summary>What its tooltip says now.</summary>
+    public TooltipContent? Tooltip() => _tooltip?.Invoke();
 
     /// <summary>Binds the icon, name, hotkey (its place among what the factory has <paramref name="produced"/>) and tooltip of the button's Unit.</summary>
     public void Bind(UnitDefinition unit, IReadOnlyList<DefinitionId> produced, Func<TooltipContent?> tooltip)
@@ -43,6 +48,7 @@ public sealed partial class UnitQueueButton : Node
         Key hotkey = ControlBindings.QueueUnitKey(Type, produced);
         _badge.Visible = hotkey != Key.None;
         _badge.Key = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty;
+        _tooltip = tooltip;
         UiKit.AddTooltip(_button, tooltip!);
     }
 

@@ -191,19 +191,27 @@ internal sealed partial class BotEconomyDirector
         return best;
     }
 
-    /// <summary>True when the Stockpile covers <paramref name="cost"/> on top of the training its Units have still to pay for.</summary>
+    /// <summary>True when the Stockpile covers <paramref name="cost"/> on top of the training its Units have still to pay for, and the Hoard the Side keeps is left.</summary>
     private static bool CanPayAfterPending(BotWorld w, GoodAmounts cost)
     {
         GoodAmounts stockpile = w.Stockpile;
+        int weight = HoardRecord.WeightOf(cost, w.Match.Definitions.Goods);
+        foreach (UnitState unit in w.Units)
+        {
+            weight += w.KeptHoard > 0 && PendingCost(w, unit) is GoodAmounts owed ? HoardRecord.WeightOf(owed, w.Match.Definitions.Goods) : 0;
+        }
+
+        if (!cost.IsEmpty && !w.SparesHoard(weight))
+        {
+            return false;
+        }
+
         foreach (GoodAmount amount in cost)
         {
             int pending = 0;
             foreach (UnitState unit in w.Units)
             {
-                if (unit is { IsAlive: true, Retraining: RetrainState order } && w.Building(order.Building) is BuildingState at)
-                {
-                    pending += w.Match.Definitions.GetBuilding(at.Definition).RetrainOf(unit.Definition, order.To)?.Cost[amount.Good] ?? 0;
-                }
+                pending += PendingCost(w, unit)?[amount.Good] ?? 0;
             }
 
             if (stockpile[amount.Good] < amount.Amount + pending)
@@ -214,6 +222,12 @@ internal sealed partial class BotEconomyDirector
 
         return true;
     }
+
+    /// <summary>What the training <paramref name="unit"/> is on its way to will cost; null for a Unit that isn't.</summary>
+    private static GoodAmounts? PendingCost(BotWorld w, UnitState unit) =>
+        unit is { IsAlive: true, Retraining: RetrainState order } && w.Building(order.Building) is BuildingState at
+            ? w.Match.Definitions.GetBuilding(at.Definition).RetrainOf(unit.Definition, order.To)?.Cost
+            : null;
 
     private static int CountRetrainingAt(BotWorld w, EntityId building)
     {
