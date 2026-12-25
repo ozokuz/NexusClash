@@ -3,8 +3,7 @@ using Godot;
 namespace NexusClash.Factions.Rules;
 
 /// <summary>One thing a rule's state can be about or a Side can choose, with its name, text and icon.</summary>
-[GlobalClass]
-public partial class RuleSubjectDefinition : Resource
+public abstract partial class RuleSubjectDefinition : Resource
 {
     [Export] public string Id { get; set; } = string.Empty;
     [Export] public string DisplayName { get; set; } = string.Empty;
