@@ -66,5 +66,5 @@ public static partial class Observer
         match.DeskOf(side) is BrokerDesk desk && !match.IsBranch(side) ? new BrokerView(match.HasBrokersOffice(side), desk.Watched, desk.Next, desk.ChangesAt, desk.Loan) : null;
 
     private static SideBooksView? BooksViewOf(Match match, SideId side) =>
-        match.BooksOf(side) is SideBooks books ? new SideBooksView(books.Credits, match.UpkeepOf(side), match.DebtLimitToShow(side)) : null;
+        match.BooksOf(side) is SideBooks books ? new SideBooksView(books.Credits, match.UpkeepOf(side), match.DebtLimitToShow(side)) { Bid = match.BidOf(side) } : null;
 }

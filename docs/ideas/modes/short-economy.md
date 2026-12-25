@@ -565,7 +565,7 @@ Everybody may come and look at your very fine company.
 
 ![Auction night](art/short-economy/auction_night.webp)
 
-A Patent is a technology that only one Side can hold. All of them are sold at the **Auction House**, in public. Twelve are described here, and a match uses about five, so no two matches have the same set.
+A Patent is a technology that only one Side can hold. All of them are sold at the **Auction House**, in public. Twelve are described here, and a match uses about five, so no two matches have the same set. A match never offers one that nobody in it could use.
 
 ### How an auction works
 
@@ -573,12 +573,12 @@ A Patent is a technology that only one Side can hold. All of them are sold at th
 
 At 5:00, 9:00, 13:00, 17:00 and 21:00 the bell rings. The game doesn't pause.
 
-- **The lot:** one Patent. At 9:00 and 17:00 a spare **Claim** is sold as well. You always see the next lot one auction ahead, so you can prepare for it or pretend to.
-- **The bidding:** open, in steps of 20. After each bid there are eight seconds for the next. An auction takes 20 to 40 seconds. You bid with one key, so you can go on working.
-- **On Debt:** you may bid Credits you don't have, up to your limit.
-- **Where the money goes:** half leaves the match. The other half is split evenly between the Sides that didn't win. Driving up the price is therefore a job, and a dangerous one, because sometimes the others stop.
-- **Licences:** the owner of a Patent can offer it to one rival for Credits each minute. Both can end it at any time. It is lovely to earn from a rival, and lovely for them to know when to stop paying.
-- **After a buyout:** Patents go to the buyer.
+- **The lot:** one Patent. At 9:00 and 17:00 a spare **Claim** is sold as well. You always see the next lot one auction ahead, so you can prepare for it or pretend to. A Patent nobody bids for goes back and may come again.
+- **The bidding:** open, in steps of 20. After each bid there are at least eight seconds for the next. An auction takes 20 to 40 seconds. You bid with one key, so you can go on working. If two bid at once, the first counts, and the other pays nothing and can bid again.
+- **On Debt:** you may bid Credits you don't have, up to your limit. While you lead you can't spend what you bid on anything else. It is only paid when the lot is sold, so a bid doesn't change your Worth before that. The bid of a Side that is bought meanwhile falls, and the others start again.
+- **Where the money goes:** half leaves the match. The other half is split evenly between the Sides that didn't win. A partner of the winner gets nothing, and a Branch has no share of its own. Driving up the price is therefore a job, and a dangerous one, because sometimes the others stop.
+- **Licences:** the owner of a Patent can offer it to one rival for up to 100 Credits each minute, the first time when it is taken. Only the two know of an offer. Everybody sees a licence. Both can end it at any time. It is lovely to earn from a rival, and lovely for them to know when to stop paying.
+- **After a buyout:** Patents go to the buyer. Licences of both end.
 
 ### Cold Crucible
 
@@ -616,7 +616,7 @@ Every building has hinges now.
 
 There is always a little more, if you are rude to the ground.
 
-- **Does:** your Deposits never run out. When they are empty, they go on at a third of the speed.
+- **Does:** your Deposits never run out. When they are empty, they go on at a third of the speed. An empty one is still free ground, so a rival can build on it, and that ends it.
 - **Worth it when:** the Map is poor or the match will be long. Before minute 12 it does nothing.
 - **Rival's answer:** end the match sooner. This is the Patent of somebody who plans to be here at 25:00.
 
@@ -646,7 +646,7 @@ The recipe says Coal. It doesn't say it has to be Coal.
 
 The Debt is written down twice, once on each side, and so it is gone.
 
-- **Does:** your Debt counts once in your Worth instead of twice. Your interest is halved.
+- **Does:** your Debt counts once in your Worth instead of twice. Your interest is halved. With several effects on the same number, each takes its part of what the others leave.
 - **Worth it when:** you are in Debt and want to stay there. It turns a weakness into a second purse.
 - **Rival's answer:** they are still short of Credits. Start a bidding war or a Final Call. Both need real money at once.
 

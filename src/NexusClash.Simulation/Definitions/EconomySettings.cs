@@ -30,6 +30,9 @@ public sealed record EconomySettings
     /// <summary>False when nobody sells Schemes.</summary>
     public bool HasSchemes { get; init; } = true;
 
+    /// <summary>False when nobody auctions Patents or spare Claims.</summary>
+    public bool HasPatents { get; init; } = true;
+
     /// <summary>False when no shock hits the Market.</summary>
     public bool HasShocks { get; init; } = true;
 
@@ -54,6 +57,7 @@ public sealed record EconomySettings
             Land = HasClaims ? economy.Land : null,
             Traders = HasTraders ? economy.Traders : null,
             Schemes = HasSchemes ? economy.Schemes : null,
+            Patents = HasPatents ? economy.Patents : null,
             Shocks = HasShocks ? economy.Shocks : null,
         };
         if (LengthSeconds is int seconds && economy.Buyouts is BuyoutRecord buyouts)

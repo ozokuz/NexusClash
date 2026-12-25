@@ -73,7 +73,7 @@ public sealed partial class BackMarketBar : VBoxContainer
             });
         }
 
-        foreach (CardView card in view.Cards.Where(card => card.Target.Building.IsNone))
+        foreach (CardView card in view.Cards.Where(card => card.Target.Building.IsNone && MatchConfig.FindScheme(card.Card) != null))
         {
             bool isFound = own != null && (view.Tells.Any(tell => tell.Id == card.Id) || (card.Target.Side is SideId on && match.Controls(on) && MatchConfig.FindCard(card.Card)?.Target == CardTargetKind.RivalSide));
             if (!isFound && MatchConfig.FindCard(card.Card) is CardDefinition definition)

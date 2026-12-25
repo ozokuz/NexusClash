@@ -2,6 +2,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Economy;
+using NexusClash.Ui.Hud.Auctions;
 using NexusClash.Ui.Hud.Schemes;
 
 namespace NexusClash.Ui.Hud.Market;
@@ -34,6 +35,8 @@ public static class TickerText
             SideInTrouble trouble => $"tomorrow's paper: {SideNames.Of(trouble.Of)} is in trouble",
             BooksOpened => $"{who} open{(isReader ? string.Empty : "s")} {(isReader ? "your" : "its")} books to everyone",
             FalseNews lie => $"{NewsOf(lie.Shown, goods, reader)} (made up by {who})",
+            LotSold sold => $"{who} win{(isReader ? string.Empty : "s")} {AuctionText.Lot(sold.Lot, sold.Patent)} for {CreditsText.Whole(sold.Paid)}",
+            PatentLicensed licence => $"{who} let{(isReader ? string.Empty : "s")} {(licence.Licensee == reader ? "you" : SideNames.Of(licence.Licensee))} use {MatchConfig.GetCardDisplayName(licence.Patent)}",
             _ => throw new System.ArgumentException($"The ticker can't write {entry.Kind}.", nameof(entry)),
         };
     }

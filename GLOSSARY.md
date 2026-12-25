@@ -396,6 +396,18 @@ _Avoid_: Spying, hacking
 A **Scheme** that has a gentleman do the next few trades for a **Side**. Nobody can read whose they are, not even with a **Broker's Office**, and **Shares** he buys show as his until the last trade. Its **Tell** is straw at the **Exchange** for a while after each one.
 _Avoid_: Proxy, alias
 
+**Auction House**:
+The hall beside the **Exchange** that sells one lot after the other at times everyone knows: a **Patent**, and at some of them a **Claim** after it. Everyone sees the next lots. Bids are open and rise by steps, and each late one adds time for the next. The leading **Side** can't spend what it bid. The winner pays, on **Debt** if it must; half of it leaves the match, and the Sides of other **Teams** share the rest.
+_Avoid_: Shop, bidding war
+
+**Patent**:
+A technology that only one **Side** owns, bought at the **Auction House**. It changes a rule for that Side and its **Branches** for as long as it is theirs. Everyone sees whose it is. It goes to the buyer when the Side is bought. A match never sells one that nobody in it could use.
+_Avoid_: Upgrade, research, card (when meaning only these)
+
+**Licence**:
+Leave to use a rival's **Patent**, for **Credits** that are paid when it is taken and again every minute. An owner has one at a time to give, only to a Side of another **Team**, and the offer is known only to the two. Either ends it at any time. It also ends when it isn't paid and when either Side is bought.
+_Avoid_: Rent, lease, **Loan** (that is of **Goods**)
+
 **Contract**:
 An offer on the board beside the **Exchange** to pay a fixed price for an amount of one **Good** by a certain time. One **Side** signs it, and everyone sees who. A Side that lacks the Goods when it is due pays a penalty. A Side can have one at a time.
 _Avoid_: Quest, job, order (that is an **Order**), deal

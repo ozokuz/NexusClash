@@ -1,10 +1,17 @@
+using System.Linq;
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
 /// One thing a card does while it works, with its numbers. The match asks for the effects on a building where a rule needs them (<see cref="Matches.Match"/>, Match.Cards.cs)
 /// and picks the behaviour by the record's type, so what played the card makes no difference.
 /// </summary>
-public abstract record CardEffect;
+public abstract record CardEffect
+{
+    /// <summary>Whether a card with this effect that is on a whole Side shows at <paramref name="building"/>, so that whoever looks at a rival's base learns of it. Nowhere unless the effect says so, as some Schemes work in secret.</summary>
+    public virtual bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => false;
+}
 
 /// <summary>The building does no work and its crew can't leave it. What it was making keeps its progress.</summary>
 public sealed record StopWork : CardEffect;
@@ -48,4 +55,46 @@ public enum FalseNewsKind
 
     /// <summary>The card's Side is in trouble.</summary>
     SideInTrouble = 1,
+}
+
+/// <summary>The Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>, at every building of its own.</summary>
+public sealed record LowerSideCost(LoweredCost Cost, int PerMille) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+}
+
+/// <summary>Whenever a building of the Side makes <paramref name="Making"/>, it needs none of <paramref name="Goods"/> for it.</summary>
+public sealed record WaiveInputs(DefinitionId Making, ValueList<DefinitionId> Goods) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => definitions?.RecipesOf(building.Id).Any(Changes) == true;
+
+    /// <summary>True when <paramref name="recipe"/> needs less for it.</summary>
+    public bool Changes(FactoryRecipeRecord recipe)
+    {
+        System.ArgumentNullException.ThrowIfNull(recipe);
+        return LeftOf(recipe, recipe.Inputs) != recipe.Inputs;
+    }
+
+    /// <summary>What <paramref name="recipe"/> still needs of <paramref name="inputs"/>.</summary>
+    public GoodAmounts LeftOf(FactoryRecipeRecord recipe, GoodAmounts inputs)
+    {
+        System.ArgumentNullException.ThrowIfNull(recipe);
+        if (recipe.Outputs[Making] <= 0)
+        {
+            return inputs;
+        }
+
+        foreach (DefinitionId good in Goods)
+        {
+            inputs = inputs[good] > 0 ? inputs.Less(good, inputs[good]) : inputs;
+        }
+
+        return inputs;
+    }
+}
+
+/// <summary>Workers of the Side go on at a Deposit that is empty, at <paramref name="SpeedPerMille"/> thousandths of their speed.</summary>
+public sealed record DigEmptyDeposits(int SpeedPerMille) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.StationGood != null;
 }

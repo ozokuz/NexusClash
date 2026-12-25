@@ -208,6 +208,12 @@ public sealed partial class HumanPlayerInput : Node
             return false;
         }
 
+        // Before all else, and it ends nothing: a building stays in hand, and the build menu open.
+        if (key == ControlBindings.Bid)
+        {
+            return Bid(match);
+        }
+
         if (ChoosingAbility != null && ControlBindings.ChoiceForKey(key) is int choice and > 0)
         {
             return Choose(choice);

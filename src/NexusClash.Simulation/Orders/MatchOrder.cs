@@ -57,7 +57,7 @@ public sealed record MatchOrder(
     /// <summary>Who a BuyShare order takes the Share from; null for the open pile.</summary>
     public SideId? ShareHolder => Value >> HolderShift is > 0 and int holder ? (SideId)(holder - 1) : null;
 
-    /// <summary>The partner a SendGoods or SendCredits order is for.</summary>
+    /// <summary>The partner a SendGoods or SendCredits order is for, or the rival an OfferLicence order is for.</summary>
     public SideId Receiver => (SideId)(Value & ((1 << HolderShift) - 1));
 
     /// <summary>How many of its Good a SendGoods order sends.</summary>
@@ -210,6 +210,21 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="side"/> pays to end what a Scheme does to its <paramref name="building"/>.</summary>
     public static MatchOrder BuyOffScheme(SideId side, EntityId building) => ForBuilding(MatchOrderKind.BuyOffScheme, side, building);
+
+    /// <summary><paramref name="side"/> bids <paramref name="amount"/> in <paramref name="auction"/>.</summary>
+    public static MatchOrder Bid(SideId side, EntityId auction, Credits amount) => ForBuilding(MatchOrderKind.Bid, side, auction) with { Price = amount };
+
+    /// <summary><paramref name="side"/> offers <paramref name="rival"/> a licence for its <paramref name="patent"/>, for <paramref name="each"/> every time.</summary>
+    public static MatchOrder OfferLicence(SideId side, DefinitionId patent, SideId rival, Credits each) =>
+        new(MatchOrderKind.OfferLicence, side, Array.Empty<EntityId>(), Value: (int)rival, Definition: patent) { Price = each };
+
+    /// <summary><paramref name="side"/> takes the licence for <paramref name="patent"/> it was offered for <paramref name="each"/> every time.</summary>
+    public static MatchOrder TakeLicence(SideId side, DefinitionId patent, Credits each) =>
+        new(MatchOrderKind.TakeLicence, side, Array.Empty<EntityId>(), Definition: patent) { Price = each };
+
+    /// <summary><paramref name="side"/> ends the licence for <paramref name="patent"/> it gave or has, or the offer of one.</summary>
+    public static MatchOrder EndLicence(SideId side, DefinitionId patent) =>
+        new(MatchOrderKind.EndLicence, side, Array.Empty<EntityId>(), Definition: patent);
 
     public static MatchOrder ClearSellLine(SideId side, DefinitionId good) =>
         new(MatchOrderKind.ClearSellLine, side, Array.Empty<EntityId>(), Definition: good);

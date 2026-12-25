@@ -42,7 +42,7 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        if (amount > books.Credits)
+        if (amount > SpendableOf(from))
         {
             return OrderRejection.NotEnoughCredits;
         }
@@ -71,7 +71,7 @@ public sealed partial class Match
         }
 
         GoodAmounts goods = [new GoodAmount(good, amount)];
-        if (BooksOf(from)!.Debt is var debt && debt > default(Credits) && debt > DebtLimitOf(from, goods))
+        if (SpendableOf(from) is var spendable && spendable < default(Credits) && -spendable.Hundredths > DebtLimitOf(from, goods).Hundredths)
         {
             return OrderRejection.DebtLimitReached;
         }
@@ -107,8 +107,7 @@ public sealed partial class Match
     private OrderRejection CheckSaleToPartner(BuildingState building, Credits price)
     {
         SideId seller = OwnerOf(building.Side);
-        SideBooks books = BooksOf(seller)!;
-        Credits after = books.Credits + price;
+        Credits after = SpendableOf(seller) + price;
         return IsInFinalCall(seller) ? OrderRejection.CannotSendInFinalCall
             : after < default(Credits) && Mode.Economy!.Debt is DebtRecord debt
                 && -after.Hundredths > DebtLimitOf(seller).Hundredths - (WorthOfBuilding(building).Hundredths * debt.LimitPerMille / 1000)

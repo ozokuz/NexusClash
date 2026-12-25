@@ -29,11 +29,16 @@ public static partial class Observer
 
     /// <summary>
     /// Whether <paramref name="side"/>'s Team or <paramref name="seat"/>, null for a Spectator, sees <paramref name="card"/>. One on a building shows to who sees that, and a guard of somebody else's needs somebody near.
-    /// Of any other a Side knows its own, and what is there for everybody to find. A lie in the news is known to nobody else: the card would give it away. The only place that says so.
+    /// A Patent works in the open. Of any other a Side knows its own, and what is there for everybody to find. A lie in the news is known to nobody else: the card would give it away. The only place that says so.
     /// </summary>
     private static bool MaySee(Match match, CardInPlay card, SideId? side, SideId? seat)
     {
         if (side is not SideId viewer || seat is not SideId player)
+        {
+            return true;
+        }
+
+        if (match.IsPatent(card.Card))
         {
             return true;
         }

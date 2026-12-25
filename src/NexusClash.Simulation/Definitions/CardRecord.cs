@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>What a card is played on. Resources hold the numbers: append only.</summary>
@@ -15,7 +17,7 @@ public enum CardTargetKind
     /// <summary>A rival that nobody bought.</summary>
     RivalSide = 3,
 
-    /// <summary>The player's own Side.</summary>
+    /// <summary>The player's own Side, with its Branches where the effect says so.</summary>
     OwnSide = 4,
 
     /// <summary>The whole world, and everybody in it alike.</summary>
@@ -42,6 +44,17 @@ public sealed record CardRecord
 
     /// <summary>How long its aftermath lasts once it no longer works, in seconds. Only the effects that say so have one.</summary>
     public int AfterSeconds { get; init; }
+
+    /// <summary>What <paramref name="recipe"/> still needs of <paramref name="inputs"/> on a Side this card works for.</summary>
+    public GoodAmounts InputsLeftOf(FactoryRecipeRecord recipe, GoodAmounts inputs)
+    {
+        foreach (CardEffect effect in Effects)
+        {
+            inputs = effect is WaiveInputs waived ? waived.LeftOf(recipe, inputs) : inputs;
+        }
+
+        return inputs;
+    }
 
     /// <summary>Its effect of type <typeparamref name="T"/>; null when it has none.</summary>
     public T? EffectOf<T>()

@@ -50,6 +50,9 @@ public sealed partial class MatchController
     /// <summary>Raised when a card begins to work on a building of the local viewer's Team, and when the sender of a Scheme was exposed, which everybody hears.</summary>
     public event Action<TickEvent>? CardNews;
 
+    /// <summary>An auction began, or somebody won one.</summary>
+    public event Action<TickEvent>? AuctionNews;
+
     /// <summary>Raised when every running effect has to go.</summary>
     public event Action? EffectsCleared;
 
@@ -163,6 +166,9 @@ public sealed partial class MatchController
                 break;
             case CardStarted or SchemeExposed:
                 CardNews?.Invoke(tickEvent);
+                break;
+            case AuctionOpened or AuctionClosed:
+                AuctionNews?.Invoke(tickEvent);
                 break;
             case CombatStopped stopped:
                 if (_nodes.Entities.TryGetUnit(stopped.Unit, out Unit? unit) && unit.Combat != null)

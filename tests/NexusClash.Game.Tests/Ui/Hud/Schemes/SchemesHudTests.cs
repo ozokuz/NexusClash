@@ -16,6 +16,7 @@ using NexusClash.Tools;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Hud.Schemes;
+using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
 
@@ -185,6 +186,9 @@ public sealed class SchemesHudTests
         CardProp lamp = Props().Props.Values.Single();
         AssertThat(lamp.GlobalPosition.DistanceTo(_nav.Arena!.PlayerHq.GlobalPosition)).IsLess(8f);
         AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).IsEmpty();
+        CardBar bar = _nav.Hud.SelectionView.CardBar;
+        bar.Refresh(_match.LastView!.Buildings.Single(building => building.Id == _nav.Arena.PlayerHq.Id), _match);
+        AssertThat(bar.StatusText).IsEmpty();
         AssertThat(_nav.PlayerInput.TryClickTell(lamp)).IsTrue();
     }
 

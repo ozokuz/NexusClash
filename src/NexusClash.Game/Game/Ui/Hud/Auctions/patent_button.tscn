@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="btn"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Auctions/PatentButton.cs" id="patent"]
+
+[node name="PatentButton" type="MarginContainer" node_paths=PackedStringArray("_button", "_icon", "_owner", "_licensee")]
+mouse_filter = 2
+script = ExtResource("patent")
+_button = NodePath("Button")
+_icon = NodePath("Button/Content/Mask/PatentIcon")
+_owner = NodePath("Button/Content/Sides/Owner")
+_licensee = NodePath("Button/Content/Sides/Licensee")
+
+[node name="Button" parent="." instance=ExtResource("btn")]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Button/Content" index="1"]
+visible = false
+
+[node name="Mask" type="Panel" parent="Button/Content" index="3"]
+clip_children = 1
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 2.0
+offset_right = -3.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_type_variation = &"AbilityIconMask"
+
+[node name="PatentIcon" type="TextureRect" parent="Button/Content/Mask"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Sides" type="HBoxContainer" parent="Button/Content" index="4"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = -5.0
+offset_right = -3.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Owner" type="ColorRect" parent="Button/Content/Sides"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+mouse_filter = 2
+
+[node name="Licensee" type="ColorRect" parent="Button/Content/Sides"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[connection signal="pressed" from="Button" to="." method="OnPressed"]
+
+[editable path="Button"]

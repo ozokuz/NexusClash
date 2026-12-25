@@ -68,6 +68,7 @@ public static partial class MatchViewCodec
         WriteBackMarket(writer, view.BackMarket);
         WriteCards(writer, view.Cards);
         WriteTells(writer, view.Tells);
+        WriteAuctionHouse(writer, view.AuctionHouse);
         WriteShocks(writer, view.Shocks);
     }
 
@@ -124,6 +125,7 @@ public static partial class MatchViewCodec
             BackMarket = ReadBackMarket(reader),
             Cards = ReadCards(reader),
             Tells = ReadTells(reader),
+            AuctionHouse = ReadAuctionHouse(reader),
             Shocks = ReadShocks(reader),
         };
     }

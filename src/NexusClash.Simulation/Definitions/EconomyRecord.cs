@@ -87,6 +87,12 @@ public sealed record EconomyRecord
     /// <summary>The Back Market and the Schemes it sells; null when there are none.</summary>
     public SchemesRecord? Schemes { get; init; }
 
+    /// <summary>The Auction House and the Patents it sells; null when there is none.</summary>
+    public PatentsRecord? Patents { get; init; }
+
     /// <summary>The rules for the shocks of the world; null when none come.</summary>
     public ShocksRecord? Shocks { get; init; }
+
+    /// <summary>The card <paramref name="id"/>, wherever it comes from; null when there is none. The one place that knows every catalogue of a mode; the cards of a world's shocks are with its Environment.</summary>
+    public CardRecord? FindCard(DefinitionId id) => Schemes?.Find(id)?.Card ?? Patents?.Find(id) ?? (Shocks?.Cover.Id == id ? Shocks.Cover : null);
 }

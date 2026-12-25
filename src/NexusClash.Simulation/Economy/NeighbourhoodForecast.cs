@@ -53,7 +53,7 @@ public static class NeighbourhoodForecast
         System.ArgumentNullException.ThrowIfNull(view);
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
-        if (definitions.ModeOrDefault(settings.Mode).Economy?.Neighbourhood is not NeighbourhoodRecord rule || !definitions.HasBuilding(definition))
+        if (definitions.ModeOrDefault(settings.Mode).Economy is not { Neighbourhood: NeighbourhoodRecord rule } economy || !definitions.HasBuilding(definition))
         {
             return [];
         }
@@ -61,8 +61,9 @@ public static class NeighbourhoodForecast
         BuildingRecord record = definitions.GetBuilding(definition);
         NavFootprint ground = new(position, BuildGrid.FootprintOf(record, rotation));
         FactoryRecipeRecord? recipe = DepositSites.RecipeAt(view, definitions, settings, definition, position, new BuildPlacement(0, 0, rotation));
+        recipe = recipe != null ? SideCards.RecipeFor(view, economy, side, recipe) : null;
         Plot added = new(EntityId.None, side, record, recipe, ground);
-        List<Plot> all = [.. view.Buildings.Where(building => building.IsDeconstructing != true).Select(building => PlotOf(definitions, building)), added];
+        List<Plot> all = [.. view.Buildings.Where(building => building.IsDeconstructing != true).Select(building => PlotOf(view, definitions, economy, building)), added];
 
         List<NeighbourEffect> effects = [];
         ValueList<GoodNeighbour> own = GoodNeighboursOf(added, all, rule);
@@ -115,12 +116,13 @@ public static class NeighbourhoodForecast
         }
     }
 
-    private static Plot PlotOf(MatchDefinitions definitions, BuildingView building)
+    private static Plot PlotOf(MatchView view, MatchDefinitions definitions, EconomyRecord economy, BuildingView building)
     {
         ValueList<FactoryRecipeRecord> recipes = definitions.RecipesOf(building.Definition);
         FactoryRecipeRecord? recipe = building.Detail?.AutomaticFactory?.Recipe is DefinitionId id && definitions.TryGetRecipe(id, out FactoryRecipeRecord? known) ? known
             : recipes.Count == 1 ? recipes[0]
             : null;
+        recipe = recipe != null ? SideCards.RecipeFor(view, economy, building.Side, recipe) : null;
         return new Plot(building.Id, building.Side, definitions.GetBuilding(building.Definition), recipe, new NavFootprint(building.Position, building.Footprint));
     }
 

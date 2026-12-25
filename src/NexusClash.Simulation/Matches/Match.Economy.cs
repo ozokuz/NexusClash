@@ -85,6 +85,7 @@ public sealed partial class Match
         OpenLand();
         OpenBrokerage();
         OpenBackMarket();
+        OpenAuctionHouse();
         OpenShocks();
     }
 
@@ -191,9 +192,9 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Settles the economy for this tick, after its Orders and its production. In order: contracts and loans that are due are settled; the Trader takes a bill; every Side
+    /// Settles the economy for this tick, after its Orders and its production. In order: contracts and loans that are due are settled; the Trader takes a bill; the Auction House sells its lot and opens the next, then licences are paid; every Side
     /// sells what its Stockpile has no room for; the automatic lines trade; trades over the fence that can't go on end; at a settlement every Side pays its Upkeep, then every
-    /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted; Final Calls run out and the Closing Bell rings; the Back Market fills its stall; a shock ends, hits or is announced; cards begin and end. Sides go in Seat order, Goods in their authored order.
+    /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted; Final Calls run out and the Closing Bell rings; the Back Market fills its stall; a shock ends, hits or is announced; cards that are over go. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
     {
@@ -205,6 +206,8 @@ public sealed partial class Match
         TickContracts();
         TickBrokerage();
         TickTraders();
+        TickAuctions();
+        TickLicences();
         foreach (SideId side in _sides)
         {
             SellWhatDoesNotFit(side, market);
@@ -283,7 +286,7 @@ public sealed partial class Match
             return amount;
         }
 
-        Credits room = BooksOf(side)!.Credits + DebtLimitOf(OwnerOf(side));
+        Credits room = SpendableOf(side) + DebtLimitOf(OwnerOf(side));
         while (amount > 0 && market.CostOf(good, amount) > room)
         {
             amount--;
@@ -292,7 +295,7 @@ public sealed partial class Match
         return amount;
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks, the Back Market, the shocks, and the cards in play. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks, the cards in play, the Back Market, the Auction House, and the shocks. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -315,8 +318,11 @@ public sealed partial class Match
         WalkContracts(walker);
         WalkTraders(walker);
         WalkBrokerage(walker);
-        WalkSchemes(walker);
-        WalkShocks(walker);
+
+        // What Schemes do to prices is worked out from the cards, so those come first.
         WalkCards(walker);
+        WalkSchemes(walker);
+        WalkPatents(walker);
+        WalkShocks(walker);
     }
 }

@@ -63,11 +63,15 @@ public sealed partial class Match
             Credits.Of(rules.ClaimCredits) * ClaimsInUseOf(side),
             new Credits(cost * rules.BuildingSharePerMille / 1000),
             debt,
-            (debt * rules.DebtFactor) + owed)
+            DebtTakenFrom(books.Side, debt, rules) + owed)
         {
             Schemes = books.Credits + books.HeldBack + debt - has,
         };
     }
+
+    /// <summary>What <paramref name="debt"/> takes off the Worth of <paramref name="side"/>: never less than the Debt, or what it buys on Debt would make it worth more.</summary>
+    private Credits DebtTakenFrom(SideId side, Credits debt, WorthRecord rules) =>
+        new(SimMath.Max(debt.Hundredths, Lowered(debt * rules.DebtFactor, CostPerMilleOf(side, LoweredCost.DebtInWorth)).Hundredths));
 
     /// <summary>What <paramref name="building"/> cost at normal prices, with what making it Bigger took.</summary>
     private Credits CostOf(BuildingState building) =>

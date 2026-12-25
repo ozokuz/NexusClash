@@ -10,6 +10,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Auctions;
 using NexusClash.Ui.Hud.Schemes;
 using NexusClash.Ui.Kit;
 using NexusClash.World;
@@ -18,7 +19,7 @@ namespace NexusClash.Ui.Hud.Deals;
 
 /// <summary>
 /// The deals that run against the clock, authored in deals_panel.tscn: the Trader that is on its way or here, the player's loan, and the contract
-/// board, which folds away, with the Back Market below. It shows only in a match whose mode has any of them. A Spectator sees every Side's loan and signs nothing.
+/// board, which folds away, with the Back Market and the Auction House below. It shows only in a match whose mode has any of them. A Spectator sees every Side's loan and signs nothing.
 /// </summary>
 public sealed partial class DealsPanelView : Node
 {
@@ -29,6 +30,7 @@ public sealed partial class DealsPanelView : Node
     [Export] private Container _board = null!;
     [Export] private PackedScene _rowScene = null!;
     [Export] private BackMarketBar _backMarket = null!;
+    [Export] private AuctionBar _auctionBar = null!;
 
     private readonly List<DealRow> _urgentRows = [];
     private readonly List<DealRow> _contractRows = [];
@@ -38,6 +40,7 @@ public sealed partial class DealsPanelView : Node
 
     public Control Panel => _panel;
     public BackMarketBar BackMarket => _backMarket;
+    public AuctionBar AuctionBar => _auctionBar;
 
     /// <summary>The Trader's line and those of the loans the viewer may see.</summary>
     public IReadOnlyList<DealRow> UrgentRows => [.. _urgentRows.Where(row => row.Visible)];
@@ -95,7 +98,8 @@ public sealed partial class DealsPanelView : Node
         UiKit.SetActive(_board, hasBoard && !_isFolded && market.Contracts.Count > 0);
         ShowContracts(match, view, market, reader);
         _backMarket.Refresh(match, view);
-        UiKit.SetActive(_panel, hasBoard || urgent > 0 || _backMarket.Visible);
+        _auctionBar.Refresh(match, view);
+        UiKit.SetActive(_panel, hasBoard || urgent > 0 || _backMarket.Visible || _auctionBar.Visible);
     }
 
     private int ShowTrader(MatchController match, MatchView view, MarketView market)
