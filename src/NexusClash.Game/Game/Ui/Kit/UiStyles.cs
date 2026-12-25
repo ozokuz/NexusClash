@@ -52,6 +52,10 @@ public static class UiStyles
     public const string StatusChipWaiting = "StatusChipWaiting";
     public const string RingSecondsBadge = "RingSecondsBadge";
     public const string SegmentTrack = "SegmentTrack";
+    /// <summary>A row of a list to pick from; Hover while the mouse is over it, Marked while the keyboard is on it.</summary>
+    public const string ListRow = "ListRow";
+    public const string ListRowHover = "ListRowHover";
+    public const string ListRowMarked = "ListRowMarked";
     public const string StockpileEntry = "StockpileEntry";
     public const string StockpileEntryHover = "StockpileEntryHover";
 

@@ -31,6 +31,8 @@ public sealed partial class MatchSetupPanel : Panel
     [Signal]
     public delegate void ClosedEventHandler();
 
+    [Export] private Control _center = null!;
+    [Export] private Control _card = null!;
     [Export] private Label _cyanSeatLabel = null!;
     [Export] private Label _orangeSeatLabel = null!;
     [Export] private Control _opponentStatus = null!;
@@ -109,8 +111,8 @@ public sealed partial class MatchSetupPanel : Panel
     public UiButton CancelButton => _cancelButton;
     /// <summary>The confirmation shown before an action that would drop the connected player or delete a preset.</summary>
     public ConfirmDialog Confirm => _confirmDialog;
-    /// <summary>True while the confirmation or the preset name dialog is open.</summary>
-    public bool IsConfirmOpen => _confirmDialog.Visible || _nameDialog.Visible;
+    /// <summary>True while the confirmation, the preset name dialog or the Faction picker is open.</summary>
+    public bool IsConfirmOpen => _confirmDialog.Visible || _nameDialog.Visible || _factionPicker.IsOpen;
 
     public override void _Ready()
     {
@@ -120,6 +122,16 @@ public sealed partial class MatchSetupPanel : Panel
         _preview.Updated += RefreshMapStatus;
         _lanRoster.SeatChosen += OnGuestSeatChosen;
         ConnectPresetControls();
+    }
+
+    /// <summary>
+    /// Shrinks the card when the screen is too small for it, as at a large UI scale, so every row and
+    /// button stays in reach. The picker and dialogs over it keep the full UI scale.
+    /// </summary>
+    private void FitCard()
+    {
+        Vector2 room = Size / _card.Size;
+        _center.Scale = Vector2.One * Mathf.Min(1f, Mathf.Min(room.X, room.Y));
     }
 
     public override void _ExitTree()
@@ -328,12 +340,13 @@ public sealed partial class MatchSetupPanel : Panel
         }
     }
 
-    /// <summary>Closes the confirmation or preset name dialog without doing anything.</summary>
+    /// <summary>Closes the confirmation, preset name dialog or Faction picker without doing anything.</summary>
     public void DismissConfirm()
     {
         _pendingLeave = PendingLeave.None;
         _confirmDialog.Visible = false;
         DismissPresetDialogs();
+        CloseFactionPicker();
     }
 
     /// <summary>Closes the confirmation and carries out the confirmed action.</summary>
@@ -428,10 +441,16 @@ public sealed partial class MatchSetupPanel : Panel
     private void SetControlsReadOnly(bool readOnly)
     {
         foreach (MatchDropdownRow row in new[] { _formatRow, _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow,
-            _cyanFactionRow, _orangeFactionRow, _limeFactionRow, _magentaFactionRow, _startingResourcesRow, _depositYieldRow })
+            _startingResourcesRow, _depositYieldRow })
         {
             row.SetReadOnly(readOnly);
             row.ClearHighlight();
+        }
+
+        foreach (SideId side in SideIds.All)
+        {
+            FactionField(side).SetReadOnly(readOnly);
+            FactionField(side).ClearHighlight();
         }
 
         _hiddenMapRow.SetReadOnly(readOnly);

@@ -64,6 +64,9 @@ public sealed partial class ScreenshotStagingBridge : Node
     /// <summary>Second staging pass, run once the staged scene has laid out (parity shots only).</summary>
     public void SettleShot(Node parent, string shotId) => ParityShotStaging.Settle(parent, shotId);
 
+    /// <summary>The UI scale to capture <paramref name="shotId"/> at.</summary>
+    public float GetUiScale(string shotId) => FactionPickerStaging.UiScaleOf(shotId);
+
     public Node StageShot(Node parent, string shotId)
     {
         if (ParityShotStaging.IsParityShot(shotId))

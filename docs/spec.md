@@ -293,6 +293,8 @@ The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). I
 
 **Match setup** holds the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
 
+The Faction beside a Seat opens the Faction picker. It lists every Faction with its people, its Rule in one sentence and its two Heroes, which are authored on the Faction. Typing filters the list by any of these, the arrow keys and Page Up and Page Down move through it, Enter picks and Esc cancels. The focus then returns to the Seat. A Guest can't open it, and reads the same texts in the tooltip.
+
 Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc first cancels an aimed ability or a placement, and otherwise opens the pause menu: Resume, Settings, Controls, Field Guide, Surrender, Restart and Quit to Title. A Solo match freezes while the menu is open. A LAN match keeps running, has no Restart, and offers Leave Match instead of Quit to Title. A Spectator has no Surrender. Surrender, Restart, Quit and Leave ask for confirmation.
 
 The result screen shows victory or defeat, how the Sides placed, and **Watch Replay**. From a Solo match the player can restart, go back to Match setup or quit to the title.

@@ -10,6 +10,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens.Title;
 using static GdUnit4.Assertions;
 
@@ -97,18 +98,20 @@ public sealed class MatchSetupFactionTests
         MatchSetupPanel setup = OpenMatchSetup();
 
         AssertThat(setup.SeatRow(SideId.Cyan).IsVisibleInTree()).IsTrue();
-        AssertThat(SideIds.All.Any(side => setup.FactionRow(side).IsVisibleInTree())).IsFalse();
+        AssertThat(SideIds.All.Any(side => setup.FactionField(side).IsVisibleInTree())).IsFalse();
     }
 
     [TestCase]
     public void BothShippedFactionsCanBePicked()
     {
         MatchSetupPanel setup = OpenMatchSetup();
-        MatchDropdownRow cyan = setup.FactionRow(SideId.Cyan);
+        FactionField cyan = setup.FactionField(SideId.Cyan);
 
         AssertThat(cyan.IsVisibleInTree()).IsTrue();
-        AssertThat(cyan.Dropdown.ItemCount).IsEqual(2);
         AssertThat(cyan.SelectedText).IsEqual("Clankers");
+        cyan.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(string.Join(" ", setup.FactionPicker.Rows.Select(row => row.NameLabel.Text))).IsEqual("Clankers Elarans");
+        setup.CloseFactionPicker();
         setup.ChooseFaction(SideId.Cyan, new DefinitionId("elarans"));
         AssertThat(cyan.SelectedText).IsEqual("Elarans");
     }
@@ -118,20 +121,19 @@ public sealed class MatchSetupFactionTests
     {
         _secondFaction = SecondFaction.Install();
         MatchSetupPanel setup = OpenMatchSetup();
-        MatchDropdownRow orange = setup.FactionRow(SideId.Orange);
+        FactionField orange = setup.FactionField(SideId.Orange);
         AssertThat(orange.IsVisibleInTree()).IsTrue();
-        AssertThat(orange.Dropdown.ItemCount).IsEqual(3);
         AssertThat(orange.SelectedText).IsEqual("Clankers");
-        AssertThat(setup.FactionRow(SideId.Lime).IsVisibleInTree()).IsFalse();
+        AssertThat(setup.FactionField(SideId.Lime).IsVisibleInTree()).IsFalse();
 
         setup.ChooseFaction(SideId.Orange, SecondFaction.Homesteaders);
         AssertThat(orange.SelectedText).IsEqual("Homesteaders");
-        AssertThat(setup.FactionRow(SideId.Cyan).SelectedText).IsEqual("Clankers");
+        AssertThat(setup.FactionField(SideId.Cyan).SelectedText).IsEqual("Clankers");
         setup.ChooseFaction(SideId.Cyan, SecondFaction.Homesteaders);
 
         MatchSetupPanel reopened = OpenMatchSetup();
-        AssertThat(reopened.FactionRow(SideId.Cyan).SelectedText).IsEqual("Homesteaders");
-        AssertThat(reopened.FactionRow(SideId.Orange).SelectedText).IsEqual("Homesteaders");
+        AssertThat(reopened.FactionField(SideId.Cyan).SelectedText).IsEqual("Homesteaders");
+        AssertThat(reopened.FactionField(SideId.Orange).SelectedText).IsEqual("Homesteaders");
     }
 
     /// <summary>The fullest Match setup: four Seats, a Faction beside each, the Host's address, a status line and three Guests.</summary>
@@ -167,9 +169,9 @@ public sealed class MatchSetupFactionTests
         setup.ChooseFaction(SideId.Magenta, SecondFaction.Homesteaders);
 
         setup.ChooseFormat(MatchFormat.OneVsOne);
-        AssertThat(setup.FactionRow(SideId.Orange).SelectedText).IsEqual("Homesteaders");
+        AssertThat(setup.FactionField(SideId.Orange).SelectedText).IsEqual("Homesteaders");
         setup.ChooseFormat(MatchFormat.FreeForAllFour);
-        AssertThat(setup.FactionRow(SideId.Magenta).SelectedText).IsEqual("Clankers");
+        AssertThat(setup.FactionField(SideId.Magenta).SelectedText).IsEqual("Clankers");
     }
 
     [TestCase]
@@ -178,18 +180,47 @@ public sealed class MatchSetupFactionTests
         _secondFaction = SecondFaction.Install();
         MatchSetupPanel setup = JoinHost(HostVsGuest(SecondFaction.Homesteaders)).MatchSetup;
         AssertThat(Pump(() => setup.IsOpen)).IsTrue();
-        MatchDropdownRow orange = setup.FactionRow(SideId.Orange);
-        AssertThat(setup.FactionRow(SideId.Cyan).SelectedText).IsEqual("Homesteaders");
+        FactionField orange = setup.FactionField(SideId.Orange);
+        AssertThat(setup.FactionField(SideId.Cyan).SelectedText).IsEqual("Homesteaders");
         AssertThat(orange.SelectedText).IsEqual("Clankers");
         AssertThat(orange.IsReadOnly).IsTrue();
 
         _standIn!.UpdateMatchSettings(HostVsGuest(SecondFaction.Homesteaders, SecondFaction.Homesteaders));
         AssertThat(Pump(() => orange.SelectedText == "Homesteaders")).IsTrue();
         AssertThat(orange.IsHighlighted).IsTrue();
-        AssertThat(setup.FactionRow(SideId.Cyan).IsHighlighted).IsFalse();
+        AssertThat(setup.FactionField(SideId.Cyan).IsHighlighted).IsFalse();
 
         setup.ChooseFaction(SideId.Orange, SecondFaction.Clankers);
         AssertThat(orange.SelectedText).IsEqual("Homesteaders");
+    }
+
+    /// <summary>A Guest can't open the picker, so the tooltip tells it what the Host picked.</summary>
+    [TestCase]
+    public void AGuestCannotOpenThePickerButReadsTheFactionsTextsInItsTooltip()
+    {
+        MatchSetupPanel setup = JoinHost(HostVsGuest(new DefinitionId("elarans"))).MatchSetup;
+        AssertThat(Pump(() => setup.IsOpen)).IsTrue();
+
+        setup.OpenFactionPicker(SideId.Cyan);
+        AssertThat(setup.FactionPicker.IsOpen).IsFalse();
+        string tooltip = setup.FactionField(SideId.Cyan).GetChildren().OfType<UiTooltipTrigger>().Single().GetContent()!.Body!;
+        AssertThat(tooltip).Contains("Humans.").Contains("Retrain").Contains("Captain Maren Vale and Archmage Ysolde Tarn");
+    }
+
+    /// <summary>Settings from elsewhere may name a Faction this build lacks: the Seat shows the default one, as it always did.</summary>
+    [TestCase]
+    public void AnUnknownFactionShowsAsTheDefaultOneAndAnotherCanBePicked()
+    {
+        MatchSetupPanel setup = OpenMatchSetup();
+        setup.Open(MatchSettings.Default with { Factions = [new DefinitionId("gone")] });
+        FactionField cyan = setup.FactionField(SideId.Cyan);
+        AssertThat(cyan.SelectedText).IsEqual("Clankers");
+
+        setup.OpenFactionPicker(SideId.Cyan);
+        AssertThat(setup.FactionPicker.MarkedRow!.NameLabel.Text).IsEqual("Clankers");
+        setup.CloseFactionPicker();
+        setup.ChooseFaction(SideId.Cyan, new DefinitionId("elarans"));
+        AssertThat(cyan.SelectedText).IsEqual("Elarans");
     }
 
     [TestCase]

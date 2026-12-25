@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Screens/Title/FactionPickerRow.cs" id="1"]
+
+[node name="FactionPickerRow" type="PanelContainer" node_paths=PackedStringArray("_name", "_people", "_heroes", "_rule", "_current")]
+mouse_filter = 1
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ListRow"
+script = ExtResource("1")
+_name = NodePath("Lines/Top/Name")
+_people = NodePath("Lines/Top/People")
+_heroes = NodePath("Lines/Top/Heroes")
+_rule = NodePath("Lines/Rule")
+_current = NodePath("Lines/Top/Current")
+
+[node name="Lines" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Top" type="HBoxContainer" parent="Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="Lines/Top"]
+custom_minimum_size = Vector2(136, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsValueLabel"
+
+[node name="People" type="Label" parent="Lines/Top"]
+custom_minimum_size = Vector2(176, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+
+[node name="Heroes" type="Label" parent="Lines/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Current" type="Label" parent="Lines/Top"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldAmberLabel"
+text = "Current"
+vertical_alignment = 1
+
+[node name="Rule" type="Label" parent="Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BodyLabel"
+autowrap_mode = 3
+
+[connection signal="mouse_entered" from="." to="." method="OnMouseEntered"]
+[connection signal="mouse_exited" from="." to="." method="OnMouseExited"]

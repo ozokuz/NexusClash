@@ -240,9 +240,9 @@ class CheckCliTests(unittest.TestCase):
         contents = self.check_script.read_text(encoding="utf-8")
         self.check_script.write_text(
             contents.replace(
-                "LINE_COUNT_ALLOWLIST: set[str] = set()",
+                "LINE_COUNT_ALLOWLIST: set[str] = {\n",
                 "LINE_COUNT_ALLOWLIST: set[str] = {\n"
-                '    "src/NexusClash.Game/Game/World/ArenaBuilding.cs",\n}',
+                '    "src/NexusClash.Game/Game/World/ArenaBuilding.cs",\n',
                 1,
             ),
             encoding="utf-8",

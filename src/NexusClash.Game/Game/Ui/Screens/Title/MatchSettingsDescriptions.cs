@@ -41,7 +41,7 @@ public static class MatchSettingsDescriptions
         return Tooltip(SeatOccupants.Name(occupant), description);
     }
 
-    /// <summary>What a Side that plays <paramref name="definition"/> opens with, builds and may own.</summary>
+    /// <summary>What <paramref name="definition"/> is about, and what a Side that plays it opens with, builds and may own.</summary>
     public static TooltipContent Faction(MatchRulesResource rules, FactionDefinition definition)
     {
         FactionRecord faction = definition.ToRecord();
@@ -59,8 +59,10 @@ public static class MatchSettingsDescriptions
         }
 
         string cap = hasHousing ? $"Unit cap from Housing, at most {faction.UnitCap}" : $"Unit cap {faction.UnitCap}";
+        string heroes = definition.Heroes.Length > 0 ? $"Heroes: {JoinList([.. definition.Heroes])}.\n" : string.Empty;
+        string about = definition.Rule.Length > 0 ? $"{definition.People}. {definition.Rule}\n{heroes}" : heroes;
         return Tooltip(definition.DisplayName,
-            $"Starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}. Builds {JoinList(buildable)}. {cap}.");
+            $"{about}Starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}. Builds {JoinList(buildable)}. {cap}.");
     }
 
     public static TooltipContent StartingResources(MatchRulesResource rules, StartingResourcesLevel level)

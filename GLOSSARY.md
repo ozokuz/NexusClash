@@ -18,6 +18,10 @@ _Avoid_: Alliance, side (when meaning the allied group)
 The people a **Side** plays, which decides what it can build, produce and start the match with. Two Sides can play the same Faction.
 _Avoid_: Race, species, civilization
 
+**Rule**:
+The one thing that makes a **Faction** play differently from every other. The Faction picker gives it in one sentence.
+_Avoid_: Mechanic, trait, gimmick
+
 **Clankers**:
 The **Faction** whose **Units** are **Robots**.
 _Avoid_: Robots (when meaning the Faction), Clanker (when meaning one Robot)

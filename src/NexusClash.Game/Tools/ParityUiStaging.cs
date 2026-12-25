@@ -50,6 +50,10 @@ public static class ParityUiStaging
             case "screen_title":
             case "screen_lan_host":
             case "screen_match_setup_four":
+            case FactionPickerStaging.PickerShot:
+            case FactionPickerStaging.LargePickerShot:
+            case FactionPickerStaging.SearchShot:
+            case FactionPickerStaging.LargeSetupShot:
             case "screen_lan_join":
             case "screen_settings":
             case "screen_controls":
@@ -184,7 +188,11 @@ public static class ParityUiStaging
     {
         if (staged is TitleSceneRoot title)
         {
-            if (shotId is "screen_lan_host" or "screen_match_setup_four")
+            if (FactionPickerStaging.IsPickerShot(shotId))
+            {
+                title.TitleController.MatchSetup.Preview.WaitForMap();
+            }
+            else if (shotId is "screen_lan_host" or "screen_match_setup_four")
             {
                 PinHostAddressText(title.TitleController);
                 title.TitleController.MatchSetup.Preview.WaitForMap();
@@ -255,6 +263,13 @@ public static class ParityUiStaging
                 title.MatchSetup.ChooseFaction(SideId.Orange, ElaranStaging.Elarans);
                 title.MatchSetup.ChooseFaction(SideId.Magenta, ElaranStaging.Elarans);
                 PinHostAddressText(title);
+                PinMapSeed(title);
+                break;
+            case FactionPickerStaging.PickerShot:
+            case FactionPickerStaging.LargePickerShot:
+            case FactionPickerStaging.SearchShot:
+            case FactionPickerStaging.LargeSetupShot:
+                FactionPickerStaging.Stage(title, shotId);
                 PinMapSeed(title);
                 break;
             case "screen_lan_join":

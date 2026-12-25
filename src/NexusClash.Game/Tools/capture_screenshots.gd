@@ -7,7 +7,7 @@ extends Node
 ##
 ## Parity run (--set=parity): captures the parity shot set (entities, HUD, screens and dialogs)
 ## at a fixed 1280x720, UI scale 100% and default quality into --out-dir=<dir>
-## (default res://build/parity).
+## (default res://build/parity). Shots with a UI scale of their own are captured at that scale.
 ##
 ## --shots=a,b limits either run to the named shots.
 
@@ -165,12 +165,31 @@ func _settle_window_size() -> void:
 		frames += 1
 
 
+# The UI at another UI scale, as the game shows it in a window of the capture size. A viewport of
+# its own keeps text sharp: the locked root viewport would only enlarge a smaller picture.
+func _create_scaled_viewport(ui_scale: float) -> SubViewport:
+	var viewport := SubViewport.new()
+	viewport.size = CAPTURE_SIZE
+	viewport.size_2d_override = Vector2i(Vector2(CAPTURE_SIZE) / ui_scale)
+	viewport.size_2d_override_stretch = true
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	return viewport
+
+
 func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) -> bool:
 	for child in stage.get_children():
 		stage.remove_child(child)
 		child.free()
 
 	await get_tree().process_frame
+
+	var shot_viewport := get_viewport()
+	var ui_scale: float = bridge.call("GetUiScale", shot_id)
+	if ui_scale != 1.0:
+		shot_viewport = _create_scaled_viewport(ui_scale)
+	stage.reparent(self if ui_scale == 1.0 else shot_viewport)
 
 	var staged: Node = bridge.call("StageShot", stage, shot_id)
 	if staged == null:
@@ -194,7 +213,10 @@ func _capture_one(bridge: Node, stage: Node, shot_id: String, out_path: String) 
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 
-	var img := get_viewport().get_texture().get_image()
+	var img := shot_viewport.get_texture().get_image()
+	if shot_viewport != get_viewport():
+		stage.reparent(self)
+		shot_viewport.queue_free()
 	if _parity and img.get_size() != CAPTURE_SIZE:
 		push_error("[ScreenshotCapture] %s captured at %dx%d, expected %dx%d" % [
 			shot_id, img.get_width(), img.get_height(), CAPTURE_SIZE.x, CAPTURE_SIZE.y])
