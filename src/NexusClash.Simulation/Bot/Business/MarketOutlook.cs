@@ -10,14 +10,13 @@ namespace NexusClash.Simulation.Bot.Business;
 /// </summary>
 internal sealed class MarketOutlook
 {
-    /// <summary>What a piece from an empty Shelf costs, in times its price there: nobody can count on getting one.</summary>
-    private const double Scarcity = 4d;
-
     private readonly Dictionary<DefinitionId, int> _indexOf = [];
     private readonly double[] _shelf;
     private readonly double[] _rest;
     private readonly double[] _root;
     private readonly double _kept;
+    private readonly double _scarcity;
+    private readonly double _fresh;
     private double _push;
     private double _stay;
 
@@ -38,6 +37,8 @@ internal sealed class MarketOutlook
             _root[i] = market.Goods[i].Price * SimMath.Sqrt((double)market.Goods[i].NormalShelf);
         }
 
+        _scarcity = rules.ScarcityTimes;
+        _fresh = rules.ShelfFreshnessPerMille / 1000d;
         _kept = 1d - (economy.SaleFeePerMille / 1000d);
         double drift = economy.ShelfDriftPerMille / 1000d * 60d / economy.SettlementSeconds;
         double gone = drift * rules.OutlookMinutes;
@@ -56,11 +57,10 @@ internal sealed class MarketOutlook
     /// <summary>Looks at the Shelves again, letting what was there before fade over a few looks, so that one large trade doesn't turn a base around.</summary>
     public void Look()
     {
-        const double Fresh = 0.2d;
         for (int i = 0; i < _shelf.Length; i++)
         {
             GoodRecord good = Market.Goods[i];
-            _shelf[i] += (Market.PricedShelfOf(good.Id) - _shelf[i]) * Fresh;
+            _shelf[i] += (Market.PricedShelfOf(good.Id) - _shelf[i]) * _fresh;
             _rest[i] = good.NormalShelf + ((_shelf[i] - good.NormalShelf) * _stay);
         }
     }
@@ -79,7 +79,7 @@ internal sealed class MarketOutlook
             return pace * _root[index] / SimMath.Sqrt(SimMath.Max(1d, shelf)) * _kept;
         }
 
-        return shelf >= 1d ? pace * _root[index] / SimMath.Sqrt(shelf) : pace * _root[index] * (1d + ((1d - shelf) * Scarcity));
+        return shelf >= 1d ? pace * _root[index] / SimMath.Sqrt(shelf) : pace * _root[index] * (1d + ((1d - shelf) * _scarcity));
     }
 
     /// <summary>What one more or less of the Good at <paramref name="index"/> is worth at <paramref name="pace"/>, in Credits.</summary>

@@ -13,9 +13,6 @@ namespace NexusClash.Simulation.Bot.Business;
 /// </summary>
 internal sealed class ShareDirector
 {
-    /// <summary>From how many Shares on a rival is taken to want the whole Side.</summary>
-    private const int Contested = 3;
-
     private readonly Dictionary<SideId, int> _rescues = [];
     private SideId? _target;
     private double _nextLookAt;
@@ -57,8 +54,6 @@ internal sealed class ShareDirector
     /// </summary>
     private static void Defend(BusinessWorld world, ShareRecord shares, BuyoutRecord buyouts)
     {
-        const double Margin = 6d;
-        const double GatherSeconds = 20d;
         foreach (FinalCall call in world.FinalCalls())
         {
             if (!world.Match.AreAllies(call.Side, world.Seat) || world.Match.SharesOf(call.Side) is not SideShares held || world.Match.SharePricesOf(call.Side) is not SharePrices prices)
@@ -69,9 +64,9 @@ internal sealed class ShareDirector
             int takes = world.HeldByTeam(held, call.Buyer) - buyouts.SharesNeeded + 1;
             double price = BusinessWorld.ToDouble(prices.Held);
             double left = TickRate.SecondsOf(call.EndsAt - world.Match.Tick);
-            double deadline = Margin + ((takes - 1) * shares.WaitSeconds);
+            double deadline = world.Rules.DefenceMarginSeconds + ((takes - 1) * shares.WaitSeconds);
             world.PutAside += price * takes;
-            if (left <= deadline + GatherSeconds && world.FightPurse < price * takes)
+            if (left <= deadline + world.Rules.DefenceGatherSeconds && world.FightPurse < price * takes)
             {
                 world.SellUntil(world.Cash + (price * takes) - world.FightPurse, everything: left <= deadline);
             }
@@ -86,7 +81,6 @@ internal sealed class ShareDirector
     /// <summary>Buys open Shares of its own when a rival already has so many that the open ones alone would do.</summary>
     private static void KeepApart(BusinessWorld world, BuyoutRecord buyouts)
     {
-        const int Worrying = 3;
         if (world.Match.SharesOf(world.Seat) is not { Open: > 0 } own || world.Match.SharePricesOf(world.Seat) is not SharePrices prices)
         {
             return;
@@ -95,7 +89,7 @@ internal sealed class ShareDirector
         foreach (SideId rival in world.Rivals())
         {
             int held = world.HeldByTeam(own, rival);
-            if (held >= Worrying && held + own.Open >= buyouts.SharesNeeded && BusinessWorld.ToDouble(prices.Open) <= world.Cash - world.PutAside)
+            if (held >= world.Rules.WorryingShares && held + own.Open >= buyouts.SharesNeeded && BusinessWorld.ToDouble(prices.Open) <= world.Cash - world.PutAside)
             {
                 BuyShare(world, world.Seat, null, prices.Open);
                 return;
@@ -105,8 +99,7 @@ internal sealed class ShareDirector
 
     private void Attack(BusinessWorld world, ShareRecord shares, BuyoutRecord buyouts)
     {
-        const double SmallShare = 0.12d;
-        double purse = world.FightPurse + (world.SpareGoodsValue() * 0.85d) - world.PutAside;
+        double purse = world.FightPurse + (world.SpareGoodsValue() * (world.Rules.SpareGoodsForAttackPerMille / 1000d)) - world.PutAside;
         if (_target is SideId old && (world.Match.IsBranch(old) || world.Match.IsDefeated(old) || IsBehind(world, old) || CostOfBuyout(world, shares, buyouts, old) > purse))
         {
             _target = null;
@@ -135,7 +128,7 @@ internal sealed class ShareDirector
         // During the Final Call it keeps enough to take back what the rival takes.
         world.PutAside += need > 0 ? CostOfBuyout(world, shares, buyouts, target) : next;
         // While the clock runs it goes on buying what costs it little, so that one Share taken back doesn't stop it.
-        if ((need <= 0 && next > world.FightPurse * SmallShare) || world.Match.ShareWaitOf(world.Seat, target) > 0)
+        if ((need <= 0 && next > world.FightPurse * (world.Rules.SmallSharePerMille / 1000d)) || world.Match.ShareWaitOf(world.Seat, target) > 0)
         {
             return;
         }
@@ -163,7 +156,7 @@ internal sealed class ShareDirector
         foreach (SideId rival in world.Rivals())
         {
             int theirs = world.HeldByTeam(held, rival);
-            if (!world.Match.AreAllies(rival, target) && theirs >= Contested && (theirs > own || (theirs == own && world.Match.WorthOf(rival)?.Worth > world.Match.WorthOf(world.Seat)?.Worth)))
+            if (!world.Match.AreAllies(rival, target) && theirs >= world.Rules.ContestedShares && (theirs > own || (theirs == own && world.Match.WorthOf(rival)?.Worth > world.Match.WorthOf(world.Seat)?.Worth)))
             {
                 return true;
             }
@@ -213,12 +206,11 @@ internal sealed class ShareDirector
     /// <summary>Takes a Share of somebody else from a rival that is about to buy them out, when that costs little of what it has.</summary>
     private void Rescue(BusinessWorld world, ShareRecord shares, BuyoutRecord buyouts)
     {
-        const double LastSeconds = 8d;
         foreach (FinalCall call in world.FinalCalls())
         {
             if (world.Match.AreAllies(call.Side, world.Seat) || world.Match.AreAllies(call.Buyer, world.Seat)
                 || _rescues.GetValueOrDefault(call.Side) >= world.Character.MostRescues || world.Match.WorthOf(call.Side) is not { Worth.Hundredths: > 0 }
-                || TickRate.SecondsOf(call.EndsAt - world.Match.Tick) > LastSeconds + shares.WaitSeconds
+                || TickRate.SecondsOf(call.EndsAt - world.Match.Tick) > world.Rules.RescueLastSeconds + shares.WaitSeconds
                 || world.Match.SharesOf(call.Side) is not SideShares held || world.HeldByTeam(held, call.Buyer) > buyouts.SharesNeeded
                 || world.Match.SharePricesOf(call.Side) is not SharePrices prices)
             {
@@ -237,21 +229,21 @@ internal sealed class ShareDirector
     /// <summary>Puts what it has no better use for into Shares: those of rivals for the dividend, its own to be left alone.</summary>
     private static void Invest(BusinessWorld world, double bestReturn)
     {
-        const double Spare = 1.5d;
+        double spare = world.Rules.InvestmentReservePerMille / 1000d;
         double free = world.Cash - world.PutAside - world.Committed;
         double hurry = world.Character.RivalSharesBySeconds > 0 ? SimMath.Min(1d, world.Seconds / world.Character.RivalSharesBySeconds) : 1d;
         int wanted = (int)SimMath.Floor((world.Character.RivalShares * hurry) + 0.001d);
         foreach (SideId rival in world.Rivals())
         {
             if (world.Match.SharesOf(rival) is { Open: > 0 } shares && shares.HeldBy(world.Seat) < wanted && world.Match.SharePricesOf(rival) is SharePrices prices
-                && BusinessWorld.ToDouble(prices.Open) * Spare <= free && BuyShare(world, rival, null, prices.Open))
+                && BusinessWorld.ToDouble(prices.Open) * spare <= free && BuyShare(world, rival, null, prices.Open))
             {
                 return;
             }
         }
 
         if (bestReturn <= 0d && world.Match.SharesOf(world.Seat) is { Open: > 0 } own && own.HeldBy(world.Seat) < world.Character.OwnShares
-            && world.Match.SharePricesOf(world.Seat) is SharePrices ownPrices && BusinessWorld.ToDouble(ownPrices.Open) * Spare <= free)
+            && world.Match.SharePricesOf(world.Seat) is SharePrices ownPrices && BusinessWorld.ToDouble(ownPrices.Open) * spare <= free)
         {
             BuyShare(world, world.Seat, null, ownPrices.Open);
         }

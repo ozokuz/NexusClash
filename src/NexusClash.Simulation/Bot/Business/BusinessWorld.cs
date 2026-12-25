@@ -111,7 +111,6 @@ internal sealed class BusinessWorld
     /// </summary>
     public double CostOf(OwnBase home, GoodAmounts goods)
     {
-        const double WaitTimes = 3d;
         double cost = 0d;
         foreach (GoodAmount amount in goods)
         {
@@ -126,7 +125,7 @@ internal sealed class BusinessWorld
             if (index >= 0)
             {
                 int bought = SimMath.Min(missing, Outlook.Market.ShelfOf(amount.Good));
-                cost += Outlook.CostOf(index, bought) + ((missing - bought) * WaitTimes * Outlook.Market.Goods[index].Price) + Outlook.SaleOf(index, amount.Amount - missing);
+                cost += Outlook.CostOf(index, bought) + ((missing - bought) * (double)Rules.MissingGoodTimes * Outlook.Market.Goods[index].Price) + Outlook.SaleOf(index, amount.Amount - missing);
             }
         }
 
@@ -190,7 +189,6 @@ internal sealed class BusinessWorld
     /// </summary>
     public void SellUntil(double cash, bool everything)
     {
-        const int Lot = 5;
         for (int sales = 0; sales < 24 && Cash < cash; sales++)
         {
             OwnBase? seller = null;
@@ -219,7 +217,7 @@ internal sealed class BusinessWorld
                 return;
             }
 
-            int amount = SimMath.Min(Lot, seller.StockOf(good) - (everything ? 0 : seller.KeepOf(good)));
+            int amount = SimMath.Min(Rules.SaleLot, seller.StockOf(good) - (everything ? 0 : seller.KeepOf(good)));
             if (!Does(MatchOrder.SellGood(seller.Side, Outlook.Market.Goods[good].Id, amount)))
             {
                 return;
