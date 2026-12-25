@@ -63,7 +63,7 @@ public sealed class CombatOffTests
                 foreach (DefinitionId id in shipped.Factions.Select(faction => faction.Id))
                 {
                     // As the game narrows them, and as the match itself plays them after that.
-                    MatchDefinitions held = shipped.PlayedIn(mode).ReachableBy([id], world.RawResources.Select(resource => resource.Good), mode.Id);
+                    MatchDefinitions held = shipped.ReachableBy([id], world.PlayedIn(mode.Id).RawResources.Select(resource => resource.Good), mode.Id);
                     held = held.PlayedIn(held.ModeOrDefault(mode.Id));
                     FactionRecord faction = held.Factions[0];
 

@@ -20,4 +20,5 @@ Description = "Grow a colony with roads, power and food, and win in one of sever
 Victory = 1
 Logistics = 1
 RecipeSwitchSeconds = 20.0
+Buildings = PackedStringArray("stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")
 DepositGrowth = SubResource("deposit_growth")

@@ -17,9 +17,12 @@ internal static class EventGrounds
 {
     private const int PerMille = 1000;
 
+    /// <summary>By how much the most unfairness allowed rises at a time while there are too few places.</summary>
+    private const int UnfairStep = 50;
+
     /// <summary>
-    /// The places <paramref name="rules"/> asks for, as far apart as they can be, or fewer when the Map has no more that are fair. The first
-    /// is the fairest of all. In each, the nearest HQ of every Team has about as long a way, and so has the next one: of partners, one
+    /// The places <paramref name="rules"/> asks for, as far apart as they can be, or fewer when the Map has no more that are fair. Only when those
+    /// are too few for a race at all do less fair ones count too, no less fair than needed. The first is the fairest of all. In each, the nearest HQ of every Team has about as long a way, and so has the next one: of partners, one
     /// may be nearer than the other.
     /// </summary>
     /// <param name="ground">Where a Unit can walk, with everything in the way that stands on the Map.</param>
@@ -33,7 +36,8 @@ internal static class EventGrounds
         int[][][] ways = [.. homes.Select(team => team.Select(home => ground.DistancesFrom([home])).ToArray())];
         Vector2 footprint = new(rules.Cells * BuildGrid.CellSize);
         float reach = (footprint.X * 0.5f) + (rules.ClearCells * BuildGrid.CellSize);
-        List<(Vector3 Spot, int Unfair)> fair = [];
+        List<(Vector3 Spot, int Unfair)> open = [];
+        int most = SimMath.Max(rules.UnfairPerMille, rules.MostUnfairPerMille);
 
         // Every other cell is near enough, and a quarter of the work.
         for (int z = 0; z < grid.CellsZ; z += 2)
@@ -42,13 +46,27 @@ internal static class EventGrounds
             {
                 Vector3 spot = grid.SnapFootprint(new Vector3(grid.Origin.X + (x * BuildGrid.CellSize), 0f, grid.Origin.Y + (z * BuildGrid.CellSize)), footprint);
                 if (IsInside(grid, spot, reach) && OpenGround.IsOpen(terrain, spot, reach, rampClearance, blocked)
-                    && Unfairness(ground, ways, new NavFootprint(spot, footprint)) is int unfair && unfair <= rules.UnfairPerMille)
+                    && Unfairness(ground, ways, new NavFootprint(spot, footprint)) is int unfair && unfair <= most)
                 {
-                    fair.Add((terrain?.OnGround(spot) ?? spot, unfair));
+                    open.Add((terrain?.OnGround(spot) ?? spot, unfair));
                 }
             }
         }
 
+        int limit = rules.UnfairPerMille;
+        List<Vector3> chosen = Spread(rules, [.. open.Where(each => each.Unfair <= limit)]);
+        while (chosen.Count < rules.LeastCount && limit < most)
+        {
+            limit = SimMath.Min(limit + UnfairStep, most);
+            chosen = Spread(rules, [.. open.Where(each => each.Unfair <= limit)]);
+        }
+
+        return chosen;
+    }
+
+    /// <summary>Up to as many of the <paramref name="fair"/> places as <paramref name="rules"/> asks for, as far apart as they can be.</summary>
+    private static List<Vector3> Spread(EventGroundsRecord rules, List<(Vector3 Spot, int Unfair)> fair)
+    {
         List<Vector3> chosen = [];
         while (chosen.Count < rules.Count && fair.Count > 0)
         {

@@ -1,0 +1,227 @@
+{
+  "Faction": {
+    "Id": "blackquill",
+    "Hq": "crow_hq",
+    "Buildings": [
+      "crow_wood_station",
+      "crow_ore_station",
+      "crow_crystal_station",
+      "crows_nest",
+      "boarding_school",
+      "smithy",
+      "fences_stall",
+      "hook_tower",
+      "crow_hq"
+    ],
+    "OpeningUnits": [{ "Unit": "crow_worker", "Count": 4 }],
+    "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "shinies": 6 },
+    "UnitCap": 32,
+    "UnusedGoodsBecome": "shinies",
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
+    "BotPlan": {
+      "Opening": ["crow_wood_station", "crow_ore_station", "boarding_school", "smithy", "fences_stall", "crow_crystal_station"],
+      "Expansions": [{ "Building": "crows_nest", "MaxCount": 6, "MinStockpile": { "wood": 100 } }],
+      "StockedFighterCosts": 2,
+      "SpareHousing": 4,
+      "CrewReleaseStock": 3,
+      "Thieves": 3,
+      "AllInAfterSeconds": 900,
+      "StaffFirst": ["wood"],
+      "ScarceGoods": [
+        { "Good": "wood", "Below": 41, "ComparedTo": "ore", "DonorPenalty": 80 },
+        { "Good": "crystal", "Below": 6, "DonorPenalty": 60 }
+      ],
+      "UnderstaffedDonorPenalty": 200,
+      "CargoDonorPenalty": 50
+    }
+  },
+  "Goods": [{ "Id": "shinies", "Price": 12, "NormalShelf": 40 }],
+  "Units": [
+    {
+      "Id": "crow_worker",
+      "MaxHp": 80,
+      "Speed": 3.5,
+      "SightRange": 10,
+      "Gathering": {
+        "Goods": [
+          "wood",
+          "ore",
+          "crystal",
+          "stone",
+          "clay",
+          "coal",
+          "berries",
+          "herbs",
+          "water",
+          "ice",
+          "salt",
+          "sulphur",
+          "gas",
+          "petrified_wood"
+        ],
+        "CarryCapacity": 10,
+        "FillSeconds": 8,
+        "UnloadSeconds": 1
+      },
+      "CanBuild": true,
+      "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "pilferer",
+      "MaxHp": 60,
+      "Speed": 4.2,
+      "SightRange": 12,
+      "Stealing": { "Amount": 8, "Seconds": 3, "ThievesPerBuilding": 3 },
+      "Weapon": { "Damage": 6, "Interval": 1, "Range": 1.25, "PicksTargets": true },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "hookblade",
+      "MaxHp": 125,
+      "Speed": 3.6,
+      "SightRange": 10,
+      "Weapon": {
+        "Damage": 13,
+        "Interval": 1,
+        "Range": 1.25,
+        "PicksTargets": true,
+        "Charge": { "EngageRange": 8, "Leash": 12 },
+        "MagazineDrain": 1
+      },
+      "InteractionReach": 1.25
+    }
+  ],
+  "Buildings": [
+    {
+      "Id": "crow_wood_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "wood"
+    },
+    {
+      "Id": "crow_ore_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "ore"
+    },
+    {
+      "Id": "crow_crystal_station",
+      "Buildable": true,
+      "Cost": { "wood": 30, "ore": 15 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "crystal"
+    },
+    {
+      "Id": "crows_nest",
+      "Buildable": true,
+      "Cost": { "wood": 35, "ore": 10 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 160,
+      "SightRange": 16,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Housing": 4,
+      "Arrivals": { "Unit": "crow_worker", "Seconds": 45 }
+    },
+    {
+      "Id": "boarding_school",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 4,
+      "Retrains": [
+        { "From": "crow_worker", "To": "pilferer", "Cost": { "wood": 6 }, "Seconds": 8 },
+        { "From": "crow_worker", "To": "hookblade", "Cost": { "metal": 6, "shinies": 2 }, "Seconds": 13 },
+        { "From": "pilferer", "To": "crow_worker", "Seconds": 6 },
+        { "From": "hookblade", "To": "crow_worker", "Seconds": 6 }
+      ]
+    },
+    {
+      "Id": "smithy",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Places": 3,
+      "Crew": { "Members": [{ "Unit": "crow_worker", "Speed": 0.5 }] }
+    },
+    {
+      "Id": "fences_stall",
+      "Buildable": true,
+      "Cost": { "wood": 35, "ore": 20 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "TakesStolenGoods": true,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": { "Members": [{ "Unit": "crow_worker", "Speed": 0.5 }] }
+    },
+    {
+      "Id": "hook_tower",
+      "Buildable": true,
+      "Cost": { "wood": 30, "ore": 15, "shinies": 6 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 200,
+      "SightRange": 12,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "WeaponDamage": 16,
+      "ShotInterval": 1.6,
+      "WeaponRange": 9,
+      "WeaponGood": "metal"
+    },
+    {
+      "Id": "crow_hq",
+      "Buildable": true,
+      "MaxPerSide": 2,
+      "Cost": { "wood": 120, "ore": 80 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 800,
+      "SightRange": 18,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsHq": true,
+      "Housing": 8,
+      "Arrivals": { "Unit": "crow_worker", "Seconds": 40 }
+    }
+  ],
+  "Recipes": [
+    {
+      "Id": "smithy_on_vent",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas"
+    },
+    { "Id": "smithy", "Factory": "smithy", "Outputs": { "metal": 3 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
+    { "Id": "fences_stall", "Factory": "fences_stall", "Outputs": { "shinies": 3 }, "Inputs": { "crystal": 1 }, "CycleSeconds": 10 }
+  ]
+}

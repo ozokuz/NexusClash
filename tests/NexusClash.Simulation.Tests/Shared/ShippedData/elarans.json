@@ -213,7 +213,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },

@@ -27,21 +27,26 @@ public sealed class LandingTests
         {
             Match match = Staged(seed, format);
 
-            // With a HQ in every corner only the ground round the middle is fair, which isn't always enough for three.
-            Assert.True(match.Landings.Count >= 2, $"Seed {seed} has {match.Landings.Count} landings.");
-            foreach (Landing landing in match.Landings)
-            {
-                float[][] ways = [.. match.Buildings.Where(building => building.Definition == TestMatches.Hq)
-                    .GroupBy(hq => MatchFormats.TeamOf(format, hq.Side))
-                    .Select(team => team.Select(hq => LengthOf(match, hq.Position, landing.Position)).Order().ToArray())];
-                for (int rank = 0; rank < ways[0].Length; rank++)
-                {
-                    float shortest = ways.Min(team => team[rank]);
-                    float longest = ways.Max(team => team[rank]);
-                    Assert.True(shortest > longest * 0.7f, $"Seed {seed}: {shortest:F0} m for one Team and {longest:F0} m for another to {landing.Position}.");
-                }
+            AssertFair(match, $"Seed {seed}", least: 2, share: 0.7f);
+            Assert.All(match.Landings, landing => Assert.NotEqual(PlacementRejection.None, match.CheckPlacement(SideId.Cyan, TestMatches.Shed, landing.Position).Rejection));
+        }
+    }
 
-                Assert.NotEqual(PlacementRejection.None, match.CheckPlacement(SideId.Cyan, TestMatches.Shed, landing.Position).Rejection);
+    /// <summary>Checks the landings of <paramref name="match"/>, called <paramref name="map"/> when they fail: at least <paramref name="least"/>, where the shortest way is more than a <paramref name="share"/> of the longest.</summary>
+    internal static void AssertFair(Match match, string map, int least, float share)
+    {
+        // With a HQ in every corner only the ground round the middle is fair, which isn't always enough for three.
+        Assert.True(match.Landings.Count >= least, $"{map} has {match.Landings.Count} landings.");
+        foreach (Landing landing in match.Landings)
+        {
+            float[][] ways = [.. match.Buildings.Where(building => match.Definitions.GetBuilding(building.Definition).IsHq)
+                .GroupBy(hq => MatchFormats.TeamOf(match.Settings.Format, hq.Side))
+                .Select(team => team.Select(hq => LengthOf(match, hq.Position, landing.Position)).Order().ToArray())];
+            for (int rank = 0; rank < ways[0].Length; rank++)
+            {
+                float shortest = ways.Min(team => team[rank]);
+                float longest = ways.Max(team => team[rank]);
+                Assert.True(shortest > longest * share, $"{map}: {shortest:F0} m for one Team and {longest:F0} m for another to {landing.Position}.");
             }
         }
     }

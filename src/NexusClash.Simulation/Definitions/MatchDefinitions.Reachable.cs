@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Definitions;
 public sealed partial class MatchDefinitions
 {
     /// <summary>
-    /// The definitions a match between <paramref name="factions"/> needs, each list still in its authored
+    /// The definitions a match between <paramref name="factions"/> needs of these, as the <paramref name="mode"/> plays them (<see cref="PlayedIn"/>), each list still in its authored
     /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
     /// they open with, place, make, bring, Retrain into, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
@@ -25,21 +25,25 @@ public sealed partial class MatchDefinitions
     {
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
-        Reach reach = new(this, ModeOrDefault(mode), [.. mapGoods]);
+        return PlayedIn(ModeOrDefault(mode)).NarrowedTo(factions, mapGoods, ModeOrDefault(mode));
+    }
+
+    private MatchDefinitions NarrowedTo(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods, MatchModeRecord chosen)
+    {
+        Reach reach = new(this, chosen, [.. mapGoods]);
         foreach (DefinitionId good in reach.MapGoods)
         {
             RequireGood(good, "the Map");
             reach.Goods.Add(good);
         }
 
-        MatchModeRecord chosen = ModeOrDefault(mode);
         bool hasEconomy = chosen.Economy != null;
         if (hasEconomy)
         {
             reach.Goods.UnionWith(Goods.Where(good => good.IsOnMarket).Select(good => good.Id));
         }
 
-        // The Factions already list the mode's buildings when these definitions are as the mode plays them.
+        // The Factions already list the mode's buildings, as these definitions are as it plays them.
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
         FactionRecord Offered(FactionRecord faction) => faction with { Buildings = [.. faction.Buildings.Except(withoutWork)] };

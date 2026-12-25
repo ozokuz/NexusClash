@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/boarding_school.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/BoardingSchool/boarding_school.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/RetrainDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="crow_worker_to_pilferer"]
+script = ExtResource("4")
+From = "crow_worker"
+To = "pilferer"
+Cost = Dictionary[String, int]({"wood": 6})
+Seconds = 8.0
+
+[sub_resource type="Resource" id="crow_worker_to_hookblade"]
+script = ExtResource("4")
+From = "crow_worker"
+To = "hookblade"
+Cost = Dictionary[String, int]({"metal": 6, "shinies": 2})
+Seconds = 13.0
+
+[sub_resource type="Resource" id="pilferer_to_crow_worker"]
+script = ExtResource("4")
+From = "pilferer"
+To = "crow_worker"
+Seconds = 6.0
+
+[sub_resource type="Resource" id="hookblade_to_crow_worker"]
+script = ExtResource("4")
+From = "hookblade"
+To = "crow_worker"
+Seconds = 6.0
+
+[resource]
+script = ExtResource("1")
+Id = "boarding_school"
+DisplayName = "Boarding School"
+Description = "Retrains Workers into Pilferers and Hookblades, and back for half the cost. Holds {Places} at once."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 40, "ore": 25})
+ConstructionSeconds = 12.0
+MaxHp = 240
+SightRange = 10.0
+FootprintCells = Vector2i(4, 4)
+Places = 4
+Retrains = Array[Resource]([SubResource("crow_worker_to_pilferer"), SubResource("crow_worker_to_hookblade"), SubResource("pilferer_to_crow_worker"), SubResource("hookblade_to_crow_worker")])
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

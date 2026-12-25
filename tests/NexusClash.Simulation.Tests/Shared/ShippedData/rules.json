@@ -1,5 +1,5 @@
 {
-  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "combhold"],
+  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "blackquill", "combhold"],
   "Goods": [
     { "Id": "stone", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
     { "Id": "clay", "DepositYield": 200 },
@@ -107,7 +107,7 @@
     {
       "Id": "ice_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -118,7 +118,7 @@
     {
       "Id": "salt_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -129,7 +129,7 @@
     {
       "Id": "sulphur_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -140,7 +140,7 @@
     {
       "Id": "gas_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -151,7 +151,7 @@
     {
       "Id": "petrified_wood_station",
       "Buildable": true,
-      "Cost": { "wood": 20, "ore": 10 },
+      "Cost": { "ore": 25 },
       "ConstructionSeconds": 6,
       "MaxHp": 160,
       "SightRange": 10,
@@ -176,7 +176,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -198,7 +199,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -220,7 +222,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -243,7 +246,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -265,7 +269,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -287,7 +292,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -309,7 +315,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -331,7 +338,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -353,7 +361,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -374,7 +383,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -396,7 +406,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -417,7 +428,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -439,7 +451,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -461,7 +474,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -482,7 +496,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -503,7 +518,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -525,7 +541,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -557,7 +574,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -578,7 +596,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -600,7 +619,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -621,7 +641,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -642,7 +663,8 @@
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
           { "Unit": "kobold_worker", "Speed": 0.5 },
-          { "Unit": "bee_worker", "Speed": 0.5 }
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -804,6 +826,30 @@
       "Id": "melting_pit_sulphur_economy",
       "Factory": "melting_pit",
       "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "smithy_coal_economy",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "smithy_gas_economy",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "smithy_sulphur_economy",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
       "Inputs": { "ore": 2, "sulphur": 1 },
       "CycleSeconds": 6,
       "Modes": ["short_economy"]
@@ -1250,15 +1296,6 @@
       "Victory": "Buyout",
       "Logistics": "FreightedStockpile",
       "RecipeSwitchSeconds": 40,
-      "DepositGrowth": {
-        "HealthyShare": 0.33,
-        "RefillSeconds": 180,
-        "SlowRefillSeconds": 240,
-        "ReturnSeconds": 240,
-        "ReturnShare": 0.1,
-        "SteadySeconds": 150
-      },
-      "IsCombatOff": true,
       "Buildings": [
         "warehouse",
         "brokers_office",
@@ -1291,6 +1328,15 @@
         "gas_station",
         "petrified_wood_station"
       ],
+      "DepositGrowth": {
+        "HealthyShare": 0.33,
+        "RefillSeconds": 180,
+        "SlowRefillSeconds": 240,
+        "ReturnSeconds": 240,
+        "ReturnShare": 0.1,
+        "SteadySeconds": 150
+      },
+      "IsCombatOff": true,
       "Economy": {
         "OpeningCredits": 500,
         "StockpileRoom": 60,
@@ -1354,7 +1400,15 @@
         },
         "Traders": {
           "Times": { "FirstAtSeconds": 360, "EverySeconds": 240, "NoticeSeconds": 60, "StaySeconds": 60 },
-          "Landings": { "Count": 3, "Cells": 4, "ClearCells": 1, "UnfairPerMille": 250, "LeastSpacing": 10 },
+          "Landings": {
+            "Count": 3,
+            "Cells": 4,
+            "ClearCells": 1,
+            "UnfairPerMille": 250,
+            "MostUnfairPerMille": 400,
+            "LeastCount": 2,
+            "LeastSpacing": 10
+          },
           "QueueReach": 3,
           "GoodsPerBill": 5,
           "BillSeconds": 2,
@@ -1374,6 +1428,42 @@
       "Victory": "HqDestruction",
       "Logistics": "SideStockpile",
       "RecipeSwitchSeconds": 20,
+      "Buildings": [
+        "stone_station",
+        "clay_station",
+        "coal_station",
+        "berries_station",
+        "herbs_station",
+        "water_station",
+        "ice_station",
+        "salt_station",
+        "sulphur_station",
+        "gas_station",
+        "petrified_wood_station",
+        "sawmill",
+        "stone_saw",
+        "gas_rig",
+        "ice_melter",
+        "brickworks",
+        "toolmaker",
+        "farm",
+        "boar_pen",
+        "cookhouse",
+        "bakery",
+        "paste_vats",
+        "glassworks",
+        "apothecary",
+        "weaver",
+        "parts_workshop",
+        "instrument_maker",
+        "steelworks",
+        "engine_works",
+        "core_foundry",
+        "hothouse",
+        "still",
+        "fizz_works",
+        "jeweller"
+      ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
         "RefillSeconds": 600,
@@ -1392,6 +1482,60 @@
         { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true }
       ],
+      "Modes": [
+        {
+          "Mode": "short_economy",
+          "RawResources": [
+            {
+              "Good": "wood",
+              "Deposits": { "Min": 3, "Max": 6 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 4,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "coal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "berries", "Deposits": { "Min": 2, "Max": 4 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "herbs", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 }
+          ],
+          "ClusterSpacing": 9
+        },
+        {
+          "Mode": "long_combined",
+          "RawResources": [
+            {
+              "Good": "wood",
+              "Deposits": { "Min": 3, "Max": 6 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            },
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 4,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "clay", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "coal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "berries", "Deposits": { "Min": 2, "Max": 4 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "herbs", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "water", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4 }
+          ],
+          "ClusterSpacing": 9
+        }
+      ],
       "MaxElevationLevels": 3
     },
     {
@@ -1409,6 +1553,60 @@
         { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true },
         { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "GatherSpeed": 0, "SiteCells": 4 }
+      ],
+      "Modes": [
+        {
+          "Mode": "short_economy",
+          "RawResources": [
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 8,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "salt", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "SiteCells": 4 },
+            { "Good": "sulphur", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            {
+              "Good": "petrified_wood",
+              "Deposits": { "Min": 2, "Max": 4 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            }
+          ],
+          "ClusterSpacing": 9
+        },
+        {
+          "Mode": "long_combined",
+          "RawResources": [
+            { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            {
+              "Good": "crystal",
+              "Deposits": { "Min": 1, "Max": 3 },
+              "ClusterRadius": 3.8,
+              "DefaultClusters": 8,
+              "PrefersHighGround": true
+            },
+            { "Good": "stone", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 8 },
+            { "Good": "salt", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "DefaultClusters": 4 },
+            { "Good": "ice", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "SiteCells": 4 },
+            { "Good": "sulphur", "Deposits": { "Min": 1, "Max": 2 }, "ClusterRadius": 3.8, "DefaultClusters": 4 },
+            {
+              "Good": "petrified_wood",
+              "Deposits": { "Min": 2, "Max": 4 },
+              "ClusterRadius": 6.6,
+              "FormsStarterClusters": true,
+              "DefaultClusters": 8
+            }
+          ],
+          "ClusterSpacing": 9
+        }
       ],
       "MaxElevationLevels": 3
     }
@@ -1536,6 +1734,12 @@
     "HoardAttackLevel": 3,
     "HoardMaxWaitSeconds": 60,
     "HoardWorkersMin": 3,
+    "ThiefDangerRadius": 10,
+    "ThiefWarySeconds": 20,
+    "ThiefPatienceSeconds": 4,
+    "ThiefScoutRadius": 30,
+    "ThiefHunters": 2,
+    "ThiefHuntRadius": 16,
     "NeighbourWalkPenalty": 0.01,
     "NeighbourOpenSpots": 5,
     "NeighbourSitesTried": 12,

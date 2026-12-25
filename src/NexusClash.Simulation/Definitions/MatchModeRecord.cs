@@ -21,14 +21,14 @@ public sealed record MatchModeRecord
     /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
     public float RecipeSwitchSeconds { get; init; }
 
+    /// <summary>Buildings every Faction may place in this mode besides its own. A Resource Station among them is only offered where the Map has its Raw resource (<see cref="MatchDefinitions.ReachableBy"/>).</summary>
+    public ValueList<DefinitionId> Buildings { get; init; } = [];
+
     /// <summary>How Deposits grow back or give without end, by the kind each Good names; null when every Deposit is <see cref="DepositKind.Finite"/>.</summary>
     public DepositGrowthRecord? DepositGrowth { get; init; }
 
     /// <summary>True when nobody can fight: no Unit or building has a weapon, nobody steals, and what is only for fighting isn't there (<see cref="MatchDefinitions.PlayedIn"/>).</summary>
     public bool IsCombatOff { get; init; }
-
-    /// <summary>Buildings every Faction may place in this mode besides its own. A Resource Station among them is only offered where the Map has its Raw resource (<see cref="MatchDefinitions.ReachableBy"/>).</summary>
-    public ValueList<DefinitionId> Buildings { get; init; } = [];
 
     /// <summary>The Market and the Credits of each Side; null when the mode has neither.</summary>
     public EconomyRecord? Economy { get; init; }

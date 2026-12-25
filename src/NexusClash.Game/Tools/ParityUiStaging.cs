@@ -59,6 +59,7 @@ public static class ParityUiStaging
             case "screen_lan_host":
             case "screen_match_setup_four":
             case MineralPlanetStaging.SetupShot:
+            case MineralPlanetStaging.LongSetupShot:
             case FactionPickerStaging.PickerShot:
             case FactionPickerStaging.LargePickerShot:
             case FactionPickerStaging.SearchShot:
@@ -71,6 +72,7 @@ public static class ParityUiStaging
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
             case "screen_field_guide_cinderhoard":
+            case "screen_field_guide_blackquill":
             case "screen_field_guide_combhold":
                 return StageTitle(parent, shotId);
         }
@@ -93,6 +95,11 @@ public static class ParityUiStaging
         if (CinderhoardStaging.IsCinderhoardShot(shotId))
         {
             CinderhoardStaging.ChooseFactions();
+        }
+
+        if (BlackquillStaging.IsBlackquillShot(shotId))
+        {
+            BlackquillStaging.ChooseFactions();
         }
 
         if (CombholdStaging.IsCombholdShot(shotId))
@@ -257,6 +264,11 @@ public static class ParityUiStaging
                 focus = CinderhoardStaging.Stage(arena, shotId);
                 break;
 
+            case BlackquillStaging.BaseShot:
+            case BlackquillStaging.RobberyShot:
+                focus = BlackquillStaging.Stage(arena, shotId);
+                break;
+
             case CombholdStaging.BaseShot:
             case CombholdStaging.FightShot:
                 focus = CombholdStaging.Stage(arena, shotId);
@@ -309,9 +321,13 @@ public static class ParityUiStaging
     {
         if (staged is TitleSceneRoot title)
         {
-            if (FactionPickerStaging.IsPickerShot(shotId) || shotId == MineralPlanetStaging.SetupShot)
+            if (FactionPickerStaging.IsPickerShot(shotId) || shotId is MineralPlanetStaging.SetupShot or MineralPlanetStaging.LongSetupShot)
             {
                 title.TitleController.MatchSetup.Preview.WaitForMap();
+                if (shotId == MineralPlanetStaging.LongSetupShot)
+                {
+                    MineralPlanetStaging.SettleLongSetup(title.TitleController);
+                }
             }
             else if (shotId is "screen_lan_host" or "screen_match_setup_four")
             {
@@ -413,7 +429,8 @@ public static class ParityUiStaging
                 PinMapSeed(title);
                 break;
             case MineralPlanetStaging.SetupShot:
-                MineralPlanetStaging.OpenSetup(title);
+            case MineralPlanetStaging.LongSetupShot:
+                MineralPlanetStaging.OpenSetup(title, shotId);
                 PinMapSeed(title);
                 break;
             case "screen_lan_join":
@@ -439,6 +456,9 @@ public static class ParityUiStaging
                 break;
             case "screen_field_guide_cinderhoard":
                 OpenFieldGuideAt(title, "The Cinderhoard");
+                break;
+            case "screen_field_guide_blackquill":
+                OpenFieldGuideAt(title, "The Blackquill");
                 break;
             case "screen_field_guide_combhold":
                 OpenFieldGuideAt(title, "The Combhold");

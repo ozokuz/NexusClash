@@ -11,13 +11,13 @@ public sealed partial class Match
     internal bool IsGatherable(DepositState deposit) => !deposit.IsDepleted && GatherSpeedAt(deposit) > 0f;
 
     /// <summary>
-    /// How fast Workers gather the Good of <paramref name="deposit"/>, as a share of their usual speed; 0 when they can't. What is only a
-    /// place to build on is gathered at the usual speed where a Market takes its Good, as long as nothing stands on it.
+    /// How fast Workers gather the Good of <paramref name="deposit"/>, as a share of their usual speed; 0 when they can't. In a mode with
+    /// an economy whoever builds on a Deposit has it to itself.
     /// </summary>
     private float GatherSpeedAt(DepositState deposit)
     {
         float speed = Environment.GatherSpeedOf(deposit.Good);
-        return speed > 0f || Mode.Economy == null || !Definitions.GetGood(deposit.Good).IsOnMarket || IsBuiltOver(deposit) ? speed : 1f;
+        return speed > 0f && Mode.Economy != null && IsBuiltOver(deposit) ? 0f : speed;
     }
 
     private bool IsBuiltOver(DepositState deposit)

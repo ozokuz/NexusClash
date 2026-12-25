@@ -26,6 +26,9 @@ public sealed partial class MatchConfig
     /// <summary>The Match mode this match is played in; null plays the default one.</summary>
     public DefinitionId? Mode;
 
+    /// <summary>The id of the Match mode this match is played in, also when it is the default one.</summary>
+    public DefinitionId PlayedMode => Mode ?? new DefinitionId(AvailableModes[0].Id);
+
     private (DefinitionId Mode, DefinitionId? Environment, MapSettings Map, IReadOnlyList<DefinitionId> SideFactions, ValueList<FactionRecord> Factions)? _playedFactions;
 
     /// <summary>True when nobody can fight in this match.</summary>
@@ -51,10 +54,6 @@ public sealed partial class MatchConfig
     /// <summary>The ability <paramref name="hero"/> has in <paramref name="slot"/> in this match; null for none, and for one the Match mode leaves out.</summary>
     public AbilityDefinition? AbilityOf(UnitDefinition hero, AbilitySlot slot) =>
         hero.AbilityIn(slot) is AbilityDefinition ability && !(Mode is DefinitionId mode && FindMode(mode) is { } played && !played.ToRecord().Allows(ability.ToRecord(), slot)) ? ability : null;
-
-    /// <summary><paramref name="definitions"/> without what the Match mode of this match leaves out.</summary>
-    private MatchDefinitions PlayedInMode(MatchDefinitions definitions) =>
-        Mode is DefinitionId mode ? definitions.PlayedIn(definitions.ModeOrDefault(mode)) : definitions;
 
     /// <summary>The Match modes as definition records; match rules that list none take the shipped ones.</summary>
     private static MatchModeRecord[] ModeRecords(MatchRulesResource rules) =>

@@ -19,6 +19,12 @@ public sealed partial class EventGroundsDefinition : Resource
     /// <summary>By how much one Team's way there may be shorter than another's, in thousandths of the longer one.</summary>
     [Export] public int UnfairPerMille { get; set; }
 
+    /// <summary>What <see cref="UnfairPerMille"/> may rise to on a Map with fewer than <see cref="LeastCount"/> fair places.</summary>
+    [Export] public int MostUnfairPerMille { get; set; }
+
+    /// <summary>With how many places a Map has enough.</summary>
+    [Export] public int LeastCount { get; set; }
+
     /// <summary>The least distance from the middle of one to the middle of another, in metres.</summary>
     [Export] public int LeastSpacing { get; set; }
 
@@ -28,6 +34,8 @@ public sealed partial class EventGroundsDefinition : Resource
         Cells = Cells,
         ClearCells = ClearCells,
         UnfairPerMille = UnfairPerMille,
+        MostUnfairPerMille = MostUnfairPerMille,
+        LeastCount = LeastCount,
         LeastSpacing = LeastSpacing,
     };
 }
