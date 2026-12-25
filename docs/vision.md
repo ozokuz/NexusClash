@@ -75,7 +75,7 @@ To keep scope focused while enabling all three modes cleanly:
   - The Clankers as they play today.
   - The Elarans with Housing and arrivals, Retraining, Guards, Mages and Mana.
   - After the first playable Elarans: **crews** for Elaran buildings, and one **Hero** per faction.
-- **Not in v1:** roads, electricity, batteries, food, map objectives, and specialized Clanker workers. Map objectives stay part of Short Combat, but come later.
+- **Not in v1:** roads, electricity, batteries, food, map objectives, specialized Clanker workers, and **Hero progression** (XP, levels, and talents — v1 Heroes have fixed stats and abilities, with progression planned later). Map objectives stay part of Short Combat, but come later.
 - **Open for the Mineral Planet:** Wood is scarce there and the Elarans depend on it. The work on that environment has to solve this.
 - **Up-front Architecture Seams:** Design clear boundaries for:
   - `Faction` (roster, worker rules, road rules, resource/power/food needs, hazard modifiers)
