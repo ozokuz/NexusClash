@@ -179,7 +179,7 @@ public sealed class FactionHudTests
 
         AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
         {
-            Orcs.WoodStation, Orcs.OreStation, Orcs.HideTent, Orcs.FightingRing, Orcs.Forge, Orcs.MootStone, Orcs.BoulderTower, HeroIds.TuskHall, Orcs.Hq,
+            Orcs.WoodStation, Orcs.OreStation, Orcs.HideTent, Orcs.FightingRing, Orcs.Forge, Orcs.MootStone, Orcs.BoulderTower, HeroIds.TuskHall, HeroIds.GreatDrum, Orcs.Hq,
         });
         AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray())
             .IsEqual(new[] { Orcs.Worker, Orcs.Cleaver, Orcs.Drummer, Orcs.EliteCleaver, Orcs.EliteDrummer });
