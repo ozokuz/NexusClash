@@ -136,6 +136,24 @@ public sealed class BotTuningValues
     /// <summary>How many Workers keep gathering once its Hoard is above the highest level; the others become fighters.</summary>
     public int HoardWorkersMin { get; set; }
 
+    /// <summary>How near a thief or the building it robs an enemy that fights may come before the Bot pulls the thief back, in meters.</summary>
+    public float ThiefDangerRadius { get; set; }
+
+    /// <summary>How long the Bot leaves a building alone after enemies were there or it held nothing, in seconds.</summary>
+    public float ThiefWarySeconds { get; set; }
+
+    /// <summary>How long a thief that is ready waits at a building with nothing to take, or for its turn, before it tries another, in seconds.</summary>
+    public float ThiefPatienceSeconds { get; set; }
+
+    /// <summary>How far round an enemy's starting HQ thieves look for its Stations, at the Deposits there, in meters.</summary>
+    public float ThiefScoutRadius { get; set; }
+
+    /// <summary>How many fighters at home the Bot sends after each enemy thief it sees.</summary>
+    public int ThiefHunters { get; set; }
+
+    /// <summary>How far from the nearest of its own buildings they follow it, in meters.</summary>
+    public float ThiefHuntRadius { get; set; }
+
     /// <summary>How much of a neighbour bonus one more metre from its HQ outweighs, as a share of 1, when the Bot looks for a site beside other buildings.</summary>
     public float NeighbourWalkPenalty { get; set; }
 
@@ -213,6 +231,12 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public int HoardAttackLevel { get; set; }
     [Export] public float HoardMaxWaitSeconds { get; set; }
     [Export] public int HoardWorkersMin { get; set; }
+    [Export] public float ThiefDangerRadius { get; set; }
+    [Export] public float ThiefWarySeconds { get; set; }
+    [Export] public float ThiefPatienceSeconds { get; set; }
+    [Export] public float ThiefScoutRadius { get; set; }
+    [Export] public int ThiefHunters { get; set; }
+    [Export] public float ThiefHuntRadius { get; set; }
 
     [Export] public float NeighbourWalkPenalty { get; set; }
     [Export] public int NeighbourOpenSpots { get; set; }
@@ -277,6 +301,12 @@ public sealed partial class BotTuningDefinition : Resource
             HoardAttackLevel = HoardAttackLevel,
             HoardMaxWaitSeconds = HoardMaxWaitSeconds,
             HoardWorkersMin = HoardWorkersMin,
+            ThiefDangerRadius = ThiefDangerRadius,
+            ThiefWarySeconds = ThiefWarySeconds,
+            ThiefPatienceSeconds = ThiefPatienceSeconds,
+            ThiefScoutRadius = ThiefScoutRadius,
+            ThiefHunters = ThiefHunters,
+            ThiefHuntRadius = ThiefHuntRadius,
             NeighbourWalkPenalty = NeighbourWalkPenalty,
             NeighbourOpenSpots = NeighbourOpenSpots,
             NeighbourSitesTried = NeighbourSitesTried,
@@ -341,6 +371,12 @@ public sealed partial class BotTuningDefinition : Resource
         HoardAttackLevel = HoardAttackLevel,
         HoardMaxWaitSeconds = HoardMaxWaitSeconds,
         HoardWorkersMin = HoardWorkersMin,
+        ThiefDangerRadius = ThiefDangerRadius,
+        ThiefWarySeconds = ThiefWarySeconds,
+        ThiefPatienceSeconds = ThiefPatienceSeconds,
+        ThiefScoutRadius = ThiefScoutRadius,
+        ThiefHunters = ThiefHunters,
+        ThiefHuntRadius = ThiefHuntRadius,
         NeighbourWalkPenalty = NeighbourWalkPenalty,
         NeighbourOpenSpots = NeighbourOpenSpots,
         NeighbourSitesTried = NeighbourSitesTried,

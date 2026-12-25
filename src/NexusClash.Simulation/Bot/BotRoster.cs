@@ -121,9 +121,12 @@ internal sealed class BotRoster
 
     /// <summary>
     /// True for a Unit the Bot fights with: a Combat unit, with a weapon or without, that does no other work. A Hero has its own director. One
-    /// that also gathers or builds is a Worker to the Bot, so that only one of its directors orders it.
+    /// that also gathers or builds is a Worker to the Bot, and one that steals a thief, so that only one of its directors orders it.
     /// </summary>
-    public static bool IsFighter(UnitRecord unit) => unit is { IsCombatUnit: true, Gathering: null, CanBuild: false };
+    public static bool IsFighter(UnitRecord unit) => unit is { IsCombatUnit: true, Gathering: null, CanBuild: false, Stealing: null };
+
+    /// <summary>True for a Unit the Bot steals with (<see cref="BotThiefDirector"/>).</summary>
+    public static bool IsThief(UnitRecord unit) => unit.Stealing != null;
 
     /// <summary>The place of <paramref name="good"/> in <see cref="StationGoods"/>; -1 when none of its Stations gathers it.</summary>
     public int StationIndexOf(DefinitionId? good) => good is DefinitionId raw ? _stationGoods.IndexOf(raw) : -1;

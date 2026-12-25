@@ -24,6 +24,7 @@ public sealed class MatchBot : IOrderSource
     private readonly BotHeroDirector _hero;
     private readonly BotOathDirector _oaths = new();
     private readonly BotHoardDirector _hoard = new();
+    private readonly BotThiefDirector _thieves = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
     private float _decisionAccumulator;
@@ -72,6 +73,7 @@ public sealed class MatchBot : IOrderSource
         _hero.Reset();
         _oaths.Reset();
         _hoard.Reset();
+        _thieves.Reset();
         _paths.Clear();
     }
 
@@ -162,6 +164,7 @@ public sealed class MatchBot : IOrderSource
         _economy.TickPaidArrivals(w);
         _combat.TickCombatAndDefense(w, deltaTime, MatchElapsedSeconds);
         _hero.Tick(w, _combat, deltaTime);
+        _thieves.Tick(w, deltaTime);
     }
 
     /// <summary>A number from the Map seed and the Side alone, so a Bot plays the same Hero whenever a Map is played again.</summary>
