@@ -13,6 +13,9 @@ namespace NexusClash.Simulation.Bot.Business;
 /// </summary>
 internal sealed class ShareDirector
 {
+    /// <summary>From how many Shares on a rival is taken to want the whole Side.</summary>
+    private const int Contested = 3;
+
     private readonly Dictionary<SideId, int> _rescues = [];
     private SideId? _target;
     private double _nextLookAt;
@@ -104,7 +107,7 @@ internal sealed class ShareDirector
     {
         const double SmallShare = 0.12d;
         double purse = world.FightPurse + (world.SpareGoodsValue() * 0.85d) - world.PutAside;
-        if (_target is SideId old && (world.Match.IsBranch(old) || world.Match.IsDefeated(old) || CostOfBuyout(world, shares, buyouts, old) > purse))
+        if (_target is SideId old && (world.Match.IsBranch(old) || world.Match.IsDefeated(old) || IsBehind(world, old) || CostOfBuyout(world, shares, buyouts, old) > purse))
         {
             _target = null;
         }
@@ -115,7 +118,7 @@ internal sealed class ShareDirector
             foreach (SideId rival in world.Rivals())
             {
                 double cost = CostOfBuyout(world, shares, buyouts, rival);
-                if (cost < least && cost * world.Character.AttackPursePerMille / 1000d <= purse)
+                if (cost < least && !IsBehind(world, rival) && cost * world.Character.AttackPursePerMille / 1000d <= purse)
                 {
                     (_target, least) = (rival, cost);
                 }
@@ -143,6 +146,30 @@ internal sealed class ShareDirector
         }
 
         BuyShare(world, target, held.Open > 0 ? null : HolderToBuyFrom(world, held), held.Open > 0 ? prices.Open : prices.Held);
+    }
+
+    /// <summary>
+    /// True when another rival is nearer to buying <paramref name="target"/>, or as near and worth more. Two that buy the same Side only take its Shares from each other,
+    /// over and over, and pay for that.
+    /// </summary>
+    private static bool IsBehind(BusinessWorld world, SideId target)
+    {
+        if (world.Match.SharesOf(target) is not SideShares held)
+        {
+            return true;
+        }
+
+        int own = world.HeldByTeam(held, world.Seat);
+        foreach (SideId rival in world.Rivals())
+        {
+            int theirs = world.HeldByTeam(held, rival);
+            if (rival != target && theirs >= Contested && (theirs > own || (theirs == own && world.Match.WorthOf(rival)?.Worth > world.Match.WorthOf(world.Seat)?.Worth)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>What it takes from now on to get enough Shares of <paramref name="rival"/> and to pay off whoever else holds some.</summary>
