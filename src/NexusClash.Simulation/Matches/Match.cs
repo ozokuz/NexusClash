@@ -16,7 +16,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// One match's simulation (ADR 0011), built from Match settings, definition records and a
-/// pathfinder. It advances one fixed tick at a time and owns the match RNG, the entity ids and the
+/// pathfinder. It advances one fixed tick at a time and owns the match RNG and the event RNG, the entity ids and the
 /// entities moved in so far (Units, buildings with their factory production, and Deposits), and every Side's Goods behind <see cref="Goods"/>.
 /// Keyframes and the state hash come from one walk over that state. The match alone pushes obstacles
 /// into the pathfinder: every building's, Construction site's and undepleted Deposit's footprint under
@@ -44,6 +44,7 @@ public sealed partial class Match
         Definitions = definitions;
         Pathfinder = pathfinder;
         Random = new MatchRandom(settings.MapSeed);
+        EventRandom = MatchRandom.ForEvents(settings.EventSeed);
         BuildGrid = BuildGrid.For(settings);
         _sides = MatchFormats.Sides(settings.Format);
         Environment = definitions.EnvironmentOrDefault(settings.Environment);
@@ -130,7 +131,7 @@ public sealed partial class Match
     /// <summary>The match's Fog of war: each Team's sight and memory, and the sight rules.</summary>
     public FogOfWar Fog { get; }
 
-    /// <summary>The match's only source of gameplay randomness.</summary>
+    /// <summary>The match's source of gameplay randomness, but for neutral things and events (<see cref="EventRandom"/>).</summary>
     public MatchRandom Random { get; }
 
     /// <summary>How many ticks the match has run.</summary>
@@ -239,7 +240,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The one walk over the match state. Order: tick, RNG, next entity id, the navigation version, every Side's Goods (Sides
+    /// The one walk over the match state. Order: tick, RNG, event RNG, next entity id, the navigation version, every Side's Goods (Sides
     /// in Seat order, Goods in their authored order), the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the economy of a mode that has one,
@@ -253,6 +254,8 @@ public sealed partial class Match
         walker.Walk(ref _tick);
         ulong random = Random.State;
         walker.Walk(ref random);
+        ulong eventRandom = EventRandom.State;
+        walker.Walk(ref eventRandom);
         walker.Walk(ref _nextEntityId);
         int navigationVersion = Pathfinder.NavigationVersion;
         walker.Walk(ref navigationVersion);
@@ -274,6 +277,7 @@ public sealed partial class Match
             }
 
             Random.Restore(random);
+            EventRandom.Restore(eventRandom);
             WalkBuildings(walker);
             WalkUnits(walker);
             WalkUnitsInside(walker);

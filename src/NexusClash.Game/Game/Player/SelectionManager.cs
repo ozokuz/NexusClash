@@ -5,6 +5,7 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
@@ -16,7 +17,8 @@ namespace NexusClash.Player;
 /// the match at any time (destroyed, out of sight, rewound by a keyframe restore), and
 /// <see cref="PruneMissing"/> drops those the latest <see cref="MatchView"/> no longer holds. Picking
 /// maps a collider to its entity's id; the nodes picked are kept only to light their selection
-/// ring and for callers that still order through nodes.
+/// ring and for callers that still order through nodes. A neutral Unit is only ever selected by itself, to look at:
+/// it takes no Orders (<see cref="CanTakeOrders"/>).
 /// </summary>
 public sealed class SelectionManager
 {
@@ -55,6 +57,12 @@ public sealed class SelectionManager
 
     public Building? SelectedBuilding => _buildingNode != null && GodotObject.IsInstanceValid(_buildingNode) ? _buildingNode : null;
     public bool HasUnitSelection => _unitIds.Count > 0;
+
+    /// <summary>True when Units are selected that somebody gives Orders to, so not a neutral one.</summary>
+    public bool CanTakeOrders => HasUnitSelection && !IsNeutralSelected;
+
+    private bool IsNeutralSelected => _unitIds.Count == 1 && _unitNodes.TryGetValue(_unitIds[0], out Unit? unit) && IsNeutral(unit);
+
     public bool HasBuildingSelection => !_buildingId.IsNone;
 
     /// <summary>True when Unit or building <paramref name="id"/> is selected.</summary>
@@ -177,7 +185,13 @@ public sealed class SelectionManager
             return;
         }
 
+        if (IsNeutral(unit))
+        {
+            return;
+        }
+
         ClearBuilding();
+        ClearNeutral();
         int index = _unitIds.IndexOf(IdOf(unit));
         if (index >= 0)
         {
@@ -217,6 +231,7 @@ public sealed class SelectionManager
 
         bool changed = !_buildingId.IsNone;
         ClearBuilding();
+        changed |= ClearNeutral();
         for (int i = 0; i < units.Count; i++)
         {
             if (units[i] != null)
@@ -286,6 +301,20 @@ public sealed class SelectionManager
         {
             unit.SetSelected(false);
         }
+    }
+
+    private static bool IsNeutral(Unit unit) => GodotObject.IsInstanceValid(unit) && unit.Side == SideId.Neutral;
+
+    /// <summary>Drops a selected neutral Unit, which shares its selection with nobody; true when there was one.</summary>
+    private bool ClearNeutral()
+    {
+        if (!IsNeutralSelected)
+        {
+            return false;
+        }
+
+        RemoveUnitAt(0);
+        return true;
     }
 
     private void ClearBuilding()

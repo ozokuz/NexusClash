@@ -160,10 +160,9 @@ public sealed partial class FogOfWarSystem
             deposit.SetPlayerVisibility(state, fullReveal);
         }
 
-        IReadOnlyList<SideId> allSides = _match.SideIds;
-        for (int i = 0; i < allSides.Count; i++)
+        foreach (SideId owner in _match.Owners)
         {
-            ApplySpectatorEntityVisibility(allSides[i]);
+            ApplySpectatorEntityVisibility(owner);
         }
 
         UploadFogTexture();

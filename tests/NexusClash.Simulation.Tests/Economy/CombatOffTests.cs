@@ -65,6 +65,22 @@ public sealed class CombatOffTests
     }
 
     [Fact]
+    public void WhatIsNeutralHurtsNobodyAndIsNotHurt()
+    {
+        Match match = TestEconomy.OnFlatGround();
+        EntityId fighter = match.SpawnUnit(SideId.Cyan, TestMatches.CombatRobot, new(0f, 0f, 0f));
+        EntityId guard = match.SpawnNeutral(TestMatches.CombatRobot, new(2f, 0f, 0f), NeutralGoal.Guard(8f, 10f));
+        EntityId turret = match.AddBuilding(SideId.Neutral, TestMatches.Turret, new System.Numerics.Vector3(0f, 0f, 5f));
+
+        Assert.Equal(OrderRejection.CombatIsOff, TestOrders.For(match, MatchOrderKind.Attack, [fighter], guard).Rejection);
+        Assert.Equal(OrderRejection.CombatIsOff, TestOrders.For(match, MatchOrderKind.Attack, [fighter], turret).Rejection);
+        TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
+
+        Assert.All(new[] { fighter, guard }, unit => Assert.Equal(match.GetUnit(unit).MaxHp, match.GetUnit(unit).Hp));
+        Assert.Equal(match.GetBuilding(turret).MaxHp, match.GetBuilding(turret).Hp);
+    }
+
+    [Fact]
     public void NobodyCanSteal()
     {
         MatchDefinitions peaceful = TestThieves.AddTo(TestEconomy.Definitions()).PlayedIn(TestEconomy.Mode);

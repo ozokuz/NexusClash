@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -62,7 +63,7 @@ public sealed partial class HumanPlayerInput
         : [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown && definitions.GetUnit(CrewRules.JobFor(shown, queued)).Stealing != null)];
 
     private bool CanBeRobbed(Building building) =>
-        !building.IsUnderConstruction && ActiveMatch is { Definitions: MatchDefinitions definitions } && definitions.CanBeRobbed(building.Type);
+        building.Side != SideId.Neutral && !building.IsUnderConstruction && ActiveMatch is { Definitions: MatchDefinitions definitions } && definitions.CanBeRobbed(building.Type);
 
     private bool SelectionBringsStolenGoodsTo(Building building) =>
         building.Definition is { IsHq: true } or { TakesStolenGoods: true }

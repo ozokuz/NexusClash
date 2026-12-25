@@ -12,7 +12,7 @@ namespace NexusClash.Simulation.Matches;
 /// Oaths (<see cref="OathsRecord"/>). What counts for a sworn Oath is noted as it happens, and settled once a
 /// tick after the dead have left (<see cref="TickOaths"/>). The tick an Oath is sworn in is the first of its
 /// time, and what happens in the last still counts. Only what a Side's own Units and buildings do counts for it,
-/// not its allies'; what the rules themselves destroy, as at a Defeat, is nobody's deed.
+/// not its allies' or what is neutral; what the rules themselves destroy, as at a Defeat, is nobody's deed.
 /// </summary>
 public sealed partial class Match
 {
@@ -255,7 +255,7 @@ public sealed partial class Match
     /// <summary>Notes that <paramref name="by"/> took <paramref name="hp"/> off something of <paramref name="victim"/>.</summary>
     private void NoteHurt(SideId? by, SideId victim, int hp)
     {
-        if (hp > 0 && Counting(by, OathTask.LoseNobody) is SideOaths state && !MatchFormats.AreAllies(Settings.Format, by!.Value, victim))
+        if (hp > 0 && victim != SideId.Neutral && Counting(by, OathTask.LoseNobody) is SideOaths state && !MatchFormats.AreAllies(Settings.Format, by!.Value, victim))
         {
             state.Count = 1;
         }
@@ -264,7 +264,7 @@ public sealed partial class Match
     /// <summary>Notes that <paramref name="by"/> killed <paramref name="unit"/>.</summary>
     private void NoteDefeated(SideId? by, UnitState unit)
     {
-        if (unit.IsCombatUnit && Counting(by, OathTask.DefeatCombatUnits) is SideOaths state && !MatchFormats.AreAllies(Settings.Format, by!.Value, unit.Side))
+        if (unit.IsCombatUnit && unit.Side != SideId.Neutral && Counting(by, OathTask.DefeatCombatUnits) is SideOaths state && !MatchFormats.AreAllies(Settings.Format, by!.Value, unit.Side))
         {
             state.Count++;
         }
@@ -273,7 +273,7 @@ public sealed partial class Match
     /// <summary>Notes that <paramref name="by"/> destroyed <paramref name="building"/>.</summary>
     private void NoteDestroyed(SideId? by, BuildingState building)
     {
-        if (Counting(by, OathTask.DestroyBuildings) is SideOaths state && !MatchFormats.AreAllies(Settings.Format, by!.Value, building.Side))
+        if (building.Side != SideId.Neutral && Counting(by, OathTask.DestroyBuildings) is SideOaths state && !MatchFormats.AreAllies(Settings.Format, by!.Value, building.Side))
         {
             state.Count++;
         }

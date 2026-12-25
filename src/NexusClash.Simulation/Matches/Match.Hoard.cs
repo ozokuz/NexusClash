@@ -22,7 +22,7 @@ public sealed partial class Match
             : _buildingsById.ContainsKey(source) ? null : by;
         SideId? victim = _unitsById.TryGetValue(target, out UnitState? hit) ? hit.Side
             : _buildingsById.ContainsKey(target) ? null : _unitsInside.Find(inside => inside.Id == target)?.Side;
-        return (dealer is SideId dealing && FactionOf(dealing).Hoard is HoardRecord dealt ? dealt.DamageDealtFactor(dealt.LevelOf(HoardOf(dealing))) : 1f)
-            * (victim is SideId taking && FactionOf(taking).Hoard is HoardRecord taken ? taken.DamageTakenFactor(taken.LevelOf(HoardOf(taking))) : 1f);
+        return (dealer is SideId dealing and not SideId.Neutral && FactionOf(dealing).Hoard is HoardRecord dealt ? dealt.DamageDealtFactor(dealt.LevelOf(HoardOf(dealing))) : 1f)
+            * (victim is SideId taking and not SideId.Neutral && FactionOf(taking).Hoard is HoardRecord taken ? taken.DamageTakenFactor(taken.LevelOf(HoardOf(taking))) : 1f);
     }
 }

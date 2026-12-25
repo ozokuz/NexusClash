@@ -85,12 +85,16 @@ public sealed class PacketReader : IDisposable
         }
     }
 
-    public SideId ReadSide() => ReadEnum<SideId>();
+    /// <summary>Reads a Side; <see cref="SideId.Neutral"/> is none, so nobody can send orders for it.</summary>
+    public SideId ReadSide() => ReadOwner() is var side && side != SideId.Neutral ? side : throw new InvalidDataException("Neutral is no Side.");
+
+    /// <summary>Reads whose something in the match is: a Side's or neutral.</summary>
+    public SideId ReadOwner() => ReadEnum<SideId>();
 
     public SideId? ReadOptionalSide()
     {
         byte raw = ReadByte();
-        return raw == SideIds.NoSideByte ? null : ToEnum<SideId>(raw);
+        return raw == SideIds.NoSideByte ? null : ToEnum<SideId>(raw) is var side && side != SideId.Neutral ? side : throw new InvalidDataException("Neutral is no Side.");
     }
 
     /// <summary>Reads a count no larger than <see cref="MaxCount"/> or the bytes left.</summary>
