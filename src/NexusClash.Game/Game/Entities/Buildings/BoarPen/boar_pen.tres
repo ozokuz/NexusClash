@@ -17,6 +17,7 @@ MaxHp = 200
 SightRange = 10.0
 FootprintCells = Vector2i(5, 5)
 IsAutomaticFactory = true
+IsHousehold = true
 MindsSmoke = true
 Places = 2
 SharedCrew = ExtResource("3")

@@ -212,12 +212,9 @@ public sealed partial class HumanPlayerInput : Node
             return Choose(choice);
         }
 
-        // B arms only the very next key: a digit then picks a building instead of a Command group.
-        bool buildMenuArmed = _isBuildMenuArmed;
-        _isBuildMenuArmed = false;
-        if (buildMenuArmed && ControlBindings.TryGetBuildingForKey(key, match.Config.BuildableBy(match.LocalSide), out DefinitionId building))
+        if (IsForBuildMenu(key, match, out bool isUsed))
         {
-            return PickBuilding(building);
+            return isUsed;
         }
 
         if (key == ControlBindings.RotatePlacement && _placementController is { IsPlacing: true })
@@ -240,8 +237,7 @@ public sealed partial class HumanPlayerInput : Node
         switch (key)
         {
             case ControlBindings.BuildMenu:
-                _isBuildMenuArmed = _placementController != null;
-                return _isBuildMenuArmed;
+                return ArmBuildMenu();
             case ControlBindings.ToggleProductionPause:
                 return TogglePauseOnSelectedFactory(match);
             case ControlBindings.SelectHero:
@@ -310,20 +306,6 @@ public sealed partial class HumanPlayerInput : Node
 
         factory.TogglePaused(match);
         return true;
-    }
-
-    /// <summary>B, then its key: start placing <paramref name="type"/>, or cancel if it is already being placed.</summary>
-    private bool PickBuilding(DefinitionId type)
-    {
-        if (_placementController == null)
-        {
-            return false;
-        }
-
-        CancelAim();
-        bool wasPlacingThis = _placementController.IsPlacing && _placementController.ActiveBuildingType == type;
-        _placementController.BeginPlacement(type);
-        return wasPlacingThis ? !_placementController.IsPlacing : _placementController.IsPlacing;
     }
 
     public void HandleLeftMouseButton(bool pressed, Vector2 screenPos, bool shiftHeld)

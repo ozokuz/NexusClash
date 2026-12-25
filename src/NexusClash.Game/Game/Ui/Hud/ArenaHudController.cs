@@ -290,6 +290,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated -= ShowSelectionBox;
             _boundInput.SelectionBoxHidden -= HideSelectionBox;
+            _boundInput.BuildPageOpened -= _buildBar.ShowPage;
             _boundInput.OrderRefused -= RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor -= RefuseAtCursor;
             UnbindRetrainJobs();
@@ -301,6 +302,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         {
             _boundInput.SelectionBoxUpdated += ShowSelectionBox;
             _boundInput.SelectionBoxHidden += HideSelectionBox;
+            _boundInput.BuildPageOpened += _buildBar.ShowPage;
             _boundInput.OrderRefused += RefuseWithNotice;
             _boundInput.OrderRefusedAtCursor += RefuseAtCursor;
             BindSelection(_boundInput.Selection);

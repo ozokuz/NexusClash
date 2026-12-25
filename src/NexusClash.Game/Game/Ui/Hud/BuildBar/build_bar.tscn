@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel_row.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/BuildBar/build_card.tscn" id="2"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/BuildBar/BuildBarView.cs" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/BuildBar/build_tab.tscn" id="4"]
 
 [node name="BuildBar" instance=ExtResource("1")]
 custom_minimum_size = Vector2(764, 118)
@@ -28,8 +29,16 @@ theme_override_constants/margin_bottom = 10
 [node name="Content" parent="Margin" index="0"]
 theme_override_constants/separation = 8
 
-[node name="BuildBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_cardRow")]
+[node name="Tabs" type="VBoxContainer" parent="Margin/Content" index="0"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="BuildBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_cardRow", "_tabColumn")]
 script = ExtResource("3")
 _panel = NodePath("..")
 _cardRow = NodePath("../Margin/Content")
 _cardScene = ExtResource("2")
+_tabColumn = NodePath("../Margin/Content/Tabs")
+_tabScene = ExtResource("4")

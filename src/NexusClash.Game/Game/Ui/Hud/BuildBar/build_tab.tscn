@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="1"]
+
+[node name="BuildTab" instance=ExtResource("1")]
+custom_minimum_size = Vector2(98, 20)
+size_flags_vertical = 3
+theme_type_variation = &"SegmentButton"
+
+[node name="HotkeyBadge" parent="Content" index="0"]
+visible = true
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 3.0
+offset_top = -8.5
+offset_right = 20.0
+offset_bottom = 8.5
+grow_horizontal = 1
+
+[node name="Label" parent="Content" index="1"]
+offset_left = 25.0
+offset_right = -2.0
+theme_type_variation = &"SmallBoldLabel"
+horizontal_alignment = 0

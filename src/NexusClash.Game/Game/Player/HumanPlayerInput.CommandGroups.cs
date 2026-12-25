@@ -13,7 +13,6 @@ public sealed partial class HumanPlayerInput
 {
     private readonly CommandGroups _commandGroups = new();
     private readonly List<Unit> _commandGroupBuffer = new();
-    private bool _isBuildMenuArmed;
     private int _lastRecalledGroup = -1;
     private ulong _lastRecallMsec;
 

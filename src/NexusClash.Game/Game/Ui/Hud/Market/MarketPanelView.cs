@@ -34,7 +34,7 @@ public sealed partial class MarketPanelView : Node
     [Export] private MarketGoodPanel _goodPanel = null!;
 
     /// <summary>How high a row is: as high as the room allows, between these two.</summary>
-    [Export] private float _minRowHeight = 14f;
+    [Export] private float _minRowHeight = 12f;
     [Export] private float _maxRowHeight = 26f;
 
     private readonly List<MarketRow> _rows = [];
