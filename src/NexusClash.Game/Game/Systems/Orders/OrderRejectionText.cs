@@ -133,6 +133,7 @@ public static class OrderRejectionText
             OrderRejection.NoOathToChange => NoOathToChange,
             OrderRejection.OathAlreadyChanged => OathAlreadyChanged,
             OrderRejection.Challenged => "Challenged: can only attack its opponent",
+            OrderRejection.Drumming => "Turn War Beat off first",
             OrderRejection.NoSpawnRoom => "No room to spawn",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

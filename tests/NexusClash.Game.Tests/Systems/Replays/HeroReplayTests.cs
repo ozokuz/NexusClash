@@ -126,6 +126,41 @@ public sealed class HeroReplayTests
     }
 
     [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysADrumABrokenBeatAndAMootBackInSync()
+    {
+        await PlaysBackInSync(
+            (match, hero) =>
+            {
+                Vector3 at = hero.GlobalPosition;
+                Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Cyan, Orcs.FightingRing, at + new Vector3(6f, 0f, 0f));
+                EntityId ring = Build(match, Orcs.FightingRing, spot);
+                for (int second = 0; second < 60 && !match.Simulation!.GetBuilding(ring).IsOperational; second++)
+                {
+                    match.RunTicks(TickRate.TicksPerSecond);
+                }
+
+                BringAnEnemyNear(match, at);
+                match.Submit(MatchOrder.Retrain(SideId.Cyan, [NearestWorker(match, hero)], ring, Orcs.Cleaver));
+                AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+                for (int second = 0; second < 30 && !match.GetUnits(SideId.Cyan).Any(unit => unit.Type == Orcs.Cleaver); second++)
+                {
+                    match.RunTicks(TickRate.TicksPerSecond);
+                }
+
+                return
+                [
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat),
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat),
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support),
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat),
+                ];
+            },
+            "gorrakai",
+            HeroIds.GreatDrum,
+            seconds: 170);
+    }
+
+    [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysCastsOnAUnitAndWithAChoiceBackInSync()
     {
         using IDisposable caster = TestCasterHero.Install();
@@ -173,13 +208,14 @@ public sealed class HeroReplayTests
         AssertThat(outcome.ReachedTick).IsEqual(replay.Header.LengthTicks);
     }
 
-    /// <summary>Has all of Cyan's Workers build <paramref name="building"/> at <paramref name="spot"/>.</summary>
-    private static void Build(MatchController match, DefinitionId building, Vector3 spot)
+    /// <summary>Has all of Cyan's Workers build <paramref name="building"/> at <paramref name="spot"/>, and returns the site.</summary>
+    private static EntityId Build(MatchController match, DefinitionId building, Vector3 spot)
     {
         match.Submit(LanTestHelper.PlaceNear(match, SideId.Cyan, building, spot));
         OrderOutcome placed = TestTicks.ApplyOrders(match);
         AssertThat(placed.Succeeded).IsTrue();
         match.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, SideId.Cyan, [.. match.GetUnits(SideId.Cyan).Where(unit => unit.Definition is { IsHero: false }).Select(unit => unit.Id)], placed.Created));
+        return placed.Created;
     }
 
     /// <summary>Stops the enemy's Bot and has one of its Workers walk up to <paramref name="at"/>.</summary>

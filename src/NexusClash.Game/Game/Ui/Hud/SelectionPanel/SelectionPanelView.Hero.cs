@@ -74,8 +74,9 @@ public sealed partial class SelectionPanelView
         bool isMine = _side != null && hero.Side == _match?.ControlledSide;
         foreach (AbilityButton button in _abilityButtons)
         {
-            bool isOn = hero.Conditions.HasFlag(UnitConditionFlags.Wall) && definition.AbilityIn(button.Slot) is { Kind: AbilityKind.Active };
+            bool isOn = (hero.Conditions & (UnitConditionFlags.Wall | UnitConditionFlags.Drumming)) != 0 && definition.AbilityIn(button.Slot) is { Kind: AbilityKind.Active };
             int missing = definition.AbilityIn(button.Slot)?.Effect is LeaveBodyDefinition ? state.GoodsToRebuild : 0;
+            button.ShowBonus(isMine && !isOn ? state.BonusOf(button.Slot) : 0f, state.CooldownOf(button.Slot));
             button.ShowState(state.CooldownOf(button.Slot), missing, isOn || (isMine && AimedAbility == button.Slot), isMine);
         }
     }

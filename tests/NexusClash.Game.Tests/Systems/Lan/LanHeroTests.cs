@@ -13,6 +13,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Combat;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -199,6 +200,33 @@ public sealed class LanHeroTests
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, changed);
         AssertThat(guest.LastView!.SideOf(SideId.Orange)!.RuleStates[0].Subject).IsEqual(offers[2]);
         AssertThat(guest.LastView.Units.Single(unit => unit.Id == hero).Detail!.Hero!.Choices.Count).IsEqual(0);
+    }
+
+    [TestCase]
+    public void AGuestDrumsSeesItsRhythmAndTheHorn()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [new DefinitionId("clankers"), Orcs.Id] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 6f);
+        EntityId hero = MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.Skarn, at);
+        EntityId friend = MatchStaging.SpawnUnit(host, SideId.Orange, Orcs.Cleaver, at + new Vector3(3f, 0f, 0f));
+        host.RunTicks(1);
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.FirstCombat)).Succeeded).IsTrue();
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.Support)).Succeeded).IsTrue();
+        host.RunTicks(2);
+        byte[] drumming = LanTestHelper.SerializeLastTickForGuest(host);
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        SelectionPanelView panel = nav.Hud!.SelectionView;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, drumming);
+        nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
+        panel.Refresh(nav.PlayerInput.Selection, guest.GetSide(SideId.Orange), guest);
+
+        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.FirstCombat).IsLit).IsTrue();
+        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).BonusText).IsEqual("+40%");
+        AssertThat(guest.LastView!.Units.Single(unit => unit.Id == friend).Conditions.HasFlag(UnitConditionFlags.AttacksFaster)).IsTrue();
+        AssertThat(nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Count).IsEqual(1);
     }
 
     private NavSceneRoot Play(NetworkRole role, MatchSettings? settings = null)

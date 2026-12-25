@@ -19,6 +19,7 @@ public sealed partial class AbilityButton : Node
     [Export] private Control _cooldown = null!;
     [Export] private Label _seconds = null!;
     [Export] private Control _ring = null!;
+    [Export] private Label _bonus = null!;
 
     private AbilityDefinition? _ability;
 
@@ -31,6 +32,9 @@ public sealed partial class AbilityButton : Node
 
     /// <summary>The seconds left on the cooldown as shown, or "-18" while 18 Goods are missing; empty when it can be used.</summary>
     public string CooldownText => _seconds.Visible ? _seconds.Text : string.Empty;
+
+    /// <summary>"+20%" while a cast would be that much stronger; empty otherwise.</summary>
+    public string BonusText => _bonus.Visible ? _bonus.Text : string.Empty;
 
     /// <summary>True while the ring shows that the ability is aimed or on.</summary>
     public bool IsLit => _ring.Visible;
@@ -62,6 +66,17 @@ public sealed partial class AbilityButton : Node
         UiKit.SetText(_seconds, missing > 0 ? $"-{missing}" : Mathf.CeilToInt(cooldown).ToString());
         UiKit.SetActive(_ring, isLit);
         _button.Interactable = isMine && _ability is { Kind: not AbilityKind.Passive };
+    }
+
+    /// <summary>Shows how much stronger a cast would be now, 0.2 for 20%; nothing for a Passive one or one that cools down.</summary>
+    public void ShowBonus(float bonus, float cooldown)
+    {
+        bool isShown = bonus > 0f && cooldown <= 0f && _ability is { Kind: not AbilityKind.Passive };
+        UiKit.SetActive(_bonus, isShown);
+        if (isShown)
+        {
+            UiKit.SetText(_bonus, $"+{Mathf.RoundToInt(bonus * 100f)}%");
+        }
     }
 
     /// <summary>Connected to the button's pressed signal in ability_button.tscn.</summary>

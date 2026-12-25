@@ -36,8 +36,8 @@ public sealed class UnitConditionDisplayTests
                 AssertThat(Shown(icons)).IsEqual("Strengthened Armoured");
                 unit.ShowView(View(UnitConditionFlags.Marked));
                 AssertThat(Shown(icons)).IsEqual("Weakened");
-                unit.ShowView(View(UnitConditionFlags.Challenged | UnitConditionFlags.Undying));
-                AssertThat(Shown(icons)).IsEqual("Challenged Undying");
+                unit.ShowView(View(UnitConditionFlags.Challenged | UnitConditionFlags.Undying | UnitConditionFlags.Drumming));
+                AssertThat(Shown(icons)).IsEqual("Challenged Undying Drumming");
                 unit.ShowView(View(UnitConditionFlags.None));
                 AssertThat(Shown(icons)).IsEqual("");
             }
