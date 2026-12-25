@@ -100,6 +100,8 @@ MODELS: tuple[Model, ...] = (
         3,
     ),
     prop("snaggletooths_scrap_pile", "Entities/Piles/ScrapPile/scrap_pile"),
+    prop("snaggletooths_sticky_bomb", "Heroes/Visuals/sticky_bomb"),
+    prop("snaggletooths_rolling_barrel", "Heroes/Visuals/rolling_barrel"),
     hero("snaggletooths_boss_grizzik", "Heroes/BossGrizzik/boss_grizzik", body_reach=0.485),
     hero(
         "snaggletooths_boss_grizzik_on_foot",

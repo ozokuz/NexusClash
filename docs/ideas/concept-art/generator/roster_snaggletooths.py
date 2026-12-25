@@ -402,3 +402,37 @@ def snaggletooths_scrap_pile():
     limb("dark", (0.0, -0.26, 0.38), (0.07, -0.38, 0.49), 0.08, n=8)
     ring("rust", (0.55, -0.05, 0.12), 0.2, 0.045, (0.2, 0.3, 0), 10)
     limb("bone", (-0.5, -0.45, 0.08), (-0.2, -0.55, 0.16), 0.03, n=5)
+
+
+# --- What Auntie Fizz throws. No Side owns a bomb, and each stands on the ground at its origin.
+@model(None)
+def snaggletooths_sticky_bomb():
+    ball("dark", (0, 0, 0.25), 0.235)
+    # Glue, run down from the top, and a strap that ought to hold it all.
+    ball("clay", (0, 0, 0.42), (0.17, 0.17, 0.075), sub=1)
+    for i, low in enumerate((0.2, 0.3, 0.16, 0.27, 0.22)):
+        t = i * 2 * PI / 5 + 0.3
+        path("clay", [(0.13 * C(t), 0.13 * SN(t), 0.43), (0.215 * C(t), 0.215 * SN(t), 0.33), (0.235 * C(t), 0.235 * SN(t), low)], 0.05, 0.035, n=5)
+    ring("gold", (0, 0, 0.23), 0.235, 0.026, (0.25, 0.2, 0), 12)
+    box("gold", (0.03, -0.24, 0.21), (0.11, 0.05, 0.1), rot=(0, 0.2, 0.1))
+    # The neck and a fuse that is too short.
+    cone("grey", (0, 0, 0.5), 0.085, 0.07, 0.09, n=8)
+    path("cloth", [(0, 0, 0.54), (-0.02, 0.0, 0.62), (-0.09, 0.01, 0.68)], 0.024, 0.018, n=5)
+    ball("glow_amber", (-0.1, 0.01, 0.69), 0.034, sub=1)
+
+
+@model(None)
+def snaggletooths_rolling_barrel():
+    """It lies along x, as it rolls, 0.3 m from its middle to the ground."""
+    middle = 0.3
+    for a, b, r1, r2 in ((-0.37, -0.13, 0.235, 0.285), (-0.13, 0.13, 0.285, 0.285), (0.13, 0.37, 0.285, 0.235)):
+        limb("wood" if a != -0.13 else "red", (a, 0, middle), (b, 0, middle), r1, r2, n=10)
+    for x, r in ((-0.33, 0.25), (-0.14, 0.288), (0.14, 0.288), (0.33, 0.25)):
+        limb("dark", (x - 0.028, 0, middle), (x + 0.028, 0, middle), r + 0.01, n=10)
+    # Boards nailed on where it leaked, so that it is seen to turn.
+    for t, x, m in ((0.4, 0.0, "woodlight"), (2.6, 0.03, "grey"), (4.6, -0.02, "bone")):
+        box(m, (x, 0.272 * SN(t), middle + 0.272 * C(t)), (0.2, 0.15, 0.04), rot=(-t, 0, 0))
+    for s in (1, -1):
+        limb("bark", (0.36 * s, 0, middle), (0.38 * s, 0, middle), 0.19, n=10)
+    path("cloth", [(0.37, 0, middle), (0.43, 0.02, middle + 0.03), (0.46, 0.06, middle + 0.08)], 0.024, 0.018, n=5)
+    ball("glow_amber", (0.465, 0.065, middle + 0.09), 0.034, sub=1)
