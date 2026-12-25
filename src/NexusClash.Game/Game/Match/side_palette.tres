@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SidePaletteResource" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="SidePaletteResource" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/SidePaletteResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/SideLookDefinition.cs" id="2"]
@@ -10,6 +10,8 @@
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_lime.tres" id="8"]
 [ext_resource type="Material" path="res://Game/Entities/Units/side_magenta_material.tres" id="9"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_magenta.tres" id="10"]
+[ext_resource type="Material" path="res://Game/Entities/Units/side_neutral_material.tres" id="11"]
+[ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/side_neutral.tres" id="12"]
 
 [sub_resource type="Resource" id="side_cyan"]
 script = ExtResource("2")
@@ -43,6 +45,15 @@ MissTracerColour = Color(0.8062745, 0.5709804, 0.7623529, 1)
 UnitMaterial = ExtResource("9")
 BuildingMaterial = ExtResource("10")
 
+[sub_resource type="Resource" id="side_neutral"]
+script = ExtResource("2")
+Colour = Color(0.72, 0.7, 0.64, 1)
+TracerColour = Color(0.94, 0.92, 0.86, 1)
+MissTracerColour = Color(0.78, 0.77, 0.74, 1)
+UnitMaterial = ExtResource("11")
+BuildingMaterial = ExtResource("12")
+
 [resource]
 script = ExtResource("1")
 Sides = Array[Resource]([SubResource("side_cyan"), SubResource("side_orange"), SubResource("side_lime"), SubResource("side_magenta")])
+Neutral = SubResource("side_neutral")

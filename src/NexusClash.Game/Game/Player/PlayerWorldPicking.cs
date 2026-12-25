@@ -16,7 +16,7 @@ internal static class PlayerWorldPicking
 {
     /// <summary>
     /// Selects the Unit or building under <paramref name="screenPos"/> if it belongs to
-    /// <paramref name="selectableSide"/>; with no Side (a Spectator), any Unit or building in view.
+    /// <paramref name="selectableSide"/> or is neutral and in view; with no Side (a Spectator), any Unit or building in view.
     /// </summary>
     public static void PerformClickSelection(
         Camera3D? mainCamera,
@@ -159,9 +159,9 @@ internal static class PlayerWorldPicking
         return true;
     }
 
-    /// <summary>A Unit or building of one's own Side, or for a Spectator any one shown in the current fog view.</summary>
+    /// <summary>A Unit or building of one's own Side, a neutral one in view, or for a Spectator any one shown in the current fog view.</summary>
     private static bool IsSelectable(SideEntity entity, SideId? selectableSide) =>
-        selectableSide is SideId side ? entity.Side == side : entity.IsVisibleToPlayer;
+        selectableSide is SideId side && entity.Side != SideId.Neutral ? entity.Side == side : entity.IsVisibleToPlayer;
 
     public static bool TryRaycastWorld(Camera3D? mainCamera, Vector2 screenPos, out Node? hitNode, out Vector3 hitPoint)
     {

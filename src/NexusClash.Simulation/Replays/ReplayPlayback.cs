@@ -34,7 +34,7 @@ public sealed class ReplayPlayback : IOrderSource
 
     /// <summary>
     /// Plays <paramref name="replay"/> on <paramref name="match"/>, which must not have run a tick and
-    /// must be built from the Replay's settings, Match mode, Environment and Factions. Throws when this build can't play it.
+    /// must be built from the Replay's settings, Match mode, Environment, Event seed and Factions. Throws when this build can't play it.
     /// </summary>
     public ReplayPlayback(Replay replay, Match match)
     {
@@ -64,6 +64,11 @@ public sealed class ReplayPlayback : IOrderSource
         if (replay.Header.Environment != match.Environment.Id)
         {
             throw new InvalidOperationException("The match is not in the Environment the Replay recorded.");
+        }
+
+        if (replay.Header.EventSeed != match.Settings.EventSeed)
+        {
+            throw new InvalidOperationException("The match does not start from the Event seed the Replay recorded.");
         }
 
         Replay = replay;

@@ -260,7 +260,7 @@ public sealed partial class FogOfWarSystem : Node3D
             deposit.SetPlayerVisibility(GetDepositPlayerVisibility(deposit), IsFullMapRevealEnabled);
         }
 
-        foreach (SideId side in _match.Sides)
+        foreach (SideId side in _match.Owners)
         {
             ApplyPlayerEntityVisibility(side, alwaysVisible: _match.AreAllies(side, localSide));
         }

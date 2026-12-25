@@ -10,6 +10,10 @@ Pruned from RoboRTS's glossary; the roster ticket on this repo's map decides whi
 One player's part of a match: one **HQ**, one **Stockpile** and one **Unit cap**, controlled from one **Seat**. It plays one **Faction**.
 _Avoid_: Player (when meaning the Side), faction (when meaning the Side), team (when meaning one Side)
 
+**Neutral**:
+What belongs to no **Side**: **Units** and buildings on the **Map** that can't win, lose or be counted, and take no **Orders**. They move, see, fight and die by the ordinary rules and wear no Side's colour. Each neutral Unit follows one goal, such as walking a route or guarding a place, and a click on it says which. Nobody fights one without an Order until it attacks their **Team**.
+_Avoid_: Gaia, creep, NPC, wild
+
 **Team**:
 The **Sides** allied in a match. In 1v1 and FFA every Team has one Side; in 2v2 each Team has two.
 _Avoid_: Alliance, side (when meaning the allied group)
@@ -594,6 +598,9 @@ _Avoid_: Arena, level
 
 **Map seed**:
 The number that, together with the **Match settings**, decides exactly which **Map** is generated. The same seed and settings always give the same Map.
+
+**Event seed**:
+The number that decides what **Neutral** things and events do in one match. It is drawn afresh when the match starts, apart from the **Map seed**, and kept in the **Replay**, so a known **Map** gives nothing of it away. No player sees it during the match.
 
 **Elevation level**:
 One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.

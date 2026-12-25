@@ -57,7 +57,7 @@ public sealed class MatchModeTests
         Replay replay = Record(_other.Id);
         byte[] file = ReplayCodec.Encode(replay);
         int length = BitConverter.ToInt32(file, 8);
-        int modeBytes = 1 + _other.Id.Value.Length + 1 + replay.Header.Environment!.Value.Value.Length;
+        int modeBytes = 1 + _other.Id.Value.Length + 1 + replay.Header.Environment!.Value.Value.Length + sizeof(int);
         BitConverter.GetBytes(length - modeBytes).CopyTo(file, 8);
         using MemoryStream older = new([.. file[..(12 + length - modeBytes)], .. file[(12 + length)..]]);
 
