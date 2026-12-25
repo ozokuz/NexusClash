@@ -51,7 +51,7 @@ internal sealed partial class BotEconomyDirector
         !unit.Crewing.IsNone || (unit.Retraining is RetrainState order && w.Building(order.Building) is { IsClosedToUnits: false });
 
     /// <summary>
-    /// Sends the nearest fighter to become a Worker that <paramref name="fits"/> when the Side has none,
+    /// Sends the nearest fighter or thief to become a Worker that <paramref name="fits"/> when the Side has none,
     /// nor one on the way, and nothing else can bring it one. True when a fighter goes.
     /// </summary>
     private static bool TryRetrainFighterBack(BotWorld w, Func<UnitRecord, bool> fits)
@@ -76,7 +76,7 @@ internal sealed partial class BotEconomyDirector
             foreach (UnitState unit in w.Units)
             {
                 float sqr = BotWorld.HorizontalSqrDistance(unit.Position, building.Position);
-                if (!unit.IsAlive || !w.IsFighter(unit) || sqr >= nearest)
+                if (!unit.IsAlive || (!w.IsFighter(unit) && (unit.Stealing == null || IsGoingInside(w, unit))) || sqr >= nearest)
                 {
                     continue;
                 }
@@ -135,7 +135,7 @@ internal sealed partial class BotEconomyDirector
         int fewest = int.MaxValue;
         foreach (RetrainRecord change in changes)
         {
-            if (!IsWorker(w.Match.Definitions.GetUnit(change.From)) || !BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To))
+            if (!IsWorker(w.Match.Definitions.GetUnit(change.From)) || !(BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To)) || BotRoster.IsThief(w.Match.Definitions.GetUnit(change.To)))
                 || !CanPayAfterPending(w, w.Match.RetrainCostAt(building, change)) || !IsWanted(w, change.To))
             {
                 continue;

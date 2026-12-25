@@ -90,6 +90,8 @@ public static class ParityShotStaging
         GorrakaiStaging.FightShot,
         GorrakaiStaging.FourSidesShot,
         GorrakaiStaging.LargeFourSidesShot,
+        BlackquillStaging.BaseShot,
+        BlackquillStaging.RobberyShot,
         UrshaStaging.ChallengeAimShot,
         UrshaStaging.DuelShot,
         UrshaStaging.OathShot,
@@ -100,6 +102,11 @@ public static class ParityShotStaging
         SkarnStaging.HomeShot,
         CinderhoardStaging.BaseShot,
         CinderhoardStaging.FightShot,
+        VexarraStaging.AimShot,
+        VexarraStaging.FireShot,
+        VexarraStaging.FlightShot,
+        VexarraStaging.NoseShot,
+        VexarraStaging.AirliftShot,
         SkitchStaging.TrapShot,
         SkitchStaging.ChoiceShot,
         SkitchStaging.ArmourShot,
@@ -148,6 +155,7 @@ public static class ParityShotStaging
         "screen_field_guide_snaggletooths",
         "screen_field_guide_gorrakai",
         "screen_field_guide_cinderhoard",
+        "screen_field_guide_blackquill",
         "screen_field_guide_combhold"
     };
 

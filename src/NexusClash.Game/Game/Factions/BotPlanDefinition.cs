@@ -39,6 +39,9 @@ public sealed partial class BotPlanDefinition : Resource
     /// </summary>
     [Export] public int CrewReleaseStock { get; set; }
 
+    /// <summary>How many Units that steal the Bot keeps; unused without a Unit that steals.</summary>
+    [Export] public int Thieves { get; set; }
+
     /// <summary>How many fighters that are stronger near its buildings the Bot trains, and keeps at home; unused without such a Unit.</summary>
     [Export] public int HomeGuards { get; set; }
 
@@ -71,6 +74,7 @@ public sealed partial class BotPlanDefinition : Resource
         SpareHousing = SpareHousing,
         ArrivalPriceReserve = ArrivalPriceReserve,
         CrewReleaseStock = CrewReleaseStock,
+        Thieves = Thieves,
         HomeGuards = HomeGuards,
         WaveSize = WaveSize,
         StaffsByNeed = StaffsByNeed,

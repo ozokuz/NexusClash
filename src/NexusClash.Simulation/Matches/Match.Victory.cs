@@ -173,6 +173,11 @@ public sealed partial class Match
             }
         }
 
+        if (HeroAwayOf(side) is UnitState away)
+        {
+            away.TakeDamage(away.Hp);
+        }
+
         foreach (BuildingState building in new List<BuildingState>(_buildings))
         {
             if (building.Side == side && building.IsAlive)
