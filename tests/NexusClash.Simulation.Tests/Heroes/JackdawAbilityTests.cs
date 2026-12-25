@@ -62,6 +62,8 @@ public sealed class JackdawAbilityTests
 
         TestHeroes.RunSeconds(match, _riposte.QuietSeconds - 0.5f);
         Assert.False(IsOnGuard(match, jackdaw));
+        Assert.True(Observer.Observe(match, Viewer.Of(jackdaw.Side)).TryGetUnit(jackdaw.Id, out UnitView own));
+        Assert.InRange(own.Detail!.Hero!.CooldownOf(AbilitySlot.CombatPassive), 0.4f, 0.6f);
         TestHeroes.RunSeconds(match, 0.7f);
         Assert.True(IsOnGuard(match, jackdaw));
 

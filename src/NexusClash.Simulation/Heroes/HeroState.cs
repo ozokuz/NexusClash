@@ -86,6 +86,9 @@ public sealed class HeroState
     /// <summary>True for a while after it hit an enemy or was hit by one; only for a Hero with a <see cref="Riposte"/>.</summary>
     internal bool IsFighting => _fightSeconds > 0f;
 
+    /// <summary>How long until it counts as out of the fight.</summary>
+    internal float FightSecondsLeft => _fightSeconds;
+
     /// <summary>True in the middle of a <see cref="SwingToEdge"/>.</summary>
     internal bool IsSwinging => _isSwinging;
 

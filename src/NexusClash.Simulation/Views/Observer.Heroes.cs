@@ -42,6 +42,10 @@ public static partial class Observer
         {
             cooldowns[(int)AbilitySlot.CombatPassive] = SimMath.Max(0f, ignore.AfterSeconds - unit.SecondsSinceLastDamage);
         }
+        else if (record.EffectOf<Riposte>() != null)
+        {
+            cooldowns[(int)AbilitySlot.CombatPassive] = hero.FightSecondsLeft;
+        }
 
         return new HeroUnitView([.. cooldowns], unit.HeroDefinition, hero.GoodsToRebuild)
         {
