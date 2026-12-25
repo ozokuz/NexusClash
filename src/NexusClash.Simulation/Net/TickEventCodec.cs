@@ -23,6 +23,7 @@ public static class TickEventCodec
         AbilityCast = 11,
         BuildingExploded = 12,
         AbilityBlast = 13,
+        GoodsStolen = 14,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -105,6 +106,11 @@ public static class TickEventCodec
             case BuildingExploded exploded:
                 writer.Write(exploded.Building);
                 break;
+            case GoodsStolen stolen:
+                writer.Write(stolen.Building);
+                writer.Write(stolen.Good);
+                writer.Write(stolen.Amount);
+                break;
             case AbilityBlast blast:
                 writer.Write(blast.Caster);
                 writer.Write(blast.From);
@@ -139,6 +145,7 @@ public static class TickEventCodec
             Kind.HqDamaged => new HqDamaged(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
             Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
+            Kind.GoodsStolen => new GoodsStolen(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
             Kind.AbilityCast => new AbilityCast(
                 tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId()),
@@ -160,6 +167,7 @@ public static class TickEventCodec
         UnitProduced => Kind.UnitProduced,
         AbilityCast => Kind.AbilityCast,
         BuildingExploded => Kind.BuildingExploded,
+        GoodsStolen => Kind.GoodsStolen,
         AbilityBlast => Kind.AbilityBlast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };

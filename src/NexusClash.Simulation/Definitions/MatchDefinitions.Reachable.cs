@@ -13,7 +13,7 @@ public sealed partial class MatchDefinitions
     /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
     /// they open with, place, make, bring, Retrain into, crew with, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
-    /// Map's Deposits hold, whoever uses them. So does every Match mode. What a Bot plan names besides is
+    /// Map's Deposits hold, whoever uses them. So does every Match mode and Environment. What a Bot plan names besides is
     /// dropped from the plan, and a Raw resource only a Worker's gathering names is dropped from its gathering.
     /// </summary>
     public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods)
@@ -41,7 +41,8 @@ public sealed partial class MatchDefinitions
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id))],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.TrimPlan)],
-            Modes);
+            Modes,
+            Environments);
     }
 
     /// <summary>
@@ -59,9 +60,16 @@ public sealed partial class MatchDefinitions
             AddGoods(Goods, faction.OpeningGoods);
             AddGood(Goods, faction.Wreckage?.Good);
             AddGood(Goods, faction.Oaths?.Good);
+            AddGood(Goods, faction.UnusedGoodsBecome);
             foreach (OpeningUnits opening in faction.OpeningUnits)
             {
                 AddUnit(opening.Unit);
+            }
+
+            foreach (FittingPair pair in faction.Neighbours?.Fitting ?? [])
+            {
+                AddBuilding(pair.One);
+                AddBuilding(pair.Other);
             }
 
             AddBuilding(faction.Hq);
@@ -158,6 +166,7 @@ public sealed partial class MatchDefinitions
             if (building.Arrivals is ArrivalRecord arrivals)
             {
                 AddUnit(arrivals.Unit);
+                AddGood(Goods, arrivals.Price?.Cost.Good);
             }
 
             if (building.HeroHome is HeroHomeRecord home)

@@ -85,7 +85,8 @@ Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusCla
   Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres, each Match mode in Modes/
   Factions/     the Faction Definition Resource and each Faction's .tres
   Heroes/       each Hero and Hero building in a folder of its own, ability Resources, Effects/, Icons/, Visuals/
-  World/        match world building, environment and Deposit spawning
+  World/        match world building, lighting and Deposit spawning
+    Environments/   each Environment and its look (docs/environments.md)
     MapGeneration/  the Map generator tuning Resource and its conversion to the simulation's rules
   Entities/
     Units/      Unit base, parts any Unit can have (CombatUnitLogic), Worker/, CombatRobot/,

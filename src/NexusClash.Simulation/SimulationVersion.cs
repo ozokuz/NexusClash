@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 59;
+    public const int Current = 62;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -55,7 +55,10 @@ public static class SimulationVersion
         "55: Heroes may drum to speed up attacks, make Workers work faster, call their Side's Combat units, and cast stronger in a rhythm (#103)",
         "56: the Gorrakai have new numbers (#105)",
         "57: a Side's unspent Goods may be a Hoard that strengthens its Units, which every viewer sees the level of (#106)",
-        "58: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
-        "59: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
+        "58: Units may steal Goods from enemy buildings, and weapons may empty the Magazines they hit (#112)",
+        "59: buildings may help those they touch, Stations may gather around any Deposit, arrivals can be paid for, and a weapon may kill its user (#118)",
+        "60: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
+        "61: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
+        "62: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
     ];
 }

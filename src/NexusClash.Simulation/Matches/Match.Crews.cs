@@ -15,11 +15,11 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew gives times what Heroes' abilities and its Crank do.</summary>
+    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew gives times what Heroes' abilities, its Crank and its neighbours do.</summary>
     internal float WorkSpeedOf(BuildingState building)
     {
         float crew = CrewSpeedOf(building);
-        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) : 0f;
+        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) : 0f;
     }
 
     /// <summary>How fast the crew of <paramref name="building"/> makes it work: 1 for one that takes none.</summary>

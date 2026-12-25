@@ -19,6 +19,10 @@ The game includes resource gathering, construction, production, combat, High gro
 
 A Match mode sets how a match is won and how Goods are stored and moved. It is data that the simulation reads ([ADR 0021](adr/0021-a-match-mode-is-data.md)). Short Combat, Short Economy and Long Combined exist, but only Short Combat is offered in Match setup. The other two play by Short Combat's rules until their own are built.
 
+## Environments
+
+An Environment sets which Raw resources a Map has, how many Elevation levels it can have and how it looks. It is data ([ADR 0022](adr/0022-an-environment-is-data.md), [how to add one](environments.md)). The Forest World is the only one so far. It has Wood, Ore and Crystal, up to three Elevation levels and green ground.
+
 ## Formats, Sides and Teams
 
 | Format | Sides | Teams |
@@ -35,10 +39,10 @@ Each Side has one Seat, held by the Host, a Guest or a Bot. The Host also picks 
 Every match generates a new Map from the Map settings and a Map seed ([ADR 0008](adr/0008-generated-maps-from-a-shared-seed.md)). The settings cover:
 
 - Shape (Square, Rectangle, Round, Hourglass or Irregular), Width and Depth. Sides run from 48 to 192 m, with at least 96 m for four Sides (104 m for Hourglass and Irregular Maps).
-- Elevation levels (up to three) and coverage (up to 60%), and Obstacle density and bias.
-- The number of Wood, Ore and Crystal Clusters, Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
+- Elevation levels (up to three, or fewer if the Environment says so) and coverage (up to 60%), and Obstacle density and bias.
+- The number of Clusters of each of the Environment's Raw resources (Wood, Ore and Crystal in the Forest World), Starter Clusters per Side, Cluster spread, and whether Crystal prefers High ground.
 
-Nothing outside the Map's outline can be walked on. Four Map presets are built in:
+Nothing outside the Map's outline can be walked on. Map presets work in every Environment, which supplies the number of Clusters for a Raw resource the preset doesn't name. Four are built in:
 
 | Map preset | Shape and size | Wood / Ore / Crystal Clusters | Character |
 | --- | --- | --- | --- |
@@ -59,7 +63,7 @@ On the Standard preset in 1v1 the Clusters are:
 | Ore | Two Starter Clusters per Side, plus eight contested | 2–3 | 200 |
 | Crystal | Six contested | 1–3 | 75 |
 
-The game also has 14 more Raw resources and the Goods made from them, such as Stone, Bricks and Clothes, but no Match mode uses them yet. A match holds only the Goods its Factions and its Map use.
+The game also has 14 more Raw resources and the Goods made from them, such as Stone, Bricks and Clothes, but no Match mode or Environment uses them yet. A match holds only the Goods its Factions and its Map use.
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
@@ -362,8 +366,8 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules.
 
 - **Select:** left-click a Unit or building, or drag a box over Units. Shift adds or toggles. `Q` selects all Combat units but the Hero, and Shift+`Q` adds them.
-- **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, a building that supplies their Good to rearm, one that takes a crew to crew it, a Pile to carry it off, or a Barracks or Fight Pit to Retrain. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat units, and `T` toggles their Auto-rearm.
-- **Queue:** Shift with any right-click Order adds it to each Unit's Order queue. Without Shift, an Order replaces the current one and clears the queue. Nothing can be queued after Assign to Station or Crew.
+- **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, a building that supplies their Good to rearm, one that takes a crew to crew it, an enemy building to steal from it with Units that steal, a Pile to carry it off, or a Barracks or Fight Pit to Retrain. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat units, and `T` toggles their Auto-rearm.
+- **Queue:** Shift with any right-click Order adds it to each Unit's Order queue. Without Shift, an Order replaces the current one and clears the queue. Nothing can be queued after Assign to Station, Crew or Steal.
 - **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
 - **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
 - **Idle Units:** `I` selects the next Idle Unit and centers the camera on it, and Shift+`I` selects them all. The HUD counts the Idle Units of each kind the player's Faction has, without the Hero, and clicking a count selects them. A damaged Unit healing at an HQ isn't Idle.
@@ -398,7 +402,7 @@ Path markers show where the player's selected Units are heading: the path of the
 
 The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). Its menu offers Create Match, Join Match, Replays, Settings, Controls, Field Guide, Changelog and Quit. Settings hold the master volume, UI scale, graphics quality and fullscreen.
 
-**Match setup** holds the Match mode, the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. The Match mode can't be changed while only one is offered, and its tooltip describes it. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
+**Match setup** holds the Match mode, the Environment, the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. The Match mode and the Environment can't be changed while there is only one to choose, and their tooltips describe them. Picking another Environment changes which Clusters the Map settings offer. The Map settings scroll when an Environment has more Raw resources than fit. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
 
 The Faction beside a Seat opens the Faction picker. It lists every Faction with its people, its Rule in one sentence and its two Heroes, which are authored on the Faction. Typing filters the list by any of these, the arrow keys and Page Up and Page Down move through it, Enter picks and Esc cancels. The focus then returns to the Seat. A Guest can't open it, and reads the same texts in the tooltip.
 
@@ -410,7 +414,7 @@ The art is low-poly, with cyan, orange, lime and magenta Side colours. Short sou
 
 ## Replays
 
-The game saves every match as a Replay when it ends ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). In a LAN match the Host records and sends the Replay to every Guest. A Replay stores the Match settings with their Match mode, the Faction each Side plays and every Order, and playback runs the match again from them. It also holds regular Keyframes, so the viewer can jump forward and back.
+The game saves every match as a Replay when it ends ([ADR 0009](adr/0009-replays-re-simulate-recorded-orders.md)). In a LAN match the Host records and sends the Replay to every Guest. A Replay stores the Match settings with their Match mode and Environment, the Faction each Side plays and every Order, and playback runs the match again from them. It also holds regular Keyframes, so the viewer can jump forward and back.
 
 The Replays screen lists them newest first. The newest 30 are kept, along with any marked Kept. A Replay plays only on the version that recorded it. Older ones stay listed but can't be watched. If playback ever differs from the recording, it stops with "This Replay is out of sync".
 
@@ -418,7 +422,7 @@ The Replays screen lists them newest first. The newest 30 are kept, along with a
 
 - LAN matches need no internet access or sign-in. The Host starts hosting by giving a Seat to a Guest in Match setup, which then shows an address to copy. A Guest enters it under **Join Match**. Up to seven Guests can connect, and up to three can hold Seats.
 - The Host and Guests must run the same version. A Guest on another version, or one who connects after the match has started, is turned away with the reason.
-- A Guest joins as a Spectator and sees the Host's Match settings live but can't change them. A Guest whose game lacks a Faction or the Match mode the Host picked is sent away with the reason. They can take an open Guest Seat or go back to spectating, and the Host can move any Guest. Any Seat can be a Bot's.
+- A Guest joins as a Spectator and sees the Host's Match settings live but can't change them. A Guest whose game lacks a Faction, the Match mode or the Environment the Host picked is sent away with the reason. They can take an open Guest Seat or go back to spectating, and the Host can move any Guest. Any Seat can be a Bot's.
 - The Host can start once a Guest holds every Guest Seat. The match begins when everyone has loaded it.
 - The Host runs the simulation and decides whether each Order succeeds ([ADR 0001](adr/0001-host-runs-the-lan-match.md)). Selection and placement previews respond locally. A Guest receives only what their Team can see, and only their own Side's Stockpile. A Spectator receives everything ([ADR 0005](adr/0005-lan-over-raw-enet-packets.md), [ADR 0010](adr/0010-lan-match-survives-guest-disconnects.md)).
 - A player who leaves the match, or a seated Guest who loses their connection, Surrenders, and the match goes on for the others. A Spectator leaving changes nothing. If the Host leaves or drops while the match is undecided, it ends for everyone as interrupted.
@@ -449,6 +453,7 @@ Check LAN changes with `tools/run_lan_loopback.py`. Before a release, also play 
 - [0019: Heroes are three-quarters of a Build grid cell wide](adr/0019-heroes-are-three-quarters-of-a-cell-wide.md)
 - [0020: Heroes have three combat and two support abilities](adr/0020-heroes-have-combat-and-support-abilities.md)
 - [0021: A Match mode is data](adr/0021-a-match-mode-is-data.md)
+- [0022: An Environment is data](adr/0022-an-environment-is-data.md)
 
 The first RoboClash decisions are in its old issues. Later decisions above replace parts of them.
 

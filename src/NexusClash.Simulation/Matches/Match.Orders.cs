@@ -120,6 +120,7 @@ public sealed partial class Match
             MatchOrderKind.AssignWorker or MatchOrderKind.DeliverCargo or MatchOrderKind.Build
                 or MatchOrderKind.GatherPile => SubmitWorkerOrder(issuer, order, tag),
             MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
+            MatchOrderKind.Steal => SubmitSteal(issuer, order, tag),
             MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
             MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
             MatchOrderKind.Crew => SubmitCrew(issuer, order, tag),
@@ -134,6 +135,7 @@ public sealed partial class Match
             MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
 
             MatchOrderKind.SetCranked => SubmitSetCranked(issuer, order, tag),
+            MatchOrderKind.SetPaidArrivals => SubmitSetPaidArrivals(issuer, order, tag),
             MatchOrderKind.Choose => SubmitChoose(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),

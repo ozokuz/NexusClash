@@ -23,7 +23,8 @@ internal static class ShippedDefinitions
         [.. Buildings()],
         [.. ShippedData.Factions.SelectMany(faction => faction.Recipes)],
         [.. ShippedData.Factions.Select(faction => faction.Faction)],
-        ShippedData.Rules.Modes);
+        ShippedData.Rules.Modes,
+        ShippedData.Rules.Environments);
 
     /// <summary>The definitions a match between <paramref name="factions"/> holds, as the game narrows them; the Clankers' when none is named.</summary>
     public static MatchDefinitions For(params IReadOnlyList<DefinitionId> factions) =>

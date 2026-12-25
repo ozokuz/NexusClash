@@ -182,9 +182,22 @@ public enum OrderRejection : byte
     /// <summary>The Hero drums: it can't attack until it stops.</summary>
     Drumming = 158,
 
+    // Stealing.
+
+    /// <summary>The Unit has no way to steal.</summary>
+    CannotSteal = 159,
+
+    /// <summary>The target is no Resource Station, factory that makes a Good, or HQ.</summary>
+    NothingToSteal = 160,
+
+    /// <summary>The building takes nothing to bring its Units sooner.</summary>
+    NoPaidArrivals = 161,
+
+    // Recipes.
+
     /// <summary>The factory has no recipe of that name.</summary>
-    RecipeNotRunHere = 159,
+    RecipeNotRunHere = 162,
 
     /// <summary>The recipe needs a building that stands on a Deposit, and this one doesn't.</summary>
-    RecipeNeedsDeposit = 160,
+    RecipeNeedsDeposit = 163,
 }

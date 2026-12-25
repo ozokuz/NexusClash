@@ -6,7 +6,7 @@ using NexusClash.Simulation.MapGeneration;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// The Match settings a <see cref="Match"/> starts from: the Match mode, the Format, the Map seed (which seeds the
+/// The Match settings a <see cref="Match"/> starts from: the Match mode, the Environment, the Format, the Map seed (which seeds the
 /// match RNG), the Map generated from them, the Faction each Side plays, and the Deposit yield and
 /// Starting resources multipliers.
 /// </summary>
@@ -16,6 +16,9 @@ public sealed record MatchStartSettings(MatchFormat Format, int MapSeed)
 {
     /// <summary>The Match mode the match is played in; null is the definitions' first.</summary>
     public DefinitionId? Mode { get; init; }
+
+    /// <summary>The Environment the match is played in, which <see cref="Map"/> was generated for; null is the definitions' first.</summary>
+    public DefinitionId? Environment { get; init; }
 
     /// <summary>The generated Map the match is played on; its Clusters give the Deposits. None in some tests.</summary>
     public GeneratedMap? Map { get; init; }

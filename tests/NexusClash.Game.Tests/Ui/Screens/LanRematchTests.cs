@@ -147,7 +147,8 @@ public sealed class LanRematchTests
     [TestCase]
     public void HostResultScreenOffersBackToMatchSetupAndQuitToTitle()
     {
-        MatchFlowController flow = HostOnResultScreen(18071);
+        ushort port = LanTestHelper.FreePort();
+        MatchFlowController flow = HostOnResultScreen(port);
 
         AssertThat(Session.Phase).IsEqual(LanSessionPhase.OnResultScreen);
         AssertThat(flow.VictoryRestartButton!.Visible).IsFalse();
@@ -160,7 +161,8 @@ public sealed class LanRematchTests
     [TestCase]
     public void HostBackToMatchSetupBringsBothBackConnectedForASecondMatch()
     {
-        MatchFlowController flow = HostOnResultScreen(18072);
+        ushort port = LanTestHelper.FreePort();
+        MatchFlowController flow = HostOnResultScreen(port);
         MatchSettings played = SceneRoutes.CurrentMatchSettings;
 
         flow.VictoryBackToMatchSetupButton!.InvokeClick();
@@ -191,8 +193,9 @@ public sealed class LanRematchTests
     [TestCase]
     public void ARematchKeepsTheFactions()
     {
+        ushort port = LanTestHelper.FreePort();
         using IDisposable second = SecondFaction.Install();
-        MatchSetupPanel setup = HostWithGuest(18082);
+        MatchSetupPanel setup = HostWithGuest(port);
         setup.ChooseFaction(SideId.Orange, SecondFaction.Homesteaders);
         MatchFlowController flow = HostStartsMatch(setup);
         MatchOf(flow).Surrender(SideId.Orange);
@@ -213,7 +216,8 @@ public sealed class LanRematchTests
     [TestCase]
     public void HostQuitToTitleAsksFirstThenSendsTheGuestToTheTitle()
     {
-        MatchFlowController flow = HostOnResultScreen(18073);
+        ushort port = LanTestHelper.FreePort();
+        MatchFlowController flow = HostOnResultScreen(port);
         MatchClosedReason? closedReason = null;
         _standIn!.MatchClosed += reason => closedReason = reason;
 
@@ -241,7 +245,8 @@ public sealed class LanRematchTests
     [TestCase]
     public void HostReturnsToMatchSetupWaitingWhenTheGuestLeavesTheResultScreen()
     {
-        HostOnResultScreen(18074);
+        ushort port = LanTestHelper.FreePort();
+        HostOnResultScreen(port);
 
         _standIn!.LeaveAsGuest();
         Pump(() => _loads.Contains(SceneRoutes.TitleSceneName) && _standIn.Mode == NetworkRole.Solo);
@@ -256,7 +261,7 @@ public sealed class LanRematchTests
         AssertThat(setup.StartButton.Interactable).IsFalse();
         AssertThat(Session.IsListening).IsTrue();
 
-        AssertThat(_standIn.StartGuest("127.0.0.1:18074")).IsTrue();
+        AssertThat(_standIn.StartGuest($"127.0.0.1:{port}")).IsTrue();
         Pump(() => _standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest);
         AssertThat(LanTestHelper.TakeSeat(Session, _standIn, SideId.Orange)).IsTrue();
         AssertThat(setup.OrangeSeatLabel.Text).IsEqual("Guest 1");
@@ -267,7 +272,8 @@ public sealed class LanRematchTests
     [TestCase]
     public void HostStaysOnTheResultScreenWhenTheGuestDropsAndQuitsWithoutAsking()
     {
-        MatchFlowController flow = HostOnResultScreen(18075);
+        ushort port = LanTestHelper.FreePort();
+        MatchFlowController flow = HostOnResultScreen(port);
 
         _standIn!.ShutdownSession(silent: true);
         Pump(() => !Session.HasGuest);
@@ -336,7 +342,8 @@ public sealed class LanRematchTests
     [TestCase]
     public void GuestResultScreenWaitsForTheHostAndFollowsItBackToMatchSetup()
     {
-        MatchFlowController flow = GuestOnResultScreen(18076);
+        ushort port = LanTestHelper.FreePort();
+        MatchFlowController flow = GuestOnResultScreen(port);
 
         AssertThat(Session.Phase).IsEqual(LanSessionPhase.OnResultScreen);
         AssertThat(flow.DefeatRestartButton!.Visible).IsFalse();
@@ -363,7 +370,8 @@ public sealed class LanRematchTests
     [TestCase]
     public void GuestLeaveAsksFirstThenGoesToTheTitleAndTheHostLetsTheGuestGo()
     {
-        MatchFlowController flow = GuestOnResultScreen(18077);
+        ushort port = LanTestHelper.FreePort();
+        MatchFlowController flow = GuestOnResultScreen(port);
         GuestLeftReason? hostToldGuestLeft = null;
         _standIn!.GuestLeft += reason => hostToldGuestLeft = reason;
 
@@ -388,7 +396,8 @@ public sealed class LanRematchTests
     [TestCase]
     public void GuestIsSentToTheTitleWithTheReasonWhenTheHostQuits()
     {
-        GuestOnResultScreen(18078);
+        ushort port = LanTestHelper.FreePort();
+        GuestOnResultScreen(port);
 
         _standIn!.CloseMatch(MatchClosedReason.HostClosed);
         Pump(() => _loads.Contains(SceneRoutes.TitleSceneName));
@@ -403,7 +412,8 @@ public sealed class LanRematchTests
     [TestCase]
     public void GuestResultScreenKeepsTheSurrenderReasonWhenTheHostQuitsMidMatch()
     {
-        MatchFlowController flow = GuestInMatch(18081);
+        ushort port = LanTestHelper.FreePort();
+        MatchFlowController flow = GuestInMatch(port);
         _loads.Clear();
 
         // The Host's mid-match Quit to title: Surrender broadcast, then the session leaves.
@@ -421,7 +431,7 @@ public sealed class LanRematchTests
     [TestCase]
     public void AGuestDisconnectIsASurrenderButAHostDisconnectInterruptsTheGuest()
     {
-        MatchFlowController hostFlow = HostStartsMatch(HostWithGuest(18079));
+        MatchFlowController hostFlow = HostStartsMatch(HostWithGuest(LanTestHelper.FreePort()));
         _standIn!.ShutdownSession(silent: true);
         Pump(() => hostFlow.CurrentScreen == MatchFlowScreen.Victory);
         AssertThat(MatchOf(hostFlow).IsDefeated(SideId.Orange)).IsTrue();
@@ -430,7 +440,7 @@ public sealed class LanRematchTests
 
         Session.ShutdownSession(silent: true);
         _loads.Clear();
-        MatchFlowController guestFlow = GuestInMatch(18080);
+        MatchFlowController guestFlow = GuestInMatch(LanTestHelper.FreePort());
         _standIn.ShutdownSession(silent: true);
         Pump(() => guestFlow.CurrentScreen == MatchFlowScreen.Interrupted);
         AssertThat(Session.Phase).IsEqual(LanSessionPhase.Interrupted);

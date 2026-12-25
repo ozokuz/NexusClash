@@ -80,6 +80,7 @@ public static partial class Observer
             | When(unit.Muster != null, UnitConditionFlags.Mustered)
             | When(unit.Hero is { IsWall: true }, UnitConditionFlags.Wall)
             | When(unit.Hero is { IsDrumming: true }, UnitConditionFlags.Drumming)
+            | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
             | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
 
         static UnitConditionFlags When(bool holds, UnitConditionFlags flag) => holds ? flag : UnitConditionFlags.None;

@@ -61,6 +61,9 @@ public enum UnitConditionFlags : uint
 
     /// <summary>A Hero that drums and can't attack meanwhile.</summary>
     Drumming = 1 << 21,
+
+    /// <summary>It carries Goods it stole.</summary>
+    CarriesStolenGoods = 1 << 22,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>

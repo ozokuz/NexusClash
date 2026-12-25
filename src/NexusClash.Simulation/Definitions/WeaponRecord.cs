@@ -32,6 +32,12 @@ public sealed record WeaponRecord
 
     /// <summary>How its shots burst where they land; null when a shot hurts only what it hits. Unused in melee.</summary>
     public BlastRecord? Blast { get; init; }
+
+    /// <summary>How much each hit takes out of its target's Magazine; it is gone, not gained.</summary>
+    public int MagazineDrain { get; init; }
+
+    /// <summary>True when the Unit dies as its strike lands, whatever that did. It counts as lost, and nobody is credited with it. Melee only.</summary>
+    public bool KillsUser { get; init; }
 }
 
 /// <summary>

@@ -28,6 +28,12 @@ public sealed partial class BotPlanDefinition : Resource
     [Export] public int SpareHousing { get; set; }
 
     /// <summary>
+    /// The Bot stops paying for arrivals while the Stockpile holds less than this of the Good they take, and starts again
+    /// at twice as much; 0 always pays. Unused without paid arrivals.
+    /// </summary>
+    [Export] public int ArrivalPriceReserve { get; set; }
+
+    /// <summary>
     /// The Bot lets a factory's crew go once the Stockpile holds this many times what its fighters need
     /// of the Good; 0 keeps them inside. Unused without buildings that need a crew.
     /// </summary>
@@ -54,6 +60,7 @@ public sealed partial class BotPlanDefinition : Resource
         Expansions = [.. Array.ConvertAll(Expansions, expansion => expansion.ToRecord())],
         StockedFighterCosts = StockedFighterCosts,
         SpareHousing = SpareHousing,
+        ArrivalPriceReserve = ArrivalPriceReserve,
         CrewReleaseStock = CrewReleaseStock,
         AllInAfterSeconds = AllInAfterSeconds > 0f ? AllInAfterSeconds : null,
         StaffFirst = AuthoredIds.ToIds(StaffFirst),

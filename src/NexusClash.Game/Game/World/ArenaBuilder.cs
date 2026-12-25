@@ -11,20 +11,18 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
+using NexusClash.World.Environments;
 using NexusClash.World.MapGeneration;
 
 namespace NexusClash.World;
 
 /// <summary>
-/// Builds the match world from a <see cref="GeneratedMap"/>: environment, the Map's ground, both
+/// Builds the match world from a <see cref="GeneratedMap"/> in the look of its Environment: light and sky, the Map's ground, both
 /// HQs where the generator put them, camera and match systems, then syncs the match's pathfinder
 /// with the HQ footprints. Deposits spawn from the Map's Clusters when the match initializes.
 /// </summary>
 public static class ArenaBuilder
 {
-    public static readonly Color BackgroundColor = Color.Color8(32, 45, 54, 255);
-    public static readonly Color GroundColor = Color.Color8(113, 127, 105, 255);
-    public static readonly Color ObstacleColor = Color.Color8(83, 91, 101, 255);
     public static readonly Color RoofInk = Color.Color8(18, 30, 43, 255);
     public static readonly Color SelectionTeal = Color.Color8(91, 220, 202, 255);
 
@@ -44,27 +42,26 @@ public static class ArenaBuilder
         config ??= MatchConfig.LoadDefault();
         map ??= GenerateMap(config);
 
-        StandardMaterial3D groundMat = CreateSolidMaterial(GroundColor);
-        groundMat.CullMode = BaseMaterial3D.CullModeEnum.Disabled;
+        EnvironmentLook look = config.PlayedEnvironment.Look
+            ?? throw new System.InvalidOperationException($"Environment \"{config.PlayedEnvironment.Id}\" has no Look.");
 
         Node3D arenaRoot = new() { Name = "Arena" };
         parent.AddChild(arenaRoot);
 
         // 0. Environment, DirectionalLight3D (soft shadows), and Vignette post-processing
-        ArenaEnvironmentResult environment = ArenaEnvironmentBuilder.Build(arenaRoot);
+        ArenaEnvironmentResult environment = ArenaEnvironmentBuilder.Build(arenaRoot, look);
 
         // 1. The Map's ground (the match's pathfinder builds its navmesh from the same terrain)
-        var ground = MapGround.Create(map.Terrain, groundMat);
+        var ground = MapGround.Create(map.Terrain, look.Ground);
         arenaRoot.AddChild(ground);
 
         // 2. Static terrain. Blocked cells are already holes in the terrain's navmesh.
         Node3D terrainRoot = new() { Name = "StaticTerrain" };
         arenaRoot.AddChild(terrainRoot);
-        StandardMaterial3D obstacleMaterial = CreateSolidMaterial(ObstacleColor);
         for (int i = 0; i < map.Obstacles.Count; i++)
         {
             GeneratedObstacle obstacle = map.Obstacles[i];
-            AddBoxObstacle(terrainRoot, $"Obstacle{i + 1}", obstacle.GroundCenter.ToGodot(), obstacle.Size.ToGodot(), obstacleMaterial);
+            AddObstacle(terrainRoot, $"Obstacle{i + 1}", obstacle.GroundCenter.ToGodot(), obstacle.Size.ToGodot(), look);
         }
 
         // 3. HQs where the generator placed them
@@ -199,20 +196,10 @@ public static class ArenaBuilder
         return result.Map;
     }
 
-    private static Node3D AddBoxObstacle(
-        Node parent,
-        string name,
-        Vector3 position,
-        Vector3 size,
-        StandardMaterial3D material,
-        float yRotationDegrees = 0f)
+    /// <summary>A solid box of <paramref name="size"/>, drawn as the scene the look has for that size or else as the box itself.</summary>
+    private static void AddObstacle(Node parent, string name, Vector3 position, Vector3 size, EnvironmentLook look)
     {
-        Node3D obstacleRoot = new()
-        {
-            Name = name,
-            Position = position,
-            RotationDegrees = new Vector3(0f, yRotationDegrees, 0f)
-        };
+        Node3D obstacleRoot = new() { Name = name, Position = position };
         parent.AddChild(obstacleRoot);
 
         StaticBody3D body = new() { Name = "HitBody", Position = new Vector3(0f, size.Y * 0.5f, 0f) };
@@ -220,16 +207,22 @@ public static class ArenaBuilder
         body.AddChild(shape);
         obstacleRoot.AddChild(body);
 
+        if (look.ObstacleScenes.TryGetValue(size, out PackedScene? scene))
+        {
+            Node visual = scene.Instantiate();
+            visual.Name = "Visual";
+            obstacleRoot.AddChild(visual);
+            return;
+        }
+
         MeshInstance3D mesh = new()
         {
             Name = "Visual",
             Position = new Vector3(0f, size.Y * 0.5f, 0f),
             Mesh = new BoxMesh { Size = size },
-            MaterialOverride = material
+            MaterialOverride = look.Obstacles
         };
         obstacleRoot.AddChild(mesh);
-
-        return obstacleRoot;
     }
 
     public static Unit CreateUnitNode(

@@ -1,5 +1,6 @@
 using Godot;
 using NexusClash.App;
+using NexusClash.Match;
 using NexusClash.Systems.Lan;
 using NexusClash.World;
 
@@ -7,8 +8,8 @@ namespace NexusClash.Ui.Screens.Title;
 
 /// <summary>
 /// Root of title_scene.tscn. The scene authors the low-poly Cyan vs Orange TitleDiorama, the
-/// orbiting 55° camera, NexusClashAudio and the title menu; the root adds the shared arena
-/// environment (lighting and vignette), which stays code-built with the arena.
+/// orbiting 55° camera, NexusClashAudio and the title menu; the root adds the arena's
+/// lighting and vignette, in the look of the default Environment.
 /// </summary>
 public sealed partial class TitleSceneRoot : Node3D
 {
@@ -32,7 +33,7 @@ public sealed partial class TitleSceneRoot : Node3D
 
     public override void _Ready()
     {
-        Environment = ArenaEnvironmentBuilder.Build(this);
+        Environment = ArenaEnvironmentBuilder.Build(this, MatchConfig.AvailableEnvironments[0].Look!);
         _titleController.EnsureTitleUi();
         LanLoopbackTestDriver.BootstrapIfRequested(GetTree());
     }

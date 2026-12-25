@@ -192,6 +192,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         _boundMatch = match;
         _ruleStates.Bind(match);
+        _theftNotice.Bind(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;
@@ -422,7 +423,8 @@ public sealed partial class ArenaHudController : CanvasLayer
             if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)));
+                    config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    NeighbourText.Bonus(_placementController!.Neighbours?.Bonus));
             }
             else
             {
@@ -433,7 +435,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         PlaceUnderStockpileBar();
     }
 
-    /// <summary>Puts the placement hint and the HQ alert under the Stockpile bar, however many rows it has.</summary>
+    /// <summary>Puts the placement hint, the HQ alert and the theft notice under the Stockpile bar, however many rows it has.</summary>
     private void PlaceUnderStockpileBar()
     {
         UiPanel bar = _stockpileBar.Panel;
@@ -441,6 +443,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         bool isPlacing = _placementController != null && _placementController.IsPlacing;
         _placementHint.Panel.OffsetTop = PlacementHintChip.TopOffset + down;
         _hqAlertPanel.OffsetTop = HqAlertTop + down + (isPlacing ? 42f : 0f);
+        _theftNotice.PlaceUnderAlert(down, isPlacing);
     }
 
     private void UnbindAll()

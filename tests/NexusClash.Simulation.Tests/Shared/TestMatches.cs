@@ -45,6 +45,9 @@ internal static class TestMatches
         RecipeSwitchSeconds = 8f,
     };
 
+    /// <summary>The Environment the test definitions play in. It lists no Raw resources: a test's Map comes with its own rules.</summary>
+    public static readonly EnvironmentRecord Forest = new() { Id = new DefinitionId("forest_world"), RawResources = [], MaxElevationLevels = MapSettings.MaxElevationLevels };
+
     public const int UnitCap = 6;
     public const int MaxWaitingUnits = 4;
 
@@ -176,7 +179,8 @@ internal static class TestMatches
                 UnitCap = UnitCap,
             },
         ],
-        modes: [ShortCombat]));
+        modes: [ShortCombat],
+        environments: [Forest]));
 
     /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>; without Fog of war unless <paramref name="fogOfWar"/>.</summary>
     public static Match OnGeneratedMap(int seed = 4242, float depositYieldMultiplier = 1f, bool fogOfWar = false)

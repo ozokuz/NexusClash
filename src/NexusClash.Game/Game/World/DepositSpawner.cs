@@ -40,7 +40,7 @@ public static class DepositSpawner
     public static Deposit SpawnView(SimulationMatch match, DepositState state, MatchConfig config, Node3D container, float yRotationDegrees = 0f, float scaleMultiplier = 1f)
     {
         GoodDefinition definition = config.GetGoodDefinition(state.Good) ?? Deposit.GetGoodDefinition(state.Good);
-        Deposit deposit = CreateDeposit(state.Good, definition, state.Position.ToGodot(), yRotationDegrees, scaleMultiplier, container, state.Id.Value, state.MaxYield);
+        Deposit deposit = CreateDeposit(state.Good, definition, state.Position.ToGodot(), yRotationDegrees, scaleMultiplier, container, state.Id.Value, state.MaxYield, config.EnvironmentDepositScene(state.Good));
         deposit.Bind(match, state.Id);
         return deposit;
     }
@@ -53,9 +53,10 @@ public static class DepositSpawner
         float scaleMultiplier,
         Node3D container,
         int index,
-        int? yield = null)
+        int? yield = null,
+        PackedScene? scene = null)
     {
-        var deposit = Deposit.Instantiate(good, definition, yield ?? definition.DepositYield);
+        var deposit = Deposit.Instantiate(good, definition, yield ?? definition.DepositYield, scene);
         deposit.Name = $"Deposit_{good.Value.ToPascalCase()}_{index}";
         deposit.Position = position;
         deposit.SetAppearance(yRotationDegrees, scaleMultiplier);
