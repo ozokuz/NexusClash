@@ -175,8 +175,15 @@ public sealed partial class Match
 
     private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
     {
-        if (!building.IsOperational || !Definitions.TryGetRecipe(building.Definition, out FactoryRecipeRecord? recipe))
+        if (!building.IsOperational || ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
         {
+            return;
+        }
+
+        if (cycle.IsSwitching)
+        {
+            // Real time: a pause, a missing crew, a Crank or an attack doesn't change it.
+            cycle.AdvanceSwitch(seconds);
             return;
         }
 
@@ -208,11 +215,7 @@ public sealed partial class Match
             return;
         }
 
-        Goods.Deposit(
-            building.Side,
-            new GoodsContext(building.Id, building.Position),
-            recipe.OutputGood,
-            recipe.OutputAmount);
+        Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), recipe.Outputs);
         TryStartCycle(building, cycle);
     }
 
@@ -222,8 +225,8 @@ public sealed partial class Match
 
     private bool TryStartCycle(BuildingState building, AutomaticFactoryState cycle)
     {
-        if (!building.IsOperational || cycle.IsPaused || cycle.IsProducing
-            || !Definitions.TryGetRecipe(building.Definition, out FactoryRecipeRecord? recipe))
+        if (!building.IsOperational || cycle.IsPaused || cycle.IsProducing || cycle.IsSwitching
+            || ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
         {
             return false;
         }

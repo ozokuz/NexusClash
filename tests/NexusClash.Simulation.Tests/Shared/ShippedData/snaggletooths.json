@@ -303,6 +303,12 @@
     }
   ],
   "Recipes": [
-    { "Factory": "scrap_workshop", "OutputGood": "scrap", "OutputAmount": 3, "Inputs": { "wood": 1, "ore": 1 }, "CycleSeconds": 6.5 }
+    {
+      "Id": "scrap_workshop",
+      "Factory": "scrap_workshop",
+      "Outputs": { "scrap": 3 },
+      "Inputs": { "wood": 1, "ore": 1 },
+      "CycleSeconds": 6.5
+    }
   ]
 }

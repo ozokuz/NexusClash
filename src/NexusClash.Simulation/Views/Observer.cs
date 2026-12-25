@@ -125,7 +125,8 @@ public static partial class Observer
                     building.IsDeconstructing,
                     building.DeconstructProgress,
                     team ? DetailOf(match, building, ownGoods: side == null || side == building.Side, side) : null,
-                    ConditionsOf(match, building)));
+                    ConditionsOf(match, building),
+                    SwitchOf(building)));
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
             {

@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/RecipeCard.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_cost_row.tscn" id="3"]
+
+[node name="RecipeCard" type="MarginContainer" node_paths=PackedStringArray("_button", "_amounts", "_time", "_note")]
+size_flags_horizontal = 3
+mouse_filter = 2
+script = ExtResource("1")
+_button = NodePath("Button")
+_amounts = NodePath("Padding/Lines/Recipe/Amounts")
+_time = NodePath("Padding/Lines/Recipe/Time")
+_note = NodePath("Padding/Lines/Note")
+
+[node name="Button" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Padding" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="Lines" type="VBoxContainer" parent="Padding"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Recipe" type="HBoxContainer" parent="Padding/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Amounts" parent="Padding/Lines/Recipe" instance=ExtResource("3")]
+layout_mode = 2
+size_flags_horizontal = 3
+_iconSize = 16.0
+_fontSize = 14
+
+[node name="Time" type="Label" parent="Padding/Lines/Recipe"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+vertical_alignment = 1
+
+[node name="Note" type="Label" parent="Padding/Lines"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[connection signal="pressed" from="Button" to="." method="OnPressed"]

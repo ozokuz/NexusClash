@@ -400,6 +400,10 @@ _Avoid_: Self-destruct, scuttle
 An **Order** that makes a building work faster until its player turns it off. While Cranked it doesn't heal and steadily loses HP. A building that reaches 0 HP while Cranked explodes, which hurts everything close to it, its own **Side**'s too. **Boss Grizzik**'s Kick It has buildings work as if Cranked without losing HP.
 _Avoid_: Overclock (that is a **Hero** ability on **Units**), overdrive, boost
 
+**Recipe**:
+What a factory takes and makes in one cycle. A building can know several, of which one is active. **Switching** to another loses the batch in the machine and keeps the building standing still for a while, which everyone who sees it can tell.
+_Avoid_: Formula, blueprint, production mode
+
 **Metal Factory**:
 The building that refines **Ore** into **Metal** using **Wood** as fuel.
 

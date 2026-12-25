@@ -74,7 +74,7 @@ internal static class ShippedData
         RequireSame("Goods", shipped.Goods, read.SelectMany(faction => faction.Goods), good => good.Id);
         RequireSame("Units", shipped.Units, read.SelectMany(faction => faction.Units), unit => unit.Id);
         RequireSame("buildings", shipped.Buildings, read.SelectMany(faction => faction.Buildings), building => building.Id);
-        RequireSame("recipes", shipped.Recipes, read.SelectMany(faction => faction.Recipes), recipe => recipe.Factory);
+        RequireSame("recipes", shipped.Recipes, read.SelectMany(faction => faction.Recipes), recipe => recipe.Id);
         RequireSame("Factions", shipped.Factions, read.Select(faction => faction.Faction), faction => faction.Id);
         RequireSame("Match modes", shipped.Modes, rules.Modes, mode => mode.Id);
         RequireSame("Environments", shipped.Environments, rules.Environments, environment => environment.Id);

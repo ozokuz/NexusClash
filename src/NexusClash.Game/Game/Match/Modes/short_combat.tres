@@ -10,3 +10,4 @@ Description = "Gather, build an army and destroy every enemy HQ."
 Offered = true
 Victory = 1
 Logistics = 1
+RecipeSwitchSeconds = 20.0

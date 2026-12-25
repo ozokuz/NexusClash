@@ -26,10 +26,14 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Where the Goods of a Side are held and how they get to where they are used.</summary>
     [Export] public LogisticsKind Logistics { get; set; }
 
+    /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
+    [Export] public float RecipeSwitchSeconds { get; set; }
+
     public MatchModeRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
         Victory = Victory,
         Logistics = Logistics,
+        RecipeSwitchSeconds = RecipeSwitchSeconds,
     };
 }

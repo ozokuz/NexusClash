@@ -36,12 +36,13 @@ internal static class TestMatches
     public static readonly DefinitionId MetalFactory = new("metal_factory");
     public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
 
-    /// <summary>The Match mode the test definitions play: the last Team with an HQ wins, and each Side has one Stockpile.</summary>
+    /// <summary>The Match mode the test definitions play: the last Team with an HQ wins, each Side has one Stockpile, and switching a recipe takes 8 s.</summary>
     public static readonly MatchModeRecord ShortCombat = new()
     {
         Id = new DefinitionId("short_combat"),
         Victory = VictoryRuleKind.HqDestruction,
         Logistics = LogisticsKind.SideStockpile,
+        RecipeSwitchSeconds = 8f,
     };
 
     /// <summary>The Environment the test definitions play in. It lists no Raw resources: a test's Map comes with its own rules.</summary>
@@ -162,9 +163,9 @@ internal static class TestMatches
         ],
         recipes:
         [
-            new FactoryRecipeRecord { Factory = MetalFactory, OutputGood = new DefinitionId("metal"), OutputAmount = 1, CycleSeconds = 4f,
+            new FactoryRecipeRecord { Id = MetalFactory, Factory = MetalFactory, Outputs = [new GoodAmount(new DefinitionId("metal"), 1)], CycleSeconds = 4f,
                 Inputs = [new GoodAmount(new DefinitionId("ore"), 2)] },
-            new FactoryRecipeRecord { Factory = MunitionsFactory, OutputGood = new DefinitionId("ammo"), OutputAmount = 5, CycleSeconds = 5f,
+            new FactoryRecipeRecord { Id = MunitionsFactory, Factory = MunitionsFactory, Outputs = [new GoodAmount(new DefinitionId("ammo"), 5)], CycleSeconds = 5f,
                 Inputs = [new GoodAmount(new DefinitionId("metal"), 1), new GoodAmount(new DefinitionId("crystal"), 1)] },
         ],
         factions:

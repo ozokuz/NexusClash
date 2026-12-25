@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Views;
@@ -55,17 +56,9 @@ public sealed partial class AutomaticFactory : Node
         }
     }
 
-    public bool TryGetRecipe(out FactoryRecipeTuning recipe, MatchController? match = null)
-    {
-        MatchController? controller = match ?? MatchController.FindFor(this);
-        if (controller == null || controller.Config == null || Building == null)
-        {
-            recipe = default;
-            return false;
-        }
-
-        return controller.Config.TryGetAutomaticRecipe(Building.Type, out recipe);
-    }
+    /// <summary>The recipe it runs, or is getting ready for; null outside a match or to another Team.</summary>
+    public FactoryRecipeRecord? ActiveRecipe(MatchController? match = null) =>
+        Shown?.Recipe is DefinitionId id && (match ?? MatchController.FindFor(this))?.Definitions?.TryGetRecipe(id, out FactoryRecipeRecord? recipe) == true ? recipe : null;
 
     public string GetStatusLabel(MatchController? match = null)
     {
@@ -87,10 +80,10 @@ public sealed partial class AutomaticFactory : Node
                 : "Paused";
         }
 
-        if (IsProducing && TryGetRecipe(out FactoryRecipeTuning recipe, match))
+        if (IsProducing && ActiveRecipe(match) is FactoryRecipeRecord recipe)
         {
             int pct = Mathf.RoundToInt(Progress * 100f);
-            return $"Producing {recipe.OutputAmount} {GoodsOf(match ?? MatchController.FindFor(this)).GetDisplayName(recipe.OutputGood)}  {pct}% ({RemainingSeconds:0.0}s left)";
+            return $"Producing {GoodsOf(match ?? MatchController.FindFor(this)).Format(recipe.Outputs)}  {pct}% ({RemainingSeconds:0.0}s left)";
         }
 
         string reason = BlockReason;

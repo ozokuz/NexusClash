@@ -37,6 +37,11 @@ public sealed partial class MatchDefinitions
             {
                 throw new ArgumentException($"Match mode \"{mode.Id}\" names no victory rule or no logistics.");
             }
+
+            if (!(mode.RecipeSwitchSeconds >= 0f))
+            {
+                throw new ArgumentException($"Match mode \"{mode.Id}\" switches recipes in {mode.RecipeSwitchSeconds} seconds.");
+            }
         }
     }
 }
