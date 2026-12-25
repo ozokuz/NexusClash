@@ -207,7 +207,15 @@
       "IsAutomaticFactory": true,
       "HasChimney": true,
       "Places": 3,
-      "Crew": { "Members": [{ "Unit": "human_worker", "Speed": 0.5 }] }
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
+        ]
+      }
     },
     {
       "Id": "mana_well",

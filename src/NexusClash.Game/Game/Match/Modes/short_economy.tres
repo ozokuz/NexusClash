@@ -109,5 +109,5 @@ Victory = 1
 Logistics = 2
 RecipeSwitchSeconds = 40.0
 CombatOff = true
-Buildings = PackedStringArray("warehouse", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
+Buildings = PackedStringArray("warehouse", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
 Economy = SubResource("economy")

@@ -190,6 +190,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": {
         "Members": [
@@ -211,6 +212,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -232,6 +234,7 @@
       "WidthCells": 6,
       "DepthCells": 6,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 4,
       "Crew": {
         "Members": [
@@ -253,6 +256,7 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -274,6 +278,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -295,6 +300,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -316,6 +322,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 3,
       "Crew": {
         "Members": [
@@ -337,6 +344,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": {
         "Members": [
@@ -379,6 +387,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -421,6 +430,7 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 4,
       "Crew": {
         "Members": [
@@ -442,6 +452,7 @@
       "WidthCells": 5,
       "DepthCells": 5,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 4,
       "Crew": {
         "Members": [
@@ -505,6 +516,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "MindsSmoke": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -579,6 +591,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 2,
       "Crew": {
         "Members": [
@@ -705,6 +718,102 @@
     {
       "Id": "smelter_sulphur_economy",
       "Factory": "smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "metal_factory_coal_economy",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "metal_factory_gas_economy",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "metal_factory_sulphur_economy",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "forge_coal_economy",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "forge_gas_economy",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "forge_sulphur_economy",
+      "Factory": "forge",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "melting_pit_coal_economy",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "melting_pit_gas_economy",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "melting_pit_sulphur_economy",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "wax_smelter_coal_economy",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "wax_smelter_gas_economy",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "wax_smelter_sulphur_economy",
+      "Factory": "wax_smelter",
       "Outputs": { "metal": 2 },
       "Inputs": { "ore": 2, "sulphur": 1 },
       "CycleSeconds": 6,
@@ -1131,6 +1240,25 @@
       "IsCombatOff": true,
       "Buildings": [
         "warehouse",
+        "sawmill",
+        "smelter",
+        "toolmaker",
+        "glassworks",
+        "parts_workshop",
+        "instrument_maker",
+        "engine_works",
+        "core_foundry",
+        "stone_saw",
+        "gas_rig",
+        "farm",
+        "cookhouse",
+        "weaver",
+        "apothecary",
+        "paste_vats",
+        "hothouse",
+        "still",
+        "fizz_works",
+        "jeweller",
         "stone_station",
         "coal_station",
         "berries_station",

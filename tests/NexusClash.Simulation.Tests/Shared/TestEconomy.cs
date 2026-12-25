@@ -41,9 +41,12 @@ internal static class TestEconomy
             goods: [.. TestMatches.Definitions().Goods.Select(Priced)],
             modes: [TestMatches.ShortCombat, Mode with { Economy = economy ?? Economy }]);
 
-    public static Match OnFlatGround(EconomyRecord? economy = null, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne) => new(
+    public static Match OnFlatGround(EconomyRecord? economy = null, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne) =>
+        OnFlatGround(Definitions(economy), fogOfWar, format);
+
+    public static Match OnFlatGround(MatchDefinitions definitions, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne) => new(
         new MatchStartSettings(format, 7) { Mode = Mode.Id, MapSize = new(32f, 32f), FogOfWar = fogOfWar },
-        Definitions(economy),
+        definitions,
         TestMaps.FlatPathfinder(32, 32));
 
     public static OrderRejection Buy(Match match, DefinitionId good, int amount, SideId side = SideId.Cyan) =>

@@ -138,6 +138,7 @@ public sealed partial class MatchDefinitions
         foreach (FactionRecord faction in Factions)
         {
             AddGood(wanted, faction.Upkeep?.Good);
+            AddGood(wanted, faction.Upkeep?.OtherGood);
             AddGood(wanted, faction.Oaths?.Good);
         }
 

@@ -37,6 +37,22 @@ public sealed class UpkeepTests
         Assert.Equal(38, match.Market.ShelfOf(ShippedGoods.Wood));
     }
 
+    /// <summary>What there is of the second Good fills in for the first, and what lacks of both is bought of the first.</summary>
+    [Fact]
+    public void UpkeepTakesItsOtherGoodBeforeAnythingIsBought()
+    {
+        MatchDefinitions definitions = TestEconomy.Definitions()
+            .WithFaction(faction => faction with { Upkeep = new UpkeepRecord(ShippedGoods.Wood, 1) { OtherGood = ShippedGoods.Ore } });
+        Match match = WithWorkers(TestEconomy.OnFlatGround(definitions), 6);
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 1, ore: 3));
+        Credits cost = match.Market!.CostOf(ShippedGoods.Wood, 2);
+
+        TestEconomy.RunToSettlement(match);
+
+        Assert.Equal(ShippedGoods.Of(), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(Credits.Of(500) - cost, match.BooksOf(SideId.Cyan)!.Credits);
+    }
+
     /// <summary>A Side that can't pay goes below zero, and one that needs more than the Shelf holds gets the rest from outside; then it can't buy until it has earned.</summary>
     [Fact]
     public void ASideAlwaysPaysItsUpkeepAndGoesBelowZeroWhenItMust()
@@ -54,9 +70,10 @@ public sealed class UpkeepTests
         Assert.Equal(OrderRejection.None, TestEconomy.Sell(match, ShippedGoods.Ore, 1));
     }
 
-    private static Match WithWorkers(int count, EconomyRecord? economy = null)
+    private static Match WithWorkers(int count, EconomyRecord? economy = null) => WithWorkers(TestEconomy.OnFlatGround(economy), count);
+
+    private static Match WithWorkers(Match match, int count)
     {
-        Match match = TestEconomy.OnFlatGround(economy);
         for (int i = 0; i < count; i++)
         {
             match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new(-6f + (i * 2f), 0f, 0f));

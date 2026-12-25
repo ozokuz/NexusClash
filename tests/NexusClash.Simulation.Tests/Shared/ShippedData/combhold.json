@@ -175,6 +175,7 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": { "Members": [{ "Unit": "bee_worker", "Speed": 0.5 }] }
     },
