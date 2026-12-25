@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -84,6 +85,26 @@ public sealed class UrshaInputTests
     }
 
     [TestCase]
+    public async Task AStatusLineThatJustFitsNeverHidesPartOfHerAbilityButtons()
+    {
+        _match.SpawnUnit(SideId.Cyan, Orcs.Drummer, _spot + new Vector3(-2f, 0f, 0f));
+        _match.RunTicks(1);
+        await Frame();
+        Press(Key.X);
+        _match.RunTicks(1);
+        await Frame();
+        AssertThat(_panel.DetailsLabel.Text).Contains("Deals more damage  •  Can't fall below 1 HP");
+
+        Control first = _panel.AbilityButtons[0].Button;
+        ScrollContainer scroll = first.GetParent().GetParent().GetParent<ScrollContainer>();
+        for (int i = 0; i < 6; i++)
+        {
+            await Frame();
+            AssertThat(scroll.GetGlobalRect().Encloses(first.GetGlobalRect())).OverrideFailureMessage($"Frame {i}: {first.GetGlobalRect()} is cut off by {scroll.GetGlobalRect()}").IsTrue();
+        }
+    }
+
+    [TestCase]
     public void SwearItLoudOffersTheOtherOathsByNameAndOnlyOnce()
     {
         Press(Key.C);
@@ -131,6 +152,12 @@ public sealed class UrshaInputTests
         _match.RunTicks(1);
         AssertThat(oaths.Sworn).IsEqual(offers[0]);
         return offers;
+    }
+
+    private static async Task Frame()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
     private static string IconsOf(Unit unit) =>
