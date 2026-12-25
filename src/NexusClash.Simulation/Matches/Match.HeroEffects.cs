@@ -19,7 +19,7 @@ public sealed partial class Match
 {
     /// <summary>
     /// The damage <paramref name="source"/> deals to <paramref name="target"/> once its Team's Heroes added theirs and both
-    /// Sides' Hoards and the neighbours of a building hit did their part, rounded once for all of them; what the rules themselves deal stays as it is.
+    /// Sides' Hoards, the neighbours of a building hit and Units' home ground did their part, rounded once for all of them; what the rules themselves deal stays as it is.
     /// </summary>
     /// <param name="by">The Side it comes from, when the source may be gone.</param>
     private int DamageWithBonuses(int amount, EntityId source, EntityId target, SideId? by)
@@ -29,7 +29,7 @@ public sealed partial class Match
             return amount;
         }
 
-        float shared = HoardFactorOf(source, target, by) * NeighbourDamageFactorOf(target);
+        float shared = HoardFactorOf(source, target, by) * NeighbourDamageFactorOf(target) * HomeDamageFactorOf(target);
         if (!_unitsById.TryGetValue(source, out UnitState? unit))
         {
             return Scaled(amount, shared);
@@ -49,7 +49,7 @@ public sealed partial class Match
             }
         }
 
-        return Scaled(amount, (1f + bonus) * unit.Conditions.DamageDealtFactor * shared);
+        return Scaled(amount, (1f + bonus) * unit.Conditions.DamageDealtFactor * (HomeGroundOf(unit)?.DamageFactor ?? 1f) * shared);
     }
 
     /// <summary><paramref name="damage"/> times <paramref name="factor"/>, rounded; at least 1 unless the factor is 0.</summary>

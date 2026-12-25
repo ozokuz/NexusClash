@@ -63,5 +63,9 @@ internal static class ExpectedBotTuning
         HoardAttackLevel = v.HoardAttackLevel,
         HoardMaxWaitSeconds = v.HoardMaxWaitSeconds,
         HoardWorkersMin = v.HoardWorkersMin,
+        NeighbourWalkPenalty = v.NeighbourWalkPenalty,
+        NeighbourOpenSpots = v.NeighbourOpenSpots,
+        NeighbourSitesTried = v.NeighbourSitesTried,
+        NeedStaffingMargin = v.NeedStaffingMargin,
     };
 }

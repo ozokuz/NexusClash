@@ -13,4 +13,13 @@ public sealed partial class Match
     /// <summary>What a Worker of <paramref name="station"/> gets at <paramref name="deposit"/>; the Deposit's own Good once the Station is gone.</summary>
     internal DefinitionId GoodGatheredAt(EntityId station, DepositState deposit) =>
         _buildingsById.TryGetValue(station, out BuildingState? building) && Definitions.GetBuilding(building.Definition) is { GathersAroundDeposits: true, StationGood: DefinitionId good } ? good : deposit.Good;
+
+    /// <summary>How much a Worker takes from a Deposit before it goes back to <paramref name="station"/>.</summary>
+    private int LoadFrom(EntityId station, GatheringRecord worker)
+    {
+        int full = SimMath.Max(1, worker.CarryCapacity);
+        return _buildingsById.TryGetValue(station, out BuildingState? building) && Definitions.GetBuilding(building.Definition).StationLoad is > 0 and int load
+            ? SimMath.Min(load, full)
+            : full;
+    }
 }

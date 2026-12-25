@@ -219,6 +219,7 @@ public sealed partial class MatchDefinitions
             ValidateAura(unit);
             ValidateStealing(unit);
             ValidateKillsUser(unit);
+            ValidateHomeGround(unit);
             ValidateBlast(unit.Weapon?.Blast, $"Unit \"{unit.Id}\"");
         }
 

@@ -27,7 +27,7 @@ public sealed class RegrowingDepositTests
     public void SetUp()
     {
         _shippedGrowth = _mode.DepositGrowth;
-        _mode.DepositGrowth = new DepositGrowthDefinition { HealthyShare = 0.5f, RefillSeconds = 1000f, SlowRefillSeconds = 1000f, ReturnSeconds = 1f, ReturnShare = 0.1f, SteadySeconds = 100f };
+        _mode.DepositGrowth = new DepositGrowthDefinition { HealthyShare = 0.5f, RefillSeconds = 1000f, SlowRefillSeconds = 1000f, ReturnSeconds = 12f, ReturnShare = 0.1f, SteadySeconds = 100f };
         _nav = UiTestHelper.CreateMatchScene(out _host);
         _match = _nav.Arena!.MatchController;
     }
@@ -56,7 +56,7 @@ public sealed class RegrowingDepositTests
         AssertThat(await HintOver(deposit)).IsEqual("Wood, emptied: grows back in time");
 
         LanTestHelper.WarpUnit(scout, home);
-        _match.RunTicks(2 * TickRate.TicksPerSecond);
+        _match.RunTicks(12 * TickRate.TicksPerSecond);
         AssertThat(deposit.RemainingYield).IsGreater(0);
         AssertThat(deposit.Visible).IsFalse();
         AssertThat(await HintOver(deposit)).IsEqual("Wood, emptied: grows back in time (last seen)");

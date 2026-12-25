@@ -1,5 +1,5 @@
 {
-  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard"],
+  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "combhold"],
   "Goods": [
     { "Id": "stone", "DepositYield": 200 },
     { "Id": "clay", "DepositYield": 200 },
@@ -175,7 +175,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -195,7 +196,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -215,7 +217,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -236,7 +239,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -256,7 +260,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -276,7 +281,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -296,7 +302,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -316,7 +323,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -336,7 +344,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -356,7 +365,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -376,7 +386,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -396,7 +407,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -416,7 +428,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -436,7 +449,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -456,7 +470,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -476,7 +491,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -496,7 +512,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -527,7 +544,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -547,7 +565,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -567,7 +586,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -587,7 +607,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     },
@@ -607,7 +628,8 @@
           { "Unit": "human_worker", "Speed": 0.5 },
           { "Unit": "goblin_worker", "Speed": 0.5 },
           { "Unit": "orc_worker", "Speed": 0.5 },
-          { "Unit": "kobold_worker", "Speed": 0.5 }
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 }
         ]
       }
     }
@@ -1271,7 +1293,11 @@
     "OathGroundShare": 0.1,
     "HoardAttackLevel": 3,
     "HoardMaxWaitSeconds": 60,
-    "HoardWorkersMin": 3
+    "HoardWorkersMin": 3,
+    "NeighbourWalkPenalty": 0.01,
+    "NeighbourOpenSpots": 5,
+    "NeighbourSitesTried": 12,
+    "NeedStaffingMargin": 20
   },
   "StandardMap": {
     "Shape": "Square",

@@ -34,7 +34,7 @@ public sealed partial class HumanPlayerInput
     {
         foreach (DepositView deposit in view.Deposits)
         {
-            Vector3 offset = Vector3.Abs(deposit.Position - point);
+            var offset = Vector3.Abs(deposit.Position - point);
             if (deposit.WillReturn && offset.X <= halfSize.X && offset.Z <= halfSize.Y)
             {
                 return deposit;

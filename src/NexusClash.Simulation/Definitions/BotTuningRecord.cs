@@ -118,4 +118,16 @@ public sealed record BotTuningRecord
 
     /// <summary>How many Workers gather once the Hoard is above its highest level, where more adds nothing.</summary>
     public int HoardWorkersMin { get; init; }
+
+    /// <summary>How much of a neighbour bonus one more metre from its HQ outweighs, as a share of 1, when the Bot looks for a site beside other buildings.</summary>
+    public float NeighbourWalkPenalty { get; init; }
+
+    /// <summary>How many spots a metre apart Units must still be able to walk to around each building after the Bot placed one beside it.</summary>
+    public int NeighbourOpenSpots { get; init; }
+
+    /// <summary>How many of the best sites beside other buildings the Bot checks for closing anyone in before it places the building apart.</summary>
+    public int NeighbourSitesTried { get; init; }
+
+    /// <summary>How much more than twice the scarcest Good the Stockpile holds of another before a Worker changes Station, for a plan that staffs by need.</summary>
+    public int NeedStaffingMargin { get; init; }
 }
