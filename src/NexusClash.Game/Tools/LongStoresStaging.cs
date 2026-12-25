@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -77,6 +78,9 @@ internal static class LongStoresStaging
             return hq + (inward * new Vector3(18f, 0f, 3f));
         }
 
+        // The Clankers carry only where a road leads.
+        RoadStaging.Lay(match, RoadKind.Dirt, hq, hq + (inward * new Vector3(10f, 0f, 1f)));
+        RoadStaging.Lay(match, RoadKind.Dirt, hq, hq + (inward * new Vector3(3f, 0f, 9f)));
         match.Submit(MatchOrder.SetHaulers(SideId.Cyan, match.PlayerHq!.Id, 3));
         match.RunTicks(SecondsOfHauling * TickRate.TicksPerSecond);
         arena.PlayerInput.Selection.SelectSingleBuilding(match.PlayerHq);

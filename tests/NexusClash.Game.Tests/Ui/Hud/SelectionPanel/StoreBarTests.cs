@@ -9,10 +9,10 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
-using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.SelectionPanel;
+using NexusClash.Simulation.Roads;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.SelectionPanel;
@@ -26,7 +26,6 @@ public sealed class StoreBarTests
     private static readonly DefinitionId _planks = new("planks");
 
     private Node3D? _host;
-    private NavSceneRoot _nav = null!;
     private MatchController _match = null!;
     private HumanPlayerInput _input = null!;
     private SelectionPanelView _panel = null!;
@@ -35,7 +34,7 @@ public sealed class StoreBarTests
     public void SetUp()
     {
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId("long_combined")));
-        NavSceneRoot nav = _nav = UiTestHelper.CreateMatchScene(out _host);
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
         _match = nav.MatchController;
         _input = nav.PlayerInput;
         _panel = nav.Hud!.SelectionView;
@@ -78,9 +77,7 @@ public sealed class StoreBarTests
         EntityId id = MatchStaging.AddSite(_match, SideId.Cyan, new DefinitionId("depot"), Beside(8f));
         Building site = BuildingOf(id);
         // Clankers carry only where a road leads.
-        _nav.Arena!.PlacementController.BeginPlacement(RoadTools.Dirt);
-        _nav.Arena.PlacementController.DrawRoad(_match.PlayerHq!.GlobalPosition, site.GlobalPosition);
-        _nav.Arena.PlacementController.CancelPlacement();
+        RoadStaging.Lay(_match, RoadKind.Dirt, _match.PlayerHq!.GlobalPosition, site.GlobalPosition);
         _input.Selection.AddUnits(_match.GetUnits(SideId.Cyan));
         AssertThat(_input.CarryHintFor(site)).IsEqual("Right-click to bring Goods and build the Depot");
 
