@@ -78,3 +78,7 @@ public sealed record AbilityCast(long Tick, SideId Side, Vector3 Position, Entit
 /// <summary><paramref name="Unit"/> of <paramref name="Side"/> joined the match and stands beside <paramref name="Factory"/>: the Production building that finished it, or the building it arrived at.</summary>
 public sealed record UnitProduced(long Tick, SideId Side, Vector3 Position, EntityId Factory, EntityId Unit)
     : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/>'s Cranked <paramref name="Building"/> reached 0 HP and exploded at <paramref name="Position"/>; what the blast hit has <see cref="EntityDamaged"/> events of its own.</summary>
+public sealed record BuildingExploded(long Tick, SideId Side, Vector3 Position, EntityId Building)
+    : TickEvent(Tick, Side, Position);

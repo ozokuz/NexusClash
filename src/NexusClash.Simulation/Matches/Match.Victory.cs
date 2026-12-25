@@ -179,6 +179,7 @@ public sealed partial class Match
         {
             if (building.Side == side && building.IsAlive)
             {
+                building.SetCranked(false);
                 DealDamage(building.Id, building.Hp, EntityId.None);
             }
         }

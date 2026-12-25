@@ -124,7 +124,7 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="building"/> is there to work on: a Construction site, or a damaged building for one that repairs.</summary>
     private static bool NeedsBuilder(BuildingState building, float repairHpPerSecond) =>
-        building.IsAlive && (building.IsUnderConstruction || (repairHpPerSecond > 0f && building.IsDamaged && !building.IsDeconstructing));
+        building.IsAlive && (building.IsUnderConstruction || (repairHpPerSecond > 0f && building.IsDamaged && !building.IsDeconstructing && !building.IsCranked));
 
     /// <summary>True when Unit <paramref name="unit"/> is in reach of <paramref name="site"/> and building it.</summary>
     internal bool IsActivelyBuilding(EntityId unit, EntityId site)

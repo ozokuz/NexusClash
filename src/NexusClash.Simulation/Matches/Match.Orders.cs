@@ -132,6 +132,7 @@ public sealed partial class Match
                 or MatchOrderKind.PauseProductionBuilding or MatchOrderKind.PauseAutomaticFactory => SubmitFactoryOrder(issuer, order, tag),
             MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => SubmitRemoval(issuer, order, tag),
 
+            MatchOrderKind.SetCranked => SubmitSetCranked(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

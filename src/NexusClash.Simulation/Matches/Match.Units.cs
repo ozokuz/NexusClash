@@ -134,7 +134,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: each Side in Seat order runs its Units in entity-id order, then its
-    /// buildings (<see cref="TickBuildingsOf"/>); come the storms and portals (<see cref="TickAbilityAreas"/>) and the victory rule (<see cref="EvaluateVictory"/>).
+    /// buildings (<see cref="TickBuildingsOf"/>); then come the storms and portals (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
@@ -159,6 +159,8 @@ public sealed partial class Match
             TickAbilityAreas();
             TickPiles();
         }
+
+        ResolveExplosions();
 
         EvaluateVictory();
     }

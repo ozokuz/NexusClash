@@ -46,7 +46,7 @@ public sealed partial class Match
             return;
         }
 
-        if (arrivals.Advance(TickRate.TickSeconds, record.Seconds))
+        if (arrivals.Advance(TickRate.TickSeconds * CrankFactorOf(building), record.Seconds))
         {
             SpawnBeside(building, record.Unit);
         }

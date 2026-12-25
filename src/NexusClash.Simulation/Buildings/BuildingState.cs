@@ -40,6 +40,8 @@ public sealed class BuildingState
     private bool _isClosedToUnits;
     private float _repairRemainder;
     private bool _isDemolished;
+    private bool _isCranked;
+    private float _wear;
 
     internal BuildingState()
     {
@@ -98,6 +100,9 @@ public sealed class BuildingState
 
     /// <summary>True once its owner Demolished it: it leaves the match destroyed, but as no wreck.</summary>
     internal bool IsDemolished { get => _isDemolished; set => _isDemolished = value; }
+
+    /// <summary>True while its player has its Crank on.</summary>
+    public bool IsCranked => _isCranked;
 
     public bool IsDamaged => IsAlive && _hp < _maxHp;
     public bool IsUnderConstruction => _isUnderConstruction;
@@ -288,6 +293,21 @@ public sealed class BuildingState
         return true;
     }
 
+    internal void SetCranked(bool cranked)
+    {
+        _isCranked = cranked;
+        _wear = 0f;
+    }
+
+    /// <summary>Wears it by <paramref name="share"/> of its full HP; returns the whole points that come off now.</summary>
+    internal int AdvanceCrank(float share)
+    {
+        _wear += _maxHp * share;
+        int whole = (int)SimMath.Floor(_wear + HealRoundingEpsilon);
+        _wear = SimMath.Max(0f, _wear - whole);
+        return whole;
+    }
+
     internal void MarkRemoved()
     {
         _isDeconstructing = false;
@@ -345,6 +365,8 @@ public sealed class BuildingState
         walker.Walk(ref _isClosedToUnits);
         walker.Walk(ref _repairRemainder);
         walker.Walk(ref _isDemolished);
+        walker.Walk(ref _isCranked);
+        walker.Walk(ref _wear);
         Conditions.Walk(walker);
         bool hasTurret = Turret != null;
         walker.Walk(ref hasTurret);

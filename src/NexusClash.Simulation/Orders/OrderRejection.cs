@@ -148,4 +148,7 @@ public enum OrderRejection : byte
 
     /// <summary>The Hero has all its HP, so it has nothing to go into its Hero building for.</summary>
     HeroUnhurt = 147,
+
+    /// <summary>The building has no Crank to turn on or off.</summary>
+    CannotCrank = 150,
 }

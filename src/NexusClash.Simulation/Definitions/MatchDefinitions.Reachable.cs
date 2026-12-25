@@ -55,6 +55,7 @@ public sealed partial class MatchDefinitions
         public void AddFaction(FactionRecord faction)
         {
             AddGoods(Goods, faction.OpeningGoods);
+            AddGood(Goods, faction.Wreckage?.Good);
             foreach (OpeningUnits opening in faction.OpeningUnits)
             {
                 AddUnit(opening.Unit);
@@ -123,6 +124,7 @@ public sealed partial class MatchDefinitions
             BuildingRecord building = all.GetBuilding(id);
             AddGoods(Goods, building.Cost);
             AddGood(Goods, building.StationGood);
+            AddGood(Goods, building.DeliveryGood);
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);
             if (all.TryGetRecipe(id, out FactoryRecipeRecord? recipe))

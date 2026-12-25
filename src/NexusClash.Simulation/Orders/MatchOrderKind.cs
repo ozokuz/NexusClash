@@ -44,6 +44,9 @@ public enum MatchOrderKind : byte
 
     /// <summary>Workers carry a Pile off to the buildings of their Side that take its Good.</summary>
     GatherPile = 27,
+
+    /// <summary>A building's Crank goes on (Value 1) or off (0).</summary>
+    SetCranked = 28,
 }
 
 /// <summary>

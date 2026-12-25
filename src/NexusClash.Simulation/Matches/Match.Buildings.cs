@@ -116,21 +116,26 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Deals <paramref name="amount"/> damage to building <paramref name="id"/> at once and opens its
+    /// Deals <paramref name="amount"/> damage to building <paramref name="id"/> at once and, for an attack, opens its
     /// under-attack window. True when the hit destroyed it: its footprint leaves the navmesh at the
     /// next <see cref="ApplyBuildingRemovals"/>.
     /// </summary>
-    private bool DamageBuilding(EntityId id, int amount)
+    private bool DamageBuilding(EntityId id, int amount, bool isAttack = true)
     {
         if (!_buildingsById.TryGetValue(id, out BuildingState? building))
         {
             return false;
         }
 
-        if (!building.TakeDamage(amount, Definitions.Rules.RemovalUnderAttackSeconds))
+        if (!building.TakeDamage(amount, isAttack ? Definitions.Rules.RemovalUnderAttackSeconds : 0f))
         {
             EvacuateIfBadlyDamaged(building);
             return false;
+        }
+
+        if (building.IsCranked)
+        {
+            _explosions.Enqueue(building);
         }
 
         KillUnitsInside(building);
@@ -150,6 +155,7 @@ public sealed partial class Match
             return false;
         }
 
+        building.SetCranked(false);
         Evacuate(building);
         MatchRulesRecord rules = Definitions.Rules;
         if (building.IsUnderConstruction && building.ConstructionElapsed <= 0f)
@@ -179,7 +185,7 @@ public sealed partial class Match
 
     /// <summary>
     /// Runs one tick of <paramref name="side"/>'s buildings in entity-id order: Deconstruct, then
-    /// construction, then recovery, then factory production and arrivals, then its Turret, for each building still standing. <paramref name="matchEnded"/> stops progress and
+    /// construction, then wear from its Crank and recovery, then factory production and arrivals, then its Turret, for each building still standing. <paramref name="matchEnded"/> stops progress and
     /// recovery (until the match result moves in, #19).
     /// </summary>
     private void TickBuildingsOf(SideId side, bool matchEnded)
@@ -262,7 +268,17 @@ public sealed partial class Match
             }
         }
 
-        building.AdvanceRecovery(tickSeconds, rules);
+        WearDown(building);
+        if (!building.IsAlive)
+        {
+            return;
+        }
+
+        if (!building.IsCranked)
+        {
+            building.AdvanceRecovery(tickSeconds, rules);
+        }
+
         ReopenWhenRecovered(building);
         TickProduction(building);
         TickRetraining(building);
