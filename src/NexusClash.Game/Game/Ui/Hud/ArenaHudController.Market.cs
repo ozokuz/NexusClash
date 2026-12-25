@@ -7,7 +7,7 @@ namespace NexusClash.Ui.Hud;
 /// <summary>
 /// The Market in the HUD: its list on the left, where other modes have the Idle finder, and its ticker above the Build bar.
 /// In a match that has one the Idle finder stands beside the Pause button, a Spectator's panel right of the list
-/// (below the match timer when it is wide) and notices above the ticker. The right of the screen stays free.
+/// (below the match timer when it is wide) and notices above the ticker. The right of the screen is for the rivals panel.
 /// </summary>
 public sealed partial class ArenaHudController
 {

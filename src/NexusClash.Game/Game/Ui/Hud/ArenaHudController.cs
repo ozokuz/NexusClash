@@ -103,6 +103,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _lastTicksUsec = Time.GetTicksUsec();
         KeepRuleStatesClear();
         MakeRoomForMarket();
+        MakeRoomForRivals();
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
         _buildBar.BuildingPicked += OnBuildButtonClicked;
@@ -191,6 +192,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _boundMatch = match;
         _ruleStates.Bind(match);
         BindMarket(match);
+        _rivals.Bind(match);
         _theftNotice.Bind(match);
         if (_boundMatch != null)
         {

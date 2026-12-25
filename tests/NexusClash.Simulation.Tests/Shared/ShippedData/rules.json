@@ -29,6 +29,8 @@
           "TakeDownSeconds": 45
         },
         "Freight": { "HundredthsPerGood": 20, "Cells": 10 },
+        "Worth": { "ClaimCredits": 100, "BuildingSharePerMille": 500, "DebtFactor": 2, "UpdateSeconds": 1 },
+        "Debt": { "InterestPerMille": 50, "LimitPerMille": 500, "SaleOneIn": 3 },
         "LineTradesPerSecond": 5,
         "LineTradeAmount": 3,
         "PriceSampleSeconds": 5,

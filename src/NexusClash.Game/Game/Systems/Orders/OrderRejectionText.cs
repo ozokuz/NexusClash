@@ -154,6 +154,7 @@ public static class OrderRejectionText
             OrderRejection.NotOnMarket => "The Exchange doesn't trade that",
             OrderRejection.ShelfTooEmpty => "The Exchange doesn't have that many",
             OrderRejection.NotEnoughCredits => "Not enough Credits",
+            OrderRejection.DebtLimitReached => "That would take you past your Debt limit",
             OrderRejection.NotEnoughGoods => "You don't have that many",
             OrderRejection.StockpileFull => "No room for that many in your Stockpile",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",

@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="panel"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Rivals/RivalsPanelView.cs" id="view"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Rivals/rival_row.tscn" id="row"]
+
+[node name="RivalsPanel" instance=ExtResource("panel")]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -14.0
+offset_top = 64.0
+offset_right = -14.0
+offset_bottom = 64.0
+grow_horizontal = 0
+
+[node name="Margin" parent="." index="0"]
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="Content" parent="Margin" index="0"]
+theme_override_constants/separation = 1
+
+[node name="HeadSpace" type="MarginContainer" parent="Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_right = 5
+
+[node name="Heads" type="HBoxContainer" parent="Margin/Content/HeadSpace"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Side" type="Label" parent="Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Sides"
+
+[node name="Worth" type="Label" parent="Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Worth"
+horizontal_alignment = 2
+
+[node name="Debt" type="Label" parent="Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Debt"
+horizontal_alignment = 2
+
+[node name="Mark" type="Label" parent="Margin/Content/HeadSpace/Heads"]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="Rows" type="VBoxContainer" parent="Margin/Content" index="1"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="RivalsLogic" type="Node" parent="." index="1" node_paths=PackedStringArray("_panel", "_list")]
+script = ExtResource("view")
+_panel = NodePath("..")
+_list = NodePath("../Margin/Content/Rows")
+_rowScene = ExtResource("row")

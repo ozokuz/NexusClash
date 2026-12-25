@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://Game/Match/LandDefinition.cs" id="3"]
 [ext_resource type="Script" path="res://Game/Match/CharterDefinition.cs" id="4"]
 [ext_resource type="Script" path="res://Game/Match/FreightDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Match/WorthDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/Match/DebtDefinition.cs" id="7"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -34,6 +36,19 @@ script = ExtResource("5")
 HundredthsPerGood = 20
 Cells = 10
 
+[sub_resource type="Resource" id="worth"]
+script = ExtResource("6")
+ClaimCredits = 100
+BuildingSharePerMille = 500
+DebtFactor = 2
+UpdateSeconds = 1
+
+[sub_resource type="Resource" id="debt"]
+script = ExtResource("7")
+InterestPerMille = 50
+LimitPerMille = 500
+SaleOneIn = 3
+
 [sub_resource type="Resource" id="economy"]
 script = ExtResource("2")
 OpeningCredits = 500
@@ -45,6 +60,8 @@ ExchangeCells = 6
 ExchangeClearCells = 2
 Land = SubResource("land")
 Freight = SubResource("freight")
+Worth = SubResource("worth")
+Debt = SubResource("debt")
 LineTradesPerSecond = 5
 LineTradeAmount = 3
 PriceSampleSeconds = 5
