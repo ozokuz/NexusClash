@@ -30,7 +30,7 @@ public sealed partial class ArenaHudController
 
     private void MakeRoomForMarket()
     {
-        _idleFinderCorner = _idleFinderRoot.Position;
+        _idleFinderCorner = new Vector2(_idleFinderRoot.OffsetLeft, _idleFinderRoot.OffsetTop);
         foreach (Control panel in new[] { _market.Panel, _ticker.Panel, _spectatorPanel.Panel })
         {
             panel.VisibilityChanged += PlaceAroundMarket;
@@ -44,20 +44,25 @@ public sealed partial class ArenaHudController
     {
         Control list = _market.Panel;
         _notice.Lift = _ticker.Panel.Visible ? _ticker.Panel.Size.Y + MarketGap : 0f;
-        _idleFinderRoot.Position = list.Visible
+        MoveTo(_idleFinderRoot, list.Visible
             ? new Vector2(_topLeftButtons.Position.X + _topLeftButtons.GetCombinedMinimumSize().X + MarketGap, _topLeftButtons.Position.Y)
-            : _idleFinderCorner;
+            : _idleFinderCorner);
 
         // The panel hangs from the middle of the screen. It moves right by what the list covers of it, and below the match timer if it reaches that.
         Control spectator = _spectatorPanel.Panel;
         float left = (_hudRoot.Size.X - spectator.Size.X) * 0.5f;
         float shift = list.Visible ? Mathf.Max(0f, list.GetGlobalRect().End.X + MarketGap - left) : 0f;
         Rect2 timer = _matchTimerText.GetParent().GetParent().GetParent<Control>().GetGlobalRect();
-        float top = _topLeftButtons.Position.Y;
-        var spot = new Vector2(left + shift, shift > 0f && left + shift + spectator.Size.X + MarketGap > timer.Position.X ? timer.End.Y + MarketGap : top);
-        if (!spectator.Position.IsEqualApprox(spot))
+        bool reachesTimer = shift > 0f && left + shift + spectator.Size.X + MarketGap > timer.Position.X;
+        MoveTo(spectator, new Vector2(shift, reachesTimer ? timer.End.Y + MarketGap : _topLeftButtons.Position.Y));
+    }
+
+    /// <summary>Moves what grows from its anchor to <paramref name="offset"/> from it. Setting its position would fix the size it has now.</summary>
+    private static void MoveTo(Control panel, Vector2 offset)
+    {
+        if (panel.OffsetLeft != offset.X || panel.OffsetTop != offset.Y || panel.OffsetRight != offset.X || panel.OffsetBottom != offset.Y)
         {
-            spectator.Position = spot;
+            (panel.OffsetLeft, panel.OffsetTop, panel.OffsetRight, panel.OffsetBottom) = (offset.X, offset.Y, offset.X, offset.Y);
         }
     }
 }
