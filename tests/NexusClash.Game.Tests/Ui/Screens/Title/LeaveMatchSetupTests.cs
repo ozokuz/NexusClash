@@ -84,8 +84,9 @@ public sealed class LeaveMatchSetupTests
     [TestCase]
     public void HostGivingTheLastGuestSeatToABotKeepsHostingWithTheGuestSpectating()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
-        MatchSetupPanel setup = HostWithGuest(title, 17961);
+        MatchSetupPanel setup = HostWithGuest(title, port);
 
         setup.ChooseSeat(SideId.Orange, SeatOccupant.Bot);
         AssertThat(setup.IsConfirmOpen).IsFalse();
@@ -107,8 +108,9 @@ public sealed class LeaveMatchSetupTests
     [TestCase]
     public void HostCancellingWithAGuestAsksFirstAndConfirmingClosesTheMatchOnTheGuest()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
-        MatchSetupPanel setup = HostWithGuest(title, 17963);
+        MatchSetupPanel setup = HostWithGuest(title, port);
         MatchClosedReason? closedReason = null;
         _standIn!.MatchClosed += reason => closedReason = reason;
 
@@ -153,7 +155,8 @@ public sealed class LeaveMatchSetupTests
     [TestCase]
     public void GuestIsSentToTheTitleWithTheReasonWhenTheHostClosesTheMatch()
     {
-        TitleScreenController title = GuestInMatchSetup(17964);
+        ushort port = LanTestHelper.FreePort();
+        TitleScreenController title = GuestInMatchSetup(port);
         AssertThat(title.NoticeLabel.Visible).IsFalse();
 
         _standIn!.CloseMatch(MatchClosedReason.HostClosed);
@@ -174,7 +177,8 @@ public sealed class LeaveMatchSetupTests
     [TestCase]
     public void GuestLeavingAsksFirstThenReturnsToTheTitleWhileTheHostWaitsAgain()
     {
-        TitleScreenController title = GuestInMatchSetup(17965);
+        ushort port = LanTestHelper.FreePort();
+        TitleScreenController title = GuestInMatchSetup(port);
         MatchSetupPanel setup = title.MatchSetup;
         AssertThat(setup.CancelButton.Text).IsEqual("Leave");
 
@@ -199,8 +203,9 @@ public sealed class LeaveMatchSetupTests
     [TestCase]
     public void HostIsToldWhenTheGuestLeavesWaitsAgainAndAcceptsASecondGuest()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
-        MatchSetupPanel setup = HostWithGuest(title, 17966);
+        MatchSetupPanel setup = HostWithGuest(title, port);
 
         _standIn!.LeaveAsGuest();
         bool waiting = LanTestHelper.PumpUntil(
@@ -216,7 +221,7 @@ public sealed class LeaveMatchSetupTests
         AssertThat(setup.LanStatusLabel.Visible).IsTrue();
         AssertThat(setup.LanStatusLabel.Text).IsEqual("Guest left Match setup.");
 
-        AssertThat(_standIn.StartGuest("127.0.0.1:17966")).IsTrue();
+        AssertThat(_standIn.StartGuest($"127.0.0.1:{port}")).IsTrue();
         bool rejoined = LanTestHelper.PumpUntil(
             () => _standIn.Phase == LanSessionPhase.InMatchSetup && Session.HasGuest, TimeoutMs, Session, _standIn);
         AssertThat(rejoined).IsTrue();
@@ -230,6 +235,7 @@ public sealed class LeaveMatchSetupTests
     [TestCase]
     public void NoConfirmationInSoloModeOrInLanModeWithoutAGuest()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
         title.CreateMatchButton.InvokeClick();
         MatchSetupPanel setup = title.MatchSetup;
@@ -237,7 +243,7 @@ public sealed class LeaveMatchSetupTests
         AssertThat(setup.IsConfirmOpen).IsFalse();
         AssertThat(title.IsMatchSetupOpen).IsFalse();
 
-        setup = HostInLanMode(title, 17967);
+        setup = HostInLanMode(title, port);
         setup.ChooseSeat(SideId.Orange, SeatOccupant.Bot);
         AssertThat(setup.IsConfirmOpen).IsFalse();
         AssertThat(setup.IsLan).IsFalse();
@@ -255,8 +261,9 @@ public sealed class LeaveMatchSetupTests
     [TestCase]
     public void AnUnexpectedGuestDisconnectAlsoReturnsTheHostToWaiting()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
-        MatchSetupPanel setup = HostWithGuest(title, 17968);
+        MatchSetupPanel setup = HostWithGuest(title, port);
 
         _standIn!.ShutdownSession(silent: true);
         bool waiting = LanTestHelper.PumpUntil(() => Session.Phase == LanSessionPhase.HostingWaiting, TimeoutMs, Session);

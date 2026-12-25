@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/World/NeighbourLabel.cs" id="1"]
+
+[node name="NeighbourLabel" type="Label3D"]
+top_level = true
+visible = false
+pixel_size = 0.0105
+billboard = 1
+no_depth_test = true
+render_priority = 2
+outline_render_priority = 1
+font_size = 56
+outline_size = 18
+script = ExtResource("1")
+_plainColor = Color(0.95, 0.96, 0.97, 1)
+_fitsColor = Color(0.56, 0.9, 0.55, 1)

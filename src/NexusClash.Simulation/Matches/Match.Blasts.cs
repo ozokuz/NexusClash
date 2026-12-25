@@ -30,6 +30,7 @@ public sealed partial class Match
             if (hit != target || result != ShotResult.Blocked)
             {
                 DealDamage(hit, damage, shooter, side);
+                DrainMagazine(shooter, hit);
             }
         }
     }

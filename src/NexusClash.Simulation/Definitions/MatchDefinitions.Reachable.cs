@@ -57,9 +57,16 @@ public sealed partial class MatchDefinitions
             AddGoods(Goods, faction.OpeningGoods);
             AddGood(Goods, faction.Wreckage?.Good);
             AddGood(Goods, faction.Oaths?.Good);
+            AddGood(Goods, faction.UnusedGoodsBecome);
             foreach (OpeningUnits opening in faction.OpeningUnits)
             {
                 AddUnit(opening.Unit);
+            }
+
+            foreach (FittingPair pair in faction.Neighbours?.Fitting ?? [])
+            {
+                AddBuilding(pair.One);
+                AddBuilding(pair.Other);
             }
 
             AddBuilding(faction.Hq);
@@ -147,6 +154,7 @@ public sealed partial class MatchDefinitions
             if (building.Arrivals is ArrivalRecord arrivals)
             {
                 AddUnit(arrivals.Unit);
+                AddGood(Goods, arrivals.Price?.Cost.Good);
             }
 
             if (building.HeroHome is HeroHomeRecord home)

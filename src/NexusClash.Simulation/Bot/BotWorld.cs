@@ -186,6 +186,8 @@ internal sealed partial class BotWorld
 
     public OrderOutcome SetCranked(BuildingState building, bool cranked) => Submit(MatchOrder.SetCranked(Side, building.Id, cranked));
 
+    public OrderOutcome SetPaidArrivals(BuildingState building, bool pays) => Submit(MatchOrder.SetPaidArrivals(Side, building.Id, pays));
+
     public OrderOutcome Deconstruct(BuildingState building) =>
         Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));
 
