@@ -28,5 +28,5 @@ public enum ProductionBlock
     Closed = 7,
 
     /// <summary>What it made before still lies in its Out-tray, which has no room for another batch.</summary>
-    OutTrayFull = 8,
+    OutTrayFull = 40,
 }
