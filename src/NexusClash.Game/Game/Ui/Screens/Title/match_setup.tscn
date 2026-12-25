@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/lan_roster_view.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_field.tscn" id="18"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_picker.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/seat_row.tscn" id="20"]
 
 [node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
 visible = false
@@ -330,53 +331,37 @@ layout_mode = 2
 OptionName = "Format"
 ItemNames = PackedStringArray("1v1", "2v2", "FFA (3)", "FFA (4)")
 
-[node name="CyanSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+[node name="CyanSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("20")]
 layout_mode = 2
 OptionName = "Cyan Seat"
 ItemNames = PackedStringArray("Host", "Bot", "Guest")
 
-[node name="Name" parent="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow"]
-custom_minimum_size = Vector2(98, 22)
-
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow" instance=ExtResource("18")]
 layout_mode = 2
-size_flags_stretch_ratio = 1.9
 
-[node name="OrangeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+[node name="OrangeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("20")]
 layout_mode = 2
 OptionName = "Orange Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
 
-[node name="Name" parent="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow"]
-custom_minimum_size = Vector2(98, 22)
-
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow" instance=ExtResource("18")]
 layout_mode = 2
-size_flags_stretch_ratio = 1.9
 
-[node name="LimeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+[node name="LimeSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("20")]
 layout_mode = 2
 OptionName = "Lime Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
 
-[node name="Name" parent="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow"]
-custom_minimum_size = Vector2(98, 22)
-
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow" instance=ExtResource("18")]
 layout_mode = 2
-size_flags_stretch_ratio = 1.9
 
-[node name="MagentaSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+[node name="MagentaSeatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("20")]
 layout_mode = 2
 OptionName = "Magenta Seat"
 ItemNames = PackedStringArray("Bot", "Guest", "Host")
 
-[node name="Name" parent="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow"]
-custom_minimum_size = Vector2(98, 22)
-
 [node name="Faction" parent="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow" instance=ExtResource("18")]
 layout_mode = 2
-size_flags_stretch_ratio = 1.9
 
 [node name="StartingResourcesRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
@@ -599,7 +584,3 @@ layout_mode = 1
 [editable path="Center/Card/Margin/Content/Actions/StartButton"]
 [editable path="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/RerollButton"]
 [editable path="Center/Card/Margin/Content/Columns/PlayersSection/SeedRow/CopyButton"]
-[editable path="Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow"]
-[editable path="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow"]
-[editable path="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow"]
-[editable path="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow"]

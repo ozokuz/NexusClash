@@ -35,7 +35,10 @@ from godot_env import SOLUTION, ensure_venv_gdignore
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_LIMIT = 600
-LINE_COUNT_ALLOWLIST: set[str] = set()
+LINE_COUNT_ALLOWLIST: set[str] = {
+    # A Godot Theme is a single Resource, so it can't be split and grows with each variation.
+    "src/NexusClash.Game/Game/Ui/Kit/theme.tres",
+}
 PROJECT_ROOTS = ("src", "tests")
 """Folders whose C# projects (each folder holding a `*.csproj`) the checker scans."""
 

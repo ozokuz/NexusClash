@@ -5,6 +5,7 @@
 [node name="FactionField" type="Button"]
 custom_minimum_size = Vector2(0, 30)
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.9
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 theme_type_variation = &"SettingsDropdown"
