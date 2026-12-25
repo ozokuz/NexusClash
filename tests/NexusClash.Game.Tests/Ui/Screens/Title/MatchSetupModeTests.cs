@@ -4,6 +4,7 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
@@ -100,6 +101,29 @@ public sealed class MatchSetupModeTests
         setup.EnvironmentRow.Pick(0);
         setup.ModeRow.Pick(0);
         AssertThat(setup.Settings.Map).IsEqual(usual);
+    }
+
+    [TestCase]
+    public void TheHostPicksTheCharacterOfABotWhereBotsHaveOneAndFindsItNextTime()
+    {
+        using OfferedModes all = new();
+        DefinitionId shortEconomy = new("short_economy");
+        DefinitionId shark = new("shark");
+        MatchSetupPanel setup = OpenMatchSetup();
+        AssertThat(setup.SeatRow(SideId.Orange).SelectedText).IsEqual("Bot");
+
+        setup.ModeRow.Pick(MatchConfig.OfferedModes.ToList().FindIndex(mode => mode.Id == shortEconomy.Value));
+        AssertThat(setup.SeatRow(SideId.Orange).SelectedText).IsEqual("Bot: random");
+        setup.ChooseBot(SideId.Orange, shark);
+        AssertThat(setup.SeatLabel(SideId.Orange).Text).IsEqual("Bot: Shark");
+        AssertThat(setup.Settings.CharacterOf(SideId.Orange)).IsEqual(shark);
+
+        CloseTitle();
+        GameSettings.From(null)!.Reload();
+        setup = OpenMatchSetup();
+        AssertThat(setup.SeatRow(SideId.Orange).SelectedText).IsEqual("Bot: Shark");
+        setup.ModeRow.Pick(0);
+        AssertThat(setup.SeatRow(SideId.Orange).SelectedText).IsEqual("Bot");
     }
 
     [TestCase]

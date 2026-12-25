@@ -1,0 +1,19 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Bot.Business;
+
+/// <summary>What one Good gains or loses a minute by a job.</summary>
+internal readonly record struct Pace(int Good, double PerMinute);
+
+/// <summary>
+/// Work that a building gives: what each Worker in it brings and uses up a minute. One that runs by itself counts as a single pair of hands
+/// that costs nobody.
+/// </summary>
+/// <param name="Side">The Side whose Workers can do it.</param>
+/// <param name="Building">The building; none for one that isn't there yet.</param>
+/// <param name="Paces">What each Worker brings and uses.</param>
+/// <param name="Freight">What the way of that costs a minute.</param>
+/// <param name="Most">How many Workers find work.</param>
+/// <param name="RunsItself">True when it needs no Workers.</param>
+internal sealed record Job(SideId Side, EntityId Building, IReadOnlyList<Pace> Paces, double Freight, int Most, bool RunsItself);

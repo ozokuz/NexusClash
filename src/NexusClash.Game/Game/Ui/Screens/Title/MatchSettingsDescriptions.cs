@@ -34,13 +34,14 @@ public static class MatchSettingsDescriptions
         };
     }
 
-    public static TooltipContent Seat(SideId side, SeatOccupant occupant)
+    public static TooltipContent Seat(SideId side, SeatOccupant occupant, BotCharacterDefinition? character = null)
     {
         string colour = SideNames.Of(side);
         string description = occupant switch
         {
             SeatOccupant.Host => $"You play {colour} on this computer.",
             SeatOccupant.Guest => $"A Guest on your local network plays {colour}. Hosting starts at once; the Guest joins with Join Match and your address.",
+            _ when character != null => $"The {character.DisplayName}, a Bot, plays {colour}. {character.Description}",
             _ => $"The Bot plays {colour}. With a Bot in every Seat, you watch the Bots play.",
         };
         return Tooltip(SeatOccupants.Name(occupant), description);

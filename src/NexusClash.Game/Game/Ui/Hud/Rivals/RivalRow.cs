@@ -51,15 +51,15 @@ public sealed partial class RivalRow : VBoxContainer
         ReadySends();
     }
 
-    /// <summary>Shows <paramref name="side"/>, with the lines of its Worth when they are <paramref name="open"/> and known.</summary>
-    public void ShowSide(SideView side, bool isOwn, bool open)
+    /// <summary>Shows <paramref name="side"/>, played by the Bot <paramref name="character"/> unless that is empty, with the lines of its Worth when they are <paramref name="open"/> and known.</summary>
+    public void ShowSide(SideView side, string character, bool isOwn, bool open)
     {
         if (side.Worth is not SideWorthView worth)
         {
             return;
         }
 
-        UiKit.SetText(_name, isOwn ? $"{SideNames.Of(side.Side)} (you)" : SideNames.Of(side.Side));
+        UiKit.SetText(_name, $"{SideNames.Of(side.Side)}{(isOwn ? " (you)" : character.Length > 0 ? $", {character}" : string.Empty)}");
         _name.SelfModulate = SidePaletteResource.Default.Of(side.Side).Colour;
         UiKit.SetText(_worth, CreditsText.Whole(worth.Worth));
         UiKit.SetText(_share, side.Shares is SideSharesView shares ? CreditsText.Whole(shares.Prices.Open) : "-");

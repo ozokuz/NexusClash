@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Screens.Result;
 using NexusClash.Ui.Screens.Title;
@@ -31,21 +32,28 @@ public static class ReplayDescriptions
             MatchConfig.GetModeDisplayName(settings.Mode),
             MatchConfig.GetEnvironmentDisplayName(settings.Environment),
             MatchSettingsDescriptions.Format(settings.Format).Title ?? string.Empty,
-            Seats(settings.Format, settings.Seats),
+            Seats(settings),
             $"Seed {settings.MapSeed.ToString(CultureInfo.InvariantCulture)}",
             Length(header.LengthSeconds));
     }
 
-    /// <summary>Who held each Seat, Teams joined by "vs" and allies by "+": "Host + Guest vs Bot + Bot".</summary>
-    public static string Seats(MatchFormat format, MatchSeats seats)
+    /// <summary>Who held each Seat, Teams joined by "vs" and allies by "+": "Host + Guest vs Bot + Bot", or a Bot's character where it had one.</summary>
+    public static string Seats(MatchSettings settings)
     {
+        MatchFormat format = settings.Format;
+        MatchSeats seats = settings.Seats;
         IReadOnlyList<SideId> sides = MatchFormats.Sides(format);
         IEnumerable<string> teams = sides
             .Where(side => (int)side < seats.Count)
             .GroupBy(side => MatchFormats.TeamOf(format, side))
-            .Select(team => string.Join(" + ", team.Select(side => SeatOccupants.Name(seats[side]))));
+            .Select(team => string.Join(" + ", team.Select(side => NameOf(settings, side))));
         return string.Join(" vs ", teams);
     }
+
+    private static string NameOf(MatchSettings settings, SideId side) =>
+        settings.CharacterOf(side) is DefinitionId id && settings.CharacterChoices.FirstOrDefault(character => character.Id == id.Value) is { } known
+            ? known.DisplayName
+            : SeatOccupants.Name(settings.Seats[side]);
 
     /// <summary>"m:ss", or "h:mm:ss" from an hour on.</summary>
     public static string Length(float seconds)

@@ -17,7 +17,7 @@ namespace NexusClash.Ui.Screens.Title;
 /// Host, a Bot or a Guest (up to three Guests); picking the Host for a Seat moves the Host there. A
 /// Guest's Seat is open until a connected Guest takes it, and the Host can move any Guest between
 /// Seats and spectating from the Guest list (ADR 0010). Beside each Seat the Host picks the Faction
-/// it plays; with a single Faction shipped there is nothing to pick and the choice is hidden.
+/// it plays, and in the Seat row the character of a Bot that has one; with a single Faction shipped there is nothing to pick and the choice is hidden.
 /// </summary>
 public sealed partial class MatchSetupPanel
 {
@@ -69,7 +69,7 @@ public sealed partial class MatchSetupPanel
     /// <summary>Picks <paramref name="occupant"/> in <paramref name="side"/>'s Seat row, as the Host would.</summary>
     public void ChooseSeat(SideId side, SeatOccupant occupant)
     {
-        int index = Array.IndexOf(SeatChoices(side), occupant);
+        int index = SeatItems(side).FindIndex(item => item.Occupant == occupant);
         if (index >= 0)
         {
             SeatRow(side).Pick(index);
@@ -91,7 +91,7 @@ public sealed partial class MatchSetupPanel
             seats = seats.With((SideId)i, Settings.Seats[(SideId)i]);
         }
 
-        ChangeSeats(Settings with { Format = format, Seats = seats, Factions = [.. Settings.Factions.Take(seats.Count)] });
+        ChangeSeats(Settings with { Format = format, Seats = seats, Factions = [.. Settings.Factions.Take(seats.Count)], Characters = [.. Settings.Characters.Take(seats.Count)] });
     }
 
     private void OnCyanSeatChosen(int index) => OnSeatChosen(SideId.Cyan, index);
@@ -111,15 +111,16 @@ public sealed partial class MatchSetupPanel
             return;
         }
 
-        SeatOccupant[] choices = SeatChoices(side);
-        if (index < 0 || index >= choices.Length || choices[index] == Settings.Seats[side])
+        List<SeatItem> choices = SeatItems(side);
+        if (index < 0 || index >= choices.Count || choices[index] == ItemOf(side))
         {
             return;
         }
 
-        MatchSeats seats = Settings.Seats.With(side, choices[index]);
+        (SeatOccupant occupant, _) = choices[index];
+        MatchSeats seats = Settings.Seats.With(side, occupant);
         // The Host holds one Seat: picking it elsewhere puts a Bot in its old Seat.
-        if (choices[index] == SeatOccupant.Host && Settings.Seats.HostSide is SideId old && old != side)
+        if (occupant == SeatOccupant.Host && Settings.Seats.HostSide is SideId old && old != side)
         {
             seats = seats.With(old, SeatOccupant.Bot);
         }
@@ -130,7 +131,8 @@ public sealed partial class MatchSetupPanel
             return;
         }
 
-        ChangeSeats(Settings with { Seats = seats });
+        MatchSettings settings = Settings with { Seats = seats };
+        ChangeSeats(occupant == SeatOccupant.Bot ? settings.WithCharacter(side, choices[index].CharacterId) : settings);
     }
 
     /// <summary>
@@ -205,7 +207,7 @@ public sealed partial class MatchSetupPanel
         RefreshPlayers();
     }
 
-    /// <summary>Selects the Format and each Seat's occupant, showing only the Seats the Format has.</summary>
+    /// <summary>Selects the Format and names each Seat's occupant, showing only the Seats the Format has.</summary>
     private void RefreshSeatRows()
     {
         _formatRow.Select(Array.IndexOf(_formatChoices, Settings.Format));
@@ -215,10 +217,12 @@ public sealed partial class MatchSetupPanel
             SeatRow(side).Visible = inFormat;
             if (inFormat)
             {
-                SeatRow(side).Select(Array.IndexOf(SeatChoices(side), Settings.Seats[side]));
+                RefreshSeatRow(side);
                 RefreshFactionField(side);
             }
         }
+
+        RefreshSeatLabels();
     }
 
     /// <summary>Names who holds each Seat in the player list, showing only the Seats the Format has.</summary>
@@ -253,7 +257,7 @@ public sealed partial class MatchSetupPanel
 
                 return IsGuestView && number == _boundSession.LocalGuestNumber ? $"Guest {number} (you)" : $"Guest {number}";
             default:
-                return "Bot";
+                return NameOf(ItemOf(side));
         }
     }
 
@@ -263,7 +267,7 @@ public sealed partial class MatchSetupPanel
         foreach (SideId side in SideIds.All)
         {
             SideId seat = side;
-            SeatRow(seat).SetDescriptions(index => MatchSettingsDescriptions.Seat(seat, SeatChoices(seat)[index]));
+            SeatRow(seat).SetDescriptions(index => MatchSettingsDescriptions.Seat(seat, SeatItems(seat)[index].Occupant, SeatItems(seat)[index].Character));
         }
     }
 }
