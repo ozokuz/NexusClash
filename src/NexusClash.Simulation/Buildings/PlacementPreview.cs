@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -184,7 +185,8 @@ public static class PlacementPreview
             moving?.Add(unit.Id);
         }
 
-        if (view.Market?.Exchange?.Overlaps(position, halfX, halfZ) == true)
+        if (view.Market is MarketView market
+            && (market.Exchange?.Overlaps(position, halfX, halfZ) == true || market.Landings.Any(landing => landing.Overlaps(position, halfX, halfZ))))
         {
             return PlacementRejection.BlockedByBuilding;
         }

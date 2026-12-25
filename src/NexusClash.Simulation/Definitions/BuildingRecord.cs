@@ -71,6 +71,9 @@ public sealed record BuildingRecord
     /// <summary>How many more of each Good its Side's Stockpile holds once it is finished; 0 for all but a Warehouse. Freight is measured to it too.</summary>
     public int StockpileRoom { get; init; }
 
+    /// <summary>True for the Broker's Office, which does for its Side what the mode's <see cref="BrokerageRecord"/> says once it is finished.</summary>
+    public bool IsBrokersOffice { get; init; }
+
     /// <summary>True when it stands on a Claim where the Match mode has those: anything that makes, stores or studies, but no HQ, home or Hero building.</summary>
     public bool NeedsClaim => !IsHq && Housing == 0 && HeroHome == null;
 

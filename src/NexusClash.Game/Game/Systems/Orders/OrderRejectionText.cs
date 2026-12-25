@@ -162,6 +162,13 @@ public static class OrderRejectionText
             OrderRejection.DebtLimitReached => "That would take you past your Debt limit",
             OrderRejection.NotEnoughGoods => "You don't have that many",
             OrderRejection.StockpileFull => "No room for that many in your Stockpile",
+            OrderRejection.ContractGone => "That contract is gone",
+            OrderRejection.HasContract => "One contract at a time: keep yours first",
+            OrderRejection.NoContract => "You have signed no contract",
+            OrderRejection.CannotRace => "Only Workers carry bills to a Trader",
+            OrderRejection.NeedsBrokersOffice => "Needs a finished Broker's Office",
+            OrderRejection.HasLoan => "One loan at a time: bring yours back first",
+            OrderRejection.NoLoan => "You have borrowed nothing",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

@@ -1,9 +1,9 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
@@ -47,7 +47,7 @@ public sealed record Exchange(EntityId Id, Vector3 Position, Vector2 Footprint)
                 {
                     Vector3 spot = grid.SnapFootprint(middle + new Vector3(x * BuildGrid.CellSize, 0f, z * BuildGrid.CellSize), footprint);
                     float distance = SimMath.Length(new Vector2(spot.X - middle.X, spot.Z - middle.Z));
-                    if (distance < nearest && IsOpen(terrain, spot, reach, rampClearance, blocked))
+                    if (distance < nearest && OpenGround.IsOpen(terrain, spot, reach, rampClearance, blocked))
                     {
                         best = terrain.OnGround(spot);
                         nearest = distance;
@@ -58,8 +58,4 @@ public sealed record Exchange(EntityId Id, Vector3 Position, Vector2 Footprint)
 
         return best;
     }
-
-    private static bool IsOpen(MapTerrain terrain, Vector3 spot, float reach, float rampClearance, NavFootprint[] blocked) =>
-        terrain.IsAreaWalkable(spot, reach, reach) && terrain.IsLevelArea(spot, reach, reach) && !terrain.IsNearRamp(spot, reach, reach, rampClearance)
-        && !Array.Exists(blocked, other => PlacementPreview.Overlaps(other, spot, reach, reach));
 }

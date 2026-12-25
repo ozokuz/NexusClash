@@ -40,6 +40,11 @@ public static partial class Observer
             return atStake;
         }
 
+        if (match.RaceOf(unit.Id) is Events.RaceEntry race && match.RacePlaceOf(race.Place) is Events.RacePlace place)
+        {
+            return new RoutePoint(MatchOrderKind.JoinRace, place.Ground.Center);
+        }
+
         if (unit.Weapon is WeaponState combat)
         {
             switch (combat.Order)

@@ -38,6 +38,7 @@ public sealed partial class MarketGoodPanel : Node
     [Export] private MarketLineRow _buyLine = null!;
     [Export] private Label _sideLines = null!;
     [Export] private Label _keys = null!;
+    [Export] private BrokerRow _broker = null!;
 
     private DefinitionId? _good;
 
@@ -55,7 +56,10 @@ public sealed partial class MarketGoodPanel : Node
     public MarketLineRow SellLine => _sellLine;
     public MarketLineRow BuyLine => _buyLine;
 
-    /// <summary>Every Side's lines on the Good, for a Spectator.</summary>
+    /// <summary>What the Broker's Office offers for the Good.</summary>
+    public BrokerRow Broker => _broker;
+
+    /// <summary>Every Side's lines on the Good for a Spectator, and those of the rival a player's Broker's Office reads.</summary>
     public Label SideLinesLabel => _sideLines;
 
     public bool IsTyping => _sellLine.IsTyping || _buyLine.IsTyping;
@@ -67,6 +71,7 @@ public sealed partial class MarketGoodPanel : Node
         _sellFew.Pressed += () => Trade(-Few);
         _buyFew.Pressed += () => Trade(Few);
         _buyMany.Pressed += () => Trade(Many);
+        _broker.OrderAsked += order => Ask(order);
         _sellLine.Changed += line => Ask((side, good) =>
             line is (int keep, Credits above) ? MatchOrder.SetSellLine(side, good, keep, above) : MatchOrder.ClearSellLine(side, good));
         _buyLine.Changed += line => Ask((side, good) =>
@@ -135,7 +140,8 @@ public sealed partial class MarketGoodPanel : Node
         UiKit.SetActive(_trades, good.IsOwn);
         _sellLine.SetVisible(good.IsOwn);
         _buyLine.SetVisible(good.IsOwn);
-        UiKit.SetActive(_sideLines, !good.IsOwn);
+        UiKit.SetActive(_sideLines, !good.IsOwn || good.Read != null);
+        _broker.ShowGood(good);
         UiKit.SetActive(_keys, hasKeys);
         UiKit.SetText(_keys, good.IsOwn ? TraderKeys : SpectatorKeys);
         if (good.IsOwn && good.Sides.Count > 0)
@@ -144,7 +150,12 @@ public sealed partial class MarketGoodPanel : Node
         }
         else
         {
-            UiKit.SetText(_sideLines, string.Join('\n', good.Sides.Select(side => $"{SideNames.Of(side.Side)}: {LinesText(good.LinesOf(side))}")));
+            UiKit.SetText(_sideLines, string.Join('\n', good.Sides.Select(side => LinesText(good, side))));
+        }
+
+        if (good.IsOwn && good.Read is SideView rival)
+        {
+            UiKit.SetText(_sideLines, LinesText(good, rival));
         }
 
         _good = good.Id;
@@ -188,6 +199,8 @@ public sealed partial class MarketGoodPanel : Node
         IEnumerable<Credits> prices = good.Shown.History.Append(good.Shown.Price);
         return $"{CreditsText.Exact(prices.Min())} to {CreditsText.Exact(prices.Max())} in the last {good.Economy.PriceSamples * good.Economy.PriceSampleSeconds / 60} minutes";
     }
+
+    private static string LinesText(MarketGood good, SideView side) => $"{SideNames.Of(side.Side)}: {LinesText(good.LinesOf(side))}";
 
     /// <summary>What a Side's lines do, in words.</summary>
     private static string LinesText(GoodLines? lines)

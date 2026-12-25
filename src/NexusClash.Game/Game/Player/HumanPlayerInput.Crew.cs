@@ -13,6 +13,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.World;
 using NexusClash.World.Stakes;
+using NexusClash.World.Traders;
 
 namespace NexusClash.Player;
 
@@ -61,6 +62,7 @@ public sealed partial class HumanPlayerInput
         }
 
         return PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake ? StakeHintFor(stake)
+            : PlayerWorldPicking.FindAncestor<TraderLanding>(hitNode) is TraderLanding landing ? LandingHintFor(landing)
             : PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile ? PileHintFor(pile)
             : HintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode));
     }

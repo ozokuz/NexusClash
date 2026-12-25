@@ -68,6 +68,7 @@ public sealed partial class Match
         _books = [.. _sides.Select(side => new SideBooks(side, Credits.Of(economy.OpeningCredits), _market.Goods.Count))];
         OpenShares();
         OpenLand();
+        OpenBrokerage();
     }
 
     /// <summary>Stands the Exchange on <paramref name="map"/>, once the HQs and Deposits are there.</summary>
@@ -157,8 +158,8 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// Settles the economy for this tick, after its Orders and its production. In order: every Side sells what its Stockpile
-    /// has no room for; the automatic lines trade; trades over the fence that can't go on end; at a settlement every Side pays its Upkeep, then every
+    /// Settles the economy for this tick, after its Orders and its production. In order: contracts and loans that are due are settled; the Trader takes a bill; every Side
+    /// sells what its Stockpile has no room for; the automatic lines trade; trades over the fence that can't go on end; at a settlement every Side pays its Upkeep, then every
     /// Side the interest on its Debt, then its dividends to the rivals who hold its Shares; the Shelves drift and the prices are remembered; the Worth of every Side is counted. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
@@ -168,6 +169,9 @@ public sealed partial class Match
             return;
         }
 
+        TickContracts();
+        TickBrokerage();
+        TickTraders();
         foreach (SideBooks books in _books)
         {
             SellWhatDoesNotFit(books, market);
@@ -226,7 +230,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the ticker and the past prices, and what buildings keep. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -241,5 +245,8 @@ public sealed partial class Match
         _ticker?.Walk(walker);
         _priceHistory?.Walk(walker);
         WalkWorks(walker);
+        WalkContracts(walker);
+        WalkTraders(walker);
+        WalkBrokerage(walker);
     }
 }
