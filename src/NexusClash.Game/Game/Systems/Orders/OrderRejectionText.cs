@@ -126,6 +126,8 @@ public static class OrderRejectionText
             OrderRejection.HeroUnhurt => "Your Hero has all its HP",
             OrderRejection.Stunned => "Your Hero is stunned",
             OrderRejection.Silenced => "Your Hero is silenced",
+            OrderRejection.NotOffered => "That isn't on offer now",
+            OrderRejection.NeedsRuleBuilding => "Needs its building, finished",
             OrderRejection.NoSpawnRoom => "No room to spawn",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

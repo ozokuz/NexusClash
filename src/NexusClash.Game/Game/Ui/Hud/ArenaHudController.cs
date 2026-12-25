@@ -101,6 +101,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     public override void _Ready()
     {
         _lastTicksUsec = Time.GetTicksUsec();
+        KeepRuleStatesClear();
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
         _buildBar.BuildingPicked += OnBuildButtonClicked;
@@ -187,6 +188,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         _boundMatch = match;
+        _ruleStates.Bind(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;

@@ -80,9 +80,16 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>True when it shoots without a Magazine, for free, as a ranged Hero does.</summary>
     [Export] public bool FiresFreely { get; set; }
 
+    /// <summary>How many times as fast it attacks with hardly any HP left, rising evenly as it loses HP; 1 when wounds change nothing.</summary>
+    [Export(PropertyHint.Range, "1,3,0.05")] public float WoundedAttackSpeed { get; set; } = 1f;
+
     /// <summary>The chance that its shield blocks a shot from a Unit or a defence building; 0 without a shield.</summary>
     [ExportGroup("Shield")]
     [Export(PropertyHint.Range, "0,1,0.01")] public float ShieldBlockChance { get; set; }
+
+    /// <summary>How it strengthens the Units near it; null when it doesn't. A Unit with an aura is a Combat unit, with or without a weapon.</summary>
+    [ExportGroup("Aura")]
+    [Export] public AuraDefinition? Aura { get; set; }
 
     /// <summary>A Hero's five abilities: combat Passive, first and second combat, support Passive, support; empty for any other Unit.</summary>
     [ExportGroup("Hero")]
@@ -110,6 +117,9 @@ public sealed partial class UnitDefinition : Resource
 
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => HasWeapon && MagazineCapacity > 0;
+
+    /// <summary>True when fighting, or helping those who fight, is its main job; false for a Hero.</summary>
+    public bool IsCombatUnit => !IsHero && ((HasWeapon && PicksTargets) || Aura != null);
 
     /// <summary>True for a Hero, on foot too.</summary>
     public bool IsHero => Abilities.Length > 0 || OnFootOf.Length > 0;
@@ -155,10 +165,12 @@ public sealed partial class UnitDefinition : Resource
                 Magazine = HasMagazine ? new MagazineRecord(MagazineCapacity, new DefinitionId(WeaponGood)) : null,
                 FiresFreely = FiresFreely,
                 Blast = BlastRadius > 0f ? new BlastRecord(BlastRadius, ScatterChance, ScatterDistance) : null,
+                WoundedAttackSpeed = WoundedAttackSpeed,
             }
             : null,
         Hero = Abilities.Length > 0 ? new HeroRecord([.. Abilities.Select(ability => ability.ToRecord())]) : null,
         ShieldBlockChance = ShieldBlockChance,
+        Aura = Aura?.ToRecord(),
         InteractionReach = InteractionReach,
         Radius = Radius,
         Height = Height,

@@ -36,6 +36,8 @@ public readonly struct UiTextStyle
     public static readonly UiTextStyle SmallDim = new("SmallDimLabel");
     public static readonly UiTextStyle SmallBold = new("SmallBoldLabel");
     public static readonly UiTextStyle SmallBoldAmber = new("SmallBoldAmberLabel");
+    public static readonly UiTextStyle SmallBoldGood = new("SmallBoldGoodLabel");
+    public static readonly UiTextStyle SmallBoldBad = new("SmallBoldBadLabel");
     public static readonly UiTextStyle CaptionMuted = new("CaptionMutedLabel");
     public static readonly UiTextStyle SectionCaption = new("SectionCaptionLabel");
     public static readonly UiTextStyle Button = new("ButtonLabel", HorizontalAlignment.Center);

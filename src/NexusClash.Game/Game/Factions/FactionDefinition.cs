@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Factions.Rules;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
 
@@ -48,8 +50,14 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>What everything destroyed near its Sides leaves for Workers to gather; null when nothing does.</summary>
     [Export] public WreckageDefinition? Wreckage { get; set; }
 
+    /// <summary>The Oaths its Sides may swear; null when they swear none.</summary>
+    [Export] public OathsDefinition? Oaths { get; set; }
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
+
+    /// <summary>Its rules that show a Rule state on the HUD.</summary>
+    public IEnumerable<RuleDefinition> Rules => Oaths != null ? [Oaths] : [];
 
     public FactionRecord ToRecord() => new()
     {
@@ -60,6 +68,7 @@ public sealed partial class FactionDefinition : Resource
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         UnitCap = UnitCap,
         Wreckage = Wreckage?.ToRecord(),
+        Oaths = Oaths?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

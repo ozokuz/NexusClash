@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Factions;
+using NexusClash.Factions.Rules;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
@@ -110,10 +111,26 @@ public sealed partial class MatchConfig
     }
 
     /// <summary>The Faction's name for the player, or its id when the match rules author no such Faction.</summary>
-    public string GetFactionDisplayName(DefinitionId id)
+    public string GetFactionDisplayName(DefinitionId id) => GetFactionDefinition(id)?.DisplayName ?? id.Value;
+
+    /// <summary>How the rule <paramref name="rule"/> of <paramref name="side"/>'s Faction is worded; null when it authors none.</summary>
+    public RuleDefinition? GetRule(SideId side, DefinitionId rule)
+    {
+        foreach (RuleDefinition authored in GetFactionDefinition(FactionOf(side).Id)?.Rules ?? [])
+        {
+            if (authored.Rule == rule)
+            {
+                return authored;
+            }
+        }
+
+        return null;
+    }
+
+    private FactionDefinition? GetFactionDefinition(DefinitionId id)
     {
         FactionDefinition[] authored = ((_rules ?? LoadDefaultRules()).FactionCatalog ?? LoadDefaultRules().FactionCatalog)?.Factions ?? [];
-        return Array.Find(authored, faction => faction.Id == id.Value)?.DisplayName ?? id.Value;
+        return Array.Find(authored, faction => faction.Id == id.Value);
     }
 
     /// <summary>

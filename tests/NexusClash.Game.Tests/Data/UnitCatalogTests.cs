@@ -74,7 +74,7 @@ public sealed class UnitCatalogTests
             Unit built = match.GetUnits(SideId.Cyan).Single(r => r.Type == _scout);
             AssertThat(built.DisplayName).IsEqual("Scout");
             AssertThat(built.MaxHp).IsEqual(55);
-            AssertThat(built.PicksTargets).IsTrue();
+            AssertThat(built.IsCombatUnit).IsTrue();
             AssertThat(built.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")).IsNotNull();
             AssertThat(match.LastView!.TryGetUnit(built.Id, out _)).IsTrue();
 

@@ -39,8 +39,8 @@ public sealed partial class Unit : SideEntity
     /// <summary>The Unit's definition id; none before it has a definition.</summary>
     public DefinitionId Type => Definition?.DefinitionId ?? default;
 
-    /// <summary>True when it fights by itself.</summary>
-    public bool PicksTargets => Definition is { WeaponDamage: > 0, PicksTargets: true };
+    /// <summary>True when fighting, or helping those who fight, is its main job; false for a Hero.</summary>
+    public bool IsCombatUnit => Definition is { IsCombatUnit: true };
 
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Definition is { HasMagazine: true };
