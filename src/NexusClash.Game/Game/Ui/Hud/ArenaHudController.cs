@@ -36,7 +36,9 @@ namespace NexusClash.Ui.Hud;
 public sealed partial class ArenaHudController : CanvasLayer
 {
     public const string ScenePath = "res://Game/Ui/Hud/hud.tscn";
+    /// <summary>Where the HQ alert stands, 8 px under a Stockpile bar with one row of Goods.</summary>
     public const float HqAlertTop = 64f;
+    private const float HqAlertGap = 8f;
     public const float DefaultHqAlertDuration = 3.2f;
 
     [Export] private float _hqAlertDurationSeconds = DefaultHqAlertDuration;
@@ -102,6 +104,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         _lastTicksUsec = Time.GetTicksUsec();
         KeepRuleStatesClear();
+        _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
         _buildBar.BuildingPicked += OnBuildButtonClicked;
@@ -427,10 +430,17 @@ public sealed partial class ArenaHudController : CanvasLayer
             }
         }
 
-        if (_hqAlertPanel != null)
-        {
-            _hqAlertPanel.OffsetTop = isPlacing ? HqAlertTop + 42f : HqAlertTop;
-        }
+        PlaceUnderStockpileBar();
+    }
+
+    /// <summary>Puts the placement hint and the HQ alert under the Stockpile bar, however many rows it has.</summary>
+    private void PlaceUnderStockpileBar()
+    {
+        UiPanel bar = _stockpileBar.Panel;
+        float down = bar.Visible ? Mathf.Max(0f, bar.OffsetTop + bar.Size.Y + HqAlertGap - HqAlertTop) : 0f;
+        bool isPlacing = _placementController != null && _placementController.IsPlacing;
+        _placementHint.Panel.OffsetTop = PlacementHintChip.TopOffset + down;
+        _hqAlertPanel.OffsetTop = HqAlertTop + down + (isPlacing ? 42f : 0f);
     }
 
     private void UnbindAll()

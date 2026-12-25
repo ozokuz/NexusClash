@@ -63,6 +63,8 @@ public static class ParityShotStaging
         "entity_deposit_wood",
         "entity_deposit_ore",
         "entity_deposit_crystal",
+        SharedGoodsStaging.DepositsShot,
+        SharedGoodsStaging.StationsShot,
         "hud_selection_worker",
         "hud_selection_combat_group",
         "hud_selection_building",
@@ -75,6 +77,7 @@ public static class ParityShotStaging
         "hud_cursor_message",
         "hud_health_bars",
         "hud_minimap",
+        SharedGoodsStaging.ManyGoodsShot,
         ElaranStaging.BaseShot,
         ElaranStaging.BarracksShot,
         ElaranStaging.CrewShot,
@@ -230,6 +233,8 @@ public static class ParityShotStaging
             "entity_human_worker" or "entity_guard" or "entity_mage" => 6f,
             "entity_hq" or "entity_elaran_hq" => 15f,
             "entity_turret" or "entity_arcane_tower" => 8.5f,
+            SharedGoodsStaging.DepositsShot => 17f,
+            SharedGoodsStaging.StationsShot => 22f,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -305,6 +310,12 @@ public static class ParityShotStaging
                 break;
             case "entity_deposit_crystal":
                 StageDeposits(container, spot, right, StagedGoods.Crystal);
+                break;
+            case SharedGoodsStaging.DepositsShot:
+                SharedGoodsStaging.StageDeposits(container, spot, right);
+                break;
+            case SharedGoodsStaging.StationsShot:
+                SharedGoodsStaging.StageStations(arena, container, spot, right);
                 break;
         }
 

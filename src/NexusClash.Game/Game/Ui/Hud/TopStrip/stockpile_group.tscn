@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/TopStrip/StockpileGroup.cs" id="1"]
+
+[node name="StockpileGroup" type="HBoxContainer" node_paths=PackedStringArray("_divider", "_grid")]
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_divider = NodePath("Divider")
+_grid = NodePath("Grid")
+
+[node name="Divider" type="Panel" parent="."]
+custom_minimum_size = Vector2(1, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Divider"
+
+[node name="Grid" type="GridContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 2

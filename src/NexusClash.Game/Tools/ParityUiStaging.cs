@@ -30,9 +30,10 @@ public static class ParityUiStaging
     private const string FixedMapSeed = "12345";
     private static readonly Vector2 _cursorPoint = new(560f, 300f);
 
-    public static NavSceneRoot BuildMatch(Node parent)
+    public static NavSceneRoot BuildMatch(Node parent, MatchRulesResource? rules = null)
     {
         var navRoot = NavSceneRoot.Instantiate();
+        navRoot.MatchRules = rules;
         parent.AddChild(navRoot);
         navRoot.BuildMatchScene(initializeMatch: true);
 
@@ -85,14 +86,14 @@ public static class ParityUiStaging
             HeroStaging.ChooseFaction(shotId);
         }
 
-        NavSceneRoot navRoot = BuildMatch(parent);
+        NavSceneRoot navRoot = BuildMatch(parent, SharedGoodsStaging.RulesFor(shotId));
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
         SideState side = match.GetSide(SideId.Cyan);
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (!GorrakaiStaging.IsGorrakaiShot(shotId))
+        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot)
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
         }
