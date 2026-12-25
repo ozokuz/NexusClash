@@ -82,6 +82,14 @@ _Avoid_: Kobolds (when meaning the Faction), Cinderhoards
 A **Unit** of the **Cinderhoard**.
 _Avoid_: Cinderhoard (when meaning one Kobold), lizard, dragonling
 
+**Blackquill**:
+The **Faction** whose **Units** are **Crows**, and whose **Rule** is to **Steal**. The name is also the adjective, as in "a Blackquill building".
+_Avoid_: Crows (when meaning the Faction), Blackquills, pirates
+
+**Crow**:
+A **Unit** of the **Blackquill**.
+_Avoid_: Blackquill (when meaning one Crow), raven, bird
+
 **Combhold**:
 The **Faction** whose **Units** are **Bees**, and whose buildings help their **Neighbours**. The name is also the adjective, as in "a Combhold building".
 _Avoid_: Bees (when meaning the Faction), Combholds, the hive
@@ -216,13 +224,17 @@ _Avoid_: Energy, magic
 A **Good** made from **Wood** and **Crystal** and consumed when **Ember Priests** and **Ember Spitters** fire. The **Cinderhoard** use it where the **Clankers** use **Ammo**.
 _Avoid_: Fire, coal, ash, cinders
 
-**Honey**:
-A **Good** of the **Combhold**, got by **Gathering around a Deposit** at a **Honey Press**. It pays for fighters, **Hex Hives** and new **Workers**, and **Sting Posts** fire it.
-_Avoid_: Nectar, food, wax
-
 **Glory**:
 A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha** for the enemies she defeats. Nobody can gather, carry or make it. The **Gorrakai** turn fighters into **Elites** with it.
 _Avoid_: Honour, fame, points, score
+
+**Shinies**:
+A **Good** of the **Blackquill**, which **Stolen Goods** they have no use for become. The **Crew** of a **Fence's Stall** also trades **Crystal** for it. **Hookblades** and **Hook Towers** cost it. The word is always plural.
+_Avoid_: Shiny, coins, gold, treasure, loot
+
+**Honey**:
+A **Good** of the **Combhold**, got by **Gathering around a Deposit** at a **Honey Press**. It pays for fighters, **Hex Hives** and new **Workers**, and **Sting Posts** fire it.
+_Avoid_: Nectar, food, wax
 
 **Stockpile**:
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
@@ -387,7 +399,7 @@ A **Combat unit** of the **Elarans**: a **Human** who fights at range with **Man
 _Avoid_: Wizard, marksman
 
 **Retrain**:
-An **Order** for a **Human**, **Goblin**, **Orc**, **Kobold** or **Bee** to go to a building that trains them, such as a **Barracks**, **Fight Pit**, **Fighting Ring**, **Drill Cave** or **Royal Yard**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
+An **Order** for a **Human**, **Goblin**, **Orc**, **Kobold**, **Crow** or **Bee** to go to a building that trains them, such as a **Barracks**, **Fight Pit**, **Fighting Ring**, **Drill Cave**, **Boarding School** or **Royal Yard**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
 _Avoid_: Produce, upgrade, convert
 
 ## Goblins
@@ -424,6 +436,16 @@ _Avoid_: Spearman, pikeman, lancer
 A **Combat unit** of the **Cinderhoard**: a **Kobold** who throws fire from range, using **Embers** from a **Magazine**.
 _Avoid_: Mage (that is the Elarans' fighter), shaman, pyromancer, priest (alone)
 
+## Crows
+
+**Pilferer**:
+A **Crow** who **Steals**: fast, and weak in a fight. Enemies fire at one as at a **Combat unit**.
+_Avoid_: Thief (as the Unit's name), rogue, scout
+
+**Hookblade**:
+A **Combat unit** of the **Blackquill**: a **Crow** who fights in melee and takes a shot out of the target's **Magazine** with each hit.
+_Avoid_: Swordsman, pirate, rogue
+
 ## Bees
 
 **Stinger**:
@@ -449,7 +471,7 @@ An **Order** to move to a point and fight the enemy **Units** and buildings met 
 _Avoid_: A-move, attack-ground
 
 **Charge**:
-A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers**, **Cleavers**, **Spearlings**, **Stingers** and **Drone Guards** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers**, **Cleavers**, **Spearlings**, **Hookblades**, **Stingers** and **Drone Guards** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
 _Avoid_: Chase, aggro, rush
 
 **Order queue**:
@@ -603,6 +625,26 @@ _Avoid_: Altar, temple, Mana Well (that is the Elarans' building)
 The **Cinderhoard** stationary defense building, which consumes **Embers** to fire.
 _Avoid_: Turret (that is the Clankers' building), flame tower, dragon head
 
+**Crow's Nest**:
+A **Blackquill** building that provides **Housing**, that new **Workers** arrive at and that sees far.
+_Avoid_: House, Hovel, Hide Tent (those are other Factions' buildings), watchtower
+
+**Boarding School**:
+The **Blackquill** building where **Workers** **Retrain** into **Pilferers** and **Hookblades**, and either back into Workers.
+_Avoid_: Barracks, Fight Pit, Fighting Ring (those are other Factions' buildings), academy
+
+**Smithy**:
+The **Blackquill** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Forge, Smelter (those are other Factions' buildings)
+
+**Fence's Stall**:
+The **Blackquill** building that takes **Stolen Goods** in, as an **HQ** does, and whose **Crew** trades **Crystal** for **Shinies**.
+_Avoid_: Market, shop, black market
+
+**Hook Tower**:
+The **Blackquill** stationary defense building, which throws **Metal** hooks.
+_Avoid_: Turret (that is the Clankers' building), harpoon tower
+
 **Honey Press**:
 The **Combhold** **Resource Station** for **Honey**. It can stand by any **Deposit**.
 _Avoid_: Honey Station, apiary, farm
@@ -652,7 +694,7 @@ The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale*
 The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tarn**.
 
 **Crew**:
-The **Humans**, **Goblins**, **Orcs**, **Kobolds** or **Bees** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit**, **Ember Shrine** or **Wax Smelter** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
+The **Humans**, **Goblins**, **Orcs**, **Kobolds**, **Crows** or **Bees** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit**, **Ember Shrine**, **Smithy**, **Fence's Stall** or **Wax Smelter** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
 **Evacuate**:

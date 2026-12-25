@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hook_tower.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/HookTower/hook_tower.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "hook_tower"
+DisplayName = "Hook Tower"
+Description = "Stationary defense. Consumes Metal to throw hooks at enemies."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 30, "ore": 15, "shinies": 6})
+ConstructionSeconds = 10.0
+MaxHp = 200
+SightRange = 12.0
+FootprintCells = Vector2i(2, 2)
+WeaponDamage = 16
+ShotInterval = 1.6
+WeaponRange = 9.0
+WeaponGood = "metal"
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

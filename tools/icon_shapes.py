@@ -1,4 +1,4 @@
-"""The flat shapes that the UI icons are drawn with, in a box of 20 by 20 with y pointing down."""
+"""The palette and the flat shapes that build_ui_icons.py draws its icons from."""
 
 from __future__ import annotations
 
@@ -18,6 +18,33 @@ def hex_color(code: str) -> Color:
     return rgb(int(code[0:2], 16), int(code[2:4], 16), int(code[4:6], 16))
 
 
+# Colours matching UiTheme.cs
+COLOR_WOOD = rgb(192, 138, 85)
+COLOR_ORE = rgb(208, 106, 63)
+COLOR_CRYSTAL = rgb(180, 140, 255)
+COLOR_METAL = rgb(169, 188, 207)
+COLOR_AMMO = rgb(224, 188, 92)
+COLOR_MANA = rgb(92, 122, 255)
+COLOR_UNIT = rgb(60, 199, 214)
+COLOR_SKIN = rgb(226, 178, 140)
+COLOR_SCRAP = rgb(158, 120, 92)
+COLOR_GOBLIN = rgb(134, 168, 92)
+COLOR_ORC = rgb(112, 140, 96)
+COLOR_BONE = rgb(226, 216, 190)
+COLOR_GLORY = rgb(222, 176, 74)
+COLOR_KOBOLD = rgb(176, 112, 80)
+COLOR_EMBER = rgb(236, 106, 52)
+COLOR_BLOOD = rgb(178, 66, 54)
+COLOR_CROW = rgb(74, 82, 104)
+COLOR_BEAK = rgb(226, 170, 70)
+COLOR_SACK = rgb(188, 156, 108)
+COLOR_SHINIES = rgb(236, 150, 196)
+COLOR_HONEY = rgb(242, 178, 46)
+COLOR_BEE_DARK = rgb(74, 56, 44)
+COLOR_WING = rgb(206, 226, 236)
+COLOR_STEEL = hex_color("#dbe6f0")
+COLOR_HANDLE = hex_color("#9c6a40")
+COLOR_STRAW = rgb(224, 190, 108)
 COLOR_WHITE = (1.0, 1.0, 1.0)
 
 

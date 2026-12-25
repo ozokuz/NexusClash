@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
+using NexusClash.Simulation.Tests.Factions;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
 
@@ -78,6 +79,25 @@ public sealed class BotCrewTests
         Run(match, 15f, () => most = System.Math.Max(most, CountInside(match, bloomery)));
 
         Assert.Equal(join, most > 1);
+    }
+
+    /// <summary>A Hookblade needs both Metal and Shinies, and the Side has neither.</summary>
+    [Fact]
+    public void MoreWorkersJoinBothFactoriesWhoseGoodsHoldUpAFighterTogether()
+    {
+        Match match = BlackquillStage.OnFlatGround();
+        match.AddBuilding(SideId.Cyan, ShippedBlackquill.BoardingSchool, new Vector3(0f, 0f, 12f));
+        EntityId[] factories = [match.AddBuilding(SideId.Cyan, ShippedBlackquill.Smithy, Vector3.Zero), match.AddBuilding(SideId.Cyan, ShippedBlackquill.FencesStall, new Vector3(-12f, 0f, 0f))];
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 60, ore: 200, crystal: 200));
+        for (int i = 0; i < 14; i++)
+        {
+            match.SpawnUnit(SideId.Cyan, ShippedBlackquill.Worker, new Vector3(-8f + (i % 4), 0f, 6f + (i / 4)));
+        }
+
+        int[] most = new int[2];
+        Run(match, 8f, () => most = [.. most.Zip(factories, (before, factory) => System.Math.Max(before, CountInside(match, factory)))]);
+
+        Assert.All(most, crew => Assert.True(crew > 1, $"At most {crew} inside."));
     }
 
     [Fact]
