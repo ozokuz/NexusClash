@@ -29,7 +29,7 @@ internal static class CinderhoardStaging
     private static GoodAmounts Treasure =>
         [new GoodAmount(StagedGoods.Wood, 60), new GoodAmount(StagedGoods.Ore, 50), new GoodAmount(StagedGoods.Crystal, 14), new GoodAmount(new DefinitionId("metal"), 12), new GoodAmount(new DefinitionId("embers"), 30)];
 
-    public static bool IsCinderhoardShot(string shotId) => shotId is BaseShot or FightShot || SkitchStaging.IsSkitchShot(shotId);
+    public static bool IsCinderhoardShot(string shotId) => shotId is BaseShot or FightShot || VexarraStaging.IsVexarraShot(shotId) || SkitchStaging.IsSkitchShot(shotId);
 
     /// <summary>Has the next match scene pit the Cinderhoard, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>
@@ -45,6 +45,12 @@ internal static class CinderhoardStaging
         ParityUiStaging.PlaceCompleted(match, _drillCave, hq + new Vector3(1.5f, 0f, 8.5f));
         ParityUiStaging.PlaceCompleted(match, _warrenHole, hq + new Vector3(7f, 0f, 0.5f));
         Building? shrine = ParityUiStaging.PlaceCompleted(match, _emberShrine, hq + new Vector3(8f, 0f, 6f));
+        if (VexarraStaging.IsVexarraShot(shotId))
+        {
+            MatchStaging.SetGoods(match, SideId.Cyan, Treasure);
+            return VexarraStaging.Stage(arena, shotId, hq);
+        }
+
         if (shotId == FightShot)
         {
             return StageFight(arena, hq + new Vector3(9f, 0f, 13f));

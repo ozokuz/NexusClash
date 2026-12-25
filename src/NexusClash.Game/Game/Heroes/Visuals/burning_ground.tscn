@@ -5,5 +5,6 @@
 
 [node name="BurningGround" type="Node3D"]
 script = ExtResource("1")
+_modelLength = 8.0
 
 [node name="Model" parent="." instance=ExtResource("2")]

@@ -15,7 +15,8 @@ public sealed partial class BuildingConditionIcon : Sprite3D
     /// <summary>Shows what works on <paramref name="view"/>, or hides the icon when nothing does or the viewer can't see it now.</summary>
     public void ShowFor(BuildingView view)
     {
-        BuildingConditionFlags conditions = view.IsRemembered ? BuildingConditionFlags.None : view.Conditions;
+        // A tired field is no one's doing: the selection panel tells of it.
+        BuildingConditionFlags conditions = view.IsRemembered ? BuildingConditionFlags.None : view.Conditions & ~BuildingConditionFlags.TiredField;
         Visible = conditions != BuildingConditionFlags.None;
         bool isCranked = (conditions & (BuildingConditionFlags.Cranked | BuildingConditionFlags.Kicked)) != 0;
         bool isBraced = conditions.HasFlag(BuildingConditionFlags.Braced);

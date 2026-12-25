@@ -20,6 +20,8 @@ public sealed class AutomaticFactoryState
     private float _duration;
     private ProductionBlock _block;
     private GoodAmounts _missing;
+    private float _harvests;
+    private bool _isTired;
 
     /// <summary>The recipe it runs, or is being set up for while <see cref="IsSwitching"/>; null when the building has none.</summary>
     public DefinitionId? Recipe => _recipe;
@@ -43,6 +45,26 @@ public sealed class AutomaticFactoryState
 
     /// <summary>The inputs the Side lacked, when <see cref="Block"/> is <see cref="ProductionBlock.MissingGoods"/>.</summary>
     public GoodAmounts Missing => _missing;
+
+    /// <summary>True for a tired field (<see cref="FieldRecord"/>): its harvests are smaller until it has rested in full.</summary>
+    public bool IsTired => _isTired;
+
+    /// <summary>How tired <paramref name="field"/>, its own, is, from 0 for a rested one to 1.</summary>
+    internal float TirednessOf(FieldRecord field) => SimMath.Clamp(_harvests / field.CyclesUntilTired, 0f, 1f);
+
+    /// <summary>Counts a harvest of <paramref name="field"/>, which tires it when that was one too many.</summary>
+    internal void Tire(FieldRecord field)
+    {
+        _harvests = SimMath.Min(_harvests + 1f, field.CyclesUntilTired);
+        _isTired |= _harvests >= field.CyclesUntilTired;
+    }
+
+    /// <summary>Lets <paramref name="field"/> lie for <paramref name="seconds"/>.</summary>
+    internal void Rest(FieldRecord field, float seconds)
+    {
+        _harvests = SimMath.Max(0f, _harvests - field.CyclesUntilTired * seconds / field.RestSeconds);
+        _isTired &= _harvests > 0f;
+    }
 
     internal void SetPaused(bool paused) => _isPaused = paused;
 
@@ -104,6 +126,8 @@ public sealed class AutomaticFactoryState
         walker.Walk(ref block);
         _block = (ProductionBlock)block;
         ProductionWalks.Walk(walker, ref _missing);
+        walker.Walk(ref _harvests);
+        walker.Walk(ref _isTired);
     }
 
     private void EndCycle()

@@ -9,7 +9,14 @@ namespace NexusClash.Simulation.Views;
 /// Yield the Team last saw, frozen until it looks again.
 /// </summary>
 /// <param name="IsVisible">True when the viewer sees it now.</param>
-public sealed record DepositView(EntityId Id, DefinitionId Good, Vector3 Position, int MaxYield, int Yield, bool IsVisible)
+/// <param name="Kind">What becomes of it as it is gathered. It never changes, so it gives nothing away about a Deposit out of sight.</param>
+public sealed record DepositView(EntityId Id, DefinitionId Good, Vector3 Position, int MaxYield, int Yield, bool IsVisible, DepositKind Kind = DepositKind.Finite)
 {
+    /// <summary>True when it grew when the viewer last saw it: alive, and not yet full.</summary>
+    public bool IsGrowing => Kind == DepositKind.Renewable && Yield > 0 && Yield < MaxYield;
+
+    /// <summary>True for one last seen empty that grows back in time.</summary>
+    public bool WillReturn => Kind == DepositKind.Renewable && IsDepleted;
+
     public bool IsDepleted => Yield <= 0;
 }

@@ -250,6 +250,7 @@ public sealed partial class MatchDefinitions
             ValidateCrankAndDelivery(building);
             ValidateGathersAroundDeposits(building);
             ValidateSmoke(building);
+            ValidateField(building);
             ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }

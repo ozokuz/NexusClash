@@ -10,7 +10,7 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Abilities that work somewhere for a while; bombs and barrels are in <see cref="TickStickyBomb"/> and <see cref="RollBarrel"/>, traps in <see cref="SpringTrap"/>. A storm hurts the enemies inside it at each
+/// Abilities that work somewhere for a while; bombs and barrels are in <see cref="TickStickyBomb"/> and <see cref="RollBarrel"/>, burning ground in <see cref="BurnEnemiesOn"/>, traps in <see cref="SpringTrap"/>. A storm hurts the enemies inside it at each
 /// pulse, after every Side's phase. A portal's mouth takes any Unit whose Move or Attack-move ends in
 /// it, once it gets there, and puts it down beside the other mouth: walking past one does nothing.
 /// </summary>
@@ -18,7 +18,7 @@ public sealed partial class Match
 {
     private readonly List<AbilityArea> _abilityAreas = new();
 
-    /// <summary>The storms, portals, bombs, barrels and traps now, in the order they were cast.</summary>
+    /// <summary>The storms, portals, bombs, barrels, traps and burning ground now, in the order they were cast.</summary>
     public IReadOnlyList<AbilityArea> AbilityAreas => _abilityAreas;
 
     private void AddArea(UnitState hero, DefinitionId ability, Vector3 position, Vector3 exit, float seconds, EntityId carrier = default, float readyAfter = 0f) =>
@@ -46,11 +46,20 @@ public sealed partial class Match
         foreach (AbilityArea area in _abilityAreas)
         {
             AbilityEffect effect = Definitions.GetAbility(area.Ability).Effect;
-            bool pulses = area.Advance(TickRate.TickSeconds, effect is DamageStorm { PulseSeconds: float every } ? every : effect is LayTrap ? 0f : float.MaxValue);
+            bool pulses = area.Advance(TickRate.TickSeconds, effect switch
+            {
+                DamageStorm storm => storm.PulseSeconds,
+                BurningLine line => line.PulseSeconds,
+                LayTrap => 0f,
+                _ => float.MaxValue,
+            });
             switch (effect)
             {
                 case DamageStorm storm when pulses:
                     HurtEnemiesIn(area, storm);
+                    break;
+                case BurningLine line when pulses && !IsOver(area):
+                    BurnEnemiesOn(area, line);
                     break;
                 case StickyBomb bomb:
                     TickStickyBomb(area, bomb);

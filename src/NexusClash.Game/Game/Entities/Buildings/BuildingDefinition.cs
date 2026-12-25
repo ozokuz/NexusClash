@@ -72,6 +72,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool HasChimney { get; set; }
     /// <summary>True for a factory of food, cloth or medicine, which smoke slows.</summary>
     [Export] public bool MindsSmoke { get; set; }
+    /// <summary>The field an automatic factory's cycles tire; null when they tire nothing.</summary>
+    [Export] public FieldDefinition? Field { get; set; }
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
     [Export] public string[] Produces { get; set; } = [];
     public bool IsProductionBuilding => Produces.Length > 0;
@@ -155,6 +157,7 @@ public sealed partial class BuildingDefinition : Resource
         IsAutomaticFactory = IsAutomaticFactory,
         HasChimney = HasChimney,
         MindsSmoke = MindsSmoke,
+        Field = Field?.ToRecord(),
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),
         Places = Places,

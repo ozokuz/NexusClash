@@ -180,6 +180,11 @@ public sealed partial class Match
                 return OpenPortals(unit, ability.Id, portal, point);
             case LeapToPoint leap:
                 return Leap(unit, leap, point);
+            case FlyToPoint flight:
+                return FlyTo(unit, flight, point);
+            case BurningLine line:
+                point = BreatheFire(unit, ability.Id, line, point);
+                return OrderRejection.None;
             case RocketVolley volley:
                 return FireRockets(unit, volley, point);
             case RollingBarrel barrel:
@@ -272,7 +277,6 @@ public sealed partial class Match
     /// </summary>
     private Vector3 FireLine(UnitState hero, PiercingLine line, Vector3 point, float goodsShare)
     {
-        FaceUnit(hero.Id, point);
         var at = GoodsContext.At(hero.Position);
         int spent = SimMath.Min((int)SimMath.Floor(line.MaxGoods * goodsShare), Goods.Available(hero.Side, at, line.Good));
         if (spent > 0 && !Goods.TryCharge(hero.Side, at, line.Good, spent))
@@ -280,37 +284,29 @@ public sealed partial class Match
             spent = 0;
         }
 
+        return HitLine(hero, point, line.Length + (line.LengthPerGood * spent), line.Width, line.Damage + (int)SimMath.Floor(line.DamagePerGood * spent));
+    }
+
+    /// <summary>
+    /// Deals <paramref name="damage"/> to every enemy on a line from <paramref name="hero"/> towards <paramref name="point"/>, up to the first enemy Hero
+    /// standing as a wall, which it hits last. Returns where the line ends.
+    /// </summary>
+    private Vector3 HitLine(UnitState hero, Vector3 point, float length, float width, int damage)
+    {
+        FaceUnit(hero.Id, point);
         Vector3 from = hero.Position;
         Vector3 heading = new((float)SimMath.Sin(hero.Yaw), 0f, (float)SimMath.Cos(hero.Yaw));
-        Vector3 to = from + (heading * (line.Length + (line.LengthPerGood * spent)));
+        Vector3 to = from + (heading * length);
         UnitState? wall = WallAcross(hero.Side, from, to, EntityId.None, out Vector3 crossing);
         if (wall != null)
         {
             to = crossing;
         }
 
-        int damage = line.Damage + (int)SimMath.Floor(line.DamagePerGood * spent);
-        List<EntityId> hit = [];
-        foreach (UnitState unit in _units)
-        {
-            if (unit.IsAlive && unit != wall && !MatchFormats.AreAllies(Settings.Format, unit.Side, hero.Side)
-                && UnitMover.FlatDistanceToSegment(unit.Position, from, to) <= (line.Width * 0.5f) + unit.CollisionRadius)
-            {
-                hit.Add(unit.Id);
-            }
-        }
-
-        foreach (BuildingState building in _buildings)
-        {
-            if (building.IsAlive && !MatchFormats.AreAllies(Settings.Format, building.Side, hero.Side)
-                && LineTouches(building, from, to, line.Width * 0.5f))
-            {
-                hit.Add(building.Id);
-            }
-        }
-
+        List<EntityId> hit = EnemiesOnLine(hero.Side, from, to, width);
         if (wall != null)
         {
+            hit.Remove(wall.Id);
             hit.Add(wall.Id);
         }
 
@@ -320,6 +316,30 @@ public sealed partial class Match
         }
 
         return to;
+    }
+
+    /// <summary>The living enemies of <paramref name="side"/> on a line <paramref name="width"/> metres wide: Units, then buildings, by id.</summary>
+    private List<EntityId> EnemiesOnLine(SideId side, Vector3 from, Vector3 to, float width)
+    {
+        List<EntityId> hit = [];
+        foreach (UnitState unit in _units)
+        {
+            if (unit.IsAlive && !MatchFormats.AreAllies(Settings.Format, unit.Side, side)
+                && UnitMover.FlatDistanceToSegment(unit.Position, from, to) <= (width * 0.5f) + unit.CollisionRadius)
+            {
+                hit.Add(unit.Id);
+            }
+        }
+
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.IsAlive && !MatchFormats.AreAllies(Settings.Format, building.Side, side) && LineTouches(building, from, to, width * 0.5f))
+            {
+                hit.Add(building.Id);
+            }
+        }
+
+        return hit;
     }
 
     /// <summary>True when the line from <paramref name="from"/> to <paramref name="to"/> passes within <paramref name="reach"/> of the building's footprint, looked at every quarter metre.</summary>

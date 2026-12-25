@@ -116,9 +116,18 @@ public sealed partial class Match
         job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * (good == deposit.Good ? GatherSpeedAt(deposit) : 1f);
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
         {
-            job.GatherUnitTimer -= secondsPerUnit;
+            if (good == deposit.Good && !deposit.HasSomethingReady)
+            {
+                // A Steady Deposit sets the pace: the Worker waits for the next one with its own work done.
+                job.GatherUnitTimer = secondsPerUnit;
+                break;
+            }
+
             int wanted = SimMath.Min(times, capacity - job.CargoAmount);
             int extracted = good == deposit.Good ? Extract(deposit, wanted) : wanted;
+
+            // One that gives less than was asked for takes only that share of the work, so a Bigger Station gets all a Steady Deposit gives.
+            job.GatherUnitTimer -= extracted < wanted ? secondsPerUnit * extracted / wanted : secondsPerUnit;
             if (extracted <= 0)
             {
                 break;
@@ -211,7 +220,7 @@ public sealed partial class Match
 
         if (job.HasCargo && job.CargoType is DefinitionId cargo && TakesDeliveryOf(station, cargo))
         {
-            Deliver(station, [new GoodAmount(cargo, job.CargoAmount)]);
+            HandIn(station, cargo, job.CargoAmount);
             job.CargoAmount = 0;
         }
 

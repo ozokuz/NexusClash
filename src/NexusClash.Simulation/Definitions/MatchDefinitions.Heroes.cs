@@ -114,6 +114,12 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} slows down those it should help, or helps for no time.");
         }
 
+        if (effect is FlyToPoint { Speed: not > 0f } or BurningLine { Length: not > 0f } or BurningLine { Seconds: not > 0f } or BurningLine { PulseSeconds: not > 0f }
+            or DeliveryScent { EverySeconds: not > 0f } or DeliveryScent { WindowSeconds: not > 0f } or FetchFromDeposit { AwaySeconds: not > 0f } or FetchFromDeposit { Amount: < 1 })
+        {
+            throw new ArgumentException($"{owner} works over no distance, for no time or for nothing.");
+        }
+
         if (effect is GrowingHits { BonusPerHit: < 1 } or GrowingHits { ResetSeconds: not > 0f } or LayTrap { MaxTraps: < 1 } or SpendForArmour { ArmourPerHoard: not > 0f } or SpendForArmour { Seconds: not > 0f }
             or CheaperRetraining { Discount: not (> 0f and < 1f) } or TaxBuildings { Amount: < 1 } or TaxBuildings { Goods.Count: 0 })
         {

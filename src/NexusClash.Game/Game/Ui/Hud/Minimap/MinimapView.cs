@@ -444,6 +444,7 @@ public sealed partial class MinimapView : Control
     /// </summary>
     private void DrawView(Vector2 size, MatchView view)
     {
+        DrawScents(size, view);
         bool watchesOneFogView = WatchesOneFogView(view);
         foreach (DepositView deposit in view.Deposits)
         {

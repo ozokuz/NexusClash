@@ -17,3 +17,4 @@ DepositScene = ExtResource("3")
 DepositYield = 100
 Price = 15
 NormalShelf = 30
+DepositKind = 1

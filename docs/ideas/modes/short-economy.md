@@ -256,6 +256,7 @@ Every factory and Station can be made *Bigger* once, and most factories can swit
 
 A Deposit can run out, and a good spot can turn bad. You can take a building down and get the Claim back.
 
+- **Rule:** a rock Deposit that is empty is gone for good. A living one comes back small after a few minutes, but not under a building or a stake. Either way the Claim stays yours and counts in full towards your Worth. A vent never runs out, but gives only so much a minute.
 - **Rule:** taking down returns half the cost and the Claim after 45 seconds. You can also sell a building **with** its Claim: name a price, and it is shown to all. The buyer gets it as it stands, and it goes on working. Your people inside walk home, and Units waiting in its queue are lost.
 - **You decide:** when to leave. Most players do it two minutes too late.
 - **Rival's answer:** a stake on the spot you left, before you have finished folding the roof.

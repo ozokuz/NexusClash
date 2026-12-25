@@ -4,8 +4,9 @@ using NexusClash.Simulation.Definitions;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// A finite source of one Raw resource in a <see cref="Match"/>. A depleted Deposit stays in the
-/// match with zero Yield, so the state hash and every view keep listing it.
+/// A source of one Raw resource in a <see cref="Match"/>. A depleted Deposit stays in the
+/// match with zero Yield, so the state hash and every view keep listing it. What happens to its Yield over
+/// time goes by its <see cref="Kind"/>.
 /// </summary>
 public sealed class DepositState
 {
@@ -14,18 +15,24 @@ public sealed class DepositState
     private Vector3 _position;
     private int _maxYield;
     private int _remainingYield;
+    private DepositKind _kind;
+
+    // What has grown but isn't Yield yet; for a Steady Deposit, what it is ready to give.
+    private float _growth;
+    private float _secondsUntilReturn;
 
     internal DepositState()
     {
     }
 
-    internal DepositState(EntityId id, DefinitionId good, Vector3 position, int maxYield)
+    internal DepositState(EntityId id, DefinitionId good, Vector3 position, int maxYield, DepositKind kind)
     {
         _id = id;
         _good = good;
         _position = position;
         _maxYield = maxYield;
         _remainingYield = maxYield;
+        _kind = kind;
     }
 
     public EntityId Id => _id;
@@ -38,9 +45,24 @@ public sealed class DepositState
     public int RemainingYield => _remainingYield;
     public bool IsDepleted => _remainingYield <= 0;
 
-    /// <summary>Takes up to <paramref name="amount"/> Yield out; returns how much came out.</summary>
-    internal int Extract(int amount)
+    public DepositKind Kind => _kind;
+
+    /// <summary>False while a Steady Deposit has given all it can for now.</summary>
+    internal bool HasSomethingReady => _kind == DepositKind.Steady ? _growth >= 1f : !IsDepleted;
+
+    /// <summary>
+    /// Takes up to <paramref name="amount"/> Yield out; returns how much came out. A Steady Deposit gives what is
+    /// ready and keeps its Yield.
+    /// </summary>
+    internal int Extract(int amount, DepositGrowthRecord? growth)
     {
+        if (_kind == DepositKind.Steady)
+        {
+            int given = SimMath.Max(0, SimMath.Min(amount, (int)SimMath.Floor(_growth)));
+            _growth -= given;
+            return given;
+        }
+
         if (amount <= 0 || _remainingYield <= 0)
         {
             return 0;
@@ -48,7 +70,46 @@ public sealed class DepositState
 
         int extracted = SimMath.Min(amount, _remainingYield);
         _remainingYield -= extracted;
+        if (IsDepleted && _kind == DepositKind.Renewable && growth != null)
+        {
+            _growth = 0f;
+            _secondsUntilReturn = growth.ReturnSeconds;
+        }
+
         return extracted;
+    }
+
+    /// <summary>Lets it grow for <paramref name="seconds"/>; true while it is empty and due to come back.</summary>
+    internal bool Tick(DepositGrowthRecord growth, float seconds)
+    {
+        switch (_kind)
+        {
+            case DepositKind.Steady:
+                // It saves up no more than the next one, so nobody finds a stock after a quiet while.
+                float ready = _maxYield / growth.SteadySeconds * seconds;
+                _growth = SimMath.Min(_growth + ready, 1f + ready);
+                return false;
+            case DepositKind.Renewable when IsDepleted:
+                _secondsUntilReturn = SimMath.Max(0f, _secondsUntilReturn - seconds);
+                return _secondsUntilReturn <= 0f;
+            case DepositKind.Renewable when _remainingYield < _maxYield:
+                Grow(growth, seconds);
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Puts an empty Deposit back, small.</summary>
+    internal void Return(DepositGrowthRecord growth) => _remainingYield = SimMath.Clamp((int)SimMath.Round(_maxYield * growth.ReturnShare), 1, _maxYield);
+
+    private void Grow(DepositGrowthRecord growth, float seconds)
+    {
+        float healthy = _maxYield * growth.HealthyShare;
+        _growth += seconds * (_remainingYield >= healthy ? (_maxYield - healthy) / growth.RefillSeconds : healthy / growth.SlowRefillSeconds);
+        int grown = (int)SimMath.Floor(_growth);
+        _remainingYield = SimMath.Min(_maxYield, _remainingYield + grown);
+        _growth = _remainingYield == _maxYield ? 0f : _growth - grown;
     }
 
     /// <summary>Visits every field, for the keyframe and the state hash alike.</summary>
@@ -61,5 +122,10 @@ public sealed class DepositState
         walker.Walk(ref _position);
         walker.Walk(ref _maxYield);
         walker.Walk(ref _remainingYield);
+        int kind = (int)_kind;
+        walker.Walk(ref kind);
+        _kind = (DepositKind)kind;
+        walker.Walk(ref _growth);
+        walker.Walk(ref _secondsUntilReturn);
     }
 }
