@@ -40,6 +40,9 @@ public sealed partial class UnitDefinition : Resource
     [Export] public float Speed { get; set; }
     [Export] public float SightRange { get; set; }
 
+    /// <summary>The Unit cap it takes, in half places: 2 for a whole one, 1 when two of its size share one.</summary>
+    [Export(PropertyHint.Range, "1,2,1")] public int HalfPlaces { get; set; } = UnitRecord.WholePlace;
+
     /// <summary>The ids of the Raw resources it gathers; empty when it can't gather.</summary>
     [ExportGroup("Gathering")]
     [Export] public string[] GatherGoods { get; set; } = [];
@@ -120,6 +123,7 @@ public sealed partial class UnitDefinition : Resource
         MaxHp = MaxHp,
         Speed = Speed,
         SightRange = SightRange,
+        HalfPlaces = HalfPlaces,
         Gathering = CanGather
             ? new GatheringRecord
             {

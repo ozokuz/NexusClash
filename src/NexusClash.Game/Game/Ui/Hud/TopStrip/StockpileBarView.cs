@@ -8,6 +8,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
+using NexusClash.Systems.Production;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.TopStrip;
@@ -45,7 +46,7 @@ public sealed partial class StockpileBarView : Node
     public bool IsShown(DefinitionId good) => _entries.TryGetValue(good, out StockpileEntry? entry) && entry.Visible;
     public string UnitCapText => _unitCapUsed.Text + _unitCapMax.Text;
     public Color UnitCapColor => _unitCapUsed.GetThemeColor("font_color");
-    public bool IsAtUnitCap => UnitCap > 0 && UsedUnitCap() >= UnitCap;
+    public bool IsAtUnitCap => UnitCap > 0 && HalfPlacesUsed() >= UnitCap * UnitRecord.WholePlace;
     private int UnitCap => _side?.UnitCap ?? 0;
 
     public override void _Ready()
@@ -161,7 +162,7 @@ public sealed partial class StockpileBarView : Node
             ShowGoods(goods.Value);
         }
 
-        UiKit.SetText(_unitCapUsed, UsedUnitCap().ToString());
+        UiKit.SetText(_unitCapUsed, UnitPlaces.Format(HalfPlacesUsed()));
         UiKit.SetText(_unitCapMax, "/" + UnitCap);
         string capVariation = (IsAtUnitCap ? UiTextStyle.StockpileAmountAmber : UiTextStyle.StockpileAmount).Variation;
         if (_unitCapUsed.ThemeTypeVariation != capVariation)
@@ -181,16 +182,17 @@ public sealed partial class StockpileBarView : Node
         return _match.LastView?.SideOf(_side.Side)?.Goods;
     }
 
-    private int UsedUnitCap()
+    /// <summary>The room the Side's Units take, in half places, as the newest view has it.</summary>
+    private int HalfPlacesUsed()
     {
         if (_side == null)
         {
             return 0;
         }
 
-        return _match != null && GodotObject.IsInstanceValid(_match) && _match.LastView?.SideOf(_side.Side)?.UnitCount is int count
-            ? count
-            : _side.UsedUnitCap;
+        return _match != null && GodotObject.IsInstanceValid(_match) && _match.LastView?.SideOf(_side.Side)?.HalfPlacesUsed is int used
+            ? used
+            : _side.HalfPlacesUsed;
     }
 
     private void ShowGoods(GoodAmounts goods)
@@ -217,11 +219,16 @@ public sealed partial class StockpileBarView : Node
         string source = faction != null && _match?.Definitions?.HasHousing(faction) == true
             ? $"Your finished buildings have Housing for {UnitCap}; {faction.UnitCap} is the most you can have."
             : "Units waiting in a Production queue do not count.";
+        int units = alive + inside + building;
+        int halfPlaces = HalfPlacesUsed();
+        string used = halfPlaces == units * UnitRecord.WholePlace
+            ? $"{units} of {UnitCap} Units"
+            : $"{units} Units take {UnitPlaces.Format(halfPlaces)} of {UnitCap} places";
         string living = inside > 0 ? $"{alive + inside} alive ({inside} inside buildings)" : $"{alive} alive";
         return new TooltipContent
         {
             Title = "Unit cap",
-            Body = $"{alive + inside + building} of {UnitCap} Units: {living}, {building} being built. {source}",
+            Body = $"{used}: {living}, {building} being built. {source}",
             Warning = IsAtUnitCap ? "Unit cap reached" : null!
         };
     }

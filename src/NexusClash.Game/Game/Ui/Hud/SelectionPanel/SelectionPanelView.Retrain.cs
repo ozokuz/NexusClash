@@ -10,6 +10,7 @@ using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
+using NexusClash.Systems.Production;
 using NexusClash.Ui.Hud.FactoryPanel;
 using NexusClash.Ui.Kit;
 
@@ -88,7 +89,7 @@ public sealed partial class SelectionPanelView
             job.Bind(unit, [], () => new TooltipContent
             {
                 Title = $"Retrain as {unit.DisplayName}",
-                Body = $"Then right-click a building that trains it. Takes {change.Seconds:0.#} s.",
+                Body = $"Then right-click a building that trains it. Takes {change.Seconds:0.#} s.{(unit.HalfPlaces < UnitRecord.WholePlace ? $" {UnitPlaces.HalfNote}" : string.Empty)}",
                 Cost = change.Cost,
                 Goods = _match?.Config?.Goods,
                 Available = StockpileAmounts(),

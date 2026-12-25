@@ -42,6 +42,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The most Units a Side may have. When its HQ or buildings provide Housing, the Side's cap is its Housing and this is the maximum.</summary>
     [Export] public int UnitCap { get; set; }
 
+    /// <summary>What everything destroyed near its Sides leaves for Workers to gather; null when nothing does.</summary>
+    [Export] public WreckageDefinition? Wreckage { get; set; }
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
 
@@ -53,6 +56,7 @@ public sealed partial class FactionDefinition : Resource
         OpeningUnits = [.. Array.ConvertAll(OpeningUnits, opening => opening.ToRecord())],
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         UnitCap = UnitCap,
+        Wreckage = Wreckage?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

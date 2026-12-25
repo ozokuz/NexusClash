@@ -53,6 +53,9 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The Good a Resource Station collects; null for any other building.</summary>
     public DefinitionId? StationGoodId => IsResourceStation ? AuthoredGoods.ToOptionalId(StationGood) : null;
 
+    /// <summary>The id of the Good Workers bring here from Piles; empty when they bring none.</summary>
+    [Export] public string DeliveryGood { get; set; } = string.Empty;
+
     [Export] public bool IsAutomaticFactory { get; set; }
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
     [Export] public string[] Produces { get; set; } = [];
@@ -76,6 +79,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public Godot.Collections.Dictionary<string, int> ReviveCost { get; set; } = new();
     /// <summary>The id of the Good Combat units Rearm here with; empty when none do.</summary>
     [Export] public string RearmGood { get; set; } = string.Empty;
+    /// <summary>What Cranking it does; null when nobody can.</summary>
+    [Export] public CrankDefinition? Crank { get; set; }
     [Export] public int WeaponDamage { get; set; }
     [Export] public float ShotInterval { get; set; }
     [Export] public float WeaponRange { get; set; }
@@ -111,6 +116,7 @@ public sealed partial class BuildingDefinition : Resource
         WidthCells = FootprintCells.X,
         DepthCells = FootprintCells.Y,
         StationGood = StationGoodId,
+        DeliveryGood = AuthoredGoods.ToOptionalId(DeliveryGood),
         IsAutomaticFactory = IsAutomaticFactory,
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),
@@ -123,6 +129,7 @@ public sealed partial class BuildingDefinition : Resource
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
+        Crank = Crank?.ToRecord(),
         WeaponDamage = WeaponDamage,
         ShotInterval = ShotInterval,
         WeaponRange = WeaponRange,
