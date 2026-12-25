@@ -78,13 +78,15 @@ Count = 4
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Cinderhoard: the Hoard"
-Body = "Goods you don't spend are the Hoard. Every {Hoard.WeightPerLevel} of it are a level, up to {Hoard.MaxLevel}: all your Units then deal {Hoard.DamagePerLevel:share} more damage and take {Hoard.ProtectionPerLevel:share} less for each. Metal and Crystal count three times. Everyone sees the level.
+Body = "Goods you don't spend are the Hoard. Every {Hoard.WeightPerLevel} of it are a level, up to {Hoard.MaxLevel}, and for each all your Units deal {Hoard.DamagePerLevel:share} more damage and take {Hoard.ProtectionPerLevel:share} less. Metal and Crystal count three times. Everyone sees the level.
 
-Buying costs strength at once, and tooltips say how much. Buy fighters, let the Stockpile fill up again, then attack.
+Buying costs strength at once, and tooltips say how much. Buy fighters, save up again, then attack.
 
-Workers arrive while there is room; Warren Holes add some. In a Drill Cave they Retrain into cheap Spearlings or Ember Priests, who throw fire from range. A crewed Melting Pit makes Metal, and an Ember Shrine the Embers that Priests and Ember Spitters fire.
+Workers arrive while there is room; Warren Holes add some. A Drill Cave Retrains them into cheap Spearlings or Ember Priests, who throw fire. A crewed Melting Pit makes Metal, an Ember Shrine the Embers that Priests and Ember Spitters fire.
 
-Weakness: early on, and whenever they are forced to spend, their fighters are weaker than most."
+Vexarra grows with the Hoard, and flies over anything.
+
+Weakness: early on, and after spending, their fighters are weaker than most."
 Picture = ExtResource("guide_picture")
 
 [resource]
@@ -95,7 +97,8 @@ People = "Kobolds"
 Rule = "The Goods they leave unspent are their Hoard: the bigger it is, the more damage all their Units deal and the less they take."
 GuidePage = SubResource("guide_page")
 Hq = "kobold_hq"
-Buildings = PackedStringArray("kobold_wood_station", "kobold_ore_station", "kobold_crystal_station", "warren_hole", "drill_cave", "melting_pit", "ember_shrine", "ember_spitter", "kobold_hq")
+Buildings = PackedStringArray("kobold_wood_station", "kobold_ore_station", "kobold_crystal_station", "warren_hole", "drill_cave", "melting_pit", "ember_shrine", "ember_spitter", "volcano_nest", "kobold_hq")
+Heroes = PackedStringArray("Vexarra")
 OpeningUnits = Array[Resource]([SubResource("opening_workers")])
 OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "embers": 16})
 UnitCap = 36

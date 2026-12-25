@@ -11,6 +11,7 @@
       "melting_pit",
       "ember_shrine",
       "ember_spitter",
+      "volcano_nest",
       "kobold_hq"
     ],
     "OpeningUnits": [{ "Unit": "kobold_worker", "Count": 4 }],
@@ -60,6 +61,51 @@
       "SightRange": 12,
       "Weapon": { "Damage": 19, "Interval": 2, "Range": 7, "PicksTargets": true, "Magazine": { "Capacity": 10, "Good": "embers" } },
       "InteractionReach": 1.25
+    },
+    {
+      "Id": "vexarra",
+      "MaxHp": 300,
+      "Speed": 3.2,
+      "SightRange": 12,
+      "Weapon": { "Damage": 18, "Interval": 1.4, "Range": 5, "PicksTargets": true, "FiresFreely": true },
+      "Hero": {
+        "Abilities": [
+          { "Id": "greed", "Effect": { "$type": "HoardHealth", "HpPerLevel": 25 } },
+          {
+            "Id": "dragonfire",
+            "Kind": "Castable",
+            "Targeting": "Direction",
+            "CooldownSeconds": 18,
+            "Effect": {
+              "$type": "BurningLine",
+              "Width": 1.5,
+              "Length": 8,
+              "Damage": 30,
+              "Seconds": 5,
+              "PulseSeconds": 1,
+              "PulseDamage": 6
+            }
+          },
+          {
+            "Id": "take_wing",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 30,
+            "CastRange": 14,
+            "Effect": { "$type": "FlyToPoint", "Speed": 14, "BlastRadius": 2.5, "Damage": 25 }
+          },
+          { "Id": "dragons_nose", "Effect": { "$type": "DeliveryScent", "EverySeconds": 10, "WindowSeconds": 60 } },
+          {
+            "Id": "airlift",
+            "Kind": "Castable",
+            "Targeting": "Deposit",
+            "CooldownSeconds": 90,
+            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
     }
   ],
   "Buildings": [
@@ -179,6 +225,18 @@
       "IsHq": true,
       "Housing": 8,
       "Arrivals": { "Unit": "kobold_worker", "Seconds": 40 }
+    },
+    {
+      "Id": "volcano_nest",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 10, "crystal": 6 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "vexarra", "ReviveCost": { "metal": 14, "crystal": 8 } }
     }
   ],
   "Recipes": [

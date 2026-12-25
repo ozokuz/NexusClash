@@ -94,10 +94,13 @@ public enum BuildingConditionFlags : byte
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>
 /// <param name="Unit">The live Hero; none while it is dead or the Side never had one.</param>
 /// <param name="Definition">Which Hero it is, on foot too; null without one.</param>
-/// <param name="Inside">The building it is inside; none while it stands on the ground.</param>
+/// <param name="Inside">The building it is inside; none while it stands on the ground or is away.</param>
 /// <param name="RespawnSeconds">Seconds until a finished Hero building brings one for free.</param>
 public sealed record SideHeroView(EntityId Unit, DefinitionId? Definition, EntityId Inside, float RespawnSeconds)
 {
+    /// <summary>Seconds until it is back from the Deposit it flew to (<see cref="FetchFromDeposit"/>); 0 while it isn't away.</summary>
+    public float AwaySeconds { get; init; }
+
     public bool IsAlive => !Unit.IsNone;
 }
 
@@ -121,6 +124,9 @@ public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero,
     /// <summary>How much stronger any other cast would be now, 0.2 for 20%.</summary>
     public float RhythmBonus { get; init; }
 
+    /// <summary>What it smelled last (<see cref="DeliveryScent"/>), in Seat order of the Sides. Only for its own Side and Spectators.</summary>
+    public ValueList<ScentView> Scents { get; init; } = [];
+
     /// <summary>How much stronger a cast of <paramref name="slot"/> would be now, 0.2 for 20%.</summary>
     public float BonusOf(AbilitySlot slot) => RhythmSlot is AbilitySlot last && last != slot ? RhythmBonus : 0f;
 
@@ -133,6 +139,16 @@ public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero,
 /// </summary>
 public sealed record HeroHomeView(bool IsHeroAlive, float RespawnSeconds, GoodAmounts? ReviveCost);
 
-/// <summary>A storm, a portal's mouth or a barrel (<see cref="AbilityArea"/>) the viewer's Team made or sees, or a bomb it sees.</summary>
+/// <summary>Where the most Goods went of an enemy <paramref name="Side"/>, and which Good that was. Which building stands there and how much it was stays hidden.</summary>
+public sealed record ScentView(SideId Side, Vector3 Position, DefinitionId Good);
+
+/// <summary>A storm, a portal's mouth, a barrel or burning ground (<see cref="AbilityArea"/>) the viewer's Team made or sees, or a bomb it sees.</summary>
 /// <param name="Carrier">The Unit a bomb sticks to; none for one that lies on the ground, and for any other.</param>
-public sealed record AbilityAreaView(EntityId Id, SideId Side, DefinitionId Ability, Vector3 Position, float SecondsLeft, EntityId Carrier = default);
+public sealed record AbilityAreaView(EntityId Id, SideId Side, DefinitionId Ability, Vector3 Position, float SecondsLeft, EntityId Carrier = default)
+{
+    /// <summary>Which way a long area lies, as a Unit's yaw; 0 for a round one.</summary>
+    public float Yaw { get; init; }
+
+    /// <summary>How long it is, with <see cref="Position"/> in its middle; 0 for a round one.</summary>
+    public float Length { get; init; }
+}

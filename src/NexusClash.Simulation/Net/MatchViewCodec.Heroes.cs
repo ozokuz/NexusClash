@@ -19,11 +19,15 @@ public static partial class MatchViewCodec
         WriteOptionalDefinition(writer, hero.Definition);
         writer.Write(hero.Inside);
         writer.Write(hero.RespawnSeconds);
+        writer.Write(hero.AwaySeconds);
     }
 
     private static SideHeroView? ReadHero(PacketReader reader) =>
         reader.ReadBool()
             ? new SideHeroView(reader.ReadEntityId(), ReadOptionalDefinition(reader), reader.ReadEntityId(), reader.ReadSingle())
+            {
+                AwaySeconds = reader.ReadSingle(),
+            }
             : null;
 
     private static void WriteHeroPart(PacketWriter writer, HeroUnitView? hero)
@@ -51,6 +55,13 @@ public static partial class MatchViewCodec
         writer.Write(hero.RhythmSlot is AbilitySlot slot ? (int)slot : -1);
         writer.Write(hero.RhythmSeconds);
         writer.Write(hero.RhythmBonus);
+        writer.WriteCount(hero.Scents.Count);
+        foreach (ScentView scent in hero.Scents)
+        {
+            writer.Write(scent.Side);
+            writer.Write(scent.Position);
+            writer.Write(scent.Good);
+        }
     }
 
     private static HeroUnitView? ReadHeroPart(PacketReader reader)
@@ -80,7 +91,19 @@ public static partial class MatchViewCodec
             RhythmSlot = slot >= 0 ? (AbilitySlot)slot : null,
             RhythmSeconds = reader.ReadSingle(),
             RhythmBonus = reader.ReadSingle(),
+            Scents = ReadScents(reader),
         };
+    }
+
+    private static ValueList<ScentView> ReadScents(PacketReader reader)
+    {
+        var scents = new ScentView[reader.ReadCount()];
+        for (int i = 0; i < scents.Length; i++)
+        {
+            scents[i] = new ScentView(reader.ReadSide(), reader.ReadVector3(), reader.ReadDefinitionId());
+        }
+
+        return [.. scents];
     }
 
     private static void WriteHeroHome(PacketWriter writer, HeroHomeView? home)
@@ -116,6 +139,8 @@ public static partial class MatchViewCodec
             writer.Write(area.Position);
             writer.Write(area.SecondsLeft);
             writer.Write(area.Carrier);
+            writer.Write(area.Yaw);
+            writer.Write(area.Length);
         }
     }
 
@@ -125,7 +150,11 @@ public static partial class MatchViewCodec
         for (int i = 0; i < areas.Length; i++)
         {
             areas[i] = new AbilityAreaView(
-                reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadEntityId());
+                reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadEntityId())
+            {
+                Yaw = reader.ReadSingle(),
+                Length = reader.ReadSingle(),
+            };
         }
 
         return [.. areas];

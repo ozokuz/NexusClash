@@ -197,8 +197,14 @@ public sealed partial class Match
     /// </summary>
     internal void EndForcedMove(UnitState unit)
     {
+        bool lands = unit.Forced.IsLeap;
         unit.Forced.End();
         unit.Mover.ResumeMove(this);
+        if (lands && unit.Hero != null)
+        {
+            StrikeWhereItLands(unit);
+        }
+
         unit.RepathCooldown = 0f;
         if (unit.Gathering is not GatheringState job)
         {

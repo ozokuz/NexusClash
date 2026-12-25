@@ -208,7 +208,7 @@ public sealed partial class Match
 
         if (job.HasCargo && job.CargoType is DefinitionId cargo && TakesDeliveryOf(station, cargo))
         {
-            Goods.Deposit(worker.Side, new GoodsContext(station.Id, station.Position), cargo, job.CargoAmount);
+            Deliver(worker.Side, new GoodsContext(station.Id, station.Position), cargo, job.CargoAmount);
             job.CargoAmount = 0;
         }
 
