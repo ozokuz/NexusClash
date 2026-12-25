@@ -20,6 +20,7 @@ internal static class StageScenarios
     public static readonly DefinitionId MetalFactory = new("metal_factory");
     public static readonly DefinitionId RobotFactory = new("robot_factory");
     public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
+    public static readonly DefinitionId SwitchRoom = new("switch_room");
     public static readonly DefinitionId Turret = new("turret");
     public static readonly DefinitionId CombatRobot = new("combat_robot");
 
@@ -50,16 +51,16 @@ internal static class StageScenarios
     /// <summary>
     /// A Bot in every Seat with its opening build order done: a Station for each Raw resource,
     /// five Workers staffing them, a Metal, a Unit and a Munitions Factory, a full Reserve of two loaded
-    /// Combat robots, and Goods enough for a second HQ.
+    /// Combat robots, and Goods enough for a Hero building and a second HQ.
     /// </summary>
     public static ScenarioBuilder BaseExpansion(MatchFormat format = MatchFormat.OneVsOne, int seed = DefaultSeed) =>
         ScenarioBuilder.OnGeneratedMap(seed, format).ForEachSide((builder, side) => EstablishedBase(builder, side)
             .WithUnits(side, CombatRobot, 2)
-            .WithGoods(side, ShippedGoods.Of(wood: 200, ore: 150, crystal: 20, metal: 10, ammo: 24))
+            .WithGoods(side, ShippedGoods.Of(wood: 250, ore: 180, crystal: 26, metal: 20, ammo: 24))
             .WithBot(side));
 
     /// <summary>
-    /// A Bot in every Seat with an established base and a Turret in front of its HQ, a full Reserve
+    /// A Bot in every Seat with an established base, a Hero building and a Turret in front of its HQ, a full Reserve
     /// and a full attack wave of loaded Combat robots, and Metal and Ammo to Rearm from: the waves
     /// march at once. <paramref name="map"/> generates the Map instead of the Standard Map.
     /// </summary>
@@ -72,6 +73,7 @@ internal static class StageScenarios
         }
 
         return builder.ForEachSide((b, side) => EstablishedBase(b, side)
+            .WithBuilding(side, SwitchRoom)
             .WithBuilding(side, Turret)
             .WithUnits(side, CombatRobot, ArmySize)
             .WithGoods(side, ShippedGoods.Of(wood: 100, ore: 100, crystal: 20, metal: 20, ammo: 96))

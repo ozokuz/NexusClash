@@ -338,7 +338,7 @@ public sealed partial class Match
     private void TickMovingToConstructionSite(UnitState worker)
     {
         BuilderState job = worker.Builder!;
-        if (!_buildingsById.TryGetValue(job.ConstructionSite, out BuildingState? site) || !site.IsAlive || !site.IsUnderConstruction)
+        if (!_buildingsById.TryGetValue(job.ConstructionSite, out BuildingState? site) || !NeedsBuilder(site, job.RepairHpPerSecond))
         {
             HandleConstructionEnded(worker);
             return;
@@ -369,7 +369,7 @@ public sealed partial class Match
     private void TickBuildingSite(UnitState worker)
     {
         BuilderState job = worker.Builder!;
-        if (!_buildingsById.TryGetValue(job.ConstructionSite, out BuildingState? site) || !site.IsAlive || !site.IsUnderConstruction)
+        if (!_buildingsById.TryGetValue(job.ConstructionSite, out BuildingState? site) || !NeedsBuilder(site, job.RepairHpPerSecond))
         {
             HandleConstructionEnded(worker);
             return;
@@ -380,6 +380,10 @@ public sealed partial class Match
             job.Phase = BuilderPhase.MovingToConstructionSite;
             worker.RepathCooldown = 0f;
             TickMovingToConstructionSite(worker);
+        }
+        else if (!site.IsUnderConstruction)
+        {
+            site.Repair(job.RepairHpPerSecond * TickRate.TickSeconds);
         }
     }
 

@@ -1,0 +1,81 @@
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>
+/// What an ability does, with its numbers: the match picks the behaviour by the record's type, so a
+/// Hero's kit is data. Radii are in metres from the Hero (or the point cast at) to a Unit's or a
+/// building's edge. "Friendly" is the Hero's Team for what only helps; an effect that changes what
+/// Units do takes only its own Side's.
+/// </summary>
+public abstract record AbilityEffect;
+
+/// <summary>Passive: friendly <paramref name="Units"/> nearby deal more damage the lower their HP, up to <paramref name="MaxBonus"/> of their damage as it nears 0.</summary>
+public sealed record WoundedDamageAura(float Radius, float MaxBonus, ValueList<DefinitionId> Units) : AbilityEffect;
+
+/// <summary>
+/// Cast: the Side's <paramref name="Units"/> within the radius move and fire faster for
+/// <paramref name="Seconds"/>, then do both at <paramref name="TiredFactor"/> of their own rate for as long again.
+/// </summary>
+public sealed record OverclockBurst(float Radius, float Seconds, float MoveFactor, float FireFactor, float TiredFactor, ValueList<DefinitionId> Units) : AbilityEffect;
+
+/// <summary>Cast at a point: <paramref name="Building"/> stands there at once, for at most <paramref name="Seconds"/>.</summary>
+public sealed record DeployBuilding(DefinitionId Building, float Seconds) : AbilityEffect;
+
+/// <summary>Passive: friendly buildings nearby work <paramref name="Factor"/> times as fast; only <paramref name="Buildings"/>, or all when it is empty.</summary>
+public sealed record WorkSpeedAura(float Radius, float Factor, ValueList<DefinitionId> Buildings) : AbilityEffect;
+
+/// <summary>Cast on a building: it works <paramref name="Factor"/> times as fast for <paramref name="Seconds"/>, then rests for <paramref name="RestSeconds"/>.</summary>
+public sealed record WorkBurst(float Factor, float Seconds, float RestSeconds) : AbilityEffect;
+
+/// <summary>Passive: the Hero gets <paramref name="Hp"/> back whenever one of the friendly <paramref name="Units"/> nearby is destroyed.</summary>
+public sealed record SalvageAura(float Radius, int Hp, ValueList<DefinitionId> Units) : AbilityEffect;
+
+/// <summary>
+/// Active: the Hero stands as a wall <paramref name="Width"/> by <paramref name="Depth"/> metres across
+/// the way it faces. The wall blocks every Unit's way and takes the enemy shots that cross it; the Hero can't move or attack.
+/// </summary>
+public sealed record StandAsWall(float Width, float Depth) : AbilityEffect;
+
+/// <summary>Cast: enemy Units nearby are dragged towards the Hero at <paramref name="Speed"/> metres per second for <paramref name="Seconds"/>.</summary>
+public sealed record MagnetPull(float Radius, float Seconds, float Speed) : AbilityEffect;
+
+/// <summary>
+/// Passive: while Idle within <paramref name="PickupRange"/> of a Deposit the Hero takes one of its Good
+/// every <paramref name="SecondsPerGood"/>, up to <paramref name="Capacity"/>, and puts them into its
+/// Side's Goods on coming within <paramref name="DropRange"/> of its HQ or a Station for that Good.
+/// </summary>
+public sealed record PassiveHauling(float PickupRange, float DropRange, float SecondsPerGood, int Capacity) : AbilityEffect;
+
+/// <summary>Cast on a building: for <paramref name="Seconds"/> it loses no HP to attacks and does no work.</summary>
+public sealed record BraceBuilding(float Seconds) : AbilityEffect;
+
+/// <summary>Passive: other friendly Units deal <paramref name="DamageBonus"/> more of their damage to what the Hero struck within the last <paramref name="Seconds"/>.</summary>
+public sealed record FocusDamage(float DamageBonus, float Seconds) : AbilityEffect;
+
+/// <summary>Cast: the Side's <paramref name="Units"/> nearby block every shot for <paramref name="Seconds"/>, moving at <paramref name="MoveFactor"/> of their speed.</summary>
+public sealed record BlockShots(float Radius, float Seconds, float MoveFactor, ValueList<DefinitionId> Units) : AbilityEffect;
+
+/// <summary>Cast: the Side's <paramref name="From"/> nearby are <paramref name="To"/> for <paramref name="Seconds"/>, then go back to what they were and did.</summary>
+public sealed record TemporaryJob(float Radius, float Seconds, DefinitionId From, DefinitionId To) : AbilityEffect;
+
+/// <summary>Passive: Retraining goes <paramref name="Factor"/> times as fast in all the Side's buildings, not its allies'.</summary>
+public sealed record RetrainSpeed(float Factor) : AbilityEffect;
+
+/// <summary>Cast on a building: the Side's Units nearby that can build drop their work to build it, or to repair it by <paramref name="RepairHpPerSecond"/> each.</summary>
+public sealed record CallBuilders(float Radius, float RepairHpPerSecond) : AbilityEffect;
+
+/// <summary>Passive: friendly <paramref name="Units"/> nearby fire without using their Magazine with <paramref name="Chance"/>.</summary>
+public sealed record FreeShotAura(float Radius, float Chance, ValueList<DefinitionId> Units) : AbilityEffect;
+
+/// <summary>
+/// Cast towards a point: a line <paramref name="Width"/> metres wide hits every enemy on it. It takes up to
+/// <paramref name="MaxGoods"/> of <paramref name="Good"/>, whatever the Side has, and each adds to its base damage and length.
+/// </summary>
+public sealed record PiercingLine(float Width, int Damage, float Length, DefinitionId Good, int MaxGoods, float DamagePerGood, float LengthPerGood) : AbilityEffect;
+
+/// <summary>Cast at a point: every <paramref name="PulseSeconds"/> for <paramref name="Seconds"/>, enemies within the radius take <paramref name="Damage"/>.</summary>
+public sealed record DamageStorm(float Radius, float Seconds, float PulseSeconds, int Damage) : AbilityEffect;
+
+/// <summary>Cast at an explored point: a portal at the Hero and one there are linked for <paramref name="Seconds"/>. A Unit of any Side that is sent into one comes out at the other.</summary>
+/// <param name="ExitRings">How far from the other mouth it may come out, in metres, nearest first.</param>
+/// <param name="ExitSteps">How many places round each ring it may come out at.</param>
+public sealed record PortalPair(float Radius, float Seconds, ValueList<float> ExitRings, int ExitSteps) : AbilityEffect;

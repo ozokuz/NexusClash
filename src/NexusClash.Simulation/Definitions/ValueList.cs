@@ -23,6 +23,8 @@ public sealed class ValueList<T> : IReadOnlyList<T>, IEquatable<ValueList<T>>
 
     public T this[int index] => _items[index];
 
+    public bool Contains(T item) => Array.IndexOf(_items, item) >= 0;
+
     public bool Equals(ValueList<T>? other)
     {
         return other is not null && _items.AsSpan().SequenceEqual(other._items, EqualityComparer<T>.Default);

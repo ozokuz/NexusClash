@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Production;
@@ -37,6 +38,7 @@ public sealed class BuildingState
     private float _deconstructElapsed;
     private float _underAttackRemaining;
     private bool _isClosedToUnits;
+    private float _repairRemainder;
 
     internal BuildingState()
     {
@@ -57,7 +59,7 @@ public sealed class BuildingState
         ProductionBuilding = record.IsProductionBuilding ? new ProductionBuildingState() : null;
         AutomaticFactory = record.IsAutomaticFactory ? new AutomaticFactoryState() : null;
         Arrivals = record.Arrivals != null ? new ArrivalState() : null;
-        Turret = record.WeaponDamage > 0 ? new TurretState() : null;
+        Turret = record.WeaponDamage > 0 ? new TurretState(record.Magazine) : null;
     }
 
     /// <summary>A Turret's weapon; null for a building without one.</summary>
@@ -113,6 +115,9 @@ public sealed class BuildingState
 
     /// <summary>True after it was evacuated, until its HP is high enough again: no Unit can go in.</summary>
     public bool IsClosedToUnits { get => _isClosedToUnits; internal set => _isClosedToUnits = value; }
+
+    /// <summary>What Heroes' abilities do to it for now.</summary>
+    public BuildingConditions Conditions { get; } = new();
 
     /// <summary>The Production queue of a Production building; null for any other building.</summary>
     public ProductionBuildingState? ProductionBuilding { get; private set; }
@@ -224,6 +229,18 @@ public sealed class BuildingState
         }
     }
 
+    /// <summary>A builder puts <paramref name="hp"/> back, whole points at a time.</summary>
+    internal void Repair(float hp)
+    {
+        _repairRemainder += hp;
+        int whole = (int)SimMath.Floor(_repairRemainder + HealRoundingEpsilon);
+        if (whole > 0)
+        {
+            _repairRemainder = SimMath.Max(0f, _repairRemainder - whole);
+            _hp = SimMath.Min(_maxHp, _hp + whole);
+        }
+    }
+
     /// <summary>Counts down the under-attack window and, unless it was open, advances a running Deconstruct; true when the Deconstruct finished.</summary>
     internal bool AdvanceDeconstruct(float tickSeconds, bool matchEnded)
     {
@@ -322,6 +339,8 @@ public sealed class BuildingState
         walker.Walk(ref _deconstructElapsed);
         walker.Walk(ref _underAttackRemaining);
         walker.Walk(ref _isClosedToUnits);
+        walker.Walk(ref _repairRemainder);
+        Conditions.Walk(walker);
         bool hasTurret = Turret != null;
         walker.Walk(ref hasTurret);
         if (walker.IsReading)

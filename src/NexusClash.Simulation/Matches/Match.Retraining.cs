@@ -70,7 +70,7 @@ public sealed partial class Match
             return OrderRejection.NotOperational;
         }
 
-        if (Definitions.GetBuilding(building.Definition).RetrainOf(unit.Definition, to) == null)
+        if (unit.Muster != null || Definitions.GetBuilding(building.Definition).RetrainOf(unit.Definition, to) == null)
         {
             return OrderRejection.CannotRetrain;
         }
@@ -157,10 +157,11 @@ public sealed partial class Match
     /// <summary>One tick of the training inside <paramref name="building"/>, in entity-id order; whoever is done comes out.</summary>
     private void TickRetraining(BuildingState building)
     {
+        float seconds = TickRate.TickSeconds * RetrainSpeedOf(building.Side) * WorkSpeedOf(building);
         for (int i = 0; i < _unitsInside.Count;)
         {
             UnitState unit = _unitsInside[i];
-            if (unit.Inside == building.Id && unit.Retraining is { Phase: RetrainPhase.Training } order && order.Advance(TickRate.TickSeconds))
+            if (unit.Inside == building.Id && unit.Retraining is { Phase: RetrainPhase.Training } order && order.Advance(seconds))
             {
                 // It leaves the list, so the next one takes its place.
                 CompleteRetraining(unit, order, building);
@@ -211,6 +212,7 @@ public sealed partial class Match
     /// <summary>Whether <paramref name="unit"/> can queue Retrain <paramref name="order"/> after what it already has to do.</summary>
     private bool CanQueueRetrain(UnitState unit, QueuedOrder order) =>
         order.Definition is DefinitionId to
+        && unit.Muster == null
         && _buildingsById.TryGetValue(order.Target, out BuildingState? building)
         && Definitions.GetBuilding(building.Definition).RetrainOf(DefinitionAfterQueue(unit), to) != null;
 }

@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/MarenVale/maren_vale.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/MarenVale/maren_vale.png" id="icon"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/first_in.svg" id="first_in_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/FocusDamageDefinition.cs" id="FocusDamage"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/shield_wall.svg" id="shield_wall_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/BlockShotsDefinition.cs" id="BlockShots"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/to_arms.svg" id="to_arms_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/TemporaryJobDefinition.cs" id="TemporaryJob"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/many_hats.svg" id="many_hats_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/RetrainSpeedDefinition.cs" id="RetrainSpeed"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/many_hands.svg" id="many_hands_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/CallBuildersDefinition.cs" id="CallBuilders"]
+
+[sub_resource type="Resource" id="first_in_effect"]
+script = ExtResource("FocusDamage")
+DamageBonus = 0.3
+Seconds = 2.5
+
+[sub_resource type="Resource" id="first_in"]
+script = ExtResource("ability")
+Id = "first_in"
+DisplayName = "First In"
+Description = "Other friendly Units deal more damage to whatever Maren Vale is attacking."
+Icon = ExtResource("first_in_icon")
+Effect = SubResource("first_in_effect")
+
+[sub_resource type="Resource" id="shield_wall_effect"]
+script = ExtResource("BlockShots")
+Radius = 7.0
+Seconds = 5.0
+MoveFactor = 0.5
+Units = PackedStringArray("guard")
+
+[sub_resource type="Resource" id="shield_wall"]
+script = ExtResource("ability")
+Id = "shield_wall"
+DisplayName = "Shield Wall"
+Description = "Your Guards nearby block every shot for a few seconds, and walk slowly."
+Icon = ExtResource("shield_wall_icon")
+Kind = 1
+CooldownSeconds = 30.0
+Effect = SubResource("shield_wall_effect")
+
+[sub_resource type="Resource" id="to_arms_effect"]
+script = ExtResource("TemporaryJob")
+Radius = 8.0
+Seconds = 15.0
+From = "human_worker"
+To = "guard"
+
+[sub_resource type="Resource" id="to_arms"]
+script = ExtResource("ability")
+Id = "to_arms"
+DisplayName = "To Arms!"
+Description = "Your Workers nearby fight as Guards for a while, then go back to work."
+Icon = ExtResource("to_arms_icon")
+Kind = 1
+CooldownSeconds = 60.0
+Effect = SubResource("to_arms_effect")
+
+[sub_resource type="Resource" id="many_hats_effect"]
+script = ExtResource("RetrainSpeed")
+Factor = 1.5
+
+[sub_resource type="Resource" id="many_hats"]
+script = ExtResource("ability")
+Id = "many_hats"
+DisplayName = "Many Hats"
+Description = "Retraining takes less time in all your buildings while Maren Vale is alive."
+Icon = ExtResource("many_hats_icon")
+Effect = SubResource("many_hats_effect")
+
+[sub_resource type="Resource" id="many_hands_effect"]
+script = ExtResource("CallBuilders")
+Radius = 12.0
+RepairHpPerSecond = 4.0
+
+[sub_resource type="Resource" id="many_hands"]
+script = ExtResource("ability")
+Id = "many_hands"
+DisplayName = "Many Hands"
+Description = "Your Workers nearby drop what they are doing to build or repair a friendly building."
+Icon = ExtResource("many_hands_icon")
+Kind = 1
+Targeting = 2
+CooldownSeconds = 30.0
+CastRange = 12.0
+Effect = SubResource("many_hands_effect")
+
+[resource]
+script = ExtResource("unit")
+Id = "maren_vale"
+DisplayName = "Captain Maren Vale"
+Description = "Hero. Leads from the front in melee, and turns Workers and Guards into a stronger line."
+MaxHp = 360
+Speed = 3.5
+SightRange = 12.0
+WeaponDamage = 18
+AttackInterval = 1.0
+AttackRange = 1.4
+EngageRange = 8.0
+EngageLeash = 12.0
+PicksTargets = true
+Abilities = Array[Resource]([SubResource("first_in"), SubResource("shield_wall"), SubResource("to_arms"), SubResource("many_hats"), SubResource("many_hands")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/building_removal_bar.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/unit_queue_button.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/crew_row.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/ability_button.tscn" id="15"]
 
 [node name="SelectionPanel" instance=ExtResource("1")]
 visible = false
@@ -150,6 +151,12 @@ layout_mode = 2
 [node name="MagazineBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("5")]
 layout_mode = 2
 
+[node name="Abilities" type="HBoxContainer" parent="Margin/Content/Scroll/Sections"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
 [node name="Groups" type="GridContainer" parent="Margin/Content/Scroll/Sections"]
 visible = false
 layout_mode = 2
@@ -229,6 +236,67 @@ theme_type_variation = &"HudSmallButton"
 theme_type_variation = &"ButtonLabelSmall"
 text = "Release all"
 
+[node name="HeroHome" type="VBoxContainer" parent="Margin/Content/Scroll/Sections"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="HeroText" type="Label" parent="Margin/Content/Scroll/Sections/HeroHome"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HeroHp" parent="Margin/Content/Scroll/Sections/HeroHome" instance=ExtResource("5")]
+visible = false
+layout_mode = 2
+
+[node name="Icon_Unit" parent="Margin/Content/Scroll/Sections/HeroHome/HeroHp/Lead" index="0"]
+visible = false
+
+[node name="LeadText" parent="Margin/Content/Scroll/Sections/HeroHome/HeroHp/Lead" index="1"]
+visible = true
+text = "HP"
+
+[node name="ReviveButton" parent="Margin/Content/Scroll/Sections/HeroHome" instance=ExtResource("3")]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+
+[node name="Label" parent="Margin/Content/Scroll/Sections/HeroHome/ReviveButton/Content" index="1"]
+offset_left = 14.0
+theme_type_variation = &"ButtonLabelSmall"
+text = "Revive Now"
+horizontal_alignment = 0
+
+[node name="ReviveCost" parent="Margin/Content/Scroll/Sections/HeroHome/ReviveButton/Content" index="3" instance=ExtResource("4")]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -14.0
+offset_top = -9.0
+offset_right = -14.0
+offset_bottom = 9.0
+grow_horizontal = 0
+grow_vertical = 2
+_iconSize = 16.0
+_fontSize = 14
+
+[node name="ExitButton" parent="Margin/Content/Scroll/Sections/HeroHome" instance=ExtResource("3")]
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Margin/Content/Scroll/Sections/HeroHome/ExitButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Exit"
+
 [node name="FactoryControls" parent="Margin/Content/Scroll/Sections" node_paths=PackedStringArray("_chipRoot", "_chipText", "_pauseButton", "_pauseIcon") instance=ExtResource("6")]
 layout_mode = 2
 _chipRoot = NodePath("../../../Header/StatusChip")
@@ -239,7 +307,7 @@ _pauseIcon = NodePath("../../../Header/ProductionPauseButton/Content/Icon_Pause"
 [node name="RemovalBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton")]
 script = ExtResource("2")
 _panel = NodePath("..")
 _scroll = NodePath("../Margin/Content/Scroll")
@@ -268,11 +336,21 @@ _crewText = NodePath("../Margin/Content/Scroll/Sections/Crew/CrewText")
 _crewRows = NodePath("../Margin/Content/Scroll/Sections/Crew/Rows")
 _crewRowScene = ExtResource("14")
 _releaseAllButton = NodePath("../Margin/Content/Scroll/Sections/Crew/ReleaseAllButton")
+_abilityRow = NodePath("../Margin/Content/Scroll/Sections/Abilities")
+_abilityButtonScene = ExtResource("15")
+_heroHomeRoot = NodePath("../Margin/Content/Scroll/Sections/HeroHome")
+_heroHomeText = NodePath("../Margin/Content/Scroll/Sections/HeroHome/HeroText")
+_heroHomeHp = NodePath("../Margin/Content/Scroll/Sections/HeroHome/HeroHp")
+_reviveButton = NodePath("../Margin/Content/Scroll/Sections/HeroHome/ReviveButton")
+_reviveCost = NodePath("../Margin/Content/Scroll/Sections/HeroHome/ReviveButton/Content/ReviveCost")
+_exitButton = NodePath("../Margin/Content/Scroll/Sections/HeroHome/ExitButton")
 
 [connection signal="pressed" from="Margin/Content/Header/ProductionPauseButton" to="Margin/Content/Scroll/Sections/FactoryControls" method="OnProductionPauseClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton" to="SelectionPanelLogic" method="OnAutoFactoryPauseClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/AutoRearmButton" to="SelectionPanelLogic" method="OnAutoRearmClicked"]
 [connection signal="pressed" from="Margin/Content/Scroll/Sections/Crew/ReleaseAllButton" to="SelectionPanelLogic" method="OnReleaseAllClicked"]
+[connection signal="pressed" from="Margin/Content/Scroll/Sections/HeroHome/ReviveButton" to="SelectionPanelLogic" method="OnReviveClicked"]
+[connection signal="pressed" from="Margin/Content/Scroll/Sections/HeroHome/ExitButton" to="SelectionPanelLogic" method="OnExitHeroClicked"]
 
 [editable path="Margin/Content/Header/ProductionPauseButton"]
 [editable path="Margin/Content/Scroll/Sections/HpBar"]
@@ -280,3 +358,6 @@ _releaseAllButton = NodePath("../Margin/Content/Scroll/Sections/Crew/ReleaseAllB
 [editable path="Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton"]
 [editable path="Margin/Content/Scroll/Sections/AutoRearmButton"]
 [editable path="Margin/Content/Scroll/Sections/Crew/ReleaseAllButton"]
+[editable path="Margin/Content/Scroll/Sections/HeroHome/HeroHp"]
+[editable path="Margin/Content/Scroll/Sections/HeroHome/ReviveButton"]
+[editable path="Margin/Content/Scroll/Sections/HeroHome/ExitButton"]

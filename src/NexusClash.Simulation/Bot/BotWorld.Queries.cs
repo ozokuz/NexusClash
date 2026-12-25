@@ -5,6 +5,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Units;
@@ -121,6 +122,63 @@ internal sealed partial class BotWorld
         return nearest;
     }
 
+    /// <summary>
+    /// False once every way to a fighter needs more of some Good than the Side has or can still get: from
+    /// Deposits left to it, or made from Goods it has or can get.
+    /// </summary>
+    public bool CanEverMakeFighters()
+    {
+        foreach (GoodAmounts cost in Roster.FighterCosts)
+        {
+            if (CanEverGet(cost, 1, depth: 0))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool CanEverGet(GoodAmounts goods, int times, int depth)
+    {
+        foreach (GoodAmount amount in goods)
+        {
+            if (!CanEverGet(amount.Good, amount.Amount * times, depth))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <param name="depth">How many recipes deep the question is: past all there are, they only go round in a circle.</param>
+    private bool CanEverGet(DefinitionId good, int amount, int depth)
+    {
+        int missing = amount - Stockpile[good];
+        if (missing <= 0 || (Roster.StationIndexOf(good) >= 0 && FindNearestAvailableDeposit(good) != null))
+        {
+            return true;
+        }
+
+        foreach (FactoryRecipeRecord recipe in Match.Definitions.Recipes)
+        {
+            if (depth < Match.Definitions.Recipes.Count && recipe.OutputGood == good && recipe.OutputAmount > 0 && Roster.Faction.Buildings.Contains(recipe.Factory))
+            {
+                int cycles = (missing + recipe.OutputAmount - 1) / recipe.OutputAmount;
+                if (CanEverGet(recipe.Inputs, cycles, depth + 1))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>True when the Side has a Hero building, or the Construction site of one: it may have no second.</summary>
+    public bool HasHeroBuilding() => _buildings.Exists(b => b.IsAlive && Match.Definitions.GetBuilding(b.Definition).HeroHome != null);
+
     public int CountBuildings(DefinitionId type) => _buildings.Count(b => b.IsAlive && b.Definition == type);
 
     /// <summary>
@@ -154,12 +212,12 @@ internal sealed partial class BotWorld
         return count;
     }
 
-    /// <summary>The Side's live Units that count, those inside buildings included; one that Retrains counts as what it becomes.</summary>
+    /// <summary>The Side's live Units that count, those inside buildings included; one that Retrains counts as what it becomes, one with another job for a while as what it was.</summary>
     public int CountLiveUnits(Func<UnitRecord, bool> counts) =>
         _units.Count(unit => unit.IsAlive && counts(JobOf(unit)))
         + Match.UnitsInside.Count(unit => unit.Side == Side && unit.IsAlive && counts(JobOf(unit)));
 
-    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Retraining?.To ?? unit.Definition);
+    private UnitRecord JobOf(UnitState unit) => Match.Definitions.GetUnit(unit.Muster?.From ?? unit.Retraining?.To ?? unit.Definition);
 
     /// <summary>The number of live HQs and HQ Construction sites the Side has, for the HQ limit.</summary>
     public int CountHqsAndSites() => _buildings.Count(b => b.IsAlive && IsHq(b));
@@ -167,9 +225,9 @@ internal sealed partial class BotWorld
     /// <summary>True for a live Unit with nothing to Rearm: its Magazine is full, or it has a melee weapon.</summary>
     public bool IsFullyLoaded(EntityId id) => Unit(id) is { IsAlive: true, Weapon.IsMagazineFull: true };
 
-    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building.</summary>
+    /// <summary>True for a Unit the Bot fights with (<see cref="BotRoster.IsFighter"/>), unless it is on its way into a building or fights only for a while.</summary>
     public bool IsFighter(UnitState unit) =>
-        BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
+        unit.Muster == null && BotRoster.IsFighter(Match.Definitions.GetUnit(unit.Definition)) && !BotEconomyDirector.IsGoingInside(this, unit);
 
     /// <summary>The Good <paramref name="unit"/>'s weapon fires; null when it has no Magazine.</summary>
     public DefinitionId? MagazineGoodOf(UnitState unit) => Match.Definitions.GetUnit(unit.Definition).Weapon?.Magazine?.Good;

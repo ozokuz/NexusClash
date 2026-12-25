@@ -1,0 +1,106 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Simulation.Net;
+
+/// <summary>Heroes, their buildings and what their abilities leave on the ground, as a view shows them.</summary>
+public static partial class MatchViewCodec
+{
+    private static void WriteHero(PacketWriter writer, SideHeroView? hero)
+    {
+        writer.Write(hero != null);
+        if (hero == null)
+        {
+            return;
+        }
+
+        writer.Write(hero.Unit);
+        WriteOptionalDefinition(writer, hero.Definition);
+        writer.Write(hero.Inside);
+        writer.Write(hero.RespawnSeconds);
+    }
+
+    private static SideHeroView? ReadHero(PacketReader reader) =>
+        reader.ReadBool()
+            ? new SideHeroView(reader.ReadEntityId(), ReadOptionalDefinition(reader), reader.ReadEntityId(), reader.ReadSingle())
+            : null;
+
+    private static void WriteHeroPart(PacketWriter writer, HeroUnitView? hero)
+    {
+        writer.Write(hero != null);
+        if (hero == null)
+        {
+            return;
+        }
+
+        writer.WriteCount(hero.Cooldowns.Count);
+        foreach (float cooldown in hero.Cooldowns)
+        {
+            writer.Write(cooldown);
+        }
+    }
+
+    private static HeroUnitView? ReadHeroPart(PacketReader reader)
+    {
+        if (!reader.ReadBool())
+        {
+            return null;
+        }
+
+        float[] cooldowns = new float[reader.ReadCount()];
+        for (int i = 0; i < cooldowns.Length; i++)
+        {
+            cooldowns[i] = reader.ReadSingle();
+        }
+
+        return new HeroUnitView([.. cooldowns]);
+    }
+
+    private static void WriteHeroHome(PacketWriter writer, HeroHomeView? home)
+    {
+        writer.Write(home != null);
+        if (home == null)
+        {
+            return;
+        }
+
+        writer.Write(home.IsHeroAlive);
+        writer.Write(home.RespawnSeconds);
+        writer.Write(home.ReviveCost.HasValue);
+        if (home.ReviveCost is GoodAmounts cost)
+        {
+            WriteGoods(writer, cost);
+        }
+    }
+
+    private static HeroHomeView? ReadHeroHome(PacketReader reader) =>
+        reader.ReadBool()
+            ? new HeroHomeView(reader.ReadBool(), reader.ReadSingle(), reader.ReadBool() ? ReadGoods(reader) : null)
+            : null;
+
+    private static void WriteAreas(PacketWriter writer, ValueList<AbilityAreaView> areas)
+    {
+        writer.WriteCount(areas.Count);
+        foreach (AbilityAreaView area in areas)
+        {
+            writer.Write(area.Id);
+            writer.Write(area.Side);
+            writer.Write(area.Ability);
+            writer.Write(area.Position);
+            writer.Write(area.SecondsLeft);
+        }
+    }
+
+    private static ValueList<AbilityAreaView> ReadAreas(PacketReader reader)
+    {
+        var areas = new AbilityAreaView[reader.ReadCount()];
+        for (int i = 0; i < areas.Length; i++)
+        {
+            areas[i] = new AbilityAreaView(
+                reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadSingle());
+        }
+
+        return [.. areas];
+    }
+}

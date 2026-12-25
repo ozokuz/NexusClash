@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Tests.Shared;
@@ -8,9 +9,9 @@ namespace NexusClash.Simulation.Tests.Shared;
 internal static class GapLayouts
 {
     /// <summary>Flat ground with two HQs 1 m apart and a wall of two more HQs either side, so the one-cell gap from z = 0 to 1 is the way through.</summary>
-    public static Match WithAOneCellGap()
+    public static Match WithAOneCellGap(MatchDefinitions? definitions = null)
     {
-        Match match = TestMatches.OnFlatGround();
+        Match match = TestMatches.OnFlatGround(definitions: definitions);
         foreach (float z in (float[])[-10.5f, -6.5f, -2.5f, 2.5f, 6.5f, 10.5f])
         {
             match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(0f, 0f, z));

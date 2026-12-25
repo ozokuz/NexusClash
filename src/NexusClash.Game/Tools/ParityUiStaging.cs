@@ -62,6 +62,11 @@ public static class ParityUiStaging
             ElaranStaging.ChooseFactions();
         }
 
+        if (HeroStaging.IsHeroShot(shotId))
+        {
+            HeroStaging.ChooseFaction(shotId);
+        }
+
         NavSceneRoot navRoot = BuildMatch(parent);
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
@@ -162,6 +167,11 @@ public static class ParityUiStaging
             case "screen_defeat":
                 match.Surrender(match.LocalSide);
                 break;
+        }
+
+        if (HeroStaging.IsHeroShot(shotId))
+        {
+            focus = HeroStaging.Stage(arena, shotId);
         }
 
         arena.CameraController.CenterOn(focus);

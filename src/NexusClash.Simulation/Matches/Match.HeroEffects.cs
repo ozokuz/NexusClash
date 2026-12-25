@@ -1,0 +1,224 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Heroes;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// What Heroes' Passive abilities do each time they matter: to damage, to how fast buildings work, to
+/// shots, to the Hero itself. They work while the Hero stands on the ground, and stop when it is dead
+/// or inside a building. Two Heroes of a Team add their damage; of two that speed up one building the stronger counts.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>The damage <paramref name="source"/> deals to <paramref name="target"/> once its Team's Heroes added theirs.</summary>
+    private int DamageWithBonuses(int amount, EntityId source, EntityId target)
+    {
+        if (!_unitsById.TryGetValue(source, out UnitState? unit))
+        {
+            return amount;
+        }
+
+        float bonus = 0f;
+        foreach (SideId side in _sides)
+        {
+            if (TryGetHeroEffect(side, unit.Side, out UnitState? hero, out WoundedDamageAura? aura) && IsUnitNear(hero, unit, aura.Radius, aura.Units))
+            {
+                bonus += aura.MaxBonus * (1f - (unit.Hp / (float)unit.MaxHp));
+            }
+
+            if (TryGetHeroEffect(side, unit.Side, out UnitState? leader, out FocusDamage? focus) && leader != unit && leader.Hero?.FocusTarget == target)
+            {
+                bonus += focus.DamageBonus;
+            }
+        }
+
+        return bonus > 0f ? (int)SimMath.Floor((amount * (1f + bonus)) + 0.5f) : amount;
+    }
+
+    /// <summary>How fast Heroes make <paramref name="building"/> work, as a share of its own rate; 0 while it rests or stands braced.</summary>
+    private float HeroWorkFactorOf(BuildingState building)
+    {
+        float factor = building.Conditions.WorkFactor;
+        if (factor <= 0f)
+        {
+            return 0f;
+        }
+
+        float aura = 1f;
+        foreach (SideId side in _sides)
+        {
+            if (TryGetHeroEffect(side, building.Side, out UnitState? hero, out WorkSpeedAura? speed)
+                && (speed.Buildings.Count == 0 || speed.Buildings.Contains(building.Definition))
+                && DistanceToEdge(building, hero.Position) <= speed.Radius)
+            {
+                aura = SimMath.Max(aura, speed.Factor);
+            }
+        }
+
+        return factor * aura;
+    }
+
+    /// <summary>The <typeparamref name="T"/> that <paramref name="side"/>'s Hero has for the Units and buildings of <paramref name="other"/>; false for an enemy's, or while that Hero is dead or inside.</summary>
+    private bool TryGetHeroEffect<T>(SideId side, SideId other, [NotNullWhen(true)] out UnitState? hero, [NotNullWhen(true)] out T? effect)
+        where T : AbilityEffect
+    {
+        hero = MatchFormats.AreAllies(Settings.Format, side, other) ? HeroInPlay(side) : null;
+        effect = hero == null ? null : HeroRecordOf(hero).EffectOf<T>();
+        return effect != null && hero != null;
+    }
+
+    /// <summary>How fast <paramref name="side"/>'s own Hero makes its Retraining; unlike other Passive abilities, this one does nothing for an ally.</summary>
+    private float RetrainSpeedOf(SideId side) =>
+        HeroInPlay(side) is UnitState hero && HeroRecordOf(hero).EffectOf<RetrainSpeed>() is RetrainSpeed speed ? speed.Factor : 1f;
+
+    /// <summary>True when this shot of <paramref name="unit"/> takes nothing from its Magazine; draws from the match RNG only near a Hero that gives such a chance.</summary>
+    private bool RollFreeShot(UnitState unit)
+    {
+        foreach (SideId side in _sides)
+        {
+            if (TryGetHeroEffect(side, unit.Side, out UnitState? hero, out FreeShotAura? aura) && IsUnitNear(hero, unit, aura.Radius, aura.Units))
+            {
+                return Roll(aura.Chance);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>A Hero with <see cref="FocusDamage"/> struck <paramref name="target"/>: its Team's Units deal more to it for a while.</summary>
+    private void NoteStrike(UnitState unit, EntityId target)
+    {
+        if (unit.Hero is HeroState hero && HeroRecordOf(unit).EffectOf<FocusDamage>() is FocusDamage focus)
+        {
+            hero.Focus(target, focus.Seconds);
+        }
+    }
+
+    /// <summary>At the removal point: Heroes near a fallen Unit of their Team that can use its parts repair themselves with them.</summary>
+    private void SalvageFrom(UnitState fallen)
+    {
+        foreach (SideId side in _sides)
+        {
+            if (TryGetHeroEffect(side, fallen.Side, out UnitState? hero, out SalvageAura? aura)
+                && aura.Units.Contains(fallen.Definition) && UnitEdgeDistance(fallen, hero.Position) <= aura.Radius)
+            {
+                hero.Heal(aura.Hp);
+            }
+        }
+    }
+
+    /// <summary>One tick of the Hero part of <paramref name="unit"/>: its cooldowns, and hauling Raw resources.</summary>
+    private void TickHero(UnitState unit, HeroState hero)
+    {
+        hero.Tick(TickRate.TickSeconds);
+        if (HeroRecordOf(unit).EffectOf<PassiveHauling>() is PassiveHauling hauling)
+        {
+            DropHaul(unit, hero, hauling);
+            PickUpHaul(unit, hero, hauling);
+        }
+    }
+
+    /// <summary>Puts what the Hero hauls into its Side's Goods when it is near its HQ or a Station for that Good.</summary>
+    private void DropHaul(UnitState unit, HeroState hero, PassiveHauling hauling)
+    {
+        if (hero.CargoType is not DefinitionId cargo)
+        {
+            return;
+        }
+
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == unit.Side && building.IsOperational
+                && (IsHq(building) || (TryGetStationGood(building, out DefinitionId good) && good == cargo))
+                && DistanceToEdge(building, unit.Position) <= hauling.DropRange)
+            {
+                Goods.Deposit(unit.Side, new GoodsContext(building.Id, building.Position), cargo, hero.CargoAmount);
+                hero.Unload();
+                return;
+            }
+        }
+    }
+
+    private void PickUpHaul(UnitState unit, HeroState hero, PassiveHauling hauling)
+    {
+        if (hero.CargoAmount >= hauling.Capacity || !IsStandingIdle(unit) || NearestDepositFor(unit, hero, hauling.PickupRange) is not DepositState deposit)
+        {
+            hero.StopHauling();
+            return;
+        }
+
+        if (hero.AdvanceHauling(TickRate.TickSeconds, hauling.SecondsPerGood))
+        {
+            hero.Load(deposit.Good, Extract(deposit, 1));
+        }
+    }
+
+    /// <summary>The nearest Deposit with Yield left within <paramref name="range"/> of the Hero, of the Good it already hauls if any.</summary>
+    private DepositState? NearestDepositFor(UnitState unit, HeroState hero, float range)
+    {
+        DepositState? nearest = null;
+        float best = range;
+        foreach (DepositState deposit in _deposits)
+        {
+            if (deposit.IsDepleted || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
+            {
+                continue;
+            }
+
+            Vector3 edge = ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, unit.Position);
+            float distance = Movement.UnitMover.FlatDistance(edge, unit.Position);
+            if (distance <= best && (nearest == null || distance < best))
+            {
+                best = distance;
+                nearest = deposit;
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary>Sends every Unit of the Side near <paramref name="hero"/> that can build to <paramref name="building"/> of its Team, in place of its Orders: to build it, or to repair it when it is finished.</summary>
+    private Orders.OrderRejection SendBuilders(UnitState hero, CallBuilders call, BuildingState building)
+    {
+        if (!MatchFormats.AreAllies(Settings.Format, building.Side, hero.Side))
+        {
+            return Orders.OrderRejection.NotOwned;
+        }
+
+        if (building.IsDeconstructing || (!building.IsUnderConstruction && !building.IsDamaged))
+        {
+            return Orders.OrderRejection.NothingToAffect;
+        }
+
+        List<UnitState> near = [];
+        foreach (UnitState unit in _units)
+        {
+            if (unit.Side == hero.Side && unit.IsAlive && unit.Builder != null && UnitEdgeDistance(unit, hero.Position) <= call.Radius)
+            {
+                near.Add(unit);
+            }
+        }
+
+        bool any = false;
+        foreach (UnitState unit in near)
+        {
+            if (Build(unit.Id, building.Id, call.RepairHpPerSecond) == WorkerOrderRejection.None)
+            {
+                unit.Queue.Clear();
+                any = true;
+            }
+        }
+
+        return any ? Orders.OrderRejection.None : Orders.OrderRejection.NothingToAffect;
+    }
+
+    private HeroRecord HeroRecordOf(UnitState hero) => Definitions.GetUnit(hero.Definition).Hero
+        ?? throw new InvalidOperationException($"\"{hero.Definition}\" is no Hero.");
+}

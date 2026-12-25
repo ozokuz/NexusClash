@@ -22,9 +22,15 @@ internal sealed partial class BotCombatDirector
     private readonly List<EntityId> _readyAttackersBuffer = new();
     private readonly List<EntityId> _groupMoveBuffer = new();
 
+    private readonly BotHeroDirector _hero;
     private bool _hasEverHadFullReserve;
     private float _hqThreatClearTimer;
     private float _lastHqDamagedTime = -100f;
+
+    public BotCombatDirector(BotHeroDirector hero)
+    {
+        _hero = hero;
+    }
 
     public IReadOnlyList<EntityId> ReserveUnits => _reserveUnits;
     public IReadOnlyList<EntityId> AttackGroup => _attackGroup;
@@ -34,6 +40,17 @@ internal sealed partial class BotCombatDirector
     public float FallbackTimerElapsed { get; private set; }
     public bool IsHqRecallActive { get; private set; }
     public bool IsAwaitingRegroup { get; private set; }
+
+    /// <summary>True once the Side has a Hero, a free fighter that always comes back, and can make no other: it then holds nobody back, or the match might never end.</summary>
+    public bool IsLastPush { get; private set; }
+
+    /// <summary>The enemy the last decision found threatening the HQ; none when there was none.</summary>
+    public EntityId HqThreat { get; private set; }
+
+    /// <summary>What the attack group goes for, where that is and where the group's middle is; none and null without a group or a target.</summary>
+    public EntityId WaveTarget { get; private set; }
+    public Vector3? WaveDestination { get; private set; }
+    public Vector3? WaveCenter { get; private set; }
 
     public void Reset()
     {
@@ -49,6 +66,9 @@ internal sealed partial class BotCombatDirector
         IsAwaitingRegroup = false;
         _hqThreatClearTimer = 0f;
         _lastHqDamagedTime = -100f;
+        HqThreat = EntityId.None;
+        IsLastPush = false;
+        NoteWave(null);
     }
 
     public void AdvanceTimers(float deltaTime)
@@ -66,6 +86,8 @@ internal sealed partial class BotCombatDirector
         w.KeepLiveFighters(_attackGroup);
     }
 
+    public bool IsInAttackGroup(EntityId unit) => _attackGroup.Contains(unit);
+
     public bool HasFullReserve(BotWorld w) => CountFullyLoadedReserve(w) >= RequiredReserveCount(w.Tuning);
 
     public void OnHqDamaged(BotWorld w, BuildingState hq, float matchElapsedSeconds)
@@ -82,7 +104,13 @@ internal sealed partial class BotCombatDirector
         PruneDead(w);
         BotTuningRecord tuning = w.Tuning;
         BuildingState ownHq = w.Hq!;
+        IsLastPush = w.Match.HeroOf(w.Side).IsAlive && !w.CanEverMakeFighters();
         int requiredReserve = RequiredReserveCount(tuning);
+        if (IsLastPush)
+        {
+            requiredReserve = 0;
+            _reserveUnits.Clear();
+        }
 
         AssignReserveSlots(w, requiredReserve);
         CrewThreatenedTowers(w, deltaTime);
@@ -96,6 +124,8 @@ internal sealed partial class BotCombatDirector
         }
 
         EntityId hqThreat = FindHighestPriorityHqThreat(w, ownHq, tuning.HqDefenseRadius);
+        HqThreat = hqThreat;
+        NoteWave(null);
         if (IsHqRecallActive)
         {
             if (!hqThreat.IsNone)
@@ -226,7 +256,7 @@ internal sealed partial class BotCombatDirector
 
         foreach (UnitState unit in w.Units)
         {
-            if (!unit.IsAlive || !w.IsFighter(unit) || unit.Weapon is not WeaponState combat)
+            if (!unit.IsAlive || !w.IsFighter(unit) || _hero.IsTravelling(unit.Id) || unit.Weapon is not WeaponState combat)
             {
                 continue;
             }
@@ -305,7 +335,7 @@ internal sealed partial class BotCombatDirector
             _readyAttackersBuffer.Add(r.Id);
         }
 
-        int normalThreshold = SimMath.Max(1, tuning.AttackLaunchCount);
+        int normalThreshold = IsLastPush ? 1 : SimMath.Max(1, tuning.AttackLaunchCount);
         int fallbackThreshold = SimMath.Max(1, tuning.FallbackLaunchCount);
         float fallbackWait = SimMath.Max(1f, tuning.FallbackWaitSeconds);
 
@@ -314,7 +344,7 @@ internal sealed partial class BotCombatDirector
             && FallbackTimerElapsed >= fallbackWait
             && _readyAttackersBuffer.Count >= fallbackThreshold;
 
-        if (!normalReady && !fallbackReady)
+        if ((!normalReady && !fallbackReady) || (!IsLastPush && _hero.IsHealing(w)))
         {
             return false;
         }

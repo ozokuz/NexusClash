@@ -50,6 +50,9 @@ internal sealed partial class BotWorld
     /// <summary>The Side's main HQ: its first live finished HQ, else its first live HQ site; null with none.</summary>
     public BuildingState? Hq { get; private set; }
 
+    /// <summary><see cref="Hq"/>, for a director that only runs while the Side has one.</summary>
+    public BuildingState RequiredHq => Hq ?? throw new InvalidOperationException($"{Side} has no HQ.");
+
     /// <summary>Lists the Side's Units and buildings again, after an order may have added a building.</summary>
     public void Refresh()
     {

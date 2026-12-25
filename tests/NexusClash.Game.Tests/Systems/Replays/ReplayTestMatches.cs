@@ -25,8 +25,8 @@ public static class ReplayTestMatches
             MapSeed = mapSeed,
         };
 
-    /// <summary>Plays <paramref name="settings"/> for <paramref name="seconds"/> of match time and returns its recording.</summary>
-    public static async Task<Replay> RecordAsync(MatchSettings settings, int seconds)
+    /// <summary>Plays <paramref name="settings"/> for <paramref name="seconds"/> of match time, after what <paramref name="play"/> does in it, and returns its recording.</summary>
+    public static async Task<Replay> RecordAsync(MatchSettings settings, int seconds, Action<MatchController>? play = null)
     {
         SceneRoutes.SceneChanger = _ => { };
         SceneRoutes.LoadMatchScene(settings);
@@ -40,6 +40,7 @@ public static class ReplayTestMatches
             AssertThat(nav.ReplayRecorder!.IsRecording).IsTrue();
             await runner.SimulateFrames(1);
 
+            play?.Invoke(match);
             long totalTicks = seconds * TickRate.TicksPerSecond;
             while (match.CurrentTick < totalTicks && !match.HasMatchEnded)
             {

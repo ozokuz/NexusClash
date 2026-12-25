@@ -11,6 +11,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Screens;
+using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Lan;
@@ -23,7 +24,8 @@ public sealed class LanFactionTests
     private static readonly DefinitionId[] _clankersBuildings =
     [
         BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation, BuildingIds.MetalFactory,
-        BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret, BuildingIds.Hq,
+        BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret,
+        HeroIds.SwitchRoom, HeroIds.BlastDock, BuildingIds.Hq,
     ];
 
     private Node3D? _sceneHost;

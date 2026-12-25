@@ -291,7 +291,7 @@ public static class UiKit
     // CostRow & BarRow
     // ------------------------------------------------------------------
 
-    /// <summary>A cost row; <paramref name="fontSize"/> is 12, 13 or 14 (theme variations exist for those).</summary>
+    /// <summary>A cost row; <paramref name="fontSize"/> is 10, 12 or 14 (theme variations exist for those).</summary>
     public static UiCostRow CostRow(Node parent, string name = "CostRow", float iconSize = 13f, int fontSize = UiCostRow.DefaultFontSize)
     {
         UiCostRow row = InstantiateUnder<UiCostRow>(CostRowScene, parent, name);

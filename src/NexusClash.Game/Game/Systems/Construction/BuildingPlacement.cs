@@ -199,12 +199,19 @@ public static class BuildingPlacementService
 
     /// <summary>
     /// True when <paramref name="side"/> already has as many of <paramref name="type"/> (Construction
-    /// sites included) as a Side may have, e.g. two HQs; <paramref name="message"/> says so.
+    /// sites included) as a Side may have, e.g. two HQs or one Hero building, or when its other Hero is alive; <paramref name="message"/> says so.
     /// </summary>
     public static bool IsAtBuildingLimit(MatchController match, SideId side, DefinitionId type, out string message)
     {
         message = string.Empty;
-        int limit = match.Config.Buildings.Find(type)?.MaxPerSide ?? 0;
+        BuildingDefinition? wanted = match.Config.Buildings.Find(type);
+        if (wanted is { IsHeroHome: true } && match.LastView?.SideOf(side)?.Hero?.Definition is DefinitionId alive && alive.Value != wanted.Hero)
+        {
+            message = PlacementRejectionText.AnotherHeroAlive;
+            return true;
+        }
+
+        int limit = wanted is { IsHeroHome: true } ? 1 : wanted?.MaxPerSide ?? 0;
         if (limit <= 0 || !match.IsInitialized)
         {
             return false;
@@ -213,7 +220,8 @@ public static class BuildingPlacementService
         int count = 0;
         foreach (Building building in match.GetBuildings(side))
         {
-            if (building.Type == type && GodotObject.IsInstanceValid(building) && building.IsAlive)
+            bool counts = building.Type == type || (wanted is { IsHeroHome: true } && building.Definition is { IsHeroHome: true });
+            if (counts && GodotObject.IsInstanceValid(building) && building.IsAlive)
             {
                 count++;
             }
@@ -254,6 +262,14 @@ public static class PlacementRejectionText
         PlacementRejection.NotInFaction => $"Your Faction cannot build {config.Buildings.GetDisplayName(type)}",
         PlacementRejection.MatchEnded => "Match has ended",
         PlacementRejection.BuildingLimitReached => LimitReached(type, config.Buildings),
+        PlacementRejection.OtherHeroAlive => AnotherHeroAlive,
+        PlacementRejection.InsufficientResources => Shortage(type, config, available),
+        _ => OfGround(rejection) ?? "Can't build here",
+    };
+
+    /// <summary>What is wrong with the ground a building would stand on; null when <paramref name="rejection"/> is about something else.</summary>
+    public static string? OfGround(PlacementRejection rejection) => rejection switch
+    {
         PlacementRejection.OutOfBounds => "Outside playable bounds",
         PlacementRejection.NearRamp => "Too close to a Ramp",
         PlacementRejection.InFogOfWar => "In fog of war",
@@ -262,12 +278,14 @@ public static class PlacementRejectionText
         PlacementRejection.BlockedByDeposit => "Blocked by Deposit",
         PlacementRejection.BlockedByObstacle => "Blocked by terrain",
         PlacementRejection.UnbuildableGround => "Unbuildable ground",
-        PlacementRejection.InsufficientResources => Shortage(type, config, available),
-        _ => "Can't build here",
+        _ => null,
     };
 
+    public const string AnotherHeroAlive = "Your other Hero is alive";
+
+    /// <summary>"HQ limit reached (2)"; for a Hero building, that a Side has only one of either.</summary>
     public static string LimitReached(DefinitionId type, BuildingCatalog buildings) =>
-        $"{buildings.GetDisplayName(type)} limit reached ({buildings.Find(type)?.MaxPerSide ?? 0})";
+        buildings.Find(type) is { IsHeroHome: true } ? "You can have only one Hero building" : $"{buildings.GetDisplayName(type)} limit reached ({buildings.Find(type)?.MaxPerSide ?? 0})";
 
     private static string Shortage(DefinitionId type, MatchConfig config, GoodAmounts available)
     {

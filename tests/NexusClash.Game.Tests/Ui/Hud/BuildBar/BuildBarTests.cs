@@ -70,13 +70,13 @@ public sealed class BuildBarTests
 
             BuildBarView bar = hud.BuildBar;
             DefinitionId[] buildables = [.. match.Config.FactionOf(SideId.Cyan).Buildings];
-            AssertThat(bar.Cards.Count).IsEqual(8);
+            AssertThat(bar.Cards.Count).IsEqual(10);
             for (int i = 0; i < buildables.Length; i++)
             {
                 BuildCard card = bar.Cards[i];
                 AssertThat(card.Type).IsEqual(buildables[i]);
                 AssertThat(card.Button.Name.ToString()).IsEqual($"BuildBtn_{buildables[i]}");
-                AssertThat(card.Badge.Key).IsEqual((i + 1).ToString());
+                AssertThat(card.Badge.Key).IsEqual("1234567890"[i].ToString());
                 AssertThat(card.Preview.Texture).IsEqual(BuildPreviewSet.Get(buildables[i]));
                 AssertThat(card.CostRow).IsNotNull();
             }

@@ -6,7 +6,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Systems.Orders;
 
 /// <summary>
-/// Which Units can crew a building, read from the match view and the building definitions, so a LAN
+/// Which Units can go into a building to crew it, or as the Hero whose home it is, read from the match view and the building definitions, so a LAN
 /// Guest is offered what the Host is. The match checks the Order itself.
 /// </summary>
 public static class CrewRules
@@ -15,14 +15,17 @@ public static class CrewRules
     public static bool CanJoin(UnitView unit, BuildingRecord building, bool queued = false) =>
         building.Crew?.MemberOf(JobFor(unit, queued)) != null;
 
+    /// <summary>True when <paramref name="unit"/> is the Hero whose home <paramref name="building"/> is.</summary>
+    public static bool IsHomeOf(UnitView unit, BuildingRecord building) => building.HeroHome?.Hero == unit.Definition;
+
     /// <summary>What <paramref name="unit"/> is when it takes an Order: its job now, or for a <paramref name="queued"/> one the job its Orders will give it.</summary>
     public static DefinitionId JobFor(UnitView unit, bool queued) => queued ? unit.Detail?.JobAfterOrders ?? unit.Definition : unit.Definition;
 
-    /// <summary>True when <paramref name="building"/> is a finished one of <paramref name="side"/> with a place left that one of <paramref name="units"/> can take now.</summary>
+    /// <summary>True when <paramref name="building"/> is a finished one of <paramref name="side"/> with a place left that one of <paramref name="units"/> can take now. A Hero has no use for one until it is hurt.</summary>
     public static bool HasPlaceFor(IReadOnlyList<UnitView> units, SideId side, BuildingView building, MatchDefinitions definitions)
     {
         if (building.Side != side || building.IsRemembered || building.IsUnderConstruction == true || building.IsDeconstructing == true
-            || building.Detail?.Interior is not { CrewSpeed: not null, IsClosed: false } interior || interior.Units.Count >= interior.Places)
+            || building.Detail?.Interior is not { IsClosed: false } interior || interior.Units.Count >= interior.Places)
         {
             return false;
         }
@@ -30,7 +33,7 @@ public static class CrewRules
         BuildingRecord record = definitions.GetBuilding(building.Definition);
         foreach (UnitView unit in units)
         {
-            if (CanJoin(unit, record))
+            if (CanJoin(unit, record) || (IsHomeOf(unit, record) && unit.Hp < unit.MaxHp))
             {
                 return true;
             }

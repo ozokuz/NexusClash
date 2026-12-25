@@ -31,6 +31,9 @@ public sealed record MatchView(
     TeamFog? Fog,
     MatchOutcome Outcome)
 {
+    /// <summary>The storms and portals the viewer's Team made or sees, in the order they were cast.</summary>
+    public ValueList<AbilityAreaView> Areas { get; init; } = [];
+
     public bool TryGetUnit(EntityId id, out UnitView unit)
     {
         unit = Find(Units, id, static r => r.Id)!;

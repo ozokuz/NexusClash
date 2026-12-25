@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="1"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/AbilityButton.cs" id="2"]
+
+[node name="AbilityButton" instance=ExtResource("1")]
+custom_minimum_size = Vector2(62, 62)
+theme_type_variation = &"BuildCardButton"
+
+[node name="HotkeyBadge" parent="Content" index="0"]
+visible = true
+z_index = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 22.0
+offset_bottom = 22.0
+
+[node name="Label" parent="Content" index="1"]
+visible = false
+
+[node name="Mask" type="Panel" parent="Content" index="3"]
+clip_children = 1
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+mouse_filter = 2
+theme_type_variation = &"AbilityIconMask"
+
+[node name="AbilityIcon" type="TextureRect" parent="Content/Mask"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cooldown" type="Panel" parent="Content/Mask"]
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"AbilityCooldown"
+
+[node name="Seconds" type="Label" parent="Content" index="4"]
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"AbilitySecondsLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ring" type="Panel" parent="." index="1"]
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+mouse_filter = 2
+theme_type_variation = &"BuildCardRing"
+
+[node name="AbilityLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("_button", "_icon", "_badge", "_cooldown", "_seconds", "_ring")]
+unique_name_in_owner = true
+script = ExtResource("2")
+_button = NodePath("..")
+_icon = NodePath("../Content/Mask/AbilityIcon")
+_badge = NodePath("../Content/HotkeyBadge")
+_cooldown = NodePath("../Content/Mask/Cooldown")
+_seconds = NodePath("../Content/Seconds")
+_ring = NodePath("../Ring")
+
+[connection signal="pressed" from="." to="AbilityLogic" method="OnPressed"]

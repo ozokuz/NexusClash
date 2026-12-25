@@ -25,12 +25,14 @@ public sealed record BuildingView(
     float? ConstructionProgress,
     bool? IsDeconstructing,
     float? DeconstructProgress,
-    BuildingDetail? Detail);
+    BuildingDetail? Detail,
+    BuildingConditionFlags Conditions = BuildingConditionFlags.None);
 
 /// <summary>
 /// What only the building's Team (or a spectator) knows: its builders, how long construction
 /// takes at their pace (0 when done or nobody builds), its factory, Turret and arrivals, and who is
-/// inside (<see cref="Interior"/>; null when no Unit can go in).
+/// inside (<see cref="Interior"/>; null when no Unit can go in). <see cref="HeroHome"/> is null for any but a Hero
+/// building, and <see cref="SecondsLeft"/> for one that doesn't leave by itself.
 /// </summary>
 public sealed record BuildingDetail(
     int Builders,
@@ -40,14 +42,17 @@ public sealed record BuildingDetail(
     TurretView? Turret,
     float UnderAttackSeconds,
     ArrivalView? Arrivals = null,
-    InteriorView? Interior = null);
+    InteriorView? Interior = null,
+    HeroHomeView? HeroHome = null,
+    float? SecondsLeft = null);
 
 /// <summary>
 /// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:
 /// a Side's Goods are its own), and the Definition and id of the Unit it fires at (null and
-/// <see cref="EntityId.None"/> when none, or when the viewer does not see that Unit).
+/// <see cref="EntityId.None"/> when none, or when the viewer does not see that Unit). One with a Magazine of its own
+/// has <see cref="ShotsLeft"/> instead.
 /// </summary>
-public sealed record TurretView(bool OutOfAmmo, int? StockpileAmmo, DefinitionId? Target, EntityId TargetId);
+public sealed record TurretView(bool OutOfAmmo, int? StockpileAmmo, DefinitionId? Target, EntityId TargetId, int? ShotsLeft = null);
 
 /// <summary>
 /// A factory's production: a Production building's queue (<see cref="Waiting"/>, the build in progress)

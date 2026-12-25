@@ -15,6 +15,7 @@ public static class ProductionStatusText
         ProductionBlock.UnitCap => $"Unit cap reached ({usedUnitCap}/{maxUnits})",
         ProductionBlock.MissingGoods => $"Waiting for {goods.FormatMissing(missing, default)}",
         ProductionBlock.NoCrew => "No crew",
+        ProductionBlock.Resting => "Resting",
         _ => string.Empty,
     };
 

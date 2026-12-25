@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using Godot;
@@ -19,7 +20,7 @@ namespace NexusClash.Tests.Entities.Units;
 [TestSuite]
 public sealed class UnitSceneTests
 {
-    private static readonly string[] _heldInFront = ["Visor", "Cannon", "Shield", "ShieldBoss", "Sword", "Hilt", "Staff", "StaffOrb"];
+    private static readonly string[] _heldInFront = ["Visor", "Cannon", "Shield", "ShieldBoss", "Sword", "Hilt", "Staff", "StaffOrb", "Gear", "GearSideColor"];
 
     [TestCase]
     [RequireGodotRuntime]
@@ -41,12 +42,12 @@ public sealed class UnitSceneTests
     }
 
     /// <summary>
-    /// The limit of ADR 0016. A Unit meant to be wider is a new decision: this test should fail when
-    /// one is added, and get an exception made on purpose.
+    /// The limits: half a cell (ADR 0016), and three quarters of one for a Hero (ADR 0019). A Unit meant to be wider
+    /// is a new decision: this test should fail when one is added, and get an exception made on purpose.
     /// </summary>
     [TestCase]
     [RequireGodotRuntime]
-    public void EveryAuthoredUnitIsAtMostHalfABuildGridCellWide()
+    public void AnAuthoredUnitIsAtMostHalfABuildGridCellWideAndAHeroThreeQuarters()
     {
         UnitDefinition[] definitions = AuthoredDefinitions();
 
@@ -55,7 +56,7 @@ public sealed class UnitSceneTests
         {
             AssertThat(definition.Radius * 2f)
                 .OverrideFailureMessage($"{definition.DisplayName} is {definition.Radius * 2f} m wide")
-                .IsLessEqual(BuildGrid.CellSize * 0.5f);
+                .IsLessEqual(BuildGrid.CellSize * (definition.IsHero ? 0.75f : 0.5f));
         }
     }
 
@@ -70,16 +71,19 @@ public sealed class UnitSceneTests
             {
                 float left = float.MaxValue;
                 float right = float.MinValue;
-                foreach (MeshInstance3D mesh in unit.GetNode<Node3D>("Visuals").GetChildren().OfType<MeshInstance3D>().Where(mesh => !IsGroundRing(mesh)))
+                foreach (MeshInstance3D mesh in BodyMeshes(unit))
                 {
                     Aabb box = mesh.Transform * mesh.GetAabb();
                     left = Mathf.Min(left, box.Position.X);
                     right = Mathf.Max(right, box.End.X);
                 }
 
-                AssertThat(right - left)
-                    .OverrideFailureMessage($"{definition.DisplayName} is drawn {right - left} m wide, but is {definition.Radius * 2f} m wide")
-                    .IsEqualApprox(definition.Radius * 2f, 0.005f);
+                // A Hero's gear may reach past its body, so it is drawn about as wide or wider.
+                float width = right - left;
+                float shown = definition.IsHero ? Mathf.Min(width, definition.Radius * 2f) : width;
+                AssertThat(shown)
+                    .OverrideFailureMessage($"{definition.DisplayName} is drawn {width} m wide, but is {definition.Radius * 2f} m wide")
+                    .IsEqualApprox(definition.Radius * 2f, definition.IsHero ? 0.02f : 0.005f);
             }
             finally
             {
@@ -90,8 +94,8 @@ public sealed class UnitSceneTests
 
     /// <summary>
     /// Avoidance keeps a Unit its radius off walls whichever way it faces, so a body with corners further
-    /// out would show inside buildings. The Visor, and the Weapon and shield a Unit
-    /// holds in front of it, stick out of the body on purpose.
+    /// out would show inside buildings. The Visor, the Weapon and shield a Unit
+    /// holds in front of it, and a Hero's arms and gear stick out of the body on purpose.
     /// </summary>
     [TestCase]
     [RequireGodotRuntime]
@@ -102,8 +106,7 @@ public sealed class UnitSceneTests
             Unit unit = definition.Scene!.Instantiate<Unit>();
             try
             {
-                foreach (MeshInstance3D mesh in unit.GetNode<Node3D>("Visuals").GetChildren().OfType<MeshInstance3D>()
-                    .Where(mesh => !IsGroundRing(mesh) && !_heldInFront.Contains(mesh.Name.ToString())))
+                foreach (MeshInstance3D mesh in BodyMeshes(unit).Where(mesh => !_heldInFront.Contains(mesh.Name.ToString())))
                 {
                     float reach = mesh.Mesh.GetFaces().Select(vertex => mesh.Transform * vertex).Max(vertex => new Vector2(vertex.X, vertex.Z).Length());
                     AssertThat(reach)
@@ -118,8 +121,16 @@ public sealed class UnitSceneTests
         }
     }
 
+    /// <summary>The meshes a Unit's body is made of: right under Visuals, or in the model a Hero has there.</summary>
+    private static IEnumerable<MeshInstance3D> BodyMeshes(Unit unit)
+    {
+        Node3D visuals = unit.GetNode<Node3D>("Visuals");
+        Node body = visuals.GetNodeOrNull("Model") ?? visuals;
+        return body.GetChildren().OfType<MeshInstance3D>().Where(mesh => !IsGroundRing(mesh));
+    }
+
     /// <summary>The selection and "will move" rings lie on the ground round a Unit, not on its body.</summary>
-    private static bool IsGroundRing(MeshInstance3D mesh) => mesh.Name == "SelectionRing" || mesh.Name == "WillMoveRing";
+    private static bool IsGroundRing(MeshInstance3D mesh) => mesh.Name == "SelectionRing" || mesh.Name == "WillMoveRing" || mesh.Name == "ConditionRing";
 
     [TestCase]
     [RequireGodotRuntime]

@@ -15,7 +15,7 @@ namespace NexusClash.Player;
 
 /// <summary>
 /// Crews from the local player: a right-click on an own finished building sends in the selected Units
-/// that can crew it, and the selection panel lets them out.
+/// that can crew it, or the Hero whose home it is, and the selection panel lets them out.
 /// </summary>
 public sealed partial class HumanPlayerInput
 {
@@ -43,7 +43,7 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>What a right-click at <paramref name="screenPos"/> would do for a crew: "Right-click to crew the Smelter (1/3)"; empty when it sends nobody in.</summary>
+    /// <summary>What a right-click at <paramref name="screenPos"/> would do for a crew: "Right-click to crew the Smelter (1/3)", or for a hurt Hero to heal; empty when it sends nobody in.</summary>
     public string CrewHintAt(Vector2 screenPos)
     {
         if (!_selection.HasUnitSelection || _mainCamera == null || _isBoxDragging || PickedRetrainJob != null
@@ -68,12 +68,18 @@ public sealed partial class HumanPlayerInput
             return string.Empty;
         }
 
+        if (interior.CrewSpeed == null)
+        {
+            string hero = MatchConfig.DisplayNameOf(definitions.GetBuilding(building.Type).HeroHome?.Hero ?? default, ActiveMatch.Config);
+            return $"Right-click to heal {hero} inside {building.DisplayName}";
+        }
+
         return $"Right-click to crew the {building.DisplayName} ({interior.Units.Count}/{interior.Places})";
     }
 
     /// <summary>
     /// Takes a right-click on the own finished <paramref name="building"/> as a Crew Order for the selected Units
-    /// that can crew it; those that Rearm there do so. False when nobody selected can crew it, so the click means something else.
+    /// that can crew it, or the Hero that heals there; those that Rearm there do so. False when nobody selected can go in, so the click means something else.
     /// </summary>
     private bool TryRightClickCrew(Building building, bool queued)
     {
@@ -83,7 +89,8 @@ public sealed partial class HumanPlayerInput
         }
 
         BuildingRecord record = definitions.GetBuilding(building.Type);
-        List<Unit> able = [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown && CrewRules.CanJoin(shown, record, queued))];
+        List<Unit> able = [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView shown
+            && (CrewRules.CanJoin(shown, record, queued) || CrewRules.IsHomeOf(shown, record)))];
         if (able.Count == 0)
         {
             return false;

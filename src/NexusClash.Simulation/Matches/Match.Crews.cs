@@ -15,8 +15,15 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: 1 for one that takes no crew.</summary>
+    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew gives times what Heroes' abilities do.</summary>
     internal float WorkSpeedOf(BuildingState building)
+    {
+        float crew = CrewSpeedOf(building);
+        return crew > 0f ? crew * HeroWorkFactorOf(building) : 0f;
+    }
+
+    /// <summary>How fast the crew of <paramref name="building"/> makes it work: 1 for one that takes none.</summary>
+    private float CrewSpeedOf(BuildingState building)
     {
         if (Definitions.GetBuilding(building.Definition).Crew is not CrewRecord crew)
         {
@@ -58,6 +65,7 @@ public sealed partial class Match
         int freeNow = places - CountInside(building.Id) - CountGoingToCrew(building.Id);
         SortByDistance(units, building);
         UnitTally tally = new(tag, order.Kind);
+        RefuseWalls(units, tally);
         int sent = 0;
         foreach (UnitState unit in units)
         {
@@ -104,7 +112,7 @@ public sealed partial class Match
     private OrderOutcome SubmitReleaseCrew(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
-        if (building != null && rejection == OrderRejection.None && Definitions.GetBuilding(building.Definition).Crew == null)
+        if (building != null && rejection == OrderRejection.None && Definitions.GetBuilding(building.Definition) is { Crew: null, HeroHome: null })
         {
             rejection = OrderRejection.TakesNoCrew;
         }
@@ -144,7 +152,7 @@ public sealed partial class Match
             return rejection;
         }
 
-        if (Definitions.GetBuilding(building.Definition).Crew == null)
+        if (Definitions.GetBuilding(building.Definition) is { Crew: null, HeroHome: null })
         {
             return OrderRejection.TakesNoCrew;
         }
@@ -152,9 +160,12 @@ public sealed partial class Match
         return building.IsOperational ? OrderRejection.None : OrderRejection.NotOperational;
     }
 
-    /// <summary>Whether a <paramref name="job"/> can join the crew of <paramref name="building"/>, places aside.</summary>
-    private OrderRejection CanCrew(DefinitionId job, BuildingState building) =>
-        Definitions.GetBuilding(building.Definition).Crew?.MemberOf(job) != null ? OrderRejection.None : OrderRejection.CannotCrew;
+    /// <summary>Whether a <paramref name="job"/> can join the crew of <paramref name="building"/>, or is the Hero whose building it is, places aside.</summary>
+    private OrderRejection CanCrew(DefinitionId job, BuildingState building)
+    {
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        return record.Crew?.MemberOf(job) != null || record.HeroHome?.Hero == job ? OrderRejection.None : OrderRejection.CannotCrew;
+    }
 
     private QueueRejection QueueRejectionOf(UnitState unit, QueuedOrder order) =>
         EndsWithLoopingOrder(unit.Id) ? QueueRejection.AfterLoopingOrder : CanQueue(unit.Id, order);
@@ -195,6 +206,11 @@ public sealed partial class Match
             return rejection;
         }
 
+        if (unit.Hero != null && !unit.IsDamaged)
+        {
+            return OrderRejection.HeroUnhurt;
+        }
+
         if (!TryPlanWalkTo(unit, building, out Vector3 point, out Vector3[]? path))
         {
             return OrderRejection.TargetUnreachable;
@@ -228,7 +244,7 @@ public sealed partial class Match
 
         unit.Crewing = EntityId.None;
         unit.Mover.Stop(this);
-        if (HasFreePlace(building))
+        if (HasFreePlace(building) && (unit.Hero == null || unit.IsDamaged))
         {
             HandInCargo(unit, new GoodsContext(building.Id, building.Position));
             EnterBuilding(unit, building);

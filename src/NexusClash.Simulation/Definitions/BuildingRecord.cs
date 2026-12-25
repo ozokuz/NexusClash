@@ -46,14 +46,20 @@ public sealed record BuildingRecord
     /// <summary>The Units it brings over time once finished; null when it brings none.</summary>
     public ArrivalRecord? Arrivals { get; init; }
 
+    /// <summary>The Hero it is home to; null for any other building. Its Hero heals in its one of the <see cref="Places"/>.</summary>
+    public HeroHomeRecord? HeroHome { get; init; }
+
     /// <summary>The Good Combat units Rearm here with, out of the Side's Goods; null when none do. Only Units whose weapon fires it come.</summary>
     public DefinitionId? RearmGood { get; init; }
     public int WeaponDamage { get; init; }
     public float ShotInterval { get; init; }
     public float WeaponRange { get; init; }
 
-    /// <summary>The Good each shot takes one of from the Side's Goods; needed by a building with a weapon.</summary>
+    /// <summary>The Good each shot takes one of from the Side's Goods; needed by a building with a weapon and no <see cref="Magazine"/>.</summary>
     public DefinitionId? WeaponGood { get; init; }
+
+    /// <summary>The shots it stands with, all it ever fires: it leaves once they are gone; 0 when it fires the Side's Goods.</summary>
+    public int Magazine { get; init; }
 
     /// <summary>The change from <paramref name="from"/> to <paramref name="to"/> it offers; null when it offers none.</summary>
     public RetrainRecord? RetrainOf(DefinitionId from, DefinitionId to)

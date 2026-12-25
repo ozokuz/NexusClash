@@ -39,6 +39,7 @@ public sealed partial class Match
     {
         if (building.Arrivals is not ArrivalState arrivals
             || !building.IsOperational
+            || building.Conditions.WorkFactor <= 0f
             || Definitions.GetBuilding(building.Definition).Arrivals is not ArrivalRecord record
             || UnitCountOf(building.Side) >= UnitCapOf(building.Side))
         {

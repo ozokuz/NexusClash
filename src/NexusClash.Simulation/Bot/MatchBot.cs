@@ -20,7 +20,8 @@ public sealed class MatchBot : IOrderSource
     private readonly BotGroundPaths _paths = new();
     private readonly BotPlacementPlanner _placement = new();
     private readonly BotEconomyDirector _economy;
-    private readonly BotCombatDirector _combat = new();
+    private readonly BotCombatDirector _combat;
+    private readonly BotHeroDirector _hero = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
     private float _decisionAccumulator;
@@ -31,6 +32,7 @@ public sealed class MatchBot : IOrderSource
         Side = side;
         _decisionInterval = decisionInterval;
         _economy = new BotEconomyDirector(_placement);
+        _combat = new BotCombatDirector(_hero);
     }
 
     public SideId Side { get; }
@@ -64,6 +66,7 @@ public sealed class MatchBot : IOrderSource
         _placement.Reset();
         _economy.Reset();
         _combat.Reset();
+        _hero.Reset();
         _paths.Clear();
     }
 
@@ -119,7 +122,7 @@ public sealed class MatchBot : IOrderSource
     {
         if (_roster?.IsFor(match, Side) != true)
         {
-            _roster = new BotRoster(match.Definitions, match.FactionOf(Side));
+            _roster = new BotRoster(match.Definitions, match.FactionOf(Side), HeroPick(match.Settings.MapSeed, Side));
         }
 
         return new BotWorld(match, Side, sink, _paths, _roster);
@@ -148,6 +151,14 @@ public sealed class MatchBot : IOrderSource
         _economy.TickRetraining(w, _combat.HasFullReserve(w));
         _economy.TickExtraCrews(w, _combat.HasFullReserve(w));
         _combat.TickCombatAndDefense(w, deltaTime, MatchElapsedSeconds);
+        _hero.Tick(w, _combat, deltaTime);
+    }
+
+    /// <summary>A number from the Map seed and the Side alone, so a Bot plays the same Hero whenever a Map is played again.</summary>
+    private static uint HeroPick(int mapSeed, SideId side)
+    {
+        uint mixed = unchecked(((uint)mapSeed * 2654435761u) + (((uint)side + 1u) * 2246822519u));
+        return mixed >> 16;
     }
 
     /// <summary>Damage to one of its HQs since the last tick recalls the Bot's Units to it: the last HQ hit, once.</summary>

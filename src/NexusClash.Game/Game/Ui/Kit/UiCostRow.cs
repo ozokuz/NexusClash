@@ -71,7 +71,7 @@ public sealed partial class UiCostRow : HBoxContainer
         Configure(_iconSize, _fontSize);
     }
 
-    /// <summary>Sizes the icons and picks the amount font size (12, 13 or 14).</summary>
+    /// <summary>Sizes the icons and picks the amount font size (10, 12 or 14).</summary>
     public void Configure(float amountIconSize, int amountFontSize)
     {
         _iconSize = amountIconSize;

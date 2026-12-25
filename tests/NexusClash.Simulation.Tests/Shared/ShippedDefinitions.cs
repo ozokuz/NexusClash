@@ -13,8 +13,8 @@ internal static class ShippedDefinitions
         Rules(),
         BotTuning(),
         [.. Goods(), .. ShippedElarans.Goods()],
-        [.. Units(), .. ShippedElarans.Units()],
-        [.. Buildings(), .. ShippedElarans.Buildings()],
+        [.. Units(), .. ShippedHeroes.ClankerUnits(), .. ShippedElarans.Units(), .. ShippedHeroes.ElaranUnits()],
+        [.. Buildings(), .. ShippedHeroes.ClankerBuildings(), .. ShippedElarans.Buildings(), .. ShippedHeroes.ElaranBuildings()],
         [.. Recipes(), .. ShippedElarans.Recipes()],
         [Clankers(), ShippedElarans.Faction()]);
 
@@ -27,7 +27,8 @@ internal static class ShippedDefinitions
         Buildings =
         [
             new DefinitionId("wood_station"), new DefinitionId("ore_station"), new DefinitionId("crystal_station"), new DefinitionId("metal_factory"),
-            new DefinitionId("robot_factory"), new DefinitionId("munitions_factory"), new DefinitionId("turret"), new DefinitionId("hq"),
+            new DefinitionId("robot_factory"), new DefinitionId("munitions_factory"), new DefinitionId("turret"),
+            ShippedHeroes.SwitchRoom, ShippedHeroes.BlastDock, new DefinitionId("hq"),
         ],
         OpeningUnits = [new OpeningUnits(new DefinitionId("worker"), 4)],
         OpeningGoods = [Amount("wood", 40), Amount("ore", 20), Amount("crystal", 8), Amount("ammo", 24)],
@@ -100,6 +101,8 @@ internal static class ShippedDefinitions
         DeconstructDurationFraction = 0.5f,
         RemovalUnderAttackSeconds = 5f,
         UnitHqHealRange = 8f,
+        HeroRespawnSeconds = 60f,
+        HeroHomeHealPerSecond = 20f,
         UphillMissChance = 0.3f,
         HighGroundRevealSeconds = 2f,
         PlaybackSpeeds = [0.5f, 1f, 2f, 4f, 8f],
@@ -156,6 +159,22 @@ internal static class ShippedDefinitions
         SecondHqRingCount = 5,
         SecondHqRingStep = 4f,
         WaveStoppingDistance = 2f,
+        HeroRetreatHpShare = 0.25f,
+        HeroReviveStockFactor = 3f,
+        HeroEngageRadius = 10f,
+        HeroLeashRadius = 8f,
+        HeroClusterSize = 3,
+        HeroHealedHpShare = 0.9f,
+        HeroFollowStoppingDistance = 1.5f,
+        HeroUnderFireSeconds = 1.5f,
+        HeroUnitsToSpeedUp = 3,
+        HeroUnitsToHelp = 2,
+        HeroEnemiesOnALine = 2,
+        HeroLineStockFactor = 2,
+        HeroHurtBuildingShare = 0.7f,
+        HeroSiteWorkLeft = 0.4f,
+        HeroTravelMaxSeconds = 5f,
+        HeroTravellerRadius = 5f,
     };
 
     private static GoodRecord[] Goods() =>

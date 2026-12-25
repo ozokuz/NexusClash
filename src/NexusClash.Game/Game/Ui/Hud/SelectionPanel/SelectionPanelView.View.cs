@@ -6,6 +6,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Kit;
@@ -39,9 +40,17 @@ public sealed partial class SelectionPanelView
             Show();
             RefreshAutoRearmButton(null);
             RefreshRetrainButtons(null);
+            RefreshAbilities(null);
             ShowBuilding(building, view);
+            if (!building.IsRemembered)
+            {
+                AddDetailsLine(StatusText.Conditions(building.Conditions));
+                AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
+            }
+
             bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
             RefreshCrew(isWorking ? building.Detail?.Interior : null, _match?.ControlledSide == building.Side);
+            RefreshHeroHome(isWorking ? building : null);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
                 _side != null && _match != null && !building.IsRemembered && building.Side == _match.ControlledSide,
@@ -79,6 +88,8 @@ public sealed partial class SelectionPanelView
 
         RefreshRetrainButtons(_selectedViews);
         RefreshCrew(null, isMine: false);
+        RefreshAbilities(_selectedViews);
+        RefreshHeroHome(null);
 
         RefitAndAnchor();
     }
@@ -165,7 +176,7 @@ public sealed partial class SelectionPanelView
         }
         else
         {
-            UiKit.SetText(_detailsText, WithLine(InteriorText(detail?.Interior) ?? "Operational", housing));
+            UiKit.SetText(_detailsText, WithLine((detail?.HeroHome == null ? InteriorText(detail?.Interior) : null) ?? "Operational", housing));
         }
     }
 
@@ -196,13 +207,15 @@ public sealed partial class SelectionPanelView
     private void ShowUnit(UnitView unit)
     {
         UnitDetail? detail = unit.Detail;
-        bool worker = detail is { Gathering: not null };
         bool combat = detail is { HasMagazine: true };
-        ResetSections(true, worker, combat, false, false, false, false, detail != null);
+        UnitDefinition? definition = (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition);
+        int carry = detail != null ? definition?.CargoCapacity ?? 0 : 0;
+        ResetSections(true, carry > 0, combat, false, false, false, false, detail != null);
         UiKit.SetText(_titleText, MatchConfig.DisplayNameOf(unit.Definition, _match?.Config));
         SetHp(unit.Hp, unit.MaxHp);
         if (detail == null)
         {
+            AddDetailsLine(StatusText.Conditions(unit.Conditions, NameOf(unit.Definition)));
             return;
         }
 
@@ -220,9 +233,9 @@ public sealed partial class SelectionPanelView
         }
 
         UiKit.SetText(_detailsText, activity);
-        if (worker)
+        AddDetailsLine(StatusText.Conditions(unit.Conditions, NameOf(unit.Definition)));
+        if (carry > 0)
         {
-            int carry = (_match?.Config?.Units ?? UnitCatalog.Default).Find(unit.Definition)?.CarryCapacity ?? 0;
             DefinitionId? good = detail.Cargo;
             MatchGoods goods = Goods;
             _cargoBar.SetIcon(goods.GetIcon(good ?? goods.All[0]), detail.CargoAmount > 0 ? Colors.White : UiTheme.Palette("icon_cargo_empty"));

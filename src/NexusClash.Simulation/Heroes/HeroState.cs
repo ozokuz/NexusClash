@@ -1,0 +1,111 @@
+using System;
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
+
+namespace NexusClash.Simulation.Heroes;
+
+/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, what it strikes and what it hauls. What its abilities do stands in its definition.</summary>
+public sealed class HeroState
+{
+    private readonly float[] _cooldowns = new float[Enum.GetValues<AbilitySlot>().Length];
+    private bool _isWall;
+    private Vector3 _wallCenter;
+    private Vector3 _wallSize;
+    private float _wallYaw;
+    private int _focusTarget;
+    private float _focusSeconds;
+    private DefinitionId? _cargoType;
+    private int _cargoAmount;
+    private float _haulSeconds;
+
+    /// <summary>Seconds until the ability in <paramref name="slot"/> can be used again.</summary>
+    public float CooldownOf(AbilitySlot slot) => _cooldowns[(int)slot];
+
+    /// <summary>True while it stands as a wall (<see cref="StandAsWall"/>): it can't move or attack.</summary>
+    public bool IsWall => _isWall;
+
+    /// <summary>The ground the wall covers, while it is one.</summary>
+    public NavFootprint Wall => new(_wallCenter, new Vector2(_wallSize.X, _wallSize.Z), _wallYaw);
+
+    /// <summary>What it struck last, while that is recent enough to count for <see cref="FocusDamage"/>; none otherwise.</summary>
+    public EntityId FocusTarget => new(_focusSeconds > 0f ? _focusTarget : 0);
+
+    /// <summary>The Raw resource it hauls; null while it carries none.</summary>
+    public DefinitionId? CargoType => _cargoType;
+    public int CargoAmount => _cargoAmount;
+
+    internal void StartCooldown(AbilitySlot slot, float seconds) => _cooldowns[(int)slot] = SimMath.Max(0f, seconds);
+
+    internal void StandAsWall(Vector3 center, StandAsWall wall, float yaw)
+    {
+        _isWall = true;
+        _wallCenter = center;
+        _wallSize = new Vector3(wall.Width, 0f, wall.Depth);
+        _wallYaw = yaw;
+    }
+
+    internal void PackUp() => _isWall = false;
+
+    internal void Focus(EntityId target, float seconds)
+    {
+        _focusTarget = target.Value;
+        _focusSeconds = seconds;
+    }
+
+    /// <summary>Works <paramref name="seconds"/> at a Deposit; true each time that makes one more Good.</summary>
+    internal bool AdvanceHauling(float seconds, float secondsPerGood)
+    {
+        _haulSeconds += seconds;
+        if (_haulSeconds < secondsPerGood)
+        {
+            return false;
+        }
+
+        _haulSeconds = 0f;
+        return true;
+    }
+
+    internal void StopHauling() => _haulSeconds = 0f;
+
+    internal void Load(DefinitionId good, int amount)
+    {
+        _cargoType = good;
+        _cargoAmount += amount;
+    }
+
+    internal void Unload()
+    {
+        _cargoType = null;
+        _cargoAmount = 0;
+    }
+
+    internal void Tick(float seconds)
+    {
+        for (int i = 0; i < _cooldowns.Length; i++)
+        {
+            _cooldowns[i] = SimMath.Max(0f, _cooldowns[i] - seconds);
+        }
+
+        _focusSeconds = SimMath.Max(0f, _focusSeconds - seconds);
+    }
+
+    internal void Walk(IStateWalker walker)
+    {
+        for (int i = 0; i < _cooldowns.Length; i++)
+        {
+            walker.Walk(ref _cooldowns[i]);
+        }
+
+        walker.Walk(ref _isWall);
+        walker.Walk(ref _wallCenter);
+        walker.Walk(ref _wallSize);
+        walker.Walk(ref _wallYaw);
+        walker.Walk(ref _focusTarget);
+        walker.Walk(ref _focusSeconds);
+        walker.Walk(ref _cargoType);
+        walker.Walk(ref _cargoAmount);
+        walker.Walk(ref _haulSeconds);
+    }
+}

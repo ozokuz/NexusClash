@@ -100,6 +100,12 @@ public sealed partial class Match
             return PlacementRejection.BuildingLimitReached;
         }
 
+        PlacementRejection heroBuilding = CheckHeroBuilding(side, record);
+        if (heroBuilding != PlacementRejection.None)
+        {
+            return heroBuilding;
+        }
+
         if (!BuildGrid.Contains(record, placement))
         {
             return PlacementRejection.OutOfBounds;

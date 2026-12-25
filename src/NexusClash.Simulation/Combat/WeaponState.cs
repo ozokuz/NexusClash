@@ -13,6 +13,7 @@ public sealed class WeaponState
 {
     private int _order;
     private bool _picksTargets;
+    private bool _firesFreely;
     private int _magazineCapacity;
     private int _ammo;
     private int _damagePerShot;
@@ -37,6 +38,7 @@ public sealed class WeaponState
     internal WeaponState(WeaponRecord record, float interactionReach)
     {
         _picksTargets = record.PicksTargets;
+        _firesFreely = record.FiresFreely;
         _magazineCapacity = record.Magazine is MagazineRecord magazine ? SimMath.Max(1, magazine.Capacity) : 0;
         _damagePerShot = SimMath.Max(1, record.Damage);
         _shotInterval = SimMath.Max(0.05f, record.Interval);
@@ -50,7 +52,10 @@ public sealed class WeaponState
     /// <summary>True when it picks targets by itself, while Idle and on an Attack-move.</summary>
     public bool PicksTargets => _picksTargets;
 
-    /// <summary>True when it shoots from a Magazine that needs Rearming; false for a melee weapon.</summary>
+    /// <summary>True when it shoots, from a Magazine or without one; false for a melee weapon.</summary>
+    public bool IsRanged => HasMagazine || _firesFreely;
+
+    /// <summary>True when it shoots from a Magazine that needs Rearming.</summary>
     public bool HasMagazine => _magazineCapacity > 0;
 
     /// <summary>How many shots its Magazine holds; 0 without one.</summary>
@@ -58,7 +63,7 @@ public sealed class WeaponState
     public int Ammo { get => _ammo; internal set => _ammo = SimMath.Clamp(value, 0, _magazineCapacity); }
     public bool IsMagazineFull => _ammo >= _magazineCapacity;
 
-    /// <summary>True when it can fire or strike: a melee weapon always can.</summary>
+    /// <summary>True when it can fire or strike: a weapon without a Magazine always can.</summary>
     public bool IsLoaded => !HasMagazine || _ammo > 0;
     public int DamagePerShot => _damagePerShot;
     public float ShotInterval => _shotInterval;
@@ -124,6 +129,7 @@ public sealed class WeaponState
     {
         walker.Walk(ref _order);
         walker.Walk(ref _picksTargets);
+        walker.Walk(ref _firesFreely);
         walker.Walk(ref _magazineCapacity);
         walker.Walk(ref _ammo);
         walker.Walk(ref _damagePerShot);

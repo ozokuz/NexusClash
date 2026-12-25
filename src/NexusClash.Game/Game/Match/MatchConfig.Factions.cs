@@ -63,7 +63,7 @@ public sealed partial class MatchConfig
 
     /// <summary>
     /// The Units <paramref name="side"/> can have, in catalogue order: those its Faction opens with and
-    /// those its HQ and buildings make, bring or Retrain.
+    /// those its HQ and buildings make, bring, house as a Hero or Retrain.
     /// </summary>
     public IReadOnlyList<UnitDefinition> UnitsOf(SideId side)
     {
@@ -101,6 +101,7 @@ public sealed partial class MatchConfig
 
         units.UnionWith(building.Produces);
         units.Add(building.ArrivingUnit);
+        units.Add(building.Hero);
         foreach (RetrainDefinition change in building.Retrains)
         {
             units.Add(change.From);

@@ -35,8 +35,8 @@ public sealed class UnitCatalogTests
     [TestCase]
     public void TheShippedUnitsKeepTheirIdsOrderAndKeys()
     {
-        AssertThat(string.Join(" ", UnitCatalog.Default.All.Select(r => r.Id))).IsEqual("worker combat_robot human_worker guard mage");
-        AssertThat(UnitCatalog.Default.All.Select(r => r.CanGather).ToArray()).IsEqual(new[] { true, false, true, false, false });
+        AssertThat(string.Join(" ", UnitCatalog.Default.All.Select(r => r.Id))).IsEqual("worker combat_robot foreman_01 bulwark human_worker guard mage maren_vale ysolde_tarn");
+        AssertThat(UnitCatalog.Default.All.Select(r => r.CanGather).ToArray()).IsEqual(new[] { true, false, false, false, true, false, false, false, false });
         AssertThat(ControlBindings.QueueUnitKey(UnitIds.Worker, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.Z);
         AssertThat(ControlBindings.QueueUnitKey(UnitIds.CombatRobot, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.X);
     }

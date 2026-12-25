@@ -102,6 +102,12 @@ public sealed record MatchRulesRecord
     public float RemovalUnderAttackSeconds { get; init; }
     public float UnitHqHealRange { get; init; }
 
+    /// <summary>Seconds after its Hero died until a Side gets one for free.</summary>
+    public float HeroRespawnSeconds { get; init; }
+
+    /// <summary>HP a Hero gets back each second inside its Hero building.</summary>
+    public float HeroHomeHealPerSecond { get; init; }
+
     /// <summary>Chance, from 0 to 1, that a shot fired uphill misses.</summary>
     public float UphillMissChance { get; init; }
     public float HighGroundRevealSeconds { get; init; }

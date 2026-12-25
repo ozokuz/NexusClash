@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Units;
@@ -40,6 +41,9 @@ public static class StatusText
             UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood, config?.Goods),
             UnitActivityKind.MovingToRetrain => job != null ? $"Moving to Retrain as {job}" : "Moving to Retrain",
             UnitActivityKind.WaitingToRetrain => job != null ? $"Waiting to Retrain as {job}" : "Waiting to Retrain",
+            UnitActivityKind.Repairing => subject != null ? $"Repairing {subject}" : "Repairing",
+            UnitActivityKind.MovingToCrew when activity.Subject is { } home && (config?.Buildings ?? BuildingCatalog.Default).Find(home) is { IsHeroHome: true }
+                => $"Going into {subject} to heal",
             UnitActivityKind.MovingToCrew => subject != null ? $"Moving to crew {subject}" : "Moving to crew",
             _ => "Idle",
         };
@@ -55,6 +59,12 @@ public static class StatusText
     public static string Turret(TurretView turret, DefinitionId? weaponGood, MatchConfig? config = null)
     {
         string good = weaponGood is { } fired ? GoodsOf(config).GetDisplayName(fired) : "Goods";
+        if (turret.ShotsLeft is int shots)
+        {
+            string left = $"{shots} {(shots == 1 ? "shot" : "shots")} left";
+            return turret.Target is { } at ? $"Firing at {MatchConfig.DisplayNameOf(at, config)}  •  {left}" : $"Ready  •  {left}";
+        }
+
         if (turret.StockpileAmmo is not int stockpile)
         {
             return turret.OutOfAmmo ? $"No {good} in Stockpile"
@@ -70,6 +80,70 @@ public static class StatusText
             ? $"Firing at {MatchConfig.DisplayNameOf(target, config)}  •  Stockpile {good}: {stockpile}"
             : $"Ready  •  Stockpile {good}: {stockpile}";
     }
+
+    /// <summary>What Heroes' abilities do to a Unit now, one line; empty when nothing does.</summary>
+    /// <param name="conditions">What its view shows.</param>
+    /// <param name="job">What it is now, for one with another job for a while.</param>
+    public static string Conditions(UnitConditionFlags conditions, string job)
+    {
+        List<string> parts = [];
+        if (conditions.HasFlag(UnitConditionFlags.Overclocked))
+        {
+            parts.Add("Overclocked: moves and fires faster");
+        }
+
+        if (conditions.HasFlag(UnitConditionFlags.Tired))
+        {
+            parts.Add("Worn out: moves and fires slower");
+        }
+
+        if (conditions.HasFlag(UnitConditionFlags.Blocking))
+        {
+            parts.Add("Blocks every shot");
+        }
+
+        if (conditions.HasFlag(UnitConditionFlags.Mustered))
+        {
+            parts.Add($"{job} for a while");
+        }
+
+        if (conditions.HasFlag(UnitConditionFlags.Wall))
+        {
+            parts.Add("Stands as a wall");
+        }
+
+        if (conditions.HasFlag(UnitConditionFlags.Pulled))
+        {
+            parts.Add("Dragged away");
+        }
+
+        return string.Join("  •  ", parts);
+    }
+
+    /// <summary>What Heroes' abilities do to a building now, one line; empty when nothing does.</summary>
+    public static string Conditions(BuildingConditionFlags conditions)
+    {
+        List<string> parts = [];
+        if (conditions.HasFlag(BuildingConditionFlags.Bursting))
+        {
+            parts.Add("Works faster");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.Resting))
+        {
+            parts.Add("Rests, does no work");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.Braced))
+        {
+            parts.Add("Braced: loses no HP, does no work");
+        }
+
+        return string.Join("  •  ", parts);
+    }
+
+    /// <summary>"Leaves in 12 s" for a building that stands only for a while; empty for any other.</summary>
+    public static string LeavesIn(float? seconds) => seconds is float left ? $"Leaves in {Mathf.CeilToInt(left)} s" : string.Empty;
 
     /// <summary>What a finished building does for its Side's Unit cap: "Housing 4  •  Next Worker in 12s"; empty when it neither houses nor brings anyone.</summary>
     /// <param name="housing">How many Units it has room for.</param>

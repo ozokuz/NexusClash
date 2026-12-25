@@ -55,7 +55,8 @@ public static partial class Observer
                     ? match.Goods.Available(building.Side, new GoodsContext(building.Id, building.Position), good)
                     : null,
                 aiming ? DefinitionOf(match, weapon.Target) : null,
-                aiming ? weapon.Target : EntityId.None);
+                aiming ? weapon.Target : EntityId.None,
+                match.Definitions.GetBuilding(building.Definition).Magazine > 0 ? weapon.ShotsLeft : null);
         }
 
         int builders = match.CountActiveBuilders(building.Id);
@@ -71,6 +72,8 @@ public static partial class Observer
             turret,
             building.UnderAttackRemaining,
             ArrivalView.Of(match, building),
-            InteriorView.Of(match, building));
+            InteriorView.Of(match, building),
+            HeroHomeOf(match, building, ownGoods),
+            building.Conditions.IsTemporary ? building.Conditions.SecondsLeft : null);
     }
 }

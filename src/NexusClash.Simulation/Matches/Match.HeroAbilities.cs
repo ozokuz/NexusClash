@@ -1,0 +1,304 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Heroes;
+using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The Order that casts a Hero's ability (ADR 0020), and what each kind of effect does at that
+/// moment. A cast leaves the Hero's current Order alone, except where an effect says otherwise. The
+/// Hero never walks to its target: one out of range is refused. A cast that would do nothing is
+/// refused too, so it costs no cooldown.
+/// </summary>
+public sealed partial class Match
+{
+    private OrderOutcome SubmitCastAbility(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        OrderRejection rejection = ResolveOwnUnits(issuer, order, out List<UnitState> units);
+        if (rejection == OrderRejection.None)
+        {
+            rejection = CastAbility(units[0], (AbilitySlot)order.Value, order.Point, order.Target);
+        }
+
+        return rejection == OrderRejection.None
+            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
+            : OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
+    }
+
+    private OrderRejection CastAbility(UnitState unit, AbilitySlot slot, Vector3 point, EntityId target)
+    {
+        if (unit.Hero is not HeroState hero
+            || Definitions.GetUnit(unit.Definition).Hero?.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability)
+        {
+            return OrderRejection.NotCastable;
+        }
+
+        if (hero.CooldownOf(slot) > 0f)
+        {
+            return OrderRejection.AbilityNotReady;
+        }
+
+        point.Y = GroundHeightAt(point);
+        BuildingState? building = null;
+        if (ability.Targeting == AbilityTargeting.Point && UnitMover.FlatDistance(unit.Position, point) > ability.CastRange)
+        {
+            return OrderRejection.OutOfCastRange;
+        }
+
+        if (ability.Targeting == AbilityTargeting.Building)
+        {
+            OrderRejection refused = CheckCastTarget(unit, ability, target, out building);
+            if (refused != OrderRejection.None)
+            {
+                return refused;
+            }
+        }
+
+        bool turnsWallOff = ability.Kind == AbilityKind.Active && hero.IsWall;
+        OrderRejection rejection = building != null
+            ? CastOn(unit, ability, building)
+            : ability.Targeting == AbilityTargeting.Self ? CastAround(unit, hero, ability) : CastAt(unit, ability, ref point);
+        if (rejection != OrderRejection.None)
+        {
+            return rejection;
+        }
+
+        if (ability.Kind == AbilityKind.Castable || turnsWallOff)
+        {
+            hero.StartCooldown(slot, ability.CooldownSeconds);
+        }
+
+        // Only a line's end and a building show in the event: a storm or a portal shows by itself, to whoever sees it.
+        Vector3 at = building?.Position ?? (ability.Targeting == AbilityTargeting.Direction ? point : unit.Position);
+        _tickEvents.Add(new AbilityCast(_tick, unit.Side, unit.Position, unit.Id, ability.Id, at, building?.Id ?? EntityId.None));
+        return OrderRejection.None;
+    }
+
+    /// <summary>The live building of the Hero's Team a cast names, in range of the Hero.</summary>
+    private OrderRejection CheckCastTarget(UnitState unit, AbilityRecord ability, EntityId target, out BuildingState? building)
+    {
+        if (!Fog.HasDiscovered(unit.Side, target) || !_buildingsById.TryGetValue(target, out building) || !building.IsAlive
+            || !MatchFormats.AreAllies(Settings.Format, building.Side, unit.Side))
+        {
+            building = null;
+            return OrderRejection.InvalidTarget;
+        }
+
+        return DistanceToEdge(building, unit.Position) <= ability.CastRange ? OrderRejection.None : OrderRejection.OutOfCastRange;
+    }
+
+    private OrderRejection CastAround(UnitState unit, HeroState hero, AbilityRecord ability)
+    {
+        switch (ability.Effect)
+        {
+            case OverclockBurst burst:
+                return ForEachOwnUnitNear(unit, burst.Radius, burst.Units, other => other.Conditions.Overclock(burst));
+            case BlockShots block:
+                return ForEachOwnUnitNear(unit, block.Radius, block.Units, other => other.Conditions.Block(block));
+            case TemporaryJob job:
+                return ForEachOwnUnitNear(unit, job.Radius, [job.From], other => Muster(other, job));
+            case MagnetPull pull:
+                return PullEnemies(unit, pull);
+            case StandAsWall wall:
+                SwitchWall(unit, hero, wall);
+                return OrderRejection.None;
+            default:
+                return OrderRejection.NotCastable;
+        }
+    }
+
+    private OrderRejection CastOn(UnitState unit, AbilityRecord ability, BuildingState building)
+    {
+        switch (ability.Effect)
+        {
+            case WorkBurst burst:
+                if (!building.IsOperational || !DoesWork(building) || building.Conditions.IsBursting || building.Conditions.IsResting)
+                {
+                    return OrderRejection.NothingToAffect;
+                }
+
+                building.Conditions.Burst(burst);
+                return OrderRejection.None;
+            case BraceBuilding brace:
+                building.Conditions.Brace(brace.Seconds);
+                return OrderRejection.None;
+            case CallBuilders call:
+                return SendBuilders(unit, call, building);
+            default:
+                return OrderRejection.NotCastable;
+        }
+    }
+
+    /// <param name="point">Where it is cast at; for a line, moved to where that ends.</param>
+    private OrderRejection CastAt(UnitState unit, AbilityRecord ability, ref Vector3 point)
+    {
+        switch (ability.Effect)
+        {
+            case DeployBuilding deploy:
+                return Deploy(unit.Side, deploy, point);
+            case PiercingLine line:
+                point = FireLine(unit, line, point);
+                return OrderRejection.None;
+            case DamageStorm storm:
+                if (!IsExplored(unit.Side, point))
+                {
+                    return OrderRejection.TargetNotVisible;
+                }
+
+                AddArea(unit, ability.Id, point, point, storm.Seconds);
+                return OrderRejection.None;
+            case PortalPair portal:
+                return OpenPortals(unit, ability.Id, portal, point);
+            default:
+                return OrderRejection.NotCastable;
+        }
+    }
+
+    /// <summary>Does <paramref name="affect"/> to each of the Side's own <paramref name="kinds"/> near the Hero, in entity-id order.</summary>
+    private OrderRejection ForEachOwnUnitNear(UnitState hero, float radius, ValueList<DefinitionId> kinds, System.Action<UnitState> affect)
+    {
+        bool any = false;
+        foreach (UnitState other in _units)
+        {
+            if (other.Side == hero.Side && IsUnitNear(hero, other, radius, kinds))
+            {
+                affect(other);
+                any = true;
+            }
+        }
+
+        return any ? OrderRejection.None : OrderRejection.NothingToAffect;
+    }
+
+    /// <summary>True when <paramref name="other"/> is another live Unit, one of <paramref name="kinds"/>, with its edge within <paramref name="radius"/> of <paramref name="hero"/>.</summary>
+    private static bool IsUnitNear(UnitState hero, UnitState other, float radius, ValueList<DefinitionId> kinds) =>
+        other != hero && other.IsAlive && kinds.Contains(other.Definition) && UnitEdgeDistance(other, hero.Position) <= radius;
+
+    private bool IsExplored(SideId side, Vector3 point) => !Fog.Enabled || Fog.CellAt(side, point) != VisibilityState.Unexplored;
+
+    private OrderRejection PullEnemies(UnitState hero, MagnetPull pull)
+    {
+        bool any = false;
+        foreach (UnitState other in _units)
+        {
+            if (other.IsAlive && !MatchFormats.AreAllies(Settings.Format, other.Side, hero.Side) && other.Hero is not { IsWall: true }
+                && UnitEdgeDistance(other, hero.Position) <= pull.Radius && IsVisibleTo(hero.Side, other.Id))
+            {
+                other.Conditions.Pull(hero.Id, pull);
+                any = true;
+            }
+        }
+
+        return any ? OrderRejection.None : OrderRejection.NothingToAffect;
+    }
+
+    /// <summary>True for a building that makes, trains or shoots something: what working faster helps.</summary>
+    private bool DoesWork(BuildingState building) =>
+        building.ProductionBuilding != null || building.AutomaticFactory != null || building.Turret != null
+        || Definitions.GetBuilding(building.Definition).Retrains.Count > 0;
+
+    /// <summary>Puts the building of <paramref name="deploy"/> up at once on free ground the Side sees; no Unit may stand there.</summary>
+    private OrderRejection Deploy(SideId side, DeployBuilding deploy, Vector3 point)
+    {
+        BuildingRecord record = Definitions.GetBuilding(deploy.Building);
+        BuildPlacement placement = BuildGrid.Near(record, point);
+        Vector3 position = GroundCenterOf(record, placement);
+        PlacementRejection room = Reject(side, record with { Buildable = true, MaxPerSide = 0, Cost = default }, placement, position, findRoom: false);
+        if (room == PlacementRejection.None && _unitsToStepOff.Count > 0)
+        {
+            room = PlacementRejection.BlockedByUnit;
+        }
+
+        if (room == PlacementRejection.None)
+        {
+            room = CheckPhysicalRoom(record, placement, position);
+        }
+
+        if (room != PlacementRejection.None)
+        {
+            return OrderRejections.From(room);
+        }
+
+        CreateBuilding(side, record, placement, underConstruction: false).Conditions.StandFor(deploy.Seconds);
+        Pathfinder.ApplyChanges();
+        return OrderRejection.None;
+    }
+
+    /// <summary>
+    /// Fires a line from <paramref name="hero"/> towards <paramref name="point"/> that hits every enemy
+    /// on it, up to the first enemy Hero standing as a wall, which it hits last. It takes what the Side has of its Good. Returns its end.
+    /// </summary>
+    private Vector3 FireLine(UnitState hero, PiercingLine line, Vector3 point)
+    {
+        FaceUnit(hero.Id, point);
+        var at = GoodsContext.At(hero.Position);
+        int spent = SimMath.Min(line.MaxGoods, Goods.Available(hero.Side, at, line.Good));
+        if (spent > 0 && !Goods.TryCharge(hero.Side, at, line.Good, spent))
+        {
+            spent = 0;
+        }
+
+        Vector3 from = hero.Position;
+        Vector3 heading = new((float)SimMath.Sin(hero.Yaw), 0f, (float)SimMath.Cos(hero.Yaw));
+        Vector3 to = from + (heading * (line.Length + (line.LengthPerGood * spent)));
+        UnitState? wall = WallAcross(hero.Side, from, to, EntityId.None, out Vector3 crossing);
+        if (wall != null)
+        {
+            to = crossing;
+        }
+
+        int damage = line.Damage + (int)SimMath.Floor(line.DamagePerGood * spent);
+        List<EntityId> hit = [];
+        foreach (UnitState unit in _units)
+        {
+            if (unit.IsAlive && unit != wall && !MatchFormats.AreAllies(Settings.Format, unit.Side, hero.Side)
+                && UnitMover.FlatDistanceToSegment(unit.Position, from, to) <= (line.Width * 0.5f) + unit.CollisionRadius)
+            {
+                hit.Add(unit.Id);
+            }
+        }
+
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.IsAlive && !MatchFormats.AreAllies(Settings.Format, building.Side, hero.Side)
+                && LineTouches(building, from, to, line.Width * 0.5f))
+            {
+                hit.Add(building.Id);
+            }
+        }
+
+        if (wall != null)
+        {
+            hit.Add(wall.Id);
+        }
+
+        foreach (EntityId target in hit)
+        {
+            DealDamage(target, damage, hero.Id);
+        }
+
+        return to;
+    }
+
+    /// <summary>True when the line from <paramref name="from"/> to <paramref name="to"/> passes within <paramref name="reach"/> of the building's footprint, looked at every quarter metre.</summary>
+    private static bool LineTouches(BuildingState building, Vector3 from, Vector3 to, float reach)
+    {
+        int steps = SimMath.Max(1, (int)SimMath.Ceiling(UnitMover.FlatDistance(from, to) * 4f));
+        for (int i = 0; i <= steps; i++)
+        {
+            if (DistanceToEdge(building, Vector3.Lerp(from, to, i / (float)steps)) <= reach)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

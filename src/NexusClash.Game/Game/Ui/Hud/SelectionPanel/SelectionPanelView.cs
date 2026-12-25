@@ -112,7 +112,7 @@ public sealed partial class SelectionPanelView : Node
         foreach (UnitDefinition unit in units.All)
         {
             var tile = UnitCountTile.Create(_groupScene, _groupsRoot, "Group", unit);
-            UiKit.AddTooltip(tile.Button, new TooltipContent { Title = $"{unit.DisplayName}s", Body = "Click to select only these." });
+            UiKit.AddTooltip(tile.Button, new TooltipContent { Title = unit.IsHero ? unit.DisplayName : $"{unit.DisplayName}s", Body = "Click to select only these." });
             tile.Picked += OnGroupPicked;
             _groups[unit.DefinitionId] = tile;
         }

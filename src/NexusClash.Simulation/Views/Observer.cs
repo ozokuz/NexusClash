@@ -62,7 +62,8 @@ public static partial class Observer
                 match.IsDefeated(each),
                 mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
-                mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap));
+                mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap,
+                mine ? HeroOf(match, each) : null));
         }
 
         List<UnitView> units = new();
@@ -88,7 +89,8 @@ public static partial class Observer
                 unit.Hp,
                 unit.MaxHp,
                 unit.Mover.IsMoving,
-                team ? DetailOf(match, unit, side == null || side == unit.Side, side) : null));
+                team ? DetailOf(match, unit, side == null || side == unit.Side, side) : null,
+                ConditionsOf(unit)));
         }
 
         List<BuildingView> buildings = new();
@@ -117,7 +119,8 @@ public static partial class Observer
                     building.ConstructionProgress,
                     building.IsDeconstructing,
                     building.DeconstructProgress,
-                    team ? DetailOf(match, building, ownGoods: side == null || side == building.Side, side) : null));
+                    team ? DetailOf(match, building, ownGoods: side == null || side == building.Side, side) : null,
+                    ConditionsOf(building)));
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
             {
@@ -174,7 +177,10 @@ public static partial class Observer
             [.. buildings],
             [.. deposits],
             teamFog,
-            match.Outcome);
+            match.Outcome)
+        {
+            Areas = AreasFor(match, fog, side),
+        };
     }
 
     /// <summary>
@@ -308,6 +314,16 @@ public static partial class Observer
                     }
 
                     break;
+                case AbilityCast cast:
+                    if (isTeam(cast.Side) || Saw(cast.Caster))
+                    {
+                        // Where it was cast shows only with what it was cast on.
+                        visible.Add(isTeam(cast.Side) || cast.Target.IsNone || Saw(cast.Target)
+                            ? cast
+                            : cast with { Target = EntityId.None, Point = cast.Position });
+                    }
+
+                    break;
                 default:
                     // Defeats and the match's end are public.
                     visible.Add(tickEvent);
@@ -343,8 +359,8 @@ public static partial class Observer
         WeaponState? combat = unit.Weapon;
         return new UnitDetail(
             gathering?.Phase,
-            gathering?.CargoType,
-            gathering?.CargoAmount ?? 0,
+            gathering?.CargoType ?? unit.Hero?.CargoType,
+            gathering?.CargoAmount ?? unit.Hero?.CargoAmount ?? 0,
             builder?.Phase,
             combat?.Order,
             combat?.Stop ?? CombatStop.None,
@@ -359,7 +375,8 @@ public static partial class Observer
             match.EndsWithLoopingOrder(unit.Id),
             gathering?.IsOneTimeDelivery ?? false,
             builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite),
-            match.JobAfterOrdersOf(unit));
+            match.JobAfterOrdersOf(unit),
+            HeroPartOf(unit));
     }
 
     /// <summary>What <paramref name="unit"/>'s Order works on, naming only what the viewer may know.</summary>
@@ -409,7 +426,8 @@ public static partial class Observer
         if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
         {
             return new UnitActivity(
-                builder.Phase == BuilderPhase.Building ? UnitActivityKind.Building : UnitActivityKind.MovingToBuild,
+                builder.RepairHpPerSecond > 0f ? UnitActivityKind.Repairing
+                    : builder.Phase == BuilderPhase.Building ? UnitActivityKind.Building : UnitActivityKind.MovingToBuild,
                 Subject(builder.ConstructionSite));
         }
 

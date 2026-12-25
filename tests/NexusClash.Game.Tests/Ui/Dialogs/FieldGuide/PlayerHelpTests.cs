@@ -21,7 +21,7 @@ public sealed class PlayerHelpTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void FieldGuideHasAllTenIllustratedPagesAndControlsListsWorkerOrders()
+    public void FieldGuideHasAllElevenIllustratedPagesAndControlsListsWorkerOrders()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D host);
         try
@@ -34,7 +34,7 @@ public sealed class PlayerHelpTests
 
             FieldGuideDialog guide = FieldGuideDialog.Find(host)!;
             AssertThat(guide).IsNotNull();
-            AssertThat(guide.PageCount).IsEqual(10);
+            AssertThat(guide.PageCount).IsEqual(11);
 
             HashSet<string> seenPages = new();
             string allCopy = string.Empty;
@@ -55,7 +55,7 @@ public sealed class PlayerHelpTests
                 guide.NextButton.InvokeClick();
             }
 
-            AssertThat(seenPages.Count).IsEqual(10);
+            AssertThat(seenPages.Count).IsEqual(11);
 
             foreach (string instruction in new[]
             {
@@ -69,7 +69,7 @@ public sealed class PlayerHelpTests
                 "melee", "right-click a visible enemy", "only attack when ordered",
                 "Ctrl-right-click the ground or the Minimap to Attack-move", "Workers just move",
                 "Nothing can be queued after Assign to Station", "unless Auto-rearm is on",
-                "idle Units", "Shift+I", "8 m", "5 HP per second", "2.5%", "five seconds"
+                "idle Units", "Shift+I", "Press H to select your Hero", "Revive Now", "20 HP per second", "60 seconds", "8 m", "5 HP per second", "2.5%", "five seconds"
             })
             {
                 AssertThat(allCopy.Contains(instruction, StringComparison.OrdinalIgnoreCase)).IsTrue();

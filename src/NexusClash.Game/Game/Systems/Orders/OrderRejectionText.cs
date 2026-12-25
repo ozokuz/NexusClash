@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Simulation.Orders;
+using NexusClash.Systems.Construction;
 
 namespace NexusClash.Systems.Orders;
 
@@ -21,6 +22,8 @@ public static class OrderRejectionText
     public const string CannotBuild = "Needs a Unit that builds";
     public const string CannotAttack = "Needs a Unit with a weapon";
     public const string CannotRearm = "Needs a Unit with a Magazine";
+
+    public const string OutOfCastRange = "Out of range";
 
     /// <summary>What a text calls the building a Unit Rearms at when its Faction has none for its weapon.</summary>
     public const string UnnamedRearmBuilding = "building to Rearm at";
@@ -43,6 +46,7 @@ public static class OrderRejectionText
             OrderRejection.NoUnits => "No valid Units selected",
             OrderRejection.InvalidTarget => kind switch
             {
+                MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory => "Invalid Factory",
@@ -86,7 +90,7 @@ public static class OrderRejectionText
             OrderRejection.CrewFull => "Its crew is full",
             OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
             OrderRejection.NotInCrew => "Not in its crew",
-            OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew => "Building not operational",
+            OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero => "Building not operational",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.InvalidUnitType => "Invalid Unit type",
             OrderRejection.UnitNotProducedHere => "This Factory cannot make that Unit",
@@ -101,8 +105,18 @@ public static class OrderRejectionText
                 : "Under attack",
             OrderRejection.HqNeedsAnotherHq => HqNeedsAnotherHq,
             OrderRejection.CannotDemolishHq => CannotDemolishHq,
+            OrderRejection.NotAffordable => "Not enough goods",
+            OrderRejection.OtherHeroAlive => PlacementRejectionText.AnotherHeroAlive,
+            OrderRejection.NotCastable => "That ability can't be used",
+            OrderRejection.AbilityNotReady => "That ability isn't ready",
+            OrderRejection.OutOfCastRange => OutOfCastRange,
+            OrderRejection.NothingToAffect => "Nothing here for that ability",
+            OrderRejection.HeroNotDead => "Your Hero is alive",
+            OrderRejection.NotAHeroBuilding => "Not a Hero building",
+            OrderRejection.StandsAsWall => "Turn Lockdown off first",
+            OrderRejection.HeroUnhurt => "Your Hero has all its HP",
             OrderRejection.NoSpawnRoom => "No room to spawn",
-            _ => "Can't do that",
+            _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 
     private static string WithArticle(string name) => $"{("AEIOUaeiou".Contains(name[0]) ? "an" : "a")} {name}";
@@ -117,7 +131,7 @@ public static class OrderRejectionText
         MatchOrderKind.Crew => "Cannot crew an enemy building",
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory => "Cannot control enemy Factory",
-        MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew => "Cannot control an enemy building",
+        MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

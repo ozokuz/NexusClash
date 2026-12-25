@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Player;
@@ -23,8 +24,16 @@ public sealed partial class BuildCard : Node
     [Export] private Label _fallbackName = null!;
     [Export] private UiHotkeyBadge _badge = null!;
     [Export] private UiCostRow _costRow = null!;
+    /// <summary>The second line of a cost too wide for one.</summary>
+    [Export] private UiCostRow _moreCostRow = null!;
+    [Export] private float _costLineHeight = 16f;
     [Export] private Panel _ring = null!;
-    [Export] private float _narrowCostIconSize = 10f;
+    [Export] private float _narrowCostIconSize = 8f;
+    [Export] private int _narrowCostFontSize = 10;
+
+    private GoodAmounts _cost;
+    private GoodAmounts? _available;
+    private MatchGoods? _goods;
 
     /// <summary>Emitted when the player clicks the card, carrying the building's definition id.</summary>
     [Signal]
@@ -37,6 +46,7 @@ public sealed partial class BuildCard : Node
     public Label? FallbackName => _fallbackName.Visible ? _fallbackName : null;
     public UiHotkeyBadge Badge => _badge;
     public UiCostRow CostRow => _costRow;
+    public UiCostRow MoreCostRow => _moreCostRow;
     public Panel Ring => _ring;
     public UiTooltipTrigger Tooltip { get; private set; } = null!;
     public bool IsAffordable { get; private set; } = true;
@@ -59,11 +69,15 @@ public sealed partial class BuildCard : Node
         Tooltip = UiKit.AddTooltip(_button, () => BuildBarView.TooltipFor(Type, available(), this));
     }
 
-    /// <summary>Makes the card <paramref name="width"/> wide; a narrow one shows smaller Goods icons so that its cost still fits.</summary>
+    /// <summary>Makes the card <paramref name="width"/> wide; a narrow one shows its cost smaller so that its cost still fits.</summary>
     public void SetWidth(float width, bool isNarrow)
     {
         _button.CustomMinimumSize = new Vector2(width, _button.CustomMinimumSize.Y);
-        _costRow.Configure(isNarrow ? _narrowCostIconSize : UiCostRow.DefaultIconSize, UiCostRow.DefaultFontSize);
+        float iconSize = isNarrow ? _narrowCostIconSize : UiCostRow.DefaultIconSize;
+        int fontSize = isNarrow ? _narrowCostFontSize : UiCostRow.DefaultFontSize;
+        _costRow.Configure(iconSize, fontSize);
+        _moreCostRow.Configure(iconSize, fontSize);
+        ShowCost();
     }
 
     /// <summary>
@@ -76,12 +90,35 @@ public sealed partial class BuildCard : Node
         IsAvailable = withinLimit;
         IsActive = active;
         affordable = affordable && withinLimit;
-        _costRow.SetTextState(affordable ? UiCostAmountState.Normal : UiCostAmountState.Muted);
-        _costRow.SetCost(cost, available, goods);
+        UiCostAmountState state = affordable ? UiCostAmountState.Normal : UiCostAmountState.Muted;
+        _costRow.SetTextState(state);
+        _moreCostRow.SetTextState(state);
+        _cost = cost;
+        _available = available;
+        _goods = goods;
+        ShowCost();
         _button.ThemeTypeVariation = Variation(affordable, active);
         _preview.Modulate = affordable ? Colors.White : UiTheme.Palette("preview_unaffordable");
         _fallbackName.ThemeTypeVariation = (affordable ? UiTextStyle.CardName : UiTextStyle.CardNameMuted).Variation;
         UiKit.SetActive(_ring, active);
+    }
+
+    /// <summary>Shows the cost on one line, or on two when it is wider than the card.</summary>
+    private void ShowCost()
+    {
+        _costRow.SetCost(_cost, _available, _goods);
+        bool isLong = _cost.Count > 1 && _costRow.GetCombinedMinimumSize().X > _button.CustomMinimumSize.X;
+        if (isLong)
+        {
+            int first = (_cost.Count + 1) / 2;
+            _costRow.SetCost([.. _cost.Take(first)], _available, _goods);
+            _moreCostRow.SetCost([.. _cost.Skip(first)], _available, _goods);
+        }
+
+        UiKit.SetActive(_moreCostRow, isLong);
+        float top = isLong ? _moreCostRow.OffsetTop - _costLineHeight : _moreCostRow.OffsetTop;
+        _costRow.OffsetTop = top;
+        _costRow.OffsetBottom = top + _costLineHeight;
     }
 
     /// <summary>Connected to the card button's pressed signal in build_card.tscn.</summary>

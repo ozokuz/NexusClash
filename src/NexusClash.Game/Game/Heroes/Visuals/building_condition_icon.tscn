@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/BuildingConditionIcon.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/double_shift.svg" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/hold_the_door.svg" id="3"]
+
+[node name="ConditionIcon" type="Sprite3D"]
+visible = false
+pixel_size = 0.012
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("2")
+script = ExtResource("1")
+_burst = ExtResource("2")
+_brace = ExtResource("3")

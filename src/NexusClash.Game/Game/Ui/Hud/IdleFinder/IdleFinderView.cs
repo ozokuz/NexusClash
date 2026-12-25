@@ -107,7 +107,7 @@ public sealed partial class IdleFinderView : Node
             return;
         }
 
-        ShowUnits(_match!.Config.UnitsOf(_match.LocalSide));
+        ShowUnits([.. _match!.Config.UnitsOf(_match.LocalSide).Where(unit => !unit.IsHero)]);
         foreach (UnitDefinition unit in _shownUnits)
         {
             DefinitionId type = unit.DefinitionId;

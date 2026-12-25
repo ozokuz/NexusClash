@@ -248,7 +248,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(record.MaxBuildDetourFactor).IsEqual(1.6f);
         AssertThat(record.SecondHqRingCount).IsEqual(5);
         AssertThat(record.WaveStoppingDistance).IsEqual(2f);
-        AssertThat(record).IsEqual(ExpectedBotTuningRecordFromValues(tuning.ToValues()));
+        AssertThat(record).IsEqual(ExpectedBotTuning.RecordOf(tuning.ToValues()));
     }
 
     [TestCase]
@@ -396,7 +396,7 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(definitions.Rules.ResourceStationDepositRange).IsEqual(config.ResourceStationDepositRange);
         AssertThat(definitions.Rules.UphillMissChance).IsEqual(config.UphillMissChance);
         AssertThat(definitions.Rules.PlaybackSpeeds.ToArray()).IsEqual(config.PlaybackSpeeds.ToArray());
-        AssertThat(definitions.BotTuning).IsEqual(ExpectedBotTuningRecordFromValues(config.BotTuning));
+        AssertThat(definitions.BotTuning).IsEqual(ExpectedBotTuning.RecordOf(config.BotTuning));
     }
 
     [TestCase]
@@ -466,7 +466,8 @@ public sealed class DefinitionRecordConversionTests
         AssertThat(clankers.Buildings.ToArray()).IsEqual(new[]
         {
             BuildingIds.WoodStation, BuildingIds.OreStation, BuildingIds.CrystalStation, BuildingIds.MetalFactory,
-            BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret, BuildingIds.Hq,
+            BuildingIds.RobotFactory, BuildingIds.MunitionsFactory, BuildingIds.Turret,
+            new DefinitionId("switch_room"), new DefinitionId("blast_dock"), BuildingIds.Hq,
         });
         AssertThat(clankers.OpeningUnits.ToArray()).IsEqual(new[] { new OpeningUnits(UnitIds.Worker, 4) });
         AssertThat(clankers.OpeningGoods).IsEqual(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, ammo: 24));
@@ -557,33 +558,4 @@ public sealed class DefinitionRecordConversionTests
     private static GoodAmounts Amounts(params GoodAmount[] amounts) => [.. amounts];
 
     private static ValueList<float> Floats(params float[] values) => ValueList.Create<float>(values);
-
-    private static BotTuningRecord ExpectedBotTuningRecordFromValues(BotTuningValues v) => new()
-    {
-        ReserveCount = v.ReserveCount,
-        AttackLaunchCount = v.AttackLaunchCount,
-        FallbackLaunchCount = v.FallbackLaunchCount,
-        FallbackWaitSeconds = v.FallbackWaitSeconds,
-        DecisionInterval = v.DecisionInterval,
-        HqDefenseRadius = v.HqDefenseRadius,
-        LocalThreatRadius = v.LocalThreatRadius,
-        RouteTargetRadius = v.RouteTargetRadius,
-        ThreatClearGraceSeconds = v.ThreatClearGraceSeconds,
-        RallyDistanceFromHq = v.RallyDistanceFromHq,
-        RallyArrivalTolerance = v.RallyArrivalTolerance,
-        RegroupRadius = v.RegroupRadius,
-        PreferredBuildingSeparation = v.PreferredBuildingSeparation,
-        PlacementThreatRadius = v.PlacementThreatRadius,
-        MaxBuildDetourFactor = v.MaxBuildDetourFactor,
-        MinDonorStationWorkers = v.MinDonorStationWorkers,
-        OpeningDesiredWorkersMin = v.OpeningDesiredWorkersMin,
-        PostOpeningDesiredWorkersMin = v.PostOpeningDesiredWorkersMin,
-        MaxDesiredWorkers = v.MaxDesiredWorkers,
-        WaveRetargetDistance = v.WaveRetargetDistance,
-        SecondHqMinWorkers = v.SecondHqMinWorkers,
-        SecondHqMinDistance = v.SecondHqMinDistance,
-        SecondHqRingCount = v.SecondHqRingCount,
-        SecondHqRingStep = v.SecondHqRingStep,
-        WaveStoppingDistance = v.WaveStoppingDistance,
-    };
 }

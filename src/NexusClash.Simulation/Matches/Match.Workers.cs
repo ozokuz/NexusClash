@@ -70,8 +70,8 @@ public sealed partial class Match
         return WorkerOrderRejection.None;
     }
 
-    /// <summary>Sends Worker <paramref name="unit"/> to build Construction site <paramref name="site"/>.</summary>
-    private WorkerOrderRejection Build(EntityId unit, EntityId site)
+    /// <summary>Sends Worker <paramref name="unit"/> to build Construction site <paramref name="site"/>, or with <paramref name="repairHpPerSecond"/> to repair it when it is a finished building.</summary>
+    private WorkerOrderRejection Build(EntityId unit, EntityId site, float repairHpPerSecond = 0f)
     {
         if (!_unitsById.TryGetValue(unit, out UnitState? worker) || !worker.IsAlive || worker.Builder == null)
         {
@@ -83,12 +83,13 @@ public sealed partial class Match
             return WorkerOrderRejection.InvalidConstructionSite;
         }
 
-        if (building.Side != worker.Side)
+        // Only a Hero's call sends a Side's Workers to an ally's building.
+        if (building.Side != worker.Side && (repairHpPerSecond <= 0f || !MatchFormats.AreAllies(Settings.Format, building.Side, worker.Side)))
         {
             return WorkerOrderRejection.EnemyConstructionSite;
         }
 
-        if (!building.IsUnderConstruction)
+        if (!NeedsBuilder(building, repairHpPerSecond))
         {
             return WorkerOrderRejection.AlreadyComplete;
         }
@@ -105,6 +106,7 @@ public sealed partial class Match
         ClearOrders(worker);
         BuilderState job = worker.Builder;
         job.ConstructionSite = site;
+        job.RepairHpPerSecond = repairHpPerSecond;
         AssignBuilder(site, worker.Id);
         if (inReach)
         {
@@ -120,12 +122,16 @@ public sealed partial class Match
         return WorkerOrderRejection.None;
     }
 
+    /// <summary>True when <paramref name="building"/> is there to work on: a Construction site, or a damaged building for one that repairs.</summary>
+    private static bool NeedsBuilder(BuildingState building, float repairHpPerSecond) =>
+        building.IsAlive && (building.IsUnderConstruction || (repairHpPerSecond > 0f && building.IsDamaged && !building.IsDeconstructing));
+
     /// <summary>True when Unit <paramref name="unit"/> is in reach of <paramref name="site"/> and building it.</summary>
     internal bool IsActivelyBuilding(EntityId unit, EntityId site)
     {
         return _unitsById.TryGetValue(unit, out UnitState? worker) && worker.IsAlive && worker.Builder != null
             && _buildingsById.TryGetValue(site, out BuildingState? building)
-            && building.IsAlive && building.IsUnderConstruction && building.Side == worker.Side
+            && building.IsAlive && building.IsUnderConstruction && MatchFormats.AreAllies(Settings.Format, building.Side, worker.Side)
             && worker.Builder.Phase == BuilderPhase.Building && worker.Builder.ConstructionSite == site
             && IsInBuildReach(worker, building);
     }
@@ -180,6 +186,7 @@ public sealed partial class Match
         }
 
         job.Phase = BuilderPhase.Idle;
+        job.RepairHpPerSecond = 0f;
         if (!job.ConstructionSite.IsNone)
         {
             ReleaseBuilder(job.ConstructionSite, unit.Id);

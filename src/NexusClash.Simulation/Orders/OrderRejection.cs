@@ -78,6 +78,9 @@ public enum OrderRejection : byte
     /// <summary>The Side's Faction does not have this building.</summary>
     BuildingNotInFaction = 83,
 
+    /// <summary>Another Hero of the Side is alive, so it can have no other Hero building, and no second Hero.</summary>
+    OtherHeroAlive = 84,
+
     // Factories.
     NotAFactory = 90,
     NotAProductionBuilding = 91,
@@ -125,4 +128,24 @@ public enum OrderRejection : byte
 
     /// <summary>The Unit to let out is not inside the building.</summary>
     NotInCrew = 134,
+
+    // Heroes.
+
+    /// <summary>The Unit has no ability to use in that slot.</summary>
+    NotCastable = 140,
+
+    /// <summary>The ability's cooldown is still running.</summary>
+    AbilityNotReady = 141,
+    OutOfCastRange = 142,
+
+    /// <summary>The ability would change nothing here.</summary>
+    NothingToAffect = 143,
+    HeroNotDead = 144,
+    NotAHeroBuilding = 145,
+
+    /// <summary>The Hero stands as a wall: it can't go anywhere or attack until it packs up.</summary>
+    StandsAsWall = 146,
+
+    /// <summary>The Hero has all its HP, so it has nothing to go into its Hero building for.</summary>
+    HeroUnhurt = 147,
 }

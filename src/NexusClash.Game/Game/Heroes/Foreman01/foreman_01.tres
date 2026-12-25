@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Foreman01/foreman_01.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Foreman01/foreman_01.png" id="icon"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/hazard_pay.svg" id="hazard_pay_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/WoundedDamageAuraDefinition.cs" id="WoundedDamageAura"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/overclock.svg" id="overclock_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/OverclockBurstDefinition.cs" id="OverclockBurst"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/drop_turret.svg" id="drop_turret_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/DeployBuildingDefinition.cs" id="DeployBuilding"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/on_schedule.svg" id="on_schedule_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/WorkSpeedAuraDefinition.cs" id="WorkSpeedAura"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/double_shift.svg" id="double_shift_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/WorkBurstDefinition.cs" id="WorkBurst"]
+
+[sub_resource type="Resource" id="hazard_pay_effect"]
+script = ExtResource("WoundedDamageAura")
+Radius = 8.0
+MaxBonus = 0.5
+Units = PackedStringArray("worker", "combat_robot")
+
+[sub_resource type="Resource" id="hazard_pay"]
+script = ExtResource("ability")
+Id = "hazard_pay"
+DisplayName = "Hazard Pay"
+Description = "Friendly Robots nearby deal more damage the lower their HP is."
+Icon = ExtResource("hazard_pay_icon")
+Effect = SubResource("hazard_pay_effect")
+
+[sub_resource type="Resource" id="overclock_effect"]
+script = ExtResource("OverclockBurst")
+Radius = 6.0
+Seconds = 8.0
+MoveFactor = 1.4
+FireFactor = 1.5
+TiredFactor = 0.6
+Units = PackedStringArray("worker", "combat_robot")
+
+[sub_resource type="Resource" id="overclock"]
+script = ExtResource("ability")
+Id = "overclock"
+DisplayName = "Overclock"
+Description = "Your Robots nearby move and fire faster for a while, then slower for just as long."
+Icon = ExtResource("overclock_icon")
+Kind = 1
+CooldownSeconds = 30.0
+Effect = SubResource("overclock_effect")
+
+[sub_resource type="Resource" id="drop_turret_effect"]
+script = ExtResource("DeployBuilding")
+Building = "field_turret"
+Seconds = 20.0
+
+[sub_resource type="Resource" id="drop_turret"]
+script = ExtResource("ability")
+Id = "drop_turret"
+DisplayName = "Drop Turret"
+Description = "Puts up a Turret with its own Ammo. It leaves when that runs out, or after a while."
+Icon = ExtResource("drop_turret_icon")
+Kind = 1
+Targeting = 1
+CooldownSeconds = 35.0
+CastRange = 8.0
+Effect = SubResource("drop_turret_effect")
+
+[sub_resource type="Resource" id="on_schedule_effect"]
+script = ExtResource("WorkSpeedAura")
+Radius = 10.0
+Factor = 1.25
+
+[sub_resource type="Resource" id="on_schedule"]
+script = ExtResource("ability")
+Id = "on_schedule"
+DisplayName = "On Schedule"
+Description = "Friendly buildings nearby produce, refine and fire faster."
+Icon = ExtResource("on_schedule_icon")
+Effect = SubResource("on_schedule_effect")
+
+[sub_resource type="Resource" id="double_shift_effect"]
+script = ExtResource("WorkBurst")
+Factor = 2.0
+Seconds = 15.0
+RestSeconds = 15.0
+
+[sub_resource type="Resource" id="double_shift"]
+script = ExtResource("ability")
+Id = "double_shift"
+DisplayName = "Double Shift"
+Description = "A friendly building works twice as fast for a while, then rests for just as long."
+Icon = ExtResource("double_shift_icon")
+Kind = 1
+Targeting = 2
+CooldownSeconds = 60.0
+CastRange = 8.0
+Effect = SubResource("double_shift_effect")
+
+[resource]
+script = ExtResource("unit")
+Id = "foreman_01"
+DisplayName = "Foreman-01"
+Description = "Hero. Shoots from range without Ammo, and gets more out of the Robots and buildings around it."
+MaxHp = 300
+Speed = 3.2
+SightRange = 12.0
+WeaponDamage = 14
+AttackInterval = 1.0
+AttackRange = 7.0
+PicksTargets = true
+FiresFreely = true
+Abilities = Array[Resource]([SubResource("hazard_pay"), SubResource("overclock"), SubResource("drop_turret"), SubResource("on_schedule"), SubResource("double_shift")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")
