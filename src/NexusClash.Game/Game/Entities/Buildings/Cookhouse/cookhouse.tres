@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Cookhouse/cookhouse.tscn" id="2"]
 [ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/cookhouse.png" id="4"]
 
 [resource]
 script = ExtResource("1")
@@ -18,4 +19,5 @@ FootprintCells = Vector2i(4, 4)
 IsAutomaticFactory = true
 Places = 2
 SharedCrew = ExtResource("3")
+PreviewIcon = ExtResource("4")
 Scene = ExtResource("2")

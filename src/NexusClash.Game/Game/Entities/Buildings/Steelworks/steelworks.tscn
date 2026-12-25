@@ -1,11 +1,11 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/MeltingPit/melting_pit.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Steelworks/steelworks.glb" id="2"]
 [ext_resource type="Script" path="res://Game/Systems/Production/AutomaticFactory.cs" id="3"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
-size = Vector3(5, 3, 5)
+size = Vector3(5, 3.9, 5)
 
 [node name="Steelworks" node_paths=PackedStringArray("_sideMaterialSlots", "_automaticFactory") instance=ExtResource("1")]
 _footprintSize = Vector2(5, 5)
@@ -16,7 +16,7 @@ _automaticFactory = NodePath("AutomaticFactory")
 shape = SubResource("BoxShape3D_hit")
 
 [node name="HealthBarAnchor" parent="." index="1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
 
 [node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
 

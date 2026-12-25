@@ -1,7 +1,8 @@
 """Every model that tools/export_models.py exports, and how each is fitted to the game.
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
-with the Faction's. deposits.blend holds the Deposits, which are nobody's. Add a line
+with the Faction's. deposits.blend holds the Deposits, which are nobody's, and production.blend the
+production buildings all Factions share. Add a line
 per model to MODELS; its target is relative to src/NexusClash.Game/Game, without the ending.
 """
 
@@ -227,6 +228,36 @@ MODELS: tuple[Model, ...] = (
             "petrified_wood",
         )
     ),
+    building("production_sawmill", "Entities/Buildings/Sawmill/sawmill", 4, 3.8),
+    building("production_brickworks", "Entities/Buildings/Brickworks/brickworks", 4, 3.8),
+    building("production_toolmaker", "Entities/Buildings/Toolmaker/toolmaker", 4, 3.8),
+    building("production_farm", "Entities/Buildings/Farm/farm", 6, 5.8),
+    building("production_boar_pen", "Entities/Buildings/BoarPen/boar_pen", 5, 4.8),
+    building("production_cookhouse", "Entities/Buildings/Cookhouse/cookhouse", 4, 3.8),
+    building("production_bakery", "Entities/Buildings/Bakery/bakery", 4, 3.8),
+    building("production_weaver", "Entities/Buildings/Weaver/weaver", 4, 3.8),
+    building("production_glassworks", "Entities/Buildings/Glassworks/glassworks", 4, 3.8),
+    building(
+        "production_instrument_maker",
+        "Entities/Buildings/InstrumentMaker/instrument_maker",
+        4,
+        3.8,
+    ),
+    building("production_apothecary", "Entities/Buildings/Apothecary/apothecary", 4, 3.8),
+    building(
+        "production_parts_workshop", "Entities/Buildings/PartsWorkshop/parts_workshop", 4, 3.8
+    ),
+    building("production_steelworks", "Entities/Buildings/Steelworks/steelworks", 5, 4.8),
+    building("production_engine_works", "Entities/Buildings/EngineWorks/engine_works", 5, 4.8),
+    building("production_core_foundry", "Entities/Buildings/CoreFoundry/core_foundry", 6, 5.8),
+    building("production_ice_melter", "Entities/Buildings/IceMelter/ice_melter", 4, 3.8),
+    building("production_paste_vats", "Entities/Buildings/PasteVats/paste_vats", 4, 3.8),
+    building("production_gas_rig", "Entities/Buildings/GasRig/gas_rig", 4, 3.8),
+    building("production_stone_saw", "Entities/Buildings/StoneSaw/stone_saw", 4, 3.8),
+    building("production_hothouse", "Entities/Buildings/Hothouse/hothouse", 5, 4.8),
+    building("production_still", "Entities/Buildings/Still/still", 4, 3.8),
+    building("production_fizz_works", "Entities/Buildings/FizzWorks/fizz_works", 4, 3.8),
+    building("production_jeweller", "Entities/Buildings/Jeweller/jeweller", 4, 3.8),
 )
 
 
