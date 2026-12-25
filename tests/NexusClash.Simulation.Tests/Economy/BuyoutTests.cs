@@ -132,6 +132,46 @@ public sealed class BuyoutTests
         Assert.Empty(match.Control.SidesOf(SideId.Cyan));
     }
 
+    /// <summary>A loan is brought back, a contract is off for nothing, and trades over the fence and places in a race are gone. The Branch signs, borrows and watches no more.</summary>
+    [Fact]
+    public void ABuyoutEndsTheDealsOfTheSide()
+    {
+        Match match = TestDeals.OnFlatGround(format: MatchFormat.FreeForAllThree, definitions: TestBuyouts.WithDeals());
+        foreach (SideId side in MatchFormats.Sides(MatchFormat.FreeForAllThree))
+        {
+            TestDebt.Give(match, side, 5000, ShippedGoods.Of(wood: 50, ore: 50));
+        }
+
+        var kitchenAt = new Vector3(10.5f, 0f, 10.5f);
+        EntityId kitchen = match.AddBuilding(SideId.Orange, TestNeighbourhood.Kitchen, kitchenAt);
+        EntityId station = match.AddBuilding(SideId.Lime, TestMatches.Station, kitchenAt - new Vector3(3f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, TestDeals.Office, new Vector3(-8f, 0f, -8f));
+        EntityId worker = TestLand.WorkerAt(match, SideId.Orange, new Vector3(4f, 0f, -4f));
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 5);
+        Assert.True(TestMatches.RunUntil(match, () => match.Trader != null, 60f));
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 6);
+
+        Contract contract = TestDeals.Sign(match, SideId.Orange);
+        MatchOrder borrow = MatchOrder.BorrowGood(SideId.Orange, ShippedGoods.Metal);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, borrow).Rejection);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.WatchRival(SideId.Orange, SideId.Lime)).Rejection);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.JoinRace(SideId.Orange, [worker], match.Trader!.Id)).Rejection);
+        Assert.True(TestMatches.Order(match, SideId.Lime, MatchOrder.AgreeFence(SideId.Lime, station, kitchen, ShippedGoods.Wood)).Succeeded);
+        Assert.NotEmpty(match.Fences);
+        Assert.Equal(TestDeals.Brokerage.LoanAmount, TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Metal]);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.IsBranch(SideId.Orange), TestBuyouts.FinalCallSeconds + 1));
+
+        Assert.Null(match.ContractOf(SideId.Orange));
+        Assert.DoesNotContain(match.Contracts, offer => offer.Id == contract.Id && offer.Side != null);
+        Assert.Null(match.DeskOf(SideId.Orange)!.Loan);
+        Assert.Null(match.DeskOf(SideId.Orange)!.Watched);
+        Assert.Equal(0, TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Metal]);
+        Assert.Empty(match.Fences);
+        Assert.Null(match.RaceOf(worker));
+        Assert.Equal(OrderRejection.IsBranch, TestMatches.Order(match, SideId.Cyan, borrow).Rejection);
+    }
+
     /// <summary>During a Final Call giving up hands everything to the buyer; at any other time the base goes, and so does the Side from everybody's Shares. An HQ decides nothing.</summary>
     [Fact]
     public void WhoSurrendersInAFinalCallIsBoughtAtOnce()

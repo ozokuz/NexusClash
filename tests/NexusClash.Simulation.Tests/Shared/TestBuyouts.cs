@@ -23,6 +23,23 @@ internal static class TestBuyouts
 
     public static EconomyRecord Economy { get; } = TestShares.Economy with { Buyouts = Buyouts };
 
+    /// <summary>The same with everything two Sides, or a Side and the market, can agree on: contracts, Traders, <see cref="TestDeals.Office"/>s and trades over the fence.</summary>
+    public static MatchDefinitions WithDeals()
+    {
+        MatchDefinitions from = TestNeighbourhood.NeighbourDefinitions(TestNeighbourhood.Economy with
+        {
+            Worth = Economy.Worth,
+            Debt = Economy.Debt,
+            Shares = Economy.Shares,
+            Buyouts = Buyouts,
+            Contracts = TestDeals.Contracts,
+            Traders = TestDeals.Traders,
+            Brokerage = TestDeals.Brokerage,
+        });
+        BuildingRecord office = from.GetBuilding(TestMatches.Shed) with { Id = TestDeals.Office, IsBrokersOffice = true, MaxPerSide = 1 };
+        return from.With(buildings: [.. from.Buildings, office]);
+    }
+
     /// <summary>A match with Claims and Freight in which every Side has 5000 Credits and nothing else, and so is worth that.</summary>
     public static Match OnFlatGround(MatchFormat format = MatchFormat.FreeForAllThree, bool fogOfWar = false, EconomyRecord? economy = null)
     {
