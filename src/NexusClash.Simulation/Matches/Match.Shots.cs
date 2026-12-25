@@ -97,14 +97,14 @@ public sealed partial class Match
         ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage, record.WeaponBlast);
     }
 
-    /// <summary>The nearest live, visible enemy Unit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>; no other than <paramref name="only"/> when that is given.</summary>
+    /// <summary>The nearest visible enemy Unit that can be hit (only those that fight or help those who do with <paramref name="fightersOnly"/>) whose edge is within <paramref name="range"/>; no other than <paramref name="only"/> when that is given.</summary>
     private UnitState? NearestVisibleEnemyUnit(SideId side, Vector3 from, float range, bool fightersOnly, EntityId only = default)
     {
         UnitState? nearest = null;
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
         {
-            if (!candidate.IsAlive || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
+            if (!candidate.CanBeHit || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
             {
                 continue;
             }
@@ -194,7 +194,7 @@ public sealed partial class Match
     /// <summary>
     /// Deals <paramref name="amount"/> damage from <paramref name="source"/> to a Unit or building and records it: with what
     /// Heroes, Hoards and neighbours change and both Units' conditions, then off a Unit's armour before its HP. A braced building takes none. What the
-    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. False when a Hero turned the hit away (<see cref="Riposte"/>), so that it does nothing.
+    /// rules themselves deal (from <see cref="EntityId.None"/>) is dealt as it is. False when it does nothing because a Hero turned the hit away (<see cref="Riposte"/>) or is in flight.
     /// </summary>
     /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>
     private bool DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
@@ -202,6 +202,11 @@ public sealed partial class Match
         amount = DamageWithBonuses(amount, source, target, by);
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
+            if (unit.Forced.IsFlight && !source.IsNone)
+            {
+                return false;
+            }
+
             int toHp = amount;
             SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
             if (attacker is SideId enemy && amount > 0)

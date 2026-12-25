@@ -39,13 +39,13 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The living enemies of <paramref name="side"/> whose edge is within <paramref name="radius"/> of <paramref name="at"/>: Units, then buildings, by id.</summary>
+    /// <summary>The enemies of <paramref name="side"/> that can be hit and whose edge is within <paramref name="radius"/> of <paramref name="at"/>: Units, then buildings, by id.</summary>
     private List<EntityId> EnemiesNear(SideId side, Vector3 at, float radius)
     {
         List<EntityId> near = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && !MatchFormats.AreAllies(Settings.Format, unit.Side, side) && UnitEdgeDistance(unit, at) <= radius)
+            if (unit.CanBeHit && !MatchFormats.AreAllies(Settings.Format, unit.Side, side) && UnitEdgeDistance(unit, at) <= radius)
             {
                 near.Add(unit.Id);
             }

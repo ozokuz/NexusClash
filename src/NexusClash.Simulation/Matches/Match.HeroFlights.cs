@@ -9,7 +9,7 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Heroes that fly: over everything to a point (<see cref="FlyToPoint"/>), which is a leap nothing can hurt it in, or out of the
+/// Heroes that fly: over everything to a point (<see cref="FlyToPoint"/>), which is a leap nothing can hit it on, or out of the
 /// match to a Deposit and back (<see cref="FetchFromDeposit"/>). One that is away counts as inside that Deposit: it is among
 /// <see cref="UnitsInside"/>, so nobody sees, targets or orders it, and its Side still has its Hero.
 /// </summary>
@@ -32,11 +32,12 @@ public sealed partial class Match
             return rejection;
         }
 
-        // Half a tick more than the flight takes, so float drift doesn't end it in the air.
-        float ticks = (float)SimMath.Ceiling(UnitMover.FlatDistance(unit.Position, unit.Forced.Way) / (flight.Speed * TickRate.TickSeconds)) + 0.5f;
-        unit.Conditions.Give(new UnitCondition(UnitConditionKind.DamageTaken, ticks * TickRate.TickSeconds, Strength: 0f), unit.Side);
+        unit.Forced.Fly();
         return OrderRejection.None;
     }
+
+    /// <summary>True for a live Unit in the air where nothing can hit it.</summary>
+    private bool IsInFlight(EntityId id) => _unitsById.TryGetValue(id, out UnitState? unit) && unit is { IsAlive: true, Forced.IsFlight: true };
 
     private void StrikeWhereItLands(UnitState unit)
     {

@@ -252,9 +252,9 @@ public sealed partial class Match
         EntityId target = combat.Target.Id;
         if (!combat.Target.IsLive || !TryGetTarget(target, out TargetShape shape))
         {
-            // A target that went inside a building got away; it is not destroyed.
+            // A target that went inside a building or took to the air got away; it is not destroyed.
             combat.Target = !combat.Target.IsLive ? combat.Target
-                : IsInsideBuilding(target) ? CombatTarget.None
+                : IsInsideBuilding(target) || IsInFlight(target) ? CombatTarget.None
                 : new CombatTarget(target, TargetStatus.Destroyed);
             unit.Mover.Stop(this);
             combat.Order = CombatOrder.Idle;
@@ -402,7 +402,7 @@ public sealed partial class Match
         Vector3 bestCenter = Vector3.Zero;
         foreach (UnitState candidate in _units)
         {
-            if (candidate.IsAlive && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
+            if (candidate.CanBeHit && !MatchFormats.AreAllies(Settings.Format, candidate.Side, unit.Side))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }

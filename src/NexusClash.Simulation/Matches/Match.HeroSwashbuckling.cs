@@ -127,7 +127,7 @@ public sealed partial class Match
 
         foreach (UnitState other in _units)
         {
-            if (!other.IsAlive || MatchFormats.AreAllies(Settings.Format, other.Side, unit.Side)
+            if (!other.CanBeHit || MatchFormats.AreAllies(Settings.Format, other.Side, unit.Side)
                 || UnitMover.FlatDistanceToSegment(other.Position, from, unit.Position) > swing.PathRadius + other.CollisionRadius
                 || !hero.KicksFirstTime(other.Id))
             {
@@ -146,7 +146,7 @@ public sealed partial class Match
         List<UnitState> near = [];
         foreach (UnitState other in _units)
         {
-            if (other.IsAlive && !MatchFormats.AreAllies(Settings.Format, other.Side, hero.Side)
+            if (other.CanBeHit && !MatchFormats.AreAllies(Settings.Format, other.Side, hero.Side)
                 && UnitEdgeDistance(other, hero.Position) <= flurry.Radius && IsVisibleTo(hero.Side, other.Id))
             {
                 near.Add(other);

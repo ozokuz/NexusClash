@@ -131,6 +131,7 @@ public static class OrderRejectionText
             OrderRejection.InvalidChoice => "That ability doesn't offer that choice",
             OrderRejection.NothingToAffect => "Nothing here for that ability",
             OrderRejection.NothingToSwingTo => NothingToSwingTo,
+            OrderRejection.TargetInFlight => "Nothing can hit it in the air",
             OrderRejection.HeroNotDead => "Your Hero is alive",
             OrderRejection.NotAHeroBuilding => "Not a Hero building",
             OrderRejection.StandsAsWall => "Turn Lockdown off first",
