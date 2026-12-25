@@ -104,7 +104,7 @@ public sealed partial class Match
         Vector3 at = from;
         for (int i = 1; i <= steps; i++)
         {
-            Vector3 next = Vector3.Lerp(from, to, i / (float)steps);
+            var next = Vector3.Lerp(from, to, i / (float)steps);
             if (IsBarrelBlocked(at, next, radius))
             {
                 break;

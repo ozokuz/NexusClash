@@ -71,7 +71,7 @@ internal static class FizzStaging
             return hq + new Vector3(4f, 0f, 5f);
         }
 
-        Unit[] enemies = new Unit[4];
+        var enemies = new Unit[4];
         for (int i = 0; i < enemies.Length; i++)
         {
             enemies[i] = match.SpawnUnit(SideId.Orange, UnitIds.CombatRobot, front + new Vector3((i * 1.4f) - 2f, 0f, 6f + (i % 2)));
