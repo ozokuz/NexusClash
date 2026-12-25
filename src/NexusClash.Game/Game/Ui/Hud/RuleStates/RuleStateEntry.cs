@@ -92,7 +92,7 @@ public sealed partial class RuleStateEntry : VBoxContainer
             return new TooltipContent();
         }
 
-        string[] texts = [_rule?.StatusOf(_state.Status)?.Description ?? string.Empty, _rule?.SubjectOf(_state.Subject)?.Describe() ?? string.Empty];
+        string[] texts = [_rule?.StatusOf(_state.Status) is { } status ? _rule.Describe(status) : string.Empty, _rule?.SubjectOf(_state.Subject)?.Describe() ?? string.Empty];
         return new TooltipContent { Title = _title.Text, Body = string.Join("\n", texts.Where(text => text.Length > 0)) };
     }
 

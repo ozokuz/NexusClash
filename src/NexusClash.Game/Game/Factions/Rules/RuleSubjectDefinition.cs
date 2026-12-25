@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 
 namespace NexusClash.Factions.Rules;
 
@@ -8,10 +9,10 @@ public abstract partial class RuleSubjectDefinition : Resource
     [Export] public string Id { get; set; } = string.Empty;
     [Export] public string DisplayName { get; set; } = string.Empty;
 
-    /// <summary>What it is and does; a rule with numbers fills them in (<see cref="Describe"/>).</summary>
+    /// <summary>What it is and does; its numbers go in as <see cref="DataText"/> says.</summary>
     [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
     [Export] public Texture2D? Icon { get; set; }
 
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
-    public virtual string Describe() => Description;
+    public string Describe() => DataText.Fill(Description, this);
 }

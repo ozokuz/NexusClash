@@ -8,7 +8,7 @@
 script = ExtResource("1")
 Id = "hide_tent"
 DisplayName = "Hide Tent"
-Description = "Housing for 4. A new Worker arrives every 60 s while there is room."
+Description = "Housing for {Housing}. A new Worker arrives every {ArrivalSeconds} s while there is room."
 Buildable = true
 Cost = Dictionary[String, int]({"wood": 35})
 ConstructionSeconds = 10.0

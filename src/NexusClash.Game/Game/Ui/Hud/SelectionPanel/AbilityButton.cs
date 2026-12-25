@@ -51,7 +51,7 @@ public sealed partial class AbilityButton : Node
         {
             Title = ability.DisplayName,
             Hotkey = key != Key.None ? ControlBindings.KeyLabel(key) : null,
-            Body = $"{ability.Description}\n{KindText(ability)}",
+            Body = $"{ability.Describe()}\n{KindText(ability)}",
         });
     }
 

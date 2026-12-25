@@ -8,7 +8,7 @@
 script = ExtResource("1")
 Id = "cleaver"
 DisplayName = "Cleaver"
-Description = "Fights in melee and charges nearby enemies. The more it is hurt, the faster it strikes, up to 50% faster."
+Description = "Fights in melee and charges nearby enemies. The more it is hurt, the faster it strikes, up to {WoundedAttackSpeed:%} faster."
 MaxHp = 110
 Speed = 3.4
 SightRange = 10.0

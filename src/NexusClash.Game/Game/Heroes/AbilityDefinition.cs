@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Heroes.Effects;
 using NexusClash.Heroes.Visuals;
 using NexusClash.Simulation.Definitions;
@@ -13,6 +14,8 @@ public sealed partial class AbilityDefinition : Resource
     /// <summary>The ability's stable id in lowercase snake_case, unique among all Heroes' abilities.</summary>
     [Export] public string Id { get; set; } = string.Empty;
     [Export] public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>What it does; the numbers of its <see cref="Effect"/> go in as <see cref="DataText"/> says (<see cref="Describe"/>).</summary>
     [Export] public string Description { get; set; } = string.Empty;
     [Export] public Texture2D? Icon { get; set; }
     [Export] public AbilityKind Kind { get; set; }
@@ -31,6 +34,9 @@ public sealed partial class AbilityDefinition : Resource
     [Export] public AbilityEffectDefinition? Effect { get; set; }
     /// <summary>What it leaves on the ground for a while, drawn by an <see cref="AbilityAreaVisual"/>; none for most.</summary>
     [Export] public PackedScene? AreaScene { get; set; }
+
+    /// <summary>The <see cref="Description"/> with its numbers.</summary>
+    public string Describe() => DataText.Fill(Description, this);
 
     /// <summary>What its choice <paramref name="number"/>, from 1, is called.</summary>
     public string ChoiceName(int number) => number <= ChoiceNames.Length ? ChoiceNames[number - 1] : number.ToString();

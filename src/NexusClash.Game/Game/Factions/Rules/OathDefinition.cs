@@ -1,4 +1,3 @@
-using System.Globalization;
 using Godot;
 using NexusClash.Simulation.Definitions;
 
@@ -21,13 +20,6 @@ public sealed partial class OathDefinition : RuleSubjectDefinition
 
     /// <summary>How much of the rule's Good keeping it pays.</summary>
     [Export] public int Reward { get; set; }
-
-    /// <summary>The description with this Oath's own numbers for "{count}", "{seconds}", "{hold}" and "{reward}".</summary>
-    public override string Describe() => Description
-        .Replace("{count}", Count.ToString(CultureInfo.InvariantCulture))
-        .Replace("{seconds}", Seconds.ToString("0.#", CultureInfo.InvariantCulture))
-        .Replace("{hold}", HoldSeconds.ToString("0.#", CultureInfo.InvariantCulture))
-        .Replace("{reward}", Reward.ToString(CultureInfo.InvariantCulture));
 
     public OathRecord ToRecord() => new()
     {

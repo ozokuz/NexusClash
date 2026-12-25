@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Factions.Rules;
@@ -25,6 +26,9 @@ public abstract partial class RuleDefinition : Resource
     public virtual IReadOnlyList<RuleSubjectDefinition> Subjects => [];
 
     public RuleStatusDefinition? StatusOf(DefinitionId id) => Array.Find(Statuses, status => status.Id == id.Value);
+
+    /// <summary>What <paramref name="status"/> means, with this rule's numbers.</summary>
+    public string Describe(RuleStatusDefinition status) => DataText.Fill(status.Description, this);
 
     public RuleMeasureDefinition? MeasureOf(DefinitionId id) => Array.Find(Measures, measure => measure.Id == id.Value);
 

@@ -22,7 +22,7 @@ public sealed partial class RuleStatusDefinition : Resource
     /// <summary>The state in a few words, such as "Sworn: {subject}".</summary>
     [Export] public string Title { get; set; } = string.Empty;
 
-    /// <summary>What it means, for the tooltip.</summary>
+    /// <summary>What it means, for the tooltip, with the numbers of its <see cref="RuleDefinition"/> (<see cref="RuleDefinition.Describe"/>).</summary>
     [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
 
     [Export] public RuleTone Tone { get; set; }

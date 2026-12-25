@@ -32,6 +32,8 @@ public sealed partial class UnitDefinition : Resource
     public DefinitionId DefinitionId => _definitionId ??= new DefinitionId(_id);
 
     [Export] public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>What it is and does; its numbers go in as <see cref="DataText"/> says (<see cref="Describe"/>).</summary>
     [Export] public string Description { get; set; } = string.Empty;
     /// <summary>The amount of each Good, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> BuildCost { get; set; } = new();
@@ -134,6 +136,9 @@ public sealed partial class UnitDefinition : Resource
     {
         return AuthoredGoods.ToAmounts(BuildCost);
     }
+
+    /// <summary>The <see cref="Description"/> with its numbers.</summary>
+    public string Describe() => DataText.Fill(Description, this);
 
     public UnitRecord ToRecord() => new()
     {

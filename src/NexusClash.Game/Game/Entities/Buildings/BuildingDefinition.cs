@@ -29,6 +29,8 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary><see cref="Id"/> as the simulation keys it.</summary>
     public DefinitionId DefinitionId => _definitionId ??= new DefinitionId(_id);
     [Export] public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>What it is and does; its numbers go in as <see cref="DataText"/> says (<see cref="Describe"/>).</summary>
     [Export] public string Description { get; set; } = string.Empty;
     [Export] public bool Buildable { get; set; }
     /// <summary>How many of this building (Construction sites included) a Side may have at once; 0 means no limit.</summary>
@@ -105,6 +107,9 @@ public sealed partial class BuildingDefinition : Resource
     {
         return AuthoredGoods.ToAmounts(Cost);
     }
+
+    /// <summary>The <see cref="Description"/> with its numbers.</summary>
+    public string Describe() => DataText.Fill(Description, this);
 
     public BuildingRecord ToRecord() => new()
     {

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using NexusClash.App;
+using NexusClash.Data;
 using NexusClash.Factions;
 using NexusClash.Match;
 using NexusClash.Ui.Dialogs.Controls;
@@ -150,7 +151,7 @@ public sealed partial class FieldGuide : CanvasLayer
         {
             if (faction.GuidePage is FieldGuidePageDefinition page)
             {
-                _pages.Add(new Page(page.Title, page.Body, Picture: page.Picture));
+                _pages.Add(new Page(page.Title, DataText.Fill(page.Body, faction), Picture: page.Picture));
             }
         }
 

@@ -27,7 +27,7 @@ Seconds = 120.0
 Reward = 20
 Id = "tear_it_down"
 DisplayName = "Tear It Down"
-Description = "Destroy an enemy building within {seconds} s. Pays {reward} Glory."
+Description = "Destroy an enemy building within {Seconds} s. Pays {Reward} Glory."
 Icon = ExtResource("icon_tear_it_down")
 
 [sub_resource type="Resource" id="first_blood"]
@@ -38,7 +38,7 @@ Seconds = 90.0
 Reward = 15
 Id = "first_blood"
 DisplayName = "First Blood"
-Description = "Defeat {count} enemy Combat units within {seconds} s. Pays {reward} Glory."
+Description = "Defeat {Count} enemy Combat units within {Seconds} s. Pays {Reward} Glory."
 Icon = ExtResource("icon_first_blood")
 
 [sub_resource type="Resource" id="nobody_falls"]
@@ -49,7 +49,7 @@ Seconds = 60.0
 Reward = 12
 Id = "nobody_falls"
 DisplayName = "Nobody Falls"
-Description = "Hurt an enemy, and lose none of your own Units for {seconds} s. Pays {reward} Glory."
+Description = "Hurt an enemy, and lose none of your own Units for {Seconds} s. Pays {Reward} Glory."
 Icon = ExtResource("icon_nobody_falls")
 
 [sub_resource type="Resource" id="hold_the_ground"]
@@ -61,7 +61,7 @@ HoldSeconds = 40.0
 Reward = 15
 Id = "hold_the_ground"
 DisplayName = "Hold the Ground"
-Description = "Keep {count} fighters closer to an enemy HQ than to yours for {hold} s without a break, within {seconds} s. Pays {reward} Glory."
+Description = "Keep {Count} fighters closer to an enemy HQ than to yours for {HoldSeconds} s without a break, within {Seconds} s. Pays {Reward} Glory."
 Icon = ExtResource("icon_hold_the_ground")
 
 [sub_resource type="Resource" id="call_to_arms"]
@@ -72,7 +72,7 @@ Seconds = 90.0
 Reward = 8
 Id = "call_to_arms"
 DisplayName = "Call to Arms"
-Description = "Retrain {count} fighters within {seconds} s. Elites count too. Pays {reward} Glory."
+Description = "Retrain {Count} fighters within {Seconds} s. Elites count too. Pays {Reward} Glory."
 Icon = ExtResource("icon_call_to_arms")
 
 [sub_resource type="Resource" id="raise_the_hall"]
@@ -83,7 +83,7 @@ Seconds = 120.0
 Reward = 8
 Id = "raise_the_hall"
 DisplayName = "Raise the Hall"
-Description = "Finish {count} buildings within {seconds} s. Pays {reward} Glory."
+Description = "Finish {Count} buildings within {Seconds} s. Pays {Reward} Glory."
 Icon = ExtResource("icon_raise_the_hall")
 
 [sub_resource type="Resource" id="status_sworn"]
@@ -110,7 +110,7 @@ Tone = 2
 script = ExtResource("8")
 Id = "weakened"
 Title = "Oathbreakers"
-Description = "Their Units deal 20% less damage."
+Description = "Their Units deal {BrokenDamageFactor:%} less damage."
 Tone = 2
 Icon = ExtResource("icon_glory")
 
@@ -118,7 +118,7 @@ Icon = ExtResource("icon_glory")
 script = ExtResource("8")
 Id = "offered"
 Title = "Oaths on offer"
-Description = "Choose one to swear. Every player will see it. Kept, it pays Glory; broken, your Units deal 20% less damage for 30 s."
+Description = "Choose one to swear. Every player will see it. Kept, it pays Glory; broken, your Units deal {BrokenDamageFactor:%} less damage for {BrokenSeconds} s."
 Icon = ExtResource("icon_glory")
 ChoicePrompt = "Swear an Oath"
 ChoiceBlocked = "Needs a finished Moot Stone"
@@ -211,7 +211,7 @@ Count = 4
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Gorrakai: Oaths"
-Body = "With a Moot Stone the orcs swear Oaths: choose one of three in the panel at the top left. Every player sees it. Kept in time, it pays Glory; broken, your Units deal 20% less damage for 30 s.
+Body = "With a Moot Stone the orcs swear Oaths: choose one of three in the panel at the top left. Every player sees it. Kept in time, it pays Glory; broken, your Units deal {Oaths.BrokenDamageFactor:%} less damage for {Oaths.BrokenSeconds} s.
 
 Workers arrive while there is room; Hide Tents add some. In a Fighting Ring they Retrain for free into Cleavers, who strike faster the more they are hurt, or Drummers, who have no weapon but make orcs near them stronger and faster.
 

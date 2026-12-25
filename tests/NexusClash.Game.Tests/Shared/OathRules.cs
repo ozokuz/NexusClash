@@ -93,18 +93,18 @@ internal static class OathRules
         [
             new OathDefinition
             {
-                Id = TearItDown.Value, DisplayName = "Tear It Down", Description = "Destroy an enemy building within {seconds} s. Pays {reward} Honour.",
+                Id = TearItDown.Value, DisplayName = "Tear It Down", Description = "Destroy an enemy building within {Seconds} s. Pays {Reward} Honour.",
                 Icon = UiIcons.Get(UiIcon.Unit), Task = OathTask.DestroyBuildings, Count = 1, Seconds = 120f, Reward = 20,
             },
             new OathDefinition
             {
                 Id = "test_ground", DisplayName = "Hold the Ground",
-                Description = "Keep {count} fighters closer to an enemy HQ than to yours for {hold} s without a break, within {seconds} s. Pays {reward} Honour.",
+                Description = "Keep {Count} fighters closer to an enemy HQ than to yours for {HoldSeconds} s without a break, within {Seconds} s. Pays {Reward} Honour.",
                 Icon = UiIcons.Get(UiIcon.Unit), Task = OathTask.HoldGround, Count = 4, Seconds = 120f, HoldSeconds = 40f, Reward = 15,
             },
             new OathDefinition
             {
-                Id = "test_hall", DisplayName = "Raise the Hall", Description = "Finish {count} buildings within {seconds} s. Pays {reward} Honour.",
+                Id = "test_hall", DisplayName = "Raise the Hall", Description = "Finish {Count} buildings within {Seconds} s. Pays {Reward} Honour.",
                 Icon = UiIcons.Get(UiIcon.Unit), Task = OathTask.FinishBuildings, Count = 2, Seconds = 120f, Reward = 8,
             },
         ],
@@ -113,7 +113,7 @@ internal static class OathRules
             new RuleStatusDefinition { Id = "sworn", Title = "{subject}", Description = "A sworn Oath. Everyone sees it." },
             new RuleStatusDefinition { Id = "kept", Title = "Kept: {subject}", Tone = RuleTone.Good },
             new RuleStatusDefinition { Id = "broken", Title = "Broken: {subject}", Tone = RuleTone.Bad },
-            new RuleStatusDefinition { Id = "weakened", Title = "Oathbreakers", Description = "Their Units deal 20% less damage.", Tone = RuleTone.Bad },
+            new RuleStatusDefinition { Id = "weakened", Title = "Oathbreakers", Description = "Their Units deal {BrokenDamageFactor:%} less damage.", Tone = RuleTone.Bad },
             new RuleStatusDefinition { Id = "offered", Title = "Oaths on offer", ChoicePrompt = "Swear an Oath", ChoiceBlocked = "Needs a finished Stone" },
             new RuleStatusDefinition { Id = "no_place", Title = "Build a Stone to swear Oaths" },
         ],
