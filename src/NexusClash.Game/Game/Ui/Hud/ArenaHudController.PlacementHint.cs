@@ -4,7 +4,7 @@ using NexusClash.Ui.World;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>What hangs below the Stockpile bar: the placement hint, and under it the alerts and notices.
+/// <summary>What hangs below the Stockpile bar: the placement hint, and under it and the deals the alerts and notices.
 /// In a match with a Market the hint stands between the Market's list and the rivals panel, below the deals.</summary>
 public sealed partial class ArenaHudController
 {
@@ -32,9 +32,11 @@ public sealed partial class ArenaHudController
             belowHint = PlacePlacementHint(top) + HintGap - PlacementHintChip.TopOffset;
         }
 
-        _hqAlertPanel.OffsetTop = HqAlertTop + belowHint;
+        // What the deals panel shows can be clicked, so nothing hangs over it.
+        float belowDeals = _deals.Panel.Visible ? _deals.Panel.GetGlobalRect().End.Y + MarketGap : 0f;
+        _hqAlertPanel.OffsetTop = Mathf.Max(HqAlertTop + belowHint, belowDeals);
         _theftNotice.PlaceUnderAlert(belowHint);
-        _buyoutNotice.PlaceUnderAlerts(belowHint);
+        _buyoutNotice.PlaceUnderAlerts(belowHint, belowDeals);
     }
 
     /// <summary>Places the hint at <paramref name="top"/>, or lower where a panel leaves it no room.</summary>
