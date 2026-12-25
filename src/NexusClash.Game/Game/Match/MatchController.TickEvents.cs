@@ -47,6 +47,9 @@ public sealed partial class MatchController
     /// <summary>Raised when a Final Call started or stopped or a Side was bought out, which everybody hears.</summary>
     public event Action<TickEvent>? BuyoutNews;
 
+    /// <summary>Raised when a card begins to work on a building of the local viewer's Team, and when the sender of a Scheme was exposed, which everybody hears.</summary>
+    public event Action<TickEvent>? CardNews;
+
     /// <summary>Raised when every running effect has to go.</summary>
     public event Action? EffectsCleared;
 
@@ -157,6 +160,9 @@ public sealed partial class MatchController
                 break;
             case FinalCallStarted or FinalCallStopped or SideBoughtOut:
                 BuyoutNews?.Invoke(tickEvent);
+                break;
+            case CardStarted or SchemeExposed:
+                CardNews?.Invoke(tickEvent);
                 break;
             case CombatStopped stopped:
                 if (_nodes.Entities.TryGetUnit(stopped.Unit, out Unit? unit) && unit.Combat != null)

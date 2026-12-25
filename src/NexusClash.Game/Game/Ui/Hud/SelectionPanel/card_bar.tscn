@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/CardBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="CardBar" type="VBoxContainer" node_paths=PackedStringArray("_statusLabel", "_buyOffButton")]
+visible = false
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_statusLabel = NodePath("StatusLabel")
+_buyOffButton = NodePath("BuyOffButton")
+
+[node name="StatusLabel" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+
+[node name="BuyOffButton" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallAmberButton"
+
+[node name="Label" parent="BuyOffButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+
+[connection signal="pressed" from="BuyOffButton" to="." method="OnBuyOffPressed"]
+
+[editable path="BuyOffButton"]

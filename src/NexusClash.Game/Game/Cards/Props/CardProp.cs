@@ -1,0 +1,57 @@
+using Godot;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Cards.Props;
+
+/// <summary>
+/// What a card puts by its building. Its root is there from the notice on, for as long as the card or its Tell is; the rest only while the card works. Its front is along +Z.
+/// While the viewer may look into the Tell, a click on it does that (<see cref="Player.HumanPlayerInput"/>).
+/// </summary>
+public sealed partial class CardProp : Node3D
+{
+    /// <summary>What shows only while the card works; null for nothing.</summary>
+    [Export] private Node3D? _working;
+
+    /// <summary>What a click has to hit to find the Tell; null for a card without one.</summary>
+    [Export] private CollisionObject3D? _tellBody;
+
+    /// <summary>Names the sender for a Spectator; null for a card without a Tell.</summary>
+    [Export] private Label3D? _senderLabel;
+
+    /// <summary>The Tell the viewer finds here; null when there is none, or none for this viewer.</summary>
+    public TellView? Tell { get; private set; }
+
+    public bool ShowsWorking => _working is { Visible: true };
+
+    /// <summary>What a Spectator reads over it; empty for a player.</summary>
+    public string SenderText => _senderLabel is { Visible: true } label ? label.Text : string.Empty;
+
+    /// <param name="isWorking">Whether the card works now.</param>
+    /// <param name="tell">The Tell the viewer knows of; null for none.</param>
+    public void ShowState(bool isWorking, TellView? tell)
+    {
+        Tell = tell;
+        if (_working != null)
+        {
+            _working.Visible = isWorking;
+        }
+
+        // Without a Tell a click there means the building.
+        if (_tellBody != null)
+        {
+            _tellBody.CollisionLayer = tell != null ? 1u : 0u;
+        }
+
+        if (_senderLabel != null)
+        {
+            _senderLabel.Visible = tell?.Sender != null;
+            if (tell?.Sender is SideId sender)
+            {
+                _senderLabel.Text = $"Sent by {SideNames.Of(sender)}";
+                _senderLabel.Modulate = SidePaletteResource.Default.Of(sender).Colour;
+            }
+        }
+    }
+}

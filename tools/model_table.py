@@ -144,6 +144,42 @@ MODELS: tuple[Model, ...] = (
         ),
     ),
     Model(
+        "back_market",
+        "World/Exchange/back_market",
+        2,
+        has_side_color=False,
+        longest_side=2.0,
+        blend="modes/art/short-economy/blend/back_market.blend",
+    ),
+    Model(
+        "back_market",
+        "Cards/Props/lantern",
+        1,
+        has_side_color=False,
+        longest_side=0.35,
+        blend="modes/art/short-economy/blend/back_market.blend",
+        keeps=(((-1.2, -1.2, 1.7), (-0.7, -0.7, 2.38)),),  # the amber lantern under the awning
+    ),
+    Model(
+        "building_on_strike",
+        "Cards/Props/pickets",
+        4,
+        has_side_color=False,
+        longest_side=3.0,
+        blend="modes/art/short-economy/blend/building_on_strike.blend",
+        # The people with their signs, left and right of the brazier.
+        keeps=(((-2.4, -2.6, 0.0), (0.2, -1.0, 3.0)), ((0.9, -2.2, 0.0), (3.0, -0.55, 3.0))),
+    ),
+    Model(
+        "building_on_strike",
+        "Cards/Props/brazier",
+        1,
+        has_side_color=False,
+        longest_side=0.45,
+        blend="modes/art/short-economy/blend/building_on_strike.blend",
+        keeps=(((0.21, -2.7, 0.0), (0.85, -1.95, 1.4)),),
+    ),
+    Model(
         "brokers_office",
         "Entities/Buildings/BrokersOffice/brokers_office",
         3,

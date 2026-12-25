@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/scent_markers.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://Game/World/Stakes/claim_stakes.tscn" id="stakes"]
 [ext_resource type="PackedScene" path="res://Game/World/Traders/trader_landings.tscn" id="traders"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/card_props.tscn" id="cards"]
 
 [node name="NavScene" type="Node3D" node_paths=PackedStringArray("_matchController", "_fogOfWar", "_placementController", "_playerInput", "_matchFlow", "_hud", "_replayRecorder", "_replayPlayer")]
 script = ExtResource("1")
@@ -80,6 +81,9 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="TraderLandings" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("traders")]
+_matchController = NodePath("../MatchController")
+
+[node name="CardProps" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("cards")]
 _matchController = NodePath("../MatchController")
 
 [node name="Explosions" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("16")]

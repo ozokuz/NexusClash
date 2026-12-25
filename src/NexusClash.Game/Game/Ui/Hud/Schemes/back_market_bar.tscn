@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Schemes/BackMarketBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Schemes/scheme_button.tscn" id="2"]
+
+[node name="BackMarketBar" type="VBoxContainer" node_paths=PackedStringArray("_stall", "_pocketRow", "_pocket")]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("1")
+_stall = NodePath("StallRow/Stall")
+_pocketRow = NodePath("PocketRow")
+_pocket = NodePath("PocketRow/Pocket")
+_buttonScene = ExtResource("2")
+
+[node name="StallRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="StallRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Back Market"
+
+[node name="Stall" type="HBoxContainer" parent="StallRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="PocketRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="PocketRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+text = "Schemes held"
+
+[node name="Pocket" type="HFlowContainer" parent="PocketRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 2

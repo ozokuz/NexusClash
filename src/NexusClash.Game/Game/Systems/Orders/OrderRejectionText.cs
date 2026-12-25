@@ -177,6 +177,13 @@ public static class OrderRejectionText
             OrderRejection.IsBranch => "A Branch can't do that",
             OrderRejection.NoPartner => "No partner to send that to",
             OrderRejection.CannotSendInFinalCall => "A Side in a Final Call can't send anything away",
+            OrderRejection.SchemeGone => "Somebody else was faster: that Scheme is sold",
+            OrderRejection.PocketFull => "You can't hold more Schemes: use one first",
+            OrderRejection.SchemeNotHeld => "You don't have that Scheme any more",
+            OrderRejection.BuildingHitLately => "That building was hit a short time ago",
+            OrderRejection.SideHitLately => "That Side got the same Scheme a short time ago",
+            OrderRejection.TellGone => "Nothing to find there any more",
+            OrderRejection.CrewHeld => "Nobody of the crew leaves while the work has stopped",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

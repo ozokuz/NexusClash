@@ -21,9 +21,9 @@ public sealed class EconomySettingsTests
     }
 
     [Fact]
-    public void WithoutClaimsAndTradersBotsBuildWithoutStakesAndNoTraderComes()
+    public void WithoutClaimsTradersAndSchemesBotsBuildWithoutStakesAndNobodyComesOrSellsSchemes()
     {
-        MatchRunner runner = BotMatches.Create(5, catalogue: With(new() { HasClaims = false, HasTraders = false }), mode: _mode);
+        MatchRunner runner = BotMatches.Create(5, catalogue: With(new() { HasClaims = false, HasTraders = false, HasSchemes = false }), mode: _mode);
         Match match = runner.Match;
 
         runner.Run(4 * 60 * TickRate.TicksPerSecond);
@@ -32,6 +32,7 @@ public sealed class EconomySettingsTests
             Assert.True(match.Buildings.Count(building => building.Side == side && match.Definitions.GetBuilding(building.Definition).NeedsClaim) >= 2, $"{side} built hardly anything."));
         Assert.Empty(match.Stakes);
         Assert.Empty(match.Landings);
+        Assert.Null(match.BackMarket);
     }
 
     [Fact]

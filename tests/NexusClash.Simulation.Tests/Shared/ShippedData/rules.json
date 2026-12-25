@@ -1424,7 +1424,27 @@
         },
         "Heroes": { "HomeCredits": 400, "FromSeconds": 180, "SupportCooldownSeconds": 120, "RaceWeight": 2, "AreSeenByAll": true },
         "Partners": { "SendFeePerMille": 100 },
-        "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 }
+        "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 },
+        "Schemes": {
+          "Catalogue": [
+            {
+              "Card": { "Id": "strike", "Effects": [{ "$type": "StopWork" }], "NoticeSeconds": 10, "Seconds": 45 },
+              "Credits": 140,
+              "BuyOffCredits": 60
+            },
+            {
+              "Card": { "Id": "watchman", "Target": "OwnBuilding", "Effects": [{ "$type": "GuardBuilding", "SeenWithin": 12 }] },
+              "Credits": 90
+            }
+          ],
+          "Offers": 4,
+          "MostHeld": 2,
+          "RefillSeconds": 45,
+          "RichestPerMille": 1250,
+          "PoorestPerMille": 750,
+          "BuildingRestSeconds": 90,
+          "SameSchemeRestSeconds": 180
+        }
       },
       "BusinessBot": {
         "DecisionSeconds": 0.5,

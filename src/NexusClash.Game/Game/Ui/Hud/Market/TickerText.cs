@@ -2,6 +2,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Economy;
+using NexusClash.Ui.Hud.Schemes;
 
 namespace NexusClash.Ui.Hud.Market;
 
@@ -23,6 +24,8 @@ public static class TickerText
             TraderAnnounced trader => $"a Trader {(trader.Wants ? "wants" : "brings")} {trader.Amount} {goods.GetDisplayName(trader.Good)}",
             GoodBorrowed loan => $"{who} borrow{(isReader ? string.Empty : "s")} {loan.Amount} {goods.GetDisplayName(loan.Good)}, due {Clock(loan.DueAt)}",
             SalesTaxed tax => $"{who} tax{(isReader ? string.Empty : "es")} everybody's sales: {CreditsText.Whole(tax.Amount)}",
+            SchemeSold sold => $"a {MatchConfig.GetCardDisplayName(sold.Scheme)} was sold at the Back Market",
+            SenderExposed exposed => SchemesText.Exposed(exposed.Side, exposed.Victim, exposed.Scheme, exposed.WasCaught, reader),
             _ => throw new System.ArgumentException($"The ticker can't write {entry.Kind}.", nameof(entry)),
         };
         return $"{Clock(entry.Tick)} {news}";
