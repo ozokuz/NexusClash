@@ -54,6 +54,7 @@ public static partial class Observer
         MatchFormat format = match.Settings.Format;
         bool Mine(SideId owner) => seat == null || match.Control.MayOrder(seat.Value, owner);
         TeamFog? teamFog = side is SideId own && fog.Enabled ? fog.TeamOf(own) : null;
+        using FogOfWar.StillScope still = fog.WhileNothingMoves();
 
         List<SideView> sides = new();
         foreach (SideId each in MatchFormats.Sides(format))
@@ -250,6 +251,7 @@ public static partial class Observer
             return Filter(events, Viewer.Spectator, before, match.ViewEpoch, static _ => true, static _ => true, static _ => true, static _ => null);
         }
 
+        using FogOfWar.StillScope still = match.Fog.WhileNothingMoves();
         return Filter(
             events,
             viewer,
