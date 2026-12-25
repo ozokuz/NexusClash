@@ -15,6 +15,7 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
    - **PrefersHighGround** lets the Map settings send its Clusters to High ground.
    - **DefaultClusters** is the number used when a Map preset doesn't say, which is the case for every Good the Forest World lacks. **MaxClusters** is the most that Match setup offers.
    - **GatherSpeed** is how fast Workers gather it here: 0.5 takes twice as long. 0 means that nobody gathers it, neither Workers nor Heroes, and its Deposits are only places to build on.
+   - **IsLifeless** keeps a living Good's Deposits from growing back here, as with petrified trees.
    - **SiteCells** keeps every Deposit where a building of that many cells a side fits over it. Give it to a Deposit that a recipe wants to stand on.
    - **DepositScene** replaces the Good's own Deposit scene, for example with petrified trees that give Wood. Leave it empty to keep the Good's own. The root needs the `Deposit` script, and the scene has to fit the Deposit footprint.
 4. Fill in the `EnvironmentLook`:
@@ -33,6 +34,10 @@ Match setup lists every Environment in the catalogue, and the Bots gather whatev
 A `FactoryRecipeDefinition` with **OnDeposit** runs only in a building that stands on a Deposit of that Good and covers all of it. Buildings with such a recipe may be placed there, and no others. The recipe is only in matches whose Map has the Deposit, so the other Environments show no sign of it. List it before the building's plain recipe in `match_rules.tres`: a new factory starts with the first recipe it can run.
 
 The Gas Vents of the Mineral Planet work this way. Their **GatherSpeed** is 0, so nobody gathers from them, except in a Match mode with a Market that takes the Good. There Workers gather it at the usual speed for as long as no building stands on the Deposit.
+
+## Deposits that grow back
+
+A Good's **DepositKind** says what becomes of its Deposits: finite, renewable or steady. It counts only in a Match mode with a **DepositGrowth**, which sets the pace. In the others every Deposit is finite.
 
 ## New rules
 

@@ -329,7 +329,7 @@ public sealed partial class Match
         }
 
         _buildings.RemoveRange(kept, _buildings.Count - kept);
-        // The tick's one navmesh batch: removed buildings and depleted Deposits leave it together.
+        // The tick's one navmesh batch: removed buildings and depleted Deposits leave it together, and Deposits that came back enter it.
         Pathfinder.ApplyChanges();
     }
 

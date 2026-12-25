@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Vexarra/vexarra.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Vexarra/vexarra.png" id="icon"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/greed.svg" id="greed_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/HoardHealthDefinition.cs" id="HoardHealth"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/dragonfire.svg" id="dragonfire_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/BurningLineDefinition.cs" id="BurningLine"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/burning_ground.tscn" id="burning_ground"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/take_wing.svg" id="take_wing_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/FlyToPointDefinition.cs" id="FlyToPoint"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/dragons_nose.svg" id="dragons_nose_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/DeliveryScentDefinition.cs" id="DeliveryScent"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/airlift.svg" id="airlift_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/FetchFromDepositDefinition.cs" id="FetchFromDeposit"]
+
+[sub_resource type="Resource" id="greed_effect"]
+script = ExtResource("HoardHealth")
+HpPerLevel = 25
+DrawnAtFirst = 0.79
+DrawnLargerPerLevel = 0.035
+
+[sub_resource type="Resource" id="greed"]
+script = ExtResource("ability")
+Id = "greed"
+DisplayName = "Greed"
+Description = "She has {Effect.HpPerLevel} more maximum HP for each level of your Hoard, and grows with it."
+Icon = ExtResource("greed_icon")
+Effect = SubResource("greed_effect")
+
+[sub_resource type="Resource" id="dragonfire_effect"]
+script = ExtResource("BurningLine")
+Width = 1.5
+Length = 8.0
+Damage = 30
+Seconds = 5.0
+PulseSeconds = 1.0
+PulseDamage = 6
+
+[sub_resource type="Resource" id="dragonfire"]
+script = ExtResource("ability")
+Id = "dragonfire"
+DisplayName = "Dragonfire"
+Description = "Does {Effect.Damage} damage to every enemy on a line {Effect.Length} m long. The ground there burns for {Effect.Seconds} seconds and does {Effect.PulseDamage} more each second."
+Icon = ExtResource("dragonfire_icon")
+Kind = 1
+Targeting = 3
+CooldownSeconds = 18.0
+Effect = SubResource("dragonfire_effect")
+AreaScene = ExtResource("burning_ground")
+
+[sub_resource type="Resource" id="take_wing_effect"]
+script = ExtResource("FlyToPoint")
+Speed = 14.0
+BlastRadius = 2.5
+Damage = 25
+
+[sub_resource type="Resource" id="take_wing"]
+script = ExtResource("ability")
+Id = "take_wing"
+DisplayName = "Take Wing"
+Description = "Flies to a point in sight, over Cliffs and buildings, and can't be hurt on the way. Does {Effect.Damage} damage to enemies where she lands."
+Icon = ExtResource("take_wing_icon")
+Kind = 1
+Targeting = 1
+CooldownSeconds = 30.0
+CastRange = 14.0
+Effect = SubResource("take_wing_effect")
+
+[sub_resource type="Resource" id="dragons_nose_effect"]
+script = ExtResource("DeliveryScent")
+EverySeconds = 10.0
+WindowSeconds = 60.0
+
+[sub_resource type="Resource" id="dragons_nose"]
+script = ExtResource("ability")
+Id = "dragons_nose"
+DisplayName = "Dragon's Nose"
+Description = "Every {Effect.EverySeconds} seconds she smells which building of each enemy was brought the most Goods in the last {Effect.WindowSeconds} seconds. You see where it is and which Good."
+Icon = ExtResource("dragons_nose_icon")
+Effect = SubResource("dragons_nose_effect")
+
+[sub_resource type="Resource" id="airlift_effect"]
+script = ExtResource("FetchFromDeposit")
+Amount = 30
+AwaySeconds = 6.0
+
+[sub_resource type="Resource" id="airlift"]
+script = ExtResource("ability")
+Id = "airlift"
+DisplayName = "Airlift"
+Description = "Flies off to a Deposit in sight, however far, and is back after {Effect.AwaySeconds} seconds with up to {Effect.Amount} of what it holds."
+Icon = ExtResource("airlift_icon")
+Kind = 1
+Targeting = 7
+CooldownSeconds = 90.0
+Effect = SubResource("airlift_effect")
+
+[resource]
+script = ExtResource("unit")
+Id = "vexarra"
+DisplayName = "Vexarra, the Waking Dream"
+Description = "Hero. A dragon who grows with your Hoard, sets the ground on fire, flies over anything, and smells out what your enemies gather."
+MaxHp = 300
+Speed = 3.2
+SightRange = 12.0
+WeaponDamage = 18
+AttackInterval = 1.4
+AttackRange = 5.0
+PicksTargets = true
+FiresFreely = true
+Abilities = Array[Resource]([SubResource("greed"), SubResource("dragonfire"), SubResource("take_wing"), SubResource("dragons_nose"), SubResource("airlift")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

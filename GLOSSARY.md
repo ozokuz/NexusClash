@@ -228,7 +228,7 @@ _Avoid_: Honour, fame, points, score
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once.
 
 **Deposit**:
-A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. It is finite, except that in Short Economy and Long Combined living Deposits (**Wood**, Berries, Herbs and Meat) grow back unless they are emptied. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits.
+A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. In Short Combat every Deposit is finite. In Short Economy and Long Combined, living Deposits (**Wood**, Berries, Herbs and Meat) grow back, and Water and Gas are steady: they never run out, but give only so much a minute. An emptied living Deposit is gone for a long while and then comes back small, once no building, no stake and no **Unit** is in its place. Where ground takes **Claims** it also waits while it would close the last way between two HQs. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits, and they never grow back.
 _Avoid_: Node, field, vein
 
 **Gas Vent**:
@@ -236,7 +236,7 @@ A **Deposit** of Gas. In Short Combat nobody gathers from it. It is a place to b
 _Avoid_: Geyser, gas node
 
 **Yield**:
-How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back.
+How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back: slowly while less than a third is left, faster above that.
 
 **Pile**:
 An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
@@ -581,8 +581,12 @@ _Avoid_: Base, headquarters, main base
 **Resource Station**:
 A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all. A **Match mode** may offer these to every **Side**, each only where the **Map** has **Deposits** for it.
 
+**Tired land**:
+The state of a Farm's field after many harvests without a rest. It then gives half as much until it has rested. A field rests whenever the Farm runs no cycle: paused, without a crew or without its **Goods**.
+_Avoid_: Exhausted, depleted (that is a **Deposit** without **Yield**), spent, fertility
+
 **Gathering around a Deposit**:
-How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but once it is gone the gathering there stops.
+How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but while it is empty nobody gathers there, whether or not it will grow back.
 _Avoid_: Infinite Deposit, free resource, farming, tapping
 
 **Neighbour**:
@@ -746,6 +750,9 @@ _Avoid_: Common building, neutral factory
 
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
+
+**The Volcano Nest**:
+The **Cinderhoard** building that spawns, revives, and shelters **Vexarra, the Waking Dream**.
 
 **The Tax Vault**:
 The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.

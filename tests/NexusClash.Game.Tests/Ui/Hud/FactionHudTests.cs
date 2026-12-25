@@ -217,7 +217,7 @@ public sealed class FactionHudTests
 
         AssertThat(nav.Hud!.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
         {
-            Kobolds.WoodStation, Kobolds.OreStation, Kobolds.CrystalStation, Kobolds.WarrenHole, Kobolds.DrillCave, Kobolds.MeltingPit, Kobolds.EmberShrine, Kobolds.EmberSpitter, HeroIds.TaxVault, Kobolds.Hq,
+            Kobolds.WoodStation, Kobolds.OreStation, Kobolds.CrystalStation, Kobolds.WarrenHole, Kobolds.DrillCave, Kobolds.MeltingPit, Kobolds.EmberShrine, Kobolds.EmberSpitter, HeroIds.VolcanoNest, HeroIds.TaxVault, Kobolds.Hq,
         });
         AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Kobolds.Worker, Kobolds.Spearling, Kobolds.EmberPriest });
         AssertThat(match.Config.Goods.All.Where(nav.Hud.StockpileBar.IsShown).ToArray())

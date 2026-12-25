@@ -146,7 +146,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 ### Upkeep
 
-Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units. Factions without mouths pay in their own way: the Clankers use up Wood. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
+Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units, or half as many once its field is tired. Factions without mouths pay in their own way: the Clankers use up Wood. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
 
 - **You see:** a small line at the top: "9 Rations, next in 0:22".
 - **You decide:** make your own food and spend a Claim on it, or trust the Market.
@@ -257,6 +257,7 @@ Every factory and Station can be made *Bigger* once, and most factories can swit
 
 A Deposit can run out, and a good spot can turn bad. You can take a building down and get the Claim back.
 
+- **Rule:** a rock Deposit that is empty is gone for good. A living one comes back small after a few minutes, but not under a building or a stake. Either way the Claim stays yours and counts in full towards your Worth. A vent never runs out, but gives only so much a minute.
 - **Rule:** taking down returns half the cost and the Claim after 45 seconds. You can also sell a building **with** its Claim: name a price, and it is shown to all. The buyer gets it as it stands, and it goes on working. Your people inside walk home, and Units waiting in its queue are lost.
 - **You decide:** when to leave. Most players do it two minutes too late.
 - **Rival's answer:** a stake on the spot you left, before you have finished folding the roof.

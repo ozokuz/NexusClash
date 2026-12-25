@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://Game/Match/EventTimesDefinition.cs" id="13"]
 [ext_resource type="Script" path="res://Game/Match/EventGroundsDefinition.cs" id="14"]
 [ext_resource type="Script" path="res://Game/Match/BrokerageDefinition.cs" id="15"]
+[ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="16"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -158,6 +159,15 @@ PriceSamples = 37
 LargeTrade = 10
 TickerLength = 12
 
+[sub_resource type="Resource" id="deposit_growth"]
+script = ExtResource("16")
+HealthyShare = 0.33
+RefillSeconds = 180.0
+SlowRefillSeconds = 240.0
+ReturnSeconds = 240.0
+ReturnShare = 0.1
+SteadySeconds = 150.0
+
 [resource]
 script = ExtResource("1")
 Id = "short_economy"
@@ -166,6 +176,7 @@ Description = "Trade on a shared market and buy every rival out, without fightin
 Victory = 1
 Logistics = 2
 RecipeSwitchSeconds = 40.0
+DepositGrowth = SubResource("deposit_growth")
 CombatOff = true
 Buildings = PackedStringArray("warehouse", "brokers_office", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "warehouse", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
 Economy = SubResource("economy")

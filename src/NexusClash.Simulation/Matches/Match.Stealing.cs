@@ -301,6 +301,7 @@ public sealed partial class Match
             ? instead
             : stolen.Good;
         Goods.Deposit(unit.Side, at, good, stolen.Amount);
+        LeaveScent(at.Building, good, stolen.Amount);
         unit.Stolen = null;
     }
 

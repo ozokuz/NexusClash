@@ -4,16 +4,16 @@
     { "Id": "stone", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
     { "Id": "clay", "DepositYield": 200 },
     { "Id": "coal", "DepositYield": 200, "Price": 8, "NormalShelf": 50 },
-    { "Id": "berries", "DepositYield": 150, "Price": 9, "NormalShelf": 40 },
-    { "Id": "meat" },
-    { "Id": "herbs", "DepositYield": 100, "Price": 15, "NormalShelf": 30 },
-    { "Id": "water", "DepositYield": 300 },
+    { "Id": "berries", "DepositYield": 150, "DepositKind": "Renewable", "Price": 9, "NormalShelf": 40 },
+    { "Id": "meat", "DepositKind": "Renewable" },
+    { "Id": "herbs", "DepositYield": 100, "DepositKind": "Renewable", "Price": 15, "NormalShelf": 30 },
+    { "Id": "water", "DepositYield": 300, "DepositKind": "Steady" },
     { "Id": "grain", "Price": 8, "NormalShelf": 50 },
     { "Id": "fibre", "Price": 8, "NormalShelf": 40 },
     { "Id": "ice", "DepositYield": 200, "Price": 8, "NormalShelf": 40 },
     { "Id": "salt", "DepositYield": 150, "Price": 10, "NormalShelf": 30 },
     { "Id": "sulphur", "DepositYield": 100, "Price": 12, "NormalShelf": 30 },
-    { "Id": "gas", "DepositYield": 150, "Price": 12, "NormalShelf": 40 },
+    { "Id": "gas", "DepositYield": 150, "DepositKind": "Steady", "Price": 12, "NormalShelf": 40 },
     { "Id": "petrified_wood", "DepositYield": 200, "Price": 8, "NormalShelf": 40 },
     { "Id": "planks", "HoardWeight": 2, "Price": 15, "NormalShelf": 40 },
     { "Id": "bricks", "HoardWeight": 2 },
@@ -235,6 +235,7 @@
       "DepthCells": 6,
       "IsAutomaticFactory": true,
       "MindsSmoke": true,
+      "Field": { "CyclesUntilTired": 25, "RestSeconds": 240, "TiredOutput": 0.5 },
       "Places": 4,
       "Crew": {
         "Members": [
@@ -1249,6 +1250,14 @@
       "Victory": "HqDestruction",
       "Logistics": "FreightedStockpile",
       "RecipeSwitchSeconds": 40,
+      "DepositGrowth": {
+        "HealthyShare": 0.33,
+        "RefillSeconds": 180,
+        "SlowRefillSeconds": 240,
+        "ReturnSeconds": 240,
+        "ReturnShare": 0.1,
+        "SteadySeconds": 150
+      },
       "IsCombatOff": true,
       "Buildings": [
         "warehouse",
@@ -1362,7 +1371,20 @@
         "Brokerage": { "LoanAmount": 20, "ReturnSeconds": 180, "WatchChangeSeconds": 60 }
       }
     },
-    { "Id": "long_combined", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 }
+    {
+      "Id": "long_combined",
+      "Victory": "HqDestruction",
+      "Logistics": "SideStockpile",
+      "RecipeSwitchSeconds": 20,
+      "DepositGrowth": {
+        "HealthyShare": 0.33,
+        "RefillSeconds": 600,
+        "SlowRefillSeconds": 900,
+        "ReturnSeconds": 900,
+        "ReturnShare": 0.1,
+        "SteadySeconds": 300
+      }
+    }
   ],
   "Environments": [
     {
@@ -1383,7 +1405,8 @@
           "ClusterRadius": 6.6,
           "FormsStarterClusters": true,
           "DefaultClusters": 12,
-          "GatherSpeed": 0.5
+          "GatherSpeed": 0.5,
+          "IsLifeless": true
         },
         { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true },

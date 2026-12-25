@@ -6,7 +6,8 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>What Workers get at a Deposit: its own Good out of its Yield, or that of a Station which gathers around any Deposit and leaves the Yield alone.</summary>
 public sealed partial class Match
 {
-    /// <summary>True when there is something to gather at <paramref name="deposit"/>: it has Yield left and isn't only a place to build on.</summary>
+    /// <summary>True when there is something to gather at <paramref name="deposit"/>: it has Yield left and isn't only a place to build on.
+    /// An empty one that will grow back counts as gone until it does, also for a Station that only gathers around it.</summary>
     internal bool IsGatherable(DepositState deposit) => !deposit.IsDepleted && GatherSpeedAt(deposit) > 0f;
 
     /// <summary>

@@ -15,12 +15,17 @@ internal static class CinderhoardStage
 {
     public static readonly Vector3 CyanHq = new(-28f, 0f, -28f);
 
-    public static Match OnFlatGround()
+    public static Match OnFlatGround(DefinitionId? environment = null)
     {
-        MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [ShippedCinderhoard.Id, ShippedCinderhoard.Id] };
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [ShippedCinderhoard.Id, ShippedCinderhoard.Id], Environment = environment };
 
         // The test attackers shoot the Clankers' Ammo.
-        Match match = new(settings, TestDamage.WithAttackers(ShippedDefinitions.For(ShippedCinderhoard.Id, TestFactions.Clankers)), TestMaps.FlatPathfinder(64, 64));
+        DefinitionId[] factions = [ShippedCinderhoard.Id, TestFactions.Clankers];
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchDefinitions played = environment is DefinitionId world
+            ? shipped.ReachableBy(factions, shipped.Environments.Single(one => one.Id == world).RawResources.Select(raw => raw.Good))
+            : ShippedDefinitions.For(factions);
+        Match match = new(settings, TestDamage.WithAttackers(played), TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, ShippedCinderhoard.Hq, CyanHq);
         match.AddBuilding(SideId.Orange, ShippedCinderhoard.Hq, new Vector3(28f, 0f, 28f));
         TestMatches.SetGoods(match, SideId.Cyan, []);

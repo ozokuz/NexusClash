@@ -148,10 +148,10 @@ public sealed partial class Match
         return all.Length > 0 ? all : [.. _market.Goods.Select(good => good.Id).Where(good => made.Exists(side => side.Contains(good)))];
     }
 
-    /// <summary>What each Side can make on this Map, in Seat order.</summary>
+    /// <summary>What each Side can make on this Map now, in Seat order: a Deposit that is gone for good gives nobody anything, one that grows back does.</summary>
     private List<HashSet<DefinitionId>> MakeableBySide()
     {
-        HashSet<DefinitionId> deposits = [.. _deposits.Select(deposit => deposit.Good)];
+        HashSet<DefinitionId> deposits = [.. _deposits.Where(deposit => !deposit.IsDepleted || deposit.Kind == DepositKind.Renewable).Select(deposit => deposit.Good)];
         return [.. Factions.Select(faction => MakeableGoods.Of(Definitions, faction, deposits))];
     }
 

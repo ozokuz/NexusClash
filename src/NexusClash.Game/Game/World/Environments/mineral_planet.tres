@@ -16,6 +16,7 @@ FormsStarterClusters = true
 PrefersHighGround = false
 MaxClusters = 24
 GatherSpeed = 0.5
+IsLifeless = true
 DepositScene = ExtResource("4")
 
 [sub_resource type="Resource" id="raw_ore"]

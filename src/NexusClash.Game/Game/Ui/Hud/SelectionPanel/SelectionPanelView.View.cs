@@ -54,6 +54,7 @@ public sealed partial class SelectionPanelView
             {
                 AddDetailsLine(StatusText.Switching(building.Switching, _match?.Definitions, Goods));
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
+                AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));
                 AddDetailsLine(NeighbourhoodText.Bigger(building.Bigger, ModeRules?.Economy?.Bigger));
@@ -169,7 +170,13 @@ public sealed partial class SelectionPanelView
         {
             ValueList<FactoryRecipeRecord> recipes = _match?.Definitions?.RecipesOf(building.Definition) ?? [];
             int times = building.Bigger is { IsClosed: false } ? ModeRules?.Economy?.Bigger?.Times ?? 1 : 1;
-            FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe)?.Times(times);
+            FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
+            if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)
+            {
+                active = active with { Outputs = field.TiredHarvestOf(active.Outputs) };
+            }
+
+            active = active?.Times(times);
             ResetSections(true, false, false, false, true, false, recipes.Count == 1, true);
             if (recipes.Count == 1)
             {
@@ -259,6 +266,7 @@ public sealed partial class SelectionPanelView
 
         UiKit.SetText(_detailsText, activity);
         AddDetailsLine(OnFootText(unit));
+        AddDetailsLine(ScentText(unit));
         AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
         AddDetailsLine(StatusText.HomeGround(unit, _match?.Definitions?.GetUnit(unit.Definition).HomeGround));
         if (carry > 0)
