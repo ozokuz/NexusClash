@@ -1,9 +1,11 @@
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Economy;
@@ -92,6 +94,30 @@ public sealed class FreightTests
         Assert.Equal(PlacementRejection.ClosesLastWay, match.CheckStake(SideId.Cyan, TestLand.Warehouse, gap).Rejection);
         Assert.Equal(OrderRejection.ClosesLastWay, TestMatches.Place(match, SideId.Cyan, TestLand.Warehouse, gap).Rejection);
         Assert.Equal(PlacementRejection.None, match.CheckStake(SideId.Cyan, TestMatches.Station, match.BuildGrid.Near(match.Definitions.GetBuilding(TestMatches.Station), new Vector3(0f, 0f, 9.5f))).Rejection);
+    }
+
+    /// <summary>The Deposits closed the way already, so what is built on them closes none.</summary>
+    [Fact]
+    public void ABuildingMayBeStakedOnDepositsThatFillTheLastGap()
+    {
+        MatchDefinitions from = TestLand.Definitions();
+        FactoryRecipeRecord onCrystal = new() { Id = new("test_on_deposit"), Factory = TestLand.Warehouse, Outputs = ShippedGoods.Of(metal: 1), CycleSeconds = 4f, OnDeposit = ShippedGoods.Crystal };
+        Match match = TestLand.OnFlatGround(size: 24, definitions: from.With(recipes: [.. from.Recipes, onCrystal]));
+        match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-9f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, TestMatches.Hq, new Vector3(9f, 0f, 0f));
+        for (int z = -10; z <= 6; z += 4)
+        {
+            match.AddBuilding(SideId.Orange, TestLand.Warehouse, new Vector3(0f, 0f, z));
+        }
+
+        match.AddDeposit(ShippedGoods.Crystal, new Vector3(0f, 0f, 9f), 100);
+        match.AddDeposit(ShippedGoods.Crystal, new Vector3(0f, 0f, 11f), 100);
+        BuildPlacement gap = match.BuildGrid.Near(match.Definitions.GetBuilding(TestLand.Warehouse), new Vector3(0f, 0f, 10f));
+
+        Assert.Equal(PlacementRejection.None, match.CheckStake(SideId.Cyan, TestLand.Warehouse, gap).Rejection);
+        Assert.Equal(PlacementRejection.None, PlacementPreview.Check(
+            Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, SideId.Cyan, TestLand.Warehouse, gap, PlacementPurpose.Stake).Rejection);
+        Assert.Equal(PlacementRejection.None, match.CheckCell(SideId.Cyan, gap.GridX, gap.GridZ, TestLand.Warehouse));
     }
 
     /// <summary>What Cyan pays while a Worker unloads <see cref="Cargo"/> Wood at <paramref name="station"/>.</summary>

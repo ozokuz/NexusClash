@@ -1,8 +1,8 @@
 """Capture the parity screenshot set into build/parity/ (gitignored).
 
-Usage: uv run tools/capture_parity.py [--out-dir=DIR] [--shots=a,b]
+Usage: uv run tools/capture_parity.py [--out-dir=DIR] [--shots=a,b] [--quality=low|medium|high]
 
-Shots are captured at 1280x720 with UI scale 100% and default quality. The Godot
+Shots are captured at 1280x720 with UI scale 100% and, without --quality, default quality. The Godot
 window opens off-screen; leave the mouse alone while it runs.
 """
 
@@ -34,6 +34,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--shots", default="", metavar="A,B", help="capture only these shots (default: all)"
     )
+    parser.add_argument(
+        "--quality",
+        choices=("low", "medium", "high"),
+        help="the graphics quality (default: the game's own default)",
+    )
     return parser.parse_args(argv)
 
 
@@ -46,6 +51,8 @@ def godot_args(args: argparse.Namespace) -> list[str]:
     passed = [f"--out-dir={args.out_dir.resolve()}"]
     if args.shots:
         passed.append(f"--shots={args.shots}")
+    if args.quality:
+        passed.append(f"--quality={args.quality}")
     return passed
 
 

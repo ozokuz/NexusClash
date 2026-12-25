@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="EnvironmentDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/EnvironmentDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="2"]
+[ext_resource type="Resource" path="res://Game/World/Environments/mineral_planet_look.tres" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/petrified_wood_deposit.tscn" id="4"]
+
+[sub_resource type="Resource" id="raw_wood"]
+script = ExtResource("2")
+Good = "wood"
+DefaultClusters = 12
+DepositsPerClusterMin = 3
+DepositsPerClusterMax = 6
+ClusterRadius = 6.6
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+GatherSpeed = 0.5
+DepositScene = ExtResource("4")
+
+[sub_resource type="Resource" id="raw_ore"]
+script = ExtResource("2")
+Good = "ore"
+DefaultClusters = 12
+DepositsPerClusterMin = 2
+DepositsPerClusterMax = 3
+ClusterRadius = 5.0
+FormsStarterClusters = true
+PrefersHighGround = false
+MaxClusters = 24
+
+[sub_resource type="Resource" id="raw_crystal"]
+script = ExtResource("2")
+Good = "crystal"
+DefaultClusters = 6
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 3
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = true
+MaxClusters = 12
+
+[sub_resource type="Resource" id="raw_gas"]
+script = ExtResource("2")
+Good = "gas"
+DefaultClusters = 4
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 1
+ClusterRadius = 2.0
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 8
+GatherSpeed = 0.0
+SiteCells = 4
+
+[resource]
+script = ExtResource("1")
+Id = "mineral_planet"
+DisplayName = "Mineral Planet"
+Description = "Grey dust without a tree: petrified trunks give Wood at half speed, and a factory built on a gas vent needs no Wood to run."
+RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal"), SubResource("raw_gas")])
+MaxElevationLevels = 3
+Look = ExtResource("3")

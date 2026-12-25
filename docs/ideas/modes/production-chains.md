@@ -567,7 +567,7 @@ A piece of the Forest World in a box. You choose one crop, and it grows with Wat
 - **Choice:** *Break up the ship:* 60 Wood at once, enough for three quick Houses and the first Guards; *Leave it standing:* it is a free shelter for twelve people in every Flare. It can't be put back together. You decide with your first Workers, before you have seen the weather.
 - **Raided or sabotaged:** a **stone shield** blocks twice as many shots as a wooden one, and its Guard walks a fifth slower. So Elarans on this planet hold ground well and can't chase anybody. Rivals should hit and run. They should also remember that the Smelters now run on Gas.
 
-**For Short Combat**, where none of the new Goods exist, a smaller version is enough. Petrified trees are Wood Deposits that give Wood at half speed. A Smelter built on a vent needs no Wood at all. That leaves Houses and Guards as the only big users, and it makes the vents worth fighting for.
+**For Short Combat**, where none of the new Goods exist, a smaller version is enough. Petrified trees are Wood Deposits that give Wood at half speed. A Smelter built on a vent needs no Wood at all, and neither do the Metal Factory, the Forge, the Melting Pit and the Scrap Workshop, so that every Faction has a reason to go there. That leaves Houses and Guards as the only big users, and it makes the vents worth fighting for.
 
 ## Alternative recipes and by-products
 

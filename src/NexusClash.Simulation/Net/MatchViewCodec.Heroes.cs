@@ -51,6 +51,7 @@ public static partial class MatchViewCodec
         writer.Write(hero.RhythmSlot is AbilitySlot slot ? (int)slot : -1);
         writer.Write(hero.RhythmSeconds);
         writer.Write(hero.RhythmBonus);
+        writer.Write(hero.HitBonus);
     }
 
     private static HeroUnitView? ReadHeroPart(PacketReader reader)
@@ -80,6 +81,7 @@ public static partial class MatchViewCodec
             RhythmSlot = slot >= 0 ? (AbilitySlot)slot : null,
             RhythmSeconds = reader.ReadSingle(),
             RhythmBonus = reader.ReadSingle(),
+            HitBonus = reader.ReadInt32(),
         };
     }
 
@@ -116,6 +118,7 @@ public static partial class MatchViewCodec
             writer.Write(area.Position);
             writer.Write(area.SecondsLeft);
             writer.Write(area.Carrier);
+            writer.Write(area.SecondsUntilReady);
         }
     }
 
@@ -125,7 +128,8 @@ public static partial class MatchViewCodec
         for (int i = 0; i < areas.Length; i++)
         {
             areas[i] = new AbilityAreaView(
-                reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadEntityId());
+                reader.ReadEntityId(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadEntityId(),
+                reader.ReadSingle());
         }
 
         return [.. areas];

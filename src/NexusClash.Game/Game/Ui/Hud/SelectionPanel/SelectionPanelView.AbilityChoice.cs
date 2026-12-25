@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Heroes;
 using NexusClash.Player;
+using NexusClash.Simulation.Goods;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
@@ -37,7 +38,14 @@ public sealed partial class SelectionPanelView
     {
         bool isOffered = OfferedChoice != null && _abilityRow.Visible;
         UiKit.SetActive(_choiceRoot, isOffered);
-        if (!isOffered || (OfferedChoice == _shownChoice && OfferedChoiceNames.SequenceEqual(_shownChoiceNames)))
+        if (!isOffered)
+        {
+            return;
+        }
+
+        // What a share of the Stockpile comes to changes with it.
+        UiKit.SetText(_choicePrompt, string.Join('\n', (string[])[$"{OfferedChoice!.DisplayName}: choose", .. OfferedChoiceNames.Select(DescribeChoice).OfType<string>()]));
+        if (OfferedChoice == _shownChoice && OfferedChoiceNames.SequenceEqual(_shownChoiceNames))
         {
             return;
         }
@@ -51,12 +59,20 @@ public sealed partial class SelectionPanelView
         }
 
         _choiceButtons.Clear();
-        UiKit.SetText(_choicePrompt, $"{OfferedChoice!.DisplayName}: choose");
         for (int number = 1; number <= OfferedChoiceNames.Count; number++)
         {
             MakeChoiceButton(OfferedChoiceNames[number - 1], number);
         }
     }
+
+    /// <summary>"Half: Hoard drops from level 4 to 2"; null for a choice that spends nothing now, or when no rule of the Faction cares.</summary>
+    private string? DescribeChoice(string name, int index) =>
+        _match?.DescribePurchase(CostOfChoice(index + 1)) is { Length: > 0 } effect ? $"{name}: {effect}" : null;
+
+    /// <summary>What choice <paramref name="number"/> of the offered ability would spend now; nothing for most abilities.</summary>
+    private GoodAmounts CostOfChoice(int number) => OfferedChoice is { Effect: { } effect } ability && number <= ability.Choices.Length && StockpileAmounts() is GoodAmounts stockpile
+        ? effect.CostOf(stockpile, ability.Choices[number - 1])
+        : default;
 
     private void MakeChoiceButton(string text, int number)
     {
@@ -71,8 +87,26 @@ public sealed partial class SelectionPanelView
             badge.Key = key != Key.None ? ControlBindings.KeyLabel(key) : string.Empty;
         }
 
+        if (!CostOfChoice(number).IsEmpty)
+        {
+            UiKit.AddTooltip(button, () => ChoiceTooltip(text, number));
+        }
+
         button.Pressed += () => OnChoiceMade(number);
         _choiceButtons.Add(button);
+    }
+
+    private TooltipContent ChoiceTooltip(string name, int number)
+    {
+        GoodAmounts cost = CostOfChoice(number);
+        return new TooltipContent
+        {
+            Title = $"{OfferedChoice?.DisplayName}: {name}",
+            Cost = cost,
+            Goods = _match?.Config?.Goods,
+            Available = StockpileAmounts(),
+            CostEffect = _match?.DescribePurchase(cost),
+        };
     }
 
     private void OnChoiceMade(int number)

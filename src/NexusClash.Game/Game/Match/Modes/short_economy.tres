@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://Game/Match/WorthDefinition.cs" id="6"]
 [ext_resource type="Script" path="res://Game/Match/DebtDefinition.cs" id="7"]
 [ext_resource type="Script" path="res://Game/Match/ShareDefinition.cs" id="8"]
+[ext_resource type="Script" path="res://Game/Match/LateSharePriceDefinition.cs" id="9"]
+[ext_resource type="Script" path="res://Game/Match/BuyoutDefinition.cs" id="10"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -50,6 +52,24 @@ InterestPerMille = 50
 LimitPerMille = 500
 SaleOneIn = 3
 
+[sub_resource type="Resource" id="late_price_1"]
+script = ExtResource("9")
+FromSeconds = 1500
+HeldPricePerMille = 1500
+
+[sub_resource type="Resource" id="late_price_2"]
+script = ExtResource("9")
+FromSeconds = 1680
+HeldPricePerMille = 1000
+
+[sub_resource type="Resource" id="buyouts"]
+script = ExtResource("10")
+SharesNeeded = 6
+FinalCallSeconds = 60
+TwoTeamFinalCallSeconds = 40
+ClosingBellSeconds = 1800
+BellNoticeSeconds = 300
+
 [sub_resource type="Resource" id="shares"]
 script = ExtResource("8")
 OpeningOwn = 4
@@ -57,6 +77,7 @@ WorthPerMille = 100
 StepPerMille = 100
 LeastPrice = 20
 HeldPricePerMille = 2000
+LatePrices = Array[Resource]([SubResource("late_price_1"), SubResource("late_price_2")])
 HolderPerMille = 500
 WaitSeconds = 15
 DividendPerMille = 50
@@ -75,6 +96,7 @@ Freight = SubResource("freight")
 Worth = SubResource("worth")
 Debt = SubResource("debt")
 Shares = SubResource("shares")
+Buyouts = SubResource("buyouts")
 LineTradesPerSecond = 5
 LineTradeAmount = 3
 PriceSampleSeconds = 5
@@ -87,7 +109,7 @@ script = ExtResource("1")
 Id = "short_economy"
 DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
-Victory = 1
+Victory = 2
 Logistics = 2
 RecipeSwitchSeconds = 40.0
 CombatOff = true

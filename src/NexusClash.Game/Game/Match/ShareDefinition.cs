@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using NexusClash.Simulation.Definitions;
 
@@ -22,6 +23,9 @@ public sealed partial class ShareDefinition : Resource
     /// <summary>What a Share that somebody holds costs, as a share of the plain price, in thousandths.</summary>
     [Export(PropertyHint.Range, "1000,10000,1")] public int HeldPricePerMille { get; set; }
 
+    /// <summary>What it costs instead late in the match, earliest first.</summary>
+    [Export] public LateSharePriceDefinition[] LatePrices { get; set; } = [];
+
     /// <summary>How much of that its holder gets, in thousandths.</summary>
     [Export(PropertyHint.Range, "0,1000,1")] public int HolderPerMille { get; set; }
 
@@ -38,6 +42,7 @@ public sealed partial class ShareDefinition : Resource
         StepPerMille = StepPerMille,
         LeastPrice = LeastPrice,
         HeldPricePerMille = HeldPricePerMille,
+        LatePrices = [.. LatePrices.Select(late => late.ToRecord())],
         HolderPerMille = HolderPerMille,
         WaitSeconds = WaitSeconds,
         DividendPerMille = DividendPerMille,

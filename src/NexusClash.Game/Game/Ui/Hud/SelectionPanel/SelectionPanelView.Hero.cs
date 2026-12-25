@@ -77,7 +77,15 @@ public sealed partial class SelectionPanelView
         {
             bool isOn = (hero.Conditions & (UnitConditionFlags.Wall | UnitConditionFlags.Drumming)) != 0 && definition.AbilityIn(button.Slot) is { Kind: AbilityKind.Active };
             int missing = definition.AbilityIn(button.Slot)?.Effect is LeaveBodyDefinition ? state.GoodsToRebuild : 0;
-            button.ShowBonus(isMine && !isOn ? state.BonusOf(button.Slot) : 0f, state.CooldownOf(button.Slot));
+            if (definition.AbilityIn(button.Slot)?.Effect is GrowingHitsDefinition)
+            {
+                button.ShowHitBonus(state.HitBonus);
+            }
+            else
+            {
+                button.ShowBonus(isMine && !isOn ? state.BonusOf(button.Slot) : 0f, state.CooldownOf(button.Slot));
+            }
+
             button.ShowState(state.CooldownOf(button.Slot), missing, isOn || (isMine && AimedAbility == button.Slot), isMine);
         }
     }

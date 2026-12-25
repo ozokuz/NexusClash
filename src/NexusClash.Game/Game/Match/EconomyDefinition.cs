@@ -40,8 +40,11 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>The rules for Debt, which need a Worth; null for a mode in which nobody can borrow.</summary>
     [Export] public DebtDefinition? Debt { get; set; }
 
-    /// <summary>What Shares cost and pay, which need a Worth; null for a mode in which nobody can be bought.</summary>
+    /// <summary>What Shares cost and pay, which need a Worth; null for a mode without them.</summary>
     [Export] public ShareDefinition? Shares { get; set; }
+
+    /// <summary>How a Side is bought out and when the match closes, for a mode won that way; null for any other.</summary>
+    [Export] public BuyoutDefinition? Buyouts { get; set; }
 
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     [Export(PropertyHint.Range, "1,30,1")] public int LineTradesPerSecond { get; set; }
@@ -75,6 +78,7 @@ public sealed partial class EconomyDefinition : Resource
         Worth = Worth?.ToRecord(),
         Debt = Debt?.ToRecord(),
         Shares = Shares?.ToRecord(),
+        Buyouts = Buyouts?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,
         PriceSampleSeconds = PriceSampleSeconds,
