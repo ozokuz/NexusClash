@@ -43,15 +43,15 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Match mode \"{mode.Id}\" switches recipes in {mode.RecipeSwitchSeconds} seconds.");
             }
 
+            foreach (DefinitionId building in mode.Buildings)
+            {
+                RequireBuilding(building, $"Match mode \"{mode.Id}\"");
+            }
+
             if (mode.DepositGrowth is { } growth
                 && !(growth is { HealthyShare: > 0f and < 1f, ReturnShare: > 0f and <= 1f, RefillSeconds: > 0f, SlowRefillSeconds: > 0f, ReturnSeconds: > 0f, SteadySeconds: > 0f }))
             {
                 throw new ArgumentException($"Match mode \"{mode.Id}\" lets Deposits grow by a share or in a time that can't be.");
-            }
-
-            foreach (DefinitionId building in mode.Buildings)
-            {
-                RequireBuilding(building, $"Match mode \"{mode.Id}\"");
             }
 
             ValidateEconomy(mode);

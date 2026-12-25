@@ -21,7 +21,7 @@ public static class MatchSettingsDescriptions
 {
     public static TooltipContent Mode(MatchModeDefinition mode) => Tooltip(mode.DisplayName, mode.Description);
 
-    public static TooltipContent Environment(EnvironmentDefinition environment) => Tooltip(environment.DisplayName, environment.Description);
+    public static TooltipContent Environment(EnvironmentDefinition environment, DefinitionId mode) => Tooltip(environment.DisplayName, environment.DescriptionIn(mode));
 
     public static TooltipContent Format(MatchFormat format)
     {
@@ -88,13 +88,13 @@ public static class MatchSettingsDescriptions
         return Tooltip(level.ToString(), $"{scaling} {string.Join('\n', openings)}");
     }
 
-    /// <summary>The Yield of each Deposit in <paramref name="environment"/> at <paramref name="level"/>.</summary>
-    public static TooltipContent DepositYield(MatchRulesResource rules, EnvironmentDefinition environment, DepositYieldLevel level)
+    /// <summary>The Yield of each Deposit of <paramref name="rawResources"/> at <paramref name="level"/>.</summary>
+    public static TooltipContent DepositYield(MatchRulesResource rules, IReadOnlyList<RawResourceDefinition> rawResources, DepositYieldLevel level)
     {
         float multiplier = rules.GetDepositYieldMultiplier(level);
         int percent = (int)System.Math.Round(multiplier * 100f);
         List<string> yields = new();
-        foreach (RawResourceDefinition raw in environment.RawResources)
+        foreach (RawResourceDefinition raw in rawResources)
         {
             DefinitionId good = new(raw.Good);
             int yield = MatchConfig.ScaleDepositYield(GoodCatalog.GetDefinition(good), multiplier);

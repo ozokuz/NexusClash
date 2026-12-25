@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/crow_hq.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CrowHq/crow_hq.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "crow_hq"
+DisplayName = "HQ"
+Description = "Your starting building and storage, with Housing for {Housing}. A new Worker arrives every {ArrivalSeconds} s while there is room. Stolen Goods are delivered here. You may build one more; lose every HQ and you lose the match."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 120, "ore": 80})
+ConstructionSeconds = 40.0
+MaxHp = 800
+SightRange = 18.0
+FootprintCells = Vector2i(4, 4)
+MaxPerSide = 2
+IsHq = true
+Housing = 8
+ArrivingUnit = "crow_worker"
+ArrivalSeconds = 40.0
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

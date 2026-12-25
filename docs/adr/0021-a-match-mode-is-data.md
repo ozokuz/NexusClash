@@ -17,6 +17,8 @@ A match has one mode, fixed when it is created. A match that names none plays th
 
 - A rule that differs between modes becomes a field on the mode's definition. New behaviour, such as another Victory rule, is a new kind that the definition names.
 - A recipe names the modes it belongs to, and none for all. The match's definitions are narrowed to its mode when it is created, so nothing after that asks for the mode. A mode's file doesn't list recipes: most are the same in two modes, and a list would repeat them.
+- A mode lists the shared buildings that every **Faction** may place in it, besides the Faction's own. Those that the match's **Environment** gives no work are left out.
+- What a mode changes about an Environment's **Deposits** is in the Environment's definition ([ADR 0022](0022-an-environment-is-data.md)), so a new mode needs no edit to a world it plays like Short Combat.
 - The mode is part of the **Match settings**. It is saved in **Match presets** and **Replays** and sent to **Guests**. A Guest whose game lacks the mode is turned away with the reason.
 - The mode's name, its description and whether it is offered belong to the game, not the simulation. **Match setup** lists only offered modes. Tests and the debug menu can start any of them.
 - Until their own rules exist, Short Economy and Long Combined aren't offered. Long Combined plays by Short Combat's rules. Short Economy has its **Market**, **Claims**, **Freight**, **Debt** and **Shares** and no combat, but is still won by Short Combat's Victory rule.

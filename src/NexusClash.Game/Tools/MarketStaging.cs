@@ -192,15 +192,16 @@ internal static class MarketStaging
         }
     }
 
-    /// <summary>The shipped rules with a world that also has a few Deposits of every Raw resource a Match mode offers a Station for.</summary>
+    /// <summary>The shipped rules with a world that has a few Deposits of every Raw resource Short Economy offers a Station for, in every Match mode.</summary>
     private static MatchRulesResource WithEveryDeposit()
     {
         var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
         var world = (EnvironmentDefinition)rules.EnvironmentCatalog!.Environments[0].Duplicate();
+        world.Modes = [];
         world.RawResources =
         [
             .. world.RawResources,
-            .. rules.ModeCatalog!.Modes.SelectMany(mode => mode.Buildings)
+            .. MatchConfig.FindMode(new DefinitionId("short_economy"))!.Buildings
                 .Select(id => BuildingCatalog.Default.Find(new DefinitionId(id))!.StationGoodId)
                 .OfType<DefinitionId>()
                 .Distinct()

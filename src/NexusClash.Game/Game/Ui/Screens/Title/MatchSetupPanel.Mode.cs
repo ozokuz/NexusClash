@@ -29,5 +29,5 @@ public sealed partial class MatchSetupPanel
 
     private void RefreshModeRow() => _modeRow.Select(_modeChoices.ToList().FindIndex(mode => mode.Id == Settings.Mode.Value));
 
-    private void OnModeChosen(int index) => Choose(Settings with { Mode = new DefinitionId(_modeChoices[index].Id) });
+    private void OnModeChosen(int index) => Choose(Presets.ApplyMode(Settings, new DefinitionId(_modeChoices[index].Id)));
 }

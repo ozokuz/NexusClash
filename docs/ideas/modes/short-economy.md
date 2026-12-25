@@ -169,7 +169,7 @@ About every four minutes a Trader's skyship lands at one of three landings on th
 - **You see:** an offer at a fixed price, better than the Market, for a limited amount. "Wants 30 Glass at 60." Or it brings Goods that don't exist on this Map.
 - **You decide:** how many Workers to send. Each one carries a paper bill for five Goods and hands it in at the gangway. First come, first served, and those Workers aren't in your buildings meanwhile.
 - **The bill:** the Goods and Credits move between your Stockpile and the ship when the bill is stamped, not when the Worker leaves. If you have less than five, the bill is for what you have. A Worker with nothing to trade is turned away at once, so nobody can block the gangway. After one bill a Worker goes home.
-- **Where:** the landings are chosen at the start, on open ground that every Side reaches about equally soon: the longest way is at most a quarter longer than the shortest. With three or four Sides such places are all near the middle, and there may be only two. Nobody can build on a landing.
+- **Where:** the landings are chosen at the start, on open ground that every Side reaches about equally soon: the longest way is at most a quarter longer than the shortest. With three or four Sides such places are all near the middle, and there may be only two. A Map with fewer than two takes the next fairest places, where the shortest way is at least 60% of the longest. A few still have only one. Nobody can build on a landing.
 - **Paying:** Goods sold to a Trader count as sales for dividends. Buying from one may take you into Debt, up to your limit.
 - **Goes wrong:** you send six Workers across the Map and arrive to see somebody else's sixth bill being stamped.
 

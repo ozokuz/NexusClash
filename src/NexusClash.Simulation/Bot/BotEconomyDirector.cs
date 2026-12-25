@@ -135,7 +135,7 @@ internal sealed partial class BotEconomyDirector
     }
 
     /// <summary>True when the Stockpile lacks <paramref name="good"/> to build the next fighters or to fill one's Magazine.</summary>
-    private static bool IsShortForFighters(BotRoster roster, DefinitionId good, GoodAmounts stockpile) =>
+    internal static bool IsShortForFighters(BotRoster roster, DefinitionId good, GoodAmounts stockpile) =>
         stockpile[good] < NeededForFighters(roster, good);
 
     /// <summary>How much of <paramref name="good"/> the Stockpile should hold: the plan's number of fighters' costs, or one full Magazine when that is more.</summary>

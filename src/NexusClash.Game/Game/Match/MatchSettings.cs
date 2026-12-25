@@ -53,7 +53,14 @@ public sealed record MatchSettings(
     public DefinitionId Mode { get; init; } = ShortCombat;
 
     /// <summary>These settings for Match setup: in Short Combat when their Match mode isn't offered there.</summary>
-    public MatchSettings WithOfferedMode() => this with { Mode = OfferedOrShortCombat(Mode.Value) };
+    public MatchSettings WithOfferedMode() => InMode(OfferedOrShortCombat(Mode.Value));
+
+    /// <summary>These settings in the Match mode <paramref name="mode"/>, with the Map settings fitted to it.</summary>
+    public MatchSettings InMode(DefinitionId mode)
+    {
+        MatchSettings moved = this with { Mode = mode };
+        return mode == Mode ? this : moved with { Map = moved.Fit(Map) };
+    }
 
     /// <summary>The Match mode <paramref name="saved"/> names if Match setup offers it, or else Short Combat.</summary>
     internal static DefinitionId OfferedOrShortCombat(string saved)
@@ -75,8 +82,8 @@ public sealed record MatchSettings(
     /// <summary>The Environment the match is played in, by id.</summary>
     public DefinitionId Environment { get; init; } = ForestWorld;
 
-    /// <summary><paramref name="map"/>, such as a Map preset's, for these settings' Environment (<see cref="EnvironmentRecord.Fit"/>).</summary>
-    public MapSettings Fit(MapSettings map) => MatchConfig.FindEnvironment(Environment)?.ToRecord().Fit(map) ?? map;
+    /// <summary><paramref name="map"/>, such as a Map preset's, for these settings' Environment and Match mode (<see cref="EnvironmentRecord.Fit"/>).</summary>
+    public MapSettings Fit(MapSettings map) => MatchConfig.FindEnvironment(Environment)?.ToRecord().Fit(map, Mode) ?? map;
 
     /// <summary>How many Sides the match has and how they form Teams.</summary>
     public MatchFormat Format { get; init; } = MatchFormat.OneVsOne;

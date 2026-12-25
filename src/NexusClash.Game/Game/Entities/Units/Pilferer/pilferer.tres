@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/pilferer.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/Pilferer/pilferer.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "pilferer"
+DisplayName = "Pilferer"
+Description = "Steals up to {StealAmount} of a Good from an enemy Station, factory or HQ after {StealSeconds} s beside it unhurt, and carries it home. Killed on the way, it gives everything back. Fast, but weak in a fight."
+MaxHp = 60
+Speed = 4.2
+SightRange = 12.0
+StealAmount = 8
+StealSeconds = 3.0
+ThievesPerBuilding = 3
+WeaponDamage = 6
+AttackInterval = 1.0
+AttackRange = 1.25
+PicksTargets = true
+InteractionReach = 1.25
+Radius = 0.25
+Height = 1.4
+Icon = ExtResource("2")
+Scene = ExtResource("3")
