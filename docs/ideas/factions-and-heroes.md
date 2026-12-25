@@ -1,6 +1,6 @@
 # Faction and Hero ideas
 
-The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The Snaggletooths and the Gorrakai are built, the Cinderhoard all but their second Hero, and the Blackquill and the Combhold all but both of theirs; the details of the others are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
+The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The Snaggletooths, the Gorrakai and the Cinderhoard are built, and the Blackquill and the Combhold all but their Heroes; the details of the others are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
 
 It builds on [vision.md](../vision.md), [ADR 0017](../adr/0017-living-factions-share-a-baseline.md) and the names decided in #55. Except for the built Factions, all names are placeholders. There are no balance numbers: those of a built Faction are in the [spec](../spec.md).
 
@@ -595,7 +595,7 @@ They live for a thousand years, so a loan is nothing.
 
 They serve a sleeping dragon. It is very important that it stays asleep, mostly.
 
-- **Built:** in the game since the Snaggletooths spec (#89), with Skitch the Taxman but without Vexarra yet. The Rule, both fighters and he are as below; Audit makes Retraining near him cheaper.
+- **Built:** in the game since the Snaggletooths spec (#89). The Rule, both fighters and both Heroes are as below, with these changes: Dragon's Nose smells the building that was brought the most Goods lately, Airlift fetches Goods from a Deposit, and Audit makes Retraining near Skitch cheaper.
 - **Rule:** Goods **not spent** in the Stockpile form the **Hoard**. The bigger it is, the stronger every kobold gets, so each purchase is a choice between more Units and better ones. The Hoard is visible at the HQ and shows enemies how strong they are.
 - **Fighters:** *Spearling*, cheap melee. *Ember Priest*, throws fire at range.
 - **Goods:** **Embers**, made from Wood and Crystal, for fire.
