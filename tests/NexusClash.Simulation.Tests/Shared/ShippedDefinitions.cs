@@ -1,22 +1,41 @@
+using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
-/// The definition records the game ships, written out by hand from match_rules.tres, clankers.tres, elarans.tres and the good,
+/// The definition records the game ships, written out by hand from match_rules.tres, the Faction Resources and the good,
 /// building and Unit catalogs, so Bot matches in xUnit play by the shipped numbers. The Map
-/// generator's tuning is <see cref="TestMapRules"/>.
+/// generator's tuning is <see cref="TestMapRules"/>. A new Faction gets a file of its own named
+/// Shipped*.cs and a line in <see cref="Factions"/>; the checks on every Faction then cover it.
 /// </summary>
 internal static class ShippedDefinitions
 {
-    public static MatchDefinitions Create() => new(
-        Rules(),
-        BotTuning(),
-        [.. Goods(), .. ShippedElarans.Goods()],
-        [.. Units(), .. ShippedHeroes.ClankerUnits(), .. ShippedElarans.Units(), .. ShippedHeroes.ElaranUnits()],
-        [.. Buildings(), .. ShippedHeroes.ClankerBuildings(), .. ShippedElarans.Buildings(), .. ShippedHeroes.ElaranBuildings()],
-        [.. Recipes(), .. ShippedElarans.Recipes()],
-        [Clankers(), ShippedElarans.Faction()]);
+    /// <summary>Every shipped Faction in the order of faction_catalog.tres. The Clankers come first, with what the Factions share.</summary>
+    public static ShippedFaction[] Factions() =>
+    [
+        new(Clankers(), Goods(), [.. Units(), .. ShippedHeroes.ClankerUnits()], [.. Buildings(), .. ShippedHeroes.ClankerBuildings()], Recipes()),
+        ShippedElarans.Content(),
+    ];
+
+    /// <summary>The whole catalogue. A match holds only what its Factions reach of it (<see cref="For"/>).</summary>
+    public static MatchDefinitions Create()
+    {
+        ShippedFaction[] factions = Factions();
+        return new(
+            Rules(),
+            BotTuning(),
+            [.. factions.SelectMany(faction => faction.Goods)],
+            [.. factions.SelectMany(faction => faction.Units)],
+            [.. factions.SelectMany(faction => faction.Buildings)],
+            [.. factions.SelectMany(faction => faction.Recipes)],
+            [.. factions.Select(faction => faction.Faction)]);
+    }
+
+    /// <summary>The definitions a match between <paramref name="factions"/> holds, as the game narrows them; the Clankers' when none is named.</summary>
+    public static MatchDefinitions For(params IReadOnlyList<DefinitionId> factions) =>
+        Create().ReachableBy(factions, TestMapRules.Shipped().RawResources.Select(resource => resource.Good));
 
     private static GoodAmount Amount(string good, int amount) => new(new DefinitionId(good), amount);
 

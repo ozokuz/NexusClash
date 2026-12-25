@@ -139,7 +139,7 @@ internal sealed class ScenarioBuilder
             FogOfWar = _fogOfWar,
             SidesKnowingEnemyHqs = Sides,
         };
-        Match match = new(settings, _definitions ?? ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, _definitions ?? ShippedDefinitions.For(), new DotRecastPathfinder(map.Terrain));
         foreach (Action<Match> step in _steps)
         {
             step(match);

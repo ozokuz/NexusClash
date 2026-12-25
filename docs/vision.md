@@ -53,7 +53,7 @@ Factions differ at the core-mechanic level, not just stat reskins. Living factio
 - **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans and 40 more, including Dwarves, Elves, Goblins and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
   - They are described in [Faction and Hero ideas](ideas/factions-and-heroes.md), with a suggested build order. That they are planned is decided. Their names, rules and Heroes are still ideas.
   - Most follow the living baseline. At least twelve leave it, such as the undead and the chess pieces.
-  - They come after v1, one at a time. Each is finished with its tests and Bot support before the next one starts.
+  - They are built one at a time, in nine groups. The first group (Snaggletooths, Gorrakai, Cinderhoard, Blackquill and Combhold) starts now, before the Mineral Planet (decided 2026-12-25). Each Faction is finished with its tests and Bot support before the next one starts.
 
 ## Environments & Biomes
 
@@ -71,6 +71,7 @@ Structures housing a faction's units—serving roles such as unit capacity, mora
 To keep scope focused while enabling all three modes cleanly:
 
 - **v1 Target:** **Short — Combat** mode first, with **2 factions (Clankers + Elarans)** and **2 environments (Forest + Mineral Planet)**.
+  - Work on the first group of future Factions starts now, before the Mineral Planet.
 - **In v1:**
   - The Clankers as they play today.
   - The Elarans with Housing and arrivals, Retraining, Guards, Mages and Mana.

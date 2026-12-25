@@ -18,6 +18,7 @@ using NexusClash.Ui.Hud.FactoryPanel;
 using NexusClash.Ui.Hud.IdleFinder;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Screens;
+using ShippedDefinitions = NexusClash.Simulation.Tests.Shared.ShippedDefinitions;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Data;
@@ -35,8 +36,9 @@ public sealed class UnitCatalogTests
     [TestCase]
     public void TheShippedUnitsKeepTheirIdsOrderAndKeys()
     {
-        AssertThat(string.Join(" ", UnitCatalog.Default.All.Select(r => r.Id))).IsEqual("worker combat_robot foreman_01 bulwark human_worker guard mage maren_vale ysolde_tarn");
-        AssertThat(UnitCatalog.Default.All.Select(r => r.CanGather).ToArray()).IsEqual(new[] { true, false, false, false, true, false, false, false, false });
+        ValueList<UnitRecord> shipped = ShippedDefinitions.Create().Units;
+        AssertThat(string.Join(" ", UnitCatalog.Default.All.Select(r => r.Id))).IsEqual(string.Join(" ", shipped.Select(unit => unit.Id)));
+        AssertThat(UnitCatalog.Default.All.Select(r => r.CanGather).ToArray()).IsEqual(shipped.Select(unit => unit.Gathering != null).ToArray());
         AssertThat(ControlBindings.QueueUnitKey(UnitIds.Worker, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.Z);
         AssertThat(ControlBindings.QueueUnitKey(UnitIds.CombatRobot, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.X);
     }

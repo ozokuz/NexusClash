@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Tests.Factions;
+
+/// <summary>
+/// The checks every shipped Faction passes. They take the Factions from
+/// <see cref="ShippedDefinitions.Factions"/>, so one listed there is covered without a test of its own.
+/// </summary>
+public sealed class ShippedFactionTests
+{
+    private const int HeroesPerFaction = 2;
+
+    /// <summary>How far from the Hero the buildings of the cast stage stand: near enough for every cast range.</summary>
+    private const float StageRadius = 9f;
+
+    public static TheoryData<string> Factions() => [.. ShippedDefinitions.Factions().Select(shipped => shipped.Faction.Id.Value)];
+
+    public static TheoryData<string, string> Heroes()
+    {
+        TheoryData<string, string> heroes = [];
+        foreach (ShippedFaction shipped in ShippedDefinitions.Factions())
+        {
+            foreach (UnitRecord hero in shipped.Units.Where(unit => unit.Hero != null))
+            {
+                heroes.Add(shipped.Faction.Id.Value, hero.Id.Value);
+            }
+        }
+
+        return heroes;
+    }
+
+    public static TheoryData<string, string, AbilitySlot> Casts()
+    {
+        TheoryData<string, string, AbilitySlot> casts = [];
+        foreach (ShippedFaction shipped in ShippedDefinitions.Factions())
+        {
+            foreach (UnitRecord hero in shipped.Units.Where(unit => unit.Hero != null))
+            {
+                foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>().Where(slot => hero.Hero!.AbilityIn(slot)!.Kind != AbilityKind.Passive))
+                {
+                    casts.Add(shipped.Faction.Id.Value, hero.Id.Value, slot);
+                }
+            }
+        }
+
+        return casts;
+    }
+
+    /// <summary>On its own a Faction has all it needs, two Heroes and a Bot plan it can follow.</summary>
+    [Theory]
+    [MemberData(nameof(Factions))]
+    public void AFactionsDefinitionsAreValidByThemselves(string id)
+    {
+        MatchDefinitions definitions = ShippedDefinitions.For(new DefinitionId(id));
+
+        FactionRecord faction = Assert.Single(definitions.Factions);
+        Assert.NotEmpty(faction.OpeningUnits);
+        Assert.True(faction.UnitCap > 0);
+        Assert.Equal(HeroesPerFaction, faction.Buildings.Count(building => definitions.GetBuilding(building).HeroHome != null));
+        Assert.All(faction.Buildings, building => Assert.True(definitions.GetBuilding(building).Buildable, $"\"{building}\" can't be placed."));
+        Assert.NotEmpty(faction.BotPlan.Opening);
+        Assert.All(faction.BotPlan.Opening, building => Assert.True(faction.CanPlace(building), $"The Bot plan opens with \"{building}\", which the Faction can't place."));
+        Assert.All(faction.BotPlan.Expansions, expansion => Assert.True(faction.CanPlace(expansion.Building), $"The Bot plan expands with \"{expansion.Building}\", which the Faction can't place."));
+    }
+
+    /// <summary>What a Faction adds to the catalogue is in reach of a Side that plays it.</summary>
+    [Fact]
+    public void EveryFactionReachesAllItAdds()
+    {
+        foreach (ShippedFaction shipped in ShippedDefinitions.Factions())
+        {
+            MatchDefinitions definitions = ShippedDefinitions.For(shipped.Faction.Id);
+            Assert.All(shipped.Goods, good => Assert.Contains(good, definitions.Goods));
+            Assert.All(shipped.Units, unit => Assert.Contains(unit, definitions.Units));
+            Assert.All(shipped.Buildings, building => Assert.Contains(building, definitions.Buildings));
+            Assert.All(shipped.Recipes, recipe => Assert.Contains(recipe, definitions.Recipes));
+        }
+    }
+
+    [Fact]
+    public void AbilityIdsAreUniqueAcrossAllFactions()
+    {
+        IEnumerable<DefinitionId> abilities = ShippedDefinitions.Factions()
+            .SelectMany(shipped => shipped.Units).SelectMany(unit => unit.Hero?.Abilities ?? []).Select(ability => ability.Id);
+
+        Assert.Empty(abilities.GroupBy(id => id).Where(same => same.Count() > 1).Select(same => same.Key));
+    }
+
+    /// <summary>
+    /// The limits: half a cell (ADR 0016), and three quarters of one for a Hero (ADR 0019). A Unit meant to be wider
+    /// is a new decision: this test should fail when one is added, and get an exception made on purpose.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Factions))]
+    public void AUnitIsAtMostHalfABuildGridCellWideAndAHeroThreeQuarters(string id) =>
+        Assert.All(ShippedDefinitions.For(new DefinitionId(id)).Units, unit =>
+            Assert.True(
+                unit.Radius * 2f <= BuildGrid.CellSize * (unit.Hero != null ? 0.75f : 0.5f),
+                $"\"{unit.Id}\" is {unit.Radius * 2f} m wide."));
+
+    [Theory]
+    [MemberData(nameof(Heroes))]
+    public void AHeroSpawnsDiesAndReturns(string faction, string hero)
+    {
+        Match match = OnFlatGround(new DefinitionId(faction));
+        DefinitionId home = match.FactionOf(SideId.Cyan).Buildings
+            .Single(building => match.Definitions.GetBuilding(building).HeroHome?.Hero.Value == hero);
+        EntityId site = match.AddBuilding(SideId.Cyan, home, Vector3.Zero, underConstruction: true);
+        Assert.Null(TestHeroes.HeroOf(match));
+
+        match.FinishConstruction(site);
+        RunSeconds(match, 1f);
+        UnitState first = Assert.IsType<UnitState>(TestHeroes.HeroOf(match));
+        Assert.Equal(hero, first.Definition.Value);
+
+        TestHeroes.Kill(match, first.Id);
+        Assert.Null(TestHeroes.HeroOf(match));
+        RunSeconds(match, match.Definitions.Rules.HeroRespawnSeconds + 1f);
+        UnitState second = Assert.IsType<UnitState>(TestHeroes.HeroOf(match));
+        Assert.Equal(hero, second.Definition.Value);
+        Assert.NotEqual(first.Id, second.Id);
+    }
+
+    /// <summary>
+    /// With one of each of the Side's Units and buildings, a Construction site and an enemy of each Unit
+    /// around the Hero, some target lets every cast go off.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Casts))]
+    public void EveryCastCanBeOrdered(string faction, string hero, AbilitySlot slot)
+    {
+        Match match = OnFlatGround(new DefinitionId(faction));
+        AbilityRecord ability = match.Definitions.GetUnit(new DefinitionId(hero)).Hero!.AbilityIn(slot)!;
+        UnitState caster = StageCast(match, new DefinitionId(hero));
+
+        List<OrderRejection> refusals = [];
+        foreach ((Vector3 point, EntityId target) in TargetsOf(match, ability))
+        {
+            match.Submit(SideId.Cyan, MatchOrder.CastAbility(SideId.Cyan, caster.Id, slot, point, target));
+            TickResult result = match.Step();
+            if (result.Outcomes[0].Succeeded)
+            {
+                Assert.Contains(result.Events.OfType<AbilityCast>(), cast => cast.Ability == ability.Id && cast.Caster == caster.Id);
+                return;
+            }
+
+            refusals.Add(result.Outcomes[0].Rejection);
+        }
+
+        Assert.Fail($"\"{ability.Id}\" was refused everywhere: {string.Join(", ", refusals.Distinct())}.");
+    }
+
+    /// <summary>Plain ticks, without the Keyframe checks of <see cref="TestMatches.RunTicks"/>: these checks run for every Hero there is.</summary>
+    private static void RunSeconds(Match match, float seconds)
+    {
+        for (int tick = 0; tick < seconds * TickRate.TicksPerSecond; tick++)
+        {
+            match.Step();
+        }
+    }
+
+    /// <summary>A 1v1 of <paramref name="faction"/> against itself on 64 m of flat ground, on its own definitions alone, each HQ in a far corner.</summary>
+    private static Match OnFlatGround(DefinitionId faction)
+    {
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [faction, faction] };
+        Match match = new(settings, ShippedDefinitions.For(settings.Factions), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-28f, 0f, -28f));
+        match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(28f, 0f, 28f));
+        return match;
+    }
+
+    /// <summary>Puts <paramref name="hero"/> in the middle of everything a cast could need, and fills the Stockpile.</summary>
+    private static UnitState StageCast(Match match, DefinitionId hero)
+    {
+        TestMatches.SetGoods(match, SideId.Cyan, [.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, 200))]);
+        EntityId caster = match.SpawnUnit(SideId.Cyan, hero, Vector3.Zero);
+        DefinitionId[] buildings =
+        [
+            .. match.FactionOf(SideId.Cyan).Buildings.Where(id => match.Definitions.GetBuilding(id) is { IsHq: false, HeroHome: null }),
+        ];
+        for (int i = 0; i <= buildings.Length; i++)
+        {
+            // The one more is a site of the first.
+            match.AddBuilding(SideId.Cyan, buildings[i % buildings.Length], Around(i, buildings.Length + 1, StageRadius), underConstruction: i == buildings.Length);
+        }
+
+        DefinitionId[] units = [.. match.Definitions.Units.Where(unit => unit.Hero == null).Select(unit => unit.Id)];
+        for (int i = 0; i < units.Length; i++)
+        {
+            match.SpawnUnit(SideId.Cyan, units[i], Around(i, units.Length, 1.5f));
+            match.SpawnUnit(SideId.Orange, units[i], Around(i, units.Length, 2.5f));
+        }
+
+        return match.GetUnit(caster);
+    }
+
+    /// <summary>What to try <paramref name="ability"/> on, by its targeting: nothing, points round the Hero, or its Side's buildings.</summary>
+    private static List<(Vector3 Point, EntityId Target)> TargetsOf(Match match, AbilityRecord ability)
+    {
+        const int directions = 16;
+        return ability.Targeting switch
+        {
+            AbilityTargeting.Self => [(default, EntityId.None)],
+            AbilityTargeting.Building => [.. match.Buildings.Where(building => building.Side == SideId.Cyan).Select(building => (building.Position, building.Id))],
+            _ =>
+            [
+                .. new[] { 0.6f, 0.9f, 0.3f }.SelectMany(share => Enumerable.Range(0, directions)
+                    .Select(i => (Around(i, directions, share * (ability.CastRange > 0f ? ability.CastRange : StageRadius)), EntityId.None))),
+            ],
+        };
+    }
+
+    /// <summary>Place <paramref name="index"/> of <paramref name="count"/> on a ring of <paramref name="radius"/> round the middle.</summary>
+    private static Vector3 Around(int index, int count, float radius)
+    {
+        double angle = index * 2 * SimMath.Pi / count;
+        return new Vector3(radius * (float)SimMath.Cos(angle), 0f, radius * (float)SimMath.Sin(angle));
+    }
+}

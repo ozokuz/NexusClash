@@ -27,9 +27,9 @@ public sealed partial class MatchDefinitions
         }
 
         AddGoods(used, home.ReviveCost);
-        if (GetUnit(home.Hero).Hero?.EffectOf<PiercingLine>() is PiercingLine line)
+        foreach (AbilityRecord ability in GetUnit(home.Hero).Hero?.Abilities ?? [])
         {
-            used.Add(line.Good);
+            used.UnionWith(GoodsNamedBy(ability.Effect));
         }
     }
 
@@ -67,37 +67,45 @@ public sealed partial class MatchDefinitions
 
     private void RequireEffectIds(AbilityEffect effect, string owner)
     {
-        IEnumerable<DefinitionId> units = effect switch
-        {
-            WoundedDamageAura aura => aura.Units,
-            OverclockBurst burst => burst.Units,
-            SalvageAura aura => aura.Units,
-            BlockShots block => block.Units,
-            TemporaryJob job => [job.From, job.To],
-            FreeShotAura aura => aura.Units,
-            _ => [],
-        };
-        foreach (DefinitionId unit in units)
+        foreach (DefinitionId unit in UnitsNamedBy(effect))
         {
             RequireUnit(unit, owner);
         }
 
-        IEnumerable<DefinitionId> buildings = effect switch
-        {
-            WorkSpeedAura aura => aura.Buildings,
-            DeployBuilding deploy => [deploy.Building],
-            _ => [],
-        };
-        foreach (DefinitionId building in buildings)
+        foreach (DefinitionId building in BuildingsNamedBy(effect))
         {
             RequireBuilding(building, owner);
         }
 
-        if (effect is PiercingLine line)
+        foreach (DefinitionId good in GoodsNamedBy(effect))
         {
-            RequireGood(line.Good, owner);
+            RequireGood(good, owner);
         }
     }
+
+    /// <summary>
+    /// The Units <paramref name="effect"/> names. An effect that names any must be listed here, or in the
+    /// two below: that is how the checks and <see cref="ReachableBy"/> learn of them.
+    /// </summary>
+    private static ValueList<DefinitionId> UnitsNamedBy(AbilityEffect effect) => effect switch
+    {
+        WoundedDamageAura aura => aura.Units,
+        OverclockBurst burst => burst.Units,
+        SalvageAura aura => aura.Units,
+        BlockShots block => block.Units,
+        TemporaryJob job => [job.From, job.To],
+        FreeShotAura aura => aura.Units,
+        _ => [],
+    };
+
+    private static ValueList<DefinitionId> BuildingsNamedBy(AbilityEffect effect) => effect switch
+    {
+        WorkSpeedAura aura => aura.Buildings,
+        DeployBuilding deploy => [deploy.Building],
+        _ => [],
+    };
+
+    private static ValueList<DefinitionId> GoodsNamedBy(AbilityEffect effect) => effect is PiercingLine line ? [line.Good] : [];
 
     private void ValidateHeroHome(BuildingRecord building)
     {

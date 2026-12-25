@@ -54,7 +54,7 @@ internal static class BotMatches
             Factions = factions,
             SidesKnowingEnemyHqs = MatchFormats.Sides(format),
         };
-        MatchDefinitions definitions = ShippedDefinitions.Create();
+        MatchDefinitions definitions = ShippedDefinitions.For(factions);
         return new Match(start, withAttackers ? TestDamage.WithAttackers(definitions) : definitions, new DotRecastPathfinder(map.Terrain));
     }
 }

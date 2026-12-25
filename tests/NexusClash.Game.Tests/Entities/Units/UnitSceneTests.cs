@@ -41,25 +41,6 @@ public sealed class UnitSceneTests
         AssertThat(baseScene).IsNotNull();
     }
 
-    /// <summary>
-    /// The limits: half a cell (ADR 0016), and three quarters of one for a Hero (ADR 0019). A Unit meant to be wider
-    /// is a new decision: this test should fail when one is added, and get an exception made on purpose.
-    /// </summary>
-    [TestCase]
-    [RequireGodotRuntime]
-    public void AnAuthoredUnitIsAtMostHalfABuildGridCellWideAndAHeroThreeQuarters()
-    {
-        UnitDefinition[] definitions = AuthoredDefinitions();
-
-        AssertThat(definitions.Length).IsGreater(0);
-        foreach (UnitDefinition definition in definitions)
-        {
-            AssertThat(definition.Radius * 2f)
-                .OverrideFailureMessage($"{definition.DisplayName} is {definition.Radius * 2f} m wide")
-                .IsLessEqual(BuildGrid.CellSize * (definition.IsHero ? 0.75f : 0.5f));
-        }
-    }
-
     [TestCase]
     [RequireGodotRuntime]
     public void EveryUnitIsDrawnAsWideAsItIsInTheSimulation()

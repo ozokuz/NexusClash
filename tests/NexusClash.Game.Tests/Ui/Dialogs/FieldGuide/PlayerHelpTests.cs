@@ -13,7 +13,7 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Ui.Dialogs.FieldGuide;
 
 /// <summary>
-/// GdUnit4 port of Unity's PlayerHelpVerifier: Field Guide 10 pages with illustrations
+/// GdUnit4 port of Unity's PlayerHelpVerifier: Field Guide pages with illustrations
 /// and glossary-consistent Worker instructions, plus Controls overlay bindings.
 /// </summary>
 [TestSuite]
@@ -21,7 +21,7 @@ public sealed class PlayerHelpTests
 {
     [TestCase]
     [RequireGodotRuntime]
-    public void FieldGuideHasAllElevenIllustratedPagesAndControlsListsWorkerOrders()
+    public void EveryFieldGuidePageIsIllustratedAndControlsListsWorkerOrders()
     {
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D host);
         try
@@ -34,7 +34,6 @@ public sealed class PlayerHelpTests
 
             FieldGuideDialog guide = FieldGuideDialog.Find(host)!;
             AssertThat(guide).IsNotNull();
-            AssertThat(guide.PageCount).IsEqual(11);
 
             HashSet<string> seenPages = new();
             string allCopy = string.Empty;
@@ -55,7 +54,7 @@ public sealed class PlayerHelpTests
                 guide.NextButton.InvokeClick();
             }
 
-            AssertThat(seenPages.Count).IsEqual(11);
+            AssertThat(seenPages.Count).IsEqual(guide.PageCount);
 
             foreach (string instruction in new[]
             {

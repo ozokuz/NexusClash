@@ -353,8 +353,7 @@ public sealed class DefinitionRecordConversionTests
 
         MatchDefinitions definitions = config.BuildDefinitions();
 
-        AssertThat(definitions.Goods.Select(g => g.Id.Value).ToArray())
-            .IsEqual(new[] { "wood", "ore", "crystal", "metal", "ammo", "mana" });
+        AssertThat(definitions.Goods.Select(g => g.Id).ToArray()).IsEqual(config.Goods.All.ToArray());
         AssertThat(definitions.GetGood(_wood).DepositYield)
             .IsEqual(MatchConfig.ScaleDepositYield(config.GetGoodDefinition(ShippedGoods.Wood), 1f));
 
@@ -381,9 +380,8 @@ public sealed class DefinitionRecordConversionTests
 
         BuildingRecord hq = definitions.GetBuilding(BuildingIds.Hq);
         AssertThat(hq.IsHq).IsTrue();
-        AssertThat(definitions.Buildings.Count(b => b.IsHq)).IsEqual(definitions.Factions.Count);
+        AssertThat(definitions.Factions.All(faction => definitions.GetBuilding(faction.Hq).IsHq)).IsTrue();
         AssertThat(definitions.GetBuilding(BuildingIds.MunitionsFactory).RearmGood).IsEqual(_ammo);
-        AssertThat(definitions.Buildings.Count(b => b.RearmGood != null)).IsEqual(2);
 
         AssertThat(definitions.TryGetRecipe(BuildingIds.MetalFactory, out FactoryRecipeRecord? metal)).IsTrue();
         AssertThat(config.TryGetAutomaticRecipe(BuildingIds.MetalFactory, out FactoryRecipeTuning metalTuning)).IsTrue();
@@ -456,12 +454,12 @@ public sealed class DefinitionRecordConversionTests
 
     [TestCase]
     [RequireGodotRuntime]
-    public void TheClankersAreTheFirstShippedFactionAndTheElaransTheSecond()
+    public void TheClankersAreTheFirstShippedFaction()
     {
         MatchDefinitions definitions = MatchConfig.LoadDefault().BuildDefinitions();
 
-        AssertThat(definitions.Factions.Select(faction => faction.Id.Value).ToArray()).IsEqual(new[] { "clankers", "elarans" });
         FactionRecord clankers = definitions.Factions[0];
+        AssertThat(clankers.Id.Value).IsEqual("clankers");
         AssertThat(clankers.Hq).IsEqual(BuildingIds.Hq);
         AssertThat(clankers.Buildings.ToArray()).IsEqual(new[]
         {

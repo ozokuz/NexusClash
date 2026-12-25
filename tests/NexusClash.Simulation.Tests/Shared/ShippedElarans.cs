@@ -27,6 +27,9 @@ internal static class ShippedElarans
     /// <summary>The crew of the factories: they stop without Workers, and each adds half of the full speed.</summary>
     private static readonly CrewRecord _workers = new() { Members = [new CrewMemberRecord(Worker, 0.5f)] };
 
+    public static ShippedFaction Content() => new(
+        Faction(), Goods(), [.. Units(), .. ShippedHeroes.ElaranUnits()], [.. Buildings(), .. ShippedHeroes.ElaranBuildings()], Recipes());
+
     public static FactionRecord Faction() => new()
     {
         Id = Id,

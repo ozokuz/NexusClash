@@ -14,10 +14,7 @@
 
   <!-- Reuse the shipped simulation definitions and map rules verified against match_rules.tres. -->
   <ItemGroup>
-    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedDefinitions.cs" Link="Linked/ShippedDefinitions.cs" />
-    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedElarans.cs" Link="Linked/ShippedElarans.cs" />
-    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedHeroes.cs" Link="Linked/ShippedHeroes.cs" />
-    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedGoods.cs" Link="Linked/ShippedGoods.cs" />
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/Shipped*.cs" LinkBase="Linked" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapRules.cs" Link="Linked/TestMapRules.cs" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapSettings.cs" Link="Linked/TestMapSettings.cs" />
   </ItemGroup>

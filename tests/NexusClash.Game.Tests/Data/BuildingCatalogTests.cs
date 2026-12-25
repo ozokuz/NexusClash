@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using GdUnit4;
 using Godot;
@@ -11,6 +12,7 @@ using NexusClash.Systems.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.BuildBar;
+using ShippedDefinitions = NexusClash.Simulation.Tests.Shared.ShippedDefinitions;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Data;
@@ -28,9 +30,8 @@ public sealed class BuildingCatalogTests
     [TestCase]
     public void TheShippedBuildingsKeepTheirIdsAndOrder()
     {
-        AssertThat(string.Join(" ", BuildingCatalog.Default.Buildable)).IsEqual(
-            "wood_station ore_station crystal_station metal_factory robot_factory munitions_factory turret hq switch_room blast_dock"
-            + " house barracks smelter mana_well arcane_tower elaran_hq captains_quarters mana_spire");
+        AssertThat(string.Join(" ", BuildingCatalog.Default.Buildable))
+            .IsEqual(string.Join(" ", ShippedDefinitions.Create().Buildings.Where(building => building.Buildable).Select(building => building.Id)));
     }
 
     [TestCase]

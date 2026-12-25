@@ -444,7 +444,7 @@ public sealed partial class MatchController : Node
         _interrupted = false;
         _interruptedReason = string.Empty;
         _nodes.Entities.Clear();
-        Definitions = Config.BuildDefinitions();
+        Definitions = Config.BuildMatchDefinitions();
 
         LanSession? lan = ActiveLanSession;
         if (lan != null && lan.IsLanGuest)
