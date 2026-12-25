@@ -53,6 +53,27 @@ internal static class TestDeals
         Traders = (edit ?? (same => same))(Traders),
     });
 
+    public static readonly DefinitionId Office = new("test_office");
+
+    public static BrokerageRecord Brokerage { get; } = new() { LoanAmount = 20, ReturnSeconds = 15, WatchChangeSeconds = 5 };
+
+    /// <summary>The same with <see cref="Office"/>s, and Worth and Debt as <see cref="TestDebt"/> has them. Nothing else moves Credits for a long time.</summary>
+    public static MatchDefinitions WithOffices()
+    {
+        MatchDefinitions from = Definitions(economy => economy with
+        {
+            Contracts = null,
+            SettlementSeconds = 1000,
+            ShelfDriftPerMille = 0,
+            Worth = TestDebt.Economy.Worth,
+            Debt = TestDebt.Economy.Debt,
+            Brokerage = Brokerage,
+        });
+        return from.With(
+            buildings: [.. from.Buildings, from.GetBuilding(TestMatches.Shed) with { Id = Office, IsBrokersOffice = true, MaxPerSide = 1 }],
+            modes: [.. from.Modes.Select(mode => mode.Economy == null ? mode : mode with { Buildings = [.. mode.Buildings, Office] })]);
+    }
+
     public static MatchDefinitions Definitions(System.Func<EconomyRecord, EconomyRecord>? edit = null)
     {
         MatchDefinitions from = TestLand.Definitions();

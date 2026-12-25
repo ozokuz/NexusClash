@@ -70,7 +70,8 @@ public static partial class Observer
                 Books = mine ? BooksViewOf(match, each) : null,
                 Worth = WorthViewOf(match, each, mine),
                 Land = mine ? LandViewOf(match, each) : null,
-                MarketLines = mine ? match.MarketLinesOf(each)?.Set : null,
+                Broker = mine ? BrokerViewOf(match, each) : null,
+                MarketLines = mine || match.ReadsLinesOf(side!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
             });
         }
 

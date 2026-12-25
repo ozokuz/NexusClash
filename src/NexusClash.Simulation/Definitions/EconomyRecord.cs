@@ -62,4 +62,7 @@ public sealed record EconomyRecord
 
     /// <summary>The Traders; null when none come.</summary>
     public TradersRecord? Traders { get; init; }
+
+    /// <summary>What a Broker's Office does; null when there are none.</summary>
+    public BrokerageRecord? Brokerage { get; init; }
 }

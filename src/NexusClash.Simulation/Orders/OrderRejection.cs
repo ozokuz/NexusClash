@@ -269,4 +269,13 @@ public enum OrderRejection : byte
 
     /// <summary>The Unit is no Worker, and only those can be sent to a Trader.</summary>
     CannotRace = 223,
+
+    /// <summary>The Side has no finished Broker's Office.</summary>
+    NeedsBrokersOffice = 224,
+
+    /// <summary>The Side has a loan to bring back first.</summary>
+    HasLoan = 225,
+
+    /// <summary>The Side has borrowed nothing.</summary>
+    NoLoan = 226,
 }

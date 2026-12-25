@@ -101,6 +101,15 @@ public enum MatchOrderKind : byte
 
     /// <summary>Units walk to a place where there is something to be had and wait their turn there, first come first served.</summary>
     JoinRace = 62,
+
+    /// <summary>A Side with a Broker's Office borrows a Good from the Exchange for a deposit.</summary>
+    BorrowGood = 63,
+
+    /// <summary>The Side brings back what it borrowed, before it is due.</summary>
+    ReturnLoan = 64,
+
+    /// <summary>A Side with a Broker's Office reads the lines of a rival.</summary>
+    WatchRival = 65,
 }
 
 /// <summary>

@@ -148,6 +148,7 @@ public sealed partial class Match
             MatchOrderKind.RaiseCharter => SubmitRaiseCharter(issuer, tag),
             MatchOrderKind.OfferBuilding => SubmitOfferBuilding(issuer, order, tag),
             MatchOrderKind.BuyBuilding => SubmitBuyBuilding(issuer, order, tag),
+            MatchOrderKind.BorrowGood or MatchOrderKind.ReturnLoan or MatchOrderKind.WatchRival => SubmitBrokerOrder(issuer, order, tag),
             MatchOrderKind.JoinRace => SubmitJoinRace(issuer, order, tag),
             MatchOrderKind.SignContract or MatchOrderKind.DeliverContract => SubmitContractOrder(issuer, order, tag),
             MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearSellLine

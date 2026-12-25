@@ -52,6 +52,11 @@ public static partial class MatchViewCodec
                     writer.Write(trade.Amount);
                     writer.Write(trade.IsPurchase);
                     break;
+                case GoodBorrowed loan:
+                    writer.Write(loan.Good);
+                    writer.Write(loan.Amount);
+                    writer.Write(loan.DueAt);
+                    break;
                 case TraderAnnounced trader:
                     writer.Write(trader.Good);
                     writer.Write(trader.Amount);
@@ -78,6 +83,7 @@ public static partial class MatchViewCodec
             entries[i] = kind switch
             {
                 TickerEntryKind.GoodTraded => new GoodTraded(tick, side, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
+                TickerEntryKind.GoodBorrowed => new GoodBorrowed(tick, side, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt64()),
                 TickerEntryKind.TraderAnnounced => new TraderAnnounced(tick, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
                 TickerEntryKind.ContractSigned or TickerEntryKind.ContractKept or TickerEntryKind.ContractFailed =>
                     ContractNews.Of(kind, tick, side, reader.ReadDefinitionId(), reader.ReadInt32())!,
