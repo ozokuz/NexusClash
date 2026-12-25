@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="drum"]
 script = ExtResource("4")
 Radius = 6.0
-Units = PackedStringArray("orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer")
+Units = PackedStringArray("orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha")
 DamageFactor = 1.25
 SpeedFactor = 1.15
 StandBehind = 3.0

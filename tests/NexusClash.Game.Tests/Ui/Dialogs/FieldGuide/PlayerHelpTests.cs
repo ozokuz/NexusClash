@@ -60,7 +60,7 @@ public sealed class PlayerHelpTests
             {
                 "Objective:", "destroy the enemy HQ", "losing your own HQ",
                 "four Workers and 24 Ammo", "five Workers and 24 Mana", "40 Wood", "20 Ore", "8 Crystal", "0 Metal", "without a crew",
-                "Scrap", "Crank", "Stabbers", "Boomers", "Boss Grizzik", "Auntie Fizz", "Weakness:", "Munitions Factory", "Mana Well", "House", "Retrain", "Guards", "Mages", "Smelter", "Arcane Towers",
+                "Scrap", "Crank", "Stabbers", "Boomers", "Boss Grizzik", "Auntie Fizz", "Warmother Ursha", "Weakness:", "Munitions Factory", "Mana Well", "House", "Retrain", "Guards", "Mages", "Smelter", "Arcane Towers",
                 "Wood Station (B 1), then an Ore Station (B 2)", "Command group", "Left-click a valid preview",
                 "right-click a friendly Construction site", "Waiting for Worker",
                 "Assign to Station", "right-click a finished friendly Resource Station",

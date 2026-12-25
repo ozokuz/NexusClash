@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
@@ -6,6 +7,7 @@ using NexusClash.Entities.Units;
 using NexusClash.Heroes;
 using NexusClash.Heroes.Effects;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
@@ -72,6 +74,12 @@ public sealed partial class HumanPlayerInput
 
         if (ability.Choices.Length > 0)
         {
+            if (ChoiceNamesOf(hero, ability).Count == 0)
+            {
+                OrderRefused?.Invoke(WhyNoOathToChange(hero.Side));
+                return true;
+            }
+
             ReadyForAim();
             SetAim(null, choosing: slot);
             return true;
@@ -80,6 +88,11 @@ public sealed partial class HumanPlayerInput
         CastOrAim(hero, slot, ability, choice: 0);
         return true;
     }
+
+    private string WhyNoOathToChange(SideId side) =>
+        ActiveMatch?.LastView?.SideOf(side)?.RuleStates.Any(static state => state.Status == OathStatus.Sworn) == true
+            ? OrderRejectionText.OathAlreadyChanged
+            : OrderRejectionText.NoOathToChange;
 
     /// <summary>Puts the ability that waits for its target or its choice back; false when none did.</summary>
     public bool CancelAim()
@@ -286,10 +299,10 @@ public sealed partial class HumanPlayerInput
         }
     }
 
-    /// <summary>Puts an ability that waits back once it can't be cast: the Hero is gone or not selected, a building is being placed, or the match ended.</summary>
+    /// <summary>Puts an ability that waits back once it can't be cast: the Hero is gone or not selected, its choices are, a building is being placed, or the match ended.</summary>
     private void KeepAimWhileItCanBeCast()
     {
-        if ((AimedAbility ?? ChoosingAbility) is AbilitySlot slot && (SelectedHero() is not UnitView hero || AbilityOf(hero, slot) == null || _placementController is { IsPlacing: true } || ActiveMatch is not { HasMatchEnded: false }))
+        if ((AimedAbility ?? ChoosingAbility) is AbilitySlot slot && (SelectedHero() is not UnitView hero || AbilityOf(hero, slot) == null || (ChoosingAbility != null && OfferedChoiceNames.Count == 0) || _placementController is { IsPlacing: true } || ActiveMatch is not { HasMatchEnded: false }))
         {
             CancelAim();
         }

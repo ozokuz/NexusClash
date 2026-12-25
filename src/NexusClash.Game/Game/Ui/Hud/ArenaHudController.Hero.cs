@@ -47,6 +47,7 @@ public sealed partial class ArenaHudController
     {
         _selectionView.AimedAbility = _heroInput?.AimedAbility ?? _heroInput?.ChoosingAbility;
         _selectionView.OfferedChoice = _heroInput?.OfferedChoice;
+        _selectionView.OfferedChoiceNames = _heroInput?.OfferedChoiceNames ?? [];
         RefreshSelectionPanel();
     }
 }

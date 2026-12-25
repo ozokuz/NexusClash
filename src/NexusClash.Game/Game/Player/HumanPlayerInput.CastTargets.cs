@@ -5,7 +5,9 @@ using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
+using NexusClash.Factions.Rules;
 using NexusClash.Heroes;
+using NexusClash.Heroes.Effects;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -33,11 +35,27 @@ public sealed partial class HumanPlayerInput
     public AbilityDefinition? OfferedChoice =>
         ChoosingAbility is AbilitySlot slot && SelectedHero() is UnitView hero ? AbilityOf(hero, slot) : null;
 
+    /// <summary>What the choices of <see cref="OfferedChoice"/> are called, in order; empty when none is offered.</summary>
+    public IReadOnlyList<string> OfferedChoiceNames =>
+        ChoosingAbility is AbilitySlot slot && SelectedHero() is UnitView hero && AbilityOf(hero, slot) is AbilityDefinition ability ? ChoiceNamesOf(hero, ability) : [];
+
+    /// <summary>What the choices of <paramref name="ability"/> are called now: its own names, or for a changed Oath those the sworn one can be changed for.</summary>
+    private IReadOnlyList<string> ChoiceNamesOf(UnitView hero, AbilityDefinition ability)
+    {
+        if (ability.Effect is not ChangeOathDefinition)
+        {
+            return [.. Enumerable.Range(1, ability.Choices.Length).Select(ability.ChoiceName)];
+        }
+
+        RuleDefinition? rule = ActiveMatch?.Config?.GetRule(hero.Side, OathsRecord.Rule);
+        return [.. (hero.Detail?.Hero?.Choices ?? []).Select(oath => rule?.SubjectOf(oath)?.DisplayName ?? oath.Value)];
+    }
+
     /// <summary>Makes choice <paramref name="number"/>, from 1, of the ability that asks for one, then casts or aims it; false when none asks or it offers no such choice.</summary>
     public bool Choose(int number)
     {
         if (ChoosingAbility is not AbilitySlot slot || SelectedHero() is not UnitView hero || AbilityOf(hero, slot) is not AbilityDefinition ability
-            || number < 1 || number > ability.Choices.Length)
+            || number < 1 || number > ChoiceNamesOf(hero, ability).Count)
         {
             return false;
         }

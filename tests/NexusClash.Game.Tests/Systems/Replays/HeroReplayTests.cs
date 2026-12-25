@@ -10,6 +10,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Oaths;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Views;
@@ -17,6 +18,7 @@ using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.World;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
+using Orcs = NexusClash.Simulation.Tests.Shared.ShippedGorrakai;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Replays;
@@ -36,6 +38,7 @@ public sealed class HeroReplayTests
     {
         Open("clankers", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50, ["ammo"] = 24 });
         Open("snaggletooths", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["scrap"] = 100 });
+        Open("gorrakai", new() { ["wood"] = 200, ["ore"] = 200, ["metal"] = 50 });
     }
 
     [AfterTest]
@@ -74,14 +77,7 @@ public sealed class HeroReplayTests
             (match, hero) =>
             {
                 Vector3 at = hero.GlobalPosition;
-                EntityId worker = TestUnits.Of(match, SideId.Orange)[0].Id;
-                match.SetBotEnabled(false);
-                match.Submit(TestUnits.Move(SideId.Orange, [worker], at + new Vector3(2f, 0f, 2f)));
-                for (int second = 0; second < 60 && TestUnits.PositionOf(match, worker).DistanceTo(at) > 6f; second++)
-                {
-                    match.RunTicks(TickRate.TicksPerSecond);
-                }
-
+                EntityId worker = BringAnEnemyNear(match, at);
                 Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Orange, BuildingIds.Turret, at + new Vector3(2f, 0f, 0f));
                 match.Submit(LanTestHelper.PlaceNear(match, SideId.Orange, BuildingIds.Turret, spot));
                 OrderOutcome site = TestTicks.ApplyOrders(match);
@@ -97,6 +93,36 @@ public sealed class HeroReplayTests
             "snaggletooths",
             HeroIds.BangHut,
             seconds: 110);
+    }
+
+    [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysAChallengeARoarAndAChangedOathBackInSync()
+    {
+        await PlaysBackInSync(
+            (match, hero) =>
+            {
+                Vector3 at = hero.GlobalPosition;
+                Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Cyan, Orcs.MootStone, at + new Vector3(6f, 0f, 0f));
+                Build(match, Orcs.MootStone, spot);
+                SideOaths oaths = match.Simulation!.OathsOf(SideId.Cyan)!;
+                for (int second = 0; second < 40 && oaths.Offers.Count == 0; second++)
+                {
+                    match.RunTicks(TickRate.TicksPerSecond);
+                }
+
+                EntityId enemy = BringAnEnemyNear(match, at);
+                match.Submit(MatchOrder.Choose(SideId.Cyan, oaths.Offers[0]));
+                match.RunTicks(1);
+                return
+                [
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, target: enemy),
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat),
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, choice: 2),
+                ];
+            },
+            "gorrakai",
+            HeroIds.TuskHall,
+            seconds: 140);
     }
 
     [TestCase(Timeout = 120000)]
@@ -120,10 +146,7 @@ public sealed class HeroReplayTests
         {
             Vector3 hq = match.PlayerHq!.GlobalPosition;
             Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Cyan, home, hq + new Vector3(9f, 0f, 0f));
-            match.Submit(LanTestHelper.PlaceNear(match, SideId.Cyan, home, spot));
-            OrderOutcome placed = TestTicks.ApplyOrders(match);
-            AssertThat(placed.Succeeded).IsTrue();
-            match.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, SideId.Cyan, [.. match.GetUnits(SideId.Cyan).Select(unit => unit.Id)], placed.Created));
+            Build(match, home, spot);
             for (int second = 0; second < 40 && HeroOf(match) == null; second++)
             {
                 match.RunTicks(TickRate.TicksPerSecond);
@@ -148,6 +171,29 @@ public sealed class HeroReplayTests
         AssertThat(outcome.OutOfSyncTick).IsNull();
         AssertThat(outcome.VerifiedHashes).IsEqual(replay.Hashes.Count);
         AssertThat(outcome.ReachedTick).IsEqual(replay.Header.LengthTicks);
+    }
+
+    /// <summary>Has all of Cyan's Workers build <paramref name="building"/> at <paramref name="spot"/>.</summary>
+    private static void Build(MatchController match, DefinitionId building, Vector3 spot)
+    {
+        match.Submit(LanTestHelper.PlaceNear(match, SideId.Cyan, building, spot));
+        OrderOutcome placed = TestTicks.ApplyOrders(match);
+        AssertThat(placed.Succeeded).IsTrue();
+        match.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, SideId.Cyan, [.. match.GetUnits(SideId.Cyan).Where(unit => unit.Definition is { IsHero: false }).Select(unit => unit.Id)], placed.Created));
+    }
+
+    /// <summary>Stops the enemy's Bot and has one of its Workers walk up to <paramref name="at"/>.</summary>
+    private static EntityId BringAnEnemyNear(MatchController match, Vector3 at)
+    {
+        EntityId worker = TestUnits.Of(match, SideId.Orange)[0].Id;
+        match.SetBotEnabled(false);
+        match.Submit(TestUnits.Move(SideId.Orange, [worker], at + new Vector3(2f, 0f, 2f)));
+        for (int second = 0; second < 60 && TestUnits.PositionOf(match, worker).DistanceTo(at) > 6f; second++)
+        {
+            match.RunTicks(TickRate.TicksPerSecond);
+        }
+
+        return worker;
     }
 
     private void Open(string id, Godot.Collections.Dictionary<string, int> goods)

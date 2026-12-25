@@ -104,6 +104,8 @@ public static class StatusText
             (UnitConditionFlags.TakesLessDamage, "Takes less damage"),
             (UnitConditionFlags.TakesMoreDamage, "Takes more damage"),
             (UnitConditionFlags.Marked, "Marked"),
+            (UnitConditionFlags.Challenged, "In a duel: can only attack its opponent"),
+            (UnitConditionFlags.Undying, "Can't fall below 1 HP"),
             (UnitConditionFlags.Blocking, "Blocks every shot"),
             (UnitConditionFlags.Mustered, $"{job} for a while"),
             (UnitConditionFlags.Wall, "Stands as a wall"),

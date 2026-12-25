@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Heroes;
@@ -18,12 +19,16 @@ public sealed partial class SelectionPanelView
 
     private readonly List<UiButton> _choiceButtons = [];
     private AbilityDefinition? _shownChoice;
+    private IReadOnlyList<string> _shownChoiceNames = [];
 
     /// <summary>Raised when the player clicks a choice, with its number from 1.</summary>
     public event Action<int>? ChoiceMade;
 
     /// <summary>The ability whose choices are on offer; null for none.</summary>
     public AbilityDefinition? OfferedChoice { get; set; }
+
+    /// <summary>What each of its choices is called, in order.</summary>
+    public IReadOnlyList<string> OfferedChoiceNames { get; set; } = [];
 
     /// <summary>The choices shown now, in order.</summary>
     public IReadOnlyList<UiButton> ChoiceButtons => _choiceRoot.Visible ? _choiceButtons : [];
@@ -32,12 +37,13 @@ public sealed partial class SelectionPanelView
     {
         bool isOffered = OfferedChoice != null && _abilityRow.Visible;
         UiKit.SetActive(_choiceRoot, isOffered);
-        if (!isOffered || OfferedChoice == _shownChoice)
+        if (!isOffered || (OfferedChoice == _shownChoice && OfferedChoiceNames.SequenceEqual(_shownChoiceNames)))
         {
             return;
         }
 
         _shownChoice = OfferedChoice;
+        _shownChoiceNames = OfferedChoiceNames;
         foreach (UiButton old in _choiceButtons)
         {
             _choiceRow.RemoveChild(old);
@@ -46,18 +52,18 @@ public sealed partial class SelectionPanelView
 
         _choiceButtons.Clear();
         UiKit.SetText(_choicePrompt, $"{OfferedChoice!.DisplayName}: choose");
-        for (int number = 1; number <= OfferedChoice.Choices.Length; number++)
+        for (int number = 1; number <= OfferedChoiceNames.Count; number++)
         {
-            MakeChoiceButton(OfferedChoice, number);
+            MakeChoiceButton(OfferedChoiceNames[number - 1], number);
         }
     }
 
-    private void MakeChoiceButton(AbilityDefinition ability, int number)
+    private void MakeChoiceButton(string text, int number)
     {
         UiButton button = _choiceButtonScene.Instantiate<UiButton>();
         button.Name = $"Choice_{number}";
         _choiceRow.AddChild(button);
-        button.Text = ability.ChoiceName(number);
+        button.Text = text;
         Key key = ControlBindings.ChoiceKey(number);
         if (button.Badge is UiHotkeyBadge badge)
         {

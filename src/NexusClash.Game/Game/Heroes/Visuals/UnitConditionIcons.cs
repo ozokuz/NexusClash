@@ -4,7 +4,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Heroes.Visuals;
 
 /// <summary>
-/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened or armoured;
+/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened, armoured, in a duel or kept from dying;
 /// authored in unit_condition_icons.tscn. Each shows once, however many conditions it stands for.
 /// </summary>
 public sealed partial class UnitConditionIcons : Node3D
@@ -20,6 +20,8 @@ public sealed partial class UnitConditionIcons : Node3D
     [Export] private Sprite3D _strengthened = null!;
     [Export] private Sprite3D _weakened = null!;
     [Export] private Sprite3D _armoured = null!;
+    [Export] private Sprite3D _challenged = null!;
+    [Export] private Sprite3D _undying = null!;
 
     /// <summary>From the middle of one icon to the next, in pixels of the icon.</summary>
     [Export] private float _spacing = 136f;
@@ -40,6 +42,8 @@ public sealed partial class UnitConditionIcons : Node3D
             (_weakened, Weakening),
             (_strengthened, Strengthening),
             (_armoured, UnitConditionFlags.Armoured),
+            (_challenged, UnitConditionFlags.Challenged),
+            (_undying, UnitConditionFlags.Undying),
         ];
         int count = 0;
         foreach ((Sprite3D icon, UnitConditionFlags shownFor) in icons)

@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
+using NexusClash.Factions.Rules;
 using NexusClash.Heroes.Visuals;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -19,6 +20,7 @@ using NexusClash.Tools;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.World;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
+using Orcs = NexusClash.Simulation.Tests.Shared.ShippedGorrakai;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Lan;
@@ -157,6 +159,46 @@ public sealed class LanHeroTests
 
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, later);
         AssertThat(areas.Visuals.Count).IsEqual(0);
+    }
+
+    [TestCase]
+    public void AGuestChangesItsOathByTheNamesItWasOffered()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [new DefinitionId("clankers"), Orcs.Id] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        MatchStaging.SetGoods(host, SideId.Orange, ShippedGoods.Of(500, 500));
+        LanTestHelper.PlaceOperational(host, SideId.Orange, Orcs.MootStone, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -9f));
+        EntityId hero = MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.Ursha, OpenGround.Near(host, host.OrangeHq.GlobalPosition + new Vector3(0f, 0f, -16f), 3f));
+        host.RunTicks(2);
+        DefinitionId[] offers = [.. host.Simulation!.OathsOf(SideId.Orange)!.Offers];
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.Choose(SideId.Orange, offers[0])).Succeeded).IsTrue();
+        host.RunTicks(1);
+        byte[] sworn = LanTestHelper.SerializeLastTickForGuest(host);
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.Support, choice: 2)).Succeeded).IsTrue();
+        host.RunTicks(1);
+        byte[] changed = LanTestHelper.SerializeLastTickForGuest(host);
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        HumanPlayerInput input = nav.PlayerInput;
+        SelectionPanelView panel = nav.Hud!.SelectionView;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, sworn);
+        MatchOrder? received = null;
+        LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
+        input.HandleHotkey(Key.H, shiftHeld: false, guest);
+        input.HandleHotkey(Key.C, shiftHeld: false, guest);
+        panel.Refresh(input.Selection, guest.GetSide(SideId.Orange), guest);
+        RuleDefinition rule = guest.Config!.GetRule(SideId.Orange, OathsRecord.Rule)!;
+        AssertThat(panel.ChoiceButtons.Select(button => button.Text).ToArray()).IsEqual(offers.Skip(1).Select(oath => rule.SubjectOf(oath)!.DisplayName).ToArray());
+
+        panel.ChoiceButtons[1].InvokeClick();
+        AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
+        AssertThat(received!.Slot).IsEqual(AbilitySlot.Support);
+        AssertThat(received.Choice).IsEqual(2);
+
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, changed);
+        AssertThat(guest.LastView!.SideOf(SideId.Orange)!.RuleStates[0].Subject).IsEqual(offers[2]);
+        AssertThat(guest.LastView.Units.Single(unit => unit.Id == hero).Detail!.Hero!.Choices.Count).IsEqual(0);
     }
 
     private NavSceneRoot Play(NetworkRole role, MatchSettings? settings = null)

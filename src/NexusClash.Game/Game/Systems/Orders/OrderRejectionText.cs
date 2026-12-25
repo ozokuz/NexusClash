@@ -27,6 +27,8 @@ public static class OrderRejectionText
 
     public const string OutOfCastRange = "Out of range";
     public const string HeroNotAllowed = "That ability doesn't work on a Hero";
+    public const string NoOathToChange = "You have sworn no Oath to change";
+    public const string OathAlreadyChanged = "This Oath was already changed once";
 
     /// <summary>What a text calls the building a Unit Rearms at when its Faction has none for its weapon.</summary>
     public const string UnnamedRearmBuilding = "building to Rearm at";
@@ -128,6 +130,9 @@ public static class OrderRejectionText
             OrderRejection.Silenced => "Your Hero is silenced",
             OrderRejection.NotOffered => "That isn't on offer now",
             OrderRejection.NeedsRuleBuilding => "Needs its building, finished",
+            OrderRejection.NoOathToChange => NoOathToChange,
+            OrderRejection.OathAlreadyChanged => OathAlreadyChanged,
+            OrderRejection.Challenged => "Challenged: can only attack its opponent",
             OrderRejection.NoSpawnRoom => "No room to spawn",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
