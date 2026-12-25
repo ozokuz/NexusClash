@@ -177,6 +177,7 @@ public static partial class MatchViewCodec
         WriteRuleStates(writer, side.RuleStates);
         WriteBooks(writer, side.Books);
         WriteWorth(writer, side.Worth);
+        WriteShares(writer, side.Shares);
         WriteSideLand(writer, side.Land);
         WriteLines(writer, side.MarketLines);
     }
@@ -193,6 +194,7 @@ public static partial class MatchViewCodec
             RuleStates = ReadRuleStates(reader),
             Books = ReadBooks(reader),
             Worth = ReadWorth(reader),
+            Shares = ReadShares(reader),
             Land = ReadSideLand(reader),
             MarketLines = ReadLines(reader),
         };
@@ -374,6 +376,7 @@ public static partial class MatchViewCodec
             WriteHeroHome(writer, detail.HeroHome);
             WriteOptional(writer, detail.SecondsLeft);
             WriteNeighbours(writer, detail.Neighbours);
+            writer.Write(detail.RetrainDiscount);
             WriteNeighbourhood(writer, detail.Neighbourhood);
         }
     }
@@ -408,7 +411,7 @@ public static partial class MatchViewCodec
                 : null;
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
-                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), ReadNeighbourhood(reader));
+                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
         }
 
         return new BuildingView(

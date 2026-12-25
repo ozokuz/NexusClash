@@ -69,6 +69,7 @@ public static partial class Observer
                 RuleStates = RuleStatesOf(match, each, side, mine),
                 Books = mine ? BooksViewOf(match, each) : null,
                 Worth = WorthViewOf(match, each, mine),
+                Shares = SharesViewOf(match, each, side),
                 Land = mine ? LandViewOf(match, each) : null,
                 MarketLines = mine ? match.MarketLinesOf(each)?.Set : null,
             });
@@ -359,7 +360,7 @@ public static partial class Observer
 
                     break;
                 case AbilityCast cast:
-                    if (isTeam(cast.Side) || Saw(cast.Caster))
+                    if (isTeam(cast.Side) || (!cast.IsSecret && Saw(cast.Caster)))
                     {
                         // Where it was cast shows only with what it was cast on.
                         visible.Add(isTeam(cast.Side) || cast.Target.IsNone || Saw(cast.Target)

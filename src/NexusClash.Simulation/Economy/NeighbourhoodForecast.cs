@@ -60,7 +60,7 @@ public static class NeighbourhoodForecast
 
         BuildingRecord record = definitions.GetBuilding(definition);
         NavFootprint ground = new(position, BuildGrid.FootprintOf(record, rotation));
-        FactoryRecipeRecord? recipe = definitions.RecipesOf(definition).FirstOrDefault(each => CanRunOn(view, settings, ground, each));
+        FactoryRecipeRecord? recipe = DepositSites.RecipeAt(view, definitions, settings, definition, position, new BuildPlacement(0, 0, rotation));
         Plot added = new(EntityId.None, side, record, recipe, ground);
         List<Plot> all = [.. view.Buildings.Where(building => building.IsDeconstructing != true).Select(building => PlotOf(definitions, building)), added];
 
@@ -123,10 +123,6 @@ public static class NeighbourhoodForecast
             : null;
         return new Plot(building.Id, building.Side, definitions.GetBuilding(building.Definition), recipe, new NavFootprint(building.Position, building.Footprint));
     }
-
-    private static bool CanRunOn(MatchView view, MatchStartSettings settings, NavFootprint ground, FactoryRecipeRecord recipe) =>
-        recipe.OnDeposit is not DefinitionId good || view.Deposits.Any(deposit => deposit.Good == good && !deposit.IsDepleted
-            && PlacementPreview.FootprintsOverlap(ground.Center, ground.Size.X * 0.5f, ground.Size.Y * 0.5f, deposit.Position, settings.DepositFootprint));
 
     /// <summary>One building as the forecast counts it; the new one has no id yet.</summary>
     private sealed record Plot(EntityId Id, SideId Side, BuildingRecord Record, FactoryRecipeRecord? Recipe, NavFootprint Ground)

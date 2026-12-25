@@ -45,6 +45,9 @@ public sealed record EconomyRecord
     /// <summary>What making a building Bigger takes; null when nobody can.</summary>
     public BiggerRecord? Bigger { get; init; }
 
+    /// <summary>What Shares cost and pay; null when Sides can't be bought.</summary>
+    public ShareRecord? Shares { get; init; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     public int LineTradesPerSecond { get; init; }
 

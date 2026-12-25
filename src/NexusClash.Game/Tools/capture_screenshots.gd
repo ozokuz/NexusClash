@@ -6,7 +6,7 @@ extends Node
 ## (plus the reference views when --ref-dir=<dir> is given; --only-refs skips the Field Guide).
 ##
 ## Parity run (--set=parity): captures the parity shot set (entities, HUD, screens and dialogs)
-## at a fixed 1280x720, UI scale 100% and default quality into --out-dir=<dir>
+## at a fixed 1280x720, UI scale 100% and default quality (or --quality=low|medium|high) into --out-dir=<dir>
 ## (default res://build/parity). Shots with a UI scale of their own are captured at that scale.
 ##
 ## --shots=a,b limits either run to the named shots.
@@ -29,6 +29,7 @@ func _capture_all() -> void:
 	var skip_field_guide := false
 	var shot_set := ""
 	var out_dir := ""
+	var quality := ""
 	var only_shots: Array[String] = []
 	for arg in args:
 		if arg.begins_with("--ref-dir="):
@@ -39,6 +40,8 @@ func _capture_all() -> void:
 			shot_set = arg.substr("--set=".length())
 		elif arg.begins_with("--out-dir="):
 			out_dir = arg.substr("--out-dir=".length())
+		elif arg.begins_with("--quality="):
+			quality = arg.substr("--quality=".length())
 		elif arg.begins_with("--shots="):
 			for shot in arg.substr("--shots=".length()).split(",", false):
 				only_shots.append(shot.strip_edges())
@@ -62,7 +65,7 @@ func _capture_all() -> void:
 	add_child(stage)
 
 	if shot_set == "parity":
-		var ok := await _capture_parity(bridge, stage, out_dir, only_shots)
+		var ok := await _capture_parity(bridge, stage, out_dir, only_shots, quality)
 		get_tree().quit(0 if ok else 1)
 		return
 
@@ -94,7 +97,7 @@ func _capture_all() -> void:
 	get_tree().quit(0)
 
 
-func _capture_parity(bridge: Node, stage: Node, out_dir: String, only_shots: Array[String]) -> bool:
+func _capture_parity(bridge: Node, stage: Node, out_dir: String, only_shots: Array[String], quality: String) -> bool:
 	_parity = true
 	var dir := out_dir if out_dir != "" else PARITY_DEFAULT_OUT_DIR
 	if dir.begins_with("res://") or dir.begins_with("user://"):
@@ -106,7 +109,7 @@ func _capture_parity(bridge: Node, stage: Node, out_dir: String, only_shots: Arr
 	_ensure_gdignore(dir)
 
 	var settings_path := ProjectSettings.globalize_path("user://parity_settings.cfg")
-	bridge.call("PrepareParityCapture", settings_path)
+	bridge.call("PrepareParityCapture", settings_path, quality)
 	# Stage the first shot at the fixed size too, not at whatever size the window manager opened.
 	await _settle_window_size()
 

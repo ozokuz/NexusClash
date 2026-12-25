@@ -58,6 +58,7 @@ public static class ParityUiStaging
             case "screen_title":
             case "screen_lan_host":
             case "screen_match_setup_four":
+            case MineralPlanetStaging.SetupShot:
             case FactionPickerStaging.PickerShot:
             case FactionPickerStaging.LargePickerShot:
             case FactionPickerStaging.SearchShot:
@@ -91,6 +92,11 @@ public static class ParityUiStaging
         if (CinderhoardStaging.IsCinderhoardShot(shotId))
         {
             CinderhoardStaging.ChooseFactions();
+        }
+
+        if (MineralPlanetStaging.IsMineralPlanetShot(shotId))
+        {
+            MineralPlanetStaging.ChooseEnvironment();
         }
 
         if (HeroStaging.IsHeroShot(shotId))
@@ -231,9 +237,15 @@ public static class ParityUiStaging
                 focus = SnaggletoothStaging.Stage(arena, shotId);
                 break;
 
-            case CinderhoardStaging.BaseShot:
-            case CinderhoardStaging.FightShot:
+            case var _ when CinderhoardStaging.IsCinderhoardShot(shotId):
                 focus = CinderhoardStaging.Stage(arena, shotId);
+                break;
+
+            case MineralPlanetStaging.BaseShot:
+            case MineralPlanetStaging.PlaceShot:
+            case MineralPlanetStaging.VentShot:
+            case MineralPlanetStaging.RocksShot:
+                focus = MineralPlanetStaging.Stage(arena, shotId);
                 break;
 
             case "screen_pause":
@@ -276,7 +288,7 @@ public static class ParityUiStaging
     {
         if (staged is TitleSceneRoot title)
         {
-            if (FactionPickerStaging.IsPickerShot(shotId))
+            if (FactionPickerStaging.IsPickerShot(shotId) || shotId == MineralPlanetStaging.SetupShot)
             {
                 title.TitleController.MatchSetup.Preview.WaitForMap();
             }
@@ -330,6 +342,10 @@ public static class ParityUiStaging
                 StagePlacementGhost(arena, cam, arena.CameraController.FocusPoint, BuildingIds.MetalFactory);
                 break;
 
+            case MineralPlanetStaging.PlaceShot:
+                MineralPlanetStaging.HoldOverVent(arena, cam);
+                break;
+
             case "hud_placement_invalid":
                 // Over the HQ: red ghost and the reason next to the cursor.
                 StagePlacementGhost(arena, cam, arena.PlayerHq.GlobalPosition + new Vector3(0.5f, 0f, 0.5f));
@@ -369,6 +385,10 @@ public static class ParityUiStaging
             case FactionPickerStaging.SearchShot:
             case FactionPickerStaging.LargeSetupShot:
                 FactionPickerStaging.Stage(title, shotId);
+                PinMapSeed(title);
+                break;
+            case MineralPlanetStaging.SetupShot:
+                MineralPlanetStaging.OpenSetup(title);
                 PinMapSeed(title);
                 break;
             case "screen_lan_join":

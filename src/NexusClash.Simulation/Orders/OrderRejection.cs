@@ -81,17 +81,20 @@ public enum OrderRejection : byte
     /// <summary>Another Hero of the Side is alive, so it can have no other Hero building, and no second Hero.</summary>
     OtherHeroAlive = 84,
 
+    /// <summary>The building may stand on that Deposit, but only with all of it under itself.</summary>
+    DepositNotCovered = 85,
+
     /// <summary>The building needs a Claim, and its Side has no stake there.</summary>
-    NeedsStake = 85,
+    NeedsStake = 86,
 
     /// <summary>A stake costs a Claim, and all of the Side's are in use.</summary>
-    NoClaimFree = 86,
+    NoClaimFree = 87,
 
     /// <summary>Somebody's stake keeps the place.</summary>
-    Staked = 87,
+    Staked = 88,
 
     /// <summary>It would close the last way from one HQ to another.</summary>
-    ClosesLastWay = 88,
+    ClosesLastWay = 89,
 
     // Factories.
     NotAFactory = 90,
@@ -266,4 +269,12 @@ public enum OrderRejection : byte
 
     /// <summary>The building was made Bigger before; that goes only once.</summary>
     AlreadyBigger = 202,
+
+    // Shares.
+
+    /// <summary>Whoever the Share should come from has none of that Side, or no open one is left.</summary>
+    ShareNotHeld = 240,
+
+    /// <summary>The Side bought a Share of the same Side too short a time ago.</summary>
+    ShareWait = 241,
 }

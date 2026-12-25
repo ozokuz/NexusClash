@@ -25,6 +25,10 @@ public sealed partial class RawResourceDefinition : Resource
     [Export] public int DefaultClusters { get; set; }
     /// <summary>The most Clusters of it Match setup offers.</summary>
     [Export] public int MaxClusters { get; set; }
+    /// <summary>How fast Workers fill up at its Deposits, as a share of their usual speed; 0 for a place that is only built on.</summary>
+    [Export] public float GatherSpeed { get; set; } = 1f;
+    /// <summary>The width and depth, in cells, of the largest building that stands on its Deposits; 0 when none does. The Map keeps room for it.</summary>
+    [Export] public int SiteCells { get; set; }
     /// <summary>What its Deposits look like in this Environment, a <see cref="Entities.Deposits.Deposit"/> scene; null is the Good's own.</summary>
     [Export] public PackedScene? DepositScene { get; set; }
 
@@ -39,6 +43,8 @@ public sealed partial class RawResourceDefinition : Resource
             FormsStarterClusters = FormsStarterClusters,
             PrefersHighGround = PrefersHighGround,
             DefaultClusters = DefaultClusters,
+            GatherSpeed = GatherSpeed,
+            SiteCells = SiteCells,
         };
     }
 }

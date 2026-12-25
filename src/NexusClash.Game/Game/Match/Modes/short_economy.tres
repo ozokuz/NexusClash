@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Game/Match/DebtDefinition.cs" id="7"]
 [ext_resource type="Script" path="res://Game/Match/NeighbourhoodDefinition.cs" id="8"]
 [ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="9"]
+[ext_resource type="Script" path="res://Game/Match/ShareDefinition.cs" id="10"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -65,6 +66,17 @@ Credits = 150
 CostPerMille = 1000
 Seconds = 60
 
+[sub_resource type="Resource" id="shares"]
+script = ExtResource("10")
+OpeningOwn = 4
+WorthPerMille = 100
+StepPerMille = 100
+LeastPrice = 20
+HeldPricePerMille = 2000
+HolderPerMille = 500
+WaitSeconds = 15
+DividendPerMille = 50
+
 [sub_resource type="Resource" id="economy"]
 script = ExtResource("2")
 OpeningCredits = 500
@@ -80,6 +92,7 @@ Worth = SubResource("worth")
 Debt = SubResource("debt")
 Neighbourhood = SubResource("neighbourhood")
 Bigger = SubResource("bigger")
+Shares = SubResource("shares")
 LineTradesPerSecond = 5
 LineTradeAmount = 3
 PriceSampleSeconds = 5

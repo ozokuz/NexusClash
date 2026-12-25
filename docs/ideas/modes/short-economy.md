@@ -303,11 +303,13 @@ What a Side is worth if it were sold today.
 Every Side is split into ten. You start with four of your own. Six are **open**: they belong to nobody.
 
 - **Rule:** the price of one Share is a tenth of the Worth, plus 10% for each Share above four that is no longer open. The least it can cost is 20.
+- **A moving price:** the Worth changes every second. Your click names the most you will pay, 5% above the price you saw, and you pay the price of the moment it counts. If someone else bought the Share first, the next one costs more than that 5%, so you are refused instead of paying for their speed.
 - **Open Shares:** you pay the price. The Credits leave the match.
 - **Shares that someone holds:** you pay **twice** the price, and the holder can't refuse. They get half of it, and the other half leaves the match. This also works on the owner's own four.
-- **The wait:** after you buy a Share of a Side, you must wait 15 seconds before the next one of the same Side.
-- **Selling:** you can sell any Share you hold back to the open pile for the plain price, your own included.
-- **Dividend:** each Share pays its holder 5% of that Side's sales every minute, if the holder is a rival. The Side pays.
+- **The wait:** after you buy a Share of a Side, you must wait 15 seconds before the next one of the same Side, your own included.
+- **Selling:** you can sell any Share you hold back to the open pile for the plain price, your own included. It is the price the next buyer would pay, one step below what an open Share costs while you still hold yours, so buying and selling in a circle earns nothing.
+- **Dividend:** each Share pays its holder 5% of that Side's sales every minute, if the holder is a rival. The Side pays, into Debt and past its limit if it must.
+- **What counts as sales:** what the Exchange paid the Side for Goods since the last settlement, after its fee: by hand, by lines, what didn't fit, and what is sold at the Debt limit. Buildings, Shares and dividends don't count, and trades over the fence don't either, as the dividend would give the trade away. Your own Shares and those a partner holds pay nothing.
 
 ### Debt
 

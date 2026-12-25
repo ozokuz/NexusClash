@@ -25,4 +25,13 @@ public sealed record RawResourceRules
 
     /// <summary>True when its Clusters go on High ground first while <see cref="MapSettings.PreferHighGround"/> is on.</summary>
     public bool PrefersHighGround { get; init; }
+
+    /// <summary>
+    /// How fast Workers fill up at its Deposits, as a share of their usual speed. 0 is a place that nobody
+    /// gathers from: it is there for the buildings that stand on it (<see cref="FactoryRecipeRecord.OnDeposit"/>).
+    /// </summary>
+    public float GatherSpeed { get; init; } = 1f;
+
+    /// <summary>The width and depth, in cells, of the building that must fit over each of its Deposits; 0 when none stands on them.</summary>
+    public int SiteCells { get; init; }
 }

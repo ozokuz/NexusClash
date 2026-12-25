@@ -24,6 +24,8 @@ public sealed partial class RivalRow : VBoxContainer
     [Export] private Label _claims = null!;
     [Export] private Label _buildings = null!;
     [Export] private Label _debtTaken = null!;
+    [Export] private Label _share = null!;
+    [Export] private ShareLine _shares = null!;
 
     private bool _canOpen;
 
@@ -31,6 +33,10 @@ public sealed partial class RivalRow : VBoxContainer
     public string NameText => _name.Text;
     public string WorthText => _worth.Text;
     public string DebtText => _debt.Text;
+    public string ShareText => _share.Text;
+
+    /// <summary>The Side's ten Shares.</summary>
+    public ShareLine Shares => _shares;
 
     /// <summary>True while the lines of the Worth are shown.</summary>
     public bool IsOpen => _parts.Visible;
@@ -51,6 +57,7 @@ public sealed partial class RivalRow : VBoxContainer
         UiKit.SetText(_name, isOwn ? $"{SideNames.Of(side.Side)} (you)" : SideNames.Of(side.Side));
         _name.SelfModulate = SidePaletteResource.Default.Of(side.Side).Colour;
         UiKit.SetText(_worth, CreditsText.Whole(worth.Worth));
+        UiKit.SetText(_share, side.Shares is SideSharesView shares ? CreditsText.Whole(shares.Prices.Open) : "-");
         bool inDebt = worth.Debt > default(Credits);
         UiKit.SetText(_debt, inDebt ? CreditsText.Whole(worth.Debt) : "-");
         string variation = (inDebt ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
@@ -76,8 +83,8 @@ public sealed partial class RivalRow : VBoxContainer
 
     private TooltipContent Tooltip() => new()
     {
-        Title = "Worth and Debt",
-        Body = "What a Side would be worth if it were sold now: its Credits, Goods, Claims and part of its buildings' cost. Debt comes off more than once."
+        Title = "Worth, Debt and Share price",
+        Body = "What a Side would be worth if it were sold now: its Credits, Goods, Claims and part of its buildings' cost. Debt comes off more than once. A Share costs a part of the Worth, and more for each one sold."
             + (_canOpen ? " Click to see how it adds up." : string.Empty),
     };
 }

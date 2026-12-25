@@ -116,19 +116,19 @@ public static class BuildingPlacementService
 
     /// <summary>
     /// Whether Build grid cell (<paramref name="x"/>, <paramref name="z"/>) could take part of a
-    /// building of <paramref name="side"/>'s, as its match (or a LAN Guest's view) tells: the
+    /// <paramref name="type"/> of <paramref name="side"/>'s, as its match (or a LAN Guest's view) tells: the
     /// placement overlay's per-cell tint.
     /// </summary>
-    public static PlacementRejection CheckCell(SideId side, int x, int z, MatchController controller)
+    public static PlacementRejection CheckCell(SideId side, DefinitionId type, int x, int z, MatchController controller)
     {
         ArgumentNullException.ThrowIfNull(controller);
         if (controller.Simulation is Simulation.Matches.Match simulation)
         {
-            return simulation.CheckCell(side, x, z);
+            return simulation.CheckCell(side, x, z, type);
         }
 
         return controller.LastView is MatchView view && controller.Definitions != null
-            ? PlacementPreview.CheckCell(view, controller.Definitions, controller.StartSettings(), side, x, z)
+            ? PlacementPreview.CheckCell(view, controller.Definitions, controller.StartSettings(), side, x, z, type)
             : PlacementRejection.InFogOfWar;
     }
 
@@ -280,6 +280,7 @@ public static class PlacementRejectionText
         PlacementRejection.BlockedByUnit => "Blocked by Unit",
         PlacementRejection.BlockedByBuilding => "Blocked by building",
         PlacementRejection.BlockedByDeposit => "Blocked by Deposit",
+        PlacementRejection.DepositNotCovered => "Cover the whole Deposit",
         PlacementRejection.BlockedByObstacle => "Blocked by terrain",
         PlacementRejection.UnbuildableGround => "Unbuildable ground",
         PlacementRejection.NeedsStake => "Needs your stake here first",

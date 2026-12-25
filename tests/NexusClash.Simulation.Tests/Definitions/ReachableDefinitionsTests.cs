@@ -99,6 +99,25 @@ public sealed class ReachableDefinitionsTests
         Assert.Contains(held.Units, unit => unit.Gathering is { } gathering && gathering.Gathers(ShippedGoods.Wood) && !gathering.Gathers(ShippedGoods.Crystal));
     }
 
+    /// <summary>A Raw resource of one world must not show up, or give a building a second recipe, on another.</summary>
+    [Fact]
+    public void ARecipeForADepositIsOnlyInAMatchWhoseMapHasThatDeposit()
+    {
+        DefinitionId gas = new("test_gas");
+        MatchDefinitions from = TestMatches.Definitions();
+        MatchDefinitions all = from.With(
+            goods: [.. from.Goods, new GoodRecord { Id = gas, DepositYield = 1 }],
+            recipes: [from.Recipes[0] with { Id = new("test_on_gas"), OnDeposit = gas }, .. from.Recipes]);
+        DefinitionId factory = from.Recipes[0].Factory;
+
+        MatchDefinitions without = all.ReachableBy([], _raw);
+        MatchDefinitions with = all.ReachableBy([], [.. _raw, gas]);
+
+        Assert.DoesNotContain(without.Goods, good => good.Id == gas);
+        Assert.Equal(from.RecipesOf(factory), without.RecipesOf(factory));
+        Assert.Equal(all.RecipesOf(factory), with.RecipesOf(factory));
+    }
+
     [Fact]
     public void AMatchWithoutNamedFactionsHoldsTheDefaultOne() =>
         Assert.Equal([TestFactions.Clankers], ShippedDefinitions.Create().ReachableBy([], _raw).Factions.Select(faction => faction.Id));

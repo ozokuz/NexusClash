@@ -43,6 +43,9 @@ internal sealed class TestWorld : IDisposable
 
     public EnvironmentDefinition Definition { get; }
 
+    /// <summary>Its place in the catalogue, and so in Match setup's list.</summary>
+    public int Index => _catalog.Environments.Length - 1;
+
     public void Dispose() => _catalog.Environments = [.. _catalog.Environments.Where(environment => environment != Definition)];
 
     private static RawResourceDefinition Raw(DefinitionId good, int clusters, bool forms = true) => new()

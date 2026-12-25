@@ -28,4 +28,14 @@ public sealed record MatchModeRecord
 
     /// <summary>The Market and the Credits of each Side; null when the mode has neither.</summary>
     public EconomyRecord? Economy { get; init; }
+
+    /// <summary>
+    /// True when a Hero can use <paramref name="ability"/> from <paramref name="slot"/> in this mode: not what is for combat when nobody can
+    /// fight, and with an economy not one that brings in Goods nobody made, gathered or paid for.
+    /// </summary>
+    public bool Allows(AbilityRecord ability, AbilitySlot slot)
+    {
+        System.ArgumentNullException.ThrowIfNull(ability);
+        return !(IsCombatOff && ability.IsForCombat(slot)) && !(Economy != null && ability.Effect is TaxBuildings);
+    }
 }

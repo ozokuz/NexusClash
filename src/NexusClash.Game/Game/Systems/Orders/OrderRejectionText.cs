@@ -71,6 +71,8 @@ public static class OrderRejectionText
             OrderRejection.NothingOverTheFence => "Nothing to trade over that fence any more",
             OrderRejection.CannotBeBigger => "That building can't be made Bigger",
             OrderRejection.AlreadyBigger => "Already made Bigger",
+            OrderRejection.ShareNotHeld => "That Share has just changed hands",
+            OrderRejection.ShareWait => "Wait before you buy another Share of that Side",
             OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,
             OrderRejection.TargetNotVisible => "Target not visible",
             OrderRejection.TargetUnreachable => "Target unreachable",

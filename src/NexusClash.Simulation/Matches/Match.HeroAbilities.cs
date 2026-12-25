@@ -45,6 +45,11 @@ public sealed partial class Match
             return OrderRejection.CombatIsOff;
         }
 
+        if (!Mode.Allows(ability, slot))
+        {
+            return OrderRejection.NotCastable;
+        }
+
         if (unit.Conditions.IsStunned || unit.Conditions.IsSilenced)
         {
             return unit.Conditions.IsStunned ? OrderRejection.Stunned : OrderRejection.Silenced;
@@ -107,7 +112,7 @@ public sealed partial class Match
 
         // Only a line's end and a target show in the event: a storm or a portal shows by itself, to whoever sees it.
         Vector3 at = !target.Id.IsNone ? target.Position : ability.Targeting == AbilityTargeting.Direction ? point : unit.Position;
-        _tickEvents.Add(new AbilityCast(_tick, unit.Side, unit.Position, unit.Id, ability.Id, at, target.Id));
+        _tickEvents.Add(new AbilityCast(_tick, unit.Side, unit.Position, unit.Id, ability.Id, at, target.Id, IsSecret: ability.Effect is LayTrap));
         return OrderRejection.None;
     }
 
@@ -131,6 +136,10 @@ public sealed partial class Match
                 return ChangeSwornOath(unit.Side, choice);
             case CallCombatUnits call:
                 return CallFighters(unit, ability.Id, call);
+            case SpendForArmour spend:
+                return SpendOnArmour(unit, spend, ability.Choices[choice - 1]);
+            case TaxBuildings tax:
+                return CollectTax(unit, tax);
             case DrumBeat beat:
                 SwitchDrum(unit, hero, beat);
                 return OrderRejection.None;
@@ -176,6 +185,8 @@ public sealed partial class Match
             case RollingBarrel barrel:
                 StartBarrel(unit, ability.Id, barrel, ref point);
                 return OrderRejection.None;
+            case LayTrap trap:
+                return LayTrapAt(unit, ability.Id, trap, point);
             case LeaveBody leave:
                 return LeaveBodyBehind(unit, leave, point);
             case AffectUnits affect:

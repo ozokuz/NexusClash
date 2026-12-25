@@ -52,7 +52,8 @@ public sealed record NeighbourhoodView(ValueList<GoodNeighbour> GoodNeighbours, 
 /// takes at their pace (0 when done or nobody builds), its factory, Turret and arrivals, and who is
 /// inside (<see cref="Interior"/>; null when no Unit can go in). <see cref="HeroHome"/> is null for any but a Hero
 /// building, <see cref="SecondsLeft"/> for one that doesn't leave by itself, and <see cref="Neighbours"/> unless it is
-/// finished and its Faction's buildings help those they touch. <see cref="Neighbourhood"/> is null for one no such rule does anything to now.
+/// finished and its Faction's buildings help those they touch. <see cref="RetrainDiscount"/> is the share a Hero takes off its Retraining now.
+/// <see cref="Neighbourhood"/> is null for one no such rule does anything to now.
 /// </summary>
 public sealed record BuildingDetail(
     int Builders,
@@ -66,6 +67,7 @@ public sealed record BuildingDetail(
     HeroHomeView? HeroHome = null,
     float? SecondsLeft = null,
     NeighbourBonus? Neighbours = null,
+    float RetrainDiscount = 0f,
     NeighbourhoodView? Neighbourhood = null);
 
 /// <summary>
