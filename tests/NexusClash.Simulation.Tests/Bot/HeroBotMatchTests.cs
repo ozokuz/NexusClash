@@ -26,7 +26,7 @@ public sealed class HeroBotMatchTests
     [Fact]
     public void BotsBuildReviveAndCastWithEveryHeroAndTheirMatchesFinish()
     {
-        DefinitionId[][] pairs = [[TestFactions.Clankers, TestFactions.Clankers], [ShippedElarans.Id, ShippedElarans.Id], [TestFactions.Clankers, ShippedElarans.Id], [ShippedSnaggletooths.Id, TestFactions.Clankers], [ShippedElarans.Id, ShippedSnaggletooths.Id], [ShippedGorrakai.Id, ShippedGorrakai.Id]];
+        DefinitionId[][] pairs = [[TestFactions.Clankers, TestFactions.Clankers], [ShippedElarans.Id, ShippedElarans.Id], [TestFactions.Clankers, ShippedElarans.Id], [ShippedSnaggletooths.Id, TestFactions.Clankers], [ShippedElarans.Id, ShippedSnaggletooths.Id], [ShippedGorrakai.Id, ShippedGorrakai.Id], [ShippedCinderhoard.Id, TestFactions.Clankers]];
         (int Seed, DefinitionId[] Factions)[] runs = [.. pairs.SelectMany(pair => _seeds.Select(seed => (seed, pair)))];
 
         Played[] played = ParallelWork.Run(runs, run => Play(run.Seed, run.Factions));

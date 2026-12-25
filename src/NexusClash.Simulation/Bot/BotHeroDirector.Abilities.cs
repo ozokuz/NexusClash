@@ -42,7 +42,7 @@ internal sealed partial class BotHeroDirector
 
             if (ability.Targeting.NamesTarget() && ability.Targeting != AbilityTargeting.Building)
             {
-                if (TargetFor(w, unit, ability) is { IsNone: false } target)
+                if (TargetFor(w, unit, ability, combat) is { IsNone: false } target)
                 {
                     Cast(w, unit, slot, target: target, choice: choice);
                 }
@@ -66,8 +66,14 @@ internal sealed partial class BotHeroDirector
                 case DeployBuilding when NearestEnemy(unit, w.Tuning.HeroEngageRadius) is Vector3 enemy:
                     DeployTowards(w, unit, slot, ability, enemy);
                     break;
-                case PiercingLine line when (choice > 0 || CanSpare(w, line, 1f)) && BestLine(w, unit, line) is Vector3 through:
+                case PiercingLine line when (choice > 0 || CanSpare(w, line, 1f)) && BestLine(w, unit, line.Length + (line.LengthPerGood * line.MaxGoods), line.Width) is Vector3 through:
                     Cast(w, unit, slot, through, choice: choice);
+                    break;
+                case BurningLine line when BestLine(w, unit, line.Length, line.Width) is Vector3 along:
+                    Cast(w, unit, slot, along, choice: choice);
+                    break;
+                case FlyToPoint flight when DensestSpot(w, unit, ability.CastRange, flight.BlastRadius) is Vector3 crowd:
+                    Cast(w, unit, slot, crowd, choice: choice);
                     break;
                 case DamageStorm storm when DensestSpot(w, unit, ability.CastRange, storm.Radius) is Vector3 spot:
                     Cast(w, unit, slot, spot, choice: choice);
@@ -208,9 +214,8 @@ internal sealed partial class BotHeroDirector
     }
 
     /// <summary>The enemy to aim a line at so that it goes through the most, two at least; null when none does.</summary>
-    private Vector3? BestLine(BotWorld w, UnitState unit, PiercingLine line)
+    private Vector3? BestLine(BotWorld w, UnitState unit, float length, float width)
     {
-        float length = line.Length + (line.LengthPerGood * line.MaxGoods);
         Vector3? best = null;
         int most = w.Tuning.HeroEnemiesOnALine - 1;
         foreach (UnitState aim in _enemies)
@@ -225,7 +230,7 @@ internal sealed partial class BotHeroDirector
             int hit = 0;
             foreach (UnitState enemy in _enemies)
             {
-                hit += UnitMover.FlatDistanceToSegment(enemy.Position, unit.Position, end) <= (line.Width * 0.5f) + enemy.CollisionRadius ? 1 : 0;
+                hit += UnitMover.FlatDistanceToSegment(enemy.Position, unit.Position, end) <= (width * 0.5f) + enemy.CollisionRadius ? 1 : 0;
             }
 
             if (hit > most)
