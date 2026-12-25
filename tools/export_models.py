@@ -7,9 +7,9 @@ With no name it exports every Faction. The models are listed in tools/model_tabl
 Blender 5 on PATH, or BLENDER_BIN set to it, and the .blend files from Git LFS. Every part in the
 "side_color" material becomes its own mesh, SideColor, which the scenes recolour per Side. So do
 those in a "lamp" material, whose mesh Lamp can go dark, and in "goods", whose mesh Goods takes a
-Good's colour. A Turret's head becomes its own mesh too, so it can turn towards its target, and so do
-a Hero's arms and gear, which stick out of the body: only the body has to fit in the Hero's radius
-(ADR 0019).
+Good's colour. A Turret's head becomes its own mesh too, so it can turn towards its target, and so
+do a Hero's arms and gear, which stick out of the body: only the body has to fit in the Hero's
+radius (ADR 0019).
 """
 
 from __future__ import annotations

@@ -65,7 +65,7 @@ internal static class LogisticsStaging
         Add(container, Buildings + "FrontDepot/front_depot.tscn", back + new Vector3(19f, 0f, 8f), 0f, SideId.Orange);
         Node3D store = Add(container, Buildings + "Accumulator/accumulator.tscn", back + new Vector3(19f, 0f, -0.5f), 0f, SideId.Cyan);
         Node3D low = Add(container, Buildings + "Accumulator/accumulator.tscn", back + new Vector3(21.5f, 0f, -0.5f), 0f, SideId.Orange);
-        low.GetNode<Node3D>("OperationalVisuals/Model/Lamp").Scale = new Vector3(1f, 0.3f, 1f);
+        Part<Node3D>(low, "Lamp").Scale = new Vector3(1f, 0.3f, 1f);
 
         Node3D[] pylons =
         [
@@ -193,7 +193,7 @@ internal static class LogisticsStaging
         ShowLoad(cart, load);
         SetLamp(cart, load % 2 == 0);
         ArenaBuilder.CreateUnitNode(
-            side, load % 2 == 0 ? UnitIds.Worker : new DefinitionId("human_worker"), cart.GetNode<Node3D>("PullerPoint").GlobalPosition,
+            side, load % 2 == 0 ? UnitIds.Worker : new DefinitionId("human_worker"), Part<Node3D>(cart, "PullerPoint").GlobalPosition,
             Mathf.DegToRad(yaw), arena.Config, container);
     }
 
@@ -204,12 +204,12 @@ internal static class LogisticsStaging
             return;
         }
 
-        var node = cart.GetNode<Node3D>("Load/" + _loads[load]);
+        Node3D node = Part<Node3D>(cart, _loads[load]);
         node.Visible = true;
         Paint(node, _loadGoods[load]);
     }
 
-    private static void Paint(Node model, string good) => model.GetNode<MeshInstance3D>("Goods").MaterialOverride = new StandardMaterial3D
+    private static void Paint(Node model, string good) => Part<MeshInstance3D>(model, "Goods").MaterialOverride = new StandardMaterial3D
     {
         AlbedoColor = GoodCatalog.GetDefinition(new DefinitionId(good))!.BarColor,
         Roughness = 0.85f,
@@ -217,13 +217,13 @@ internal static class LogisticsStaging
 
     private static void SetLamp(Node3D model, bool lit)
     {
-        var lamp = (MeshInstance3D)model.FindChild("Lamp", owned: false);
+        var lamp = Part<MeshInstance3D>(model, "Lamp");
         lamp.MaterialOverride = lit ? null : new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.11f, 0.13f) };
     }
 
     private static Node3D Add(Node3D parent, string scene, Vector3 at, float yaw, SideId side)
     {
-        var node = GD.Load<PackedScene>(scene).Instantiate<Node3D>();
+        Node3D node = GD.Load<PackedScene>(scene).Instantiate<Node3D>();
         parent.AddChild(node);
         node.Position = at;
         node.RotationDegrees = new Vector3(0f, yaw, 0f);
@@ -235,7 +235,10 @@ internal static class LogisticsStaging
         return node;
     }
 
-    private static Vector3 WirePoint(Node3D building) => building.GetNode<Node3D>("OperationalVisuals/WirePoint").GlobalPosition;
+    /// <summary>The node of that name anywhere in an exported model or its scene.</summary>
+    private static T Part<T>(Node model, string name) where T : Node => (T)model.FindChild(name, owned: false);
+
+    private static Vector3 WirePoint(Node3D building) => Part<Node3D>(building, "WirePoint").GlobalPosition;
 
     /// <summary>A sagging wire of straight pieces.</summary>
     private static void Wire(Node3D container, Vector3 from, Vector3 to)
