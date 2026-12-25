@@ -47,7 +47,7 @@ CycleSeconds = 6.0
 script = ExtResource("2")
 Factory = "scrap_workshop"
 OutputGood = "scrap"
-OutputAmount = 2
+OutputAmount = 4
 Inputs = Dictionary[String, int]({"wood": 1, "ore": 1})
 CycleSeconds = 6.0
 

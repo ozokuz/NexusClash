@@ -39,10 +39,11 @@ internal static class ShippedSnaggletooths
         Wreckage = new WreckageRecord { Good = ShippedGoods.Scrap, Range = 10f, BuildingShare = 0.25f, UnitShare = 0.5f, UnitMinimum = 2, Seconds = 120f },
         BotPlan = new BotPlanRecord
         {
-            Opening = [WoodStation, OreStation, ScrapWorkshop, FightPit, CrystalStation],
-            StockedFighterCosts = 2,
+            Opening = [WoodStation, OreStation, FightPit, ScrapWorkshop, CrystalStation],
+            StockedFighterCosts = 4,
             CrewReleaseStock = 4,
-            SpareHousing = 2,
+            SpareHousing = 7,
+            Expansions = [new BotExpansionRecord { Building = ScrapWorkshop, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 50, ore: 40) }],
             StaffFirst = [ShippedGoods.Crystal],
             ScarceGoods =
             [
@@ -88,8 +89,8 @@ internal static class ShippedSnaggletooths
         Station(WoodStation, ShippedGoods.Wood, wood: 20, ore: 10, seconds: 6f),
         Station(OreStation, ShippedGoods.Ore, wood: 20, ore: 10, seconds: 6f),
         Station(CrystalStation, ShippedGoods.Crystal, wood: 30, ore: 15, seconds: 8f),
-        Building(Hovel, ShippedGoods.Of(wood: 20, scrap: 8), seconds: 8f, hp: 130, cells: 3) with { Housing = 4, Arrivals = new ArrivalRecord(Worker, 60f) },
-        Building(FightPit, ShippedGoods.Of(wood: 30, scrap: 20), seconds: 12f, hp: 220, cells: 4) with
+        Building(Hovel, ShippedGoods.Of(wood: 20, scrap: 8), seconds: 8f, hp: 130, cells: 3) with { Housing = 4, Arrivals = new ArrivalRecord(Worker, 45f) },
+        Building(FightPit, ShippedGoods.Of(wood: 30, scrap: 16), seconds: 12f, hp: 220, cells: 4) with
         {
             Places = 4,
             Retrains =
@@ -119,7 +120,7 @@ internal static class ShippedSnaggletooths
     [
         new FactoryRecipeRecord
         {
-            Factory = ScrapWorkshop, OutputGood = ShippedGoods.Scrap, OutputAmount = 2, CycleSeconds = 6f, Inputs = ShippedGoods.Of(wood: 1, ore: 1),
+            Factory = ScrapWorkshop, OutputGood = ShippedGoods.Scrap, OutputAmount = 4, CycleSeconds = 6f, Inputs = ShippedGoods.Of(wood: 1, ore: 1),
         },
     ];
 

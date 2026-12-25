@@ -37,7 +37,10 @@ public sealed class BotScrapTests
 
         Assert.Empty(match.Piles);
         Assert.Contains(orders, order => order.Kind == MatchOrderKind.GatherPile);
-        Assert.InRange(match.Goods.Available(SideId.Cyan, GoodsContext.SideWide).Scrap, 12, 16);
+
+        // The Bot may have spent 8 on a Hovel already.
+        int hovels = match.Buildings.Count(building => building.Definition == ShippedSnaggletooths.Hovel);
+        Assert.InRange(match.Goods.Available(SideId.Cyan, GoodsContext.SideWide).Scrap + (8 * hovels), 12, 16);
         Assert.DoesNotContain(match.Units, unit => unit.Side == SideId.Cyan && unit.Gathering is { Phase: GatheringPhase.Idle });
     }
 
@@ -130,6 +133,24 @@ public sealed class BotScrapTests
 
         Assert.InRange(CountOf(match, ShippedSnaggletooths.Stabber), 2, 8);
         Assert.InRange(CountOf(match, ShippedSnaggletooths.Boomer), 2, 8);
+    }
+
+    /// <summary>A wave takes four whole Units beside the Reserve of two: of half-size fighters, eight.</summary>
+    [Theory]
+    [InlineData(9, 0)]
+    [InlineData(10, 1)]
+    public void AWaveOfSmallFightersIsAsStrongAsOneOfWholeUnits(int stabbers, int waves)
+    {
+        Match match = Staged(workers: 4, scrap: 0);
+        for (int i = 0; i < stabbers; i++)
+        {
+            match.SpawnUnit(SideId.Cyan, ShippedSnaggletooths.Stabber, new Vector3(-16f + (i % 5), 0f, 6f + (i / 5)));
+        }
+
+        MatchBot bot = new(SideId.Cyan);
+        new MatchRunner(match, [bot], record: false).Run(3 * TickRate.TicksPerSecond);
+
+        Assert.Equal(waves, bot.LaunchCount);
     }
 
     private static int CountOf(Match match, DefinitionId unit) => match.Units.Count(each => each.Side == SideId.Cyan && each.Definition == unit);

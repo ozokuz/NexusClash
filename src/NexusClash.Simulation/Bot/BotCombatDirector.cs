@@ -339,10 +339,17 @@ internal sealed partial class BotCombatDirector
         int fallbackThreshold = SimMath.Max(1, tuning.FallbackLaunchCount);
         float fallbackWait = SimMath.Max(1f, tuning.FallbackWaitSeconds);
 
-        bool normalReady = _readyAttackersBuffer.Count >= normalThreshold;
+        // A small fighter counts for the half place it takes, so a wave of them is as strong as one of whole Units.
+        int readyHalfPlaces = 0;
+        foreach (EntityId id in _readyAttackersBuffer)
+        {
+            readyHalfPlaces += w.Match.Definitions.GetUnit(w.Unit(id)!.Definition).HalfPlaces;
+        }
+
+        bool normalReady = readyHalfPlaces >= normalThreshold * UnitRecord.WholePlace;
         bool fallbackReady = FallbackTimerRunning
             && FallbackTimerElapsed >= fallbackWait
-            && _readyAttackersBuffer.Count >= fallbackThreshold;
+            && readyHalfPlaces >= fallbackThreshold * UnitRecord.WholePlace;
 
         if ((!normalReady && !fallbackReady) || (!IsLastPush && _hero.IsHealing(w)))
         {
