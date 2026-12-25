@@ -13,11 +13,12 @@ offset_bottom = 112.0
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Spots" type="VBoxContainer" parent="."]
+[node name="Spots" type="BoxContainer" parent="."]
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 8
+vertical = true
 
 [node name="Own" parent="Spots" instance=ExtResource("2")]
 visible = false
@@ -26,6 +27,12 @@ layout_mode = 2
 [node name="Others" parent="Spots" instance=ExtResource("2")]
 visible = false
 layout_mode = 2
+
+[node name="List" type="GridContainer" parent="Spots/Others/Margin/Content" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
 
 [node name="Choices" parent="." instance=ExtResource("2")]
 visible = false
@@ -47,7 +54,7 @@ script = ExtResource("1")
 _ownPanel = NodePath("../Spots/Own")
 _ownList = NodePath("../Spots/Own/Margin/Content")
 _othersPanel = NodePath("../Spots/Others")
-_othersList = NodePath("../Spots/Others/Margin/Content")
+_othersList = NodePath("../Spots/Others/Margin/Content/List")
 _choicePanel = NodePath("../Choices")
 _choiceTitle = NodePath("../Choices/Margin/Content/Title")
 _choiceList = NodePath("../Choices/Margin/Content/List")

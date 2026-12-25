@@ -58,7 +58,6 @@ public static class PlannedFactions
         Planned("echoveil", "Echoveil", "Bats", "See in pulses, through Cliffs.", "Duchess Noctelle", "Brother Sonar"),
         Planned("facetborn", "Facetborn", "Living crystals", "Triangles of Units form force fields.", "Vertex", "The Flawed One"),
         Planned("cogwick", "Cogwick", "Gnomes", "People never fight; their contraptions do.", "Professor Pim Sprocket", "Tilda Tock"),
-        Planned("gorrakai", "Gorrakai", "Orcs", "Swear Oaths in public, get paid for keeping them.", "Warmother Ursha", "Skarn One-Drum"),
         Planned("blackquill", "Blackquill", "Crows", "Steal Goods from enemy Stockpiles.", "Captain Jackdaw Finch", "Madam Corvina"),
         Planned("gilded_mire", "Gilded Mire", "Toads", "Hire fighters on contracts that run out.", "Baron Bogsworth", "Lady Croakwell"),
         Planned("aeonshell", "Aeonshell", "Tortoises", "Build now, pay later.", "Elder Mossback", "Tempest Tock-Tock"),

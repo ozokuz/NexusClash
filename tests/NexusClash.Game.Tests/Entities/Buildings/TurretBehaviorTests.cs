@@ -3,17 +3,20 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Tools;
 using NexusClash.Simulation.Goods;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Hud.SelectionPanel;
 using static GdUnit4.Assertions;
+using Orcs = NexusClash.Simulation.Tests.Shared.ShippedGorrakai;
 
 namespace NexusClash.Tests.Entities.Buildings;
 
-/// <summary>A Turret's status line reads what the local viewer's view shows of it.</summary>
+/// <summary>A Turret's status line reads what the local viewer's view shows of it, and its head turns to what it fires at.</summary>
 [TestSuite]
 [RequireGodotRuntime]
 public sealed class TurretBehaviorTests
@@ -50,5 +53,28 @@ public sealed class TurretBehaviorTests
         AssertThat(turret.Shown!.Detail!.Turret!.StockpileAmmo).IsNull();
         AssertThat(turret.Shown.Detail.Turret.OutOfAmmo).IsFalse();
         AssertThat(StatusText.Turret(turret.Shown.Detail.Turret, ShippedGoods.Ammo)).IsEqual("Ready");
+    }
+
+    [TestCase]
+    public void ABoulderTowerTurnsItsHeadToItsTargetAndThrowsOre()
+    {
+        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Factions = [Orcs.Id, new DefinitionId("clankers")] });
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D root);
+        _root = root;
+        MatchController match = nav.MatchController;
+        match.SetBotEnabled(false);
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500, metal: 50));
+        Building tower = LanTestHelper.PlaceOperationalBuilding(match, SideId.Cyan, Orcs.BoulderTower, match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(ore: 10));
+        var head = tower.GetNode<Node3D>("OperationalVisuals/Model/Head");
+
+        Unit enemy = match.SpawnUnit(SideId.Orange, UnitIds.Worker, tower.GlobalPosition + new Vector3(4f, 0f, -4f));
+        match.RunTicks(3 * TickRate.TicksPerSecond);
+
+        // The head's front is +Z, as on every other tower.
+        Vector3 way = (enemy.GlobalPosition - tower.GlobalPosition) with { Y = 0f };
+        AssertThat(head.GlobalBasis.Z.Normalized().Dot(way.Normalized())).IsGreater(0.99f);
+        AssertThat(match.Goods.Available(SideId.Cyan, GoodsContext.SideWide).Ore).IsLess(10);
+        AssertThat(enemy.Shown!.Hp).IsLess(enemy.MaxHp);
     }
 }

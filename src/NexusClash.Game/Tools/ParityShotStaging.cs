@@ -81,6 +81,10 @@ public static class ParityShotStaging
         ElaranStaging.FightShot,
         SnaggletoothStaging.BaseShot,
         SnaggletoothStaging.FightShot,
+        GorrakaiStaging.BaseShot,
+        GorrakaiStaging.FightShot,
+        GorrakaiStaging.FourSidesShot,
+        GorrakaiStaging.LargeFourSidesShot,
         GrizzikStaging.AimShot,
         GrizzikStaging.RocketsShot,
         GrizzikStaging.OnFootShot,
@@ -115,7 +119,8 @@ public static class ParityShotStaging
         "screen_controls",
         "screen_field_guide",
         "screen_field_guide_heroes",
-        "screen_field_guide_snaggletooths"
+        "screen_field_guide_snaggletooths",
+        "screen_field_guide_gorrakai"
     };
 
     // Open ground candidates for close-ups, away from HQs, ridges and Deposit zones.

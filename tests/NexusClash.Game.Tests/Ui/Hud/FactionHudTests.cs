@@ -22,6 +22,7 @@ using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using Elarans = NexusClash.Simulation.Tests.Shared.ShippedElarans;
+using Orcs = NexusClash.Simulation.Tests.Shared.ShippedGorrakai;
 using Goblins = NexusClash.Simulation.Tests.Shared.ShippedSnaggletooths;
 using static GdUnit4.Assertions;
 
@@ -167,6 +168,43 @@ public sealed class FactionHudTests
         selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
         nav.Hud.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
         AssertThat(nav.Hud.SelectionView.RetrainButtons.Select(button => button.Type).ToArray()).IsEqual(new[] { Goblins.Stabber, Goblins.Boomer });
+    }
+
+    [TestCase]
+    public void AGorrakaiPlayerSeesOnlyTheirOwnFactionsContent()
+    {
+        NavSceneRoot nav = Start(MatchSeats.HostVsBot, Orcs.Id, Elarans.Id);
+        MatchController match = nav.MatchController;
+        StockpileBarView bar = nav.Hud!.StockpileBar;
+
+        AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
+        {
+            Orcs.WoodStation, Orcs.OreStation, Orcs.HideTent, Orcs.FightingRing, Orcs.Forge, Orcs.MootStone, Orcs.BoulderTower, Orcs.Hq,
+        });
+        AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray())
+            .IsEqual(new[] { Orcs.Worker, Orcs.Cleaver, Orcs.Drummer, Orcs.EliteCleaver, Orcs.EliteDrummer });
+        AssertThat(match.Config.Goods.All.Where(bar.IsShown).ToArray()).IsEqual(new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Metal, ShippedGoods.Glory });
+        AssertThat(nav.Hud.RuleStates.Own.Single().TitleText).IsEqual("No Moot Stone");
+
+        match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500, glory: 20));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Orcs.FightingRing));
+        match.RunTicks(1);
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        AssertThat(ShownJobs(match.GetUnits(SideId.Cyan)[0])).IsEqual(new[] { Orcs.Cleaver, Orcs.Drummer });
+
+        // A Drummer has no weapon, but is picked, trained and drawn like any other fighter.
+        Unit drummer = match.SpawnUnit(SideId.Cyan, Orcs.Drummer, match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 6f));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Orcs.MootStone));
+        match.RunTicks(1);
+        AssertThat(ShownJobs(drummer)).ContainsExactlyInAnyOrder(Orcs.Worker, Orcs.EliteDrummer);
+        AssertThat(drummer.Combat!.State).IsEqual(CombatUnitState.Idle);
+
+        DefinitionId[] ShownJobs(Unit unit)
+        {
+            selection.SelectSingleUnit(unit);
+            nav.Hud!.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
+            return [.. nav.Hud.SelectionView.RetrainButtons.Select(button => button.Type)];
+        }
     }
 
     [TestCase]

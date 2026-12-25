@@ -299,7 +299,7 @@ public sealed partial class Building : SideEntity
     {
         if (view.IsRemembered || view.Hp is not int hp)
         {
-            _noCrewIcon?.ShowFor(view);
+            _noCrewIcon?.ShowFor(view, Definition);
             _conditionIcon?.ShowFor(view);
             return;
         }
@@ -307,7 +307,7 @@ public sealed partial class Building : SideEntity
         ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
         _turretBehavior?.SyncView();
-        _noCrewIcon?.ShowFor(view);
+        _noCrewIcon?.ShowFor(view, Definition);
         _conditionIcon?.ShowFor(view);
         if (view.Detail is BuildingDetail detail)
         {

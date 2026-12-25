@@ -20,28 +20,28 @@ using NexusClash.Systems.Orders;
 namespace NexusClash.Systems.Lan;
 
 /// <summary>
-/// The "factions" two-process scenario: the Host plays the Elarans and the Guest the Snaggletooths, from
-/// Match setup to a result won in play. The Host stages a finished Fight Pit and Scrap Workshop; the Guest Retrains
-/// two Workers into Stabbers, crews the Workshop with the other two, Cranks it and turns it off as it lets them out
-/// again. Then the Host stages more Stabbers at its own HQ, and the Guest orders them all to destroy it.
+/// The "factions" two-process scenario: the Host plays the Snaggletooths and the Guest the Gorrakai, from
+/// Match setup to a result won in play. The Host stages a finished Fighting Ring and Moot Stone; the Guest swears the
+/// first Oath it is offered, Retrains two Workers into a Cleaver and a Drummer, and the Cleaver into an elite for its
+/// opening Glory. Once the Host sees the Oath and the elite it stages Cleavers at its own HQ, and the Guest orders them
+/// all to destroy it.
 /// </summary>
 public sealed partial class LanLoopbackTestDriver
 {
-    private const int FactionsRetrained = 2;
-    private const int FactionsCrew = 2;
     private const int FactionsOpeningWorkers = 4;
-    private const int FactionsStagedStabbers = 12;
+    private const int FactionsStagedCleavers = 12;
 
-    private static readonly DefinitionId _elarans = new("elarans");
     private static readonly DefinitionId _snaggletooths = new("snaggletooths");
-    private static readonly DefinitionId _goblinHq = new("goblin_hq");
-    private static readonly DefinitionId _fightPit = new("fight_pit");
-    private static readonly DefinitionId _scrapWorkshop = new("scrap_workshop");
-    private static readonly DefinitionId _goblinWorker = new("goblin_worker");
-    private static readonly DefinitionId _stabber = new("stabber");
+    private static readonly DefinitionId _gorrakai = new("gorrakai");
+    private static readonly DefinitionId _orcHq = new("orc_hq");
+    private static readonly DefinitionId _fightingRing = new("fighting_ring");
+    private static readonly DefinitionId _mootStone = new("moot_stone");
+    private static readonly DefinitionId _orcWorker = new("orc_worker");
+    private static readonly DefinitionId _cleaver = new("cleaver");
+    private static readonly DefinitionId _drummer = new("drummer");
+    private static readonly DefinitionId _eliteCleaver = new("elite_cleaver");
 
-    private bool _hasOrderedCrank;
-    private bool _hasReleasedCrew;
+    private bool _hasOrderedElite;
 
     private void TickFactionsHost()
     {
@@ -56,8 +56,8 @@ public sealed partial class LanLoopbackTestDriver
 
             title.EnsureTitleUi();
             OpenLanMatchSetup(title);
-            title.MatchSetup.ChooseFaction(SideId.Cyan, _elarans);
-            title.MatchSetup.ChooseFaction(SideId.Orange, _snaggletooths);
+            title.MatchSetup.ChooseFaction(SideId.Cyan, _snaggletooths);
+            title.MatchSetup.ChooseFaction(SideId.Orange, _gorrakai);
             AdvanceStep(1);
         }
         else if (_step == 1)
@@ -67,44 +67,46 @@ public sealed partial class LanLoopbackTestDriver
                 return;
             }
 
-            if (match.Config.FactionOf(SideId.Cyan).Id != _elarans || match.Config.FactionOf(SideId.Orange).Id != _snaggletooths)
+            if (match.Config.FactionOf(SideId.Cyan).Id != _snaggletooths || match.Config.FactionOf(SideId.Orange).Id != _gorrakai)
             {
                 Fail($"Host match has the Factions {match.Config.FactionOf(SideId.Cyan).Id} and {match.Config.FactionOf(SideId.Orange).Id}.");
                 return;
             }
 
-            GoodAmounts goods = [new GoodAmount(_wood, 200), new GoodAmount(_ore, 200), new GoodAmount(new DefinitionId("scrap"), 200)];
+            // The Glory is what the Gorrakai open with, enough for one elite.
+            GoodAmounts goods = [new GoodAmount(_wood, 200), new GoodAmount(_ore, 200), new GoodAmount(new DefinitionId("glory"), 6)];
             MatchStaging.SetGoods(match, SideId.Orange, goods);
-            if (!StageForGuest(match, _fightPit) || !StageForGuest(match, _scrapWorkshop))
+            if (!StageForGuest(match, _fightingRing) || !StageForGuest(match, _mootStone))
             {
-                Fail("Host found no Guest HQ, or no room near it for the Guest's Fight Pit and Scrap Workshop.");
+                Fail("Host found no Guest HQ, or no room near it for the Guest's Fighting Ring and Moot Stone.");
                 return;
             }
 
-            GD.Print("[LanLoopback:Host] Staged the Guest's Fight Pit and Scrap Workshop.");
+            GD.Print("[LanLoopback:Host] Staged the Guest's Fighting Ring and Moot Stone.");
             AdvanceStep(2);
         }
         else if (_step == 2)
         {
-            if (match?.Simulation == null || match.Simulation.Units.Count(unit => unit.Side == SideId.Orange && unit.Definition == _stabber) < FactionsRetrained)
+            if (match?.Simulation == null || !match.Simulation.Units.Any(unit => unit.Side == SideId.Orange && unit.Definition == _eliteCleaver)
+                || !HasSwornOath(match, SideId.Orange))
             {
                 return;
             }
 
             if (match.GetHq(SideId.Cyan) is not Building hostHq)
             {
-                Fail("Host has no HQ to stage the Guest's Stabbers at.");
+                Fail("Host has no HQ to stage the Guest's Cleavers at.");
                 return;
             }
 
             Vector3 hq = hostHq.GlobalPosition;
-            for (int i = 0; i < FactionsStagedStabbers; i++)
+            for (int i = 0; i < FactionsStagedCleavers; i++)
             {
-                float angle = i * Mathf.Tau / FactionsStagedStabbers;
-                MatchStaging.SpawnUnit(match, SideId.Orange, _stabber, hq + (new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 5f));
+                float angle = i * Mathf.Tau / FactionsStagedCleavers;
+                MatchStaging.SpawnUnit(match, SideId.Orange, _cleaver, hq + (new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 5f));
             }
 
-            GD.Print("[LanLoopback:Host] The Guest Retrained its Stabbers; staged more at the Host's HQ.");
+            GD.Print("[LanLoopback:Host] Sees the Guest's Oath and its elite; staged Cleavers at the Host's HQ.");
             AdvanceStep(3);
         }
         else if (_step == 3)
@@ -116,7 +118,7 @@ public sealed partial class LanLoopbackTestDriver
         }
         else if (_stepElapsed > 2.5f)
         {
-            Pass("Host's Elarans lost their HQ to the Guest's Snaggletooths and reached the Defeat result screen.");
+            Pass("Host's Snaggletooths saw the Guest's Oath, lost their HQ to its Gorrakai and reached the Defeat result screen.");
         }
     }
 
@@ -130,11 +132,11 @@ public sealed partial class LanLoopbackTestDriver
             return;
         }
 
-        if (_step == 5)
+        if (_step == 6)
         {
             if (_stepElapsed > 1f)
             {
-                Pass("Guest's Snaggletooths Retrained Stabbers, crewed and Cranked a Scrap Workshop, destroyed the Elarans' HQ and reached the Victory result screen.");
+                Pass("Guest's Gorrakai swore an Oath, Retrained a Cleaver, a Drummer and an elite, destroyed the Snaggletooths' HQ and reached the Victory result screen.");
             }
 
             return;
@@ -146,9 +148,9 @@ public sealed partial class LanLoopbackTestDriver
             return;
         }
 
-        if (nav.MatchFlow?.CurrentScreen == MatchFlowScreen.Victory && lan.Phase == LanSessionPhase.OnResultScreen && _step == 4)
+        if (nav.MatchFlow?.CurrentScreen == MatchFlowScreen.Victory && lan.Phase == LanSessionPhase.OnResultScreen && _step == 5)
         {
-            AdvanceStep(5);
+            AdvanceStep(6);
             return;
         }
 
@@ -168,15 +170,15 @@ public sealed partial class LanLoopbackTestDriver
         if (_step == 1)
         {
             DefinitionId? hq = match.GetHq(SideId.Orange)?.Type;
-            if (hq != _goblinHq || units.Count != FactionsOpeningWorkers || units.Any(unit => unit.Definition?.DefinitionId != _goblinWorker))
+            if (hq != _orcHq || units.Count != FactionsOpeningWorkers || units.Any(unit => unit.Definition?.DefinitionId != _orcWorker))
             {
-                Fail($"Guest expected the Snaggletooths' HQ and {FactionsOpeningWorkers} of their Workers, got {hq} and {string.Join(", ", units.Select(unit => unit.Definition?.Id))}.");
+                Fail($"Guest expected the Gorrakai's HQ and {FactionsOpeningWorkers} of their Workers, got {hq} and {string.Join(", ", units.Select(unit => unit.Definition?.Id))}.");
                 return;
             }
 
             if (!nav.Hud.BuildBar.Cards.Select(card => card.Type).SequenceEqual(match.Config.FactionOf(SideId.Orange).Buildings))
             {
-                Fail("Guest's Build bar does not hold the Snaggletooths' buildings.");
+                Fail("Guest's Build bar does not hold the Gorrakai's buildings.");
                 return;
             }
 
@@ -184,57 +186,59 @@ public sealed partial class LanLoopbackTestDriver
         }
         else if (_step == 2)
         {
-            if (match.GetBuildings(SideId.Orange).FirstOrDefault(building => building.Type == _fightPit && building.IsOperational) is not Building fightPit
-                || WorkshopOf(match) is not { IsOperational: true } workshop)
+            if (FinishedOf(match, _fightingRing) is not Building ring || nav.Hud.RuleStates.Own.FirstOrDefault() is not { ChooseButton.Visible: true } offers)
             {
                 return;
             }
 
-            QueueOrderResult result = input.IssueRetrainOrderForLocalPlayer([.. units.Take(FactionsRetrained)], fightPit, _stabber);
-            GD.Print($"[LanLoopback:Guest] Ordered {result.AcceptedCount} Workers to Retrain into Stabbers.");
-            result = input.IssueCrewOrderForLocalPlayer([.. units.Skip(FactionsRetrained).Take(FactionsCrew)], workshop);
-            GD.Print($"[LanLoopback:Guest] Ordered {result.AcceptedCount} Workers to crew the Scrap Workshop.");
+            QueueOrderResult cleaver = input.IssueRetrainOrderForLocalPlayer([units[0]], ring, _cleaver);
+            QueueOrderResult drummer = input.IssueRetrainOrderForLocalPlayer([units[1]], ring, _drummer);
+            GD.Print($"[LanLoopback:Guest] Ordered {cleaver.AcceptedCount} Worker to Retrain into a Cleaver and {drummer.AcceptedCount} into a Drummer.");
+            offers.ChooseButton.EmitSignal(BaseButton.SignalName.Pressed);
+            nav.Hud.RuleStates.Choices[0].Button.EmitSignal(BaseButton.SignalName.Pressed);
             AdvanceStep(3);
         }
         else if (_step == 3)
         {
-            if (WorkshopOf(match) is not { ShownDetail.Interior: { } interior } workshop)
+            if (HasSwornOath(match, SideId.Orange))
             {
-                return;
+                GD.Print($"[LanLoopback:Guest] Swore \"{nav.Hud.RuleStates.Own[0].TitleText}\".");
+                AdvanceStep(4);
+            }
+        }
+        else if (_step == 4)
+        {
+            if (!_hasOrderedElite && FinishedOf(match, _mootStone) is Building stone
+                && units.FirstOrDefault(unit => unit.Definition?.DefinitionId == _cleaver && unit.Visible) is Unit cleaver)
+            {
+                _hasOrderedElite = input.IssueRetrainOrderForLocalPlayer([cleaver], stone, _eliteCleaver).AcceptedCount == 1;
             }
 
-            bool isCranked = workshop.Shown?.Conditions.HasFlag(BuildingConditionFlags.Cranked) == true;
-            if (!_hasOrderedCrank && interior.Units.Count == FactionsCrew)
+            DefinitionId?[] kinds = [.. units.Select(unit => unit.Definition?.DefinitionId)];
+            if (kinds.Contains(_eliteCleaver) && kinds.Contains(_drummer))
             {
-                _hasOrderedCrank = true;
-                match.Submit(MatchOrder.SetCranked(SideId.Orange, workshop.Id, true));
-            }
-            else if (!_hasReleasedCrew && isCranked && interior.Units.Count == FactionsCrew)
-            {
-                GD.Print($"[LanLoopback:Guest] The Cranked Scrap Workshop works at {interior.CrewSpeed:P0} with its crew; letting it out.");
-                match.Submit(MatchOrder.SetCranked(SideId.Orange, workshop.Id, false));
-                _hasReleasedCrew = input.ReleaseCrewForLocalPlayer(workshop, []);
-            }
-            else if (_hasReleasedCrew && !isCranked && interior.Units.Count == 0)
-            {
-                AdvanceStep(4);
+                AdvanceStep(5);
             }
         }
         else if (_stepElapsed > 1f && match.GetHq(SideId.Cyan) is Building { IsAlive: true } enemyHq)
         {
-            // Asked again each second: the first Stabbers may not see the HQ yet.
-            Unit[] stabbers = [.. units.Where(unit => unit.Definition?.DefinitionId == _stabber)];
-            if (stabbers.Length > FactionsRetrained)
+            // Asked again each second: the first of them may not see the HQ yet.
+            Unit[] cleavers = [.. units.Where(unit => unit.Definition?.DefinitionId == _cleaver)];
+            if (cleavers.Length > 0)
             {
-                input.IssueAttackOrderForLocalPlayer(stabbers, enemyHq, match);
+                input.IssueAttackOrderForLocalPlayer(cleavers, enemyHq, match);
             }
 
             _stepElapsed = 0f;
         }
     }
 
-    private static Building? WorkshopOf(MatchController match) =>
-        match.GetBuildings(SideId.Orange).FirstOrDefault(building => building.Type == _scrapWorkshop);
+    private static Building? FinishedOf(MatchController match, DefinitionId type) =>
+        match.GetBuildings(SideId.Orange).FirstOrDefault(building => building.Type == type && building.IsOperational);
+
+    /// <summary>True when this process's own view shows an Oath <paramref name="side"/> has sworn.</summary>
+    private static bool HasSwornOath(MatchController match, SideId side) =>
+        match.LastView?.SideOf(side)?.RuleStates.Any(state => state.Rule == OathsRecord.Rule && state.Subject != null) == true;
 
     /// <summary>Finishes a <paramref name="type"/> for the Guest on the nearest free ground to its HQ; false when there is no such ground or no HQ.</summary>
     private static bool StageForGuest(MatchController match, DefinitionId type)

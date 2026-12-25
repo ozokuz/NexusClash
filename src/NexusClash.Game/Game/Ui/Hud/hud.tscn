@@ -17,7 +17,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/IdleFinder/idle_finder.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/RuleStates/rule_states.tscn" id="16"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -44,6 +44,7 @@ _playbackBar = NodePath("ArenaHUD/PlaybackBar/PlaybackBarLogic")
 _idleFinder = NodePath("ArenaHUD/IdleFinder/IdleFinderLogic")
 _ruleStates = NodePath("ArenaHUD/RuleStates/RuleStatesLogic")
 _ruleStatesRoot = NodePath("ArenaHUD/RuleStates")
+_ruleStatesSpots = NodePath("ArenaHUD/RuleStates/Spots")
 
 [node name="ArenaHUD" type="Control" parent="."]
 layout_mode = 3

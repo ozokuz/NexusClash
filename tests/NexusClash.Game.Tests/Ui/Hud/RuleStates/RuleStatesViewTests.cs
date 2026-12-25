@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -10,6 +11,7 @@ using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -18,6 +20,7 @@ using NexusClash.Tools;
 using NexusClash.Ui.Hud.RuleStates;
 using NexusClash.Ui.Kit;
 using static GdUnit4.Assertions;
+using Orcs = NexusClash.Simulation.Tests.Shared.ShippedGorrakai;
 
 namespace NexusClash.Tests.Ui.Hud.RuleStates;
 
@@ -26,6 +29,9 @@ namespace NexusClash.Tests.Ui.Hud.RuleStates;
 [RequireGodotRuntime]
 public sealed class RuleStatesViewTests
 {
+    private static readonly MatchSeats _fourBots =
+        MatchSeats.DefaultFor(MatchFormat.FreeForAllFour).With(SideId.Cyan, SeatOccupant.Bot);
+
     private IDisposable _rules = null!;
     private Node3D? _host;
     private NavSceneRoot _nav = null!;
@@ -192,6 +198,69 @@ public sealed class RuleStatesViewTests
         AssertThat(_nav.PlayerInput.Selection.SelectedUnits).ContainsExactlyInAnyOrder(piper, robot);
     }
 
+    [TestCase(1f, false)]
+    [TestCase(1.5f, false)]
+    [TestCase(1f, true)]
+    [TestCase(1.5f, true)]
+    public async Task FourSidesWithSwornOathsFitOnScreenClearOfTheRest(float uiScale, bool isSpectator)
+    {
+        // With the words and icons that ship, not the test Faction's.
+        _rules.Dispose();
+        Vector2I before = Root.Size;
+        Root.Size = new Vector2I(1280, 720);
+        try
+        {
+            Start(MatchSettings.Default with
+            {
+                Format = MatchFormat.FreeForAllFour,
+                Seats = isSpectator ? _fourBots : MatchSeats.DefaultFor(MatchFormat.FreeForAllFour),
+                Factions = [.. Enumerable.Repeat(Orcs.Id, 4)],
+            });
+            Root.ContentScaleFactor = uiScale;
+            foreach (SideId side in SideIds.All)
+            {
+                MatchStaging.SetGoods(_match, side, ShippedGoods.Of(wood: 500, ore: 500));
+                LanTestHelper.PlaceOperational(_match, side, Orcs.MootStone, _match.GetHq(side)!.GlobalPosition + new Vector3(0f, 0f, 9f));
+            }
+
+            Run(1);
+            foreach (SideId side in SideIds.All)
+            {
+                LanTestHelper.SubmitAsGuest(_match, side, MatchOrder.Choose(side, LongestOf(_match.Simulation!.OathsOf(side)!.Offers)));
+            }
+
+            Run(1);
+            await LayOut();
+
+            AssertThat(_view.Others.Count).IsEqual(isSpectator ? 4 : 3);
+            AssertThat(_view.Others.All(entry => entry.TimeText.Length > 0)).IsTrue();
+            AssertClearOfTheRest(isSpectator ? [_view.OthersPanel] : [_view.OwnPanel, _view.OthersPanel]);
+        }
+        finally
+        {
+            Root.Size = before;
+        }
+    }
+
+    /// <summary>The offer that takes the most room once sworn.</summary>
+    private static DefinitionId LongestOf(IReadOnlyList<DefinitionId> offers) =>
+        offers.Contains(Orcs.HoldTheGround) ? Orcs.HoldTheGround : offers[0];
+
+    private void AssertClearOfTheRest(Control[] shown)
+    {
+        Control[] rest = [_nav.Hud!.StockpileBar.Panel, _nav.Hud.BuildBar.Panel, _nav.Hud.Minimap.GetParent().GetParent<Control>(), _nav.Hud.TopLeftButtons, _nav.Hud.SpectatorPanel.Panel, _nav.Hud.PlaybackBar.Panel];
+        foreach (Control panel in shown)
+        {
+            AssertThat(panel.Visible).IsTrue();
+            AssertThat(Root.GetVisibleRect().Encloses(panel.GetGlobalRect())).OverrideFailureMessage($"{panel.Name} {panel.GetGlobalRect()} leaves the screen.").IsTrue();
+            foreach (Control other in rest.Where(control => control.IsVisibleInTree()))
+            {
+                AssertThat(panel.GetGlobalRect().Intersects(other.GetGlobalRect()))
+                    .OverrideFailureMessage($"{panel.Name} {panel.GetGlobalRect()} covers {other.Name} {other.GetGlobalRect()}.").IsFalse();
+            }
+        }
+    }
+
     [TestCase(1f)]
     [TestCase(1.5f)]
     public async Task TheStatesAndTheOpenChoicesFitOnScreenClearOfTheRest(float uiScale)
@@ -208,18 +277,7 @@ public sealed class RuleStatesViewTests
             _view.Own[0].ChooseButton.InvokeClick();
             await LayOut();
 
-            Control[] shown = [_view.OwnPanel, _view.OthersPanel, _view.ChoicePanel];
-            Control[] rest = [_nav.Hud!.StockpileBar.Panel, _nav.Hud.BuildBar.Panel, _nav.Hud.Minimap.GetParent().GetParent<Control>(), _nav.Hud.TopLeftButtons];
-            foreach (Control panel in shown)
-            {
-                AssertThat(panel.Visible).IsTrue();
-                AssertThat(Root.GetVisibleRect().Encloses(panel.GetGlobalRect())).OverrideFailureMessage($"{panel.Name} {panel.GetGlobalRect()} leaves the screen.").IsTrue();
-                foreach (Control other in rest)
-                {
-                    AssertThat(panel.GetGlobalRect().Intersects(other.GetGlobalRect()))
-                        .OverrideFailureMessage($"{panel.Name} {panel.GetGlobalRect()} covers {other.Name} {other.GetGlobalRect()}.").IsFalse();
-                }
-            }
+            AssertClearOfTheRest([_view.OwnPanel, _view.OthersPanel, _view.ChoicePanel]);
         }
         finally
         {

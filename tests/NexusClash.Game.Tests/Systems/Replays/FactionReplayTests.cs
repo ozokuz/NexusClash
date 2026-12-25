@@ -32,6 +32,7 @@ public sealed class FactionReplayTests
     [TestCase("test_homesteaders", "Homesteaders", "test_homestead", Timeout = 120000)]
     [TestCase("elarans", "Elarans", "elaran_hq", Timeout = 120000)]
     [TestCase("snaggletooths", "Snaggletooths", "goblin_hq", Timeout = 120000)]
+    [TestCase("gorrakai", "Gorrakai", "orc_hq", Timeout = 120000)]
     public async Task AReplayOfTwoFactionsPlaysBackInSync(string faction, string name, string hq)
     {
         MatchSettings settings = ReplayTestMatches.BotDuel(mapSeed: 7171) with

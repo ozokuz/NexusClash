@@ -194,7 +194,7 @@ public sealed class DefinitionRecordConversionTests
         {
             Id = "drill_yard",
             Places = 4,
-            Retrains = [new RetrainDefinition { From = "worker", To = "combat_robot", Cost = new() { ["metal"] = 6 }, Seconds = 12f }],
+            Retrains = [new RetrainDefinition { From = "worker", To = "combat_robot", Cost = new() { ["metal"] = 6 }, Refund = new() { ["metal"] = 2 }, Seconds = 12f }],
         };
 
         AssertThat(yard.ToRecord().Places).IsEqual(4);
@@ -203,6 +203,7 @@ public sealed class DefinitionRecordConversionTests
             From = UnitIds.Worker,
             To = UnitIds.CombatRobot,
             Cost = [new GoodAmount(_metal, 6)],
+            Refund = [new GoodAmount(_metal, 2)],
             Seconds = 12f,
         });
     }

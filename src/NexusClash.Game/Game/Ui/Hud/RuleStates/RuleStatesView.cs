@@ -25,7 +25,7 @@ public sealed partial class RuleStatesView : Node
     [Export] private Control _ownPanel = null!;
     [Export] private Container _ownList = null!;
     [Export] private Control _othersPanel = null!;
-    [Export] private Container _othersList = null!;
+    [Export] private GridContainer _othersList = null!;
     [Export] private Control _choicePanel = null!;
     [Export] private Label _choiceTitle = null!;
     [Export] private Container _choiceList = null!;
@@ -53,6 +53,14 @@ public sealed partial class RuleStatesView : Node
     public Control OwnPanel => _ownPanel;
     public Control OthersPanel => _othersPanel;
     public Control ChoicePanel => _choicePanel;
+
+    /// <summary>How many of the other Sides' states stand side by side.</summary>
+    public int OthersColumns { get => _othersList.Columns; set => _othersList.Columns = value; }
+
+    /// <summary>How high the others' panel is with its states below each other; 0 while it is hidden.</summary>
+    public float OthersHeightInOneColumn => !_othersPanel.Visible ? 0f
+        : _othersPanel.GetCombinedMinimumSize().Y - _othersList.GetCombinedMinimumSize().Y
+            + _others.Sum(entry => entry.GetCombinedMinimumSize().Y) + ((_others.Count - 1) * _othersList.GetThemeConstant("v_separation"));
 
     /// <summary>Shows the states in <paramref name="match"/>'s views from now on.</summary>
     public void Bind(MatchController? match)

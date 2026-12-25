@@ -54,5 +54,10 @@ internal static class ExpectedBotTuning
         PileMaxDistance = v.PileMaxDistance,
         CrankStartHpShare = v.CrankStartHpShare,
         CrankStopHpShare = v.CrankStopHpShare,
+        FightersPerHelper = v.FightersPerHelper,
+        OathMinChance = v.OathMinChance,
+        OathWorkersMin = v.OathWorkersMin,
+        OathBuildingsMax = v.OathBuildingsMax,
+        OathGroundShare = v.OathGroundShare,
     };
 }

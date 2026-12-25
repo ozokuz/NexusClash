@@ -36,6 +36,7 @@ public sealed partial class ScreenshotStagingBridge : Node
             "Production",
             "Elarans",
             "Snaggletooths",
+            "Gorrakai",
             "Heroes",
             "Combat",
             "Recovery"
@@ -66,7 +67,7 @@ public sealed partial class ScreenshotStagingBridge : Node
     public void SettleShot(Node parent, string shotId) => ParityShotStaging.Settle(parent, shotId);
 
     /// <summary>The UI scale to capture <paramref name="shotId"/> at.</summary>
-    public float GetUiScale(string shotId) => FactionPickerStaging.UiScaleOf(shotId);
+    public float GetUiScale(string shotId) => Mathf.Max(FactionPickerStaging.UiScaleOf(shotId), GorrakaiStaging.UiScaleOf(shotId));
 
     public Node StageShot(Node parent, string shotId)
     {
@@ -89,6 +90,10 @@ public sealed partial class ScreenshotStagingBridge : Node
         else if (shotId == "Snaggletooths")
         {
             SnaggletoothStaging.ChooseFactions();
+        }
+        else if (shotId == "Gorrakai")
+        {
+            GorrakaiStaging.ChooseFactions();
         }
         else
         {
@@ -138,6 +143,10 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Snaggletooths":
                 stagedFocus = SnaggletoothStaging.Stage(arena, SnaggletoothStaging.BaseShot);
+                break;
+
+            case "Gorrakai":
+                stagedFocus = GorrakaiStaging.Stage(arena, GorrakaiStaging.BaseShot);
                 break;
 
             case "Heroes":
