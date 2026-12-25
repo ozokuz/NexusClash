@@ -53,6 +53,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The Oaths its Sides may swear; null when they swear none.</summary>
     [Export] public OathsDefinition? Oaths { get; set; }
 
+    /// <summary>What its Sides' buildings get from those they touch; null when nothing.</summary>
+    [Export] public NeighboursDefinition? Neighbours { get; set; }
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
 
@@ -69,6 +72,7 @@ public sealed partial class FactionDefinition : Resource
         UnitCap = UnitCap,
         Wreckage = Wreckage?.ToRecord(),
         Oaths = Oaths?.ToRecord(),
+        Neighbours = Neighbours?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

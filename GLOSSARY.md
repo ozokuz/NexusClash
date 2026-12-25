@@ -300,6 +300,10 @@ _Avoid_: Make way, yield (as the behaviour's name)
 **Reserve**:
 The **Bot**'s **Combat units** held near its **HQ** to defend it while other Units attack.
 
+**One-strike weapon**:
+A melee weapon that kills the **Unit** using it as its strike lands. That Unit counts as lost, and nobody gets the credit. If the target is gone before the strike, the Unit lives.
+_Avoid_: Suicide attack, kamikaze, sacrifice, self-destruct
+
 ## Humans
 
 **Guard**:
@@ -369,6 +373,18 @@ _Avoid_: Base, headquarters, main base
 **Resource Station**:
 A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**. A **Faction** may have its own of each.
 
+**Gathering around a Deposit**:
+How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but once it is gone the gathering there stops.
+_Avoid_: Infinite Deposit, free resource, farming, tapping
+
+**Neighbour**:
+A finished building that shares at least one cell edge with another of the same **Side**. Touching at a corner doesn't count, nor does an ally's building, a **Construction site** or one being **Deconstructed**. In a **Faction** with this rule each Neighbour makes a building that works or shoots faster, and any other take less damage, up to a most that count.
+_Avoid_: Adjacent building, cluster, connected building, aura
+
+**Fit**:
+Said of two kinds of building that give each other more as **Neighbours** than others do. Which kinds Fit is part of the **Faction**, and it always holds both ways.
+_Avoid_: Match, combo, synergy, pair bonus
+
 **Construction site**:
 A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes. It may be placed over its **Team**'s **Idle** **Units**, which **step aside** off it; Workers make no progress while any Unit stands on it.
 
@@ -409,6 +425,10 @@ _Avoid_: Home, hut
 **Housing**:
 The room for **Units** in a **Side**'s **HQs** and **Houses** or **Hovels**, which sets how many it may have. The **Faction**'s maximum also limits it, and so the arrivals: Housing beyond that maximum brings nobody more. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
 _Avoid_: Shelter (that is protection from hazards), population, supply
+
+**Paid arrival**:
+An arrival of a new **Unit** that its building brings sooner by taking some of a **Good**: once per countdown, it cuts the time left. The building pays by itself whenever its **Side** can, until its player turns that off.
+_Avoid_: Bribe, rush, boost, buying Units
 
 **Barracks**:
 The **Elaran** building where **Humans** **Retrain**.

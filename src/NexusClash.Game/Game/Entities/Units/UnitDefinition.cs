@@ -85,6 +85,9 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>How many times as fast it attacks with hardly any HP left, rising evenly as it loses HP; 1 when wounds change nothing.</summary>
     [Export(PropertyHint.Range, "1,3,0.05")] public float WoundedAttackSpeed { get; set; } = 1f;
 
+    /// <summary>True when it dies as its strike lands. Only for a melee weapon, and not a Hero's.</summary>
+    [Export] public bool KillsUser { get; set; }
+
     /// <summary>The chance that its shield blocks a shot from a Unit or a defence building; 0 without a shield.</summary>
     [ExportGroup("Shield")]
     [Export(PropertyHint.Range, "0,1,0.01")] public float ShieldBlockChance { get; set; }
@@ -171,6 +174,7 @@ public sealed partial class UnitDefinition : Resource
                 FiresFreely = FiresFreely,
                 Blast = BlastRadius > 0f ? new BlastRecord(BlastRadius, ScatterChance, ScatterDistance) : null,
                 WoundedAttackSpeed = WoundedAttackSpeed,
+                KillsUser = KillsUser,
             }
             : null,
         Hero = Abilities.Length > 0 ? new HeroRecord([.. Abilities.Select(ability => ability.ToRecord())]) : null,

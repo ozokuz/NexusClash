@@ -34,6 +34,7 @@ public sealed partial class SelectionPanelView
             {
                 _removalBar.Clear();
                 _crankBar.Clear();
+                _paidArrivalBar.Clear();
                 Hide();
                 return;
             }
@@ -47,12 +48,14 @@ public sealed partial class SelectionPanelView
             {
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
+                AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours));
             }
 
             bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
             RefreshCrew(isWorking ? building.Detail?.Interior : null, _match?.ControlledSide == building.Side);
             RefreshHeroHome(isWorking ? building : null);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _paidArrivalBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
                 _side != null && _match != null && !building.IsRemembered && building.Side == _match.ControlledSide,
@@ -63,6 +66,7 @@ public sealed partial class SelectionPanelView
 
         _removalBar.Clear();
         _crankBar.Clear();
+        _paidArrivalBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)
         {
@@ -174,7 +178,7 @@ public sealed partial class SelectionPanelView
         }
         else if (definition?.StationGoodId is { } stationGood)
         {
-            int inRange = CountDepositsServing(view, building.Position, stationGood);
+            int inRange = CountDepositsServing(view, building);
             UiKit.SetText(_detailsText, WithLine($"Operational  •  {Goods.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range", housing));
         }
         else
@@ -185,19 +189,19 @@ public sealed partial class SelectionPanelView
 
     private static string WithLine(string text, string line) => line.Length > 0 ? $"{text}\n{line}" : text;
 
-    private int CountDepositsServing(MatchView view, System.Numerics.Vector3 station, DefinitionId good)
+    private int CountDepositsServing(MatchView view, BuildingView station)
     {
         float range = _match?.Config != null ? _match.Config.ResourceStationDepositRange : 0f;
         float rangeSqr = range * range;
         int count = 0;
         foreach (DepositView deposit in view.Deposits)
         {
-            if (deposit.IsDepleted || deposit.Good != good)
+            if (deposit.IsDepleted || _match?.Definitions?.GetBuilding(station.Definition).GathersAt(deposit.Good) != true)
             {
                 continue;
             }
 
-            System.Numerics.Vector3 delta = deposit.Position - station;
+            System.Numerics.Vector3 delta = deposit.Position - station.Position;
             if ((delta.X * delta.X) + (delta.Z * delta.Z) <= rangeSqr)
             {
                 count++;
