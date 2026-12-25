@@ -22,7 +22,8 @@ namespace NexusClash.Systems.Lan;
 /// (-- -lanLoopbackRole host|guest -lanLoopbackPort 17777 -lanLoopbackResult path),
 /// drives the real TitleScene -> Match setup / Join Match -> Start -> NavScene -> selection -> movement -> sight
 /// (and disconnect recovery) flow across two running headless Godot instances over ENet. The "result" and
-/// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs, "factions" in LanLoopbackTestDriver.Factions.cs.
+/// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs, "factions" in LanLoopbackTestDriver.Factions.cs,
+/// "mineral-planet" in LanLoopbackTestDriver.MineralPlanet.cs.
 /// Ported 1:1 from Unity's LanLoopbackTestDriver.
 /// </summary>
 public sealed partial class LanLoopbackTestDriver : Node
@@ -129,70 +130,23 @@ public sealed partial class LanLoopbackTestDriver : Node
             return;
         }
 
-        if (_scenario == "disconnect")
+        Action? tick = (_scenario, _role) switch
         {
-            if (_role == "host")
-            {
-                TickDisconnectHost();
-            }
-            else if (_role == "guest")
-            {
-                TickDisconnectGuest();
-            }
-
-            return;
-        }
-
-        if (_scenario == "result")
-        {
-            if (_role == "host")
-            {
-                TickResultHost();
-            }
-            else if (_role == "guest")
-            {
-                TickResultGuest();
-            }
-
-            return;
-        }
-
-        if (_scenario == "factions")
-        {
-            if (_role == "host")
-            {
-                TickFactionsHost();
-            }
-            else if (_role == "guest")
-            {
-                TickFactionsGuest();
-            }
-
-            return;
-        }
-
-        if (_scenario == "version")
-        {
-            if (_role == "host")
-            {
-                TickVersionHost();
-            }
-            else if (_role == "guest")
-            {
-                TickVersionGuest();
-            }
-
-            return;
-        }
-
-        if (_role == "host")
-        {
-            TickHostMovement();
-        }
-        else if (_role == "guest")
-        {
-            TickGuestMovement();
-        }
+            ("disconnect", "host") => TickDisconnectHost,
+            ("disconnect", "guest") => TickDisconnectGuest,
+            ("result", "host") => TickResultHost,
+            ("result", "guest") => TickResultGuest,
+            ("factions", "host") => TickFactionsHost,
+            ("factions", "guest") => TickFactionsGuest,
+            ("mineral-planet", "host") => TickMineralPlanetHost,
+            ("mineral-planet", "guest") => TickMineralPlanetGuest,
+            ("version", "host") => TickVersionHost,
+            ("version", "guest") => TickVersionGuest,
+            (_, "host") => TickHostMovement,
+            (_, "guest") => TickGuestMovement,
+            _ => null,
+        };
+        tick?.Invoke();
     }
 
     private void OpenLanMatchSetup(TitleScreenController title)

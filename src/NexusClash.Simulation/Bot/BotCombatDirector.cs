@@ -127,7 +127,7 @@ internal sealed partial class BotCombatDirector
         BotTuningRecord tuning = w.Tuning;
         BuildingState ownHq = w.Hq!;
         IsLastPush = w.Match.HeroOf(w.Side).IsAlive && !w.CanEverMakeFighters();
-        IsAllIn = matchElapsedSeconds >= w.Roster.Plan.AllInAfterSeconds;
+        IsAllIn = matchElapsedSeconds >= (w.Roster.Plan.AllInAfterSeconds ?? w.SlowAllInAfterSeconds);
         IsHqRecallActive &= !IsAllIn;
         int requiredReserve = RequiredReserveCount(tuning);
         if (IsLastPush || IsAllIn)

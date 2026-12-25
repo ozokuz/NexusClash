@@ -71,6 +71,9 @@ public enum AbilityTargetLimits
 
     /// <summary>Finished or not, only what makes a Good.</summary>
     OnlyGoodsFactories = 16,
+
+    /// <summary>No Construction sites.</summary>
+    OnlyFinished = 32,
 }
 
 /// <summary>One of a Hero's five abilities, in the order the UI shows them (ADR 0020). Orders name them by number: append only.</summary>
@@ -107,8 +110,9 @@ public sealed record AbilityRecord
 
     public required AbilityEffect Effect { get; init; }
 
-    /// <summary>True when it has no place in a Match mode without combat: it is one of the Hero's three combat abilities in <paramref name="slot"/>, or is cast on an enemy.</summary>
+    /// <summary>True when it has no place in a Match mode without combat: it is one of the Hero's three combat abilities in <paramref name="slot"/>, is cast on an enemy or works with each hit.</summary>
     public bool IsForCombat(AbilitySlot slot) =>
         slot is AbilitySlot.CombatPassive or AbilitySlot.FirstCombat or AbilitySlot.SecondCombat
-        || Targeting is AbilityTargeting.EnemyUnit or AbilityTargeting.EnemyBuilding;
+        || Targeting is AbilityTargeting.EnemyUnit or AbilityTargeting.EnemyBuilding
+        || Effect is StealOnHit;
 }

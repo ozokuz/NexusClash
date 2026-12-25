@@ -193,6 +193,7 @@ public sealed partial class SelectionPanelView
         }
 
         ResetSections(true, false, false, false, false, false, false, true);
+        string state = building.Conditions.HasFlag(BuildingConditionFlags.Broken) ? "Not operational" : "Operational";
         if (definition is { IsTurret: true })
         {
             string weapon = $"Damage {definition.WeaponDamage}  •  Range {definition.WeaponRange:0}m";
@@ -202,11 +203,11 @@ public sealed partial class SelectionPanelView
         else if (definition?.StationGoodId is { } stationGood)
         {
             int inRange = CountDepositsServing(view, building);
-            UiKit.SetText(_detailsText, WithLine($"Operational  •  {Goods.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range", housing));
+            UiKit.SetText(_detailsText, WithLine($"{state}  •  {Goods.GetDisplayName(stationGood)}  •  {inRange} Deposit(s) in range", housing));
         }
         else
         {
-            UiKit.SetText(_detailsText, WithLine((detail?.HeroHome == null ? InteriorText(detail?.Interior) : null) ?? "Operational", housing));
+            UiKit.SetText(_detailsText, WithLine((detail?.HeroHome == null ? InteriorText(detail?.Interior) : null) ?? state, housing));
         }
     }
 

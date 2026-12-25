@@ -6,6 +6,7 @@ matches of itself, and three of all three together. Matches run in parallel in o
 Usage:
   uv run tools/balance.py snaggletooths
   uv run tools/balance.py snaggletooths --against elarans --seeds 4242,7,31,12
+  uv run tools/balance.py snaggletooths --against self --environment mineral_planet
   uv run tools/balance.py snaggletooths --set units.boomer.Weapon.Damage=25
   uv run tools/balance.py snaggletooths --variant "a=bot.PileWorkers=1" --variant "b=..."
   uwuki-run --pull build/balance uv run tools/balance.py snaggletooths --jobs 4
@@ -238,6 +239,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--full", action="store_true", help="Play every seed in `self`, `all` and `a+b`."
     )
     parser.add_argument("--fresh", action="store_true", help="Use 10 other Map seeds.")
+    parser.add_argument("--environment", help="Environment id (default: the first one).")
     parser.add_argument("--set", action="append", default=[], help="Change a number everywhere.")
     parser.add_argument("--variant", action="append", default=[], help="Add a version to compare.")
     parser.add_argument("--jobs", type=int, default=4, help="Matches at once (default: 4).")
@@ -267,6 +269,8 @@ def main(argv: list[str] | None = None) -> int:
             jobs = plan_business_jobs(args.mode, args.formats.split(","), seeds, versions)
         else:
             jobs = plan_jobs(args.faction, args.against.split(","), seeds, versions, args.full)
+        if args.environment:
+            jobs = [job | {"environment": args.environment} for job in jobs]
         code, matches = play(jobs, args.jobs, ROOT / "build" / "balance" / f"{args.name}.jsonl")
     if matches and args.mode:
         print(format_business_report(matches))

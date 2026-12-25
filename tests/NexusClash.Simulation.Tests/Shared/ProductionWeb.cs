@@ -12,24 +12,28 @@ namespace NexusClash.Simulation.Tests.Shared;
 internal sealed class ProductionWeb
 {
     private readonly MatchDefinitions _definitions;
-    private readonly FactionRecord _faction;
+    private readonly MatchModeRecord _mode;
+    private readonly DefinitionId[] _buildings;
     private readonly HashSet<DefinitionId> _raw;
     private readonly HashSet<DefinitionId> _goods;
 
-    /// <param name="definitions">Narrowed to the Faction and the Match mode.</param>
-    /// <param name="faction">Whose buildings may be placed.</param>
+    /// <param name="definitions">The whole catalogue, so that nothing <see cref="MatchDefinitions.ReachableBy"/> leaves out is missed.</param>
+    /// <param name="faction">Whose buildings may be placed, besides those of the mode.</param>
+    /// <param name="mode">The Match mode.</param>
     /// <param name="raw">The Raw resources of the world.</param>
-    public ProductionWeb(MatchDefinitions definitions, FactionRecord faction, IEnumerable<DefinitionId> raw)
+    /// <param name="bought">The Goods it buys.</param>
+    public ProductionWeb(MatchDefinitions definitions, FactionRecord faction, MatchModeRecord mode, IEnumerable<DefinitionId> raw, IEnumerable<DefinitionId> bought)
     {
         _definitions = definitions;
-        _faction = faction;
+        _mode = mode;
+        _buildings = [.. faction.Buildings.Union(mode.Buildings)];
         _raw = [.. raw];
-        _goods = [.. _raw];
+        _goods = [.. _raw, .. bought];
         int before;
         do
         {
             before = _goods.Count;
-            foreach (FactoryRecipeRecord recipe in Recipes.Where(recipe => CanPlace(recipe.Factory) && StandsHere(recipe) && Missing(recipe.Inputs).Length == 0))
+            foreach (FactoryRecipeRecord recipe in Recipes.Where(CanRun))
             {
                 _goods.UnionWith(Ids(recipe.Outputs));
             }
@@ -40,19 +44,32 @@ internal sealed class ProductionWeb
     /// <summary>Every Good that can be had.</summary>
     public IReadOnlyCollection<DefinitionId> Goods => _goods;
 
+    /// <summary>The recipes that can run.</summary>
+    public IEnumerable<DefinitionId> Runnable => Recipes.Where(CanRun).Select(recipe => recipe.Id);
+
     /// <summary>
     /// The buildings and recipes that need a Good nothing here makes. A recipe that takes another world's Raw
     /// resource is no problem: it is for that world.
     /// </summary>
     public string[] Problems() =>
     [
-        .. _faction.Buildings.Where(building => _definitions.RecipesOf(building).Count > 0 && !CanPlace(building))
+        .. _buildings.Where(building => Recipes.Any(recipe => recipe.Factory == building) && !CanPlace(building))
             .Select(building => $"{building} costs {string.Join(", ", Missing(_definitions.GetBuilding(building).Cost))}"),
         .. Recipes.Where(recipe => StandsHere(recipe) && Missing(recipe.Inputs) is { Length: > 0 } missing && !missing.Any(IsGathered))
             .Select(recipe => $"{recipe.Id} needs {string.Join(", ", Missing(recipe.Inputs))}"),
     ];
 
-    private IEnumerable<FactoryRecipeRecord> Recipes => _faction.Buildings.SelectMany(building => _definitions.RecipesOf(building));
+    /// <summary>True when a building that can be placed makes, brings or Retrains someone into a Unit that fights, for Goods that can be had.</summary>
+    public bool CanPayForAFighter() => _buildings.Where(CanPlace).Select(_definitions.GetBuilding).Any(building =>
+        building.Produces.Any(unit => Fights(unit) && Missing(_definitions.GetUnit(unit).BuildCost).Length == 0)
+        || building.Retrains.Any(change => Fights(change.To) && Missing(change.Cost).Length == 0)
+        || (building.Arrivals is ArrivalRecord arrivals && Fights(arrivals.Unit)));
+
+    private bool Fights(DefinitionId unit) => _definitions.GetUnit(unit).Weapon != null;
+
+    private IEnumerable<FactoryRecipeRecord> Recipes => _buildings.SelectMany(_definitions.RecipesOf).Where(recipe => recipe.IsPartOf(_mode));
+
+    private bool CanRun(FactoryRecipeRecord recipe) => CanPlace(recipe.Factory) && StandsHere(recipe) && Missing(recipe.Inputs).Length == 0;
 
     private bool CanPlace(DefinitionId building) => Missing(_definitions.GetBuilding(building).Cost).Length == 0;
 

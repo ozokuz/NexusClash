@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
@@ -31,7 +30,7 @@ public sealed class NexusCoreChainTests
         AssertMakesANexusCore(match);
     }
 
-    /// <summary>Nothing there burns but Gas and Sulphur, so what burns Coal elsewhere is switched to the Gas of a Gas Rig.</summary>
+    /// <summary>Nothing there burns but Gas and Sulphur, so what burns Coal elsewhere starts on the Gas of a Gas Rig.</summary>
     [Fact]
     public void OnTheMineralPlanetRawResourcesBecomeANexusCore()
     {
@@ -40,10 +39,7 @@ public sealed class NexusCoreChainTests
         Vector3 vent = new(24f, 0f, -20f);
         match.AddDeposit(new DefinitionId("gas"), vent, 500);
         match.AddBuilding(SideId.Cyan, new DefinitionId("gas_rig"), vent);
-        foreach ((string factory, EntityId building) in AddFactories(match).Where(made => made.Factory is "smelter" or "steelworks" or "glassworks"))
-        {
-            Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.SwitchRecipe(SideId.Cyan, building, new DefinitionId($"{factory}_gas"))).Succeeded);
-        }
+        AddFactories(match);
 
         AssertMakesANexusCore(match);
     }
@@ -79,18 +75,14 @@ public sealed class NexusCoreChainTests
     }
 
     /// <summary>Every factory of the chain, crewed by one Worker.</summary>
-    private static List<(string Factory, EntityId Building)> AddFactories(Match match)
+    private static void AddFactories(Match match)
     {
-        List<(string Factory, EntityId Building)> factories = [];
-        foreach (string factory in _factories)
+        for (int i = 0; i < _factories.Length; i++)
         {
-            Vector3 at = new(-24f + (factories.Count % 5 * 11f), 0f, factories.Count < 5 ? 8f : 20f);
-            EntityId building = match.AddBuilding(SideId.Cyan, new DefinitionId(factory), at);
+            Vector3 at = new(-24f + (i % 5 * 11f), 0f, i < 5 ? 8f : 20f);
+            EntityId building = match.AddBuilding(SideId.Cyan, new DefinitionId(_factories[i]), at);
             Send(match, MatchOrderKind.Crew, 1, at + new Vector3(5f, 0f, 0f), building);
-            factories.Add((factory, building));
         }
-
-        return factories;
     }
 
     private static void Send(Match match, MatchOrderKind order, int workers, Vector3 from, EntityId building)

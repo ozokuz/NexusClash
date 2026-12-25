@@ -152,7 +152,7 @@ public sealed class ReplaysScreenTests
 
     [TestCase(56, false, false)]
     [TestCase(58, true, false)]
-    [TestCase(80, true, true)]
+    [TestCase(86, true, true)]
     public void AReplayFromBeforeMatchModesEnvironmentsOrBotCharactersIsStillListed(int version, bool hasMode, bool hasEnvironment)
     {
         Replay old = Sample(new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc), MatchFormat.TwoVsTwo, MatchSeats.DefaultFor(MatchFormat.TwoVsTwo), 3, 900, SideId.Lime);

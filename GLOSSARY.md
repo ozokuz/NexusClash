@@ -233,7 +233,7 @@ A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha*
 _Avoid_: Honour, fame, points, score
 
 **Shinies**:
-A **Good** of the **Blackquill**, which **Stolen Goods** they have no use for become. The **Crew** of a **Fence's Stall** also trades **Crystal** for it. **Hookblades** and **Hook Towers** cost it. The word is always plural.
+A **Good** of the **Blackquill**, which **Stolen Goods** they have no use for become. The **Crew** of a **Fence's Stall** also trades **Crystal** for it. **Hookblades**, **Hook Towers** and **The Wrecked Prow** cost it. The word is always plural.
 _Avoid_: Shiny, coins, gold, treasure, loot
 
 **Honey**:
@@ -457,7 +457,11 @@ A **Condition** that takes damage in place of the **Unit**'s HP until it is used
 
 **Duel**:
 A **Condition** of two **Units**, one of them **Warmother Ursha**, in which each can attack only the other. Anyone else may attack either.
-_Avoid_: Taunt, Challenge (that is the ability that starts one)
+_Avoid_: Taunt (that is **Taunted**), Challenge (that is the ability that starts one)
+
+**Taunted**:
+A **Condition** in which a **Unit** must attack the **Hero** who drew it, **Sir Bumble of the Wax Gate**, for as long as it can. Its own **Order** goes on afterwards.
+_Avoid_: Duel (that binds two **Units** to each other), aggro
 
 **Forced movement**:
 A push, a drag or a leap: movement that isn't a **Unit**'s own walk. Its **Order** waits meanwhile.
@@ -807,7 +811,7 @@ The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**
 The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**.
 
 **Shared production building**:
-A factory that belongs to no **Faction**, such as the Sawmill or the Core Foundry: every Faction with it in its list builds the same one, and its own **Workers** crew it. A Faction whose Workers crew nothing, like the **Clankers**, runs it at full speed.
+A factory that belongs to no **Faction**, such as the Sawmill or the Core Foundry: the **Match mode** lists those it has, every Faction may then place the same ones, and its own **Workers** crew them. A Faction whose Workers crew nothing, like the **Clankers**, runs them at full speed. One that nobody can have the inputs for on the **Map** isn't offered.
 _Avoid_: Common building, neutral factory
 
 **The Great Drum**:
@@ -818,6 +822,15 @@ The **Cinderhoard** building that spawns, revives, and shelters **Vexarra, the W
 
 **The Tax Vault**:
 The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.
+
+**The Wrecked Prow**:
+The **Blackquill** building that spawns, revives, and shelters **Captain Jackdaw Finch**.
+
+**The Queen Cell**:
+The **Combhold** building that spawns, revives, and shelters **Queen Amberlyn IV**.
+
+**The Wax Gate**:
+The **Combhold** building that spawns, revives, and shelters **Sir Bumble of the Wax Gate**.
 
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.

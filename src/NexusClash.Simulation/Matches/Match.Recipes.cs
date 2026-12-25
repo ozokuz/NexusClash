@@ -6,7 +6,7 @@ using NexusClash.Simulation.Production;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Which of its recipes an automatic factory runs. A new one runs the first it can where it stands; an order
+/// Which of its recipes an automatic factory runs. A new one starts with one that suits where it stands and the Environment; an order
 /// switches it to another, which takes the time the Match mode sets.
 /// </summary>
 public sealed partial class Match
@@ -18,18 +18,10 @@ public sealed partial class Match
     /// <summary>Gives a new factory its first recipe, ready to run.</summary>
     private void ChooseFirstRecipe(BuildingState building)
     {
-        if (building.AutomaticFactory is not AutomaticFactoryState cycle)
+        if (building.AutomaticFactory is AutomaticFactoryState cycle
+            && Definitions.FirstRecipeOf(building.Definition, Environment, recipe => CanRunAt(building, recipe)) is FactoryRecipeRecord first)
         {
-            return;
-        }
-
-        foreach (FactoryRecipeRecord recipe in Definitions.RecipesOf(building.Definition))
-        {
-            if (CanRunAt(building, recipe))
-            {
-                cycle.SwitchTo(recipe.Id, 0f);
-                return;
-            }
+            cycle.SwitchTo(first.Id, 0f);
         }
     }
 

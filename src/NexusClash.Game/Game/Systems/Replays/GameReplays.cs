@@ -79,11 +79,18 @@ public static class GameReplays
     }
 
     /// <summary>The first <see cref="SimulationVersion"/> whose Replays carry the characters of the Bots.</summary>
-    private const int CharactersSince = 81;
+    private const int CharactersSince = 87;
 
-    /// <summary>Reads the Match settings at the start of the header's own; a header that names no Match mode or no Environment is from before they held one, as is one from before <see cref="CharactersSince"/>.</summary>
-    private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) =>
-        LanMessages.ReadMatchSettings(reader, hasMode: header.Mode != null, hasEnvironment: header.Environment != null, hasCharacters: header.SimulationVersion >= CharactersSince);
+    private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) => LanMessages.ReadMatchSettings(reader, FormatOf(header));
+
+    /// <summary>What the header's Match settings hold: one that names no Match mode or no Environment is from before they did.</summary>
+    private static MatchSettingsFormat FormatOf(ReplayHeader header) => header switch
+    {
+        { Mode: null } => MatchSettingsFormat.Original,
+        { Environment: null } => MatchSettingsFormat.WithMode,
+        { SimulationVersion: < CharactersSince } => MatchSettingsFormat.WithEnvironment,
+        _ => MatchSettingsFormat.Current,
+    };
 
     /// <summary>The build that recorded the Replay, as players see it: "v2.0.0+sim2 (Map generator 4)".</summary>
     public static string VersionOf(ReplayHeader header)

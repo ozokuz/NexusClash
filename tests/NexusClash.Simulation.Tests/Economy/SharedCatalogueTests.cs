@@ -66,6 +66,28 @@ public sealed class SharedCatalogueTests
         Assert.All(Catalogue().ReachableBy(both, [.. _raw, _coal]).Factions, faction => Assert.False(faction.CanPlace(_coalStation)));
     }
 
+    /// <summary>
+    /// Paste Vats need Salt and Ice, which this Map has none of. They are offered while both can be bought, and not once the Market
+    /// doesn't trade Ice: nobody can plan on what a Trader might bring.
+    /// </summary>
+    [Fact]
+    public void AFactoryIsOfferedWhileEachInputCanBeGatheredMadeOrBought()
+    {
+        DefinitionId vats = new("paste_vats");
+        DefinitionId ice = new("ice");
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchDefinitions withoutIce = shipped.With(goods: [.. shipped.Goods.Select(good => good.Id == ice ? good with { Price = 0, NormalShelf = 0 } : good)]);
+
+        MatchDefinitions bought = shipped.ReachableBy(_clankers, _raw, _shortEconomy);
+        MatchDefinitions unavailable = withoutIce.ReachableBy(_clankers, _raw, _shortEconomy);
+        MatchDefinitions gathered = withoutIce.ReachableBy(_clankers, [.. _raw, ice], _shortEconomy);
+
+        Assert.True(bought.Factions[0].CanPlace(vats));
+        Assert.False(unavailable.Factions[0].CanPlace(vats));
+        Assert.DoesNotContain(unavailable.Goods, good => good.Id == ice);
+        Assert.True(gathered.Factions[0].CanPlace(vats));
+    }
+
     /// <summary>Two buildings for one Good would only be a riddle in the build bar.</summary>
     [Fact]
     public void ASharedFactoryIsNotOfferedToAFactionThatHasItsOwnForTheSameGood()

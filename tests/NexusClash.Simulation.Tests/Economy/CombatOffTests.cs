@@ -5,6 +5,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Economy;
@@ -64,9 +65,11 @@ public sealed class CombatOffTests
                 {
                     // As the game narrows them, and as the match itself plays them after that.
                     MatchDefinitions held = shipped.ReachableBy([id], world.PlayedIn(mode.Id).RawResources.Select(resource => resource.Good), mode.Id);
+                    FactionRecord shown = held.Factions[0];
                     held = held.PlayedIn(held.ModeOrDefault(mode.Id));
                     FactionRecord faction = held.Factions[0];
 
+                    Assert.Equal(shown.Buildings, faction.Buildings);
                     Assert.NotNull(faction.Upkeep);
                     Assert.All(faction.Buildings.Where(building => held.RecipesOf(building).Count > 0), building =>
                         Assert.Contains(held.RecipesOf(building), recipe => held.GetGood(recipe.MainGood).IsOnMarket));
@@ -133,6 +136,21 @@ public sealed class CombatOffTests
         Assert.Equal(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.FirstCombat, new(3f, 0f, 0f)).Rejection);
         Assert.Equal(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.SecondCombat, new(3f, 0f, 0f)).Rejection);
         Assert.NotEqual(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.Support, new(3f, 0f, 0f)).Rejection);
+    }
+
+    /// <summary>He has no weapon and nobody steals, so neither of his two support abilities has a use either.</summary>
+    [Fact]
+    public void JackdawFinchNeitherFightsStealsNorBreaksBuildings()
+    {
+        Match match = TestHeroes.Match(ShippedBlackquill.Id, definitions: ShippedDefinitions.Create().With(modes: [TestEconomy.Mode]));
+        EntityId hero = match.SpawnUnit(SideId.Cyan, ShippedHeroes.JackdawFinch, new(0f, 0f, 0f));
+        EntityId hq = match.AddBuilding(SideId.Orange, TestMatches.Hq, new System.Numerics.Vector3(5f, 0f, 0f));
+        TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
+        HeroRecord record = ShippedDefinitions.Unit(ShippedHeroes.JackdawFinch).Hero!;
+
+        Assert.All(System.Enum.GetValues<AbilitySlot>(), slot => Assert.False(match.Mode.Allows(record.AbilityIn(slot)!, slot)));
+        Assert.Equal(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.Support, target: hq).Rejection);
+        Assert.False(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Units.Single(unit => unit.Id == hero).Conditions.HasFlag(UnitConditionFlags.OnGuard));
     }
 
     /// <summary>Goods nobody made, gathered or paid for would undercut the Market.</summary>

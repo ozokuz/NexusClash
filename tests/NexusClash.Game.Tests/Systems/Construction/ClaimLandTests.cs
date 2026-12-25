@@ -101,7 +101,7 @@ public sealed class ClaimLandTests
 
     private NavSceneRoot Start()
     {
-        SceneRoutes.UseMatchSettings((MatchSettings.Default with { MapSeed = 4242 }).InMode(new DefinitionId("short_economy")));
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId("short_economy")));
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);

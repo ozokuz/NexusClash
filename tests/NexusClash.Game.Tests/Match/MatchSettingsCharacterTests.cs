@@ -39,8 +39,9 @@ public sealed class MatchSettingsCharacterTests
     }
 
     private static MatchSettings FourSeats(int seed) =>
-        (MatchSettings.Default with { Format = MatchFormat.FreeForAllFour, Seats = MatchSeats.DefaultFor(MatchFormat.FreeForAllFour), MapSeed = seed })
-        .InMode(new DefinitionId("short_economy"))
+        PresetLibrary.BuiltIn.ApplyMode(
+            MatchSettings.Default with { Format = MatchFormat.FreeForAllFour, Seats = MatchSeats.DefaultFor(MatchFormat.FreeForAllFour), MapSeed = seed },
+            new DefinitionId("short_economy"))
         .WithCharacter(SideId.Lime, _shark);
 
     [TestCase]
@@ -65,7 +66,7 @@ public sealed class MatchSettingsCharacterTests
     [TestCase]
     public void AMatchSeatsTheBotAsItsCharacterAndNamesItInTheRivalsPanelAndTheReplay()
     {
-        MatchSettings settings = (MatchSettings.Default with { MapSeed = 7 }).InMode(new DefinitionId("short_economy")).WithCharacter(SideId.Orange, _shark);
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 7 }, new DefinitionId("short_economy")).WithCharacter(SideId.Orange, _shark);
         SceneRoutes.UseMatchSettings(settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;

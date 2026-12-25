@@ -67,11 +67,29 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It fights better, as a building of its Side is near. Only its own Team is told: an enemy may not know of that building.</summary>
     OnHomeGround = 1 << 23,
+
+    /// <summary>It sees no further than its view says.</summary>
+    SeesLess = 1 << 24,
+
+    /// <summary>It lives through its next strike, which would kill it.</summary>
+    SurvivesStrike = 1 << 25,
+
+    /// <summary>It is drawn larger.</summary>
+    Enlarged = 1 << 26,
+
+    /// <summary>The next hit on it does nothing.</summary>
+    IgnoresNextHit = 1 << 27,
+
+    /// <summary>It must attack a Hero near it, and its Orders wait.</summary>
+    Taunted = 1 << 28,
+
+    /// <summary>A Hero that turns the next hit away.</summary>
+    OnGuard = 1 << 29,
 }
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>
 [System.Flags]
-public enum BuildingConditionFlags : byte
+public enum BuildingConditionFlags : uint
 {
     None = 0,
 
@@ -90,11 +108,17 @@ public enum BuildingConditionFlags : byte
     /// <summary>A Hero Cranked it for a while: it works faster without wearing down.</summary>
     Kicked = 16,
 
-    /// <summary>An enemy Hero takes this Construction site apart.</summary>
+    /// <summary>An enemy Hero takes this building or Construction site apart.</summary>
     Stripped = 32,
 
+    /// <summary>It counts as touching more neighbours than it does.</summary>
+    ExtraNeighbours = 64,
+
+    /// <summary>An enemy Hero broke it: it does nothing until it is back at full HP.</summary>
+    Broken = 128,
+
     /// <summary>Its field is tired and gives less until it has rested.</summary>
-    TiredField = 64,
+    TiredField = 256,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>
@@ -151,8 +175,8 @@ public sealed record HeroHomeView(bool IsHeroAlive, float RespawnSeconds, GoodAm
 /// <summary>Where the most Goods went of an enemy <paramref name="Side"/>, and which Good that was. Which building stands there and how much it was stays hidden.</summary>
 public sealed record ScentView(SideId Side, Vector3 Position, DefinitionId Good);
 
-/// <summary>A storm, a portal's mouth, a barrel or burning ground (<see cref="AbilityArea"/>) the viewer's Team made or sees, a trap it laid, or a bomb it sees.</summary>
-/// <param name="Carrier">The Unit a bomb sticks to; none for one that lies on the ground, and for any other.</param>
+/// <summary>A storm, a portal's mouth, a barrel or burning ground (<see cref="AbilityArea"/>) the viewer's Team made or sees, a trap it laid, or a bomb or swarm it sees.</summary>
+/// <param name="Carrier">The Unit a bomb sticks to or a swarm follows; none for one that lies on the ground, and for any other.</param>
 public sealed record AbilityAreaView(EntityId Id, SideId Side, DefinitionId Ability, Vector3 Position, float SecondsLeft, EntityId Carrier = default)
 {
     /// <summary>Which way a long area lies, as a Unit's yaw; 0 for a round one.</summary>

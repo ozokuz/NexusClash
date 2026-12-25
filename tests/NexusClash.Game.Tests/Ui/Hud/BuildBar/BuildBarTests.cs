@@ -187,7 +187,7 @@ public sealed class BuildBarTests
     [RequireGodotRuntime]
     public void WithMoreBuildingsThanKeysBThenAPageThenAKeyPicksOne()
     {
-        SceneRoutes.UseMatchSettings(MatchSettings.Default.InMode(new DefinitionId("short_economy")));
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")));
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
         try
         {

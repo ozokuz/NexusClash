@@ -27,7 +27,7 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
 6. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes.
 7. Start a match in it from Match setup, and re-roll the Map seed with each built-in Map preset and Format. If Maps often fail, lower the Cluster radius or the number of Clusters.
 
-Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
+Match setup lists every Environment in the catalogue, and the Bots gather whatever its Maps hold. They put more Workers on a Raw resource with a low **GatherSpeed**, and let their opening have it before Housing. `EnvironmentBotMatchTests` plays every Faction against itself in each Environment (a Soak test), or run `uv run tools/balance.py <faction> --against self --environment <id>`. Every Faction still has to be able to play there: check that its first buildings can be paid for from the Starting resources and the Starter Clusters.
 
 ## Deposits for a Match mode
 
@@ -38,14 +38,16 @@ Match setup lists every Environment in the catalogue, and the Bots gather whatev
 3. Set **DefaultClusters** for each. The built-in Map presets only know the usual counts, so in a mode with its own set each Raw resource gets this number instead. Use at least 4, because a Map for four Sides needs a Cluster near each. Raw resources that form Starter Clusters need 8.
 4. Set **ClusterSpacing** if the Clusters don't fit. It is the least distance between two Clusters, in metres, and 0 keeps the generator's own. The two worlds use 9 for about nine Raw resources.
 5. Write a **Description** if the usual one is wrong for that mode. Leave it empty to keep the usual one.
-6. Check that the mode's **Buildings** (in its own file) have a Station for every new Raw resource and a factory for what is made of it. Every Faction may place these. Buildings whose Raw resource or recipes the match doesn't have are left out, so one list serves every Environment.
-7. Regenerate the shipped numbers. Then run `ProductionWebTests`, which names each Good that can't be made in a world and mode, and `ShippedEnvironmentTests`, which generates Maps with every built-in Map preset and Format.
+6. Check that the mode's **Buildings** (in its own file) have a Station for every new Raw resource and a factory for what is made of it. Every Faction may place these. A recipe stays only when its inputs can all be had from what the Maps hold and what Factions start with and make. Factories left without a recipe and Stations without a Deposit aren't offered, and the Stockpile doesn't show Goods that only they name, so one list serves every Environment. When several recipes stay, a new factory starts with the first whose Raw resources have Deposits there with full **GatherSpeed**, or else the first.
+7. Regenerate the shipped numbers. Then run `ProductionWebTests`, which names each recipe whose inputs can't be made in a world and mode, and `ShippedEnvironmentTests`, which generates Maps with every built-in Map preset and Format.
 
 If a Map is too small for its Clusters, Match setup says which ones found no room in place of the preview. Modes that aren't offered can be started from the debug menu.
 
 ## Recipes for a Deposit
 
-A `FactoryRecipeDefinition` with **OnDeposit** runs only in a building that stands on a Deposit of that Good and covers all of it. Buildings with such a recipe may be placed there, and no others. The recipe is only in matches whose Map has the Deposit, so the other Environments show no sign of it. List it before the building's plain recipe in `match_rules.tres`: a new factory starts with the first recipe it can run.
+A `FactoryRecipeDefinition` with **OnDeposit** runs only in a building that stands on a Deposit of that Good and covers all of it. Buildings with such a recipe may be placed there, and no others. The recipe is only in matches whose Map has the Deposit, so the other Environments show no sign of it. A new factory on the Deposit starts with it.
+
+Bots place such a building on the nearest Deposit within `DepositSiteMaxDistance` of their HQ, and in their opening they send a Worker to find one for up to `DepositScoutSeconds` (both in `match_rules.tres`). Without one they build it anywhere, or pass over it when every recipe it has needs a Deposit.
 
 The Gas Vents of the Mineral Planet work this way. In Short Combat they are only places to build on. In Short Economy and Long Combined a Gas Station gathers from them as well. In a mode with an economy it can only do so while no building stands on the vent.
 

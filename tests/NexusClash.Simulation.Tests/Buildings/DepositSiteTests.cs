@@ -32,7 +32,7 @@ public sealed class DepositSiteTests
         EntityId works = match.Buildings.Single().Id;
         Assert.True(TestOrders.For(match, MatchOrderKind.Build, [worker], works).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(works).IsOperational, 60f));
-        Assert.True(TestRecipes.Switch(match, works, TestRecipes.OnCrystal).Succeeded);
+        Assert.Equal(TestRecipes.OnCrystal, RunBy(match, works));
     }
 
     [Fact]
@@ -54,9 +54,7 @@ public sealed class DepositSiteTests
     [Fact]
     public void TheForecastNamesTheRecipeTheBuildingWouldStartWith()
     {
-        // Listed first, as the shipped recipes for a vent are, so a building that can run it does.
-        MatchDefinitions ventFirst = _definitions.With(recipes: [.. _definitions.Recipes.OrderByDescending(recipe => recipe.OnDeposit != null)]);
-        Match match = OnDeposit(ShippedGoods.Crystal, ventFirst);
+        Match match = OnDeposit(ShippedGoods.Crystal);
         Vector3 beside = -_spot;
 
         Assert.Equal(TestRecipes.OnCrystal, Forecast(match, _spot));
@@ -72,9 +70,9 @@ public sealed class DepositSiteTests
         return from.With(buildings: [.. from.Buildings.Select(building => building.Id == TestRecipes.Works ? building with { WidthCells = 4, DepthCells = 4 } : building)]);
     }
 
-    private static Match OnDeposit(DefinitionId good, MatchDefinitions? definitions = null)
+    private static Match OnDeposit(DefinitionId good)
     {
-        Match match = TestMatches.OnFlatGround(definitions: definitions ?? _definitions);
+        Match match = TestMatches.OnFlatGround(definitions: _definitions);
         match.AddDeposit(good, _spot, 100);
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
         TestMatches.RunTicks(match, 1);
