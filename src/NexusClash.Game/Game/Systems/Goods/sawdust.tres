@@ -11,3 +11,4 @@ Step = 5
 Use = "Left over from Planks. Stretches Bread, fires Bricks and burns badly."
 Icon = ExtResource("2")
 BarColor = Color(0.8901961, 0.7411765, 0.4784314, 1)
+Parcel = 1

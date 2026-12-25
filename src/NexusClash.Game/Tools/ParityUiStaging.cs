@@ -116,7 +116,7 @@ public static partial class ParityUiStaging
             MineralPlanetStaging.ChooseEnvironment();
         }
 
-        if (LongBuildStaging.IsLongBuildShot(shotId))
+        if (LongBuildStaging.IsLongBuildShot(shotId) || LongStoresStaging.IsStoresShot(shotId))
         {
             LongBuildStaging.ChooseMode(shotId);
         }
@@ -235,6 +235,10 @@ public static partial class ParityUiStaging
 
             case var _ when LongBuildStaging.IsLongBuildShot(shotId):
                 focus = LongBuildStaging.Stage(arena);
+                break;
+
+            case var _ when LongStoresStaging.IsStoresShot(shotId):
+                focus = LongStoresStaging.Stage(arena, shotId);
                 break;
 
             case var _ when BuyoutStaging.IsBuyoutShot(shotId):

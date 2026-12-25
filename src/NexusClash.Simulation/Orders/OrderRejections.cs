@@ -25,6 +25,7 @@ public static class OrderRejections
         WorkerOrderRejection.InvalidConstructionSite => OrderRejection.InvalidConstructionSite,
         WorkerOrderRejection.AlreadyComplete => OrderRejection.AlreadyComplete,
         WorkerOrderRejection.ConstructionSiteUnreachable => OrderRejection.ConstructionSiteUnreachable,
+        WorkerOrderRejection.NoRoomForCargo => OrderRejection.NoRoomForCargo,
         WorkerOrderRejection.PileUnreachable => OrderRejection.TargetUnreachable,
         _ => OrderRejection.InvalidOrder,
     };
@@ -55,6 +56,7 @@ public static class OrderRejections
     {
         QueueRejection.None => OrderRejection.None,
         QueueRejection.AfterLoopingOrder => OrderRejection.AfterLoopingOrder,
+        QueueRejection.CannotCarry => OrderRejection.CannotCarry,
         QueueRejection.CannotGather => OrderRejection.CannotGather,
         QueueRejection.CannotBuild => OrderRejection.CannotBuild,
         QueueRejection.CannotAttack => OrderRejection.CannotAttack,

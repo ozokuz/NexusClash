@@ -1,0 +1,70 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.Data;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Views;
+using NexusClash.Ui.Kit;
+
+namespace NexusClash.Ui.Hud.SelectionPanel;
+
+/// <summary>
+/// What lies in one store of a building, authored in store_row.tscn: its name, then the icon and amount of each Good, with how many fit
+/// where the viewer may know. A Good that holds the building up (none left to work with, no room for more) reads red.
+/// </summary>
+public sealed partial class StoreRow : VBoxContainer
+{
+    private const int FontSize = 12;
+    private const float IconSize = 16f;
+
+    [Export] private Label _title = null!;
+    [Export] private Container _goodsRoot = null!;
+    [Export] private Label _nothing = null!;
+    [Export] private PackedScene _entryScene = null!;
+
+    private readonly List<UiCostEntry> _entries = [];
+
+    public string TitleText => _title.Text;
+
+    /// <summary>"12/20" for a Good with a limit, "12" for any other; empty for one that isn't shown.</summary>
+    public string AmountText(DefinitionId good) => _entries.FirstOrDefault(entry => entry.Visible && entry.Good == good)?.Amount.Text ?? string.Empty;
+
+    public void Show(StoreView store, MatchGoods goods)
+    {
+        UiKit.SetText(_title, TitleOf(store));
+        DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || store.Limits[good] > 0)];
+        while (_entries.Count < shown.Length)
+        {
+            UiCostEntry added = _entryScene.Instantiate<UiCostEntry>();
+            added.Name = $"Good{_entries.Count}";
+            _goodsRoot.AddChild(added);
+            added.SetIconSize(IconSize);
+            _entries.Add(added);
+        }
+
+        for (int i = 0; i < _entries.Count; i++)
+        {
+            UiKit.SetActive(_entries[i], i < shown.Length);
+            if (i < shown.Length)
+            {
+                int held = store.Held[shown[i]];
+                int limit = store.Limits[shown[i]];
+                _entries[i].ShowGood(shown[i], goods.GetIcon(shown[i]));
+                UiKit.SetText(_entries[i].Amount, limit > 0 ? $"{held}/{limit}" : $"{held}");
+                bool holdsUp = limit > 0 && (store.Role == StoreRole.InTray ? held == 0 : store.Role == StoreRole.OutTray && held >= limit);
+                _entries[i].SetAmountVariation(UiStyles.CostAmount(FontSize, holdsUp ? UiCostAmountState.Short : UiCostAmountState.Normal));
+            }
+        }
+
+        UiKit.SetActive(_nothing, shown.Length == 0);
+    }
+
+    private static string TitleOf(StoreView store) => store.Role switch
+    {
+        StoreRole.InTray => "In-tray",
+        StoreRole.OutTray => "Out-tray",
+        StoreRole.Site => "Brought so far",
+        _ => store.Room > 0 ? $"Goods here {store.Held.Total}/{store.Room}" : "Goods here",
+    };
+}

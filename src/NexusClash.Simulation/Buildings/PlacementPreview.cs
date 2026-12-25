@@ -235,7 +235,8 @@ public static class PlacementPreview
             return PlacementRejection.None;
         }
 
-        return !goods.Covers(record.Cost) ? PlacementRejection.InsufficientResources
+        bool isPaidAtOnce = definitions.ModeOrDefault(settings.Mode).Stores == null;
+        return isPaidAtOnce && !goods.Covers(record.Cost) ? PlacementRejection.InsufficientResources
             : record.Credits > 0 && !(view.SideOf(side)?.Books is SideBooksView books && Credits.Of(record.Credits) <= books.Credits + books.DebtLimit) ? PlacementRejection.NotEnoughCredits
             : PlacementRejection.None;
     }

@@ -11,6 +11,7 @@ DisplayName = "Scrap"
 Use = "Left by whatever is destroyed near your Units and buildings, or made from Wood and Ore. Used to build and Retrain, and consumed when Boomers and Rocket Posts fire."
 Icon = ExtResource("2")
 BarColor = Color(0.62, 0.47, 0.36, 1)
+Parcel = 5
 PileScene = ExtResource("3")
 Price = 12
 NormalShelf = 40

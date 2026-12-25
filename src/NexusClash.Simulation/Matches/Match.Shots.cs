@@ -58,7 +58,7 @@ public sealed partial class Match
 
         UnitState? target = NearestVisibleEnemyUnit(turret.Side, turret.Position, range, fightersOnly: false);
         weapon.Target = target?.Id ?? EntityId.None;
-        var at = GoodsContext.At(turret.Position);
+        GoodsContext at = new(turret.Id, turret.Position) { Reach = GoodsReach.InTray };
         if (record.Magazine > 0)
         {
             if (target != null && weapon.ShotCooldown <= 0f && speed > 0f)

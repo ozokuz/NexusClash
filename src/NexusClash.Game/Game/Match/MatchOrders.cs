@@ -58,6 +58,13 @@ public static class MatchOrders
         return queued ? order with { Value = MatchOrder.QueuedFlag } : order;
     }
 
+    /// <summary>The Order for <paramref name="units"/> to carry Goods to <paramref name="to"/>, from <paramref name="from"/> or else from wherever they lie nearest.</summary>
+    public static MatchOrder Carry(IReadOnlyList<Unit> units, EntityId to, EntityId from, bool queued)
+    {
+        var order = MatchOrder.Carry(SideOf(units), IdsOf(units), to, from);
+        return queued ? order with { Value = MatchOrder.QueuedFlag } : order;
+    }
+
     /// <summary>The Auto-rearm toggle for <paramref name="units"/>: <see cref="MatchOrder.Value"/> is 1 for on, 0 for off.</summary>
     public static MatchOrder SetAutoRearm(IReadOnlyList<Unit> units, bool enabled) =>
         MatchOrder.SetAutoRearm(SideOf(units), IdsOf(units), enabled);

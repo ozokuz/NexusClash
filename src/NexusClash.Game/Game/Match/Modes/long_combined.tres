@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Game/Match/MatchModeDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="2"]
 [ext_resource type="Script" path="res://Game/Match/BuildPageDefinition.cs" id="build_page"]
+[ext_resource type="Script" path="res://Game/Match/LocalStoresDefinition.cs" id="3"]
 
 [sub_resource type="Resource" id="deposit_growth"]
 script = ExtResource("2")
@@ -12,6 +13,17 @@ SlowRefillSeconds = 900.0
 ReturnSeconds = 900.0
 ReturnShare = 0.1
 SteadySeconds = 300.0
+
+[sub_resource type="Resource" id="stores"]
+script = ExtResource("3")
+LeanBatches = 2
+NormalBatches = 5
+HoardBatches = 15
+StationBatch = 10
+TurretBatch = 4
+HqRoom = 300
+DepotReach = 12.0
+HandLoad = 4
 
 [sub_resource type="Resource" id="page_base"]
 script = ExtResource("build_page")
@@ -60,8 +72,10 @@ Id = "long_combined"
 DisplayName = "Long Combined"
 Description = "Grow a colony with roads, power and food, and win in one of several ways."
 Victory = 1
-Logistics = 1
+Logistics = 3
+Stores = SubResource("stores")
+OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
-Buildings = PackedStringArray("stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")
+Buildings = PackedStringArray("depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")
 BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power")])
 DepositGrowth = SubResource("deposit_growth")

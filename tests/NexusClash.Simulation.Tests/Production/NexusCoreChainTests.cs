@@ -9,8 +9,8 @@ using NexusClash.Simulation.Tests.Shared;
 namespace NexusClash.Simulation.Tests.Production;
 
 /// <summary>
-/// The longest chain there is, played on each world: Workers gather the Raw resources into an empty Stockpile, crewed
-/// factories turn them into one another, and a Nexus Core comes out.
+/// The longest chain there is, played on each world: Workers gather the Raw resources, others carry them from
+/// building to building (ADR 0024), crewed factories turn them into one another, and a Nexus Core comes out.
 /// </summary>
 public sealed class NexusCoreChainTests
 {
@@ -57,7 +57,7 @@ public sealed class NexusCoreChainTests
             MapSize = new Vector2(64f, 64f),
         };
         Match match = new(settings, shipped.ReachableBy([ShippedElarans.Id], played.RawResources.Select(raw => raw.Good), _longCombined), TestMaps.FlatPathfinder(64, 64));
-        TestMatches.SetGoods(match, SideId.Cyan, []);
+        match.AddBuilding(SideId.Cyan, new DefinitionId("depot"), new Vector3(24f, 0f, -4f));
         return match;
     }
 
@@ -94,9 +94,17 @@ public sealed class NexusCoreChainTests
 
     private static void AssertMakesANexusCore(Match match)
     {
-        TestMatches.RunUntil(match, () => Goods(match)[_nexusCores] > 0, 300f);
+        EntityId[] takers = [.. match.Buildings.Where(building => building.Side == SideId.Cyan && match.Stores!.At(building.Id) is { InTray: not null } or { Depot: not null }).Select(building => building.Id)];
+        EntityId[] haulers = [.. Enumerable.Range(0, 12).Select(i => match.SpawnUnit(SideId.Cyan, new DefinitionId("human_worker"), new Vector3(-20f + (3f * i), 0f, 0f)))];
+        TestMatches.RunUntil(match, () => Goods(match)[_nexusCores] > 0 || Haul(match, haulers, takers), 400f);
 
-        Assert.True(Goods(match)[_nexusCores] > 0, $"No Nexus Core after 300 s, only {Goods(match)}.");
+        Assert.True(Goods(match)[_nexusCores] > 0, $"No Nexus Core after 400 s, only {Goods(match)}.");
+    }
+
+    private static bool Haul(Match match, EntityId[] haulers, EntityId[] takers)
+    {
+        TestColonies.SendHaulers(match, haulers, takers);
+        return false;
     }
 
     private static GoodAmounts Goods(Match match) => TestMatches.GoodsOf(match, SideId.Cyan);

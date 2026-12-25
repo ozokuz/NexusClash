@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Shared;
+
+/// <summary>Matches in Long Combined, where Goods lie in trays, Depots and Construction sites (ADR 0024), and what a player does with them there.</summary>
+internal static class TestColonies
+{
+    public static readonly DefinitionId Mode = new("long_combined");
+    public static readonly DefinitionId ForestWorld = new("forest_world");
+    public static readonly DefinitionId MineralPlanet = new("mineral_planet");
+    public static readonly DefinitionId Depot = new("depot");
+    public static readonly DefinitionId Sawmill = new("sawmill");
+    public static readonly DefinitionId Planks = new("planks");
+    public static readonly DefinitionId Stone = new("stone");
+
+    /// <summary>
+    /// A match on 64 m of flat ground between two of <paramref name="faction"/> (the Elarans by default), without Deposits. Cyan has its HQ
+    /// in the west, with four Workers beside it and its opening Goods in it.
+    /// </summary>
+    public static Match Begin(DefinitionId? faction = null, bool fogOfWar = false)
+    {
+        DefinitionId seat = faction ?? ShippedElarans.Id;
+        EnvironmentRecord world = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
+        MatchStartSettings settings = SettingsOf(world, seat) with { FogOfWar = fogOfWar, MapSize = new Vector2(64f, 64f) };
+        Match match = new(settings, DefinitionsOf(world, seat), TestMaps.FlatPathfinder(64, 64));
+        EntityId hq = match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-20f, 0f, 0f));
+        for (int i = 0; i < 4; i++)
+        {
+            WorkerBeside(match, hq, new Vector3(5f, 0f, (i * 1.5f) - 2f));
+        }
+
+        return match;
+    }
+
+    /// <summary>The start of a match between two of <paramref name="faction"/> on a generated Map of <paramref name="world"/>.</summary>
+    public static Match BeginOnMap(DefinitionId world, DefinitionId faction)
+    {
+        EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world);
+        MapGenerationRules rules = played.PlayedIn(Mode).ApplyTo(TestMapRules.Shipped());
+        GeneratedMap map = TestMaps.Generate(played.Fit(TestMapSettings.Default, Mode), 4242, rules).Map!;
+        return new Match(SettingsOf(played, faction) with { Map = map }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
+    }
+
+    private static MatchStartSettings SettingsOf(EnvironmentRecord world, DefinitionId faction) => new(MatchFormat.OneVsOne, 7)
+    {
+        Mode = Mode,
+        Environment = world.Id,
+        Factions = [faction, faction],
+        FogOfWar = false,
+    };
+
+    private static MatchDefinitions DefinitionsOf(EnvironmentRecord world, DefinitionId faction) =>
+        ShippedDefinitions.Create().ReachableBy([faction], world.RawResources.Select(raw => raw.Good), Mode);
+
+    public static EntityId HqOf(Match match) => match.StartingHqOf(SideId.Cyan);
+
+    public static EntityId[] WorkersOf(Match match) => [.. match.Units.Where(unit => unit.Side == SideId.Cyan && unit.Gathering != null).Select(unit => unit.Id)];
+
+    /// <summary>A Worker of Cyan's Faction standing <paramref name="aside"/> of <paramref name="building"/>'s middle.</summary>
+    public static EntityId WorkerBeside(Match match, EntityId building, Vector3 aside)
+    {
+        DefinitionId worker = match.Definitions.Units.First(unit => unit.Gathering != null && unit.Hero == null).Id;
+        return match.SpawnUnit(SideId.Cyan, worker, match.GetBuilding(building).Position + aside);
+    }
+
+    /// <summary>What lies in the <paramref name="role"/> store of <paramref name="building"/>; nothing when it has none.</summary>
+    public static GoodAmounts In(Match match, EntityId building, StoreRole role) =>
+        match.Stores!.At(building)?[role] is GoodsStore store ? match.Stores.HeldIn(store) : [];
+
+    public static OrderOutcome Carry(Match match, EntityId[] workers, EntityId to, EntityId from = default, DefinitionId? good = null) =>
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.Carry(SideId.Cyan, workers, to, from, good));
+
+    /// <summary>Places <paramref name="building"/>, brings it its bill from wherever the Goods lie and builds it with <paramref name="workers"/>; fails when that takes longer than <paramref name="maxSeconds"/>.</summary>
+    public static EntityId Construct(Match match, DefinitionId building, Vector3 at, EntityId[] workers, float maxSeconds = 120f)
+    {
+        OrderOutcome placed = TestMatches.Place(match, SideId.Cyan, building, at);
+        Assert.True(placed.Succeeded, $"{building} was refused: {placed.Rejection}.");
+        EntityId site = placed.Created;
+        OrderOutcome carried = Carry(match, workers, site);
+        Assert.True(carried.Succeeded, $"Nobody carries to {building}: {carried.Rejection}.");
+        TestOrders.Queue(match, MatchOrderKind.Build, workers, site);
+        Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, maxSeconds),
+            $"{building} has only {In(match, site, StoreRole.Site)} and stands at {match.GetBuilding(site).ConstructionElapsed:0.0} s.");
+        return site;
+    }
+
+    /// <summary>
+    /// What haulers will do one day (#168), done by Orders: <paramref name="haulers"/> without a job carry to the next of
+    /// <paramref name="takers"/> that lacks something. Call it now and then while the match runs.
+    /// </summary>
+    public static void SendHaulers(Match match, IReadOnlyList<EntityId> haulers, IReadOnlyList<EntityId> takers)
+    {
+        for (int i = 0; i < haulers.Count; i++)
+        {
+            if (match.IsUnitIdle(haulers[i]))
+            {
+                match.Submit(SideId.Cyan, MatchOrder.Carry(SideId.Cyan, [haulers[i]], takers[(i + (int)(match.Tick / TickRate.TicksPerSecond)) % takers.Count]));
+            }
+        }
+    }
+}

@@ -67,7 +67,8 @@ public sealed partial class HumanPlayerInput
             : HintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode));
     }
 
-    private string HintFor(Building? building) => StealHintFor(building) is { Length: > 0 } steal ? steal : CrewHintFor(building);
+    private string HintFor(Building? building) => StealHintFor(building) is { Length: > 0 } steal ? steal
+        : CrewHintFor(building) is { Length: > 0 } crew ? crew : CarryHintFor(building);
 
     /// <summary>The hint of <see cref="RightClickHintAt"/> for <paramref name="building"/> under the cursor.</summary>
     public string CrewHintFor(Building? building)

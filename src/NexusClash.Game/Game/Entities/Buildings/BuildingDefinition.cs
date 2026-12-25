@@ -97,6 +97,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int Housing { get; set; }
     /// <summary>How much more of every Good its Side's Stockpile holds once it is finished, where Stockpiles have limited room; such a building is a Warehouse.</summary>
     [Export] public int StockpileRoom { get; set; }
+    /// <summary>How many Goods it holds as a Depot, whatever they are, in a Match mode where Goods lie in trays and Depots; 0 for all but a Depot.</summary>
+    [Export] public int DepotRoom { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
     [Export] public bool IsBrokersOffice { get; set; }
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
@@ -175,6 +177,7 @@ public sealed partial class BuildingDefinition : Resource
             : null,
         Housing = Housing,
         StockpileRoom = StockpileRoom,
+        DepotRoom = DepotRoom,
         IsBrokersOffice = IsBrokersOffice,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,

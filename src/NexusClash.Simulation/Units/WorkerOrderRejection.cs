@@ -35,4 +35,7 @@ public enum WorkerOrderRejection
 
     /// <summary>Gather Pile: no way there, or it is gone by now.</summary>
     PileUnreachable,
+
+    /// <summary>Deliver Cargo to a building that has no room for it.</summary>
+    NoRoomForCargo,
 }

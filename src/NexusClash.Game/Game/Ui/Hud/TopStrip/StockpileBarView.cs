@@ -315,7 +315,31 @@ public sealed partial class StockpileBarView : Node
     public TooltipContent GoodTooltip(DefinitionId good)
     {
         MatchGoods goods = _goods ?? MatchGoods.Shipped;
-        return new TooltipContent { Title = goods.GetDisplayName(good), Body = goods.GetUse(good) };
+        string where = WhereText(good);
+        string use = goods.GetUse(good);
+        return new TooltipContent { Title = goods.GetDisplayName(good), Body = where.Length > 0 ? $"{use}\n\n{where}" : use };
+    }
+
+    /// <summary>"40 at the HQ and Depots, 12 in Out-trays, 8 in In-trays"; empty where Goods lie in a Stockpile.</summary>
+    private string WhereText(DefinitionId good)
+    {
+        if (_side == null || _match?.LastView is not MatchView view)
+        {
+            return string.Empty;
+        }
+
+        Dictionary<StoreRole, int> held = [];
+        foreach (StoreView store in view.Buildings.Where(building => building.Side == _side.Side).SelectMany(building => building.Stores))
+        {
+            held[store.Role] = held.GetValueOrDefault(store.Role) + store.Held[good];
+        }
+
+        (StoreRole Role, string Place)[] places =
+        [
+            (StoreRole.Depot, "at the HQ and Depots"), (StoreRole.OutTray, "in Out-trays"), (StoreRole.InTray, "in In-trays"), (StoreRole.Site, "at Construction sites"),
+        ];
+        string[] parts = [.. places.Where(place => held.GetValueOrDefault(place.Role) > 0).Select(place => $"{held[place.Role]} {place.Place}")];
+        return parts.Length > 0 ? string.Join(", ", parts) + "." : string.Empty;
     }
 
     public TooltipContent UnitCapTooltip()

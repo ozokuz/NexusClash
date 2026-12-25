@@ -143,7 +143,10 @@ public static partial class Observer
                     team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
                     ConditionsOf(match, building, side),
                     SwitchOf(building),
-                    BiggerOf(building)));
+                    BiggerOf(building))
+                {
+                    Stores = StoresOf(match, building, team),
+                });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
             {
@@ -488,10 +491,12 @@ public static partial class Observer
                 GatheringPhase.Gathering when !gathering.Pile.IsNone => new UnitActivity(UnitActivityKind.Gathering, null, pileGood),
                 GatheringPhase.MovingToDeposit => new UnitActivity(UnitActivityKind.MovingToDeposit, null, depositGood),
                 GatheringPhase.Gathering => new UnitActivity(UnitActivityKind.Gathering, null, depositGood == null ? null : match.GoodGatheredAt(gathering.Station, deposit)),
-                GatheringPhase.Unloading => new UnitActivity(UnitActivityKind.Unloading, Subject(gathering.Station)),
+                GatheringPhase.FetchingGoods => new UnitActivity(UnitActivityKind.FetchingGoods, Subject(match.EndOfHaul(unit.Id)), match.GoodHauledBy(unit.Id)),
+                GatheringPhase.BringingGoods => new UnitActivity(UnitActivityKind.BringingGoods, Subject(match.EndOfHaul(unit.Id)), gathering.CargoType),
+                GatheringPhase.Unloading => new UnitActivity(UnitActivityKind.Unloading, Subject(match.DropOffOf(unit.Id, gathering))),
                 _ => gathering.IsOneTimeDelivery
                     ? new UnitActivity(UnitActivityKind.DeliveringCargo, Subject(gathering.Station), gathering.CargoType)
-                    : new UnitActivity(UnitActivityKind.ReturningCargo, Subject(gathering.Station)),
+                    : new UnitActivity(UnitActivityKind.ReturningCargo, Subject(match.DropOffOf(unit.Id, gathering))),
             };
         }
 

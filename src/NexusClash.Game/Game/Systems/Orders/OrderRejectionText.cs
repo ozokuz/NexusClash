@@ -19,6 +19,7 @@ public static class OrderRejectionText
     public const string QueueAfterLoopingOrder = "Nothing can follow Assign to Station or Crew";
     public const string NotQueueable = "That order can't be queued";
     public const string CannotGather = "Needs a Unit that gathers";
+    public const string CannotCarry = "Only Workers carry Goods";
     public const string CannotBuild = "Needs a Unit that builds";
     public const string CannotAttack = "Needs a Unit with a weapon";
     public const string CannotRearm = "Needs a Unit with a Magazine";
@@ -56,7 +57,7 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger => BuildingGone,
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
@@ -178,6 +179,12 @@ public static class OrderRejectionText
             OrderRejection.NoPartner => "No partner to send that to",
             OrderRejection.CannotSendInFinalCall => "A Side in a Final Call can't send anything away",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
+            OrderRejection.CannotCarry => CannotCarry,
+            OrderRejection.NothingToCarry => "Nothing to fetch for it",
+            OrderRejection.TakesNoGoods => "Goods can't be brought there",
+            OrderRejection.NoRoomForGoods => "It has all it needs",
+            OrderRejection.NoRoomForCargo => "Nowhere has room for what they carry",
+            OrderRejection.HasNoTrays => "That building has no trays",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 
@@ -188,13 +195,14 @@ public static class OrderRejectionText
         MatchOrderKind.AssignWorker => "Cannot assign to enemy building",
         MatchOrderKind.DeliverCargo => "Cannot deliver to enemy building",
         MatchOrderKind.Build => "Cannot build enemy building",
+        MatchOrderKind.Carry => "Cannot carry to or from an enemy building",
         MatchOrderKind.Rearm => "Cannot rearm at enemy building",
         MatchOrderKind.Retrain => "Cannot Retrain at enemy building",
         MatchOrderKind.Crew => "Cannot crew an enemy building",
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger => "Cannot control an enemy building",
+            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

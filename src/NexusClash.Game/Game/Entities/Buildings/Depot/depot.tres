@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/depot.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Depot/depot.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "depot"
+DisplayName = "Depot"
+Description = "Holds {DepotRoom} Goods of any kind. The buildings around it take what they need from here."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 15, "stone": 10})
+ConstructionSeconds = 15.0
+MaxHp = 300
+SightRange = 8.0
+FootprintCells = Vector2i(4, 3)
+DepotRoom = 200
+BuildGroup = 5
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

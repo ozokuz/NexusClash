@@ -439,6 +439,11 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
+            if (TryRightClickCarry(hitBuilding, altHeld, shiftHeld))
+            {
+                return;
+            }
+
             // Units that can crew the building go in; right-clicking with nobody who can keeps its other meaning.
             if (!altHeld && !hitBuilding.IsUnderConstruction && TryRightClickCrew(hitBuilding, shiftHeld))
             {

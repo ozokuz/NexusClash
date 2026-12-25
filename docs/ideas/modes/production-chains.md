@@ -17,6 +17,7 @@ Every production building has two small stores. The in-tray holds Goods for five
 - **You see:** the real Goods on pallets beside the building. An empty pallet on the left means it is hungry. A full one on the right means nobody collects.
 - **You decide:** the size of the trays, with one switch. *Lean:* two batches, so little is lost in a raid, but one late Cart stops the work; *Normal:* five batches; *Hoard:* fifteen batches, so it can work through a Storm, and it is the first place a raider looks.
 - **Goes wrong:** when the out-tray is full, the building stops. It doesn't throw anything away and doesn't ask for help. It just stands there with its smoke gone.
+- **As built:** a building that makes Units keeps the bills of the next Units in its queue in its in-tray. A by-product such as Sawdust takes up the out-tray as well, so somebody has to clear it away even when nobody wants it. A Depot takes it.
 - **In Short Economy:** no trays. Everything goes to and from the Side's one Stockpile.
 
 ### Crews and long shifts

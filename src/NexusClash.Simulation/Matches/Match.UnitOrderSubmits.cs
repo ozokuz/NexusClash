@@ -170,6 +170,7 @@ public sealed partial class Match
                 MatchOrderKind.Retrain => ValidateRetrainTarget(issuer, order),
                 MatchOrderKind.GatherPile => ValidatePileTarget(issuer, target),
                 MatchOrderKind.Steal => ValidateStealTarget(issuer, target),
+                MatchOrderKind.Carry => ValidateCarry(issuer, order),
                 _ => OrderRejection.NotQueueable,
             };
         }
@@ -190,7 +191,10 @@ public sealed partial class Match
         {
             UnitState unit = units[i];
             QueuedOrder entry = new(kind, points[i], target, ResolveMoveStoppingDistance(order.StoppingDistance),
-                order.Kind == MatchOrderKind.Retrain ? order.Definition : null);
+                order.Kind is MatchOrderKind.Retrain or MatchOrderKind.Carry ? order.Definition : null)
+            {
+                From = order.Kind == MatchOrderKind.Carry ? order.CarryFrom : EntityId.None,
+            };
             QueueRejection queueable = EndsWithLoopingOrder(unit.Id) ? QueueRejection.AfterLoopingOrder : CanQueue(unit.Id, entry);
             if (queueable != QueueRejection.None)
             {

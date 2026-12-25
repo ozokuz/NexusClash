@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Units;
 
@@ -92,6 +93,11 @@ public sealed partial class Match
         if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
         {
             return new QueuedOrder(UnitOrderKind.Build, unit.Position, builder.ConstructionSite, stopping);
+        }
+
+        if (_stores?.AskOf(unit.Id) is CarryAsk ask)
+        {
+            return new QueuedOrder(UnitOrderKind.Carry, unit.Position, ask.To, stopping, ask.Good) { From = ask.From };
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle, Pile.IsNone: false } atPile)

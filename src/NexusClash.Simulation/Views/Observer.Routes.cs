@@ -74,7 +74,12 @@ public static partial class Observer
                 return atPile;
             }
 
-            target = gathering.Station;
+            if (gathering.Phase is GatheringPhase.FetchingGoods or GatheringPhase.BringingGoods)
+            {
+                return TryLocate(match, match.EndOfHaul(unit.Id), viewer, out Vector3 end) ? new RoutePoint(MatchOrderKind.Carry, end) : null;
+            }
+
+            target = match.DropOffOf(unit.Id, gathering);
             kind = gathering.Pile.IsNone ? MatchOrderKind.AssignWorker : MatchOrderKind.GatherPile;
         }
         else if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)

@@ -131,6 +131,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side sends Credits to a partner on its Team, who gets them less a fee.</summary>
     SendCredits = 91,
+
+    /// <summary>Workers fetch Goods at one of their Side's buildings and bring them to another, trip by trip, until there is no more to bring.</summary>
+    Carry = 100,
+
+    /// <summary>A building keeps more or less in its trays (<see cref="Goods.TraySize"/> in Value).</summary>
+    SetTraySize = 101,
 }
 
 /// <summary>

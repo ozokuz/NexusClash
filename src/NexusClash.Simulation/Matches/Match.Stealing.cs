@@ -186,7 +186,7 @@ public sealed partial class Match
             return;
         }
 
-        GoodsContext at = new(building.Id, building.Position);
+        GoodsContext at = new(building.Id, building.Position) { Reach = GoodsReach.Building };
         int amount = SimMath.Min(record.Amount, Goods.Available(building.Side, at, good));
         if (amount <= 0 || !Goods.TryCharge(building.Side, at, good, amount))
         {
@@ -332,7 +332,7 @@ public sealed partial class Match
             return record.StationGood ?? ActiveRecipeOf(building)?.MainGood;
         }
 
-        return MostStoredGood(building.Side, new GoodsContext(building.Id, building.Position));
+        return MostStoredGood(building.Side, new GoodsContext(building.Id, building.Position) { Reach = GoodsReach.Building });
     }
 
     /// <summary>What <paramref name="side"/> has most of, the first of those in Good order; null when it has nothing.</summary>

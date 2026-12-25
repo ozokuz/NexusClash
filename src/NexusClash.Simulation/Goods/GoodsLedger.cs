@@ -1,0 +1,63 @@
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Goods;
+
+/// <summary>Why the Goods in a match became more or fewer. Kept in Keyframes: append only, and give each new way to lose Goods its own.</summary>
+internal enum GoodsFlow
+{
+    /// <summary>Put into a store by a rule: opening Goods, what a building made, refunds and gifts.</summary>
+    Deposited = 0,
+
+    /// <summary>Taken out of a Deposit or a Pile by hand.</summary>
+    Gathered = 1,
+
+    /// <summary>Taken out of a store by a rule: made into something else, built with, fired or paid.</summary>
+    Used = 2,
+
+    /// <summary>Lost with the building it lay in.</summary>
+    LostWithBuilding = 3,
+
+    /// <summary>Lost with the Unit that carried it.</summary>
+    LostWithCarrier = 4,
+
+    /// <summary>Its Side had no place left at all to put it.</summary>
+    LostWithoutStore = 5,
+}
+
+/// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>
+internal sealed class GoodsLedger
+{
+    private readonly long[,] _amounts;
+
+    public GoodsLedger(int goodCount)
+    {
+        _amounts = new long[System.Enum.GetValues<GoodsFlow>().Length, goodCount];
+    }
+
+    public long this[GoodsFlow flow, int good] => _amounts[(int)flow, good];
+
+    public void Note(GoodsFlow flow, int good, int amount) => _amounts[(int)flow, good] += amount;
+
+    /// <summary>How much of <paramref name="good"/> there has to be now.</summary>
+    public long Expected(int good)
+    {
+        long expected = 0;
+        for (int flow = 0; flow < _amounts.GetLength(0); flow++)
+        {
+            expected += (GoodsFlow)flow is GoodsFlow.Deposited or GoodsFlow.Gathered ? _amounts[flow, good] : -_amounts[flow, good];
+        }
+
+        return expected;
+    }
+
+    public void Walk(IStateWalker walker)
+    {
+        for (int flow = 0; flow < _amounts.GetLength(0); flow++)
+        {
+            for (int good = 0; good < _amounts.GetLength(1); good++)
+            {
+                walker.Walk(ref _amounts[flow, good]);
+            }
+        }
+    }
+}

@@ -33,6 +33,8 @@ public sealed class PacketReader : IDisposable
 
     public byte ReadByte() => Guard(static r => r.ReadByte());
     public bool ReadBool() => Guard(static r => r.ReadBoolean());
+    public ushort ReadUInt16() => Guard(reader => reader.ReadUInt16());
+
     public int ReadInt32() => Guard(static r => r.ReadInt32());
     public uint ReadUInt32() => Guard(static r => r.ReadUInt32());
     public long ReadInt64() => Guard(static r => r.ReadInt64());
@@ -117,6 +119,9 @@ public sealed class PacketReader : IDisposable
     /// <summary>Reads a byte-sized enum value, refusing an undefined one.</summary>
     public T ReadEnum<T>() where T : struct, Enum => ToEnum<T>(ReadByte());
 
+    /// <summary>Reads an enum value sent in two bytes, for one that has more than a byte can name, refusing an undefined one.</summary>
+    public T ReadWideEnum<T>() where T : struct, Enum => ToEnum<T>(ReadUInt16());
+
     /// <summary>Throws unless every byte was read.</summary>
     public void ExpectEnd()
     {
@@ -132,7 +137,7 @@ public sealed class PacketReader : IDisposable
         _stream.Dispose();
     }
 
-    private static T ToEnum<T>(byte raw) where T : struct, Enum
+    private static T ToEnum<T>(int raw) where T : struct, Enum
     {
         var value = (T)Enum.ToObject(typeof(T), raw);
         if (!Enum.IsDefined(value))

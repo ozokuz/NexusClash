@@ -1,6 +1,8 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Entities.Buildings;
@@ -11,6 +13,9 @@ public sealed partial class Building
 
     /// <summary>What shows that it was made Bigger; null on one that wasn't.</summary>
     public BiggerVisuals? BiggerVisuals => _biggerVisuals;
+
+    /// <summary>The Goods that lie here; null where Goods lie in a Stockpile.</summary>
+    public GoodsPallets? GoodsPallets { get; private set; }
 
     /// <summary>Applies the owning side's material to all authored side material slots and the construction core.</summary>
     public void ApplySideMaterials(SideId ownerSide)
@@ -39,6 +44,16 @@ public sealed partial class Building
         for (int i = 0; i < _levelVisuals.Length; i++)
         {
             _levelVisuals[i].Visible = i < level;
+        }
+    }
+
+    /// <summary>Puts what lies in the building on pallets in front of it; a Match mode with a Stockpile never has any.</summary>
+    private void ShowGoods(ValueList<StoreView> stores)
+    {
+        if (stores.Count > 0 || GoodsPallets != null)
+        {
+            GoodsPallets ??= GoodsPallets.Create(this);
+            GoodsPallets.Show(stores, _footprintSize, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
         }
     }
 

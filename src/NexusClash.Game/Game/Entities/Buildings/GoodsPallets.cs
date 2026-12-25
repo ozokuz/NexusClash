@@ -1,0 +1,156 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.App;
+using NexusClash.Data;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Views;
+using NexusClash.Systems.Goods;
+
+namespace NexusClash.Entities.Buildings;
+
+/// <summary>
+/// The Goods that really lie in a building, on pallets along its front, authored in goods_pallets.tscn: the In-tray's on its left and the
+/// Out-tray's on its right, so an empty pallet on the left is a hungry building and a full one on the right is one nobody collects from.
+/// A Depot and a Construction site fill the whole front. A pallet holds one Good, as parcels of its kind in its colour, one for every few Goods.
+/// </summary>
+public sealed partial class GoodsPallets : Node3D
+{
+    private const string ScenePath = "res://Game/Entities/Buildings/goods_pallets.tscn";
+    private const int ParcelsPerLayer = 4;
+
+    /// <summary>In a scene of parcels.tscn, the mesh that takes the Good's colour.</summary>
+    private const string TintedMesh = "Goods";
+
+    [Export] private MultiMeshInstance3D _pallets = null!;
+
+    /// <summary>The library with a child for each <see cref="ParcelKind"/>, made of meshes.</summary>
+    [Export] private PackedScene _parcels = null!;
+
+    /// <summary>Takes the colour of each parcel.</summary>
+    [Export] private Material _tint = null!;
+
+    /// <summary>How many Goods one parcel stands for.</summary>
+    [Export] private int _goodsPerParcel = 3;
+    [Export] private int _mostLayers = 3;
+
+    /// <summary>The width of a pallet with the gap to the next.</summary>
+    [Export] private float _pitch = 0.95f;
+    [Export] private float _parcelScale = 1.25f;
+
+    /// <summary>How far apart parcels stand on a pallet.</summary>
+    [Export] private float _parcelPitch = 0.39f;
+    [Export] private float _palletHeight = 0.12f;
+
+    /// <summary>How far in front of the building's edge the middle of a pallet is.</summary>
+    [Export] private float _inFront = 0.45f;
+
+    private readonly Dictionary<ParcelKind, List<MultiMeshInstance3D>> _drawn = [];
+    private ValueList<StoreView> _shown = [];
+
+    /// <summary>How many parcels of each Good lie here now, in the order of the pallets.</summary>
+    public IReadOnlyList<(DefinitionId Good, int Parcels)> Stacks { get; private set; } = [];
+
+    public static GoodsPallets Create(Node3D building)
+    {
+        GoodsPallets pallets = ResourceCache.Load<PackedScene>(ScenePath).Instantiate<GoodsPallets>();
+        building.AddChild(pallets);
+        return pallets;
+    }
+
+    /// <summary>Shows <paramref name="stores"/> in front of a building of <paramref name="footprint"/>. It does nothing while they stay the same.</summary>
+    public void Show(ValueList<StoreView> stores, Vector2 footprint, MatchGoods goods)
+    {
+        if (stores.Equals(_shown))
+        {
+            return;
+        }
+
+        _shown = stores;
+        int places = Mathf.Max(2, Mathf.FloorToInt(footprint.X / _pitch));
+        bool hasBothTrays = stores.Any(store => store.Role == StoreRole.InTray) && stores.Any(store => store.Role == StoreRole.OutTray);
+        List<(int Place, DefinitionId Good, int Parcels)> stacks = [];
+        foreach (StoreView store in stores)
+        {
+            int room = hasBothTrays ? places / 2 : places;
+            DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || store.Limits[good] > 0).OrderByDescending(good => store.Held[good]).Take(room)];
+            for (int i = 0; i < shown.Length; i++)
+            {
+                int place = store.Role == StoreRole.OutTray ? places - 1 - i : i;
+                stacks.Add((place, shown[i], Mathf.Min(Mathf.CeilToInt(store.Held[shown[i]] / (float)_goodsPerParcel), ParcelsPerLayer * _mostLayers)));
+            }
+        }
+
+        Stacks = [.. stacks.Select(stack => (stack.Good, stack.Parcels))];
+        _pallets.Multimesh.InstanceCount = stacks.Count;
+        Dictionary<ParcelKind, List<(Transform3D At, Color Tint)>> parcels = [];
+        for (int i = 0; i < stacks.Count; i++)
+        {
+            (int place, DefinitionId good, int count) = stacks[i];
+            Vector3 at = new((place - ((places - 1) * 0.5f)) * _pitch, 0f, (footprint.Y * 0.5f) + _inFront);
+            _pallets.Multimesh.SetInstanceTransform(i, new Transform3D(Basis.Identity, at + new Vector3(0f, _palletHeight * 0.5f, 0f)));
+            GoodDefinition? look = goods.Find(good);
+            ParcelKind kind = look?.Parcel ?? ParcelKind.Crate;
+            if (!parcels.TryGetValue(kind, out List<(Transform3D, Color)>? ofKind))
+            {
+                parcels.Add(kind, ofKind = []);
+            }
+
+            float layer = HeightOf(kind) * _parcelScale;
+            for (int j = 0; j < count; j++)
+            {
+                float step = _parcelPitch * 0.5f;
+                Vector3 onPallet = new(j % 2 == 0 ? -step : step, _palletHeight + (layer * (j / ParcelsPerLayer)), j % ParcelsPerLayer < 2 ? step : -step);
+                ofKind.Add((new Transform3D(Basis.Identity.Scaled(Vector3.One * _parcelScale), at + onPallet), look?.BarColor ?? Colors.White));
+            }
+        }
+
+        foreach ((ParcelKind kind, List<MultiMeshInstance3D> meshes) in _drawn)
+        {
+            List<(Transform3D At, Color Tint)> ofKind = parcels.GetValueOrDefault(kind) ?? [];
+            foreach (MultiMesh mesh in meshes.Select(each => each.Multimesh))
+            {
+                mesh.InstanceCount = ofKind.Count;
+                for (int i = 0; i < ofKind.Count; i++)
+                {
+                    mesh.SetInstanceTransform(i, ofKind[i].At);
+                    mesh.SetInstanceColor(i, ofKind[i].Tint);
+                }
+            }
+        }
+    }
+
+    /// <summary>How high a parcel of <paramref name="kind"/> is, unscaled; the first of a kind here also makes what draws them.</summary>
+    private float HeightOf(ParcelKind kind)
+    {
+        if (!_drawn.TryGetValue(kind, out List<MultiMeshInstance3D>? meshes))
+        {
+            meshes = MakeMeshes(kind);
+            _drawn.Add(kind, meshes);
+        }
+
+        return meshes.Max(each => each.Multimesh.Mesh.GetAabb().End.Y);
+    }
+
+    private List<MultiMeshInstance3D> MakeMeshes(ParcelKind kind)
+    {
+        List<MultiMeshInstance3D> made = [];
+        Node library = _parcels.Instantiate();
+        foreach (MeshInstance3D part in library.FindChild($"{kind}").GetChildren().OfType<MeshInstance3D>())
+        {
+            MultiMeshInstance3D drawn = new()
+            {
+                Name = $"{kind}{part.Name}",
+                Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = part.Mesh },
+                MaterialOverride = part.Name == TintedMesh ? _tint : null,
+            };
+            AddChild(drawn);
+            made.Add(drawn);
+        }
+
+        library.Free();
+        return made;
+    }
+}
