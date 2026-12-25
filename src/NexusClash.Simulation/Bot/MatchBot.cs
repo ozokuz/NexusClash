@@ -100,11 +100,9 @@ public sealed class MatchBot : IOrderSource
 
         if (match.Mode.BusinessBot is BusinessBotRecord business)
         {
-            _decisionAccumulator += TickRate.TickSeconds;
-            if (_decisionAccumulator >= SimMath.Max(0.05f, _decisionInterval > 0f ? _decisionInterval : business.DecisionSeconds))
+            if (IsMyTurn(match, business))
             {
-                MatchElapsedSeconds += _decisionAccumulator;
-                _decisionAccumulator = 0f;
+                MatchElapsedSeconds = (float)TickRate.SecondsOf(match.Tick);
                 DoBusiness(match, business, sink);
             }
 
@@ -142,6 +140,23 @@ public sealed class MatchBot : IOrderSource
         }
 
         Decide(World(match, sink), deltaTime);
+    }
+
+    /// <summary>
+    /// True once in each decision interval. The Bots take turns within it and the first of one interval is not the first of the next: all of them buy from the same Shelves, and when they
+    /// chose in Seat order the last Seat found the opening Wood gone.
+    /// </summary>
+    private bool IsMyTurn(Match match, BusinessBotRecord rules)
+    {
+        int interval = SimMath.Max(1, (int)SimMath.Round((_decisionInterval > 0f ? _decisionInterval : rules.DecisionSeconds) * TickRate.TicksPerSecond));
+        IReadOnlyList<SideId> sides = MatchFormats.Sides(match.Settings.Format);
+        long turn = match.Tick / interval;
+        for (int i = 0; i < sides.Count; i++)
+        {
+            turn += sides[i] == Side ? i : 0;
+        }
+
+        return match.Tick % interval == turn % sides.Count % interval;
     }
 
     private void DoBusiness(Match match, BusinessBotRecord rules, IOrderSink sink)

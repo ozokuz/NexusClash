@@ -198,9 +198,11 @@ public sealed partial class Match
         // This tick is the last of its settlement when the next one starts a new count.
         if ((_tick + 1) % TicksPerSettlement == 0)
         {
-            foreach (SideId side in _sides)
+            // One Seat later each time, as with the lines: the first buys off the fullest Shelf.
+            long first = _tick / TicksPerSettlement;
+            for (int i = 0; i < _sides.Count; i++)
             {
-                PayUpkeep(side, market);
+                PayUpkeep(_sides[(int)((first + i) % _sides.Count)], market);
             }
 
             ChargeInterest();
