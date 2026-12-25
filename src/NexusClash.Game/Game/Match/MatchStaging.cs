@@ -182,6 +182,14 @@ public static class MatchStaging
         match.RedrawStaged();
     }
 
+    /// <summary>Stands a finished <paramref name="type"/> of <paramref name="side"/> on the Build grid nearest <paramref name="position"/>, whatever is allowed there.</summary>
+    public static EntityId AddFinished(MatchController match, SideId side, DefinitionId type, Vector3 position)
+    {
+        EntityId added = SimulationOf(match).AddBuilding(side, type, position.ToNumerics());
+        match.RedrawStaged();
+        return added;
+    }
+
     /// <summary>Sets <paramref name="side"/>'s side-wide Goods to <paramref name="amounts"/>.</summary>
     public static void SetGoods(MatchController match, SideId side, GoodAmounts amounts)
     {
