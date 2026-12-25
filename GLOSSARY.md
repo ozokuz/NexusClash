@@ -172,11 +172,11 @@ _Avoid_: Honour, fame, points, score
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
 
 **Deposit**:
-A single finite source of one **Raw resource** on the map, worked by **Workers** until it runs out.
+A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. It is finite, except that in Short Economy and Long Combined living Deposits (**Wood**, Berries, Herbs and Meat) grow back unless they are emptied.
 _Avoid_: Node, field, vein
 
 **Yield**:
-How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it.
+How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back.
 
 **Pile**:
 An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
