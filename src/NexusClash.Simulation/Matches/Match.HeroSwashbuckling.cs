@@ -54,10 +54,11 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>A hit of <paramref name="source"/> landed on <paramref name="target"/> of <paramref name="victim"/>: a Hero that steals takes its Goods.</summary>
+    /// <summary>A hit of <paramref name="source"/> landed on <paramref name="target"/> of <paramref name="victim"/>: a Hero that steals takes its Goods. What is neutral has none.</summary>
     private void StealWithHit(EntityId source, EntityId target, SideId victim, Vector3 at)
     {
-        if (!_unitsById.TryGetValue(source, out UnitState? thief) || thief.Hero == null || HeroRecordOf(thief).EffectOf<StealOnHit>() is not StealOnHit steal
+        if (victim == SideId.Neutral || !_unitsById.TryGetValue(source, out UnitState? thief) || thief.Hero == null
+            || HeroRecordOf(thief).EffectOf<StealOnHit>() is not StealOnHit steal
             || MatchFormats.AreAllies(Settings.Format, thief.Side, victim) || MostStoredGood(victim, GoodsContext.SideWide) is not DefinitionId good)
         {
             return;
