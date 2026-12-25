@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/AbilityAreaVisual.cs" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.45, 0.28, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="mark"]
+albedo_color = Color(0.72, 0.2, 0.14, 1)
+
+[sub_resource type="StandardMaterial3D" id="spark"]
+shading_mode = 0
+albedo_color = Color(1, 0.72, 0.2, 1)
+
+[sub_resource type="CylinderMesh" id="staves"]
+material = SubResource("wood")
+top_radius = 0.28
+bottom_radius = 0.28
+height = 0.74
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="hoop"]
+material = SubResource("iron")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.07
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="stripe"]
+material = SubResource("mark")
+size = Vector3(0.3, 0.59, 0.12)
+
+[sub_resource type="BoxMesh" id="spark_mesh"]
+material = SubResource("spark")
+size = Vector3(0.06, 0.06, 0.06)
+
+[sub_resource type="ParticleProcessMaterial" id="process"]
+resource_local_to_scene = true
+direction = Vector3(0, 1, 0)
+spread = 50.0
+initial_velocity_min = 0.8
+initial_velocity_max = 1.6
+gravity = Vector3(0, -2.5, 0)
+scale_min = 0.5
+
+[node name="RollingBarrel" type="Node3D" node_paths=PackedStringArray("_particles", "_heading", "_roller")]
+script = ExtResource("1")
+_particles = NodePath("Particles")
+_heading = NodePath("Heading")
+_roller = NodePath("Heading/Barrel")
+
+[node name="Particles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+amount = 24
+lifetime = 0.6
+process_material = SubResource("process")
+draw_pass_1 = SubResource("spark_mesh")
+
+[node name="Heading" type="Node3D" parent="."]
+
+[node name="Barrel" type="Node3D" parent="Heading"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="Staves" type="MeshInstance3D" parent="Heading/Barrel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("staves")
+
+[node name="HoopLeft" type="MeshInstance3D" parent="Heading/Barrel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.24, 0, 0)
+mesh = SubResource("hoop")
+
+[node name="HoopRight" type="MeshInstance3D" parent="Heading/Barrel"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.24, 0, 0)
+mesh = SubResource("hoop")
+
+[node name="Stripe" type="MeshInstance3D" parent="Heading/Barrel"]
+mesh = SubResource("stripe")

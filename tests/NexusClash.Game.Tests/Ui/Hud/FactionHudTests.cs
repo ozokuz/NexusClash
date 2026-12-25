@@ -154,7 +154,7 @@ public sealed class FactionHudTests
 
         AssertThat(nav.Hud.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
         {
-            Goblins.WoodStation, Goblins.OreStation, Goblins.CrystalStation, Goblins.Hovel, Goblins.FightPit, Goblins.ScrapWorkshop, Goblins.RocketPost, HeroIds.WalkerShed, Goblins.Hq,
+            Goblins.WoodStation, Goblins.OreStation, Goblins.CrystalStation, Goblins.Hovel, Goblins.FightPit, Goblins.ScrapWorkshop, Goblins.RocketPost, HeroIds.WalkerShed, HeroIds.BangHut, Goblins.Hq,
         });
         AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Goblins.Worker, Goblins.Stabber, Goblins.Boomer });
         AssertThat(new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal, ShippedGoods.Metal, ShippedGoods.Ammo, ShippedGoods.Mana, ShippedGoods.Scrap }.Where(bar.IsShown).ToArray())

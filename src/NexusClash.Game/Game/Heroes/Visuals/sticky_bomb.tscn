@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/AbilityAreaVisual.cs" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.13, 0.13, 0.15, 1)
+metallic = 0.5
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="tape"]
+albedo_color = Color(0.78, 0.6, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="spark"]
+shading_mode = 0
+albedo_color = Color(1, 0.72, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="reach"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.15, 0.5)
+
+[sub_resource type="SphereMesh" id="ball"]
+material = SubResource("iron")
+radius = 0.24
+height = 0.48
+
+[sub_resource type="CylinderMesh" id="band"]
+material = SubResource("tape")
+top_radius = 0.25
+bottom_radius = 0.25
+height = 0.09
+
+[sub_resource type="CylinderMesh" id="fuse"]
+material = SubResource("tape")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.2
+
+[sub_resource type="TorusMesh" id="rim"]
+material = SubResource("reach")
+inner_radius = 0.95
+outer_radius = 1.0
+
+[sub_resource type="BoxMesh" id="spark_mesh"]
+material = SubResource("spark")
+size = Vector3(0.05, 0.05, 0.05)
+
+[sub_resource type="ParticleProcessMaterial" id="process"]
+resource_local_to_scene = true
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.3
+gravity = Vector3(0, -2.5, 0)
+scale_min = 0.5
+
+[node name="StickyBomb" type="Node3D" node_paths=PackedStringArray("_disc", "_particles")]
+script = ExtResource("1")
+_disc = NodePath("Disc")
+_particles = NodePath("Particles")
+
+[node name="Disc" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+
+[node name="Rim" type="MeshInstance3D" parent="Disc"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("rim")
+
+[node name="Bomb" type="Node3D" parent="."]
+transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="Ball" type="MeshInstance3D" parent="Bomb"]
+mesh = SubResource("ball")
+
+[node name="Band" type="MeshInstance3D" parent="Bomb"]
+mesh = SubResource("band")
+
+[node name="Fuse" type="MeshInstance3D" parent="Bomb"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+mesh = SubResource("fuse")
+
+[node name="Particles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 1.91, 0)
+cast_shadow = 0
+amount = 14
+lifetime = 0.45
+process_material = SubResource("process")
+draw_pass_1 = SubResource("spark_mesh")

@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
+using NexusClash.Heroes.Visuals;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -128,6 +129,34 @@ public sealed class LanHeroTests
         panel.Refresh(input.Selection, guest.GetSide(SideId.Orange), guest);
         AssertThat(input.Selection.SelectedUnits.Single().Type).IsEqual(HeroIds.Grizzik);
         AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).CooldownText).IsEqual("60");
+    }
+
+    [TestCase]
+    public void AGuestSeesABarrelRollAndTheirSiteBeingTakenApart()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [new DefinitionId("snaggletooths"), new DefinitionId("clankers")] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 7f);
+        EntityId fizz = MatchStaging.SpawnUnit(host, SideId.Cyan, HeroIds.Fizz, at);
+        EntityId site = host.Simulation!.AddBuilding(SideId.Orange, BuildingIds.Turret, host.OnGround(at + new Vector3(3f, 0f, 0f)).ToNumerics(), underConstruction: true);
+        host.RunTicks(2);
+        host.Submit(MatchOrder.CastAbility(SideId.Cyan, fizz, AbilitySlot.Support, target: site));
+        host.Submit(MatchOrder.CastAbility(SideId.Cyan, fizz, AbilitySlot.SecondCombat, (at + new Vector3(0f, 0f, 6f)).ToNumerics()));
+        host.RunTicks(4);
+        byte[] working = LanTestHelper.SerializeLastTickForGuest(host);
+        host.RunTicks(5 * TickRate.TicksPerSecond);
+        byte[] later = LanTestHelper.SerializeLastTickForGuest(host);
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        AbilityAreas areas = nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas");
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, working);
+        AssertThat(guest.TryGetBuilding(site, out Building? shown)).IsTrue();
+        AssertThat(shown!.ConditionIcon!.Visible).IsTrue();
+        AssertThat(areas.Visuals.Count).IsEqual(1);
+
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, later);
+        AssertThat(areas.Visuals.Count).IsEqual(0);
     }
 
     private NavSceneRoot Play(NetworkRole role, MatchSettings? settings = null)

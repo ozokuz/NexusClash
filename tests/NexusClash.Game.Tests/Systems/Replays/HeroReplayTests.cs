@@ -14,6 +14,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
+using NexusClash.Tools;
 using NexusClash.World;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using static GdUnit4.Assertions;
@@ -67,6 +68,38 @@ public sealed class HeroReplayTests
         HeroIds.WalkerShed);
 
     [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysABombABarrelAndASiteTakenApartBackInSync()
+    {
+        await PlaysBackInSync(
+            (match, hero) =>
+            {
+                Vector3 at = hero.GlobalPosition;
+                EntityId worker = TestUnits.Of(match, SideId.Orange)[0].Id;
+                match.SetBotEnabled(false);
+                match.Submit(TestUnits.Move(SideId.Orange, [worker], at + new Vector3(2f, 0f, 2f)));
+                for (int second = 0; second < 60 && TestUnits.PositionOf(match, worker).DistanceTo(at) > 6f; second++)
+                {
+                    match.RunTicks(TickRate.TicksPerSecond);
+                }
+
+                Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Orange, BuildingIds.Turret, at + new Vector3(2f, 0f, 0f));
+                match.Submit(LanTestHelper.PlaceNear(match, SideId.Orange, BuildingIds.Turret, spot));
+                OrderOutcome site = TestTicks.ApplyOrders(match);
+                AssertThat(site.Succeeded).IsTrue();
+                match.RunTicks(2);
+                return
+                [
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, target: site.Created),
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, target: worker),
+                    MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, (at + new Vector3(3f, 0f, 3f)).ToNumerics()),
+                ];
+            },
+            "snaggletooths",
+            HeroIds.BangHut,
+            seconds: 110);
+    }
+
+    [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysCastsOnAUnitAndWithAChoiceBackInSync()
     {
         using IDisposable caster = TestCasterHero.Install();
@@ -78,11 +111,12 @@ public sealed class HeroReplayTests
     }
 
     /// <summary>Records a match in which the Hero, once it is there, gets the <paramref name="casts"/>, all of which must go off, and plays it back.</summary>
-    private static async Task PlaysBackInSync(Func<MatchController, Unit, MatchOrder[]> casts, string faction = "clankers", DefinitionId? heroHome = null)
+    private static async Task PlaysBackInSync(Func<MatchController, Unit, MatchOrder[]> casts, string faction = "clankers", DefinitionId? heroHome = null, int seconds = RecordedSeconds)
     {
+        int castCount = 0;
         DefinitionId home = heroHome ?? HeroIds.SwitchRoom;
         MatchSettings settings = ReplayTestMatches.BotDuel(mapSeed: 7171) with { Seats = MatchSeats.HostVsBot, Factions = [new DefinitionId(faction), new DefinitionId("clankers")] };
-        Replay replay = await ReplayTestMatches.RecordAsync(settings, RecordedSeconds, match =>
+        Replay replay = await ReplayTestMatches.RecordAsync(settings, seconds, match =>
         {
             Vector3 hq = match.PlayerHq!.GlobalPosition;
             Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Cyan, home, hq + new Vector3(9f, 0f, 0f));
@@ -97,6 +131,7 @@ public sealed class HeroReplayTests
 
             Unit hero = HeroOf(match)!;
             MatchOrder[] orders = casts(match, hero);
+            castCount = orders.Length;
             foreach (MatchOrder order in orders)
             {
                 match.Submit(order);
@@ -106,7 +141,7 @@ public sealed class HeroReplayTests
             HeroUnitView cooldowns = match.LastView!.Units.Single(unit => unit.Id == hero.Id).Detail!.Hero!;
             AssertThat(orders.All(order => cooldowns.CooldownOf(order.Slot) > 0f || cooldowns.GoodsToRebuild > 0)).IsTrue();
         });
-        AssertThat(replay.Orders.Count(order => order.Order.Kind == MatchOrderKind.CastAbility)).IsEqual(2);
+        AssertThat(replay.Orders.Count(order => order.Order.Kind == MatchOrderKind.CastAbility)).IsEqual(castCount);
 
         ReplayTestMatches.Outcome outcome = await ReplayTestMatches.PlayToOutcomeAsync(replay);
 

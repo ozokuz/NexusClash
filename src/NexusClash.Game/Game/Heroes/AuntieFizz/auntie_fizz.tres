@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/AuntieFizz/auntie_fizz.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/AuntieFizz/auntie_fizz.png" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/sticky_bomb.tscn" id="sticky_bomb_area"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/rolling_barrel.tscn" id="fire_in_the_hole_area"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/rigged.svg" id="rigged_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/RiggedBuildingsDefinition.cs" id="RiggedBuildings"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/sticky_bomb.svg" id="sticky_bomb_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/StickyBombDefinition.cs" id="StickyBomb"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/fire_in_the_hole.svg" id="fire_in_the_hole_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/RollingBarrelDefinition.cs" id="RollingBarrel"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/tidy_bang.svg" id="tidy_bang_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/RicherWrecksDefinition.cs" id="RicherWrecks"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/finders_keepers.svg" id="finders_keepers_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/StripSiteDefinition.cs" id="StripSite"]
+
+[sub_resource type="Resource" id="rigged_effect"]
+script = ExtResource("RiggedBuildings")
+Radius = 8.0
+BlastRadius = 4.0
+Damage = 60
+
+[sub_resource type="Resource" id="rigged"]
+script = ExtResource("ability")
+Id = "rigged"
+DisplayName = "Rigged"
+Description = "Your buildings destroyed near her blow up and hurt only enemies. A Cranked one that explodes near her hurts only enemies too."
+Icon = ExtResource("rigged_icon")
+Effect = SubResource("rigged_effect")
+
+[sub_resource type="Resource" id="sticky_bomb_effect"]
+script = ExtResource("StickyBomb")
+Seconds = 3.0
+Damage = 70
+BlastRadius = 2.0
+NearDamage = 35
+
+[sub_resource type="Resource" id="sticky_bomb"]
+script = ExtResource("ability")
+Id = "sticky_bomb"
+DisplayName = "Sticky Bomb"
+Description = "Sticks a bomb to an enemy. After 3 seconds it blows up, wherever that enemy has gone, and hurts others close to it less."
+Icon = ExtResource("sticky_bomb_icon")
+Kind = 1
+Targeting = 5
+CooldownSeconds = 14.0
+CastRange = 8.0
+Effect = SubResource("sticky_bomb_effect")
+AreaScene = ExtResource("sticky_bomb_area")
+
+[sub_resource type="Resource" id="fire_in_the_hole_effect"]
+script = ExtResource("RollingBarrel")
+Length = 14.0
+Speed = 6.0
+Radius = 0.3
+BlastRadius = 2.5
+Damage = 60
+
+[sub_resource type="Resource" id="fire_in_the_hole"]
+script = ExtResource("ability")
+Id = "fire_in_the_hole"
+DisplayName = "Fire in the Hole"
+Description = "Rolls a barrel. It blows up at the first enemy, building, Obstacle or Cliff it meets."
+Icon = ExtResource("fire_in_the_hole_icon")
+Kind = 1
+Targeting = 3
+CooldownSeconds = 20.0
+Effect = SubResource("fire_in_the_hole_effect")
+AreaScene = ExtResource("fire_in_the_hole_area")
+
+[sub_resource type="Resource" id="tidy_bang_effect"]
+script = ExtResource("RicherWrecks")
+Good = "scrap"
+Radius = 8.0
+Factor = 2.0
+
+[sub_resource type="Resource" id="tidy_bang"]
+script = ExtResource("ability")
+Id = "tidy_bang"
+DisplayName = "Tidy Bang"
+Description = "Your buildings destroyed near her leave twice as much Scrap."
+Icon = ExtResource("tidy_bang_icon")
+Effect = SubResource("tidy_bang_effect")
+
+[sub_resource type="Resource" id="finders_keepers_effect"]
+script = ExtResource("StripSite")
+Good = "scrap"
+ShareLostPerSecond = 0.05
+RefundShare = 0.5
+
+[sub_resource type="Resource" id="finders_keepers"]
+script = ExtResource("ability")
+Id = "finders_keepers"
+DisplayName = "Finders Keepers"
+Description = "Takes an enemy Construction site apart while she stands beside it, and gives you Scrap for it. Moving, attacking or being stunned ends it."
+Icon = ExtResource("finders_keepers_icon")
+Kind = 1
+Targeting = 6
+TargetLimits = 8
+CooldownSeconds = 30.0
+CastRange = 3.0
+Effect = SubResource("finders_keepers_effect")
+
+[resource]
+script = ExtResource("unit")
+Id = "auntie_fizz"
+DisplayName = "Auntie Fizz"
+Description = "Hero. Shoots from range without Ammo, blows enemies up from afar, and makes your falling buildings hurt them and leave more Scrap."
+MaxHp = 280
+Speed = 3.2
+SightRange = 12.0
+WeaponDamage = 18
+AttackInterval = 1.5
+AttackRange = 7.0
+PicksTargets = true
+FiresFreely = true
+Abilities = Array[Resource]([SubResource("rigged"), SubResource("sticky_bomb"), SubResource("fire_in_the_hole"), SubResource("tidy_bang"), SubResource("finders_keepers")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

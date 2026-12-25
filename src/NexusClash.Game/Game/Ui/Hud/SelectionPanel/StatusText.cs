@@ -46,6 +46,7 @@ public static class StatusText
             UnitActivityKind.MovingToCrew when activity.Subject is { } home && (config?.Buildings ?? BuildingCatalog.Default).Find(home) is { IsHeroHome: true }
                 => $"Going into {subject} to heal",
             UnitActivityKind.MovingToCrew => subject != null ? $"Moving to crew {subject}" : "Moving to crew",
+            UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
             _ => "Idle",
         };
     }
@@ -128,6 +129,11 @@ public static class StatusText
     public static string Conditions(BuildingConditionFlags conditions)
     {
         List<string> parts = [];
+        if (conditions.HasFlag(BuildingConditionFlags.Stripped))
+        {
+            parts.Add("A Hero is taking it apart");
+        }
+
         if (conditions.HasFlag(BuildingConditionFlags.Kicked))
         {
             parts.Add("Cranked by a Hero: works faster, loses no HP");

@@ -106,7 +106,7 @@ public sealed partial class AbilityOverlay : Node3D
         bool isLine = ability.Targeting == AbilityTargeting.Direction;
         float radius = !cast.Target.IsNone ? (ability.Targeting is AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit ? _unitPulseRadius : _buildingPulseRadius) : ability.Targeting == AbilityTargeting.Self ? ability.Effect?.Reach ?? 0f : 0f;
         Color colour = SidePaletteResource.Default.Of(cast.Side).Colour;
-        float width = ability.Effect is PiercingLineDefinition line ? line.Width : 0f;
+        float width = ability.Effect switch { PiercingLineDefinition line => line.Width, RollingBarrelDefinition barrel => barrel.Radius * 2f, _ => 0f };
         _pulses.Add(new Pulse(cast.Position.ToGodot(), cast.Point.ToGodot(), isLine ? 0f : Mathf.Max(radius, 1f), width, colour, 0f));
         NexusClashAudio.PlayCue(this, isLine ? AudioCue.Shoot : AudioCue.Build);
     }
@@ -159,6 +159,11 @@ public sealed partial class AbilityOverlay : Node3D
             case PiercingLineDefinition line:
                 Vector3 heading = (point - from) with { Y = 0f };
                 AddBand(from, from + (heading.Normalized() * line.LengthWith(StockOf(line.Good))), line.Width, new Color(_targetColour, 0.35f));
+                break;
+            case RollingBarrelDefinition barrel:
+                Vector3 end = from + (((point - from) with { Y = 0f }).Normalized() * barrel.Length);
+                AddBand(from, end, barrel.Radius * 2f, new Color(_targetColour, 0.35f));
+                AddRing(end, barrel.BlastRadius, _lineThickness, _rangeColour);
                 break;
             case DeployBuildingDefinition deploy:
                 DrawFootprint(new DefinitionId(deploy.Building), point, colour);
