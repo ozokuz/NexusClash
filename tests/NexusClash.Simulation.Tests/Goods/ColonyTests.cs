@@ -6,6 +6,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
@@ -60,6 +61,12 @@ public sealed class ColonyTests
             Match match = TestColonies.BeginOnMap(new DefinitionId(world), faction.Id);
             GoodAmounts cost = [.. match.Definitions.GetBuilding(TestColonies.Depot).Cost, .. match.Definitions.GetBuilding(TestColonies.Sawmill).Cost];
             FactionRecord played = match.FactionOf(SideId.Cyan);
+            // Who carries on roads only needs one to each of the two.
+            if (played.Roads is { CarriesOnRoadsOnly: true })
+            {
+                RoadPriceRecord price = RoadPrices.Of(match.Mode.Roads!, played, RoadKind.Dirt)[0];
+                cost = [.. cost, .. Enumerable.Repeat(price.Goods, 2 * ((8 + price.Cells - 1) / price.Cells)).SelectMany(goods => goods)];
+            }
 
             Assert.True(played.CanPlace(TestColonies.Depot) && played.CanPlace(TestColonies.Sawmill));
             Assert.True(match.Goods.CanAfford(SideId.Cyan, GoodsContext.SideWide, cost), $"{faction.Id} has {TestMatches.GoodsOf(match, SideId.Cyan)} for {cost}.");
