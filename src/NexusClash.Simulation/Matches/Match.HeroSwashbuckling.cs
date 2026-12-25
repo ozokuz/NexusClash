@@ -13,8 +13,6 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>A Hero that fights by turning hits away (<see cref="Riposte"/>), swings to edges (<see cref="SwingToEdge"/>), cuts everyone near it (<see cref="BladeFlurry"/>) and steals with each hit (<see cref="StealOnHit"/>).</summary>
 public sealed partial class Match
 {
-    private const int EdgeLookSteps = 16;
-
     /// <summary>
     /// A hit of <paramref name="source"/> comes in on <paramref name="target"/>: true when that is a Hero that turns it away (<see cref="Riposte"/>). It
     /// strikes back when it can and the attacker is near. Either way it is in a fight now.
@@ -117,18 +115,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when the ground within <paramref name="reach"/> of <paramref name="point"/> jumps by more than a Unit can step.</summary>
-    internal bool IsAtCliffEdge(Vector3 point, float reach)
-    {
-        for (int i = 0; i < EdgeLookSteps; i++)
-        {
-            if (LeadsOverCliff(point, point + (Heading(i, EdgeLookSteps) * reach)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    internal bool IsAtCliffEdge(Vector3 point, float reach) => Map?.Terrain.IsAtCliffEdge(point, reach) ?? false;
 
     /// <summary>One tick of a leap took <paramref name="unit"/> on from <paramref name="from"/>: one that swings kicks whoever it passes, each once.</summary>
     internal void KickInPassing(UnitState unit, Vector3 from)

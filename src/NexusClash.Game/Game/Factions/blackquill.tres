@@ -51,9 +51,9 @@ script = ExtResource("guide")
 Title = "The Blackquill: Stealing"
 Body = "Select Pilferers and right-click an enemy Station, factory or HQ you can see. After a few seconds there without being hit, each takes a sack of its Goods to your HQ or a Fence's Stall, and goes back for more. A dead thief gives them back. At most three rob a building at once.
 
-Goods the crows don't use become Shinies. With Metal they pay for Hookblades, who fight in melee and empty the Magazines they hit. Hook Towers throw Metal.
+Unused Goods become Shinies. With Metal they pay for Hookblades, who empty Magazines. Hook Towers throw Metal.
 
-Workers arrive while there is room; Crow's Nests add some, and see far. A Boarding School Retrains them. A Smithy makes Metal, and a crew in the Fence's Stall trades Crystal for Shinies.
+Crow's Nests add room for Workers, and see far. A Boarding School Retrains them. A Smithy makes Metal, and a crew in the Fence's Stall trades Crystal for Shinies. Captain Jackdaw Finch swings over Cliffs and breaks enemy buildings.
 
 Weakness: a victim is told where it was robbed. A guarded base leaves the crows poor, and thieves don't win fights."
 Picture = ExtResource("guide_picture")

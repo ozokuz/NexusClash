@@ -15,8 +15,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How far apart the way of a leap is looked at, in metres.</summary>
-    private const float LeapLookStep = 0.25f;
 
     /// <summary>Does what <paramref name="effect"/> says to every Unit it works on round <paramref name="middle"/>, in entity-id order.</summary>
     private OrderRejection Affect(UnitState hero, AffectUnits effect, Vector3 middle)
@@ -156,27 +154,12 @@ public sealed partial class Match
     }
 
     /// <summary>True when the ground on the way jumps by more than a Unit can step.</summary>
-    private bool LeadsOverCliff(Vector3 from, Vector3 to)
-    {
-        float before = GroundHeightAt(from);
-        foreach (Vector3 point in PointsOn(from, to))
-        {
-            float height = GroundHeightAt(point);
-            if (SimMath.Abs(height - before) > MapTerrain.MaxStepHeight)
-            {
-                return true;
-            }
-
-            before = height;
-        }
-
-        return false;
-    }
+    private bool LeadsOverCliff(Vector3 from, Vector3 to) => Map?.Terrain.LeadsOverCliff(from, to) ?? false;
 
     /// <summary>True when a building, a Deposit or a Hero standing as a wall is on the way.</summary>
     private bool LeadsOverFootprint(Vector3 from, Vector3 to)
     {
-        foreach (Vector3 point in PointsOn(from, to))
+        foreach (Vector3 point in MapTerrain.PointsOn(from, to))
         {
             if (!IsBodyClear(point, 0.02f))
             {
@@ -185,15 +168,6 @@ public sealed partial class Match
         }
 
         return false;
-    }
-
-    private static IEnumerable<Vector3> PointsOn(Vector3 from, Vector3 to)
-    {
-        int steps = SimMath.Max(1, (int)SimMath.Ceiling(UnitMover.FlatDistance(from, to) / LeapLookStep));
-        for (int i = 1; i <= steps; i++)
-        {
-            yield return Vector3.Lerp(from, to, i / (float)steps);
-        }
     }
 
     /// <summary>
