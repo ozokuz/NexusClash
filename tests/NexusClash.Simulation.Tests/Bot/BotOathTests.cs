@@ -134,6 +134,19 @@ public sealed class BotOathTests
         Assert.True(drummerWasOut, "No Drummer went along.");
     }
 
+    [Fact]
+    public void ItCrewsAForgeForTheMetalOfItsHeroBuildingAndNoLonger()
+    {
+        Stage stage = Staged(_plenty, workers: 8, cleavers: 0, ShippedGorrakai.FirstBlood);
+        Match match = stage.Match;
+
+        stage.Run(110f);
+
+        Assert.Contains(match.Buildings, building => building.Side == SideId.Cyan && building.Definition == ShippedHeroes.TuskHall);
+        EntityId forge = match.Buildings.First(building => building.Definition == ShippedGorrakai.Forge).Id;
+        Assert.Equal(0, match.CountInside(forge));
+    }
+
     [Theory]
     [InlineData("first_blood", false)]
     [InlineData("tear_it_down", false)]

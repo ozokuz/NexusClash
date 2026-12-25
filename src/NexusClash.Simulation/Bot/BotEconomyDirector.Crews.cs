@@ -14,7 +14,8 @@ namespace NexusClash.Simulation.Bot;
 /// Crews the factories that stand still without one, where the Bot's Faction has them. Gathering comes
 /// first: only a Worker its Station can spare goes in, and one comes out when a Station has nobody. Each
 /// factory whose Good is short for fighters gets one Worker; more join, of those that could Retrain, only while
-/// that Good is what holds up fighters. They leave once the Stockpile holds plenty.
+/// that Good is what holds up fighters. They leave once the Stockpile holds plenty. A Good no fighter takes is made
+/// only for the Hero building, until that is paid for.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
@@ -27,7 +28,7 @@ internal sealed partial class BotEconomyDirector
         foreach (CrewedFactory factory in factories)
         {
             int inside = w.Match.CountInside(factory.Building.Id);
-            if (HasPlenty(w.Roster, factory.Good, stockpile))
+            if (NeedsNoCrew(w, factory.Good, stockpile))
             {
                 if (inside > 0)
                 {
@@ -37,7 +38,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            bool isShort = IsShortForFighters(w.Roster, factory.Good, stockpile);
+            bool isShort = IsShortForFighters(w.Roster, factory.Good, stockpile) || IsShortForHero(w, factory.Good, stockpile);
             if (inside > 1 && !HoldsUpFighters(w, factory.Good))
             {
                 w.ReleaseCrew(factory.Building, AllButOneInside(w, factory.Building));
@@ -84,7 +85,7 @@ internal sealed partial class BotEconomyDirector
         int count = 0;
         foreach (CrewedFactory factory in CrewedFactories(w))
         {
-            count += SimMath.Max(CrewOf(w, factory.Building), HasPlenty(w.Roster, factory.Good, stockpile) ? 0 : 1);
+            count += SimMath.Max(CrewOf(w, factory.Building), NeedsNoCrew(w, factory.Good, stockpile) ? 0 : 1);
         }
 
         return count;
@@ -207,6 +208,13 @@ internal sealed partial class BotEconomyDirector
     /// <summary>True when a crew would find work: a cycle runs, or the Stockpile can pay for the next.</summary>
     private static bool CanRun(BotWorld w, CrewedFactory factory) =>
         factory.Building.AutomaticFactory is { IsProducing: true } || w.CanAfford(factory.Recipe.Inputs);
+
+    private static bool NeedsNoCrew(BotWorld w, DefinitionId good, GoodAmounts stockpile) =>
+        HasPlenty(w.Roster, good, stockpile) && !IsShortForHero(w, good, stockpile);
+
+    /// <summary>True when the Side has no Hero building and lacks <paramref name="good"/>, which no fighter takes, to pay for one.</summary>
+    private static bool IsShortForHero(BotWorld w, DefinitionId good, GoodAmounts stockpile) =>
+        w.Roster.HeroHome is BuildingRecord home && stockpile[good] < home.Cost[good] && NeededForFighters(w.Roster, good) == 0 && !w.HasHeroBuilding();
 
     /// <summary>True when the Stockpile holds so much of <paramref name="good"/> that its crews can go: the plan's number of times what is short for fighters.</summary>
     private static bool HasPlenty(BotRoster roster, DefinitionId good, GoodAmounts stockpile) =>

@@ -39,7 +39,7 @@ internal static class GorrakaiStaging
     private static GoodAmounts Plenty =>
         [new GoodAmount(StagedGoods.Wood, 240), new GoodAmount(StagedGoods.Ore, 160), new GoodAmount(new DefinitionId("metal"), 20), new GoodAmount(new DefinitionId("glory"), 14)];
 
-    public static bool IsGorrakaiShot(string shotId) => shotId is BaseShot or FightShot or FourSidesShot or LargeFourSidesShot;
+    public static bool IsGorrakaiShot(string shotId) => shotId is BaseShot or FightShot or FourSidesShot or LargeFourSidesShot || UrshaStaging.IsUrshaShot(shotId);
 
     public static float UiScaleOf(string shotId) => shotId == LargeFourSidesShot ? 1.5f : 1f;
 
@@ -59,6 +59,11 @@ internal static class GorrakaiStaging
         Building? stone = ParityUiStaging.PlaceCompleted(match, _mootStone, hq + new Vector3(7.5f, 0f, 5.5f));
         MatchStaging.SetGoods(match, SideId.Cyan, Plenty);
         match.RunTicks(1);
+        if (UrshaStaging.IsUrshaShot(shotId))
+        {
+            return UrshaStaging.Stage(arena, shotId, hq);
+        }
+
         switch (shotId)
         {
             case FightShot:
@@ -136,7 +141,7 @@ internal static class GorrakaiStaging
     }
 
     /// <summary>Has <paramref name="side"/> swear to hold ground if it is offered that, which has most to show, or else its first offer.</summary>
-    private static void Swear(MatchController match, SideId side)
+    internal static void Swear(MatchController match, SideId side)
     {
         if (match.Simulation?.OathsOf(side) is SideOaths { Offers.Count: > 0 } oaths)
         {
