@@ -23,8 +23,10 @@ TestResults/gdunit-shards/. With --filter, or on macOS, it runs as a single proc
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -80,6 +82,8 @@ SHARDS = (
 )
 SHARD_PORT_BASE = 19100
 SHARD_PORT_STRIDE = 500
+# A shard takes a minute or two. When its Godot crashes, the test host waits for it forever.
+SHARD_LIMIT_SECONDS = 600
 
 
 def shard_filter(shard: Shard) -> str:
@@ -170,6 +174,40 @@ def run_godot_suite(
     return returncode
 
 
+def descendants(pid: int) -> list[int]:
+    """The processes started by pid and by those it started, on a system with ps."""
+    listing = subprocess.run(
+        ["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True, check=True
+    )
+    pairs = [tuple(map(int, line.split())) for line in listing.stdout.splitlines()]
+    found = [pid]
+    for parent in found:
+        found.extend(child for child, its_parent in pairs if its_parent == parent)
+    return found[1:]
+
+
+def stop_tree(process: subprocess.Popen[bytes]) -> None:
+    """Kills the process with all it started: the test host outlives its dotnet otherwise."""
+    if sys.platform == "win32":
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, check=False
+        )
+    else:
+        for pid in [process.pid, *descendants(process.pid)]:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+    process.wait()
+
+
+def wait_for_shard(process: subprocess.Popen[bytes], limit: float) -> int | None:
+    """The shard's exit code; None when it took longer than limit seconds and was stopped."""
+    try:
+        return process.wait(limit)
+    except subprocess.TimeoutExpired:
+        stop_tree(process)
+        return None
+
+
 def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -> int:
     for build in [] if no_build else build_commands("godot"):
         returncode = run(build)
@@ -203,7 +241,11 @@ def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -
     failed: list[str] = []
     with ThreadPoolExecutor(max_workers=len(running)) as pool:
         futures = {
-            pool.submit(process.wait): (shard, data_home, output_path)
+            pool.submit(wait_for_shard, process, SHARD_LIMIT_SECONDS): (
+                shard,
+                data_home,
+                output_path,
+            )
             for shard, data_home, output_path, process in running
         }
         for future in as_completed(futures):
@@ -211,6 +253,8 @@ def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -
             code = future.result()
             elapsed = time.monotonic() - started
             status = "passed" if code == 0 else f"FAILED (exit {code})"
+            if code is None:
+                status = "STOPPED: over its time limit, so its Godot may have crashed,"
             print(f"\n=== Shard {shard.name} {status} after {elapsed:.0f} s ===", flush=True)
             print(output_path.read_text(encoding="utf-8", errors="replace"), flush=True)
             if code != 0:
