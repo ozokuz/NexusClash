@@ -19,6 +19,6 @@ MaxPerSide = 2
 IsHq = true
 Housing = 8
 ArrivingUnit = "crow_worker"
-ArrivalSeconds = 40.0
+ArrivalSeconds = 50.0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

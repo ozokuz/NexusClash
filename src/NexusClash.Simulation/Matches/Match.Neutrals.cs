@@ -202,7 +202,7 @@ public sealed partial class Match
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
         {
-            if (!candidate.IsAlive || candidate.Side == SideId.Neutral)
+            if (!candidate.CanBeHit || candidate.Side == SideId.Neutral)
             {
                 continue;
             }

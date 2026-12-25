@@ -269,12 +269,12 @@ internal sealed partial class BotWorld
             bool anyKnown = false;
             foreach (BuildingState hq in enemyHqs)
             {
-                anyKnown |= IsKnownEnemyHq(hq);
+                anyKnown |= Match.KnowsHq(Side, hq);
             }
 
             foreach (BuildingState hq in enemyHqs)
             {
-                if (anyKnown && !IsKnownEnemyHq(hq))
+                if (anyKnown && !Match.KnowsHq(Side, hq))
                 {
                     continue;
                 }
@@ -308,9 +308,6 @@ internal sealed partial class BotWorld
         return hqs;
     }
 
-    private bool IsKnownEnemyHq(BuildingState hq) =>
-        hq.Id == Match.StartingHqOf(hq.Side) || Match.Fog.HasDiscovered(Side, hq.Id);
-
     public Vector3 GetHqRallyPoint(BuildingState ownHq)
     {
         Vector3 hqPos = ownHq.Position;
@@ -324,13 +321,13 @@ internal sealed partial class BotWorld
     /// <summary>Drops from <paramref name="list"/> the Units that died, went inside a building or took another job.</summary>
     public void KeepLiveFighters(List<EntityId> list) => list.RemoveAll(id => Unit(id) is not { IsAlive: true } unit || !IsFighter(unit));
 
-    /// <summary>The live enemy Units the Side sees now, in entity-id order; a neutral one only while it attacks the Side's Team.</summary>
+    /// <summary>The enemy Units the Side sees and could hit now, in entity-id order; a neutral one only while it attacks the Side's Team.</summary>
     public void GetVisibleEnemyUnits(List<UnitState> results)
     {
         results.Clear();
         foreach (UnitState unit in Match.Units)
         {
-            if (unit.IsAlive && Match.IsHostile(unit, Side) && IsVisible(unit.Id))
+            if (unit.CanBeHit && Match.IsHostile(unit, Side) && IsVisible(unit.Id))
             {
                 results.Add(unit);
             }

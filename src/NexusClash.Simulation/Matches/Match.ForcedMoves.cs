@@ -72,7 +72,7 @@ public sealed partial class Match
         {
             AffectedUnits.OwnSide => unit.Side == hero.Side,
             AffectedUnits.Team => isAlly,
-            _ => !isAlly && IsVisibleTo(hero.Side, unit.Id),
+            _ => !isAlly && unit.CanBeHit && IsVisibleTo(hero.Side, unit.Id),
         };
     }
 

@@ -84,7 +84,7 @@ public sealed partial class Match
             return;
         }
 
-        bool isThere = _unitsById.TryGetValue(hero.FlightTarget, out UnitState? target) && target.IsAlive;
+        bool isThere = _unitsById.TryGetValue(hero.FlightTarget, out UnitState? target) && target.CanBeHit;
         if (unit.Forced.IsLeap)
         {
             if (isThere && IsVisibleTo(unit.Side, target!.Id) && TryFindLanding(unit, target, out Vector3 landing))

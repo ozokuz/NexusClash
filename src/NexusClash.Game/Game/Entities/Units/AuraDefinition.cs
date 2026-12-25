@@ -27,6 +27,12 @@ public sealed partial class AuraDefinition : Resource
     /// <summary>How far behind the foremost of them it stays on an Attack-move without a weapon, in metres.</summary>
     [Export] public float StandBehind { get; set; }
 
+    /// <summary>How much further ahead the foremost of them must be before it walks on after a wait, in metres.</summary>
+    [Export] public float EscortSlack { get; set; }
+
+    /// <summary>How far round it it looks for one of them to follow on an Attack-move, in radii.</summary>
+    [Export] public float EscortReach { get; set; }
+
     public AuraRecord ToRecord() => new()
     {
         Radius = Radius,
@@ -41,5 +47,7 @@ public sealed partial class AuraDefinition : Resource
             }.Where(effect => effect.Strength != 1f),
         ],
         StandBehind = StandBehind,
+        EscortSlack = EscortSlack,
+        EscortReach = EscortReach,
     };
 }
