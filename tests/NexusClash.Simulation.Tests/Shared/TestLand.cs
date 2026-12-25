@@ -31,10 +31,10 @@ internal static class TestLand
         TakeDownSeconds = TakeDownSeconds,
     };
 
-    public static MatchDefinitions Definitions(LandRecord? land = null)
+    public static MatchDefinitions Definitions(LandRecord? land = null, EconomyRecord? economy = null)
     {
         MatchDefinitions from = TestEconomy.Definitions();
-        EconomyRecord economy = TestEconomy.Economy with
+        economy = (economy ?? TestEconomy.Economy) with
         {
             Land = land ?? Land,
             Freight = new FreightRecord { HundredthsPerGood = FreightRate, Cells = 10 },

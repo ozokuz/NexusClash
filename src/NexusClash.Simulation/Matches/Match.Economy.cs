@@ -183,6 +183,7 @@ public sealed partial class Match
 
         market.Drift(TicksPerSettlement);
         _priceHistory!.Tick(_tick + 1, market);
+        TickWorths();
     }
 
     private void SellWhatDoesNotFit(SideBooks books, Market market)

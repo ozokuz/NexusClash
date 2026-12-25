@@ -15,8 +15,14 @@ public sealed class SideBooks
 
     public SideId Side { get; }
 
-    /// <summary>Its Credits. Only Upkeep and Freight take them below zero.</summary>
+    /// <summary>Its Credits, below zero when it is in Debt.</summary>
     public Credits Credits => new(_hundredths);
+
+    /// <summary>How far its Credits are below zero.</summary>
+    public Credits Debt => new(SimMath.Max(0, -_hundredths));
+
+    /// <summary>What it was worth at the last update; all zero in a mode without Worth.</summary>
+    public WorthBreakdown Worth { get; internal set; }
 
     internal void Receive(Credits amount) => _hundredths += amount.Hundredths;
 
@@ -35,5 +41,9 @@ public sealed class SideBooks
         return true;
     }
 
-    internal void Walk(IStateWalker walker) => walker.Walk(ref _hundredths);
+    internal void Walk(IStateWalker walker)
+    {
+        walker.Walk(ref _hundredths);
+        Worth = WorthBreakdown.Walk(walker, Worth);
+    }
 }

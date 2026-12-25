@@ -33,6 +33,12 @@ public sealed record EconomyRecord
     /// <summary>What Goods cost on their way to the Stockpile; needed by <see cref="Goods.LogisticsKind.FreightedStockpile"/> and by nothing else.</summary>
     public FreightRecord? Freight { get; init; }
 
+    /// <summary>What counts towards a Side's Worth; null in a mode without it.</summary>
+    public WorthRecord? Worth { get; init; }
+
+    /// <summary>The rules for Debt; null when only what a Side can't help takes it below zero.</summary>
+    public DebtRecord? Debt { get; init; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     public int LineTradesPerSecond { get; init; }
 
