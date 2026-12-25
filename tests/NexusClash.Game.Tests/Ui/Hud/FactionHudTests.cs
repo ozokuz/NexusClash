@@ -10,6 +10,8 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud;
@@ -229,6 +231,15 @@ public sealed class FactionHudTests
         selection.SelectSingleUnit(match.GetUnits(SideId.Cyan)[0]);
         nav.Hud.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
         AssertThat(nav.Hud.SelectionView.RetrainButtons.Select(button => button.Type).ToArray()).IsEqual(new[] { Crows.Pilferer, Crows.Hookblade });
+
+        // With what it stole, a Pilferer carries a sack.
+        Building robbed = match.GetHq(SideId.Orange)!;
+        Unit thief = match.SpawnUnit(SideId.Cyan, Crows.Pilferer, robbed.GlobalPosition + new Vector3(-5f, 0f, 0f));
+        match.RunTicks(1);
+        AssertThat(thief.IsSackShown).IsFalse();
+        match.Submit(MatchOrder.ForUnits(MatchOrderKind.Steal, SideId.Cyan, [thief.Id], robbed.Id));
+        match.RunTicks(6 * TickRate.TicksPerSecond);
+        AssertThat(thief.IsSackShown).IsTrue();
     }
 
     [TestCase]

@@ -5,8 +5,8 @@ passes -lanLoopbackRole / -lanLoopbackPort / -lanLoopbackResult / -lanLoopbackSc
 verifies both write PASS JSON result files, and exits 0. The "version" scenario launches the
 Guest as another game version (-lanLoopbackGameVersion) and expects it to be turned away; the
 "factions" scenario has the Host play the Blackquill, who rob the Guest, and the Guest the Gorrakai,
-until the Guest destroys the Host's HQ. Every scenario but "version" also checks that Host and Guest generated
-the same Map.
+until the Guest destroys the Host's HQ. Every scenario but "version" also checks that Host and
+Guest generated the same Map.
 """
 
 from __future__ import annotations
