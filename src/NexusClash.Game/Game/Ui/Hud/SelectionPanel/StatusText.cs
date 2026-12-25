@@ -182,6 +182,9 @@ public static class StatusText
         return room.Length > 0 ? $"{room}  •  {next}" : next;
     }
 
+    /// <summary>How long a recipe's cycle takes: "every 6s", "every 6.5s".</summary>
+    public static string CycleTime(float seconds) => $"every {seconds:0.#}s";
+
     /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "No crew", "Waiting: …", "Idle".</summary>
     public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe, MatchGoods goods)
     {

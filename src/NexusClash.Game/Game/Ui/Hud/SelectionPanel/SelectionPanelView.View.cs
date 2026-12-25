@@ -154,7 +154,7 @@ public sealed partial class SelectionPanelView
             if (hasRecipe)
             {
                 _recipeRow.SetRecipe(recipe.InputCost, recipe.OutputGood, recipe.OutputAmount, StockpileAmounts(), _match?.Config?.Goods);
-                UiKit.SetText(_recipeTime, $"every {recipe.CycleSeconds:0}s");
+                UiKit.SetText(_recipeTime, StatusText.CycleTime(recipe.CycleSeconds));
             }
 
             UiKit.SetText(_detailsText, WithLine(StatusText.AutomaticFactory(factory, hasRecipe ? recipe : null, Goods), housing));
