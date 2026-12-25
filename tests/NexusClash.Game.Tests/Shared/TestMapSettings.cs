@@ -12,6 +12,6 @@ internal static class TestMapSettings
         => MatchSettings.Default.Map with { Shape = shape, Width = width, Depth = depth };
 
     /// <summary>Cluster counts of the shipped Raw resources; the ones left out keep the Standard preset's.</summary>
-    public static ValueList<ClusterCount> Clusters(int wood = 12, int ore = 12, int crystal = 6) =>
-        [new(ShippedGoods.Wood, wood), new(ShippedGoods.Ore, ore), new(ShippedGoods.Crystal, crystal)];
+    public static ValueList<ClusterCount> Clusters(int? wood = null, int? ore = null, int? crystal = null) =>
+        Simulation.Tests.Shared.TestMapSettings.Clusters(wood, ore, crystal);
 }

@@ -22,8 +22,16 @@ public static class OrderRejectionText
     public const string CannotBuild = "Needs a Unit that builds";
     public const string CannotAttack = "Needs a Unit with a weapon";
     public const string CannotRearm = "Needs a Unit with a Magazine";
+    public const string CannotSteal = "Needs a Unit that steals";
+
+    public const string PileGone = "That pile is gone";
 
     public const string OutOfCastRange = "Out of range";
+    public const string TargetNotVisible = "Target not visible";
+    public const string NothingToSwingTo = "Aim at a building in sight or a Cliff edge";
+    public const string HeroNotAllowed = "That ability doesn't work on a Hero";
+    public const string NoOathToChange = "You have sworn no Oath to change";
+    public const string OathAlreadyChanged = "This Oath was already changed once";
 
     /// <summary>What a text calls the building a Unit Rearms at when its Faction has none for its weapon.</summary>
     public const string UnnamedRearmBuilding = "building to Rearm at";
@@ -47,13 +55,15 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => BuildingGone,
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory => "Invalid Factory",
                 _ => "Invalid target",
             },
+            OrderRejection.FriendlyTarget when kind == MatchOrderKind.Steal => "Can't steal from your own Team",
             OrderRejection.FriendlyTarget => "Cannot attack friendly entity",
-            OrderRejection.TargetNotVisible => "Target not visible",
+            OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,
+            OrderRejection.TargetNotVisible => TargetNotVisible,
             OrderRejection.TargetUnreachable => "Target unreachable",
             OrderRejection.DestinationUnreachable => "Destination unreachable",
             // A point off the map (or no number at all) is invalid; to the player a Move there just can't be reached.
@@ -61,6 +71,8 @@ public static class OrderRejectionText
             OrderRejection.CannotGather => CannotGather,
             OrderRejection.CannotGatherGood => stationGood != null ? $"Needs a Unit that gathers {stationGood}" : CannotGather,
             OrderRejection.CannotBuild => CannotBuild,
+            OrderRejection.CannotSteal => CannotSteal,
+            OrderRejection.NothingToSteal => "Nothing to steal there",
             OrderRejection.CannotAttack => CannotAttack,
             OrderRejection.CannotRearm => CannotRearm,
             OrderRejection.NotAStation => "Not a Resource Station",
@@ -68,6 +80,7 @@ public static class OrderRejectionText
             OrderRejection.NoCargo => stationGood != null ? $"No {stationGood} cargo to deliver" : "No cargo to deliver",
             OrderRejection.CargoMismatch => target != null ? $"Cargo does not match {target.DisplayName}" : "Cargo does not match the Station",
             OrderRejection.StationUnreachable => "Station unreachable",
+            OrderRejection.NoCargoStation when kind == MatchOrderKind.GatherPile => "No reachable building to bring it to",
             OrderRejection.NoCargoStation => cargo != null ? $"No reachable {cargo} Station for cargo" : "No reachable Station for cargo",
             OrderRejection.NoReachableDeposit => "No reachable Deposit in range",
             OrderRejection.InvalidConstructionSite => "Invalid Construction site",
@@ -90,8 +103,12 @@ public static class OrderRejectionText
             OrderRejection.CrewFull => "Its crew is full",
             OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
             OrderRejection.NotInCrew => "Not in its crew",
-            OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero => "Building not operational",
+            OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
+                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => "Building not operational",
+            OrderRejection.NotOperational when kind == MatchOrderKind.Steal => "Still under construction",
             OrderRejection.NotOperational => "Factory not operational",
+            OrderRejection.CannotCrank => "That building can't be Cranked",
+            OrderRejection.NoPaidArrivals => "That building takes nothing to bring its Units sooner",
             OrderRejection.InvalidUnitType => "Invalid Unit type",
             OrderRejection.UnitNotProducedHere => "This Factory cannot make that Unit",
             OrderRejection.BuildingNotInFaction => "Your Faction cannot build that",
@@ -110,11 +127,23 @@ public static class OrderRejectionText
             OrderRejection.NotCastable => "That ability can't be used",
             OrderRejection.AbilityNotReady => "That ability isn't ready",
             OrderRejection.OutOfCastRange => OutOfCastRange,
+            OrderRejection.HeroNotAllowed => HeroNotAllowed,
+            OrderRejection.InvalidChoice => "That ability doesn't offer that choice",
             OrderRejection.NothingToAffect => "Nothing here for that ability",
+            OrderRejection.NothingToSwingTo => NothingToSwingTo,
+            OrderRejection.TargetInFlight => "Nothing can hit it in the air",
             OrderRejection.HeroNotDead => "Your Hero is alive",
             OrderRejection.NotAHeroBuilding => "Not a Hero building",
             OrderRejection.StandsAsWall => "Turn Lockdown off first",
             OrderRejection.HeroUnhurt => "Your Hero has all its HP",
+            OrderRejection.Stunned => "Your Hero is stunned",
+            OrderRejection.Silenced => "Your Hero is silenced",
+            OrderRejection.NotOffered => "That isn't on offer now",
+            OrderRejection.NeedsRuleBuilding => "Needs its building, finished",
+            OrderRejection.NoOathToChange => NoOathToChange,
+            OrderRejection.OathAlreadyChanged => OathAlreadyChanged,
+            OrderRejection.Challenged => "Challenged: can only attack its opponent",
+            OrderRejection.Drumming => "Stop drumming first",
             OrderRejection.NoSpawnRoom => "No room to spawn",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
@@ -131,7 +160,8 @@ public static class OrderRejectionText
         MatchOrderKind.Crew => "Cannot crew an enemy building",
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory => "Cannot control enemy Factory",
-        MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero => "Cannot control an enemy building",
+        MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
+            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

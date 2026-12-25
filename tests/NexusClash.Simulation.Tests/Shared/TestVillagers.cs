@@ -74,15 +74,15 @@ internal static class TestVillagers
             MapSize = new Vector2(32f, 32f),
             Factions = [Villagers, TestFactions.Clankers],
         };
-        return new Match(settings, definitions ?? AddTo(TestMatches.Definitions()), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        return new Match(settings, definitions ?? AddTo(TestMatches.Definitions()), TestMaps.FlatPathfinder(32, 32));
     }
 
     /// <summary>A 1v1 on a Standard Map with the shipped definitions and Fog of war, Cyan playing the Villagers and Orange the Clankers, each opening as its Faction does.</summary>
     public static Match OnGeneratedMap(int seed = 4242)
     {
-        GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped()).Map
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped()).Map
             ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
         MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { Map = map, Factions = [Villagers, TestFactions.Clankers] };
-        return new Match(settings, AddTo(ShippedDefinitions.Create()), new DotRecastPathfinder(map.Terrain));
+        return new Match(settings, AddTo(ShippedDefinitions.Create()), TestMaps.Pathfinder(map.Terrain));
     }
 }

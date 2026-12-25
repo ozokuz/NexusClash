@@ -10,6 +10,7 @@ using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
+using NexusClash.Systems.Production;
 using NexusClash.Ui.Hud.FactoryPanel;
 using NexusClash.Ui.Kit;
 
@@ -25,6 +26,7 @@ public sealed partial class SelectionPanelView
     [Export] private PackedScene _retrainButtonScene = null!;
 
     private readonly List<UnitQueueButton> _retrainButtons = [];
+    private List<RetrainOffer> _retrainOffers = [];
 
     /// <summary>Raised when the player clicks a job's button.</summary>
     public event Action<DefinitionId>? RetrainJobPicked;
@@ -38,16 +40,17 @@ public sealed partial class SelectionPanelView
     /// <summary>Shows what the local player's selected Units can Retrain for; nothing for a building or a read-only Spectator.</summary>
     private void RefreshRetrainButtons(IReadOnlyList<UnitView>? views)
     {
-        List<RetrainRecord> offered = views != null && _side != null && _match is { LastView: MatchView view, Definitions: MatchDefinitions definitions }
+        List<RetrainOffer> offered = views != null && _side != null && _match is { LastView: MatchView view, Definitions: MatchDefinitions definitions }
             ? RetrainJobs.OfferedTo(views.Where(unit => unit.Side == _side.Side), _side.Side, view, definitions)
             : [];
         UiKit.SetActive(_retrainGrid, offered.Count > 0);
+        _retrainOffers = offered;
         if (offered.Count == 0)
         {
             return;
         }
 
-        if (!offered.Select(change => change.To).SequenceEqual(_retrainButtons.Select(button => button.Type)))
+        if (!offered.Select(offer => offer.Change.To).SequenceEqual(_retrainButtons.Select(button => button.Type)))
         {
             MakeRetrainButtons(offered);
         }
@@ -55,7 +58,7 @@ public sealed partial class SelectionPanelView
         for (int i = 0; i < offered.Count; i++)
         {
             _retrainButtons[i].ShowCost(offered[i].Cost, StockpileAmounts(), _match?.Config?.Goods);
-            _retrainButtons[i].Button.ThemeTypeVariation = offered[i].To == PickedRetrainJob ? UiStyles.ToggleOnButton : UiStyles.HudButton;
+            _retrainButtons[i].Button.ThemeTypeVariation = offered[i].Change.To == PickedRetrainJob ? UiStyles.ToggleOnButton : UiStyles.HudButton;
         }
 
         if (PickedRetrainJob is DefinitionId picked)
@@ -65,7 +68,7 @@ public sealed partial class SelectionPanelView
         }
     }
 
-    private void MakeRetrainButtons(List<RetrainRecord> offered)
+    private void MakeRetrainButtons(List<RetrainOffer> offered)
     {
         foreach (UnitQueueButton old in _retrainButtons)
         {
@@ -74,7 +77,7 @@ public sealed partial class SelectionPanelView
         }
 
         _retrainButtons.Clear();
-        foreach (RetrainRecord change in offered)
+        foreach (RetrainRecord change in offered.Select(offer => offer.Change))
         {
             if ((_match?.Config?.Units ?? UnitCatalog.Default).Find(change.To) is not UnitDefinition unit)
             {
@@ -85,17 +88,28 @@ public sealed partial class SelectionPanelView
             button.Name = $"RetrainBtn_{change.To}";
             _retrainGrid.AddChild(button);
             UnitQueueButton job = button.GetNode<UnitQueueButton>("%QueueLogic");
-            job.Bind(unit, [], () => new TooltipContent
-            {
-                Title = $"Retrain as {unit.DisplayName}",
-                Body = $"Then right-click a building that trains it. Takes {change.Seconds:0.#} s.",
-                Cost = change.Cost,
-                Goods = _match?.Config?.Goods,
-                Available = StockpileAmounts(),
-            });
+            job.Bind(unit, [], () => RetrainTooltip(change, unit));
             job.Picked += OnRetrainJobPicked;
             _retrainButtons.Add(job);
         }
+    }
+
+    /// <summary>The tooltip of the button for <paramref name="job"/>, as it reads now; null when it isn't on offer.</summary>
+    public TooltipContent? RetrainTooltip(DefinitionId job) => _retrainButtons.Find(button => button.Type == job)?.Tooltip();
+
+    private TooltipContent RetrainTooltip(RetrainRecord change, UnitDefinition unit)
+    {
+        // The price goes down and up again as the Hero comes and goes.
+        RetrainOffer offer = _retrainOffers.Find(each => each.Change.To == change.To) is { Change: not null } current ? current : new RetrainOffer(change, 0f);
+        return new TooltipContent
+        {
+            Title = $"Retrain as {unit.DisplayName}",
+            Body = $"Then right-click a building that trains it. Takes {change.Seconds:0.#} s.{(unit.HalfPlaces < UnitRecord.WholePlace ? $" {UnitPlaces.HalfNote}" : string.Empty)}{(offer.Discount > 0f ? $"\n{offer.Discount * 100f:0}% less, rounded up, in a building near your Hero." : string.Empty)}",
+            Cost = offer.Cost,
+            Goods = _match?.Config?.Goods,
+            Available = StockpileAmounts(),
+            CostEffect = _match?.DescribePurchase(offer.Cost, _selectedViews.Count(selected => selected.Side == _side?.Side && RetrainJobs.CanTake(selected, change))),
+        };
     }
 
     private void OnRetrainJobPicked(string job)

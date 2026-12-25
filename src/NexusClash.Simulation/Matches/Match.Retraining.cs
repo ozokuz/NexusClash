@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Retrain: a Unit walks to a building that offers its change of job, waits there until a place is
-/// free and its Side can pay, trains inside (see Match.UnitsInside.cs) and comes out with the new
+/// free, its Side can pay and its Unit cap has room for a larger job, trains inside (see Match.UnitsInside.cs) and comes out with the new
 /// definition, its entity id and its share of HP kept. The training is paid, and the Unit's cargo and Ammo
 /// go to its Side's Goods, when it goes in; a change back refunds a share of the change it undoes
 /// when it is done. Waiting Units are served in entity-id order.
@@ -116,7 +116,13 @@ public sealed partial class Match
         }
 
         GoodsContext at = new(building.Id, building.Position);
-        if (!HasFreePlace(building) || !Goods.CanAfford(unit.Side, at, change.Cost))
+        if (!HasFreePlace(building) || !HasRoomToBecome(unit, order.To))
+        {
+            return;
+        }
+
+        GoodAmounts cost = RetrainCostAt(building, change);
+        if (!Goods.CanAfford(unit.Side, at, cost))
         {
             return;
         }
@@ -129,7 +135,7 @@ public sealed partial class Match
             return;
         }
 
-        Goods.TryCharge(unit.Side, at, change.Cost);
+        Goods.TryCharge(unit.Side, at, cost);
         HandInCargo(unit, at);
         HandInMagazine(unit, at);
         order.StartTraining(SimMath.Max(Definitions.Rules.MinimumProductionSeconds, change.Seconds));
@@ -175,13 +181,21 @@ public sealed partial class Match
 
     private void CompleteRetraining(UnitState unit, RetrainState order, BuildingState building)
     {
-        if (Definitions.GetBuilding(building.Definition).RetrainOf(order.To, unit.Definition) is RetrainRecord undone)
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        GoodsContext at = new(building.Id, building.Position);
+        if (record.RetrainOf(order.To, unit.Definition) is RetrainRecord undone)
         {
-            RefundShare(unit.Side, new GoodsContext(building.Id, building.Position), undone.Cost, Definitions.Rules.DeconstructRefundFraction);
+            RefundShare(unit.Side, at, undone.Cost, Definitions.Rules.DeconstructRefundFraction);
+        }
+
+        if (record.RetrainOf(unit.Definition, order.To) is RetrainRecord done)
+        {
+            RefundShare(unit.Side, at, done.Refund, 1f);
         }
 
         unit.Retraining = null;
         unit.Become(Definitions.GetUnit(order.To));
+        NoteRetrained(unit);
         LeaveBuilding(unit, building);
     }
 

@@ -78,7 +78,7 @@ public sealed class BotEnemyTargetTests
             Map = map,
             SidesKnowingEnemyHqs = MatchFormats.Sides(MatchFormat.FreeForAllThree),
         };
-        Match match = new(settings, TestDamage.WithAttackers(ShippedDefinitions.Create()), new DotRecastPathfinder(map.Terrain));
+        Match match = new(settings, TestDamage.WithAttackers(ShippedDefinitions.Create()), TestMaps.Pathfinder(map.Terrain));
         Vector3 hq = match.GetBuilding(match.StartingHqOf(botSide)).Position;
         var inward = Vector3.Normalize(new Vector3(-hq.X, 0f, -hq.Z));
         for (int i = 0; i < 6; i++)

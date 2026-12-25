@@ -71,9 +71,102 @@ public sealed record BotTuningRecord
     /// <summary>The share of a site's work left that makes calling Workers to it worth it.</summary>
     public float HeroSiteWorkLeft { get; init; }
 
+    /// <summary>How many busy buildings near the Hero make Cranking them all at once worth it.</summary>
+    public int HeroBuildingsToCrank { get; init; }
+
+    /// <summary>How many finished buildings make collecting taxes from them worth it.</summary>
+    public int HeroBuildingsToTax { get; init; }
+
     /// <summary>How long Units sent through a portal may take before they get other Orders, in seconds.</summary>
     public float HeroTravelMaxSeconds { get; init; }
 
     /// <summary>How near the portal a Unit must be to be sent through it, in meters.</summary>
     public float HeroTravellerRadius { get; init; }
+
+    /// <summary>How many Workers at once the Bot sends to carry off Piles.</summary>
+    public int PileWorkers { get; init; }
+
+    /// <summary>How far by the ground from its HQ a Pile may lie for the Bot to send Workers there, in meters.</summary>
+    public float PileMaxDistance { get; init; }
+
+    /// <summary>The share of its HP a building must have for the Bot to Crank it.</summary>
+    public float CrankStartHpShare { get; init; }
+
+    /// <summary>The share of its HP at which the Bot turns a Crank off, well before the building explodes.</summary>
+    public float CrankStopHpShare { get; init; }
+
+    /// <summary>How many fighters with a weapon the Bot has for each one without, that only strengthens them.</summary>
+    public int FightersPerHelper { get; init; }
+
+    /// <summary>The Bot swears no Oath it is less likely to keep than this, from 0 to 1.</summary>
+    public float OathMinChance { get; init; }
+
+    /// <summary>The chance the Bot gives an Oath it has all it takes for.</summary>
+    public float OathChanceDone { get; init; }
+
+    /// <summary>The chance it gives one that looks good.</summary>
+    public float OathChanceLikely { get; init; }
+
+    /// <summary>The chance it gives one it just has enough fighters for.</summary>
+    public float OathChanceEven { get; init; }
+
+    /// <summary>The chance it gives one that looks bad.</summary>
+    public float OathChanceUnlikely { get; init; }
+
+    /// <summary>How much a little more in its favour adds to a chance.</summary>
+    public float OathChanceStep { get; init; }
+
+    /// <summary>The chance that part of what an Oath takes comes near to as it nears the whole.</summary>
+    public float OathChancePart { get; init; }
+
+    /// <summary>How far the share of an Oath that is done may be behind the share of its time that is gone before the Bot would change it, from 0 to 1.</summary>
+    public float OathChangeLag { get; init; }
+
+    /// <summary>How many Workers gather while the Bot has sworn to Retrain fighters.</summary>
+    public int OathWorkersMin { get; init; }
+
+    /// <summary>Of how many of a building at most the Bot adds another only for an Oath to finish some.</summary>
+    public int OathBuildingsMax { get; init; }
+
+    /// <summary>How far past the middle between the two HQs the Bot stands to hold ground, as a share of the way between them.</summary>
+    public float OathGroundShare { get; init; }
+
+    /// <summary>The Hoard level a Bot with that rule wants before it attacks, and keeps from then on.</summary>
+    public int HoardAttackLevel { get; init; }
+
+    /// <summary>How long a wave that is ready waits for that level at most, in seconds.</summary>
+    public float HoardMaxWaitSeconds { get; init; }
+
+    /// <summary>How many Workers gather once the Hoard is above its highest level, where more adds nothing.</summary>
+    public int HoardWorkersMin { get; init; }
+
+    /// <summary>How near a thief or the building it robs an enemy that fights may come before the Bot pulls the thief back, in meters.</summary>
+    public float ThiefDangerRadius { get; init; }
+
+    /// <summary>How long the Bot leaves a building alone after enemies were there or it held nothing, in seconds.</summary>
+    public float ThiefWarySeconds { get; init; }
+
+    /// <summary>How long a thief that is ready waits at a building with nothing to take, or for its turn, before it tries another, in seconds.</summary>
+    public float ThiefPatienceSeconds { get; init; }
+
+    /// <summary>How far round an enemy's starting HQ thieves look for its Stations, at the Deposits there, in meters.</summary>
+    public float ThiefScoutRadius { get; init; }
+
+    /// <summary>How many fighters at home the Bot sends after each enemy thief it sees.</summary>
+    public int ThiefHunters { get; init; }
+
+    /// <summary>How far from the nearest of its own buildings they follow it, in meters.</summary>
+    public float ThiefHuntRadius { get; init; }
+
+    /// <summary>How much of a neighbour bonus one more metre from its HQ outweighs, as a share of 1, when the Bot looks for a site beside other buildings.</summary>
+    public float NeighbourWalkPenalty { get; init; }
+
+    /// <summary>How many spots a metre apart Units must still be able to walk to around each building after the Bot placed one beside it.</summary>
+    public int NeighbourOpenSpots { get; init; }
+
+    /// <summary>How many of the best sites beside other buildings the Bot checks for closing anyone in before it places the building apart.</summary>
+    public int NeighbourSitesTried { get; init; }
+
+    /// <summary>How much more than twice the scarcest Good the Stockpile holds of another before a Worker changes Station, for a plan that staffs by need.</summary>
+    public int NeedStaffingMargin { get; init; }
 }

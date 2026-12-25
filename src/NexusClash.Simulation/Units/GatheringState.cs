@@ -1,3 +1,4 @@
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
@@ -14,6 +15,8 @@ public sealed class GatheringState
     private EntityId _station;
     private EntityId _stationAfterUnload;
     private EntityId _deposit;
+    private EntityId _pile;
+    private Vector3 _pileGround;
     private DefinitionId? _cargoType;
     private int _cargoAmount;
     private bool _oneTimeDelivery;
@@ -29,6 +32,13 @@ public sealed class GatheringState
     public EntityId StationAfterUnload { get => _stationAfterUnload; internal set => _stationAfterUnload = value; }
 
     public EntityId Deposit { get => _deposit; internal set => _deposit = value; }
+
+    /// <summary>The Pile it carries off, trip by trip; none when it works a Station or delivers once. The Pile may be gone already.</summary>
+    public EntityId Pile { get => _pile; internal set => _pile = value; }
+
+    /// <summary>Where that Pile lies or lay: it looks for the next one from here.</summary>
+    internal Vector3 PileGround { get => _pileGround; set => _pileGround = value; }
+
     /// <summary>The Raw resource it carries, or carried last; null before its first cargo.</summary>
     public DefinitionId? CargoType { get => _cargoType; internal set => _cargoType = value; }
     public int CargoAmount { get => _cargoAmount; internal set => _cargoAmount = value; }
@@ -38,7 +48,7 @@ public sealed class GatheringState
     internal float UnloadTimer { get => _unloadTimer; set => _unloadTimer = value; }
 
     /// <summary>True while it works a Station (Assign to Station), an Order that never ends by itself.</summary>
-    public bool IsOnLoopingOrder => (!_station.IsNone && !_oneTimeDelivery) || !_stationAfterUnload.IsNone;
+    public bool IsOnLoopingOrder => (!_station.IsNone && !_oneTimeDelivery && _pile.IsNone) || !_stationAfterUnload.IsNone;
 
     internal void Walk(IStateWalker walker)
     {
@@ -48,6 +58,8 @@ public sealed class GatheringState
         WalkId(walker, ref _station);
         WalkId(walker, ref _stationAfterUnload);
         WalkId(walker, ref _deposit);
+        WalkId(walker, ref _pile);
+        walker.Walk(ref _pileGround);
         walker.Walk(ref _cargoType);
         walker.Walk(ref _cargoAmount);
         walker.Walk(ref _oneTimeDelivery);

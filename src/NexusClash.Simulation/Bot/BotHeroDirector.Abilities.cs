@@ -23,10 +23,41 @@ internal sealed partial class BotHeroDirector
 
     private void UseAbilities(BotWorld w, UnitState unit, HeroState hero, HeroRecord record, BotCombatDirector combat)
     {
+        if (!unit.CanAct || unit.Conditions.IsSilenced)
+        {
+            return;
+        }
+
         foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
         {
-            if (record.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability || hero.CooldownOf(slot) > 0f)
+            if (record.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability)
             {
+                continue;
+            }
+
+            if (w.Match.AreaToSend(w.Side, ability) is AbilityArea flock)
+            {
+                SendOn(w, unit, slot, ability, flock);
+                continue;
+            }
+
+            if (hero.CooldownOf(slot) > 0f)
+            {
+                continue;
+            }
+
+            if (ChoiceFor(w, unit, ability, combat) is not int choice)
+            {
+                continue;
+            }
+
+            if (ability.Targeting.NamesTarget() && ability.Targeting != AbilityTargeting.Building)
+            {
+                if (TargetFor(w, unit, ability, combat) is { IsNone: false } target)
+                {
+                    Cast(w, unit, slot, target: target, choice: choice);
+                }
+
                 continue;
             }
 
@@ -37,29 +68,62 @@ internal sealed partial class BotHeroDirector
                 case TemporaryJob job when AreThreatened(w, unit, job):
                 case StandAsWall when ShouldStandAsWall(w, unit) && unit.SecondsSinceLastDamage <= w.Tuning.HeroUnderFireSeconds:
                 case MagnetPull pull when IsWorthPulling(w, unit, pull):
-                    Cast(w, unit, slot);
+                case AffectUnits affect when AreDying(w, unit, affect) || IsWorthDrivingOff(w, unit, affect) || IsWorthTaunting(w, unit, affect):
+                case DrumBeat beat when !hero.IsDrumming && CountStriking(w, unit, beat) >= w.Tuning.HeroUnitsToSpeedUp:
+                case CallCombatUnits when ShouldCallFighters(w, unit, combat):
+                case BladeFlurry flurry when IsWorthAFlurry(w, unit, flurry):
+                case TaxBuildings when IsWorthTaxing(w, unit):
+                case ChangeOath or SpendForArmour:
+                    Cast(w, unit, slot, choice: choice);
                     break;
                 case DeployBuilding when NearestEnemy(unit, w.Tuning.HeroEngageRadius) is Vector3 enemy:
                     DeployTowards(w, unit, slot, ability, enemy);
                     break;
-                case PiercingLine line when BestLine(w, unit, line) is Vector3 through:
-                    Cast(w, unit, slot, through);
+                case PiercingLine line when (choice > 0 || CanSpare(w, line, 1f)) && BestLine(w, unit, line.Length + (line.LengthPerGood * line.MaxGoods), line.Width) is Vector3 through:
+                    Cast(w, unit, slot, through, choice: choice);
+                    break;
+                case BurningLine line when BestLine(w, unit, line.Length, line.Width) is Vector3 along:
+                    Cast(w, unit, slot, along, choice: choice);
+                    break;
+                case BladeFan fan when FanAim(w, unit, fan) is Vector3 middle:
+                    Cast(w, unit, slot, middle, choice: choice);
+                    break;
+                case FlyToPoint flight when DensestSpot(w, unit, ability.CastRange, flight.BlastRadius) is Vector3 crowd:
+                    Cast(w, unit, slot, crowd, choice: choice);
+                    break;
+                case SwingToEdge swing when SwingThroughEnemies(w, unit, ability, swing) is Vector3 edge:
+                    Cast(w, unit, slot, edge, choice: choice);
                     break;
                 case DamageStorm storm when DensestSpot(w, unit, ability.CastRange, storm.Radius) is Vector3 spot:
-                    Cast(w, unit, slot, spot);
+                    Cast(w, unit, slot, spot, choice: choice);
+                    break;
+                case RocketVolley volley when (DensestSpot(w, unit, ability.CastRange, volley.SpreadRadius) ?? NearestDefence(unit, ability.CastRange)) is Vector3 aim:
+                    Cast(w, unit, slot, aim, choice: choice);
+                    break;
+                case RollingBarrel barrel when BarrelAim(w, unit, barrel) is Vector3 target:
+                    Cast(w, unit, slot, target, choice: choice);
+                    break;
+                case LayTrap trap when TrapSpot(w, unit, ability, trap) is Vector3 spot:
+                    Cast(w, unit, slot, spot, choice: choice);
+                    break;
+                case LeaveBody:
+                    TryLeaveBody(w, unit, hero, record);
+                    break;
+                case KickCranks kick when CountToCrank(w, unit.Position, kick.Radius) >= w.Tuning.HeroBuildingsToCrank:
+                    Cast(w, unit, slot, choice: choice);
                     break;
                 case PortalPair:
                     TryOpenWay(w, unit, hero, record, combat);
                     break;
-                case WorkBurst or BraceBuilding or CallBuilders when BuildingToHelp(w, unit, ability, ability.CastRange) is BuildingState building:
-                    Cast(w, unit, slot, target: building.Id);
+                case WorkBurst or BraceBuilding or CallBuilders or ExtraNeighbours when BuildingToHelp(w, unit, ability, ability.CastRange) is BuildingState building:
+                    Cast(w, unit, slot, target: building.Id, choice: choice);
                     break;
             }
         }
     }
 
-    private static bool Cast(BotWorld w, UnitState unit, AbilitySlot slot, Vector3 point = default, EntityId target = default) =>
-        w.Submit(MatchOrder.CastAbility(w.Side, unit.Id, slot, point, target)).Applied;
+    private static bool Cast(BotWorld w, UnitState unit, AbilitySlot slot, Vector3 point = default, EntityId target = default, int choice = 0) =>
+        w.Submit(MatchOrder.CastAbility(w.Side, unit.Id, slot, point, target, choice)).Applied;
 
     private static void PackUp(BotWorld w, UnitState unit, HeroRecord record)
     {
@@ -171,15 +235,9 @@ internal sealed partial class BotHeroDirector
         }
     }
 
-    /// <summary>The enemy to aim a line at so that it goes through the most, two at least; null when none does or the Stockpile is low.</summary>
-    private Vector3? BestLine(BotWorld w, UnitState unit, PiercingLine line)
+    /// <summary>The enemy to aim a line at so that it goes through the most, two at least; null when none does.</summary>
+    private Vector3? BestLine(BotWorld w, UnitState unit, float length, float width)
     {
-        if (w.Stockpile[line.Good] < line.MaxGoods * w.Tuning.HeroLineStockFactor)
-        {
-            return null;
-        }
-
-        float length = line.Length + (line.LengthPerGood * line.MaxGoods);
         Vector3? best = null;
         int most = w.Tuning.HeroEnemiesOnALine - 1;
         foreach (UnitState aim in _enemies)
@@ -194,7 +252,7 @@ internal sealed partial class BotHeroDirector
             int hit = 0;
             foreach (UnitState enemy in _enemies)
             {
-                hit += UnitMover.FlatDistanceToSegment(enemy.Position, unit.Position, end) <= (line.Width * 0.5f) + enemy.CollisionRadius ? 1 : 0;
+                hit += UnitMover.FlatDistanceToSegment(enemy.Position, unit.Position, end) <= (width * 0.5f) + enemy.CollisionRadius ? 1 : 0;
             }
 
             if (hit > most)
@@ -317,7 +375,7 @@ internal sealed partial class BotHeroDirector
     {
         AbilityRecord? ability = record.AbilityIn(AbilitySlot.Support);
         return ability != null && unit.Hero is HeroState hero && hero.CooldownOf(AbilitySlot.Support) <= 0f
-            && BuildingToHelp(w, unit, ability, float.PositiveInfinity) is BuildingState building
+            && (ability.Effect is KickCranks kick ? BuildingToCrankAround(w, unit, kick.Radius) : BuildingToHelp(w, unit, ability, float.PositiveInfinity)) is BuildingState building
             && BotWorld.HorizontalDistance(building.Position, w.RequiredHq.Position) <= w.Tuning.HqDefenseRadius
             ? building
             : null;
@@ -338,6 +396,7 @@ internal sealed partial class BotHeroDirector
             bool helps = ability.Effect switch
             {
                 WorkBurst => IsWorking(w, building) && building.Conditions is { IsBursting: false, IsResting: false },
+                ExtraNeighbours => GainsFromNeighbours(w, building),
                 BraceBuilding => building.SecondsSinceLastDamage <= w.Tuning.HeroUnderFireSeconds && building.Hp < building.MaxHp * w.Tuning.HeroHurtBuildingShare,
                 CallBuilders call => NeedsBuilders(w, building)
                     && CountBuildersNear(w, unit, call.Radius) >= w.Tuning.HeroUnitsToHelp

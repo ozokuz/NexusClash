@@ -60,6 +60,20 @@ theme_type_variation = &"AbilitySecondsLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Bonus" type="Label" parent="Content" index="5"]
+visible = false
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -20.0
+offset_right = -5.0
+offset_bottom = -3.0
+mouse_filter = 2
+theme_type_variation = &"AbilityBonusLabel"
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="Ring" type="Panel" parent="." index="1"]
 visible = false
 layout_mode = 1
@@ -72,7 +86,7 @@ offset_bottom = 3.0
 mouse_filter = 2
 theme_type_variation = &"BuildCardRing"
 
-[node name="AbilityLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("_button", "_icon", "_badge", "_cooldown", "_seconds", "_ring")]
+[node name="AbilityLogic" type="Node" parent="." index="2" node_paths=PackedStringArray("_button", "_icon", "_badge", "_cooldown", "_seconds", "_ring", "_bonus")]
 unique_name_in_owner = true
 script = ExtResource("2")
 _button = NodePath("..")
@@ -81,5 +95,6 @@ _badge = NodePath("../Content/HotkeyBadge")
 _cooldown = NodePath("../Content/Mask/Cooldown")
 _seconds = NodePath("../Content/Seconds")
 _ring = NodePath("../Ring")
+_bonus = NodePath("../Content/Bonus")
 
 [connection signal="pressed" from="." to="AbilityLogic" method="OnPressed"]

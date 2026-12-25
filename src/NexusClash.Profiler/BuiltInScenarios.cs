@@ -358,7 +358,7 @@ public static class BuiltInScenarios
             Map = map,
             SidesKnowingEnemyHqs = MatchFormats.Sides(format),
         };
-        MatchDefinitions definitions = ShippedDefinitions.Create();
+        MatchDefinitions definitions = ShippedDefinitions.For();
         return (new Match(start, definitions, pathfinder), mapGenMs, navInitMs);
     }
 

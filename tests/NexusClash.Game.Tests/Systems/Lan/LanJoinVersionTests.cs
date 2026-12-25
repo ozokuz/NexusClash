@@ -81,8 +81,9 @@ public sealed class LanJoinVersionTests
     [TestCase]
     public void ANewGuestOnAHostWithoutTheVersionCheckIsToldWhyInsteadOfReadingItsSettings()
     {
-        using var oldHost = PreHandshakeLanPeer.Host(17864);
-        AssertThat(_guest!.StartGuest("127.0.0.1:17864")).IsTrue();
+        ushort port = LanTestHelper.FreePort();
+        using var oldHost = PreHandshakeLanPeer.Host(port);
+        AssertThat(_guest!.StartGuest($"127.0.0.1:{port}")).IsTrue();
 
         bool rejected = PumpWith(oldHost, () => _guest.Phase == LanSessionPhase.Idle, _guest);
 
@@ -97,13 +98,14 @@ public sealed class LanJoinVersionTests
     [TestCase]
     public void TheJoinMatchDialogExplainsAHostWithoutTheVersionCheck()
     {
-        using var oldHost = PreHandshakeLanPeer.Host(17866);
+        ushort port = LanTestHelper.FreePort();
+        using var oldHost = PreHandshakeLanPeer.Host(port);
         TitleSceneRoot scene = UiTestHelper.CreateTitleScene(out Node3D titleHost);
         try
         {
             TitleScreenController title = scene.TitleController;
             title.JoinMatchButton.InvokeClick();
-            title.JoinMatch.AddressInput.Text = "127.0.0.1:17866";
+            title.JoinMatch.AddressInput.Text = $"127.0.0.1:{port}";
             title.JoinMatch.ConnectButton.InvokeClick();
 
             bool rejected = PumpWith(oldHost, () => _host.Phase == LanSessionPhase.Idle, _host);

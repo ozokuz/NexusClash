@@ -55,6 +55,7 @@ internal sealed class BuildingViewSync
             Show(shown);
         }
 
+        ShowRuleStates(view);
         _gone.Clear();
         foreach (EntityId id in _nodes.Entities.BuildingIds)
         {
@@ -67,6 +68,21 @@ internal sealed class BuildingViewSync
         foreach (EntityId id in _gone)
         {
             Hide(id, destroyed.Contains(id));
+        }
+    }
+
+    /// <summary>Has each building in sight that a Side's Rule state is shown at show how far that state is.</summary>
+    private void ShowRuleStates(MatchView view)
+    {
+        foreach (SideView side in view.Sides)
+        {
+            foreach (RuleStateView state in side.RuleStates)
+            {
+                if (_shown.Contains(state.ShownAt) && state.Measures.Count > 0 && _nodes.Entities.TryGetBuilding(state.ShownAt, out Building? building))
+                {
+                    building.ShowLevel(state.Measures[0].Amount);
+                }
+            }
         }
     }
 

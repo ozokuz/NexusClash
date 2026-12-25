@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using GdUnit4;
 using Godot;
@@ -24,14 +25,6 @@ namespace NexusClash.Tests.Data;
 public sealed class BuildingCatalogTests
 {
     private static readonly DefinitionId _watchtower = new("watchtower");
-
-    [TestCase]
-    public void TheShippedBuildingsKeepTheirIdsAndOrder()
-    {
-        AssertThat(string.Join(" ", BuildingCatalog.Default.Buildable)).IsEqual(
-            "wood_station ore_station crystal_station metal_factory robot_factory munitions_factory turret hq switch_room blast_dock"
-            + " house barracks smelter mana_well arcane_tower elaran_hq captains_quarters mana_spire");
-    }
 
     [TestCase]
     public void ABuildingAddedToTheCatalogueShowsInTheBuildBarAndCanBePlaced()

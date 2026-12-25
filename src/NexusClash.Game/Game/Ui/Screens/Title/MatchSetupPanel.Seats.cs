@@ -28,13 +28,10 @@ public sealed partial class MatchSetupPanel
     [Export] private MatchDropdownRow _limeSeatRow = null!;
     [Export] private MatchDropdownRow _magentaSeatRow = null!;
 
-    [Export] private MatchDropdownRow _cyanFactionRow = null!;
-    [Export] private MatchDropdownRow _orangeFactionRow = null!;
-    [Export] private MatchDropdownRow _limeFactionRow = null!;
-    [Export] private MatchDropdownRow _magentaFactionRow = null!;
-
-    /// <summary>The Factions each Faction dropdown offers, in item order; the first is the default.</summary>
-    private IReadOnlyList<FactionDefinition> _factionChoices = [];
+    [Export] private FactionField _cyanFactionField = null!;
+    [Export] private FactionField _orangeFactionField = null!;
+    [Export] private FactionField _limeFactionField = null!;
+    [Export] private FactionField _magentaFactionField = null!;
 
     /// <summary>The Format row's choices, in item order.</summary>
     private static readonly MatchFormat[] _formatChoices =
@@ -44,9 +41,9 @@ public sealed partial class MatchSetupPanel
     public MatchDropdownRow SeatRow(SideId side) =>
         new[] { _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow }[(int)side];
 
-    /// <summary>The Faction dropdown beside <paramref name="side"/>'s Seat.</summary>
-    public MatchDropdownRow FactionRow(SideId side) =>
-        new[] { _cyanFactionRow, _orangeFactionRow, _limeFactionRow, _magentaFactionRow }[(int)side];
+    /// <summary>The Faction beside <paramref name="side"/>'s Seat, which opens <see cref="FactionPicker"/>.</summary>
+    public FactionField FactionField(SideId side) =>
+        new[] { _cyanFactionField, _orangeFactionField, _limeFactionField, _magentaFactionField }[(int)side];
 
     /// <summary>Who holds <paramref name="side"/>'s Seat, as the player list shows it.</summary>
     public Label SeatLabel(SideId side) =>
@@ -79,16 +76,6 @@ public sealed partial class MatchSetupPanel
         }
     }
 
-    /// <summary>Picks <paramref name="faction"/> beside <paramref name="side"/>'s Seat, as the Host would.</summary>
-    public void ChooseFaction(SideId side, DefinitionId faction)
-    {
-        int index = FactionIndex(faction);
-        if (index >= 0)
-        {
-            FactionRow(side).Pick(index);
-        }
-    }
-
     private void OnFormatChosen(int index)
     {
         if (IsGuestView || index < 0 || index >= _formatChoices.Length || _formatChoices[index] == Settings.Format)
@@ -112,49 +99,10 @@ public sealed partial class MatchSetupPanel
     private void OnLimeSeatChosen(int index) => OnSeatChosen(SideId.Lime, index);
     private void OnMagentaSeatChosen(int index) => OnSeatChosen(SideId.Magenta, index);
 
-    private void OnCyanFactionChosen(int index) => OnFactionChosen(SideId.Cyan, index);
-    private void OnOrangeFactionChosen(int index) => OnFactionChosen(SideId.Orange, index);
-    private void OnLimeFactionChosen(int index) => OnFactionChosen(SideId.Lime, index);
-    private void OnMagentaFactionChosen(int index) => OnFactionChosen(SideId.Magenta, index);
-
-    private void OnFactionChosen(SideId side, int index)
-    {
-        if (IsGuestView || (int)side >= Settings.Seats.Count || index < 0 || index >= _factionChoices.Count
-            || index == FactionIndex(Settings.FactionOf(side)))
-        {
-            return;
-        }
-
-        Choose(Settings.WithFaction(side, new DefinitionId(_factionChoices[index].Id), new DefinitionId(_factionChoices[0].Id)));
-    }
-
-    /// <summary>The item of <paramref name="faction"/> (null: the default Faction); -1 when it isn't offered.</summary>
-    private int FactionIndex(DefinitionId? faction)
-    {
-        for (int i = 0; i < _factionChoices.Count; i++)
-        {
-            if (faction == null || _factionChoices[i].Id == faction.Value.Value)
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    /// <summary>Lists the available Factions beside each Seat, and hides the choice when there is only one.</summary>
-    private void ShowFactionChoices()
-    {
-        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
-        _factionChoices = MatchConfig.AvailableFactions;
-        foreach (SideId side in SideIds.All)
-        {
-            MatchDropdownRow row = FactionRow(side);
-            row.SetItems([.. _factionChoices.Select(faction => faction.DisplayName)]);
-            row.SetDescriptions(index => MatchSettingsDescriptions.Faction(rules, _factionChoices[index]));
-            row.Visible = _factionChoices.Count > 1;
-        }
-    }
+    private void OnCyanFactionPressed() => OpenFactionPicker(SideId.Cyan);
+    private void OnOrangeFactionPressed() => OpenFactionPicker(SideId.Orange);
+    private void OnLimeFactionPressed() => OpenFactionPicker(SideId.Lime);
+    private void OnMagentaFactionPressed() => OpenFactionPicker(SideId.Magenta);
 
     private void OnSeatChosen(SideId side, int index)
     {
@@ -268,7 +216,7 @@ public sealed partial class MatchSetupPanel
             if (inFormat)
             {
                 SeatRow(side).Select(Array.IndexOf(SeatChoices(side), Settings.Seats[side]));
-                FactionRow(side).Select(FactionIndex(Settings.FactionOf(side)));
+                RefreshFactionField(side);
             }
         }
     }

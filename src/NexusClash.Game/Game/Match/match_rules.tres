@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchRulesResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
@@ -43,6 +43,62 @@ OutputAmount = 8
 Inputs = Dictionary[String, int]({"crystal": 1})
 CycleSeconds = 6.0
 
+[sub_resource type="Resource" id="scrap_recipe"]
+script = ExtResource("2")
+Factory = "scrap_workshop"
+OutputGood = "scrap"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"wood": 1, "ore": 1})
+CycleSeconds = 6.5
+
+[sub_resource type="Resource" id="forge_recipe"]
+script = ExtResource("2")
+Factory = "forge"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
+CycleSeconds = 6.0
+
+[sub_resource type="Resource" id="melting_recipe"]
+script = ExtResource("2")
+Factory = "melting_pit"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
+CycleSeconds = 6.0
+
+[sub_resource type="Resource" id="ember_recipe"]
+script = ExtResource("2")
+Factory = "ember_shrine"
+OutputGood = "embers"
+OutputAmount = 10
+Inputs = Dictionary[String, int]({"wood": 1, "crystal": 1})
+CycleSeconds = 6.0
+
+[sub_resource type="Resource" id="smithy_recipe"]
+script = ExtResource("2")
+Factory = "smithy"
+OutputGood = "metal"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
+CycleSeconds = 6.0
+
+[sub_resource type="Resource" id="shinies_recipe"]
+script = ExtResource("2")
+Factory = "fences_stall"
+OutputGood = "shinies"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"crystal": 1})
+CycleSeconds = 10.0
+
+[sub_resource type="Resource" id="wax_recipe"]
+script = ExtResource("2")
+Factory = "wax_smelter"
+OutputGood = "metal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
+CycleSeconds = 6.0
+
 [sub_resource type="Resource" id="bot_tuning"]
 script = ExtResource("3")
 ReserveCount = 2
@@ -84,8 +140,39 @@ HeroEnemiesOnALine = 2
 HeroLineStockFactor = 2
 HeroHurtBuildingShare = 0.7
 HeroSiteWorkLeft = 0.4
+HeroBuildingsToCrank = 2
+HeroBuildingsToTax = 5
 HeroTravelMaxSeconds = 5.0
 HeroTravellerRadius = 5.0
+PileWorkers = 3
+PileMaxDistance = 45.0
+CrankStartHpShare = 0.9
+CrankStopHpShare = 0.5
+FightersPerHelper = 4
+OathMinChance = 0.5
+OathChanceDone = 0.95
+OathChanceLikely = 0.8
+OathChanceEven = 0.55
+OathChanceUnlikely = 0.2
+OathChanceStep = 0.1
+OathChancePart = 0.4
+OathChangeLag = 0.5
+OathWorkersMin = 3
+OathBuildingsMax = 10
+OathGroundShare = 0.1
+HoardAttackLevel = 3
+HoardMaxWaitSeconds = 60.0
+HoardWorkersMin = 3
+ThiefDangerRadius = 10.0
+ThiefWarySeconds = 20.0
+ThiefPatienceSeconds = 4.0
+ThiefScoutRadius = 30.0
+ThiefHunters = 2
+ThiefHuntRadius = 16.0
+NeighbourWalkPenalty = 0.01
+NeighbourOpenSpots = 5
+NeighbourSitesTried = 12
+NeedStaffingMargin = 20
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("10")
@@ -289,7 +376,7 @@ ReopenAboveHpShare = 0.5
 UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
-AutomaticRecipes = Array[Resource]([SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe")])
+AutomaticRecipes = Array[Resource]([SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_recipe"), SubResource("forge_recipe"), SubResource("melting_recipe"), SubResource("ember_recipe"), SubResource("smithy_recipe"), SubResource("shinies_recipe"), SubResource("wax_recipe")])
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)
 DepositYieldMultipliers = PackedFloat32Array(0.6, 1, 1.5)

@@ -167,10 +167,11 @@ public sealed class MatchSetupTests
     [TestCase]
     public void AGuestInTheOrangeSeatHostsOverLanAndABotThereStartsSolo()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
         title.CreateMatchButton.InvokeClick();
         MatchSetupPanel setup = title.MatchSetup;
-        setup.LanPort = 17792;
+        setup.LanPort = port;
         LanSession session = LanSession.From(setup)!;
 
         setup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);
@@ -221,10 +222,11 @@ public sealed class MatchSetupTests
     [TestCase]
     public void TheHostCanSpectateAGuestsMatchAndPickingHostElsewhereMovesTheHost()
     {
+        ushort port = LanTestHelper.FreePort();
         TitleScreenController title = OpenTitle();
         title.CreateMatchButton.InvokeClick();
         MatchSetupPanel setup = title.MatchSetup;
-        setup.LanPort = 17793;
+        setup.LanPort = port;
 
         setup.ChooseSeat(SideId.Cyan, SeatOccupant.Bot);
         setup.ChooseSeat(SideId.Orange, SeatOccupant.Guest);

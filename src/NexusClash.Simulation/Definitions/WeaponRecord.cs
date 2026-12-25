@@ -26,7 +26,26 @@ public sealed record WeaponRecord
 
     /// <summary>True when it shoots without a Magazine, as a ranged Hero does.</summary>
     public bool FiresFreely { get; init; }
+
+    /// <summary>How fast it attacks with no HP left, as a share of its speed unhurt; it rises evenly as the Unit's HP falls. 1 when wounds change nothing.</summary>
+    public float WoundedAttackSpeed { get; init; } = 1f;
+
+    /// <summary>How its shots burst where they land; null when a shot hurts only what it hits. Unused in melee.</summary>
+    public BlastRecord? Blast { get; init; }
+
+    /// <summary>How much each hit takes out of its target's Magazine; it is gone, not gained.</summary>
+    public int MagazineDrain { get; init; }
+
+    /// <summary>True when the Unit dies as its strike lands, whatever that did. It counts as lost, and nobody is credited with it. Melee only.</summary>
+    public bool KillsUser { get; init; }
 }
+
+/// <summary>
+/// A shot that bursts: it hurts every enemy whose edge is within <paramref name="Radius"/> metres of where it
+/// lands. With a chance of <paramref name="ScatterChance"/> it lands off its mark, up to
+/// <paramref name="ScatterDistance"/> metres away in any direction.
+/// </summary>
+public sealed record BlastRecord(float Radius, float ScatterChance = 0f, float ScatterDistance = 0f);
 
 /// <summary>
 /// How a weapon that picks targets charges: it goes for enemies within <paramref name="EngageRange"/>

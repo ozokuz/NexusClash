@@ -138,7 +138,7 @@ public sealed partial class MatchSetupPanel
 
             if (FactionIndex(previous.FactionOf(side)) != FactionIndex(received.FactionOf(side)))
             {
-                FactionRow(side).Highlight();
+                FactionField(side).Highlight();
             }
         }
 

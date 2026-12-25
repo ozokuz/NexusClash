@@ -14,7 +14,8 @@ namespace NexusClash.Simulation.Bot;
 /// Crews the factories that stand still without one, where the Bot's Faction has them. Gathering comes
 /// first: only a Worker its Station can spare goes in, and one comes out when a Station has nobody. Each
 /// factory whose Good is short for fighters gets one Worker; more join, of those that could Retrain, only while
-/// that Good is what holds up fighters. They leave once the Stockpile holds plenty.
+/// that Good is what holds up fighters. They leave once the Stockpile holds plenty. A Good no fighter takes is made
+/// only for the Hero building, until that is paid for.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
@@ -27,7 +28,7 @@ internal sealed partial class BotEconomyDirector
         foreach (CrewedFactory factory in factories)
         {
             int inside = w.Match.CountInside(factory.Building.Id);
-            if (HasPlenty(w.Roster, factory.Good, stockpile))
+            if (NeedsNoCrew(w, factory.Good, stockpile))
             {
                 if (inside > 0)
                 {
@@ -37,8 +38,8 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            bool isShort = IsShortForFighters(w.Roster, factory.Good, stockpile);
-            if (inside > 1 && !HoldsUpFighters(w, factory.Good))
+            bool isShort = IsShortForFighters(w.Roster, factory.Good, stockpile) || IsShortForHero(w, factory.Good, stockpile);
+            if (inside > 1 && !HoldsUpFighters(w, factory.Good, factories))
             {
                 w.ReleaseCrew(factory.Building, AllButOneInside(w, factory.Building));
             }
@@ -57,10 +58,11 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        foreach (CrewedFactory factory in CrewedFactories(w))
+        List<CrewedFactory> factories = CrewedFactories(w);
+        foreach (CrewedFactory factory in factories)
         {
             int crew = CrewOf(w, factory.Building);
-            if (crew == 0 || crew >= factory.Record.Places || !CanRun(w, factory) || !HoldsUpFighters(w, factory.Good))
+            if (crew == 0 || crew >= factory.Record.Places || !CanRun(w, factory) || !HoldsUpFighters(w, factory.Good, factories))
             {
                 continue;
             }
@@ -84,7 +86,7 @@ internal sealed partial class BotEconomyDirector
         int count = 0;
         foreach (CrewedFactory factory in CrewedFactories(w))
         {
-            count += SimMath.Max(CrewOf(w, factory.Building), HasPlenty(w.Roster, factory.Good, stockpile) ? 0 : 1);
+            count += SimMath.Max(CrewOf(w, factory.Building), NeedsNoCrew(w, factory.Good, stockpile) ? 0 : 1);
         }
 
         return count;
@@ -153,7 +155,7 @@ internal sealed partial class BotEconomyDirector
             outside++;
             int station = StationIndexOf(w, unit);
             if (factory.Crew.MemberOf(unit.Definition) == null || (station >= 0 && _staff[station] <= 1)
-                || unit.Builder is { Phase: not BuilderPhase.Idle } || _placement.IsActiveStationScout(w, unit.Id))
+                || IsGatheringPile(unit) || unit.Builder is { Phase: not BuilderPhase.Idle } || _placement.IsActiveStationScout(w, unit.Id))
             {
                 continue;
             }
@@ -181,17 +183,17 @@ internal sealed partial class BotEconomyDirector
     }
 
     /// <summary>True when a Station has nobody to gather for it.</summary>
-    private bool HasEmptyStation()
+    private bool HasEmptyStation() => CountEmptyStations() > 0;
+
+    private int CountEmptyStations()
     {
+        int empty = 0;
         for (int i = 0; i < _stations.Count; i++)
         {
-            if (_stations[i] != null && _staff[i] == 0)
-            {
-                return true;
-            }
+            empty += _stations[i] != null && _staff[i] == 0 ? 1 : 0;
         }
 
-        return false;
+        return empty;
     }
 
     /// <summary>The index of the Station Good <paramref name="worker"/> gathers for; -1 without a Station.</summary>
@@ -208,15 +210,22 @@ internal sealed partial class BotEconomyDirector
     private static bool CanRun(BotWorld w, CrewedFactory factory) =>
         factory.Building.AutomaticFactory is { IsProducing: true } || w.CanAfford(factory.Recipe.Inputs);
 
+    private static bool NeedsNoCrew(BotWorld w, DefinitionId good, GoodAmounts stockpile) =>
+        HasPlenty(w.Roster, good, stockpile) && !IsShortForHero(w, good, stockpile);
+
+    /// <summary>True when the Side has no Hero building and lacks <paramref name="good"/>, which no fighter takes, to pay for one.</summary>
+    private static bool IsShortForHero(BotWorld w, DefinitionId good, GoodAmounts stockpile) =>
+        w.Roster.HeroHome is BuildingRecord home && stockpile[good] < home.Cost[good] && NeededForFighters(w.Roster, good) == 0 && !w.HasHeroBuilding();
+
     /// <summary>True when the Stockpile holds so much of <paramref name="good"/> that its crews can go: the plan's number of times what is short for fighters.</summary>
     private static bool HasPlenty(BotRoster roster, DefinitionId good, GoodAmounts stockpile) =>
         roster.Plan.CrewReleaseStock > 0 && stockpile[good] >= NeededForFighters(roster, good) * roster.Plan.CrewReleaseStock;
 
     /// <summary>
-    /// True when <paramref name="good"/> alone is what the Side waits for to get its next fighter, or what one of
-    /// its fighters waits for to fill its Magazine.
+    /// True when <paramref name="good"/> is what the Side waits for to get its next fighter, alone or with other Goods that
+    /// <paramref name="factories"/> make, or what one of its fighters waits for to fill its Magazine.
     /// </summary>
-    private static bool HoldsUpFighters(BotWorld w, DefinitionId good)
+    private static bool HoldsUpFighters(BotWorld w, DefinitionId good, List<CrewedFactory> factories)
     {
         GoodAmounts stockpile = w.Stockpile;
         foreach (UnitState unit in w.Units)
@@ -237,7 +246,7 @@ internal sealed partial class BotEconomyDirector
             BuildingRecord record = w.Match.Definitions.GetBuilding(building.Definition);
             foreach (RetrainRecord change in record.Retrains)
             {
-                if (BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To)) && IsAllThatIsMissing(good, change.Cost, stockpile))
+                if (BotRoster.IsFighter(w.Match.Definitions.GetUnit(change.To)) && IsMissing(good, change.Cost, stockpile, factories))
                 {
                     return true;
                 }
@@ -246,7 +255,7 @@ internal sealed partial class BotEconomyDirector
             foreach (DefinitionId id in record.Produces)
             {
                 UnitRecord unit = w.Match.Definitions.GetUnit(id);
-                if (BotRoster.IsFighter(unit) && IsAllThatIsMissing(good, unit.BuildCost, stockpile))
+                if (BotRoster.IsFighter(unit) && IsMissing(good, unit.BuildCost, stockpile, factories))
                 {
                     return true;
                 }
@@ -256,19 +265,20 @@ internal sealed partial class BotEconomyDirector
         return false;
     }
 
-    private static bool IsAllThatIsMissing(DefinitionId good, GoodAmounts cost, GoodAmounts stockpile)
+    /// <summary>True when the Stockpile lacks <paramref name="good"/> for <paramref name="cost"/>, and besides it nothing that <paramref name="factories"/> don't make.</summary>
+    private static bool IsMissing(DefinitionId good, GoodAmounts cost, GoodAmounts stockpile, List<CrewedFactory> factories)
     {
         bool isMissing = false;
         foreach (GoodAmount amount in cost)
         {
             if (stockpile[amount.Good] < amount.Amount)
             {
-                if (amount.Good != good)
+                if (amount.Good != good && !factories.Exists(factory => factory.Good == amount.Good))
                 {
                     return false;
                 }
 
-                isMissing = true;
+                isMissing |= amount.Good == good;
             }
         }
 

@@ -20,11 +20,23 @@ namespace NexusClash.Tools;
 
 /// <summary>
 /// C# staging bridge used by tools/capture_screenshots.gd to build deterministic
-/// match and title states for the 9 Field Guide illustrations, 5 reference views and the
+/// match and title states for the Field Guide illustrations, 5 reference views and the
 /// parity shot set (see <see cref="ParityShotStaging"/>).
 /// </summary>
 public sealed partial class ScreenshotStagingBridge : Node
 {
+    /// <summary>The Field Guide pages that show a Faction or a Hero, with the parity shot each is staged like.</summary>
+    private static readonly Dictionary<string, string> _factionShots = new()
+    {
+        ["Elarans"] = ElaranStaging.BaseShot,
+        ["Snaggletooths"] = SnaggletoothStaging.BaseShot,
+        ["Gorrakai"] = GorrakaiStaging.BaseShot,
+        ["Cinderhoard"] = CinderhoardStaging.BaseShot,
+        ["Blackquill"] = BlackquillStaging.BaseShot,
+        ["Combhold"] = CombholdStaging.BaseShot,
+        ["Heroes"] = HeroStaging.ForemanShot,
+    };
+
     public Godot.Collections.Array<string> GetFieldGuideShots()
     {
         return new Godot.Collections.Array<string>
@@ -35,6 +47,11 @@ public sealed partial class ScreenshotStagingBridge : Node
             "Construction",
             "Production",
             "Elarans",
+            "Snaggletooths",
+            "Gorrakai",
+            "Cinderhoard",
+            "Blackquill",
+            "Combhold",
             "Heroes",
             "Combat",
             "Recovery"
@@ -64,6 +81,9 @@ public sealed partial class ScreenshotStagingBridge : Node
     /// <summary>Second staging pass, run once the staged scene has laid out (parity shots only).</summary>
     public void SettleShot(Node parent, string shotId) => ParityShotStaging.Settle(parent, shotId);
 
+    /// <summary>The UI scale to capture <paramref name="shotId"/> at.</summary>
+    public float GetUiScale(string shotId) => Mathf.Max(FactionPickerStaging.UiScaleOf(shotId), GorrakaiStaging.UiScaleOf(shotId));
+
     public Node StageShot(Node parent, string shotId)
     {
         if (ParityShotStaging.IsParityShot(shotId))
@@ -78,14 +98,10 @@ public sealed partial class ScreenshotStagingBridge : Node
             return titleRoot;
         }
 
-        if (shotId == "Elarans")
-        {
-            ElaranStaging.ChooseFactions();
-        }
-        else
-        {
-            SceneRoutes.UseMatchSettings(MatchSettings.Default);
-        }
+        SceneRoutes.UseMatchSettings(MatchSettings.Default);
+        string factionShot = _factionShots.GetValueOrDefault(shotId, string.Empty);
+        var staging = ShotStaging.For(factionShot);
+        staging?.ChooseFactions(factionShot);
 
         var navRoot = NavSceneRoot.Instantiate();
         parent.AddChild(navRoot);
@@ -100,7 +116,7 @@ public sealed partial class ScreenshotStagingBridge : Node
         // Disable autonomous Bot ticking during deterministic screenshot staging
         match.SetBotEnabled(false);
 
-        Vector3? stagedFocus = null;
+        Vector3? stagedFocus = staging?.Stage(arena, factionShot);
         switch (shotId)
         {
             case "Arena":
@@ -122,14 +138,6 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Production":
                 StageProduction(arena);
-                break;
-
-            case "Elarans":
-                stagedFocus = ElaranStaging.Stage(arena, ElaranStaging.BaseShot);
-                break;
-
-            case "Heroes":
-                stagedFocus = HeroStaging.Stage(arena, HeroStaging.ForemanShot);
                 break;
 
             case "Combat":

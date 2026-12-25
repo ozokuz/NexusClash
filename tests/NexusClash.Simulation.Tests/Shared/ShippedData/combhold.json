@@ -1,0 +1,346 @@
+{
+  "Faction": {
+    "Id": "combhold",
+    "Hq": "bee_hq",
+    "Buildings": [
+      "bee_wood_station",
+      "bee_ore_station",
+      "bee_crystal_station",
+      "honey_press",
+      "hex_hive",
+      "royal_yard",
+      "wax_smelter",
+      "sting_post",
+      "queen_cell",
+      "wax_gate",
+      "bee_hq"
+    ],
+    "OpeningUnits": [{ "Unit": "bee_worker", "Count": 4 }],
+    "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "honey": 12 },
+    "UnitCap": 34,
+    "Neighbours": {
+      "Share": 0.08,
+      "FittingShare": 0.16,
+      "MostCounted": 6,
+      "LeastDamageTaken": 0.04,
+      "Fitting": [
+        { "One": "honey_press", "Other": "hex_hive" },
+        { "One": "honey_press", "Other": "royal_yard" },
+        { "One": "wax_smelter", "Other": "bee_ore_station" },
+        { "One": "wax_smelter", "Other": "bee_wood_station" },
+        { "One": "royal_yard", "Other": "bee_hq" },
+        { "One": "royal_yard", "Other": "wax_smelter" },
+        { "One": "sting_post", "Other": "hex_hive" },
+        { "One": "sting_post", "Other": "honey_press" }
+      ]
+    },
+    "BotPlan": {
+      "Opening": ["bee_wood_station", "bee_ore_station", "honey_press", "royal_yard", "wax_smelter"],
+      "Expansions": [{ "Building": "hex_hive", "MaxCount": 6, "MinStockpile": { "wood": 40 } }],
+      "StockedFighterCosts": 2,
+      "SpareHousing": 3,
+      "ArrivalPriceReserve": 8,
+      "CrewReleaseStock": 6,
+      "HomeGuards": 8,
+      "WaveSize": 9,
+      "StaffsByNeed": true,
+      "AllInAfterSeconds": 600,
+      "StaffFirst": ["honey"],
+      "ScarceGoods": [
+        { "Good": "wood", "Below": 41, "ComparedTo": "ore", "DonorPenalty": 80 },
+        { "Good": "honey", "Below": 20, "DonorPenalty": 60 }
+      ],
+      "UnderstaffedDonorPenalty": 200,
+      "CargoDonorPenalty": 50
+    }
+  },
+  "Goods": [{ "Id": "honey" }],
+  "Units": [
+    {
+      "Id": "bee_worker",
+      "MaxHp": 80,
+      "Speed": 3.5,
+      "SightRange": 10,
+      "Gathering": { "Goods": ["wood", "ore", "crystal", "honey"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "CanBuild": true,
+      "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "stinger",
+      "MaxHp": 45,
+      "Speed": 4.2,
+      "SightRange": 10,
+      "Weapon": {
+        "Damage": 60,
+        "Interval": 1,
+        "Range": 1.25,
+        "PicksTargets": true,
+        "Charge": { "EngageRange": 8, "Leash": 12 },
+        "KillsUser": true
+      },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "drone_guard",
+      "MaxHp": 80,
+      "Speed": 3.2,
+      "SightRange": 10,
+      "Weapon": { "Damage": 10, "Interval": 1, "Range": 1.25, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "HomeGround": { "Radius": 15, "DamageFactor": 1.25, "DamageTakenFactor": 0.8 },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "queen_amberlyn",
+      "MaxHp": 340,
+      "Speed": 3.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 16, "Interval": 1, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          {
+            "Id": "royal_guard",
+            "Effect": { "$type": "GuardedByUnits", "Radius": 8, "DamageFactor": 1.15, "Units": ["bee_worker", "stinger", "drone_guard"] }
+          },
+          {
+            "Id": "royal_jelly",
+            "Kind": "Castable",
+            "Targeting": "FriendlyUnit",
+            "TargetLimits": "NoHeroes",
+            "CooldownSeconds": 20,
+            "CastRange": 8,
+            "Effect": {
+              "$type": "AffectUnits",
+              "Affected": "Self",
+              "Radius": 0,
+              "Units": [],
+              "Conditions": [
+                { "Kind": "DamageDealt", "Seconds": 10, "Strength": 1.5 },
+                { "Kind": "Armour", "Seconds": 10, "Strength": 60 },
+                { "Kind": "SurvivesStrike", "Seconds": 10, "Strength": 1 },
+                { "Kind": "Enlarged", "Seconds": 10, "Strength": 1 }
+              ],
+              "PushMetres": 0,
+              "PushSpeed": 0
+            }
+          },
+          {
+            "Id": "swarm",
+            "Kind": "Castable",
+            "Targeting": "EnemyUnit",
+            "CooldownSeconds": 20,
+            "CastRange": 10,
+            "Effect": { "$type": "SwarmUnit", "Seconds": 6, "DamagePerSecond": 6, "SightRange": 2 }
+          },
+          { "Id": "royal_presence", "Effect": { "$type": "ArrivalsAtHero", "Units": ["bee_worker"] } },
+          {
+            "Id": "royal_decree",
+            "Kind": "Castable",
+            "Targeting": "Building",
+            "TargetLimits": "OnlyOwnSide",
+            "CooldownSeconds": 45,
+            "CastRange": 12,
+            "Effect": { "$type": "ExtraNeighbours", "Seconds": 20, "Neighbours": 2 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    },
+    {
+      "Id": "sir_bumble",
+      "MaxHp": 390,
+      "Speed": 3.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 18, "Interval": 1.2, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          { "Id": "waxen_plate", "Effect": { "$type": "IgnoreHit", "AfterSeconds": 6 } },
+          {
+            "Id": "lance_charge",
+            "Kind": "Castable",
+            "Targeting": "EnemyUnit",
+            "CooldownSeconds": 18,
+            "CastRange": 10,
+            "Effect": {
+              "$type": "FlyAtUnit",
+              "Speed": 16,
+              "Reach": 1.5,
+              "Damage": 20,
+              "DamagePerMetre": 4,
+              "Conditions": [{ "Kind": "Stunned", "Seconds": 1.5, "Strength": 1 }]
+            }
+          },
+          {
+            "Id": "hold_the_gate",
+            "Kind": "Castable",
+            "CooldownSeconds": 30,
+            "Effect": {
+              "$type": "AffectUnits",
+              "Affected": "Self",
+              "Radius": 5,
+              "Units": [],
+              "Conditions": [{ "Kind": "Taunting", "Seconds": 4, "Strength": 5 }, { "Kind": "DamageTaken", "Seconds": 4, "Strength": 0.6 }],
+              "PushMetres": 0,
+              "PushSpeed": 0
+            }
+          },
+          { "Id": "waggle_dance", "Effect": { "$type": "KnownWays", "Radius": 10, "Seconds": 90, "MoveFactor": 1.15 } },
+          {
+            "Id": "seal_the_cell",
+            "Kind": "Castable",
+            "Targeting": "Building",
+            "CooldownSeconds": 45,
+            "CastRange": 8,
+            "Effect": { "$type": "BraceBuilding", "Seconds": 8 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    }
+  ],
+  "Buildings": [
+    {
+      "Id": "bee_wood_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "wood"
+    },
+    {
+      "Id": "bee_ore_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "ore"
+    },
+    {
+      "Id": "bee_crystal_station",
+      "Buildable": true,
+      "Cost": { "wood": 30, "ore": 15 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "crystal"
+    },
+    {
+      "Id": "honey_press",
+      "Buildable": true,
+      "Cost": { "wood": 25, "ore": 15 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "honey",
+      "GathersAroundDeposits": true,
+      "StationLoad": 5
+    },
+    {
+      "Id": "hex_hive",
+      "Buildable": true,
+      "Cost": { "wood": 25, "honey": 10 },
+      "ConstructionSeconds": 9,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Housing": 4,
+      "Arrivals": { "Unit": "bee_worker", "Seconds": 105, "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5 } }
+    },
+    {
+      "Id": "royal_yard",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Places": 4,
+      "Retrains": [
+        { "From": "bee_worker", "To": "stinger", "Cost": { "honey": 5 }, "Seconds": 6 },
+        { "From": "bee_worker", "To": "drone_guard", "Cost": { "metal": 6, "honey": 4 }, "Seconds": 12 },
+        { "From": "stinger", "To": "bee_worker", "Seconds": 6 },
+        { "From": "drone_guard", "To": "bee_worker", "Seconds": 6 }
+      ]
+    },
+    {
+      "Id": "wax_smelter",
+      "Buildable": true,
+      "Cost": { "wood": 40, "ore": 25 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 240,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": { "Members": [{ "Unit": "bee_worker", "Speed": 0.5 }] }
+    },
+    {
+      "Id": "sting_post",
+      "Buildable": true,
+      "Cost": { "wood": 35, "honey": 10 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 180,
+      "SightRange": 12,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "WeaponDamage": 18,
+      "ShotInterval": 1.8,
+      "WeaponRange": 9,
+      "WeaponGood": "honey"
+    },
+    {
+      "Id": "bee_hq",
+      "Buildable": true,
+      "MaxPerSide": 2,
+      "Cost": { "wood": 120, "ore": 80 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 800,
+      "SightRange": 18,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsHq": true,
+      "Housing": 8,
+      "Arrivals": { "Unit": "bee_worker", "Seconds": 75, "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5 } }
+    },
+    {
+      "Id": "queen_cell",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 10, "crystal": 6 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "queen_amberlyn", "ReviveCost": { "metal": 12, "crystal": 4, "honey": 12 } }
+    },
+    {
+      "Id": "wax_gate",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 10, "crystal": 6 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "sir_bumble", "ReviveCost": { "metal": 12, "crystal": 4, "honey": 12 } }
+    }
+  ],
+  "Recipes": [{ "Factory": "wax_smelter", "OutputGood": "metal", "OutputAmount": 2, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 }]
+}

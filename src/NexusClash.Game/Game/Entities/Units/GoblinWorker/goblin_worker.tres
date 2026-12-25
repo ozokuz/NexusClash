@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/goblin_worker.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/GoblinWorker/goblin_worker.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "goblin_worker"
+DisplayName = "Worker"
+Description = "Gathers Raw resources, picks up Scrap and builds. Retrains into a Stabber or Boomer at a Fight Pit."
+MaxHp = 80
+Speed = 3.5
+SightRange = 10.0
+GatherGoods = PackedStringArray("wood", "ore", "crystal", "scrap")
+CarryCapacity = 10
+FillSeconds = 8.0
+UnloadSeconds = 1.0
+CanBuild = true
+WeaponDamage = 5
+AttackInterval = 1.0
+AttackRange = 1.25
+InteractionReach = 1.25
+Radius = 0.25
+Height = 1.4
+Icon = ExtResource("2")
+Scene = ExtResource("3")

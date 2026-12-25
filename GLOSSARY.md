@@ -18,6 +18,30 @@ _Avoid_: Alliance, side (when meaning the allied group)
 The people a **Side** plays, which decides what it can build, produce and start the match with. Two Sides can play the same Faction.
 _Avoid_: Race, species, civilization
 
+**Rule**:
+The one thing that makes a **Faction** play differently from every other. The Faction picker gives it in one sentence.
+_Avoid_: Mechanic, trait, gimmick
+
+**Rule state**:
+What a **Side**'s **Rule** has going right now, such as a sworn **Oath** with its progress and time left. Each part of it is public or private: every player sees the public parts, and only the Side itself and **Spectators** see the private ones. The HUD shows one's own in one place and the others' in another.
+_Avoid_: Faction status, buff (when meaning a Rule state), resource bar
+
+**Oath**:
+A public promise a **Side** makes: to do something within a set time. A Side whose **Faction** swears is offered a few at a time once it has a building for it, the **Moot Stone** of the **Gorrakai**, and swears one of them. It is **kept**, which pays **Glory**, or **broken** once its time runs out, which weakens all its **Units** for a while.
+_Avoid_: Quest, mission, objective, challenge, bet
+
+**Swear**:
+To choose one of the **Oaths** on offer. A **Side** has at most one sworn Oath at a time, and can't take it back.
+_Avoid_: Accept, pick, activate
+
+**Hoard**:
+The **Goods** a **Side** leaves unspent in its **Stockpile**, added up by what each one weighs: 1 for most, 3 for scarce ones such as **Metal** and **Crystal**. Only a **Faction** with this **Rule** gains from it. Goods being carried or already paid for don't count. What is in it is private, but its **Hoard level** isn't.
+_Avoid_: Treasury, bank, savings, wealth, treasure (that is only how it looks around the **HQ**)
+
+**Hoard level**:
+How strong a **Side**'s **Hoard** makes its **Units**, **Heroes** included: each level they deal more damage and take less. It follows the **Stockpile** at once, up and down. Everyone sees it as a **Rule state**, and around the Side's starting **HQ** once they have found that.
+_Avoid_: Rank, tier, upgrade, veterancy, greed (that is one Hero's ability)
+
 **Clankers**:
 The **Faction** whose **Units** are **Robots**.
 _Avoid_: Robots (when meaning the Faction), Clanker (when meaning one Robot)
@@ -29,6 +53,46 @@ _Avoid_: Humans (when meaning the Faction), Elaran (when meaning one Human)
 **Human**:
 A **Unit** of the **Elarans**.
 _Avoid_: Person, Elaran (as a noun)
+
+**Snaggletooths**:
+The **Faction** whose **Units** are **Goblins**. _Snaggletooth_ is the adjective, as in "a Snaggletooth building".
+_Avoid_: Goblins (when meaning the Faction), Snaggletooth (when meaning one Goblin)
+
+**Goblin**:
+A **Unit** of the **Snaggletooths**.
+_Avoid_: Snaggletooth (as a noun), greenskin
+
+**Gorrakai**:
+The **Faction** whose **Units** are **Orcs**. The name is also the adjective, as in "a Gorrakai building".
+_Avoid_: Orcs (when meaning the Faction), Gorrakais
+
+**Orc**:
+A **Unit** of the **Gorrakai**.
+_Avoid_: Gorrakai (when meaning one Orc), greenskin, brute
+
+**Cinderhoard**:
+The **Faction** whose **Units** are **Kobolds**. The name is also the adjective, as in "a Cinderhoard building".
+_Avoid_: Kobolds (when meaning the Faction), Cinderhoards
+
+**Kobold**:
+A **Unit** of the **Cinderhoard**.
+_Avoid_: Cinderhoard (when meaning one Kobold), lizard, dragonling
+
+**Blackquill**:
+The **Faction** whose **Units** are **Crows**, and whose **Rule** is to **Steal**. The name is also the adjective, as in "a Blackquill building".
+_Avoid_: Crows (when meaning the Faction), Blackquills, pirates
+
+**Crow**:
+A **Unit** of the **Blackquill**.
+_Avoid_: Blackquill (when meaning one Crow), raven, bird
+
+**Combhold**:
+The **Faction** whose **Units** are **Bees**, and whose buildings help their **Neighbours**. The name is also the adjective, as in "a Combhold building".
+_Avoid_: Bees (when meaning the Faction), Combholds, the hive
+
+**Bee**:
+A **Unit** of the **Combhold**.
+_Avoid_: Combhold (when meaning one Bee), insect, wasp
 
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
@@ -132,6 +196,22 @@ A **Good** made from **Metal** and consumed when **Combat robots** and **Turrets
 A **Good** made from **Crystal** and consumed when **Mages** and **Arcane Towers** fire. The **Elarans** use it where the **Clankers** use **Ammo**.
 _Avoid_: Energy, magic
 
+**Embers**:
+A **Good** made from **Wood** and **Crystal** and consumed when **Ember Priests** and **Ember Spitters** fire. The **Cinderhoard** use it where the **Clankers** use **Ammo**.
+_Avoid_: Fire, coal, ash, cinders
+
+**Glory**:
+A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha** for the enemies she defeats. Nobody can gather, carry or make it. The **Gorrakai** turn fighters into **Elites** with it.
+_Avoid_: Honour, fame, points, score
+
+**Shinies**:
+A **Good** of the **Blackquill**, which **Stolen Goods** they have no use for become. The **Crew** of a **Fence's Stall** also trades **Crystal** for it. **Hookblades**, **Hook Towers**, **The Wrecked Prow** and **The Back Room** cost it. The word is always plural.
+_Avoid_: Shiny, coins, gold, treasure, loot
+
+**Honey**:
+A **Good** of the **Combhold**, got by **Gathering around a Deposit** at a **Honey Press**. It pays for fighters, **Hex Hives** and new **Workers**, and **Sting Posts** fire it.
+_Avoid_: Nectar, food, wax
+
 **Stockpile**:
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply.
 
@@ -141,6 +221,22 @@ _Avoid_: Node, field, vein
 
 **Yield**:
 How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back.
+
+**Pile**:
+An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
+_Avoid_: Deposit (that is a source of a **Raw resource** placed with the map), loot, drop, corpse
+
+**Steal**:
+A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once.
+_Avoid_: Loot, raid (when meaning the Order), pickpocket, capture
+
+**Stolen Goods**:
+**Goods** a **Unit** took with a **Steal** Order and still carries. They belong to neither **Stockpile** until it brings them to an **HQ** of its own **Side**, or to another building that takes them. If it dies on the way they go back to the Side they were stolen from. A Good its **Faction** doesn't use is delivered as another one instead, one for one.
+_Avoid_: Loot, plunder, booty, cargo (when meaning Goods that were stolen)
+
+**Scrap**:
+The **Good** left in a **Pile** where a **Unit** or building is destroyed near a **Side** whose **Faction** lives off wrecks. Buildings leave a share of what they cost and Units a share of theirs. Taking a building down with **Deconstruct** or **Demolish** leaves none. The **Snaggletooths** build and **Retrain** with it, and their rockets use it up. They also make it from **Wood** and **Ore**.
+_Avoid_: Metal (when meaning Scrap), salvage, wreckage (when meaning the Good), debris
 
 **Cluster**:
 A group of **Deposits** of one **Raw resource** placed slightly apart from each other on the map.
@@ -163,6 +259,10 @@ A **Unit** of the **Clankers**.
 A unique **Unit** specific to its **Faction**, spawned from its own building. A **Side** can have only one at a time, and it does not count toward the **Unit cap** or **Housing**. Each Hero has three combat abilities and two support abilities, which are **Passive**, **Castable**, or **Active**.
 _Avoid_: Commander, champion
 
+**On foot**:
+What a **Hero** is that has left the machine it rides, such as **Boss Grizzik** after he leaps out of his walker: the same Hero and the same **Orders** in a weaker body, until the Side has given it what a new machine takes.
+_Avoid_: Dismounted, pilot, second form
+
 **Passive ability**:
 A **Hero** ability that is always on without needing an **Order**.
 
@@ -171,6 +271,40 @@ A **Hero** ability triggered once by an **Order** and then unavailable until its
 
 **Active ability**:
 A **Hero** ability toggled on and off by an **Order**, keeping its effect until turned off.
+
+**Trap**:
+What a **Hero** such as **Skitch the Taxman** lays on the ground for the first enemy **Unit** that comes near. Only its **Team** sees it until it goes off.
+_Avoid_: Mine, bomb (that sticks to a **Unit**)
+
+**Condition**:
+Something done to a **Unit** for a while: a change of its move speed, attack speed, damage dealt or damage taken, or being stunned, silenced, marked or armoured. Of two of the same kind the stronger counts; different kinds combine.
+
+**Aura**:
+What an ordinary **Unit** does for certain Units of its **Team** near it, by standing there: it gives them a **Condition** for as long as they stay near. Auras of the same kind don't add up.
+_Avoid_: Buff, song, field
+
+**Stunned**:
+A **Condition** in which a **Unit** can't move, attack, work or use abilities.
+
+**Silenced**:
+A **Condition** in which a **Unit** can't use abilities.
+
+**Marked**:
+A **Condition** in which a **Unit** takes more damage from the **Side** that marked it.
+
+**Armour**:
+A **Condition** that takes damage in place of the **Unit**'s HP until it is used up.
+
+**Duel**:
+A **Condition** of two **Units**, one of them **Warmother Ursha**, in which each can attack only the other. Anyone else may attack either.
+_Avoid_: Taunt (that is **Taunted**), Challenge (that is the ability that starts one)
+
+**Taunted**:
+A **Condition** in which a **Unit** must attack the **Hero** who drew it, **Sir Bumble of the Wax Gate**, for as long as it can. Its own **Order** goes on afterwards.
+_Avoid_: Duel (that binds two **Units** to each other), aggro
+
+**Forced movement**:
+A push, a drag or a leap: movement that isn't a **Unit**'s own walk. Its **Order** waits meanwhile.
 _Avoid_: Toggle, stance
 
 **Worker**:
@@ -184,7 +318,7 @@ An order for a **Worker** to repeatedly gather a **Raw resource** and deliver it
 A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**.
 
 **Combat unit**:
-A **Unit** whose main job is fighting. One that fires **Ammo** or **Mana** carries it in a **Magazine**.
+A **Unit** whose main job is fighting, or helping those who fight with its **Aura**, in which case it may have no weapon. One that fires **Ammo**, **Mana** or **Scrap** carries it in a **Magazine**.
 _Avoid_: Soldier, battle unit
 
 **Combat robot**:
@@ -194,6 +328,10 @@ The **Clankers**' **Combat unit**, which shoots enemy Units and buildings.
 The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count, and a **Hero** does not count.
 _Avoid_: Population, supply, unit limit
 
+**Half place**:
+The room under a **Unit cap** that a small **Unit** takes: two of them fit where one other Unit does. A small Unit that **Retrains** for a larger job needs the room for it first.
+_Avoid_: Population, slot, half a Unit
+
 **Production building**:
 A building that makes **Units**, such as the **Robot Factory**.
 
@@ -202,10 +340,10 @@ The **Units** a **Production building** has been ordered to build, waiting in or
 _Avoid_: Build order, wish list
 
 **Magazine**:
-The limited supply of **Ammo** or **Mana** carried by a **Combat unit** that fires it, refillable at a friendly **Munitions Factory** or **Mana Well**. A **Guard** has none.
+The limited supply of **Ammo**, **Mana**, **Scrap** or **Embers** carried by a **Combat unit** that fires it, refillable where it can **Rearm**. Some weapons take from it with each hit. A **Guard**, **Stabber** or **Spearling** has none.
 
 **Rearm**:
-The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**.
+The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**, a **Scrap Workshop** for **Scrap**.
 _Avoid_: Resupply, reload (as the order or state name)
 
 **Auto-rearm**:
@@ -222,6 +360,10 @@ _Avoid_: Make way, yield (as the behaviour's name)
 **Reserve**:
 The **Bot**'s **Combat units** held near its **HQ** to defend it while other Units attack.
 
+**One-strike weapon**:
+A melee weapon that kills the **Unit** using it as its strike lands. That Unit counts as lost, and nobody gets the credit. If the target is gone before the strike, the Unit lives.
+_Avoid_: Suicide attack, kamikaze, sacrifice, self-destruct
+
 ## Humans
 
 **Guard**:
@@ -233,8 +375,66 @@ A **Combat unit** of the **Elarans**: a **Human** who fights at range with **Man
 _Avoid_: Wizard, marksman
 
 **Retrain**:
-An **Order** for a **Human** to go to a **Barracks** and change job: a **Worker** becomes a **Guard** or **Mage**, or either of those becomes a Worker again. They stay the same Human throughout.
+An **Order** for a **Human**, **Goblin**, **Orc**, **Kobold**, **Crow** or **Bee** to go to a building that trains them, such as a **Barracks**, **Fight Pit**, **Fighting Ring**, **Drill Cave**, **Boarding School** or **Royal Yard**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
 _Avoid_: Produce, upgrade, convert
+
+## Goblins
+
+**Stabber**:
+A **Combat unit** of the **Snaggletooths**: a small **Goblin** who fights in melee and takes only a **Half place**.
+_Avoid_: Shiv, rogue, assassin
+
+**Boomer**:
+A **Combat unit** of the **Snaggletooths**: a **Goblin** who fires rockets that burst where they land, some of them off their mark. The rockets are **Scrap** from a **Magazine**.
+_Avoid_: Rocketeer, bomber, artillery
+
+## Orcs
+
+**Cleaver**:
+A **Combat unit** of the **Gorrakai**: an **Orc** who fights in melee and strikes faster the more they are hurt.
+_Avoid_: Berserker, warrior, axeman
+
+**Drummer**:
+A **Combat unit** of the **Gorrakai**: an **Orc** without a weapon, whose **Aura** makes the Orcs near them stronger and faster.
+_Avoid_: Bard, musician, support, healer
+
+**Elite**:
+A **Cleaver** or **Drummer** who has **Retrained** at a **Moot Stone** for **Glory**, and is a stronger one of the same kind: an _Elite Cleaver_ or _Elite Drummer_.
+_Avoid_: Veteran, champion, level, upgrade
+
+## Kobolds
+
+**Spearling**:
+A **Combat unit** of the **Cinderhoard**: a **Kobold** who fights in melee, cheap and weaker than most.
+_Avoid_: Spearman, pikeman, lancer
+
+**Ember Priest**:
+A **Combat unit** of the **Cinderhoard**: a **Kobold** who throws fire from range, using **Embers** from a **Magazine**.
+_Avoid_: Mage (that is the Elarans' fighter), shaman, pyromancer, priest (alone)
+
+## Crows
+
+**Pilferer**:
+A **Crow** who **Steals**: fast, and weak in a fight. Enemies fire at one as at a **Combat unit**.
+_Avoid_: Thief (as the Unit's name), rogue, scout
+
+**Hookblade**:
+A **Combat unit** of the **Blackquill**: a **Crow** who fights in melee and takes a shot out of the target's **Magazine** with each hit.
+_Avoid_: Swordsman, pirate, rogue
+
+## Bees
+
+**Stinger**:
+A **Combat unit** of the **Combhold**: a **Bee** whose one strike is very strong and kills it.
+_Avoid_: Bomber, suicide unit, kamikaze
+
+**Drone Guard**:
+A **Combat unit** of the **Combhold**: a **Bee** who fights in melee and has a **Home ground**.
+_Avoid_: Guard (that is the Elarans' fighter), drone (alone), Royal Guard
+
+**Home ground**:
+The ground near the finished buildings of a **Unit**'s own **Side**, where a Unit with this rule deals more damage and takes less.
+_Avoid_: Home turf, territory, defender's bonus, aura
 
 ## Commands
 
@@ -243,11 +443,11 @@ An instruction a player or **Bot** gives its own **Units** or buildings, such as
 _Avoid_: Command (when meaning one instruction)
 
 **Attack-move**:
-An **Order** to move to a point and fight the enemy **Units** and buildings met on the way, then carry on to the point.
+An **Order** to move to a point and fight the enemy **Units** and buildings met on the way, then carry on to the point. A **Combat unit** without a weapon goes along behind the fighters it helps.
 _Avoid_: A-move, attack-ground
 
 **Charge**:
-A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers**, **Cleavers**, **Spearlings**, **Hookblades**, **Stingers** and **Drone Guards** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
 _Avoid_: Chase, aggro, rush
 
 **Order queue**:
@@ -265,7 +465,19 @@ The starting building and storage for a side, where idle friendly **Units** can 
 _Avoid_: Base, headquarters, main base
 
 **Resource Station**:
-A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**.
+A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**. A **Faction** may have its own of each.
+
+**Gathering around a Deposit**:
+How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but once it is gone the gathering there stops.
+_Avoid_: Infinite Deposit, free resource, farming, tapping
+
+**Neighbour**:
+A finished building that shares at least one cell edge with another of the same **Side**. Touching at a corner doesn't count, nor does an ally's building, a **Construction site** or one being **Deconstructed**. In a **Faction** with this rule each Neighbour makes a building that works or shoots faster, and any other take less damage, up to a most that count.
+_Avoid_: Adjacent building, cluster, connected building, aura
+
+**Fit**:
+Said of two kinds of building that give each other more as **Neighbours** than others do. Which kinds Fit is part of the **Faction**, and it always holds both ways.
+_Avoid_: Match, combo, synergy, pair bonus
 
 **Construction site**:
 A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes. It may be placed over its **Team**'s **Idle** **Units**, which **step aside** off it; Workers make no progress while any Unit stands on it.
@@ -277,6 +489,10 @@ _Avoid_: Sell, recycle, salvage
 **Demolish**:
 To destroy one's own building or **Construction site** at once, getting nothing back. An **HQ** cannot be Demolished.
 _Avoid_: Self-destruct, scuttle
+
+**Crank**:
+An **Order** that makes a building work faster until its player turns it off. While Cranked it doesn't heal and steadily loses HP. A building that reaches 0 HP while Cranked explodes, which hurts everything close to it, its own **Side**'s too. **Boss Grizzik**'s Kick It has buildings work as if Cranked without losing HP.
+_Avoid_: Overclock (that is a **Hero** ability on **Units**), overdrive, boost
 
 **Metal Factory**:
 The building that refines **Ore** into **Metal** using **Wood** as fuel.
@@ -301,8 +517,12 @@ An **Elaran** building that provides **Housing** and that new **Workers** arrive
 _Avoid_: Home, hut
 
 **Housing**:
-The room for **Humans** in a **Side**'s **HQs** and **Houses**, which sets how many it may have. The **Faction**'s maximum also limits it, and so the arrivals: Housing beyond that maximum brings nobody more. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
+The room for **Units** in a **Side**'s **HQs** and **Houses** or **Hovels**, which sets how many it may have. The **Faction**'s maximum also limits it, and so the arrivals: Housing beyond that maximum brings nobody more. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
 _Avoid_: Shelter (that is protection from hazards), population, supply
+
+**Paid arrival**:
+An arrival of a new **Unit** that its building brings sooner by taking some of a **Good**: once per countdown, it cuts the time left. The building pays by itself whenever its **Side** can, until its player turns that off.
+_Avoid_: Bribe, rush, boost, buying Units
 
 **Barracks**:
 The **Elaran** building where **Humans** **Retrain**.
@@ -317,6 +537,132 @@ The **Elaran** building that makes **Mana** from **Crystal**, and where **Mages*
 The **Elaran** stationary defense building, which consumes **Mana** to fire.
 _Avoid_: Turret (that is the Clankers' building), mage tower
 
+**Hovel**:
+A **Snaggletooth** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: House (that is the Elarans' building), hut, shack
+
+**Fight Pit**:
+The **Snaggletooth** building where **Goblins** **Retrain**.
+_Avoid_: Barracks (that is the Elarans' building), arena
+
+**Scrap Workshop**:
+The **Snaggletooth** building that makes **Scrap** from **Wood** and **Ore**, takes in Scrap that **Workers** carry off, and where **Boomers** **Rearm**.
+_Avoid_: Scrapyard, junkyard
+
+**Rocket Post**:
+The **Snaggletooth** stationary defense building, whose rockets use up **Scrap** and burst where they land.
+_Avoid_: Turret (that is the Clankers' building), rocket tower
+
+**Hide Tent**:
+A **Gorrakai** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: House, Hovel (those are other Factions' buildings), yurt
+
+**Fighting Ring**:
+The **Gorrakai** building where **Workers** **Retrain** into **Cleavers** and **Drummers** for free, and any of these back into Workers.
+_Avoid_: Barracks, Fight Pit (those are other Factions' buildings), arena
+
+**Forge**:
+The **Gorrakai** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Smelter (that is the Elarans' building), smithy
+
+**Moot Stone**:
+The **Gorrakai** building where a **Side** swears **Oaths** and **Elites** are made. A Side has one at most.
+_Avoid_: Altar, shrine, totem, oath stone
+
+**Boulder Tower**:
+The **Gorrakai** stationary defense building, which throws **Ore**.
+_Avoid_: Turret (that is the Clankers' building), catapult
+
+**Warren Hole**:
+A **Cinderhoard** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: House, Hovel, Hide Tent (those are other Factions' buildings), burrow
+
+**Drill Cave**:
+The **Cinderhoard** building where **Kobolds** **Retrain**.
+_Avoid_: Barracks, Fight Pit (those are other Factions' buildings), mine
+
+**Melting Pit**:
+The **Cinderhoard** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Smelter, Forge (those are other Factions' buildings), cauldron
+
+**Ember Shrine**:
+The **Cinderhoard** building that makes **Embers** from **Wood** and **Crystal**, and where **Ember Priests** **Rearm**.
+_Avoid_: Altar, temple, Mana Well (that is the Elarans' building)
+
+**Ember Spitter**:
+The **Cinderhoard** stationary defense building, which consumes **Embers** to fire.
+_Avoid_: Turret (that is the Clankers' building), flame tower, dragon head
+
+**Crow's Nest**:
+A **Blackquill** building that provides **Housing**, that new **Workers** arrive at and that sees far.
+_Avoid_: House, Hovel, Hide Tent (those are other Factions' buildings), watchtower
+
+**Boarding School**:
+The **Blackquill** building where **Workers** **Retrain** into **Pilferers** and **Hookblades**, and either back into Workers.
+_Avoid_: Barracks, Fight Pit, Fighting Ring (those are other Factions' buildings), academy
+
+**Smithy**:
+The **Blackquill** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Forge, Smelter (those are other Factions' buildings)
+
+**Fence's Stall**:
+The **Blackquill** building that takes **Stolen Goods** in, as an **HQ** does, and whose **Crew** trades **Crystal** for **Shinies**.
+_Avoid_: Market, shop, black market
+
+**Hook Tower**:
+The **Blackquill** stationary defense building, which throws **Metal** hooks.
+_Avoid_: Turret (that is the Clankers' building), harpoon tower
+
+**Honey Press**:
+The **Combhold** **Resource Station** for **Honey**. It can stand by any **Deposit**.
+_Avoid_: Honey Station, apiary, farm
+
+**Hex Hive**:
+A **Combhold** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: House, Hovel (those are other Factions' buildings), comb, cell
+
+**Royal Yard**:
+The **Combhold** building where **Bees** **Retrain**.
+_Avoid_: Barracks (that is the Elarans' building), Queen's Court, court
+
+**Wax Smelter**:
+The **Combhold** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Smelter (alone, that is the Elarans' building), forge
+
+**Sting Post**:
+The **Combhold** stationary defense building, which consumes **Honey** to fire.
+_Avoid_: Turret (that is the Clankers' building), stinger tower
+
+**The Walker Shed**:
+The **Snaggletooth** building that spawns, revives, and shelters **Boss Grizzik**, and where he gets a new walker for **Scrap** from the **Stockpile**.
+
+**The Bang Hut**:
+The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**.
+
+**The Tusk Hall**:
+The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**.
+
+**The Great Drum**:
+The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
+
+**The Volcano Nest**:
+The **Cinderhoard** building that spawns, revives, and shelters **Vexarra, the Waking Dream**.
+
+**The Tax Vault**:
+The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.
+
+**The Wrecked Prow**:
+The **Blackquill** building that spawns, revives, and shelters **Captain Jackdaw Finch**.
+
+**The Back Room**:
+The **Blackquill** building that spawns, revives, and shelters **Madam Corvina**.
+
+**The Queen Cell**:
+The **Combhold** building that spawns, revives, and shelters **Queen Amberlyn IV**.
+
+**The Wax Gate**:
+The **Combhold** building that spawns, revives, and shelters **Sir Bumble of the Wax Gate**.
+
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
 
@@ -324,7 +670,7 @@ The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale*
 The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tarn**.
 
 **Crew**:
-The **Humans** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter** or **Mana Well** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
+The **Humans**, **Goblins**, **Orcs**, **Kobolds**, **Crows** or **Bees** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit**, **Ember Shrine**, **Smithy**, **Fence's Stall** or **Wax Smelter** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
 **Evacuate**:

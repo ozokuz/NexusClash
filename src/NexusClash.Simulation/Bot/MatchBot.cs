@@ -21,7 +21,10 @@ public sealed class MatchBot : IOrderSource
     private readonly BotPlacementPlanner _placement = new();
     private readonly BotEconomyDirector _economy;
     private readonly BotCombatDirector _combat;
-    private readonly BotHeroDirector _hero = new();
+    private readonly BotHeroDirector _hero;
+    private readonly BotOathDirector _oaths = new();
+    private readonly BotHoardDirector _hoard = new();
+    private readonly BotThiefDirector _thieves = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
     private float _decisionAccumulator;
@@ -31,8 +34,9 @@ public sealed class MatchBot : IOrderSource
     {
         Side = side;
         _decisionInterval = decisionInterval;
-        _economy = new BotEconomyDirector(_placement);
-        _combat = new BotCombatDirector(_hero);
+        _economy = new BotEconomyDirector(_placement, _oaths, _hoard);
+        _hero = new BotHeroDirector(_oaths);
+        _combat = new BotCombatDirector(_hero, _oaths, _hoard);
     }
 
     public SideId Side { get; }
@@ -57,18 +61,6 @@ public sealed class MatchBot : IOrderSource
 
     /// <summary>True when every Reserve slot holds a fully loaded fighting Unit.</summary>
     public bool HasFullReserve(Match match) => _combat.HasFullReserve(World(match, new RefusingSink()));
-
-    /// <summary>Forgets everything the Bot decided so far.</summary>
-    public void Reset()
-    {
-        _decisionAccumulator = 0f;
-        MatchElapsedSeconds = 0f;
-        _placement.Reset();
-        _economy.Reset();
-        _combat.Reset();
-        _hero.Reset();
-        _paths.Clear();
-    }
 
     public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
     {
@@ -143,15 +135,21 @@ public sealed class MatchBot : IOrderSource
 
         _combat.PruneDead(w);
         KeepAutoRearmOn(w);
+        _oaths.Tick(w, _combat);
+        _hoard.Tick(w, _combat);
         _economy.DeconstructDepletedStations(w);
         _economy.TickEconomyAndConstruction(w, _combat.HasFullReserve(w));
         _economy.TickWorkers(w);
         _economy.TickCrews(w);
         _economy.TickUnitProduction(w, _combat.HasFullReserve(w));
         _economy.TickRetraining(w, _combat.HasFullReserve(w));
+        _economy.TickEliteTraining(w, _combat);
         _economy.TickExtraCrews(w, _combat.HasFullReserve(w));
+        _economy.TickCranks(w);
+        _economy.TickPaidArrivals(w);
         _combat.TickCombatAndDefense(w, deltaTime, MatchElapsedSeconds);
         _hero.Tick(w, _combat, deltaTime);
+        _thieves.Tick(w, deltaTime);
     }
 
     /// <summary>A number from the Map seed and the Side alone, so a Bot plays the same Hero whenever a Map is played again.</summary>

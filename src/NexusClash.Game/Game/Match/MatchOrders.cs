@@ -51,6 +51,13 @@ public static class MatchOrders
         return queued ? order with { Value = MatchOrder.QueuedFlag } : order;
     }
 
+    /// <summary>The Order for <paramref name="units"/> to carry off Pile <paramref name="pile"/>.</summary>
+    public static MatchOrder GatherPile(IReadOnlyList<Unit> units, EntityId pile, bool queued)
+    {
+        var order = MatchOrder.ForUnits(MatchOrderKind.GatherPile, SideOf(units), IdsOf(units), pile);
+        return queued ? order with { Value = MatchOrder.QueuedFlag } : order;
+    }
+
     /// <summary>The Auto-rearm toggle for <paramref name="units"/>: <see cref="MatchOrder.Value"/> is 1 for on, 0 for off.</summary>
     public static MatchOrder SetAutoRearm(IReadOnlyList<Unit> units, bool enabled) =>
         MatchOrder.SetAutoRearm(SideOf(units), IdsOf(units), enabled);

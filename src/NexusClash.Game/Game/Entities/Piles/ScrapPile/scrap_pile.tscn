@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Piles/Pile.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Piles/ScrapPile/scrap_pile.glb" id="2"]
+
+[sub_resource type="CylinderShape3D" id="hit"]
+height = 0.8
+radius = 0.8
+
+[node name="ScrapPile" type="Node3D" node_paths=PackedStringArray("_heap", "_hitBody")]
+script = ExtResource("1")
+_heap = NodePath("Heap")
+_hitBody = NodePath("HitBody")
+
+[node name="HitBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.4, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
+shape = SubResource("hit")
+
+[node name="Heap" type="Node3D" parent="."]
+
+[node name="Model" parent="Heap" instance=ExtResource("2")]

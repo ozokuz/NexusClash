@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Factions.Rules;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Systems.Goods;
 
@@ -18,6 +21,18 @@ public sealed partial class FactionDefinition : Resource
     [Export] public string Id { get; set; } = string.Empty;
     [Export] public string DisplayName { get; set; } = string.Empty;
 
+    /// <summary>Who its Units are, in a word or a few ("Humans"), for the Faction picker.</summary>
+    [Export] public string People { get; set; } = string.Empty;
+
+    /// <summary>The one thing that makes it play differently, as one sentence for the Faction picker.</summary>
+    [Export] public string Rule { get; set; } = string.Empty;
+
+    /// <summary>The names of its two Heroes for the Faction picker, in the order <see cref="Buildings"/> lists their buildings.</summary>
+    [Export] public string[] Heroes { get; set; } = [];
+
+    /// <summary>Its page in the Field Guide.</summary>
+    [Export] public FieldGuidePageDefinition? GuidePage { get; set; }
+
     /// <summary>The id of the HQ its Sides start with.</summary>
     [Export] public string Hq { get; set; } = string.Empty;
 
@@ -33,8 +48,26 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The most Units a Side may have. When its HQ or buildings provide Housing, the Side's cap is its Housing and this is the maximum.</summary>
     [Export] public int UnitCap { get; set; }
 
+    /// <summary>What everything destroyed near its Sides leaves for Workers to gather; null when nothing does.</summary>
+    [Export] public WreckageDefinition? Wreckage { get; set; }
+
+    /// <summary>The Oaths its Sides may swear; null when they swear none.</summary>
+    [Export] public OathsDefinition? Oaths { get; set; }
+
+    /// <summary>The id of the Good that stolen Goods it doesn't use are delivered as, one for one; empty when they are delivered as they are.</summary>
+    [Export] public string UnusedGoodsBecome { get; set; } = string.Empty;
+
+    /// <summary>What its Sides' unspent Goods do for their Units; null when nothing.</summary>
+    [Export] public HoardDefinition? Hoard { get; set; }
+
+    /// <summary>What its Sides' buildings get from those they touch; null when nothing.</summary>
+    [Export] public NeighboursDefinition? Neighbours { get; set; }
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
+
+    /// <summary>Its rules that show a Rule state on the HUD.</summary>
+    public IEnumerable<RuleDefinition> Rules => new RuleDefinition?[] { Oaths, Hoard }.OfType<RuleDefinition>();
 
     public FactionRecord ToRecord() => new()
     {
@@ -44,6 +77,11 @@ public sealed partial class FactionDefinition : Resource
         OpeningUnits = [.. Array.ConvertAll(OpeningUnits, opening => opening.ToRecord())],
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         UnitCap = UnitCap,
+        Wreckage = Wreckage?.ToRecord(),
+        Oaths = Oaths?.ToRecord(),
+        UnusedGoodsBecome = AuthoredGoods.ToOptionalId(UnusedGoodsBecome),
+        Hoard = Hoard?.ToRecord(),
+        Neighbours = Neighbours?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

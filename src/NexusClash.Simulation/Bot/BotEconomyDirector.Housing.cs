@@ -27,7 +27,7 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
-        bool isShort = housing - w.Match.UnitCountOf(w.Side) <= w.Roster.Plan.SpareHousing;
+        bool isShort = (housing * UnitRecord.WholePlace) - w.Match.HalfPlacesUsedBy(w.Side) <= w.Roster.Plan.SpareHousing * UnitRecord.WholePlace;
         return isShort && housing < w.Roster.Faction.UnitCap ? home : null;
     }
 }

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 42;
+    public const int Current = 73;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -40,5 +40,36 @@ public static class SimulationVersion
         "40: the Elarans, a second shipped Faction, bring Mana, which every Stockpile now counts (#74)",
         "41: Units crew buildings, which work at the speed of who is inside; the Elarans open with a fifth Worker (#79)",
         "42: Heroes, one per Side, from Hero buildings of their own, with five abilities each and a respawn timer; the Bot plays them (#80)",
+        "43: a match holds only the Goods and other content its Sides' Factions can reach, so Stockpiles count fewer Goods (#90)",
+        "44: Units hold a list of conditions and a forced movement, which Overclock, Shield Wall and Magnet Pulse use (#93)",
+        "45: casts may name a Unit, an enemy building or a Deposit, and carry a choice (#92)",
+        "46: wrecks may leave Piles that Workers carry off, buildings can be Cranked until they explode, and the Unit cap counts half places (#94)",
+        "47: shots may burst where they land and scatter off their mark, which shot events tell (#95)",
+        "48: Heroes may take Piles as armour and draw them in, fire rockets, go on foot without their body, and Crank buildings for free (#96)",
+        "49: Heroes may stick bombs to Units, roll barrels, take enemy Construction sites apart, and blow up and enrich their Side's wrecks (#97)",
+        "50: a Bot may add buildings that bring Units while it has goods to spare, and the Snaggletooths have new numbers (#99)",
+        "51: Sides may swear Oaths, Units may strengthen those near them and follow them on an Attack-move, and weapons may strike faster by wounds (#100)",
+        "52: a Bot swears Oaths, breaks an enemy's and sends its Units without a weapon along, and Retraining may give goods back (#101)",
+        "53: each Team sees from its HQ and opening Units before the first tick, not only after it (#89)",
+        "54: Heroes may challenge an enemy, keep Units from dying, earn Goods by defeating enemies, and change their Side's Oath and shorten its penalty (#102)",
+        "55: Heroes may drum to speed up attacks, make Workers work faster, call their Side's Combat units, and cast stronger in a rhythm (#103)",
+        "56: the Gorrakai have new numbers (#105)",
+        "57: a Side's unspent Goods may be a Hoard that strengthens its Units, which every viewer sees the level of (#106)",
+        "58: Units may steal Goods from enemy buildings, and weapons may empty the Magazines they hit (#112)",
+        "59: buildings may help those they touch, Stations may gather around any Deposit, arrivals can be paid for, and a weapon may kill its user (#118)",
+        "60: the Cinderhoard, whose Bot keeps a Hoard for its next attack (#107)",
+        "61: Heroes may hit harder each time, lay hidden traps, spend Goods on armour, tax buildings and make Retraining cheaper (#109)",
+        "62: the Combhold; Units may fight better near their buildings, and a Station may limit the loads brought to it (#119)",
+        "63: Heroes may grow with a Hoard, set ground on fire, fly where nothing hurts them, smell where enemies bring Goods, and fetch Goods from any Deposit in sight; Spearlings are weaker (#108)",
+        "64: Bots steal, pull thieves back and hunt those of an enemy, and the Blackquill can be played (#113)",
+        "65: Queen Amberlyn IV and The Queen Cell; a building always takes a least share of damage whatever its neighbours save it, and Stingers and Drone Guards are weaker (#120)",
+        "66: Heroes may ignore a hit, fly at an enemy, make enemies attack them and show their Units the way (#121)",
+        "67: Heroes may turn a hit away, swing to edges, steal with each hit, and break buildings until they are repaired; the Blackquill have Captain Jackdaw Finch, and Hookblades are weaker (#114)",
+        "68: a Unit exactly level with a building's corner no longer loses its position for the rest of the match (#123)",
+        "69: Madam Corvina and The Back Room; Heroes may mark whom they hit, throw blades in a fan, send a storm elsewhere, know other Sides' Stockpiles, and spoil the next batch a building finishes (#115)",
+        "70: Bots may add a factory while they save, and a hoarding one keeps its Workers until its Hero building stands; the Cinderhoard's fighters and Heroes are weaker and their Workers arrive slower (#111)",
+        "71: Workers arrive more slowly at the Combhold's HQ and Hex Hives (#123)",
+        "72: nothing can hit Dame Vexarra while she flies, and a Bot's Skitch collects taxes once enough buildings pay them (#89)",
+        "73: Bots keep hunting a thief whose first hunters died; Workers arrive more slowly at the Blackquill's HQ, Hookblades strike harder but less often, and their Bot builds its Boarding School last (#117)",
     ];
 }

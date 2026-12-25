@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
+using NexusClash.Entities.Units;
 using NexusClash.Heroes.Effects;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -15,7 +18,7 @@ namespace NexusClash.Heroes.Visuals;
 
 /// <summary>
 /// What a Hero's abilities draw on the ground. While the player aims one: how far it goes, and what a
-/// click would hit. When anyone in sight uses one: a ring that spreads to where it reached, or the line it hit along.
+/// click would hit. When anyone in sight uses one: a ring that spreads to where it reached, or the lines it hit along.
 /// </summary>
 public sealed partial class AbilityOverlay : Node3D
 {
@@ -32,6 +35,10 @@ public sealed partial class AbilityOverlay : Node3D
     [Export] private float _pulseSeconds = 0.6f;
     /// <summary>How wide the ring of an ability on a building spreads, in metres.</summary>
     [Export] private float _buildingPulseRadius = 3f;
+    /// <summary>How wide the ring of an ability on a Unit spreads, in metres.</summary>
+    [Export] private float _unitPulseRadius = 1.2f;
+    /// <summary>How far outside a Unit the ring that marks it as a target runs, in metres.</summary>
+    [Export] private float _unitRingMargin = 0.25f;
 
     private readonly List<Pulse> _pulses = [];
     private readonly ImmediateMesh _mesh = new();
@@ -97,11 +104,19 @@ public sealed partial class AbilityOverlay : Node3D
         }
 
         bool isLine = ability.Targeting == AbilityTargeting.Direction;
-        float radius = !cast.Target.IsNone ? _buildingPulseRadius : ability.Targeting == AbilityTargeting.Self ? ability.Effect?.Reach ?? 0f : 0f;
+        bool isParry = ability.Effect is RiposteDefinition;
+        float radius = isParry || !cast.Target.IsNone ? (isParry || ability.Targeting is AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit ? _unitPulseRadius : _buildingPulseRadius) : ability.Targeting == AbilityTargeting.Self ? ability.Effect?.Reach ?? 0f : 0f;
         Color colour = SidePaletteResource.Default.Of(cast.Side).Colour;
-        float width = ability.Effect is PiercingLineDefinition line ? line.Width : 0f;
+        float width = ability.Effect switch { PiercingLineDefinition line => line.Width, BurningLineDefinition line => line.Width, RollingBarrelDefinition barrel => barrel.Radius * 2f, _ => 0f };
+        if (ability.Effect is BladeFanDefinition fan)
+        {
+            _pulses.AddRange(fan.EndsOf(cast.Position.ToGodot(), cast.Point.ToGodot()).Select(end => new Pulse(cast.Position.ToGodot(), end, 0f, fan.Width, colour, 0f)));
+            NexusClashAudio.PlayCue(this, AudioCue.Shoot);
+            return;
+        }
+
         _pulses.Add(new Pulse(cast.Position.ToGodot(), cast.Point.ToGodot(), isLine ? 0f : Mathf.Max(radius, 1f), width, colour, 0f));
-        NexusClashAudio.PlayCue(this, isLine ? AudioCue.Shoot : AudioCue.Build);
+        NexusClashAudio.PlayCue(this, isLine || isParry ? AudioCue.Shoot : AudioCue.Build);
     }
 
     private void DrawPulse(Pulse pulse)
@@ -126,18 +141,23 @@ public sealed partial class AbilityOverlay : Node3D
             AddRing(from, ability.CastRange, _lineThickness, _rangeColour);
         }
 
-        if (ability.Targeting == AbilityTargeting.Building)
+        if (!input.TryAim(ability, cursor, out Node3D? target, out Vector3 point))
         {
-            if (input.BuildingAt(cursor) is Building building)
-            {
-                AddRing(building.GlobalPosition, building.FootprintSize.Length() * 0.5f, _lineThickness, ColourOf(input, hero, ability, building, default));
-            }
-
             return;
         }
 
-        if (!input.TryAimPoint(cursor, out Vector3 point))
+        if (ability.Targeting.NamesTarget())
         {
+            foreach (Node3D candidate in input.TargetsOf(hero, ability).Where(candidate => candidate != target))
+            {
+                AddRing(candidate.GlobalPosition, RingRadiusOf(candidate), _lineThickness, _rangeColour);
+            }
+
+            if (target != null)
+            {
+                AddRing(target.GlobalPosition, RingRadiusOf(target), _lineThickness * 2f, ColourOf(input, hero, ability, target, default));
+            }
+
             return;
         }
 
@@ -148,6 +168,25 @@ public sealed partial class AbilityOverlay : Node3D
                 Vector3 heading = (point - from) with { Y = 0f };
                 AddBand(from, from + (heading.Normalized() * line.LengthWith(StockOf(line.Good))), line.Width, new Color(_targetColour, 0.35f));
                 break;
+            case BurningLineDefinition line:
+                AddBand(from, from + (((point - from) with { Y = 0f }).Normalized() * line.Length), line.Width, new Color(_targetColour, 0.35f));
+                break;
+            case BladeFanDefinition fan:
+                foreach (Vector3 blade in fan.EndsOf(from, point))
+                {
+                    AddBand(from, blade, fan.Width, new Color(_targetColour, 0.35f));
+                }
+
+                break;
+            case RollingBarrelDefinition barrel:
+                Vector3 end = from + (((point - from) with { Y = 0f }).Normalized() * barrel.Length);
+                AddBand(from, end, barrel.Radius * 2f, new Color(_targetColour, 0.35f));
+                AddRing(end, barrel.BlastRadius, _lineThickness, _rangeColour);
+                break;
+            case SwingToEdgeDefinition swing:
+                AddBand(from, point, swing.PathRadius * 2f, new Color(colour, 0.35f));
+                AddRing(point, swing.EdgeReach, _lineThickness, colour);
+                break;
             case DeployBuildingDefinition deploy:
                 DrawFootprint(new DefinitionId(deploy.Building), point, colour);
                 break;
@@ -157,8 +196,17 @@ public sealed partial class AbilityOverlay : Node3D
         }
     }
 
-    private Color ColourOf(HumanPlayerInput input, UnitView hero, AbilityDefinition ability, Building? building, Vector3 point) =>
-        input.WhyNoTarget(hero, ability, building, point) == null ? _targetColour : _refusedColour;
+    private Color ColourOf(HumanPlayerInput input, UnitView hero, AbilityDefinition ability, Node3D? target, Vector3 point) =>
+        input.WhyNoTarget(hero, ability, target, point) == null ? _targetColour : _refusedColour;
+
+    /// <summary>The radius of a ring round <paramref name="target"/>, a Unit, building or Deposit.</summary>
+    private float RingRadiusOf(Node3D target) => target switch
+    {
+        Building building => building.FootprintSize.Length() * 0.5f,
+        Deposit deposit => deposit.FootprintSize.Length() * 0.5f,
+        Unit unit => unit.CollisionRadius + _unitRingMargin,
+        _ => 0.5f,
+    };
 
     private int StockOf(string good) =>
         _matchController is { LastView: MatchView view } match && view.SideOf(match.LocalSide)?.Goods is { } goods ? goods[new DefinitionId(good)] : 0;

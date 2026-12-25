@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hovel.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Hovel/hovel.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CrankDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="crank"]
+script = ExtResource("4")
+WorkFactor = 2.0
+HpShareLostPerSecond = 0.03
+BlastDamage = 40
+BlastRadius = 3.0
+
+[resource]
+script = ExtResource("1")
+Id = "hovel"
+DisplayName = "Hovel"
+Description = "Housing for {Housing} Workers, or twice as many Stabbers. A new Worker arrives every {ArrivalSeconds} s while there is room."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 20, "scrap": 8})
+ConstructionSeconds = 8.0
+MaxHp = 130
+SightRange = 10.0
+FootprintCells = Vector2i(3, 3)
+Housing = 4
+ArrivingUnit = "goblin_worker"
+ArrivalSeconds = 60.0
+Crank = SubResource("crank")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

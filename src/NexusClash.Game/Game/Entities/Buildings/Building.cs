@@ -41,6 +41,8 @@ public sealed partial class Building : SideEntity
     [Export] private NoCrewIcon? _noCrewIcon;
     [Export] private BuildingConditionIcon? _conditionIcon;
     [Export] private MeshInstance3D[] _sideMaterialSlots = [];
+    /// <summary>What a Side's Rule state piles up around its starting HQ, from the first level on: at each level it and those before it show.</summary>
+    [Export] private Node3D[] _levelVisuals = [];
     /// <summary>Where each Side's building material comes from; the default palette when unset.</summary>
     [Export] private SidePaletteResource? _sidePalette;
     [Export] private AutomaticFactory? _automaticFactory;
@@ -48,6 +50,7 @@ public sealed partial class Building : SideEntity
     [Export] private TurretBehavior? _turretBehavior;
 
     private bool _isUnderConstruction;
+    private bool _isBroken;
     private float _constructionDuration;
     private float _constructionElapsed;
     private float _operationalSightRange;
@@ -74,7 +77,7 @@ public sealed partial class Building : SideEntity
     public Node3D? OperationalVisuals => _operationalVisuals;
     public Node3D? ConstructionVisuals => _constructionVisuals;
     public bool IsUnderConstruction => _isUnderConstruction;
-    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing;
+    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing && !_isBroken;
     public float ConstructionDuration => _constructionDuration;
     public float ConstructionElapsed => _constructionElapsed;
     public float ConstructionProgress => _constructionDuration <= 0f ? 1f : Mathf.Clamp(_constructionElapsed / _constructionDuration, 0f, 1f);
@@ -299,15 +302,16 @@ public sealed partial class Building : SideEntity
     {
         if (view.IsRemembered || view.Hp is not int hp)
         {
-            _noCrewIcon?.ShowFor(view);
+            _noCrewIcon?.ShowFor(view, Definition);
             _conditionIcon?.ShowFor(view);
             return;
         }
 
+        _isBroken = view.Conditions.HasFlag(BuildingConditionFlags.Broken);
         ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
         _turretBehavior?.SyncView();
-        _noCrewIcon?.ShowFor(view);
+        _noCrewIcon?.ShowFor(view, Definition);
         _conditionIcon?.ShowFor(view);
         if (view.Detail is BuildingDetail detail)
         {

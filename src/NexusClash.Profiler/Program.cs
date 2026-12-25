@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -8,7 +9,7 @@ using NexusClash.Simulation;
 
 namespace NexusClash.Profiler;
 
-/// <summary>Headless CLI entry point that runs simulation benchmark scenarios and outputs JSON.</summary>
+/// <summary>Headless CLI entry point that runs simulation benchmark scenarios, or Bot matches for balance (<c>balance jobs.json parallel</c>), and outputs JSON.</summary>
 public static class Program
 {
     private const int ReportSchemaVersion = 1;
@@ -21,6 +22,11 @@ public static class Program
     /// <summary>Runs selected benchmark scenarios and prints or saves the JSON report.</summary>
     public static int Main(string[] args)
     {
+        if (args is ["balance", string jobs, string parallel])
+        {
+            return BalanceMatches.Run(jobs, int.Parse(parallel, CultureInfo.InvariantCulture));
+        }
+
         if (!TryParseArgs(args, out CliOptions options, out string? error))
         {
             Console.Error.WriteLine(error);

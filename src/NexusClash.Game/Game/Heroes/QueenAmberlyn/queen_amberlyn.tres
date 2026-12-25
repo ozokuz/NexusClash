@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/UnitConditionDefinition.cs" id="condition"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/QueenAmberlyn/queen_amberlyn.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/QueenAmberlyn/queen_amberlyn.png" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/swarm.tscn" id="swarm_scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/royal_guard.svg" id="royal_guard_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/GuardedByUnitsDefinition.cs" id="GuardedByUnits"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/royal_jelly.svg" id="royal_jelly_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/AffectUnitsDefinition.cs" id="AffectUnits"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/swarm.svg" id="swarm_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/SwarmUnitDefinition.cs" id="SwarmUnit"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/royal_presence.svg" id="royal_presence_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/ArrivalsAtHeroDefinition.cs" id="ArrivalsAtHero"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/royal_decree.svg" id="royal_decree_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/ExtraNeighboursDefinition.cs" id="ExtraNeighbours"]
+
+[sub_resource type="Resource" id="royal_guard_effect"]
+script = ExtResource("GuardedByUnits")
+Radius = 8.0
+DamageBonus = 0.15
+Units = PackedStringArray("bee_worker", "stinger", "drone_guard")
+
+[sub_resource type="Resource" id="royal_guard"]
+script = ExtResource("ability")
+Id = "royal_guard"
+DisplayName = "Royal Guard"
+Description = "Your bees near her deal {Effect.DamageBonus:share} more damage. Idle fighters among them attack whoever hits her."
+Icon = ExtResource("royal_guard_icon")
+Effect = SubResource("royal_guard_effect")
+
+[sub_resource type="Resource" id="stronger"]
+script = ExtResource("condition")
+Kind = 2
+Seconds = 10.0
+Strength = 1.5
+
+[sub_resource type="Resource" id="jelly_armour"]
+script = ExtResource("condition")
+Kind = 7
+Seconds = 10.0
+Strength = 60.0
+
+[sub_resource type="Resource" id="survives"]
+script = ExtResource("condition")
+Kind = 12
+Seconds = 10.0
+
+[sub_resource type="Resource" id="enlarged"]
+script = ExtResource("condition")
+Kind = 13
+Seconds = 10.0
+
+[sub_resource type="Resource" id="royal_jelly_effect"]
+script = ExtResource("AffectUnits")
+Conditions = Array[Resource]([SubResource("stronger"), SubResource("jelly_armour"), SubResource("survives"), SubResource("enlarged")])
+
+[sub_resource type="Resource" id="royal_jelly"]
+script = ExtResource("ability")
+Id = "royal_jelly"
+DisplayName = "Royal Jelly"
+Description = "A friendly Unit deals {Effect.Conditions.0.Strength:%} more damage and has {Effect.Conditions.1.Strength} armour for {Effect.Conditions.0.Seconds} seconds. A Stinger survives its strike once. Not for Heroes."
+Icon = ExtResource("royal_jelly_icon")
+Kind = 1
+Targeting = 4
+TargetLimits = 1
+CooldownSeconds = 20.0
+CastRange = 8.0
+Effect = SubResource("royal_jelly_effect")
+
+[sub_resource type="Resource" id="swarm_effect"]
+script = ExtResource("SwarmUnit")
+Seconds = 6.0
+DamagePerSecond = 6
+SightRange = 2.0
+
+[sub_resource type="Resource" id="swarm"]
+script = ExtResource("ability")
+Id = "swarm"
+DisplayName = "Swarm"
+Description = "Bees follow an enemy Unit for {Effect.Seconds} seconds. It takes {Effect.DamagePerSecond} damage per second and sees only {Effect.SightRange} m."
+Icon = ExtResource("swarm_icon")
+Kind = 1
+Targeting = 5
+CooldownSeconds = 20.0
+CastRange = 10.0
+Effect = SubResource("swarm_effect")
+AreaScene = ExtResource("swarm_scene")
+
+[sub_resource type="Resource" id="royal_presence_effect"]
+script = ExtResource("ArrivalsAtHero")
+Units = PackedStringArray("bee_worker")
+
+[sub_resource type="Resource" id="royal_presence"]
+script = ExtResource("ability")
+Id = "royal_presence"
+DisplayName = "Royal Presence"
+Description = "While she is Idle, your new Workers arrive beside her instead of at their building."
+Icon = ExtResource("royal_presence_icon")
+Effect = SubResource("royal_presence_effect")
+
+[sub_resource type="Resource" id="royal_decree_effect"]
+script = ExtResource("ExtraNeighbours")
+Seconds = 20.0
+Neighbours = 2
+
+[sub_resource type="Resource" id="royal_decree"]
+script = ExtResource("ability")
+Id = "royal_decree"
+DisplayName = "Royal Decree"
+Description = "For {Effect.Seconds} seconds one of your buildings counts as touching {Effect.Neighbours} more neighbours that fit, even past the most that count."
+Icon = ExtResource("royal_decree_icon")
+Kind = 1
+Targeting = 2
+TargetLimits = 2
+CooldownSeconds = 45.0
+CastRange = 12.0
+Effect = SubResource("royal_decree_effect")
+
+[resource]
+script = ExtResource("unit")
+Id = "queen_amberlyn"
+DisplayName = "Queen Amberlyn IV"
+Description = "Hero. Bees fight better beside her. She strengthens one fighter or building at a time, and sends a swarm after an enemy."
+MaxHp = 340
+Speed = 3.4
+SightRange = 12.0
+WeaponDamage = 16
+AttackInterval = 1.0
+AttackRange = 1.4
+PicksTargets = true
+EngageRange = 8.0
+EngageLeash = 12.0
+Abilities = Array[Resource]([SubResource("royal_guard"), SubResource("royal_jelly"), SubResource("swarm"), SubResource("royal_presence"), SubResource("royal_decree")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

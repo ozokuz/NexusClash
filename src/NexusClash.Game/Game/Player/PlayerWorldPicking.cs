@@ -123,7 +123,7 @@ internal static class PlayerWorldPicking
         }
     }
 
-    /// <summary>Selects the Units that fight by themselves, without the Hero, which has its own key.</summary>
+    /// <summary>Selects the Combat units, with those that only help the others, without the Hero, which has its own key.</summary>
     public static bool SelectAllCombatUnits(
         MatchController match,
         SideId localSide,
@@ -136,7 +136,7 @@ internal static class PlayerWorldPicking
         for (int i = 0; i < units.Count; i++)
         {
             Unit unit = units[i];
-            if (unit != null && GodotObject.IsInstanceValid(unit) && unit.IsAlive && unit.PicksTargets && unit.Definition is { IsHero: false })
+            if (unit != null && GodotObject.IsInstanceValid(unit) && unit.IsAlive && unit.IsCombatUnit)
             {
                 combatUnitBuffer.Add(unit);
             }

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/CrankBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="CrankBar" type="HBoxContainer" node_paths=PackedStringArray("_statusLabel", "_button")]
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_statusLabel = NodePath("Status")
+_button = NodePath("CrankButton")
+
+[node name="CrankButton" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="CrankButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Crank"
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="CrankButton" to="." method="OnCrankPressed"]
+
+[editable path="CrankButton"]

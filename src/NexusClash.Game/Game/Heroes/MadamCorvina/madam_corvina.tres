@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/UnitConditionDefinition.cs" id="condition"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/MadamCorvina/madam_corvina.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/MadamCorvina/madam_corvina.png" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/murder_of_crows.tscn" id="crows_scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/evil_eye.svg" id="evil_eye_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/ConditionsOnHitDefinition.cs" id="ConditionsOnHit"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/feather_knives.svg" id="feather_knives_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/BladeFanDefinition.cs" id="BladeFan"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/murder_of_crows.svg" id="murder_of_crows_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/DamageStormDefinition.cs" id="DamageStorm"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/informants.svg" id="informants_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/KnownStockpilesDefinition.cs" id="KnownStockpiles"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/counterfeit.svg" id="counterfeit_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/SpoilBatchDefinition.cs" id="SpoilBatch"]
+
+[sub_resource type="Resource" id="marked"]
+script = ExtResource("condition")
+Kind = 6
+Seconds = 5.0
+Strength = 1.2
+
+[sub_resource type="Resource" id="evil_eye_effect"]
+script = ExtResource("ConditionsOnHit")
+Conditions = Array[Resource]([SubResource("marked")])
+
+[sub_resource type="Resource" id="evil_eye"]
+script = ExtResource("ability")
+Id = "evil_eye"
+DisplayName = "Evil Eye"
+Description = "An enemy she hits takes {Effect.Conditions.0.Strength:%} more damage from your side for {Effect.Conditions.0.Seconds} seconds."
+Icon = ExtResource("evil_eye_icon")
+Effect = SubResource("evil_eye_effect")
+
+[sub_resource type="Resource" id="feather_knives_effect"]
+script = ExtResource("BladeFan")
+Blades = 5
+SpreadDegrees = 40.0
+Length = 7.0
+Width = 0.3
+Damage = 14
+CloseRange = 2.5
+MostHitsClose = 3
+
+[sub_resource type="Resource" id="feather_knives"]
+script = ExtResource("ability")
+Id = "feather_knives"
+DisplayName = "Feather Knives"
+Description = "She throws a fan of {Effect.Blades} blades for {Effect.Damage} damage each. Up to {Effect.MostHitsClose} hit an enemy within {Effect.CloseRange} m."
+Icon = ExtResource("feather_knives_icon")
+Kind = 1
+Targeting = 3
+CooldownSeconds = 12.0
+Effect = SubResource("feather_knives_effect")
+
+[sub_resource type="Resource" id="murder_of_crows_effect"]
+script = ExtResource("DamageStorm")
+Radius = 3.0
+Seconds = 10.0
+PulseSeconds = 1.0
+Damage = 4
+AttackFactor = 0.7
+SightRange = 6.0
+MoveSpeed = 10.0
+
+[sub_resource type="Resource" id="murder_of_crows"]
+script = ExtResource("ability")
+Id = "murder_of_crows"
+DisplayName = "Murder of Crows"
+Description = "A flock circles a spot for {Effect.Seconds} seconds and sees for you. Enemies in it take {Effect.Damage} damage per second and attack {Effect.AttackFactor:%} slower. Cast again to send it elsewhere."
+Icon = ExtResource("murder_of_crows_icon")
+Kind = 1
+Targeting = 1
+CooldownSeconds = 30.0
+CastRange = 12.0
+Effect = SubResource("murder_of_crows_effect")
+AreaScene = ExtResource("crows_scene")
+
+[sub_resource type="Resource" id="informants_effect"]
+script = ExtResource("KnownStockpiles")
+
+[sub_resource type="Resource" id="informants"]
+script = ExtResource("ability")
+Id = "informants"
+DisplayName = "Informants"
+Description = "You see the Stockpile of every other side with a building in her sight."
+Icon = ExtResource("informants_icon")
+Effect = SubResource("informants_effect")
+
+[sub_resource type="Resource" id="counterfeit_effect"]
+script = ExtResource("SpoilBatch")
+
+[sub_resource type="Resource" id="counterfeit"]
+script = ExtResource("ability")
+Id = "counterfeit"
+DisplayName = "Counterfeit"
+Description = "The next batch of Goods an enemy factory finishes is worth nothing. Its owner only finds out then."
+Icon = ExtResource("counterfeit_icon")
+Kind = 1
+Targeting = 6
+TargetLimits = 48
+CooldownSeconds = 45.0
+CastRange = 8.0
+Effect = SubResource("counterfeit_effect")
+
+[resource]
+script = ExtResource("unit")
+Id = "madam_corvina"
+DisplayName = "Madam Corvina"
+Description = "Hero. Fights from range and marks whom she hits. Her crows scout and pester, she reads Stockpiles, and she spoils what a factory makes."
+MaxHp = 270
+Speed = 3.4
+SightRange = 12.0
+WeaponDamage = 15
+AttackInterval = 1.1
+AttackRange = 7.0
+PicksTargets = true
+FiresFreely = true
+Abilities = Array[Resource]([SubResource("evil_eye"), SubResource("feather_knives"), SubResource("murder_of_crows"), SubResource("informants"), SubResource("counterfeit")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

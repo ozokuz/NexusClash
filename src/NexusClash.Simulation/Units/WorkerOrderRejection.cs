@@ -32,4 +32,7 @@ public enum WorkerOrderRejection
     EnemyConstructionSite,
     AlreadyComplete,
     ConstructionSiteUnreachable,
+
+    /// <summary>Gather Pile: no way there, or it is gone by now.</summary>
+    PileUnreachable,
 }

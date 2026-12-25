@@ -21,6 +21,9 @@ public sealed partial class LanSession : Node
     public const ushort DefaultPort = 7777;
     public const long HostPeerId = 1;
     private const float ConnectTimeoutSeconds = 10f;
+    private const int PeerTimeoutMinMs = 3000;
+    private const int PeerTimeoutMaxMs = 5000;
+    private const int LoadingPeerTimeoutMs = 30000;
 
     private ENetMultiplayerPeer? _peer;
     private ENetMultiplayerPeer? _pollingPeer;

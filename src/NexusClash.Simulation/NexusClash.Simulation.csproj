@@ -6,6 +6,13 @@
   -->
   <PropertyGroup>
     <RootNamespace>NexusClash.Simulation</RootNamespace>
+    <!--
+      Optimized in Debug too (DEBUG and its asserts stay on): the game and its gdUnit4 tests run this
+      library from Debug builds, where an unoptimized match plays several times slower. To step
+      through it in a debugger, build with -p:OptimizeSimulation=false.
+    -->
+    <OptimizeSimulation Condition=" '$(OptimizeSimulation)' == '' ">true</OptimizeSimulation>
+    <Optimize Condition=" '$(OptimizeSimulation)' == 'true' ">true</Optimize>
   </PropertyGroup>
 
   <ItemGroup>

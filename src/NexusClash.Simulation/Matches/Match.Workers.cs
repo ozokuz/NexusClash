@@ -41,7 +41,7 @@ public sealed partial class Match
             return WorkerOrderRejection.None;
         }
 
-        if (!TryFindReachableDeposit(worker, GetBuilding(station), stationGood, out EntityId deposit, out Vector3 depositPoint, out Vector3[]? depositPath))
+        if (!TryFindReachableDeposit(worker, GetBuilding(station), out EntityId deposit, out Vector3 depositPoint, out Vector3[]? depositPath))
         {
             return WorkerOrderRejection.NoReachableDeposit;
         }
@@ -57,6 +57,11 @@ public sealed partial class Match
     /// <summary>Sends Worker <paramref name="unit"/> to unload its cargo at <paramref name="station"/> once, then stand.</summary>
     private WorkerOrderRejection DeliverCargo(EntityId unit, EntityId station)
     {
+        if (_unitsById.TryGetValue(unit, out UnitState? thief) && thief is { IsAlive: true, Stealing: StealingState theft })
+        {
+            return DeliverStolen(thief, theft, station);
+        }
+
         WorkerOrderRejection rejection = ValidateStationOrder(unit, station, requireCargo: true,
             out UnitState? worker, out _, out bool inReach, out Vector3 point, out Vector3[]? path);
         if (rejection != WorkerOrderRejection.None)
@@ -124,12 +129,12 @@ public sealed partial class Match
 
     /// <summary>True when <paramref name="building"/> is there to work on: a Construction site, or a damaged building for one that repairs.</summary>
     private static bool NeedsBuilder(BuildingState building, float repairHpPerSecond) =>
-        building.IsAlive && (building.IsUnderConstruction || (repairHpPerSecond > 0f && building.IsDamaged && !building.IsDeconstructing));
+        building.IsAlive && (building.IsUnderConstruction || (repairHpPerSecond > 0f && building.IsDamaged && !building.IsDeconstructing && !building.RunsCranked));
 
     /// <summary>True when Unit <paramref name="unit"/> is in reach of <paramref name="site"/> and building it.</summary>
     internal bool IsActivelyBuilding(EntityId unit, EntityId site)
     {
-        return _unitsById.TryGetValue(unit, out UnitState? worker) && worker.IsAlive && worker.Builder != null
+        return _unitsById.TryGetValue(unit, out UnitState? worker) && worker.IsAlive && worker.CanWork && worker.Builder != null
             && _buildingsById.TryGetValue(site, out BuildingState? building)
             && building.IsAlive && building.IsUnderConstruction && MatchFormats.AreAllies(Settings.Format, building.Side, worker.Side)
             && worker.Builder.Phase == BuilderPhase.Building && worker.Builder.ConstructionSite == site
@@ -156,14 +161,17 @@ public sealed partial class Match
     {
         ClearWork(unit);
         unit.Weapon?.ClearOrder();
+        unit.Hero?.StopStripping();
     }
 
-    /// <summary>Drops the Unit's gathering, Build, Retrain or Crew Order and lets go of its Station and Construction site; its cargo stays.</summary>
+    /// <summary>Drops the Unit's gathering, Build, Steal, Retrain or Crew Order and lets go of its Station and Construction site; its cargo stays.</summary>
     private void ClearWork(UnitState unit)
     {
         ReleaseConstructionSite(unit);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
+        unit.Escort?.End();
+        unit.Stealing?.End();
         if (unit.Gathering is not GatheringState job)
         {
             return;
@@ -172,6 +180,8 @@ public sealed partial class Match
         job.Station = EntityId.None;
         job.StationAfterUnload = EntityId.None;
         job.Deposit = EntityId.None;
+        job.Pile = EntityId.None;
+        job.PileGround = Vector3.Zero;
         job.IsOneTimeDelivery = false;
         job.Phase = GatheringPhase.Idle;
         job.GatherUnitTimer = 0f;
@@ -223,7 +233,13 @@ public sealed partial class Match
             return WorkerOrderRejection.EnemyStation;
         }
 
-        if (!TryGetStationGood(building, out stationGood))
+        bool isStation = TryGetStationGood(building, out stationGood);
+        if (requireCargo && Definitions.GetBuilding(building.Definition).DeliveryGood is DefinitionId delivered
+            && (!isStation || worker.Gathering.CargoType == delivered))
+        {
+            stationGood = delivered;
+        }
+        else if (!isStation)
         {
             return WorkerOrderRejection.NotAStation;
         }
@@ -270,8 +286,7 @@ public sealed partial class Match
         float closest = float.PositiveInfinity;
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.Side != worker.Side || !candidate.IsOperational
-                || !TryGetStationGood(candidate, out DefinitionId good) || good != cargoType)
+            if (candidate.Side != worker.Side || !candidate.IsOperational || !TakesDeliveryOf(candidate, cargoType))
             {
                 continue;
             }
@@ -302,11 +317,10 @@ public sealed partial class Match
         return inReach || TryFindInteractionPoint(worker, station.Position, station.Footprint, reach, out point, out path);
     }
 
-    /// <summary>The nearest reachable Deposit of <paramref name="good"/> within the Station's range that the Side knows of.</summary>
+    /// <summary>The nearest reachable Deposit the Station gathers at within its range.</summary>
     private bool TryFindReachableDeposit(
         UnitState worker,
         BuildingState station,
-        DefinitionId good,
         out EntityId chosen,
         out Vector3 point,
         out Vector3[]? path)
@@ -314,6 +328,7 @@ public sealed partial class Match
         chosen = EntityId.None;
         point = Vector3.Zero;
         path = null;
+        BuildingRecord record = Definitions.GetBuilding(station.Definition);
         float maxRange = Definitions.Rules.ResourceStationDepositRange;
         float maxRangeSquared = maxRange * maxRange;
         Vector3 stationPosition = station.Position;
@@ -322,7 +337,7 @@ public sealed partial class Match
         List<DepositState> candidates = new();
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.IsDepleted || deposit.Good != good)
+            if (deposit.IsDepleted || !record.GathersAt(deposit.Good))
             {
                 continue;
             }
@@ -355,9 +370,9 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>The Station's still standing: finished and not removed; one being Deconstructed still stands until it is gone.</summary>
+    /// <summary>The Station's still standing: finished and not removed; one being Deconstructed or broken still stands until it is gone.</summary>
     private bool IsStationStanding(EntityId station) =>
-        _buildingsById.TryGetValue(station, out BuildingState? building) && (building.IsOperational || (building.IsAlive && building.IsDeconstructing));
+        _buildingsById.TryGetValue(station, out BuildingState? building) && (building.IsOperational || (building.IsAlive && (building.IsDeconstructing || building.Conditions.IsBroken)));
 
     private bool TryGetLiveDeposit(EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
     {

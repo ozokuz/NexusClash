@@ -113,7 +113,7 @@ public sealed class PlacementTests
             new MapSettings(MapShape.Square, 64, 64), 1, 0, terrain, new Vector3(-24f, 0f, -24f), new Vector3(24f, 0f, 24f),
             System.Array.Empty<GeneratedCluster>(), obstacles: [rock]);
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = false };
-        return new Match(settings, TestMatches.Definitions(), new DotRecastPathfinder(terrain));
+        return new Match(settings, TestMatches.Definitions(), TestMaps.Pathfinder(terrain));
     }
 
     [Fact]

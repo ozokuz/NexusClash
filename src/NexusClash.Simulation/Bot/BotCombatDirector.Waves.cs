@@ -18,26 +18,46 @@ internal sealed partial class BotCombatDirector
 {
     private readonly List<EntityId> _emptyMagazineBuffer = new();
 
+    /// <summary>What the wave goes for because of an Oath; none when it picks its target as always.</summary>
+    private EntityId _oathTarget;
+
     private void DriveAttackGroup(BotWorld w)
     {
         BotTuningRecord tuning = w.Tuning;
+        if (_oaths.Ground is Vector3 ground && _attackGroup.Count >= _oaths.GroundCount)
+        {
+            HoldGround(w, ground);
+            return;
+        }
+
         if (SelectAttackGroupTarget(w) is not (EntityId target, Vector3 destination))
         {
             return;
         }
 
         NoteWave((target, destination, ComputeActiveGroupCentroid(w)));
+        bool goesStraight = target == _oathTarget;
         float retargetSqr = tuning.WaveRetargetDistance * tuning.WaveRetargetDistance;
         _groupMoveBuffer.Clear();
         _emptyMagazineBuffer.Clear();
         foreach (EntityId id in _attackGroup)
         {
-            if (_hero.IsTravelling(id) || w.Unit(id) is not { IsAlive: true, Weapon: WeaponState combat } attacker)
+            if (_hero.IsTravelling(id) || w.Unit(id) is not { IsAlive: true } attacker)
             {
                 continue;
             }
 
-            if (BotWorld.IsRearming(combat) || BotWorld.IsAttacking(combat, target))
+            if (attacker.Weapon is not WeaponState combat)
+            {
+                if (NeedsSending(attacker, destination, tuning.WaveRetargetDistance))
+                {
+                    _groupMoveBuffer.Add(id);
+                }
+
+                continue;
+            }
+
+            if (BotWorld.IsRearming(combat) || BotWorld.IsAttacking(combat, target) || _strikes.ContainsKey(id))
             {
                 continue;
             }
@@ -50,6 +70,13 @@ internal sealed partial class BotCombatDirector
                     _emptyMagazineBuffer.Add(id);
                 }
 
+                continue;
+            }
+
+            // For an Oath only this target counts: it passes by the others near it.
+            if (goesStraight && BotWorld.HorizontalDistance(attacker.Position, destination) <= tuning.LocalThreatRadius)
+            {
+                w.ForUnit(MatchOrderKind.Attack, id, target);
                 continue;
             }
 
@@ -96,6 +123,13 @@ internal sealed partial class BotCombatDirector
 
         w.GetVisibleEnemyUnits(_visibleEnemyUnitsBuffer);
         w.GetVisibleEnemyBuildings(_visibleEnemyBuildingsBuffer);
+
+        _oathTarget = EntityId.None;
+        if (_oaths.PreferredTarget(w, position => IsNearAnyAttacker(w, position, tuning.RouteTargetRadius)) is (EntityId, Vector3) preferred)
+        {
+            _oathTarget = preferred.Item1;
+            return preferred;
+        }
 
         (EntityId, Vector3)? bestThreat = null;
         float bestThreatDistSqr = float.MaxValue;

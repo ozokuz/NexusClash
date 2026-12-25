@@ -1,0 +1,43 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/unit.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/JackdawFinch/jackdaw_finch.glb" id="2"]
+[ext_resource type="Script" path="res://Game/Entities/Units/CombatUnitLogic.cs" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hero"]
+radius = 0.5
+height = 1.3
+
+[node name="JackdawFinch" node_paths=PackedStringArray("_combatLogic", "_sideColorMeshes", "_model") instance=ExtResource("1")]
+_combatLogic = NodePath("CombatUnitLogic")
+_sideColorMeshes = [NodePath("Visuals/Model/SideColor")]
+_model = NodePath("Visuals/Model")
+_flightHeight = 2.2
+
+[node name="MoveToTarget" parent="." index="0"]
+_radius = 0.375
+
+[node name="HitBody" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("CapsuleShape3D_hero")
+
+[node name="SelectionRing" parent="Visuals" index="0"]
+transform = Transform3D(1.35, 0, 0, 0, 0.02, 0, 0, 0, 1.35, 0, 0.03, 0)
+
+[node name="WillMoveRing" parent="Visuals" index="1"]
+transform = Transform3D(1.65, 0, 0, 0, 0.015, 0, 0, 0, 1.65, 0, 0.02, 0)
+
+[node name="HealthBarAnchor" parent="Visuals" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
+
+[node name="ConditionRing" parent="Visuals" index="3"]
+transform = Transform3D(1.5, 0, 0, 0, 0.015, 0, 0, 0, 1.5, 0, 0.025, 0)
+
+[node name="Model" parent="Visuals" instance=ExtResource("2")]
+
+[node name="CombatUnitLogic" type="Node" parent="." node_paths=PackedStringArray("_unit", "_mover")]
+script = ExtResource("3")
+_unit = NodePath("..")
+_mover = NodePath("../MoveToTarget")

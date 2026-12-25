@@ -11,10 +11,14 @@
     -->
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
     <!--
-      The many-seed Map tests generate their Maps in parallel (Shared/ParallelWork.cs); Map generation
-      allocates heavily, and with the workstation GC the cores spend their time waiting on each other.
+      Every test thread allocates heavily (Maps, navmeshes) and stops for each collection. The server GC
+      runs a collector thread per core, which stall one another when the gdUnit4 shards want those cores
+      too. tools/run_tests.py also gives the GC a larger youngest generation, which only an environment
+      variable can.
     -->
-    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,6 +28,11 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <!-- The numbers the game ships, generated from its Resources (Shared/ShippedData.cs). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Shared/ShippedData/*.json" LogicalName="ShippedData/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

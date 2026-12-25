@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Units/Unit.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Entities/Units/MoveToTarget.cs" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Material" path="res://Game/Entities/Units/will_move_ring_material.tres" id="7"]
 [ext_resource type="Resource" path="res://Game/Match/side_palette.tres" id="side_palette"]
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/unit_condition_ring.tscn" id="condition_ring"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/unit_condition_icons.tscn" id="condition_icons"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hit"]
 radius = 0.3467
@@ -17,7 +18,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 2.0
 
-[node name="Unit" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_mover", "_selectionRing", "_willMoveRing", "_healthBarAnchor", "_conditionRing")]
+[node name="Unit" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_mover", "_selectionRing", "_willMoveRing", "_healthBarAnchor", "_conditionRing", "_conditionIcons", "_visuals")]
 script = ExtResource("1")
 _sidePalette = ExtResource("side_palette")
 _worldHealthBar = NodePath("Visuals/HealthBarAnchor/WorldHealthBar")
@@ -26,6 +27,8 @@ _selectionRing = NodePath("Visuals/SelectionRing")
 _willMoveRing = NodePath("Visuals/WillMoveRing")
 _healthBarAnchor = NodePath("Visuals/HealthBarAnchor")
 _conditionRing = NodePath("Visuals/ConditionRing")
+_conditionIcons = NodePath("Visuals/HealthBarAnchor/ConditionIcons")
+_visuals = NodePath("Visuals")
 
 [node name="MoveToTarget" type="Node" parent="." node_paths=PackedStringArray("_body", "_visuals")]
 script = ExtResource("2")
@@ -58,5 +61,8 @@ mesh = SubResource("CylinderMesh_selection_ring")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1667, 0)
 
 [node name="WorldHealthBar" parent="Visuals/HealthBarAnchor" instance=ExtResource("6")]
+
+[node name="ConditionIcons" parent="Visuals/HealthBarAnchor" instance=ExtResource("condition_icons")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 
 [node name="ConditionRing" parent="Visuals" instance=ExtResource("condition_ring")]

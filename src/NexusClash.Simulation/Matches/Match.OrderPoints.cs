@@ -207,10 +207,10 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>A live Unit or building by id, as a shape to reach or hit.</summary>
+    /// <summary>A live Unit or building by id, as a shape to reach or hit; false for a Unit nothing can hit now.</summary>
     private bool TryGetTarget(EntityId id, out TargetShape shape)
     {
-        if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.IsAlive)
+        if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.CanBeHit)
         {
             shape = new TargetShape(unit.Side, unit.Position, false, Vector2.Zero, unit.CollisionRadius);
             return true;

@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
@@ -34,6 +35,9 @@ public sealed record MatchView(
     /// <summary>The storms and portals the viewer's Team made or sees, in the order they were cast.</summary>
     public ValueList<AbilityAreaView> Areas { get; init; } = [];
 
+    /// <summary>What lies on the ground where the viewer sees now, in entity-id order.</summary>
+    public ValueList<GroundPileView> Piles { get; init; } = [];
+
     public bool TryGetUnit(EntityId id, out UnitView unit)
     {
         unit = Find(Units, id, static r => r.Id)!;
@@ -52,12 +56,22 @@ public sealed record MatchView(
         return deposit != null;
     }
 
+    public bool TryGetPile(EntityId id, out GroundPileView pile)
+    {
+        pile = Find(Piles, id, static p => p.Id)!;
+        return pile != null;
+    }
+
     /// <summary>True when a Unit or building <paramref name="id"/> is in the view (seen or remembered).</summary>
     public bool Contains(EntityId id) => TryGetUnit(id, out _) || TryGetBuilding(id, out _);
 
     /// <summary>True when Unit or building <paramref name="id"/> is seen now (not only remembered).</summary>
     public bool Sees(EntityId id) =>
         TryGetUnit(id, out _) || (TryGetBuilding(id, out BuildingView building) && !building.IsRemembered);
+
+    /// <summary>True while a cast of <paramref name="ability"/> sends what <paramref name="side"/> has out already to another point, whatever the cooldown (<see cref="DamageStorm.MoveSpeed"/>).</summary>
+    public bool CanSendOn(SideId side, AbilityRecord ability) =>
+        ability is { Effect: DamageStorm { MoveSpeed: > 0f } } && Areas.Any(area => area.Side == side && area.Ability == ability.Id);
 
     public SideView? SideOf(SideId side)
     {

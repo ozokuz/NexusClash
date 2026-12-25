@@ -171,6 +171,7 @@ internal sealed class MatchViewNodes
             }
 
             state.SetUnitCap(side.UnitCap);
+            state.SetHalfPlacesUsed(side.HalfPlacesUsed);
             if (side.UnitCount is not int unitCount)
             {
                 continue;

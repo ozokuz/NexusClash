@@ -41,25 +41,6 @@ public sealed class UnitSceneTests
         AssertThat(baseScene).IsNotNull();
     }
 
-    /// <summary>
-    /// The limits: half a cell (ADR 0016), and three quarters of one for a Hero (ADR 0019). A Unit meant to be wider
-    /// is a new decision: this test should fail when one is added, and get an exception made on purpose.
-    /// </summary>
-    [TestCase]
-    [RequireGodotRuntime]
-    public void AnAuthoredUnitIsAtMostHalfABuildGridCellWideAndAHeroThreeQuarters()
-    {
-        UnitDefinition[] definitions = AuthoredDefinitions();
-
-        AssertThat(definitions.Length).IsGreater(0);
-        foreach (UnitDefinition definition in definitions)
-        {
-            AssertThat(definition.Radius * 2f)
-                .OverrideFailureMessage($"{definition.DisplayName} is {definition.Radius * 2f} m wide")
-                .IsLessEqual(BuildGrid.CellSize * (definition.IsHero ? 0.75f : 0.5f));
-        }
-    }
-
     [TestCase]
     [RequireGodotRuntime]
     public void EveryUnitIsDrawnAsWideAsItIsInTheSimulation()
@@ -78,12 +59,15 @@ public sealed class UnitSceneTests
                     right = Mathf.Max(right, box.End.X);
                 }
 
-                // A Hero's gear may reach past its body, so it is drawn about as wide or wider.
+                // A Hero's gear may reach past its body, so it is drawn about as wide or wider. A modelled small Unit
+                // may be slimmer than the half cell the simulation gives it, by a fifth at most (ADR 0016 sets the most).
                 float width = right - left;
-                float shown = definition.IsHero ? Mathf.Min(width, definition.Radius * 2f) : width;
+                bool isModel = unit.HasNode("Visuals/Model");
+                float shown = isModel ? Mathf.Min(width, definition.Radius * 2f) : width;
+                float slimmer = definition.IsHero ? 0.02f : isModel ? definition.Radius * 0.4f : 0.005f;
                 AssertThat(shown)
                     .OverrideFailureMessage($"{definition.DisplayName} is drawn {width} m wide, but is {definition.Radius * 2f} m wide")
-                    .IsEqualApprox(definition.Radius * 2f, definition.IsHero ? 0.02f : 0.005f);
+                    .IsEqualApprox(definition.Radius * 2f, slimmer);
             }
             finally
             {

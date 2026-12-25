@@ -1,17 +1,25 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>The Heroes among the definitions: their abilities by id, and the checks on Heroes and Hero buildings.</summary>
 public sealed partial class MatchDefinitions
 {
+    private const AbilityTargetLimits BuildingLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites | AbilityTargetLimits.OnlyGoodsFactories
+        | AbilityTargetLimits.OnlyFinished;
+
     private static readonly int _abilitySlots = Enum.GetValues<AbilitySlot>().Length;
 
     private readonly Dictionary<DefinitionId, AbilityRecord> _abilitiesById;
 
     public AbilityRecord GetAbility(DefinitionId id) => Get(_abilitiesById, id, "ability");
+
+    /// <summary>True when <paramref name="unit"/> is the Hero of <paramref name="home"/>, in its own body or on foot (<see cref="LeaveBody"/>).</summary>
+    public bool IsHomeOf(HeroHomeRecord? home, DefinitionId unit) =>
+        home != null && (home.Hero == unit || GetUnit(home.Hero).Hero?.EffectOf<LeaveBody>()?.OnFoot == unit);
 
     private static Dictionary<DefinitionId, AbilityRecord> IndexAbilities(ValueList<UnitRecord> units)
     {
@@ -27,9 +35,9 @@ public sealed partial class MatchDefinitions
         }
 
         AddGoods(used, home.ReviveCost);
-        if (GetUnit(home.Hero).Hero?.EffectOf<PiercingLine>() is PiercingLine line)
+        foreach (AbilityRecord ability in GetUnit(home.Hero).Hero?.Abilities ?? [])
         {
-            used.Add(line.Good);
+            used.UnionWith(GoodsNamedBy(ability.Effect));
         }
     }
 
@@ -61,43 +69,96 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"{owner} has the {ability.Kind} ability \"{ability.Id}\" in the {(AbilitySlot)i} slot.");
             }
 
+            ValidateCast(ability);
             RequireEffectIds(ability.Effect, $"ability \"{ability.Id}\"");
+            ability.Effect.RequireSane($"ability \"{ability.Id}\"");
+            if (ability.Effect is LeaveBody leave && (GetUnit(leave.OnFoot).Hero != null || (GetUnit(leave.OnFoot).Weapon == null) != (unit.Weapon == null)))
+            {
+                throw new ArgumentException($"{owner} goes on as \"{leave.OnFoot}\", which must be no Hero itself and attack when the Hero does.");
+            }
+        }
+    }
+
+    /// <summary>A choice is between two or more, and an ability limits only what its targeting takes.</summary>
+    private static void ValidateCast(AbilityRecord ability)
+    {
+        if (ability.Choices.Count is 1 or > MatchOrder.MaxChoice || (ability.Effect is ChangeOath or SpendForArmour && ability.Choices.Count == 0))
+        {
+            throw new ArgumentException($"Ability \"{ability.Id}\" offers {ability.Choices.Count} choices.");
+        }
+
+        AbilityTargetLimits fitting = ability.Targeting switch
+        {
+            AbilityTargeting.FriendlyUnit => AbilityTargetLimits.NoHeroes | AbilityTargetLimits.OnlyOwnSide,
+            AbilityTargeting.EnemyUnit => AbilityTargetLimits.NoHeroes,
+            AbilityTargeting.Building => AbilityTargetLimits.OnlyOwnSide | BuildingLimits,
+            AbilityTargeting.EnemyBuilding => BuildingLimits,
+            _ => AbilityTargetLimits.None,
+        };
+        if ((ability.TargetLimits & ~fitting) != AbilityTargetLimits.None)
+        {
+            throw new ArgumentException($"Ability \"{ability.Id}\" takes a {ability.Targeting}, which can't be limited by {ability.TargetLimits & ~fitting}.");
         }
     }
 
     private void RequireEffectIds(AbilityEffect effect, string owner)
     {
-        IEnumerable<DefinitionId> units = effect switch
-        {
-            WoundedDamageAura aura => aura.Units,
-            OverclockBurst burst => burst.Units,
-            SalvageAura aura => aura.Units,
-            BlockShots block => block.Units,
-            TemporaryJob job => [job.From, job.To],
-            FreeShotAura aura => aura.Units,
-            _ => [],
-        };
-        foreach (DefinitionId unit in units)
+        foreach (DefinitionId unit in UnitsNamedBy(effect))
         {
             RequireUnit(unit, owner);
         }
 
-        IEnumerable<DefinitionId> buildings = effect switch
-        {
-            WorkSpeedAura aura => aura.Buildings,
-            DeployBuilding deploy => [deploy.Building],
-            _ => [],
-        };
-        foreach (DefinitionId building in buildings)
+        foreach (DefinitionId building in BuildingsNamedBy(effect))
         {
             RequireBuilding(building, owner);
         }
 
-        if (effect is PiercingLine line)
+        foreach (DefinitionId good in GoodsNamedBy(effect))
         {
-            RequireGood(line.Good, owner);
+            RequireGood(good, owner);
         }
     }
+
+    /// <summary>
+    /// The Units <paramref name="effect"/> names. An effect that names any must be listed here, or in the
+    /// two below: that is how the checks and <see cref="ReachableBy"/> learn of them.
+    /// </summary>
+    private static ValueList<DefinitionId> UnitsNamedBy(AbilityEffect effect) => effect switch
+    {
+        WoundedDamageAura aura => aura.Units,
+        OverclockBurst burst => burst.Units,
+        SalvageAura aura => aura.Units,
+        BlockShots block => block.Units,
+        AffectUnits affect => affect.Units,
+        DrumBeat beat => beat.Units,
+        TemporaryJob job => [job.From, job.To],
+        FreeShotAura aura => aura.Units,
+        LeaveBody leave => [leave.OnFoot],
+        SpendForArmour spend => spend.Units,
+        GuardedByUnits guard => guard.Units,
+        ArrivalsAtHero arrivals => arrivals.Units,
+        _ => [],
+    };
+
+    private static ValueList<DefinitionId> BuildingsNamedBy(AbilityEffect effect) => effect switch
+    {
+        WorkSpeedAura aura => aura.Buildings,
+        DeployBuilding deploy => [deploy.Building],
+        _ => [],
+    };
+
+    private static ValueList<DefinitionId> GoodsNamedBy(AbilityEffect effect) => effect switch
+    {
+        PiercingLine line => [line.Good],
+        PileArmour armour => [armour.Good],
+        LeaveBody leave => [leave.Good],
+        PileMagnet magnet => [magnet.Good],
+        RicherWrecks richer => [richer.Good],
+        StripSite strip => [strip.Good],
+        DefeatReward reward => [reward.Good],
+        TaxBuildings tax => tax.Goods,
+        _ => [],
+    };
 
     private void ValidateHeroHome(BuildingRecord building)
     {

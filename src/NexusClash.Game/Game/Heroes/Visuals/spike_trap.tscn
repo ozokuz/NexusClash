@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/AbilityAreaVisual.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/spike_trap.glb" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.94, 0.55, 0.2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+shading_mode = 0
+albedo_color = Color(0.94, 0.55, 0.2, 1)
+
+[sub_resource type="CylinderMesh" id="disc"]
+material = SubResource("glow")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+
+[sub_resource type="TorusMesh" id="rim_mesh"]
+material = SubResource("rim")
+inner_radius = 0.94
+outer_radius = 1.0
+
+[node name="SpikeTrap" type="Node3D" node_paths=PackedStringArray("_disc", "_readyMark")]
+script = ExtResource("1")
+_disc = NodePath("Disc")
+_readyMark = NodePath("Disc/Glow")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Disc" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="Glow" type="MeshInstance3D" parent="Disc"]
+cast_shadow = 0
+mesh = SubResource("disc")
+
+[node name="Rim" type="MeshInstance3D" parent="Disc"]
+transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("rim_mesh")

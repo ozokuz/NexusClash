@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Systems/Combat/explosion.tscn" id="1"]
+
+[sub_resource type="ParticleProcessMaterial" id="process"]
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 1.5
+initial_velocity_max = 3.5
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+gravity = Vector3(0, -12, 0)
+scale_min = 0.3
+scale_max = 0.6
+
+[node name="ShotBurst" instance=ExtResource("1")]
+_swellSeconds = 0.25
+_seconds = 0.6
+
+[node name="Debris" parent="." index="1"]
+amount = 8
+lifetime = 0.45
+process_material = SubResource("process")

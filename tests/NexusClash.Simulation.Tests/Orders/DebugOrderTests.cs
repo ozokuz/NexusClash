@@ -68,7 +68,7 @@ public sealed class DebugOrderTests
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugAddGoods(SideId.Cyan, 50)).Rejection);
 
         GoodAmounts after = TestMatches.GoodsOf(match, SideId.Cyan);
-        Assert.Equal(ShippedGoods.Of(before.Wood + 50, before.Ore + 50, before.Crystal + 50, before.Metal + 50, before.Ammo + 50, before.Mana + 50), after);
+        Assert.Equal(ShippedGoods.Of(before.Wood + 50, before.Ore + 50, before.Crystal + 50, before.Metal + 50, before.Ammo + 50), after);
     }
 
     [Fact]

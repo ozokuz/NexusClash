@@ -15,8 +15,10 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Spectator/spectator_panel.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Playback/playback_bar.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/IdleFinder/idle_finder.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/RuleStates/rule_states.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/TopStrip/theft_notice.tscn" id="17"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_theftNotice")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -41,6 +43,10 @@ _selectionBox = NodePath("ArenaHUD/SelectionBox")
 _spectatorPanel = NodePath("ArenaHUD/SpectatorPanel/SpectatorPanelLogic")
 _playbackBar = NodePath("ArenaHUD/PlaybackBar/PlaybackBarLogic")
 _idleFinder = NodePath("ArenaHUD/IdleFinder/IdleFinderLogic")
+_ruleStates = NodePath("ArenaHUD/RuleStates/RuleStatesLogic")
+_ruleStatesRoot = NodePath("ArenaHUD/RuleStates")
+_ruleStatesSpots = NodePath("ArenaHUD/RuleStates/Spots")
+_theftNotice = NodePath("ArenaHUD/TheftNotice/TheftNoticeLogic")
 
 [node name="ArenaHUD" type="Control" parent="."]
 layout_mode = 3
@@ -111,6 +117,13 @@ offset_top = 64.0
 offset_right = 14.0
 offset_bottom = 64.0
 
+[node name="RuleStates" parent="ArenaHUD" instance=ExtResource("16")]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 112.0
+offset_right = 14.0
+offset_bottom = 112.0
+
 [node name="MatchTimer" parent="ArenaHUD" instance=ExtResource("11")]
 custom_minimum_size = Vector2(80, 42)
 layout_mode = 1
@@ -153,6 +166,9 @@ theme_type_variation = &"SmallBoldLabel"
 layout_mode = 1
 
 [node name="HqAlertBanner" parent="ArenaHUD" instance=ExtResource("10")]
+layout_mode = 1
+
+[node name="TheftNotice" parent="ArenaHUD" instance=ExtResource("17")]
 layout_mode = 1
 
 [node name="MatchResultBanner" parent="ArenaHUD" instance=ExtResource("11")]

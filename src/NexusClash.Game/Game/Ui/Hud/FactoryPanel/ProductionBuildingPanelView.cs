@@ -12,6 +12,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Systems.Lan;
+using NexusClash.Systems.Production;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.FactoryPanel;
@@ -235,7 +236,7 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
         {
             Title = $"Queue {_shownUnits!.GetDisplayName(type)}",
             Hotkey = hotkey != Key.None ? ControlBindings.KeyLabel(hotkey) : string.Empty,
-            Body = unit?.Description ?? string.Empty
+            Body = unit?.Describe() ?? string.Empty
         };
 
         if (config == null)
@@ -245,12 +246,18 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
 
         GoodAmounts cost = config.GetUnitBuildCost(type);
         content.Body = $"{content.Body}\n{unit?.BuildSeconds ?? 0f:0}s to build. Goods are taken when the build starts.";
+        if (unit?.HalfPlaces < UnitRecord.WholePlace)
+        {
+            content.Body = $"{content.Body} {UnitPlaces.HalfNote}";
+        }
+
         content.Cost = cost;
         content.Available = StockpileAmounts();
         content.Goods = config.Goods;
+        content.CostEffect = _match?.DescribePurchase(cost);
         if (_side != null)
         {
-            if (_side.UsedUnitCap >= _side.UnitCap)
+            if (!_side.HasRoomFor(unit?.HalfPlaces ?? UnitRecord.WholePlace))
             {
                 content.Warning = "Unit cap reached: it will wait in the queue";
             }

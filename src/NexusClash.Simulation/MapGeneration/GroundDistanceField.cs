@@ -61,8 +61,11 @@ public sealed class GroundDistanceField
         int[] cost = new int[cornersX * cornersZ];
         Array.Fill(cost, Unreachable);
         GroundDistanceField field = new(terrain, clear, cost);
-        PriorityQueue<int, int> open = new();
+        CostBuckets open = new();
         field.Seed(sourceCell, open);
+
+        // A clear corner never lies on the grid's edge (see ClearCorners), so all eight neighbours exist.
+        ReadOnlySpan<int> straight = [-cornersX, -1, 1, cornersX];
         while (open.TryDequeue(out int corner, out int current))
         {
             if (current != cost[corner])
@@ -70,40 +73,51 @@ public sealed class GroundDistanceField
                 continue;
             }
 
-            int x = corner % cornersX;
-            int z = corner / cornersX;
-            for (int dz = -1; dz <= 1; dz++)
+            foreach (int step in straight)
             {
-                for (int dx = -1; dx <= 1; dx++)
+                Relax(corner + step, current + StraightCost);
+            }
+
+            // A diagonal needs both straight steps beside it clear.
+            bool west = clear[corner - 1];
+            bool east = clear[corner + 1];
+            if (clear[corner - cornersX])
+            {
+                if (west)
                 {
-                    if (dx == 0 && dz == 0)
-                    {
-                        continue;
-                    }
+                    Relax(corner - cornersX - 1, current + DiagonalCost);
+                }
 
-                    if (!field.IsClear(x + dx, z + dz))
-                    {
-                        continue;
-                    }
+                if (east)
+                {
+                    Relax(corner - cornersX + 1, current + DiagonalCost);
+                }
+            }
 
-                    bool diagonal = dx != 0 && dz != 0;
-                    if (diagonal && (!field.IsClear(x + dx, z) || !field.IsClear(x, z + dz)))
-                    {
-                        continue;
-                    }
+            if (clear[corner + cornersX])
+            {
+                if (west)
+                {
+                    Relax(corner + cornersX - 1, current + DiagonalCost);
+                }
 
-                    int n = (z + dz) * cornersX + x + dx;
-                    int next = current + (diagonal ? DiagonalCost : StraightCost);
-                    if (next < cost[n])
-                    {
-                        cost[n] = next;
-                        open.Enqueue(n, next);
-                    }
+                if (east)
+                {
+                    Relax(corner + cornersX + 1, current + DiagonalCost);
                 }
             }
         }
 
         return field;
+
+        void Relax(int neighbour, int next)
+        {
+            if (clear[neighbour] && next < cost[neighbour])
+            {
+                cost[neighbour] = next;
+                open.Enqueue(neighbour, next);
+            }
+        }
     }
 
     public bool IsReachable(int index) => CostAt(index) != Unreachable;
@@ -148,6 +162,29 @@ public sealed class GroundDistanceField
     /// </summary>
     public float ApproachMeters(Vector3 center, Vector2 footprint, float reach)
     {
+        int best = Unreachable;
+        foreach (int cost in ReachableCostsNear(center, footprint, reach))
+        {
+            best = SimMath.Min(best, cost);
+        }
+
+        return ToMeters(best);
+    }
+
+    /// <summary>How many reachable cell corners lie within <paramref name="reach"/> of the edge of a <paramref name="footprint"/> centred on <paramref name="center"/>: how open the way up to it is.</summary>
+    public int CountApproaches(Vector3 center, Vector2 footprint, float reach)
+    {
+        int count = 0;
+        foreach (int _ in ReachableCostsNear(center, footprint, reach))
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    private IEnumerable<int> ReachableCostsNear(Vector3 center, Vector2 footprint, float reach)
+    {
         Vector2 origin = _terrain.Origin;
         Vector2 half = footprint * 0.5f;
         float range = SimMath.Max(half.X, half.Y) + reach;
@@ -155,13 +192,12 @@ public sealed class GroundDistanceField
         int maxX = SimMath.Min(_terrain.CellsX, (int)SimMath.Ceiling((center.X + range - origin.X) / MapTerrain.CellSize));
         int minZ = SimMath.Max(0, (int)SimMath.Floor((center.Z - range - origin.Y) / MapTerrain.CellSize));
         int maxZ = SimMath.Min(_terrain.CellsZ, (int)SimMath.Ceiling((center.Z + range - origin.Y) / MapTerrain.CellSize));
-        int best = Unreachable;
         for (int z = minZ; z <= maxZ; z++)
         {
             for (int x = minX; x <= maxX; x++)
             {
                 int corner = z * _cornersX + x;
-                if (_cost[corner] >= best)
+                if (_cost[corner] == Unreachable)
                 {
                     continue;
                 }
@@ -170,12 +206,10 @@ public sealed class GroundDistanceField
                 float gapZ = SimMath.Max(0f, SimMath.Abs(origin.Y + z * MapTerrain.CellSize - center.Z) - half.Y);
                 if (gapX * gapX + gapZ * gapZ <= reach * reach)
                 {
-                    best = _cost[corner];
+                    yield return _cost[corner];
                 }
             }
         }
-
-        return ToMeters(best);
     }
 
     /// <summary>
@@ -201,13 +235,11 @@ public sealed class GroundDistanceField
         return cost == Unreachable ? float.PositiveInfinity : cost * MapTerrain.CellSize / StraightCost;
     }
 
-    private bool IsClear(int x, int z) => x >= 0 && z >= 0 && x < _cornersX && z <= _terrain.CellsZ && _clear[z * _cornersX + x];
-
     /// <summary>
     /// Seeds the corners of <paramref name="sourceCell"/>, or of the nearest cell by ground with a
     /// clear corner when the source has none.
     /// </summary>
-    private void Seed(int sourceCell, PriorityQueue<int, int> open)
+    private void Seed(int sourceCell, CostBuckets open)
     {
         if (!_terrain.IsWalkable(sourceCell))
         {
@@ -259,7 +291,7 @@ public sealed class GroundDistanceField
         }
     }
 
-    private bool SeedCorners(int cell, int startCost, PriorityQueue<int, int> open)
+    private bool SeedCorners(int cell, int startCost, CostBuckets open)
     {
         int x = _terrain.XOf(cell);
         int z = _terrain.ZOf(cell);
@@ -281,6 +313,7 @@ public sealed class GroundDistanceField
         return seeded;
     }
 
+    /// <summary>Which corners are clear; one on the grid's edge never is, as it has no cells beyond it.</summary>
     private static bool[] ClearCorners(MapTerrain terrain, int cornersX, int cornersZ, IReadOnlyList<GroundRect>? solidFootprints)
     {
         bool[] clear = new bool[cornersX * cornersZ];

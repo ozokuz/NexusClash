@@ -5,25 +5,23 @@ namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// Runs the Bot's economy by its Faction's <see cref="BotPlanRecord"/>: the opening build order, Housing,
-/// its Hero building and further factories here, then its Workers, its crews, its Production buildings, and its Stations and second HQ.
+/// its Hero building and further factories here, then its Workers, the Piles they carry off, its crews and Cranks, its Production buildings, and its Stations and second HQ.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {
     private readonly BotPlacementPlanner _placement;
+    private readonly BotOathDirector _oaths;
+    private readonly BotHoardDirector _hoard;
 
-    public BotEconomyDirector(BotPlacementPlanner placementPlanner)
+    public BotEconomyDirector(BotPlacementPlanner placementPlanner, BotOathDirector oaths, BotHoardDirector hoard)
     {
         _placement = placementPlanner;
+        _oaths = oaths;
+        _hoard = hoard;
     }
 
     /// <summary>True once every building of the opening build order stands or is being built.</summary>
     public bool IsOpeningComplete { get; private set; }
-
-    public void Reset()
-    {
-        IsOpeningComplete = false;
-        _isSavingForHero = false;
-    }
 
     public void TickEconomyAndConstruction(BotWorld w, bool hasFullReserve)
     {
@@ -49,13 +47,19 @@ internal sealed partial class BotEconomyDirector
 
         IsOpeningComplete = true;
 
+        // An Oath to build comes first: its time runs, and it wants no more than it takes.
+        if (_oaths.BuildingToAdd(w) is DefinitionId sworn && _placement.TryPlaceNearHq(w, sworn, w.Hq))
+        {
+            return;
+        }
+
         // Save up for Housing too, unless it has no spot: nobody else arrives without it.
         if (HousingDue(w) is BuildingRecord home && (_placement.TryPlaceNearHq(w, home.Id, w.Hq) || !w.CanAfford(home.Cost)))
         {
             return;
         }
 
-        if (TickHeroBuilding(w))
+        if (TryExpand(w, whileSaving: true) || TickHeroBuilding(w))
         {
             return;
         }
@@ -65,14 +69,36 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
+        TryExpand(w, whileSaving: false);
+    }
+
+    /// <summary>Places the first expansion that is due, of those the plan adds even <paramref name="whileSaving"/> or of all; true when it placed one.</summary>
+    private bool TryExpand(BotWorld w, bool whileSaving)
+    {
         GoodAmounts stockpile = w.Stockpile;
         foreach (BotExpansionRecord expansion in w.Roster.Plan.Expansions)
         {
-            if (IsExpansionDue(w, expansion, stockpile) && _placement.TryPlaceNearHq(w, expansion.Building, w.Hq))
+            if ((expansion.WhileSaving || !whileSaving) && IsExpansionDue(w, expansion, stockpile) && _placement.TryPlaceNearHq(w, expansion.Building, w.Hq))
             {
-                return;
+                return true;
             }
         }
+
+        return false;
+    }
+
+    /// <summary>True when every step of the opening its Faction can take is done.</summary>
+    internal static bool HasOpening(BotWorld w)
+    {
+        foreach (DefinitionId building in w.Roster.Plan.Opening)
+        {
+            if (w.Roster.Faction.CanPlace(building) && !IsStanding(w, building))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>True when that step of the opening is done: the building stands, or a Station serves its Deposits.</summary>
@@ -102,14 +128,15 @@ internal sealed partial class BotEconomyDirector
         }
 
         BuildingRecord building = w.Match.Definitions.GetBuilding(expansion.Building);
-        bool wanted = building.IsProductionBuilding || building.Retrains.Count > 0
+        bool wanted = building.Arrivals is ArrivalRecord arrivals ? w.Match.HasRoomFor(w.Side, arrivals.Unit)
+            : building.IsProductionBuilding || building.Retrains.Count > 0
             ? CanStockMoreFighters(w, building, stockpile)
             : w.Match.Definitions.TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe) && IsShortForFighters(roster, recipe.OutputGood, stockpile);
-        return wanted && w.CanAfford(building.Cost) && stockpile.Covers(expansion.MinStockpile);
+        return wanted && w.CanSpend(building.Cost) && stockpile.Covers(expansion.MinStockpile);
     }
 
     /// <summary>True when the Stockpile lacks <paramref name="good"/> to build the next fighters or to fill one's Magazine.</summary>
-    private static bool IsShortForFighters(BotRoster roster, DefinitionId good, GoodAmounts stockpile) =>
+    internal static bool IsShortForFighters(BotRoster roster, DefinitionId good, GoodAmounts stockpile) =>
         stockpile[good] < NeededForFighters(roster, good);
 
     /// <summary>How much of <paramref name="good"/> the Stockpile should hold: the plan's number of fighters' costs, or one full Magazine when that is more.</summary>

@@ -30,6 +30,9 @@ namespace NexusClash.Simulation.Matches;
 public sealed partial class Match
 {
     private readonly List<UnitState> _units = new();
+
+    /// <summary>Those who move this tick: a Hero that lands can damage a building so much that its crew comes out meanwhile.</summary>
+    private readonly List<UnitState> _movingUnits = new();
     private readonly Dictionary<EntityId, UnitState> _unitsById = new();
     private UnitAvoidance? _avoidance;
 
@@ -133,14 +136,30 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The Side phase of a tick: each Side in Seat order runs its Units in entity-id order, then its
-    /// buildings (<see cref="TickBuildingsOf"/>); come the storms and portals (<see cref="TickAbilityAreas"/>) and the victory rule (<see cref="EvaluateVictory"/>).
+    /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, then its
+    /// buildings (<see cref="TickBuildingsOf"/>); then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
     {
+        if (!matchEnded)
+        {
+            TickAuras();
+            TickDrums();
+            TickGuards();
+            TickTaunts();
+            TickKnownWays();
+            WeakenOathbreakers();
+        }
+
         foreach (SideId side in MatchFormats.Sides(Settings.Format))
         {
+            if (!matchEnded)
+            {
+                TickHeroAway(side);
+                GrowWithHoard(side);
+            }
+
             foreach (EntityId id in UnitIdsOf(side))
             {
                 TickUnit(id, matchEnded);
@@ -157,13 +176,16 @@ public sealed partial class Match
         if (!matchEnded)
         {
             TickAbilityAreas();
+            TickPiles();
         }
+
+        ResolveExplosions();
 
         EvaluateVictory();
     }
 
     /// <summary>
-    /// Runs one tick of Unit <paramref name="id"/>'s Side-phase step alone: what Heroes' abilities do to it, HQ healing, its Order
+    /// Runs one tick of Unit <paramref name="id"/>'s Side-phase step alone: its conditions, HQ healing, its Order
     /// queue, its gathering or building, then its weapon. <see cref="RunSidePhase"/> runs it for every Unit.
     /// </summary>
     private void TickUnit(EntityId id, bool matchEnded)
@@ -176,6 +198,7 @@ public sealed partial class Match
         if (!matchEnded)
         {
             unit.Conditions.Tick(TickRate.TickSeconds);
+            TickChallenge(unit);
             TickMuster(unit);
             if (unit.Hero is HeroState hero)
             {
@@ -184,6 +207,18 @@ public sealed partial class Match
         }
 
         TickHqHealing(unit, matchEnded);
+        UnitState? taunter = TaunterOf(unit, matchEnded);
+        if (!unit.CanAct)
+        {
+            return;
+        }
+
+        if (taunter != null && unit.Weapon is WeaponState taunted)
+        {
+            AttackTaunter(unit, taunted, taunter);
+            return;
+        }
+
         TickOrderQueue(unit);
         if (matchEnded)
         {
@@ -193,7 +228,7 @@ public sealed partial class Match
         const float dt = TickRate.TickSeconds;
         unit.RepathCooldown = SimMath.Max(0f, unit.RepathCooldown - dt);
         ISimulationProfiler? profiler = _profiler;
-        if (unit.IsWorking)
+        if (unit.IsWorking && unit.CanWork)
         {
             if (profiler == null)
             {
@@ -219,9 +254,10 @@ public sealed partial class Match
             return;
         }
 
+        TickEscort(unit);
         if (unit.Weapon is WeaponState weapon)
         {
-            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.FireFactor));
+            weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (dt * unit.Conditions.AttackFactor * WoundedAttackSpeedOf(unit, weapon)));
             if (profiler == null)
             {
                 TickCombat(unit, weapon);
@@ -289,7 +325,7 @@ public sealed partial class Match
         _avoidance.Clear();
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Hero is not { IsWall: true })
+            if (unit.IsAlive && unit.Hero is not { IsWall: true } && !unit.Forced.IsLeap)
             {
                 _avoidance.Add(unit.Mover.PrepareAvoidance(this));
             }
@@ -297,9 +333,15 @@ public sealed partial class Match
 
         float dt = TickRate.TickSeconds;
         _avoidance.Resolve(dt);
-        foreach (UnitState unit in _units)
+        _movingUnits.Clear();
+        _movingUnits.AddRange(_units);
+        foreach (UnitState unit in _movingUnits)
         {
-            if (unit.IsAlive && unit.Hero is not { IsWall: true })
+            if (unit.IsAlive && unit.Forced.IsLeap)
+            {
+                unit.Mover.ApplyLeap(this, dt);
+            }
+            else if (unit.IsAlive && unit.Hero is not { IsWall: true })
             {
                 unit.Mover.ApplyAvoided(this, dt);
             }
@@ -308,6 +350,7 @@ public sealed partial class Match
         ApplyUnitRemovals();
         ApplyInsideRemovals();
         ApplyBuildingRemovals();
+        TickOaths();
     }
 
     /// <summary>The footprints in the navmesh, in entity-id order: the order their avoidance walls are visited in.</summary>
@@ -336,8 +379,11 @@ public sealed partial class Match
             }
 
             _unitsById.Remove(unit.Id);
+            ReturnStolen(unit);
             NoteHeroLost(unit);
             SalvageFrom(unit);
+            NoteLost(unit.Side);
+            LeaveWreckOf(unit);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
 
@@ -388,7 +434,7 @@ public sealed partial class Match
     /// </summary>
     public bool IsUnitIdle(EntityId id)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || HasCurrentOrder(unit) || unit.Hero is { IsWall: true })
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.IsAlive || unit.Queue.Count > 0 || HasCurrentOrder(unit) || unit.Forced.IsLeap || unit.Hero is { IsWall: true })
         {
             return false;
         }
@@ -411,6 +457,8 @@ public sealed partial class Match
         return unit.Weapon is not { Order: CombatOrder.Charging }
             && (unit.Mover.IsMoving
                 || unit.IsWorking
+                || unit.Hero is { IsStripping: true }
+                || unit.Escort is { IsUnderWay: true }
                 || unit.Weapon is { Order: not CombatOrder.Idle });
     }
 
@@ -442,7 +490,8 @@ public sealed partial class Match
         return unit.IsAlive
             && !unit.Mover.IsMoving
             && !unit.IsWorking
-            && unit.Hero is not { IsWall: true }
+            && unit.Hero is not ({ IsWall: true } or { IsStripping: true })
+            && unit.Escort is not { IsUnderWay: true }
             && !(unit.Weapon is WeaponState weapon && (weapon.Order != CombatOrder.Idle || IsAutoFiring(unit, weapon)));
     }
 

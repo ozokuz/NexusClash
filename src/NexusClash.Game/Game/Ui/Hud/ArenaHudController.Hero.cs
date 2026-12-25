@@ -4,7 +4,7 @@ using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>Heroes in the HUD: passes the selection panel's abilities and revives on to the bound player input, and lights the ability being aimed.</summary>
+/// <summary>Heroes in the HUD: passes the selection panel's abilities, choices and revives on to the bound player input, and lights the ability being aimed.</summary>
 public sealed partial class ArenaHudController
 {
     private HumanPlayerInput? _heroInput;
@@ -20,6 +20,7 @@ public sealed partial class ArenaHudController
         _heroInput = _boundInput;
         _heroInput.AimedAbilityChanged += ShowAimedAbility;
         _selectionView.AbilityUsed += UseAbility;
+        _selectionView.ChoiceMade += MakeChoice;
         _selectionView.HeroReviveRequested += ReviveHero;
         ShowAimedAbility();
     }
@@ -30,6 +31,7 @@ public sealed partial class ArenaHudController
         {
             _heroInput.AimedAbilityChanged -= ShowAimedAbility;
             _selectionView.AbilityUsed -= UseAbility;
+            _selectionView.ChoiceMade -= MakeChoice;
             _selectionView.HeroReviveRequested -= ReviveHero;
             _heroInput = null;
         }
@@ -37,11 +39,15 @@ public sealed partial class ArenaHudController
 
     private void UseAbility(AbilitySlot slot) => _heroInput?.UseAbility(slot);
 
+    private void MakeChoice(int number) => _heroInput?.Choose(number);
+
     private void ReviveHero(Building building) => _heroInput?.ReviveHeroForLocalPlayer(building);
 
     private void ShowAimedAbility()
     {
-        _selectionView.AimedAbility = _heroInput?.AimedAbility;
+        _selectionView.AimedAbility = _heroInput?.AimedAbility ?? _heroInput?.ChoosingAbility;
+        _selectionView.OfferedChoice = _heroInput?.OfferedChoice;
+        _selectionView.OfferedChoiceNames = _heroInput?.OfferedChoiceNames ?? [];
         RefreshSelectionPanel();
     }
 }

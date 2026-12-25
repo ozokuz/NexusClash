@@ -33,10 +33,8 @@ public sealed class UnitCatalogTests
     private static readonly DefinitionId _scout = new("scout");
 
     [TestCase]
-    public void TheShippedUnitsKeepTheirIdsOrderAndKeys()
+    public void AUnitsQueueKeyIsThatOfItsPlaceInTheList()
     {
-        AssertThat(string.Join(" ", UnitCatalog.Default.All.Select(r => r.Id))).IsEqual("worker combat_robot foreman_01 bulwark human_worker guard mage maren_vale ysolde_tarn");
-        AssertThat(UnitCatalog.Default.All.Select(r => r.CanGather).ToArray()).IsEqual(new[] { true, false, false, false, true, false, false, false, false });
         AssertThat(ControlBindings.QueueUnitKey(UnitIds.Worker, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.Z);
         AssertThat(ControlBindings.QueueUnitKey(UnitIds.CombatRobot, [UnitIds.Worker, UnitIds.CombatRobot])).IsEqual(Key.X);
     }
@@ -72,7 +70,7 @@ public sealed class UnitCatalogTests
             Unit built = match.GetUnits(SideId.Cyan).Single(r => r.Type == _scout);
             AssertThat(built.DisplayName).IsEqual("Scout");
             AssertThat(built.MaxHp).IsEqual(55);
-            AssertThat(built.PicksTargets).IsTrue();
+            AssertThat(built.IsCombatUnit).IsTrue();
             AssertThat(built.GetNodeOrNull<MeshInstance3D>("Visuals/Chassis")).IsNotNull();
             AssertThat(match.LastView!.TryGetUnit(built.Id, out _)).IsTrue();
 

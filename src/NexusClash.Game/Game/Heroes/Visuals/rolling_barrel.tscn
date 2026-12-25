@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Heroes/Visuals/AbilityAreaVisual.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/rolling_barrel.glb" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="spark"]
+shading_mode = 0
+albedo_color = Color(1, 0.72, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="spark_mesh"]
+material = SubResource("spark")
+size = Vector3(0.06, 0.06, 0.06)
+
+[sub_resource type="ParticleProcessMaterial" id="process"]
+resource_local_to_scene = true
+direction = Vector3(0, 1, 0)
+spread = 50.0
+initial_velocity_min = 0.8
+initial_velocity_max = 1.6
+gravity = Vector3(0, -2.5, 0)
+scale_min = 0.5
+
+[node name="RollingBarrel" type="Node3D" node_paths=PackedStringArray("_particles", "_heading", "_roller")]
+script = ExtResource("1")
+_particles = NodePath("Particles")
+_heading = NodePath("Heading")
+_roller = NodePath("Heading/Barrel")
+
+[node name="Particles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+amount = 24
+lifetime = 0.6
+process_material = SubResource("process")
+draw_pass_1 = SubResource("spark_mesh")
+
+[node name="Heading" type="Node3D" parent="."]
+
+[node name="Barrel" type="Node3D" parent="Heading"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="Model" parent="Heading/Barrel" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)

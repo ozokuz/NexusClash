@@ -15,11 +15,11 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew gives times what Heroes' abilities do.</summary>
+    /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew gives times what Heroes' abilities, its Crank and its neighbours do.</summary>
     internal float WorkSpeedOf(BuildingState building)
     {
         float crew = CrewSpeedOf(building);
-        return crew > 0f ? crew * HeroWorkFactorOf(building) : 0f;
+        return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) : 0f;
     }
 
     /// <summary>How fast the crew of <paramref name="building"/> makes it work: 1 for one that takes none.</summary>
@@ -164,7 +164,7 @@ public sealed partial class Match
     private OrderRejection CanCrew(DefinitionId job, BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        return record.Crew?.MemberOf(job) != null || record.HeroHome?.Hero == job ? OrderRejection.None : OrderRejection.CannotCrew;
+        return record.Crew?.MemberOf(job) != null || Definitions.IsHomeOf(record.HeroHome, job) ? OrderRejection.None : OrderRejection.CannotCrew;
     }
 
     private QueueRejection QueueRejectionOf(UnitState unit, QueuedOrder order) =>
@@ -206,7 +206,7 @@ public sealed partial class Match
             return rejection;
         }
 
-        if (unit.Hero != null && !unit.IsDamaged)
+        if (IsUnhurtHero(unit))
         {
             return OrderRejection.HeroUnhurt;
         }
@@ -244,7 +244,7 @@ public sealed partial class Match
 
         unit.Crewing = EntityId.None;
         unit.Mover.Stop(this);
-        if (HasFreePlace(building) && (unit.Hero == null || unit.IsDamaged))
+        if (HasFreePlace(building) && !IsUnhurtHero(unit))
         {
             HandInCargo(unit, new GoodsContext(building.Id, building.Position));
             EnterBuilding(unit, building);

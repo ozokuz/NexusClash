@@ -39,6 +39,9 @@ public sealed class BuildingState
     private float _underAttackRemaining;
     private bool _isClosedToUnits;
     private float _repairRemainder;
+    private bool _isDemolished;
+    private bool _isCranked;
+    private float _wear;
 
     internal BuildingState()
     {
@@ -95,9 +98,18 @@ public sealed class BuildingState
     /// <summary>True once a Deconstruct took it out of the match (it did not die).</summary>
     public bool IsRemoved => _isRemoved;
 
+    /// <summary>True once its owner Demolished it: it leaves the match destroyed, but as no wreck.</summary>
+    internal bool IsDemolished { get => _isDemolished; set => _isDemolished = value; }
+
+    /// <summary>True while its player has its Crank on.</summary>
+    public bool IsCranked => _isCranked;
+
+    /// <summary>True while it works faster, doesn't heal and explodes at 0 HP: Cranked by its player, or for a while by a Hero.</summary>
+    public bool RunsCranked => _isCranked || Conditions.IsKicked;
+
     public bool IsDamaged => IsAlive && _hp < _maxHp;
     public bool IsUnderConstruction => _isUnderConstruction;
-    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing;
+    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing && !Conditions.IsBroken;
     public float ConstructionDuration => _constructionDuration;
     public float ConstructionElapsed => _constructionElapsed;
     public float ConstructionProgress => _constructionDuration <= 0f ? 1f : SimMath.Clamp(_constructionElapsed / _constructionDuration, 0f, 1f);
@@ -284,6 +296,31 @@ public sealed class BuildingState
         return true;
     }
 
+    internal void SetCranked(bool cranked)
+    {
+        _isCranked = cranked;
+        _wear = 0f;
+    }
+
+    /// <summary>Ends whatever Cranks it: its owner takes it down, or is Defeated.</summary>
+    internal void StopCrank()
+    {
+        SetCranked(false);
+        Conditions.Kick(0f);
+    }
+
+    /// <summary>Wears it by <paramref name="share"/> of its full HP; returns the whole points that come off now.</summary>
+    internal int WearDown(float share)
+    {
+        _wear += _maxHp * share;
+        int whole = (int)SimMath.Floor(_wear + HealRoundingEpsilon);
+        _wear = SimMath.Max(0f, _wear - whole);
+        return whole;
+    }
+
+    /// <summary>A Construction site loses <paramref name="share"/> of its whole construction, as far as it got.</summary>
+    internal void LoseProgress(float share) => _constructionElapsed = SimMath.Max(0f, _constructionElapsed - (_constructionDuration * share));
+
     internal void MarkRemoved()
     {
         _isDeconstructing = false;
@@ -340,6 +377,9 @@ public sealed class BuildingState
         walker.Walk(ref _underAttackRemaining);
         walker.Walk(ref _isClosedToUnits);
         walker.Walk(ref _repairRemainder);
+        walker.Walk(ref _isDemolished);
+        walker.Walk(ref _isCranked);
+        walker.Walk(ref _wear);
         Conditions.Walk(walker);
         bool hasTurret = Turret != null;
         walker.Walk(ref hasTurret);

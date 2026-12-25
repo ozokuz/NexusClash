@@ -10,4 +10,7 @@ public enum ShotResult
 
     /// <summary>The target's shield stopped it.</summary>
     Blocked = 2,
+
+    /// <summary>One that bursts landed off its mark, where it hurt whoever was near.</summary>
+    Scattered = 3,
 }

@@ -84,7 +84,7 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    /// <summary>One tick of a finished Hero building: it brings the Side's Hero when that is due, and heals the one inside.</summary>
+    /// <summary>One tick of a finished Hero building: it brings the Side's Hero when that is due, and heals the one inside, or gives it its body back first.</summary>
     private void TickHeroHome(BuildingState building)
     {
         if (!building.IsOperational || Definitions.GetBuilding(building.Definition).HeroHome is not HeroHomeRecord home)
@@ -106,6 +106,7 @@ public sealed partial class Match
         foreach (UnitState unit in UnitsInsideOf(building.Id))
         {
             unit.Hero?.Tick(TickRate.TickSeconds);
+            RebuildFromStockpile(unit, building);
             unit.ApplyFractionalHealing(Definitions.Rules.HeroHomeHealPerSecond * TickRate.TickSeconds * WorkSpeedOf(building));
             if (!unit.IsDamaged)
             {
@@ -115,7 +116,10 @@ public sealed partial class Match
     }
 
     private bool IsHeroHomeOf(BuildingState building, UnitState unit) =>
-        Definitions.GetBuilding(building.Definition).HeroHome is HeroHomeRecord home && home.Hero == unit.Definition;
+        Definitions.IsHomeOf(Definitions.GetBuilding(building.Definition).HeroHome, unit.Definition);
+
+    /// <summary>True for a Unit with no use for its Hero building: a Hero that is whole and has its body.</summary>
+    private static bool IsUnhurtHero(UnitState unit) => unit is { IsDamaged: false, Hero.LostBody: null };
 
     /// <summary>
     /// Why <paramref name="side"/> may not start Hero building <paramref name="record"/> now: it has one
@@ -142,7 +146,7 @@ public sealed partial class Match
     private bool IsAnotherHeroAlive(SideId side, DefinitionId hero)
     {
         SideHero current = HeroOf(side);
-        return current.IsAlive && LivingUnitOf(current) is UnitState unit && unit.Definition != hero;
+        return current.IsAlive && LivingUnitOf(current) is UnitState unit && unit.HeroDefinition != hero;
     }
 
     /// <summary>The Hero's Unit, on the ground or inside a building.</summary>

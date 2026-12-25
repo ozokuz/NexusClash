@@ -30,6 +30,7 @@ public static class StatusText
             UnitActivityKind.Moving => "Moving",
             UnitActivityKind.AttackMoving => "Attack-moving",
             UnitActivityKind.MovingToDeposit => cargo != null ? $"Moving to {cargo} Deposit" : "Moving to Deposit",
+            UnitActivityKind.MovingToPile => cargo != null ? $"Moving to gather {cargo}" : "Moving to a pile",
             UnitActivityKind.Gathering => cargo != null ? $"Gathering {cargo}" : "Gathering",
             UnitActivityKind.DeliveringCargo => subject != null && cargo != null ? $"Delivering {cargo} to {subject}" : "Delivering cargo",
             UnitActivityKind.ReturningCargo => subject != null ? $"Returning to {subject}" : "Returning cargo",
@@ -45,6 +46,11 @@ public static class StatusText
             UnitActivityKind.MovingToCrew when activity.Subject is { } home && (config?.Buildings ?? BuildingCatalog.Default).Find(home) is { IsHeroHome: true }
                 => $"Going into {subject} to heal",
             UnitActivityKind.MovingToCrew => subject != null ? $"Moving to crew {subject}" : "Moving to crew",
+            UnitActivityKind.MovingToSteal => subject != null ? $"Moving to steal from {subject}" : "Moving to steal",
+            UnitActivityKind.Stealing => subject != null ? $"Stealing from {subject}" : "Stealing",
+            UnitActivityKind.WaitingToSteal => subject != null ? $"Waiting for its turn at {subject}" : "Waiting for its turn to steal",
+            UnitActivityKind.CarryingStolenGoods => cargo == null ? "Carrying stolen Goods home" : subject != null ? $"Carrying stolen {cargo} to {subject}" : $"Carrying stolen {cargo}: nowhere to bring it",
+            UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
             _ => "Idle",
         };
     }
@@ -81,49 +87,96 @@ public static class StatusText
             : $"Ready  •  Stockpile {good}: {stockpile}";
     }
 
-    /// <summary>What Heroes' abilities do to a Unit now, one line; empty when nothing does.</summary>
-    /// <param name="conditions">What its view shows.</param>
+    /// <summary>What is done to a Unit now, one line; empty when nothing is.</summary>
+    /// <param name="unit">What the viewer sees of it.</param>
     /// <param name="job">What it is now, for one with another job for a while.</param>
-    public static string Conditions(UnitConditionFlags conditions, string job)
+    public static string Conditions(UnitView unit, string job)
     {
+        (UnitConditionFlags Flags, string Text)[] texts =
+        [
+            (UnitConditionFlags.Stunned, "Stunned"),
+            (UnitConditionFlags.Silenced, "Silenced: can't use abilities"),
+            (UnitConditionFlags.Armoured, $"Armour {unit.Armour}"),
+            (UnitConditionFlags.MovesFaster | UnitConditionFlags.AttacksFaster, "Moves and attacks faster"),
+            (UnitConditionFlags.MovesFaster, "Moves faster"),
+            (UnitConditionFlags.AttacksFaster, "Attacks faster"),
+            (UnitConditionFlags.MovesSlower | UnitConditionFlags.AttacksSlower, "Moves and attacks slower"),
+            (UnitConditionFlags.MovesSlower, "Moves slower"),
+            (UnitConditionFlags.AttacksSlower, "Attacks slower"),
+            (UnitConditionFlags.DealsMoreDamage, "Deals more damage"),
+            (UnitConditionFlags.DealsLessDamage, "Deals less damage"),
+            (UnitConditionFlags.TakesLessDamage, "Takes less damage"),
+            (UnitConditionFlags.TakesMoreDamage, "Takes more damage"),
+            (UnitConditionFlags.Marked, "Marked"),
+            (UnitConditionFlags.Challenged, "In a duel: can only attack its opponent"),
+            (UnitConditionFlags.Taunted, "Taunted: must attack the Hero near it"),
+            (UnitConditionFlags.IgnoresNextHit, "Ignores the next hit"),
+            (UnitConditionFlags.Undying, "Can't fall below 1 HP"),
+            (UnitConditionFlags.SurvivesStrike, "Survives its next strike"),
+            (UnitConditionFlags.SeesLess, $"Sees only {unit.SightLimit:0.#} m"),
+            (UnitConditionFlags.Blocking, "Blocks every shot"),
+            (UnitConditionFlags.Mustered, $"{job} for a while"),
+            (UnitConditionFlags.WorksFaster, "Works faster"),
+            (UnitConditionFlags.Wall, "Stands as a wall"),
+            (UnitConditionFlags.Drumming, "Drumming"),
+            (UnitConditionFlags.OnGuard, "On guard: turns the next hit away"),
+            (UnitConditionFlags.CarriesStolenGoods, "Carries stolen Goods"),
+            (UnitConditionFlags.Pulled, "Dragged away"),
+            (UnitConditionFlags.Pushed, "Pushed away"),
+            (UnitConditionFlags.Leaping, "Leaping"),
+        ];
+        UnitConditionFlags left = unit.Conditions;
         List<string> parts = [];
-        if (conditions.HasFlag(UnitConditionFlags.Overclocked))
+        foreach ((UnitConditionFlags flags, string text) in texts)
         {
-            parts.Add("Overclocked: moves and fires faster");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Tired))
-        {
-            parts.Add("Worn out: moves and fires slower");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Blocking))
-        {
-            parts.Add("Blocks every shot");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Mustered))
-        {
-            parts.Add($"{job} for a while");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Wall))
-        {
-            parts.Add("Stands as a wall");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Pulled))
-        {
-            parts.Add("Dragged away");
+            if (left.HasFlag(flags))
+            {
+                parts.Add(text);
+                left &= ~flags;
+            }
         }
 
         return string.Join("  •  ", parts);
     }
 
-    /// <summary>What Heroes' abilities do to a building now, one line; empty when nothing does.</summary>
+    /// <summary>"Near its buildings: +25% damage, -20% damage taken"; empty when the Unit gets nothing there or stands elsewhere.</summary>
+    public static string HomeGround(UnitView unit, HomeGroundRecord? home) => home != null && unit.Conditions.HasFlag(UnitConditionFlags.OnHomeGround)
+        ? $"Near its buildings: +{Mathf.RoundToInt((home.DamageFactor - 1f) * 100f)}% damage, -{Mathf.RoundToInt((1f - home.DamageTakenFactor) * 100f)}% damage taken"
+        : string.Empty;
+
+    /// <summary>What its Crank and Heroes' abilities do to a building now, one line; empty when nothing does.</summary>
     public static string Conditions(BuildingConditionFlags conditions)
     {
         List<string> parts = [];
+        if (conditions.HasFlag(BuildingConditionFlags.Stripped))
+        {
+            parts.Add("A Hero is taking it apart");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.Broken))
+        {
+            parts.Add("Broken: does no work until it is back at full HP");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.Kicked))
+        {
+            parts.Add("Cranked by a Hero: works faster, loses no HP");
+        }
+        else if (conditions.HasFlag(BuildingConditionFlags.Cranked))
+        {
+            parts.Add("Cranked: works faster, loses HP, explodes at 0 HP");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.ExtraNeighbours))
+        {
+            parts.Add("Counts more neighbours");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.Spoiled))
+        {
+            parts.Add("Its next batch is counterfeit");
+        }
+
         if (conditions.HasFlag(BuildingConditionFlags.Bursting))
         {
             parts.Add("Works faster");
@@ -162,6 +215,9 @@ public static class StatusText
             : $"Next {unit} in {Mathf.CeilToInt(arrivals.RemainingSeconds)}s";
         return room.Length > 0 ? $"{room}  •  {next}" : next;
     }
+
+    /// <summary>How long a recipe's cycle takes: "every 6s", "every 6.5s".</summary>
+    public static string CycleTime(float seconds) => $"every {seconds:0.#}s";
 
     /// <summary>An automatic factory's cycle: "Producing 2 Metal  40% (3.0s left)", "Paused", "No crew", "Waiting: …", "Idle".</summary>
     public static string AutomaticFactory(FactoryView factory, FactoryRecipeTuning? recipe, MatchGoods goods)

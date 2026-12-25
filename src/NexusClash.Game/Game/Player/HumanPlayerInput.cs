@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Simulation.Views;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Piles;
 using NexusClash.Entities.Units;
 using NexusClash.Entities;
 using NexusClash.Match;
@@ -85,6 +86,11 @@ public sealed partial class HumanPlayerInput : Node
         {
             _matchController.OrderRefused -= ShowMatchRefusal;
         }
+
+        if (_shownCursor != Input.CursorShape.Arrow)
+        {
+            Input.SetDefaultCursorShape();
+        }
     }
 
     public override void _Ready()
@@ -95,9 +101,10 @@ public sealed partial class HumanPlayerInput : Node
 
     public override void _Process(double delta)
     {
-        _selection.PruneDeadEntities();
+        _selection.PruneDeadEntities(ActiveMatch);
         PruneSelectionToView();
         KeepAimWhileItCanBeCast();
+        ShowAimCursor();
 
         if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
         {
@@ -190,6 +197,11 @@ public sealed partial class HumanPlayerInput : Node
         if (match == null || match.HasMatchEnded || match.IsSpectating)
         {
             return false;
+        }
+
+        if (ChoosingAbility != null && ControlBindings.ChoiceForKey(key) is int choice and > 0)
+        {
+            return Choose(choice);
         }
 
         // B arms only the very next key: a digit then picks a building instead of a Command group.
@@ -394,12 +406,23 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
+        // A Pile sends those who gather its Good; for anyone else it is only ground.
+        if (PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile && TryRightClickPile(pile, shiftHeld, cursorPos))
+        {
+            return;
+        }
+
         SideId localSide = LocalSide;
 
-        // Right-clicking a visible enemy Unit or Building orders eligible selected Units to attack.
+        // Right-clicking a visible enemy Unit or Building orders eligible selected Units to attack, and those that steal to rob a building.
         SideEntity? hitEntity = PlayerWorldPicking.FindAncestor<SideEntity>(hitNode);
         if (hitEntity != null && hitEntity.IsAlive && !MatchController.AreAllied(ActiveMatch, hitEntity.Side, localSide) && IsEnemyVisibleToPlayer(hitEntity))
         {
+            if (hitEntity is Building robbed && TryRightClickSteal(robbed, shiftHeld, cursorPos))
+            {
+                return;
+            }
+
             IssueRightClickOrder(MatchOrderKind.Attack, hitEntity, hitPoint, shiftHeld, cursorPos);
             return;
         }
@@ -426,6 +449,7 @@ public sealed partial class HumanPlayerInput : Node
                 : hitBuilding.IsUnderConstruction ? MatchOrderKind.Build
                 : hitBuilding.IsResourceStation ? MatchOrderKind.AssignWorker
                 : hitBuilding.IsMunitionsFactory ? MatchOrderKind.Rearm
+                : SelectionBringsCargoTo(hitBuilding) || SelectionBringsStolenGoodsTo(hitBuilding) ? MatchOrderKind.DeliverCargo
                 : null;
             if (buildingOrder != null)
             {

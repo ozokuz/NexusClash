@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/rocket_post.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/RocketPost/rocket_post.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CrankDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="crank"]
+script = ExtResource("4")
+WorkFactor = 2.0
+HpShareLostPerSecond = 0.03
+BlastDamage = 40
+BlastRadius = 3.0
+
+[resource]
+script = ExtResource("1")
+Id = "rocket_post"
+DisplayName = "Rocket Post"
+Description = "Stationary defense. Consumes Scrap to fire rockets that burst where they land."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 15, "scrap": 20})
+ConstructionSeconds = 8.0
+MaxHp = 160
+SightRange = 12.0
+FootprintCells = Vector2i(2, 2)
+WeaponDamage = 18
+ShotInterval = 1.8
+WeaponRange = 9.0
+WeaponBlastRadius = 1.0
+WeaponGood = "scrap"
+Crank = SubResource("crank")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

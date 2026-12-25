@@ -29,6 +29,8 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary><see cref="Id"/> as the simulation keys it.</summary>
     public DefinitionId DefinitionId => _definitionId ??= new DefinitionId(_id);
     [Export] public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>What it is and does; its numbers go in as <see cref="DataText"/> says (<see cref="Describe"/>).</summary>
     [Export] public string Description { get; set; } = string.Empty;
     [Export] public bool Buildable { get; set; }
     /// <summary>How many of this building (Construction sites included) a Side may have at once; 0 means no limit.</summary>
@@ -53,6 +55,18 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The Good a Resource Station collects; null for any other building.</summary>
     public DefinitionId? StationGoodId => IsResourceStation ? AuthoredGoods.ToOptionalId(StationGood) : null;
 
+    /// <summary>True for a Resource Station whose Workers get its Good beside a Deposit of any Raw resource, which loses nothing by it.</summary>
+    [Export] public bool GathersAroundDeposits { get; set; }
+
+    /// <summary>The most a Worker carries here from one visit to a Deposit; 0 for its full load.</summary>
+    [Export] public int StationLoad { get; set; }
+
+    /// <summary>The id of the Good Workers bring here from Piles; empty when they bring none.</summary>
+    [Export] public string DeliveryGood { get; set; } = string.Empty;
+
+    /// <summary>True when Units bring the Goods they stole here; they always bring them to an HQ too.</summary>
+    [Export] public bool TakesStolenGoods { get; set; }
+
     [Export] public bool IsAutomaticFactory { get; set; }
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
     [Export] public string[] Produces { get; set; } = [];
@@ -70,15 +84,21 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
     [Export] public string ArrivingUnit { get; set; } = string.Empty;
     [Export] public float ArrivalSeconds { get; set; }
+    /// <summary>What it takes to bring the next one sooner; null when nothing does. Unused without <see cref="ArrivingUnit"/>.</summary>
+    [Export] public ArrivalPriceDefinition? ArrivalPrice { get; set; }
     /// <summary>The id of the Hero this building is home to, which needs <see cref="Places"/>; empty for any other building.</summary>
     [Export] public string Hero { get; set; } = string.Empty;
     /// <summary>What reviving that Hero costs with the whole respawn time left, by Good id; less as it runs down.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> ReviveCost { get; set; } = new();
     /// <summary>The id of the Good Combat units Rearm here with; empty when none do.</summary>
     [Export] public string RearmGood { get; set; } = string.Empty;
+    /// <summary>What Cranking it does; null when nobody can.</summary>
+    [Export] public CrankDefinition? Crank { get; set; }
     [Export] public int WeaponDamage { get; set; }
     [Export] public float ShotInterval { get; set; }
     [Export] public float WeaponRange { get; set; }
+    /// <summary>How far around where it lands each shot also hurts, in metres; 0 when a shot hurts only what it hits.</summary>
+    [Export] public float WeaponBlastRadius { get; set; }
     /// <summary>The id of the Good each shot takes one of; empty without a weapon and with a <see cref="Magazine"/>.</summary>
     [Export] public string WeaponGood { get; set; } = string.Empty;
     /// <summary>The shots it stands with, after which it leaves; 0 when it fires the Side's Goods.</summary>
@@ -99,6 +119,9 @@ public sealed partial class BuildingDefinition : Resource
         return AuthoredGoods.ToAmounts(Cost);
     }
 
+    /// <summary>The <see cref="Description"/> with its numbers.</summary>
+    public string Describe() => DataText.Fill(Description, this);
+
     public BuildingRecord ToRecord() => new()
     {
         Id = DefinitionId,
@@ -111,6 +134,10 @@ public sealed partial class BuildingDefinition : Resource
         WidthCells = FootprintCells.X,
         DepthCells = FootprintCells.Y,
         StationGood = StationGoodId,
+        GathersAroundDeposits = GathersAroundDeposits,
+        StationLoad = StationLoad,
+        DeliveryGood = AuthoredGoods.ToOptionalId(DeliveryGood),
+        TakesStolenGoods = TakesStolenGoods,
         IsAutomaticFactory = IsAutomaticFactory,
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),
@@ -120,12 +147,14 @@ public sealed partial class BuildingDefinition : Resource
             ? new CrewRecord { Members = [.. System.Array.ConvertAll(CrewMembers, member => member.ToRecord())], EmptySpeed = EmptyCrewSpeed }
             : null,
         Housing = Housing,
-        Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) : null,
+        Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
+        Crank = Crank?.ToRecord(),
         WeaponDamage = WeaponDamage,
         ShotInterval = ShotInterval,
         WeaponRange = WeaponRange,
+        WeaponBlast = WeaponBlastRadius > 0f ? new BlastRecord(WeaponBlastRadius) : null,
         WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
         Magazine = Magazine,
     };

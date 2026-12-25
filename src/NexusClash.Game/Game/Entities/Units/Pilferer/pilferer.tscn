@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/unit.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/Pilferer/pilferer.glb" id="2"]
+[ext_resource type="Script" path="res://Game/Entities/Units/CombatUnitLogic.cs" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/Pilferer/pilferer_sack.glb" id="4"]
+
+[node name="Pilferer" node_paths=PackedStringArray("_model", "_modelWithSack", "_combatLogic", "_sideColorMeshes") instance=ExtResource("1")]
+_model = NodePath("Visuals/Model")
+_modelWithSack = NodePath("Visuals/ModelWithSack")
+_combatLogic = NodePath("CombatUnitLogic")
+_sideColorMeshes = [NodePath("Visuals/Model/SideColor"), NodePath("Visuals/Model/GearSideColor"), NodePath("Visuals/ModelWithSack/SideColor"), NodePath("Visuals/ModelWithSack/GearSideColor")]
+
+[node name="HealthBarAnchor" parent="Visuals" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Model" parent="Visuals" instance=ExtResource("2")]
+
+[node name="ModelWithSack" parent="Visuals" instance=ExtResource("4")]
+visible = false
+
+[node name="CombatUnitLogic" type="Node" parent="." node_paths=PackedStringArray("_unit", "_mover")]
+script = ExtResource("3")
+_unit = NodePath("..")
+_mover = NodePath("../MoveToTarget")

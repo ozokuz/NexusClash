@@ -1,0 +1,308 @@
+{
+  "Faction": {
+    "Id": "snaggletooths",
+    "Hq": "goblin_hq",
+    "Buildings": [
+      "goblin_wood_station",
+      "goblin_ore_station",
+      "goblin_crystal_station",
+      "hovel",
+      "fight_pit",
+      "scrap_workshop",
+      "rocket_post",
+      "walker_shed",
+      "bang_hut",
+      "goblin_hq"
+    ],
+    "OpeningUnits": [{ "Unit": "goblin_worker", "Count": 4 }],
+    "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "scrap": 28 },
+    "UnitCap": 32,
+    "Wreckage": { "Good": "scrap", "Range": 10, "BuildingShare": 0.25, "UnitShare": 0.5, "UnitMinimum": 2, "Seconds": 120 },
+    "BotPlan": {
+      "Opening": ["goblin_wood_station", "goblin_ore_station", "fight_pit", "scrap_workshop", "goblin_crystal_station"],
+      "Expansions": [
+        { "Building": "scrap_workshop", "MaxCount": 2, "MinStockpile": { "wood": 50, "ore": 40 } },
+        { "Building": "scrap_workshop", "MaxCount": 3, "MinStockpile": { "wood": 600, "ore": 500 } },
+        { "Building": "hovel", "MaxCount": 6, "MinStockpile": { "wood": 300 } }
+      ],
+      "StockedFighterCosts": 4,
+      "SpareHousing": 7,
+      "CrewReleaseStock": 4,
+      "AllInAfterSeconds": 900,
+      "StaffFirst": ["crystal"],
+      "ScarceGoods": [
+        { "Good": "wood", "Below": 31, "ComparedTo": "ore", "DonorPenalty": 80 },
+        { "Good": "crystal", "Below": 12, "DonorPenalty": 60 }
+      ],
+      "UnderstaffedDonorPenalty": 200,
+      "CargoDonorPenalty": 50
+    }
+  },
+  "Goods": [{ "Id": "scrap" }],
+  "Units": [
+    {
+      "Id": "goblin_worker",
+      "MaxHp": 80,
+      "Speed": 3.5,
+      "SightRange": 10,
+      "Gathering": { "Goods": ["wood", "ore", "crystal", "scrap"], "CarryCapacity": 10, "FillSeconds": 8, "UnloadSeconds": 1 },
+      "CanBuild": true,
+      "Weapon": { "Damage": 5, "Interval": 1, "Range": 1.25 },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "stabber",
+      "MaxHp": 50,
+      "Speed": 4,
+      "SightRange": 10,
+      "HalfPlaces": 1,
+      "Weapon": { "Damage": 7, "Interval": 0.8, "Range": 1.25, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "boomer",
+      "MaxHp": 75,
+      "Speed": 3,
+      "SightRange": 12,
+      "Weapon": {
+        "Damage": 24,
+        "Interval": 2.5,
+        "Range": 8,
+        "PicksTargets": true,
+        "Magazine": { "Capacity": 8, "Good": "scrap" },
+        "Blast": { "Radius": 1, "ScatterChance": 0.25, "ScatterDistance": 1.5 }
+      },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "boss_grizzik",
+      "MaxHp": 340,
+      "Speed": 3.2,
+      "SightRange": 12,
+      "Weapon": { "Damage": 14, "Interval": 1, "Range": 6, "PicksTargets": true, "FiresFreely": true },
+      "Hero": {
+        "Abilities": [
+          { "Id": "bolt_it_on", "Effect": { "$type": "PileArmour", "Good": "scrap", "Radius": 3, "ArmourPerGood": 3, "MaxArmour": 150 } },
+          {
+            "Id": "shoulder_rockets",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 20,
+            "CastRange": 9,
+            "Effect": { "$type": "RocketVolley", "Rockets": 4, "ArmourPerRocket": 30, "SpreadRadius": 3, "BlastRadius": 1.5, "Damage": 14 }
+          },
+          {
+            "Id": "eject",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 60,
+            "CastRange": 8,
+            "Effect": {
+              "$type": "LeaveBody",
+              "OnFoot": "boss_grizzik_on_foot",
+              "Damage": 60,
+              "BlastRadius": 3.5,
+              "Leap": { "Speed": 12, "OverBuildings": true, "OverCliffs": true },
+              "Good": "scrap",
+              "RebuildGoods": 30
+            }
+          },
+          { "Id": "magpie", "Effect": { "$type": "PileMagnet", "Good": "scrap", "Radius": 8, "Speed": 2 } },
+          { "Id": "kick_it", "Kind": "Castable", "CooldownSeconds": 60, "Effect": { "$type": "KickCranks", "Radius": 10, "Seconds": 10 } }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    },
+    {
+      "Id": "boss_grizzik_on_foot",
+      "MaxHp": 120,
+      "Speed": 3.2,
+      "SightRange": 12,
+      "Weapon": { "Damage": 8, "Interval": 1, "Range": 6, "PicksTargets": true, "FiresFreely": true },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    },
+    {
+      "Id": "auntie_fizz",
+      "MaxHp": 280,
+      "Speed": 3.2,
+      "SightRange": 12,
+      "Weapon": { "Damage": 18, "Interval": 1.5, "Range": 7, "PicksTargets": true, "FiresFreely": true },
+      "Hero": {
+        "Abilities": [
+          { "Id": "rigged", "Effect": { "$type": "RiggedBuildings", "Radius": 8, "BlastRadius": 4, "Damage": 60 } },
+          {
+            "Id": "sticky_bomb",
+            "Kind": "Castable",
+            "Targeting": "EnemyUnit",
+            "CooldownSeconds": 14,
+            "CastRange": 8,
+            "Effect": { "$type": "StickyBomb", "Seconds": 3, "Damage": 70, "BlastRadius": 2, "NearDamage": 35 }
+          },
+          {
+            "Id": "fire_in_the_hole",
+            "Kind": "Castable",
+            "Targeting": "Direction",
+            "CooldownSeconds": 20,
+            "Effect": { "$type": "RollingBarrel", "Length": 14, "Speed": 6, "Radius": 0.3, "BlastRadius": 2.5, "Damage": 60 }
+          },
+          { "Id": "tidy_bang", "Effect": { "$type": "RicherWrecks", "Good": "scrap", "Radius": 8, "Factor": 2 } },
+          {
+            "Id": "finders_keepers",
+            "Kind": "Castable",
+            "Targeting": "EnemyBuilding",
+            "TargetLimits": "OnlySites",
+            "CooldownSeconds": 30,
+            "CastRange": 3,
+            "Effect": { "$type": "StripSite", "Good": "scrap", "ShareLostPerSecond": 0.05, "RefundShare": 0.5 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    }
+  ],
+  "Buildings": [
+    {
+      "Id": "goblin_wood_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "wood"
+    },
+    {
+      "Id": "goblin_ore_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "ore"
+    },
+    {
+      "Id": "goblin_crystal_station",
+      "Buildable": true,
+      "Cost": { "wood": 30, "ore": 15 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "crystal"
+    },
+    {
+      "Id": "hovel",
+      "Buildable": true,
+      "Cost": { "wood": 20, "scrap": 8 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 130,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Crank": { "WorkFactor": 2, "HpShareLostPerSecond": 0.03, "BlastDamage": 40, "BlastRadius": 3 },
+      "Housing": 4,
+      "Arrivals": { "Unit": "goblin_worker", "Seconds": 60 }
+    },
+    {
+      "Id": "fight_pit",
+      "Buildable": true,
+      "Cost": { "wood": 30, "scrap": 20 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Crank": { "WorkFactor": 2, "HpShareLostPerSecond": 0.03, "BlastDamage": 40, "BlastRadius": 3 },
+      "Places": 4,
+      "Retrains": [
+        { "From": "goblin_worker", "To": "stabber", "Cost": { "scrap": 4 }, "Seconds": 8 },
+        { "From": "goblin_worker", "To": "boomer", "Cost": { "scrap": 6, "crystal": 4 }, "Seconds": 18 },
+        { "From": "stabber", "To": "goblin_worker", "Seconds": 6 },
+        { "From": "boomer", "To": "goblin_worker", "Seconds": 6 }
+      ]
+    },
+    {
+      "Id": "scrap_workshop",
+      "Buildable": true,
+      "Cost": { "wood": 30, "ore": 20 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 220,
+      "SightRange": 10,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "DeliveryGood": "scrap",
+      "Crank": { "WorkFactor": 2, "HpShareLostPerSecond": 0.03, "BlastDamage": 40, "BlastRadius": 3 },
+      "IsAutomaticFactory": true,
+      "Places": 3,
+      "Crew": { "Members": [{ "Unit": "goblin_worker", "Speed": 0.5 }] },
+      "RearmGood": "scrap"
+    },
+    {
+      "Id": "rocket_post",
+      "Buildable": true,
+      "Cost": { "wood": 15, "scrap": 20 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 160,
+      "SightRange": 12,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Crank": { "WorkFactor": 2, "HpShareLostPerSecond": 0.03, "BlastDamage": 40, "BlastRadius": 3 },
+      "WeaponDamage": 18,
+      "ShotInterval": 1.8,
+      "WeaponRange": 9,
+      "WeaponGood": "scrap",
+      "WeaponBlast": { "Radius": 1, "ScatterChance": 0, "ScatterDistance": 0 }
+    },
+    {
+      "Id": "goblin_hq",
+      "Buildable": true,
+      "MaxPerSide": 2,
+      "Cost": { "wood": 120, "ore": 80 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 800,
+      "SightRange": 18,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "DeliveryGood": "scrap",
+      "IsHq": true,
+      "Housing": 8,
+      "Arrivals": { "Unit": "goblin_worker", "Seconds": 50 }
+    },
+    {
+      "Id": "walker_shed",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "crystal": 6, "scrap": 20 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Crank": { "WorkFactor": 2, "HpShareLostPerSecond": 0.03, "BlastDamage": 40, "BlastRadius": 3 },
+      "Places": 1,
+      "HeroHome": { "Hero": "boss_grizzik", "ReviveCost": { "crystal": 8, "scrap": 24 } }
+    },
+    {
+      "Id": "bang_hut",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "crystal": 6, "scrap": 20 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Crank": { "WorkFactor": 2, "HpShareLostPerSecond": 0.03, "BlastDamage": 40, "BlastRadius": 3 },
+      "Places": 1,
+      "HeroHome": { "Hero": "auntie_fizz", "ReviveCost": { "crystal": 8, "scrap": 24 } }
+    }
+  ],
+  "Recipes": [
+    { "Factory": "scrap_workshop", "OutputGood": "scrap", "OutputAmount": 3, "Inputs": { "wood": 1, "ore": 1 }, "CycleSeconds": 6.5 }
+  ]
+}

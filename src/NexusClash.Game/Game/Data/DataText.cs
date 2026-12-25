@@ -1,0 +1,49 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Godot;
+
+namespace NexusClash.Data;
+
+/// <summary>
+/// Fills the numbers into an authored text from the Resource it describes, so the text follows the data. "{Aura.Radius}" is the
+/// <c>Radius</c> of its <c>Aura</c>, a step into a list is an index from 0, as in "{Conditions.0.Seconds}", and one into a Dictionary
+/// is its key. "{MoveFactor:%}" is how far a factor or share is from 1, so both 1.3 and 0.7 give "30%"; "{MaxBonus:share}" gives 0.4 as "40%".
+/// </summary>
+public static partial class DataText
+{
+    /// <summary>The <paramref name="text"/> with its numbers; a name that <paramref name="source"/> doesn't have stays as written.</summary>
+    public static string Fill(string text, GodotObject source) => Placeholder().Replace(text, match =>
+    {
+        Variant value = source;
+        foreach (string step in match.Groups["path"].Value.Split('.'))
+        {
+            value = Step(value, step);
+        }
+
+        if (value.VariantType is not (Variant.Type.Int or Variant.Type.Float))
+        {
+            return match.Value;
+        }
+
+        double number = value.AsDouble();
+        return match.Groups["format"].Value switch
+        {
+            "%" => Percent(Mathf.Abs(number - 1.0)),
+            "share" => Percent(number),
+            _ => number.ToString("0.##", CultureInfo.InvariantCulture),
+        };
+    });
+
+    private static Variant Step(Variant from, string step) => from.VariantType switch
+    {
+        Variant.Type.Object when from.AsGodotObject() is { } source => source.Get(step),
+        Variant.Type.Array when int.TryParse(step, CultureInfo.InvariantCulture, out int index) && index < from.AsGodotArray().Count => from.AsGodotArray()[index],
+        Variant.Type.Dictionary when from.AsGodotDictionary().TryGetValue(step, out Variant value) => value,
+        _ => default,
+    };
+
+    private static string Percent(double share) => $"{Mathf.RoundToInt(share * 100.0)}%";
+
+    [GeneratedRegex(@"\{(?<path>\w+(\.\w+)*)(:(?<format>%|share))?\}")]
+    private static partial Regex Placeholder();
+}

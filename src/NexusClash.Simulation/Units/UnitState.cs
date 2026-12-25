@@ -32,6 +32,7 @@ public sealed class UnitState
     private float _repathCooldown;
     private int _inside;
     private int _crewing;
+    private bool _hasAura;
 
     internal UnitState()
     {
@@ -62,6 +63,38 @@ public sealed class UnitState
         _healRemainder = 0f;
     }
 
+    /// <summary>
+    /// Makes a Hero a <paramref name="record"/> with <paramref name="hp"/>, or all of its HP without: another body for the same Hero,
+    /// which keeps its Hero part, its Orders and its conditions.
+    /// </summary>
+    internal void ChangeBody(UnitRecord record, int? hp = null)
+    {
+        HeroState? hero = Hero;
+        WeaponState? weapon = Weapon;
+        TakeDefinition(record);
+        Hero = hero;
+        if (weapon != null && record.Weapon is WeaponRecord values)
+        {
+            weapon.Take(values, record.InteractionReach);
+            Weapon = weapon;
+        }
+
+        _hp = SimMath.Clamp(hp ?? _maxHp, 1, _maxHp);
+        _healRemainder = 0f;
+    }
+
+    /// <summary>Changes its maximum HP and keeps its share of HP, to the nearest whole one, so going up and back changes nothing.</summary>
+    internal void ResizeHp(int maxHp)
+    {
+        if (maxHp == _maxHp || !IsAlive)
+        {
+            return;
+        }
+
+        _hp = SimMath.Clamp((int)SimMath.Floor((_hp * (maxHp / (double)_maxHp)) + 0.5), 1, maxHp);
+        _maxHp = maxHp;
+    }
+
     private void TakeDefinition(UnitRecord record)
     {
         _definition = record.Id;
@@ -71,6 +104,9 @@ public sealed class UnitState
         _maxHp = SimMath.Max(1, record.MaxHp);
         Gathering = record.Gathering != null ? new GatheringState() : null;
         Builder = record.CanBuild ? new BuilderState() : null;
+        Stealing = record.Stealing != null ? new StealingState() : null;
+        _hasAura = record.Aura != null;
+        Escort = _hasAura && record.Weapon == null ? new EscortState() : null;
         Weapon = record.Weapon is WeaponRecord weapon ? new WeaponState(weapon, record.InteractionReach) : null;
         Hero = record.Hero != null ? new HeroState() : null;
     }
@@ -79,13 +115,16 @@ public sealed class UnitState
     public SideId Side => _side;
     public DefinitionId Definition => _definition;
 
+    /// <summary>What its abilities stand under: its definition, or for a Hero on foot the body it lost.</summary>
+    public DefinitionId HeroDefinition => Hero?.LostBody ?? _definition;
+
     /// <summary>Where it stands, on the ground.</summary>
     public Vector3 Position { get => _position; set => _position = value; }
 
     /// <summary>The way it faces: the turn about the vertical axis, in radians (0 faces +z).</summary>
     public float Yaw { get => _yaw; set => _yaw = value; }
 
-    /// <summary>Metres per second, with what Heroes' abilities do to it.</summary>
+    /// <summary>Metres per second, with its conditions.</summary>
     public float Speed => _speed * Conditions.MoveFactor;
 
     /// <summary>Its radius for avoidance, picking and reach, in metres.</summary>
@@ -114,14 +153,38 @@ public sealed class UnitState
     /// <summary>Its Build Order; null when it can't build.</summary>
     public BuilderState? Builder { get; private set; }
 
+    /// <summary>Its Order to steal; null when it can't.</summary>
+    public StealingState? Stealing { get; private set; }
+
+    /// <summary>What it stole and carries; null when nothing. It keeps it through a change of job.</summary>
+    public StolenGoods? Stolen { get; internal set; }
+
     /// <summary>Its weapon, Magazine and combat Orders; null when it can't attack.</summary>
     public WeaponState? Weapon { get; private set; }
+
+    /// <summary>Its Attack-move behind the Units it strengthens; null unless it does that without a weapon.</summary>
+    public EscortState? Escort { get; private set; }
 
     /// <summary>Its abilities' state as a Hero; null for any other Unit.</summary>
     public HeroState? Hero { get; private set; }
 
-    /// <summary>What Heroes' abilities do to it for now.</summary>
+    /// <summary>What abilities, Units and buildings do to it for now.</summary>
     public UnitConditions Conditions { get; } = new();
+
+    /// <summary>What moves it against its own way now.</summary>
+    public ForcedMove Forced { get; } = new();
+
+    /// <summary>False while it is stunned or in the middle of a leap: it can't walk, attack, work or cast.</summary>
+    public bool CanAct => !Conditions.IsStunned && !Forced.IsLeap;
+
+    /// <summary>False while something pushes or drags it too: its gathering, building and the like wait.</summary>
+    internal bool CanWork => CanAct && !Forced.IsActive;
+
+    /// <summary>False for a Hero standing as a wall and for one in the middle of a leap.</summary>
+    internal bool CanBeForced => IsAlive && !Forced.IsLeap && Hero is not { IsWall: true };
+
+    /// <summary>False for a dead one and one in flight (<see cref="ForcedMoveKind.Flight"/>): no enemy can target it, and nothing that strikes where it is reaches it.</summary>
+    internal bool CanBeHit => IsAlive && !Forced.IsFlight;
 
     /// <summary>What it goes back to; null unless a Hero gave it another job for a while.</summary>
     public MusterState? Muster { get; internal set; }
@@ -135,15 +198,24 @@ public sealed class UnitState
     /// <summary>The building it is inside; none while it stands on the ground.</summary>
     public EntityId Inside { get => new(_inside); internal set => _inside = value.Value; }
 
-    /// <summary>True when it fights by itself: enemies fire at it by themselves, and an Attack-move fights it first.</summary>
+    /// <summary>True when it fights by itself.</summary>
     public bool PicksTargets => Weapon is { PicksTargets: true };
+
+    /// <summary>True when it strengthens the Units near it.</summary>
+    public bool HasAura => _hasAura;
+
+    /// <summary>True when it fights by itself or helps those who do: enemies fire at it by themselves, and an Attack-move fights it first.</summary>
+    public bool DrawsFire => PicksTargets || _hasAura;
+
+    /// <summary>True when fighting is its main job; false for a Hero.</summary>
+    public bool IsCombatUnit => Hero == null && DrawsFire;
 
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Weapon is { HasMagazine: true };
 
-    /// <summary>True while it gathers, delivers, builds, Retrains or goes to crew a building: its weapon then picks no targets.</summary>
+    /// <summary>True while it gathers, delivers, builds, steals, Retrains or goes to crew a building: its weapon then picks no targets.</summary>
     public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle }
-        || Retraining != null || !Crewing.IsNone;
+        || Stealing is { IsUnderWay: true } || Retraining != null || !Crewing.IsNone;
 
     /// <summary>Seconds until its current Order may look for a path again, whichever part runs it.</summary>
     internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }
@@ -177,6 +249,13 @@ public sealed class UnitState
         _secondsSinceLastDamage = 0f;
         _healRemainder = 0f;
         return _hp == 0;
+    }
+
+    /// <summary>A hit its armour took whole: it still counts as one, so the Unit doesn't recover.</summary>
+    internal void NoteHit()
+    {
+        _secondsSinceLastDamage = 0f;
+        _healRemainder = 0f;
     }
 
     internal int Heal(int amount)
@@ -264,16 +343,19 @@ public sealed class UnitState
         walker.Walk(ref gathers);
         walker.Walk(ref builds);
         walker.Walk(ref armed);
+        walker.Walk(ref _hasAura);
         if (walker.IsReading)
         {
             Gathering = gathers ? new GatheringState() : null;
             Builder = builds ? new BuilderState() : null;
             Weapon = armed ? new WeaponState() : null;
+            Escort = _hasAura && !armed ? new EscortState() : null;
         }
 
         Gathering?.Walk(walker);
         Builder?.Walk(walker);
         Weapon?.Walk(walker);
+        Escort?.Walk(walker);
         walker.Walk(ref _inside);
         walker.Walk(ref _crewing);
         bool retrains = Retraining != null;
@@ -297,5 +379,29 @@ public sealed class UnitState
         Hero?.Walk(walker);
         Muster?.Walk(walker);
         Conditions.Walk(walker);
+        Forced.Walk(walker);
+        WalkStealing(walker);
+    }
+
+    private void WalkStealing(IStateWalker walker)
+    {
+        bool steals = Stealing != null;
+        walker.Walk(ref steals);
+        if (walker.IsReading)
+        {
+            Stealing = steals ? new StealingState() : null;
+        }
+
+        Stealing?.Walk(walker);
+        DefinitionId? good = Stolen?.Good;
+        int amount = Stolen?.Amount ?? 0;
+        int victim = (int)(Stolen?.Victim ?? default);
+        walker.Walk(ref good);
+        walker.Walk(ref amount);
+        walker.Walk(ref victim);
+        if (walker.IsReading)
+        {
+            Stolen = good is DefinitionId stolen ? new StolenGoods(stolen, amount, (SideId)victim) : null;
+        }
     }
 }

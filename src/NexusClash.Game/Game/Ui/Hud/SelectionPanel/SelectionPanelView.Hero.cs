@@ -7,6 +7,9 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Heroes;
+using NexusClash.Heroes.Effects;
+using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -39,7 +42,7 @@ public sealed partial class SelectionPanelView
     /// <summary>Raised when the player pays to bring their Hero back at the selected building.</summary>
     public event Action<Building>? HeroReviveRequested;
 
-    /// <summary>The ability the player is aiming, whose button is lit.</summary>
+    /// <summary>The ability the player is aiming or makes a choice for, whose button is lit.</summary>
     public AbilitySlot? AimedAbility { get; set; }
 
     /// <summary>The selected Hero's abilities, in slot order; none without one.</summary>
@@ -56,24 +59,37 @@ public sealed partial class SelectionPanelView
     private void RefreshAbilities(IReadOnlyList<UnitView>? views)
     {
         UnitView? hero = views?.FirstOrDefault(unit => unit.Detail?.Hero != null);
-        UnitDefinition? definition = hero == null ? null : (_match?.Config?.Units ?? UnitCatalog.Default).Find(hero.Definition);
+        UnitDefinition? definition = hero == null ? null : (_match?.Config?.Units ?? UnitCatalog.Default).Find(hero.Detail!.Hero!.Hero);
         UiKit.SetActive(_abilityRow, definition != null);
+        RefreshChoice();
         if (hero?.Detail?.Hero is not { } state || definition == null)
         {
             return;
         }
 
-        if (_shownHero != hero.Definition)
+        if (_shownHero != state.Hero)
         {
-            _shownHero = hero.Definition;
+            _shownHero = state.Hero;
             MakeAbilityButtons(definition);
         }
 
         bool isMine = _side != null && hero.Side == _match?.ControlledSide;
         foreach (AbilityButton button in _abilityButtons)
         {
-            bool isOn = hero.Conditions.HasFlag(UnitConditionFlags.Wall) && definition.AbilityIn(button.Slot) is { Kind: AbilityKind.Active };
-            button.ShowState(state.CooldownOf(button.Slot), isOn || (isMine && AimedAbility == button.Slot), isMine);
+            // What sends on a flock that is out can be used while it cools down.
+            float cooldown = definition.AbilityIn(button.Slot) is { } sent && CanSendOn(hero, sent) ? 0f : state.CooldownOf(button.Slot);
+            bool isOn = (hero.Conditions & (UnitConditionFlags.Wall | UnitConditionFlags.Drumming)) != 0 && definition.AbilityIn(button.Slot) is { Kind: AbilityKind.Active };
+            int missing = definition.AbilityIn(button.Slot)?.Effect is LeaveBodyDefinition ? state.GoodsToRebuild : 0;
+            if (definition.AbilityIn(button.Slot)?.Effect is GrowingHitsDefinition)
+            {
+                button.ShowHitBonus(state.HitBonus);
+            }
+            else
+            {
+                button.ShowBonus(isMine && !isOn ? state.BonusOf(button.Slot) : 0f, cooldown);
+            }
+
+            button.ShowState(cooldown, missing, isOn || (isMine && AimedAbility == button.Slot), isMine);
         }
     }
 
@@ -122,9 +138,10 @@ public sealed partial class SelectionPanelView
         }
 
         bool isMine = _side != null && building.Side == _match?.ControlledSide;
-        string hero = NameOf(_match?.Definitions?.GetBuilding(building.Definition).HeroHome?.Hero ?? default);
+        string hero = NameOf(HeroOf(building));
         InsideUnitView? inside = detail.Interior?.Units.FirstOrDefault();
-        string text = inside != null ? $"{hero} is healing inside"
+        string text = inside != null ? (inside.Definition == HeroOf(building) ? $"{hero} is healing inside" : $"{hero} is inside to rebuild what was left behind")
+            : AwaySecondsOf(building.Side) is > 0f and float away ? $"{hero} is back in {Mathf.CeilToInt(away)} s"
             : home.IsHeroAlive ? $"{hero} is out on the Map"
             : $"{hero} comes back in {Mathf.CeilToInt(home.RespawnSeconds)} s";
         UiKit.SetText(_heroHomeText, detail.Interior is { IsClosed: true } ? $"{text}\n{ClosedText()}" : text);
@@ -142,8 +159,38 @@ public sealed partial class SelectionPanelView
             GoodAmounts? available = StockpileAmounts();
             _reviveCost.SetCost(cost, available, _match?.Config?.Goods);
             _reviveButton.Interactable = available is not { } goods || goods.Covers(cost);
+            if (_match?.DescribePurchase(cost) is { Length: > 0 } effect)
+            {
+                UiKit.SetText(_heroHomeText, $"{_heroHomeText.Text}\n{effect}");
+            }
         }
     }
+
+    private DefinitionId HeroOf(BuildingView building) => _match?.Definitions?.GetBuilding(building.Definition).HeroHome?.Hero ?? default;
+
+    /// <summary>"On foot  •  Needs 18 more Scrap"; empty for a Unit that has its body.</summary>
+    private string OnFootText(UnitView unit)
+    {
+        if (unit.Detail?.Hero is not { GoodsToRebuild: > 0 } hero)
+        {
+            return string.Empty;
+        }
+
+        LeaveBodyDefinition? leave = (_match?.Config?.Units ?? UnitCatalog.Default).Find(hero.Hero)?.Abilities.Select(ability => ability.Effect).OfType<LeaveBodyDefinition>().FirstOrDefault();
+        string good = (_match?.Config?.Goods ?? MatchGoods.Shipped).GetDisplayName(new DefinitionId(leave?.Good ?? string.Empty));
+        return $"On foot  •  Needs {hero.GoodsToRebuild} more {good}";
+    }
+
+    /// <summary>"Smells Ore at Orange, Wood at Lime"; empty for a Unit that smells nothing.</summary>
+    private string ScentText(UnitView unit)
+    {
+        MatchGoods goods = _match?.Config?.Goods ?? MatchGoods.Shipped;
+        string scents = string.Join(", ", (unit.Detail?.Hero?.Scents ?? []).Select(scent => $"{goods.GetDisplayName(scent.Good)} at {SideNames.Of(scent.Side)}"));
+        return scents.Length > 0 ? $"Smells {scents}" : string.Empty;
+    }
+
+    /// <summary>Seconds until the Hero of <paramref name="side"/> is back from a Deposit; 0 when it isn't away or that Side's Hero is not for the viewer to know.</summary>
+    private float AwaySecondsOf(SideId side) => _match?.LastView?.SideOf(side)?.Hero?.AwaySeconds ?? 0f;
 
     /// <summary>Connected to the Revive Now button in selection_panel.tscn.</summary>
     public void OnReviveClicked()

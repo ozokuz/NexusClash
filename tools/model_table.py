@@ -1,0 +1,220 @@
+"""Every model that tools/export_models.py exports, and how each is fitted to the game.
+
+A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
+with the Faction's. Add a line per model to MODELS; its target is relative to
+src/NexusClash.Game/Game, without the ending.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+UNIT_WIDTH = 0.5
+HERO_WIDTH = 0.75
+
+
+@dataclass(frozen=True)
+class Model:
+    """One model: its object in the .blend, where it goes, and how it is fitted."""
+
+    source: str
+    target: str
+    # The most it may measure along x and along y, in metres, without a
+    # Unit's gear and a Turret's head, whose barrels may stick out.
+    widest: float
+    has_side_color: bool = True
+    # It is scaled until its longer side is this long, in metres, and centred on its footprint
+    # unless its head turns; None keeps its size and place.
+    longest_side: float | None = None
+    # A Unit's or Hero's parts that reach no further from its middle, in metres as authored, are its
+    # body, which is shrunk to `widest` if it is wider; the others are its arms and gear.
+    body_reach: float | None = None
+    # True when a body slimmer than `widest` grows to it.
+    grows: bool = False
+    # Parts whose lowest point lies above this height, in metres as authored, are the turning head.
+    head_above: float | None = None
+
+    @property
+    def faction(self) -> str:
+        return self.source.partition("_")[0]
+
+
+def unit(source: str, target: str) -> Model:
+    """A Unit in its own size; what reaches past the width of one (ADR 0016) is its gear."""
+    return Model(source, target, UNIT_WIDTH, body_reach=UNIT_WIDTH / 2)
+
+
+def hero(source: str, target: str, body_reach: float, grows: bool = False) -> Model:
+    """A Hero, whose body is shrunk to the width of one if it is wider (ADR 0019)."""
+    return Model(source, target, HERO_WIDTH, body_reach=body_reach, grows=grows)
+
+
+def building(
+    source: str,
+    target: str,
+    cells: int,
+    longest_side: float | None = None,
+    head_above: float | None = None,
+) -> Model:
+    """A building on `cells` by `cells`. Without `longest_side` it keeps the size it has."""
+    return Model(source, target, cells, longest_side=longest_side, head_above=head_above)
+
+
+def prop(source: str, target: str, widest: float = 2.0) -> Model:
+    """A thing that belongs to no Side, so that it has no part in a Side's colour."""
+    return Model(source, target, widest, has_side_color=False)
+
+
+MODELS: tuple[Model, ...] = (
+    hero("clankers_foreman_01", "Heroes/Foreman01/foreman_01", body_reach=0.42),
+    hero("clankers_bulwark", "Heroes/Bulwark/bulwark", body_reach=0.5),
+    building("clankers_switch_room", "Heroes/SwitchRoom/switch_room", 4, 3.8),
+    building("clankers_blast_dock", "Heroes/BlastDock/blast_dock", 4, 3.8),
+    building("clankers_drop_turret", "Heroes/FieldTurret/field_turret", 2, 1.6, head_above=0.45),
+    hero("elarans_captain_maren", "Heroes/MarenVale/maren_vale", body_reach=0.36),
+    hero("elarans_archmage_ysolde", "Heroes/YsoldeTarn/ysolde_tarn", body_reach=0.36),
+    building("elarans_captains_quarters", "Heroes/CaptainsQuarters/captains_quarters", 4, 3.8),
+    building("elarans_mana_spire", "Heroes/ManaSpire/mana_spire", 4, 3.8),
+    unit("snaggletooths_worker", "Entities/Units/GoblinWorker/goblin_worker"),
+    unit("snaggletooths_stabber", "Entities/Units/Stabber/stabber"),
+    unit("snaggletooths_boomer", "Entities/Units/Boomer/boomer"),
+    building("snaggletooths_hq", "Entities/Buildings/GoblinHq/goblin_hq", 4),
+    building("snaggletooths_hovel", "Entities/Buildings/Hovel/hovel", 3),
+    building("snaggletooths_fight_pit", "Entities/Buildings/FightPit/fight_pit", 4),
+    building(
+        "snaggletooths_scrap_workshop", "Entities/Buildings/ScrapWorkshop/scrap_workshop", 4, 3.8
+    ),
+    building(
+        "snaggletooths_rocket_post", "Entities/Buildings/RocketPost/rocket_post", 2, head_above=1.62
+    ),
+    building(
+        "snaggletooths_wood_station", "Entities/Buildings/GoblinStations/goblin_wood_station", 3
+    ),
+    building(
+        "snaggletooths_ore_station", "Entities/Buildings/GoblinStations/goblin_ore_station", 3
+    ),
+    building(
+        "snaggletooths_crystal_station",
+        "Entities/Buildings/GoblinStations/goblin_crystal_station",
+        3,
+    ),
+    prop("snaggletooths_scrap_pile", "Entities/Piles/ScrapPile/scrap_pile"),
+    prop("snaggletooths_sticky_bomb", "Heroes/Visuals/sticky_bomb"),
+    prop("snaggletooths_rolling_barrel", "Heroes/Visuals/rolling_barrel"),
+    hero("snaggletooths_boss_grizzik", "Heroes/BossGrizzik/boss_grizzik", body_reach=0.485),
+    hero(
+        "snaggletooths_boss_grizzik_on_foot",
+        "Heroes/BossGrizzik/boss_grizzik_on_foot",
+        body_reach=0.36,
+        grows=True,
+    ),
+    hero("snaggletooths_auntie_fizz", "Heroes/AuntieFizz/auntie_fizz", body_reach=0.36),
+    building("snaggletooths_walker_shed", "Heroes/WalkerShed/walker_shed", 4, 3.8),
+    building("snaggletooths_bang_hut", "Heroes/BangHut/bang_hut", 4, 3.8),
+    unit("gorrakai_worker", "Entities/Units/OrcWorker/orc_worker"),
+    unit("gorrakai_cleaver", "Entities/Units/Cleaver/cleaver"),
+    unit("gorrakai_drummer", "Entities/Units/Drummer/drummer"),
+    unit("gorrakai_elite_cleaver", "Entities/Units/EliteCleaver/elite_cleaver"),
+    unit("gorrakai_elite_drummer", "Entities/Units/EliteDrummer/elite_drummer"),
+    building("gorrakai_hq", "Entities/Buildings/OrcHq/orc_hq", 4),
+    building("gorrakai_hide_tent", "Entities/Buildings/HideTent/hide_tent", 3),
+    building("gorrakai_fighting_ring", "Entities/Buildings/FightingRing/fighting_ring", 4),
+    building("gorrakai_forge", "Entities/Buildings/Forge/forge", 4),
+    building("gorrakai_moot_stone", "Entities/Buildings/MootStone/moot_stone", 3, 2.85),
+    building(
+        "gorrakai_boulder_tower",
+        "Entities/Buildings/BoulderTower/boulder_tower",
+        2,
+        head_above=1.72,
+    ),
+    building("gorrakai_wood_station", "Entities/Buildings/OrcStations/orc_wood_station", 3),
+    building("gorrakai_ore_station", "Entities/Buildings/OrcStations/orc_ore_station", 3),
+    prop("gorrakai_moot_horn", "Heroes/Visuals/moot_horn"),
+    hero("gorrakai_warmother_ursha", "Heroes/WarmotherUrsha/warmother_ursha", body_reach=0.36),
+    hero("gorrakai_skarn_one_drum", "Heroes/SkarnOneDrum/skarn_one_drum", body_reach=0.36),
+    building("gorrakai_tusk_hall", "Heroes/TuskHall/tusk_hall", 4, 3.8),
+    building("gorrakai_great_drum", "Heroes/GreatDrum/great_drum", 4, 3.8),
+    unit("blackquill_worker", "Entities/Units/CrowWorker/crow_worker"),
+    unit("blackquill_pilferer", "Entities/Units/Pilferer/pilferer"),
+    unit("blackquill_pilferer_sack", "Entities/Units/Pilferer/pilferer_sack"),
+    unit("blackquill_hookblade", "Entities/Units/Hookblade/hookblade"),
+    building("blackquill_hq", "Entities/Buildings/CrowHq/crow_hq", 4),
+    building("blackquill_crows_nest", "Entities/Buildings/CrowsNest/crows_nest", 3, 2.85),
+    building("blackquill_boarding_school", "Entities/Buildings/BoardingSchool/boarding_school", 4),
+    building("blackquill_smithy", "Entities/Buildings/Smithy/smithy", 4),
+    building("blackquill_fences_stall", "Entities/Buildings/FencesStall/fences_stall", 4),
+    building(
+        "blackquill_hook_tower", "Entities/Buildings/HookTower/hook_tower", 2, head_above=1.72
+    ),
+    building("blackquill_wood_station", "Entities/Buildings/CrowStations/crow_wood_station", 3),
+    building("blackquill_ore_station", "Entities/Buildings/CrowStations/crow_ore_station", 3),
+    building(
+        "blackquill_crystal_station", "Entities/Buildings/CrowStations/crow_crystal_station", 3
+    ),
+    prop("blackquill_flying_crow", "Heroes/Visuals/flying_crow"),
+    hero("blackquill_captain_jackdaw", "Heroes/JackdawFinch/jackdaw_finch", body_reach=0.4),
+    hero("blackquill_madam_corvina", "Heroes/MadamCorvina/madam_corvina", body_reach=0.4),
+    building("blackquill_wrecked_prow", "Heroes/WreckedProw/wrecked_prow", 4, 3.8),
+    building("blackquill_back_room", "Heroes/BackRoom/back_room", 4, 3.8),
+    unit("cinderhoard_worker", "Entities/Units/KoboldWorker/kobold_worker"),
+    unit("cinderhoard_spearling", "Entities/Units/Spearling/spearling"),
+    unit("cinderhoard_ember_priest", "Entities/Units/EmberPriest/ember_priest"),
+    building("cinderhoard_hq", "Entities/Buildings/KoboldHq/kobold_hq", 4),
+    building("cinderhoard_warren_hole", "Entities/Buildings/WarrenHole/warren_hole", 3),
+    building("cinderhoard_drill_cave", "Entities/Buildings/DrillCave/drill_cave", 4),
+    building("cinderhoard_melting_pit", "Entities/Buildings/MeltingPit/melting_pit", 4),
+    building("cinderhoard_ember_shrine", "Entities/Buildings/EmberShrine/ember_shrine", 4),
+    building("cinderhoard_the_hoard", "Entities/Buildings/TheHoard/the_hoard", 4, 3.65),
+    building(
+        "cinderhoard_ember_spitter",
+        "Entities/Buildings/EmberSpitter/ember_spitter",
+        2,
+        head_above=1.4,
+    ),
+    building(
+        "cinderhoard_wood_station", "Entities/Buildings/KoboldStations/kobold_wood_station", 3
+    ),
+    building("cinderhoard_ore_station", "Entities/Buildings/KoboldStations/kobold_ore_station", 3),
+    building(
+        "cinderhoard_crystal_station", "Entities/Buildings/KoboldStations/kobold_crystal_station", 3
+    ),
+    prop("cinderhoard_hoard_1", "Entities/Buildings/KoboldHq/hoard_1", widest=4),
+    prop("cinderhoard_hoard_2", "Entities/Buildings/KoboldHq/hoard_2", widest=4),
+    prop("cinderhoard_hoard_3", "Entities/Buildings/KoboldHq/hoard_3", widest=4),
+    prop("cinderhoard_hoard_4", "Entities/Buildings/KoboldHq/hoard_4", widest=4),
+    prop("cinderhoard_hoard_5", "Entities/Buildings/KoboldHq/hoard_5", widest=4),
+    prop("cinderhoard_hoard_6", "Entities/Buildings/KoboldHq/hoard_6", widest=4),
+    prop("cinderhoard_spike_trap", "Heroes/Visuals/spike_trap"),
+    prop("cinderhoard_burning_ground", "Heroes/Visuals/burning_ground", widest=8),
+    hero("cinderhoard_vexarra", "Heroes/Vexarra/vexarra", body_reach=0.6),
+    hero("cinderhoard_skitch", "Heroes/Skitch/skitch", body_reach=0.36, grows=True),
+    building("cinderhoard_volcano_nest", "Heroes/VolcanoNest/volcano_nest", 4, 3.8),
+    building("cinderhoard_tax_vault", "Heroes/TaxVault/tax_vault", 4, 3.8),
+    unit("combhold_worker", "Entities/Units/BeeWorker/bee_worker"),
+    unit("combhold_stinger", "Entities/Units/Stinger/stinger"),
+    unit("combhold_drone_guard", "Entities/Units/DroneGuard/drone_guard"),
+    building("combhold_hq", "Entities/Buildings/BeeHq/bee_hq", 4),
+    building("combhold_hex_hive", "Entities/Buildings/HexHive/hex_hive", 3, 2.85),
+    building("combhold_honey_press", "Entities/Buildings/HoneyPress/honey_press", 3),
+    building("combhold_royal_yard", "Entities/Buildings/RoyalYard/royal_yard", 3),
+    building("combhold_wax_smelter", "Entities/Buildings/WaxSmelter/wax_smelter", 3),
+    building("combhold_sting_post", "Entities/Buildings/StingPost/sting_post", 2, head_above=1.62),
+    building("combhold_wood_station", "Entities/Buildings/BeeStations/bee_wood_station", 3),
+    building("combhold_ore_station", "Entities/Buildings/BeeStations/bee_ore_station", 3),
+    building("combhold_crystal_station", "Entities/Buildings/BeeStations/bee_crystal_station", 3),
+    prop("combhold_honey_pile", "Entities/Piles/HoneyPile/honey_pile"),
+    prop("combhold_swarm", "Heroes/Visuals/swarm"),
+    hero("combhold_queen_amberlyn", "Heroes/QueenAmberlyn/queen_amberlyn", body_reach=0.36),
+    hero("combhold_sir_bumble", "Heroes/SirBumble/sir_bumble", body_reach=0.36),
+    building("combhold_queen_cell", "Heroes/QueenCell/queen_cell", 4, 3.8),
+    building("combhold_wax_gate", "Heroes/WaxGate/wax_gate", 4, 3.8),
+)
+
+
+def chosen(factions: Sequence[str]) -> tuple[Model, ...]:
+    """The models of `factions`, or of every Faction when none is named."""
+    known = {model.faction for model in MODELS}
+    if unknown := set(factions) - known:
+        raise SystemExit(f"No models for {', '.join(sorted(unknown))}. Known: {sorted(known)}")
+    return tuple(model for model in MODELS if not factions or model.faction in factions)

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
@@ -44,10 +45,13 @@ public sealed class MatchStartDefinitionsTests
         match.InitializeMatch();
 
         MatchConfig config = match.Config!;
+        DefinitionId clankers = new("clankers");
         MatchDefinitions? definitions = match.Definitions;
         AssertThat(definitions).IsNotNull();
         AssertThat(definitions!.Rules).IsEqual(config.BuildDefinitions().Rules);
-        AssertThat(definitions.Factions).IsEqual(config.BuildDefinitions().Factions);
+        AssertThat(definitions.Factions.Select(faction => faction.Id)).ContainsExactly(clankers);
+        AssertThat(definitions.Factions[0]).IsEqual(config.BuildDefinitions().GetFaction(clankers));
+        AssertThat(definitions.Goods.Select(good => good.Id)).NotContains(ShippedGoods.Mana);
         AssertThat(definitions.GetUnit(UnitIds.Worker).MaxHp).IsEqual(config.Units.Worker.MaxHp);
         AssertThat(definitions.GetBuilding(BuildingIds.Hq).MaxHp).IsEqual(config.Buildings.Hq.MaxHp);
     }

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GoodDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/scrap.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Piles/ScrapPile/scrap_pile.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "scrap"
+DisplayName = "Scrap"
+Use = "Left by whatever is destroyed near your Units and buildings, or made from Wood and Ore. Used to build and Retrain, and consumed when Boomers and Rocket Posts fire."
+Icon = ExtResource("2")
+BarColor = Color(0.62, 0.47, 0.36, 1)
+PileScene = ExtResource("3")

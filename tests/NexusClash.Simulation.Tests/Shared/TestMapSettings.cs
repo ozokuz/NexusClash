@@ -3,29 +3,15 @@ using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
-/// <summary>
-/// Map settings for tests, built on the Standard Map preset authored in match_rules.tres (the
-/// game's default Map settings). The game's gdUnit4 suite links this file and checks it against
-/// the authored preset.
-/// </summary>
+/// <summary>Map settings for tests, built on the Standard Map preset the game ships (<see cref="ShippedData"/>), its default Map settings.</summary>
 internal static class TestMapSettings
 {
     /// <summary>The Standard Map preset.</summary>
-    public static MapSettings Default { get; } = new(MapShape.Square, 96, 96)
-    {
-        ElevationLevels = 0,
-        ElevationCoverage = 0,
-        ObstacleDensity = 0,
-        ObstacleBias = 0,
-        Clusters = Clusters(wood: 12, ore: 12, crystal: 6),
-        StarterClustersPerSide = 2,
-        ClusterSpread = 0.5f,
-        PreferHighGround = false
-    };
+    public static MapSettings Default => ShippedData.Rules.StandardMap;
 
     /// <summary>The Standard Map preset's Clusters, with other counts where given.</summary>
-    public static ValueList<ClusterCount> Clusters(int wood = 12, int ore = 12, int crystal = 6) =>
-        [new ClusterCount(new DefinitionId("wood"), wood), new ClusterCount(new DefinitionId("ore"), ore), new ClusterCount(new DefinitionId("crystal"), crystal)];
+    public static ValueList<ClusterCount> Clusters(int? wood = null, int? ore = null, int? crystal = null) =>
+        [new ClusterCount(ShippedGoods.Wood, wood ?? Default.ClustersOf(ShippedGoods.Wood)), new ClusterCount(ShippedGoods.Ore, ore ?? Default.ClustersOf(ShippedGoods.Ore)), new ClusterCount(ShippedGoods.Crystal, crystal ?? Default.ClustersOf(ShippedGoods.Crystal))];
 
     /// <summary>The Standard Map settings with another Shape, Width and Depth.</summary>
     public static MapSettings Standard(MapShape shape, int width, int depth)

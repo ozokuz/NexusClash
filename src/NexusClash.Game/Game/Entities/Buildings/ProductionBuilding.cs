@@ -74,7 +74,7 @@ public sealed partial class ProductionBuilding : Node
             return null;
         }
 
-        if (side.UsedUnitCap >= side.UnitCap)
+        if (!side.HasRoomFor(config.Units.Find(waiting[0])?.HalfPlaces ?? UnitRecord.WholePlace))
         {
             return "Unit cap reached";
         }

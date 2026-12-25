@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/fighting_ring.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/FightingRing/fighting_ring.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/RetrainDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="orc_worker_to_cleaver"]
+script = ExtResource("4")
+From = "orc_worker"
+To = "cleaver"
+Seconds = 16.0
+
+[sub_resource type="Resource" id="orc_worker_to_drummer"]
+script = ExtResource("4")
+From = "orc_worker"
+To = "drummer"
+Seconds = 16.0
+
+[sub_resource type="Resource" id="cleaver_to_orc_worker"]
+script = ExtResource("4")
+From = "cleaver"
+To = "orc_worker"
+Seconds = 6.0
+
+[sub_resource type="Resource" id="drummer_to_orc_worker"]
+script = ExtResource("4")
+From = "drummer"
+To = "orc_worker"
+Seconds = 6.0
+
+[sub_resource type="Resource" id="elite_cleaver_to_orc_worker"]
+script = ExtResource("4")
+From = "elite_cleaver"
+To = "orc_worker"
+Refund = Dictionary[String, int]({"glory": 3})
+Seconds = 6.0
+
+[sub_resource type="Resource" id="elite_drummer_to_orc_worker"]
+script = ExtResource("4")
+From = "elite_drummer"
+To = "orc_worker"
+Refund = Dictionary[String, int]({"glory": 3})
+Seconds = 6.0
+
+[resource]
+script = ExtResource("1")
+Id = "fighting_ring"
+DisplayName = "Fighting Ring"
+Description = "Retrains Workers into Cleavers and Drummers for free, and back. An elite that goes back returns half its Glory. Holds {Places} at once."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 45, "ore": 25})
+ConstructionSeconds = 14.0
+MaxHp = 260
+SightRange = 10.0
+FootprintCells = Vector2i(4, 4)
+Places = 4
+Retrains = Array[Resource]([SubResource("orc_worker_to_cleaver"), SubResource("orc_worker_to_drummer"), SubResource("cleaver_to_orc_worker"), SubResource("drummer_to_orc_worker"), SubResource("elite_cleaver_to_orc_worker"), SubResource("elite_drummer_to_orc_worker")])
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

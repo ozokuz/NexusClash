@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/elite_cleaver.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/EliteCleaver/elite_cleaver.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "elite_cleaver"
+DisplayName = "Elite Cleaver"
+Description = "A Cleaver with more HP and a heavier blade, Retrained at the Moot Stone for Glory. The more it is hurt, the faster it strikes."
+MaxHp = 160
+Speed = 3.4
+SightRange = 10.0
+WeaponDamage = 15
+AttackInterval = 1.1
+AttackRange = 1.25
+WoundedAttackSpeed = 1.5
+EngageRange = 8.0
+EngageLeash = 12.0
+PicksTargets = true
+InteractionReach = 1.25
+Radius = 0.25
+Height = 1.4
+Icon = ExtResource("2")
+Scene = ExtResource("3")

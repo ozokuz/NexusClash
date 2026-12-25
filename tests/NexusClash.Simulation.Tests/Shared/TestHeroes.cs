@@ -15,6 +15,9 @@ internal static class TestHeroes
 {
     public static readonly DefinitionId Clankers = new("clankers");
 
+    /// <summary>The Worker of a Side that plays the Clankers.</summary>
+    public static readonly DefinitionId OrangeWorker = new("worker");
+
     /// <summary>A 1v1 on 64 m of flat ground: Cyan plays <paramref name="faction"/>, Orange <paramref name="enemy"/> (the Clankers by default).</summary>
     public static Match Match(DefinitionId faction, DefinitionId? enemy = null, bool fogOfWar = false, MatchDefinitions? definitions = null)
     {
@@ -24,7 +27,7 @@ internal static class TestHeroes
             MapSize = new Vector2(64f, 64f),
             Factions = [faction, enemy ?? Clankers],
         };
-        Match match = new(settings, TestDamage.WithAttackers(definitions ?? ShippedDefinitions.Create()), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(settings, TestDamage.WithAttackers(definitions ?? ShippedDefinitions.Create()), TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-28f, 0f, -28f));
         match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(28f, 0f, 28f));
         return match;
@@ -33,6 +36,10 @@ internal static class TestHeroes
     /// <summary>The Side's live Hero, inside its building too; null when it has none.</summary>
     public static UnitState? HeroOf(Match match, SideId side = SideId.Cyan) =>
         match.Units.Concat(match.UnitsInside).SingleOrDefault(unit => unit.Side == side && unit.IsAlive && unit.Hero != null);
+
+    /// <summary>True for a Hero, and for what one is on foot, which has no Hero part of its own.</summary>
+    public static bool IsHeroBody(MatchDefinitions definitions, UnitRecord unit) =>
+        unit.Hero != null || definitions.Units.Any(hero => hero.Hero?.EffectOf<LeaveBody>()?.OnFoot == unit.Id);
 
     /// <summary>Casts the ability in <paramref name="slot"/> of <paramref name="hero"/>.</summary>
     public static OrderOutcome Cast(Match match, EntityId hero, AbilitySlot slot, Vector3 point = default, EntityId target = default)

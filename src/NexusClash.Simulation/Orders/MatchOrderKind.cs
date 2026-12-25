@@ -41,6 +41,21 @@ public enum MatchOrderKind : byte
 
     /// <summary>A Hero building brings its Side's dead Hero back at once, for what that costs now.</summary>
     ReviveHero = 26,
+
+    /// <summary>Workers carry a Pile off to the buildings of their Side that take its Good.</summary>
+    GatherPile = 27,
+
+    /// <summary>A building's Crank goes on (Value 1) or off (0).</summary>
+    SetCranked = 28,
+
+    /// <summary>The Side takes one of the choices its Faction's rule offers it, such as an Oath to swear.</summary>
+    Choose = 29,
+
+    /// <summary>Units take Goods from an enemy building and bring them home, again and again.</summary>
+    Steal = 30,
+
+    /// <summary>A building takes a Good to bring its next Unit sooner by itself (Value 1) or not (0).</summary>
+    SetPaidArrivals = 31,
 }
 
 /// <summary>

@@ -28,7 +28,7 @@ internal static class CombatTestMatches
             shipped.Buildings,
             [],
             shipped.Factions);
-        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map, FogOfWar = fogOfWar }, definitions, new DotRecastPathfinder(map.Terrain));
+        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map, FogOfWar = fogOfWar }, definitions, TestMaps.Pathfinder(map.Terrain));
     }
 
     public static void AddAmmo(Match match, SideId side, int amount) => match.Goods.Deposit(side, GoodsContext.SideWide, ShippedGoods.Ammo, amount);

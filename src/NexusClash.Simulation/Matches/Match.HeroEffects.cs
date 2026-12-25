@@ -17,12 +17,22 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>The damage <paramref name="source"/> deals to <paramref name="target"/> once its Team's Heroes added theirs.</summary>
-    private int DamageWithBonuses(int amount, EntityId source, EntityId target)
+    /// <summary>
+    /// The damage <paramref name="source"/> deals to <paramref name="target"/> once its Team's Heroes added theirs and both
+    /// Sides' Hoards, the neighbours of a building hit and Units' home ground did their part, rounded once for all of them; what the rules themselves deal stays as it is.
+    /// </summary>
+    /// <param name="by">The Side it comes from, when the source may be gone.</param>
+    private int DamageWithBonuses(int amount, EntityId source, EntityId target, SideId? by)
     {
-        if (!_unitsById.TryGetValue(source, out UnitState? unit))
+        if (source.IsNone)
         {
             return amount;
+        }
+
+        float shared = HoardFactorOf(source, target, by) * NeighbourDamageFactorOf(target) * HomeDamageFactorOf(target);
+        if (!_unitsById.TryGetValue(source, out UnitState? unit))
+        {
+            return Scaled(amount, shared);
         }
 
         float bonus = 0f;
@@ -39,8 +49,12 @@ public sealed partial class Match
             }
         }
 
-        return bonus > 0f ? (int)SimMath.Floor((amount * (1f + bonus)) + 0.5f) : amount;
+        return Scaled(amount, (1f + bonus) * unit.Conditions.DamageDealtFactor * (HomeGroundOf(unit)?.DamageFactor ?? 1f) * shared);
     }
+
+    /// <summary><paramref name="damage"/> times <paramref name="factor"/>, rounded; at least 1 unless the factor is 0.</summary>
+    private static int Scaled(int damage, float factor) =>
+        factor == 1f || damage <= 0 ? damage : SimMath.Max(factor > 0f ? 1 : 0, (int)SimMath.Floor((damage * factor) + 0.5f));
 
     /// <summary>How fast Heroes make <paramref name="building"/> work, as a share of its own rate; 0 while it rests or stands braced.</summary>
     private float HeroWorkFactorOf(BuildingState building)
@@ -74,6 +88,21 @@ public sealed partial class Match
         return effect != null && hero != null;
     }
 
+    /// <summary>The Hero of <paramref name="building"/>'s own Side when it has a <typeparamref name="T"/> and stands within <paramref name="radiusOf"/> it of the building's edge.</summary>
+    private bool TryGetOwnHeroNear<T>(
+        BuildingState building, [NotNullWhen(true)] out UnitState? hero, [NotNullWhen(true)] out T? effect, Func<T, float> radiusOf)
+        where T : AbilityEffect
+    {
+        if (TryGetHeroEffect(building.Side, building.Side, out hero, out effect) && DistanceToEdge(building, hero.Position) <= radiusOf(effect))
+        {
+            return true;
+        }
+
+        hero = null;
+        effect = null;
+        return false;
+    }
+
     /// <summary>How fast <paramref name="side"/>'s own Hero makes its Retraining; unlike other Passive abilities, this one does nothing for an ally.</summary>
     private float RetrainSpeedOf(SideId side) =>
         HeroInPlay(side) is UnitState hero && HeroRecordOf(hero).EffectOf<RetrainSpeed>() is RetrainSpeed speed ? speed.Factor : 1f;
@@ -92,9 +121,10 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>A Hero with <see cref="FocusDamage"/> struck <paramref name="target"/>: its Team's Units deal more to it for a while.</summary>
+    /// <summary>A Hero struck <paramref name="target"/>: it stops taking a site apart, and with <see cref="FocusDamage"/> its Team's Units deal more to it for a while.</summary>
     private void NoteStrike(UnitState unit, EntityId target)
     {
+        unit.Hero?.StopStripping();
         if (unit.Hero is HeroState hero && HeroRecordOf(unit).EffectOf<FocusDamage>() is FocusDamage focus)
         {
             hero.Focus(target, focus.Seconds);
@@ -114,14 +144,26 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>One tick of the Hero part of <paramref name="unit"/>: its cooldowns, and hauling Raw resources.</summary>
+    /// <summary>One tick of the Hero part of <paramref name="unit"/>: its cooldowns, taking a site apart, hauling Raw resources, smelling deliveries and taking Piles.</summary>
     private void TickHero(UnitState unit, HeroState hero)
     {
         hero.Tick(TickRate.TickSeconds);
+        TickStripping(unit, hero);
+        TickFlight(unit, hero);
         if (HeroRecordOf(unit).EffectOf<PassiveHauling>() is PassiveHauling hauling)
         {
             DropHaul(unit, hero, hauling);
             PickUpHaul(unit, hero, hauling);
+        }
+
+        if (HeroRecordOf(unit).EffectOf<DeliveryScent>() is DeliveryScent nose && hero.AdvanceNose(TickRate.TickSeconds, nose.EverySeconds))
+        {
+            hero.Smell(StrongestScents(unit.Side, nose));
+        }
+
+        if (HeroRecordOf(unit).EffectOf<PileArmour>() is PileArmour armour && !unit.Forced.IsLeap)
+        {
+            TakePiles(unit, hero, armour);
         }
     }
 
@@ -139,7 +181,7 @@ public sealed partial class Match
                 && (IsHq(building) || (TryGetStationGood(building, out DefinitionId good) && good == cargo))
                 && DistanceToEdge(building, unit.Position) <= hauling.DropRange)
             {
-                Goods.Deposit(unit.Side, new GoodsContext(building.Id, building.Position), cargo, hero.CargoAmount);
+                Deliver(unit.Side, new GoodsContext(building.Id, building.Position), cargo, hero.CargoAmount);
                 hero.Unload();
                 return;
             }
@@ -148,7 +190,7 @@ public sealed partial class Match
 
     private void PickUpHaul(UnitState unit, HeroState hero, PassiveHauling hauling)
     {
-        if (hero.CargoAmount >= hauling.Capacity || !IsStandingIdle(unit) || NearestDepositFor(unit, hero, hauling.PickupRange) is not DepositState deposit)
+        if (hero.CargoAmount >= hauling.Capacity || !unit.CanWork || !IsStandingIdle(unit) || NearestDepositFor(unit, hero, hauling.PickupRange) is not DepositState deposit)
         {
             hero.StopHauling();
             return;
@@ -219,6 +261,6 @@ public sealed partial class Match
         return any ? Orders.OrderRejection.None : Orders.OrderRejection.NothingToAffect;
     }
 
-    private HeroRecord HeroRecordOf(UnitState hero) => Definitions.GetUnit(hero.Definition).Hero
+    private HeroRecord HeroRecordOf(UnitState hero) => Definitions.GetUnit(hero.HeroDefinition).Hero
         ?? throw new InvalidOperationException($"\"{hero.Definition}\" is no Hero.");
 }

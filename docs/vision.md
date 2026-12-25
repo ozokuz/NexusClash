@@ -50,10 +50,26 @@ Factions differ at the core-mechanic level, not just stat reskins. Living factio
   - People **evacuate** a building that is close to destruction.
   - Hungry for Wood: Houses, Guards and the Smelter all need it.
   - In Long matches: they walk off-road freely, and roads grant a speed bonus. Basic dirt roads are **free** but take time to build. They need **food** (berries, wildlife/boars, farming) rather than electricity.
-- **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans and 40 more, including Dwarves, Elves, Goblins and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
+- **Snaggletooths** (their units are Goblins): scavengers on the living baseline.
+  - Whatever is destroyed near them leaves **Scrap**, which they build, train and shoot with.
+  - They can **Crank** a building to work twice as fast, until it explodes.
+  - Small **Stabbers** (melee, two to a place) and **Boomers** (rockets that burst, and often miss).
+- **Gorrakai** (their units are Orcs): fighters on the living baseline who promise in public.
+  - At a Moot Stone they swear **Oaths** that every player sees. A kept one pays **Glory**, a broken one weakens them for a while.
+  - **Cleavers** (melee, faster when hurt) and **Drummers** (no weapon, strengthen the Orcs near them). Training is free, and only Glory makes them Elites.
+- **Cinderhoard** (their units are Kobolds): savers on the living baseline.
+  - The Goods they don't spend are their **Hoard**. The bigger it is, the harder all their Units hit and the less they are hurt, and everyone sees its level.
+  - **Spearlings** (cheap, melee) and **Ember Priests** (throw fire, made of Wood and Crystal, from range).
+- **Blackquill** (their units are Crows): thieves on the living baseline.
+  - **Pilferers** (fast, weak) steal Goods from enemy buildings and carry them home. A thief killed on the way gives them back.
+  - What they can't use becomes **Shinies**, which pay for **Hookblades** (melee, empty the Magazines they hit).
+- **Combhold** (their units are Bees): builders on the living baseline.
+  - Buildings that touch are **Neighbours**: they work faster or take less damage, more so when the two kinds fit. A packed base is strong until something in it falls.
+  - **Honey** comes from around any Deposit without using it up. It brings Workers sooner and pays for **Stingers** (one great strike, and the bee dies) and **Drone Guards** (at their best near their buildings).
+- **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans, the Snaggletooths, the Gorrakai, the Cinderhoard, the Blackquill, the Combhold and 35 more, including Dwarves, Elves and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
   - They are described in [Faction and Hero ideas](ideas/factions-and-heroes.md), with a suggested build order. That they are planned is decided. Their names, rules and Heroes are still ideas.
   - Most follow the living baseline. At least twelve leave it, such as the undead and the chess pieces.
-  - They come after v1, one at a time. Each is finished with its tests and Bot support before the next one starts.
+  - They are built one at a time, in nine groups. The first group (Snaggletooths, Gorrakai, Cinderhoard, Blackquill and Combhold) starts now, before the Mineral Planet (decided 2026-12-25). Each Faction is finished with its tests and Bot support before the next one starts.
 
 ## Environments & Biomes
 
@@ -71,6 +87,7 @@ Structures housing a faction's units—serving roles such as unit capacity, mora
 To keep scope focused while enabling all three modes cleanly:
 
 - **v1 Target:** **Short — Combat** mode first, with **2 factions (Clankers + Elarans)** and **2 environments (Forest + Mineral Planet)**.
+  - Work on the first group of future Factions starts now, before the Mineral Planet.
 - **In v1:**
   - The Clankers as they play today.
   - The Elarans with Housing and arrivals, Retraining, Guards, Mages and Mana.

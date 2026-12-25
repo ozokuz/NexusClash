@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Piles;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
@@ -43,8 +44,8 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>What a right-click at <paramref name="screenPos"/> would do for a crew: "Right-click to crew the Smelter (1/3)", or for a hurt Hero to heal; empty when it sends nobody in.</summary>
-    public string CrewHintAt(Vector2 screenPos)
+    /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, a Pile to gather, or a building to rob; empty anywhere else.</summary>
+    public string RightClickHintAt(Vector2 screenPos)
     {
         if (!_selection.HasUnitSelection || _mainCamera == null || _isBoxDragging || PickedRetrainJob != null
             || _placementController is { IsPlacing: true } || RefusalToGiveOrders() != null)
@@ -52,12 +53,19 @@ public sealed partial class HumanPlayerInput
             return string.Empty;
         }
 
-        return PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hitNode, out _)
-            ? CrewHintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode))
-            : string.Empty;
+        if (!PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hitNode, out _))
+        {
+            return string.Empty;
+        }
+
+        return PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile
+            ? PileHintFor(pile)
+            : HintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode));
     }
 
-    /// <summary>The hint of <see cref="CrewHintAt"/> for <paramref name="building"/> under the cursor.</summary>
+    private string HintFor(Building? building) => StealHintFor(building) is { Length: > 0 } steal ? steal : CrewHintFor(building);
+
+    /// <summary>The hint of <see cref="RightClickHintAt"/> for <paramref name="building"/> under the cursor.</summary>
     public string CrewHintFor(Building? building)
     {
         if (building is not { IsAlive: true, Shown: BuildingView shown }
@@ -71,7 +79,8 @@ public sealed partial class HumanPlayerInput
         if (interior.CrewSpeed == null)
         {
             string hero = MatchConfig.DisplayNameOf(definitions.GetBuilding(building.Type).HeroHome?.Hero ?? default, ActiveMatch.Config);
-            return $"Right-click to heal {hero} inside {building.DisplayName}";
+            string what = SelectedViews(view).Any(CrewRules.IsOnFoot) ? "rebuild what {0} left behind" : "heal {0}";
+            return $"Right-click to {string.Format(what, hero)} inside {building.DisplayName}";
         }
 
         return $"Right-click to crew the {building.DisplayName} ({interior.Units.Count}/{interior.Places})";
