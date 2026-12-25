@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
@@ -34,9 +35,14 @@ public sealed partial class FieldGuide : CanvasLayer
             "Objective: protect your HQ while building an economy and Combat units to destroy the enemy HQ. "
             + "Destroying the enemy HQ wins the match; losing your own HQs means defeat (you may build one more HQ).\n\n"
             + "The Host picks a Faction for every Seat in Match setup, and each has a page of its own in this guide. "
-            + "Most start with an HQ, a few Workers and a Stockpile of 40 Wood, 20 Ore, 8 Crystal and 0 Metal.\n\n"
+            + "Each starts with an HQ, a few Workers and some Goods in the Stockpile.\n\n"
             + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
             "Arena"),
+        new("Match modes and worlds",
+            "Match setup asks for a Match mode and an Environment. Short Combat is the mode you can play now: gather, build an army and destroy every enemy HQ. Short Economy and Long Combined are still being built.\n\n"
+            + "The Environment is the world the match takes place in, and decides which Deposits its Map has. The Forest World has Wood, Ore and Crystal. On the Mineral Planet petrified trees stand where Wood would, and Workers need longer to cut them.\n\n"
+            + "The Mineral Planet also has Gas Vents. In Short Combat nobody gathers from them, but a building that makes Metal or Scrap may stand on one if it covers it whole. There it needs no Wood to run. The placement preview shows what it would make.",
+            "MineralPlanet"),
         new("Select Units and give orders",
             "Left-click a friendly Unit or building to select it. Drag a box to select several Units. "
             + "Hold Shift to add to your selection, or Shift-click a Unit to toggle it.\n\n"
@@ -60,6 +66,17 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Alt-right-click a finished friendly Station to Deliver Cargo once. Workers with matching cargo unload and go idle.\n\n"
             + "When you switch a Worker to a different resource, it unloads its current cargo at the closest reachable matching Station before starting the new job.",
             "StationOrders"),
+        new("Factories with several recipes",
+            "Some factories know more than one recipe, such as those that may stand on a Gas Vent. Select the factory to see a card for each, with what it takes and makes, and click one to switch.\n\n"
+            + "The batch in the machine is lost, and the factory stands still for a while before it starts the new recipe. Everyone who sees the factory sees what it is switching to.\n\n"
+            + "A recipe for a Deposit runs only where the factory stands on one.",
+            "MineralPlanet"),
+        new("What the longer modes add",
+            "In Short Combat every Deposit runs out, so build new Stations further out in time. Short Economy and Long Combined, which can’t be picked yet, differ.\n\n"
+            + "There living Deposits such as Wood and Berries grow back, faster while enough is left. An emptied one stays gone for a long while, then comes back small if nothing stands in its place. Water and Gas never run out, but give only so much a minute.\n\n"
+            + "There are also many more Goods, from Stone and Coal to Tools and Medicine, and buildings to make them that every Faction may place. The Stockpile groups them by how much work is in them.\n\n"
+            + "Grey Units and buildings are neutral: they belong to no Side. Click a neutral Unit to read what it does. Your Units leave it alone until it attacks your Team or you order them to attack. No Map has any yet.",
+            "StationOrders"),
     ];
 
     /// <summary>The pages about fighting, after those of the Factions.</summary>
@@ -68,11 +85,11 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Heroes",
             "Build one of your Faction’s Hero buildings and its Hero arrives there. You can have one Hero and one Hero building at a time. A Hero needs no Ammo, Mana or room under the Unit cap.\n\n"
             + "Press H to select your Hero. Z and X use its combat abilities and C its support ability; two more are always on. If an ability needs a target, left-click to cast it, or right-click to cancel.\n\n"
-            + "Right-click the Hero building with a hurt Hero to heal 20 HP per second inside. Boss Grizzik of the Snaggletooths also gets his walker back there, for the Scrap it still needs.\n\n"
-            + "A dead Hero comes back for free after 60 seconds if its building stands. Select the building to pay for Revive Now instead; the price falls as the time runs down.",
+            + "Right-click the Hero building with a hurt Hero to heal {HeroHomeHealPerSecond} HP per second inside. Boss Grizzik of the Snaggletooths also gets his walker back there, for the Scrap it still needs.\n\n"
+            + "A dead Hero comes back for free after {HeroRespawnSeconds} seconds if its building stands. Select the building to pay for Revive Now instead; the price falls as the time runs down.",
             "Heroes"),
         new("Attack and rearm",
-            "Workers only attack when ordered. Select them and right-click a visible enemy Unit or building, including a Construction site. They deal 5 melee damage each second within 1.25 m of the target’s edge, without spending Ammo or Mana.\n\n"
+            "Workers only attack when ordered. Select them and right-click a visible enemy Unit or building, including a Construction site. They fight in melee, without spending Ammo or Mana.\n\n"
             + "New Combat units that shoot start with empty Magazines. Select them and press R, or right-click the building that makes what they fire, such as a Munitions Factory or Mana Well, to Rearm from the Stockpile. Melee fighters need no Rearming.\n\n"
             + "A Combat unit whose Magazine runs empty stops. Turn on Auto-rearm (T, or the button on the selection panel) and it rearms by itself, then carries on with its orders.",
             "Combat"),
@@ -81,9 +98,9 @@ public sealed partial class FieldGuide : CanvasLayer
             + "A Combat unit whose Magazine runs empty on an Attack-move stops and waits, unless Auto-rearm is on: then it rearms and carries on to the point.",
             "Combat"),
         new("Recover near HQ",
-            "Idle Units within 8 m of their own HQ’s footprint recover 5 HP per second after five seconds without damage. Move damaged Units back to your HQ and let them go idle.\n\n"
+            "Idle Units within {UnitHqHealRange} m of their own HQ’s footprint recover {UnitHqHealPerSecond} HP per second after {RecoveryDelaySeconds} seconds without damage. Move damaged Units back to your HQ and let them go idle.\n\n"
             + "Moving, building, gathering, fighting and waiting to rearm keep Units busy.\n\n"
-            + "Completed buildings, including HQs, regain 2.5% of maximum HP per second after five seconds without damage. A new hit restarts the delay.",
+            + "Completed buildings, including HQs, slowly regain HP after the same time without damage. A new hit restarts the delay.",
             "Recovery"),
     ];
 
@@ -146,7 +163,7 @@ public sealed partial class FieldGuide : CanvasLayer
     public override void _EnterTree()
     {
         _pages.Clear();
-        _pages.AddRange(_firstPages);
+        _pages.AddRange(WithNumbers(_firstPages));
         foreach (FactionDefinition faction in MatchConfig.AvailableFactions)
         {
             if (faction.GuidePage is FieldGuidePageDefinition page)
@@ -155,7 +172,7 @@ public sealed partial class FieldGuide : CanvasLayer
             }
         }
 
-        _pages.AddRange(_lastPages);
+        _pages.AddRange(WithNumbers(_lastPages));
         UiGroups.JoinAsOnly(this, UiGroups.FieldGuide);
     }
 
@@ -171,6 +188,13 @@ public sealed partial class FieldGuide : CanvasLayer
             Close();
             GetViewport()?.SetInputAsHandled();
         }
+    }
+
+    /// <summary><paramref name="pages"/> with the numbers of the match rules filled in.</summary>
+    private static IEnumerable<Page> WithNumbers(IEnumerable<Page> pages)
+    {
+        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
+        return pages.Select(page => page with { Body = DataText.Fill(page.Body, rules) });
     }
 
     private void OnPreviousPressed() => MovePage(-1);

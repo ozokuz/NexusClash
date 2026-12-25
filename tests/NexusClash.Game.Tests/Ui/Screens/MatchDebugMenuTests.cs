@@ -5,6 +5,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Victory;
 using NexusClash.Systems.Replays;
 using NexusClash.Simulation;
@@ -22,8 +23,8 @@ using static GdUnit4.Assertions;
 namespace NexusClash.Tests.Ui.Screens;
 
 /// <summary>
-/// The F3 debug menu's tools are orders for the local Side that the Solo Replay records, or start a match in a
-/// Match mode that isn't offered. A Replay being played takes no orders at all.
+/// The F3 debug menu's tools are orders for the local Side that the Solo Replay records, or start a match in any
+/// Match mode and Environment. A Replay being played takes no orders at all.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -43,7 +44,12 @@ public sealed class MatchDebugMenuTests
             int unitsBefore = UnitsOf(match);
 
             menu.SpawnUnit(UnitIds.CombatRobot);
+            PickItem(menu.GoodChoice, "Metal");
+            GoodAmounts goodsBefore = match.GoodsOf(match.LocalSide);
             menu.OnAddGoodsPressed();
+            GoodAmounts goods = match.GoodsOf(match.LocalSide);
+            AssertThat(goods[new DefinitionId("metal")]).IsGreater(goodsBefore[new DefinitionId("metal")]);
+            AssertThat(goods[new DefinitionId("wood")]).IsEqual(goodsBefore[new DefinitionId("wood")]);
             menu.OnExploreMapPressed();
 
             AssertThat(UnitsOf(match)).IsEqual(unitsBefore + 1);
@@ -66,9 +72,10 @@ public sealed class MatchDebugMenuTests
     }
 
     [TestCase]
-    public void AModeThatIsNotOfferedStartsWithTheSameSettingsAndIsPlayed()
+    public void AnyModeAndEnvironmentStartWithTheSameSettingsAndArePlayed()
     {
         DefinitionId longCombined = new("long_combined");
+        DefinitionId mineralPlanet = new("mineral_planet");
         Node3D? host = null;
         SceneRoutes.UseMatchSettings(MatchSettings.Default with { StartingResources = StartingResourcesLevel.Plentiful, MapSeed = 4242 });
         SceneRoutes.SceneChanger = _ => { };
@@ -78,7 +85,9 @@ public sealed class MatchDebugMenuTests
             NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host);
             host.AddChild(menu);
             menu.Open(nav.MatchController);
-            menu.ModeButton(longCombined).InvokeClick();
+            PickItem(menu.ModeChoice, "Long Combined");
+            PickItem(menu.EnvironmentChoice, "Mineral Planet");
+            menu.OnStartMatchPressed();
             MatchSettings started = SceneRoutes.CurrentMatchSettings;
             AssertThat(started.StartingResources).IsEqual(StartingResourcesLevel.Plentiful);
 
@@ -89,6 +98,7 @@ public sealed class MatchDebugMenuTests
             nav = UiTestHelper.CreateMatchScene(out host);
 
             AssertThat(nav.MatchController.Simulation!.Mode.Id).IsEqual(longCombined);
+            AssertThat(nav.MatchController.Simulation!.Environment.Id).IsEqual(mineralPlanet);
             nav.MatchController.RunTicks(30);
             AssertThat(nav.MatchController.Recorder!.Finish(EmptyHeader()).Header.Mode).IsEqual(longCombined);
         }
@@ -98,6 +108,21 @@ public sealed class MatchDebugMenuTests
             TestSceneRoutes.Reset();
             UiTestHelper.CleanupUiSingletonsAndHost(host!);
         }
+    }
+
+    /// <summary>Picks the item named <paramref name="name"/>, which has to be there.</summary>
+    private static void PickItem(OptionButton choice, string name)
+    {
+        for (int i = 0; i < choice.ItemCount; i++)
+        {
+            if (choice.GetItemText(i) == name)
+            {
+                choice.Select(i);
+                return;
+            }
+        }
+
+        AssertThat(name).OverrideFailureMessage($"There is no {name} to pick.").IsNull();
     }
 
     private static ReplayHeader EmptyHeader() => GameReplays.NewHeader(MatchSettings.Default, [], System.DateTime.UtcNow, 0, false, null, MatchEndReason.None);
