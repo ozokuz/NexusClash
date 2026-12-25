@@ -150,7 +150,7 @@ public sealed partial class Match
     /// <summary>What each piece costs that is flown home from <paramref name="deposit"/>: its Freight, as if a building stood there.</summary>
     private Credits FreightFrom(SideId side, DepositState deposit) =>
         Mode.Logistics == LogisticsKind.FreightedStockpile && Mode.Economy?.Freight is FreightRecord freight
-            ? freight.CostOf(WaysOf(side).From(FootprintOf(deposit)))
+            ? Lowered(freight.CostOf(WaysOf(side).From(FootprintOf(deposit))), CostPerMilleOf(side, LoweredCost.Freight))
             : default;
 
     /// <summary>The most a Trader takes from or gives to <paramref name="runner"/> at once: a bill for each Worker it counts as, or a Hero's full load when it carries more.</summary>

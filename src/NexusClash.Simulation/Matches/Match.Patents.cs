@@ -18,6 +18,28 @@ public sealed partial class Match
     private void GivePatent(AuctionHouse house, DefinitionId patent, SideId owner) =>
         house.MutablePatents.Add(new PatentHolding(patent, owner, PlayFor(patent, owner)));
 
+    /// <summary>Gives <paramref name="owner"/> the Patent <paramref name="patent"/> as if it had won it for nothing, to stage a match.</summary>
+    public void GivePatent(DefinitionId patent, SideId owner)
+    {
+        if (!IsPatent(patent) || _auctionHouse is not AuctionHouse house || house.MutablePatents.Exists(held => held.Patent == patent))
+        {
+            throw new System.ArgumentException($"The Auction House has no Patent \"{patent}\" to give.");
+        }
+
+        if (house.Current?.Patent == patent)
+        {
+            throw new System.InvalidOperationException($"Patent \"{patent}\" is under the hammer.");
+        }
+
+        GivePatent(house, patent, owner);
+        for (int i = 0; i < house.Upcoming.Count; i++)
+        {
+            house.MutableUpcoming[i] = house.Upcoming[i].Patent == patent ? house.Upcoming[i] with { Patent = null } : house.Upcoming[i];
+        }
+
+        AnnounceLots(house);
+    }
+
     private EntityId PlayFor(DefinitionId patent, SideId side)
     {
         EntityId card = PutInPlay(PatentRules!.Find(patent)!, new CardTarget(Side: side)).Id;

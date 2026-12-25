@@ -41,9 +41,10 @@ public static class LandPreview
         }
 
         WalkingGround ground = GroundOf(settings, SolidsOf(view, settings).Append(building));
-        return freight.CostOf(ground.WayBetween(
+        Credits usual = freight.CostOf(ground.WayBetween(
             building,
             view.Buildings.Where(each => each.Side == side && each.IsUnderConstruction == false && definitions.GetBuilding(each.Definition).IsStore).Select(FootprintOf)));
+        return new Credits(usual.Hundredths * SideCards.CostPerMilleOf(view, definitions.ModeOrDefault(settings.Mode).Economy, side, LoweredCost.Freight) / 1000);
     }
 
     /// <summary>What Claims, stakes and open ways say about a building on a place that is free otherwise, as the match's own check answers.</summary>

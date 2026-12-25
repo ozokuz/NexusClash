@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
 
@@ -31,6 +32,42 @@ public static class SideCards
 
         return recipe;
     }
+
+    /// <summary>What <paramref name="holder"/> has a Share for costs whoever takes it, null for an open one, at <paramref name="prices"/>. A gentleman's costs what any held one does.</summary>
+    public static Credits SharePriceFrom(MatchView view, EconomyRecord? economy, SharePrices prices, SideId? holder)
+    {
+        if (holder is not SideId from)
+        {
+            return prices.Open;
+        }
+
+        int perMille = 1000;
+        foreach (CardRecord card in WorkingFor(view, economy, from))
+        {
+            perMille = card.EffectOf<RaiseHeldSharePrice>() is RaiseHeldSharePrice raise ? perMille * raise.PerMille / 1000 : perMille;
+        }
+
+        return prices.HeldAt(perMille);
+    }
+
+    /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/> by its cards alone, in thousandths of the usual. A Hero of its own may lower it further.</summary>
+    public static int CostPerMilleOf(MatchView view, EconomyRecord? economy, SideId side, LoweredCost cost)
+    {
+        int perMille = 1000;
+        foreach (CardRecord card in WorkingFor(view, economy, side))
+        {
+            foreach (CardEffect effect in card.Effects)
+            {
+                perMille = effect is LowerSideCost lower && lower.Cost == cost ? perMille * lower.PerMille / 1000 : perMille;
+            }
+        }
+
+        return perMille;
+    }
+
+    /// <summary>True while a card with an effect of type <typeparamref name="T"/> works for <paramref name="side"/>.</summary>
+    public static bool Has<T>(MatchView view, EconomyRecord? economy, SideId side)
+        where T : CardEffect => WorkingFor(view, economy, side).Any(card => card.EffectOf<T>() != null);
 
     private static SideId OwnerOf(MatchView view, SideId side) => view.SideOf(side)?.Owner ?? side;
 }

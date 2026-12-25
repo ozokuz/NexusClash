@@ -33,9 +33,10 @@ public sealed partial class Match
             return false;
         }
 
+        bool isBotheredByRivals = !HasEffect<WelcomeRivalNeighbours>(building.Side);
         foreach (BuildingState other in Chimneys)
         {
-            if (IsOpen(other) && Touch(building, other))
+            if ((isBotheredByRivals || other.Side == building.Side) && IsOpen(other) && Touch(building, other))
             {
                 return true;
             }
@@ -59,9 +60,10 @@ public sealed partial class Match
 
     private IEnumerable<(EntityId, GoodAmounts)> MadeBesides(BuildingState building)
     {
+        bool countsRivals = HasEffect<WelcomeRivalNeighbours>(building.Side);
         foreach (BuildingState other in _buildings)
         {
-            if (other.Side == building.Side && Touch(building, other))
+            if ((countsRivals || other.Side == building.Side) && Touch(building, other))
             {
                 yield return (other.Id, MadeBy(other));
             }

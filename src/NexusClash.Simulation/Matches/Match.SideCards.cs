@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -21,6 +22,31 @@ public sealed partial class Match
     /// <summary>True when <paramref name="card"/> works for <paramref name="side"/> now: it is on that Side, its owner or another Branch of that one.</summary>
     private bool WorksFor(CardInPlay card, SideId side) =>
         card.Target.Side is SideId target && OwnerOf(target) == OwnerOf(side) && card.WorksAt(_tick);
+
+    /// <summary>True while a card with an effect of type <typeparamref name="T"/> works for <paramref name="side"/>, however many of them.</summary>
+    private bool HasEffect<T>(SideId side)
+        where T : CardEffect
+    {
+        foreach (T _ in EffectsFor<T>(side))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Every effect of type <typeparamref name="T"/> of the cards that work for <paramref name="side"/> now, in the order they were played.</summary>
+    private IEnumerable<T> EffectsFor<T>(SideId side)
+        where T : CardEffect
+    {
+        foreach (CardInPlay card in _cards)
+        {
+            if (WorksFor(card, side) && CardRecordOf(card.Card).EffectOf<T>() is T effect)
+            {
+                yield return effect;
+            }
+        }
+    }
 
     /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/>, at <paramref name="building"/> when it is paid there, in thousandths of the usual: all of them unless its own Hero or a card lowers it.</summary>
     private int CostPerMilleOf(SideId side, LoweredCost cost, BuildingState? building = null)
@@ -82,11 +108,13 @@ public sealed partial class Match
                 {
                     LoweredCost.Interest => Mode.Economy?.Debt != null,
                     LoweredCost.DebtInWorth => Mode.Economy is { Debt: not null, Worth: not null },
-                    LoweredCost.Freight => Mode.Economy?.Freight != null,
+                    LoweredCost.Freight => Mode is { Logistics: LogisticsKind.FreightedStockpile, Economy.Freight: not null },
                     LoweredCost.ContractPenalty => ContractRules != null,
                     LoweredCost.Smoke => NeighbourhoodRules != null,
                     _ => true,
                 },
+                WelcomeRivalNeighbours => NeighbourhoodRules != null,
+                RaiseHeldSharePrice => Mode.Economy?.Shares != null,
                 _ => false,
             };
             if (isOfUse)
