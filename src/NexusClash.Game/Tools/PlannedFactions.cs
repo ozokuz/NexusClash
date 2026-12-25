@@ -61,7 +61,6 @@ public static class PlannedFactions
         Planned("blackquill", "Blackquill", "Crows", "Steal Goods from enemy Stockpiles.", "Captain Jackdaw Finch", "Madam Corvina"),
         Planned("gilded_mire", "Gilded Mire", "Toads", "Hire fighters on contracts that run out.", "Baron Bogsworth", "Lady Croakwell"),
         Planned("aeonshell", "Aeonshell", "Tortoises", "Build now, pay later.", "Elder Mossback", "Tempest Tock-Tock"),
-        Planned("cinderhoard", "Cinderhoard", "Kobolds", "Unspent Goods make them stronger.", "Vexarra, the Waking Dream", "Skitch the Taxman"),
         Planned("rimefolk", "Rimefolk", "Penguins", "Stronger the closer they huddle.", "Emperor Augustin", "Pip Snowdrift"),
         Planned("pyrekin", "Pyrekin", "Living flame", "Units burn down and must be fed.", "Ashka Neverout", "Old Hearth"),
         Planned("gelatinate", "Gelatinate", "Slimes", "Eat a Good to change job, split on death.", "Big Glorp", "Duchess Aspic"),
