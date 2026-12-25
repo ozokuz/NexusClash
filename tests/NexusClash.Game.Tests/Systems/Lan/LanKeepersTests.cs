@@ -70,7 +70,7 @@ public sealed class LanKeepersTests
         placement.BeginPlacement(BuildingIds.Turret);
         KeepersRules.FindTouchingSpot(guest, placement, SideId.Orange);
         AssertThat(placement.NeighbourLabels.Select(label => label.Text).ToArray())
-            .IsEqual(new[] { "1 neighbour (1 fits): +16% work speed", "Fits: -16% damage taken" });
+            .IsEqual(new[] { "Fits: -16% damage taken" });
         placement.CancelPlacement();
 
         MatchOrder? received = null;

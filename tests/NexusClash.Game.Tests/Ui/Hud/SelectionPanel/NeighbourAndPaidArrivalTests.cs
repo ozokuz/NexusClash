@@ -53,7 +53,9 @@ public sealed class NeighbourAndPaidArrivalTests
         placement.BeginPlacement(BuildingIds.Turret);
         Vector3 spot = KeepersRules.FindTouchingSpot(_match, placement, SideId.Cyan);
         AssertThat(placement.NeighbourLabels.Select(label => label.Text).ToArray())
-            .IsEqual(new[] { "1 neighbour (1 fits): +16% work speed", "Fits: -16% damage taken" });
+            .IsEqual(new[] { "Fits: -16% damage taken" });
+        _nav.Hud!.RefreshBuildMenuVisuals();
+        AssertThat(_nav.Hud.PlacementHint.ActionText).IsEqual("Left-click to place · 1 neighbour (1 fits): +16% work speed");
         AssertThat(placement.NeighbourLabels.All(label => label.ShowsFit)).IsTrue();
 
         placement.CancelPlacement();

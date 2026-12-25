@@ -5,7 +5,7 @@
 [node name="NeighbourLabel" type="Label3D"]
 top_level = true
 visible = false
-pixel_size = 0.012
+pixel_size = 0.0105
 billboard = 1
 no_depth_test = true
 render_priority = 2

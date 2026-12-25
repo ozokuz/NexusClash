@@ -14,20 +14,19 @@ using NexusClash.World;
 namespace NexusClash.Systems.Construction;
 
 /// <summary>
-/// The placement preview's neighbours: over the ghost what the new building would get from those it touches, and over
-/// each of them whether the two fit and what it would gain. Read from the view, so a LAN Guest sees the same.
+/// The placement preview's neighbours: what the new building would get from those it touches, for the placing hint, and
+/// over each of them whether the two fit and what it would gain. Read from the view, so a LAN Guest sees the same.
 /// </summary>
 public sealed partial class BuildingPlacementController
 {
-    private const float GhostLabelHeight = 3.4f;
-    private const float NeighbourLabelHeight = 2.6f;
+    private const float NeighbourLabelHeight = 1.4f;
 
     private readonly List<NeighbourLabel> _neighbourLabels = new();
 
     /// <summary>The forecast the preview shows; null while it shows none.</summary>
     public NeighbourForecast? Neighbours { get; private set; }
 
-    /// <summary>The labels shown now: the ghost's first, then one over each neighbour.</summary>
+    /// <summary>The labels shown now, one over each neighbour.</summary>
     public IEnumerable<NeighbourLabel> NeighbourLabels => _neighbourLabels.Where(label => GodotObject.IsInstanceValid(label) && label.Visible);
 
     private void ShowNeighbours(MatchController? match, SideId side)
@@ -40,13 +39,12 @@ public sealed partial class BuildingPlacementController
         }
 
         Neighbours = forecast;
-        ShowLabel(0, _lastValidation.PlacementPosition + (Vector3.Up * GhostLabelHeight), NeighbourText.Bonus(forecast.Bonus), forecast.Bonus.Fitting > 0);
         for (int i = 0; i < forecast.Neighbours.Count; i++)
         {
             NeighbourGain gain = forecast.Neighbours[i];
             if (view.TryGetBuilding(gain.Building, out BuildingView building))
             {
-                ShowLabel(i + 1, building.Position.ToGodot() + (Vector3.Up * NeighbourLabelHeight), NeighbourText.Gain(gain), gain.Fits);
+                ShowLabel(i, building.Position.ToGodot() + (Vector3.Up * NeighbourLabelHeight), NeighbourText.Gain(gain), gain.Fits);
             }
         }
     }

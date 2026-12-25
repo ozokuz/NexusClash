@@ -45,7 +45,8 @@ public sealed partial class PlacementHintChip : Node
     }
 
     /// <param name="costEffect">What paying for it would do to the player's Side, when it can.</param>
-    public void Show(DefinitionId type, string missing, MatchConfig? config = null, string costEffect = "")
+    /// <param name="neighbours">What it would get from the buildings it touches there.</param>
+    public void Show(DefinitionId type, string missing, MatchConfig? config = null, string costEffect = "", string neighbours = "")
     {
         _buildingName = (config?.Buildings ?? BuildingCatalog.Default).GetDisplayName(type);
         _missingGoods = missing ?? string.Empty;
@@ -54,6 +55,7 @@ public sealed partial class PlacementHintChip : Node
 
         bool waiting = _missingGoods.Length > 0;
         string action = waiting ? $"waiting for {_missingGoods}" : costEffect.Length > 0 ? $"{ReadyText} · {costEffect}" : ReadyText;
+        action = neighbours.Length > 0 ? $"{action} · {neighbours}" : action;
         UiKit.SetText(_actionLabel, action);
 
         _actionLabel.ThemeTypeVariation = (waiting ? UiTextStyle.SmallBoldAmber : UiTextStyle.SmallMuted).Variation;
