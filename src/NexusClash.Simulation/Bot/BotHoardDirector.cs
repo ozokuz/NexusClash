@@ -21,13 +21,6 @@ internal sealed class BotHoardDirector
     /// <summary>True while the Hoard is above its highest level: more Goods add nothing to it, so fewer Workers gather and more fight.</summary>
     public bool WantsFighters { get; private set; }
 
-    public void Reset()
-    {
-        Kept = 0;
-        WantsFighters = false;
-        _waitedSeconds = 0f;
-    }
-
     public void Tick(BotWorld w, BotCombatDirector combat)
     {
         Kept = 0;

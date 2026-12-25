@@ -59,29 +59,6 @@ internal sealed partial class BotCombatDirector
     public Vector3? WaveDestination { get; private set; }
     public Vector3? WaveCenter { get; private set; }
 
-    public void Reset()
-    {
-        _reserveUnits.Clear();
-        _attackGroup.Clear();
-        _hunts.Clear();
-        _calmSeconds.Clear();
-        _strikes.Clear();
-        FirstAttackLaunchSeconds = -1f;
-        LaunchCount = 0;
-        _hasEverHadFullReserve = false;
-        FallbackTimerRunning = false;
-        FallbackTimerElapsed = 0f;
-        IsHqRecallActive = false;
-        IsAwaitingRegroup = false;
-        _hqThreatClearTimer = 0f;
-        _lastHqDamagedTime = -100f;
-        HqThreat = EntityId.None;
-        IsLastPush = false;
-        IsAllIn = false;
-        _oathTarget = EntityId.None;
-        NoteWave(null);
-    }
-
     public void AdvanceTimers(float deltaTime)
     {
         if (deltaTime > 0f && FallbackTimerRunning)
