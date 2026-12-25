@@ -135,6 +135,28 @@ MODELS: tuple[Model, ...] = (
     hero("gorrakai_skarn_one_drum", "Heroes/SkarnOneDrum/skarn_one_drum", body_reach=0.36),
     building("gorrakai_tusk_hall", "Heroes/TuskHall/tusk_hall", 4, 3.8),
     building("gorrakai_great_drum", "Heroes/GreatDrum/great_drum", 4, 3.8),
+    unit("blackquill_worker", "Entities/Units/CrowWorker/crow_worker"),
+    unit("blackquill_pilferer", "Entities/Units/Pilferer/pilferer"),
+    unit("blackquill_pilferer_sack", "Entities/Units/Pilferer/pilferer_sack"),
+    unit("blackquill_hookblade", "Entities/Units/Hookblade/hookblade"),
+    building("blackquill_hq", "Entities/Buildings/CrowHq/crow_hq", 4),
+    building("blackquill_crows_nest", "Entities/Buildings/CrowsNest/crows_nest", 3, 2.85),
+    building("blackquill_boarding_school", "Entities/Buildings/BoardingSchool/boarding_school", 4),
+    building("blackquill_smithy", "Entities/Buildings/Smithy/smithy", 4),
+    building("blackquill_fences_stall", "Entities/Buildings/FencesStall/fences_stall", 4),
+    building(
+        "blackquill_hook_tower", "Entities/Buildings/HookTower/hook_tower", 2, head_above=1.72
+    ),
+    building("blackquill_wood_station", "Entities/Buildings/CrowStations/crow_wood_station", 3),
+    building("blackquill_ore_station", "Entities/Buildings/CrowStations/crow_ore_station", 3),
+    building(
+        "blackquill_crystal_station", "Entities/Buildings/CrowStations/crow_crystal_station", 3
+    ),
+    prop("blackquill_flying_crow", "Heroes/Visuals/flying_crow"),
+    hero("blackquill_captain_jackdaw", "Heroes/JackdawFinch/jackdaw_finch", body_reach=0.4),
+    hero("blackquill_madam_corvina", "Heroes/MadamCorvina/madam_corvina", body_reach=0.4),
+    building("blackquill_wrecked_prow", "Heroes/WreckedProw/wrecked_prow", 4, 3.8),
+    building("blackquill_back_room", "Heroes/BackRoom/back_room", 4, 3.8),
 )
 
 
