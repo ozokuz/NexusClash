@@ -265,16 +265,19 @@ def gorrakai_hide_tent():
 
 def tipi(x, y, r, h, n):
     """Hides below, a wide band in the Side's colour above, and the ends of the poles."""
-    def at(t, z, out=1.0):
-        k = r * (1 - z / (h * 1.12)) * out
-        return x + k * C(t), y + k * SN(t), z
+    def wide(z):
+        return r * (1 - z / (h * 1.12))
+
+    def at(t, z):
+        return x + wide(z) * C(t), y + wide(z) * SN(t), z
 
     for i in range(n):
         a, b = i * 2 * PI / n, (i + 1) * 2 * PI / n
-        for m, low, high in (("hide" if i % 3 else "hidedark", 0.05, 0.42), ("side_color", 0.4, 0.8), ("hidedark" if i % 2 else "hide", 0.78, 1.0)):
-            grow = 1.03 if m == "side_color" else 1.0
-            sheet(m, at(a, h * low, grow), at(b, h * low, grow), at(b, h * high, grow), at(a, h * high, grow))
+        for m, low, high in (("hide" if i % 3 else "hidedark", 0.05, 0.42), ("hidedark" if i % 2 else "hide", 0.78, 1.0)):
+            sheet(m, at(a, h * low), at(b, h * low), at(b, h * high), at(a, h * high))
         limb("wood", at(a, 0.02), (x - 0.2 * r * C(a), y - 0.2 * r * SN(a), h * 1.24), 0.032, 0.026, n=4)
+    # One piece, as gaps between sheets show as dark specks in the game. A cone's first corner is at PI / 2.
+    cone("side_color", (x, y, h * 0.6), wide(h * 0.4) * 1.04, wide(h * 0.8) * 1.05, h * 0.4, rot=(0, 0, -PI / 2), n=n)
 
 
 @model(None)
