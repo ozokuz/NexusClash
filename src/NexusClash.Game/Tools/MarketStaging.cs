@@ -35,6 +35,9 @@ internal static class MarketStaging
     public const string LiesSpectatorShot = "hud_lies_spectator";
     public const string AuctionShot = "hud_auction";
     public const string PatentShot = "hud_patent";
+    public const string ForecastShot = "hud_forecast";
+    public const string WetWeekShot = "hud_wet_week";
+    public const string FlareShot = "hud_flare";
     public const string IndustryShot = "hud_build_industry";
     public const string HouseholdShot = "hud_build_household";
 
@@ -44,7 +47,7 @@ internal static class MarketStaging
     private const int TradedGoods = 10;
     private const float SecondsBetweenTrades = 5f;
 
-    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot or WorthShot or DealsShot or TraderShot or StrikeShot or BackMarketShot or LiesShot or LiesSpectatorShot or AuctionShot or PatentShot or IndustryShot or HouseholdShot;
+    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot or WorthShot or DealsShot or TraderShot or StrikeShot or BackMarketShot or LiesShot or LiesSpectatorShot or AuctionShot or PatentShot or IndustryShot or HouseholdShot || ShocksStaging.IsShockShot(shotId);
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
@@ -62,6 +65,12 @@ internal static class MarketStaging
         if (shotId is IndustryShot or HouseholdShot)
         {
             settings = settings with { Factions = [new DefinitionId("combhold"), new DefinitionId("clankers")] };
+        }
+
+        if (shotId == FlareShot)
+        {
+            settings = settings with { Environment = new DefinitionId("mineral_planet") };
+            settings = settings with { Map = settings.Fit(settings.Map) };
         }
 
         if (shotId is WorthShot or DealsShot or StrikeShot or BackMarketShot or LiesShot or AuctionShot or PatentShot)
@@ -117,6 +126,11 @@ internal static class MarketStaging
             return AuctionStaging.Stage(arena, sides[0], sides[1], isBidding: shotId == AuctionShot);
         }
 
+        if (ShocksStaging.IsShockShot(shotId))
+        {
+            return ShocksStaging.Stage(arena, sides[0], shotId);
+        }
+
         if (shotId is IndustryShot or HouseholdShot)
         {
             arena.PlayerInput.Selection.SelectSingleBuilding(arena.PlayerHq);
@@ -159,6 +173,10 @@ internal static class MarketStaging
         else if (shotId is AuctionShot or PatentShot)
         {
             AuctionStaging.Settle(nav, isBidding: shotId == AuctionShot);
+        }
+        else if (ShocksStaging.IsShockShot(shotId))
+        {
+            ShocksStaging.Settle(nav);
         }
         else if (shotId is IndustryShot or HouseholdShot)
         {

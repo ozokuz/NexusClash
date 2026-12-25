@@ -306,7 +306,7 @@ public sealed partial class MatchDefinitions
 
         if (!building.IsAutomaticFactory && building.WeaponDamage <= 0 && building.ForecastSeconds <= 0)
         {
-            throw new ArgumentException($"{owner} takes a crew but has no cycle, weapon or forecast that needs one.");
+            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, that needs one.");
         }
 
         HashSet<DefinitionId> members = [];
