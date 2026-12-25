@@ -396,6 +396,10 @@ public static partial class ParityUiStaging
                 StagePlacementGhost(arena, cam, arena.CameraController.FocusPoint, BuildingIds.MetalFactory);
                 break;
 
+            case LongStoresStaging.PlacingShot:
+                StagePlacementGhost(arena, cam, LongStoresStaging.PlacingSpot(arena), new DefinitionId("depot"));
+                break;
+
             case MineralPlanetStaging.PlaceShot:
                 MineralPlanetStaging.HoldOverVent(arena, cam);
                 break;
