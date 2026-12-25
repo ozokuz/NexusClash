@@ -153,15 +153,25 @@ _Avoid_: Home Cluster
 ## Units
 
 **Unit**:
-Anything mobile that a **Side** owns and gives **Orders** to. Every Unit is at most half a **Build grid** cell wide.
+Anything mobile that a **Side** owns and gives **Orders** to. Standard Units are at most half a **Build grid** cell wide; a **Hero** may be wider.
 _Avoid_: Robot (when meaning any Faction's Unit), troop
 
 **Robot**:
 A **Unit** of the **Clankers**.
 
 **Hero**:
-A unique **Unit** specific to its **Faction**. A **Side** can have only one at a time.
+A unique **Unit** specific to its **Faction**, spawned from its own building. A **Side** can have only one at a time, and it does not count toward the **Unit cap** or **Housing**. Each Hero has three combat abilities and two support abilities, which are **Passive**, **Castable**, or **Active**.
 _Avoid_: Commander, champion
+
+**Passive ability**:
+A **Hero** ability that is always on without needing an **Order**.
+
+**Castable ability**:
+A **Hero** ability triggered once by an **Order** and then unavailable until its cooldown finishes.
+
+**Active ability**:
+A **Hero** ability toggled on and off by an **Order**, keeping its effect until turned off.
+_Avoid_: Toggle, stance
 
 **Worker**:
 A **Unit** that gathers **Raw resources**, builds at **Construction sites**, or both.
@@ -181,7 +191,7 @@ _Avoid_: Soldier, battle unit
 The **Clankers**' **Combat unit**, which shoots enemy Units and buildings.
 
 **Unit cap**:
-The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count.
+The most **Units** a **Side** may have: a fixed number, or its **Housing** up to a maximum, as its **Faction** says. It counts those alive plus those being built right now. Units still waiting in a **Production queue** do not count, and a **Hero** does not count.
 _Avoid_: Population, supply, unit limit
 
 **Production building**:
@@ -280,6 +290,12 @@ The building that manufactures **Ammo** from **Metal**.
 **Turret**:
 A stationary defense building that consumes **Ammo** to fire.
 
+**The Switch Room**:
+The **Clankers** building that spawns, revives, and shelters **Foreman-01**.
+
+**The Blast Dock**:
+The **Clankers** building that spawns, revives, and shelters **Bulwark**.
+
 **House**:
 An **Elaran** building that provides **Housing** and that new **Workers** arrive at.
 _Avoid_: Home, hut
@@ -301,12 +317,18 @@ The **Elaran** building that makes **Mana** from **Crystal**, and where **Mages*
 The **Elaran** stationary defense building, which consumes **Mana** to fire.
 _Avoid_: Turret (that is the Clankers' building), mage tower
 
+**The Captain's Quarters**:
+The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
+
+**The Mana Spire**:
+The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tarn**.
+
 **Crew**:
 The **Humans** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter** or **Mana Well** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
 **Evacuate**:
-What the **Humans** inside a building do when it is close to destruction, or is about to be **Deconstructed** or **Demolished**: they all come out next to it. Nobody can go in again until it has recovered.
+What the **Units** inside a building do when it is close to destruction, or is about to be **Deconstructed** or **Demolished**: they all come out next to it. Nobody can go in again until it has recovered.
 
 ## Map
 
