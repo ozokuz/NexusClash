@@ -196,10 +196,11 @@ internal static class TestMatches
     /// flat ground, holding no Deposits until a test adds some; without Fog of war unless <paramref name="fogOfWar"/>.
     /// </summary>
     public static Match OnFlatGround(int seed = 7, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne, IReadOnlyList<SideId>? sidesKnowingEnemyHqs = null,
-        MatchDefinitions? definitions = null)
+        MatchDefinitions? definitions = null, int eventSeed = 0)
     {
         MatchStartSettings settings = new(format, seed)
         {
+            EventSeed = eventSeed,
             FogOfWar = fogOfWar,
             MapSize = new System.Numerics.Vector2(32f, 32f),
             SidesKnowingEnemyHqs = sidesKnowingEnemyHqs ?? [],
