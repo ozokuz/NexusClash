@@ -62,6 +62,7 @@ public static class ParityUiStaging
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
+            case "screen_field_guide_cinderhoard":
                 return StageTitle(parent, shotId);
         }
 
@@ -78,6 +79,11 @@ public static class ParityUiStaging
         if (GorrakaiStaging.IsGorrakaiShot(shotId))
         {
             GorrakaiStaging.ChooseFactions(shotId);
+        }
+
+        if (CinderhoardStaging.IsCinderhoardShot(shotId))
+        {
+            CinderhoardStaging.ChooseFactions();
         }
 
         if (HeroStaging.IsHeroShot(shotId))
@@ -180,6 +186,11 @@ public static class ParityUiStaging
             case SnaggletoothStaging.BaseShot:
             case SnaggletoothStaging.FightShot:
                 focus = SnaggletoothStaging.Stage(arena, shotId);
+                break;
+
+            case CinderhoardStaging.BaseShot:
+            case CinderhoardStaging.FightShot:
+                focus = CinderhoardStaging.Stage(arena, shotId);
                 break;
 
             case "screen_pause":
@@ -326,6 +337,9 @@ public static class ParityUiStaging
                 break;
             case "screen_field_guide_gorrakai":
                 OpenFieldGuideAt(title, "The Gorrakai");
+                break;
+            case "screen_field_guide_cinderhoard":
+                OpenFieldGuideAt(title, "The Cinderhoard");
                 break;
         }
 

@@ -24,14 +24,16 @@ internal sealed partial class BotCombatDirector
 
     private readonly BotHeroDirector _hero;
     private readonly BotOathDirector _oaths;
+    private readonly BotHoardDirector _hoard;
     private bool _hasEverHadFullReserve;
     private float _hqThreatClearTimer;
     private float _lastHqDamagedTime = -100f;
 
-    public BotCombatDirector(BotHeroDirector hero, BotOathDirector oaths)
+    public BotCombatDirector(BotHeroDirector hero, BotOathDirector oaths, BotHoardDirector hoard)
     {
         _hero = hero;
         _oaths = oaths;
+        _hoard = hoard;
     }
 
     public IReadOnlyList<EntityId> ReserveUnits => _reserveUnits;
@@ -182,7 +184,7 @@ internal sealed partial class BotCombatDirector
 
         if (!IsHqRecallActive && hqThreat.IsNone && hasFullReserve && !holdsBack)
         {
-            TryLaunchAttackGroup(w, hqRallyPoint, matchElapsedSeconds);
+            TryLaunchAttackGroup(w, hqRallyPoint, matchElapsedSeconds, deltaTime);
         }
 
         if (_attackGroup.Count > 0)
@@ -329,7 +331,7 @@ internal sealed partial class BotCombatDirector
         }
     }
 
-    private bool TryLaunchAttackGroup(BotWorld w, Vector3 hqRallyPoint, float matchElapsedSeconds)
+    private bool TryLaunchAttackGroup(BotWorld w, Vector3 hqRallyPoint, float matchElapsedSeconds, float deltaTime)
     {
         BotTuningRecord tuning = w.Tuning;
         float regroupRadiusSqr = tuning.RegroupRadius * tuning.RegroupRadius;
@@ -391,6 +393,11 @@ internal sealed partial class BotCombatDirector
             && readyHalfPlaces >= fallbackThreshold * UnitRecord.WholePlace;
 
         if ((!normalReady && !fallbackReady) || (!IsLastPush && !presses && _hero.IsHealing(w)))
+        {
+            return false;
+        }
+
+        if (!presses && !IsLastPush && !IsAllIn && _hoard.HoldsWave(w, deltaTime))
         {
             return false;
         }

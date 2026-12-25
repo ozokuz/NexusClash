@@ -1,5 +1,5 @@
 {
-  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "combhold"],
+  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "combhold"],
   "Rules": {
     "MaxWaitingUnits": 24,
     "MovingAvoidancePriority": 40,
@@ -120,6 +120,9 @@
     "OathWorkersMin": 3,
     "OathBuildingsMax": 10,
     "OathGroundShare": 0.1,
+    "HoardAttackLevel": 3,
+    "HoardMaxWaitSeconds": 60,
+    "HoardWorkersMin": 3,
     "NeighbourWalkPenalty": 0.01,
     "NeighbourOpenSpots": 5,
     "NeighbourSitesTried": 12,

@@ -127,6 +127,15 @@ public sealed class BotTuningValues
     /// <summary>How far past the middle of the way to the enemy's HQ it holds ground for an Oath, as a share of that way.</summary>
     public float OathGroundShare { get; set; }
 
+    /// <summary>The Hoard level it wants before it attacks, and keeps from then on while it has fighters enough and nobody is at its HQ.</summary>
+    public int HoardAttackLevel { get; set; }
+
+    /// <summary>How many seconds at most a wave that is ready waits for that level.</summary>
+    public float HoardMaxWaitSeconds { get; set; }
+
+    /// <summary>How many Workers keep gathering once its Hoard is above the highest level; the others become fighters.</summary>
+    public int HoardWorkersMin { get; set; }
+
     /// <summary>How much of a neighbour bonus one more metre from its HQ outweighs, as a share of 1, when the Bot looks for a site beside other buildings.</summary>
     public float NeighbourWalkPenalty { get; set; }
 
@@ -201,13 +210,14 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public int OathWorkersMin { get; set; }
     [Export] public int OathBuildingsMax { get; set; }
     [Export] public float OathGroundShare { get; set; }
+    [Export] public int HoardAttackLevel { get; set; }
+    [Export] public float HoardMaxWaitSeconds { get; set; }
+    [Export] public int HoardWorkersMin { get; set; }
+
     [Export] public float NeighbourWalkPenalty { get; set; }
     [Export] public int NeighbourOpenSpots { get; set; }
     [Export] public int NeighbourSitesTried { get; set; }
-
-    /// <summary>How much more than twice the scarcest Good a Stockpile holds of another before a Worker changes Station, for a plan that staffs by need.</summary>
     [Export] public int NeedStaffingMargin { get; set; }
-
     public BotTuningValues ToValues()
     {
         return new BotTuningValues
@@ -264,6 +274,9 @@ public sealed partial class BotTuningDefinition : Resource
             OathWorkersMin = OathWorkersMin,
             OathBuildingsMax = OathBuildingsMax,
             OathGroundShare = OathGroundShare,
+            HoardAttackLevel = HoardAttackLevel,
+            HoardMaxWaitSeconds = HoardMaxWaitSeconds,
+            HoardWorkersMin = HoardWorkersMin,
             NeighbourWalkPenalty = NeighbourWalkPenalty,
             NeighbourOpenSpots = NeighbourOpenSpots,
             NeighbourSitesTried = NeighbourSitesTried,
@@ -325,6 +338,9 @@ public sealed partial class BotTuningDefinition : Resource
         OathWorkersMin = OathWorkersMin,
         OathBuildingsMax = OathBuildingsMax,
         OathGroundShare = OathGroundShare,
+        HoardAttackLevel = HoardAttackLevel,
+        HoardMaxWaitSeconds = HoardMaxWaitSeconds,
+        HoardWorkersMin = HoardWorkersMin,
         NeighbourWalkPenalty = NeighbourWalkPenalty,
         NeighbourOpenSpots = NeighbourOpenSpots,
         NeighbourSitesTried = NeighbourSitesTried,
