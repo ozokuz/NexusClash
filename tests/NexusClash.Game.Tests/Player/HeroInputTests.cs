@@ -315,14 +315,15 @@ public sealed class HeroInputTests
         _input._Process(0.0);
         Refresh();
 
+        int missing = ShippedAbilities.Effect<LeaveBody>(HeroIds.Grizzik).RebuildGoods;
         Unit onFoot = HeroOf(SideId.Cyan)!;
         AssertThat(onFoot.Type).IsEqual(HeroIds.GrizzikOnFoot);
         AssertThat(_input.Selection.SelectedUnits.Single()).IsSame(onFoot);
-        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual("-30");
+        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual($"-{missing}");
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEmpty();
-        AssertThat(_panel.DetailsLabel.Text).Contains("On foot  •  Needs 30 more Scrap");
+        AssertThat(_panel.DetailsLabel.Text).Contains($"On foot  •  Needs {missing} more Scrap");
         Press(Key.X);
-        AssertThat(_refusals.Single()).IsEqual("Eject! needs 30 more Scrap first");
+        AssertThat(_refusals.Single()).IsEqual($"Eject! needs {missing} more Scrap first");
         AssertThat(_input.AimedAbility).IsNull();
     }
 

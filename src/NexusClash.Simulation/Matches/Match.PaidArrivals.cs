@@ -22,17 +22,6 @@ public sealed partial class Match
         }
     }
 
-    private OrderOutcome SubmitSetPaidArrivals(SideId issuer, MatchOrder order, OrderTag tag)
-    {
-        OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
-        if (rejection == OrderRejection.None && building != null)
-        {
-            rejection = SetPaidArrivals(building, order.Value != 0);
-        }
-
-        return OrderOutcome.Of(tag, order.Kind, rejection);
-    }
-
     private OrderRejection SetPaidArrivals(BuildingState building, bool pays)
     {
         if (building.Arrivals is not ArrivalState arrivals || Definitions.GetBuilding(building.Definition).Arrivals?.Price == null)

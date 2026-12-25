@@ -1,7 +1,10 @@
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>Passive: every enemy Unit the Hero hits, with its weapon or thrown blades (<see cref="BladeFan"/>), gets <paramref name="Conditions"/> right after the hit.</summary>
-public sealed record ConditionsOnHit(ValueList<UnitCondition> Conditions) : AbilityEffect;
+public sealed record ConditionsOnHit(ValueList<UnitCondition> Conditions) : AbilityEffect
+{
+    internal override void RequireSane(string owner) => UnitCondition.RequireSane(Conditions, owner);
+}
 
 /// <summary>
 /// Cast in a direction: <paramref name="Blades"/> fly in a fan <paramref name="SpreadDegrees"/> wide, each through every enemy on its way like a
@@ -11,6 +14,8 @@ public sealed record ConditionsOnHit(ValueList<UnitCondition> Conditions) : Abil
 /// <param name="Width">How wide the way of one blade is, in metres.</param>
 public sealed record BladeFan(int Blades, float SpreadDegrees, float Length, float Width, int Damage, float CloseRange, int MostHitsClose) : AbilityEffect
 {
+    internal override void RequireSane(string owner) => Require(Blades >= 1 && Length > 0f && MostHitsClose >= 1, owner, "throws nothing");
+
     /// <summary>How far blade <paramref name="index"/> flies to the side of where the fan is thrown, in radians.</summary>
     public float AngleOf(int index) => Blades < 2 ? 0f : (float)(SpreadDegrees * SimMath.Pi / 180.0) * ((index / (Blades - 1f)) - 0.5f);
 }

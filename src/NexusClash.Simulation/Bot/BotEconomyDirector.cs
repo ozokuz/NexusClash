@@ -24,12 +24,6 @@ internal sealed partial class BotEconomyDirector
     /// <summary>True once every building of the opening build order stands or is being built.</summary>
     public bool IsOpeningComplete { get; private set; }
 
-    public void Reset()
-    {
-        IsOpeningComplete = false;
-        _isSavingForHero = false;
-    }
-
     public void TickEconomyAndConstruction(BotWorld w, bool hasFullReserve)
     {
         IsOpeningComplete = false;

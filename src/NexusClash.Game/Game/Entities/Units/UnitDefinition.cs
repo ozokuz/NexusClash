@@ -151,9 +151,6 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>True for a Hero, on foot too.</summary>
     public bool IsHero => Abilities.Length > 0 || OnFootOf.Length > 0;
 
-    /// <summary>How much it can carry: as a Unit that gathers or steals, or as a Hero that hauls.</summary>
-    public int CargoCapacity => CanGather ? CarryCapacity : CanSteal ? StealAmount : Abilities.Select(ability => ability.Effect).OfType<PassiveHaulingDefinition>().FirstOrDefault()?.Capacity ?? 0;
-
     /// <summary>The Hero's ability in <paramref name="slot"/>; null when it is no Hero.</summary>
     public AbilityDefinition? AbilityIn(AbilitySlot slot) => (int)slot >= 0 && (int)slot < Abilities.Length ? Abilities[(int)slot] : null;
 

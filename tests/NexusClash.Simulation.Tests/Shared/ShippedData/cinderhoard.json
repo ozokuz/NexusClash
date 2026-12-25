@@ -125,12 +125,12 @@
             "Kind": "Castable",
             "Targeting": "Deposit",
             "CooldownSeconds": 90,
-            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6, "IsFair": false },
+            "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6, "ReturnDistance": 16, "IsFair": false },
             "WithoutCombat": {
               "Id": "airlift_in_trade",
               "Kind": "Castable",
               "Targeting": "Deposit",
-              "Effect": { "$type": "FetchFromDeposit", "Amount": 20, "AwaySeconds": 6, "IsFair": true }
+              "Effect": { "$type": "FetchFromDeposit", "Amount": 20, "AwaySeconds": 6, "ReturnDistance": 16, "IsFair": true }
             }
           }
         ]

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Bot;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -106,6 +107,29 @@ public sealed class BotThiefTests
         stage.Run(25f);
 
         Assert.Equal(2, robots.Count(id => match.Units.Any(unit => unit.Id == id && Vector3.Distance(unit.Position, _robotHq) < 18f)));
+    }
+
+    [Fact]
+    public void ARobbedBotSendsAnotherFighterAfterAThiefWhoseHuntersDied()
+    {
+        Stage stage = Staged(SideId.Orange, thieves: 0);
+        Match match = stage.Match;
+        EntityId station = AddStation(match, new Vector3(16f, 0f, -20f));
+        EntityId[] hunters = [Armed(match, _robotHq + new Vector3(-9f, 0f, -9f)), Armed(match, _robotHq + new Vector3(-9f, 0f, -7f))];
+        EntityId thief = match.SpawnUnit(SideId.Cyan, ShippedBlackquill.Pilferer, new Vector3(12f, 0f, -20f));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Steal, [thief], station).Succeeded);
+        Assert.True(stage.RunUntil(() => hunters.All(IsAfterIt), 10f), "Nobody hunted the thief.");
+
+        foreach (EntityId hunter in hunters)
+        {
+            TestHeroes.Kill(match, hunter, SideId.Orange);
+        }
+
+        EntityId third = Armed(match, _robotHq + new Vector3(-9f, 0f, 7f));
+
+        Assert.True(stage.RunUntil(() => IsAfterIt(third), 3f), "The third fighter stayed at home.");
+
+        bool IsAfterIt(EntityId fighter) => match.GetUnit(fighter).Weapon is { Order: CombatOrder.Attacking } weapon && weapon.Target.Id == thief;
     }
 
     private static int CountOf(Match match, DefinitionId unit) =>

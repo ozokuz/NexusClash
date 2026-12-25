@@ -14,11 +14,14 @@ namespace NexusClash.Tools;
 /// <summary>Stages Match setup and matches on the Mineral Planet, for the parity screenshot set (see <see cref="ParityShotStaging"/>).</summary>
 internal static class MineralPlanetStaging
 {
+    /// <summary>What the names of its match shots begin with.</summary>
+    public const string ShotPrefix = "hud_mineral_planet_";
+
     public const string SetupShot = "screen_match_setup_mineral_planet";
-    public const string BaseShot = "hud_mineral_planet_base";
-    public const string PlaceShot = "hud_mineral_planet_vent_placing";
-    public const string VentShot = "hud_mineral_planet_vent";
-    public const string RocksShot = "hud_mineral_planet_rocks";
+    public const string BaseShot = ShotPrefix + "base";
+    public const string PlaceShot = ShotPrefix + "vent_placing";
+    public const string VentShot = ShotPrefix + "vent";
+    public const string RocksShot = ShotPrefix + "rocks";
 
     /// <summary>Match setup with the most Cluster controls: the Forest World in Long Combined, scrolled down to them.</summary>
     public const string LongSetupShot = "screen_match_setup_long_combined";
@@ -29,8 +32,6 @@ internal static class MineralPlanetStaging
     private static readonly DefinitionId _longCombined = new("long_combined");
     private static readonly DefinitionId _water = new("water");
     private static readonly DefinitionId _gas = new("gas");
-
-    public static bool IsMineralPlanetShot(string shotId) => shotId is BaseShot or PlaceShot or VentShot or RocksShot;
 
     /// <summary>Has the next match scene play the Clankers against each other there.</summary>
     public static void ChooseEnvironment()

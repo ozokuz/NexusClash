@@ -79,10 +79,10 @@ public static class GameReplays
     }
 
     /// <summary>The first <see cref="SimulationVersion"/> whose Replays carry the characters of the Bots.</summary>
-    private const int CharactersSince = 91;
+    private const int CharactersSince = 93;
 
     /// <summary>The first one whose Replays carry what the Host changed about the economy.</summary>
-    private const int EconomySince = 92;
+    private const int EconomySince = 94;
 
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) => LanMessages.ReadMatchSettings(reader, FormatOf(header));
 

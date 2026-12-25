@@ -70,6 +70,8 @@ internal static class TestSwearers
                         Units = [TestMatches.Worker, Brawler, Piper],
                         Effects = [new AuraEffect(UnitConditionKind.DamageDealt, 1.5f), new AuraEffect(UnitConditionKind.MoveSpeed, 1.1f)],
                         StandBehind = 3f,
+                        EscortSlack = 0.5f,
+                        EscortReach = 2f,
                     },
                 },
             ],

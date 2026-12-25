@@ -64,7 +64,7 @@ internal static class OathRules
                     piper.WeaponDamage = 0;
                     piper.MagazineCapacity = 0;
                     piper.WeaponGood = string.Empty;
-                    piper.Aura = new AuraDefinition { Radius = 6f, Units = ["combat_robot"], DamageFactor = 1.15f, SpeedFactor = 1.1f, StandBehind = 3f };
+                    piper.Aura = new AuraDefinition { Radius = 6f, Units = ["combat_robot"], DamageFactor = 1.15f, SpeedFactor = 1.1f, StandBehind = 3f, EscortSlack = 0.5f, EscortReach = 2f };
                 }),
             ],
         };

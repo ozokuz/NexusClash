@@ -33,35 +33,35 @@ public sealed class BuyoutExampleTests
         TestBuyouts.Hold(match, Clankers, Mire, 3);
         TestBuyouts.Hold(match, Elarans, Mire, 3);
         TestDebt.Give(match, Elarans, -700, ShippedGoods.Of(crystal: 20));
-        TestDebt.Give(match, Clankers, 2000, []);
+        TestDebt.Give(match, Clankers, 2500, []);
         TestLand.RunSeconds(match, 1);
         Assert.Equal(2200, Rounded(match.WorthOf(Elarans)!.Value.Worth));
 
         Step(match, Clankers, null, price: 220, clankersPaid: 220, elaranWorth: 2200);
-        Step(match, Clankers, null, price: 242, clankersPaid: 462, elaranWorth: 2200);
-        Step(match, Clankers, null, price: 264, clankersPaid: 726, elaranWorth: 2200);
-        Step(match, Elarans, null, price: 286, clankersPaid: 726, elaranWorth: 1628);
-        Step(match, Clankers, null, price: 228, clankersPaid: 954, elaranWorth: 1628);
-        Step(match, Clankers, null, price: 244, clankersPaid: 1198, elaranWorth: 1628);
+        Step(match, Clankers, null, price: 275, clankersPaid: 495, elaranWorth: 2200);
+        Step(match, Clankers, null, price: 330, clankersPaid: 825, elaranWorth: 2200);
+        Step(match, Elarans, null, price: 385, clankersPaid: 825, elaranWorth: 1430);
+        Step(match, Clankers, null, price: 286, clankersPaid: 1111, elaranWorth: 1430);
+        Step(match, Clankers, null, price: 322, clankersPaid: 1432, elaranWorth: 1430);
         Assert.Empty(match.FinalCalls);
-        Step(match, Clankers, Elarans, price: 521, clankersPaid: 1719, elaranWorth: 2149);
+        Step(match, Clankers, Elarans, price: 715, clankersPaid: 2147, elaranWorth: 2145);
         Assert.Equal((Elarans, Clankers), Assert.Single(match.FinalCalls.Select(call => (call.Side, call.Buyer))));
 
-        // The Elarans borrow 688 and take one back: the clock stops, they are 1,375 cheaper, and the Clankers got half of it.
-        Step(match, Elarans, Clankers, price: 688, clankersPaid: 1375, elaranWorth: 774);
+        // The Elarans borrow 1,072, all they can, and take one back: the clock stops, they are worth nothing, and the Clankers got half of it.
+        Step(match, Elarans, Clankers, price: 1072, clankersPaid: 1611, elaranWorth: 0);
         Assert.Empty(match.FinalCalls);
 
-        // The Clankers take it again for a good third of that, and the clock starts from the top.
-        Step(match, Clankers, Elarans, price: 248, clankersPaid: 1622, elaranWorth: 1021);
+        // The Clankers take it again for the least a held Share can cost, and the clock starts from the top.
+        Step(match, Clankers, Elarans, price: 40, clankersPaid: 1651, elaranWorth: 40);
         TestLand.RunSeconds(match, TestBuyouts.FinalCallSeconds - 2);
         Assert.False(match.IsBranch(Elarans));
         TestLand.RunSeconds(match, 1);
 
-        // 377 Credits of their own minus a Debt of 1,289: they owe 912, which counts twice against the 3,600 they got. The Goods didn't move.
+        // 849 Credits of their own minus a Debt of 1,780: they owe 931, which counts twice against the 3,600 they got. The Goods didn't move.
         Assert.Equal(Clankers, match.OwnerOf(Elarans));
         Assert.True(match.IsDefeated(Elarans));
-        Assert.Equal(-912, Rounded(TestLand.CreditsOf(match, Clankers)));
-        Assert.Equal(3600 - 1824, Rounded(match.WorthOf(Clankers)!.Value.Worth));
+        Assert.Equal(-931, Rounded(TestLand.CreditsOf(match, Clankers)));
+        Assert.Equal(3600 - 1862, Rounded(match.WorthOf(Clankers)!.Value.Worth));
         Assert.Equal(20, TestMatches.GoodsOf(match, Elarans)[ShippedGoods.Crystal]);
 
         // Three and three Shares of the Gilded Mire make six.
@@ -79,7 +79,7 @@ public sealed class BuyoutExampleTests
         Assert.Equal(OrderRejection.None, TestShares.Buy(match, buyer, Elarans, holder));
         Assert.Equal(price, Rounded(before - TestLand.CreditsOf(match, buyer)));
         TestLand.RunSeconds(match, 1);
-        Assert.Equal(clankersPaid, Rounded(Credits.Of(2000) - TestLand.CreditsOf(match, Clankers)));
+        Assert.Equal(clankersPaid, Rounded(Credits.Of(2500) - TestLand.CreditsOf(match, Clankers)));
         Assert.Equal(elaranWorth, Rounded(match.WorthOf(Elarans)!.Value.Worth));
     }
 
@@ -89,7 +89,7 @@ public sealed class BuyoutExampleTests
     /// </summary>
     private static MatchDefinitions Definitions()
     {
-        MatchDefinitions from = TestLand.Definitions(economy: TestBuyouts.Economy with { SaleFeePerMille = 0, SettlementSeconds = 1000 });
+        MatchDefinitions from = TestLand.Definitions(economy: TestBuyouts.Economy with { SaleFeePerMille = 0, SettlementSeconds = 1000, Shares = TestShares.Shares with { StepPerMille = 250 } });
         return from.With(
             goods: [.. from.Goods.Select(good => good.Id == ShippedGoods.Crystal ? good with { NormalShelf = MarketPrices.MaxShelf } : good)],
             buildings:
