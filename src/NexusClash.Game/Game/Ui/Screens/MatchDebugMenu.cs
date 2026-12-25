@@ -28,11 +28,15 @@ public sealed partial class MatchDebugMenu : Control
     /// <summary>How much of a Good the Add Goods button gives.</summary>
     private const int DebugGoodsAmount = 50;
 
+    /// <summary>The height of a little over three spawn buttons: longer lists scroll, so that the menu fits the smallest screen.</summary>
+    private const float MaxSpawnListHeight = 170f;
+
     /// <summary>Emitted when the Close button is pressed.</summary>
     [Signal]
     public delegate void CloseRequestedEventHandler();
 
     [Export] private UiButton _fullMapVisibilityButton = null!;
+    [Export] private ScrollContainer _spawnList = null!;
     [Export] private Control _spawnButtons = null!;
     [Export] private PackedScene _spawnButtonScene = null!;
     [Export] private OptionButton _goodChoice = null!;
@@ -139,6 +143,8 @@ public sealed partial class MatchDebugMenu : Control
             button.Text = $"Spawn {unit.DisplayName}";
             button.Pressed += () => SpawnUnit(id);
         }
+
+        _spawnList.CustomMinimumSize = new Vector2(0f, Mathf.Min(_spawnButtons.GetCombinedMinimumSize().Y, MaxSpawnListHeight));
     }
 
     /// <summary>The Good picked in <see cref="GoodChoice"/>; null for every Good.</summary>

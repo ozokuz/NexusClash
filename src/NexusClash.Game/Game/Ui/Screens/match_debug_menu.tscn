@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_top_strip.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="4"]
 
-[node name="DebugMenu" type="Control" node_paths=PackedStringArray("_fullMapVisibilityButton", "_spawnButtons", "_goodChoice", "_newMatch", "_modeChoice", "_environmentChoice", "_status")]
+[node name="DebugMenu" type="Control" node_paths=PackedStringArray("_fullMapVisibilityButton", "_spawnList", "_spawnButtons", "_goodChoice", "_newMatch", "_modeChoice", "_environmentChoice", "_status")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -16,7 +16,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
 _fullMapVisibilityButton = NodePath("Card/Margin/Content/FullMapVisibilityButton")
-_spawnButtons = NodePath("Card/Margin/Content/SpawnButtons")
+_spawnList = NodePath("Card/Margin/Content/SpawnList")
+_spawnButtons = NodePath("Card/Margin/Content/SpawnList/SpawnButtons")
 _spawnButtonScene = ExtResource("4")
 _goodChoice = NodePath("Card/Margin/Content/GoodChoice")
 _newMatch = NodePath("Card/Margin/Content/NewMatch")
@@ -86,8 +87,13 @@ layout_mode = 2
 [node name="Label" parent="Card/Margin/Content/AddGoodsButton/Content"]
 text = "Add 50"
 
-[node name="SpawnButtons" type="VBoxContainer" parent="Card/Margin/Content"]
+[node name="SpawnList" type="ScrollContainer" parent="Card/Margin/Content"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="SpawnButtons" type="VBoxContainer" parent="Card/Margin/Content/SpawnList"]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 10
 
