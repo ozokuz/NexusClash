@@ -229,6 +229,40 @@ public sealed class LanHeroTests
         AssertThat(nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Count).IsEqual(1);
     }
 
+    [TestCase]
+    public void AGuestSeesVexarraGrowBurnTheGroundSmellAndFlyOff()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [new DefinitionId("clankers"), new DefinitionId("cinderhoard")] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        MatchStaging.SetGoods(host, SideId.Orange, ShippedGoods.Of(500, 500, 500, 500));
+        Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 7f);
+        EntityId hero = MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.Vexarra, at);
+        VexarraStaging.StageDelivery(host, SideId.Cyan, host.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 8f));
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.FirstCombat, (at + new Vector3(5f, 0f, 0f)).ToNumerics())).Succeeded).IsTrue();
+        host.RunTicks(2);
+        byte[] burning = LanTestHelper.SerializeLastTickForGuest(host);
+        EntityId deposit = host.Simulation!.Deposits.First(each => host.Simulation.Fog.IsDepositVisible(SideId.Orange, each.Id)).Id;
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.Support, target: deposit)).Succeeded).IsTrue();
+        host.RunTicks(1);
+        byte[] away = LanTestHelper.SerializeLastTickForGuest(host);
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, burning);
+        AssertThat(guest.TryGetUnit(hero, out Unit? drawn)).IsTrue();
+        AssertThat(drawn!.DrawnSize).IsEqual(1f);
+        AbilityAreaVisual fire = nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Values.Single();
+        AssertThat(Mathf.Abs(fire.Rotation.Y - (Mathf.Pi * 0.5f))).IsLess(0.05f);
+        AssertThat(nav.GetNode<ScentMarkers>("MatchSystems/ScentMarkers").Markers.Single().Text).IsEqual("Smells Ore");
+
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, away);
+        AssertThat(guest.LastView!.TryGetUnit(hero, out _)).IsFalse();
+        string? refusal = null;
+        nav.PlayerInput.OrderRefused += text => refusal = text;
+        nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
+        AssertThat(refusal).IsEqual("Your Hero is back in 6 s");
+    }
+
     private NavSceneRoot Play(NetworkRole role, MatchSettings? settings = null)
     {
         LanTestHelper.CleanupLanAndUi(_sceneHost);

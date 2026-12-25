@@ -241,6 +241,7 @@ public sealed partial class SelectionPanelView
 
         UiKit.SetText(_detailsText, activity);
         AddDetailsLine(OnFootText(unit));
+        AddDetailsLine(ScentText(unit));
         AddDetailsLine(StatusText.Conditions(unit, NameOf(unit.Definition)));
         if (carry > 0)
         {

@@ -218,6 +218,10 @@ public static class ParityUiStaging
         {
             focus = GrizzikStaging.Stage(arena, shotId);
         }
+        else if (VexarraStaging.IsVexarraShot(shotId))
+        {
+            focus = CinderhoardStaging.Stage(arena, shotId);
+        }
         else if (FizzStaging.IsFizzShot(shotId))
         {
             focus = FizzStaging.Stage(arena, shotId);
