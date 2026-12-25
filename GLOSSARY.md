@@ -264,6 +264,14 @@ _Avoid_: Value, score, net worth
 How far a **Side**'s **Credits** are below zero. A Side goes into Debt by buying on by hand, up to a limit that follows from what it owns, or because of **Upkeep** and **Freight**, which have no limit. Debt costs interest at every settlement. At the limit the Side can buy nothing by hand, and part of the **Goods** that come in is sold at once. What the Aeonshell owe is not Debt but **Owed Goods**, as they owe Goods and not Credits.
 _Avoid_: Loan, negative Credits, **Owed Goods**
 
+**Share**:
+One of the ten parts every **Side** is split into, in a **Match mode** that has them. The Side starts with some of its own and the rest are open, which means nobody holds them. Its price follows the Side's **Worth** and goes up with each one sold. Anyone can buy an open one, or take one from whoever holds it at a higher price, of which the holder gets a part and which it can't refuse. A holder can sell one back to the open ones. Everyone sees who holds which. Shares don't count towards the Worth of their holder.
+_Avoid_: Stock, stake (that is a **Stake** on land), bond
+
+**Dividend**:
+What each **Share** pays a rival who holds it at every settlement: a part of what the **Side** got for **Goods** at the **Exchange** since the last one. The Side pays it even when that takes it into **Debt**. Its own Shares and those a partner holds pay none.
+_Avoid_: Interest, rent, payout
+
 **Exchange**:
 The building near the middle of the **Map** where the **Market** is. It belongs to nobody, can't be damaged, and everyone knows where it stands. It keeps a small share of every sale.
 _Avoid_: Market (when meaning the building), trading post
@@ -281,7 +289,7 @@ A standing **Order** to trade one **Good** on the **Market**: keep so many and s
 _Avoid_: Auto-trade, limit order, rule
 
 **Ticker**:
-The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, naming nobody but the reader. A **Spectator** sees every name.
+The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, naming nobody but the reader, and every trade in **Shares**, naming who did it. A **Spectator** sees every name.
 _Avoid_: Log, feed, notifications
 
 ## Land
