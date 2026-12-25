@@ -239,6 +239,11 @@ public static class StatusText
             return factory.IsPaused ? "Switching recipe, then paused" : "Switching recipe";
         }
 
+        if (factory.Block == ProductionBlock.Closed)
+        {
+            return factory.IsPaused ? "Closed, then paused" : "Closed";
+        }
+
         if (factory.IsPaused)
         {
             return factory.IsProducing ? $"Paused ({pct}%)" : "Paused";

@@ -110,7 +110,7 @@ public static class ParityUiStaging
             HeroStaging.ChooseFaction(shotId);
         }
 
-        if (shotId == ClaimsShot)
+        if (shotId == ClaimsShot || NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
         {
             SceneRoutes.UseMatchSettings(MatchSettings.Default with { Mode = new DefinitionId("short_economy") });
         }
@@ -124,7 +124,8 @@ public static class ParityUiStaging
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot && shotId != ClaimsShot)
+        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot && shotId != ClaimsShot
+            && !NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
         }
@@ -226,6 +227,11 @@ public static class ParityUiStaging
                     focus = hq + new Vector3(6f, 0f, 1f);
                     break;
                 }
+
+            case NeighbourhoodStaging.PreviewShot:
+            case NeighbourhoodStaging.FenceShot:
+                focus = NeighbourhoodStaging.Stage(arena, shotId);
+                break;
 
             case ElaranStaging.BaseShot:
             case ElaranStaging.BarracksShot:
@@ -347,6 +353,10 @@ public static class ParityUiStaging
                 StagePlacementGhost(arena, cam, FindFreeSpot(arena.MatchController, BuildingIds.WoodStation, arena.PlayerHq.GlobalPosition + new Vector3(7f, 0f, 1f)));
                 break;
 
+            case NeighbourhoodStaging.PreviewShot:
+                StagePlacementGhost(arena, cam, arena.CameraController.FocusPoint, BuildingIds.MetalFactory);
+                break;
+
             case MineralPlanetStaging.PlaceShot:
                 MineralPlanetStaging.HoldOverVent(arena, cam);
                 break;
@@ -458,10 +468,10 @@ public static class ParityUiStaging
         seed.EmitSignal(LineEdit.SignalName.TextChanged, FixedMapSeed);
     }
 
-    private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint)
+    private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint, DefinitionId? type = null)
     {
         BuildingPlacementController placement = arena.PlacementController;
-        placement.BeginPlacement(BuildingIds.WoodStation);
+        placement.BeginPlacement(type ?? BuildingIds.WoodStation);
         Vector2 screen = cam.UnprojectPosition(groundPoint);
         placement.UpdatePreviewAt(groundPoint, screen);
         // Freeze the ghost where it is staged instead of following the real mouse.

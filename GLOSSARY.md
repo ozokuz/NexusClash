@@ -358,6 +358,22 @@ _Avoid_: Transport cost, delivery fee, toll
 The building any **Faction** can have in a **Match mode** with **Claims**. It adds room to its **Side**'s **Stockpile**, and **Freight** is measured to it.
 _Avoid_: Storage, depot
 
+**Good neighbour**:
+A building that touches another of the same **Side** and makes a **Good** the other uses, in a **Match mode** with this rule. Every few batches the other needs none of that Good. A building has at most two. This is not the **Neighbour** bonus of a **Faction**, though both ask for a shared edge.
+_Avoid_: Feeder, supplier, adjacency bonus
+
+**Chimney**:
+What makes a building smoke, in a **Match mode** with this rule. A building that minds smoke works slower while it touches one, whichever **Side** owns either.
+_Avoid_: Pollution, bad smell, dirty building
+
+**Over the fence**:
+A trade between two **Sides** whose buildings touch: one makes a **Good** the other uses, and the Good goes straight across at the **Exchange**'s price, without its fee, its **Shelf** or **Freight**. Both must agree and either can end it. Only the two Sides and a **Spectator** see it.
+_Avoid_: Fence trade (in text for players), contract, direct deal
+
+**Bigger**:
+Said of a factory or **Resource Station** that was upgraded once, in a **Match mode** with this rule. It takes in and gives out twice as much with the same **Crew**. The building is closed while it is made Bigger, and everyone who sees it sees the scaffolding.
+_Avoid_: Level 2, upgraded, large
+
 ## Units
 
 **Unit**:

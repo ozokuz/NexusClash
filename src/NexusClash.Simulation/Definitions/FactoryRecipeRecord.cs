@@ -35,4 +35,7 @@ public sealed record FactoryRecipeRecord
 
     /// <summary>The Good the recipe is for, as against its by-products.</summary>
     public DefinitionId MainGood => Outputs[0].Good;
+
+    /// <summary>The same recipe with <paramref name="times"/> its input and output, as a Bigger building runs it.</summary>
+    public FactoryRecipeRecord Times(int times) => times == 1 ? this : this with { Inputs = Inputs.Times(times), Outputs = Outputs.Times(times) };
 }

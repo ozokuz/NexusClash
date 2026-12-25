@@ -205,6 +205,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "Places": 3,
       "Crew": { "Members": [{ "Unit": "human_worker", "Speed": 0.5 }] }
     },

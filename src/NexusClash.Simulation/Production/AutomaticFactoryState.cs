@@ -55,6 +55,13 @@ public sealed class AutomaticFactoryState
         SetBlock(ProductionBlock.None, default);
     }
 
+    /// <summary>Closes it: the cycle it was on is lost with what went into it.</summary>
+    internal void Close()
+    {
+        EndCycle();
+        SetBlock(ProductionBlock.Closed, default);
+    }
+
     /// <summary>Brings a running switch nearer its end by <paramref name="tickSeconds"/>.</summary>
     internal void AdvanceSwitch(float tickSeconds) => _switchSecondsLeft = SimMath.Max(0f, _switchSecondsLeft - tickSeconds);
 

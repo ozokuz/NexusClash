@@ -168,6 +168,17 @@ public sealed record MatchOrder(
     public static MatchOrder ClearBuyLine(SideId side, DefinitionId good) =>
         new(MatchOrderKind.ClearBuyLine, side, Array.Empty<EntityId>(), Definition: good);
 
+    /// <summary><paramref name="side"/> offers that <paramref name="good"/> goes over the fence from <paramref name="maker"/> to <paramref name="user"/>, or says yes to that.</summary>
+    public static MatchOrder AgreeFence(SideId side, EntityId maker, EntityId user, DefinitionId good) =>
+        new(MatchOrderKind.AgreeFence, side, Array.Empty<EntityId>(), maker, Value: user.Value, Definition: good);
+
+    /// <summary><paramref name="side"/> ends the trade of <paramref name="good"/> from <paramref name="maker"/> to <paramref name="user"/>, or the offer of it.</summary>
+    public static MatchOrder EndFence(SideId side, EntityId maker, EntityId user, DefinitionId good) =>
+        new(MatchOrderKind.EndFence, side, Array.Empty<EntityId>(), maker, Value: user.Value, Definition: good);
+
+    /// <summary><paramref name="side"/> makes its <paramref name="building"/> Bigger.</summary>
+    public static MatchOrder MakeBigger(SideId side, EntityId building) => ForBuilding(MatchOrderKind.MakeBigger, side, building);
+
     /// <summary>Unit definition <paramref name="unit"/> joins Production building <paramref name="factory"/>'s queue.</summary>
     public static MatchOrder EnqueueUnit(SideId side, EntityId factory, DefinitionId unit) =>
         new(MatchOrderKind.EnqueueUnit, side, Array.Empty<EntityId>(), factory, Definition: unit);

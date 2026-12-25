@@ -10,9 +10,13 @@ public sealed partial class NeighbourLabel : Label3D
 
     [Export] private Color _plainColor = Colors.White;
     [Export] private Color _fitsColor = Colors.White;
+    [Export] private Color _badColor = Colors.White;
 
     /// <summary>True while it is coloured for two buildings that fit.</summary>
     public bool ShowsFit { get; private set; }
+
+    /// <summary>True while it is coloured for harm one does the other.</summary>
+    public bool ShowsHarm { get; private set; }
 
     public static NeighbourLabel Create(Node3D parent)
     {
@@ -21,12 +25,15 @@ public sealed partial class NeighbourLabel : Label3D
         return label;
     }
 
-    public void ShowAt(Vector3 position, string text, bool fits)
+    /// <param name="isGood">Coloured for two buildings that fit or help each other.</param>
+    /// <param name="isBad">Coloured for smoke between them, whatever else there is.</param>
+    public void ShowAt(Vector3 position, string text, bool isGood, bool isBad = false)
     {
-        ShowsFit = fits;
+        ShowsFit = isGood && !isBad;
+        ShowsHarm = isBad;
         GlobalPosition = position;
         Text = text;
-        Modulate = fits ? _fitsColor : _plainColor;
+        Modulate = isBad ? _badColor : isGood ? _fitsColor : _plainColor;
         Visible = true;
     }
 }

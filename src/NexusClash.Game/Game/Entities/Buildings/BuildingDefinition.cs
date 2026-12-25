@@ -68,6 +68,10 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool TakesStolenGoods { get; set; }
 
     [Export] public bool IsAutomaticFactory { get; set; }
+    /// <summary>True when its smoke slows buildings beside it that mind smoke, in a Match mode with that rule.</summary>
+    [Export] public bool HasChimney { get; set; }
+    /// <summary>True for a factory of food, cloth or medicine, which smoke slows.</summary>
+    [Export] public bool MindsSmoke { get; set; }
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
     [Export] public string[] Produces { get; set; } = [];
     public bool IsProductionBuilding => Produces.Length > 0;
@@ -149,6 +153,8 @@ public sealed partial class BuildingDefinition : Resource
         DeliveryGood = AuthoredGoods.ToOptionalId(DeliveryGood),
         TakesStolenGoods = TakesStolenGoods,
         IsAutomaticFactory = IsAutomaticFactory,
+        HasChimney = HasChimney,
+        MindsSmoke = MindsSmoke,
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),
         Places = Places,

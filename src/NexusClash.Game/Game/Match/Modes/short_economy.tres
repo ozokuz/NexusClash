@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://Game/Match/EventGroundsDefinition.cs" id="11"]
 [ext_resource type="Script" path="res://Game/Match/BrokerageDefinition.cs" id="12"]
 [ext_resource type="Script" path="res://Game/Match/ShareDefinition.cs" id="13"]
+[ext_resource type="Script" path="res://Game/Match/NeighbourhoodDefinition.cs" id="14"]
+[ext_resource type="Script" path="res://Game/Match/BiggerDefinition.cs" id="15"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -105,6 +107,20 @@ LoanAmount = 20
 ReturnSeconds = 180
 WatchChangeSeconds = 60
 
+[sub_resource type="Resource" id="neighbourhood"]
+script = ExtResource("14")
+MostGoodNeighbours = 2
+FreeBatchEvery = 5
+SmokeSlowsPerMille = 250
+TradesOverTheFence = true
+
+[sub_resource type="Resource" id="bigger"]
+script = ExtResource("15")
+Times = 2
+Credits = 150
+CostPerMille = 1000
+Seconds = 60
+
 [sub_resource type="Resource" id="shares"]
 script = ExtResource("13")
 OpeningOwn = 4
@@ -132,6 +148,8 @@ Debt = SubResource("debt")
 Contracts = SubResource("contracts")
 Traders = SubResource("traders")
 Brokerage = SubResource("brokerage")
+Neighbourhood = SubResource("neighbourhood")
+Bigger = SubResource("bigger")
 Shares = SubResource("shares")
 LineTradesPerSecond = 5
 LineTradeAmount = 3

@@ -61,6 +61,7 @@ public static partial class MatchViewCodec
         WritePiles(writer, view.Piles);
         WriteMarket(writer, view.Market);
         WriteLand(writer, view.Land);
+        WriteFences(writer, view.Fences);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -109,6 +110,7 @@ public static partial class MatchViewCodec
             Piles = ReadPiles(reader),
             Market = ReadMarket(reader),
             Land = ReadLand(reader),
+            Fences = ReadFences(reader),
         };
     }
 
@@ -352,6 +354,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, building.DeconstructProgress);
         writer.Write((byte)building.Conditions);
         WriteSwitch(writer, building.Switching);
+        WriteOptional(writer, building.Bigger?.SecondsLeft);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -376,6 +379,7 @@ public static partial class MatchViewCodec
             WriteOptional(writer, detail.SecondsLeft);
             WriteNeighbours(writer, detail.Neighbours);
             writer.Write(detail.RetrainDiscount);
+            WriteNeighbourhood(writer, detail.Neighbourhood);
         }
     }
 
@@ -396,6 +400,7 @@ public static partial class MatchViewCodec
         float? deconstructProgress = ReadOptionalFloat(reader);
         var conditions = (BuildingConditionFlags)reader.ReadByte();
         RecipeSwitchView? switching = ReadSwitch(reader);
+        BiggerView? bigger = ReadOptionalFloat(reader) is float closed ? new BiggerView(closed) : null;
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -408,12 +413,12 @@ public static partial class MatchViewCodec
                 : null;
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
-                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle());
+                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
         }
 
         return new BuildingView(
             id, side, definition, position, yaw, footprint, remembered, hp, maxHp,
-            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching);
+            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, bigger);
     }
 
     private static void WriteFactory(PacketWriter writer, FactoryView? factory)

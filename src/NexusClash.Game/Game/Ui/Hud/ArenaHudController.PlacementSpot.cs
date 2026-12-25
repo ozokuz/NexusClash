@@ -19,7 +19,7 @@ public sealed partial class ArenaHudController
     /// <summary>What the building would get where the preview stands: from the Deposit under it and from its neighbours.</summary>
     private string PlacementSpotText()
     {
-        string neighbours = NeighbourText.Bonus(_placementController?.Neighbours?.Bonus);
+        string neighbours = _placementController?.NeighbourText ?? string.Empty;
         string deposit = GoodsMatch() is { Config: { } config } match ? DepositSiteText.Of(_placementController?.SiteRecipe, match.Definitions, config.Goods) : string.Empty;
         return neighbours.Length > 0 && deposit.Length > 0 ? $"{deposit} · {neighbours}" : deposit + neighbours;
     }

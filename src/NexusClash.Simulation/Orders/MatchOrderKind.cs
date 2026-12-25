@@ -93,6 +93,15 @@ public enum MatchOrderKind : byte
     /// <summary>The Side buys a building another one offers.</summary>
     BuyBuilding = 44,
 
+    /// <summary>The Side agrees that a Good goes over the fence from one building to the one beside it: an offer, or the yes to one.</summary>
+    AgreeFence = 50,
+
+    /// <summary>The Side ends a trade over the fence, turns an offer of one down, or takes its own back.</summary>
+    EndFence = 51,
+
+    /// <summary>The Side makes one of its buildings Bigger.</summary>
+    MakeBigger = 52,
+
     /// <summary>The Side signs an open contract on the board.</summary>
     SignContract = 60,
 

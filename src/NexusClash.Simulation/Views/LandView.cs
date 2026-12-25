@@ -25,7 +25,8 @@ public sealed record StakeView(EntityId Id, SideId Side, DefinitionId? Building,
 
 /// <summary>One building for sale, with what a buyer has to know who never saw it.</summary>
 /// <param name="Price">What it costs, in whole Credits.</param>
-public sealed record OfferView(EntityId Building, SideId Side, DefinitionId Definition, Vector3 Position, int Price);
+/// <param name="IsBigger">True for one that was made Bigger, also while it is still closed for that.</param>
+public sealed record OfferView(EntityId Building, SideId Side, DefinitionId Definition, Vector3 Position, int Price, bool IsBigger = false);
 
 /// <summary>What one Side has of Claims and room, for itself and Spectators.</summary>
 /// <param name="Claims">Its Claims, in use or not.</param>

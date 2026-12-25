@@ -198,6 +198,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindMarket(match);
         _rivals.Bind(match);
         _deals.Bind(match);
+        BindFences(match);
         _theftNotice.Bind(match);
         if (_boundMatch != null)
         {

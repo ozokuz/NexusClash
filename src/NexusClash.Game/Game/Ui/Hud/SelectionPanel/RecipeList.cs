@@ -48,10 +48,11 @@ public sealed partial class RecipeList : VBoxContainer
         }
 
         DefinitionId? active = building.Detail?.AutomaticFactory?.Recipe;
+        int times = building.Bigger is { IsClosed: false } ? match.Definitions.ModeOrDefault(match.Config.Mode).Economy?.Bigger?.Times ?? 1 : 1;
         for (int i = 0; i < _cards.Count; i++)
         {
             bool isActive = recipes[i].Id == active;
-            _cards[i].Show(recipes[i], isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods);
+            _cards[i].Show(recipes[i].Times(times), isActive, isActive ? building.Switching?.SecondsLeft : null, available, goods);
         }
 
         UiKit.SetActive(this, true);

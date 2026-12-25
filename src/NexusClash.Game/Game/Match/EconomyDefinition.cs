@@ -49,6 +49,12 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>What a Broker's Office does; null for a mode without one.</summary>
     [Export] public BrokerageDefinition? Brokerage { get; set; }
 
+    /// <summary>What buildings that touch do to each other; null for nothing.</summary>
+    [Export] public NeighbourhoodDefinition? Neighbourhood { get; set; }
+
+    /// <summary>What making a building Bigger takes; null when nobody can.</summary>
+    [Export] public BiggerDefinition? Bigger { get; set; }
+
     /// <summary>What Shares cost and pay, which need a Worth; null for a mode in which nobody can be bought.</summary>
     [Export] public ShareDefinition? Shares { get; set; }
 
@@ -86,6 +92,8 @@ public sealed partial class EconomyDefinition : Resource
         Contracts = Contracts?.ToRecord(),
         Traders = Traders?.ToRecord(),
         Brokerage = Brokerage?.ToRecord(),
+        Neighbourhood = Neighbourhood?.ToRecord(),
+        Bigger = Bigger?.ToRecord(),
         Shares = Shares?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,
