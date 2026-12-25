@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 71;
+    public const int Current = 72;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -68,6 +68,7 @@ public static class SimulationVersion
         "68: a Unit exactly level with a building's corner no longer loses its position for the rest of the match (#123)",
         "69: Madam Corvina and The Back Room; Heroes may mark whom they hit, throw blades in a fan, send a storm elsewhere, know other Sides' Stockpiles, and spoil the next batch a building finishes (#115)",
         "70: Bots may add a factory while they save, and a hoarding one keeps its Workers until its Hero building stands; the Cinderhoard's fighters and Heroes are weaker and their Workers arrive slower (#111)",
-        "71: nothing can hit Dame Vexarra while she flies, and a Bot's Skitch collects taxes once enough buildings pay them (#89)",
+        "71: Workers arrive more slowly at the Combhold's HQ and Hex Hives (#123)",
+        "72: nothing can hit Dame Vexarra while she flies, and a Bot's Skitch collects taxes once enough buildings pay them (#89)",
     ];
 }
