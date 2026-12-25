@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
+using NexusClash.Match;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 
@@ -66,14 +67,24 @@ public sealed class SelectionManager
         return entity.Id;
     }
 
-    /// <summary>Drops Units and buildings whose nodes were freed or died (a LAN Guest has no view to prune by).</summary>
-    public void PruneDeadEntities()
+    /// <summary>
+    /// Drops Units and buildings whose nodes were freed or died (a LAN Guest has no view to prune by). A Unit
+    /// that <paramref name="match"/> now shows with another node, such as a Hero that left its body, stays selected.
+    /// </summary>
+    public void PruneDeadEntities(MatchController? match)
     {
         bool changed = false;
         for (int i = _unitIds.Count - 1; i >= 0; i--)
         {
             EntityId id = _unitIds[i];
-            if (!_unitNodes.TryGetValue(id, out Unit? unit) || !GodotObject.IsInstanceValid(unit) || !unit.IsAlive)
+            _unitNodes.TryGetValue(id, out Unit? unit);
+            if (match != null && match.TryGetUnit(id, out Unit? shown) && shown != unit && shown.IsAlive)
+            {
+                _unitNodes[id] = shown;
+                shown.SetSelected(true);
+                changed = true;
+            }
+            else if (!GodotObject.IsInstanceValid(unit) || !unit.IsAlive)
             {
                 RemoveUnitAt(i);
                 changed = true;

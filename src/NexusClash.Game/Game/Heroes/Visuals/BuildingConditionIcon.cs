@@ -16,7 +16,7 @@ public sealed partial class BuildingConditionIcon : Sprite3D
     {
         BuildingConditionFlags conditions = view.IsRemembered ? BuildingConditionFlags.None : view.Conditions;
         Visible = conditions != BuildingConditionFlags.None;
-        bool isCranked = conditions.HasFlag(BuildingConditionFlags.Cranked);
+        bool isCranked = (conditions & (BuildingConditionFlags.Cranked | BuildingConditionFlags.Kicked)) != 0;
         bool isBraced = conditions.HasFlag(BuildingConditionFlags.Braced);
         Texture = isCranked ? _crank : isBraced ? _brace : _burst;
         Modulate = !isCranked && !isBraced && conditions.HasFlag(BuildingConditionFlags.Resting) ? _restingTint : Colors.White;

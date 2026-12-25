@@ -16,12 +16,16 @@ public static class CrewRules
         building.Crew?.MemberOf(JobFor(unit, queued)) != null;
 
     /// <summary>True when <paramref name="unit"/> is the Hero whose home <paramref name="building"/> is.</summary>
-    public static bool IsHomeOf(UnitView unit, BuildingRecord building) => building.HeroHome?.Hero == unit.Definition;
+    public static bool IsHomeOf(UnitView unit, BuildingRecord building) =>
+        building.HeroHome is HeroHomeRecord home && home.Hero == (unit.Detail?.Hero?.Hero ?? unit.Definition);
+
+    /// <summary>True for a Hero that has left its body and still needs Goods to rebuild it.</summary>
+    public static bool IsOnFoot(UnitView unit) => unit.Detail?.Hero is { GoodsToRebuild: > 0 };
 
     /// <summary>What <paramref name="unit"/> is when it takes an Order: its job now, or for a <paramref name="queued"/> one the job its Orders will give it.</summary>
     public static DefinitionId JobFor(UnitView unit, bool queued) => queued ? unit.Detail?.JobAfterOrders ?? unit.Definition : unit.Definition;
 
-    /// <summary>True when <paramref name="building"/> is a finished one of <paramref name="side"/> with a place left that one of <paramref name="units"/> can take now. A Hero has no use for one until it is hurt.</summary>
+    /// <summary>True when <paramref name="building"/> is a finished one of <paramref name="side"/> with a place left that one of <paramref name="units"/> can take now. A Hero has no use for one until it is hurt or on foot.</summary>
     public static bool HasPlaceFor(IReadOnlyList<UnitView> units, SideId side, BuildingView building, MatchDefinitions definitions)
     {
         if (building.Side != side || building.IsRemembered || building.IsUnderConstruction == true || building.IsDeconstructing == true
@@ -33,7 +37,7 @@ public static class CrewRules
         BuildingRecord record = definitions.GetBuilding(building.Definition);
         foreach (UnitView unit in units)
         {
-            if (CanJoin(unit, record) || (IsHomeOf(unit, record) && unit.Hp < unit.MaxHp))
+            if (CanJoin(unit, record) || (IsHomeOf(unit, record) && (unit.Hp < unit.MaxHp || IsOnFoot(unit))))
             {
                 return true;
             }

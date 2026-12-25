@@ -88,6 +88,9 @@ public sealed partial class UnitDefinition : Resource
     [ExportGroup("Hero")]
     [Export] public AbilityDefinition[] Abilities { get; set; } = [];
 
+    /// <summary>The id of the Hero this is once that has left its body (<see cref="LeaveBodyDefinition"/>); empty for any other Unit.</summary>
+    [Export] public string OnFootOf { get; set; } = string.Empty;
+
     [ExportGroup("")]
     [Export] public float InteractionReach { get; set; }
 
@@ -108,8 +111,8 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => HasWeapon && MagazineCapacity > 0;
 
-    /// <summary>True for a Hero.</summary>
-    public bool IsHero => Abilities.Length > 0;
+    /// <summary>True for a Hero, on foot too.</summary>
+    public bool IsHero => Abilities.Length > 0 || OnFootOf.Length > 0;
 
     /// <summary>How much it can carry: as a Unit that gathers, or as a Hero that hauls.</summary>
     public int CargoCapacity => CanGather ? CarryCapacity : Abilities.Select(ability => ability.Effect).OfType<PassiveHaulingDefinition>().FirstOrDefault()?.Capacity ?? 0;
@@ -154,7 +157,7 @@ public sealed partial class UnitDefinition : Resource
                 Blast = BlastRadius > 0f ? new BlastRecord(BlastRadius, ScatterChance, ScatterDistance) : null,
             }
             : null,
-        Hero = IsHero ? new HeroRecord([.. Abilities.Select(ability => ability.ToRecord())]) : null,
+        Hero = Abilities.Length > 0 ? new HeroRecord([.. Abilities.Select(ability => ability.ToRecord())]) : null,
         ShieldBlockChance = ShieldBlockChance,
         InteractionReach = InteractionReach,
         Radius = Radius,

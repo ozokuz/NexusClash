@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -26,22 +27,25 @@ public sealed class HeroReplayTests
 {
     private const int RecordedSeconds = 50;
 
-    private FactionDefinition _clankers = null!;
-    private Godot.Collections.Dictionary<string, int> _openingGoods = null!;
+    private readonly Dictionary<FactionDefinition, Godot.Collections.Dictionary<string, int>> _openingGoods = [];
 
-    /// <summary>A Hero building costs Metal, which no Side starts with, and a recording can't be given any: it holds only Orders.</summary>
+    /// <summary>A Hero building costs Metal or Scrap, which no Side starts with, and a recording can't be given any: it holds only Orders.</summary>
     [BeforeTest]
     public void SetUp()
     {
-        _clankers = MatchConfig.LoadDefaultRules().FactionCatalog!.Factions.Single(faction => faction.Id == "clankers");
-        _openingGoods = _clankers.OpeningGoods;
-        _clankers.OpeningGoods = new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50, ["ammo"] = 24 };
+        Open("clankers", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50, ["ammo"] = 24 });
+        Open("snaggletooths", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["scrap"] = 100 });
     }
 
     [AfterTest]
     public void TearDown()
     {
-        _clankers.OpeningGoods = _openingGoods;
+        foreach ((FactionDefinition faction, Godot.Collections.Dictionary<string, int> goods) in _openingGoods)
+        {
+            faction.OpeningGoods = goods;
+        }
+
+        _openingGoods.Clear();
         TestSceneRoutes.Reset();
     }
 
@@ -51,6 +55,16 @@ public sealed class HeroReplayTests
         MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat),
         MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, (hero.GlobalPosition + new Vector3(3f, 0f, 3f)).ToNumerics()),
     ]);
+
+    [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysAHeroLeavingItsBodyBackInSync() => await PlaysBackInSync(
+        (_, hero) =>
+        [
+            MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, (hero.GlobalPosition + new Vector3(3f, 0f, 3f)).ToNumerics()),
+            MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, (hero.GlobalPosition + new Vector3(3f, 0f, 3f)).ToNumerics()),
+        ],
+        "snaggletooths",
+        HeroIds.WalkerShed);
 
     [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysCastsOnAUnitAndWithAChoiceBackInSync()
@@ -64,14 +78,15 @@ public sealed class HeroReplayTests
     }
 
     /// <summary>Records a match in which the Hero, once it is there, gets the <paramref name="casts"/>, all of which must go off, and plays it back.</summary>
-    private static async Task PlaysBackInSync(Func<MatchController, Unit, MatchOrder[]> casts)
+    private static async Task PlaysBackInSync(Func<MatchController, Unit, MatchOrder[]> casts, string faction = "clankers", DefinitionId? heroHome = null)
     {
-        MatchSettings settings = ReplayTestMatches.BotDuel(mapSeed: 7171) with { Seats = MatchSeats.HostVsBot };
+        DefinitionId home = heroHome ?? HeroIds.SwitchRoom;
+        MatchSettings settings = ReplayTestMatches.BotDuel(mapSeed: 7171) with { Seats = MatchSeats.HostVsBot, Factions = [new DefinitionId(faction), new DefinitionId("clankers")] };
         Replay replay = await ReplayTestMatches.RecordAsync(settings, RecordedSeconds, match =>
         {
             Vector3 hq = match.PlayerHq!.GlobalPosition;
-            Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Cyan, HeroIds.SwitchRoom, hq + new Vector3(9f, 0f, 0f));
-            match.Submit(LanTestHelper.PlaceNear(match, SideId.Cyan, HeroIds.SwitchRoom, spot));
+            Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Cyan, home, hq + new Vector3(9f, 0f, 0f));
+            match.Submit(LanTestHelper.PlaceNear(match, SideId.Cyan, home, spot));
             OrderOutcome placed = TestTicks.ApplyOrders(match);
             AssertThat(placed.Succeeded).IsTrue();
             match.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, SideId.Cyan, [.. match.GetUnits(SideId.Cyan).Select(unit => unit.Id)], placed.Created));
@@ -89,7 +104,7 @@ public sealed class HeroReplayTests
 
             match.RunTicks(2);
             HeroUnitView cooldowns = match.LastView!.Units.Single(unit => unit.Id == hero.Id).Detail!.Hero!;
-            AssertThat(orders.All(order => cooldowns.CooldownOf(order.Slot) > 0f)).IsTrue();
+            AssertThat(orders.All(order => cooldowns.CooldownOf(order.Slot) > 0f || cooldowns.GoodsToRebuild > 0)).IsTrue();
         });
         AssertThat(replay.Orders.Count(order => order.Order.Kind == MatchOrderKind.CastAbility)).IsEqual(2);
 
@@ -98,6 +113,13 @@ public sealed class HeroReplayTests
         AssertThat(outcome.OutOfSyncTick).IsNull();
         AssertThat(outcome.VerifiedHashes).IsEqual(replay.Hashes.Count);
         AssertThat(outcome.ReachedTick).IsEqual(replay.Header.LengthTicks);
+    }
+
+    private void Open(string id, Godot.Collections.Dictionary<string, int> goods)
+    {
+        FactionDefinition faction = MatchConfig.LoadDefaultRules().FactionCatalog!.Factions.Single(each => each.Id == id);
+        _openingGoods[faction] = faction.OpeningGoods;
+        faction.OpeningGoods = goods;
     }
 
     private static EntityId NearestWorker(MatchController match, Unit hero) => match.GetUnits(SideId.Cyan)

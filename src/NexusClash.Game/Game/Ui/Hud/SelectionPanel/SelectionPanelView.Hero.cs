@@ -7,6 +7,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Heroes;
+using NexusClash.Heroes.Effects;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -56,7 +57,7 @@ public sealed partial class SelectionPanelView
     private void RefreshAbilities(IReadOnlyList<UnitView>? views)
     {
         UnitView? hero = views?.FirstOrDefault(unit => unit.Detail?.Hero != null);
-        UnitDefinition? definition = hero == null ? null : (_match?.Config?.Units ?? UnitCatalog.Default).Find(hero.Definition);
+        UnitDefinition? definition = hero == null ? null : (_match?.Config?.Units ?? UnitCatalog.Default).Find(hero.Detail!.Hero!.Hero);
         UiKit.SetActive(_abilityRow, definition != null);
         RefreshChoice();
         if (hero?.Detail?.Hero is not { } state || definition == null)
@@ -64,9 +65,9 @@ public sealed partial class SelectionPanelView
             return;
         }
 
-        if (_shownHero != hero.Definition)
+        if (_shownHero != state.Hero)
         {
-            _shownHero = hero.Definition;
+            _shownHero = state.Hero;
             MakeAbilityButtons(definition);
         }
 
@@ -74,7 +75,8 @@ public sealed partial class SelectionPanelView
         foreach (AbilityButton button in _abilityButtons)
         {
             bool isOn = hero.Conditions.HasFlag(UnitConditionFlags.Wall) && definition.AbilityIn(button.Slot) is { Kind: AbilityKind.Active };
-            button.ShowState(state.CooldownOf(button.Slot), isOn || (isMine && AimedAbility == button.Slot), isMine);
+            int missing = definition.AbilityIn(button.Slot)?.Effect is LeaveBodyDefinition ? state.GoodsToRebuild : 0;
+            button.ShowState(state.CooldownOf(button.Slot), missing, isOn || (isMine && AimedAbility == button.Slot), isMine);
         }
     }
 
@@ -123,9 +125,9 @@ public sealed partial class SelectionPanelView
         }
 
         bool isMine = _side != null && building.Side == _match?.ControlledSide;
-        string hero = NameOf(_match?.Definitions?.GetBuilding(building.Definition).HeroHome?.Hero ?? default);
+        string hero = NameOf(HeroOf(building));
         InsideUnitView? inside = detail.Interior?.Units.FirstOrDefault();
-        string text = inside != null ? $"{hero} is healing inside"
+        string text = inside != null ? (inside.Definition == HeroOf(building) ? $"{hero} is healing inside" : $"{hero} is inside to rebuild what was left behind")
             : home.IsHeroAlive ? $"{hero} is out on the Map"
             : $"{hero} comes back in {Mathf.CeilToInt(home.RespawnSeconds)} s";
         UiKit.SetText(_heroHomeText, detail.Interior is { IsClosed: true } ? $"{text}\n{ClosedText()}" : text);
@@ -144,6 +146,21 @@ public sealed partial class SelectionPanelView
             _reviveCost.SetCost(cost, available, _match?.Config?.Goods);
             _reviveButton.Interactable = available is not { } goods || goods.Covers(cost);
         }
+    }
+
+    private DefinitionId HeroOf(BuildingView building) => _match?.Definitions?.GetBuilding(building.Definition).HeroHome?.Hero ?? default;
+
+    /// <summary>"On foot  •  Needs 18 more Scrap"; empty for a Unit that has its body.</summary>
+    private string OnFootText(UnitView unit)
+    {
+        if (unit.Detail?.Hero is not { GoodsToRebuild: > 0 } hero)
+        {
+            return string.Empty;
+        }
+
+        LeaveBodyDefinition? leave = (_match?.Config?.Units ?? UnitCatalog.Default).Find(hero.Hero)?.Abilities.Select(ability => ability.Effect).OfType<LeaveBodyDefinition>().FirstOrDefault();
+        string good = (_match?.Config?.Goods ?? MatchGoods.Shipped).GetDisplayName(new DefinitionId(leave?.Good ?? string.Empty));
+        return $"On foot  •  Needs {hero.GoodsToRebuild} more {good}";
     }
 
     /// <summary>Connected to the Revive Now button in selection_panel.tscn.</summary>

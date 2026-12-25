@@ -43,7 +43,12 @@ internal static class ShippedSnaggletooths
             StockedFighterCosts = 4,
             CrewReleaseStock = 4,
             SpareHousing = 7,
-            Expansions = [new BotExpansionRecord { Building = ScrapWorkshop, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 50, ore: 40) }],
+            Expansions =
+            [
+                new BotExpansionRecord { Building = ScrapWorkshop, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 50, ore: 40) },
+                // Late in a long match, so that two of them with Heroes at home don't hold each other off for ever.
+                new BotExpansionRecord { Building = ScrapWorkshop, MaxCount = 3, MinStockpile = ShippedGoods.Of(wood: 600, ore: 500) },
+            ],
             StaffFirst = [ShippedGoods.Crystal],
             ScarceGoods =
             [

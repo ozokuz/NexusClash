@@ -28,7 +28,7 @@ public sealed partial class CrankBar : HBoxContainer
     public bool IsShown => Visible;
     public UiButton Button => _button;
 
-    /// <summary>"Explodes in 33 s"; empty while the Crank is off.</summary>
+    /// <summary>"Explodes in 33 s"; empty while the Crank is off, or a Hero keeps it from wearing the building down.</summary>
     public string StatusText => _statusLabel.Visible ? _statusLabel.Text : string.Empty;
     private bool IsCranked => _building?.Conditions.HasFlag(BuildingConditionFlags.Cranked) ?? false;
 
@@ -50,7 +50,7 @@ public sealed partial class CrankBar : HBoxContainer
         _button.Text = IsCranked ? "Stop Cranking" : "Crank";
         _button.ThemeTypeVariation = IsCranked ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
         float lossPerSecond = building.MaxHp * crank.HpShareLostPerSecond;
-        UiKit.SetActive(_statusLabel, IsCranked && lossPerSecond > 0f);
+        UiKit.SetActive(_statusLabel, IsCranked && !building.Conditions.HasFlag(BuildingConditionFlags.Kicked) && lossPerSecond > 0f);
         if (_statusLabel.Visible)
         {
             UiKit.SetText(_statusLabel, $"Explodes in {Mathf.CeilToInt((building.Hp ?? 0) / lossPerSecond)} s");

@@ -101,7 +101,7 @@ public sealed partial class HumanPlayerInput : Node
 
     public override void _Process(double delta)
     {
-        _selection.PruneDeadEntities();
+        _selection.PruneDeadEntities(ActiveMatch);
         PruneSelectionToView();
         KeepAimWhileItCanBeCast();
         ShowAimCursor();

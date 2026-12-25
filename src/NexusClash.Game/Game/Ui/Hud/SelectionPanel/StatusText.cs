@@ -128,7 +128,11 @@ public static class StatusText
     public static string Conditions(BuildingConditionFlags conditions)
     {
         List<string> parts = [];
-        if (conditions.HasFlag(BuildingConditionFlags.Cranked))
+        if (conditions.HasFlag(BuildingConditionFlags.Kicked))
+        {
+            parts.Add("Cranked by a Hero: works faster, loses no HP");
+        }
+        else if (conditions.HasFlag(BuildingConditionFlags.Cranked))
         {
             parts.Add("Cranked: works faster, loses HP, explodes at 0 HP");
         }

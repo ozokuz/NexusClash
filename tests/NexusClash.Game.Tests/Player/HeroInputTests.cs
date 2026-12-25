@@ -301,6 +301,79 @@ public sealed class HeroInputTests
         AssertThat(areas.Visuals.Count).IsEqual(0);
     }
 
+    [TestCase]
+    public void EjectKeepsTheHeroSelectedAndItsButtonCountsTheMissingScrap()
+    {
+        (Unit walker, _) = Start("snaggletooths", HeroIds.WalkerShed);
+        MoveTo(walker, new Vector3(9f, 0f, 6f));
+        SelectHero(walker);
+        AssertThat(_panel.AbilityButtons.Count(button => button.IconTexture != null)).IsEqual(5);
+
+        Press(Key.X);
+        _input.ConfirmAim(null, walker.GlobalPosition + new Vector3(4f, 0f, 0f), Vector2.Zero);
+        _match.RunTicks(2);
+        _input._Process(0.0);
+        Refresh();
+
+        Unit onFoot = HeroOf(SideId.Cyan)!;
+        AssertThat(onFoot.Type).IsEqual(HeroIds.GrizzikOnFoot);
+        AssertThat(_input.Selection.SelectedUnits.Single()).IsSame(onFoot);
+        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual("-30");
+        AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEmpty();
+        AssertThat(_panel.DetailsLabel.Text).Contains("On foot  •  Needs 30 more Scrap");
+        Press(Key.X);
+        AssertThat(_refusals.Single()).IsEqual("Eject! needs 30 more Scrap first");
+        AssertThat(_input.AimedAbility).IsNull();
+    }
+
+    [TestCase]
+    public void AHeroOnFootGetsItsBodyBackInsideItsBuilding()
+    {
+        (Unit walker, Building shed) = Start("snaggletooths", HeroIds.WalkerShed);
+        MoveTo(walker, shed.GlobalPosition - _match.PlayerHq!.GlobalPosition + new Vector3(4f, 0f, 0f));
+        MatchStaging.Damage(walker, 200);
+        AssertThat(RunUntil(() => _match.LastView!.Piles.Count == 0)).IsTrue(); // The shooters' wrecks are armour, which he loses again.
+        SelectHero(walker);
+        Press(Key.X);
+        _input.ConfirmAim(null, walker.GlobalPosition + new Vector3(2f, 0f, 0f), Vector2.Zero);
+        _match.RunTicks(TickRate.TicksPerSecond);
+        _input._Process(0.0);
+        AssertThat(_input.CrewHintFor(shed)).IsEqual("Right-click to rebuild what Boss Grizzik left behind inside The Walker Shed");
+
+        _input.HandleRightClickTarget(shed, shed.GlobalPosition, shiftHeld: false);
+        AssertThat(RunUntil(() => shed.ShownDetail?.Interior?.Units.Count == 1)).IsTrue();
+        _match.RunTicks(1);
+        _input.Selection.SelectSingleBuilding(shed);
+        Refresh();
+        AssertThat(_panel.HeroHomeText).IsEqual("Boss Grizzik is healing inside");
+
+        AssertThat(RunUntil(() => HeroOf(SideId.Cyan) != null)).IsTrue();
+        AssertThat(HeroOf(SideId.Cyan)!.Type).IsEqual(HeroIds.Grizzik);
+        SelectHero(HeroOf(SideId.Cyan)!);
+        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText.ToInt()).IsBetween(40, 60);
+    }
+
+    [TestCase]
+    public void AKickedBuildingShowsThatAHeroCranksIt()
+    {
+        (Unit hero, Building shed) = Start("snaggletooths", HeroIds.WalkerShed);
+        SelectHero(hero);
+
+        Press(Key.C);
+        _match.RunTicks(2);
+        _input.Selection.SelectSingleBuilding(shed);
+        Refresh();
+
+        AssertThat(shed.ConditionIcon!.Visible).IsTrue();
+        AssertThat(_panel.DetailsLabel.Text).Contains("Cranked by a Hero: works faster, loses no HP");
+        AssertThat(_panel.CrankBar.Button.Text).IsEqual("Crank");
+        _panel.CrankBar.Button.InvokeClick();
+        _match.RunTicks(2);
+        Refresh();
+        AssertThat(_panel.CrankBar.Button.Text).IsEqual("Stop Cranking");
+        AssertThat(_panel.CrankBar.StatusText).IsEmpty();
+    }
+
     /// <summary>Starts a match as <paramref name="faction"/> with <paramref name="home"/> built, which brings its Hero.</summary>
     private (Unit Hero, Building Home) Start(string faction, DefinitionId home)
     {
@@ -322,7 +395,7 @@ public sealed class HeroInputTests
         _refusals.Clear();
         _input.OrderRefusedAtCursor += (reason, _) => _refusals.Add(reason);
         _input.OrderRefused += _refusals.Add;
-        _match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
+        _match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500, scrap: faction == "snaggletooths" ? 500 : 0));
     }
 
     private Building Place(DefinitionId type)

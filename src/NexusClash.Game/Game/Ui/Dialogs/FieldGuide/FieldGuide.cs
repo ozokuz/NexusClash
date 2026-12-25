@@ -64,9 +64,9 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Guards charge nearby enemies and their shields block some shots. Mages fire Mana from range. A Mana Well turns Crystal into Mana; Arcane Towers fire Mana from the Stockpile.",
             "Elarans"),
         ("Heroes",
-            "Build one of your Faction’s two Hero buildings and its Hero arrives there. You can have one Hero and one Hero building at a time. A Hero needs no Ammo, Mana or room under the Unit cap.\n\n"
+            "Build one of your Faction’s Hero buildings and its Hero arrives there. You can have one Hero and one Hero building at a time. A Hero needs no Ammo, Mana or room under the Unit cap.\n\n"
             + "Press H to select your Hero. Z and X use its combat abilities and C its support ability; two more are always on. If an ability needs a target, left-click to cast it, or right-click to cancel.\n\n"
-            + "Right-click the Hero building with a hurt Hero to heal 20 HP per second inside.\n\n"
+            + "Right-click the Hero building with a hurt Hero to heal 20 HP per second inside. Boss Grizzik of the Snaggletooths also gets his walker back there, for the Scrap it still needs.\n\n"
             + "A dead Hero comes back for free after 60 seconds if its building stands. Select the building to pay for Revive Now instead; the price falls as the time runs down.",
             "Heroes"),
         ("Attack and rearm",

@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Heroes;
+using NexusClash.Heroes.Effects;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -60,6 +61,12 @@ public sealed partial class HumanPlayerInput
         if (cooldown > 0f)
         {
             OrderRefused?.Invoke($"{ability.DisplayName} is ready in {Mathf.CeilToInt(cooldown)} s");
+            return true;
+        }
+
+        if (ability.Effect is LeaveBodyDefinition leave && hero.Detail?.Hero is { GoodsToRebuild: > 0 and int missing })
+        {
+            OrderRefused?.Invoke($"{ability.DisplayName} needs {missing} more {GoodName(leave.Good)} first");
             return true;
         }
 
@@ -300,7 +307,9 @@ public sealed partial class HumanPlayerInput
     }
 
     private AbilityDefinition? AbilityOf(UnitView hero, AbilitySlot slot) =>
-        (ActiveMatch?.Config?.Units ?? UnitCatalog.Default).Find(hero.Definition)?.AbilityIn(slot);
+        (ActiveMatch?.Config?.Units ?? UnitCatalog.Default).Find(hero.Detail?.Hero?.Hero ?? hero.Definition)?.AbilityIn(slot);
+
+    private string GoodName(string good) => (ActiveMatch?.Config?.Goods ?? MatchGoods.Shipped).GetDisplayName(new DefinitionId(good));
 
     private void Cast(UnitView hero, AbilitySlot slot, Vector3 point, EntityId target, int choice)
     {

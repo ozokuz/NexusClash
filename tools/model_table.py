@@ -30,6 +30,8 @@ class Model:
     # A Unit's or Hero's parts that reach no further from its middle, in metres as authored, are its
     # body, which is shrunk to `widest` if it is wider; the others are its arms and gear.
     body_reach: float | None = None
+    # True when a body slimmer than `widest` grows to it.
+    grows: bool = False
     # Parts whose lowest point lies above this height, in metres as authored, are the turning head.
     head_above: float | None = None
 
@@ -43,9 +45,9 @@ def unit(source: str, target: str) -> Model:
     return Model(source, target, UNIT_WIDTH, body_reach=UNIT_WIDTH / 2)
 
 
-def hero(source: str, target: str, body_reach: float) -> Model:
+def hero(source: str, target: str, body_reach: float, grows: bool = False) -> Model:
     """A Hero, whose body is shrunk to the width of one if it is wider (ADR 0019)."""
-    return Model(source, target, HERO_WIDTH, body_reach=body_reach)
+    return Model(source, target, HERO_WIDTH, body_reach=body_reach, grows=grows)
 
 
 def building(
@@ -103,6 +105,7 @@ MODELS: tuple[Model, ...] = (
         "snaggletooths_boss_grizzik_on_foot",
         "Heroes/BossGrizzik/boss_grizzik_on_foot",
         body_reach=0.36,
+        grows=True,
     ),
     hero("snaggletooths_auntie_fizz", "Heroes/AuntieFizz/auntie_fizz", body_reach=0.36),
     building("snaggletooths_walker_shed", "Heroes/WalkerShed/walker_shed", 4, 3.8),

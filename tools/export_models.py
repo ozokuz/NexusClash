@@ -170,7 +170,8 @@ def _export(model: Model) -> None:
         scale = model.longest_side / max(max(xs) - min(xs), max(ys) - min(ys))
     elif model.body_reach is not None:
         body = [v for face in whole.faces if face.index not in apart for v in face.verts]
-        scale = min(1.0, model.widest / 2 / max(v.co.xy.length for v in body))
+        fit = model.widest / 2 / max(v.co.xy.length for v in body)
+        scale = fit if model.grows else min(1.0, fit)
 
     # A building is centred on its footprint; a Unit keeps its origin, which it stands and turns on.
     centred = model.longest_side is not None and model.head_above is None

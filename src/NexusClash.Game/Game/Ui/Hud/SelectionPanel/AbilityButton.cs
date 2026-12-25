@@ -29,7 +29,7 @@ public sealed partial class AbilityButton : Node
     public UiButton Button => _button;
     public Texture2D? IconTexture => _icon.Texture;
 
-    /// <summary>The seconds left on the cooldown as shown; empty when it can be used.</summary>
+    /// <summary>The seconds left on the cooldown as shown, or "-18" while 18 Goods are missing; empty when it can be used.</summary>
     public string CooldownText => _seconds.Visible ? _seconds.Text : string.Empty;
 
     /// <summary>True while the ring shows that the ability is aimed or on.</summary>
@@ -51,15 +51,15 @@ public sealed partial class AbilityButton : Node
         });
     }
 
-    /// <summary>Shows the <paramref name="cooldown"/> seconds left and whether the ability <paramref name="isLit"/>; only the Hero's own player can click it.</summary>
-    public void ShowState(float cooldown, bool isLit, bool isMine)
+    /// <summary>Shows the <paramref name="cooldown"/> seconds left, or how many Goods are <paramref name="missing"/> before that begins, and whether the ability <paramref name="isLit"/>; only the Hero's own player can click it.</summary>
+    public void ShowState(float cooldown, int missing, bool isLit, bool isMine)
     {
-        bool isCooling = cooldown > 0f;
-        float share = _ability is { CooldownSeconds: > 0f } ability ? Mathf.Clamp(cooldown / ability.CooldownSeconds, 0f, 1f) : 0f;
+        bool isCooling = cooldown > 0f || missing > 0;
+        float share = missing > 0 ? 1f : _ability is { CooldownSeconds: > 0f } ability ? Mathf.Clamp(cooldown / ability.CooldownSeconds, 0f, 1f) : 0f;
         UiKit.SetActive(_cooldown, isCooling);
         _cooldown.AnchorTop = 1f - share;
         UiKit.SetActive(_seconds, isCooling);
-        UiKit.SetText(_seconds, Mathf.CeilToInt(cooldown).ToString());
+        UiKit.SetText(_seconds, missing > 0 ? $"-{missing}" : Mathf.CeilToInt(cooldown).ToString());
         UiKit.SetActive(_ring, isLit);
         _button.Interactable = isMine && _ability is { Kind: not AbilityKind.Passive };
     }

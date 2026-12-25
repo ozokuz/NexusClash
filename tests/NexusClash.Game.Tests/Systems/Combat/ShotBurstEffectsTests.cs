@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Systems.Combat;
 using NexusClash.Tests.Shared;
@@ -66,6 +67,33 @@ public sealed class ShotBurstEffectsTests
         {
             Vector3 burst = explosions.Running[0].GlobalPosition;
             AssertThat(new Vector2(burst.X - at.X - 6f, burst.Z - at.Z).Length()).IsLess(2.1f);
+        }
+    }
+
+    [TestCase(AbilitySlot.FirstCombat, 4, 1.5f)]
+    [TestCase(AbilitySlot.SecondCombat, 1, 3.5f)]
+    public void WhatAHeroBlowsUpShowsAsWideAsItHurts(AbilitySlot slot, int blasts, float radius)
+    {
+        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsBot, Factions = [ShippedSnaggletooths.Id, new DefinitionId("clankers")] });
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
+        _host = created;
+        MatchController match = nav.MatchController;
+        match.SetBotEnabled(false);
+        nav.Arena!.FogOfWar.ExploreWholeMap();
+        Vector3 at = OpenGround.Near(match, Vector3.Zero, 14f);
+        Unit hero = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Grizzik, at);
+        Explosions explosions = nav.GetNode<Explosions>("MatchSystems/Explosions");
+        match.RunTicks(1);
+
+        match.Submit(MatchOrder.CastAbility(SideId.Cyan, hero.Id, slot, (at + new Vector3(6f, 0f, 0f)).ToNumerics()));
+        match.RunTicks(2);
+
+        AssertThat(explosions.Running.Count).IsEqual(blasts);
+        foreach (ExplosionVisual blast in explosions.Running)
+        {
+            AssertThat(blast.Reach).IsEqual(radius);
+            Vector3 off = blast.GlobalPosition - (slot == AbilitySlot.FirstCombat ? at + new Vector3(6f, 0f, 0f) : at);
+            AssertThat(new Vector2(off.X, off.Z).Length()).IsLess(3.1f);
         }
     }
 }

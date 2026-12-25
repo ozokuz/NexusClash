@@ -77,7 +77,8 @@ public sealed partial class HumanPlayerInput
         if (interior.CrewSpeed == null)
         {
             string hero = MatchConfig.DisplayNameOf(definitions.GetBuilding(building.Type).HeroHome?.Hero ?? default, ActiveMatch.Config);
-            return $"Right-click to heal {hero} inside {building.DisplayName}";
+            string what = SelectedViews(view).Any(CrewRules.IsOnFoot) ? "rebuild what {0} left behind" : "heal {0}";
+            return $"Right-click to {string.Format(what, hero)} inside {building.DisplayName}";
         }
 
         return $"Right-click to crew the {building.DisplayName} ({interior.Units.Count}/{interior.Places})";

@@ -9,6 +9,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.SelectionPanel;
@@ -124,6 +125,21 @@ public sealed class PileInputTests
         _input.HandleRightClickTarget(_match.PlayerHq, _match.PlayerHq!.GlobalPosition, shiftHeld: false);
         AssertThat(RunUntil(() => ScrapHeld() > 0)).IsTrue();
         AssertThat(_refusals).IsEmpty();
+    }
+
+    [TestCase]
+    public void APileThatRollsGlidesToWhereItLies()
+    {
+        Pile pile = AddPile(20);
+        Vector3 before = pile.GlobalPosition;
+        GroundPileView view = _match.LastView!.Piles.Single();
+
+        pile.ShowView(view with { Position = view.Position + System.Numerics.Vector3.UnitX });
+        AssertThat(pile.GlobalPosition).IsEqual(before);
+        pile._Process(0.05);
+        AssertThat(pile.GlobalPosition.X - before.X).IsBetween(0.1f, 0.9f);
+        pile._Process(5.0);
+        AssertThat(pile.GlobalPosition.X - before.X).IsBetween(0.99f, 1.01f);
     }
 
     [TestCase]

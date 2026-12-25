@@ -11,6 +11,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
+using NexusClash.Systems.Combat;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
@@ -91,10 +92,50 @@ public sealed class LanHeroTests
         AssertThat(received.Target).IsEqual(dock);
     }
 
-    private NavSceneRoot Play(NetworkRole role)
+    [TestCase]
+    public void AGuestSeesItsHeroLeaveItsBodyAndWhatItStillNeeds()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [new DefinitionId("clankers"), new DefinitionId("snaggletooths")] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 9f);
+        EntityId hero = MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.Grizzik, at);
+        host.RunTicks(1);
+        byte[] walking = LanTestHelper.SerializeLastTickForGuest(host);
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.SecondCombat, (at + new Vector3(4f, 0f, 0f)).ToNumerics())).Succeeded).IsTrue();
+        byte[] ejected = LanTestHelper.SerializeLastTickForGuest(host);
+        host.RunTicks(TickRate.TicksPerSecond);
+        host.Simulation!.AddPile(ShippedGoods.Scrap, host.Simulation.GetUnit(hero).Position, 30, 120f);
+        host.RunTicks(2);
+        byte[] rebuilt = LanTestHelper.SerializeLastTickForGuest(host);
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        HumanPlayerInput input = nav.PlayerInput;
+        SelectionPanelView panel = nav.Hud!.SelectionView;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, walking);
+        input.HandleHotkey(Key.H, shiftHeld: false, guest);
+        AssertThat(input.Selection.SelectedUnits.Single().Type).IsEqual(HeroIds.Grizzik);
+
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, ejected);
+        input._Process(0.0);
+        panel.Refresh(input.Selection, guest.GetSide(SideId.Orange), guest);
+        AssertThat(input.Selection.SelectedUnits.Single().Type).IsEqual(HeroIds.GrizzikOnFoot);
+        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).CooldownText).IsEqual("-30");
+        AssertThat(nav.GetNode<Explosions>("MatchSystems/Explosions").Running.Single().Reach).IsEqual(3.5f);
+
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, rebuilt);
+        input._Process(0.0);
+        panel.Refresh(input.Selection, guest.GetSide(SideId.Orange), guest);
+        AssertThat(input.Selection.SelectedUnits.Single().Type).IsEqual(HeroIds.Grizzik);
+        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).CooldownText).IsEqual("60");
+    }
+
+    private NavSceneRoot Play(NetworkRole role, MatchSettings? settings = null)
     {
         LanTestHelper.CleanupLanAndUi(_sceneHost);
-        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(role, out Node3D created);
+        NavSceneRoot nav = settings == null
+            ? LanTestHelper.CreateLanMatchScene(role, out Node3D created)
+            : LanTestHelper.CreateLanMatchScene(role, out created, settings, SideId.Orange);
         _sceneHost = created;
         return nav;
     }

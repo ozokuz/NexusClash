@@ -27,6 +27,13 @@ public sealed partial class Pile : Node3D
     /// <summary>What a click on the Pile hits.</summary>
     public StaticBody3D HitBody => _hitBody;
 
+    /// <summary>How quickly it closes up to where it lies while it rolls: the share of the way left in a second, as an exponent.</summary>
+    private const float RollSharpness = 12f;
+
+    private Vector3 _place;
+
+    public override void _Process(double delta) => Position = Position.Lerp(_place, 1f - Mathf.Exp(-RollSharpness * (float)delta));
+
     /// <summary>Makes this node the view of <paramref name="view"/>'s Pile, which holds <paramref name="good"/>.</summary>
     public void Begin(GroundPileView view, GoodDefinition? good)
     {
@@ -50,6 +57,7 @@ public sealed partial class Pile : Node3D
     {
         Amount = view.Amount;
         SecondsLeft = view.SecondsLeft;
+        _place = view.Position.ToGodot();
         _heap.Scale = Vector3.One * Mathf.Clamp(Mathf.Sqrt(view.Amount / _fullAmount), _smallestScale, _largestScale);
     }
 }
