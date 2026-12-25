@@ -245,6 +245,22 @@ public sealed class HeroReplayTests
         castsBefore: 1);
 
     [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysALanceATauntAndASealedBuildingBackInSync() => await PlaysBackInSync(
+        (match, hero) =>
+        {
+            EntityId enemy = BringAnEnemyNear(match, hero.GlobalPosition);
+            return
+            [
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, target: match.GetBuildings(SideId.Cyan).Single(building => building.Type == HeroIds.WaxGate).Id),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, target: enemy),
+            ];
+        },
+        "combhold",
+        HeroIds.WaxGate,
+        seconds: 110);
+
+    [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysCastsOnAUnitAndWithAChoiceBackInSync()
     {
         using IDisposable caster = TestCasterHero.Install();

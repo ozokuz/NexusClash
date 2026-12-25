@@ -18,6 +18,7 @@ internal static class ShippedHeroes
     public static DefinitionId Skitch { get; } = new("skitch");
     public static DefinitionId Amberlyn { get; } = new("queen_amberlyn");
     public static DefinitionId Corvina { get; } = new("madam_corvina");
+    public static DefinitionId Bumble { get; } = new("sir_bumble");
     public static DefinitionId SwitchRoom { get; } = new("switch_room");
     public static DefinitionId BlastDock { get; } = new("blast_dock");
     public static DefinitionId CaptainsQuarters { get; } = new("captains_quarters");
@@ -30,5 +31,6 @@ internal static class ShippedHeroes
     public static DefinitionId TaxVault { get; } = new("tax_vault");
     public static DefinitionId QueenCell { get; } = new("queen_cell");
     public static DefinitionId BackRoom { get; } = new("back_room");
+    public static DefinitionId WaxGate { get; } = new("wax_gate");
     public static DefinitionId FieldTurret { get; } = new("field_turret");
 }

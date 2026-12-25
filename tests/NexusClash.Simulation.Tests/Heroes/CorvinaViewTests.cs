@@ -28,7 +28,7 @@ public sealed class CorvinaViewTests
         IReadOnlyList<TickEvent> known = Observer.FilterEvents(events, null, view);
         Assert.Equal(known, Observer.FilterEvents(events, null, match, viewer));
         byte[] packet = MatchSnapshot.Encode(view, known);
-        MatchSnapshot sent = MatchSnapshot.Decode(packet);
+        var sent = MatchSnapshot.Decode(packet);
         Assert.Equal(view with { Fog = null }, sent.View);
         Assert.Equal(known, sent.Events);
         return packet;

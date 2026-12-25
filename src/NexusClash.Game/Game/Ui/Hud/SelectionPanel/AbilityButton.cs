@@ -59,7 +59,7 @@ public sealed partial class AbilityButton : Node
     public void ShowState(float cooldown, int missing, bool isLit, bool isMine)
     {
         bool isCooling = cooldown > 0f || missing > 0;
-        float share = missing > 0 ? 1f : _ability is { CooldownSeconds: > 0f } ability ? Mathf.Clamp(cooldown / ability.CooldownSeconds, 0f, 1f) : 0f;
+        float share = missing > 0 ? 1f : _ability?.FullCooldown is > 0f and float full ? Mathf.Clamp(cooldown / full, 0f, 1f) : 0f;
         UiKit.SetActive(_cooldown, isCooling);
         _cooldown.AnchorTop = 1f - share;
         UiKit.SetActive(_seconds, isCooling);
@@ -94,7 +94,7 @@ public sealed partial class AbilityButton : Node
 
     private static string KindText(AbilityDefinition ability) => ability.Kind switch
     {
-        AbilityKind.Passive => "Passive: always on.",
+        AbilityKind.Passive => ability.FullCooldown > 0f ? "Passive." : "Passive: always on.",
         AbilityKind.Active => $"Stays on until you turn it off. Cooldown {ability.CooldownSeconds:0} s after that.",
         _ => $"Cooldown {ability.CooldownSeconds:0} s.",
     };

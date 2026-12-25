@@ -76,6 +76,12 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It is drawn larger.</summary>
     Enlarged = 1 << 26,
+
+    /// <summary>The next hit on it does nothing.</summary>
+    IgnoresNextHit = 1 << 27,
+
+    /// <summary>It must attack a Hero near it, and its Orders wait.</summary>
+    Taunted = 1 << 28,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>

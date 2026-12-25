@@ -28,7 +28,7 @@ internal static class CombholdStaging
     private static GoodAmounts Plenty =>
         [new GoodAmount(StagedGoods.Wood, 240), new GoodAmount(StagedGoods.Ore, 160), new GoodAmount(StagedGoods.Crystal, 8), new GoodAmount(new DefinitionId("metal"), 24), new GoodAmount(new DefinitionId("honey"), 48)];
 
-    public static bool IsCombholdShot(string shotId) => shotId is BaseShot or FightShot || AmberlynStaging.IsAmberlynShot(shotId);
+    public static bool IsCombholdShot(string shotId) => shotId is BaseShot or FightShot || AmberlynStaging.IsAmberlynShot(shotId) || BumbleStaging.IsBumbleShot(shotId);
 
     /// <summary>Has the next match scene pit the Combhold, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>
@@ -51,6 +51,11 @@ internal static class CombholdStaging
         if (AmberlynStaging.IsAmberlynShot(shotId) && yard != null)
         {
             return AmberlynStaging.Stage(arena, shotId, hq, yard, Plenty);
+        }
+
+        if (BumbleStaging.IsBumbleShot(shotId))
+        {
+            return BumbleStaging.Stage(arena, shotId, hq, Plenty);
         }
 
         if (shotId == FightShot)

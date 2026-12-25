@@ -44,6 +44,15 @@ public enum UnitConditionKind
 
     /// <summary>It is drawn larger, and nothing else.</summary>
     Enlarged = 13,
+
+    /// <summary>Enemy Units within so many metres of it must attack it.</summary>
+    Taunting = 14,
+
+    /// <summary>It must attack a taunting Unit near it, which only that Unit's <see cref="Taunting"/> gives it.</summary>
+    Taunted = 15,
+
+    /// <summary>How fast it moves to where a Hero of its Side was, by a factor, which only a <see cref="KnownWays"/> gives it. Its enemies aren't told.</summary>
+    KnowsTheWay = 16,
 }
 
 /// <summary>
@@ -53,7 +62,7 @@ public enum UnitConditionKind
 /// </summary>
 /// <param name="Kind">What it changes.</param>
 /// <param name="Seconds">How long it lasts; <see cref="Forever"/> for armour that stays until it is used up.</param>
-/// <param name="Strength">The factor, or the amount of armour; unused for one that is only there or not.</param>
+/// <param name="Strength">The factor, the amount of armour or the metres a taunt reaches; unused for one that is only there or not.</param>
 public sealed record UnitCondition(UnitConditionKind Kind, float Seconds, float Strength = 1f)
 {
     public const float Forever = float.PositiveInfinity;
