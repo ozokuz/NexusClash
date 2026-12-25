@@ -176,6 +176,7 @@ public sealed partial class Match
             MatchOrderKind.SendGoods or MatchOrderKind.SendCredits => SubmitSend(issuer, order, tag),
             MatchOrderKind.Carry => SubmitCarry(issuer, order, tag),
             MatchOrderKind.SetTraySize => SubmitSetTraySize(issuer, order, tag),
+            MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

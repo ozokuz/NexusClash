@@ -417,6 +417,11 @@ public sealed partial class Match
             obstacles.Add(new(exchange.Id, exchange.NavFootprint));
         }
 
+        if (_roads is Roads.RoadNetwork roads)
+        {
+            obstacles.AddRange(roads.WallFootprints(GroundHeightAt));
+        }
+
         Pathfinder.Restore(obstacles, removing, navigationVersion);
     }
 
@@ -457,6 +462,7 @@ public sealed partial class Match
             Fog?.DiscoverKnownEnemyHqs();
         }
 
+        BuildOverRoads(building.NavFootprint);
         Pathfinder.SetFootprint(building.Id, building.NavFootprint);
         return building;
     }
@@ -529,7 +535,7 @@ public sealed partial class Match
         {
             foreach (EntityId id in Pathfinder.PendingRemovals)
             {
-                // Positive ids are the match's buildings and Deposits, the only obstacles that leave the navmesh.
+                // Positive ids are the match's buildings and Deposits; Rail-bed, below zero, never waits.
                 if (id.Value > 0)
                 {
                     pending.Add(id);

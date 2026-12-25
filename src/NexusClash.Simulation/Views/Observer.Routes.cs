@@ -40,6 +40,11 @@ public static partial class Observer
             return atStake;
         }
 
+        if (match.RoadWorkOf(unit.Id) is int cell)
+        {
+            return new RoutePoint(MatchOrderKind.WorkOnRoads, match.Roads!.CenterOf(cell));
+        }
+
         if (match.RaceOf(unit.Id) is Events.RaceEntry race && match.RacePlaceOf(race.Place) is Events.RacePlace place)
         {
             return new RoutePoint(MatchOrderKind.JoinRace, place.Ground.Center);

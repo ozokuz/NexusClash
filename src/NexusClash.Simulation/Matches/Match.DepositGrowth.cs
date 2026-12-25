@@ -39,14 +39,14 @@ public sealed partial class Match
 
     /// <summary>
     /// True when nothing is in the place of the empty <paramref name="deposit"/>, with the room around it that placement
-    /// leaves around a Deposit: no building or Construction site, no stake, no Unit of any Side and no Hero standing as a wall. In a mode with
+    /// leaves around a Deposit: no building or Construction site, no road, no stake, no Unit of any Side and no Hero standing as a wall. In a mode with
     /// Claims it must also leave a way between the HQs, as every building there must.
     /// </summary>
     private bool IsPlaceFree(DepositState deposit)
     {
         Vector2 half = Settings.DepositFootprint * 0.5f;
         float padding = Definitions.Rules.PlacementDepositClearancePadding;
-        if (OverlapsBuilding(deposit.Position, half.X + padding, half.Y + padding, _ => true)
+        if (HasRoadOn(FootprintOf(deposit)) || OverlapsBuilding(deposit.Position, half.X + padding, half.Y + padding, _ => true)
             || _stakes.Exists(stake => stake.Overlaps(deposit.Position, half.X + padding, half.Y + padding)))
         {
             return false;

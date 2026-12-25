@@ -82,7 +82,7 @@ public sealed partial class Match
             return false;
         }
 
-        float heldUp = unit.Speed * Definitions.Rules.StepAsideHeldUpShare;
+        float heldUp = PaceOf(unit) * Definitions.Rules.StepAsideHeldUpShare;
         return SimMath.LengthSquared(unit.Mover.Velocity) < heldUp * heldUp;
     }
 

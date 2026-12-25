@@ -55,6 +55,8 @@ public sealed partial class Match
         _scentWindowTicks = LongestScentWindow();
         _oaths = [.. Factions.Select(faction => faction.Oaths != null ? new SideOaths() : null)];
         (_stockpiles, _stores) = CreateLogistics();
+        _roads = CreateRoads();
+        _offRoadSpeeds = [.. Factions.Select(faction => faction.Roads?.OffRoadSpeed ?? 1f)];
         Control = new SideControl(_sides);
         OpenEconomy();
         if (settings.Map != null)
@@ -250,7 +252,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The one walk over the match state. Order: tick, RNG, event RNG, next entity id, the navigation version, every Side's Goods (Sides
-    /// in Seat order, Goods in their authored order, or every store and load on its way), the Deposits in entity-id order, then
+    /// in Seat order, Goods in their authored order, or every store and load on its way), the roads of a mode that has them, the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
     /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell, which Seats give Orders for which Sides in a mode where that changes, the economy of a mode that has one,
     /// then each Team's Fog of war in Team order (cells as runs,
@@ -271,6 +273,7 @@ public sealed partial class Match
         List<EntityId> pendingRemovals = WalkPendingRemovals(walker);
         _stockpiles?.Walk(walker);
         _stores?.Walk(walker);
+        WalkRoads(walker);
 
         int depositCount = _deposits.Count;
         walker.Walk(ref depositCount);

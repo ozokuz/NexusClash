@@ -71,8 +71,10 @@ public sealed partial class Match
         stores.Cancel(unit.Id);
         if (FindTrip(unit, ask) is not Haul trip)
         {
+            bool lacksRoad = !hands.HasCargo && FindTrip(unit, ask, evenWithoutRoad: true) != null;
             ReserveAgain(before);
-            return hands.HasCargo ? OrderRejection.NoRoomForCargo
+            return lacksRoad ? OrderRejection.NoRoad
+                : hands.HasCargo ? OrderRejection.NoRoomForCargo
                 : stores.At(ask.To) is not null && NeedsNothing(ask) ? OrderRejection.NoRoomForGoods
                 : OrderRejection.NothingToCarry;
         }
@@ -121,8 +123,8 @@ public sealed partial class Match
         hands.UnloadTimer = 0f;
     }
 
-    /// <summary>The next trip for <paramref name="ask"/>, not reserved yet; null when there is none. Goods are tried in the match's order, so a bill fills up one Good after the other; what goes to a Depot comes from the fullest Out-tray first.</summary>
-    private Haul? FindTrip(UnitState unit, CarryAsk ask)
+    /// <summary>The next trip for <paramref name="ask"/>, not reserved yet; null when there is none. Goods are tried in the match's order, so a bill fills up one Good after the other; what goes to a Depot comes from the fullest Out-tray first. A Faction that needs roads takes only sources a road leads from, unless told otherwise.</summary>
+    private Haul? FindTrip(UnitState unit, CarryAsk ask, bool evenWithoutRoad = false)
     {
         LocalStores stores = _stores!;
         GatheringState hands = unit.Gathering!;
@@ -137,7 +139,7 @@ public sealed partial class Match
             return null;
         }
 
-        if (ask is { From.IsNone: true, Good: null } && stores.At(ask.To)?.Depot != null && FindFullestTray(unit, ask.To) is (EntityId tray, DefinitionId output))
+        if (ask is { From.IsNone: true, Good: null } && stores.At(ask.To)?.Depot != null && FindFullestTray(unit, ask.To, evenWithoutRoad) is (EntityId tray, DefinitionId output))
         {
             return new Haul(unit.Id, output, Mode.Stores!.HandLoad, tray, default, ask.To, default);
         }
@@ -149,8 +151,8 @@ public sealed partial class Match
                 continue;
             }
 
-            EntityId from = ask.From.IsNone ? NearestSourceOf(unit, good.Id, ask.To) : ask.From;
-            if (IsOpenForGoods(from) && stores.FetchableAt(from, good.Id) > 0)
+            EntityId from = ask.From.IsNone ? NearestSourceOf(unit, good.Id, ask.To, evenWithoutRoad) : ask.From;
+            if (IsOpenForGoods(from) && (evenWithoutRoad || !LacksRoad(unit.Side, from, ask.To)) && stores.FetchableAt(from, good.Id) > 0)
             {
                 return new Haul(unit.Id, good.Id, Mode.Stores!.HandLoad, from, default, ask.To, default);
             }
@@ -160,14 +162,15 @@ public sealed partial class Match
     }
 
     /// <summary>The Good that comes closest to filling an Out-tray of the Side and that <paramref name="depot"/> has room for, with the building it lies at; null when none has any. So whoever just clears up keeps every factory going.</summary>
-    private (EntityId At, DefinitionId Good)? FindFullestTray(UnitState unit, EntityId depot)
+    private (EntityId At, DefinitionId Good)? FindFullestTray(UnitState unit, EntityId depot, bool evenWithoutRoad)
     {
         LocalStores stores = _stores!;
         (EntityId, DefinitionId)? fullest = null;
         float highest = 0f;
         foreach (BuildingStores at in stores.Buildings)
         {
-            if (at.Side != unit.Side || at.OutTray is not GoodsStore tray || !IsOpenForGoods(at.Building))
+            if (at.Side != unit.Side || at.OutTray is not GoodsStore tray || !IsOpenForGoods(at.Building)
+                || (!evenWithoutRoad && LacksRoad(unit.Side, at.Building, depot)))
             {
                 continue;
             }
@@ -385,7 +388,7 @@ public sealed partial class Match
             return;
         }
 
-        foreach (EntityId to in new[] { job.IsOneTimeDelivery ? job.Station : NearestTakerOf(worker, cargo), job.Station })
+        foreach (EntityId to in new[] { job.IsOneTimeDelivery ? job.Station : NearestTakerOf(worker, cargo, from: job.Station), job.Station })
         {
             if (!to.IsNone && _stores!.RoomAt(to, cargo, gathered: true) > 0 && TryPlanWalkTo(worker, _buildingsById[to], out Vector3 point, out Vector3[]? path))
             {
@@ -415,14 +418,15 @@ public sealed partial class Match
     private bool IsOpenForGoods(EntityId building) =>
         _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.Conditions.IsBroken;
 
-    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any.</summary>
-    private EntityId NearestTakerOf(UnitState unit, DefinitionId good) =>
-        TryFindNearestStore(unit, building => _stores!.RoomAt(building, good, gathered: true) > 0, out BuildingState? taker) ? taker.Id : EntityId.None;
+    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one.</summary>
+    private EntityId NearestTakerOf(UnitState unit, DefinitionId good, EntityId from = default) =>
+        TryFindNearestStore(unit, building => _stores!.RoomAt(building, good, gathered: true) > 0 && !LacksRoad(unit.Side, from, building), out BuildingState? taker) ? taker.Id : EntityId.None;
 
     /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot comes from trays, never from another Depot.</summary>
-    private EntityId NearestSourceOf(UnitState unit, DefinitionId good, EntityId to) =>
+    private EntityId NearestSourceOf(UnitState unit, DefinitionId good, EntityId to, bool evenWithoutRoad) =>
         TryFindNearestStore(unit, building => building != to && _stores!.FetchableAt(building, good) > 0
-            && (_stores.At(to)?.Depot == null || _stores.At(building)?.Depot == null), out BuildingState? source) ? source.Id : EntityId.None;
+            && (_stores.At(to)?.Depot == null || _stores.At(building)?.Depot == null)
+            && (evenWithoutRoad || !LacksRoad(unit.Side, building, to)), out BuildingState? source) ? source.Id : EntityId.None;
 
     private bool TryFindNearestStore(UnitState unit, System.Func<EntityId, bool> counts, [NotNullWhen(true)] out BuildingState? nearest)
     {

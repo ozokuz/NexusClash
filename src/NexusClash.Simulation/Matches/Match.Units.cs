@@ -269,6 +269,7 @@ public sealed partial class Match
         if (unit.CanWork)
         {
             TickStakeErrand(unit);
+            TickRoadWork(unit);
             TickRace(unit);
         }
 
@@ -374,6 +375,7 @@ public sealed partial class Match
         ApplyUnitRemovals();
         ApplyInsideRemovals();
         TickDeposits();
+        TickRoads();
         ApplyBuildingRemovals();
         TickOaths();
     }
@@ -484,6 +486,7 @@ public sealed partial class Match
             && (unit.Mover.IsMoving
                 || unit.IsWorking
                 || HasStakeErrand(unit.Id)
+                || HasRoadJob(unit.Id)
                 || IsRacing(unit.Id)
                 || unit.Hero is { IsStripping: true }
                 || unit.Escort is { IsUnderWay: true }

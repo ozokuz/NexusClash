@@ -154,6 +154,9 @@ public enum UnitActivityKind
 
     /// <summary>On its way with the Goods it fetched, or unloading them.</summary>
     BringingGoods = 101,
+
+    /// <summary>Laying or tearing up a road, or on its way to it.</summary>
+    WorkingOnRoad = 120,
 }
 
 /// <summary>
