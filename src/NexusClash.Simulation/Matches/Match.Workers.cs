@@ -161,6 +161,7 @@ public sealed partial class Match
     {
         ClearWork(unit);
         unit.Weapon?.ClearOrder();
+        unit.Hero?.StopStripping();
     }
 
     /// <summary>Drops the Unit's gathering, Build, Steal, Retrain or Crew Order and lets go of its Station and Construction site; its cargo stays.</summary>
@@ -369,9 +370,9 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>The Station's still standing: finished and not removed; one being Deconstructed still stands until it is gone.</summary>
+    /// <summary>The Station's still standing: finished and not removed; one being Deconstructed or broken still stands until it is gone.</summary>
     private bool IsStationStanding(EntityId station) =>
-        _buildingsById.TryGetValue(station, out BuildingState? building) && (building.IsOperational || (building.IsAlive && building.IsDeconstructing));
+        _buildingsById.TryGetValue(station, out BuildingState? building) && (building.IsOperational || (building.IsAlive && (building.IsDeconstructing || building.Conditions.IsBroken)));
 
     private bool TryGetLiveDeposit(EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
     {

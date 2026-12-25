@@ -81,6 +81,7 @@ public sealed partial class UnitMover
             _owner.Yaw = (float)SimMath.Atan2(to.X - position.X, to.Z - position.Z);
         }
 
+        match.KickInPassing(_owner, position);
         if (lands)
         {
             match.EndForcedMove(_owner);

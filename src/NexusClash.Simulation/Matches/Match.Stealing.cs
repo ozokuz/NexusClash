@@ -296,12 +296,15 @@ public sealed partial class Match
             return;
         }
 
-        FactionRecord faction = FactionOf(unit.Side);
-        DefinitionId good = faction.UnusedGoodsBecome is DefinitionId instead && !Definitions.GoodsUsedBy(faction).Contains(stolen.Good)
-            ? instead
-            : stolen.Good;
-        Deliver(unit.Side, at, good, stolen.Amount);
+        Deliver(unit.Side, at, GoodOnceStolen(unit.Side, stolen.Good), stolen.Amount);
         unit.Stolen = null;
+    }
+
+    /// <summary>What stolen <paramref name="good"/> becomes for <paramref name="thief"/>: the Faction's own Good when it has no use for it.</summary>
+    private DefinitionId GoodOnceStolen(SideId thief, DefinitionId good)
+    {
+        FactionRecord faction = FactionOf(thief);
+        return faction.UnusedGoodsBecome is DefinitionId instead && !Definitions.GoodsUsedBy(faction).Contains(good) ? instead : good;
     }
 
     /// <summary>What dead <paramref name="unit"/> carried goes back to the Side it stole it from, whoever killed it.</summary>
@@ -327,8 +330,14 @@ public sealed partial class Match
             return record.StationGood ?? ActiveRecipeOf(building)?.MainGood;
         }
 
+        return MostStoredGood(building.Side, new GoodsContext(building.Id, building.Position));
+    }
+
+    /// <summary>What <paramref name="side"/> has most of, the first of those in Good order; null when it has nothing.</summary>
+    private DefinitionId? MostStoredGood(SideId side, GoodsContext at)
+    {
         GoodAmount most = default;
-        foreach (GoodAmount amount in Goods.Available(building.Side, new GoodsContext(building.Id, building.Position)))
+        foreach (GoodAmount amount in Goods.Available(side, at))
         {
             if (amount.Amount > most.Amount)
             {

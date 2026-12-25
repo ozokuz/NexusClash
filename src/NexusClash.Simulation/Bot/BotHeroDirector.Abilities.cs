@@ -60,6 +60,7 @@ internal sealed partial class BotHeroDirector
                 case AffectUnits affect when AreDying(w, unit, affect) || IsWorthDrivingOff(w, unit, affect) || IsWorthTaunting(w, unit, affect):
                 case DrumBeat beat when !hero.IsDrumming && CountStriking(w, unit, beat) >= w.Tuning.HeroUnitsToSpeedUp:
                 case CallCombatUnits when ShouldCallFighters(w, unit, combat):
+                case BladeFlurry flurry when IsWorthAFlurry(w, unit, flurry):
                 case ChangeOath or SpendForArmour or TaxBuildings:
                     Cast(w, unit, slot, choice: choice);
                     break;
@@ -74,6 +75,9 @@ internal sealed partial class BotHeroDirector
                     break;
                 case FlyToPoint flight when DensestSpot(w, unit, ability.CastRange, flight.BlastRadius) is Vector3 crowd:
                     Cast(w, unit, slot, crowd, choice: choice);
+                    break;
+                case SwingToEdge swing when SwingThroughEnemies(w, unit, ability, swing) is Vector3 edge:
+                    Cast(w, unit, slot, edge, choice: choice);
                     break;
                 case DamageStorm storm when DensestSpot(w, unit, ability.CastRange, storm.Radius) is Vector3 spot:
                     Cast(w, unit, slot, spot, choice: choice);

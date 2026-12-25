@@ -282,6 +282,15 @@ public sealed partial class Match
         if (building.Side != SideId.Neutral)
         {
             ReopenWhenRecovered(building);
+        }
+
+        if (!building.IsDamaged)
+        {
+            building.Conditions.Mend();
+        }
+
+        if (building.Side != SideId.Neutral)
+        {
             TickProduction(building);
             TickRetraining(building);
             TickArrivals(building);

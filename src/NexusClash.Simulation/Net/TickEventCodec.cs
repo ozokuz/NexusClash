@@ -107,7 +107,7 @@ public static class TickEventCodec
                 writer.Write(exploded.Building);
                 break;
             case GoodsStolen stolen:
-                writer.Write(stolen.Building);
+                writer.Write(stolen.From);
                 writer.Write(stolen.Good);
                 writer.Write(stolen.Amount);
                 break;
