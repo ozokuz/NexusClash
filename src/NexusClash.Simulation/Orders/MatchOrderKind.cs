@@ -139,10 +139,10 @@ public enum MatchOrderKind : byte
     SetTraySize = 101,
 
     /// <summary>How many Workers haul for an HQ or a Depot, in Value.</summary>
-    SetHaulers = 110,
+    SetHaulers = 165,
 
     /// <summary>A building of the Side gets every Good first (Value 1), in place of the one that did, or no longer does (0).</summary>
-    SetFirstCall = 111,
+    SetFirstCall = 166,
 }
 
 /// <summary>

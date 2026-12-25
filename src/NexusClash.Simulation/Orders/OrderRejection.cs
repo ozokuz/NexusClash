@@ -347,5 +347,5 @@ public enum OrderRejection : ushort
     // Haulers.
 
     /// <summary>The building is no HQ or finished Depot, so nobody hauls for it.</summary>
-    NotADepot = 310,
+    NotADepot = 410,
 }
