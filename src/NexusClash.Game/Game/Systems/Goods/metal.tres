@@ -11,3 +11,5 @@ Use = "Refined from Ore. Used for Robots, Ammo, Guards and Mages."
 Icon = ExtResource("2")
 BarColor = Color(0.6627451, 0.7372549, 0.8117647, 1)
 HoardWeight = 3
+Price = 30
+NormalShelf = 30

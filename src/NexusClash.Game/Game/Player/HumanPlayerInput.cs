@@ -278,7 +278,7 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
-        if (factory == null || !ControlBindings.TryGetUnitForKey(key, factory.Produced, out DefinitionId type))
+        if (factory == null || !ControlBindings.TryGetUnitForKey(key, factory.ProducedIn(match), out DefinitionId type))
         {
             return false;
         }

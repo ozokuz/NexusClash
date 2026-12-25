@@ -135,6 +135,12 @@ public static class OrderRejectionText
             OrderRejection.Challenged => "Challenged: can only attack its opponent",
             OrderRejection.Drumming => "Turn War Beat off first",
             OrderRejection.NoSpawnRoom => "No room to spawn",
+            OrderRejection.NotOnMarket => "The Exchange doesn't trade that",
+            OrderRejection.ShelfTooEmpty => "The Exchange doesn't have that many",
+            OrderRejection.NotEnoughCredits => "Not enough Credits",
+            OrderRejection.NotEnoughGoods => "You don't have that many",
+            OrderRejection.StockpileFull => "No room for that many in your Stockpile",
+            OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 

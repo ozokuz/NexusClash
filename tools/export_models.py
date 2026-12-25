@@ -25,7 +25,8 @@ from model_glb import Part, read_parts
 from model_table import Model, chosen
 
 ROOT = Path(__file__).resolve().parent.parent
-CONCEPT_ART = ROOT / "docs" / "ideas" / "concept-art"
+IDEAS = ROOT / "docs" / "ideas"
+CONCEPT_ART = IDEAS / "concept-art"
 GAME = ROOT / "src" / "NexusClash.Game" / "Game"
 SIDE_COLOR = "side_color"
 
@@ -52,6 +53,10 @@ WALL_BOXES: tuple[tuple[str, tuple[float, ...], tuple[float, ...]], ...] = tuple
         ("dark", (side * 1.2, 0.2, 0.2), (0.1, 0.1, 0.28)),
     )
 ) + (("steel", (0.0, -0.31, 0.5), (0.5, 0.1, 0.86)),)
+
+
+def blend_of(model: Model) -> Path:
+    return IDEAS / model.blend if model.blend else CONCEPT_ART / f"{model.faction}.blend"
 
 
 def path_of(model: Model) -> Path:
@@ -154,7 +159,7 @@ def _export(model: Model) -> None:
     import bmesh
     import bpy
 
-    bpy.ops.wm.open_mainfile(filepath=str(CONCEPT_ART / f"{model.faction}.blend"))
+    bpy.ops.wm.open_mainfile(filepath=str(blend_of(model)))
     source = bpy.data.objects[model.source]
     _strip_colour_nodes(source.data.materials)
     names = [material.name for material in source.data.materials]

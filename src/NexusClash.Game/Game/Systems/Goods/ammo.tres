@@ -9,3 +9,5 @@ Id = "ammo"
 DisplayName = "Ammo"
 Use = "Made from Metal. Consumed when Combat robots and Turrets fire."
 Icon = ExtResource("2")
+Price = 4
+NormalShelf = 80

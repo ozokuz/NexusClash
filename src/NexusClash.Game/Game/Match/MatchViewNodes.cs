@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
@@ -7,7 +8,10 @@ using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Views;
+
+using NexusClash.World;
 
 namespace NexusClash.Match;
 
@@ -18,7 +22,10 @@ namespace NexusClash.Match;
 /// </summary>
 internal sealed class MatchViewNodes
 {
+    private const string ExchangeScenePath = "res://Game/World/Exchange/exchange.tscn";
+
     private readonly Node _owner;
+    private Node3D? _exchange;
 
     public MatchViewNodes(Node owner)
     {
@@ -57,6 +64,17 @@ internal sealed class MatchViewNodes
         }
 
         return DepositsContainer;
+    }
+
+    /// <summary>Stands the Exchange where <paramref name="view"/> has it, once: it never moves or goes away.</summary>
+    public void ShowExchange(MatchView view)
+    {
+        if (_exchange == null && view.Market?.Exchange is Exchange exchange)
+        {
+            _exchange = ResourceCache.Load<PackedScene>(ExchangeScenePath).Instantiate<Node3D>();
+            _exchange.Position = exchange.Position.ToGodot();
+            BuildingParent.AddChild(_exchange);
+        }
     }
 
     /// <summary>Lists a node that draws an entity of the match under its id.</summary>

@@ -68,6 +68,7 @@ public sealed partial class MatchController
         }
 
         _nodes.ShowReservations(_lastView);
+        _nodes.ShowExchange(_lastView);
         _fogOfWar?.Redraw();
         ViewUpdated?.Invoke(_lastView);
     }

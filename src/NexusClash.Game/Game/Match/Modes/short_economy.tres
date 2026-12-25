@@ -1,6 +1,17 @@
-[gd_resource type="Resource" script_class="MatchModeDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MatchModeDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchModeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/EconomyDefinition.cs" id="2"]
+
+[sub_resource type="Resource" id="economy"]
+script = ExtResource("2")
+OpeningCredits = 500
+StockpileRoom = 60
+SettlementSeconds = 60
+SaleFeePerMille = 50
+ShelfDriftPerMille = 100
+ExchangeCells = 6
+ExchangeClearCells = 2
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +20,5 @@ DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
 Victory = 1
 Logistics = 1
+CombatOff = true
+Economy = SubResource("economy")

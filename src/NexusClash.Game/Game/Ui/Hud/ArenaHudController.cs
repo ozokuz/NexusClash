@@ -13,6 +13,7 @@ using NexusClash.Systems.Goods;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.IdleFinder;
+using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Hud.Minimap;
 using NexusClash.Systems.Replays;
 using NexusClash.Ui.Hud.Playback;
@@ -60,6 +61,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     [Export] private SpectatorPanelView _spectatorPanel = null!;
     [Export] private PlaybackBarView _playbackBar = null!;
     [Export] private IdleFinderView _idleFinder = null!;
+    [Export] private MarketPanelView _market = null!;
 
     private MatchController? _boundMatch;
     private MatchFlowController? _matchFlow;
@@ -83,6 +85,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     public SpectatorPanelView SpectatorPanel => _spectatorPanel;
     public PlaybackBarView PlaybackBar => _playbackBar;
     public IdleFinderView IdleFinder => _idleFinder;
+    public MarketPanelView Market => _market;
     public MinimapView Minimap => _minimapView;
     public UiCostRow? SelectionRecipeRow => _selectionView?.RecipeRow;
     public UiPanel? SelectionPanel => _selectionView?.Panel;
@@ -189,6 +192,7 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         _boundMatch = match;
         _ruleStates.Bind(match);
+        _market.Bind(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;

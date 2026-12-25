@@ -1,5 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Entities.Units;
+using NexusClash.Heroes;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Match;
@@ -20,6 +24,36 @@ public sealed partial class MatchConfig
 
     /// <summary>The Match mode this match is played in; null plays the default one.</summary>
     public DefinitionId? Mode;
+
+    private (DefinitionId? Mode, ValueList<FactionRecord> Factions)? _playedFactions;
+
+    /// <summary>True when nobody can fight in this match.</summary>
+    public bool IsCombatOff => Mode is DefinitionId mode && FindMode(mode) is { CombatOff: true };
+
+    /// <summary><see cref="FactionOf"/> without the buildings that are only for fighting when nobody can.</summary>
+    private FactionRecord PlayedFactionOf(SideId side)
+    {
+        FactionRecord faction = FactionOf(side);
+        if (!IsCombatOff)
+        {
+            return faction;
+        }
+
+        if (_playedFactions is not { } played || played.Mode != Mode)
+        {
+            _playedFactions = played = (Mode, PlayedInMode(BuildDefinitions()).Factions);
+        }
+
+        return played.Factions.First(one => one.Id == faction.Id);
+    }
+
+    /// <summary>The ability <paramref name="hero"/> has in <paramref name="slot"/> in this match; null for none, and for one that is only for fighting when nobody can.</summary>
+    public AbilityDefinition? AbilityOf(UnitDefinition hero, AbilitySlot slot) =>
+        hero.AbilityIn(slot) is AbilityDefinition ability && !(IsCombatOff && ability.ToRecord().IsForCombat(slot)) ? ability : null;
+
+    /// <summary><paramref name="definitions"/> without what the Match mode of this match leaves out.</summary>
+    private MatchDefinitions PlayedInMode(MatchDefinitions definitions) =>
+        Mode is DefinitionId mode ? definitions.PlayedIn(definitions.ModeOrDefault(mode)) : definitions;
 
     /// <summary>The Match modes as definition records; match rules that list none take the shipped ones.</summary>
     private static MatchModeRecord[] ModeRecords(MatchRulesResource rules) =>

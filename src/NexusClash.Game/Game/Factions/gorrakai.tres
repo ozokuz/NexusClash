@@ -233,5 +233,7 @@ Heroes = PackedStringArray("Warmother Ursha", "Skarn One-Drum")
 OpeningUnits = Array[Resource]([SubResource("opening_workers")])
 OpeningGoods = Dictionary[String, int]({"wood": 50, "ore": 30, "glory": 6})
 UnitCap = 32
+UpkeepGood = "wood"
+UnitsPerUpkeepGood = 2
 Oaths = SubResource("oaths")
 BotPlan = SubResource("bot_plan")

@@ -48,6 +48,12 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The most Units a Side may have. When its HQ or buildings provide Housing, the Side's cap is its Housing and this is the maximum.</summary>
     [Export] public int UnitCap { get; set; }
 
+    /// <summary>The id of the Good its Units use up at every settlement in a Match mode with a Market; empty for none.</summary>
+    [Export] public string UpkeepGood { get; set; } = string.Empty;
+
+    /// <summary>How many Units use up one of the <see cref="UpkeepGood"/> together.</summary>
+    [Export] public int UnitsPerUpkeepGood { get; set; } = 1;
+
     /// <summary>What everything destroyed near its Sides leaves for Workers to gather; null when nothing does.</summary>
     [Export] public WreckageDefinition? Wreckage { get; set; }
 
@@ -71,6 +77,7 @@ public sealed partial class FactionDefinition : Resource
         OpeningUnits = [.. Array.ConvertAll(OpeningUnits, opening => opening.ToRecord())],
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         UnitCap = UnitCap,
+        Upkeep = AuthoredGoods.ToOptionalId(UpkeepGood) is DefinitionId good ? new UpkeepRecord(good, UnitsPerUpkeepGood) : null,
         Wreckage = Wreckage?.ToRecord(),
         Oaths = Oaths?.ToRecord(),
         Hoard = Hoard?.ToRecord(),

@@ -26,10 +26,18 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Where the Goods of a Side are held and how they get to where they are used.</summary>
     [Export] public LogisticsKind Logistics { get; set; }
 
+    /// <summary>On when nobody can fight: no weapons, no Combat units and no buildings only for fighting.</summary>
+    [Export] public bool CombatOff { get; set; }
+
+    /// <summary>The Market and the Credits of each Side; null for a mode without them.</summary>
+    [Export] public EconomyDefinition? Economy { get; set; }
+
     public MatchModeRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
         Victory = Victory,
         Logistics = Logistics,
+        IsCombatOff = CombatOff,
+        Economy = Economy?.ToRecord(),
     };
 }

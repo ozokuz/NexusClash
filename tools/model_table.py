@@ -1,7 +1,7 @@
 """Every model that tools/export_models.py exports, and how each is fitted to the game.
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
-with the Faction's. Add a line per model to MODELS; its target is relative to
+with the Faction's. A model from another .blend names it. Add a line per model to MODELS; its target is relative to
 src/NexusClash.Game/Game, without the ending.
 """
 
@@ -34,6 +34,8 @@ class Model:
     grows: bool = False
     # Parts whose lowest point lies above this height, in metres as authored, are the turning head.
     head_above: float | None = None
+    # The .blend it is in when that isn't its Faction's, from docs/ideas.
+    blend: str | None = None
 
     @property
     def faction(self) -> str:
@@ -67,6 +69,14 @@ def prop(source: str, target: str, widest: float = 2.0) -> Model:
 
 
 MODELS: tuple[Model, ...] = (
+    Model(
+        "exchange",
+        "World/Exchange/exchange",
+        6,
+        has_side_color=False,
+        longest_side=5.8,
+        blend="modes/art/short-economy/blend/exchange.blend",
+    ),
     hero("clankers_foreman_01", "Heroes/Foreman01/foreman_01", body_reach=0.42),
     hero("clankers_bulwark", "Heroes/Bulwark/bulwark", body_reach=0.5),
     building("clankers_switch_room", "Heroes/SwitchRoom/switch_room", 4, 3.8),

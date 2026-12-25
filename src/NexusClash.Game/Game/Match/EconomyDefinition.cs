@@ -1,0 +1,41 @@
+using Godot;
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Match;
+
+/// <summary>Editor-authored economy of a Match mode: the Market at the Exchange and what each Side starts with. <see cref="EconomyRecord"/> has the rules in full.</summary>
+[GlobalClass]
+public sealed partial class EconomyDefinition : Resource
+{
+    /// <summary>The Credits each Side starts with.</summary>
+    [Export] public int OpeningCredits { get; set; }
+
+    /// <summary>How many of each Good a Side's Stockpile holds; the rest is sold.</summary>
+    [Export] public int StockpileRoom { get; set; }
+
+    /// <summary>How long from one settlement to the next, in seconds: when Upkeep is paid.</summary>
+    [Export] public int SettlementSeconds { get; set; }
+
+    /// <summary>The share of every sale the Exchange keeps, in thousandths.</summary>
+    [Export(PropertyHint.Range, "1,999,1")] public int SaleFeePerMille { get; set; }
+
+    /// <summary>The share of its distance from normal that a Shelf drifts back between two settlements, in thousandths.</summary>
+    [Export(PropertyHint.Range, "0,1000,1")] public int ShelfDriftPerMille { get; set; }
+
+    /// <summary>How many Build grid cells the Exchange covers along each side.</summary>
+    [Export] public int ExchangeCells { get; set; }
+
+    /// <summary>How many cells round the Exchange must be open, level ground.</summary>
+    [Export] public int ExchangeClearCells { get; set; }
+
+    public EconomyRecord ToRecord() => new()
+    {
+        OpeningCredits = OpeningCredits,
+        StockpileRoom = StockpileRoom,
+        SettlementSeconds = SettlementSeconds,
+        SaleFeePerMille = SaleFeePerMille,
+        ShelfDriftPerMille = ShelfDriftPerMille,
+        ExchangeCells = ExchangeCells,
+        ExchangeClearCells = ExchangeClearCells,
+    };
+}

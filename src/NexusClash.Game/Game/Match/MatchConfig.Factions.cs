@@ -51,7 +51,7 @@ public sealed partial class MatchConfig
     public IReadOnlyList<DefinitionId> BuildableBy(SideId side)
     {
         List<DefinitionId> buildable = [];
-        foreach (DefinitionId id in FactionOf(side).Buildings)
+        foreach (DefinitionId id in PlayedFactionOf(side).Buildings)
         {
             if (Buildings.Find(id) is { Buildable: true })
             {
@@ -84,7 +84,7 @@ public sealed partial class MatchConfig
         List<UnitDefinition> units = [];
         foreach (UnitDefinition unit in Units.All)
         {
-            if (ids.Contains(unit.Id))
+            if (ids.Contains(unit.Id) && !(IsCombatOff && unit.IsCombatUnit))
             {
                 units.Add(unit);
             }

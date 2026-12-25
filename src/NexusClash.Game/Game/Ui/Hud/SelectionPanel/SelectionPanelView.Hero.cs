@@ -8,6 +8,7 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Heroes;
 using NexusClash.Heroes.Effects;
+using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -92,7 +93,7 @@ public sealed partial class SelectionPanelView
         _abilityButtons.Clear();
         foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
         {
-            if (hero.AbilityIn(slot) is not AbilityDefinition ability)
+            if ((_match?.Config is MatchConfig config ? config.AbilityOf(hero, slot) : hero.AbilityIn(slot)) is not AbilityDefinition ability)
             {
                 continue;
             }
