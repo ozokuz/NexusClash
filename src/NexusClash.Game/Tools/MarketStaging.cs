@@ -134,7 +134,7 @@ internal static class MarketStaging
     /// <summary>Has every Side buy a Share of the next two, the last one take one of those from its holder, and the first one sell one of its own.</summary>
     private static void TradeShares(MatchController match, SideId[] sides)
     {
-        Credits any = Credits.Of(100_000);
+        var any = Credits.Of(100_000);
         for (int step = 1; step <= 2; step++)
         {
             for (int i = 0; i < sides.Length; i++)
