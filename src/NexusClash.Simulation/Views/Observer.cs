@@ -555,6 +555,11 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.AttackMoving);
         }
 
+        if (match.Stores?.DepotOfHauler(unit.Id) is { IsNone: false } depot)
+        {
+            return new UnitActivity(UnitActivityKind.WaitingToHaul, Subject(depot));
+        }
+
         return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : UnitActivityKind.Idle);
     }
 

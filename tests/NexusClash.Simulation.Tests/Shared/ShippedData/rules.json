@@ -1597,7 +1597,13 @@
         "TurretBatch": 4,
         "HqRoom": 300,
         "DepotReach": 12,
-        "HandLoad": 4
+        "HandLoad": 4,
+        "MaxHaulers": 6,
+        "HqHaulers": 2,
+        "DepotHaulers": 2,
+        "HaulerLookSeconds": 0.5,
+        "LowTrayShare": 0.5,
+        "UnreachableSeconds": 10
       },
       "OpeningGoods": { "wood": 60, "ore": 50, "planks": 20, "stone": 20 },
       "RecipeSwitchSeconds": 20,

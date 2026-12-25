@@ -241,6 +241,10 @@ public sealed class ColonyTests
         match.Fog.Refresh();
         Assert.False(Observer.Observe(match, Viewer.Of(SideId.Orange)).TryGetBuilding(mill, out _));
         match.SpawnUnit(SideId.Orange, match.GetUnit(TestColonies.WorkersOf(match)[0]).Definition, match.GetBuilding(mill).Position + new Vector3(5f, 0f, 0f));
+        EntityId carrier = TestColonies.WorkerBeside(match, mill, new Vector3(0f, 0f, 4f));
+        (match.GetUnit(carrier).Gathering!.CargoType, match.GetUnit(carrier).Gathering!.CargoAmount) = (TestColonies.Planks, 3);
+        match.Stores!.At(hq)!.Haulers = 2;
+        match.Stores.SetFirstCall(SideId.Cyan, mill);
         match.Fog.Refresh();
 
         MatchView rival = Observer.Observe(match, Viewer.Of(SideId.Orange));
@@ -248,6 +252,10 @@ public sealed class ColonyTests
         Assert.True(rival.TryGetBuilding(mill, out BuildingView seen));
         Assert.True(own.TryGetBuilding(mill, out BuildingView mine));
 
+        Assert.Equal(new GoodAmount(TestColonies.Planks, 3), Assert.Single(rival.Units, unit => unit.Load != null).Load); // What is in hands everyone sees.
+        Assert.Equal(2, own.Buildings.Single(building => building.Id == hq).Detail!.Haulers!.Wanted);
+        Assert.Equal(new HaulingView(hq, HaulingState.NoIdleWorkers), mine.Detail!.Hauling);
+        Assert.True(mine.Detail.HasFirstCall);
         Assert.Equal(7, seen.StoreFor(StoreRole.OutTray)!.Held[TestColonies.Planks]);
         Assert.Equal(0, seen.StoreFor(StoreRole.OutTray)!.Limits.Total);
         Assert.Null(seen.Detail);
