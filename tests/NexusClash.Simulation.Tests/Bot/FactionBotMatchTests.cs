@@ -14,11 +14,11 @@ namespace NexusClash.Simulation.Tests.Bot;
 [Trait("Category", "Soak")]
 public sealed class FactionBotMatchTests
 {
-    private static readonly DefinitionId[] NewFactions =
+    private static readonly DefinitionId[] _newFactions =
         [ShippedBlackquill.Id, ShippedCinderhoard.Id, ShippedCombhold.Id, ShippedGorrakai.Id, ShippedSnaggletooths.Id];
 
     /// <summary>The Factions in both Seats of the single matches between two of the new ones, under the Faction that reports them.</summary>
-    private static readonly (DefinitionId Of, DefinitionId First, DefinitionId Second)[] SingleMatches =
+    private static readonly (DefinitionId Of, DefinitionId First, DefinitionId Second)[] _singleMatches =
     [
         (ShippedBlackquill.Id, ShippedBlackquill.Id, ShippedGorrakai.Id),
         (ShippedBlackquill.Id, ShippedSnaggletooths.Id, ShippedBlackquill.Id),
@@ -30,14 +30,14 @@ public sealed class FactionBotMatchTests
         (ShippedGorrakai.Id, ShippedSnaggletooths.Id, ShippedGorrakai.Id),
     ];
 
-    public static TheoryData<string> Factions => [.. NewFactions.Select(faction => faction.Value)];
+    public static TheoryData<string> Factions => [.. _newFactions.Select(faction => faction.Value)];
 
     public static TheoryData<string, string> Duels
     {
         get
         {
             TheoryData<string, string> duels = [];
-            foreach (DefinitionId faction in NewFactions)
+            foreach (DefinitionId faction in _newFactions)
             {
                 duels.Add(faction.Value, TestFactions.Clankers.Value);
                 duels.Add(faction.Value, ShippedElarans.Id.Value);
@@ -72,7 +72,7 @@ public sealed class FactionBotMatchTests
         [
             .. BotDuels.Seeds.Take(4).Select(seed => (seed, MatchFormat.OneVsOne, mirror)),
             .. BotDuels.Seeds.Take(3).Select(seed => (seed, MatchFormat.FreeForAllThree, three)),
-            .. SingleMatches.Where(match => match.Of == us)
+            .. _singleMatches.Where(match => match.Of == us)
                 .Select(match => (BotDuels.Seeds[0], MatchFormat.OneVsOne, new[] { match.First, match.Second })),
         ];
 
