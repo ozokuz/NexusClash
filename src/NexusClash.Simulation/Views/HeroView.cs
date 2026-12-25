@@ -119,6 +119,9 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>Its field is tired and gives less until it has rested.</summary>
     TiredField = 256,
+
+    /// <summary>The next batch it finishes gives nothing. Only the Team that saw to that is told, never its owner.</summary>
+    Spoiled = 512,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

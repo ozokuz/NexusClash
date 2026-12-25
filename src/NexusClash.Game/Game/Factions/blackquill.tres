@@ -49,13 +49,13 @@ Count = 4
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Blackquill: Stealing"
-Body = "Select Pilferers and right-click an enemy Station, factory or HQ you can see. After a few seconds there without being hit, each takes a sack of its Goods to your HQ or a Fence's Stall, and goes back for more. A dead thief gives them back. Only a few can rob a building at once.
+Body = "Select Pilferers and right-click an enemy Station, factory or HQ in sight. After a few seconds there unhurt, each takes Goods to your HQ or a Fence's Stall, then goes back for more. A dead thief gives them back. Only a few can rob a building at once.
 
 Unused Goods become Shinies. With Metal they pay for Hookblades, who empty Magazines. Hook Towers throw Metal.
 
-Crow's Nests add room for Workers, and see far. A Boarding School Retrains them. A Smithy makes Metal, and a crew in the Fence's Stall trades Crystal for Shinies. Captain Jackdaw Finch swings over Cliffs and breaks enemy buildings.
+Crow's Nests add room for Workers, and see far. A Boarding School Retrains them. A Smithy makes Metal; a Fence's Stall trades Crystal for Shinies.
 
-Weakness: a victim is told where it was robbed. A guarded base leaves the crows poor, and thieves don't win fights."
+Heroes: Captain Jackdaw Finch swings over Cliffs and breaks buildings. Madam Corvina marks enemies and spoils what they make. Weakness: victims learn where they were robbed, and thieves don't win fights."
 Picture = ExtResource("guide_picture")
 
 [resource]
@@ -66,8 +66,8 @@ People = "Crows"
 Rule = "They steal Goods from enemy Stations, factories and HQs, and carry them home; a thief killed on the way gives them back."
 GuidePage = SubResource("guide_page")
 Hq = "crow_hq"
-Buildings = PackedStringArray("crow_wood_station", "crow_ore_station", "crow_crystal_station", "crows_nest", "boarding_school", "smithy", "fences_stall", "hook_tower", "wrecked_prow", "crow_hq")
-Heroes = PackedStringArray("Captain Jackdaw Finch")
+Buildings = PackedStringArray("crow_wood_station", "crow_ore_station", "crow_crystal_station", "crows_nest", "boarding_school", "smithy", "fences_stall", "hook_tower", "wrecked_prow", "back_room", "crow_hq")
+Heroes = PackedStringArray("Captain Jackdaw Finch", "Madam Corvina")
 OpeningUnits = Array[Resource]([SubResource("opening_workers")])
 OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "shinies": 6})
 UnitCap = 32

@@ -148,7 +148,16 @@
             "Targeting": "Point",
             "CooldownSeconds": 30,
             "CastRange": 11,
-            "Effect": { "$type": "DamageStorm", "Radius": 3, "Seconds": 4, "PulseSeconds": 0.5, "Damage": 8 }
+            "Effect": {
+              "$type": "DamageStorm",
+              "Radius": 3,
+              "Seconds": 4,
+              "PulseSeconds": 0.5,
+              "Damage": 8,
+              "AttackFactor": 1,
+              "SightRange": 0,
+              "MoveSpeed": 0
+            }
           },
           { "Id": "wellspring", "Effect": { "$type": "WorkSpeedAura", "Radius": 10, "Factor": 1.5, "Buildings": ["mana_well"] } },
           {
