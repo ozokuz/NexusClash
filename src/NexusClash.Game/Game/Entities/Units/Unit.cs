@@ -30,6 +30,10 @@ public sealed partial class Unit : SideEntity
     [Export] private UnitConditionIcons? _conditionIcons;
     /// <summary>What a Hero that can stand as a wall shows round it while it does.</summary>
     [Export] private Node3D? _wall;
+
+    /// <summary>Its look with empty hands and, for a Unit that steals, the one it has while it carries what it stole.</summary>
+    [Export] private Node3D? _model;
+    [Export] private Node3D? _modelWithSack;
     [Export] public UnitDefinition? Definition { get; set; }
 
     private int _magazineCapacity;
@@ -52,6 +56,7 @@ public sealed partial class Unit : SideEntity
     public MoveToTarget? Mover => _mover;
     public UnitConditionRing? ConditionRing => _conditionRing;
     public bool IsWallShown => _wall is { Visible: true };
+    public bool IsSackShown => _modelWithSack is { Visible: true } && _model is { Visible: false };
     public WorkerBehavior? Worker => _workerBehavior;
     public CombatUnitLogic? Combat => _combatLogic;
     public float MoveSpeed => _moveSpeed;
@@ -136,7 +141,7 @@ public sealed partial class Unit : SideEntity
         _combatLogic?.ObserveSync();
     }
 
-    /// <summary>Shows what is done to the Unit now: the ring round it, the icons over it, and the wall a Hero stands as.</summary>
+    /// <summary>Shows what is done to the Unit now: the ring round it, the icons over it, the wall a Hero stands as and the sack a thief carries.</summary>
     private void ShowConditions(UnitConditionFlags conditions)
     {
         _conditionRing?.Show(conditions);
@@ -144,6 +149,12 @@ public sealed partial class Unit : SideEntity
         if (_wall != null)
         {
             _wall.Visible = conditions.HasFlag(UnitConditionFlags.Wall);
+        }
+
+        if (_model != null && _modelWithSack != null)
+        {
+            _modelWithSack.Visible = conditions.HasFlag(UnitConditionFlags.CarriesStolenGoods);
+            _model.Visible = !_modelWithSack.Visible;
         }
     }
 

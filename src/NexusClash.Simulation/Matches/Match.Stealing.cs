@@ -51,7 +51,7 @@ public sealed partial class Match
             return OrderRejection.TargetNotVisible;
         }
 
-        if (!_buildingsById.TryGetValue(target, out BuildingState? building) || !CanBeRobbed(building.Definition))
+        if (!_buildingsById.TryGetValue(target, out BuildingState? building) || !Definitions.CanBeRobbed(building.Definition))
         {
             return OrderRejection.NothingToSteal;
         }
@@ -316,25 +316,14 @@ public sealed partial class Match
 
     private bool TryGetRobbed(UnitState unit, EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out BuildingState? building) =>
         _buildingsById.TryGetValue(id, out building) && building.IsAlive && !building.IsUnderConstruction
-        && CanBeRobbed(building.Definition) && !MatchFormats.AreAllies(Settings.Format, building.Side, unit.Side);
-
-    /// <summary>True for a Resource Station, a factory that makes a Good and an HQ.</summary>
-    private bool CanBeRobbed(DefinitionId building)
-    {
-        BuildingRecord record = Definitions.GetBuilding(building);
-        return record.IsHq || record.StationGood != null || ProductOf(record) != null;
-    }
-
-    private DefinitionId? ProductOf(BuildingRecord building) =>
-        building.IsAutomaticFactory && Definitions.TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe) ? recipe.OutputGood : null;
+        && Definitions.CanBeRobbed(building.Definition) && !MatchFormats.AreAllies(Settings.Format, building.Side, unit.Side);
 
     /// <summary>What a thief takes at <paramref name="building"/>: at an HQ whatever its owner has most of, the first of those in Good order; null when that is nothing.</summary>
     private DefinitionId? GoodToStealAt(BuildingState building)
     {
-        BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        if (!record.IsHq)
+        if (!Definitions.GetBuilding(building.Definition).IsHq)
         {
-            return record.StationGood ?? ProductOf(record);
+            return Definitions.GoodDealtInBy(building.Definition);
         }
 
         GoodAmount most = default;

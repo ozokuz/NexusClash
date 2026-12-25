@@ -182,6 +182,14 @@ How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gathe
 An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
 _Avoid_: Deposit (that is a source of a **Raw resource** placed with the map), loot, drop, corpse
 
+**Steal**:
+A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once.
+_Avoid_: Loot, raid (when meaning the Order), pickpocket, capture
+
+**Stolen Goods**:
+**Goods** a **Unit** took with a **Steal** Order and still carries. They belong to neither **Stockpile** until it brings them to an **HQ** of its own **Side**, or to another building that takes them. If it dies on the way they go back to the Side they were stolen from. A Good its **Faction** doesn't use is delivered as another one instead, one for one.
+_Avoid_: Loot, plunder, booty, cargo (when meaning Goods that were stolen)
+
 **Scrap**:
 The **Good** left in a **Pile** where a **Unit** or building is destroyed near a **Side** whose **Faction** lives off wrecks. Buildings leave a share of what they cost and Units a share of theirs. Taking a building down with **Deconstruct** or **Demolish** leaves none. The **Snaggletooths** build and **Retrain** with it, and their rockets use it up. They also make it from **Wood** and **Ore**.
 _Avoid_: Metal (when meaning Scrap), salvage, wreckage (when meaning the Good), debris
@@ -280,7 +288,7 @@ The **Units** a **Production building** has been ordered to build, waiting in or
 _Avoid_: Build order, wish list
 
 **Magazine**:
-The limited supply of **Ammo**, **Mana** or **Scrap** carried by a **Combat unit** that fires it, refillable where it can **Rearm**. A **Guard** or **Stabber** has none.
+The limited supply of **Ammo**, **Mana** or **Scrap** carried by a **Combat unit** that fires it, refillable where it can **Rearm**. Some weapons take from it with each hit. A **Guard** or **Stabber** has none.
 
 **Rearm**:
 The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**, a **Scrap Workshop** for **Scrap**.

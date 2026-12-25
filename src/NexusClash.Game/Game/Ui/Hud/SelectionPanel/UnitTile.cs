@@ -81,11 +81,11 @@ public sealed partial class UnitTile : Button
             _magazineFraction = SetFill(_magazineFill, capacity > 0 ? (detail.Ammo ?? 0) / (float)capacity : 0f, UiStyles.BarFillMagazine);
         }
 
-        bool worker = detail is { Gathering: not null };
+        bool worker = detail is { Gathering: not null } || (detail != null && definition.CanSteal);
         UiKit.SetActive(_cargoTrack, worker);
         if (worker)
         {
-            int carryCapacity = definition.CarryCapacity;
+            int carryCapacity = definition.CargoCapacity;
             _cargoFraction = SetFill(_cargoFill, carryCapacity > 0 ? detail!.CargoAmount / (float)carryCapacity : 0f, UiStyles.BarFillGood);
             _cargoFill.SelfModulate = GoodCatalog.GetBarColor(detail!.Cargo);
         }

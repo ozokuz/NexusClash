@@ -2,9 +2,20 @@ using System;
 
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>Checks what the definitions say about stealing.</summary>
+/// <summary>What can be stolen where, and checks of what the definitions say about it.</summary>
 public sealed partial class MatchDefinitions
 {
+    /// <summary>True for a building others can steal at: a Resource Station, a factory that makes a Good and an HQ.</summary>
+    public bool CanBeRobbed(DefinitionId building) => GetBuilding(building).IsHq || GoodDealtInBy(building) != null;
+
+    /// <summary>The one Good the building brings its Side: a Resource Station's Raw resource or a factory's product; null for any other, an HQ included.</summary>
+    internal DefinitionId? GoodDealtInBy(DefinitionId building)
+    {
+        BuildingRecord record = GetBuilding(building);
+        return record.StationGood
+            ?? (record.IsAutomaticFactory && TryGetRecipe(building, out FactoryRecipeRecord? recipe) ? recipe.OutputGood : null);
+    }
+
     private static void ValidateStealing(UnitRecord unit)
     {
         string owner = $"Unit \"{unit.Id}\"";

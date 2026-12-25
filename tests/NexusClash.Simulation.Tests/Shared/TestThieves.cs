@@ -34,7 +34,10 @@ internal static class TestThieves
         UnitRecord worker = definitions.GetUnit(TestMatches.Worker);
         UnitRecord hook = worker with
         {
-            Id = Hook, Gathering = null, CanBuild = false, Speed = 4f,
+            Id = Hook,
+            Gathering = null,
+            CanBuild = false,
+            Speed = 4f,
             Weapon = worker.Weapon! with { Damage = 1, PicksTargets = true, MagazineDrain = Drain },
         };
         return definitions.With(
