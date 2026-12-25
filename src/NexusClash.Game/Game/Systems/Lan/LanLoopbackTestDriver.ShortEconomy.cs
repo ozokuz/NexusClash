@@ -104,7 +104,7 @@ public sealed partial class LanLoopbackTestDriver
         else if (_step == 2 && RunningShortEconomy() is { } match && match.LastView?.SideOf(SideId.Orange) is SideView { Books: { } books })
         {
             _creditsBefore = books.Credits.Hundredths;
-            NavSceneRoot nav = (NavSceneRoot)GetTree().CurrentScene;
+            var nav = (NavSceneRoot)GetTree().CurrentScene;
             nav.Hud!.Market.Pick(_wood);
             nav.Hud.Market.Refresh();
             nav.Hud.Market.GoodPanel.Trade(-ShortEconomySale);

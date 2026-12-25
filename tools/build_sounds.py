@@ -1,6 +1,6 @@
-"""Makes the sound effects of the economy: a sale, a Share bought from the player, the bell and a buyout.
+"""Makes the sound effects of the economy: a sale, a Share bought, the bell and a buyout.
 
-Each is a few struck notes, added up from decaying sine waves, so the same run always writes the same files.
+Each is a few struck notes, added up from decaying sine waves, so every run writes the same files.
 Usage: uv run tools/build_sounds.py
 """
 
@@ -12,15 +12,22 @@ import wave
 from dataclasses import dataclass
 from pathlib import Path
 
-AUDIO = Path(__file__).resolve().parent.parent / "src" / "NexusClash.Game" / "Game" / "App" / "Audio"
+AUDIO = Path(__file__).resolve().parent.parent / "src/NexusClash.Game/Game/App/Audio"
 RATE = 32000
 ATTACK_SECONDS = 0.003
 FADE_SECONDS = 0.03
 
-# What sounds along with a note: how many times its frequency, how loud, and how much longer it lasts.
+# What sounds along with a note: its frequency, loudness and length as multiples of the note's.
 COIN = ((1.0, 1.0, 1.0), (2.76, 0.45, 0.6), (5.4, 0.2, 0.35))
 WOOD = ((1.0, 1.0, 1.0), (4.0, 0.25, 0.3))
-BELL = ((0.5, 0.45, 1.4), (1.0, 1.0, 1.0), (1.19, 0.5, 0.8), (2.0, 0.4, 0.6), (2.74, 0.25, 0.4), (4.1, 0.12, 0.25))
+BELL = (
+    (0.5, 0.45, 1.4),
+    (1.0, 1.0, 1.0),
+    (1.19, 0.5, 0.8),
+    (2.0, 0.4, 0.6),
+    (2.74, 0.25, 0.4),
+    (4.1, 0.12, 0.25),
+)
 
 
 @dataclass(frozen=True)
@@ -73,12 +80,16 @@ def render(sound: Sound) -> list[float]:
             step = math.tau * note.frequency * multiple / RATE
             for i in range(start, count):
                 seconds = (i - start) / RATE
-                envelope = min(1.0, seconds / ATTACK_SECONDS) * math.exp(-seconds / (note.decay * length))
+                decay = math.exp(-seconds / (note.decay * length))
+                envelope = min(1.0, seconds / ATTACK_SECONDS) * decay
                 samples[i] += note.loudness * loudness * envelope * math.sin(step * (i - start))
 
     loudest = max(abs(sample) for sample in samples)
     fade = round(FADE_SECONDS * RATE)
-    return [sample / loudest * sound.peak * min(1.0, (count - i) / fade) for i, sample in enumerate(samples)]
+    return [
+        sample / loudest * sound.peak * min(1.0, (count - i) / fade)
+        for i, sample in enumerate(samples)
+    ]
 
 
 def write(path: Path, samples: list[float]) -> None:

@@ -8,7 +8,8 @@ Guest as another game version (-lanLoopbackGameVersion) and expects it to be tur
 says otherwise) and the Guest the Gorrakai, until the Guest destroys the Host's HQ; the
 "mineral-planet" scenario plays on that Environment, where the Guest makes Metal without Wood on a
 Gas Vent; the "short-economy" scenario plays that Match mode with a short match length from Match
-setup to the Closing Bell and back to Match setup. Every scenario but "version" also checks that Host and Guest generated the same Map.
+setup to the Closing Bell and back to Match setup. Every scenario but "version" also checks that
+Host and Guest generated the same Map.
 """
 
 from __future__ import annotations
@@ -40,7 +41,15 @@ def main() -> None:
     parser.add_argument(
         "--scenario",
         default="movement",
-        choices=["movement", "disconnect", "result", "version", "factions", "mineral-planet", "short-economy"],
+        choices=[
+            "movement",
+            "disconnect",
+            "result",
+            "version",
+            "factions",
+            "mineral-planet",
+            "short-economy",
+        ],
     )
     parser.add_argument("--host-faction", default="blackquill", help='for the "factions" scenario')
     parser.add_argument("--port", type=int, default=17777)
