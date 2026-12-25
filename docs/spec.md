@@ -17,7 +17,7 @@ The game includes resource gathering, construction, production, combat, High gro
 
 ## Match modes
 
-A Match mode sets how a match is won and how Goods are stored and moved. It is data that the simulation reads ([ADR 0021](adr/0021-a-match-mode-is-data.md)). Short Combat, Short Economy and Long Combined exist, but only Short Combat is offered in Match setup. The other two play by Short Combat's rules until their own are built.
+A Match mode sets how a match is won and how Goods are stored and moved. It is data that the simulation reads ([ADR 0021](adr/0021-a-match-mode-is-data.md)). Short Combat, Short Economy and Long Combined exist, but only Short Combat is offered in Match setup. Long Combined plays by Short Combat's rules until its own are built. Short Economy is won by buying the other Sides out, or by the highest Worth when its time is up; [the ideas page](ideas/modes/short-economy.md#buying-a-side-out) has the rules.
 
 ## Environments
 

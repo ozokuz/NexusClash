@@ -78,7 +78,7 @@ At the end you look at three numbers: your Credits, your Share price and theirs.
 - **You watch for:** the third Side, which has been quiet. In an FFA, the winner of the first buyout is usually the next target, because it has just spent everything.
 - **It goes wrong when:** you defend with borrowed money. It feels like fighting back, and it makes you cheaper. See the worked example under Shares.
 
-From 25:00 the match also closes by itself. Taking somebody's Share costs one and a half times the price instead of twice, and from 28:00 only the plain price. At 30:00 the **Closing Bell** rings: the most valuable Team buys out everyone, whether it can pay or not.
+From 25:00 the match also closes by itself. Taking somebody's Share costs one and a half times the price instead of twice, and from 28:00 only the plain price. At 30:00 the **Closing Bell** rings and the match is over. The Team with the highest Worth wins, and the others are placed by theirs. A Final Call that runs out in the same moment still counts first.
 
 ### What stops a leader from running away
 
@@ -337,10 +337,15 @@ Whoever holds **six** of ten Shares starts a **Final Call**. A bell rings for ev
 
 - **To stop it:** take one Share away from the buyer, at twice the price. You, or anyone else who likes you better than them, or hates them more.
 - **If it stops:** the buyer may take a Share again. The clock then starts from 60.
-- **If the clock runs out:** the buyer gets the buildings, the Claims, the Stockpile, the Patents, every Share that Side held in others, **and the Debt**. Other holders are paid the plain price for theirs.
+- **If the clock runs out:** the buyer gets the buildings, the Claims, the Stockpile, the Patents, every Share that Side held in others, **and the Debt**. The buyer pays other holders the plain price for theirs, into Debt if it must, and then holds all ten.
+- **What ends:** the Side's contract is off without a penalty. Its loan is settled at once, and what is missing is bought on the buyer's bill. Its trades over the fence stop, and its Workers leave the queue at a Trader.
+- **Two at once:** Final Calls that run out in the same moment go in the order they started. If two Sides are buying each other, the first one wins, and the other's Final Call is over: whoever is bought buys nobody.
 - **A chain:** those extra Shares can give the buyer six of a third Side at once. Look at who holds what before you look at who is weak.
-- **Afterwards:** the bought base becomes a **Branch**. It keeps its Faction, its people and its settings, and works for the buyer. The buyer can switch recipes, sell from it and take buildings down, but can't place new buildings of that Faction.
-- **Cost to build:** medium. In the simulation the bought Side should live on as a Side, with its Orders and its income going to another Seat. That is much easier than mixing two Factions in one.
+- **Afterwards:** the bought base becomes a **Branch**. It keeps its Faction, its people and its settings, and works for the buyer. The buyer can switch recipes, sell from it and take buildings down, but can't place new buildings of that Faction. A Branch also can't buy buildings, claim land, trade Shares, sign contracts or borrow Goods: its owner does that.
+- **One purse, two stores:** a Branch pays from and earns for the buyer's Credits, and the Claims are added up. Its Stockpile stays apart, with its own room, lines and Upkeep, and Freight goes to its own Warehouses. If the two were mixed, Goods would jump across the Map for free. Everything it has counts once, in the Worth of the buyer, so the buyer's Shares get dearer. A Branch has no Shares of its own any more.
+- **Bought in turn:** when the buyer is bought, its Branches go along.
+- **Giving up:** who surrenders or leaves during a Final Call is bought at once. At any other time the base and its Branches are torn down, rivals get the plain selling price for their Shares of it, and the Shares it held are open again. Losing the HQ doesn't lose the match.
+- **Cost to build:** medium. In the simulation the bought Side should live on as a Side, with its Orders and its income going to another Seat. That is much easier than mixing two Factions in one. See [ADR 0023](../../adr/0023-a-seat-can-give-orders-for-several-sides.md).
 
 ### A worked example
 
@@ -357,6 +362,7 @@ The Elarans have 1,100 in Claims, 1,900 in buildings, 600 in Goods and a Debt of
 | 7 | Clankers take one from the Elarans, at double | 521 | 1,719 | about 2,150 |
 
 - **Without step 4** the six Shares would have cost 1,650. By borrowing 286, the Elarans made their own buyout only 69 Credits dearer. That is a bad trade.
+- **It goes on:** the Clankers now hold six. The Elarans borrow 688, take one back, and stop the clock. Their Worth falls to 774, so the Clankers take it again for 248. A minute later they own the base and its Debt.
 - **Better:** sell the Goods at step 4 and pay off Debt. The Goods bring the 600 they count for. The Debt drops to 100 and the Worth rises to 2,800. Every Share left costs 27% more, and the Clankers may not have it.
 - **Best:** do that at minute 15, when nobody is asking.
 
