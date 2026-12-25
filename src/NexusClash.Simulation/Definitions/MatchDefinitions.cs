@@ -304,9 +304,9 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
         }
 
-        if (!building.IsAutomaticFactory && building.WeaponDamage <= 0)
+        if (!building.IsAutomaticFactory && building.WeaponDamage <= 0 && building.ForecastSeconds <= 0)
         {
-            throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon for one to speed up.");
+            throw new ArgumentException($"{owner} takes a crew but has no cycle, weapon or forecast that needs one.");
         }
 
         HashSet<DefinitionId> members = [];

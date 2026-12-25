@@ -37,6 +37,8 @@ public static class TickerText
             FalseNews lie => $"{NewsOf(lie.Shown, goods, reader)} (made up by {who})",
             LotSold sold => $"{who} win{(isReader ? string.Empty : "s")} {AuctionText.Lot(sold.Lot, sold.Patent)} for {CreditsText.Whole(sold.Paid)}",
             PatentLicensed licence => $"{who} let{(isReader ? string.Empty : "s")} {(licence.Licensee == reader ? "you" : SideNames.Of(licence.Licensee))} use {MatchConfig.GetCardDisplayName(licence.Patent)}",
+            ShockAnnounced shock => $"forecast: {MatchConfig.GetShockDisplayName(shock.Shock)}",
+            ForecastRead read => $"{who} pay{(isReader ? string.Empty : "s")} to read how hard {MatchConfig.GetShockDisplayName(read.Shock)} will be",
             _ => throw new System.ArgumentException($"The ticker can't write {entry.Kind}.", nameof(entry)),
         };
     }

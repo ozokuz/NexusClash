@@ -7,7 +7,7 @@ using NexusClash.Ui.Hud.Auctions;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>Auctions in the HUD: the bell when one begins, who won it, and a word when the player is outbid or offered a licence.</summary>
+/// <summary>Auctions in the HUD: the bell when one begins, who won it, and a word when the player is outbid or offered a licence. Shocks get the same word.</summary>
 public sealed partial class ArenaHudController
 {
     private MatchController? _auctionsOf;
@@ -17,6 +17,7 @@ public sealed partial class ArenaHudController
         if (_auctionsOf != null)
         {
             _deals.AuctionBar.NewsHeard -= TellOfBidding;
+            _deals.Forecast.NewsHeard -= TellOfShock;
             if (IsInstanceValid(_auctionsOf))
             {
                 _auctionsOf.AuctionNews -= TellOfAuction;
@@ -27,11 +28,18 @@ public sealed partial class ArenaHudController
         if (match != null)
         {
             _deals.AuctionBar.NewsHeard += TellOfBidding;
+            _deals.Forecast.NewsHeard += TellOfShock;
             match.AuctionNews += TellOfAuction;
         }
     }
 
     private void TellOfBidding(string news)
+    {
+        NexusClashAudio.PlayCue(this, AudioCue.Alert);
+        ShowNotice(news);
+    }
+
+    private void TellOfShock(string news)
     {
         NexusClashAudio.PlayCue(this, AudioCue.Alert);
         ShowNotice(news);

@@ -45,10 +45,11 @@ internal static class TestShocks
         bool isHard = true, MatchFormat format = MatchFormat.FreeForAllThree, bool fogOfWar = false, int stay = Stay, bool hasDeposits = true)
     {
         EconomyRecord economy = TestBuyouts.Economy with { TickerLength = 12, ShelfDriftPerMille = 0, SettlementSeconds = 1000, Shocks = Shocks with { HardPerMille = isHard ? 1000 : 0, Times = Shocks.Times with { StaySeconds = stay } } };
-        MatchDefinitions from = TestLand.Definitions(economy: economy);
+        // The Workers are there to crew a Vane.
+        MatchDefinitions from = TestLand.Definitions(economy: economy).WithFaction(faction => faction with { OpeningUnits = [new OpeningUnits(TestMatches.Worker, 1)] });
         from = from.With(
             goods: [.. from.Goods.Select(good => good.Id == ShippedGoods.Metal ? good with { Price = 30, NormalShelf = 20 } : good)],
-            buildings: [.. from.Buildings, from.GetBuilding(TestMatches.Shed) with { Id = Vane, ForecastSeconds = VaneSeconds }],
+            buildings: [.. from.Buildings, from.GetBuilding(TestMatches.Shed) with { Id = Vane, ForecastSeconds = VaneSeconds, Places = 1, Crew = new CrewRecord { EmptySpeed = 0f, Members = [new CrewMemberRecord(TestMatches.Worker, 1f)] } }],
             environments: [from.Environments[0] with { Shocks = [ShockOf(stay)] }]);
         Match match = TestLand.OnFlatGround(fogOfWar: fogOfWar, definitions: from, format: format);
         foreach (SideId side in MatchFormats.Sides(format))

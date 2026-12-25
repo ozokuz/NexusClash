@@ -151,12 +151,18 @@ public sealed class ShockTests
     public void AWeatherVaneShowsTheForecastEarlierToItsSideAlone()
     {
         Match match = TestShocks.OnFlatGround();
-        match.AddBuilding(SideId.Orange, TestShocks.Vane, _spot);
+        EntityId vane = match.AddBuilding(SideId.Orange, TestShocks.Vane, _spot);
+        EntityId worker = match.SpawnUnit(SideId.Orange, TestMatches.Worker, _spot + new Vector3(3f, 0f, 0f));
+        match.AddBuilding(SideId.Lime, TestShocks.Vane, new Vector3(-_spot.X, 0f, _spot.Z));
+        Assert.Equal(OrderRejection.None, TestOrders.For(match, MatchOrderKind.Crew, [worker], vane).Rejection);
         EntityId factory = TestShocks.Factory(match, SideId.Cyan, -_spot);
         TestShocks.RunTo(match, AnnouncedAt - TestShocks.VaneSeconds + 1);
 
         Assert.Equal(TestShocks.Notice + TestShocks.VaneSeconds - 1, ForecastOf(match, SideId.Orange)!.HitsInSeconds, 0.1f);
         Assert.Null(ForecastOf(match, SideId.Cyan));
+
+        // Its Vane stands empty.
+        Assert.Null(ForecastOf(match, SideId.Lime));
         Assert.Equal(OrderRejection.NoForecast, TestShocks.Read(match, SideId.Cyan));
         Assert.Equal(OrderRejection.NoForecast, TestShocks.Cover(match, SideId.Cyan, factory));
         Assert.Equal(OrderRejection.None, TestShocks.Read(match, SideId.Orange));
@@ -191,6 +197,24 @@ public sealed class ShockTests
         TestShocks.RunTo(match, TestShocks.FirstAt + 1);
 
         Assert.Equal((null, null), (TestDeals.Seen(match, null).Shocks!.Forecast, TestDeals.Seen(match, null).Shocks!.Current));
+    }
+
+    /// <summary>In every world a shock can hit, whoever plays there can make what it touches, so it hits nobody's Faction or place alone and never fails to come.</summary>
+    [Fact]
+    public void EveryFactionCanMakeTheGoodsOfEachShippedShockInItsWorld()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchModeRecord mode = shipped.Modes.Single(each => each.Economy?.Shocks != null);
+        Assert.All(shipped.Environments, world => Assert.NotEmpty(world.Shocks));
+        foreach (EnvironmentRecord world in shipped.Environments.Select(each => each.PlayedIn(mode.Id)))
+        {
+            DefinitionId[] raw = [.. world.RawResources.Select(each => each.Good)];
+            Assert.All(shipped.Factions, faction =>
+            {
+                MatchDefinitions here = shipped.ReachableBy([faction.Id], raw, mode.Id);
+                Assert.Subset(MakeableGoods.Of(here, here.Factions[0], raw.ToHashSet()), world.Shocks.SelectMany(shock => shock.GoodsNamed()).ToHashSet());
+            });
+        }
     }
 
     [Theory]

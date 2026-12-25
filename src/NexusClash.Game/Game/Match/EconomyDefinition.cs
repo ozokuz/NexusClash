@@ -70,6 +70,9 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>The Auction House and its Patents; null for a mode without one.</summary>
     [Export] public PatentsDefinition? Patents { get; set; }
 
+    /// <summary>The rules for the shocks of the world; null for a mode in which none come.</summary>
+    [Export] public ShocksDefinition? Shocks { get; set; }
+
     /// <summary>What partners can do for each other; null for a mode in which they share nothing.</summary>
     [Export] public PartnersDefinition? Partners { get; set; }
 
@@ -114,6 +117,7 @@ public sealed partial class EconomyDefinition : Resource
         Heroes = Heroes?.ToRecord(),
         Schemes = Schemes?.ToRecord(),
         Patents = Patents?.ToRecord(),
+        Shocks = Shocks?.ToRecord(),
         Partners = Partners?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,

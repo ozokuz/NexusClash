@@ -681,6 +681,29 @@
       "IsBrokersOffice": true
     },
     {
+      "Id": "weather_vane",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "wood": 25, "ore": 15 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "ForecastSeconds": 45
+    },
+    {
       "Id": "warehouse",
       "Buildable": true,
       "Cost": { "wood": 50, "ore": 20 },
@@ -1299,6 +1322,7 @@
       "Buildings": [
         "warehouse",
         "brokers_office",
+        "weather_vane",
         "sawmill",
         "smelter",
         "toolmaker",
@@ -1523,6 +1547,14 @@
           "LosersPerMille": 500,
           "LicenceSeconds": 60,
           "MostLicenceCredits": 100
+        },
+        "Shocks": {
+          "Times": { "FirstAtSeconds": 540, "EverySeconds": 240, "NoticeSeconds": 120, "StaySeconds": 90 },
+          "HardPerMille": 450,
+          "ReadCredits": 60,
+          "ClearBeforeBellSeconds": 120,
+          "Cover": { "Id": "cover", "Target": "OwnBuilding", "Effects": [{ "$type": "WorkThroughShocks" }] },
+          "CoverPrices": [{ "Good": "planks", "Amount": 6 }, { "Good": "stone", "Amount": 6 }]
         }
       },
       "BusinessBot": {
@@ -1786,7 +1818,70 @@
           "ClusterSpacing": 9
         }
       ],
-      "MaxElevationLevels": 3
+      "MaxElevationLevels": 3,
+      "Shocks": [
+        {
+          "Id": "wet_week",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "wet_week_mild_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["wood"], "PerMille": 500 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "wet_week_mild_dear",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1250, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["wood"]
+            },
+            {
+              "Card": {
+                "Id": "wet_week_mild_cheap",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 750, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["grain", "berries"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "wet_week_hard_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["wood"], "PerMille": 0 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "wet_week_hard_dear",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["wood"]
+            },
+            {
+              "Card": {
+                "Id": "wet_week_hard_cheap",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 500, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["grain", "berries"]
+            }
+          ]
+        }
+      ]
     },
     {
       "Id": "mineral_planet",
@@ -1858,7 +1953,72 @@
           "ClusterSpacing": 9
         }
       ],
-      "MaxElevationLevels": 3
+      "MaxElevationLevels": 3,
+      "Shocks": [
+        {
+          "Id": "flare",
+          "Mild": [
+            {
+              "Card": {
+                "Id": "flare_mild_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ice", "gas"], "PerMille": 500 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "flare_mild_paste",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1250, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["paste"]
+            },
+            {
+              "Card": {
+                "Id": "flare_mild_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                "NoticeSeconds": 60,
+                "Seconds": 30
+              },
+              "Goods": ["metal"]
+            }
+          ],
+          "Hard": [
+            {
+              "Card": {
+                "Id": "flare_hard_sources",
+                "Target": "World",
+                "Effects": [{ "$type": "SlowSources", "Goods": ["ice", "gas"], "PerMille": 0 }],
+                "Seconds": 90
+              },
+              "Goods": []
+            },
+            {
+              "Card": {
+                "Id": "flare_hard_paste",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 1000 }],
+                "Seconds": 90
+              },
+              "Goods": ["paste"]
+            },
+            {
+              "Card": {
+                "Id": "flare_hard_metal",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1450, "AfterPerMille": 1000 }],
+                "NoticeSeconds": 60,
+                "Seconds": 30
+              },
+              "Goods": ["metal"]
+            }
+          ]
+        }
+      ]
     }
   ],
   "Rules": {
