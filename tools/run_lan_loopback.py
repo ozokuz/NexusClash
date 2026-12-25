@@ -5,8 +5,9 @@ passes -lanLoopbackRole / -lanLoopbackPort / -lanLoopbackResult / -lanLoopbackSc
 verifies both write PASS JSON result files, and exits 0. The "version" scenario launches the
 Guest as another game version (-lanLoopbackGameVersion) and expects it to be turned away; the
 "factions" scenario has the Host play --host-faction (the Blackquill, who rob the Guest, unless it
-says otherwise) and the Guest the Gorrakai, until the Guest destroys the Host's HQ. Every scenario
-but "version" also checks that Host and Guest generated the same Map.
+says otherwise) and the Guest the Gorrakai, until the Guest destroys the Host's HQ; the
+"mineral-planet" scenario plays on that Environment, where the Guest makes Metal without Wood on a
+Gas Vent. Every scenario but "version" also checks that Host and Guest generated the same Map.
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ def main() -> None:
     parser.add_argument(
         "--scenario",
         default="movement",
-        choices=["movement", "disconnect", "result", "version", "factions"],
+        choices=["movement", "disconnect", "result", "version", "factions", "mineral-planet"],
     )
     parser.add_argument("--host-faction", default="blackquill", help='for the "factions" scenario')
     parser.add_argument("--port", type=int, default=17777)

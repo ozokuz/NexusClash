@@ -22,7 +22,8 @@ namespace NexusClash.Systems.Lan;
 /// (-- -lanLoopbackRole host|guest -lanLoopbackPort 17777 -lanLoopbackResult path),
 /// drives the real TitleScene -> Match setup / Join Match -> Start -> NavScene -> selection -> movement -> sight
 /// (and disconnect recovery) flow across two running headless Godot instances over ENet. The "result" and
-/// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs, "factions" in LanLoopbackTestDriver.Factions.cs.
+/// "version" scenarios live in LanLoopbackTestDriver.Scenarios.cs, "factions" in LanLoopbackTestDriver.Factions.cs,
+/// "mineral-planet" in LanLoopbackTestDriver.MineralPlanet.cs.
 /// Ported 1:1 from Unity's LanLoopbackTestDriver.
 /// </summary>
 public sealed partial class LanLoopbackTestDriver : Node
@@ -166,6 +167,20 @@ public sealed partial class LanLoopbackTestDriver : Node
             else if (_role == "guest")
             {
                 TickFactionsGuest();
+            }
+
+            return;
+        }
+
+        if (_scenario == "mineral-planet")
+        {
+            if (_role == "host")
+            {
+                TickMineralPlanetHost();
+            }
+            else if (_role == "guest")
+            {
+                TickMineralPlanetGuest();
             }
 
             return;
