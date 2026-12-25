@@ -110,6 +110,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>A Side with a Broker's Office reads the lines of a rival.</summary>
     WatchRival = 65,
+
+    /// <summary>The Side buys a Share of a Side, open or from whoever holds it, for no more than the price it names.</summary>
+    BuyShare = 70,
+
+    /// <summary>The Side puts a Share it holds back on the open pile, for no less than the price it names.</summary>
+    SellShare = 71,
 }
 
 /// <summary>
@@ -126,7 +132,8 @@ public enum MatchOrderPhase : byte
 public static class MatchOrderKinds
 {
     /// <summary>True for an Order that names a price, which only then is saved, sent and hashed with it.</summary>
-    public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine;
+    public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine
+        or MatchOrderKind.BuyShare or MatchOrderKind.SellShare;
 
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>

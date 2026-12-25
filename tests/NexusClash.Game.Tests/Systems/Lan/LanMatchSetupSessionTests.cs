@@ -187,4 +187,22 @@ public sealed class LanMatchSetupSessionTests
         AssertThat(_host.Phase).IsEqual(LanSessionPhase.HostingWaiting);
         AssertThat(_host.IsListening).IsTrue();
     }
+
+    /// <summary>Loading an arena blocks the main thread, so a slow computer answers nobody for longer than a dropped player may in a match.</summary>
+    [TestCase]
+    public void AnArenaThatLoadsSlowlyDoesNotDropTheGuest()
+    {
+        _host.UpdateMatchSettings(_chosen);
+        Join(LanTestHelper.FreePort());
+
+        _host.BeginMatch();
+        AssertThat(LanTestHelper.PumpUntil(() => _guest!.Phase == LanSessionPhase.LoadingArena, TimeoutMs, _host, _guest!)).IsTrue();
+        _host.NotifyLocalArenaLoaded();
+        // Only the Host goes on; the Guest is still loading.
+        LanTestHelper.PumpUntil(() => !_host.HasGuest, 7500, _host);
+        _guest!.NotifyLocalArenaLoaded();
+
+        AssertThat(LanTestHelper.PumpUntil(() => _host.Phase == LanSessionPhase.Playing && _guest.Phase == LanSessionPhase.Playing,
+            TimeoutMs, _host, _guest)).IsTrue();
+    }
 }

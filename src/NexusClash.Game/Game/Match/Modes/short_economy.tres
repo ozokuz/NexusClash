@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://Game/Match/EventTimesDefinition.cs" id="10"]
 [ext_resource type="Script" path="res://Game/Match/EventGroundsDefinition.cs" id="11"]
 [ext_resource type="Script" path="res://Game/Match/BrokerageDefinition.cs" id="12"]
+[ext_resource type="Script" path="res://Game/Match/ShareDefinition.cs" id="13"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -104,6 +105,17 @@ LoanAmount = 20
 ReturnSeconds = 180
 WatchChangeSeconds = 60
 
+[sub_resource type="Resource" id="shares"]
+script = ExtResource("13")
+OpeningOwn = 4
+WorthPerMille = 100
+StepPerMille = 100
+LeastPrice = 20
+HeldPricePerMille = 2000
+HolderPerMille = 500
+WaitSeconds = 15
+DividendPerMille = 50
+
 [sub_resource type="Resource" id="economy"]
 script = ExtResource("2")
 OpeningCredits = 500
@@ -120,6 +132,7 @@ Debt = SubResource("debt")
 Contracts = SubResource("contracts")
 Traders = SubResource("traders")
 Brokerage = SubResource("brokerage")
+Shares = SubResource("shares")
 LineTradesPerSecond = 5
 LineTradeAmount = 3
 PriceSampleSeconds = 5

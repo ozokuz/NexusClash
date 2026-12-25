@@ -6,6 +6,7 @@ namespace NexusClash.Simulation.Economy;
 public sealed class SideBooks
 {
     private long _hundredths;
+    private long _sales;
 
     /// <summary>For each Good on the Market, how many came in at the Debt limit since the last one was sold for it.</summary>
     private readonly int[] _sinceDebtSale;
@@ -28,7 +29,25 @@ public sealed class SideBooks
     /// <summary>What it was worth at the last update; all zero in a mode without Worth.</summary>
     public WorthBreakdown Worth { get; internal set; }
 
+    /// <summary>What it got for Goods since the last settlement, which dividends are a part of. Buildings, Shares and dividends are no sales.</summary>
+    public Credits Sales => new(_sales);
+
     internal void Receive(Credits amount) => _hundredths += amount.Hundredths;
+
+    /// <summary>Gets <paramref name="amount"/> for Goods it sold.</summary>
+    internal void ReceiveForGoods(Credits amount)
+    {
+        Receive(amount);
+        _sales += amount.Hundredths;
+    }
+
+    /// <summary>Returns its <see cref="Sales"/> and starts the count anew.</summary>
+    internal Credits TakeSales()
+    {
+        Credits sales = Sales;
+        _sales = 0;
+        return sales;
+    }
 
     /// <summary>Pays <paramref name="amount"/> whether or not the Side has it.</summary>
     internal void Owe(Credits amount) => _hundredths -= amount.Hundredths;
@@ -44,6 +63,7 @@ public sealed class SideBooks
     internal void Walk(IStateWalker walker)
     {
         walker.Walk(ref _hundredths);
+        walker.Walk(ref _sales);
         Worth = WorthBreakdown.Walk(walker, Worth);
         for (int i = 0; i < _sinceDebtSale.Length; i++)
         {

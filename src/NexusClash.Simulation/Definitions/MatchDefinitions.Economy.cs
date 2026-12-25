@@ -53,6 +53,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"the Worth or the Debt of Match mode \"{mode.Id}\" has a number that makes no sense, or a Debt limit without Worth to measure it by.");
         }
 
+        ValidateShares(mode);
         foreach (FactionRecord faction in Factions)
         {
             if (faction.Upkeep is UpkeepRecord upkeep && !GetGood(upkeep.Good).IsOnMarket)

@@ -16,6 +16,7 @@ public static class TickerText
         string news = entry switch
         {
             GoodTraded trade => $"{who} {(trade.IsPurchase ? "buy" : "sell")}{(isReader ? string.Empty : "s")} {trade.Amount} {goods.GetDisplayName(trade.Good)}",
+            ShareTraded share => OfShare(share, who, reader),
             ContractSigned signed => $"{who} sign{(isReader ? string.Empty : "s")} for {signed.Amount} {goods.GetDisplayName(signed.Good)}",
             ContractKept kept => $"{who} deliver{(isReader ? string.Empty : "s")} {kept.Amount} {goods.GetDisplayName(kept.Good)}",
             ContractFailed failed => $"{who} break{(isReader ? string.Empty : "s")} the contract for {failed.Amount} {goods.GetDisplayName(failed.Good)}",
@@ -31,4 +32,15 @@ public static class TickerText
 
     /// <summary><paramref name="seconds"/> as minutes and seconds.</summary>
     public static string Span(long seconds) => $"{seconds / 60}:{seconds % 60:00}";
+
+    /// <summary>"Cyan takes a Share of Lime from Orange", "you buy an open Share of Lime" or "Lime sells a Share of its own".</summary>
+    private static string OfShare(ShareTraded trade, string who, SideId? reader)
+    {
+        string verb = !trade.IsPurchase ? "sell" : trade.From == null ? "buy" : "take";
+        string ending = trade.Side == reader ? string.Empty : "s";
+        string article = trade.IsPurchase && trade.From == null ? "an open Share" : "a Share";
+        string of = trade.Of == reader ? "yours" : trade.Of == trade.Side ? "its own" : SideNames.Of(trade.Of);
+        string from = trade.From is not SideId holder ? string.Empty : holder == reader ? " from you" : $" from {SideNames.Of(holder)}";
+        return $"{who} {verb}{ending} {article} of {of}{from}";
+    }
 }

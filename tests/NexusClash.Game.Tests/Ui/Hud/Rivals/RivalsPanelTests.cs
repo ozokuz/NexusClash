@@ -9,6 +9,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
+using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
@@ -74,6 +75,33 @@ public sealed class RivalsPanelTests
         AssertThat(nav.Hud.StockpileBar.CreditsText).StartsWith("Debt ");
         AssertThat(nav.Hud.Rivals.Rows[0].DebtText).IsEqual(match.Simulation!.BooksOf(match.LocalSide)!.Debt.Whole.ToString());
         AssertThat(nav.Hud.Rivals.Rows[1].DebtText).IsEqual("-");
+    }
+
+    [TestCase]
+    public void AClickOnABoxBuysAShareAndARightClickSellsItAgain()
+    {
+        NavSceneRoot nav = Start(new DefinitionId("short_economy"));
+        MatchController match = nav.MatchController;
+        SideShares shares = match.Simulation!.SharesOf(SideId.Orange)!;
+        ShareLine line = nav.Hud!.Rivals.Rows[1].Shares;
+        AssertThat(line.TooltipOf(null).Body).Contains(CreditsText.Exact(match.Simulation.SharePricesOf(SideId.Orange)!.Value.Open));
+
+        line.Boxes[^1].EmitSignal(BaseButton.SignalName.Pressed);
+        Play(nav, 1);
+        AssertThat(shares.HeldBy(match.LocalSide)).IsEqual(1);
+        ShareBox own = line.Boxes.Single(box => box.Holder == match.LocalSide);
+        AssertThat(line.WaitText).StartsWith("Wait ");
+        AssertThat(line.TooltipOf(SideId.Orange).Body).Contains("Held by Orange. Taking it costs " + CreditsText.Exact(match.Simulation.SharePricesOf(SideId.Orange)!.Value.Held));
+
+        // A left click on one's own Share does nothing.
+        own.EmitSignal(BaseButton.SignalName.Pressed);
+        Play(nav, 1);
+        AssertThat(shares.HeldBy(match.LocalSide)).IsEqual(1);
+
+        own._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true });
+        Play(nav, 1);
+        AssertThat(shares.HeldBy(match.LocalSide)).IsEqual(0);
+        AssertThat(line.Boxes.Count(box => box.Holder == null)).IsEqual(shares.Open);
     }
 
     [TestCase]

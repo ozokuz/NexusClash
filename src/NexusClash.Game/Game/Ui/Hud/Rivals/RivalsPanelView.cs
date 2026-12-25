@@ -55,7 +55,8 @@ public sealed partial class RivalsPanelView : Node
         KeepRows(sides.Length);
         for (int i = 0; i < sides.Length; i++)
         {
-            _rows[i].ShowSide(sides[i], isOwn: match is { IsSpectating: false } && sides[i].Side == match.LocalSide, open: sides[i].Side == _open);
+            _rows[i].ShowSide(sides[i], isOwn: sides[i].Side == match!.ControlledSide, open: sides[i].Side == _open);
+            _rows[i].Shares.ShowSide(sides[i], match.ControlledSide is SideId player ? _shown!.SideOf(player) : null, SharesOf(match));
         }
     }
 
@@ -82,17 +83,21 @@ public sealed partial class RivalsPanelView : Node
             int index = _rows.Count;
             _list.AddChild(row);
             row.Head.Pressed += () => Click(index);
+            row.Shares.BuyAsked += holder => BuyShare(index, holder);
+            row.Shares.SaleAsked += holder => SellShare(index, holder);
             _rows.Add(row);
         }
     }
 
     private void Click(int index)
     {
-        SideView[] sides = [.. _shown?.Sides.Where(side => side.Worth != null) ?? []];
-        if (index < sides.Length && sides[index].Worth!.Parts != null)
+        if (SideAt(index) is { Worth.Parts: not null } side)
         {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
-            Toggle(sides[index].Side);
+            Toggle(side.Side);
         }
     }
+
+    /// <summary>The Side row number <paramref name="index"/> shows.</summary>
+    private SideView? SideAt(int index) => _shown?.Sides.Where(side => side.Worth != null).ElementAtOrDefault(index);
 }

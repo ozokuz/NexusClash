@@ -88,18 +88,25 @@ public sealed class ShippedFactionTests
         });
     }
 
-    /// <summary>What a Faction adds to the catalogue is in reach of a Side that plays it.</summary>
+    /// <summary>What a Faction adds to the catalogue is in reach of a Side that plays it; a recipe for a Deposit, in an Environment that has it.</summary>
     [Fact]
     public void EveryFactionReachesAllItAdds()
     {
+        MatchDefinitions catalogue = ShippedDefinitions.Create();
         foreach (ShippedFaction shipped in ShippedDefinitions.Factions())
         {
             MatchDefinitions definitions = ShippedDefinitions.For(shipped.Faction.Id);
+            FactoryRecipeRecord[] recipes =
+            [
+                .. definitions.Recipes,
+                .. catalogue.Environments.SelectMany(world => catalogue.ReachableBy([shipped.Faction.Id], world.RawResources.Select(raw => raw.Good)).Recipes)
+                    .Where(recipe => recipe.OnDeposit != null),
+            ];
             Assert.All(shipped.Goods, good => Assert.Contains(good, definitions.Goods));
             // By id: a match narrows what a Worker gathers.
             Assert.All(shipped.Units, unit => Assert.Contains(definitions.Units, reached => reached.Id == unit.Id));
             Assert.All(shipped.Buildings, building => Assert.Contains(building, definitions.Buildings));
-            Assert.All(shipped.Recipes, recipe => Assert.Contains(recipe, definitions.Recipes));
+            Assert.All(shipped.Recipes, recipe => Assert.Contains(recipe, recipes));
         }
     }
 

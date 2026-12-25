@@ -49,6 +49,9 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>What a Broker's Office does; null for a mode without one.</summary>
     [Export] public BrokerageDefinition? Brokerage { get; set; }
 
+    /// <summary>What Shares cost and pay, which need a Worth; null for a mode in which nobody can be bought.</summary>
+    [Export] public ShareDefinition? Shares { get; set; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     [Export(PropertyHint.Range, "1,30,1")] public int LineTradesPerSecond { get; set; }
 
@@ -83,6 +86,7 @@ public sealed partial class EconomyDefinition : Resource
         Contracts = Contracts?.ToRecord(),
         Traders = Traders?.ToRecord(),
         Brokerage = Brokerage?.ToRecord(),
+        Shares = Shares?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,
         PriceSampleSeconds = PriceSampleSeconds,

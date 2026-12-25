@@ -70,7 +70,7 @@ public sealed partial class Match
             return false;
         }
 
-        BooksOf(side)!.Receive(contract.Pays);
+        BooksOf(side)!.ReceiveForGoods(contract.Pays);
         _contracts.Remove(contract);
         _ticker!.Add(new ContractKept(_tick, side, contract.Good, contract.Amount));
         return true;

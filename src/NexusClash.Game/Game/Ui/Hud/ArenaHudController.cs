@@ -137,6 +137,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         UpdateMatchTimer();
         RefreshGoods();
+        RefreshPlacementSpot();
 
         ulong now = Time.GetTicksUsec();
         float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
@@ -429,7 +430,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
                     config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
-                    NeighbourText.Bonus(_placementController!.Neighbours?.Bonus),
+                    _shownSpot = PlacementSpotText(),
                     _placementController!.SetsStake, _placementController!.FreightText);
             }
             else

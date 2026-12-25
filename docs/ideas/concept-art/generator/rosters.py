@@ -5,7 +5,8 @@ blender -b --factory-startup --python-exit-code 1 \\
     --python docs/ideas/concept-art/generator/rosters.py -- snaggletooths [name ...]
 
 The models of a Faction are the functions in roster_<faction>.py. roster_deposits.py is no Faction:
-it holds the Deposits, which are all of deposits.blend. Sizes there are the sizes in the
+it holds the Deposits, which are all of deposits.blend, and roster_mineral.py the Obstacles of the
+Mineral Planet. Sizes there are the sizes in the
 game, in metres, unless @model gives a height to scale to. Every build prints each model's size and
 triangles and puts two pictures of it in renders/: one like the cards, one from the game's camera.
 With names, only those models are built again.
@@ -39,7 +40,7 @@ def main():
     if path.exists():
         bpy.ops.wm.open_mainfile(filepath=str(path))
         kit._mats.update({m.name: m for m in bpy.data.materials})
-    else:  # deposits.blend holds nothing from build_models.py.
+    else:  # deposits.blend and mineral.blend hold nothing from build_models.py.
         bpy.ops.wm.read_factory_settings(use_empty=True)
         kit.stage()
     scene = bpy.context.scene

@@ -87,7 +87,7 @@ The rules a match is played by: how it is won, and how **Goods** are stored and 
 _Avoid_: Game mode, Format (that is how many **Sides** play)
 
 **Environment**:
-The world a match takes place in, such as the Forest World. It decides which **Raw resources** the **Map** has, how many **Elevation levels** it can have, and how it looks. The **Host** chooses one in **Match setup**.
+The world a match takes place in: the Forest World or the Mineral Planet. It decides which **Raw resources** the **Map** has and how fast they are gathered, how many **Elevation levels** it can have, and how it looks. The **Host** chooses one in **Match setup**.
 _Avoid_: Biome, world, theme, planet, Map (that is the terrain generated for one match)
 
 **Format**:
@@ -216,8 +216,12 @@ _Avoid_: Honour, fame, points, score
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once.
 
 **Deposit**:
-A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. It is finite, except that in Short Economy and Long Combined living Deposits (**Wood**, Berries, Herbs and Meat) grow back unless they are emptied.
+A single source of one **Raw resource** on the map, worked by **Workers** until it runs out. It is finite, except that in Short Economy and Long Combined living Deposits (**Wood**, Berries, Herbs and Meat) grow back unless they are emptied. How it looks depends on the **Environment**: on the Mineral Planet, petrified trees are Wood Deposits.
 _Avoid_: Node, field, vein
+
+**Gas Vent**:
+A **Deposit** of Gas. In Short Combat nobody gathers from it. It is a place to build: a building with a **Recipe** for it may stand on it, has to cover it whole and then runs that Recipe, which needs no **Wood**. No other building may be placed there.
+_Avoid_: Geyser, gas node
 
 **Yield**:
 How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back.
@@ -264,6 +268,14 @@ _Avoid_: Value, score, net worth
 How far a **Side**'s **Credits** are below zero. A Side goes into Debt by buying on by hand, up to a limit that follows from what it owns, or because of **Upkeep** and **Freight**, which have no limit. Debt costs interest at every settlement. At the limit the Side can buy nothing by hand, and part of the **Goods** that come in is sold at once. What the Aeonshell owe is not Debt but **Owed Goods**, as they owe Goods and not Credits.
 _Avoid_: Loan, negative Credits, **Owed Goods**
 
+**Share**:
+One of the ten parts every **Side** is split into, in a **Match mode** that has them. The Side starts with some of its own and the rest are open, which means nobody holds them. Its price follows the Side's **Worth** and goes up with each one sold. Anyone can buy an open one, or take one from whoever holds it at a higher price, of which the holder gets a part and which it can't refuse. A holder can sell one back to the open ones. Everyone sees who holds which. Shares don't count towards the Worth of their holder.
+_Avoid_: Stock, stake (that is a **Stake** on land), bond
+
+**Dividend**:
+What each **Share** pays a rival who holds it at every settlement: a part of what the **Side** got for **Goods** at the **Exchange** since the last one. The Side pays it even when that takes it into **Debt**. Its own Shares and those a partner holds pay none.
+_Avoid_: Interest, rent, payout
+
 **Exchange**:
 The building near the middle of the **Map** where the **Market** is. It belongs to nobody, can't be damaged, and everyone knows where it stands. It keeps a small share of every sale.
 _Avoid_: Market (when meaning the building), trading post
@@ -281,7 +293,7 @@ A standing **Order** to trade one **Good** on the **Market**: keep so many and s
 _Avoid_: Auto-trade, limit order, rule
 
 **Ticker**:
-The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, naming nobody but the reader. A **Spectator** sees every name.
+The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, naming nobody but the reader, and every trade in **Shares**, naming who did it. A **Spectator** sees every name.
 _Avoid_: Log, feed, notifications
 
 ## Land
@@ -331,6 +343,10 @@ A **Hero** ability triggered once by an **Order** and then unavailable until its
 
 **Active ability**:
 A **Hero** ability toggled on and off by an **Order**, keeping its effect until turned off.
+
+**Trap**:
+What a **Hero** such as **Skitch the Taxman** lays on the ground for the first enemy **Unit** that comes near. Only its **Team** sees it until it goes off.
+_Avoid_: Mine, bomb (that sticks to a **Unit**)
 
 **Condition**:
 Something done to a **Unit** for a while: a change of its move speed, attack speed, damage dealt or damage taken, or being stunned, silenced, marked or armoured. Of two of the same kind the stronger counts; different kinds combine.
@@ -636,6 +652,9 @@ The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**
 
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
+
+**The Tax Vault**:
+The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.
 
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.

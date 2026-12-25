@@ -4,7 +4,7 @@ status: accepted
 
 # An Environment is data
 
-[vision.md](../vision.md) places each match in a world of its own, the Forest World first and the Mineral Planet next. They differ in what their **Maps** hold and how they look, and later in hazards. An **Environment** is a definition in a catalogue, like a **Match mode** ([ADR 0021](0021-a-match-mode-is-data.md)). It lists its **Raw resources**, limits the **Elevation levels** and holds its look. The simulation gets everything except the look, and never compares an Environment's id.
+[vision.md](../vision.md) places each match in a world of its own, such as the Forest World and the Mineral Planet. They differ in what their **Maps** hold and how they look, and later in hazards. An **Environment** is a definition in a catalogue, like a **Match mode** ([ADR 0021](0021-a-match-mode-is-data.md)). It lists its **Raw resources**, limits the **Elevation levels** and holds its look. The simulation gets everything except the look, and never compares an Environment's id.
 
 A match has one Environment, fixed when it is created. A match that names none is played in the first one in the catalogue, the Forest World.
 
@@ -12,7 +12,7 @@ A match has one Environment, fixed when it is created. A match that names none i
 
 - **Naming the Environment in each Map preset.** One choice fewer in **Match setup**, but every preset would exist once per Environment.
 - **A generator per Environment.** Allows very different terrain, but the fairness rules would then exist several times. The Forest World's generator already works for any list of Raw resources.
-- **A list of substitutes**, such as gas vents in place of Wood as fuel. Nothing would read it: a substitute for a Raw resource is another entry in the list, and one for a recipe belongs to the recipe.
+- **A list of substitutes**, such as gas vents in place of Wood as fuel. Nothing would read it: a substitute for a Raw resource is another entry in the list, and one for a recipe belongs to the recipe. The Mineral Planet does both: petrified trees are its Wood, at half the gathering speed, and the recipes for a gas vent are the factories' own.
 
 ## Consequences
 

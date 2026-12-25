@@ -48,9 +48,9 @@ public sealed partial class MatchConfig
         return played.Factions.First(one => one.Id == faction.Id);
     }
 
-    /// <summary>The ability <paramref name="hero"/> has in <paramref name="slot"/> in this match; null for none, and for one that is only for fighting when nobody can.</summary>
+    /// <summary>The ability <paramref name="hero"/> has in <paramref name="slot"/> in this match; null for none, and for one the Match mode leaves out.</summary>
     public AbilityDefinition? AbilityOf(UnitDefinition hero, AbilitySlot slot) =>
-        hero.AbilityIn(slot) is AbilityDefinition ability && !(IsCombatOff && ability.ToRecord().IsForCombat(slot)) ? ability : null;
+        hero.AbilityIn(slot) is AbilityDefinition ability && !(Mode is DefinitionId mode && FindMode(mode) is { } played && !played.ToRecord().Allows(ability.ToRecord(), slot)) ? ability : null;
 
     /// <summary><paramref name="definitions"/> without what the Match mode of this match leaves out.</summary>
     private MatchDefinitions PlayedInMode(MatchDefinitions definitions) =>

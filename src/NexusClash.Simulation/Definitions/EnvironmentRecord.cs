@@ -22,6 +22,20 @@ public sealed record EnvironmentRecord
     /// <summary>The most Elevation levels its Maps may have above the base; 0 allows only Flat ones.</summary>
     public int MaxElevationLevels { get; init; }
 
+    /// <summary>How fast Workers gather <paramref name="good"/> from its Deposits here, as a share of their usual speed; 0 when they can't.</summary>
+    public float GatherSpeedOf(DefinitionId good)
+    {
+        foreach (RawResourceRules raw in RawResources)
+        {
+            if (raw.Good == good)
+            {
+                return raw.GatherSpeed;
+            }
+        }
+
+        return 1f;
+    }
+
     /// <summary><paramref name="rules"/> for a Map of this Environment.</summary>
     public MapGenerationRules ApplyTo(MapGenerationRules rules)
     {

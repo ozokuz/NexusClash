@@ -143,7 +143,7 @@ public sealed partial class Match
         if (visit.Wants)
         {
             Goods.TryCharge(side, GoodsContext.SideWide, visit.Good, amount);
-            BooksOf(side)!.Receive(visit.Each * amount);
+            BooksOf(side)!.ReceiveForGoods(visit.Each * amount);
         }
         else
         {

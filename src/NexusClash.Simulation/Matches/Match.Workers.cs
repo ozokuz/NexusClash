@@ -338,7 +338,7 @@ public sealed partial class Match
         List<DepositState> candidates = new();
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.IsDepleted || !record.GathersAt(deposit.Good))
+            if (!IsGatherable(deposit) || !record.GathersAt(deposit.Good))
             {
                 continue;
             }
@@ -377,7 +377,7 @@ public sealed partial class Match
 
     private bool TryGetLiveDeposit(EntityId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DepositState? deposit)
     {
-        return _depositsById.TryGetValue(id, out deposit) && !deposit.IsDepleted;
+        return _depositsById.TryGetValue(id, out deposit) && IsGatherable(deposit);
     }
 
     private bool TryGetStationGood(BuildingState building, out DefinitionId good)

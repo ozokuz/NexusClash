@@ -226,6 +226,16 @@
         "Freight": { "HundredthsPerGood": 20, "Cells": 10 },
         "Worth": { "ClaimCredits": 100, "BuildingSharePerMille": 500, "DebtFactor": 2, "UpdateSeconds": 1 },
         "Debt": { "InterestPerMille": 50, "LimitPerMille": 500, "SaleOneIn": 3 },
+        "Shares": {
+          "OpeningOwn": 4,
+          "WorthPerMille": 100,
+          "StepPerMille": 100,
+          "LeastPrice": 20,
+          "HeldPricePerMille": 2000,
+          "HolderPerMille": 500,
+          "WaitSeconds": 15,
+          "DividendPerMille": 50
+        },
         "LineTradesPerSecond": 5,
         "LineTradeAmount": 3,
         "PriceSampleSeconds": 5,
@@ -271,6 +281,23 @@
         { "Good": "wood", "Deposits": { "Min": 3, "Max": 6 }, "ClusterRadius": 6.6, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
         { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true }
+      ],
+      "MaxElevationLevels": 3
+    },
+    {
+      "Id": "mineral_planet",
+      "RawResources": [
+        {
+          "Good": "wood",
+          "Deposits": { "Min": 3, "Max": 6 },
+          "ClusterRadius": 6.6,
+          "FormsStarterClusters": true,
+          "DefaultClusters": 12,
+          "GatherSpeed": 0.5
+        },
+        { "Good": "ore", "Deposits": { "Min": 2, "Max": 3 }, "ClusterRadius": 5, "FormsStarterClusters": true, "DefaultClusters": 12 },
+        { "Good": "crystal", "Deposits": { "Min": 1, "Max": 3 }, "ClusterRadius": 3.8, "DefaultClusters": 6, "PrefersHighGround": true },
+        { "Good": "gas", "Deposits": { "Min": 1, "Max": 1 }, "ClusterRadius": 2, "DefaultClusters": 4, "GatherSpeed": 0, "SiteCells": 4 }
       ],
       "MaxElevationLevels": 3
     }

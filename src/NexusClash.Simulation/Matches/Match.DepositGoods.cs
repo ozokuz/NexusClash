@@ -6,6 +6,25 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>What Workers get at a Deposit: its own Good out of its Yield, or that of a Station which gathers around any Deposit and leaves the Yield alone.</summary>
 public sealed partial class Match
 {
+    /// <summary>True when there is something to gather at <paramref name="deposit"/>: it has Yield left and isn't only a place to build on.</summary>
+    internal bool IsGatherable(DepositState deposit) => !deposit.IsDepleted && GatherSpeedAt(deposit) > 0f;
+
+    /// <summary>
+    /// How fast Workers gather the Good of <paramref name="deposit"/>, as a share of their usual speed; 0 when they can't. What is only a
+    /// place to build on is gathered at the usual speed where a Market takes its Good, as long as nothing stands on it.
+    /// </summary>
+    private float GatherSpeedAt(DepositState deposit)
+    {
+        float speed = Environment.GatherSpeedOf(deposit.Good);
+        return speed > 0f || Mode.Economy == null || !Definitions.GetGood(deposit.Good).IsOnMarket || IsBuiltOver(deposit) ? speed : 1f;
+    }
+
+    private bool IsBuiltOver(DepositState deposit)
+    {
+        System.Numerics.Vector2 half = Settings.DepositFootprint * 0.5f;
+        return OverlapsBuilding(deposit.Position, half.X, half.Y, _ => true);
+    }
+
     /// <summary>What a Worker of <paramref name="station"/> gets at <paramref name="deposit"/>; the Deposit's own Good once the Station is gone.</summary>
     internal DefinitionId GoodGatheredAt(EntityId station, DepositState deposit) =>
         _buildingsById.TryGetValue(station, out BuildingState? building) && Definitions.GetBuilding(building.Definition) is { GathersAroundDeposits: true, StationGood: DefinitionId good } ? good : deposit.Good;

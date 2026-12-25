@@ -66,6 +66,11 @@ public static partial class MatchViewCodec
                     writer.Write(contract.Good);
                     writer.Write(contract.Amount);
                     break;
+                case ShareTraded share:
+                    writer.Write(share.Of);
+                    writer.Write(share.From);
+                    writer.Write(share.IsPurchase);
+                    break;
                 default:
                     throw new System.ArgumentException($"Ticker entry {entry.Kind} can't be sent.", nameof(ticker));
             }
@@ -83,6 +88,7 @@ public static partial class MatchViewCodec
             entries[i] = kind switch
             {
                 TickerEntryKind.GoodTraded => new GoodTraded(tick, side, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
+                TickerEntryKind.ShareTraded => new ShareTraded(tick, side, reader.ReadSide(), reader.ReadOptionalSide(), reader.ReadBool()),
                 TickerEntryKind.GoodBorrowed => new GoodBorrowed(tick, side, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt64()),
                 TickerEntryKind.TraderAnnounced => new TraderAnnounced(tick, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
                 TickerEntryKind.ContractSigned or TickerEntryKind.ContractKept or TickerEntryKind.ContractFailed =>
