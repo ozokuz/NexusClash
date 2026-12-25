@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -62,6 +63,8 @@ public static class ParityUiStaging
             case "screen_settings":
             case "screen_controls":
             case "screen_field_guide":
+            case "screen_field_guide_worlds":
+            case "screen_field_guide_longer_modes":
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
@@ -81,7 +84,8 @@ public static class ParityUiStaging
             SnaggletoothStaging.ChooseFactions();
         }
 
-        if (GorrakaiStaging.IsGorrakaiShot(shotId))
+        // The debug menu is at its longest with the Gorrakai, who have the most Units.
+        if (GorrakaiStaging.IsGorrakaiShot(shotId) || shotId == "hud_debug_menu")
         {
             GorrakaiStaging.ChooseFactions(shotId);
         }
@@ -190,6 +194,15 @@ public static class ParityUiStaging
             case "hud_health_bars":
                 StageHealthBars(arena);
                 focus = hq + new Vector3(3.5f, 0f, 3f);
+                break;
+
+            case "hud_debug_menu":
+                navRoot.MatchFlow!.ToggleDebugMenu();
+                break;
+
+            case "hud_neutral_units":
+                StageNeutrals(arena);
+                focus = hq + new Vector3(5.5f, 0f, 3f);
                 break;
 
             case "hud_minimap":
@@ -330,6 +343,27 @@ public static class ParityUiStaging
         }
     }
 
+    /// <summary>A neutral Unit of some kinds beside the same kinds of the local Side, with one neutral selected.</summary>
+    private static void StageNeutrals(ArenaBuildResult arena)
+    {
+        MatchController match = arena.MatchController;
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+        DefinitionId[] kinds = [UnitIds.Worker, UnitIds.CombatRobot];
+        EntityId selected = EntityId.None;
+        for (int i = 0; i < kinds.Length; i++)
+        {
+            Vector3 at = hq + new Vector3(4.5f + (i * 2f), 0f, 3f);
+            MatchStaging.SpawnUnit(match, SideId.Cyan, kinds[i], at);
+            selected = match.Simulation!.SpawnNeutral(kinds[i], match.OnGround(at + new Vector3(0f, 0f, 2f)).ToNumerics(), NeutralGoal.Wander(3f, 2f));
+        }
+
+        match.RunTicks(2);
+        if (match.TryGetUnit(selected, out Unit? neutral) && neutral != null)
+        {
+            arena.PlayerInput.Selection.SelectSingleUnit(neutral);
+        }
+    }
+
     private static Node StageTitle(Node parent, string shotId)
     {
         var titleRoot = TitleSceneRoot.Instantiate();
@@ -376,6 +410,12 @@ public static class ParityUiStaging
                 break;
             case "screen_field_guide":
                 title.OpenFieldGuide();
+                break;
+            case "screen_field_guide_worlds":
+                OpenFieldGuideAt(title, "Match modes");
+                break;
+            case "screen_field_guide_longer_modes":
+                OpenFieldGuideAt(title, "What the longer modes");
                 break;
             case "screen_field_guide_heroes":
                 OpenFieldGuideAt(title, "Heroes");

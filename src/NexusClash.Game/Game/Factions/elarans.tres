@@ -39,11 +39,11 @@ Count = 5
 [sub_resource type="Resource" id="guide_page"]
 script = ExtResource("guide")
 Title = "The Elarans: Humans and Mana"
-Body = "The Elarans start with five Workers and 24 Mana. Nobody builds Humans: a new Worker arrives by themselves at each HQ and House while there is room; the Unit cap is your Housing, so build Houses to grow.
+Body = "The Elarans start with {OpeningUnits.0.Count} Workers and {OpeningGoods.mana} Mana. Nobody builds Humans: a new Worker arrives by themselves at each HQ and House while there is room; the Unit cap is your Housing, so build Houses to grow.
 
 Build a Smelter to turn Wood and Ore into Metal, then a Barracks. Select Workers, pick Guard or Mage on the selection panel, then right-click the Barracks to Retrain them, or later back for free.
 
-A Smelter or Mana Well stands still without a crew: right-click it with up to three Workers selected. A Mage crewing an Arcane Tower doubles its rate of fire.
+A Smelter or Mana Well stands still without a crew: right-click it with Workers selected. A Mage crewing an Arcane Tower makes it fire faster.
 
 Guards charge nearby enemies and their shields block some shots. Mages fire Mana from range. A Mana Well turns Crystal into Mana; Arcane Towers fire Mana from the Stockpile."
 Picture = ExtResource("guide_picture")
