@@ -82,7 +82,7 @@ C# follows the [.NET runtime coding style](https://github.com/dotnet/runtime/blo
 ```text
 Game/           adds no namespace segment: Game/World/MapGeneration/ is NexusClash.World.MapGeneration
   App/          app-lifetime autoloads and boot, including scene routes, settings and audio
-  Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres
+  Match/        match scene, MatchController, MatchConfig, SideState, match_rules.tres, each Match mode in Modes/
   Factions/     the Faction Definition Resource and each Faction's .tres
   Heroes/       each Hero and Hero building in a folder of its own, ability Resources, Effects/, Icons/, Visuals/
   World/        match world building, environment and Deposit spawning

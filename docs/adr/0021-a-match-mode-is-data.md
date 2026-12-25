@@ -1,0 +1,21 @@
+---
+status: accepted
+---
+
+# A Match mode is data
+
+[vision.md](../vision.md) plans three **Match modes**: Short Combat, Short Economy and Long Combined. They differ in how a match is won and how **Goods** are stored and moved, and later in recipes, **Deposits** and more. A mode is a definition in the shared catalogue, like a **Faction** ([ADR 0018](0018-factions-are-data-over-a-shared-catalogue.md)). It names a Victory rule and a kind of logistics, and carries the values that differ between modes. The simulation reads those values and never compares a mode's id.
+
+A match has one mode, fixed when it is created. A match that names none plays the first mode in the catalogue, Short Combat.
+
+## Considered Options
+
+- **Checks for the mode in each system.** Quick for the first difference, but every later rule would add another check, and a new mode would mean finding them all.
+- **A class per mode that overrides rules.** Allows anything, but the rules would then live in two places, and two modes that share a rule would need a common base or a copy.
+
+## Consequences
+
+- A rule that differs between modes becomes a field on the mode's definition. New behaviour, such as another Victory rule, is a new kind that the definition names.
+- The mode is part of the **Match settings**. It is saved in **Match presets** and **Replays** and sent to **Guests**. A Guest whose game lacks the mode is turned away with the reason.
+- The mode's name, its description and whether it is offered belong to the game, not the simulation. **Match setup** lists only offered modes. Tests and the debug menu can start any of them.
+- Until their own rules exist, Short Economy and Long Combined play by Short Combat's rules and aren't offered.
