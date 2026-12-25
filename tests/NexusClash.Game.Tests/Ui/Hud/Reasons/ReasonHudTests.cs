@@ -25,6 +25,9 @@ public sealed class ReasonHudTests
 {
     private static readonly DefinitionId _sawmill = new("sawmill");
 
+    /// <summary>A view may show a reason of a few ticks ago.</summary>
+    private const int ReasonsShownAgain = TickRate.TicksPerSecond / 2;
+
     private Node3D? _host;
     private NavSceneRoot _nav = null!;
     private MatchController _match = null!;
@@ -52,7 +55,7 @@ public sealed class ReasonHudTests
     {
         Building mill = AddMill(9f);
         MatchStaging.AddGoods(_match, mill.Id, StoreRole.OutTray, [new GoodAmount(new DefinitionId("planks"), 60)]);
-        _match.RunTicks(1);
+        _match.RunTicks(ReasonsShownAgain);
         _hud.StandstillSigns.Refresh();
 
         StandstillSign sign = _hud.StandstillSigns.Shown.Single(each => each.Building == mill.Id);
@@ -61,7 +64,7 @@ public sealed class ReasonHudTests
 
         // A crew comes: what is left is that nobody clears the tray.
         _match.Submit(MatchOrder.ForUnits(MatchOrderKind.Crew, SideId.Cyan, [_match.GetUnits(SideId.Cyan)[0].Id], mill.Id));
-        _match.RunTicks(1);
+        _match.RunTicks(ReasonsShownAgain);
         sign.EmitSignal(BaseButton.SignalName.Pressed);
         RefreshPanel();
         ReasonBar bar = _hud.SelectionView.ReasonBar;
@@ -82,7 +85,7 @@ public sealed class ReasonHudTests
     public void AnAlarmLeadsToABuildingItStops()
     {
         Building mill = AddMill(9f);
-        _match.RunTicks(1);
+        _match.RunTicks(ReasonsShownAgain);
         _hud.Alarms.Refresh();
         AssertThat(_hud.Alarms.Rows.Count).IsEqual(1);
 

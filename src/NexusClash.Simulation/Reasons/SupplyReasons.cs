@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
@@ -11,7 +12,7 @@ namespace NexusClash.Simulation.Reasons;
 /// <summary>Where the Good is that a building lacks: on its way, at another building, or not made yet, and by whom it would be.</summary>
 internal static class SupplyReasons
 {
-    public static IReadOnlyList<ReasonRule> Rules { get; } =
+    public static ImmutableArray<ReasonRule> Rules { get; } =
     [
         new(QuestionKind.Lacks, OnItsWay),
         new(QuestionKind.Lacks, LiesElsewhere),

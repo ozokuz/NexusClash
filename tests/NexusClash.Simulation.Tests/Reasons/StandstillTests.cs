@@ -46,8 +46,11 @@ public sealed class StandstillTests
 
         Standstill why = Why(match, mill)!;
         AssertChain(why, (ReasonKind.LacksGood, mill), (ReasonKind.LiesAt, hq), (ReasonKind.NoHaulersWanted, hq));
+        Assert.Equal(why, Shown(match, mill));
 
         GiveHelp(match, why);
+        TestMatches.RunTicks(match, Match.ShownReasonTicks);
+        Assert.NotEqual(ReasonKind.NoHaulersWanted, Shown(match, mill)?.Cause.Kind);
         Assert.True(TestMatches.RunUntil(match, () => Why(match, mill)?.Cause.Kind == ReasonKind.OnItsWay, 5f));
         Assert.Equal(StandstillWeight.Passing, Why(match, mill)!.Weight);
         Assert.True(TestMatches.RunUntil(match, () => Why(match, mill) == null, 40f));
@@ -153,7 +156,10 @@ public sealed class StandstillTests
         Assert.Equal(sent, MatchSnapshot.Decode(MatchSnapshot.Encode(sent, [])).View);
     }
 
-    private static Standstill? Why(Match match, EntityId building) =>
+    private static Standstill? Why(Match match, EntityId building) => match.WhyStopped(match.GetBuilding(building));
+
+    /// <summary>What the player is shown, which may be a few ticks old.</summary>
+    private static Standstill? Shown(Match match, EntityId building) =>
         Observer.Observe(match, Viewer.Of(SideId.Cyan)).Buildings.Single(each => each.Id == building).Detail!.Standstill;
 
     private static void AssertChain(Standstill why, params (ReasonKind Kind, EntityId At)[] steps) => Assert.Equal(steps, why.Steps.Select(step => (step.Kind, step.At)));

@@ -76,7 +76,7 @@ public sealed class HaulingBarTests
         float reach = _match.StoreRules!.DepotReach;
         Building near = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Beside(9f)));
         Building far = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, _sawmill, Beside(reach + 4f)));
-        _match.RunTicks(1);
+        _match.RunTicks(TickRate.TicksPerSecond / 2);
         AssertThat(near.HaulingIcons!.IsHookShown).IsFalse();
 
         // While it stands still, the sign for that says it all. The hook warns while it still works from what it has.

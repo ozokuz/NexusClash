@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
@@ -13,7 +14,7 @@ namespace NexusClash.Simulation.Reasons;
 /// <summary>Why a building does no work now: what it lacks itself, before anybody asks where that is.</summary>
 internal static class WorkReasons
 {
-    public static IReadOnlyList<ReasonRule> Rules { get; } =
+    public static ImmutableArray<ReasonRule> Rules { get; } =
     [
         new(QuestionKind.StandsStill, SiteLacksGood),
         new(QuestionKind.StandsStill, NobodyBuilds),

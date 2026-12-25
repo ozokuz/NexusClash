@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -14,7 +15,7 @@ namespace NexusClash.Simulation.Reasons;
 /// Follows one chain: it asks why a building stands still, then what is behind the answer, until a rule has nothing more to ask, a question
 /// comes round again or a step would name something the Side's Team can't see. It only reads the match, so asking never changes play.
 /// </summary>
-internal sealed class ReasonSearch(Match match, SideId side, IReadOnlyList<ReasonRule> rules)
+internal sealed class ReasonSearch(Match match, SideId side, ImmutableArray<ReasonRule> rules)
 {
     private const int MaxHelps = 2;
 
@@ -120,6 +121,20 @@ internal sealed class ReasonSearch(Match match, SideId side, IReadOnlyList<Reaso
         }
 
         return first;
+    }
+
+    /// <summary>True while the Team still sees everything <paramref name="known"/> names.</summary>
+    public bool CanName(Standstill? known)
+    {
+        foreach (ReasonStep step in known?.Steps ?? [])
+        {
+            if (!CanName(step))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Whatever a rule finds, a chain never names what the Team doesn't see now; of Deposits it may name those it found.</summary>

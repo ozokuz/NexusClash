@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -12,7 +13,7 @@ namespace NexusClash.Simulation.Reasons;
 /// <summary>Why the haulers of a Depot leave the Good where it is. Both ends are in its circle.</summary>
 internal static class HaulerReasons
 {
-    public static IReadOnlyList<ReasonRule> Rules { get; } =
+    public static ImmutableArray<ReasonRule> Rules { get; } =
     [
         new(QuestionKind.NotCarried, DepotFull),
         new(QuestionKind.NotCarried, NoHaulersWanted),

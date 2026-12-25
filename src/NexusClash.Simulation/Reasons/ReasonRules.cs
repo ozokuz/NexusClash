@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Collections.Generic;
 
 namespace NexusClash.Simulation.Reasons;
@@ -8,7 +9,7 @@ namespace NexusClash.Simulation.Reasons;
 /// </summary>
 internal static class ReasonRules
 {
-    public static IReadOnlyList<ReasonRule> All { get; } =
+    public static ImmutableArray<ReasonRule> All { get; } =
     [
         // Is it at work at all, and has it what it needs?
         .. WorkReasons.Rules,

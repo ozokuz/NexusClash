@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Collections.Generic;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -8,7 +9,7 @@ namespace NexusClash.Simulation.Reasons;
 /// <summary>Whether haulers would carry the Good at all: only within one Depot's circle.</summary>
 internal static class CircleReasons
 {
-    public static IReadOnlyList<ReasonRule> Rules { get; } =
+    public static ImmutableArray<ReasonRule> Rules { get; } =
     [
         new(QuestionKind.NotCarried, BeingFetched),
         new(QuestionKind.NotCarried, InNoCircle),

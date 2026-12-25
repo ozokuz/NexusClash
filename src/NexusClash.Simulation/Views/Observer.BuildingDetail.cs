@@ -96,7 +96,7 @@ public static partial class Observer
 
     /// <summary>The Orders that would help are for who may give them.</summary>
     private static Standstill? StandstillOf(Match match, BuildingState building, bool isOwn) =>
-        match.WhyStopped(building) is Standstill why ? (isOwn ? why : why with { Helps = [] }) : null;
+        match.ShownReasonOf(building) is Standstill why ? (isOwn ? why : why with { Helps = [] }) : null;
 
     /// <summary>What lies at <paramref name="building"/>, and for its own <paramref name="team"/> how much fits.</summary>
     private static ValueList<StoreView> StoresOf(Match match, BuildingState building, bool team)
