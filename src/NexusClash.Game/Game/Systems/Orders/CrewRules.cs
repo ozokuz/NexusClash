@@ -13,7 +13,10 @@ public static class CrewRules
 {
     /// <summary>True when <paramref name="unit"/> can join a crew of <paramref name="building"/>: as what it is now, or for a <paramref name="queued"/> Order as what its Orders will make it.</summary>
     public static bool CanJoin(UnitView unit, BuildingRecord building, bool queued = false) =>
-        building.Crew?.MemberOf(queued ? unit.Detail?.JobAfterOrders ?? unit.Definition : unit.Definition) != null;
+        building.Crew?.MemberOf(JobFor(unit, queued)) != null;
+
+    /// <summary>What <paramref name="unit"/> is when it takes an Order: its job now, or for a <paramref name="queued"/> one the job its Orders will give it.</summary>
+    public static DefinitionId JobFor(UnitView unit, bool queued) => queued ? unit.Detail?.JobAfterOrders ?? unit.Definition : unit.Definition;
 
     /// <summary>True when <paramref name="building"/> is a finished one of <paramref name="side"/> with a place left that one of <paramref name="units"/> can take now.</summary>
     public static bool HasPlaceFor(IReadOnlyList<UnitView> units, SideId side, BuildingView building, MatchDefinitions definitions)

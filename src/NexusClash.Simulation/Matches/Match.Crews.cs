@@ -55,7 +55,7 @@ public sealed partial class Match
 
         BuildingState building = GetBuilding(order.Target);
         int places = Definitions.GetBuilding(building.Definition).Places;
-        int freeNow = places - CountInside(building.Id) - CountGoingToCrew(building.Id, except: units);
+        int freeNow = places - CountInside(building.Id) - CountGoingToCrew(building.Id);
         SortByDistance(units, building);
         UnitTally tally = new(tag, order.Kind);
         int sent = 0;
@@ -65,7 +65,10 @@ public sealed partial class Match
             bool joinsQueue = order.IsQueued && (HasCurrentOrder(unit) || unit.Queue.Count > 0);
             QueuedOrder entry = new(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(order.StoppingDistance));
             OrderRejection result = joinsQueue ? OrderRejections.From(QueueRejectionOf(unit, entry)) : CanCrew(unit.Definition, building);
-            if (result == OrderRejection.None && sent >= (joinsQueue ? places : freeNow))
+
+            // One already on its way keeps its place, so sending it again never frees that for another.
+            bool hasPlace = !joinsQueue && unit.Crewing == building.Id;
+            if (result == OrderRejection.None && !hasPlace && sent >= (joinsQueue ? places : freeNow))
             {
                 result = OrderRejection.CrewFull;
             }
@@ -79,7 +82,7 @@ public sealed partial class Match
                 result = StartCrew(unit, building.Id);
             }
 
-            if (result == OrderRejection.None)
+            if (result == OrderRejection.None && !hasPlace)
             {
                 sent++;
             }
@@ -163,13 +166,13 @@ public sealed partial class Match
         return byDistance != 0 ? byDistance : a.Id.CompareTo(b.Id);
     });
 
-    /// <summary>How many Units are on their way to crew <paramref name="building"/>, those in <paramref name="except"/> aside.</summary>
-    internal int CountGoingToCrew(EntityId building, List<UnitState>? except = null)
+    /// <summary>How many Units are on their way to crew <paramref name="building"/>.</summary>
+    internal int CountGoingToCrew(EntityId building)
     {
         int count = 0;
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit.Crewing == building && except?.Contains(unit) != true)
+            if (unit.IsAlive && unit.Crewing == building)
             {
                 count++;
             }

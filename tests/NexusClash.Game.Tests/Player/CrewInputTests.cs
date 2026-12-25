@@ -155,6 +155,25 @@ public sealed class CrewInputTests
     }
 
     [TestCase]
+    public void AWorkerThatRetrainsAsAMageQueuesToRearmWhileTheOthersCrew()
+    {
+        Building well = Place(Elarans.ManaWell);
+        Building barracks = Place(Elarans.Barracks);
+        Unit trainee = _match.GetUnits(SideId.Cyan)[0];
+        Unit worker = _match.GetUnits(SideId.Cyan)[1];
+        _input.IssueRetrainOrderForLocalPlayer([trainee], barracks, Elarans.Mage);
+        _match.RunTicks(1);
+
+        Select(trainee, worker);
+        RightClick(well, shift: true);
+        _match.RunTicks(1);
+
+        AssertThat(_match.Simulation!.GetUnit(worker.Id).Crewing).IsEqual(well.Id);
+        AssertThat(_match.Simulation.GetUnit(trainee.Id).Queue.Count).IsEqual(1);
+        AssertThat(_refusals).IsEmpty();
+    }
+
+    [TestCase]
     public void ShiftQueuesACrewOrderAndNothingCanFollowIt()
     {
         Building tower = Place(Elarans.ArcaneTower);

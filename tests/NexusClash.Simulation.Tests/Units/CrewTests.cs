@@ -120,6 +120,20 @@ public sealed class CrewTests
     }
 
     [Fact]
+    public void SendingSomeAgainWithANearerUnitGivesAwayNoPlace()
+    {
+        Match match = TestCrews.OnFlatGround(TestCrews.Bloomery, out EntityId bloomery);
+        EntityId[] units = TestCrews.Spawn(match, TestRetraining.Villager, 4, firstX: 8f);
+        TestCrews.Crew(match, bloomery, units[1..]);
+
+        OrderOutcome outcome = TestCrews.Crew(match, bloomery, units[0], units[1]);
+
+        Assert.Equal((1, 1, OrderRejection.CrewFull), (outcome.Accepted, outcome.Refused, outcome.Rejection));
+        Assert.True(match.GetUnit(units[0]).Crewing.IsNone);
+        Assert.All(units[1..], id => TestRetraining.AwaitInside(match, id));
+    }
+
+    [Fact]
     public void WhoeverArrivesAtAFullBuildingStaysBesideItIdle()
     {
         Match match = TestCrews.OnFlatGround(TestCrews.Watchtower, out EntityId tower);

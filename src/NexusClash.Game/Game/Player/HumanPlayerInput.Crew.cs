@@ -95,7 +95,8 @@ public sealed partial class HumanPlayerInput
 
         // The rest of a mixed selection keeps to what it does, except those the building supplies.
         List<Unit> rearming = record.RearmGood is DefinitionId good
-            ? [.. _selection.SelectedUnits.Where(unit => !able.Contains(unit) && definitions.GetUnit(unit.Type).Weapon?.Magazine?.Good == good)]
+            ? [.. _selection.SelectedUnits.Where(unit => !able.Contains(unit) && unit.Shown is UnitView shown
+                && definitions.GetUnit(CrewRules.JobFor(shown, queued)).Weapon?.Magazine?.Good == good)]
             : [];
         if (rearming.Count > 0 && queued)
         {
