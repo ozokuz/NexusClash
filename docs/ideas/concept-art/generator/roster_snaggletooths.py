@@ -6,7 +6,7 @@ COLORS["ore"] = "8a7048"
 
 
 # --- People. A goblin is 1.5 high here, and @model scales it. Half of 0.5 m is then about 0.41.
-def goblin(top, legs, left, right, x=0.0, w=1.0, ears=(1, -1), reach=0.4):
+def goblin(top, legs, left, right, x=0.0, w=1.0, ears=(1, -1), reach=0.4, sleeves="goblin"):
     """A hunched goblin with a large head at `x`. `left` and `right` are where its hands are."""
     limb(legs, (0.12 * w, 0.04, 0.42), (0.17 * w, 0.0, 0.1), 0.09 * w, 0.075 * w, mir=True)
     box("dark", (0.17 * w, -0.06, 0.055), (0.17, 0.3, 0.11), mir=True)
@@ -15,7 +15,7 @@ def goblin(top, legs, left, right, x=0.0, w=1.0, ears=(1, -1), reach=0.4):
     for hand, s in ((left, 1), (right, -1)):
         shoulder = (0.22 * w * s, 0.0, 0.8)
         elbow = ((shoulder[0] + hand[0]) / 2 + 0.05 * s, hand[1] / 2 + 0.05, (shoulder[2] + hand[2]) / 2 - 0.06)
-        path("goblin", [shoulder, elbow, hand], 0.07 * w, 0.055 * w)
+        path(sleeves, [shoulder, elbow, hand], *((0.07 * w, 0.055 * w) if sleeves == "goblin" else (0.095 * w, 0.075 * w)))
         ball("goblin", hand, 0.075, sub=1)
 
 
@@ -32,20 +32,19 @@ def head(x, ears, reach):
 
 @model(0.92)
 def snaggletooths_worker():
-    goblin("side_color", "brown", (0.32, -0.24, 0.66), (-0.33, -0.2, 0.72))
+    goblin("side_color", "brown", (0.32, -0.24, 0.66), (-0.33, -0.2, 0.72), sleeves="side_color")
     box("brown", (0, -0.155, 0.5), (0.3, 0.04, 0.34), rot=(0.06, 0, 0))
     ring("bark", (0, 0.02, 0.44), 0.215, 0.032, n=8)
     # A saucepan for a hat.
-    cone("steel", (0, -0.05, 1.29), 0.225, 0.2, 0.16, n=9)
-    cone("side_color", (0, -0.05, 1.2), 0.25, 0.235, 0.1, n=9)
-    limb("steel", (0.1, 0.12, 1.32), (0.2, 0.3, 1.38), 0.028, n=4)
-    # A basket of finds, taller than its bearer, with a blanket to keep them in.
-    cone("wood", (0, 0.21, 0.72), 0.12, 0.17, 0.56, n=8)
-    ring("bark", (0, 0.22, 0.54), 0.14, 0.022, n=8)
-    ball("side_color", (0.0, 0.21, 1.0), (0.185, 0.17, 0.12), sub=1)
-    gearwheel("rust", (-0.14, 0.27, 1.2), 0.14, 0.3, 7)
-    limb("grey", (0.06, 0.25, 0.95), (0.14, 0.31, 1.5), 0.045)
-    box("wood", (0.03, 0.27, 1.2), (0.07, 0.05, 0.5), rot=(0.05, -0.12, 0.2))
+    cone("grey", (0, -0.05, 1.29), 0.215, 0.18, 0.16, n=9)
+    cone("side_color", (0, -0.05, 1.2), 0.29, 0.25, 0.1, n=9)
+    limb("grey", (0.12, 0.0, 1.33), (0.33, 0.13, 1.38), 0.03, n=4)
+    # A sack of finds, larger than its bearer's head.
+    ball("cloth", (0.0, 0.18, 0.88), (0.27, 0.215, 0.3))
+    ball("cloth", (0.02, 0.2, 1.2), (0.2, 0.18, 0.16), sub=1)
+    box("side_color", (0.12, 0.33, 0.85), (0.2, 0.08, 0.22), rot=(0.1, 0, 0.35))
+    gearwheel("rust", (-0.13, 0.24, 1.36), 0.13, 0.3, 7)
+    limb("grey", (0.08, 0.2, 1.1), (0.16, 0.28, 1.5), 0.045)
     for s in (1, -1):
         limb("bark", (0.15 * s, -0.14, 0.82), (0.15 * s, 0.14, 0.88), 0.026, n=4)
     # A spanner as long as an arm.
@@ -76,18 +75,18 @@ def snaggletooths_stabber():
 
 @model(0.9)
 def snaggletooths_boomer():
-    goblin("side_color", "brown", (0.29, -0.26, 0.7), (-0.2, -0.26, 1.0), x=0.07, w=1.05, ears=(1,), reach=0.33)
+    goblin("side_color", "brown", (0.29, -0.26, 0.7), (-0.2, -0.26, 1.0), x=0.07, w=1.05, ears=(1,), reach=0.33, sleeves="side_color")
     box("brown", (0.03, -0.165, 0.62), (0.13, 0.05, 0.5), rot=(0.1, 0.5, 0))
     # A leather cap and goggles.
     ball("brown", (0.07, -0.03, 1.16), (0.262, 0.24, 0.17))
     for s in (1, -1):
         ring("gold", (0.07 + 0.105 * s, -0.27, 1.14), 0.065, 0.02, (PI / 2, 0, 0), 8)
     # The launcher, with one rocket already in it.
-    limb("dark", (-0.25, 0.28, 1.24), (-0.25, -0.3, 1.34), 0.13, n=9)
-    limb("rust", (-0.25, 0.39, 1.22), (-0.25, 0.26, 1.243), 0.155, 0.13, n=9)
+    limb("dark", (-0.25, 0.28, 1.24), (-0.25, -0.3, 1.34), 0.14, n=9)
+    limb("rust", (-0.25, 0.39, 1.22), (-0.25, 0.26, 1.243), 0.165, 0.14, n=9)
     for y, z in ((-0.27, 1.335), (0.12, 1.268)):
-        limb("side_color", (-0.25, y + 0.06, z - 0.01), (-0.25, y - 0.06, z + 0.01), 0.15, n=9)
-    limb("red", (-0.25, -0.3, 1.34), (-0.25, -0.41, 1.36), 0.105, 0.01, n=8)
+        limb("side_color", (-0.25, y + 0.06, z - 0.01), (-0.25, y - 0.06, z + 0.01), 0.162, n=9)
+    limb("red", (-0.25, -0.3, 1.34), (-0.25, -0.415, 1.361), 0.125, 0.01, n=8)
     box("steel", (-0.25, -0.06, 1.46), (0.05, 0.2, 0.08))
     # Two more on the back.
     for x, z in ((0.03, 1.52), (0.2, 1.42)):
