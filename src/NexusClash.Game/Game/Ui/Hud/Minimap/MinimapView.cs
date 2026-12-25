@@ -513,7 +513,7 @@ public sealed partial class MinimapView : Control
 
     private static ImageTexture MakeDot()
     {
-        using Image image = Image.CreateEmpty(DotPixels, DotPixels, false, Image.Format.Rgba8);
+        using var image = Image.CreateEmpty(DotPixels, DotPixels, false, Image.Format.Rgba8);
         const float half = DotPixels * 0.5f;
         Vector2 middle = new(half, half);
         for (int y = 0; y < DotPixels; y++)
