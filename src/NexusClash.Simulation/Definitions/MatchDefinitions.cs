@@ -147,6 +147,7 @@ public sealed partial class MatchDefinitions
         if (building.Arrivals is ArrivalRecord arrivals)
         {
             AddGood(used, GetUnit(arrivals.Unit).Weapon?.Magazine?.Good);
+            AddGood(used, arrivals.Price?.Cost.Good);
         }
 
         AddGoodsOfHeroHome(used, building);
@@ -216,6 +217,7 @@ public sealed partial class MatchDefinitions
             ValidateHalfPlaces(unit);
             ValidateAura(unit);
             ValidateStealing(unit);
+            ValidateKillsUser(unit);
             ValidateBlast(unit.Weapon?.Blast, $"Unit \"{unit.Id}\"");
         }
 
@@ -243,6 +245,8 @@ public sealed partial class MatchDefinitions
             ValidateHousing(building);
             ValidateHeroHome(building);
             ValidateCrankAndDelivery(building);
+            ValidateGathersAroundDeposits(building);
+            ValidateArrivalPrice(building);
             ValidateBlast(building.WeaponBlast, $"building \"{building.Id}\"");
         }
 
@@ -366,6 +370,7 @@ public sealed partial class MatchDefinitions
             ValidateOaths(faction);
             ValidateStealing(faction);
             ValidateHoard(faction);
+            ValidateNeighbours(faction);
             ValidateBotPlan(faction.BotPlan, $"the Bot plan of {owner}");
         }
     }

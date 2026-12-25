@@ -8,7 +8,7 @@ public sealed partial class MatchDefinitions
 {
     /// <summary>
     /// The definitions as a match in <paramref name="mode"/> plays them: these ones, unless its combat is off. Then no Unit or
-    /// building has a weapon, nobody steals or becomes a Combat unit, and no Faction may place a building that is only for fighting.
+    /// building has a weapon, nobody steals or becomes a Combat unit, and no Faction has a Hoard or may place a building that is only for fighting.
     /// </summary>
     public MatchDefinitions PlayedIn(MatchModeRecord mode)
     {
@@ -33,6 +33,9 @@ public sealed partial class MatchDefinitions
             {
                 Buildings = [.. faction.Buildings.Where(building => !useless.Contains(building) || building == faction.Oaths?.SwornAt)],
                 OpeningUnits = [.. faction.OpeningUnits.Where(opening => !fighters.Contains(opening.Unit))],
+
+                // It only helps in a fight, and its level would tell rivals how full the Stockpile is.
+                Hoard = null,
             })],
             Modes,
             Environments);

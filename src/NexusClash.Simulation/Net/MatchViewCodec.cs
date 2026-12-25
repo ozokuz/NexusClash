@@ -360,6 +360,7 @@ public static partial class MatchViewCodec
             WriteInterior(writer, detail.Interior);
             WriteHeroHome(writer, detail.HeroHome);
             WriteOptional(writer, detail.SecondsLeft);
+            WriteNeighbours(writer, detail.Neighbours);
         }
     }
 
@@ -392,7 +393,7 @@ public static partial class MatchViewCodec
                 : null;
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
-                ReadHeroHome(reader), ReadOptionalFloat(reader));
+                ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader));
         }
 
         return new BuildingView(

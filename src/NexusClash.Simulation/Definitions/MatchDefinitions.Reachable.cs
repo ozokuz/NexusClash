@@ -68,6 +68,12 @@ public sealed partial class MatchDefinitions
                 AddUnit(opening.Unit);
             }
 
+            foreach (FittingPair pair in faction.Neighbours?.Fitting ?? [])
+            {
+                AddBuilding(pair.One);
+                AddBuilding(pair.Other);
+            }
+
             AddBuilding(faction.Hq);
             foreach (DefinitionId building in faction.Buildings)
             {
@@ -155,6 +161,7 @@ public sealed partial class MatchDefinitions
             if (building.Arrivals is ArrivalRecord arrivals)
             {
                 AddUnit(arrivals.Unit);
+                AddGood(Goods, arrivals.Price?.Cost.Good);
             }
 
             if (building.HeroHome is HeroHomeRecord home)

@@ -66,6 +66,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>What its Sides' unspent Goods do for their Units; null when nothing.</summary>
     [Export] public HoardDefinition? Hoard { get; set; }
 
+    /// <summary>What its Sides' buildings get from those they touch; null when nothing.</summary>
+    [Export] public NeighboursDefinition? Neighbours { get; set; }
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
 
@@ -85,6 +88,7 @@ public sealed partial class FactionDefinition : Resource
         Oaths = Oaths?.ToRecord(),
         UnusedGoodsBecome = AuthoredGoods.ToOptionalId(UnusedGoodsBecome),
         Hoard = Hoard?.ToRecord(),
+        Neighbours = Neighbours?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

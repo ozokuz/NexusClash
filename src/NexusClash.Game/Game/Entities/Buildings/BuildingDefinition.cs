@@ -55,6 +55,9 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The Good a Resource Station collects; null for any other building.</summary>
     public DefinitionId? StationGoodId => IsResourceStation ? AuthoredGoods.ToOptionalId(StationGood) : null;
 
+    /// <summary>True for a Resource Station whose Workers get its Good beside a Deposit of any Raw resource, which loses nothing by it.</summary>
+    [Export] public bool GathersAroundDeposits { get; set; }
+
     /// <summary>The id of the Good Workers bring here from Piles; empty when they bring none.</summary>
     [Export] public string DeliveryGood { get; set; } = string.Empty;
 
@@ -78,6 +81,8 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
     [Export] public string ArrivingUnit { get; set; } = string.Empty;
     [Export] public float ArrivalSeconds { get; set; }
+    /// <summary>What it takes to bring the next one sooner; null when nothing does. Unused without <see cref="ArrivingUnit"/>.</summary>
+    [Export] public ArrivalPriceDefinition? ArrivalPrice { get; set; }
     /// <summary>The id of the Hero this building is home to, which needs <see cref="Places"/>; empty for any other building.</summary>
     [Export] public string Hero { get; set; } = string.Empty;
     /// <summary>What reviving that Hero costs with the whole respawn time left, by Good id; less as it runs down.</summary>
@@ -126,6 +131,7 @@ public sealed partial class BuildingDefinition : Resource
         WidthCells = FootprintCells.X,
         DepthCells = FootprintCells.Y,
         StationGood = StationGoodId,
+        GathersAroundDeposits = GathersAroundDeposits,
         DeliveryGood = AuthoredGoods.ToOptionalId(DeliveryGood),
         TakesStolenGoods = TakesStolenGoods,
         IsAutomaticFactory = IsAutomaticFactory,
@@ -137,7 +143,7 @@ public sealed partial class BuildingDefinition : Resource
             ? new CrewRecord { Members = [.. System.Array.ConvertAll(CrewMembers, member => member.ToRecord())], EmptySpeed = EmptyCrewSpeed }
             : null,
         Housing = Housing,
-        Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) : null,
+        Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
         Crank = Crank?.ToRecord(),

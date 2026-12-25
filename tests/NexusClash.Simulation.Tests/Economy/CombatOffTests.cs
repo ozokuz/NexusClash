@@ -28,6 +28,7 @@ public sealed class CombatOffTests
         // Everybody can still open and work.
         Assert.All(peaceful.Factions, faction => Assert.Contains(faction.Buildings, building => peaceful.GetBuilding(building) is { IsProductionBuilding: true } or { Arrivals: not null }));
         Assert.Same(all, all.PlayedIn(TestMatches.ShortCombat));
+        Assert.Null(TestHoarders.AddTo(all).PlayedIn(TestEconomy.Mode).GetFaction(TestHoarders.Hoarders).Hoard);
     }
 
     [Fact]

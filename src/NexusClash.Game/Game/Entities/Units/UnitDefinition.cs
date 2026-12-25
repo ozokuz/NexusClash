@@ -96,6 +96,9 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>How much each hit takes out of its target's Magazine; it is lost, not gained.</summary>
     [Export] public int MagazineDrain { get; set; }
 
+    /// <summary>True when it dies as its strike lands. Only for a melee weapon, and not a Hero's.</summary>
+    [Export] public bool KillsUser { get; set; }
+
     /// <summary>The chance that its shield blocks a shot from a Unit or a defence building; 0 without a shield.</summary>
     [ExportGroup("Shield")]
     [Export(PropertyHint.Range, "0,1,0.01")] public float ShieldBlockChance { get; set; }
@@ -187,6 +190,7 @@ public sealed partial class UnitDefinition : Resource
                 Blast = BlastRadius > 0f ? new BlastRecord(BlastRadius, ScatterChance, ScatterDistance) : null,
                 WoundedAttackSpeed = WoundedAttackSpeed,
                 MagazineDrain = MagazineDrain,
+                KillsUser = KillsUser,
             }
             : null,
         Hero = Abilities.Length > 0 ? new HeroRecord([.. Abilities.Select(ability => ability.ToRecord())]) : null,
