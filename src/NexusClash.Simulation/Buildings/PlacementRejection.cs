@@ -45,5 +45,5 @@ public enum PlacementRejection
     NotEnoughCredits = 21,
 
     /// <summary>Rail-bed lies there. The number is that of <see cref="Orders.OrderRejection.OnRailBed"/>.</summary>
-    OnRailBed = 327,
+    OnRailBed = 427,
 }
