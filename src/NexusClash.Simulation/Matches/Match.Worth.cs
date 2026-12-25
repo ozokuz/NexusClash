@@ -46,7 +46,7 @@ public sealed partial class Match
         {
             if (OwnerOf(building.Side) == side && building.IsAlive)
             {
-                cost += (NormalPriceOf(Definitions.GetBuilding(building.Definition).Cost) + NormalPriceOf(PaidToEnlarge(building))).Hundredths;
+                cost += (NormalPriceOf(Definitions.GetBuilding(building.Definition).Cost) + NormalPriceOf(PaidToEnlarge(building)) + Credits.Of(Definitions.GetBuilding(building.Definition).Credits)).Hundredths;
             }
         }
 

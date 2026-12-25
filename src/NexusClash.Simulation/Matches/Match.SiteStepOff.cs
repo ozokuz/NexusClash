@@ -31,7 +31,7 @@ public sealed partial class Match
         _unitsToStepOff.Clear();
         foreach (UnitState unit in _units)
         {
-            if (!unit.IsAlive || !Fog.IsVisibleTo(side, unit.Id) || area.DistanceTo(unit.Position) > unit.Radius + area.Padding)
+            if (!unit.IsAlive || !KnowsWhere(side, unit) || area.DistanceTo(unit.Position) > unit.Radius + area.Padding)
             {
                 continue;
             }

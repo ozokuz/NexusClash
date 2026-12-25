@@ -37,4 +37,10 @@ public enum PlacementRejection
 
     /// <summary>It would close the last way from one HQ to another.</summary>
     ClosesLastWay = 19,
+
+    /// <summary>It is a Hero building, and the Match mode has no Heroes yet.</summary>
+    TooEarlyForHero = 20,
+
+    /// <summary>It costs more Credits than the Side has or may owe.</summary>
+    NotEnoughCredits = 21,
 }

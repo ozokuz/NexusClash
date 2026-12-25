@@ -69,13 +69,18 @@ public sealed partial class MatchDefinitions
             Rules,
             BotTuning,
             [.. Goods.Where(good => reach.Goods.Contains(good.Id))],
-            [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering)],
+            [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.IsPlayed(recipe))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }
+
+    /// <summary><paramref name="unit"/> without what its abilities would be in another Match mode, and so without what only that needs.</summary>
+    private static UnitRecord WithoutSecondMeanings(UnitRecord unit) => unit.Hero is HeroRecord hero && hero.Abilities.Any(ability => ability.WithoutCombat != null)
+        ? unit with { Hero = new HeroRecord([.. hero.Abilities.Select(ability => ability with { WithoutCombat = null })]) }
+        : unit;
 
     /// <summary>A <paramref name="mode"/> the match isn't played in, without the content only it uses.</summary>
     private static MatchModeRecord WithoutContent(MatchModeRecord mode) => mode with

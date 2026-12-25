@@ -29,6 +29,7 @@ public enum TickerEntryKind : byte
     ContractFailed = 22,
     TraderAnnounced = 23,
     GoodBorrowed = 24,
+    SalesTaxed = 25,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -86,6 +87,14 @@ public sealed record GoodBorrowed(long Tick, SideId? Side, DefinitionId Good, in
     public override bool IsNamePublic => false;
 
     public override TickerEntryKind Kind => TickerEntryKind.GoodBorrowed;
+}
+
+/// <summary>The Hero of a Side took <paramref name="Amount"/> in all from its rivals, a share of what they sold. Everyone is told whose.</summary>
+public sealed record SalesTaxed(long Tick, SideId? Side, Credits Amount) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.SalesTaxed;
 }
 
 /// <summary>
@@ -178,6 +187,10 @@ public sealed class MarketTicker
                 walker.Walk(ref load);
                 walker.Walk(ref wants);
                 return entry ?? new TraderAnnounced(tick, new DefinitionId(dealt), load, wants);
+            case TickerEntryKind.SalesTaxed:
+                long taken = (entry as SalesTaxed)?.Amount.Hundredths ?? 0;
+                walker.Walk(ref taken);
+                return entry ?? new SalesTaxed(tick, who, new Credits(taken));
             case TickerEntryKind.GoodTraded:
                 var trade = entry as GoodTraded;
                 string good = trade?.Good.Value ?? string.Empty;

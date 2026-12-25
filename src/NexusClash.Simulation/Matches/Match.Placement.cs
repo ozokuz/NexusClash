@@ -2,10 +2,12 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -181,9 +183,14 @@ public sealed partial class Match
             return PlacementRejection.BlockedByUnit;
         }
 
-        return purpose == PlacementPurpose.Stake || Goods.CanAfford(side, GoodsContext.At(position), record.Cost)
-            ? PlacementRejection.None
-            : PlacementRejection.InsufficientResources;
+        if (purpose == PlacementPurpose.Stake)
+        {
+            return PlacementRejection.None;
+        }
+
+        return !Goods.CanAfford(side, GoodsContext.At(position), record.Cost) ? PlacementRejection.InsufficientResources
+            : CheckPay(side, Credits.Of(record.Credits), record.Cost) != OrderRejection.None ? PlacementRejection.NotEnoughCredits
+            : PlacementRejection.None;
     }
 
     private int CountLive(SideId side, DefinitionId definition)

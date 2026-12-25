@@ -21,7 +21,13 @@ public sealed record MarketView(ValueList<MarketGoodView> Goods, float SecondsTo
 
     /// <summary>The Trader announced or landed; null while there is none.</summary>
     public TraderVisit? Trader { get; init; }
+
+    /// <summary>How many each Side has sent to it, there or on their way, in Seat order; a Hero counts for more. Only Sides that sent somebody are in it.</summary>
+    public ValueList<RaceCount> SentToTrader { get; init; } = [];
 }
+
+/// <summary>As how many Workers those count that <paramref name="Side"/> sent to a race.</summary>
+public readonly record struct RaceCount(SideId Side, int Sent);
 
 /// <summary>One Good on the Market.</summary>
 /// <param name="Price">What the next one bought costs; the next one sold brings a little less.</param>

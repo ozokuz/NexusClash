@@ -127,7 +127,7 @@ public static class PlacementPreview
             return PlacementRejection.BuildingLimitReached;
         }
 
-        if (CheckHeroBuilding(view, definitions, side, record) is var hero and not PlacementRejection.None)
+        if (CheckHeroBuilding(view, definitions, settings, side, record) is var hero and not PlacementRejection.None)
         {
             return hero;
         }
@@ -229,13 +229,18 @@ public static class PlacementPreview
         }
 
         GoodAmounts goods = view.SideOf(side)?.Goods ?? default;
-        return purpose == PlacementPurpose.Stake || goods.Covers(record.Cost)
-            ? PlacementRejection.None
-            : PlacementRejection.InsufficientResources;
+        if (purpose == PlacementPurpose.Stake)
+        {
+            return PlacementRejection.None;
+        }
+
+        return !goods.Covers(record.Cost) ? PlacementRejection.InsufficientResources
+            : record.Credits > 0 && !(view.SideOf(side)?.Books is SideBooksView books && Credits.Of(record.Credits) <= books.Credits + books.DebtLimit) ? PlacementRejection.NotEnoughCredits
+            : PlacementRejection.None;
     }
 
-    /// <summary>As the match answers: one Hero building per Side, and only the living Hero's.</summary>
-    private static PlacementRejection CheckHeroBuilding(MatchView view, MatchDefinitions definitions, SideId side, BuildingRecord record)
+    /// <summary>As the match answers: one Hero building per Side, and only the living Hero's, once the Match mode has them.</summary>
+    private static PlacementRejection CheckHeroBuilding(MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord record)
     {
         if (record.HeroHome is not HeroHomeRecord home)
         {
@@ -250,9 +255,12 @@ public static class PlacementPreview
             }
         }
 
-        return view.SideOf(side)?.Hero?.Definition is DefinitionId alive && alive != home.Hero
-            ? PlacementRejection.OtherHeroAlive
-            : PlacementRejection.None;
+        if (view.SideOf(side)?.Hero?.Definition is DefinitionId alive && alive != home.Hero)
+        {
+            return PlacementRejection.OtherHeroAlive;
+        }
+
+        return definitions.ModeOrDefault(settings.Mode).Economy?.Heroes?.IsTooEarly(view.Tick) == true ? PlacementRejection.TooEarlyForHero : PlacementRejection.None;
     }
 
     private static int CountOwn(MatchView view, SideId side, DefinitionId definition)

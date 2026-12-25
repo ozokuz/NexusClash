@@ -140,6 +140,10 @@ public sealed partial class Match
                 return SpendOnArmour(unit, spend, ability.Choices[choice - 1]);
             case TaxBuildings tax:
                 return CollectTax(unit, tax);
+            case PostponeContract postpone:
+                return PostponeContractOf(unit.Side, postpone.Seconds);
+            case TaxSales tax:
+                return TaxSalesFor(unit.Side, tax.Share);
             case DrumBeat beat:
                 SwitchDrum(unit, hero, beat);
                 return OrderRejection.None;

@@ -107,6 +107,9 @@ public sealed record AbilityRecord
 
     public required AbilityEffect Effect { get; init; }
 
+    /// <summary>What it is instead in a Match mode without combat, with an id of its own; null when it is the same there, or nothing when it is for combat.</summary>
+    public AbilityRecord? WithoutCombat { get; init; }
+
     /// <summary>True when it has no place in a Match mode without combat: it is one of the Hero's three combat abilities in <paramref name="slot"/>, or is cast on an enemy.</summary>
     public bool IsForCombat(AbilitySlot slot) =>
         slot is AbilitySlot.CombatPassive or AbilitySlot.FirstCombat or AbilitySlot.SecondCombat

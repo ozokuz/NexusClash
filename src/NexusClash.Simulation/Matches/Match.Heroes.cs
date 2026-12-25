@@ -140,7 +140,12 @@ public sealed partial class Match
             }
         }
 
-        return IsAnotherHeroAlive(side, home.Hero) ? PlacementRejection.OtherHeroAlive : PlacementRejection.None;
+        if (IsAnotherHeroAlive(side, home.Hero))
+        {
+            return PlacementRejection.OtherHeroAlive;
+        }
+
+        return Mode.Economy?.Heroes?.IsTooEarly(_tick) == true ? PlacementRejection.TooEarlyForHero : PlacementRejection.None;
     }
 
     private bool IsAnotherHeroAlive(SideId side, DefinitionId hero)
