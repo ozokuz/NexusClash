@@ -163,7 +163,7 @@ internal sealed class ShareDirector
         foreach (SideId rival in world.Rivals())
         {
             int theirs = world.HeldByTeam(held, rival);
-            if (rival != target && theirs >= Contested && (theirs > own || (theirs == own && world.Match.WorthOf(rival)?.Worth > world.Match.WorthOf(world.Seat)?.Worth)))
+            if (!world.Match.AreAllies(rival, target) && theirs >= Contested && (theirs > own || (theirs == own && world.Match.WorthOf(rival)?.Worth > world.Match.WorthOf(world.Seat)?.Worth)))
             {
                 return true;
             }
