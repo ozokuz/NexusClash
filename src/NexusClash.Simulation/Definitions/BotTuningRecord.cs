@@ -109,4 +109,13 @@ public sealed record BotTuningRecord
 
     /// <summary>How far past the middle between the two HQs the Bot stands to hold ground, as a share of the way between them.</summary>
     public float OathGroundShare { get; init; }
+
+    /// <summary>How much of a neighbour bonus one more metre from its HQ outweighs, as a share of 1, when the Bot looks for a site beside other buildings.</summary>
+    public float NeighbourWalkPenalty { get; init; }
+
+    /// <summary>How many spots a metre apart Units must still be able to walk to around each building after the Bot placed one beside it.</summary>
+    public int NeighbourOpenSpots { get; init; }
+
+    /// <summary>How many of the best sites beside other buildings the Bot checks for closing anyone in before it places the building apart.</summary>
+    public int NeighbourSitesTried { get; init; }
 }

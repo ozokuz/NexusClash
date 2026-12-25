@@ -113,6 +113,9 @@ OathChangeLag = 0.5
 OathWorkersMin = 3
 OathBuildingsMax = 10
 OathGroundShare = 0.1
+NeighbourWalkPenalty = 0.01
+NeighbourOpenSpots = 5
+NeighbourSitesTried = 12
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("10")

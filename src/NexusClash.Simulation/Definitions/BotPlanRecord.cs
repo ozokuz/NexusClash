@@ -38,6 +38,9 @@ public sealed record BotPlanRecord
     /// </summary>
     public int CrewReleaseStock { get; init; }
 
+    /// <summary>How many fighters that are stronger on their home ground the Bot trains; they stay at home. Unused without such a Unit.</summary>
+    public int HomeGuards { get; init; }
+
     /// <summary>
     /// How long into a match the Bot goes all in: it keeps no Reserve, sends waves twice as strong, no longer calls its attacks
     /// back to its HQ, and its Hero no longer goes home to heal, so that a match nobody is winning ends. Null for never.

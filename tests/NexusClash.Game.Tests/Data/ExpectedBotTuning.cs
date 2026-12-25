@@ -60,5 +60,8 @@ internal static class ExpectedBotTuning
         OathWorkersMin = v.OathWorkersMin,
         OathBuildingsMax = v.OathBuildingsMax,
         OathGroundShare = v.OathGroundShare,
+        NeighbourWalkPenalty = v.NeighbourWalkPenalty,
+        NeighbourOpenSpots = v.NeighbourOpenSpots,
+        NeighbourSitesTried = v.NeighbourSitesTried,
     };
 }

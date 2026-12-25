@@ -62,6 +62,7 @@ internal sealed partial class BotCombatDirector
         _reserveUnits.Clear();
         _attackGroup.Clear();
         _calmSeconds.Clear();
+        _strikes.Clear();
         FirstAttackLaunchSeconds = -1f;
         LaunchCount = 0;
         _hasEverHadFullReserve = false;
@@ -168,6 +169,7 @@ internal sealed partial class BotCombatDirector
         }
 
         Vector3 hqRallyPoint = w.GetHqRallyPoint(ownHq);
+        AimOneStrikers(w);
         DriveHomeCombatUnits(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
         DriveHomeHelpers(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
 
@@ -248,7 +250,7 @@ internal sealed partial class BotCombatDirector
 
         // A stable sort: equal candidates keep entity-id order.
         List<UnitState> sorted = new(candidates.Count);
-        foreach (UnitState candidate in candidates.OrderByDescending(r => w.IsFullyLoaded(r.Id) ? 1 : 0).ThenByDescending(r => r.Weapon?.Ammo ?? 0))
+        foreach (UnitState candidate in candidates.OrderByDescending(r => IsHomeGuard(w, r) ? 1 : 0).ThenByDescending(r => w.IsFullyLoaded(r.Id) ? 1 : 0).ThenByDescending(r => r.Weapon?.Ammo ?? 0))
         {
             sorted.Add(candidate);
         }
@@ -289,7 +291,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (_attackGroup.Contains(unit.Id) || BotWorld.IsRearming(combat))
+            if (_attackGroup.Contains(unit.Id) || _strikes.ContainsKey(unit.Id) || BotWorld.IsRearming(combat))
             {
                 continue;
             }
@@ -351,7 +353,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (_reserveUnits.Contains(r.Id) || _attackGroup.Contains(r.Id) || BotWorld.IsRearming(combat) || !w.IsFullyLoaded(r.Id))
+            if (_reserveUnits.Contains(r.Id) || _attackGroup.Contains(r.Id) || StaysHome(w, r) || BotWorld.IsRearming(combat) || !w.IsFullyLoaded(r.Id))
             {
                 continue;
             }

@@ -78,10 +78,12 @@ internal sealed partial class BotEconomyDirector
 
     /// <summary>
     /// False for a fighter without a weapon while the Side has enough of it: it only helps those that fight,
-    /// and two of a kind don't add up, so the Bot has one for every so many of them.
+    /// and two of a kind don't add up, so the Bot has one for every so many of them. False too for one that guards its home ground
+    /// once the Side has those its plan asks for.
     /// </summary>
     private static bool IsWanted(BotWorld w, DefinitionId fighter) =>
-        w.Match.Definitions.GetUnit(fighter).Weapon != null
+        w.Match.Definitions.GetUnit(fighter).HomeGround != null ? w.CountUnitsAndQueued(unit => unit.Id == fighter) < w.Roster.Plan.HomeGuards
+        : w.Match.Definitions.GetUnit(fighter).Weapon != null
         || w.CountUnitsAndQueued(unit => unit.Id == fighter) * w.Tuning.FightersPerHelper
         < w.CountUnitsAndQueued(static unit => BotRoster.IsFighter(unit) && unit.Weapon != null);
 }
