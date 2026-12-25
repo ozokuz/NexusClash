@@ -65,6 +65,11 @@ public static partial class MatchViewCodec
                 case SchemeSold sold:
                     writer.Write(sold.Scheme);
                     break;
+                case SenderExposed exposed:
+                    writer.Write(exposed.Victim);
+                    writer.Write(exposed.Scheme);
+                    writer.Write(exposed.WasCaught);
+                    break;
                 case SalesTaxed tax:
                     writer.Write(tax.Amount.Hundredths);
                     break;
@@ -98,6 +103,7 @@ public static partial class MatchViewCodec
                 TickerEntryKind.GoodBorrowed => new GoodBorrowed(tick, side, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt64()),
                 TickerEntryKind.TraderAnnounced => new TraderAnnounced(tick, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
                 TickerEntryKind.SchemeSold => new SchemeSold(tick, reader.ReadDefinitionId()),
+                TickerEntryKind.SenderExposed => new SenderExposed(tick, side, reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadBool()),
                 TickerEntryKind.SalesTaxed => new SalesTaxed(tick, side, new Credits(reader.ReadInt64())),
                 TickerEntryKind.ContractSigned or TickerEntryKind.ContractKept or TickerEntryKind.ContractFailed =>
                     ContractNews.Of(kind, tick, side, reader.ReadDefinitionId(), reader.ReadInt32())!,

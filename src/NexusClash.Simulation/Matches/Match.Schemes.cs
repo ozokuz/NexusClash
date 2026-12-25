@@ -50,6 +50,9 @@ public sealed partial class Match
             : order.Kind switch
             {
                 MatchOrderKind.BuyScheme => BuyScheme(market, rules, issuer, order.Target),
+                MatchOrderKind.PlayScheme => PlayScheme(market, rules, issuer, order),
+                MatchOrderKind.ExposeScheme => ExposeScheme(issuer, order.Target),
+                MatchOrderKind.BuyOffScheme => BuyOffScheme(rules, issuer, order.Target),
                 _ => OrderRejection.InvalidOrder,
             };
         return rejection == OrderRejection.None
@@ -71,13 +74,14 @@ public sealed partial class Match
                 return OrderRejection.PocketFull;
             }
 
-            OrderRejection rejection = Pay(side, SchemePriceOf(side, rules.Find(id)!));
+            Credits price = SchemePriceOf(side, rules.Find(id)!);
+            OrderRejection rejection = Pay(side, price);
             if (rejection != OrderRejection.None)
             {
                 return rejection;
             }
 
-            market.PocketOf(side).Add(id);
+            market.PocketOf(side).Add(new HeldScheme(id, price));
             market.SetSlot(i, new StallSlot(EntityId.None, null, _tick + ((long)rules.RefillSeconds * TickRate.TicksPerSecond)));
             _ticker!.Add(new SchemeSold(_tick, id));
             return OrderRejection.None;
@@ -93,6 +97,9 @@ public sealed partial class Match
         if (_backMarket is BackMarket market)
         {
             FillStall(market, SchemeRules!);
+            EmptyPocketsOfTheGone(market, SchemeRules!);
+            ForgetOldHits(SchemeRules!);
+            TickCards();
         }
     }
 
@@ -113,6 +120,14 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The Back Market. Nothing at all in a mode without one.</summary>
-    private void WalkSchemes(IStateWalker walker) => _backMarket?.Walk(walker);
+    /// <summary>The Back Market, the cards in play and whom Schemes hit lately. Nothing at all in a mode without one.</summary>
+    private void WalkSchemes(IStateWalker walker)
+    {
+        if (_backMarket is BackMarket market)
+        {
+            market.Walk(walker);
+            WalkList<CardInPlay>(walker, _cards, card => CardInPlay.Walk(walker, card));
+            WalkList<SchemeHit>(walker, _schemeHits, hit => SchemeHit.Walk(walker, hit));
+        }
+    }
 }

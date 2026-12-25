@@ -117,6 +117,17 @@ public sealed record SchemeSold(long Tick, DefinitionId Scheme) : TickerEntry(Ti
     public override TickerEntryKind Kind => TickerEntryKind.SchemeSold;
 }
 
+/// <summary>
+/// A Side was exposed as the sender of <paramref name="Scheme"/> against <paramref name="Victim"/>. Everybody is told who.
+/// </summary>
+/// <param name="WasCaught">True when a guard caught it and it did nothing.</param>
+public sealed record SenderExposed(long Tick, SideId? Side, SideId Victim, DefinitionId Scheme, bool WasCaught) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.SenderExposed;
+}
+
 /// <summary>The newest <see cref="EconomyRecord.TickerLength"/> pieces of news of a match, with every name.</summary>
 public sealed class MarketTicker
 {
@@ -201,6 +212,15 @@ public sealed class MarketTicker
                 string sold = (entry as SchemeSold)?.Scheme.Value ?? string.Empty;
                 walker.Walk(ref sold);
                 return entry ?? new SchemeSold(tick, new DefinitionId(sold));
+            case TickerEntryKind.SenderExposed:
+                var exposed = entry as SenderExposed;
+                int victim = (int)(exposed?.Victim ?? default);
+                string played = exposed?.Scheme.Value ?? string.Empty;
+                bool wasCaught = exposed?.WasCaught ?? false;
+                walker.Walk(ref victim);
+                walker.Walk(ref played);
+                walker.Walk(ref wasCaught);
+                return entry ?? new SenderExposed(tick, who, (SideId)victim, new DefinitionId(played), wasCaught);
             case TickerEntryKind.SalesTaxed:
                 long taken = (entry as SalesTaxed)?.Amount.Hundredths ?? 0;
                 walker.Walk(ref taken);

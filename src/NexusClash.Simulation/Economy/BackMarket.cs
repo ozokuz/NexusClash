@@ -22,16 +22,30 @@ public readonly record struct StallSlot(EntityId Offer, DefinitionId? Scheme, lo
     }
 }
 
+/// <summary>A Scheme a Side holds.</summary>
+/// <param name="Paid">What it cost, which the sender pays again when it is exposed.</param>
+public readonly record struct HeldScheme(DefinitionId Scheme, Credits Paid)
+{
+    internal static HeldScheme Walk(IStateWalker walker, HeldScheme held)
+    {
+        DefinitionId scheme = held.Scheme;
+        long paid = held.Paid.Hundredths;
+        walker.Walk(ref scheme);
+        walker.Walk(ref paid);
+        return new HeldScheme(scheme, new Credits(paid));
+    }
+}
+
 /// <summary>The stall that sells Schemes, and what each Side has bought there and not used yet. The stall is public; a pocket is known to its Side and to Spectators.</summary>
 public sealed class BackMarket
 {
     private readonly StallSlot[] _slots;
-    private readonly List<DefinitionId>[] _pockets;
+    private readonly List<HeldScheme>[] _pockets;
 
     internal BackMarket(int slots)
     {
         _slots = new StallSlot[slots];
-        _pockets = new List<DefinitionId>[SideIds.All.Count];
+        _pockets = new List<HeldScheme>[SideIds.All.Count];
         for (int i = 0; i < _pockets.Length; i++)
         {
             _pockets[i] = [];
@@ -41,7 +55,7 @@ public sealed class BackMarket
     public IReadOnlyList<StallSlot> Slots => _slots;
 
     /// <summary>The Schemes <paramref name="side"/> holds, in the order it got them.</summary>
-    internal List<DefinitionId> PocketOf(SideId side) => _pockets[(int)side];
+    internal List<HeldScheme> PocketOf(SideId side) => _pockets[(int)side];
 
     internal void SetSlot(int index, StallSlot slot) => _slots[index] = slot;
 
@@ -52,13 +66,9 @@ public sealed class BackMarket
             _slots[i] = StallSlot.Walk(walker, _slots[i]);
         }
 
-        foreach (List<DefinitionId> pocket in _pockets)
+        foreach (List<HeldScheme> pocket in _pockets)
         {
-            Match.WalkList(walker, pocket, id =>
-            {
-                walker.Walk(ref id);
-                return id;
-            });
+            Match.WalkList(walker, pocket, held => HeldScheme.Walk(walker, held));
         }
     }
 }

@@ -53,7 +53,7 @@ internal static class TestSchemes
     }
 
     /// <summary>Puts <paramref name="scheme"/> in the pocket of <paramref name="side"/> for nothing.</summary>
-    public static void Give(Match match, SideId side, DefinitionId scheme) => match.BackMarket!.PocketOf(side).Add(scheme);
+    public static void Give(Match match, SideId side, DefinitionId scheme) => match.BackMarket!.PocketOf(side).Add(new HeldScheme(scheme, Credits.Of(Schemes.Find(scheme)!.Credits)));
 
     public static OrderRejection Buy(Match match, SideId side, DefinitionId? scheme = null)
     {

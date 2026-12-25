@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Views;
@@ -16,3 +17,19 @@ public readonly record struct StallSlotView(EntityId Offer, DefinitionId? Scheme
 /// <param name="Held">The Schemes it holds, in the order it got them.</param>
 /// <param name="PricePerMille">What it pays for a Scheme now, in thousandths of the price.</param>
 public sealed record PocketView(ValueList<DefinitionId> Held, int PricePerMille);
+
+/// <summary>A card at work, or about to be, where the viewer sees it.</summary>
+/// <param name="StartsInSeconds">How long until it begins to work; 0 while it does.</param>
+/// <param name="SecondsLeft">How long it still works, counted from now; null for one that something has to end.</param>
+public sealed record CardView(EntityId Id, DefinitionId Card, CardTarget Target, float StartsInSeconds, float? SecondsLeft)
+{
+    public bool IsWorking => StartsInSeconds <= 0f;
+}
+
+/// <summary>What a Scheme left behind that gives its sender away.</summary>
+/// <param name="Id">What an Order to look into it names.</param>
+/// <param name="Victim">The Side it hit, which gives that Order.</param>
+/// <param name="Building">Where it is to be found.</param>
+/// <param name="SecondsLeft">How long it is still there.</param>
+/// <param name="Sender">Who it gives away: only for Spectators, never for a player.</param>
+public sealed record TellView(EntityId Id, DefinitionId Scheme, SideId Victim, EntityId Building, float SecondsLeft, SideId? Sender);

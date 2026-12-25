@@ -23,7 +23,7 @@ public sealed class BackMarketTests
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.BuyScheme(SideId.Cyan, first.Offer)).Rejection);
         Assert.Equal(OrderRejection.SchemeGone, TestMatches.Order(match, SideId.Orange, MatchOrder.BuyScheme(SideId.Orange, first.Offer)).Rejection);
 
-        Assert.Equal([first.Scheme!.Value], match.BackMarket.PocketOf(SideId.Cyan));
+        Assert.Equal([first.Scheme!.Value], match.BackMarket.PocketOf(SideId.Cyan).Select(held => held.Scheme));
         Assert.Null(match.BackMarket.Slots[0].Scheme);
         TestLand.RunSeconds(match, TestSchemes.RefillSeconds);
         Assert.NotNull(match.BackMarket.Slots[0].Scheme);
