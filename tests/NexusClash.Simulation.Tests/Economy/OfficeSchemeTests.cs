@@ -114,6 +114,27 @@ public sealed class OfficeSchemeTests
         Assert.DoesNotContain(TestLateSchemes.Policy, TestLateSchemes.CardsSeenBy(match, SideId.Orange));
     }
 
+    /// <summary>A shock that only slows a building down closes nothing.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AnInsurancePaysForAShockThatClosesABuilding(bool isHard)
+    {
+        Match match = TestShocks.OnFlatGround(isHard, schemes: TestLateSchemes.Schemes);
+        EntityId factory = TestShocks.Factory(match, SideId.Orange, _spot);
+        TestMatches.RunUntil(match, () => match.Forecast?.HitsAt < match.Tick + TickRate.TicksPerSecond, 60);
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayOn(match, SideId.Orange, TestLateSchemes.Policy, SideId.Orange));
+
+        ClosingInsured? told = null;
+        for (int i = 0; i < 2 * TickRate.TicksPerSecond; i++)
+        {
+            told ??= match.Step().Events.OfType<ClosingInsured>().SingleOrDefault();
+        }
+
+        Assert.NotNull(match.Shock);
+        Assert.Equal(isHard ? factory : null, told?.Building);
+    }
+
     /// <summary>Two players may agree on a small accident, but not live on it: the cheapest one costs them more than it brings.</summary>
     [Fact]
     public void AnInsuranceThatPaysMoreThanAnAccidentCostsIsRefused()

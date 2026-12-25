@@ -28,6 +28,7 @@ public sealed class LandSchemeTests
         TestMatches.SetGoods(match, SideId.Orange, ShippedGoods.Of(wood: 90, ore: 90));
         EntityId puller = TestLand.WorkerAt(match, SideId.Orange, _spot);
         Assert.Equal(OrderRejection.PlaceHeld, Build(match, SideId.Orange, _spot));
+        Assert.True(LandPreview.IsHeld(TestDeals.Seen(match, SideId.Orange), match.Definitions, match.Settings, stake.Id));
         Assert.Equal(OrderRejection.PlaceHeld, TestMatches.Order(match, SideId.Orange, MatchOrder.ForUnits(MatchOrderKind.PullStake, SideId.Orange, [puller], stake.Id)).Rejection);
         Leave(match, puller);
 
@@ -99,6 +100,9 @@ public sealed class LandSchemeTests
         Assert.Equal(OrderRejection.None, TestLateSchemes.PlayOn(match, SideId.Cyan, TestLateSchemes.Gate, new Vector3(4f, 0f, 0f)));
         Assert.Equal(usual + usual, match.FreightOf(far));
         Assert.Equal(shortWay, match.FreightOf(near));
+        MatchView seen = TestDeals.Seen(match, SideId.Orange);
+        Assert.Equal(usual + usual, LandPreview.FreightAt(seen, match.Definitions, match.Settings, SideId.Orange, seen.Buildings.Single(building => building.Id == far)));
+        Assert.Equal((0, 1), LandPreview.FreightPassing(seen, match.Definitions, match.Settings, SideId.Lime, new Vector3(4f, 0f, 0f), TestLateSchemes.GateWidth));
 
         TestMatches.RunUntil(match, () => TestLand.CreditsOf(match, SideId.Cyan) > sender, TestLateSchemes.Seconds);
         Credits toll = TestLand.CreditsOf(match, SideId.Cyan) - sender;
