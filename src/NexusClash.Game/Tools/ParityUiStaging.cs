@@ -53,6 +53,7 @@ public static class ParityUiStaging
             case "screen_lan_host":
             case "screen_match_setup_four":
             case MineralPlanetStaging.SetupShot:
+            case MineralPlanetStaging.LongSetupShot:
             case FactionPickerStaging.PickerShot:
             case FactionPickerStaging.LargePickerShot:
             case FactionPickerStaging.SearchShot:
@@ -268,9 +269,13 @@ public static class ParityUiStaging
     {
         if (staged is TitleSceneRoot title)
         {
-            if (FactionPickerStaging.IsPickerShot(shotId) || shotId == MineralPlanetStaging.SetupShot)
+            if (FactionPickerStaging.IsPickerShot(shotId) || shotId is MineralPlanetStaging.SetupShot or MineralPlanetStaging.LongSetupShot)
             {
                 title.TitleController.MatchSetup.Preview.WaitForMap();
+                if (shotId == MineralPlanetStaging.LongSetupShot)
+                {
+                    MineralPlanetStaging.SettleLongSetup(title.TitleController);
+                }
             }
             else if (shotId is "screen_lan_host" or "screen_match_setup_four")
             {
@@ -357,7 +362,8 @@ public static class ParityUiStaging
                 PinMapSeed(title);
                 break;
             case MineralPlanetStaging.SetupShot:
-                MineralPlanetStaging.OpenSetup(title);
+            case MineralPlanetStaging.LongSetupShot:
+                MineralPlanetStaging.OpenSetup(title, shotId);
                 PinMapSeed(title);
                 break;
             case "screen_lan_join":
