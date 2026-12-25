@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 60;
+    public const int Current = 61;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -58,5 +58,6 @@ public static class SimulationVersion
         "58: Units may steal Goods from enemy buildings, and weapons may empty the Magazines they hit (#112)",
         "59: buildings may help those they touch, Stations may gather around any Deposit, arrivals can be paid for, and a weapon may kill its user (#118)",
         "60: the Cinderhoard, whose Bot keeps a Hoard for its next attack (#107)",
+        "61: Heroes may hit harder each time, lay hidden traps, spend Goods on armour, tax buildings and make Retraining cheaper (#109)",
     ];
 }

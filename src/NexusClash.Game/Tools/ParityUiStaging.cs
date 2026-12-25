@@ -188,8 +188,7 @@ public static class ParityUiStaging
                 focus = SnaggletoothStaging.Stage(arena, shotId);
                 break;
 
-            case CinderhoardStaging.BaseShot:
-            case CinderhoardStaging.FightShot:
+            case var _ when CinderhoardStaging.IsCinderhoardShot(shotId):
                 focus = CinderhoardStaging.Stage(arena, shotId);
                 break;
 

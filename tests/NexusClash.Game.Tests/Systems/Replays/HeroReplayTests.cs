@@ -39,6 +39,7 @@ public sealed class HeroReplayTests
         Open("clankers", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50, ["ammo"] = 24 });
         Open("snaggletooths", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["scrap"] = 100 });
         Open("gorrakai", new() { ["wood"] = 200, ["ore"] = 200, ["metal"] = 50 });
+        Open("cinderhoard", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
     }
 
     [AfterTest]
@@ -159,6 +160,23 @@ public sealed class HeroReplayTests
             HeroIds.GreatDrum,
             seconds: 170);
     }
+
+    [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysATrapASpentHoardAndTaxesBackInSync() => await PlaysBackInSync(
+        (match, hero) =>
+        {
+            Vector3 at = hero.GlobalPosition;
+            EntityId enemy = BringAnEnemyNear(match, at);
+            return
+            [
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, TestUnits.PositionOf(match, enemy).ToNumerics()),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, choice: 2),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support),
+            ];
+        },
+        "cinderhoard",
+        HeroIds.TaxVault,
+        seconds: 110);
 
     [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysCastsOnAUnitAndWithAChoiceBackInSync()
