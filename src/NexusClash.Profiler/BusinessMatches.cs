@@ -43,7 +43,7 @@ internal static class BusinessMatches
         Tally[] tallies = [.. sides.Select(side => new Tally(side))];
         WatchedBots bots = new([.. sides.Select((side, seat) => new MatchBot(side, character: job.Characters is { } characters ? new DefinitionId(characters[seat]) : null))], tallies, job.Trace);
         MatchRunner runner = new(match, [bots], record: false);
-        Dictionary<string, int[]> moved = match.Market!.Goods.ToDictionary(good => good.Id.Value, _ => new int[2]);
+        var moved = match.Market!.Goods.ToDictionary(good => good.Id.Value, _ => new int[2]);
         int[] shelves = [.. match.Market.Goods.Select(good => match.Market.ShelfOf(good.Id))];
         long last = (match.ClosingBellTick ?? 60 * TicksPerMinute) + TicksPerMinute;
         while (match.Tick < last && !match.Outcome.IsOver)

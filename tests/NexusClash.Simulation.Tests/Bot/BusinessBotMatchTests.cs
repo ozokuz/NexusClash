@@ -26,7 +26,7 @@ public sealed class BusinessBotMatchTests
         SideId[] sides = [.. MatchFormats.Sides(format)];
         MatchRunner runner = BotMatches.Create(seed, format, mode: new DefinitionId("short_economy"), characters: [.. sides.Select(side => new DefinitionId(_characters[((int)side + seed) % 4]))]);
         Match match = runner.Match;
-        var stuck = new int[sides.Length];
+        int[] stuck = new int[sides.Length];
         while (!match.Outcome.IsOver && match.Tick <= match.ClosingBellTick)
         {
             runner.Run(TickRate.TicksPerSecond);
