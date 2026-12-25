@@ -1,3 +1,4 @@
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
@@ -38,4 +39,8 @@ public sealed record CardView(EntityId Id, DefinitionId Card, CardTarget Target,
 /// <param name="Building">The building at which it is to be found; none for one that isn't at any.</param>
 /// <param name="SecondsLeft">How long it is still there.</param>
 /// <param name="Sender">Who it gives away: only for Spectators, never for a player.</param>
-public sealed record TellView(EntityId Id, DefinitionId Scheme, SideId? Victim, TellPlace Place, EntityId Building, float SecondsLeft, SideId? Sender);
+public sealed record TellView(EntityId Id, DefinitionId Scheme, SideId? Victim, TellPlace Place, EntityId Building, float SecondsLeft, SideId? Sender)
+{
+    /// <summary>Where on the ground it is, for one at a stake or at a place on the Map.</summary>
+    public Vector3? Ground { get; init; }
+}

@@ -34,13 +34,15 @@ public sealed partial class MatchDefinitions
             }
 
             RequireSaneEffects(card);
-            bool isOnBuilding = card.Target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding;
+            bool isOnBuilding = card.Target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding or CardTargetKind.RivalPlace;
             if (scheme.Tell switch
             {
                 TellPlace.Building => !isOnBuilding,
                 TellPlace.Hq => card.Target != CardTargetKind.RivalSide,
+                TellPlace.Ground => card.Target != CardTargetKind.Ground,
+                TellPlace.None => card.Target is not (CardTargetKind.OwnBuilding or CardTargetKind.OwnSide or CardTargetKind.AnySide),
                 TellPlace.News => card.EffectOf<SpreadFalseNews>() == null,
-                _ => isOnBuilding,
+                _ => isOnBuilding || card.Target == CardTargetKind.Ground,
             })
             {
                 throw new ArgumentException($"The Tell of Scheme \"{card.Id}\" is where nobody can find it.");

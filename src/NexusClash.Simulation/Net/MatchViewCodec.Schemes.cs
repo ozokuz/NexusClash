@@ -1,3 +1,4 @@
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Views;
@@ -83,6 +84,8 @@ public static partial class MatchViewCodec
             writer.Write(card.Target.Building);
             writer.Write(card.Target.Side);
             writer.WriteOptional(card.Target.Good);
+            writer.Write(card.Target.Stake);
+            WriteGround(writer, card.Target.Ground);
             writer.Write(card.StartsInSeconds);
             writer.Write(card.SecondsLeft != null);
             if (card.SecondsLeft is float left)
@@ -103,7 +106,7 @@ public static partial class MatchViewCodec
             cards[i] = new CardView(
                 reader.ReadEntityId(),
                 reader.ReadDefinitionId(),
-                new CardTarget(reader.ReadEntityId(), reader.ReadOptionalSide(), reader.ReadOptionalDefinitionId()),
+                new CardTarget(reader.ReadEntityId(), reader.ReadOptionalSide(), reader.ReadOptionalDefinitionId(), reader.ReadEntityId(), ReadGround(reader)),
                 reader.ReadSingle(),
                 reader.ReadBool() ? reader.ReadSingle() : null)
             {
@@ -114,6 +117,17 @@ public static partial class MatchViewCodec
 
         return [.. cards];
     }
+
+    private static void WriteGround(PacketWriter writer, Vector3? ground)
+    {
+        writer.Write(ground != null);
+        if (ground is Vector3 place)
+        {
+            writer.Write(place);
+        }
+    }
+
+    private static Vector3? ReadGround(PacketReader reader) => reader.ReadBool() ? reader.ReadVector3() : null;
 
     private static void WriteTells(PacketWriter writer, ValueList<TellView> tells)
     {
@@ -127,6 +141,7 @@ public static partial class MatchViewCodec
             writer.Write(tell.Building);
             writer.Write(tell.SecondsLeft);
             writer.Write(tell.Sender);
+            WriteGround(writer, tell.Ground);
         }
     }
 
@@ -136,7 +151,10 @@ public static partial class MatchViewCodec
         for (int i = 0; i < tells.Length; i++)
         {
             tells[i] = new TellView(
-                reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadOptionalSide(), reader.ReadEnum<TellPlace>(), reader.ReadEntityId(), reader.ReadSingle(), reader.ReadOptionalSide());
+                reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadOptionalSide(), reader.ReadEnum<TellPlace>(), reader.ReadEntityId(), reader.ReadSingle(), reader.ReadOptionalSide())
+            {
+                Ground = ReadGround(reader),
+            };
         }
 
         return [.. tells];

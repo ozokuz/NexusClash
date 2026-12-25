@@ -22,11 +22,14 @@ public sealed partial class Match
     /// True while <paramref name="hit"/> has a Tell to look into: not exposed yet, in time, its building still there, and victim and sender not on one Team by now, as they are once one bought the other.
     /// </summary>
     internal bool HasTell(SchemeHit hit) =>
-        !hit.IsExposed && _tick < hit.TellUntil && !(hit.Victim is SideId victim && AreAllies(hit.Sender, victim)) && (hit.Target.Building.IsNone || IsStanding(hit.Target.Building));
+        !hit.IsExposed && _tick < hit.TellUntil && !(hit.Victim is SideId victim && AreAllies(hit.Sender, victim)) && IsThere(hit.Target);
 
     /// <summary>Whether <paramref name="side"/> may look into the Tell of <paramref name="hit"/>: it is the victim's, or for one that hit nobody more than others that of any rival of the sender.</summary>
     internal bool MayLookInto(SideId side, SchemeHit hit) =>
         HasTell(hit) && (hit.Victim is SideId victim ? OwnerOf(victim) == OwnerOf(side) : !AreAllies(side, hit.Sender) && !IsOutOfPlay(side));
+
+    /// <summary>Where the Tell of Scheme <paramref name="card"/> is; null for a card that is no Scheme.</summary>
+    internal TellPlace? SchemePlaceOf(DefinitionId card) => SchemeRules?.Find(card)?.Tell;
 
     internal TellPlace TellPlaceOf(SchemeHit hit) => SchemeRules!.Find(hit.Scheme)!.Tell;
 
@@ -52,10 +55,16 @@ public sealed partial class Match
 
         HeldScheme held = pocket[index];
         CardRecord card = rules.Find(held.Scheme)!.Card;
-        OrderRejection rejection = FindTarget(side, card, order, out CardTarget target, out SideId? victim, out BuildingState? building);
+        OrderRejection rejection = FindTarget(side, rules, card, order, out CardTarget target, out SideId? victim, out BuildingState? building);
         if (rejection != OrderRejection.None)
         {
             return rejection;
+        }
+
+        // What a Side does for itself can't be done twice at once: it would pay, or save it a price, twice.
+        if (card.Target is CardTargetKind.OwnBuilding or CardTargetKind.OwnSide && _cards.Exists(played => played.Card == card.Id && played.Target == target))
+        {
+            return OrderRejection.AlreadySet;
         }
 
         if (card.Target == CardTargetKind.OwnBuilding)
@@ -75,7 +84,8 @@ public sealed partial class Match
         {
             // The Tell is there from the notice for as long as the card would work, even if that is ended sooner. A gentleman leaves his only once he has traded.
             CardInPlay played = PutInPlay(card, target);
-            _schemeHits.Add(new SchemeHit(played.Id, card.Id, side, victim, target, held.Paid, played.StartsAt, card.EffectOf<HideTrades>() != null ? _tick : played.EndsAt));
+            _schemeHits.Add(new SchemeHit(played.Id, card.Id, side, victim, target, held.Paid, played.StartsAt,
+                card.EffectOf<HideTrades>() != null || rules.Find(card.Id)!.Tell == TellPlace.None ? _tick : played.EndsAt));
         }
 
         pocket.RemoveAt(index);
@@ -84,7 +94,7 @@ public sealed partial class Match
     }
 
     /// <summary>What <paramref name="order"/> has <paramref name="side"/> play <paramref name="card"/> on, and whom that hits, null for nobody more than others; or why it can't, however lately that was hit.</summary>
-    private OrderRejection FindTarget(SideId side, CardRecord card, MatchOrder order, out CardTarget target, out SideId? victim, out BuildingState? building)
+    private OrderRejection FindTarget(SideId side, SchemesRecord rules, CardRecord card, MatchOrder order, out CardTarget target, out SideId? victim, out BuildingState? building)
     {
         building = null;
         victim = null;
@@ -99,7 +109,11 @@ public sealed partial class Match
 
                 target = new CardTarget(Good: _market.Goods[order.Value].Id);
                 return OrderRejection.None;
-            case CardTargetKind.RivalSide or CardTargetKind.OwnSide:
+            case CardTargetKind.RivalPlace:
+                return FindRivalPlace(side, order.Target, out target, out victim);
+            case CardTargetKind.Ground:
+                return FindGround(side, rules, card, order.Point, out target);
+            case CardTargetKind.RivalSide or CardTargetKind.OwnSide or CardTargetKind.AnySide:
                 var named = (SideId)order.Value;
                 if (!_sides.Contains(named) || IsBranch(named) || IsOutOfPlay(named) || (card.Target == CardTargetKind.OwnSide && named != side))
                 {
@@ -112,10 +126,8 @@ public sealed partial class Match
                 }
 
                 target = new CardTarget(Side: named);
-                victim = card.Target == CardTargetKind.RivalSide ? named : null;
-                return card.EffectOf<MoveSharePrice>() != null && SharesOf(named) == null ? OrderRejection.NothingToAffect
-                    : card.EffectOf<HideTrades>() != null && HidesTrades(named) ? OrderRejection.AlreadySet
-                    : OrderRejection.None;
+                victim = card.Target == CardTargetKind.OwnSide ? null : named;
+                return card.EffectOf<MoveSharePrice>() != null && SharesOf(named) == null ? OrderRejection.NothingToAffect : OrderRejection.None;
             default:
                 OrderRejection rejection = CheckTarget(side, card, order.Target, out building);
                 target = new CardTarget(order.Target);
@@ -144,12 +156,12 @@ public sealed partial class Match
             return OrderRejection.NotOperational;
         }
 
-        if (card.EffectOf<StopWork>() != null && found.AutomaticFactory == null && found.ProductionBuilding == null)
+        if ((card.EffectOf<StopWork>() != null || card.EffectOf<ChangeSpeed>() != null) && found.AutomaticFactory == null && found.ProductionBuilding == null)
         {
             return OrderRejection.NothingToAffect;
         }
 
-        return card.EffectOf<GuardBuilding>() != null && CardOn<GuardBuilding>(found) != null ? OrderRejection.AlreadySet : OrderRejection.None;
+        return OrderRejection.None;
     }
 
     /// <summary>Whether <paramref name="target"/> and <paramref name="victim"/> have been left alone for long enough. A Side and its Branches count as one.</summary>
@@ -157,7 +169,7 @@ public sealed partial class Match
     {
         foreach (SchemeHit hit in _schemeHits)
         {
-            if (!target.Building.IsNone && hit.Target.Building == target.Building && _tick < hit.StartsAt + TicksOf(rules.BuildingRestSeconds))
+            if (((!target.Building.IsNone && hit.Target.Building == target.Building) || (!target.Stake.IsNone && hit.Target.Stake == target.Stake)) && _tick < hit.StartsAt + TicksOf(rules.BuildingRestSeconds))
             {
                 return OrderRejection.BuildingHitLately;
             }

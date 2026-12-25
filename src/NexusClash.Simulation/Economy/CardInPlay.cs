@@ -1,10 +1,14 @@
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Economy;
 
 /// <summary>What a card was played on. Which of these it names follows from its <see cref="CardRecord.Target"/>.</summary>
-public readonly record struct CardTarget(EntityId Building = default, SideId? Side = null, DefinitionId? Good = null)
+/// <param name="Building">A building, finished or not.</param>
+/// <param name="Stake">A stake in the ground.</param>
+/// <param name="Ground">A place on the Map.</param>
+public readonly record struct CardTarget(EntityId Building = default, SideId? Side = null, DefinitionId? Good = null, EntityId Stake = default, Vector3? Ground = null)
 {
     internal static CardTarget Walk(IStateWalker walker, CardTarget target)
     {
@@ -15,7 +19,13 @@ public readonly record struct CardTarget(EntityId Building = default, SideId? Si
         walker.Walk(ref building);
         walker.Walk(ref side);
         walker.Walk(ref good);
-        return new CardTarget(new EntityId(building), side == NoSide ? null : (SideId)side, good);
+        int stake = target.Stake.Value;
+        bool isGround = target.Ground != null;
+        Vector3 ground = target.Ground ?? default;
+        walker.Walk(ref stake);
+        walker.Walk(ref isGround);
+        walker.Walk(ref ground);
+        return new CardTarget(new EntityId(building), side == NoSide ? null : (SideId)side, good, new EntityId(stake), isGround ? ground : null);
     }
 }
 
@@ -32,6 +42,9 @@ public sealed record CardInPlay(EntityId Id, DefinitionId Card, CardTarget Targe
 
     /// <summary>How often it still does something before that ends it; 0 for a card that doesn't count.</summary>
     public int UsesLeft { get; init; }
+
+    /// <summary>How far somebody has got with what ends it (<see cref="EndWhenRead"/>), in parts of which a tick of a Worker adds as many as a Hero needs seconds, and one of a Hero as many as a Worker needs.</summary>
+    public int Read { get; init; }
 
     public bool WorksAt(long tick) => StartsAt <= tick && tick < EndsAt;
 
@@ -52,6 +65,8 @@ public sealed record CardInPlay(EntityId Id, DefinitionId Card, CardTarget Targe
         walker.Walk(ref goneAt);
         walker.Walk(ref imagined);
         walker.Walk(ref usesLeft);
-        return card ?? new CardInPlay(new EntityId(id), named, target, startsAt, endsAt) { GoneAt = goneAt, Imagined = imagined, UsesLeft = usesLeft };
+        int read = card?.Read ?? 0;
+        walker.Walk(ref read);
+        return card ?? new CardInPlay(new EntityId(id), named, target, startsAt, endsAt) { GoneAt = goneAt, Imagined = imagined, UsesLeft = usesLeft, Read = read };
     }
 }
