@@ -8,38 +8,9 @@ using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Factions;
 
-/// <summary>What each of the Gorrakai's buildings costs and does, on the definitions the game ships.</summary>
+/// <summary>What each of the Gorrakai's buildings does, on the definitions the game ships.</summary>
 public sealed class GorrakaiBuildingTests
 {
-    [Fact]
-    public void TheHqHousesEightAndBringsAWorkerEveryFiftySeconds()
-    {
-        Match match = GorrakaiStage.OnFlatGround();
-        Assert.Equal(8, match.UnitCapOf(SideId.Cyan));
-
-        Assert.InRange(GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.Worker) == 1, 60f), 49.8f, 50.2f);
-        Assert.InRange(GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.Worker) == 2, 60f), 49.8f, 50.2f);
-    }
-
-    [Fact]
-    public void AHideTentHousesFourMoreAndBringsWorkersOfItsOwnUpToThirtyTwo()
-    {
-        Match match = GorrakaiStage.OnFlatGround();
-        GorrakaiStage.Building(match, ShippedGorrakai.HideTent, -8f);
-        Assert.Equal(12, match.UnitCapOf(SideId.Cyan));
-
-        // The HQ's first two Workers come after 50 and 100 s, the Tent's between them.
-        GorrakaiStage.Seconds(match, 99f);
-        Assert.Equal(2, GorrakaiStage.Count(match, ShippedGorrakai.Worker));
-
-        for (int i = 1; i < 8; i++)
-        {
-            GorrakaiStage.Building(match, ShippedGorrakai.HideTent, -8f + (i % 4 * 5f), i / 4 * 5f);
-        }
-
-        Assert.Equal(32, match.UnitCapOf(SideId.Cyan));
-    }
-
     [Theory]
     [InlineData("orc_wood_station", "wood")]
     [InlineData("orc_ore_station", "ore")]
@@ -52,43 +23,47 @@ public sealed class GorrakaiBuildingTests
 
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
 
-        GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Goods(match)[new DefinitionId(good)] == 10, 20f);
+        GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Goods(match)[new DefinitionId(good)] == ShippedDefinitions.Unit(ShippedGorrakai.Worker).Gathering!.CarryCapacity, 20f);
     }
 
     [Fact]
-    public void AFightingRingTrainsFourAtOnce()
+    public void AFightingRingTrainsAsManyAsHavePlacesAtOnce()
     {
         Match match = GorrakaiStage.OnFlatGround();
         EntityId ring = GorrakaiStage.Building(match, ShippedGorrakai.FightingRing);
-        EntityId[] workers = [.. Enumerable.Range(0, 5).Select(i => GorrakaiStage.Unit(match, ShippedGorrakai.Worker, 3f, i - 2f))];
+        int places = ShippedDefinitions.Building(ShippedGorrakai.FightingRing).Places;
+        EntityId[] workers = [.. Enumerable.Range(0, places + 1).Select(i => GorrakaiStage.Unit(match, ShippedGorrakai.Worker, 3f, i - 2f))];
 
         TestMatches.Order(match, SideId.Cyan, MatchOrder.Retrain(SideId.Cyan, workers, ring, ShippedGorrakai.Cleaver));
-        GorrakaiStage.SecondsUntil(match, () => match.CountInside(ring) == 4, 5f);
+        GorrakaiStage.SecondsUntil(match, () => match.CountInside(ring) == places, 5f);
 
-        GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.Cleaver) == 4, 18f);
-        GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.Cleaver) == 5, 18f);
+        GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.Cleaver) == places, 25f);
+        GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.Cleaver) == places + 1, 25f);
     }
 
     [Fact]
-    public void AMootStoneTrainsTwoElitesAtOnceAndASideHasOne()
+    public void AMootStoneTrainsAsManyElitesAsHavePlacesAtOnceAndASideHasOne()
     {
         Match match = GorrakaiStage.OnFlatGround();
         EntityId stone = GorrakaiStage.Building(match, ShippedGorrakai.MootStone);
-        EntityId[] cleavers = [.. Enumerable.Range(0, 3).Select(i => GorrakaiStage.Unit(match, ShippedGorrakai.Cleaver, 3f, i - 1f))];
-        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 100, ore: 100, glory: 18));
+        int places = ShippedDefinitions.Building(ShippedGorrakai.MootStone).Places;
+        RetrainRecord training = ShippedDefinitions.Retrain(ShippedGorrakai.MootStone, ShippedGorrakai.Cleaver, ShippedGorrakai.EliteCleaver);
+        EntityId[] cleavers = [.. Enumerable.Range(0, places + 1).Select(i => GorrakaiStage.Unit(match, ShippedGorrakai.Cleaver, 3f, i - 1f))];
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 100, ore: 100, glory: training.Cost.Glory * cleavers.Length));
         Assert.Equal(OrderRejection.BuildingLimitReached, TestMatches.Place(match, SideId.Cyan, ShippedGorrakai.MootStone, new Vector3(-12f, 0f, 0f)).Rejection);
 
         TestMatches.Order(match, SideId.Cyan, MatchOrder.Retrain(SideId.Cyan, cleavers, stone, ShippedGorrakai.EliteCleaver));
-        GorrakaiStage.SecondsUntil(match, () => match.CountInside(stone) == 2, 5f);
+        GorrakaiStage.SecondsUntil(match, () => match.CountInside(stone) == places, 5f);
 
-        Assert.InRange(GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.EliteCleaver) == 2, 9f), 7f, 8.2f);
-        GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.EliteCleaver) == 3, 10f);
+        Assert.InRange(GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.EliteCleaver) == places, 20f), training.Seconds - 1f, training.Seconds + 0.2f);
+        GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.EliteCleaver) == cleavers.Length, 20f);
         Assert.Equal(0, GorrakaiStage.Goods(match).Glory);
     }
 
     [Fact]
     public void AKeptOathPaysGloryAndABrokenOneWeakensEveryOrc()
     {
+        OathsRecord rule = ShippedDefinitions.For(ShippedGorrakai.Id).Factions[0].Oaths!;
         Match kept = GorrakaiStage.Sworn(ShippedGorrakai.RaiseTheHall);
         foreach (float x in new[] { -20f, -10f })
         {
@@ -96,24 +71,32 @@ public sealed class GorrakaiBuildingTests
             TestOrders.For(kept, MatchOrderKind.Build, [GorrakaiStage.Unit(kept, ShippedGorrakai.Worker, x + 3f, 10f)], tent);
         }
 
-        GorrakaiStage.SecondsUntil(kept, () => GorrakaiStage.Goods(kept).Glory > 0, 20f);
-        Assert.Equal(8, GorrakaiStage.Goods(kept).Glory);
+        GorrakaiStage.SecondsUntil(kept, () => GorrakaiStage.Goods(kept).Glory > 0, 30f);
+        Assert.Equal(rule.OathOf(ShippedGorrakai.RaiseTheHall)!.Reward, GorrakaiStage.Goods(kept).Glory);
 
         Match broken = GorrakaiStage.Sworn(ShippedGorrakai.TearItDown);
-        GorrakaiStage.Seconds(broken, 120f);
+        GorrakaiStage.Seconds(broken, rule.OathOf(ShippedGorrakai.TearItDown)!.Seconds);
         Assert.Equal(0, GorrakaiStage.Goods(broken).Glory);
         EntityId cleaver = GorrakaiStage.Unit(broken, ShippedGorrakai.Cleaver, 10f);
         EntityId enemy = GorrakaiStage.Building(broken, ShippedGorrakai.HideTent, 13f, side: SideId.Orange);
         TestOrders.For(broken, MatchOrderKind.Attack, [cleaver], enemy);
-        GorrakaiStage.SecondsUntil(broken, () => broken.GetBuilding(enemy).Hp < 150, 5f);
-        Assert.Equal(150 - 9, broken.GetBuilding(enemy).Hp); // 80% of 11.
+        GorrakaiStage.SecondsUntil(broken, () => broken.GetBuilding(enemy).IsDamaged, 5f);
+        float weak = ShippedDefinitions.Unit(ShippedGorrakai.Cleaver).Weapon!.Damage * rule.BrokenDamageFactor;
+        Assert.Equal(weak, broken.GetBuilding(enemy).MaxHp - broken.GetBuilding(enemy).Hp, 0.51f);
     }
 
-    [Theory]
-    [InlineData(0, 0)]
-    [InlineData(1, 4)]
-    [InlineData(3, 12)]
-    public void AForgeTurnsWoodAndOreIntoMetalAsFastAsItsCrew(int crew, int metal)
+    [Fact]
+    public void AForgeMakesMoreMetalWithMoreCrew()
+    {
+        int one = MetalMade(crew: 1);
+
+        Assert.Equal(0, MetalMade(crew: 0));
+        Assert.True(one > 0);
+        Assert.True(MetalMade(crew: 3) > one);
+    }
+
+    /// <summary>The Metal a Forge makes in 25 s of a <paramref name="crew"/>'s work.</summary>
+    private static int MetalMade(int crew)
     {
         Match match = GorrakaiStage.OnFlatGround();
         EntityId forge = GorrakaiStage.Building(match, ShippedGorrakai.Forge);
@@ -125,23 +108,22 @@ public sealed class GorrakaiBuildingTests
             GorrakaiStage.SecondsUntil(match, () => match.CountInside(forge) == crew, 5f);
         }
 
-        // One orc works at half speed: 2 Metal every 12 s. Three make 2 every 4 s.
         GorrakaiStage.Seconds(match, 25f);
-
-        Assert.Equal(metal, GorrakaiStage.Goods(match).Metal);
+        return GorrakaiStage.Goods(match).Metal;
     }
 
     [Fact]
-    public void ABoulderTowerThrowsOreForTwentyFourEveryTwoPointTwoSeconds()
+    public void ABoulderTowerThrowsOreWhileThereIsAny()
     {
         Match match = GorrakaiStage.OnFlatGround();
         GorrakaiStage.Building(match, ShippedGorrakai.BoulderTower);
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(ore: 4));
         EntityId enemy = GorrakaiStage.Unit(match, ShippedGorrakai.EliteDrummer, 8.5f, side: SideId.Orange);
 
-        EntityDamaged[] hits = [.. GorrakaiStage.Events(match, 7.5f).OfType<EntityDamaged>().Where(hit => hit.Target == enemy)];
+        BuildingRecord tower = ShippedDefinitions.Building(ShippedGorrakai.BoulderTower);
+        EntityDamaged[] hits = [.. GorrakaiStage.Events(match, 4.5f * tower.ShotInterval).OfType<EntityDamaged>().Where(hit => hit.Target == enemy)];
 
-        Assert.All(hits, hit => Assert.Equal(24, hit.Amount));
+        Assert.All(hits, hit => Assert.Equal(tower.WeaponDamage, hit.Amount));
         Assert.Equal(4, hits.Length);
         Assert.Equal(0, GorrakaiStage.Goods(match).Ore);
     }

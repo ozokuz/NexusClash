@@ -55,7 +55,7 @@ public sealed class UrshaBotTests
         match.AddBuilding(SideId.Cyan, ShippedGorrakai.MootStone, BotHeroStage.Origin + new Vector3(8f, 0f, -8f));
         TestMatches.RunTicks(match, 1);
         TestSwearers.Swear(match, ShippedGorrakai.TearItDown);
-        stage.Run(50f);
+        stage.Run((match.FactionOf(SideId.Cyan).Oaths!.OathOf(ShippedGorrakai.TearItDown)!.Seconds / 2f) - 10f);
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 200, ore: 200));
         match.SpawnUnit(SideId.Cyan, ShippedGorrakai.Worker, BotHeroStage.Origin);
         stage.Run(5f);

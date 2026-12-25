@@ -19,6 +19,8 @@ public sealed class FizzViewTests
     private static readonly Viewer _cyan = Viewer.Of(SideId.Cyan);
     private static readonly Viewer _orange = Viewer.Of(SideId.Orange);
 
+    private static float BombSeconds => ShippedDefinitions.Effect<StickyBomb>(ShippedHeroes.Fizz).Seconds;
+
     [Fact]
     public void ABombShowsOnItsUnitToEveryoneWhoSeesThat()
     {
@@ -33,7 +35,7 @@ public sealed class FizzViewTests
         {
             AbilityAreaView bomb = Assert.Single(Observer.Observe(match, viewer).Areas);
             Assert.Equal((target, match.GetUnit(target).Position), (bomb.Carrier, bomb.Position));
-            Assert.InRange(bomb.SecondsLeft, 1.8f, 2f);
+            Assert.InRange(bomb.SecondsLeft, BombSeconds - 1.2f, BombSeconds - 1f);
         }
     }
 
@@ -52,7 +54,7 @@ public sealed class FizzViewTests
         Assert.Empty(Observer.Observe(match, _cyan).Areas);
         Assert.Equal(target, Assert.Single(Observer.Observe(match, _orange).Areas).Carrier);
 
-        AbilityBlast blast = Assert.Single(SnaggletoothStage.Events(match, 2f).OfType<AbilityBlast>());
+        AbilityBlast blast = Assert.Single(SnaggletoothStage.Events(match, BombSeconds - 1f).OfType<AbilityBlast>());
         Assert.Empty(Observer.FilterEvents([blast], null, match, _cyan));
         Assert.Equal(blast with { Caster = EntityId.None }, Assert.Single(Observer.FilterEvents([blast], null, match, _orange)));
     }

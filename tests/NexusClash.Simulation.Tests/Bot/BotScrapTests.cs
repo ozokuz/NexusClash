@@ -38,9 +38,10 @@ public sealed class BotScrapTests
         Assert.Empty(match.Piles);
         Assert.Contains(orders, order => order.Kind == MatchOrderKind.GatherPile);
 
-        // The Bot may have spent 8 on a Hovel already.
+        // The Bot may have spent some on a Hovel already.
+        int hovelCost = ShippedDefinitions.Building(ShippedSnaggletooths.Hovel).Cost.Scrap;
         int hovels = match.Buildings.Count(building => building.Definition == ShippedSnaggletooths.Hovel);
-        Assert.InRange(match.Goods.Available(SideId.Cyan, GoodsContext.SideWide).Scrap + (8 * hovels), 12, 16);
+        Assert.InRange(match.Goods.Available(SideId.Cyan, GoodsContext.SideWide).Scrap + (hovelCost * hovels), 12, 16);
         Assert.DoesNotContain(match.Units, unit => unit.Side == SideId.Cyan && unit.Gathering is { Phase: GatheringPhase.Idle });
     }
 

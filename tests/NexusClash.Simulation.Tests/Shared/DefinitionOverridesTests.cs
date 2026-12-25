@@ -25,7 +25,7 @@ public sealed class DefinitionOverridesTests
 
         Assert.Equal(25, changed.GetUnit(ShippedSnaggletooths.Boomer).Weapon!.Damage);
         Assert.Equal(33.5f, changed.GetUnit(ShippedHeroes.Grizzik).Hero!.Abilities[1].CooldownSeconds);
-        Assert.Equal(ShippedGoods.Of(wood: 20, scrap: 12), changed.GetBuilding(ShippedSnaggletooths.Hovel).Cost);
+        Assert.Equal(ShippedGoods.Of(wood: shipped.GetBuilding(ShippedSnaggletooths.Hovel).Cost.Wood, scrap: 12), changed.GetBuilding(ShippedSnaggletooths.Hovel).Cost);
         Assert.Equal(9, changed.GetBuilding(ShippedSnaggletooths.FightPit).RetrainOf(ShippedSnaggletooths.Worker, ShippedSnaggletooths.Boomer)!.Cost[ShippedGoods.Crystal]);
         Assert.True(changed.TryGetRecipe(ShippedSnaggletooths.ScrapWorkshop, out FactoryRecipeRecord? recipe));
         Assert.Equal(7, recipe.OutputAmount);

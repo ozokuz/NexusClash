@@ -16,8 +16,14 @@ namespace NexusClash.Simulation.Tests.Heroes;
 /// <summary>What Auntie Fizz throws and rolls: Sticky Bomb and Fire in the Hole.</summary>
 public sealed class FizzBombTests
 {
+    private static readonly StickyBomb _bomb = ShippedDefinitions.Effect<StickyBomb>(ShippedHeroes.Fizz);
+    private static readonly RollingBarrel _barrel = ShippedDefinitions.Effect<RollingBarrel>(ShippedHeroes.Fizz);
+
+    /// <summary>The HP of an unhurt Worker, who stands for every enemy here.</summary>
+    private static readonly int _full = ShippedDefinitions.Unit(ShippedSnaggletooths.Worker).MaxHp;
+
     [Fact]
-    public void AStickyBombGoesOffAfterThreeSecondsWhereverItsUnitHasGone()
+    public void AStickyBombGoesOffAfterItsTimeWhereverItsUnitHasGone()
     {
         (Match match, EntityId hero) = With();
         EntityId target = Enemy(match, 6f);
@@ -27,14 +33,14 @@ public sealed class FizzBombTests
 
         TestHeroes.MustCast(match, hero, AbilitySlot.FirstCombat, target: target);
         Assert.True(TestOrders.Move(match, [target], new Vector3(12f, 0f, 6f)).Succeeded);
-        TestHeroes.RunSeconds(match, 2.9f);
-        Assert.Equal((80, 80), (HpOf(match, target), HpOf(match, there)));
+        TestHeroes.RunSeconds(match, _bomb.Seconds - 0.1f);
+        Assert.Equal((_full, _full), (HpOf(match, target), HpOf(match, there)));
 
         List<TickEvent> events = SnaggletoothStage.Events(match, 0.2f);
 
-        Assert.Equal((10, 45), (HpOf(match, target), HpOf(match, there)));
-        Assert.Equal((80, 80), (HpOf(match, leftBehind), HpOf(match, friend)));
-        Assert.Equal(2f, Assert.Single(events.OfType<AbilityBlast>()).Radius);
+        Assert.Equal((_full - _bomb.Damage, _full - _bomb.NearDamage), (HpOf(match, target), HpOf(match, there)));
+        Assert.Equal((_full, _full), (HpOf(match, leftBehind), HpOf(match, friend)));
+        Assert.Equal(_bomb.BlastRadius, Assert.Single(events.OfType<AbilityBlast>()).Radius);
         Assert.Empty(match.AbilityAreas);
     }
 
@@ -47,9 +53,9 @@ public sealed class FizzBombTests
         TestHeroes.MustCast(match, hero, AbilitySlot.FirstCombat, target: target);
         TestHeroes.Kill(match, target, SideId.Orange);
 
-        TestHeroes.RunSeconds(match, 3.1f);
+        TestHeroes.RunSeconds(match, _bomb.Seconds + 0.1f);
 
-        Assert.Equal(45, HpOf(match, beside));
+        Assert.Equal(_full - _bomb.NearDamage, HpOf(match, beside));
     }
 
     [Fact]
@@ -63,10 +69,10 @@ public sealed class FizzBombTests
         Assert.True(TestOrders.For(match, MatchOrderKind.Crew, [target], workshop).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => match.UnitsInside.Count == 1, 2f));
 
-        TestHeroes.RunSeconds(match, 3f);
+        TestHeroes.RunSeconds(match, _bomb.Seconds);
 
-        Assert.Equal(10, Assert.Single(match.UnitsInside).Hp);
-        Assert.Equal(hp - 35, match.GetBuilding(workshop).Hp);
+        Assert.Equal(_full - _bomb.Damage, Assert.Single(match.UnitsInside).Hp);
+        Assert.Equal(hp - _bomb.NearDamage, match.GetBuilding(workshop).Hp);
     }
 
     [Fact]
@@ -77,17 +83,18 @@ public sealed class FizzBombTests
         TestHeroes.MustCast(match, hero, AbilitySlot.FirstCombat, target: target);
         TestHeroes.Kill(match, hero);
 
-        TestHeroes.RunSeconds(match, 3.1f);
+        TestHeroes.RunSeconds(match, _bomb.Seconds + 0.1f);
 
-        Assert.Equal(10, HpOf(match, target));
+        Assert.Equal(_full - _bomb.Damage, HpOf(match, target));
     }
 
     [Fact]
     public void AStickyBombNeedsAnEnemyUnitInReachAndItsCooldown()
     {
         (Match match, EntityId hero) = With();
-        EntityId far = Enemy(match, 8.5f);
-        EntityId near = Enemy(match, 8.1f, 0f);
+        AbilityRecord ability = ShippedDefinitions.Ability(ShippedHeroes.Fizz, AbilitySlot.FirstCombat);
+        EntityId far = Enemy(match, ability.CastRange + 0.5f);
+        EntityId near = Enemy(match, ability.CastRange + 0.1f, 0f);
         EntityId own = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 2f);
         EntityId hovel = SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel, 0f, 5f, SideId.Orange);
 
@@ -96,14 +103,14 @@ public sealed class FizzBombTests
         Assert.Equal(OrderRejection.FriendlyTarget, Refused(own));
         Assert.Equal(OrderRejection.InvalidTarget, Refused(hovel));
         TestHeroes.MustCast(match, hero, AbilitySlot.FirstCombat, target: near);
-        TestHeroes.RunSeconds(match, 13.5f);
+        TestHeroes.RunSeconds(match, ability.CooldownSeconds - 0.5f);
         Assert.Equal(OrderRejection.AbilityNotReady, Refused(near));
         TestHeroes.RunSeconds(match, 0.6f);
         Assert.Equal(OrderRejection.None, Refused(near));
     }
 
     [Fact]
-    public void ABarrelRollsSixMetresASecondAndBlowsUpOnTheFirstEnemy()
+    public void ABarrelRollsOnAndBlowsUpOnTheFirstEnemy()
     {
         (Match match, EntityId hero) = With();
         EntityId friend = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 4f);
@@ -113,20 +120,20 @@ public sealed class FizzBombTests
 
         TestHeroes.MustCast(match, hero, AbilitySlot.SecondCombat, new Vector3(3f, 0f, 0f));
         TestHeroes.RunSeconds(match, 1f);
-        Assert.InRange(Assert.Single(match.AbilityAreas).Position.X, 5.9f, 6.3f);
+        Assert.InRange(Assert.Single(match.AbilityAreas).Position.X, _barrel.Speed - 0.1f, _barrel.Speed + 0.3f);
 
         AbilityBlast blast = Assert.Single(SnaggletoothStage.Events(match, 1f).OfType<AbilityBlast>());
 
         Assert.InRange(blast.Position.X, 8.3f, 8.65f); // Where it touches the first.
-        Assert.Equal((20, 20, 80, 80), (HpOf(match, first), HpOf(match, behind), HpOf(match, further), HpOf(match, friend)));
+        Assert.Equal((_full - _barrel.Damage, _full - _barrel.Damage, _full, _full), (HpOf(match, first), HpOf(match, behind), HpOf(match, further), HpOf(match, friend)));
         Assert.Empty(match.AbilityAreas);
     }
 
     [Fact]
-    public void ABarrelThatMeetsNothingIsLostAfterFourteenMetres()
+    public void ABarrelThatMeetsNothingIsLostAtTheEndOfItsWay()
     {
         (Match match, EntityId hero) = With();
-        EntityId beyond = Enemy(match, 14.9f);
+        EntityId beyond = Enemy(match, _barrel.Length + 0.9f);
         EntityId beside = Enemy(match, 8f, 1f);
 
         TestHeroes.MustCast(match, hero, AbilitySlot.SecondCombat, new Vector3(3f, 0f, 0f));
@@ -134,7 +141,7 @@ public sealed class FizzBombTests
 
         Assert.Empty(events.OfType<AbilityBlast>());
         Assert.Empty(match.AbilityAreas);
-        Assert.Equal((80, 80), (HpOf(match, beyond), HpOf(match, beside)));
+        Assert.Equal((_full, _full), (HpOf(match, beyond), HpOf(match, beside)));
         Assert.Equal(OrderRejection.AbilityNotReady, TestHeroes.Cast(match, hero, AbilitySlot.SecondCombat, new Vector3(3f, 0f, 0f)).Rejection);
     }
 
@@ -151,8 +158,8 @@ public sealed class FizzBombTests
         TestHeroes.MustCast(match, hero, AbilitySlot.SecondCombat, new Vector3(3f, 0f, 0f));
         TestHeroes.RunSeconds(match, 2f);
 
-        Assert.Equal(20, HpOf(match, enemy));
-        Assert.Equal(owner == SideId.Orange ? hp - 60 : hp, match.GetBuilding(hovel).Hp);
+        Assert.Equal(_full - _barrel.Damage, HpOf(match, enemy));
+        Assert.Equal(owner == SideId.Orange ? hp - _barrel.Damage : hp, match.GetBuilding(hovel).Hp);
     }
 
     [Theory]

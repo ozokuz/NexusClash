@@ -32,10 +32,10 @@ public sealed class GrizzikViewTests
         MatchView enemy = Observer.Observe(match, _orange);
 
         Assert.True(own.TryGetUnit(hero, out UnitView mine));
-        Assert.Equal((ShippedHeroes.GrizzikOnFoot, ShippedHeroes.Grizzik, 18), (mine.Definition, mine.Detail!.Hero!.Hero, mine.Detail.Hero.GoodsToRebuild));
+        Assert.Equal((ShippedHeroes.GrizzikOnFoot, ShippedHeroes.Grizzik, ShippedDefinitions.Effect<LeaveBody>(ShippedHeroes.Grizzik).RebuildGoods - 12), (mine.Definition, mine.Detail!.Hero!.Hero, mine.Detail.Hero.GoodsToRebuild));
         Assert.Equal((hero, ShippedHeroes.Grizzik), (own.SideOf(SideId.Cyan)!.Hero!.Unit, own.SideOf(SideId.Cyan)!.Hero!.Definition));
         Assert.True(enemy.TryGetUnit(hero, out UnitView theirs));
-        Assert.Equal((ShippedHeroes.GrizzikOnFoot, 120, null), (theirs.Definition, theirs.MaxHp, theirs.Detail));
+        Assert.Equal((ShippedHeroes.GrizzikOnFoot, ShippedDefinitions.Unit(ShippedHeroes.GrizzikOnFoot).MaxHp, null), (theirs.Definition, theirs.MaxHp, theirs.Detail));
         Assert.Null(enemy.SideOf(SideId.Cyan)!.Hero);
     }
 

@@ -31,11 +31,12 @@ public sealed class FactionTests
 
         Assert.Equal(TestMatches.Hq, match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Definition);
         Assert.Equal(TestFactions.Keep, match.GetBuilding(match.StartingHqOf(SideId.Orange)).Definition);
-        Assert.Equal(Enumerable.Repeat(TestMatches.Worker, 4), UnitsOf(match, SideId.Cyan));
+        OpeningUnits opening = match.FactionOf(SideId.Cyan).OpeningUnits.Single();
+        Assert.Equal(Enumerable.Repeat(opening.Unit, opening.Count), UnitsOf(match, SideId.Cyan));
         Assert.Equal(
             [TestFactions.Settler, TestFactions.Settler, TestFactions.Settler, TestFactions.Archer],
             UnitsOf(match, SideId.Orange));
-        Assert.Equal(ShippedGoods.Of(wood: 40, ore: 20, crystal: 8, ammo: 24), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.Equal(match.FactionOf(SideId.Cyan).OpeningGoods, TestMatches.GoodsOf(match, SideId.Cyan));
         Assert.Equal(ShippedGoods.Of(wood: 61, ore: 30), TestMatches.GoodsOf(match, SideId.Orange));
     }
 
@@ -44,7 +45,7 @@ public sealed class FactionTests
     {
         Match match = TestFactions.OnGeneratedMap(startingResourcesMultiplier: 0.5f);
 
-        Assert.Equal(ShippedGoods.Of(wood: 20, ore: 10, crystal: 4, ammo: 12), TestMatches.GoodsOf(match, SideId.Cyan));
+        Assert.All(match.FactionOf(SideId.Cyan).OpeningGoods, good => Assert.Equal(good.Amount * 0.5f, TestMatches.GoodsOf(match, SideId.Cyan)[good.Good], 0.51f));
         Assert.Equal(ShippedGoods.Of(wood: 30, ore: 15), TestMatches.GoodsOf(match, SideId.Orange));
     }
 

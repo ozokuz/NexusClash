@@ -20,6 +20,16 @@ public sealed class SkarnAbilityTests
     private const AbilitySlot BreakTheBeat = AbilitySlot.SecondCombat;
     private const AbilitySlot SoundTheMoot = AbilitySlot.Support;
 
+    private static readonly Rhythm _rhythm = ShippedDefinitions.Effect<Rhythm>(ShippedHeroes.Skarn);
+    private static readonly DrumBeat _drumBeat = ShippedDefinitions.Effect<DrumBeat>(ShippedHeroes.Skarn);
+    private static readonly AffectUnits _break = ShippedDefinitions.Effect<AffectUnits>(ShippedHeroes.Skarn);
+    private static readonly float _silence = _break.Conditions.Single(condition => condition.Kind == UnitConditionKind.Silenced).Seconds;
+    private static readonly float _mootFactor = ShippedDefinitions.Effect<CallCombatUnits>(ShippedHeroes.Skarn).MoveFactor;
+    private static readonly float _drumCooldown = ShippedDefinitions.Ability(ShippedHeroes.Skarn, WarBeat).CooldownSeconds;
+
+    /// <summary>A speed factor that is <paramref name="bonus"/> stronger.</summary>
+    private static float Stronger(float factor, float bonus) => 1f + ((factor - 1f) * (1f + bonus));
+
     private static Match WithSkarn(out UnitState skarn)
     {
         Match match = GorrakaiStage.OnFlatGround();
@@ -30,32 +40,32 @@ public sealed class SkarnAbilityTests
     // --- Rhythm -------------------------------------------------------------------------------
 
     [Fact]
-    public void RhythmMakesEachDifferentCastStrongerUpToFortyPercent()
+    public void RhythmMakesEachDifferentCastStrongerUpToItsMost()
     {
         Match match = WithSkarn(out UnitState skarn);
         UnitState friend = match.GetUnit(GorrakaiStage.Unit(match, ShippedGorrakai.Cleaver, -3f));
         TestHeroes.MustCast(match, skarn.Id, WarBeat);
         GorrakaiStage.Seconds(match, 1f);
-        Assert.Equal(1.4f, friend.Conditions.AttackFactor, 0.001f);
+        Assert.Equal(_drumBeat.AttackFactor, friend.Conditions.AttackFactor, 0.001f);
 
         EntityId enemy = GorrakaiStage.Unit(match, ShippedGorrakai.Drummer, 3f, side: SideId.Orange);
         (float pushed, float silent) = BreakBeat(match, skarn, enemy);
-        Assert.Equal(4f * 1.2f, pushed, 0.1f);
-        Assert.Equal(3f * 1.2f, silent, 0.1f);
+        Assert.Equal(_break.PushMetres * (1f + _rhythm.StepBonus), pushed, 0.1f);
+        Assert.Equal(_silence * (1f + _rhythm.StepBonus), silent, 0.1f);
 
         TestHeroes.MustCast(match, skarn.Id, SoundTheMoot);
-        Assert.Equal(1f + (0.3f * 1.4f), friend.Conditions.MoveFactor, 0.001f);
+        Assert.Equal(Stronger(_mootFactor, _rhythm.StepBonus * 2f), friend.Conditions.MoveFactor, 0.001f);
         TestHeroes.MustCast(match, skarn.Id, WarBeat); // Off, which is no cast.
-        GorrakaiStage.Seconds(match, 5.1f);
+        GorrakaiStage.Seconds(match, _drumCooldown + 0.1f);
         TestHeroes.MustCast(match, skarn.Id, WarBeat);
         GorrakaiStage.Seconds(match, 0.2f);
-        Assert.Equal(1f + (0.4f * 1.4f), friend.Conditions.AttackFactor, 0.001f);
+        Assert.Equal(Stronger(_drumBeat.AttackFactor, _rhythm.MaxBonus), friend.Conditions.AttackFactor, 0.001f);
     }
 
     [Theory]
-    [InlineData(true, 5.1f)]
-    [InlineData(false, 12.1f)]
-    public void RhythmStartsAgainAfterARepeatOrAWait(bool repeats, float seconds)
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RhythmStartsAgainAfterARepeatOrAWait(bool repeats)
     {
         Match match = WithSkarn(out UnitState skarn);
         UnitState friend = match.GetUnit(GorrakaiStage.Unit(match, ShippedGorrakai.Cleaver, -3f));
@@ -65,11 +75,11 @@ public sealed class SkarnAbilityTests
             TestHeroes.MustCast(match, skarn.Id, WarBeat);
         }
 
-        GorrakaiStage.Seconds(match, seconds);
+        GorrakaiStage.Seconds(match, (repeats ? _drumCooldown : _rhythm.WindowSeconds) + 0.1f);
         TestHeroes.MustCast(match, skarn.Id, WarBeat);
         GorrakaiStage.Seconds(match, 0.2f);
 
-        Assert.Equal(1.4f, friend.Conditions.AttackFactor, 0.001f);
+        Assert.Equal(_drumBeat.AttackFactor, friend.Conditions.AttackFactor, 0.001f);
     }
 
     [Fact]
@@ -102,7 +112,7 @@ public sealed class SkarnAbilityTests
         List<EntityDamaged> hits = [.. GorrakaiStage.Events(match, 14f).OfType<EntityDamaged>()];
         int quick = hits.Count(hit => hit.Source == near);
         int usual = hits.Count(hit => hit.Source == far);
-        Assert.InRange(quick / (float)usual, 1.25f, 1.55f);
+        Assert.Equal(_drumBeat.AttackFactor, quick / (float)usual, 0.15f);
         Assert.DoesNotContain(hits, hit => hit.Source == skarn.Id);
 
         // An Attack-move is a walk past the enemy.
@@ -111,7 +121,7 @@ public sealed class SkarnAbilityTests
     }
 
     [Fact]
-    public void WarBeatIsReadyFiveSecondsAfterItEndsAndThenHeFightsAgain()
+    public void WarBeatIsReadyAWhileAfterItEndsAndMeanwhileHeFightsAgain()
     {
         Match match = WithSkarn(out UnitState skarn);
         EntityId enemy = GorrakaiStage.Building(match, ShippedGorrakai.Forge, 0f, 4f, SideId.Orange);
@@ -122,7 +132,7 @@ public sealed class SkarnAbilityTests
         Assert.Equal(OrderRejection.AbilityNotReady, TestHeroes.Cast(match, skarn.Id, WarBeat).Rejection);
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [skarn.Id], enemy).Succeeded);
         Assert.Contains(GorrakaiStage.Events(match, 3f).OfType<EntityDamaged>(), hit => hit.Source == skarn.Id);
-        GorrakaiStage.Seconds(match, 2f);
+        GorrakaiStage.Seconds(match, _drumCooldown - 3f);
         TestHeroes.MustCast(match, skarn.Id, WarBeat);
     }
 
@@ -140,7 +150,7 @@ public sealed class SkarnAbilityTests
         GorrakaiStage.Seconds(match, 0.2f);
 
         Assert.False(skarn.Hero!.IsDrumming);
-        Assert.InRange(skarn.Hero.CooldownOf(WarBeat), 4f, 5f);
+        Assert.InRange(skarn.Hero.CooldownOf(WarBeat), _drumCooldown - 1f, _drumCooldown);
         Assert.Equal(1f, friend.Conditions.AttackFactor);
     }
 
@@ -157,8 +167,8 @@ public sealed class SkarnAbilityTests
         (float pushed, float silent) = BreakBeat(match, skarn, rival, () =>
             Assert.Equal(OrderRejection.Silenced, TestHeroes.Cast(match, rival, AbilitySlot.SecondCombat).Rejection));
 
-        Assert.Equal(4f, pushed, 0.1f);
-        Assert.Equal(3f, silent, 0.1f);
+        Assert.Equal(_break.PushMetres, pushed, 0.1f);
+        Assert.Equal(_silence, silent, 0.1f);
         Assert.InRange(Vector3.Distance(match.GetUnit(far).Position, new Vector3(0f, 0f, 7f)), 0f, 0.1f);
         Assert.InRange(Vector3.Distance(match.GetUnit(friend).Position, new Vector3(-3f, 0f, 0f)), 0f, 0.1f);
         Assert.False(match.GetUnit(friend).Conditions.IsSilenced);
@@ -188,7 +198,7 @@ public sealed class SkarnAbilityTests
         float alone = SecondsOfWork(builds, skarnAt: 20f);
         float sung = SecondsOfWork(builds, skarnAt: 5f);
 
-        Assert.Equal(1.3f, alone / sung, 0.03f);
+        Assert.Equal(ShippedDefinitions.Effect<WorkerSpeedAura>(ShippedHeroes.Skarn).Factor, alone / sung, 0.03f);
     }
 
     private static float SecondsOfWork(bool builds, float skarnAt)
@@ -233,11 +243,12 @@ public sealed class SkarnAbilityTests
 
         TestHeroes.MustCast(match, skarn.Id, SoundTheMoot);
         Assert.Equal(CombatOrder.Moving, attacker.Weapon!.Order);
-        Assert.Equal(1.3f, attacker.Conditions.MoveFactor, 0.001f);
+        Assert.Equal(_mootFactor, attacker.Conditions.MoveFactor, 0.001f);
         TestOrders.Move(match, [skarn.Id], new Vector3(0f, 0f, -20f)); // They come to where he stood.
-        GorrakaiStage.Seconds(match, 10f);
+        GorrakaiStage.Seconds(match, ShippedDefinitions.Effect<CallCombatUnits>(ShippedHeroes.Skarn).Seconds);
 
-        Assert.Equal(1.1f, attacker.Conditions.MoveFactor, 0.001f); // Only the Drummer beside it still helps.
+        float drummed = ShippedDefinitions.Unit(ShippedGorrakai.Drummer).Aura!.Effects.Single(effect => effect.Kind == UnitConditionKind.MoveSpeed).Strength;
+        Assert.Equal(drummed, attacker.Conditions.MoveFactor, 0.001f); // Only the Drummer beside it still helps.
         Assert.InRange(attacker.Position.Length(), 0f, 4f);
         Assert.InRange(drummer.Position.Length(), 0f, 4f);
         Assert.InRange(Vector3.Distance(worker.Position, new Vector3(10f, 0f, 0f)), 0f, 0.1f);

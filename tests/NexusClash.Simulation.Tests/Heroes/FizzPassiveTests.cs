@@ -13,38 +13,47 @@ namespace NexusClash.Simulation.Tests.Heroes;
 /// <summary>What the buildings of Auntie Fizz's Side do when they are destroyed near her: Rigged and Tidy Bang.</summary>
 public sealed class FizzPassiveTests
 {
+    private static readonly RiggedBuildings _rigged = ShippedDefinitions.Effect<RiggedBuildings>(ShippedHeroes.Fizz);
+    private static readonly int _full = ShippedDefinitions.Unit(ShippedSnaggletooths.Worker).MaxHp;
+
+    /// <summary>What a Scrap Workshop leaves where she is not near.</summary>
+    private static readonly int _wreck = (int)(ShippedDefinitions.Building(ShippedSnaggletooths.ScrapWorkshop).Cost.Sum(good => good.Amount)
+        * ShippedDefinitions.For(ShippedSnaggletooths.Id).Factions[0].Wreckage!.BuildingShare);
+
     // Far enough that a test attacker is outside the blast.
     private static readonly Vector3 _attackerAt = new(5f, 0f, -6.5f);
 
     [Fact]
-    public void ABuildingDestroyedNearHerDoesSixtyDamageToEnemiesWithinFourMetres()
+    public void ABuildingDestroyedNearHerHurtsEnemiesCloseToIt()
     {
         Match match = With();
         EntityId hovel = SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel, 4.5f, 0.5f);
-        EntityId close = Worker(match, 4.5f, 6.1f, SideId.Orange); // 4.1 m from its wall, less its own radius of 0.25 m.
-        EntityId far = Worker(match, 4.5f, 6.4f, SideId.Orange);
+        float edge = 2f + _rigged.BlastRadius + ShippedDefinitions.Unit(ShippedSnaggletooths.Worker).Radius; // Its wall is at 2 m.
+        EntityId close = Worker(match, 4.5f, edge - 0.15f, SideId.Orange);
+        EntityId far = Worker(match, 4.5f, edge + 0.15f, SideId.Orange);
         EntityId own = Worker(match, 5f, -3f, SideId.Cyan);
 
         List<TickEvent> events = [.. TestDamage.Destroy(match, hovel, _attackerAt).Events];
 
-        Assert.Equal((20, 80, 80), (HpOf(match, close), HpOf(match, far), HpOf(match, own)));
+        Assert.Equal((_full - _rigged.Damage, _full, _full), (HpOf(match, close), HpOf(match, far), HpOf(match, own)));
         AbilityBlast blast = Assert.Single(events.OfType<AbilityBlast>());
-        Assert.Equal((SideId.Cyan, 5.5f), (blast.Side, blast.Radius)); // To 4 m from the edge.
+        Assert.Equal((SideId.Cyan, 1.5f + _rigged.BlastRadius), (blast.Side, blast.Radius)); // From the edge.
     }
 
     [Theory]
-    [InlineData(9.4f, true)]
-    [InlineData(9.6f, false)]
-    public void OnlyBuildingsWithinEightMetresOfHerAreRigged(float distance, bool blowsUp)
+    [InlineData(-0.1f, true)]
+    [InlineData(0.1f, false)]
+    public void OnlyBuildingsNearHerAreRigged(float past, bool blowsUp)
     {
+        float distance = 1.5f + _rigged.Radius + past; // 1.5 m of it is the building.
         Match match = With();
         EntityId hovel = SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel, 4.5f, 0.5f);
-        match.GetUnit(HeroOf(match)).Position = new Vector3(4.5f - distance, 0f, 0f); // 1.5 m of it is the building.
+        match.GetUnit(HeroOf(match)).Position = new Vector3(4.5f - distance, 0f, 0f);
         EntityId enemy = Worker(match, 5f, 3f, SideId.Orange);
 
         TestDamage.Destroy(match, hovel, _attackerAt);
 
-        Assert.Equal(blowsUp ? 20 : 80, HpOf(match, enemy));
+        Assert.Equal(blowsUp ? _full - _rigged.Damage : _full, HpOf(match, enemy));
     }
 
     [Fact]
@@ -54,7 +63,7 @@ public sealed class FizzPassiveTests
         EntityId site = match.AddBuilding(SideId.Cyan, ShippedSnaggletooths.Hovel, new Vector3(5f, 0f, 0f), underConstruction: true);
         EntityId enemy = Worker(match, 5f, 3f, SideId.Orange);
         TestDamage.Destroy(match, site, _attackerAt);
-        Assert.Equal(20, HpOf(match, enemy));
+        Assert.Equal(_full - _rigged.Damage, HpOf(match, enemy));
 
         EntityId theirs = SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel, 5f, 0f, SideId.Orange);
         TickResult result = TestDamage.Destroy(match, theirs, _attackerAt);
@@ -74,8 +83,8 @@ public sealed class FizzPassiveTests
         TickResult result = TestDamage.Destroy(match, hovel, _attackerAt);
 
         Assert.Single(result.Events.OfType<BuildingExploded>());
-        Assert.Equal(80, HpOf(match, own));
-        Assert.Equal(hp - 100, match.GetBuilding(turret).Hp); // 40 from the Crank and 60 from her.
+        Assert.Equal(_full, HpOf(match, own));
+        Assert.Equal(hp - CrankBlast - _rigged.Damage, match.GetBuilding(turret).Hp);
     }
 
     [Fact]
@@ -89,7 +98,7 @@ public sealed class FizzPassiveTests
 
         TestDamage.Destroy(match, hovel, _attackerAt);
 
-        Assert.Equal(40, HpOf(match, own));
+        Assert.Equal(_full - CrankBlast, HpOf(match, own));
     }
 
     [Fact]
@@ -102,12 +111,12 @@ public sealed class FizzPassiveTests
         Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Demolish, hovel).Succeeded);
 
         Assert.False(match.TryGetBuilding(hovel, out _));
-        Assert.Equal(80, HpOf(match, enemy));
+        Assert.Equal(_full, HpOf(match, enemy));
         Assert.Empty(match.Piles);
     }
 
     [Fact]
-    public void HerSidesBuildingsNearHerLeaveTwiceTheScrap()
+    public void HerSidesBuildingsNearHerLeaveMoreScrap()
     {
         Match match = With();
         EntityId near = SnaggletoothStage.Building(match, ShippedSnaggletooths.ScrapWorkshop, 5f);
@@ -118,8 +127,8 @@ public sealed class FizzPassiveTests
         TestDamage.Destroy(match, far);
         TestDamage.Destroy(match, theirs, new Vector3(-5f, 0f, -4f));
 
-        // A quarter of 50 Goods is 12.
-        Assert.Equal([24, 12, 12], match.Piles.Where(pile => pile.Amount > 2).Select(pile => pile.Amount));
+        int richer = (int)(_wreck * ShippedDefinitions.Effect<RicherWrecks>(ShippedHeroes.Fizz).Factor);
+        Assert.Equal([richer, _wreck, _wreck], match.Piles.Where(pile => pile.Amount > 2).Select(pile => pile.Amount));
     }
 
     [Fact]
@@ -132,9 +141,11 @@ public sealed class FizzPassiveTests
 
         TestDamage.Destroy(match, workshop, _attackerAt);
 
-        Assert.Equal(80, HpOf(match, enemy));
-        Assert.Equal(12, Assert.Single(match.Piles).Amount);
+        Assert.Equal(_full, HpOf(match, enemy));
+        Assert.Equal(_wreck, Assert.Single(match.Piles).Amount);
     }
+
+    private static int CrankBlast => ShippedDefinitions.Building(ShippedSnaggletooths.Hovel).Crank!.BlastDamage;
 
     private static Match With()
     {

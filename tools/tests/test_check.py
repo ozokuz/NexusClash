@@ -260,7 +260,7 @@ class CheckCliTests(unittest.TestCase):
 
     def test_new_oversized_files_fail_the_check(self) -> None:
         for folder in ("Game", "tests"):
-            (self.game / folder).mkdir()
+            (self.game / folder).mkdir(exist_ok=True)
             namespace = "NexusClash.Tests" if folder == "tests" else "NexusClash"
             header = f"namespace {namespace};\n"
             (self.game / folder / "Oversized.cs").write_text(header + "// line\n" * 599 + "// last")
@@ -289,7 +289,7 @@ class CheckCliTests(unittest.TestCase):
             ),
             encoding="utf-8",
         )
-        (self.game / "Game/World").mkdir(parents=True)
+        (self.game / "Game/World").mkdir(parents=True, exist_ok=True)
         (self.game / "Game/World/ArenaBuilding.cs").write_text(
             "namespace NexusClash.World;\n" + "// line\n" * 622
         )
@@ -303,7 +303,7 @@ class CheckCliTests(unittest.TestCase):
         )
 
     def test_naming_conventions_reject_invalid_folder_and_file_names(self) -> None:
-        (self.game / "Game/bad_folder").mkdir(parents=True)
+        (self.game / "Game/bad_folder").mkdir(parents=True, exist_ok=True)
         (self.game / "Game/bad_folder/bad_script.cs").write_text("// ok\n")
         (self.game / "Game/bad_folder/BadScene.tscn").write_text("[gd_scene]\n")
 
@@ -400,7 +400,7 @@ class CheckCliTests(unittest.TestCase):
         self.assertNotIn("HudTests", result.stdout)
 
     def test_csharp_standards_catch_unsealed_getnode_and_missing_summary(self) -> None:
-        (self.game / "Game/Match").mkdir(parents=True)
+        (self.game / "Game/Match").mkdir(parents=True, exist_ok=True)
         (self.game / "Game/Match/Sample.cs").write_text(
             "public class Sample\n"
             "{\n"

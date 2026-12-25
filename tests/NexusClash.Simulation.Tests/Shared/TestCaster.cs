@@ -12,7 +12,8 @@ namespace NexusClash.Simulation.Tests.Shared;
 
 /// <summary>
 /// A test-only Hero whose three casts are whatever effects a test gives it, ready again at once. Both
-/// Sides have it, so a test can turn what one of them casts on the other.
+/// Sides have it, so a test can turn what one of them casts on the other. The Worker and the Combat robot are those of
+/// <see cref="TestMatches"/>, so the numbers a test names are a test's own.
 /// </summary>
 internal static class TestCaster
 {
@@ -22,7 +23,9 @@ internal static class TestCaster
     public static Match Match(IReadOnlyList<AbilityEffect> casts, GeneratedMap? map = null, bool fogOfWar = false)
     {
         MatchDefinitions shipped = ShippedDefinitions.Create();
-        MatchDefinitions definitions = shipped.With(units: [.. shipped.Units, Record(casts)]);
+        MatchDefinitions test = TestMatches.Definitions();
+        IEnumerable<UnitRecord> units = shipped.Units.Select(unit => unit.Id == TestMatches.Worker || unit.Id == TestMatches.CombatRobot ? test.GetUnit(unit.Id) : unit);
+        MatchDefinitions definitions = shipped.With(units: [.. units, Record(casts)]);
         if (map == null)
         {
             return TestHeroes.Match(TestHeroes.Clankers, fogOfWar: fogOfWar, definitions: definitions);

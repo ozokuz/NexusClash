@@ -21,17 +21,19 @@ public sealed class ClankerHeroAbilityTests
     private static readonly DefinitionId _robotFactory = new("robot_factory");
 
     [Fact]
-    public void HazardPayAddsHalfTheDamageOfTheShareOfHpARobotLost()
+    public void HazardPayAddsDamageByTheShareOfHpARobotLost()
     {
         (Match match, UnitState hero) = With(ShippedHeroes.Foreman);
         EntityId near = match.SpawnUnit(SideId.Cyan, _robot, hero.Position + new Vector3(2f, 0f, 0f));
-        TestDamage.Deal(match, near, 60);
+        UnitRecord robot = ShippedDefinitions.Unit(_robot);
+        TestDamage.Deal(match, near, robot.MaxHp / 2);
 
-        // 10 damage at half HP: half of the 50% bonus.
-        Assert.Equal(13, ShotDamageOf(match, near));
+        // Half its HP lost: half of the bonus.
+        float bonus = ShippedDefinitions.Effect<WoundedDamageAura>(ShippedHeroes.Foreman).MaxBonus / 2f;
+        Assert.InRange(ShotDamageOf(match, near), (robot.Weapon!.Damage * (1f + bonus)) - 0.51f, (robot.Weapon.Damage * (1f + bonus)) + 0.51f);
 
         TestHeroes.Kill(match, hero.Id);
-        Assert.Equal(10, ShotDamageOf(match, near));
+        Assert.Equal(robot.Weapon.Damage, ShotDamageOf(match, near));
     }
 
     [Fact]
@@ -41,18 +43,21 @@ public sealed class ClankerHeroAbilityTests
         EntityId robot = match.SpawnUnit(SideId.Cyan, _robot, hero.Position + new Vector3(2f, 0f, 0f));
         EntityId far = match.SpawnUnit(SideId.Cyan, _robot, hero.Position + new Vector3(15f, 0f, 0f));
 
+        float speed = match.GetUnit(far).Speed;
+        OverclockBurst overclock = ShippedDefinitions.Effect<OverclockBurst>(ShippedHeroes.Foreman);
+
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.FirstCombat);
 
-        Assert.Equal(3f * 1.4f, match.GetUnit(robot).Speed, 3);
-        Assert.Equal(3f, match.GetUnit(far).Speed, 3);
-        TestHeroes.RunSeconds(match, 8.1f);
-        Assert.Equal(3f * 0.6f, match.GetUnit(robot).Speed, 3);
-        TestHeroes.RunSeconds(match, 8.1f);
-        Assert.Equal(3f, match.GetUnit(robot).Speed, 3);
+        Assert.Equal(speed * overclock.MoveFactor, match.GetUnit(robot).Speed, 3);
+        Assert.Equal(speed, match.GetUnit(far).Speed, 3);
+        TestHeroes.RunSeconds(match, overclock.Seconds + 0.1f);
+        Assert.Equal(speed * overclock.TiredFactor, match.GetUnit(robot).Speed, 3);
+        TestHeroes.RunSeconds(match, overclock.Seconds + 0.1f);
+        Assert.Equal(speed, match.GetUnit(robot).Speed, 3);
     }
 
     [Fact]
-    public void AnOverclockedRobotFiresHalfAgainAsOften()
+    public void AnOverclockedRobotFiresFasterThenSlower()
     {
         (Match match, UnitState hero) = With(ShippedHeroes.Foreman);
         EntityId robot = Armed(match, SideId.Cyan, hero.Position + new Vector3(0f, 0f, 2f));
@@ -60,9 +65,15 @@ public sealed class ClankerHeroAbilityTests
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.FirstCombat);
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [robot], target).Succeeded);
 
-        Assert.InRange(ShotsBy(match, robot, seconds: 6f), 8, 10);
-        TestHeroes.RunSeconds(match, 2.1f);
-        Assert.InRange(ShotsBy(match, robot, seconds: 5f), 2, 4);
+        OverclockBurst overclock = ShippedDefinitions.Effect<OverclockBurst>(ShippedHeroes.Foreman);
+        float usual = 1f / ShippedDefinitions.Unit(_robot).Weapon!.Interval;
+        const float watched = 5f;
+
+        float quick = usual * overclock.FireFactor * watched;
+        Assert.InRange(ShotsBy(match, robot, watched), quick - 1f, quick + 1f);
+        TestHeroes.RunSeconds(match, overclock.Seconds - watched + 0.1f);
+        float tired = usual * overclock.TiredFactor * watched;
+        Assert.InRange(ShotsBy(match, robot, watched), tired - 1f, tired + 1f);
     }
 
     [Fact]
@@ -74,7 +85,7 @@ public sealed class ClankerHeroAbilityTests
 
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.FirstCombat);
         Assert.Equal(OrderRejection.AbilityNotReady, TestHeroes.Cast(match, hero.Id, AbilitySlot.FirstCombat).Rejection);
-        TestHeroes.RunSeconds(match, 30f);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Ability(ShippedHeroes.Foreman, AbilitySlot.FirstCombat).CooldownSeconds);
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.FirstCombat);
     }
 
@@ -98,21 +109,22 @@ public sealed class ClankerHeroAbilityTests
         BuildingState turret = match.Buildings.Single(building => building.Definition == ShippedHeroes.FieldTurret);
         Assert.True(turret.IsOperational);
 
-        int shots = ShotsBy(match, turret.Id, seconds: 18f);
+        BuildingRecord record = ShippedDefinitions.Building(ShippedHeroes.FieldTurret);
+        int shots = ShotsBy(match, turret.Id, (record.Magazine + 1) * record.ShotInterval);
 
-        Assert.InRange(shots, 15, 16); // Its first may go off in the tick it lands.
+        Assert.InRange(shots, record.Magazine - 1, record.Magazine); // Its first may go off in the tick it lands.
         Assert.False(match.TryGetBuilding(turret.Id, out _));
         Assert.True(match.GetUnit(wall).IsAlive);
     }
 
     [Fact]
-    public void ADroppedTurretLeavesAfterTwentySeconds()
+    public void ADroppedTurretLeavesWhenItsTimeIsUp()
     {
         (Match match, UnitState hero) = With(ShippedHeroes.Foreman);
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.SecondCombat, hero.Position + new Vector3(0f, 0f, 5f));
         EntityId turret = match.Buildings.Single(building => building.Definition == ShippedHeroes.FieldTurret).Id;
 
-        TestHeroes.RunSeconds(match, 19.5f);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Effect<DeployBuilding>(ShippedHeroes.Foreman).Seconds - 0.5f);
         Assert.True(match.TryGetBuilding(turret, out _));
         TestHeroes.RunSeconds(match, 1f);
         Assert.False(match.TryGetBuilding(turret, out _));
@@ -139,11 +151,12 @@ public sealed class ClankerHeroAbilityTests
 
         TestHeroes.RunSeconds(match, 3f);
 
-        Assert.InRange(Elapsed(match, near) / Elapsed(match, far), 1.2f, 1.3f);
+        float factor = ShippedDefinitions.Effect<WorkSpeedAura>(ShippedHeroes.Foreman).Factor;
+        Assert.InRange(Elapsed(match, near) / Elapsed(match, far), factor - 0.05f, factor + 0.05f);
     }
 
     [Fact]
-    public void DoubleShiftDoublesABuildingsPaceThenStopsItForAsLong()
+    public void DoubleShiftSpeedsUpABuildingThenStopsIt()
     {
         (Match match, UnitState hero) = With(ShippedHeroes.Foreman);
         EntityId factory = match.AddBuilding(SideId.Cyan, _robotFactory, hero.Position + new Vector3(0f, 0f, 6f));
@@ -154,14 +167,16 @@ public sealed class ClankerHeroAbilityTests
         }
 
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.Support, target: factory);
-        // 24 s a robot, at 2 x 1.25: one after 9.6 s and part of the next.
-        TestHeroes.RunSeconds(match, 15f);
-        Assert.Single(match.Units, unit => unit.Definition == _robot);
-        float progress = match.GetBuilding(factory).ProductionBuilding!.Progress;
-        TestHeroes.RunSeconds(match, 14f);
-        Assert.Equal(progress, match.GetBuilding(factory).ProductionBuilding!.Progress, 1);
+        WorkBurst burst = ShippedDefinitions.Effect<WorkBurst>(ShippedHeroes.Foreman);
+        float robots = burst.Seconds * burst.Factor * ShippedDefinitions.Effect<WorkSpeedAura>(ShippedHeroes.Foreman).Factor / ShippedDefinitions.Unit(_robot).BuildSeconds;
+        TestHeroes.RunSeconds(match, burst.Seconds);
+        Assert.Equal(robots, RobotsMade(), 0.05f);
+        TestHeroes.RunSeconds(match, burst.RestSeconds - 1f);
+        Assert.Equal(robots, RobotsMade(), 0.05f);
         TestHeroes.RunSeconds(match, 3f);
-        Assert.True(match.GetBuilding(factory).ProductionBuilding!.Progress > progress + 0.05f);
+        Assert.True(RobotsMade() > robots + 0.05f);
+
+        float RobotsMade() => match.Units.Count(unit => unit.Definition == _robot) + match.GetBuilding(factory).ProductionBuilding!.Progress;
     }
 
     [Fact]
@@ -187,7 +202,7 @@ public sealed class ClankerHeroAbilityTests
         TestHeroes.Kill(match, far);
         Assert.Equal(hurt, hero.Hp);
         TestHeroes.Kill(match, near);
-        Assert.Equal(hurt + 30, hero.Hp);
+        Assert.Equal(hurt + ShippedDefinitions.Effect<SalvageAura>(ShippedHeroes.Bulwark).Hp, hero.Hp);
     }
 
     [Fact]
@@ -199,10 +214,11 @@ public sealed class ClankerHeroAbilityTests
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.FirstCombat);
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [shooter], behind).Succeeded);
 
-        TestHeroes.RunSeconds(match, 5f);
+        int shots = ShotsBy(match, shooter, seconds: 5f);
 
-        Assert.Equal(80, match.GetUnit(behind).Hp);
-        Assert.InRange(hero.Hp, 420 - 60, 420 - 40);
+        Assert.Equal(match.GetUnit(behind).MaxHp, match.GetUnit(behind).Hp);
+        Assert.NotEqual(0, shots);
+        Assert.InRange((hero.MaxHp - hero.Hp) / ShippedDefinitions.Unit(_robot).Weapon!.Damage, shots, shots + 1); // One may go off as it is ordered.
     }
 
     [Fact]
@@ -249,7 +265,7 @@ public sealed class ClankerHeroAbilityTests
         Vector3 stood = match.GetUnit(friend).Position;
 
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.SecondCombat);
-        TestHeroes.RunSeconds(match, 1.4f);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Effect<MagnetPull>(ShippedHeroes.Bulwark).Seconds);
 
         Assert.InRange(Vector3.Distance(match.GetUnit(enemy).Position, hero.Position), 0f, 1.5f);
         Assert.Equal(stood, match.GetUnit(friend).Position);
@@ -264,13 +280,14 @@ public sealed class ClankerHeroAbilityTests
         match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), hero.Position + new Vector3(-12f, 0f, 9f));
         TestMatches.SetGoods(match, SideId.Cyan, default);
 
-        TestHeroes.RunSeconds(match, 10.5f);
-        Assert.Equal(10, hero.Hero!.CargoAmount);
+        PassiveHauling hauling = ShippedDefinitions.Effect<PassiveHauling>(ShippedHeroes.Bulwark);
+        TestHeroes.RunSeconds(match, (hauling.Capacity * hauling.SecondsPerGood) + 0.5f);
+        Assert.Equal(hauling.Capacity, hero.Hero!.CargoAmount);
 
         TestOrders.WalkTo(match, hero.Id, hero.Position + new Vector3(0f, 0f, 6f));
         Assert.Equal(0, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
         TestOrders.WalkTo(match, hero.Id, hero.Position + new Vector3(-20f, 0f, 0f));
-        Assert.Equal(10, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
+        Assert.Equal(hauling.Capacity, TestMatches.GoodsOf(match, SideId.Cyan).Wood);
         Assert.Equal(0, hero.Hero!.CargoAmount);
     }
 
@@ -286,12 +303,12 @@ public sealed class ClankerHeroAbilityTests
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.Support, target: factory);
         float elapsed = Elapsed(match, factory);
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [shooter], factory).Succeeded);
-        TestHeroes.RunSeconds(match, 5f);
-        Assert.Equal(240, match.GetBuilding(factory).Hp);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Effect<BraceBuilding>(ShippedHeroes.Bulwark).Seconds - 1f);
+        Assert.False(match.GetBuilding(factory).IsDamaged);
         Assert.Equal(elapsed, Elapsed(match, factory), 2);
 
         TestHeroes.RunSeconds(match, 3f);
-        Assert.True(match.GetBuilding(factory).Hp < 240);
+        Assert.True(match.GetBuilding(factory).IsDamaged);
     }
 
     private static float Elapsed(Match match, EntityId factory) => match.GetBuilding(factory).AutomaticFactory!.Elapsed;
@@ -307,7 +324,7 @@ public sealed class ClankerHeroAbilityTests
     private static EntityId Armed(Match match, SideId side, Vector3 at)
     {
         EntityId robot = match.SpawnUnit(side, _robot, at);
-        match.SetAmmo(robot, 24);
+        match.SetAmmo(robot, ShippedDefinitions.Unit(_robot).Weapon!.Magazine!.Capacity);
         return robot;
     }
 
@@ -318,7 +335,7 @@ public sealed class ClankerHeroAbilityTests
     private static int ShotDamageOf(Match match, EntityId robot)
     {
         EntityId target = match.AddBuilding(SideId.Orange, _metalFactory, match.GetUnit(robot).Position + new Vector3(0f, 0f, 7f));
-        match.SetAmmo(robot, 24);
+        match.SetAmmo(robot, ShippedDefinitions.Unit(_robot).Weapon!.Magazine!.Capacity);
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [robot], target).Succeeded);
         int damage = Events(match, 3f).OfType<EntityDamaged>().First(hit => hit.Source == robot).Amount;
         Assert.True(TestOrders.Move(match, [robot], match.GetUnit(robot).Position).Succeeded);

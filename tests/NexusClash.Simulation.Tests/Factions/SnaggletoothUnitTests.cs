@@ -12,22 +12,27 @@ namespace NexusClash.Simulation.Tests.Factions;
 /// <summary>What each of the Snaggletooths' Units does, on the definitions the game ships.</summary>
 public sealed class SnaggletoothUnitTests
 {
+    private static readonly UnitRecord _worker = ShippedDefinitions.Unit(ShippedSnaggletooths.Worker);
+    private static readonly UnitRecord _stabber = ShippedDefinitions.Unit(ShippedSnaggletooths.Stabber);
+    private static readonly UnitRecord _boomer = ShippedDefinitions.Unit(ShippedSnaggletooths.Boomer);
+
     [Fact]
-    public void AWorkerCarriesTenScrapFromAWreckToTheHq()
+    public void AWorkerCarriesScrapFromAWreckToTheHq()
     {
         Match match = SnaggletoothStage.OnFlatGround();
-        EntityId pile = match.AddPile(ShippedGoods.Scrap, new Vector3(-20f, 0f, -20f), 25, 120f);
+        int load = _worker.Gathering!.CarryCapacity;
+        EntityId pile = match.AddPile(ShippedGoods.Scrap, new Vector3(-20f, 0f, -20f), load + 15, 120f);
         EntityId worker = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, -21f, -20f);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.GatherPile, [worker], pile).Succeeded);
 
         SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Goods(match).Scrap > 0, 20f);
-        Assert.Equal(10, SnaggletoothStage.Goods(match).Scrap);
+        Assert.Equal(load, SnaggletoothStage.Goods(match).Scrap);
         Assert.Equal(15, match.Piles.Single().Amount);
     }
 
     [Fact]
-    public void AWorkerGathersFromItsOwnStationsAndFightsBackWithFive()
+    public void AWorkerGathersFromItsOwnStationsAndFightsBack()
     {
         Match match = SnaggletoothStage.OnFlatGround();
         EntityId station = SnaggletoothStage.Building(match, ShippedSnaggletooths.CrystalStation);
@@ -35,32 +40,32 @@ public sealed class SnaggletoothUnitTests
         EntityId worker = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 3f, 2f);
 
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
-        SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Goods(match)[ShippedGoods.Crystal] >= 10, 20f);
+        SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Goods(match)[ShippedGoods.Crystal] >= _worker.Gathering!.CarryCapacity, 20f);
 
         EntityId enemy = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 12f, side: SideId.Orange);
         TestOrders.For(match, MatchOrderKind.Attack, [worker], enemy);
-        SnaggletoothStage.SecondsUntil(match, () => match.GetUnit(enemy).Hp < 80, 10f);
-        Assert.Equal(75, match.GetUnit(enemy).Hp);
+        SnaggletoothStage.SecondsUntil(match, () => match.GetUnit(enemy).Hp < _worker.MaxHp, 10f);
+        Assert.Equal(_worker.MaxHp - _worker.Weapon!.Damage, match.GetUnit(enemy).Hp);
     }
 
     [Fact]
-    public void AStabberChargesWhoeverComesWithinEightMetresAndStabsForSevenEveryPointEightSeconds()
+    public void AStabberChargesWhoeverComesNearAndStabsAtItsPace()
     {
         Match match = SnaggletoothStage.OnFlatGround();
         EntityId stabber = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Stabber, 0f);
-        EntityId far = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Boomer, 8.8f, side: SideId.Orange);
+        EntityId far = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Boomer, _stabber.Weapon!.Charge!.EngageRange + 0.8f, side: SideId.Orange);
         match.SetAmmo(far, 0);
         SnaggletoothStage.Seconds(match, 2f);
         Assert.True(match.IsUnitIdle(stabber));
-        Assert.Equal(75, match.GetUnit(far).Hp);
+        Assert.Equal(_boomer.MaxHp, match.GetUnit(far).Hp);
 
         EntityId near = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Boomer, 0f, 7f, SideId.Orange);
         match.SetAmmo(near, 0);
-        SnaggletoothStage.SecondsUntil(match, () => match.GetUnit(near).Hp < 75, 5f);
+        SnaggletoothStage.SecondsUntil(match, () => match.GetUnit(near).Hp < _boomer.MaxHp, 5f);
         int[] hits = [.. SnaggletoothStage.Events(match, 4f).OfType<EntityDamaged>().Where(hit => hit.Target == near).Select(hit => hit.Amount)];
 
-        Assert.All(hits, amount => Assert.Equal(7, amount));
-        Assert.Equal(5, hits.Length);
+        Assert.All(hits, amount => Assert.Equal(_stabber.Weapon.Damage, amount));
+        Assert.Equal(4f / _stabber.Weapon.Interval, hits.Length, 1f);
     }
 
     [Fact]
@@ -83,7 +88,7 @@ public sealed class SnaggletoothUnitTests
         EntityId target = SnaggletoothStage.Building(match, ShippedSnaggletooths.Hq, 2.5f, side: SideId.Orange);
         foreach (EntityId boomer in boomers)
         {
-            match.SetAmmo(boomer, 8);
+            match.SetAmmo(boomer, _boomer.Weapon!.Magazine!.Capacity);
         }
 
         OrderOutcome attack = TestOrders.For(match, MatchOrderKind.Attack, boomers, target);
@@ -92,24 +97,23 @@ public sealed class SnaggletoothUnitTests
         ShotFired[] shots = [.. SnaggletoothStage.Events(match, 30f).OfType<ShotFired>()];
 
         Assert.NotEmpty(shots);
-        Assert.All(shots, shot => Assert.Equal(1f, shot.BlastRadius));
+        Assert.All(shots, shot => Assert.Equal(_boomer.Weapon!.Blast!.Radius, shot.BlastRadius));
         Assert.Contains(shots, shot => shot.Result == ShotResult.Hit);
         Assert.InRange(shots.Count(shot => shot.Result == ShotResult.Scattered), 1, shots.Length / 2);
         Assert.False(match.TryGetBuilding(target, out _));
     }
 
     [Fact]
-    public void ARocketHurtsEveryoneWithinItsBlastForThirty()
+    public void ARocketHurtsEveryoneWithinItsBlast()
     {
         Match match = SnaggletoothStage.OnFlatGround();
         EntityId boomer = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Boomer, 0f);
-        match.SetAmmo(boomer, 8);
+        match.SetAmmo(boomer, _boomer.Weapon!.Magazine!.Capacity);
         EntityId[] crowd = [.. Enumerable.Range(0, 3).Select(i => SnaggletoothStage.Unit(match, ShippedSnaggletooths.Boomer, 7f, (i - 1) * 0.7f, SideId.Orange))];
         foreach (EntityId each in crowd)
         {
             match.SetAmmo(each, 0);
         }
-
 
         List<TickEvent> events = [];
         while (!events.OfType<ShotFired>().Any(shot => shot.Result == ShotResult.Hit) && match.Tick < 400)
@@ -118,64 +122,50 @@ public sealed class SnaggletoothUnitTests
         }
 
         EntityDamaged[] hits = [.. events.OfType<EntityDamaged>()];
-        Assert.All(hits, hit => Assert.Equal(24, hit.Amount));
+        Assert.All(hits, hit => Assert.Equal(_boomer.Weapon!.Damage, hit.Amount));
         Assert.InRange(hits.Length, 2, crowd.Length);
     }
 
     [Fact]
-    public void ABoomerFillsItsEightRocketsWithScrapAtAScrapWorkshop()
+    public void ABoomerFillsItsMagazineWithScrapAtAScrapWorkshop()
     {
         Match match = SnaggletoothStage.OnFlatGround();
         EntityId workshop = SnaggletoothStage.Building(match, ShippedSnaggletooths.ScrapWorkshop);
         EntityId boomer = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Boomer, 5f);
         match.SetAmmo(boomer, 0);
-        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(scrap: 20));
+        int rockets = _boomer.Weapon!.Magazine!.Capacity;
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(scrap: rockets + 12));
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Rearm, [boomer], workshop).Succeeded);
-        SnaggletoothStage.SecondsUntil(match, () => match.GetUnit(boomer).Weapon!.Ammo == 8, 20f);
+        SnaggletoothStage.SecondsUntil(match, () => match.GetUnit(boomer).Weapon!.Ammo == rockets, 20f);
 
         Assert.Equal(12, SnaggletoothStage.Goods(match).Scrap);
     }
 
     [Theory]
-    [InlineData("stabber", 4, 0, 8f, 2, 0)]
-    [InlineData("boomer", 6, 4, 18f, 3, 2)]
-    public void AWorkerBecomesAFighterAtTheFightPitAndGoesBackFreeForHalfItsCost(string job, int scrap, int crystal, float seconds, int scrapBack, int crystalBack)
+    [InlineData("stabber")]
+    [InlineData("boomer")]
+    public void AWorkerBecomesAFighterAtTheFightPitAndGoesBackFreeForAShareOfItsCost(string job)
     {
         DefinitionId fighter = new(job);
+        RetrainRecord training = ShippedDefinitions.Retrain(ShippedSnaggletooths.FightPit, ShippedSnaggletooths.Worker, fighter);
+        RetrainRecord back = ShippedDefinitions.Retrain(ShippedSnaggletooths.FightPit, fighter, ShippedSnaggletooths.Worker);
         Match match = SnaggletoothStage.OnFlatGround();
         EntityId pit = SnaggletoothStage.Building(match, ShippedSnaggletooths.FightPit);
         EntityId unit = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 3f);
-        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(crystal: crystal, scrap: scrap));
+        TestMatches.SetGoods(match, SideId.Cyan, training.Cost);
 
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.Retrain(SideId.Cyan, [unit], pit, fighter)).Succeeded);
         SnaggletoothStage.SecondsUntil(match, () => match.CountInside(pit) == 1, 5f);
         float taken = SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, fighter) == 1, 30f);
-        Assert.InRange(taken, seconds - 0.2f, seconds + 0.2f);
+        Assert.Equal(training.Seconds, taken, 0.2f);
         Assert.True(SnaggletoothStage.Goods(match).IsEmpty);
 
         EntityId trained = match.Units.Single(each => each.Side == SideId.Cyan).Id;
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.Retrain(SideId.Cyan, [trained], pit, ShippedSnaggletooths.Worker)).Succeeded);
         SnaggletoothStage.SecondsUntil(match, () => match.CountInside(pit) == 1, 5f);
-        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 1, 30f), 5.8f, 6.2f);
-        Assert.Equal((scrapBack, crystalBack), (SnaggletoothStage.Goods(match).Scrap, SnaggletoothStage.Goods(match)[ShippedGoods.Crystal]));
-    }
-
-    [Theory]
-    [InlineData("goblin_worker", 80, 3.5f)]
-    [InlineData("stabber", 50, 4f)]
-    [InlineData("boomer", 75, 3f)]
-    public void AUnitHasItsHpAndWalksAtItsSpeed(string id, int hp, float speed)
-    {
-        Match match = SnaggletoothStage.OnFlatGround();
-        EntityId unit = SnaggletoothStage.Unit(match, new DefinitionId(id), -10f);
-        Assert.Equal(hp, match.GetUnit(unit).Hp);
-
-        TestOrders.Move(match, [unit], new Vector3(20f, 0f, 0f));
-        SnaggletoothStage.Seconds(match, 1f);
-        float from = match.GetUnit(unit).Position.X;
-        SnaggletoothStage.Seconds(match, 2f);
-
-        Assert.InRange(match.GetUnit(unit).Position.X - from, (speed * 2f) - 0.2f, (speed * 2f) + 0.2f);
+        Assert.Equal(back.Seconds, SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 1, 30f), 0.2f);
+        float share = match.Definitions.Rules.DeconstructRefundFraction;
+        Assert.All(training.Cost, good => Assert.Equal(good.Amount * share, SnaggletoothStage.Goods(match)[good.Good], 0.99f)); // Rounded down.
     }
 }

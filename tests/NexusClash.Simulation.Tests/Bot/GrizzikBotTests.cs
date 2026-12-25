@@ -58,7 +58,7 @@ public sealed class GrizzikBotTests
         Assert.Equal(ShippedHeroes.GrizzikOnFoot, stage.Hero.Definition);
 
         // Further off than Scrap rolls to him by itself.
-        stage.Match.AddPile(ShippedGoods.Scrap, stage.Hero.Position + new Vector3(10.5f, 0f, 0f), 30, 120f);
+        stage.Match.AddPile(ShippedGoods.Scrap, stage.Hero.Position + new Vector3(10.5f, 0f, 0f), ShippedDefinitions.Effect<LeaveBody>(ShippedHeroes.Grizzik).RebuildGoods, 120f);
         stage.Run(6f);
 
         Assert.Equal(ShippedHeroes.Grizzik, stage.Hero.Definition);

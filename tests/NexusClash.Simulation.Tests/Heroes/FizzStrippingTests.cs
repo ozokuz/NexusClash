@@ -15,33 +15,40 @@ namespace NexusClash.Simulation.Tests.Heroes;
 /// <summary>Finders Keepers: Auntie Fizz takes an enemy Construction site apart, and what ends it.</summary>
 public sealed class FizzStrippingTests
 {
+    private static readonly StripSite _strip = ShippedDefinitions.Effect<StripSite>(ShippedHeroes.Fizz);
+    private static readonly BuildingRecord _workshop = ShippedDefinitions.Building(ShippedSnaggletooths.ScrapWorkshop);
+
+    /// <summary>The Scrap her Side gets for all of the site.</summary>
+    private static readonly float _refund = _workshop.Cost.Sum(good => good.Amount) * _strip.RefundShare;
+
     [Fact]
-    public void TheSiteLosesATwentiethOfItsHpAndProgressASecondAndHerSideGetsHalfOfThatAsScrap()
+    public void TheSiteLosesHpAndProgressAndHerSideGetsAShareOfThatAsScrap()
     {
         (Match match, UnitState hero, BuildingState site) = With();
-        BuildBy(match, site, 5f); // Half done.
+        BuildBy(match, site, _workshop.ConstructionSeconds / 2f);
+        float progress = site.ConstructionProgress;
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.Support, target: site.Id);
 
         TestHeroes.RunSeconds(match, 4f);
 
-        // A fifth of 220 HP is 44, of the way from a half 0.2, and half a fifth of 50 Goods is 5.
-        Assert.InRange(site.Hp, 175, 177);
-        Assert.InRange(site.ConstructionProgress, 0.29f, 0.31f);
-        Assert.InRange(SnaggletoothStage.Goods(match).Scrap, 4, 5);
+        float lost = 4f * _strip.ShareLostPerSecond;
+        Assert.Equal(site.MaxHp * (1f - lost), site.Hp, 1.5f);
+        Assert.Equal(progress - lost, site.ConstructionProgress, 0.01f);
+        Assert.InRange(SnaggletoothStage.Goods(match).Scrap, (_refund * lost) - 1f, _refund * lost);
     }
 
     [Fact]
-    public void AfterTwentySecondsTheSiteIsGoneAndHalfItsCostIsHers()
+    public void InTheEndTheSiteIsGoneAndAShareOfItsCostIsHers()
     {
         (Match match, UnitState hero, BuildingState site) = With();
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.Support, target: site.Id);
 
-        TestHeroes.RunSeconds(match, 19.5f);
+        TestHeroes.RunSeconds(match, (1f / _strip.ShareLostPerSecond) - 0.5f);
         Assert.True(site.IsAlive);
         TestHeroes.RunSeconds(match, 0.7f);
 
         Assert.False(match.TryGetBuilding(site.Id, out _));
-        Assert.InRange(SnaggletoothStage.Goods(match).Scrap, 24, 25);
+        Assert.InRange(SnaggletoothStage.Goods(match).Scrap, _refund - 1f, _refund);
         Assert.Equal(UnitActivityKind.Idle, ActivityOf(match, hero));
     }
 
@@ -132,7 +139,7 @@ public sealed class FizzStrippingTests
     }
 
     [Fact]
-    public void ItNeedsAnEnemySiteWithinThreeMetresAndItsCooldown()
+    public void ItNeedsAnEnemySiteInReachAndItsCooldown()
     {
         (Match match, UnitState hero, BuildingState site) = With();
         EntityId done = SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel, 0f, 4f, SideId.Orange);
@@ -144,7 +151,7 @@ public sealed class FizzStrippingTests
         Assert.Equal(OrderRejection.FriendlyTarget, Refused(own));
         Assert.Equal(OrderRejection.OutOfCastRange, Refused(far));
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.Support, target: site.Id);
-        TestHeroes.RunSeconds(match, 29f);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Ability(ShippedHeroes.Fizz, AbilitySlot.Support).CooldownSeconds - 1f);
         Assert.Equal(OrderRejection.AbilityNotReady, Refused(far));
         TestOrders.WalkTo(match, hero.Id, new Vector3(-2f, 0f, 0f));
         TestHeroes.RunSeconds(match, 1f);

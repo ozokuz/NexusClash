@@ -41,9 +41,10 @@ public sealed class SkarnViewTests
             Assert.True(UnitSeenBy(match, viewer, friend)!.Conditions.HasFlag(UnitConditionFlags.AttacksFaster));
         }
 
+        Rhythm rhythm = ShippedDefinitions.Effect<Rhythm>(ShippedHeroes.Skarn);
         HeroUnitView mine = UnitSeenBy(match, _cyan, skarn)!.Detail!.Hero!;
-        Assert.Equal((0f, 0.2f), (mine.BonusOf(AbilitySlot.FirstCombat), mine.BonusOf(AbilitySlot.SecondCombat)));
-        Assert.InRange(mine.RhythmSeconds, 11.5f, 12f);
+        Assert.Equal((0f, rhythm.StepBonus), (mine.BonusOf(AbilitySlot.FirstCombat), mine.BonusOf(AbilitySlot.SecondCombat)));
+        Assert.InRange(mine.RhythmSeconds, rhythm.WindowSeconds - 0.5f, rhythm.WindowSeconds);
         Assert.Null(UnitSeenBy(match, _orange, skarn)!.Detail);
     }
 
@@ -66,7 +67,7 @@ public sealed class SkarnViewTests
         TestHeroes.RunSeconds(match, 5f);
         Assert.Single(SeenBy(match, _orange).Areas);
 
-        TestHeroes.RunSeconds(match, 5f);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Effect<CallCombatUnits>(ShippedHeroes.Skarn).Seconds - 5f);
         Assert.Empty(SeenBy(match, _cyan).Areas);
     }
 

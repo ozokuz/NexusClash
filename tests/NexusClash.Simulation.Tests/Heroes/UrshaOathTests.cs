@@ -66,7 +66,7 @@ public sealed class UrshaOathTests
         }
 
         Assert.Equal(0f, match.OathsOf(Cyan)!.WeakTicks);
-        TestHeroes.RunSeconds(match, 91f);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Ability(ShippedHeroes.Ursha, AbilitySlot.Support).CooldownSeconds + 1f);
         Assert.Equal(OrderRejection.OathAlreadyChanged, SwearItLoud(match, hero, 1));
     }
 
@@ -103,17 +103,19 @@ public sealed class UrshaOathTests
     }
 
     [Theory]
-    [InlineData(true, 15f)]
-    [InlineData(false, 30f)]
-    public void OathKeeperHalvesTheWeaknessOfABrokenOathWhileSheLives(bool lives, float seconds)
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OathKeeperShortensTheWeaknessOfABrokenOathWhileSheLives(bool lives)
     {
         Match match = SworeOnFlatGround(out EntityId hero, out _);
+        OathsRecord rule = match.FactionOf(Cyan).Oaths!;
+        float seconds = rule.BrokenSeconds * (lives ? ShippedDefinitions.Effect<ShorterOathPenalty>(ShippedHeroes.Ursha).TimeFactor : 1f);
         if (!lives)
         {
             TestHeroes.Kill(match, hero);
         }
 
-        Assert.True(TestMatches.RunUntil(match, () => match.OathsOf(Cyan)!.WeakTicks > 0f, 125f));
+        Assert.True(TestMatches.RunUntil(match, () => match.OathsOf(Cyan)!.WeakTicks > 0f, rule.Oaths.Max(oath => oath.Seconds) + 5f));
         RuleStateView weakness = OathSeenBy(match, _enemy, 1);
         Assert.Equal(OathStatus.Weakened, weakness.Status);
         Assert.Equal(seconds, weakness.SecondsLeft!.Value, 0.01f);

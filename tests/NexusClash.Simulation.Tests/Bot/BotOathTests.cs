@@ -46,11 +46,11 @@ public sealed class BotOathTests
     }
 
     [Theory]
-    [InlineData("raise_the_hall", 8, 5, 8)]
-    [InlineData("call_to_arms", 8, 0, 8)]
-    [InlineData("hold_the_ground", 4, 7, 15)]
-    [InlineData("tear_it_down", 4, 7, 20)]
-    public void ItKeepsAnOathItSwears(string oath, int workers, int cleavers, int glory)
+    [InlineData("raise_the_hall", 8, 5)]
+    [InlineData("call_to_arms", 8, 0)]
+    [InlineData("hold_the_ground", 4, 7)]
+    [InlineData("tear_it_down", 4, 7)]
+    public void ItKeepsAnOathItSwears(string oath, int workers, int cleavers)
     {
         Stage stage = Staged(_plenty, workers, cleavers, new DefinitionId(oath));
         Match match = stage.Match;
@@ -61,7 +61,7 @@ public sealed class BotOathTests
         int paid = 0;
         stage.Run(120f, () => paid = paid == 0 ? GloryOf(match) : paid);
 
-        Assert.Equal(glory, paid);
+        Assert.Equal(match.FactionOf(SideId.Cyan).Oaths!.OathOf(new DefinitionId(oath))!.Reward, paid);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class BotOathTests
         bool isHurt = false;
         for (int second = 0; second < 60 && !isHurt; second++)
         {
-            stage.Run(1f, () => isHurt |= match.GetBuilding(tent).Hp < 150);
+            stage.Run(1f, () => isHurt |= match.GetBuilding(tent).IsDamaged);
         }
 
         Assert.True(isHurt, "Nobody was hurt.");
@@ -101,7 +101,9 @@ public sealed class BotOathTests
     [Fact]
     public void ItSpendsItsGloryOnElites()
     {
-        Stage stage = Staged(ShippedGoods.Of(glory: 19), workers: 3, cleavers: 6, ShippedGorrakai.FirstBlood);
+        // Enough for three Elites and one Glory more.
+        int each = ShippedDefinitions.Retrain(ShippedGorrakai.MootStone, ShippedGorrakai.Cleaver, ShippedGorrakai.EliteCleaver).Cost.Glory;
+        Stage stage = Staged(ShippedGoods.Of(glory: (3 * each) + 1), workers: 3, cleavers: 6, ShippedGorrakai.FirstBlood);
         Match match = stage.Match;
         match.SpawnUnit(SideId.Cyan, ShippedGorrakai.Drummer, _hq + new Vector3(3f, 0f, 6f));
 

@@ -27,4 +27,21 @@ internal static class ShippedDefinitions
     /// <summary>The definitions a match between <paramref name="factions"/> holds, as the game narrows them; the Clankers' when none is named.</summary>
     public static MatchDefinitions For(params IReadOnlyList<DefinitionId> factions) =>
         Create().ReachableBy(factions, TestMapRules.Shipped().RawResources.Select(resource => resource.Good));
+
+    public static UnitRecord Unit(DefinitionId id) => ShippedData.Factions.SelectMany(faction => faction.Units).Single(unit => unit.Id == id);
+
+    public static BuildingRecord Building(DefinitionId id) => ShippedData.Factions.SelectMany(faction => faction.Buildings).Single(building => building.Id == id);
+
+    public static FactoryRecipeRecord Recipe(DefinitionId factory) => ShippedData.Factions.SelectMany(faction => faction.Recipes).Single(recipe => recipe.Factory == factory);
+
+    /// <summary>What <paramref name="hero"/>'s ability that does a <typeparamref name="T"/> does, with its numbers.</summary>
+    public static T Effect<T>(DefinitionId hero)
+        where T : AbilityEffect => Unit(hero).Hero!.EffectOf<T>()!;
+
+    /// <summary><paramref name="hero"/>'s ability in <paramref name="slot"/>.</summary>
+    public static AbilityRecord Ability(DefinitionId hero, AbilitySlot slot) => Unit(hero).Hero!.AbilityIn(slot)!;
+
+    /// <summary>How <paramref name="unit"/> becomes a <paramref name="job"/> in <paramref name="building"/>.</summary>
+    public static RetrainRecord Retrain(DefinitionId building, DefinitionId unit, DefinitionId job) =>
+        Building(building).Retrains.Single(change => change.From == unit && change.To == job);
 }

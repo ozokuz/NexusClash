@@ -24,14 +24,16 @@ public sealed class ElaranHeroAbilityTests
         EntityId target = match.AddBuilding(SideId.Orange, _clankerHq, new Vector3(0f, 0f, 3f));
         EntityId guard = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, new Vector3(1.5f, 0f, 0f));
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [guard], target).Succeeded);
-        Assert.Equal(12, DamageBy(match, guard, seconds: 2f));
+        int damage = ShippedDefinitions.Unit(ShippedElarans.Guard).Weapon!.Damage;
+        Assert.Equal(damage, DamageBy(match, guard, seconds: 2f));
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [hero.Id], target).Succeeded);
         TestHeroes.RunSeconds(match, 1f);
 
-        // 12 and 30% of it, rounded; Maren's own 18 stays.
-        Assert.Equal(16, DamageBy(match, guard, seconds: 2f));
-        Assert.Equal(18, DamageBy(match, hero.Id, seconds: 2f));
+        // The Guard's grows and is rounded; Maren's own stays.
+        float focused = damage * (1f + ShippedDefinitions.Effect<FocusDamage>(ShippedHeroes.Maren).DamageBonus);
+        Assert.InRange(DamageBy(match, guard, seconds: 2f), focused - 0.51f, focused + 0.51f);
+        Assert.Equal(ShippedDefinitions.Unit(ShippedHeroes.Maren).Weapon!.Damage, DamageBy(match, hero.Id, seconds: 2f));
     }
 
     [Fact]
@@ -40,19 +42,21 @@ public sealed class ElaranHeroAbilityTests
         (Match match, UnitState hero) = With(ShippedHeroes.Maren);
         EntityId guard = match.SpawnUnit(SideId.Cyan, ShippedElarans.Guard, new Vector3(2f, 0f, 0f));
         EntityId shooter = match.SpawnUnit(SideId.Orange, _robot, new Vector3(2f, 0f, -6f));
-        match.SetAmmo(shooter, 24);
+        match.SetAmmo(shooter, ShippedDefinitions.Unit(_robot).Weapon!.Magazine!.Capacity);
+        float speed = match.GetUnit(guard).Speed;
+        BlockShots wall = ShippedDefinitions.Effect<BlockShots>(ShippedHeroes.Maren);
         Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [shooter], guard).Succeeded);
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.FirstCombat);
         int hp = match.GetUnit(guard).Hp;
-        Assert.Equal(1.75f, match.GetUnit(guard).Speed, 3);
+        Assert.Equal(speed * wall.MoveFactor, match.GetUnit(guard).Speed, 3);
 
-        ShotFired[] shots = [.. Events(match, 4.5f).OfType<ShotFired>().Where(shot => shot.Target == guard)];
+        ShotFired[] shots = [.. Events(match, wall.Seconds - 0.5f).OfType<ShotFired>().Where(shot => shot.Target == guard)];
 
         Assert.NotEmpty(shots);
         Assert.All(shots, shot => Assert.Equal(ShotResult.Blocked, shot.Result));
         Assert.Equal(hp, match.GetUnit(guard).Hp);
         TestHeroes.RunSeconds(match, 1f);
-        Assert.Equal(3.5f, match.GetUnit(guard).Speed, 3);
+        Assert.Equal(speed, match.GetUnit(guard).Speed, 3);
     }
 
     [Fact]
@@ -62,16 +66,20 @@ public sealed class ElaranHeroAbilityTests
         EntityId station = match.AddBuilding(SideId.Cyan, new DefinitionId("wood_station"), new Vector3(6f, 0f, 0f));
         match.AddDeposit(ShippedGoods.Wood, new Vector3(6f, 0f, 7f), 200);
         EntityId id = match.SpawnUnit(SideId.Cyan, ShippedElarans.Worker, new Vector3(3f, 0f, 3f));
-        TestDamage.Deal(match, id, 40);
         UnitState worker = match.GetUnit(id);
+        int full = worker.MaxHp;
+        TestDamage.Deal(match, id, full / 2);
+        int guardHp = ShippedDefinitions.Unit(ShippedElarans.Guard).MaxHp;
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [id], station).Succeeded);
         match.SetWorkerCargo(id, ShippedGoods.Wood, 5);
 
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.SecondCombat);
-        Assert.Equal((ShippedElarans.Guard, 55, 110), (worker.Definition, worker.Hp, worker.MaxHp));
+        Assert.Equal((ShippedElarans.Guard, guardHp), (worker.Definition, worker.MaxHp));
+        Assert.Equal(0.5f, worker.Hp / (float)guardHp, 0.02f);
 
-        TestHeroes.RunSeconds(match, 15.1f);
-        Assert.Equal((ShippedElarans.Worker, 40, 80), (worker.Definition, worker.Hp, worker.MaxHp));
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Effect<TemporaryJob>(ShippedHeroes.Maren).Seconds + 0.1f);
+        Assert.Equal((ShippedElarans.Worker, full), (worker.Definition, worker.MaxHp));
+        Assert.Equal(0.5f, worker.Hp / (float)full, 0.03f);
         Assert.Equal(station, worker.Gathering!.Station);
         Assert.Equal(5, worker.Gathering.CargoAmount);
     }
@@ -83,7 +91,7 @@ public sealed class ElaranHeroAbilityTests
         EntityId worker = match.SpawnUnit(SideId.Cyan, ShippedElarans.Worker, new Vector3(3f, 0f, 3f));
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.SecondCombat);
         TestHeroes.Kill(match, worker);
-        TestHeroes.RunSeconds(match, 16f);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Effect<TemporaryJob>(ShippedHeroes.Maren).Seconds + 1f);
         Assert.Single(match.Units);
     }
 
@@ -104,9 +112,11 @@ public sealed class ElaranHeroAbilityTests
         (Match match, UnitState hero) = With(ShippedHeroes.Maren);
         EntityId barracks = match.AddBuilding(SideId.Cyan, ShippedElarans.Barracks, new Vector3(-20f, 0f, 10f));
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 100, metal: 100));
-        Assert.InRange(TestHeroes.TrainingSeconds(match, barracks), 7.9f, 8.2f); // 12 s at 1.5 times the pace.
+        float usual = ShippedDefinitions.Retrain(ShippedElarans.Barracks, ShippedElarans.Worker, ShippedElarans.Guard).Seconds;
+        float quick = usual / ShippedDefinitions.Effect<RetrainSpeed>(ShippedHeroes.Maren).Factor;
+        Assert.InRange(TestHeroes.TrainingSeconds(match, barracks), quick - 0.1f, quick + 0.2f);
         TestHeroes.Kill(match, hero.Id);
-        Assert.InRange(TestHeroes.TrainingSeconds(match, barracks), 11.9f, 12.2f);
+        Assert.InRange(TestHeroes.TrainingSeconds(match, barracks), usual - 0.1f, usual + 0.2f);
     }
 
     [Fact]
@@ -125,7 +135,8 @@ public sealed class ElaranHeroAbilityTests
 
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.Support, target: hq);
         TestHeroes.RunSeconds(match, 3f);
-        Assert.InRange(match.GetBuilding(hq).Hp - hurt, 20, 26); // Two at 4 HP a second each.
+        float repaired = workers.Length * 3f * ShippedDefinitions.Effect<CallBuilders>(ShippedHeroes.Maren).RepairHpPerSecond;
+        Assert.InRange(match.GetBuilding(hq).Hp - hurt, repaired - 4f, repaired + 2f);
 
         Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(hq).IsDamaged, 15f));
         TestMatches.RunTicks(match, 1);
@@ -147,15 +158,16 @@ public sealed class ElaranHeroAbilityTests
     {
         (Match match, UnitState hero) = With(ShippedHeroes.Maren);
         EntityId hq = match.AddBuilding(SideId.Cyan, ShippedElarans.Hq, new Vector3(8f, 0f, 0f));
-        TestDamage.Deal(match, hq, 700, from: new Vector3(8f, 0f, 6f));
+        TestDamage.Deal(match, hq, match.GetBuilding(hq).Hp - 100, from: new Vector3(8f, 0f, 6f));
         EntityId worker = match.SpawnUnit(SideId.Cyan, ShippedElarans.Worker, new Vector3(5f, 0f, 1f));
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.Support, target: hq);
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.SecondCombat);
         Assert.Null(match.GetUnit(worker).Builder);
 
-        TestHeroes.RunSeconds(match, 15.2f);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Effect<TemporaryJob>(ShippedHeroes.Maren).Seconds + 0.2f);
 
-        Assert.Equal((hq, 4f), (match.GetUnit(worker).Builder!.ConstructionSite, match.GetUnit(worker).Builder!.RepairHpPerSecond));
+        float repairs = ShippedDefinitions.Effect<CallBuilders>(ShippedHeroes.Maren).RepairHpPerSecond;
+        Assert.Equal((hq, repairs), (match.GetUnit(worker).Builder!.ConstructionSite, match.GetUnit(worker).Builder!.RepairHpPerSecond));
     }
 
     [Fact]
@@ -166,24 +178,31 @@ public sealed class ElaranHeroAbilityTests
         EntityId mage = match.SpawnUnit(SideId.Cyan, ShippedElarans.Mage, new Vector3(2f, 0f, 2f));
         int shots = 0;
         int spent = 0;
+        WeaponRecord weapon = ShippedDefinitions.Unit(ShippedElarans.Mage).Weapon!;
+        int full = weapon.Magazine!.Capacity;
         for (int i = 0; i < 4; i++)
         {
-            match.SetAmmo(mage, 12);
+            match.SetAmmo(mage, full);
             Assert.True(TestOrders.For(match, MatchOrderKind.Attack, [mage], target).Succeeded);
-            shots += Events(match, 16f).OfType<ShotFired>().Count(shot => shot.Shooter == mage);
-            spent += 12 - match.GetUnit(mage).Weapon!.Ammo;
+            shots += Events(match, weapon.Interval * full * 2f / 3f).OfType<ShotFired>().Count(shot => shot.Shooter == mage);
+            spent += full - match.GetUnit(mage).Weapon!.Ammo;
         }
 
-        Assert.InRange(shots - spent, 3, shots - 10); // About a third of some 32 shots.
+        float spared = shots * ShippedDefinitions.Effect<FreeShotAura>(ShippedHeroes.Ysolde).Chance;
+        Assert.InRange(shots - spent, spared * 0.3f, spared * 2f);
         Assert.True(hero.IsAlive);
     }
 
     [Theory]
-    [InlineData(0, 20, 8f)]
-    [InlineData(4, 32, 10f)]
-    [InlineData(50, 56, 14f)]
-    public void ManaLanceHitsEverythingOnALineThatManaMakesLongerAndStronger(int mana, int damage, float length)
+    [InlineData(0)]
+    [InlineData(4)]
+    [InlineData(50)]
+    public void ManaLanceHitsEverythingOnALineThatManaMakesLongerAndStronger(int mana)
     {
+        PiercingLine lance = ShippedDefinitions.Effect<PiercingLine>(ShippedHeroes.Ysolde);
+        int used = System.Math.Min(mana, lance.MaxGoods);
+        float length = lance.Length + (used * lance.LengthPerGood);
+        int damage = lance.Damage + (int)(used * lance.DamagePerGood);
         (Match match, UnitState hero) = With(ShippedHeroes.Ysolde);
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(mana: mana));
         EntityId near = match.SpawnUnit(SideId.Orange, _robot, new Vector3(0f, 0f, 3f));
@@ -192,13 +211,12 @@ public sealed class ElaranHeroAbilityTests
         EntityId beside = match.SpawnUnit(SideId.Orange, _robot, new Vector3(2f, 0f, 3f));
 
         match.Submit(SideId.Cyan, MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, new Vector3(0f, 0f, 1f)));
-        EntityDamaged[] hits = [.. ScenarioKeyframes.Step(match).Events.OfType<EntityDamaged>().Where(hit => hit.Source == hero.Id && hit.Amount != 22)];
+        EntityDamaged[] hits = [.. ScenarioKeyframes.Step(match).Events.OfType<EntityDamaged>().Where(hit => hit.Source == hero.Id && hit.Amount != ShippedDefinitions.Unit(ShippedHeroes.Ysolde).Weapon!.Damage)];
 
         Assert.Equal([near, last], hits.Select(hit => hit.Target));
         Assert.All(hits, hit => Assert.Equal(damage, hit.Amount));
-        Assert.Equal(System.Math.Max(0, mana - 12), TestMatches.GoodsOf(match, SideId.Cyan).Mana);
-        Assert.Equal(120, match.GetUnit(past).Hp);
-        Assert.Equal(120, match.GetUnit(beside).Hp);
+        Assert.Equal(mana - used, TestMatches.GoodsOf(match, SideId.Cyan).Mana);
+        Assert.All([past, beside], unit => Assert.Equal(match.GetUnit(unit).MaxHp, match.GetUnit(unit).Hp));
     }
 
     [Fact]
@@ -209,23 +227,24 @@ public sealed class ElaranHeroAbilityTests
         EntityId behind = match.SpawnUnit(SideId.Orange, _robot, new Vector3(0f, 0f, 6f));
         TestHeroes.MustCast(match, bulwark, AbilitySlot.FirstCombat);
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.FirstCombat, new Vector3(0f, 0f, 1f));
-        Assert.Equal(120, match.GetUnit(behind).Hp);
-        Assert.True(match.GetUnit(bulwark).Hp <= 400);
+        Assert.Equal(match.GetUnit(behind).MaxHp, match.GetUnit(behind).Hp);
+        Assert.True(match.GetUnit(bulwark).MaxHp - match.GetUnit(bulwark).Hp >= ShippedDefinitions.Effect<PiercingLine>(ShippedHeroes.Ysolde).Damage);
     }
 
     [Fact]
-    public void StarfallHurtsEnemiesInsideForFourSeconds()
+    public void StarfallHurtsEnemiesInsideWithEachPulse()
     {
         (Match match, UnitState hero) = With(ShippedHeroes.Ysolde);
         EntityId inside = match.AddBuilding(SideId.Orange, _clankerHq, new Vector3(0f, 0f, 10.5f));
         EntityId friend = match.SpawnUnit(SideId.Cyan, ShippedElarans.Worker, new Vector3(1f, 0f, 8f));
         TestHeroes.MustCast(match, hero.Id, AbilitySlot.SecondCombat, new Vector3(0f, 0f, 10f));
 
-        int damage = Events(match, 6f).OfType<EntityDamaged>().Where(hit => hit.Target == inside).Sum(hit => hit.Amount);
+        DamageStorm storm = ShippedDefinitions.Effect<DamageStorm>(ShippedHeroes.Ysolde);
+        TestHeroes.RunSeconds(match, storm.Seconds + 1f);
 
-        Assert.Equal(800 - (8 * 8), match.GetBuilding(inside).Hp);
-        Assert.InRange(damage, 56, 64);
-        Assert.Equal(80, match.GetUnit(friend).Hp);
+        Simulation.Buildings.BuildingState hit = match.GetBuilding(inside);
+        Assert.Equal(SimMath.Ceiling(storm.Seconds / storm.PulseSeconds) * storm.Damage, hit.MaxHp - hit.Hp); // The first comes at once.
+        Assert.Equal(match.GetUnit(friend).MaxHp, match.GetUnit(friend).Hp);
         Assert.Empty(match.AbilityAreas);
     }
 
@@ -240,8 +259,9 @@ public sealed class ElaranHeroAbilityTests
         float wellStart = match.GetBuilding(well).AutomaticFactory!.Elapsed;
         float smelterStart = match.GetBuilding(smelter).AutomaticFactory!.Elapsed;
         TestHeroes.RunSeconds(match, 3f);
-        Assert.Equal(2.25f, match.GetBuilding(well).AutomaticFactory!.Elapsed - wellStart, 1);
-        Assert.Equal(1.5f, match.GetBuilding(smelter).AutomaticFactory!.Elapsed - smelterStart, 1);
+        float crew = 3f * ShippedDefinitions.Building(ShippedElarans.Smelter).Crew!.MemberOf(ShippedElarans.Worker)!.Speed;
+        Assert.Equal(crew * ShippedDefinitions.Effect<WorkSpeedAura>(ShippedHeroes.Ysolde).Factor, match.GetBuilding(well).AutomaticFactory!.Elapsed - wellStart, 0.05f);
+        Assert.Equal(crew, match.GetBuilding(smelter).AutomaticFactory!.Elapsed - smelterStart, 0.05f);
     }
 
     [Fact]
@@ -262,7 +282,7 @@ public sealed class ElaranHeroAbilityTests
         Assert.All(friends, friend => Assert.InRange(Vector3.Distance(match.GetUnit(friend).Position, far), 0f, 4f));
         Assert.InRange(match.GetUnit(enemy).Position.Z, -4f, 4f);
         Assert.InRange(match.GetUnit(passer).Position.Z, -5f, 2f);
-        TestHeroes.RunSeconds(match, 5f);
+        TestHeroes.RunSeconds(match, ShippedDefinitions.Effect<PortalPair>(ShippedHeroes.Ysolde).Seconds - 5f);
         Assert.Empty(match.AbilityAreas);
     }
 
@@ -286,7 +306,6 @@ public sealed class ElaranHeroAbilityTests
         return id;
     }
 
-    /// <summary>How long a Worker beside <paramref name="barracks"/> trains to be a Guard.</summary>
     private static (Match Match, UnitState Hero) With(DefinitionId hero)
     {
         Match match = TestHeroes.Match(ShippedElarans.Id);

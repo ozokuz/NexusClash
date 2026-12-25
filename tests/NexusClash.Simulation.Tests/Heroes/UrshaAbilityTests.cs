@@ -25,11 +25,13 @@ public sealed class UrshaAbilityTests
     }
 
     [Theory]
-    [InlineData("cleaver", 2)]
-    [InlineData("orc_worker", 1)]
-    [InlineData("warmother_ursha", 5)]
-    public void WitnessMePaysForEachEnemySheDefeatsHerself(string victim, int glory)
+    [InlineData("cleaver")]
+    [InlineData("orc_worker")]
+    [InlineData("warmother_ursha")]
+    public void WitnessMePaysForEachEnemySheDefeatsHerself(string victim)
     {
+        DefeatReward reward = ShippedDefinitions.Effect<DefeatReward>(ShippedHeroes.Ursha);
+        int glory = victim switch { "cleaver" => reward.ForCombatUnit, "orc_worker" => reward.ForOtherUnit, _ => reward.ForHero };
         Match match = GorrakaiStage.OnFlatGround();
         EntityId enemy = GorrakaiStage.Unit(match, new DefinitionId(victim), 1.5f, side: SideId.Orange);
         TestDamage.Deal(match, enemy, match.GetUnit(enemy).Hp - 1);
@@ -48,7 +50,7 @@ public sealed class UrshaAbilityTests
         EntityId hero = GorrakaiStage.Unit(match, ShippedHeroes.Ursha, 0f);
         EntityId enemy = GorrakaiStage.Unit(match, ShippedGorrakai.Cleaver, 1.5f, side: SideId.Orange);
         Attack(match, hero, enemy);
-        GorrakaiStage.SecondsUntil(match, () => match.GetUnit(enemy).Hp < 110, 3f);
+        GorrakaiStage.SecondsUntil(match, () => match.GetUnit(enemy).Hp < match.GetUnit(enemy).MaxHp, 3f);
 
         TestDamage.Destroy(match, enemy);
 
@@ -70,14 +72,14 @@ public sealed class UrshaAbilityTests
         Attack(match, hero, other, OrderRejection.Challenged);
         Attack(match, rival, friend, OrderRejection.Challenged);
         Attack(match, friend, rival);
-        List<EntityDamaged> hits = [.. GorrakaiStage.Events(match, 4.5f).OfType<EntityDamaged>()];
+        List<EntityDamaged> hits = [.. GorrakaiStage.Events(match, ShippedDefinitions.Effect<ChallengeUnit>(ShippedHeroes.Ursha).Seconds - 0.5f).OfType<EntityDamaged>()];
 
         Assert.Contains(hits, hit => hit.Target == rival && hit.Source == friend);
         Assert.Contains(hits, hit => hit.Target == hero && hit.Source == rival);
         Assert.All(hits.Where(hit => hit.Source == hero), hit => Assert.Equal(rival, hit.Target));
         Assert.All(hits.Where(hit => hit.Source == rival), hit => Assert.Equal(hero, hit.Target));
 
-        GorrakaiStage.Seconds(match, 0.6f); // Its 5 seconds are over.
+        GorrakaiStage.Seconds(match, 0.6f); // Its time is over.
         Attack(match, hero, other);
     }
 
@@ -132,7 +134,7 @@ public sealed class UrshaAbilityTests
     }
 
     [Fact]
-    public void BloodroarKeepsOrcsNearHerAliveForThreeSeconds()
+    public void BloodroarKeepsOrcsNearHerAliveForAWhile()
     {
         Match match = GorrakaiStage.OnFlatGround();
         EntityId hero = GorrakaiStage.Unit(match, ShippedHeroes.Ursha, 0f);
@@ -149,7 +151,7 @@ public sealed class UrshaAbilityTests
         Assert.Equal((1, 1), (match.GetUnit(hero).Hp, match.GetUnit(near).Hp));
         Assert.False(match.TryGetUnit(far, out _));
 
-        GorrakaiStage.Seconds(match, 3f);
+        GorrakaiStage.Seconds(match, ShippedDefinitions.Effect<AffectUnits>(ShippedHeroes.Ursha).Conditions.Single().Seconds);
         TestDamage.Destroy(match, near);
     }
 }

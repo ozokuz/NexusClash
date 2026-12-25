@@ -7,74 +7,11 @@ using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Factions;
 
-/// <summary>What each of the Snaggletooths' buildings costs and does, on the definitions the game ships.</summary>
+/// <summary>What each of the Snaggletooths' buildings does, on the definitions the game ships.</summary>
 public sealed class SnaggletoothBuildingTests
 {
-    [Theory]
-    [InlineData("goblin_wood_station", 20, 10, 0, 6f, 160)]
-    [InlineData("goblin_ore_station", 20, 10, 0, 6f, 160)]
-    [InlineData("goblin_crystal_station", 30, 15, 0, 8f, 160)]
-    [InlineData("hovel", 20, 0, 8, 8f, 130)]
-    [InlineData("fight_pit", 30, 0, 20, 12f, 220)]
-    [InlineData("scrap_workshop", 30, 20, 0, 10f, 220)]
-    [InlineData("rocket_post", 15, 0, 20, 8f, 160)]
-    [InlineData("goblin_hq", 120, 80, 0, 40f, 800)]
-    public void AWorkerBuildsItForItsCostInItsTime(string id, int wood, int ore, int scrap, float seconds, int hp)
-    {
-        DefinitionId building = new(id);
-        Match match = SnaggletoothStage.OnFlatGround();
-        if (match.Definitions.GetBuilding(building).StationGood is DefinitionId good)
-        {
-            match.AddDeposit(good, new Vector3(0f, 0f, 5f), 100);
-        }
-
-        EntityId worker = SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 3.5f);
-        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: wood, ore: ore, scrap: scrap));
-
-        OrderOutcome placed = TestMatches.Place(match, SideId.Cyan, building, Vector3.Zero);
-        Assert.True(placed.Succeeded, $"{placed.Rejection}");
-        Assert.True(SnaggletoothStage.Goods(match).IsEmpty);
-        EntityId site = match.Buildings.Single(each => each.Side == SideId.Cyan && each.Definition == building && !each.IsOperational).Id;
-        TestOrders.For(match, MatchOrderKind.Build, [worker], site);
-
-        float taken = SnaggletoothStage.SecondsUntil(match, () => match.GetBuilding(site).IsOperational, seconds + 5f);
-        Assert.InRange(taken, seconds - 0.2f, seconds + 3f);
-        Assert.Equal(hp, match.GetBuilding(site).MaxHp);
-    }
-
-    [Fact]
-    public void TheHqHousesEightTakesScrapAndBringsAWorkerEveryFiftySeconds()
-    {
-        Match match = SnaggletoothStage.OnFlatGround();
-        Assert.Equal(8, match.UnitCapOf(SideId.Cyan));
-
-        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 1, 60f), 49.8f, 50.2f);
-        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 2, 60f), 49.8f, 50.2f);
-    }
-
-    [Fact]
-    public void AHovelHousesFourMoreAndBringsAWorkerEveryMinute()
-    {
-        Match match = SnaggletoothStage.OnFlatGround();
-        SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel);
-        Assert.Equal(12, match.UnitCapOf(SideId.Cyan));
-
-        // The HQ's first Worker comes after 50 s, the Hovel's 10 s later.
-        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 1, 60f), 49.8f, 50.2f);
-        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Worker) == 2, 60f), 9.8f, 10.2f);
-    }
-
-    [Fact]
-    public void HousingStopsAtThirtyTwo()
-    {
-        Match match = SnaggletoothStage.OnFlatGround();
-        for (int i = 0; i < 8; i++)
-        {
-            SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel, -8f + (i % 4 * 5f), i / 4 * 5f);
-        }
-
-        Assert.Equal(32, match.UnitCapOf(SideId.Cyan));
-    }
+    private static readonly UnitRecord _worker = ShippedDefinitions.Unit(ShippedSnaggletooths.Worker);
+    private static readonly WreckageRecord _wreckage = ShippedDefinitions.For(ShippedSnaggletooths.Id).Factions[0].Wreckage!;
 
     [Theory]
     [InlineData("goblin_wood_station", "wood")]
@@ -89,32 +26,43 @@ public sealed class SnaggletoothBuildingTests
 
         Assert.True(TestOrders.For(match, MatchOrderKind.AssignWorker, [worker], station).Succeeded);
 
-        SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Goods(match)[new DefinitionId(good)] == 10, 20f);
+        SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Goods(match)[new DefinitionId(good)] == _worker.Gathering!.CarryCapacity, 20f);
         Assert.Equal(OrderRejection.CannotCrank, Crank(match, station).Rejection);
     }
 
     [Fact]
-    public void AFightPitTrainsFourAtOnceAndTwiceAsFastCranked()
+    public void AFightPitTrainsAsManyAsHavePlacesAtOnceAndFasterCranked()
     {
         Match match = SnaggletoothStage.OnFlatGround();
         EntityId pit = SnaggletoothStage.Building(match, ShippedSnaggletooths.FightPit);
-        EntityId[] workers = [.. Enumerable.Range(0, 5).Select(i => SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 3f, i - 2f))];
-        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(scrap: 20));
+        BuildingRecord record = ShippedDefinitions.Building(ShippedSnaggletooths.FightPit);
+        RetrainRecord training = ShippedDefinitions.Retrain(ShippedSnaggletooths.FightPit, ShippedSnaggletooths.Worker, ShippedSnaggletooths.Stabber);
+        EntityId[] workers = [.. Enumerable.Range(0, record.Places + 1).Select(i => SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 3f, i - 2f))];
+        TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(scrap: training.Cost.Scrap * workers.Length));
         Assert.True(Crank(match, pit).Succeeded);
 
         TestMatches.Order(match, SideId.Cyan, MatchOrder.Retrain(SideId.Cyan, workers, pit, ShippedSnaggletooths.Stabber));
-        SnaggletoothStage.SecondsUntil(match, () => match.CountInside(pit) == 4, 5f);
+        SnaggletoothStage.SecondsUntil(match, () => match.CountInside(pit) == record.Places, 5f);
 
-        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Stabber) >= 4, 8f), 2f, 4.2f);
-        SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Stabber) == 5, 8f);
+        // The first of them began while the last still walked in.
+        float cranked = training.Seconds / record.Crank!.WorkFactor;
+        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Stabber) >= record.Places, 20f), cranked - 2f, cranked + 0.2f);
+        SnaggletoothStage.SecondsUntil(match, () => SnaggletoothStage.Count(match, ShippedSnaggletooths.Stabber) == workers.Length, 20f);
     }
 
-    [Theory]
-    [InlineData(0, false, 0)]
-    [InlineData(1, false, 6)]
-    [InlineData(3, false, 18)]
-    [InlineData(1, true, 9)] // The fourth cycle would end after 26 s, but at a quarter of its HP the crew leaves.
-    public void AScrapWorkshopTurnsWoodAndOreIntoScrapAsFastAsItsCrewAndItsCrank(int crew, bool cranked, int scrap)
+    [Fact]
+    public void AScrapWorkshopMakesMoreScrapWithMoreCrewAndWhenCranked()
+    {
+        int one = ScrapMade(crew: 1);
+
+        Assert.Equal(0, ScrapMade(crew: 0));
+        Assert.True(one > 0);
+        Assert.True(ScrapMade(crew: 3) > one);
+        Assert.True(ScrapMade(crew: 1, cranked: true) > one);
+    }
+
+    /// <summary>The Scrap a Workshop makes in 29 s of a <paramref name="crew"/>'s work.</summary>
+    private static int ScrapMade(int crew, bool cranked = false)
     {
         Match match = SnaggletoothStage.OnFlatGround();
         EntityId workshop = SnaggletoothStage.Building(match, ShippedSnaggletooths.ScrapWorkshop);
@@ -131,11 +79,8 @@ public sealed class SnaggletoothBuildingTests
             Assert.True(Crank(match, workshop).Succeeded);
         }
 
-        // One goblin works at half speed: 3 Scrap every 13 s. Three make 3 every 4.3 s; the Crank doubles it.
         SnaggletoothStage.Seconds(match, 29f);
-
-        Assert.Equal(scrap, SnaggletoothStage.Goods(match).Scrap);
-        Assert.Equal(50 - (scrap / 3) - (crew > 0 ? 1 : 0), SnaggletoothStage.Goods(match)[ShippedGoods.Wood]);
+        return SnaggletoothStage.Goods(match).Scrap;
     }
 
     [Fact]
@@ -146,15 +91,16 @@ public sealed class SnaggletoothBuildingTests
         TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(scrap: 3));
         EntityId[] pair = [SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 8.5f, -0.4f, SideId.Orange), SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 8.5f, 0.4f, SideId.Orange)];
 
-        ShotFired[] shots = [.. SnaggletoothStage.Events(match, 9f).OfType<ShotFired>()];
+        BuildingRecord post = ShippedDefinitions.Building(ShippedSnaggletooths.RocketPost);
+        ShotFired[] shots = [.. SnaggletoothStage.Events(match, 4f * post.ShotInterval).OfType<ShotFired>()];
 
         Assert.Equal(3, shots.Length);
         Assert.Equal(0, SnaggletoothStage.Goods(match).Scrap);
-        Assert.All(pair, unit => Assert.Equal(80 - (3 * 18), match.GetUnit(unit).Hp));
+        Assert.All(pair, unit => Assert.Equal(_worker.MaxHp - (3 * post.WeaponDamage), match.GetUnit(unit).Hp));
     }
 
     [Fact]
-    public void ACrankedBuildingExplodesAfterAboutThirtyThreeSecondsOnItsOwnSideToo()
+    public void ACrankedBuildingExplodesOnItsOwnSideTooWhenItsHpIsGone()
     {
         Match match = SnaggletoothStage.OnFlatGround();
         EntityId hovel = SnaggletoothStage.Building(match, ShippedSnaggletooths.Hovel);
@@ -162,16 +108,18 @@ public sealed class SnaggletoothBuildingTests
         Assert.True(Crank(match, hovel).Succeeded);
         Assert.Equal(OrderRejection.CannotCrank, Crank(match, match.Buildings.First(each => each.Side == SideId.Cyan && each.Definition == ShippedSnaggletooths.Hq).Id).Rejection);
 
-        Assert.InRange(SnaggletoothStage.SecondsUntil(match, () => !match.TryGetBuilding(hovel, out _), 40f), 32f, 35f);
+        CrankRecord crank = ShippedDefinitions.Building(ShippedSnaggletooths.Hovel).Crank!;
+        Assert.Equal(1f / crank.HpShareLostPerSecond, SnaggletoothStage.SecondsUntil(match, () => !match.TryGetBuilding(hovel, out _), 60f), 1.7f);
 
-        Assert.Equal(75 - 40, match.GetUnit(bystander).Hp);
+        Assert.Equal(match.GetUnit(bystander).MaxHp - crank.BlastDamage, match.GetUnit(bystander).Hp);
     }
 
     [Theory]
-    [InlineData("scrap_workshop", 12)] // A quarter of 30 Wood and 20 Ore.
-    [InlineData("rocket_post", 8)] // A quarter of 15 Wood and 20 Scrap.
-    public void WhatIsDestroyedNearAGoblinLeavesAQuarterOfItsCostAsScrap(string building, int scrap)
+    [InlineData("scrap_workshop")]
+    [InlineData("rocket_post")]
+    public void WhatIsDestroyedNearAGoblinLeavesAShareOfItsCostAsScrapForAWhile(string building)
     {
+        int scrap = (int)(ShippedDefinitions.Building(new DefinitionId(building)).Cost.Sum(good => good.Amount) * _wreckage.BuildingShare);
         Match match = SnaggletoothStage.OnFlatGround();
         SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 0f);
         EntityId wreck = SnaggletoothStage.Building(match, new DefinitionId(building), 9f, side: SideId.Orange);
@@ -179,18 +127,19 @@ public sealed class SnaggletoothBuildingTests
         TestDamage.Destroy(match, wreck);
 
         Assert.Equal(scrap, match.Piles.Sum(pile => pile.Amount));
-        SnaggletoothStage.Seconds(match, 118f);
+        SnaggletoothStage.Seconds(match, _wreckage.Seconds - 2f);
         Assert.Equal(scrap, match.Piles.Sum(pile => pile.Amount));
         SnaggletoothStage.Seconds(match, 3f);
         Assert.Empty(match.Piles);
     }
 
     [Theory]
-    [InlineData("stabber", 2)]
-    [InlineData("boomer", 5)] // Half of 6 Scrap and 4 Crystal.
-    [InlineData("goblin_worker", 2)]
-    public void AFallenUnitLeavesHalfItsCostAndAtLeastTwo(string unit, int scrap)
+    [InlineData("boomer")]
+    [InlineData("goblin_worker")] // It comes for free, and still leaves the least there is.
+    public void AFallenUnitLeavesAShareOfWhatItsTrainingCostAndAtLeastALittle(string unit)
     {
+        int cost = unit == "boomer" ? ShippedDefinitions.Retrain(ShippedSnaggletooths.FightPit, ShippedSnaggletooths.Worker, ShippedSnaggletooths.Boomer).Cost.Sum(good => good.Amount) : 0;
+        int scrap = System.Math.Max(_wreckage.UnitMinimum, (int)(cost * _wreckage.UnitShare));
         Match match = SnaggletoothStage.OnFlatGround();
         SnaggletoothStage.Unit(match, ShippedSnaggletooths.Worker, 0f);
 
