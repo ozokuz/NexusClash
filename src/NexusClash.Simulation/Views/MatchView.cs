@@ -40,6 +40,9 @@ public sealed record MatchView(
     /// <summary>The Market, which everyone sees alike; null in a Match mode without one.</summary>
     public MarketView? Market { get; init; }
 
+    /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
+    public LandView? Land { get; init; }
+
     public bool TryGetUnit(EntityId id, out UnitView unit)
     {
         unit = Find(Units, id, static r => r.Id)!;

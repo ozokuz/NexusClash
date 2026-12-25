@@ -143,13 +143,7 @@ public sealed partial class Match
             return PlacementRejection.ClosesLastWay;
         }
 
-        return purpose switch
-        {
-            PlacementPurpose.Stake when !record.NeedsClaim => PlacementRejection.InvalidBuildingType,
-            PlacementPurpose.Stake when ClaimsInUseOf(side) >= ClaimsOf(side) => PlacementRejection.NoClaimFree,
-            PlacementPurpose.Site when record.NeedsClaim && !own => PlacementRejection.NeedsStake,
-            _ => PlacementRejection.None,
-        };
+        return LandPreview.Answer(record, purpose, own, ClaimsInUseOf(side) < ClaimsOf(side));
     }
 
     /// <summary>Takes out every stake of <paramref name="side"/> that <paramref name="ground"/> covers: a building stands there now.</summary>

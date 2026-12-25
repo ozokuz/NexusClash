@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 60;
+    public const int Current = 61;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -58,5 +58,6 @@ public static class SimulationVersion
         "58: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
         "59: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
         "60: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
+        "61: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
     ];
 }
