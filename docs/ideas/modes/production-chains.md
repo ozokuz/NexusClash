@@ -118,6 +118,8 @@ These are the only recipes that are different in Short Economy, apart from the w
 
 The Farm grows its 2 Grain or 2 Fibre from its own well, for nothing. The Engine works can burn Gas or Sulphur instead of Coal, like every furnace.
 
+A Faction's own Metal building, such as the Metal Factory or the Forge, burns Coal, Gas or Sulphur as well as Wood here, like the Smelter. So a Faction that has one isn't offered the Smelter too: in general, a shared building is left out for a Faction whose own building already makes the same Goods.
+
 What a Nexus Core is for in Short Economy: selling. It is the most expensive thing on the market, and making one tells everybody you are about to be very rich or very overstretched.
 
 ### Which Tier opens what

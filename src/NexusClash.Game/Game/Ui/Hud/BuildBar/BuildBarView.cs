@@ -117,13 +117,16 @@ public sealed partial class BuildBarView : Node
 
         _tabs.Clear();
         UiKit.SetActive(_tabColumn, menu.HasPages);
+        float gap = _tabColumn.GetThemeConstant("separation");
+        float mostHeight = Mathf.Floor((CardHeight + gap) / menu.Pages.Count) - gap;
         for (int i = 0; menu.HasPages && i < menu.Pages.Count; i++)
         {
             int page = i;
             UiButton tab = _tabScene.Instantiate<UiButton>();
             tab.Name = $"BuildTab_{i}";
             _tabColumn.AddChild(tab);
-            tab.Text = menu.Pages[i].Group.ToString();
+            tab.CustomMinimumSize = tab.CustomMinimumSize with { Y = Mathf.Min(tab.CustomMinimumSize.Y, mostHeight) };
+            tab.Text = menu.TitleOf(i);
             tab.Badge!.Key = ControlBindings.KeyLabel(ControlBindings.BuildPageKey(i));
             tab.Pressed += () => ClickTab(page);
             _tabs.Add(tab);

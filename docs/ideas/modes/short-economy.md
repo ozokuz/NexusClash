@@ -146,7 +146,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 ### Upkeep
 
-Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste. (Until there is a Cookhouse nobody can make Rations, and buying them for everybody would empty the Shelf in minutes. So for now every Side uses up Wood.) Factions without mouths pay in their own way, such as Credits for power. If your Stockpile has no food, it is bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
+Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units. Factions without mouths pay in their own way: the Clankers use up Wood. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
 
 - **You see:** a small line at the top: "9 Rations, next in 0:22".
 - **You decide:** make your own food and spend a Claim on it, or trust the Market.
@@ -180,6 +180,7 @@ About every four minutes a Trader's skyship lands at one of three landings on th
 The board next to the Exchange has three open contracts, such as "30 Glass by 14:00, 45 each". One Side can sign each. Its name and seal are then visible to all, and the contract stays on the board until it is kept or broken. A new offer takes its place 45 seconds after the signature.
 
 - **You see:** the Good, the amount, the price, the time, and the penalty, which is half of what the contract would have paid.
+- **How much:** every contract is worth about the same, whatever it asks for. A Good so dear that even one of it is worth more, such as a Nexus Core, is never asked for. The same goes for Traders.
 - **You decide:** a contract is safety against falling prices. It is also a public promise that you will need certain Goods very soon. You can have one at a time.
 - **Keeping it:** you hand over all of it at once, whenever you have it. If you haven't by the time it is due, it is taken from your Stockpile then. If that lacks even one piece, nothing is taken and you pay the penalty, into Debt and past its limit if you must. What a contract pays counts as sales for dividends.
 - **What is on offer:** only Goods that this match can make, or that the last Trader brought. All offers are worth about the same at usual prices.

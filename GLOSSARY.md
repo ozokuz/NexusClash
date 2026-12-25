@@ -297,7 +297,7 @@ How many of one **Good** the **Exchange** has. Buying takes from it and selling 
 _Avoid_: Stock, supply, inventory, **Stockpile** (that is a **Side**'s own)
 
 **Upkeep**:
-The **Goods** a **Side**'s **Units** use up once a minute in a **Match mode** with a **Market**. What its **Stockpile** lacks is bought at the current price, even when the Side can't pay.
+The **Goods** a **Side**'s **Units** use up once a minute in a **Match mode** with a **Market**. A living Side eats Rations first and Paste after them. What its **Stockpile** lacks is bought at the current price, even when the Side can't pay.
 _Avoid_: Maintenance, wages, food
 
 **Line**:

@@ -33,6 +33,14 @@ public sealed class BuildMenu
     /// <summary>All of <paramref name="buildable"/> together; those past the last key have none.</summary>
     public static BuildMenu OnOnePage(IReadOnlyList<DefinitionId> buildable) => new([new BuildPage(BuildGroup.Base, buildable)]);
 
+    /// <summary>What page <paramref name="page"/> is called: its group, with a number from the group's second page on.</summary>
+    public string TitleOf(int page)
+    {
+        BuildGroup group = Pages[page].Group;
+        int before = Pages.Take(page).Count(other => other.Group == group);
+        return before == 0 ? group.ToString() : $"{group} {before + 1}";
+    }
+
     /// <summary>The place in <see cref="Pages"/> of the one with <paramref name="type"/>, or -1.</summary>
     public int PageOf(DefinitionId type)
     {

@@ -18,7 +18,8 @@ namespace NexusClash.Tools;
 
 /// <summary>
 /// Stages Short Economy a few minutes in, with trades behind it, for the parity screenshot set (see <see cref="ParityShotStaging"/>):
-/// with a Good open, on a Map with Deposits of every Good a shared Station is for, and as a Spectator of four Sides.
+/// with a Good open, on a Map with Deposits of every Good a shared Station is for, as a Spectator of four Sides,
+/// and with a page of the shared production buildings in the build bar.
 /// </summary>
 internal static class MarketStaging
 {
@@ -28,6 +29,8 @@ internal static class MarketStaging
     public const string WorthShot = "hud_worth";
     public const string DealsShot = "hud_deals";
     public const string TraderShot = "hud_trader";
+    public const string IndustryShot = "hud_build_industry";
+    public const string HouseholdShot = "hud_build_household";
 
     private const int TradeRounds = 34;
 
@@ -35,7 +38,7 @@ internal static class MarketStaging
     private const int TradedGoods = 10;
     private const float SecondsBetweenTrades = 5f;
 
-    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot or WorthShot or DealsShot or TraderShot;
+    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot or WorthShot or DealsShot or TraderShot or IndustryShot or HouseholdShot;
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
@@ -48,6 +51,11 @@ internal static class MarketStaging
                 Format = MatchFormat.FreeForAllFour,
                 Seats = MatchSeats.Of(SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot, SeatOccupant.Bot),
             };
+        }
+
+        if (shotId is IndustryShot or HouseholdShot)
+        {
+            settings = settings with { Factions = [new DefinitionId("combhold"), new DefinitionId("clankers")] };
         }
 
         if (shotId is WorthShot or DealsShot)
@@ -88,7 +96,11 @@ internal static class MarketStaging
             return DealsStaging.Stage(arena, sides[0], sides[1], lookAtLanding: shotId == TraderShot);
         }
 
-        if (shotId != SpectatorShot
+        if (shotId is IndustryShot or HouseholdShot)
+        {
+            arena.PlayerInput.Selection.SelectSingleBuilding(arena.PlayerHq);
+        }
+        else if (shotId != SpectatorShot
             && ParityUiStaging.PlaceCompleted(match, BuildingIds.RobotFactory, arena.PlayerHq.GlobalPosition + new Vector3(1.5f, 0f, 8.5f)) is Building factory)
         {
             arena.PlayerInput.Selection.SelectSingleBuilding(factory);
@@ -122,6 +134,10 @@ internal static class MarketStaging
         else if (shotId == TraderShot)
         {
             nav.Hud!.Deals.Refresh();
+        }
+        else if (shotId is IndustryShot or HouseholdShot)
+        {
+            nav.Hud!.BuildBar.ShowPage(shotId == IndustryShot ? 2 : 3);
         }
         else
         {
