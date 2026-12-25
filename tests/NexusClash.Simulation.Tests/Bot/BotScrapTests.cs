@@ -153,6 +153,23 @@ public sealed class BotScrapTests
         Assert.Equal(waves, bot.LaunchCount);
     }
 
+    /// <summary>After heavy losses there is room for many arrivals, so only more homes bring the Side back.</summary>
+    [Theory]
+    [InlineData(400, true)]
+    [InlineData(150, false)]
+    public void ARichSideWithFewUnitsBuildsMoreHomesThanItNeedsRoomFor(int wood, bool builds)
+    {
+        Match match = Staged(workers: 5, scrap: 200);
+        match.AddBuilding(SideId.Cyan, ShippedSnaggletooths.FightPit, new Vector3(-20f, 0f, 12f));
+        match.AddBuilding(SideId.Cyan, ShippedSnaggletooths.ScrapWorkshop, new Vector3(-20f, 0f, -12f));
+        match.AddBuilding(SideId.Cyan, ShippedSnaggletooths.Hovel, new Vector3(-8f, 0f, 12f));
+        match.AddBuilding(SideId.Cyan, ShippedSnaggletooths.Hovel, new Vector3(-8f, 0f, -12f));
+
+        Run(match, 45f, () => TestMatches.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: wood, ore: 20, scrap: 60)));
+
+        Assert.Equal(builds, match.Buildings.Count(building => building.Definition == ShippedSnaggletooths.Hovel) > 2);
+    }
+
     private static int CountOf(Match match, DefinitionId unit) => match.Units.Count(each => each.Side == SideId.Cyan && each.Definition == unit);
 
     private static IEnumerable<BuildingState> StationsOf(Match match) =>

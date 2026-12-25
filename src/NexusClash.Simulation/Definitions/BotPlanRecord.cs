@@ -14,7 +14,7 @@ public sealed record BotPlanRecord
     /// </summary>
     public ValueList<DefinitionId> Opening { get; init; } = [];
 
-    /// <summary>The further factories the Bot adds once the opening is done, the first due one first.</summary>
+    /// <summary>The further buildings the Bot adds once the opening is done, the first due one first.</summary>
     public ValueList<BotExpansionRecord> Expansions { get; init; } = [];
 
     /// <summary>
@@ -48,7 +48,10 @@ public sealed record BotPlanRecord
     public float CargoDonorPenalty { get; init; }
 }
 
-/// <summary>A factory the Bot adds more of after its opening: it does so while what the factory makes is short, or for a Production building plentiful.</summary>
+/// <summary>
+/// A building the Bot adds more of after its opening: a factory while what it makes is short, a Production
+/// building while its Units' costs are plentiful, and one that brings Units while the Side has room for them.
+/// </summary>
 public sealed record BotExpansionRecord
 {
     public required DefinitionId Building { get; init; }

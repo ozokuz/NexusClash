@@ -102,7 +102,8 @@ internal sealed partial class BotEconomyDirector
         }
 
         BuildingRecord building = w.Match.Definitions.GetBuilding(expansion.Building);
-        bool wanted = building.IsProductionBuilding || building.Retrains.Count > 0
+        bool wanted = building.Arrivals is ArrivalRecord arrivals ? w.Match.HasRoomFor(w.Side, arrivals.Unit)
+            : building.IsProductionBuilding || building.Retrains.Count > 0
             ? CanStockMoreFighters(w, building, stockpile)
             : w.Match.Definitions.TryGetRecipe(building.Id, out FactoryRecipeRecord? recipe) && IsShortForFighters(roster, recipe.OutputGood, stockpile);
         return wanted && w.CanAfford(building.Cost) && stockpile.Covers(expansion.MinStockpile);

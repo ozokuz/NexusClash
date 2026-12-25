@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -21,6 +21,12 @@ Building = "scrap_workshop"
 MaxCount = 3
 MinStockpile = Dictionary[String, int]({"wood": 600, "ore": 500})
 
+[sub_resource type="Resource" id="spare_wood_to_hovels"]
+script = ExtResource("3")
+Building = "hovel"
+MaxCount = 6
+MinStockpile = Dictionary[String, int]({"wood": 300})
+
 [sub_resource type="Resource" id="scarce_wood"]
 script = ExtResource("4")
 Good = "wood"
@@ -37,7 +43,7 @@ DonorPenalty = 60.0
 [sub_resource type="Resource" id="bot_plan"]
 script = ExtResource("2")
 Opening = PackedStringArray("goblin_wood_station", "goblin_ore_station", "fight_pit", "scrap_workshop", "goblin_crystal_station")
-Expansions = Array[Resource]([SubResource("more_scrap"), SubResource("spare_goods_to_scrap")])
+Expansions = Array[Resource]([SubResource("more_scrap"), SubResource("spare_goods_to_scrap"), SubResource("spare_wood_to_hovels")])
 StockedFighterCosts = 4
 CrewReleaseStock = 4
 SpareHousing = 7

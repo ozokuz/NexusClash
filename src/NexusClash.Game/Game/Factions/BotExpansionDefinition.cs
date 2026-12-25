@@ -4,11 +4,11 @@ using NexusClash.Systems.Goods;
 
 namespace NexusClash.Factions;
 
-/// <summary>Editor-authored factory a Bot adds more of after its opening.</summary>
+/// <summary>Editor-authored building a Bot adds more of after its opening: a factory, or one that brings Units.</summary>
 [GlobalClass]
 public sealed partial class BotExpansionDefinition : Resource
 {
-    /// <summary>The id of the factory.</summary>
+    /// <summary>The id of the building.</summary>
     [Export] public string Building { get; set; } = string.Empty;
 
     /// <summary>The most of it the Bot has, Construction sites included.</summary>

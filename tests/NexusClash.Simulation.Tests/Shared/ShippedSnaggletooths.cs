@@ -48,6 +48,8 @@ internal static class ShippedSnaggletooths
                 new BotExpansionRecord { Building = ScrapWorkshop, MaxCount = 2, MinStockpile = ShippedGoods.Of(wood: 50, ore: 40) },
                 // Late in a long match, so that two of them with Heroes at home don't hold each other off for ever.
                 new BotExpansionRecord { Building = ScrapWorkshop, MaxCount = 3, MinStockpile = ShippedGoods.Of(wood: 600, ore: 500) },
+                // Back from heavy losses: Wood it can't spend otherwise brings goblins sooner.
+                new BotExpansionRecord { Building = Hovel, MaxCount = 6, MinStockpile = ShippedGoods.Of(wood: 300) },
             ],
             StaffFirst = [ShippedGoods.Crystal],
             ScarceGoods =
