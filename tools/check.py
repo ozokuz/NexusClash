@@ -46,6 +46,8 @@ LINE_LIMIT = 600
 LINE_COUNT_ALLOWLIST: set[str] = {
     # A Godot Theme is a single Resource, so it can't be split and grows with each variation.
     "src/NexusClash.Game/Game/Ui/Kit/theme.tres",
+    # Generated, never edited by hand: every shared building and recipe adds to it.
+    "tests/NexusClash.Simulation.Tests/Shared/ShippedData/rules.json",
 }
 PROJECT_ROOTS = ("src", "tests")
 """Folders whose C# projects (each folder holding a `*.csproj`) the checker scans."""

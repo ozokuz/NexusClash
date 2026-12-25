@@ -471,7 +471,7 @@ An **Order** that makes a building work faster until its player turns it off. Wh
 _Avoid_: Overclock (that is a **Hero** ability on **Units**), overdrive, boost
 
 **Recipe**:
-What a factory takes and makes in one cycle. A building can know several, of which one is active. **Switching** to another loses the batch in the machine and keeps the building standing still for a while, which everyone who sees it can tell.
+What a factory takes and makes in one cycle. A building can know several, of which one is active. Some belong only to certain **Match modes**, and a building with none in the match's mode isn't in it. **Switching** to another loses the batch in the machine and keeps the building standing still for a while, which everyone who sees it can tell.
 _Avoid_: Formula, blueprint, production mode
 
 **Metal Factory**:
@@ -581,6 +581,10 @@ The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**
 
 **The Tusk Hall**:
 The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**.
+
+**Shared production building**:
+A factory that belongs to no **Faction**, such as the Sawmill or the Core Foundry: every Faction with it in its list builds the same one, and its own **Workers** crew it. A Faction whose Workers crew nothing, like the **Clankers**, runs it at full speed.
+_Avoid_: Common building, neutral factory
 
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.

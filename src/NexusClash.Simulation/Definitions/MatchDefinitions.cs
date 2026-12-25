@@ -51,6 +51,7 @@ public sealed partial class MatchDefinitions
         _environmentsById = IndexById(Environments, e => e.Id, "Environment");
         _abilitiesById = IndexAbilities(Units);
         Validate();
+        FindBuildingsWithoutCrew();
     }
 
     public MatchRulesRecord Rules { get; }

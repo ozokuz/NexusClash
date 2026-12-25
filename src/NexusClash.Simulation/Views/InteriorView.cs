@@ -16,8 +16,9 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
     internal static InteriorView? Of(Match match, BuildingState building)
     {
         BuildingRecord record = match.Definitions.GetBuilding(building.Definition);
+        CrewRecord? crew = match.CrewOf(building);
         int places = record.Places;
-        if (places <= 0)
+        if (places <= 0 || (record.Crew != null && crew == null))
         {
             return null;
         }
@@ -30,7 +31,7 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
                 unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f));
         }
 
-        return new InteriorView(places, building.IsClosedToUnits, [.. inside], record.Crew != null ? match.WorkSpeedOf(building) : null);
+        return new InteriorView(places, building.IsClosedToUnits, [.. inside], crew != null ? match.WorkSpeedOf(building) : null);
     }
 }
 

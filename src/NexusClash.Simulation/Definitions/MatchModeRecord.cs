@@ -5,7 +5,8 @@ namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
 /// A Match mode: the rules a match is played by, as data. A system that works differently between modes
-/// reads a value of this record; nothing compares its <see cref="Id"/>.
+/// reads a value of this record; nothing compares its <see cref="Id"/>. Recipes that only some modes have
+/// name them (<see cref="FactoryRecipeRecord.Modes"/>).
 /// </summary>
 public sealed record MatchModeRecord
 {

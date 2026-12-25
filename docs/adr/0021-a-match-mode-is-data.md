@@ -16,6 +16,7 @@ A match has one mode, fixed when it is created. A match that names none plays th
 ## Consequences
 
 - A rule that differs between modes becomes a field on the mode's definition. New behaviour, such as another Victory rule, is a new kind that the definition names.
+- A recipe names the modes it belongs to, and none for all. The match's definitions are narrowed to its mode when it is created, so nothing after that asks for the mode. A mode's file doesn't list recipes: most are the same in two modes, and a list would repeat them.
 - The mode is part of the **Match settings**. It is saved in **Match presets** and **Replays** and sent to **Guests**. A Guest whose game lacks the mode is turned away with the reason.
 - The mode's name, its description and whether it is offered belong to the game, not the simulation. **Match setup** lists only offered modes. Tests and the debug menu can start any of them.
 - Until their own rules exist, Short Economy and Long Combined play by Short Combat's rules and aren't offered.

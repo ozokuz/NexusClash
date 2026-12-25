@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CrewListDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CrewListDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CrewMemberDefinition.cs" id="2"]
+
+[sub_resource type="Resource" id="crew_human_worker"]
+script = ExtResource("2")
+Unit = "human_worker"
+Speed = 0.5
+
+[sub_resource type="Resource" id="crew_goblin_worker"]
+script = ExtResource("2")
+Unit = "goblin_worker"
+Speed = 0.5
+
+[sub_resource type="Resource" id="crew_orc_worker"]
+script = ExtResource("2")
+Unit = "orc_worker"
+Speed = 0.5
+
+[sub_resource type="Resource" id="crew_kobold_worker"]
+script = ExtResource("2")
+Unit = "kobold_worker"
+Speed = 0.5
+
+[resource]
+script = ExtResource("1")
+Members = Array[Resource]([SubResource("crew_human_worker"), SubResource("crew_goblin_worker"), SubResource("crew_orc_worker"), SubResource("crew_kobold_worker")])

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Brickworks/brickworks.tscn" id="2"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="3"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/brickworks.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+Id = "brickworks"
+DisplayName = "Brickworks"
+Description = "Fires Clay, or old Slag, into Bricks. Needs a crew of Workers; up to {Places} work faster."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 30, "stone": 25})
+ConstructionSeconds = 14.0
+MaxHp = 260
+SightRange = 10.0
+FootprintCells = Vector2i(4, 4)
+IsAutomaticFactory = true
+Places = 3
+SharedCrew = ExtResource("3")
+PreviewIcon = ExtResource("4")
+Scene = ExtResource("2")

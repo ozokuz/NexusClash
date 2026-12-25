@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchRulesResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://Game/Data/faction_catalog.tres" id="9"]
 [ext_resource type="Resource" path="res://Game/Data/match_mode_catalog.tres" id="11"]
 [ext_resource type="Resource" path="res://Game/Data/environment_catalog.tres" id="12"]
+[ext_resource type="Resource" path="res://Game/Data/industry_recipes.tres" id="13"]
+[ext_resource type="Resource" path="res://Game/Data/household_recipes.tres" id="14"]
 
 [sub_resource type="Resource" id="metal_vent_recipe"]
 script = ExtResource("2")
@@ -47,6 +49,7 @@ OutputAmount = 2
 Inputs = Dictionary[String, int]({"ore": 2})
 CycleSeconds = 6.0
 OnDeposit = "gas"
+Modes = PackedStringArray("short_combat", "short_economy")
 
 [sub_resource type="Resource" id="smelter_recipe"]
 script = ExtResource("2")
@@ -55,6 +58,7 @@ OutputGood = "metal"
 OutputAmount = 2
 Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
 CycleSeconds = 6.0
+Modes = PackedStringArray("short_combat", "short_economy")
 
 [sub_resource type="Resource" id="mana_recipe"]
 script = ExtResource("2")
@@ -360,6 +364,7 @@ UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
 AutomaticRecipes = Array[Resource]([SubResource("metal_vent_recipe"), SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_vent_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_vent_recipe"), SubResource("scrap_recipe"), SubResource("forge_vent_recipe"), SubResource("forge_recipe"), SubResource("melting_vent_recipe"), SubResource("melting_recipe"), SubResource("ember_recipe")])
+SharedRecipes = Array[Resource]([ExtResource("13"), ExtResource("14")])
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)
 DepositYieldMultipliers = PackedFloat32Array(0.6, 1, 1.5)
