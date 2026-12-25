@@ -352,6 +352,30 @@ _Avoid_: Auto-trade, limit order, rule
 The strip of news from the **Market** that every **Side** gets. It shows large trades in **Goods**, and every **Loan**, naming nobody but the reader, and every trade in **Shares** and what becomes of each **Contract**, naming who did it. A **Side** with a **Broker's Office** and a **Spectator** see every name. It also announces each **Trader**.
 _Avoid_: Log, feed, notifications
 
+**Back Market**:
+The stall beside the **Exchange** that sells **Schemes**, a few at a time and the same to every **Side**. One that is bought is replaced after a while. The Side with the highest **Worth** pays more and the one with the lowest pays less. The **Ticker** says which Scheme was sold and never to whom.
+_Avoid_: Black market, shop
+
+**Scheme**:
+Something a **Side** buys at the **Back Market** and uses once, by an **Order**, on one building: a **Strike** on a rival's or a **Watchman** for its own. A Side holds only a few, and only a **Spectator** sees whose they are. Each leaves a **Tell**. A building that was hit is safe from others for a while, and a Side is safe from the same Scheme for longer.
+_Avoid_: Card (when meaning only these), trick, **Ability** (that is a **Hero**'s)
+
+**Tell**:
+The trace a **Scheme** leaves on the **Map**, such as a brazier by the door, from before it works until it would end. The victim can click it once to have the sender **Exposed**.
+_Avoid_: Clue, evidence, hint
+
+**Exposed**:
+Said of the **Side** that used a **Scheme** when the victim found its **Tell** in time, or a **Watchman** caught it. Everyone reads its name on the **Ticker**, and it pays the victim what the Scheme had cost, on **Debt** if it must. The Scheme goes on, unless a Watchman stopped it.
+_Avoid_: Caught, revealed
+
+**Strike**:
+A **Scheme** that stops one building of a rival that makes something. Its **Crew** stays outside until the time is up or the victim pays them. Its **Tell** stands there before the work stops.
+_Avoid_: Attack, sabotage
+
+**Watchman**:
+A **Scheme** that guards one's own building and those of the same **Team** touching it, until it has stopped one Scheme and had its sender **Exposed**. Rivals see its lantern only from near.
+_Avoid_: Guard, shield
+
 **Contract**:
 An offer on the board beside the **Exchange** to pay a fixed price for an amount of one **Good** by a certain time. One **Side** signs it, and everyone sees who. A Side that lacks the Goods when it is due pays a penalty. A Side can have one at a time.
 _Avoid_: Quest, job, order (that is an **Order**), deal

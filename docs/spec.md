@@ -537,7 +537,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 
 ## Short Economy
 
-Nobody can hurt anybody here: there are no fighters, defence buildings or combat abilities. Sides claim land, make Goods, sell them on one shared Market and buy each other. The last Team that hasn't been bought wins. [The ideas page](ideas/modes/short-economy.md) explains the rules at length and has more that isn't built: auctions and Patents, Schemes and the Back Market, Glades, Map events and the Trader's chair.
+Nobody can hurt anybody here: there are no fighters, defence buildings or combat abilities. Sides claim land, make Goods, sell them on one shared Market and buy each other. The last Team that hasn't been bought wins. [The ideas page](ideas/modes/short-economy.md) explains the rules at length and has more that isn't built: auctions and Patents, most of the Schemes, Glades, Map events and the Trader's chair.
 
 The mode's numbers are in `Game/Match/Modes/short_economy.tres` and those of its Bots in `short_economy_bots.tres`, and are still being tuned.
 
@@ -554,6 +554,7 @@ The mode's numbers are in `Game/Match/Modes/short_economy.tres` and those of its
 - **Worth and Debt:** the **Worth** of a Side is what it would bring if it were sold now, and counts Debt more than once. Everyone sees it. A Side can buy by hand on Debt up to a limit, and pays interest.
 - **Shares:** every Side has ten, a few its own and the rest open. A Share costs a tenth of the Worth, and more as fewer are open. Anyone can buy an open one, or take one from its holder at a higher price. A rival who holds Shares gets part of that Side's sales.
 - **Buyout:** more than half of a Side's Shares in the hands of one Team starts a **Final Call**. Taking a Share from the buyer stops it, and makes the next one on that Side shorter; what is left of a shortest one is all the next gets. If its clock runs out, the Side becomes a **Branch** of the buyer, who gives it Orders and takes over its Debt ([ADR 0023](adr/0023-a-seat-can-give-orders-for-several-sides.md)).
+- **Schemes:** the **Back Market** beside the Exchange sells four at a time to everyone, and a Side can hold two. The ticker says what was sold and not to whom. A **Strike** stops one building of a rival that makes something, unless its owner pays the crew. A **Watchman** guards a building and those touching it until it has caught one Scheme. Each leaves a **Tell** on the Map. A victim who clicks it in time has the sender **exposed**: everyone reads the name, and the sender pays the victim the price of the Scheme. A building can't be hit again for a while, nor a Side by the same Scheme.
 - **Closing Bell:** when the match length is up, the Team with the highest Worth wins. Shares that somebody holds get cheaper towards the end.
 - **2v2:** the Shares of partners count together, and partners can send each other Goods and Credits. A player who is bought moves in with their partner.
 

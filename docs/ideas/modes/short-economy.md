@@ -400,7 +400,7 @@ The **Back Market** is a stall in a gap between two walls. Schemes are the only 
 - **Four at a time.** The stall shows four Schemes. Bought ones are replaced after a while. All Sides see the same four and can take them from under your nose.
 - **Two in your pocket.** You can hold two Schemes at most, and nobody sees which.
 - **The ticker talks.** "A Strike was sold." It never says to whom.
-- **Every Scheme leaves a Tell.** If the victim finds it and clicks it in time, the sender is **exposed**: everybody reads the name, and the sender pays the victim what the Scheme had cost.
+- **Every Scheme leaves a Tell.** If the victim finds it and clicks it in time, the sender is **exposed**: everybody reads the name, and the sender pays the victim what the Scheme had cost, on Debt if need be. The Scheme itself goes on. A Tell stays until the Scheme would have ended.
 - **No piling on.** A building that was hit can't be hit again for 90 seconds, and a Side can't get the same Scheme twice within three minutes.
 
 Prices below are for a Side in the middle. Each Faction also has a Scheme of its own, described with the Factions.
@@ -413,7 +413,7 @@ Prices below are for a Side in the middle. Each Faction also has a Scheme of its
 
 The best building of a rival closes, and its people stand outside with signs.
 
-- **Does:** one building stops for 45 seconds. Its Crew can't be sent elsewhere.
+- **Does:** one building that makes something stops for 45 seconds. Its Crew can't be sent elsewhere. A Station can't be struck.
 - **Costs:** 140.
 - **Tell:** ten seconds before, somebody carries firewood to the door. Whoever clicks the brazier learns who paid for the wood.
 - **Answer:** pay the crew 60 Credits and they go back in at once. Or use the time to switch the recipe, which would have closed the building anyway.
@@ -834,6 +834,6 @@ Two Teams of two, on one side of the Map each.
 - **Are ten Shares and a majority of six right for four Sides?** With three rivals holding two each, nobody gets to six without paying double. I think this is good, because it makes helpers rich. Test FFA with four Sides first. If matches reach the Closing Bell too often, let the buyout start at five.
 - **Should Upkeep exist in Short Economy?** I suggest yes. Without it nobody has to buy food, and a quarter of the Market has no customers. README.md gives Needs only to Long matches, so this is a smaller rule with a different name.
 - **Does the Exchange need to be a real building on the Map?** I suggest yes, but it never needs a visit. It gives the landings, the contract board and the false crates a place, and it makes the centre feel like one.
-- **Can a player be exposed too easily?** Clicking on Tells rewards people with fast eyes. My suggestion: a Tell stays for as long as the Scheme works, and a Side with a Broker's Office gets a soft sound when one appears near its buildings.
+- **Can a player be exposed too easily?** Clicking on Tells rewards people with fast eyes. A Tell stays for as long as the Scheme works. My suggestion: a Side with a Broker's Office gets a soft sound when one appears near its buildings.
 - **Is the Trader's chair worth building?** It is small, because it only chooses between visits the seed has already made. I would build the mode without it, and add it when four-player matches work.
 - **How long does the winner need to be sure?** The 60 seconds of a Final Call may feel long in 1v1, where it always ends the match. I suggest 60 in an FFA and 40 in 1v1 and 2v2.
