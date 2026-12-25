@@ -60,7 +60,8 @@ public sealed partial class HumanPlayerInput
         }
 
         float cooldown = hero.Detail?.Hero?.CooldownOf(slot) ?? 0f;
-        if (cooldown > 0f)
+        bool canSendOn = ActiveMatch is { LastView: { } view, Definitions: { } definitions } && view.CanSendOn(hero.Side, definitions.GetAbility(new DefinitionId(ability.Id)));
+        if (cooldown > 0f && !canSendOn)
         {
             OrderRefused?.Invoke($"{ability.DisplayName} is ready in {Mathf.CeilToInt(cooldown)} s");
             return true;

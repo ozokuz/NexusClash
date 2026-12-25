@@ -45,7 +45,7 @@ public sealed partial class Match
             return;
         }
 
-        float speed = WorkSpeedOf(turret);
+        float speed = WorkSpeedOf(turret) * StormFactorOf(turret);
         if (weapon.ShotCooldown > 0f)
         {
             weapon.ShotCooldown = SimMath.Max(0f, weapon.ShotCooldown - (seconds * speed));
@@ -174,8 +174,12 @@ public sealed partial class Match
         _tickEvents.Add(new ShotFired(_tick, side, muzzle, shooter, target, aim, result));
         if (result == ShotResult.Hit)
         {
-            DealDamage(target, damage, shooter);
+            bool landed = DealDamage(target, damage, shooter);
             DrainMagazine(shooter, target);
+            if (landed)
+            {
+                GiveHitConditions(shooter, target);
+            }
         }
     }
 

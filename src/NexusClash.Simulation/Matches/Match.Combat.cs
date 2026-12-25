@@ -489,8 +489,13 @@ public sealed partial class Match
         int damage = combat.DamagePerShot + TakeHitBonus(unit, target);
         if (!combat.IsRanged)
         {
-            DealDamage(target, damage, unit.Id);
+            bool landed = DealDamage(target, damage, unit.Id);
             DrainMagazine(unit.Id, target);
+            if (landed)
+            {
+                GiveHitConditions(unit.Id, target);
+            }
+
             DieByOwnStrike(unit);
             return;
         }

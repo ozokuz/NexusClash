@@ -226,7 +226,9 @@ public sealed class ShippedFactionTests
         }
 
         match.AddBuilding(SideId.Orange, buildings[0], new Vector3(4f, 0f, 0f), underConstruction: true);
-        match.AddBuilding(SideId.Orange, buildings[0], new Vector3(-4f, 0f, 0f));
+        // A finished one to rob, break or spoil; only a factory can be spoiled.
+        DefinitionId[] factories = [.. buildings.Where(id => match.Definitions.GetBuilding(id).IsAutomaticFactory)];
+        match.AddBuilding(SideId.Orange, factories is [DefinitionId factory, ..] ? factory : buildings[0], new Vector3(-4f, 0f, 0f));
         match.AddDeposit(match.Definitions.Goods[0].Id, new Vector3(0f, 0f, StageRadius + 6f), 100);
         DefinitionId[] units = [.. match.Definitions.Units.Where(unit => unit.Hero == null).Select(unit => unit.Id)];
         for (int i = 0; i < units.Length; i++)

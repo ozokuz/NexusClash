@@ -159,6 +159,16 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} helps for no time or not at all, or blinds a Unit whole.");
         }
 
+        if (effect is BladeFan { Blades: < 1 } or BladeFan { Length: not > 0f } or BladeFan { MostHitsClose: < 1 } or DamageStorm { PulseSeconds: not > 0f } or DamageStorm { AttackFactor: not (> 0f and <= 1f) })
+        {
+            throw new ArgumentException($"{owner} throws nothing, or helps the enemies it should hurt.");
+        }
+
+        if (effect is ConditionsOnHit onHit)
+        {
+            RequireSaneConditions(onHit.Conditions, owner);
+        }
+
         if (effect is IgnoreHit { AfterSeconds: not > 0f } or KnownWays { Radius: not > 0f } or KnownWays { Seconds: not > 0f } or KnownWays { MoveFactor: not >= 1f } or FlyAtUnit { Speed: not > 0f })
         {
             throw new ArgumentException($"{owner} would help always, never or the wrong way.");

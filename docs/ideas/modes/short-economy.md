@@ -753,6 +753,8 @@ A support ability that makes sense without combat works here as it does everywhe
 | | *Tax Season* | Every rival pays you a tenth of what it sold since the last settlement |
 | Captain Jackdaw Finch | *Light Fingers* | Your buildings near him pay no Freight |
 | | *Everything Not Nailed Down* | Takes one of your finished buildings apart at once. All it cost comes back, and its Claim is free |
+| Madam Corvina | *Informants* | Unchanged. You see the Stockpile of every other Side with a building in her sight |
+| | *Counterfeit* | Never a rival's batch here. She forges the papers: the contract you signed is due 45 seconds later |
 | Queen Amberlyn IV | *Royal Presence* | Unchanged. New Workers arrive beside her |
 | | *Royal Decree* | Unchanged. For 20 seconds one of your buildings counts two more neighbours |
 | Sir Bumble | *Waggle Dance* | Unchanged. The way to a landing he has just walked is faster for everybody |

@@ -77,6 +77,9 @@ public sealed partial class SelectionPanelView
         foreach (AbilityButton button in _abilityButtons)
         {
             AbilityDefinition? ability = button.Ability;
+
+            // What sends on a flock that is out can be used while it cools down.
+            float cooldown = ability != null && CanSendOn(hero, ability) ? 0f : state.CooldownOf(button.Slot);
             bool isOn = (hero.Conditions & (UnitConditionFlags.Wall | UnitConditionFlags.Drumming)) != 0 && ability is { Kind: AbilityKind.Active };
             int missing = ability?.Effect is LeaveBodyDefinition ? state.GoodsToRebuild : 0;
             if (ability?.Effect is GrowingHitsDefinition)
@@ -85,10 +88,10 @@ public sealed partial class SelectionPanelView
             }
             else
             {
-                button.ShowBonus(isMine && !isOn ? state.BonusOf(button.Slot) : 0f, state.CooldownOf(button.Slot));
+                button.ShowBonus(isMine && !isOn ? state.BonusOf(button.Slot) : 0f, cooldown);
             }
 
-            button.ShowState(state.CooldownOf(button.Slot), missing, isOn || (isMine && AimedAbility == button.Slot), isMine);
+            button.ShowState(cooldown, missing, isOn || (isMine && AimedAbility == button.Slot), isMine);
         }
     }
 

@@ -109,13 +109,14 @@ public static partial class Observer
         static UnitConditionFlags When(bool holds, UnitConditionFlags flag) => holds ? flag : UnitConditionFlags.None;
     }
 
-    private static BuildingConditionFlags ConditionsOf(Match match, BuildingState building) =>
+    private static BuildingConditionFlags ConditionsOf(Match match, BuildingState building, SideId? viewer) =>
         (building.Conditions.IsBursting ? BuildingConditionFlags.Bursting : 0)
         | (building.Conditions.IsResting ? BuildingConditionFlags.Resting : 0)
         | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0)
         | (building.IsCranked ? BuildingConditionFlags.Cranked : 0)
         | (building.Conditions.IsKicked ? BuildingConditionFlags.Kicked : 0)
         | (building.Conditions.ExtraNeighbours > 0 ? BuildingConditionFlags.ExtraNeighbours : 0)
+        | ((viewer is SideId side ? match.KnowsSpoiled(side, building) : building.AutomaticFactory is { IsSpoiled: true }) ? BuildingConditionFlags.Spoiled : 0)
         | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0)
         | (building.Conditions.IsBroken ? BuildingConditionFlags.Broken : 0)
         | (building.AutomaticFactory is { IsTired: true } ? BuildingConditionFlags.TiredField : 0);

@@ -54,9 +54,19 @@ public sealed partial class Match
                 LayTrap => 0f,
                 _ => float.MaxValue,
             });
+            if (effect is DamageStorm { MoveSpeed: > 0f } moving)
+            {
+                MoveStorm(area, moving);
+            }
+
+            if (effect is DamageStorm { AttackFactor: < 1f } slowing)
+            {
+                SlowAttacksIn(area, slowing);
+            }
+
             switch (effect)
             {
-                case DamageStorm storm when pulses:
+                case DamageStorm storm when pulses && !IsOver(area):
                     HurtEnemiesIn(area, storm);
                     break;
                 case BurningLine line when pulses && !IsOver(area):

@@ -117,8 +117,11 @@ public enum BuildingConditionFlags : uint
     /// <summary>An enemy Hero broke it: it does nothing until it is back at full HP.</summary>
     Broken = 128,
 
+    /// <summary>The next batch it finishes gives nothing. Only the Team that saw to that is told, never its owner.</summary>
+    Spoiled = 256,
+
     /// <summary>Its field is tired and gives less until it has rested.</summary>
-    TiredField = 256,
+    TiredField = 512,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>
