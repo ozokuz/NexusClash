@@ -96,6 +96,8 @@ public static class ParityShotStaging
         SkarnStaging.BreakShot,
         SkarnStaging.MootShot,
         SkarnStaging.HomeShot,
+        CinderhoardStaging.BaseShot,
+        CinderhoardStaging.FightShot,
         GrizzikStaging.AimShot,
         GrizzikStaging.RocketsShot,
         GrizzikStaging.OnFootShot,
@@ -131,7 +133,8 @@ public static class ParityShotStaging
         "screen_field_guide",
         "screen_field_guide_heroes",
         "screen_field_guide_snaggletooths",
-        "screen_field_guide_gorrakai"
+        "screen_field_guide_gorrakai",
+        "screen_field_guide_cinderhoard"
     };
 
     // Open ground candidates for close-ups, away from HQs, ridges and Deposit zones.

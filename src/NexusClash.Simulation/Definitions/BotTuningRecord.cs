@@ -109,4 +109,13 @@ public sealed record BotTuningRecord
 
     /// <summary>How far past the middle between the two HQs the Bot stands to hold ground, as a share of the way between them.</summary>
     public float OathGroundShare { get; init; }
+
+    /// <summary>The Hoard level a Bot with that rule wants before it attacks, and keeps from then on.</summary>
+    public int HoardAttackLevel { get; init; }
+
+    /// <summary>How long a wave that is ready waits for that level at most, in seconds.</summary>
+    public float HoardMaxWaitSeconds { get; init; }
+
+    /// <summary>How many Workers gather once the Hoard is above its highest level, where more adds nothing.</summary>
+    public int HoardWorkersMin { get; init; }
 }

@@ -67,7 +67,6 @@ public sealed partial class ArenaHudController : CanvasLayer
     private MatchFlowController? _matchFlow;
     private int _displayedMatchSeconds;
     private SideState? _playerSide;
-    private GoodAmounts? _shownGoods;
     private SelectionManager? _selectionManager;
     private BuildingPlacementController? _placementController;
     private HumanPlayerInput? _boundInput;
@@ -531,20 +530,6 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
     }
 
-    /// <summary>Redraws what shows the own Side's Goods when they changed; the Goods raise no events, so this polls.</summary>
-    private void RefreshGoods()
-    {
-        GoodAmounts? goods = PlayerStockpileAmounts();
-        if (goods.Equals(_shownGoods))
-        {
-            return;
-        }
-
-        _shownGoods = goods;
-        _stockpileBar?.Refresh();
-        RefreshBuildMenuVisuals();
-    }
-
     private void HandleUnitCapChanged(SideState side) => _stockpileBar?.Refresh();
 
     private void HandlePlacementModeChanged(bool isPlacing, DefinitionId activeType)
@@ -559,19 +544,6 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         RefreshBuildMenuVisuals();
-    }
-
-    private MatchController? GoodsMatch() => _boundMatch ?? MatchController.FindFor(this);
-
-    private GoodAmounts? PlayerStockpileAmounts()
-    {
-        MatchController? match = GoodsMatch();
-        if (_playerSide == null || match == null || !GodotObject.IsInstanceValid(match) || !match.IsInitialized)
-        {
-            return null;
-        }
-
-        return match.LastView?.SideOf(_playerSide.Side)?.Goods;
     }
 
     private void RefreshSelectionPanel()

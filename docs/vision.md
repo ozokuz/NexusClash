@@ -57,7 +57,10 @@ Factions differ at the core-mechanic level, not just stat reskins. Living factio
 - **Gorrakai** (their units are Orcs): fighters on the living baseline who promise in public.
   - At a Moot Stone they swear **Oaths** that every player sees. A kept one pays **Glory**, a broken one weakens them for a while.
   - **Cleavers** (melee, faster when hurt) and **Drummers** (no weapon, strengthen the Orcs near them). Training is free, and only Glory makes them Elites.
-- **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans, the Snaggletooths, the Gorrakai and 38 more, including Dwarves, Elves and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
+- **Cinderhoard** (their units are Kobolds): savers on the living baseline.
+  - The Goods they don't spend are their **Hoard**. The bigger it is, the harder all their Units hit and the less they are hurt, and everyone sees its level.
+  - **Spearlings** (cheap, melee) and **Ember Priests** (throw fire, made of Wood and Crystal, from range).
+- **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans, the Snaggletooths, the Gorrakai, the Cinderhoard and 37 more, including Dwarves, Elves and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
   - They are described in [Faction and Hero ideas](ideas/factions-and-heroes.md), with a suggested build order. That they are planned is decided. Their names, rules and Heroes are still ideas.
   - Most follow the living baseline. At least twelve leave it, such as the undead and the chess pieces.
   - They are built one at a time, in nine groups. The first group (Snaggletooths, Gorrakai, Cinderhoard, Blackquill and Combhold) starts now, before the Mineral Planet (decided 2026-12-25). Each Faction is finished with its tests and Bot support before the next one starts.

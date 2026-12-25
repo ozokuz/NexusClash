@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/spearling.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/Spearling/spearling.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "spearling"
+DisplayName = "Spearling"
+Description = "Fights in melee with a long spear and charges nearby enemies. Weak alone; the Hoard makes it strong."
+MaxHp = 95
+Speed = 3.6
+SightRange = 10.0
+WeaponDamage = 12
+AttackInterval = 1.0
+AttackRange = 1.6
+EngageRange = 8.0
+EngageLeash = 12.0
+PicksTargets = true
+InteractionReach = 1.25
+Radius = 0.25
+Height = 1.4
+Icon = ExtResource("2")
+Scene = ExtResource("3")
