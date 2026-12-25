@@ -103,7 +103,7 @@ Every other Good is on the Market from the start, also when nobody in the match 
 | Paste | Salt and Water | Salt and Ice |
 | Luxuries | Brandy, Fizz, Jewels | The same, but Fizz is made from Ice. They have the wildest prices on the market |
 
-These are the only recipes that are different in Short Economy:
+These are the only recipes that are different in Short Economy, apart from the waste, which the others just leave out:
 
 ```chain
 3 Fibre + 1 Herbs -> Weaver -> 1 Clothes
@@ -111,7 +111,12 @@ These are the only recipes that are different in Short Economy:
 1 Engines + 1 Instruments + 3 Crystal -> Core foundry -> 1 Nexus Cores
 1 Salt + 2 Ice -> Paste vats -> 3 Paste
 2 Ice + 1 Gas -> Fizz works -> 3 Fizz
+4 Ice -> Hothouse -> 4 Wood
+3 Ice -> Hothouse -> 4 Fibre
+3 Ice -> Hothouse -> 2 Herbs
 ```
+
+The Farm grows its 2 Grain or 2 Fibre from its own well, for nothing. The Engine works can burn Gas or Sulphur instead of Coal, like every furnace.
 
 What a Nexus Core is for in Short Economy: selling. It is the most expensive thing on the market, and making one tells everybody you are about to be very rich or very overstretched.
 
@@ -136,6 +141,7 @@ All shared recipes, for Long Combined. Numbers show proportions, not balance. Me
 2 Clay + 2 Sawdust -> Brickworks -> 2 Bricks
 3 Slag + 1 Coal -> Brickworks -> 2 Bricks
 2 Ore + 2 Wood -> Smelter -> 2 Metal + 1 Slag
+2 Ore + 1 Coal -> Smelter -> 2 Metal + 1 Slag
 1 Metal + 2 Planks -> Toolmaker -> 1 Tools
 3 Water -> Farm -> 2 Grain
 2 Water + 1 Manure -> Farm -> 4 Grain
@@ -166,7 +172,12 @@ All shared recipes, for Long Combined. Numbers show proportions, not balance. Me
 4 Berries + 1 Coal -> Still -> 2 Brandy
 2 Water + 1 Gas -> Fizz works -> 3 Fizz
 1 Metal + 2 Crystal -> Jeweller -> 1 Jewels
+4 Water -> Hothouse -> 1 Wood
+3 Water -> Hothouse -> 1 Fibre
+3 Water -> Hothouse -> 1 Herbs
 ```
+
+The Glassworks, the Steelworks and the Brickworks with Slag take as much Gas or Sulphur as Coal. A Gas rig on a vent gives 4 Gas a batch, for nothing. Without those fuels, the Mineral Planet could make no Glass and no Steel, and so no Nexus Core. Clay Bricks are only for Coal and Sawdust, as there is no Clay on that planet.
 
 ### What every Good is for
 

@@ -51,7 +51,6 @@ public static class PlannedFactions
         Planned("underkarn", "Underkarn", "Dwarves", "Dig buildings deeper instead of building more.", "Thane Brunhild Oathanvil", "Old Dregg Deepdelver"),
         Planned("unresting", "Unresting", "Undead", "Raise the fallen of both sides.", "Marshal Oswin the Late", "Sister Pallor"),
         Planned("mycelate", "Mycelate", "Fungus folk", "Linked buildings share all damage.", "The Eldest Cap", "Mother Morel"),
-        Planned("combhold", "Combhold", "Bees", "Buildings that touch power each other.", "Queen Amberlyn IV", "Sir Bumble of the Wax Gate"),
         Planned("windhoof", "Windhoof", "Centaurs", "The whole base packs up and moves.", "Khanra Swiftmane", "Old Tamsin Far-Road"),
         Planned("torrin", "Torrin", "Stone giants", "Six tall giants who sit down to become buildings.", "Mount Aldra", "Pebble"),
         Planned("brineguard", "Brineguard", "Octopuses in walking suits", "Losing the suit doesn't lose the pilot.", "Admiral Octavia Inkwell", "Doctor Mimsy"),

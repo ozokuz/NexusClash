@@ -50,7 +50,7 @@ public sealed partial class MatchDefinitions
             Rules,
             BotTuning,
             Goods,
-            [.. Units.Select(unit => unit with { Weapon = null, Stealing = null })],
+            [.. Units.Select(unit => unit with { Weapon = null, Stealing = null, HomeGround = null })],
             buildings,
             Recipes,
             [.. Factions.Select(faction => faction with
@@ -58,6 +58,11 @@ public sealed partial class MatchDefinitions
                 Buildings = [.. faction.Buildings.Where(building => !useless.Contains(building) || building == faction.Oaths?.SwornAt)],
                 OpeningGoods = [.. faction.OpeningGoods.Where(amount => wanted.Contains(amount.Good))],
                 OpeningUnits = [.. faction.OpeningUnits.Where(opening => !fighters.Contains(opening.Unit))],
+
+                // What isn't offered fits nothing.
+                Neighbours = faction.Neighbours is NeighboursRecord rule
+                    ? rule with { Fitting = [.. rule.Fitting.Where(pair => !useless.Contains(pair.One) && !useless.Contains(pair.Other))] }
+                    : null,
 
                 // It only helps in a fight, and its level would tell rivals how full the Stockpile is.
                 Hoard = null,
@@ -100,7 +105,7 @@ public sealed partial class MatchDefinitions
             AddGoods(wanted, charter.Goods);
         }
 
-        foreach (FactoryRecipeRecord recipe in Recipes)
+        foreach (FactoryRecipeRecord recipe in Recipes.Where(recipe => recipe.IsPartOf(mode)))
         {
             AddGoods(wanted, recipe.Inputs);
         }
@@ -128,6 +133,6 @@ public sealed partial class MatchDefinitions
 
     /// <summary>True when <paramref name="building"/> does anything besides standing there and making Goods that aren't <paramref name="wanted"/>.</summary>
     private bool HasUse(BuildingRecord building, HashSet<DefinitionId> wanted) =>
-        building.IsHq || (building.IsAutomaticFactory && RecipesOf(building.Id).Any(recipe => recipe.Outputs.Any(output => wanted.Contains(output.Good)))) || building.IsProductionBuilding || building.Retrains.Count > 0 || building.Crew != null
+        building.IsHq || (building.IsAutomaticFactory && RecipesOf(building.Id).Any(recipe => recipe.Outputs.Any(output => wanted.Contains(output.Good)))) || building.IsProductionBuilding || building.Retrains.Count > 0
         || building.Housing > 0 || building.Arrivals != null || building.HeroHome != null || building.StationGood != null || building.DeliveryGood != null || building.StockpileRoom > 0;
 }

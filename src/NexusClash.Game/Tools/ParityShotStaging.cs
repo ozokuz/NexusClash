@@ -65,6 +65,8 @@ public static class ParityShotStaging
         "entity_deposit_crystal",
         SharedGoodsStaging.DepositsShot,
         SharedGoodsStaging.StationsShot,
+        SharedGoodsStaging.ProductionShot,
+        SharedGoodsStaging.ProductionSitesShot,
         "hud_selection_worker",
         "hud_selection_combat_group",
         "hud_selection_building",
@@ -107,6 +109,8 @@ public static class ParityShotStaging
         SkitchStaging.ChoiceShot,
         SkitchStaging.ArmourShot,
         SkitchStaging.HomeShot,
+        CombholdStaging.BaseShot,
+        CombholdStaging.FightShot,
         MineralPlanetStaging.BaseShot,
         MineralPlanetStaging.PlaceShot,
         MineralPlanetStaging.VentShot,
@@ -148,7 +152,8 @@ public static class ParityShotStaging
         "screen_field_guide_heroes",
         "screen_field_guide_snaggletooths",
         "screen_field_guide_gorrakai",
-        "screen_field_guide_cinderhoard"
+        "screen_field_guide_cinderhoard",
+        "screen_field_guide_combhold"
     };
 
     // Open ground candidates for close-ups, away from HQs, ridges and Deposit zones.
@@ -256,6 +261,7 @@ public static class ParityShotStaging
             "entity_turret" or "entity_arcane_tower" => 8.5f,
             SharedGoodsStaging.DepositsShot => 17f,
             SharedGoodsStaging.StationsShot => 22f,
+            SharedGoodsStaging.ProductionShot or SharedGoodsStaging.ProductionSitesShot => 40f,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -334,6 +340,10 @@ public static class ParityShotStaging
                 break;
             case SharedGoodsStaging.DepositsShot:
                 SharedGoodsStaging.StageDeposits(container, spot, right);
+                break;
+            case SharedGoodsStaging.ProductionShot:
+            case SharedGoodsStaging.ProductionSitesShot:
+                SharedGoodsStaging.StageProduction(arena, container, spot, right, asSites: shotId == SharedGoodsStaging.ProductionSitesShot);
                 break;
             case SharedGoodsStaging.StationsShot:
                 SharedGoodsStaging.StageStations(arena, container, spot, right);

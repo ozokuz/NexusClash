@@ -22,10 +22,26 @@ public sealed partial class Match
         return crew > 0f ? crew * HeroWorkFactorOf(building) * CrankFactorOf(building) * NeighbourWorkFactorOf(building) : 0f;
     }
 
+    /// <summary>
+    /// The crew <paramref name="building"/> takes; null when it needs none for its Side's Faction. A neutral building has no Faction.
+    /// Where buildings can be bought, one of another Faction keeps its crew: the buyer's own people stand in (<see cref="MatchDefinitions.CrewMemberOf"/>).
+    /// </summary>
+    internal CrewRecord? CrewOf(BuildingState building)
+    {
+        if (building.Side == SideId.Neutral)
+        {
+            return Definitions.GetBuilding(building.Definition).Crew;
+        }
+
+        FactionRecord faction = FactionOf(building.Side);
+        bool isBought = LandRules != null && building.Definition != faction.Hq && !faction.CanPlace(building.Definition);
+        return isBought ? Definitions.GetBuilding(building.Definition).Crew : Definitions.CrewOf(faction, building.Definition);
+    }
+
     /// <summary>How fast the crew of <paramref name="building"/> makes it work: 1 for one that takes none.</summary>
     private float CrewSpeedOf(BuildingState building)
     {
-        if (Definitions.GetBuilding(building.Definition).Crew is not CrewRecord crew)
+        if (CrewOf(building) is not CrewRecord crew)
         {
             return 1f;
         }
@@ -43,8 +59,9 @@ public sealed partial class Match
     }
 
     /// <summary>What a <paramref name="unit"/> does in the crew of <paramref name="building"/>; null when it can't join.</summary>
-    private CrewMemberRecord? CrewMemberOf(BuildingState building, DefinitionId unit) =>
-        Definitions.CrewMemberOf(FactionOf(building.Side), Definitions.GetBuilding(building.Definition), unit);
+    private CrewMemberRecord? CrewMemberOf(BuildingState building, DefinitionId unit) => CrewOf(building) == null
+        ? null
+        : Definitions.CrewMemberOf(FactionOf(building.Side), Definitions.GetBuilding(building.Definition), unit);
 
     private OrderOutcome SubmitCrew(SideId issuer, MatchOrder order, OrderTag tag)
     {
@@ -156,7 +173,7 @@ public sealed partial class Match
             return rejection;
         }
 
-        if (Definitions.GetBuilding(building.Definition) is { Crew: null, HeroHome: null })
+        if (CrewOf(building) == null && Definitions.GetBuilding(building.Definition).HeroHome == null)
         {
             return OrderRejection.TakesNoCrew;
         }

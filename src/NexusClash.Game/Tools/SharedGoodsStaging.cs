@@ -17,14 +17,16 @@ using NexusClash.World;
 namespace NexusClash.Tools;
 
 /// <summary>
-/// Shots of the Goods no Faction uses by itself: the Stockpile bar with 25 of them, and every Deposit and Resource
-/// Station side by side, to see that they can be told apart. Part of <see cref="ParityShotStaging"/>.
+/// Shots of the Goods no Faction uses by itself: the Stockpile bar with 25 of them, and every Deposit, Resource
+/// Station and shared production building side by side, to see that they can be told apart. Part of <see cref="ParityShotStaging"/>.
 /// </summary>
 public static class SharedGoodsStaging
 {
     public const string ManyGoodsShot = "hud_many_goods";
     public const string DepositsShot = "entity_deposits_all";
     public const string StationsShot = "entity_stations_all";
+    public const string ProductionShot = "entity_production_all";
+    public const string ProductionSitesShot = "entity_production_sites";
 
     /// <summary>A long match's Goods beside the five of the Clankers, some from every <see cref="GoodStep"/>.</summary>
     private static readonly string[] _manyGoods =
@@ -77,6 +79,30 @@ public static class SharedGoodsStaging
         ];
         ForEachInRows(stations, 4, 4.2f, spot, right, (station, at, index) => ArenaBuilder.CreateBuildingNode(
             $"Parity_{station}", at, index % 2 == 0 ? SideId.Cyan : SideId.Orange, station, arena.Config, container, startUnderConstruction: false));
+    }
+
+    /// <summary>
+    /// Every production building that no Faction lists, in catalogue order, six to a row; half built when
+    /// <paramref name="asSites"/>.
+    /// </summary>
+    public static void StageProduction(ArenaBuildResult arena, Node3D container, Vector3 spot, Vector3 right, bool asSites)
+    {
+        HashSet<string> ofFactions = [.. MatchConfig.LoadDefaultRules().FactionCatalog!.Factions.SelectMany(faction => faction.Buildings)];
+        DefinitionId[] factories =
+        [
+            .. BuildingCatalog.Default.All
+                .Where(building => building.IsAutomaticFactory && !ofFactions.Contains(building.Id))
+                .Select(building => new DefinitionId(building.Id)),
+        ];
+        ForEachInRows(factories, 6, 6.6f, spot, right, (factory, at, index) =>
+        {
+            Building building = ArenaBuilder.CreateBuildingNode(
+                $"Parity_{factory}", at, index % 2 == 0 ? SideId.Cyan : SideId.Orange, factory, arena.Config, container, startUnderConstruction: asSites);
+            if (asSites)
+            {
+                building.StageConstruction(0.5f);
+            }
+        });
     }
 
     private static void ForEachInRows(

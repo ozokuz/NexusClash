@@ -39,6 +39,15 @@ public sealed partial class BotPlanDefinition : Resource
     /// </summary>
     [Export] public int CrewReleaseStock { get; set; }
 
+    /// <summary>How many fighters that are stronger near its buildings the Bot trains, and keeps at home; unused without such a Unit.</summary>
+    [Export] public int HomeGuards { get; set; }
+
+    /// <summary>How many fighters the Bot gathers for an attack; 0 for as many as is usual.</summary>
+    [Export] public int WaveSize { get; set; }
+
+    /// <summary>True when Workers beyond the first of each Station go where the Stockpile holds least, rather than evenly to all.</summary>
+    [Export] public bool StaffsByNeed { get; set; }
+
     /// <summary>How long into a match, in seconds, the Bot goes all in: no Reserve, waves twice as strong, no attack called back, no Hero that goes home to heal. 0 for never.</summary>
     [Export] public float AllInAfterSeconds { get; set; }
 
@@ -62,6 +71,9 @@ public sealed partial class BotPlanDefinition : Resource
         SpareHousing = SpareHousing,
         ArrivalPriceReserve = ArrivalPriceReserve,
         CrewReleaseStock = CrewReleaseStock,
+        HomeGuards = HomeGuards,
+        WaveSize = WaveSize,
+        StaffsByNeed = StaffsByNeed,
         AllInAfterSeconds = AllInAfterSeconds > 0f ? AllInAfterSeconds : null,
         StaffFirst = AuthoredIds.ToIds(StaffFirst),
         ScarceGoods = [.. Array.ConvertAll(ScarceGoods, scarce => scarce.ToRecord())],

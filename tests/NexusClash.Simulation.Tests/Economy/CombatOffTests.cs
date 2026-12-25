@@ -48,6 +48,35 @@ public sealed class CombatOffTests
         Assert.Contains(ShippedElarans.ManaWell, peaceful.Factions[1].Buildings);
     }
 
+    /// <summary>
+    /// Each Faction alone, on both worlds. A recipe of another Match mode, such as that of Nexus Cores from Mana, must not bring back a factory that
+    /// only served weapons, and a Bot must not go for a building that isn't offered.
+    /// </summary>
+    [Fact]
+    public void EveryShippedFactionCanPlayAModeWithoutCombat()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        foreach (MatchModeRecord mode in shipped.Modes.Where(mode => mode.IsCombatOff))
+        {
+            foreach (EnvironmentRecord world in shipped.Environments)
+            {
+                foreach (DefinitionId id in shipped.Factions.Select(faction => faction.Id))
+                {
+                    // As the game narrows them, and as the match itself plays them after that.
+                    MatchDefinitions held = shipped.PlayedIn(mode).ReachableBy([id], world.RawResources.Select(resource => resource.Good), mode.Id);
+                    held = held.PlayedIn(held.ModeOrDefault(mode.Id));
+                    FactionRecord faction = held.Factions[0];
+
+                    Assert.NotNull(faction.Upkeep);
+                    Assert.All(faction.Buildings.Where(building => held.RecipesOf(building).Count > 0), building =>
+                        Assert.Contains(held.RecipesOf(building), recipe => held.GetGood(recipe.MainGood).IsOnMarket));
+                    Assert.All(faction.Buildings.Where(building => shipped.GetBuilding(building).WeaponDamage > 0), building => Assert.NotNull(held.GetBuilding(building).HeroHome));
+                    Assert.All(faction.BotPlan.Opening.Concat(faction.BotPlan.Expansions.Select(expansion => expansion.Building)), building => Assert.True(faction.CanPlace(building), $"{id} can't place {building}."));
+                }
+            }
+        }
+    }
+
     [Fact]
     public void NoUnitCanAttackAndNothingIsHurt()
     {
