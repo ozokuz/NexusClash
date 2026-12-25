@@ -136,7 +136,7 @@ public sealed partial class LanLoopbackTestDriver
         }
         else if (_stepElapsed > 2.5f)
         {
-            Pass($"Host's {_hostFaction} {(_hasSeenTheft ? "robbed the Guest, " : "")}saw its Oath, lost their HQ to its Gorrakai and reached the Defeat result screen.");
+            Pass($"Host's {_hostFaction} {(_hasSeenTheft ? "robbed the Guest, " : "")}saw the Guest's Oath, lost their HQ to its Gorrakai and reached the Defeat result screen.");
         }
     }
 
