@@ -117,9 +117,9 @@ public sealed class VexarraInputTests
         _match.RunTicks(2);
         _input.Selection.SelectSingleBuilding(nest);
         Refresh();
-        AssertThat(_panel.HeroHomeText).IsEqual("Vexarra, the Waking Dream is back in 6 s");
+        AssertThat(_panel.HeroHomeText).IsEqual($"Vexarra, the Waking Dream is back in {ShippedAbilities.WholeSeconds(ShippedAbilities.Effect<FetchFromDeposit>(HeroIds.Vexarra).AwaySeconds)} s");
         Press(Key.H);
-        AssertThat(_refusals.Single()).IsEqual("Your Hero is back in 6 s");
+        AssertThat(_refusals.Single()).IsEqual($"Your Hero is back in {ShippedAbilities.WholeSeconds(ShippedAbilities.Effect<FetchFromDeposit>(HeroIds.Vexarra).AwaySeconds)} s");
     }
 
     [TestCase]

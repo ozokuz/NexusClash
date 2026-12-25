@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -177,6 +178,20 @@ public sealed partial class Match
         }
 
         return false;
+    }
+
+    /// <summary>Has <paramref name="set"/> turn something of the issuer's own building on or off, as the Order's value says.</summary>
+    private OrderOutcome SubmitBuildingSwitch(SideId issuer, MatchOrder order, OrderTag tag, Func<BuildingState, bool, OrderRejection> set)
+    {
+        OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
+        if (rejection == OrderRejection.None && building != null)
+        {
+            rejection = set(building, order.Value != 0);
+        }
+
+        return rejection == OrderRejection.None
+            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
+            : OrderOutcome.Refuse(tag, order.Kind, rejection);
     }
 
     /// <remarks>

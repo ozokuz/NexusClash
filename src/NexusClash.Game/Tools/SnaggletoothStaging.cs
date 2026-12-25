@@ -17,8 +17,10 @@ namespace NexusClash.Tools;
 /// <summary>Stages matches where Cyan plays the Snaggletooths, for the parity screenshot set (see <see cref="ParityShotStaging"/>).</summary>
 internal static class SnaggletoothStaging
 {
-    public const string BaseShot = "hud_snaggletooth_base";
-    public const string FightShot = "hud_snaggletooth_fight";
+    public const string ShotPrefix = "hud_snaggletooth_";
+
+    public const string BaseShot = ShotPrefix + "base";
+    public const string FightShot = ShotPrefix + "fight";
 
     private static readonly DefinitionId _hovel = new("hovel");
     private static readonly DefinitionId _fightPit = new("fight_pit");
@@ -26,9 +28,6 @@ internal static class SnaggletoothStaging
     private static readonly DefinitionId _rocketPost = new("rocket_post");
     private static readonly DefinitionId _stabber = new("stabber");
     private static readonly DefinitionId _boomer = new("boomer");
-
-    /// <summary>True when <paramref name="shotId"/> needs a match set up with <see cref="ChooseFactions"/>.</summary>
-    public static bool IsSnaggletoothShot(string shotId) => shotId is BaseShot or FightShot || GrizzikStaging.IsGrizzikShot(shotId) || FizzStaging.IsFizzShot(shotId);
 
     /// <summary>Has the next match scene pit the Snaggletooths, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>

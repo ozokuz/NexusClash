@@ -25,7 +25,7 @@ public sealed partial class FieldGuide : CanvasLayer
 
     public new event System.Action<bool>? VisibilityChanged;
 
-    /// <summary>One page; its picture is loaded when it is shown.</summary>
+    /// <summary>One page; its picture is loaded when it is shown. Numbers of the match rules, and of the first Faction where most have the same, go into its body as <see cref="DataText"/> says.</summary>
     private sealed record Page(string Title, string Body, string Image = "", Texture2D? Picture = null);
 
     /// <summary>The pages about giving Orders, before those of the Factions.</summary>
@@ -35,7 +35,7 @@ public sealed partial class FieldGuide : CanvasLayer
             "Objective: protect your HQ while building an economy and Combat units to destroy the enemy HQ. "
             + "Destroying the enemy HQ wins the match; losing your own HQs means defeat (you may build one more HQ).\n\n"
             + "The Host picks a Faction for every Seat in Match setup, and each has a page of its own in this guide. "
-            + "Each starts with an HQ, a few Workers and some Goods in the Stockpile.\n\n"
+            + "Most start with an HQ, a few Workers and a Stockpile of {OpeningGoods.wood} Wood, {OpeningGoods.ore} Ore, {OpeningGoods.crystal} Crystal and 0 Metal.\n\n"
             + "Pan with WASD or the arrow keys, zoom with the mouse wheel, press Space to center on your selection (or your HQ when nothing is selected), or click the Minimap. Explore to reveal enemies in current friendly sight.",
             "Arena"),
         new("Match modes and worlds",
@@ -85,7 +85,7 @@ public sealed partial class FieldGuide : CanvasLayer
         new("Heroes",
             "Build one of your Faction’s Hero buildings and its Hero arrives there. You can have one Hero and one Hero building at a time. A Hero needs no Ammo, Mana or room under the Unit cap.\n\n"
             + "Press H to select your Hero. Z and X use its combat abilities and C its support ability; two more are always on. If an ability needs a target, left-click to cast it, or right-click to cancel.\n\n"
-            + "Right-click the Hero building with a hurt Hero to heal {HeroHomeHealPerSecond} HP per second inside. Boss Grizzik of the Snaggletooths also gets his walker back there, for the Scrap it still needs.\n\n"
+            + "Right-click the Hero building with a hurt Hero to heal {HeroHomeHealPerSecond} HP per second inside.\n\n"
             + "A dead Hero comes back for free after {HeroRespawnSeconds} seconds if its building stands. Select the building to pay for Revive Now instead; the price falls as the time runs down.",
             "Heroes"),
         new("Attack and rearm",
@@ -163,7 +163,7 @@ public sealed partial class FieldGuide : CanvasLayer
     public override void _EnterTree()
     {
         _pages.Clear();
-        _pages.AddRange(WithNumbers(_firstPages));
+        AddPages(_firstPages);
         foreach (FactionDefinition faction in MatchConfig.AvailableFactions)
         {
             if (faction.GuidePage is FieldGuidePageDefinition page)
@@ -172,8 +172,17 @@ public sealed partial class FieldGuide : CanvasLayer
             }
         }
 
-        _pages.AddRange(WithNumbers(_lastPages));
+        AddPages(_lastPages);
         UiGroups.JoinAsOnly(this, UiGroups.FieldGuide);
+    }
+
+    private void AddPages(Page[] pages)
+    {
+        foreach (Page page in pages)
+        {
+            string body = DataText.Fill(page.Body, MatchConfig.LoadDefaultRules());
+            _pages.Add(page with { Body = DataText.Fill(body, MatchConfig.AvailableFactions[0]) });
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -188,13 +197,6 @@ public sealed partial class FieldGuide : CanvasLayer
             Close();
             GetViewport()?.SetInputAsHandled();
         }
-    }
-
-    /// <summary><paramref name="pages"/> with the numbers of the match rules filled in.</summary>
-    private static IEnumerable<Page> WithNumbers(IEnumerable<Page> pages)
-    {
-        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
-        return pages.Select(page => page with { Body = DataText.Fill(page.Body, rules) });
     }
 
     private void OnPreviousPressed() => MovePage(-1);

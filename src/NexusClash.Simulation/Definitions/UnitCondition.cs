@@ -1,3 +1,5 @@
+using System;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>What a condition changes about a Unit. Resources and Keyframes hold the numbers: append only.</summary>
@@ -78,6 +80,18 @@ public sealed record UnitCondition(UnitConditionKind Kind, float Seconds, float 
         UnitConditionKind.Armour => this with { Strength = Strength * (1f + share) },
         _ => this with { Seconds = Seconds * (1f + share) },
     };
+
+    /// <summary>Refuses conditions of <paramref name="owner"/> that do nothing, or that only the match itself gives.</summary>
+    internal static void RequireSane(ValueList<UnitCondition> conditions, string owner)
+    {
+        foreach (UnitCondition condition in conditions)
+        {
+            if (condition.Kind is UnitConditionKind.Challenged or UnitConditionKind.Taunted or UnitConditionKind.KnowsTheWay || !(condition.Seconds > 0f) || !(condition.Strength >= 0f) || !float.IsFinite(condition.Strength))
+            {
+                throw new ArgumentException($"{owner} gives {condition.Kind} for {condition.Seconds} s at {condition.Strength}.");
+            }
+        }
+    }
 }
 
 /// <summary>Whom an <see cref="AffectUnits"/> works on.</summary>

@@ -328,13 +328,13 @@ public sealed partial class Match
         return hit;
     }
 
-    /// <summary>The living enemies of <paramref name="side"/> on a line <paramref name="width"/> metres wide: Units, then buildings, by id.</summary>
+    /// <summary>The enemies of <paramref name="side"/> that can be hit on a line <paramref name="width"/> metres wide: Units, then buildings, by id.</summary>
     private List<EntityId> EnemiesOnLine(SideId side, Vector3 from, Vector3 to, float width)
     {
         List<EntityId> hit = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && !MatchFormats.AreAllies(Settings.Format, unit.Side, side)
+            if (unit.CanBeHit && !MatchFormats.AreAllies(Settings.Format, unit.Side, side)
                 && UnitMover.FlatDistanceToSegment(unit.Position, from, to) <= (width * 0.5f) + unit.CollisionRadius)
             {
                 hit.Add(unit.Id);

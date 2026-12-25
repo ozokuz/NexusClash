@@ -74,9 +74,11 @@ public sealed class SkitchViewTests
         TestOrders.For(match, MatchOrderKind.Attack, [skitch], pit);
         Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(pit).Hp < hp, 5f));
 
+        SpendForArmour forTheHoard = ShippedDefinitions.Effect<SpendForArmour>(ShippedHeroes.Skitch);
+        float share = ShippedDefinitions.Unit(ShippedHeroes.Skitch).Hero!.AbilityIn(AbilitySlot.SecondCombat)!.Choices[0];
         MatchView mine = Told(match, _cyan).View;
         MatchView theirs = Told(match, _orange).View;
-        Assert.All(new[] { mine, theirs }, view => Assert.Equal(37, view.Units.Single(unit => unit.Id == skitch).Armour)); // 25 Wood for him alone.
+        Assert.All(new[] { mine, theirs }, view => Assert.Equal((int)(100 * share * forTheHoard.ArmourPerHoard), view.Units.Single(unit => unit.Id == skitch).Armour)); // For him alone.
         Assert.Equal(ShippedDefinitions.Effect<GrowingHits>(ShippedHeroes.Skitch).BonusPerHit, mine.Units.Single(unit => unit.Id == skitch).Detail!.Hero!.HitBonus);
         Assert.Equal(ShippedDefinitions.Effect<CheaperRetraining>(ShippedHeroes.Skitch).Discount, mine.Buildings.Single(building => building.Id == cave).Detail!.RetrainDiscount);
         Assert.Null(theirs.Units.Single(unit => unit.Id == skitch).Detail);

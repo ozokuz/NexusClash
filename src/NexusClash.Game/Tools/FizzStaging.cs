@@ -16,7 +16,7 @@ namespace NexusClash.Tools;
 /// <summary>Stages Auntie Fizz at work for the parity screenshot set, in a match of <see cref="SnaggletoothStaging"/>.</summary>
 internal static class FizzStaging
 {
-    private const string ShotPrefix = "hud_snaggletooth_fizz_";
+    public const string ShotPrefix = "hud_snaggletooth_fizz_";
 
     public const string BombAimShot = ShotPrefix + "bomb_aim";
     public const string BombShot = ShotPrefix + "bomb";
@@ -28,8 +28,6 @@ internal static class FizzStaging
 
     private static readonly DefinitionId _scrap = new("scrap");
     private static readonly DefinitionId _hovel = new("hovel");
-
-    public static bool IsFizzShot(string shotId) => shotId.StartsWith(ShotPrefix);
 
     /// <summary>Stages <paramref name="shotId"/> in <paramref name="arena"/> and returns the point to look at.</summary>
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)

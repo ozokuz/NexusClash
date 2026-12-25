@@ -69,26 +69,27 @@ public sealed class SkarnInputTests
         AssertThat(_panel.AbilityButtons.Count(button => button.IconTexture != null)).IsEqual(5);
         AssertThat(ButtonOf(AbilitySlot.SecondCombat).BonusText).IsEqual("");
 
+        float step = ShippedAbilities.Effect<Rhythm>(HeroIds.Skarn).StepBonus;
         Press(Key.Z);
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).IsLit).IsTrue();
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).BonusText).IsEqual("");
-        AssertThat(ButtonOf(AbilitySlot.SecondCombat).BonusText).IsEqual("+20%");
+        AssertThat(ButtonOf(AbilitySlot.SecondCombat).BonusText).IsEqual(ShippedAbilities.Bonus(step));
         AssertThat(ButtonOf(AbilitySlot.CombatPassive).BonusText).IsEqual("");
         AssertThat(_panel.DetailsLabel.Text).Contains("Drumming");
         AssertThat(IconsOf(_skarn)).IsEqual("Drumming");
         _input.IssueAttackOrderForLocalPlayer([_skarn], enemy);
         _match.RunTicks(1);
-        AssertThat(_refusals.Single()).IsEqual("Turn War Beat off first");
+        AssertThat(_refusals.Single()).IsEqual("Stop drumming first");
 
         Press(Key.X);
         AssertThat(ButtonOf(AbilitySlot.SecondCombat).BonusText).IsEqual("");
-        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual("25");
-        AssertThat(ButtonOf(AbilitySlot.Support).BonusText).IsEqual("+40%");
+        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Skarn, AbilitySlot.SecondCombat));
+        AssertThat(ButtonOf(AbilitySlot.Support).BonusText).IsEqual(ShippedAbilities.Bonus(2f * step));
         AssertThat(IconsOf(enemy)).IsEqual("Silenced");
 
         Press(Key.Z);
         AssertThat(ButtonOf(AbilitySlot.FirstCombat).IsLit).IsFalse();
-        AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual("5");
+        AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Skarn, AbilitySlot.FirstCombat));
     }
 
     [TestCase]
@@ -102,7 +103,7 @@ public sealed class SkarnInputTests
         _match.RunTicks(1);
         Press(Key.C);
 
-        AssertThat(ButtonOf(AbilitySlot.Support).CooldownText).IsEqual("60");
+        AssertThat(ButtonOf(AbilitySlot.Support).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Skarn, AbilitySlot.Support));
         AbilityAreaVisual horn = areas.Visuals.Values.Single();
         AssertThat(new Vector2(horn.Position.X - _skarn.GlobalPosition.X, horn.Position.Z - _skarn.GlobalPosition.Z).Length()).IsLess(0.5f);
     }

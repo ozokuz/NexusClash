@@ -97,7 +97,7 @@ public static partial class Observer
             | When(conditions.Has(UnitConditionKind.Taunted), UnitConditionFlags.Taunted)
             | When(unit.Forced.Kind == ForcedMoveKind.Drag, UnitConditionFlags.Pulled)
             | When(unit.Forced.Kind == ForcedMoveKind.Push, UnitConditionFlags.Pushed)
-            | When(unit.Forced.Kind == ForcedMoveKind.Leap, UnitConditionFlags.Leaping)
+            | When(unit.Forced.IsLeap, UnitConditionFlags.Leaping)
             | When(unit.Muster != null, UnitConditionFlags.Mustered)
             | When(unit.Hero is { IsWall: true }, UnitConditionFlags.Wall)
             | When(unit.Hero is { IsDrumming: true }, UnitConditionFlags.Drumming)

@@ -85,9 +85,8 @@ public sealed partial class UnitTile : Button
         UiKit.SetActive(_cargoTrack, worker);
         if (worker)
         {
-            int carryCapacity = definition.CargoCapacity;
-            _cargoFraction = SetFill(_cargoFill, carryCapacity > 0 ? detail!.CargoAmount / (float)carryCapacity : 0f, UiStyles.BarFillGood);
-            _cargoFill.SelfModulate = GoodCatalog.GetBarColor(detail!.Cargo);
+            _cargoFraction = SetFill(_cargoFill, detail!.CargoCapacity > 0 ? detail.CargoAmount / (float)detail.CargoCapacity : 0f, UiStyles.BarFillGood);
+            _cargoFill.SelfModulate = GoodCatalog.GetBarColor(detail.Cargo);
         }
 
         UiKit.SetActive(_autoRearmIndicator, combat && detail!.AutoRearm);

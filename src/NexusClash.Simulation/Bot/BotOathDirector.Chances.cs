@@ -12,11 +12,6 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>How likely the Bot thinks it is to keep each Oath it is offered, by what it has and sees now.</summary>
 internal sealed partial class BotOathDirector
 {
-    private const float AsGoodAsDone = 0.95f;
-    private const float Likely = 0.8f;
-    private const float Even = 0.55f;
-    private const float Unlikely = 0.2f;
-
     private void SwearTheLikeliest(BotWorld w, BotCombatDirector combat, SideOaths own, OathsRecord rule)
     {
         OathRecord? best = null;
@@ -42,27 +37,27 @@ internal sealed partial class BotOathDirector
         int free = SimMath.Max(0, CountArmed(w) - (combat.IsAllIn ? 0 : w.Tuning.ReserveCount));
         return oath.Task switch
         {
-            OathTask.FinishBuildings => ShareToChance(CountSites(w) + CountAffordable(w, oath.Count), oath.Count, AsGoodAsDone),
-            OathTask.RetrainFighters => ShareToChance(CountTrainable(w), oath.Count, Likely + 0.1f),
-            _ when !combat.HqThreat.IsNone => oath.Task == OathTask.DefeatCombatUnits ? ChanceToDefeat(w, combat, oath) : Unlikely,
-            OathTask.DestroyBuildings => HasBuildingNearWave(w, combat) ? Likely : ByStrength(free, w.Tuning.AttackLaunchCount),
+            OathTask.FinishBuildings => ShareToChance(CountSites(w) + CountAffordable(w, oath.Count), oath.Count, w.Tuning.OathChanceDone, w.Tuning.OathChancePart),
+            OathTask.RetrainFighters => ShareToChance(CountTrainable(w), oath.Count, w.Tuning.OathChanceLikely + w.Tuning.OathChanceStep, w.Tuning.OathChancePart),
+            _ when !combat.HqThreat.IsNone => oath.Task == OathTask.DefeatCombatUnits ? ChanceToDefeat(w, combat, oath) : w.Tuning.OathChanceUnlikely,
+            OathTask.DestroyBuildings => HasBuildingNearWave(w, combat) ? w.Tuning.OathChanceLikely : ByStrength(w, free, w.Tuning.AttackLaunchCount),
             OathTask.DefeatCombatUnits => ChanceToDefeat(w, combat, oath),
-            OathTask.HoldGround => ByStrength(free, oath.Count),
+            OathTask.HoldGround => ByStrength(w, free, oath.Count),
             _ => ChanceToLoseNobody(w, combat),
         };
     }
 
-    /// <summary>With all it takes at hand, <paramref name="full"/>; with less, less than an even chance.</summary>
-    private static float ShareToChance(int have, int need, float full) => have >= need ? full : 0.4f * have / need;
+    /// <summary>With all it takes at hand, <paramref name="full"/>; with less, that share of <paramref name="part"/>.</summary>
+    private static float ShareToChance(int have, int need, float full, float part) => have >= need ? full : part * have / need;
 
-    private static float ByStrength(int fighters, int need) => fighters > need ? Even + 0.1f : fighters == need ? Even : Unlikely;
+    private static float ByStrength(BotWorld w, int fighters, int need) => fighters > need ? w.Tuning.OathChanceEven + w.Tuning.OathChanceStep : fighters == need ? w.Tuning.OathChanceEven : w.Tuning.OathChanceUnlikely;
 
     /// <summary>A fight that is on and that the Side can win, with enough enemies in it.</summary>
     private float ChanceToDefeat(BotWorld w, BotCombatDirector combat, OathRecord oath)
     {
         int enemies = _enemyUnits.FindAll(unit => unit.IsCombatUnit && IsNearFight(w, combat, unit.Position)).Count;
         int own = CountArmed(w);
-        return own <= enemies || enemies == 0 ? Unlikely : enemies >= oath.Count ? Likely : Even * (enemies + 1) / oath.Count;
+        return own <= enemies || enemies == 0 ? w.Tuning.OathChanceUnlikely : enemies >= oath.Count ? w.Tuning.OathChanceLikely : w.Tuning.OathChanceEven * (enemies + 1) / oath.Count;
     }
 
     /// <summary>Its wave is about to hit something that can hardly hit back.</summary>
@@ -71,7 +66,7 @@ internal sealed partial class BotOathDirector
         int enemies = _enemyUnits.FindAll(unit => unit.IsCombatUnit && IsNearFight(w, combat, unit.Position)).Count
             + _enemyBuildings.FindAll(building => w.IsDefensive(building) && IsNearFight(w, combat, building.Position)).Count;
         bool canHurt = enemies > 0 || HasBuildingNearWave(w, combat);
-        return canHurt && combat.AttackGroup.Count > 2 * enemies ? Even : Unlikely;
+        return canHurt && combat.AttackGroup.Count > 2 * enemies ? w.Tuning.OathChanceEven : w.Tuning.OathChanceUnlikely;
     }
 
     private bool HasBuildingNearWave(BotWorld w, BotCombatDirector combat) =>

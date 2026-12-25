@@ -59,7 +59,7 @@ public sealed class AmberlynAbilityTests
         UnitState bee = Spawn(match, ShippedCombhold.DroneGuard, 1f, 2f);
 
         Assert.Equal(Raised(bee, _guard.DamageFactor), HitOn(match, bee, station));
-        Assert.Equal(16, HitOn(match, queen, station));
+        Assert.Equal(Raised(queen, 1f), HitOn(match, queen, station));
 
         queen.Position = new Vector3(0f, 0f, -20f);
         TestOrders.Move(match, [queen.Id], queen.Position);
@@ -262,6 +262,30 @@ public sealed class AmberlynAbilityTests
         TestHeroes.Kill(match, queen.Id);
         Vector3 at = NextArrival(match);
         Assert.True(Vector3.Distance(at, Vector3.Zero) < 5f || Vector3.Distance(at, CombholdStage.CyanHq) < 5f);
+    }
+
+    [Fact]
+    public void AWorkerThatHasNoRoomBesideHerComesOutAtItsBuilding()
+    {
+        Match match = CombholdStage.OnFlatGround();
+        CombholdStage.Building(match, ShippedCombhold.HexHive);
+
+        // Four buildings close in the one cell she stands in.
+        BuildingRecord yard = ShippedDefinitions.Create().GetBuilding(ShippedCombhold.RoyalYard);
+        Assert.Equal(yard.WidthCells, yard.DepthCells);
+        float near = (yard.WidthCells - 1f) / 2f;
+        float far = (yard.WidthCells + 1f) / 2f;
+        Vector3 middle = Vector3.Zero;
+        foreach ((float x, float z) in new[] { (near, far), (far, -near), (-near, -far), (-far, near) })
+        {
+            middle += match.GetBuilding(CombholdStage.Building(match, ShippedCombhold.RoyalYard, 20f + x, z)).Position / 4f;
+        }
+
+        UnitState queen = Spawn(match, ShippedHeroes.Amberlyn, middle.X, middle.Z);
+        Vector3 at = NextArrival(match);
+
+        Assert.True(Vector3.Distance(queen.Position, middle) < 0.1f);
+        Assert.True(Vector3.Distance(at, Vector3.Zero) < 5f || Vector3.Distance(at, CombholdStage.CyanHq) < 5f, $"It came out at {at}.");
     }
 
     // --- Royal Decree -------------------------------------------------------------------------

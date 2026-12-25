@@ -206,4 +206,9 @@ public enum OrderRejection : byte
 
     /// <summary>The recipe needs a building that stands on a Deposit, and this one doesn't.</summary>
     RecipeNeedsDeposit = 164,
+
+    // Flight.
+
+    /// <summary>The enemy flies where nothing can hit it.</summary>
+    TargetInFlight = 165,
 }

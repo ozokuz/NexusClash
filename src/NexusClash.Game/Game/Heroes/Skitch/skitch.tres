@@ -24,8 +24,8 @@ Seconds = 1.5
 
 [sub_resource type="Resource" id="late_fees_effect"]
 script = ExtResource("GrowingHits")
-BonusPerHit = 3
-MaxBonus = 15
+BonusPerHit = 2
+MaxBonus = 8
 ResetSeconds = 4.0
 
 [sub_resource type="Resource" id="late_fees"]
@@ -41,7 +41,7 @@ script = ExtResource("LayTrap")
 Radius = 1.2
 ArmSeconds = 2.0
 MaxTraps = 3
-Damage = 40
+Damage = 25
 Conditions = Array[Resource]([SubResource("trapped")])
 
 [sub_resource type="Resource" id="trapwork"]
@@ -61,7 +61,7 @@ AreaScene = ExtResource("spike_trap")
 script = ExtResource("SpendForArmour")
 Radius = 10.0
 ArmourPerHoard = 1.5
-MaxArmour = 60
+MaxArmour = 40
 Seconds = 12.0
 Units = PackedStringArray("kobold_worker", "spearling", "ember_priest", "skitch")
 
@@ -110,10 +110,10 @@ script = ExtResource("unit")
 Id = "skitch"
 DisplayName = "Skitch the Taxman"
 Description = "Hero. Hits the same enemy harder each time, lays hidden traps, turns the Hoard into armour, and brings in Goods."
-MaxHp = 280
+MaxHp = 230
 Speed = 3.4
 SightRange = 12.0
-WeaponDamage = 12
+WeaponDamage = 10
 AttackInterval = 0.8
 AttackRange = 1.4
 PicksTargets = true

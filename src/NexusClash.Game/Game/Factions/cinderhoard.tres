@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -44,6 +44,13 @@ Building = "warren_hole"
 MaxCount = 6
 MinStockpile = Dictionary[String, int]({"wood": 40})
 
+[sub_resource type="Resource" id="more_pits"]
+script = ExtResource("3")
+Building = "melting_pit"
+MaxCount = 2
+MinStockpile = Dictionary[String, int]({"wood": 100, "ore": 100})
+WhileSaving = true
+
 [sub_resource type="Resource" id="scarce_wood"]
 script = ExtResource("4")
 Good = "wood"
@@ -60,7 +67,7 @@ DonorPenalty = 60.0
 [sub_resource type="Resource" id="bot_plan"]
 script = ExtResource("2")
 Opening = PackedStringArray("kobold_wood_station", "kobold_ore_station", "melting_pit", "kobold_crystal_station", "drill_cave", "ember_shrine")
-Expansions = Array[Resource]([SubResource("more_warrens")])
+Expansions = Array[Resource]([SubResource("more_pits"), SubResource("more_warrens")])
 StockedFighterCosts = 2
 CrewReleaseStock = 3
 SpareHousing = 4
