@@ -24,6 +24,9 @@ public sealed record UnitRecord
     /// <summary>How it gathers Raw resources and delivers them; null when it can't.</summary>
     public GatheringRecord? Gathering { get; init; }
 
+    /// <summary>How it steals from enemy buildings; null when it can't.</summary>
+    public StealingRecord? Stealing { get; init; }
+
     /// <summary>True when it can work on Construction sites.</summary>
     public bool CanBuild { get; init; }
 

@@ -32,7 +32,11 @@ public sealed partial class Match
             case BuilderPhase.Building: TickBuildingSite(unit); break;
         }
 
-        if (unit.Retraining is RetrainState retraining)
+        if (unit.Stealing is { IsUnderWay: true } theft)
+        {
+            TickStealing(unit, theft);
+        }
+        else if (unit.Retraining is RetrainState retraining)
         {
             TickRetrainOrder(unit, retraining);
         }

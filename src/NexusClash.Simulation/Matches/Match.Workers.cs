@@ -57,6 +57,11 @@ public sealed partial class Match
     /// <summary>Sends Worker <paramref name="unit"/> to unload its cargo at <paramref name="station"/> once, then stand.</summary>
     private WorkerOrderRejection DeliverCargo(EntityId unit, EntityId station)
     {
+        if (_unitsById.TryGetValue(unit, out UnitState? thief) && thief is { IsAlive: true, Stealing: StealingState theft })
+        {
+            return DeliverStolen(thief, theft, station);
+        }
+
         WorkerOrderRejection rejection = ValidateStationOrder(unit, station, requireCargo: true,
             out UnitState? worker, out _, out bool inReach, out Vector3 point, out Vector3[]? path);
         if (rejection != WorkerOrderRejection.None)
@@ -158,13 +163,14 @@ public sealed partial class Match
         unit.Weapon?.ClearOrder();
     }
 
-    /// <summary>Drops the Unit's gathering, Build, Retrain or Crew Order and lets go of its Station and Construction site; its cargo stays.</summary>
+    /// <summary>Drops the Unit's gathering, Build, Steal, Retrain or Crew Order and lets go of its Station and Construction site; its cargo stays.</summary>
     private void ClearWork(UnitState unit)
     {
         ReleaseConstructionSite(unit);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
         unit.Escort?.End();
+        unit.Stealing?.End();
         if (unit.Gathering is not GatheringState job)
         {
             return;

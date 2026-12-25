@@ -57,6 +57,14 @@ public sealed partial class UnitDefinition : Resource
     [Export] public bool CanBuild { get; set; }
 
     /// <summary>Damage per shot or strike; 0 when it has no weapon.</summary>
+    /// <summary>How much of a Good it takes from an enemy building at once; 0 when it can't steal.</summary>
+    [ExportGroup("Stealing")]
+    [Export] public int StealAmount { get; set; }
+    /// <summary>How long it must stand beside the building without being hit first.</summary>
+    [Export] public float StealSeconds { get; set; }
+    /// <summary>How many Units at most rob one building at once.</summary>
+    [Export] public int ThievesPerBuilding { get; set; }
+
     [ExportGroup("Weapon")]
     [Export] public int WeaponDamage { get; set; }
     [Export] public float AttackInterval { get; set; }
@@ -84,6 +92,9 @@ public sealed partial class UnitDefinition : Resource
 
     /// <summary>How many times as fast it attacks with hardly any HP left, rising evenly as it loses HP; 1 when wounds change nothing.</summary>
     [Export(PropertyHint.Range, "1,3,0.05")] public float WoundedAttackSpeed { get; set; } = 1f;
+
+    /// <summary>How much each hit takes out of its target's Magazine; it is lost, not gained.</summary>
+    [Export] public int MagazineDrain { get; set; }
 
     /// <summary>True when it dies as its strike lands. Only for a melee weapon, and not a Hero's.</summary>
     [Export] public bool KillsUser { get; set; }
@@ -117,6 +128,9 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>True when it gathers Raw resources and delivers them.</summary>
     public bool CanGather => GatherGoods.Length > 0;
 
+    /// <summary>True when it steals from enemy buildings.</summary>
+    public bool CanSteal => StealAmount > 0;
+
     /// <summary>True when it can attack.</summary>
     public bool HasWeapon => WeaponDamage > 0;
 
@@ -129,8 +143,8 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>True for a Hero, on foot too.</summary>
     public bool IsHero => Abilities.Length > 0 || OnFootOf.Length > 0;
 
-    /// <summary>How much it can carry: as a Unit that gathers, or as a Hero that hauls.</summary>
-    public int CargoCapacity => CanGather ? CarryCapacity : Abilities.Select(ability => ability.Effect).OfType<PassiveHaulingDefinition>().FirstOrDefault()?.Capacity ?? 0;
+    /// <summary>How much it can carry: as a Unit that gathers or steals, or as a Hero that hauls.</summary>
+    public int CargoCapacity => CanGather ? CarryCapacity : CanSteal ? StealAmount : Abilities.Select(ability => ability.Effect).OfType<PassiveHaulingDefinition>().FirstOrDefault()?.Capacity ?? 0;
 
     /// <summary>The Hero's ability in <paramref name="slot"/>; null when it is no Hero.</summary>
     public AbilityDefinition? AbilityIn(AbilitySlot slot) => (int)slot >= 0 && (int)slot < Abilities.Length ? Abilities[(int)slot] : null;
@@ -161,6 +175,7 @@ public sealed partial class UnitDefinition : Resource
                 UnloadSeconds = UnloadSeconds,
             }
             : null,
+        Stealing = CanSteal ? new StealingRecord(StealAmount, StealSeconds, ThievesPerBuilding) : null,
         CanBuild = CanBuild,
         Weapon = HasWeapon
             ? new WeaponRecord
@@ -174,6 +189,7 @@ public sealed partial class UnitDefinition : Resource
                 FiresFreely = FiresFreely,
                 Blast = BlastRadius > 0f ? new BlastRecord(BlastRadius, ScatterChance, ScatterDistance) : null,
                 WoundedAttackSpeed = WoundedAttackSpeed,
+                MagazineDrain = MagazineDrain,
                 KillsUser = KillsUser,
             }
             : null,

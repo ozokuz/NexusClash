@@ -169,6 +169,7 @@ public sealed partial class Match
                 MatchOrderKind.Rearm => target.IsNone ? OrderRejection.None : ValidateOwnBuildingTarget(issuer, order.Kind, target),
                 MatchOrderKind.Retrain => ValidateRetrainTarget(issuer, order),
                 MatchOrderKind.GatherPile => ValidatePileTarget(issuer, target),
+                MatchOrderKind.Steal => ValidateStealTarget(issuer, target),
                 _ => OrderRejection.NotQueueable,
             };
         }

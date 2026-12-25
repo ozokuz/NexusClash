@@ -414,10 +414,15 @@ public sealed partial class HumanPlayerInput : Node
 
         SideId localSide = LocalSide;
 
-        // Right-clicking a visible enemy Unit or Building orders eligible selected Units to attack.
+        // Right-clicking a visible enemy Unit or Building orders eligible selected Units to attack, and those that steal to rob a building.
         SideEntity? hitEntity = PlayerWorldPicking.FindAncestor<SideEntity>(hitNode);
         if (hitEntity != null && hitEntity.IsAlive && !MatchController.AreAllied(ActiveMatch, hitEntity.Side, localSide) && IsEnemyVisibleToPlayer(hitEntity))
         {
+            if (hitEntity is Building robbed && TryRightClickSteal(robbed, shiftHeld, cursorPos))
+            {
+                return;
+            }
+
             IssueRightClickOrder(MatchOrderKind.Attack, hitEntity, hitPoint, shiftHeld, cursorPos);
             return;
         }
@@ -444,7 +449,7 @@ public sealed partial class HumanPlayerInput : Node
                 : hitBuilding.IsUnderConstruction ? MatchOrderKind.Build
                 : hitBuilding.IsResourceStation ? MatchOrderKind.AssignWorker
                 : hitBuilding.IsMunitionsFactory ? MatchOrderKind.Rearm
-                : SelectionBringsCargoTo(hitBuilding) ? MatchOrderKind.DeliverCargo
+                : SelectionBringsCargoTo(hitBuilding) || SelectionBringsStolenGoodsTo(hitBuilding) ? MatchOrderKind.DeliverCargo
                 : null;
             if (buildingOrder != null)
             {

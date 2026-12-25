@@ -13,4 +13,5 @@ public enum UnitOrderKind : byte
     Retrain = 22,
     Crew = 23,
     GatherPile = 27,
+    Steal = 30,
 }
