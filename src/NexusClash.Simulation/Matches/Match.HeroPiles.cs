@@ -62,7 +62,7 @@ public sealed partial class Match
                 }
 
                 float step = SimMath.Min(distance, magnet.Speed * TickRate.TickSeconds);
-                Vector3 next = Vector3.Lerp(pile.Position, hero.Position, step / distance);
+                var next = Vector3.Lerp(pile.Position, hero.Position, step / distance);
                 next.Y = GroundHeightAt(next);
                 if (!LeadsOverCliff(pile.Position, next) && (IsBodyClear(next, PileBody) || !IsBodyClear(pile.Position, PileBody)))
                 {
