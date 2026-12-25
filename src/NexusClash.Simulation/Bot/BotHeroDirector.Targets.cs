@@ -68,13 +68,18 @@ internal sealed partial class BotHeroDirector
     /// <summary>
     /// The number of the choice to cast <paramref name="ability"/> with; 0 for one that offers none. Of what spends
     /// a Good the largest share the Stockpile holds several times over, null when it holds none so often; of another Oath the
-    /// likeliest, null while the sworn one goes well enough; else the last offered.
+    /// likeliest, null while the sworn one goes well enough; of armour for Goods see <see cref="ArmourChoice"/>; else the last offered.
     /// </summary>
-    private int? ChoiceFor(BotWorld w, AbilityRecord ability, BotCombatDirector combat)
+    private int? ChoiceFor(BotWorld w, UnitState unit, AbilityRecord ability, BotCombatDirector combat)
     {
         if (ability.Effect is ChangeOath)
         {
             return oaths.BetterOath(w, combat);
+        }
+
+        if (ability.Effect is SpendForArmour spend)
+        {
+            return ArmourChoice(w, unit, ability, spend, combat);
         }
 
         if (ability.Choices.Count == 0 || ability.Effect is not PiercingLine line)

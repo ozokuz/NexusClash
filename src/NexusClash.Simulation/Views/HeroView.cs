@@ -127,6 +127,9 @@ public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero,
     /// <summary>What it smelled last (<see cref="DeliveryScent"/>), in Seat order of the Sides. Only for its own Side and Spectators.</summary>
     public ValueList<ScentView> Scents { get; init; } = [];
 
+    /// <summary>How much more its next hit on the enemy it hit last does (<see cref="GrowingHits"/>); 0 once it starts anew.</summary>
+    public int HitBonus { get; init; }
+
     /// <summary>How much stronger a cast of <paramref name="slot"/> would be now, 0.2 for 20%.</summary>
     public float BonusOf(AbilitySlot slot) => RhythmSlot is AbilitySlot last && last != slot ? RhythmBonus : 0f;
 
@@ -142,12 +145,15 @@ public sealed record HeroHomeView(bool IsHeroAlive, float RespawnSeconds, GoodAm
 /// <summary>Where the most Goods went of an enemy <paramref name="Side"/>, and which Good that was. Which building stands there and how much it was stays hidden.</summary>
 public sealed record ScentView(SideId Side, Vector3 Position, DefinitionId Good);
 
-/// <summary>A storm, a portal's mouth, a barrel or burning ground (<see cref="AbilityArea"/>) the viewer's Team made or sees, or a bomb it sees.</summary>
+/// <summary>A storm, a portal's mouth, a barrel or burning ground (<see cref="AbilityArea"/>) the viewer's Team made or sees, a trap it laid, or a bomb it sees.</summary>
 /// <param name="Carrier">The Unit a bomb sticks to; none for one that lies on the ground, and for any other.</param>
 public sealed record AbilityAreaView(EntityId Id, SideId Side, DefinitionId Ability, Vector3 Position, float SecondsLeft, EntityId Carrier = default)
 {
     /// <summary>Which way a long area lies, as a Unit's yaw; 0 for a round one.</summary>
     public float Yaw { get; init; }
+
+    /// <summary>How long nothing sets off a trap yet; 0 for any other.</summary>
+    public float SecondsUntilReady { get; init; }
 
     /// <summary>How long it is, with <see cref="Position"/> in its middle; 0 for a round one.</summary>
     public float Length { get; init; }

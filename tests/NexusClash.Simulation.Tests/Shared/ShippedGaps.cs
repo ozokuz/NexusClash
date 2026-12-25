@@ -14,7 +14,7 @@ internal static class ShippedGaps
     public const int HeroesPerFaction = 2;
 
     /// <summary>How many Heroes each unfinished Faction still lacks.</summary>
-    public static IReadOnlyList<(DefinitionId Faction, int Missing)> Heroes { get; } = [(ShippedCinderhoard.Id, 1)];
+    public static IReadOnlyList<(DefinitionId Faction, int Missing)> Heroes { get; } = [];
 
     /// <summary>How many Heroes <paramref name="faction"/> has to have for now.</summary>
     public static int HeroesOf(DefinitionId faction) => HeroesPerFaction - Heroes.Where(gap => gap.Faction == faction).Sum(gap => gap.Missing);

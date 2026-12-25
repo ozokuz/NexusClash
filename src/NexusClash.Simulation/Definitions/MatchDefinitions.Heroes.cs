@@ -117,6 +117,17 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} works over no distance, for no time or for nothing.");
         }
 
+        if (effect is GrowingHits { BonusPerHit: < 1 } or GrowingHits { ResetSeconds: not > 0f } or LayTrap { MaxTraps: < 1 } or SpendForArmour { ArmourPerHoard: not > 0f } or SpendForArmour { Seconds: not > 0f }
+            or CheaperRetraining { Discount: not (> 0f and < 1f) } or TaxBuildings { Amount: < 1 } or TaxBuildings { Goods.Count: 0 })
+        {
+            throw new ArgumentException($"{owner} would do nothing, or give Retraining away.");
+        }
+
+        if (effect is LayTrap trap)
+        {
+            RequireSaneConditions(trap.Conditions, owner);
+        }
+
         if (effect is not AffectUnits affect)
         {
             return;
@@ -127,7 +138,12 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} pushes without a distance or a speed.");
         }
 
-        foreach (UnitCondition condition in affect.Conditions)
+        RequireSaneConditions(affect.Conditions, owner);
+    }
+
+    private static void RequireSaneConditions(ValueList<UnitCondition> conditions, string owner)
+    {
+        foreach (UnitCondition condition in conditions)
         {
             if (condition.Kind == UnitConditionKind.Challenged || !(condition.Seconds > 0f) || !(condition.Strength >= 0f) || !float.IsFinite(condition.Strength))
             {
@@ -139,7 +155,7 @@ public sealed partial class MatchDefinitions
     /// <summary>A choice is between two or more, and an ability limits only what its targeting takes.</summary>
     private static void ValidateCast(AbilityRecord ability)
     {
-        if (ability.Choices.Count is 1 or > MatchOrder.MaxChoice || (ability.Effect is ChangeOath && ability.Choices.Count == 0))
+        if (ability.Choices.Count is 1 or > MatchOrder.MaxChoice || (ability.Effect is ChangeOath or SpendForArmour && ability.Choices.Count == 0))
         {
             throw new ArgumentException($"Ability \"{ability.Id}\" offers {ability.Choices.Count} choices.");
         }
@@ -191,6 +207,7 @@ public sealed partial class MatchDefinitions
         TemporaryJob job => [job.From, job.To],
         FreeShotAura aura => aura.Units,
         LeaveBody leave => [leave.OnFoot],
+        SpendForArmour spend => spend.Units,
         _ => [],
     };
 
@@ -210,6 +227,7 @@ public sealed partial class MatchDefinitions
         RicherWrecks richer => [richer.Good],
         StripSite strip => [strip.Good],
         DefeatReward reward => [reward.Good],
+        TaxBuildings tax => tax.Goods,
         _ => [],
     };
 

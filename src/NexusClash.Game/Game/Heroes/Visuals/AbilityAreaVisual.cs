@@ -2,7 +2,7 @@ using Godot;
 
 namespace NexusClash.Heroes.Visuals;
 
-/// <summary>What an ability leaves for a while: a disc as wide as it reaches with particles that fall or rise in it, a bomb on a Unit, a barrel that rolls, or ground that burns along a line. One scene per ability.</summary>
+/// <summary>What an ability leaves for a while: a disc as wide as it reaches with particles that fall or rise in it, a bomb on a Unit, a barrel that rolls, a trap, or ground that burns along a line. One scene per ability.</summary>
 public sealed partial class AbilityAreaVisual : Node3D
 {
     [Export] private Node3D? _disc;
@@ -16,6 +16,9 @@ public sealed partial class AbilityAreaVisual : Node3D
 
     /// <summary>How long what lies along its Z axis is as it was modelled, in metres; 0 for one that isn't fitted to a length.</summary>
     [Export] private float _modelLength;
+
+    /// <summary>What shows once something can set it off; none for what works at once.</summary>
+    [Export] private Node3D? _readyMark;
 
     private Vector3 _from;
     private Vector3 _to;
@@ -45,6 +48,18 @@ public sealed partial class AbilityAreaVisual : Node3D
     {
         Rotation = new Vector3(0f, yaw, 0f);
         Scale = new Vector3(1f, 1f, _modelLength > 0f ? length / _modelLength : 1f);
+    }
+
+    /// <summary>True unless it still takes a while until something can set it off.</summary>
+    public bool IsReady { get; private set; } = true;
+
+    public void ShowReady(bool isReady)
+    {
+        IsReady = isReady;
+        if (_readyMark != null)
+        {
+            _readyMark.Visible = isReady;
+        }
     }
 
     /// <summary>Goes to <paramref name="to"/> over the next <paramref name="seconds"/>.</summary>

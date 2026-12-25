@@ -12,6 +12,7 @@
       "ember_shrine",
       "ember_spitter",
       "volcano_nest",
+      "tax_vault",
       "kobold_hq"
     ],
     "OpeningUnits": [{ "Unit": "kobold_worker", "Count": 4 }],
@@ -101,6 +102,56 @@
             "Targeting": "Deposit",
             "CooldownSeconds": 90,
             "Effect": { "$type": "FetchFromDeposit", "Amount": 30, "AwaySeconds": 6 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
+    },
+    {
+      "Id": "skitch",
+      "MaxHp": 280,
+      "Speed": 3.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 12, "Interval": 0.8, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          { "Id": "late_fees", "Effect": { "$type": "GrowingHits", "BonusPerHit": 3, "MaxBonus": 15, "ResetSeconds": 4 } },
+          {
+            "Id": "trapwork",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 12,
+            "CastRange": 7,
+            "Effect": {
+              "$type": "LayTrap",
+              "Radius": 1.2,
+              "ArmSeconds": 2,
+              "MaxTraps": 3,
+              "Damage": 40,
+              "Conditions": [{ "Kind": "Stunned", "Seconds": 1.5, "Strength": 1 }]
+            }
+          },
+          {
+            "Id": "for_the_hoard",
+            "Kind": "Castable",
+            "CooldownSeconds": 60,
+            "Choices": [0.25, 0.5, 1],
+            "Effect": {
+              "$type": "SpendForArmour",
+              "Radius": 10,
+              "ArmourPerHoard": 1.5,
+              "MaxArmour": 60,
+              "Seconds": 12,
+              "Units": ["kobold_worker", "spearling", "ember_priest", "skitch"]
+            }
+          },
+          { "Id": "audit", "Effect": { "$type": "CheaperRetraining", "Radius": 10, "Discount": 0.2 } },
+          {
+            "Id": "tax_season",
+            "Kind": "Castable",
+            "CooldownSeconds": 75,
+            "Effect": { "$type": "TaxBuildings", "Amount": 2, "Goods": ["wood", "ore"] }
           }
         ]
       },
@@ -237,6 +288,18 @@
       "DepthCells": 4,
       "Places": 1,
       "HeroHome": { "Hero": "vexarra", "ReviveCost": { "metal": 14, "crystal": 8 } }
+    },
+    {
+      "Id": "tax_vault",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 10, "crystal": 6 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "skitch", "ReviveCost": { "metal": 14, "crystal": 8 } }
     }
   ],
   "Recipes": [

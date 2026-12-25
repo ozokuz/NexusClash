@@ -62,6 +62,7 @@ public static partial class MatchViewCodec
             writer.Write(scent.Position);
             writer.Write(scent.Good);
         }
+        writer.Write(hero.HitBonus);
     }
 
     private static HeroUnitView? ReadHeroPart(PacketReader reader)
@@ -92,6 +93,7 @@ public static partial class MatchViewCodec
             RhythmSeconds = reader.ReadSingle(),
             RhythmBonus = reader.ReadSingle(),
             Scents = ReadScents(reader),
+            HitBonus = reader.ReadInt32(),
         };
     }
 
@@ -141,6 +143,7 @@ public static partial class MatchViewCodec
             writer.Write(area.Carrier);
             writer.Write(area.Yaw);
             writer.Write(area.Length);
+            writer.Write(area.SecondsUntilReady);
         }
     }
 
@@ -154,6 +157,7 @@ public static partial class MatchViewCodec
             {
                 Yaw = reader.ReadSingle(),
                 Length = reader.ReadSingle(),
+                SecondsUntilReady = reader.ReadSingle(),
             };
         }
 

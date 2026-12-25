@@ -22,6 +22,7 @@ using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.World;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using Orcs = NexusClash.Simulation.Tests.Shared.ShippedGorrakai;
+using Kobolds = NexusClash.Simulation.Tests.Shared.ShippedCinderhoard;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Systems.Lan;
@@ -261,6 +262,40 @@ public sealed class LanHeroTests
         nav.PlayerInput.OrderRefused += text => refusal = text;
         nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
         AssertThat(refusal).IsEqual("Your Hero is back in 6 s");
+    }
+
+    [TestCase]
+    public void AGuestLaysATrapSpendsItsHoardAndIsNotToldOfTheHostsTrap()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [Kobolds.Id, Kobolds.Id] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        MatchStaging.SetGoods(host, SideId.Orange, ShippedGoods.Of(wood: 160));
+        Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 7f);
+        EntityId hero = MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.Skitch, at);
+        EntityId rival = MatchStaging.SpawnUnit(host, SideId.Cyan, HeroIds.Skitch, at + new Vector3(4f, 0f, 0f));
+        host.RunTicks(1);
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.FirstCombat, (at + new Vector3(-4f, 0f, 0f)).ToNumerics())).Succeeded).IsTrue();
+        host.Submit(MatchOrder.CastAbility(SideId.Cyan, rival, AbilitySlot.FirstCombat, (at + new Vector3(0f, 0f, 5f)).ToNumerics()));
+        host.RunTicks(1);
+        AssertThat(host.Simulation!.AbilityAreas.Count).IsEqual(2);
+        byte[] laid = LanTestHelper.SerializeLastTickForGuest(host);
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        SelectionPanelView panel = nav.Hud!.SelectionView;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, laid);
+        AbilityAreaVisual mine = nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Values.Single();
+        AssertThat(new Vector2(mine.Position.X - at.X + 4f, mine.Position.Z - at.Z).Length()).IsLess(0.5f);
+        AssertThat(guest.LastView!.Units.Any(unit => unit.Id == rival)).IsTrue();
+
+        MatchOrder? received = null;
+        LanTestHelper.Partners[0].OrderReceived += (_, reader) => received = OrderCodec.Read(reader).Order;
+        nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(Key.X, shiftHeld: false, guest);
+        nav.PlayerInput.HandleHotkey(Key.Key2, shiftHeld: false, guest);
+        AssertThat(LanTestHelper.PumpLoopback(() => received != null)).IsTrue();
+        AssertThat((received!.Slot, received.Choice)).IsEqual((AbilitySlot.SecondCombat, 2));
+        AssertThat(panel.ChoiceButtons.Count).IsEqual(0);
     }
 
     private NavSceneRoot Play(NetworkRole role, MatchSettings? settings = null)

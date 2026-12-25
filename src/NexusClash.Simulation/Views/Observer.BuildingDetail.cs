@@ -75,6 +75,7 @@ public static partial class Observer
             InteriorView.Of(match, building),
             HeroHomeOf(match, building, ownGoods),
             building.Conditions.IsTemporary ? building.Conditions.SecondsLeft : null,
-            match.NeighbourBonusOf(building));
+            match.NeighbourBonusOf(building),
+            match.RetrainDiscountOf(building));
     }
 }

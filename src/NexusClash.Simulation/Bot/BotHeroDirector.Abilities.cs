@@ -35,7 +35,7 @@ internal sealed partial class BotHeroDirector
                 continue;
             }
 
-            if (ChoiceFor(w, ability, combat) is not int choice)
+            if (ChoiceFor(w, unit, ability, combat) is not int choice)
             {
                 continue;
             }
@@ -60,7 +60,7 @@ internal sealed partial class BotHeroDirector
                 case AffectUnits affect when AreDying(w, unit, affect) || IsWorthDrivingOff(w, unit, affect):
                 case DrumBeat beat when !hero.IsDrumming && CountStriking(w, unit, beat) >= w.Tuning.HeroUnitsToSpeedUp:
                 case CallCombatUnits when ShouldCallFighters(w, unit, combat):
-                case ChangeOath:
+                case ChangeOath or SpendForArmour or TaxBuildings:
                     Cast(w, unit, slot, choice: choice);
                     break;
                 case DeployBuilding when NearestEnemy(unit, w.Tuning.HeroEngageRadius) is Vector3 enemy:
@@ -83,6 +83,9 @@ internal sealed partial class BotHeroDirector
                     break;
                 case RollingBarrel barrel when BarrelAim(w, unit, barrel) is Vector3 target:
                     Cast(w, unit, slot, target, choice: choice);
+                    break;
+                case LayTrap trap when TrapSpot(w, unit, ability, trap) is Vector3 spot:
+                    Cast(w, unit, slot, spot, choice: choice);
                     break;
                 case LeaveBody:
                     TryLeaveBody(w, unit, hero, record);

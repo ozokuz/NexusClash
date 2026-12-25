@@ -9,7 +9,7 @@ using NexusClash.World;
 namespace NexusClash.Heroes.Visuals;
 
 /// <summary>
-/// Draws the storms, portal mouths, bombs, barrels and burning ground the local viewer's <see cref="MatchView"/> holds: a visual for each, made with the first
+/// Draws the storms, portal mouths, bombs, barrels, traps and burning ground the local viewer's <see cref="MatchView"/> holds: a visual for each, made with the first
 /// view that has it and taken away with the first that doesn't. A bomb stays on its Unit, and a barrel glides from view to view.
 /// </summary>
 public sealed partial class AbilityAreas : Node3D
@@ -70,6 +70,7 @@ public sealed partial class AbilityAreas : Node3D
             if (gone.Remove(area.Id))
             {
                 _visuals[area.Id].MoveTo(area.Position.ToGodot(), _glideSeconds);
+                _visuals[area.Id].ShowReady(area.SecondsUntilReady <= 0f);
                 NoteCarrier(area);
                 continue;
             }
@@ -83,6 +84,7 @@ public sealed partial class AbilityAreas : Node3D
             visual.Position = area.Position.ToGodot();
             AddChild(visual);
             visual.Fit(ability.Effect?.Reach ?? 0f);
+            visual.ShowReady(area.SecondsUntilReady <= 0f);
             if (area.Length > 0f)
             {
                 visual.LieAlong(area.Yaw, area.Length);

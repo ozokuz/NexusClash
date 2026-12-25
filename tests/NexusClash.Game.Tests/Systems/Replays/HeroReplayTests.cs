@@ -185,6 +185,23 @@ public sealed class HeroReplayTests
     }
 
     [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysATrapASpentHoardAndTaxesBackInSync() => await PlaysBackInSync(
+        (match, hero) =>
+        {
+            Vector3 at = hero.GlobalPosition;
+            EntityId enemy = BringAnEnemyNear(match, at);
+            return
+            [
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, TestUnits.PositionOf(match, enemy).ToNumerics()),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, choice: 2),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support),
+            ];
+        },
+        "cinderhoard",
+        HeroIds.TaxVault,
+        seconds: 110);
+
+    [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysCastsOnAUnitAndWithAChoiceBackInSync()
     {
         using IDisposable caster = TestCasterHero.Install();

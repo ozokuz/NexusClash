@@ -7,7 +7,7 @@ using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Heroes;
 
-/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, its drum and rhythm, what it strikes, hauls and smells. What its abilities do stands in its definition.</summary>
+/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, its drum and rhythm, what it strikes and how often in a row, and what it hauls and smells. What its abilities do stands in its definition.</summary>
 public sealed class HeroState
 {
     private readonly float[] _cooldowns = new float[Enum.GetValues<AbilitySlot>().Length];
@@ -32,6 +32,9 @@ public sealed class HeroState
     private float _awaySeconds;
     private float _noseSeconds;
     private readonly List<Scent> _scents = [];
+    private int _hitTarget;
+    private int _hitsInARow;
+    private float _hitSeconds;
 
     /// <summary>Seconds until the ability in <paramref name="slot"/> can be used again.</summary>
     public float CooldownOf(AbilitySlot slot) => _cooldowns[(int)slot];
@@ -124,6 +127,20 @@ public sealed class HeroState
         _lastCast = (int)slot;
         _lastCastBonus = bonus;
         _rhythmSeconds = rhythm.WindowSeconds;
+    }
+
+    /// <summary>What it hit last, while that counts for its <see cref="GrowingHits"/>; none otherwise.</summary>
+    internal EntityId HitTarget => new(_hitSeconds > 0f ? _hitTarget : 0);
+
+    /// <summary>How much more its next hit on <paramref name="target"/> does.</summary>
+    internal int HitBonusOn(EntityId target, GrowingHits growing) =>
+        !target.IsNone && HitTarget == target ? SimMath.Min(growing.MaxBonus, _hitsInARow * growing.BonusPerHit) : 0;
+
+    internal void NoteHit(EntityId target, GrowingHits growing)
+    {
+        _hitsInARow = HitTarget == target ? _hitsInARow + 1 : 1;
+        _hitTarget = target.Value;
+        _hitSeconds = growing.ResetSeconds;
     }
 
     internal void StartStripping(EntityId site)
@@ -221,6 +238,7 @@ public sealed class HeroState
 
         _focusSeconds = SimMath.Max(0f, _focusSeconds - seconds);
         _rhythmSeconds = SimMath.Max(0f, _rhythmSeconds - seconds);
+        _hitSeconds = SimMath.Max(0f, _hitSeconds - seconds);
     }
 
     internal void Walk(IStateWalker walker)
@@ -248,6 +266,9 @@ public sealed class HeroState
         walker.Walk(ref _lastCast);
         walker.Walk(ref _lastCastBonus);
         walker.Walk(ref _rhythmSeconds);
+        walker.Walk(ref _hitTarget);
+        walker.Walk(ref _hitsInARow);
+        walker.Walk(ref _hitSeconds);
         walker.Walk(ref _awaySeconds);
         walker.Walk(ref _noseSeconds);
         WalkScents(walker);
