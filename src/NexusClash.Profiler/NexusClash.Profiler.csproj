@@ -17,6 +17,8 @@
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/Shipped*.cs" LinkBase="Linked" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapRules.cs" Link="Linked/TestMapRules.cs" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMapSettings.cs" Link="Linked/TestMapSettings.cs" />
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/TestMaps.cs" Link="Linked/TestMaps.cs" />
+    <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/Scenarios/*.cs" LinkBase="Linked/Scenarios" />
     <Compile Include="../../tests/NexusClash.Simulation.Tests/Shared/DefinitionOverrides.cs" Link="Linked/DefinitionOverrides.cs" />
     <EmbeddedResource Include="../../tests/NexusClash.Simulation.Tests/Shared/ShippedData/*.json" LogicalName="ShippedData/%(Filename)%(Extension)" />
   </ItemGroup>

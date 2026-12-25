@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Numerics;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Replays;
+using NexusClash.Simulation.Runner;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Victory;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Profiler;
+
+/// <summary>The large Long matches of <see cref="LargeLongMatch"/>, in the sizes the performance budget is worked out from (docs/research/large-long-match-cost.md).</summary>
+public static partial class BuiltInScenarios
+{
+    /// <summary>Long enough for the Orders of the first tick to spread out.</summary>
+    private const int LongWarmupTicks = 300;
+
+    /// <summary>Until the armies are about to meet in the middle of the largest Map.</summary>
+    private const int BattleWarmupTicks = 900;
+
+    private const int StateSamples = 9;
+
+    private static IEnumerable<ProfileScenario> LongMatches()
+    {
+        LargeLongMatchSize full = new();
+        yield return Long("long_4", "4 Sides of 80 Units and 15 Cart stand-ins", MatchFormat.FreeForAllFour, full);
+        yield return Long("long_4_no_carts", "4 Sides of 80 Units", MatchFormat.FreeForAllFour, full with { Carts = 0 });
+        yield return Long("long_4_half", "4 Sides of 40 Units and 15 Cart stand-ins", MatchFormat.FreeForAllFour, full with { Units = 40 });
+        yield return Long("long_4_battle", "4 Sides of 80 Units and 15 Cart stand-ins, every fighter in one battle", MatchFormat.FreeForAllFour, full with { IsBattle = true });
+        yield return Long("long_4_mineral", "4 Sides of 80 Units and 15 Cart stand-ins on the Mineral Planet", MatchFormat.FreeForAllFour, full, LargeLongMatch.MineralPlanet);
+        yield return Long("long_3", "3 Sides of 80 Units and 15 Cart stand-ins", MatchFormat.FreeForAllThree, full);
+        yield return Long("long_3_battle", "3 Sides of 80 Units and 15 Cart stand-ins, every fighter in one battle", MatchFormat.FreeForAllThree, full with { IsBattle = true });
+        yield return Long("long_2", "2 Sides of 80 Units and 15 Cart stand-ins", MatchFormat.OneVsOne, full);
+        yield return Long("long_2_battle", "2 Sides of 80 Units and 15 Cart stand-ins, every fighter in one battle", MatchFormat.OneVsOne, full with { IsBattle = true });
+    }
+
+    private static ProfileScenario Long(string name, string what, MatchFormat format, LargeLongMatchSize size, DefinitionId? world = null)
+    {
+        string description = $"Long Combined on the largest Map: {what}";
+        return new ProfileScenario(name, description, DefaultTicks: 900, StageScenarios.DefaultSeed, (ticks, warmup, seed) =>
+        {
+            StagedMatch staged = LargeLongMatch.Declare(format, seed, size, world).Build();
+            GeneratedMap map = staged.Match.Map!;
+
+            // Staging takes both from a cache, so they are made once more to time them.
+            long mapStart = Stopwatch.GetTimestamp();
+            LargeLongMatch.GenerateMap(LargeLongMatch.Map, format, seed, world ?? LargeLongMatch.Forest);
+            double mapGenMs = Stopwatch.GetElapsedTime(mapStart).TotalMilliseconds;
+            long navStart = Stopwatch.GetTimestamp();
+            _ = new DotRecastPathfinder(map.Terrain);
+            double navInitMs = Stopwatch.GetElapsedTime(navStart).TotalMilliseconds;
+
+            int settle = Math.Max(warmup, size.IsBattle ? BattleWarmupTicks : LongWarmupTicks);
+            return ExecuteMeasured(name, description, seed, ticks, settle, mapGenMs, navInitMs, staged.Runner, onTick: null);
+        });
+    }
+
+    /// <summary>
+    /// A Replay file of <c>long_4</c>, <paramref name="ticks"/> long, for the game to draw. Its staging is in no Order, so it plays only
+    /// from its first Keyframe, and its header lacks the game's own Match settings.
+    /// </summary>
+    internal static byte[] RecordLongMatch(int ticks)
+    {
+        StagedMatch staged = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, new LargeLongMatchSize()).Build();
+        MatchRunner recording = new(staged.Match, staged.Runner.Sources, record: true, keyframeIntervalTicks: LongWarmupTicks);
+        recording.Run(ticks);
+        ReplayHeader header = new(SimulationVersion.Current, MapGenerator.Version, string.Empty, 0, [], ticks, Finished: false, Winner: null, MatchEndReason.None);
+        return ReplayCodec.Encode(recording.Recorder!.Finish(header));
+    }
+
+    private static StateReport MeasureStates(MatchRunner runner, Viewer viewer)
+    {
+        Match match = runner.Match;
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        MatchView view = Observer.Observe(match, viewer);
+        double keyframeMs = MedianMs(() => match, captured => captured.CaptureKeyframe());
+        double compressMs = MedianMs(match.CaptureKeyframe, captured => captured.Compressed());
+        double restoreMs = MedianMs(() => match, restored => restored.RestoreKeyframe(keyframe));
+        double encodeMs = MedianMs(() => view, sent => MatchSnapshot.Encode(sent, []));
+
+        // A building that goes up or falls: its tiles are made again, and in the next tick everybody under way asks for a new path.
+        IPathfinder pathfinder = match.Pathfinder;
+        EntityId obstacle = new(int.MaxValue);
+        BuildingState hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan));
+        NavFootprint footprint = new(hq.Position + new Vector3(0f, 0f, 8f), new Vector2(2f, 2f));
+        void Toggle(IPathfinder changed)
+        {
+            if (!changed.RemoveFootprint(obstacle))
+            {
+                changed.SetFootprint(obstacle, footprint);
+            }
+
+            changed.ApplyChanges();
+        }
+
+        double rebuildMs = MedianMs(() => pathfinder, Toggle);
+        double repathMs = MedianMs(
+            () =>
+            {
+                Toggle(pathfinder);
+                return runner;
+            },
+            next => next.Step());
+        return new StateReport(
+            keyframeMs,
+            keyframe.StateLength,
+            compressMs,
+            keyframe.Compressed().Length,
+            restoreMs,
+            encodeMs,
+            MatchSnapshot.Encode(view, []).Length,
+            rebuildMs,
+            repathMs);
+    }
+
+    private static double MedianMs<T>(Func<T> prepare, Action<T> measured)
+    {
+        double[] times = new double[StateSamples];
+        for (int i = 0; i < times.Length; i++)
+        {
+            T prepared = prepare();
+            long start = Stopwatch.GetTimestamp();
+            measured(prepared);
+            times[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        }
+
+        Array.Sort(times);
+        return times[times.Length / 2];
+    }
+}

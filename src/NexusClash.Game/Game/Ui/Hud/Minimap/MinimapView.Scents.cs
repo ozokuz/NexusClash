@@ -18,7 +18,7 @@ public sealed partial class MinimapView
             Vector2 at = NormToLocal(WorldToNormalizedMapPoint(scent.Position.ToGodot()), size);
             Color colour = GoodCatalog.GetMapColor(scent.Good);
             DrawArc(at, ScentRadius, 0f, Mathf.Tau, 24, colour, 2f, true);
-            DrawCircle(at, 2f, colour);
+            DrawDot(at, 2f, colour);
         }
     }
 }

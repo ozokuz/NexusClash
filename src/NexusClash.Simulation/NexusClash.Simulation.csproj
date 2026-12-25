@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="NexusClash.Simulation.Tests" />
+    <InternalsVisibleTo Include="NexusClash.Profiler" />
   </ItemGroup>
 
   <Import Project="GodotBan.targets" />

@@ -39,7 +39,8 @@ public sealed partial class FogOfWar
     public bool IsVisibleTo(SideId viewer, EntityId target)
     {
         Vector3 center;
-        Func<Vector3, Vector3> edge;
+        Vector2 half = default;
+        UnitState? body = null;
         if (_match.TryGetUnit(target, out UnitState unit) && unit.IsAlive)
         {
             if (!Enabled || AreAllies(unit.Side, viewer))
@@ -48,7 +49,7 @@ public sealed partial class FogOfWar
             }
 
             center = unit.Position;
-            edge = unit.ClosestEdgePoint;
+            body = unit;
         }
         else if (_match.TryGetBuilding(target, out BuildingState building) && building.IsAlive)
         {
@@ -58,8 +59,7 @@ public sealed partial class FogOfWar
             }
 
             center = building.Position;
-            Vector2 half = building.Footprint * 0.5f;
-            edge = from => ClampToRect(from, center, half);
+            half = building.Footprint * 0.5f;
         }
         else
         {
@@ -71,7 +71,7 @@ public sealed partial class FogOfWar
             return true;
         }
 
-        return AnySourceSees(viewer, center, edge);
+        return AnySourceSees(viewer, center, half, body);
     }
 
     /// <summary>True when <paramref name="viewer"/>'s Team sees Deposit <paramref name="deposit"/> now (any part of its footprint).</summary>
@@ -89,7 +89,7 @@ public sealed partial class FogOfWar
 
         Vector3 center = state.Position;
         Vector2 half = _match.Settings.DepositFootprint * 0.5f;
-        return AnySourceSees(viewer, center, from => ClampToRect(from, center, half));
+        return AnySourceSees(viewer, center, half);
     }
 
     /// <summary>
@@ -143,18 +143,38 @@ public sealed partial class FogOfWar
         return AreAllies(state.Side, viewer) || TeamOf(viewer).HasDiscoveredBuilding(building) || IsVisibleTo(viewer, building);
     }
 
-    private bool AnySourceSees(SideId viewer, Vector3 center, Func<Vector3, Vector3> edge)
+    /// <summary>True when <paramref name="viewer"/>'s Team sees the edge of <paramref name="body"/>, or without one of the rectangle <paramref name="half"/> to each side of <paramref name="center"/>.</summary>
+    private bool AnySourceSees(SideId viewer, Vector3 center, Vector2 half, UnitState? body = null)
     {
         List<SightSource> sources = TeamSources(viewer);
         foreach (SightSource source in sources)
         {
-            if (WithinRange(source, edge(source.Position), source.Range) && HasLineOfSight(source.Position, center))
+            if (WithinRange(source, body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half), source.Range) && HasLineOfSight(source.Position, center))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Until the result is disposed, what a Team sees with is gathered once for all sight questions about it in a row. Nothing may
+    /// move, appear or die before then.
+    /// </summary>
+    internal StillScope WhileNothingMoves()
+    {
+        _isStill = true;
+        return new StillScope(this);
+    }
+
+    internal readonly ref struct StillScope(FogOfWar fog)
+    {
+        public void Dispose()
+        {
+            fog._isStill = false;
+            fog._gatheredTeam = null;
+        }
     }
 
     /// <summary>The live sight sources of <paramref name="viewer"/>'s Team, or of all that is neutral, which has no memory of its own: Units, then buildings.</summary>
@@ -167,6 +187,7 @@ public sealed partial class FogOfWar
         }
 
         TeamId side = team?.Team ?? TeamId.Neutral;
+        _gatheredTeam = _isStill ? team : null;
         _sources.Clear();
         AddUnitSources(side, _sources);
         foreach (BuildingState building in _match.Buildings)
