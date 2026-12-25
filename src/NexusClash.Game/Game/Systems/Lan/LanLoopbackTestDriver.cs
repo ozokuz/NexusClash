@@ -130,84 +130,23 @@ public sealed partial class LanLoopbackTestDriver : Node
             return;
         }
 
-        if (_scenario == "disconnect")
+        Action? tick = (_scenario, _role) switch
         {
-            if (_role == "host")
-            {
-                TickDisconnectHost();
-            }
-            else if (_role == "guest")
-            {
-                TickDisconnectGuest();
-            }
-
-            return;
-        }
-
-        if (_scenario == "result")
-        {
-            if (_role == "host")
-            {
-                TickResultHost();
-            }
-            else if (_role == "guest")
-            {
-                TickResultGuest();
-            }
-
-            return;
-        }
-
-        if (_scenario == "factions")
-        {
-            if (_role == "host")
-            {
-                TickFactionsHost();
-            }
-            else if (_role == "guest")
-            {
-                TickFactionsGuest();
-            }
-
-            return;
-        }
-
-        if (_scenario == "mineral-planet")
-        {
-            if (_role == "host")
-            {
-                TickMineralPlanetHost();
-            }
-            else if (_role == "guest")
-            {
-                TickMineralPlanetGuest();
-            }
-
-            return;
-        }
-
-        if (_scenario == "version")
-        {
-            if (_role == "host")
-            {
-                TickVersionHost();
-            }
-            else if (_role == "guest")
-            {
-                TickVersionGuest();
-            }
-
-            return;
-        }
-
-        if (_role == "host")
-        {
-            TickHostMovement();
-        }
-        else if (_role == "guest")
-        {
-            TickGuestMovement();
-        }
+            ("disconnect", "host") => TickDisconnectHost,
+            ("disconnect", "guest") => TickDisconnectGuest,
+            ("result", "host") => TickResultHost,
+            ("result", "guest") => TickResultGuest,
+            ("factions", "host") => TickFactionsHost,
+            ("factions", "guest") => TickFactionsGuest,
+            ("mineral-planet", "host") => TickMineralPlanetHost,
+            ("mineral-planet", "guest") => TickMineralPlanetGuest,
+            ("version", "host") => TickVersionHost,
+            ("version", "guest") => TickVersionGuest,
+            (_, "host") => TickHostMovement,
+            (_, "guest") => TickGuestMovement,
+            _ => null,
+        };
+        tick?.Invoke();
     }
 
     private void OpenLanMatchSetup(TitleScreenController title)
