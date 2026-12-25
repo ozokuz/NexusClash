@@ -19,7 +19,7 @@ public sealed class GorrakaiBotMatchTests
     public void TheyBeatElaransAndLoseToThem() => BeatAndLoseTo(ShippedElarans.Id);
 
     [Fact]
-    public void MirrorMatchesAndMatchesOfAllThreeFinish()
+    public void MirrorMatchesAndMatchesWithEveryOtherFactionFinish()
     {
         DefinitionId[] mirror = [ShippedGorrakai.Id, ShippedGorrakai.Id];
         DefinitionId[] three = [ShippedGorrakai.Id, TestFactions.Clankers, ShippedElarans.Id];
@@ -27,6 +27,8 @@ public sealed class GorrakaiBotMatchTests
         [
             .. BotDuels.Seeds.Take(4).Select(seed => (seed, MatchFormat.OneVsOne, mirror)),
             .. BotDuels.Seeds.Take(3).Select(seed => (seed, MatchFormat.FreeForAllThree, three)),
+            (BotDuels.Seeds[0], MatchFormat.OneVsOne, [ShippedGorrakai.Id, ShippedSnaggletooths.Id]),
+            (BotDuels.Seeds[0], MatchFormat.OneVsOne, [ShippedSnaggletooths.Id, ShippedGorrakai.Id]),
         ];
 
         BotDuels.Played[] played = ParallelWork.Run(runs, run => BotDuels.Play(run.Seed, run.Format, run.Factions));

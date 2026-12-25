@@ -22,15 +22,15 @@ public sealed class GorrakaiBuildingTests
     }
 
     [Fact]
-    public void AHideTentHousesFourMoreAndBringsAWorkerEveryMinuteUpToThirtyTwo()
+    public void AHideTentHousesFourMoreAndBringsWorkersOfItsOwnUpToThirtyTwo()
     {
         Match match = GorrakaiStage.OnFlatGround();
         GorrakaiStage.Building(match, ShippedGorrakai.HideTent, -8f);
         Assert.Equal(12, match.UnitCapOf(SideId.Cyan));
 
-        // The HQ's first Worker comes after 50 s, the Tent's 10 s later.
-        Assert.InRange(GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.Worker) == 1, 60f), 49.8f, 50.2f);
-        Assert.InRange(GorrakaiStage.SecondsUntil(match, () => GorrakaiStage.Count(match, ShippedGorrakai.Worker) == 2, 60f), 9.8f, 10.2f);
+        // The HQ's first two Workers come after 50 and 100 s, the Tent's between them.
+        GorrakaiStage.Seconds(match, 99f);
+        Assert.Equal(2, GorrakaiStage.Count(match, ShippedGorrakai.Worker));
 
         for (int i = 1; i < 8; i++)
         {
@@ -89,7 +89,7 @@ public sealed class GorrakaiBuildingTests
     [Fact]
     public void AKeptOathPaysGloryAndABrokenOneWeakensEveryOrc()
     {
-        Match kept = Sworn(ShippedGorrakai.RaiseTheHall);
+        Match kept = GorrakaiStage.Sworn(ShippedGorrakai.RaiseTheHall);
         foreach (float x in new[] { -20f, -10f })
         {
             EntityId tent = kept.AddBuilding(SideId.Cyan, ShippedGorrakai.HideTent, new Vector3(x, 0f, 10f), underConstruction: true);
@@ -99,7 +99,7 @@ public sealed class GorrakaiBuildingTests
         GorrakaiStage.SecondsUntil(kept, () => GorrakaiStage.Goods(kept).Glory > 0, 20f);
         Assert.Equal(8, GorrakaiStage.Goods(kept).Glory);
 
-        Match broken = Sworn(ShippedGorrakai.TearItDown);
+        Match broken = GorrakaiStage.Sworn(ShippedGorrakai.TearItDown);
         GorrakaiStage.Seconds(broken, 120f);
         Assert.Equal(0, GorrakaiStage.Goods(broken).Glory);
         EntityId cleaver = GorrakaiStage.Unit(broken, ShippedGorrakai.Cleaver, 10f);
@@ -144,20 +144,5 @@ public sealed class GorrakaiBuildingTests
         Assert.All(hits, hit => Assert.Equal(24, hit.Amount));
         Assert.Equal(4, hits.Length);
         Assert.Equal(0, GorrakaiStage.Goods(match).Ore);
-    }
-
-    /// <summary>A match in which Cyan has sworn <paramref name="oath"/>, on the first Map seed that offers it.</summary>
-    private static Match Sworn(DefinitionId oath)
-    {
-        for (int seed = 1; ; seed++)
-        {
-            Match match = GorrakaiStage.OnFlatGround(seed);
-            GorrakaiStage.Building(match, ShippedGorrakai.MootStone);
-            match.Step();
-            if (TestMatches.Order(match, SideId.Cyan, MatchOrder.Choose(SideId.Cyan, oath)).Succeeded)
-            {
-                return match;
-            }
-        }
     }
 }

@@ -6,6 +6,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.Factions;
@@ -49,4 +50,19 @@ internal static class GorrakaiStage
 
     /// <summary>The events of the next <paramref name="seconds"/>.</summary>
     public static List<TickEvent> Events(Match match, float seconds) => Combat.CombatTestMatches.RunTicksCollecting(match, (int)System.MathF.Round(seconds * TickRate.TicksPerSecond));
+
+    /// <summary>A match in which Cyan has sworn <paramref name="oath"/>, on the first Map seed that offers it.</summary>
+    public static Match Sworn(DefinitionId oath)
+    {
+        for (int seed = 1; ; seed++)
+        {
+            Match match = OnFlatGround(seed);
+            Building(match, ShippedGorrakai.MootStone);
+            match.Step();
+            if (TestMatches.Order(match, SideId.Cyan, MatchOrder.Choose(SideId.Cyan, oath)).Succeeded)
+            {
+                return match;
+            }
+        }
+    }
 }
