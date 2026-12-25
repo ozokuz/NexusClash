@@ -99,7 +99,7 @@ public static partial class MatchViewCodec
                 reader.ReadInt32(),
                 reader.ReadInt32(),
                 reader.ReadBool(),
-                (DepositKind)reader.ReadByte());
+                reader.ReadEnum<DepositKind>());
         }
 
         MatchOutcome outcome = ReadOutcome(reader);

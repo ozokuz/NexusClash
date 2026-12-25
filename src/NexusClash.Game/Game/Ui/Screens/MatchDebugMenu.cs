@@ -150,7 +150,7 @@ public sealed partial class MatchDebugMenu : Control
             button.Name = $"Play_{id}";
             _modeButtons.AddChild(button);
             button.Text = $"Play {mode.DisplayName}";
-            button.Pressed += () => SceneRoutes.LoadMatchScene(SceneRoutes.CurrentMatchSettings.InMode(id));
+            button.Pressed += () => SceneRoutes.LoadMatchScene(PresetLibrary.BuiltIn.ApplyMode(SceneRoutes.CurrentMatchSettings, id));
         }
     }
 

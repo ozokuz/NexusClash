@@ -70,14 +70,7 @@ public static class SharedGoodsStaging
     /// <summary>Every Resource Station that no Faction lists, in catalogue order, four to a row.</summary>
     public static void StageStations(ArenaBuildResult arena, Node3D container, Vector3 spot, Vector3 right)
     {
-        HashSet<string> ofFactions = [.. MatchConfig.LoadDefaultRules().FactionCatalog!.Factions.SelectMany(faction => faction.Buildings)];
-        DefinitionId[] stations =
-        [
-            .. BuildingCatalog.Default.All
-                .Where(building => building.StationGoodId != null && !ofFactions.Contains(building.Id))
-                .Select(building => new DefinitionId(building.Id)),
-        ];
-        ForEachInRows(stations, 4, 4.2f, spot, right, (station, at, index) => ArenaBuilder.CreateBuildingNode(
+        ForEachInRows(OfNoFaction(building => building.StationGoodId != null), 4, 4.2f, spot, right, (station, at, index) => ArenaBuilder.CreateBuildingNode(
             $"Parity_{station}", at, index % 2 == 0 ? SideId.Cyan : SideId.Orange, station, arena.Config, container, startUnderConstruction: false));
     }
 
@@ -87,14 +80,7 @@ public static class SharedGoodsStaging
     /// </summary>
     public static void StageProduction(ArenaBuildResult arena, Node3D container, Vector3 spot, Vector3 right, bool asSites)
     {
-        HashSet<string> ofFactions = [.. MatchConfig.LoadDefaultRules().FactionCatalog!.Factions.SelectMany(faction => faction.Buildings)];
-        DefinitionId[] factories =
-        [
-            .. BuildingCatalog.Default.All
-                .Where(building => building.IsAutomaticFactory && !ofFactions.Contains(building.Id))
-                .Select(building => new DefinitionId(building.Id)),
-        ];
-        ForEachInRows(factories, 6, 6.6f, spot, right, (factory, at, index) =>
+        ForEachInRows(OfNoFaction(building => building.IsAutomaticFactory), 6, 6.6f, spot, right, (factory, at, index) =>
         {
             Building building = ArenaBuilder.CreateBuildingNode(
                 $"Parity_{factory}", at, index % 2 == 0 ? SideId.Cyan : SideId.Orange, factory, arena.Config, container, startUnderConstruction: asSites);
@@ -103,6 +89,13 @@ public static class SharedGoodsStaging
                 building.StageConstruction(0.5f);
             }
         });
+    }
+
+    /// <summary>The buildings that no Faction lists and that <paramref name="counts"/>, in catalogue order.</summary>
+    private static DefinitionId[] OfNoFaction(Func<BuildingDefinition, bool> counts)
+    {
+        HashSet<string> ofFactions = [.. MatchConfig.LoadDefaultRules().FactionCatalog!.Factions.SelectMany(faction => faction.Buildings)];
+        return [.. BuildingCatalog.Default.All.Where(building => counts(building) && !ofFactions.Contains(building.Id)).Select(building => new DefinitionId(building.Id))];
     }
 
     private static void ForEachInRows(

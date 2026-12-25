@@ -56,6 +56,14 @@ internal sealed class ProductionWeb
             .Select(recipe => $"{recipe.Id} needs {string.Join(", ", Missing(recipe.Inputs))}"),
     ];
 
+    /// <summary>True when a building that can be placed makes, brings or Retrains someone into a Unit that fights, for Goods that can be had.</summary>
+    public bool CanPayForAFighter() => _buildings.Where(CanPlace).Select(_definitions.GetBuilding).Any(building =>
+        building.Produces.Any(unit => Fights(unit) && Missing(_definitions.GetUnit(unit).BuildCost).Length == 0)
+        || building.Retrains.Any(change => Fights(change.To) && Missing(change.Cost).Length == 0)
+        || (building.Arrivals is ArrivalRecord arrivals && Fights(arrivals.Unit)));
+
+    private bool Fights(DefinitionId unit) => _definitions.GetUnit(unit).Weapon != null;
+
     private IEnumerable<FactoryRecipeRecord> Recipes => _buildings.SelectMany(_definitions.RecipesOf).Where(recipe => recipe.Modes.Count == 0 || recipe.Modes.Contains(_mode.Id));
 
     private bool CanRun(FactoryRecipeRecord recipe) => CanPlace(recipe.Factory) && StandsHere(recipe) && Missing(recipe.Inputs).Length == 0;

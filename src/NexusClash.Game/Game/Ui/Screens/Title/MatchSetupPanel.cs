@@ -149,7 +149,8 @@ public sealed partial class MatchSetupPanel : Panel
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         IsGuestView = false;
         // Every visit to Match setup gets a new Map seed (debug options may pin it).
-        Settings = Presets.WithPresetNames(MapDebugOverrides.Apply(settings.WithOfferedMode().WithFreshMapSeed()));
+        MatchSettings offered = Presets.ApplyMode(settings, MatchSettings.OfferedOrShortCombat(settings.Mode.Value));
+        Settings = Presets.WithPresetNames(MapDebugOverrides.Apply(offered.WithFreshMapSeed()));
         LastCopiedHostAddress = string.Empty;
         SetLanStatus(string.Empty, isError: false);
         SetControlsReadOnly(false);

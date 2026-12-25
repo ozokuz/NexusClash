@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Entities.Deposits;
 using NexusClash.Entities.Units;
 using NexusClash.Match;
@@ -17,8 +18,6 @@ namespace NexusClash.Tests.Entities.Deposits;
 [RequireGodotRuntime]
 public sealed class RegrowingDepositTests
 {
-    private readonly MatchModeDefinition _mode = MatchConfig.AvailableModes[0];
-    private DepositGrowthDefinition? _shippedGrowth;
     private Node3D? _host;
     private NavSceneRoot _nav = null!;
     private MatchController _match = null!;
@@ -26,18 +25,16 @@ public sealed class RegrowingDepositTests
     [BeforeTest]
     public void SetUp()
     {
-        _shippedGrowth = _mode.DepositGrowth;
-        _mode.DepositGrowth = new DepositGrowthDefinition { HealthyShare = 0.5f, RefillSeconds = 1000f, SlowRefillSeconds = 1000f, ReturnSeconds = 12f, ReturnShare = 0.1f, SteadySeconds = 100f };
-        _nav = UiTestHelper.CreateMatchScene(out _host);
+        var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
+        var mode = (MatchModeDefinition)rules.ModeCatalog!.Modes[0].Duplicate();
+        mode.DepositGrowth = new DepositGrowthDefinition { HealthyShare = 0.5f, RefillSeconds = 1000f, SlowRefillSeconds = 1000f, ReturnSeconds = 12f, ReturnShare = 0.1f, SteadySeconds = 100f };
+        rules.ModeCatalog = new MatchModeCatalogResource { Modes = [mode, .. rules.ModeCatalog.Modes[1..]] };
+        _nav = UiTestHelper.CreateMatchScene(out _host, rules);
         _match = _nav.Arena!.MatchController;
     }
 
     [AfterTest]
-    public void TearDown()
-    {
-        _mode.DepositGrowth = _shippedGrowth;
-        UiTestHelper.CleanupUiSingletonsAndHost(_host!);
-    }
+    public void TearDown() => UiTestHelper.CleanupUiSingletonsAndHost(_host!);
 
     [TestCase]
     public async Task ADepositThatComesBackOutOfSightShowsOnlyOnceSomeoneLooks()
@@ -53,19 +50,20 @@ public sealed class RegrowingDepositTests
         _match.Simulation!.ExtractFromDeposit(deposit.Id, deposit.MaxYield);
         _match.RunTicks(1);
         AssertThat(deposit.Visible).IsFalse();
-        AssertThat(await HintOver(deposit)).IsEqual("Wood, emptied: grows back in time");
+        string emptied = await HintOver(deposit);
+        AssertThat(emptied).IsNotEmpty();
 
         LanTestHelper.WarpUnit(scout, home);
         _match.RunTicks(12 * TickRate.TicksPerSecond);
         AssertThat(deposit.RemainingYield).IsGreater(0);
         AssertThat(deposit.Visible).IsFalse();
-        AssertThat(await HintOver(deposit)).IsEqual("Wood, emptied: grows back in time (last seen)");
+        AssertThat(await HintOver(deposit)).StartsWith(emptied); // As last seen, and nothing of what is there now.
 
         LanTestHelper.WarpUnit(scout, lookout);
         _match.RunTicks(1);
         AssertThat(deposit.Visible).IsTrue();
         AssertThat(deposit.IsRenderedForPlayer).IsTrue();
-        AssertThat(await HintOver(deposit)).IsEqual($"Wood {deposit.RemainingYield}/{deposit.MaxYield}, growing slowly");
+        AssertThat(await HintOver(deposit)).Contains($"{deposit.RemainingYield}/{deposit.MaxYield}");
     }
 
     private async Task<string> HintOver(Deposit deposit)

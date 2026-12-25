@@ -154,13 +154,13 @@ public sealed partial class StockpileBarView : Node
     /// <summary>Shows the Goods the Side's Faction uses, and none that only an earlier Side had.</summary>
     private void ShowGoodsUsed()
     {
-        if (_side == null || _match?.Definitions is not MatchDefinitions definitions)
+        if (_side == null || _match?.Definitions == null)
         {
             return;
         }
 
         _shown.Clear();
-        _shown.UnionWith(definitions.GoodsUsedBy(definitions.GetFaction(_match.Config.FactionOf(_side.Side).Id)));
+        _shown.UnionWith(_match.GoodsUsedBy(_side.Side));
         Arrange();
     }
 

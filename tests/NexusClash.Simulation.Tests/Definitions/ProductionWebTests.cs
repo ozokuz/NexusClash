@@ -42,6 +42,10 @@ public sealed class ProductionWebTests
             return offered.Except(runnable).Select(id => $"{id} can't run").Concat(runnable.Except(offered).Select(id => $"{id} is missing"));
         }));
 
+    [Fact]
+    public void EveryShippedFactionCanPayForAFighterOnEveryWorld() =>
+        Assert.Empty(ForEveryMatch((faction, world, mode) => WebOf(_shipped, faction, world, mode).CanPayForAFighter() ? [] : ["no fighter"]));
+
     private static string[] ForEveryMatch(Func<FactionRecord, EnvironmentRecord, MatchModeRecord, IEnumerable<string>> problems) =>
     [
         .. from world in _shipped.Environments

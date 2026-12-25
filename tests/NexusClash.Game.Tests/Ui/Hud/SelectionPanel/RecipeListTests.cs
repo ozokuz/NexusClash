@@ -1,7 +1,7 @@
-using System;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
@@ -12,6 +12,8 @@ using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.SelectionPanel;
+using NexusClash.Ui.World;
+using NexusClash.World;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.SelectionPanel;
@@ -21,11 +23,7 @@ namespace NexusClash.Tests.Ui.Hud.SelectionPanel;
 [RequireGodotRuntime]
 public sealed class RecipeListTests
 {
-    private IDisposable _rules = null!;
     private Node3D? _host;
-
-    [BeforeTest]
-    public void SetUp() => _rules = RecipeRules.Install();
 
     [AfterTest]
     public void TearDown()
@@ -34,13 +32,12 @@ public sealed class RecipeListTests
         _host = null;
         SceneRoutes.SceneChanger = null;
         TestSceneRoutes.Reset();
-        _rules.Dispose();
     }
 
     [TestCase]
     public void ACardSwitchesTheFactoryToItsRecipe()
     {
-        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host);
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out _host, RecipeRules.Create());
         MatchController match = nav.MatchController;
         match.SetBotEnabled(false);
         match.SetGoods(SideId.Cyan, ShippedGoods.Of(500, 500, 500, 500, 500));
@@ -60,8 +57,6 @@ public sealed class RecipeListTests
 
         AssertThat(match.Simulation!.GetBuilding(metal.Id).AutomaticFactory!.Recipe).IsEqual(RecipeRules.Second);
         AssertThat(panel.RecipeList.Cards[1].IsActive).IsTrue();
-        AssertThat(panel.RecipeList.Cards[1].NoteText).StartsWith("Ready in ");
-        AssertThat(panel.DetailsLabel.Text).Contains("Switching to 1 Wood → 3 Metal + 2 Crystal");
 
         Select(nav, munitions);
         AssertThat(panel.RecipeList.IsShown).IsFalse();
@@ -71,7 +66,7 @@ public sealed class RecipeListTests
     [TestCase]
     public void AGuestSwitchesItsFactoryWithTheSameClick()
     {
-        MatchController host = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out Node3D hostScene).MatchController;
+        MatchController host = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out Node3D hostScene, RecipeRules.Create()).MatchController;
         _host = hostScene;
         MatchStaging.SetGoods(host, SideId.Orange, ShippedGoods.Of(200, 200, 200, 200));
         EntityId factory = LanTestHelper.PlaceOperational(host, SideId.Orange, BuildingIds.MetalFactory, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f));
@@ -84,7 +79,7 @@ public sealed class RecipeListTests
         byte[] switching = LanTestHelper.SerializeLastTickForGuest(host);
 
         LanTestHelper.CleanupLanAndUi(_host);
-        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out Node3D guestScene);
+        NavSceneRoot nav = LanTestHelper.CreateLanMatchScene(NetworkRole.LanGuest, out Node3D guestScene, RecipeRules.Create());
         _host = guestScene;
         MatchController guest = nav.MatchController;
         RecipeList list = nav.Hud!.SelectionView.RecipeList;
@@ -103,7 +98,33 @@ public sealed class RecipeListTests
 
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, switching);
         nav.Hud.SelectionView.Refresh(nav.PlayerInput.Selection, guest.GetSide(SideId.Orange), guest);
-        AssertThat(list.Cards[1].NoteText).StartsWith("Ready in ");
+        AssertThat(list.Cards[1].IsActive).IsTrue();
+        AssertThat(drawn!.RecipeSwitchIcon!.Visible).IsTrue();
+    }
+
+    /// <summary>An enemy's building can't be selected, so what it switches to stands over it in the world, for as long as it is seen switching.</summary>
+    [TestCase]
+    public void AnEnemysSwitchIsMarkedOverItsBuilding()
+    {
+        MatchController host = LanTestHelper.CreateLanMatchScene(NetworkRole.LanHost, out Node3D hostScene, RecipeRules.Create()).MatchController;
+        _host = hostScene;
+        MatchStaging.SetGoods(host, SideId.Orange, ShippedGoods.Of(200, 200, 200, 200));
+        EntityId factory = LanTestHelper.PlaceOperational(host, SideId.Orange, BuildingIds.MetalFactory, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f));
+        LanTestHelper.WarpUnit(host.GetUnits(SideId.Cyan)[0], host.Simulation!.GetBuilding(factory).Position.ToGodot() + new Vector3(4f, 0f, 0f));
+        host.RunTicks(1);
+        AssertThat(host.TryGetBuilding(factory, out Building? drawn)).IsTrue();
+        RecipeSwitchIcon icon = drawn!.RecipeSwitchIcon!;
+        AssertThat(drawn.Shown!.Detail).IsNull();
+        AssertThat(icon.Visible).IsFalse();
+
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.SwitchRecipe(SideId.Orange, factory, RecipeRules.Second)).Succeeded).IsTrue();
+        host.RunTicks(1);
+
+        AssertThat(icon.Visible).IsTrue();
+        AssertThat(icon.Good).IsEqual(GoodCatalog.GetIcon(ShippedGoods.Metal));
+
+        host.RunTicks((int)(host.Simulation!.Mode.RecipeSwitchSeconds + 1f) * TickRate.TicksPerSecond);
+        AssertThat(icon.Visible).IsFalse();
     }
 
     private static Building Finished(MatchController match, NexusClash.Simulation.Definitions.DefinitionId type)

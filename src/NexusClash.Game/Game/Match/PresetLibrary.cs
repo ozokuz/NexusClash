@@ -157,11 +157,11 @@ public sealed partial class PresetLibrary
         return Refit(settings with { Environment = environment });
     }
 
-    /// <summary><paramref name="settings"/> in the Match mode <paramref name="mode"/>, with the Map settings fitted to it.</summary>
+    /// <summary><paramref name="settings"/> in the Match mode <paramref name="mode"/>, with the Map settings fitted to it; unchanged when they are in it already.</summary>
     public MatchSettings ApplyMode(MatchSettings settings, DefinitionId mode)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        return Refit(settings with { Mode = mode });
+        return mode == settings.Mode ? settings : Refit(settings with { Mode = mode });
     }
 
     /// <summary>
