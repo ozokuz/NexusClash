@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 69;
+    public const int Current = 71;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -66,6 +66,8 @@ public static class SimulationVersion
         "66: Heroes may ignore a hit, fly at an enemy, make enemies attack them and show their Units the way (#121)",
         "67: Heroes may turn a hit away, swing to edges, steal with each hit, and break buildings until they are repaired; the Blackquill have Captain Jackdaw Finch, and Hookblades are weaker (#114)",
         "68: a Unit exactly level with a building's corner no longer loses its position for the rest of the match (#123)",
-        "69: the Combhold balanced against the other Factions (#123)",
+        "69: Madam Corvina and The Back Room; Heroes may mark whom they hit, throw blades in a fan, send a storm elsewhere, know other Sides' Stockpiles, and spoil the next batch a building finishes (#115)",
+        "70: Bots may add a factory while they save, and a hoarding one keeps its Workers until its Hero building stands; the Cinderhoard's fighters and Heroes are weaker and their Workers arrive slower (#111)",
+        "71: Workers arrive more slowly at the Combhold's HQ and Hex Hives (#123)",
     ];
 }

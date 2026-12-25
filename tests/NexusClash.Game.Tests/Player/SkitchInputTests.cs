@@ -17,6 +17,7 @@ using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.World;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
 using Kobolds = NexusClash.Simulation.Tests.Shared.ShippedCinderhoard;
+using Shipped = NexusClash.Simulation.Tests.Shared.ShippedDefinitions;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Player;
@@ -106,7 +107,7 @@ public sealed class SkitchInputTests
             Refresh();
         }
 
-        AssertThat(ButtonOf(AbilitySlot.CombatPassive).BonusText).IsEqual("+3");
+        AssertThat(ButtonOf(AbilitySlot.CombatPassive).BonusText).IsEqual($"+{Shipped.Effect<GrowingHits>(HeroIds.Skitch).BonusPerHit}");
 
         _match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500));
         Building cave = UiTestHelper.PlacePlayerBuilding(_match, Kobolds.DrillCave);

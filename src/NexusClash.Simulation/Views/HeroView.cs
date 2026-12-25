@@ -89,7 +89,7 @@ public enum UnitConditionFlags : uint
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>
 [System.Flags]
-public enum BuildingConditionFlags : byte
+public enum BuildingConditionFlags : uint
 {
     None = 0,
 
@@ -116,6 +116,9 @@ public enum BuildingConditionFlags : byte
 
     /// <summary>An enemy Hero broke it: it does nothing until it is back at full HP.</summary>
     Broken = 128,
+
+    /// <summary>The next batch it finishes gives nothing. Only the Team that saw to that is told, never its owner.</summary>
+    Spoiled = 256,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>
