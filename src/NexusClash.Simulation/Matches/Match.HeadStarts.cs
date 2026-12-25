@@ -10,8 +10,11 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How many ticks earlier than everybody <paramref name="side"/> hears of things: the longest head start of its cards.</summary>
-    private long HeadStartOf(SideId side)
+    /// <summary>How many ticks earlier than everybody <paramref name="side"/> hears of things.</summary>
+    private long HeadStartOf(SideId side) => TicksOf(HeadStartSecondsOf(side));
+
+    /// <summary>The longest head start of its cards, in seconds.</summary>
+    private int HeadStartSecondsOf(SideId side)
     {
         int longest = 0;
         foreach (HearNewsEarly early in EffectsFor<HearNewsEarly>(side))
@@ -19,7 +22,7 @@ public sealed partial class Match
             longest = SimMath.Max(longest, early.Seconds);
         }
 
-        return TicksOf(longest);
+        return longest;
     }
 
     /// <summary>How many ticks before it is public the first Side hears of something; 0 while everybody hears it at once.</summary>

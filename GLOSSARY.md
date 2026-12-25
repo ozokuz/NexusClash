@@ -408,6 +408,22 @@ _Avoid_: Upgrade, research, card (when meaning only these)
 Leave to use a rival's **Patent**, for **Credits** that are paid when it is taken and again every minute. An owner has one at a time to give, only to a Side of another **Team**, and the offer is known only to the two. Either ends it at any time. It also ends when it isn't paid and when either Side is bought.
 _Avoid_: Rent, lease, **Loan** (that is of **Goods**)
 
+**Shock**:
+Weather of an **Environment** that hits the whole Market for a short time: some **Goods** come in slower or not at all, and prices move. Everyone gets a **Forecast** of it. It is **mild** or **hard**, and nobody is told which before it hits, except a **Side** that paid to read the Forecast. Two are never on at once, and none comes near the **Closing Bell**.
+_Avoid_: Event, disaster, Storm, hazard
+
+**Forecast**:
+The news of the next **Shock**: which one, and when it hits, but not how strong it is. A **Side** can pay **Credits** to read the strength. Everyone sees that it paid, not what it read.
+_Avoid_: Omen, warning, prediction
+
+**Cover**:
+What a **Side** pays a few **Goods** for to have one of its buildings work through the current or the next **Shock**. Everyone who sees the building sees it. It is gone when that Shock ends.
+_Avoid_: Shield, shelter, protection
+
+**Weather Vane**:
+A building with one **Worker** inside that gives its **Side** and its **Branches** each **Forecast** earlier than the others get it. Nobody else is told that they have it.
+_Avoid_: Weather station, radar, tower
+
 **Contract**:
 An offer on the board beside the **Exchange** to pay a fixed price for an amount of one **Good** by a certain time. One **Side** signs it, and everyone sees who. A Side that lacks the Goods when it is due pays a penalty. A Side can have one at a time.
 _Avoid_: Quest, job, order (that is an **Order**), deal

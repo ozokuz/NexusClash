@@ -63,6 +63,7 @@ public sealed partial class SelectionPanelView : Node
     [Export] private LandBar _landBar = null!;
     [Export] private NeighbourhoodBar _neighbourhoodBar = null!;
     [Export] private CardBar _cardBar = null!;
+    [Export] private CoverBar _coverBar = null!;
     [Export] private PaidArrivalBar _paidArrivalBar = null!;
     [Export] private BuildingRemovalBar _removalBar = null!;
 
@@ -90,6 +91,7 @@ public sealed partial class SelectionPanelView : Node
     public LandBar LandBar => _landBar;
     public NeighbourhoodBar NeighbourhoodBar => _neighbourhoodBar;
     public CardBar CardBar => _cardBar;
+    public CoverBar CoverBar => _coverBar;
     public PaidArrivalBar PaidArrivalBar => _paidArrivalBar;
     public BuildingRemovalBar RemovalBar => _removalBar;
 

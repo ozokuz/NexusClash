@@ -114,7 +114,7 @@ public sealed partial class Match
 
         // A Station that leaves the Deposit's own Good alone gathers at its usual speed.
         bool wasEmpty = deposit.IsDepleted;
-        job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * (good == deposit.Good ? GatherSpeedAt(deposit) : 1f) * (wasEmpty ? EmptyDepositSpeedOf(worker.Side) : 1f);
+        job.GatherUnitTimer += dt * WorkerSpeedOf(worker) * WorldFactorOf(_buildingsById[job.Station]) * (good == deposit.Good ? GatherSpeedAt(deposit) : 1f) * (wasEmpty ? EmptyDepositSpeedOf(worker.Side) : 1f);
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && deposit.IsDepleted == wasEmpty)
         {
             if (good == deposit.Good && !wasEmpty && !deposit.HasSomethingReady)

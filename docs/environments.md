@@ -55,6 +55,21 @@ The Gas Vents of the Mineral Planet work this way. In Short Combat they are only
 
 A Good's **DepositKind** says what becomes of its Deposits: finite, renewable or steady. It counts only in a Match mode with a **DepositGrowth**, which sets the pace. In the others every Deposit is finite.
 
+## Shocks
+
+An Environment's **Shocks** hit the Market of a Match mode with shocks, one at a time. A new one is a Resource and needs no code as long as its effects exist.
+
+1. Create `src/NexusClash.Game/Game/Cards/Shocks/<id>.tres`, a `ShockDefinition`. Copy `wet_week.tres` or `flare.tres` as a start.
+   - **Id** is saved in Replays. **Description** is the one sentence of the forecast. It must fit both strengths, as nobody knows yet which it is.
+   - **Icon** is an SVG in `Game/Cards/Icons/`, drawn by `docs/ideas/modes/art/short-economy/icons.py`.
+   - **Mild** and **Hard** are lists of cards (`ShockCardDefinition`). Each card is played on the whole world (**Target** World), or once on each of its **Goods** (**Target** Good). `SlowSourcesDefinition` slows or stops what brings in Goods, and `MovePriceDefinition` moves a price. The **StatusText** of the first card that has one is what the Info card of a slowed building says. **NoticeSeconds** delays a card after the shock has begun, and **Seconds** must end it with the shock.
+   - **Look** is a `ShockLook`: the light, and a scene that falls or flies around the camera, such as `World/Environments/Weather/rain.tscn`.
+2. Add it to **Shocks** of the Environment. With several, each time one is drawn. An Environment without any has none.
+3. Name only Goods that the Map holds or that are made from those, and slow only Goods that every Side can get about equally well. Those are what `RawResources` with **FormsStarterClusters** or a fair number of Clusters give. `ShockTests` checks for every shipped Environment that it has a shock and that each Faction can make the Goods it names there.
+4. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes. Look at the result with `uv run tools/capture_parity.py --shots=hud_forecast,hud_wet_week,hud_flare`.
+
+When shocks come, how long they stay, how likely a hard one is and what reading and Cover cost belong to the Match mode: **Shocks** in `short_economy.tres`. A shock that would still be on shortly before the Closing Bell is left out.
+
 ## New rules
 
 A rule that differs between Environments and has no field yet becomes a field on `EnvironmentDefinition` or `RawResourceDefinition` and on their records in the simulation. Simulation and Bot code read it through `Match.Environment` and never compare an Environment's id.

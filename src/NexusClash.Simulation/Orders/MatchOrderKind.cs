@@ -170,6 +170,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side chooses one of its buildings for a card of its own that asks for some, or takes the choice back.</summary>
     ChooseBuilding = 142,
+
+    /// <summary>The Side pays to read in the forecast how strong the coming shock will be.</summary>
+    ReadForecast = 150,
+
+    /// <summary>The Side covers one of its buildings with a Good it has, so that it works through the shock.</summary>
+    CoverBuilding = 151,
 }
 
 /// <summary>

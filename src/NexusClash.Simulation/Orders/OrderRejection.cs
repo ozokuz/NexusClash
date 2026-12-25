@@ -406,4 +406,12 @@ public enum OrderRejection : ushort
 
     /// <summary>The building can't be folded: it uses no Claim.</summary>
     CannotFold = 346,
+
+    // Shocks.
+
+    /// <summary>The Side has no forecast of a shock. It isn't told whether somebody else has.</summary>
+    NoForecast = 350,
+
+    /// <summary>The Side has read this forecast.</summary>
+    AlreadyRead = 351,
 }

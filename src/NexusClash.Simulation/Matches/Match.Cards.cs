@@ -7,7 +7,7 @@ using NexusClash.Simulation.Economy;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// The cards in play, whatever they came from: a Scheme, a Patent, later a shock. Whoever plays one calls <see cref="PutInPlay"/> and, for one that doesn't run out,
+/// The cards in play, whatever they came from: a Scheme, a Patent, a shock. Whoever plays one calls <see cref="PutInPlay"/> and, for one that doesn't run out,
 /// <see cref="EndCard"/>. A rule that a card can change asks for the effect where it applies (<see cref="CardOn{T}"/> for a building, Match.SideCards.cs for a Side), so it knows nothing of where the card came from.
 /// Who played it is not kept here, as that may be a secret.
 /// </summary>
@@ -20,18 +20,19 @@ public sealed partial class Match
 
     /// <summary>What card <paramref name="id"/> does. The one place that knows every catalogue a card can come from.</summary>
     internal CardRecord CardRecordOf(DefinitionId id) =>
-        Mode.Economy?.FindCard(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
+        Mode.Economy?.FindCard(id) ?? _shockCards.GetValueOrDefault(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
 
     /// <summary>
     /// Plays <paramref name="card"/> on <paramref name="target"/> now. It begins to work after its notice and ends by itself unless its time is 0. One without a notice works at once, in the same tick.
     /// </summary>
-    private CardInPlay PutInPlay(CardRecord card, CardTarget target)
+    /// <param name="until">The first tick in which it no longer works, for a card without a time of its own that is meant for something that ends then.</param>
+    private CardInPlay PutInPlay(CardRecord card, CardTarget target, long until = long.MaxValue)
     {
         long startsAt = _tick + TicksOf(card.NoticeSeconds);
-        long endsAt = card.Seconds > 0 ? startsAt + TicksOf(card.Seconds) : long.MaxValue;
+        long endsAt = card.Seconds > 0 ? startsAt + TicksOf(card.Seconds) : until;
         CardInPlay played = new(AllocateId(), card.Id, target, startsAt, endsAt)
         {
-            GoneAt = card.Seconds > 0 ? endsAt + TicksOf(card.AfterSeconds) : long.MaxValue,
+            GoneAt = card.Seconds > 0 ? endsAt + TicksOf(card.AfterSeconds) : until,
             UsesLeft = card.EffectOf<HideTrades>()?.Trades ?? 0,
         };
         _cards.Add(played);
@@ -148,9 +149,13 @@ public sealed partial class Match
     /// <summary>The cards in play, in a mode that has any kind of them.</summary>
     private void WalkCards(IStateWalker walker)
     {
-        if (SchemeRules != null || PatentRules != null)
+        if (SchemeRules != null || PatentRules != null || HasShocks)
         {
             WalkList<CardInPlay>(walker, _cards, card => CardInPlay.Walk(walker, card));
+            if (walker.IsReading)
+            {
+                MoveShelves();
+            }
         }
     }
 
