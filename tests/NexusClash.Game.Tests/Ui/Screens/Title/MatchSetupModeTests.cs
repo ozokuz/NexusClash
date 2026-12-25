@@ -11,6 +11,7 @@ using NexusClash.Simulation.Net;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Kit;
+using NexusClash.Ui.Screens;
 using NexusClash.Ui.Screens.Title;
 using static GdUnit4.Assertions;
 
@@ -165,6 +166,38 @@ public sealed class MatchSetupModeTests
         AssertThat(played.Traders).IsNull();
         AssertThat(config.StartingResourcesMultiplier).IsEqual(1f);
         AssertThat((received with { Mode = MatchSettings.ShortCombat }).PlayedEconomy).IsEqual(new EconomySettings());
+    }
+
+    [TestCase]
+    public void ASoloMatchOfShortEconomyGoesToItsClosingBellAndBackToMatchSetup()
+    {
+        GameSettings.From(null)!.SetMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")) with
+        {
+            Economy = new EconomySettings { LengthSeconds = 20 },
+        });
+        SceneRoutes.SceneChanger = _ => { };
+        MatchSetupPanel setup = OpenMatchSetup();
+        MatchSettings chosen = setup.Settings;
+        setup.Preview.WaitForMap();
+        setup.StartButton.InvokeClick();
+        CloseTitle();
+
+        SceneRoutes.UseMatchSettings(chosen);
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
+        _host = created;
+        SceneRoutes.SceneChanger = _ => { };
+        nav.MatchController.RunTicks((20 * TickRate.TicksPerSecond) - 1);
+        AssertThat(nav.MatchController.HasMatchEnded).IsFalse();
+        nav.MatchController.RunTicks(1);
+        AssertThat(nav.MatchFlow!.CurrentScreen is MatchFlowScreen.Victory or MatchFlowScreen.Defeat).IsTrue();
+        AssertThat(nav.Audio!.GetPlayCount(AudioCue.Bell)).IsGreater(0);
+        nav.MatchFlow.VictoryBackToMatchSetupButton!.InvokeClick();
+        AssertThat(SceneRoutes.TakeOpenMatchSetupRequest()).IsTrue();
+        CloseTitle();
+
+        setup = OpenMatchSetup();
+        AssertThat(setup.Settings.Mode).IsEqual(chosen.Mode);
+        AssertThat(setup.Settings.Economy).IsEqual(chosen.Economy);
     }
 
     [TestCase]
