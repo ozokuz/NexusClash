@@ -22,7 +22,7 @@ internal abstract class FactionStage
         MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [cyan, orange] };
 
         // The test attackers shoot the Clankers' Ammo.
-        MatchDefinitions definitions = TestDamage.WithAttackers(ShippedDefinitions.For(cyan, TestFactions.Clankers));
+        MatchDefinitions definitions = TestDamage.WithAttackers(ShippedDefinitions.For([.. new[] { cyan, orange, TestFactions.Clankers }.Distinct()]));
         Match match = new(settings, definitions, TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, definitions.GetFaction(cyan).Hq, CyanHq);
         match.AddBuilding(SideId.Orange, definitions.GetFaction(orange).Hq, new Vector3(28f, 0f, 28f));

@@ -347,6 +347,8 @@ public sealed partial class Match
             }
         }
 
+        // A landing may have destroyed a Cranked building. Keyframes hold no pending explosions, so none may outlast the tick.
+        ResolveExplosions();
         ApplyUnitRemovals();
         ApplyInsideRemovals();
         ApplyBuildingRemovals();

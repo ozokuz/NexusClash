@@ -154,6 +154,30 @@ public sealed class VexarraAbilityTests
     }
 
     [Fact]
+    public void ACrankedBuildingSheLandsOnExplodesBeforeTheTickEnds()
+    {
+        Match match = CinderhoardStage.OnFlatGroundAgainst(ShippedSnaggletooths.Id);
+        UnitState vexarra = match.GetUnit(CinderhoardStage.Unit(match, ShippedHeroes.Vexarra, 0f));
+        EntityId hovel = CinderhoardStage.Building(match, ShippedSnaggletooths.Hovel, 12f, 0f, SideId.Orange);
+        EntityId bystander = CinderhoardStage.Unit(match, ShippedSnaggletooths.Worker, 14.5f, 0f, SideId.Orange);
+        TestDamage.Deal(match, hovel, match.GetBuilding(hovel).Hp - _flight.Damage);
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.SetCranked, hovel, 1).Succeeded);
+
+        TestHeroes.MustCast(match, vexarra.Id, TakeWing, new Vector3(9f, 0f, 0f));
+        CinderhoardStage.SecondsUntil(match, () => match.Buildings.All(building => building.Id != hovel), 3f);
+
+        Assert.False(vexarra.Forced.IsLeap);
+        Assert.True(match.GetUnit(bystander).Hp < match.GetUnit(bystander).MaxHp, "The explosion should not wait for the next tick.");
+
+        // A pending explosion would be missing from the keyframe.
+        Match resumed = CinderhoardStage.OnFlatGroundAgainst(ShippedSnaggletooths.Id);
+        resumed.RestoreKeyframe(match.CaptureKeyframe());
+        CinderhoardStage.Seconds(match, 1f);
+        CinderhoardStage.Seconds(resumed, 1f);
+        Assert.Equal(match.ComputeStateHash(), resumed.ComputeStateHash());
+    }
+
+    [Fact]
     public void TakeWingNeedsAPointInReachThatHerTeamSeesNow()
     {
         Match match = TestHeroes.Match(ShippedCinderhoard.Id, fogOfWar: true);
