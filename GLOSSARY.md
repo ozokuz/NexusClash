@@ -549,6 +549,9 @@ The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
 
+**The Volcano Nest**:
+The **Cinderhoard** building that spawns, revives, and shelters **Vexarra, the Waking Dream**.
+
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
 
