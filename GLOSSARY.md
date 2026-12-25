@@ -165,7 +165,7 @@ A **Good** made from **Crystal** and consumed when **Mages** and **Arcane Towers
 _Avoid_: Energy, magic
 
 **Glory**:
-A **Good** a **Side** gets only by keeping its **Oaths**. Nobody can gather, carry or make it. The **Gorrakai** turn fighters into **Elites** with it.
+A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha** for the enemies she defeats. Nobody can gather, carry or make it. The **Gorrakai** turn fighters into **Elites** with it.
 _Avoid_: Honour, fame, points, score
 
 **Stockpile**:
@@ -238,6 +238,10 @@ A **Condition** in which a **Unit** takes more damage from the **Side** that mar
 
 **Armour**:
 A **Condition** that takes damage in place of the **Unit**'s HP until it is used up.
+
+**Duel**:
+A **Condition** of two **Units**, one of them **Warmother Ursha**, in which each can attack only the other. Anyone else may attack either.
+_Avoid_: Taunt, Challenge (that is the ability that starts one)
 
 **Forced movement**:
 A push, a drag or a leap: movement that isn't a **Unit**'s own walk. Its **Order** waits meanwhile.
@@ -460,6 +464,9 @@ The **Snaggletooth** building that spawns, revives, and shelters **Boss Grizzik*
 
 **The Bang Hut**:
 The **Snaggletooth** building that spawns, revives, and shelters **Auntie Fizz**.
+
+**The Tusk Hall**:
+The **Gorrakai** building that spawns, revives, and shelters **Warmother Ursha**.
 
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
