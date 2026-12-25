@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchRulesResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
@@ -41,6 +41,14 @@ Factory = "mana_well"
 OutputGood = "mana"
 OutputAmount = 8
 Inputs = Dictionary[String, int]({"crystal": 1})
+CycleSeconds = 6.0
+
+[sub_resource type="Resource" id="scrap_recipe"]
+script = ExtResource("2")
+Factory = "scrap_workshop"
+OutputGood = "scrap"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"wood": 1, "ore": 1})
 CycleSeconds = 6.0
 
 [sub_resource type="Resource" id="bot_tuning"]
@@ -86,6 +94,10 @@ HeroHurtBuildingShare = 0.7
 HeroSiteWorkLeft = 0.4
 HeroTravelMaxSeconds = 5.0
 HeroTravellerRadius = 5.0
+PileWorkers = 3
+PileMaxDistance = 45.0
+CrankStartHpShare = 0.9
+CrankStopHpShare = 0.5
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("10")
@@ -289,7 +301,7 @@ ReopenAboveHpShare = 0.5
 UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
-AutomaticRecipes = Array[Resource]([SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe")])
+AutomaticRecipes = Array[Resource]([SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_recipe")])
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)
 DepositYieldMultipliers = PackedFloat32Array(0.6, 1, 1.5)

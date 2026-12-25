@@ -194,6 +194,26 @@ public sealed class MatchSetupFactionTests
         AssertThat(orange.SelectedText).IsEqual("Homesteaders");
     }
 
+    /// <summary>With forty Factions the tooltip can't list them all, so it keeps to those in the Seats.</summary>
+    [TestCase]
+    public void StartingResourcesTellOnlyWhatTheFactionsInTheSeatsStartWith()
+    {
+        MatchSetupPanel setup = OpenMatchSetup();
+        string Tooltip() => setup.StartingResourcesRow.Dropdown.GetChildren().OfType<UiTooltipTrigger>().Single().GetContent()!.Body!;
+
+        AssertThat(Tooltip()).NotContains("Elarans").Contains("4 Workers");
+
+        setup.ChooseFaction(SideId.Orange, new DefinitionId("elarans"));
+        AssertThat(Tooltip()).Contains("Clankers: ").Contains("Elarans: ");
+
+        setup.ChooseFaction(SideId.Cyan, new DefinitionId("elarans"));
+        AssertThat(Tooltip()).NotContains("Clankers").Contains("5 Workers");
+        AssertThat(setup.StartingResourcesRow.Dropdown.GetPopup().GetItemTooltip(0)).NotContains("Clankers");
+
+        setup.ChooseFormat(MatchFormat.FreeForAllThree);
+        AssertThat(Tooltip()).Contains("Clankers: ").Contains("Elarans: ");
+    }
+
     /// <summary>A Guest can't open the picker, so the tooltip tells it what the Host picked.</summary>
     [TestCase]
     public void AGuestCannotOpenThePickerButReadsTheFactionsTextsInItsTooltip()

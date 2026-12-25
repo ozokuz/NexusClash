@@ -3,6 +3,7 @@ using System.Linq;
 using NexusClash.Data;
 using NexusClash.Factions;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Tests.Shared;
 
@@ -31,7 +32,7 @@ internal static class FactionTexts
 
         string[] roster = [.. faction.Buildings.Select(id => buildings.Find(new DefinitionId(id))?.Hero ?? string.Empty)
             .Where(hero => hero.Length > 0).Select(hero => units.GetDisplayName(new DefinitionId(hero)))];
-        if (faction.Heroes.Length != 2 || !faction.Heroes.SequenceEqual(roster))
+        if (faction.Heroes.Length != ShippedGaps.HeroesOf(new DefinitionId(faction.Id)) || !faction.Heroes.SequenceEqual(roster))
         {
             problems.Add($"{faction.Id} names the Heroes [{string.Join(", ", faction.Heroes)}], but its buildings house [{string.Join(", ", roster)}].");
         }

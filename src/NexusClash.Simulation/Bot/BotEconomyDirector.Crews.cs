@@ -153,7 +153,7 @@ internal sealed partial class BotEconomyDirector
             outside++;
             int station = StationIndexOf(w, unit);
             if (factory.Crew.MemberOf(unit.Definition) == null || (station >= 0 && _staff[station] <= 1)
-                || unit.Builder is { Phase: not BuilderPhase.Idle } || _placement.IsActiveStationScout(w, unit.Id))
+                || IsGatheringPile(unit) || unit.Builder is { Phase: not BuilderPhase.Idle } || _placement.IsActiveStationScout(w, unit.Id))
             {
                 continue;
             }
@@ -181,17 +181,17 @@ internal sealed partial class BotEconomyDirector
     }
 
     /// <summary>True when a Station has nobody to gather for it.</summary>
-    private bool HasEmptyStation()
+    private bool HasEmptyStation() => CountEmptyStations() > 0;
+
+    private int CountEmptyStations()
     {
+        int empty = 0;
         for (int i = 0; i < _stations.Count; i++)
         {
-            if (_stations[i] != null && _staff[i] == 0)
-            {
-                return true;
-            }
+            empty += _stations[i] != null && _staff[i] == 0 ? 1 : 0;
         }
 
-        return false;
+        return empty;
     }
 
     /// <summary>The index of the Station Good <paramref name="worker"/> gathers for; -1 without a Station.</summary>

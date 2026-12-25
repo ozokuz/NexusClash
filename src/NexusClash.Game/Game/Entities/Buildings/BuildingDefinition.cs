@@ -84,6 +84,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int WeaponDamage { get; set; }
     [Export] public float ShotInterval { get; set; }
     [Export] public float WeaponRange { get; set; }
+    /// <summary>How far around where it lands each shot also hurts, in metres; 0 when a shot hurts only what it hits.</summary>
+    [Export] public float WeaponBlastRadius { get; set; }
     /// <summary>The id of the Good each shot takes one of; empty without a weapon and with a <see cref="Magazine"/>.</summary>
     [Export] public string WeaponGood { get; set; } = string.Empty;
     /// <summary>The shots it stands with, after which it leaves; 0 when it fires the Side's Goods.</summary>
@@ -133,6 +135,7 @@ public sealed partial class BuildingDefinition : Resource
         WeaponDamage = WeaponDamage,
         ShotInterval = ShotInterval,
         WeaponRange = WeaponRange,
+        WeaponBlast = WeaponBlastRadius > 0f ? new BlastRecord(WeaponBlastRadius) : null,
         WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
         Magazine = Magazine,
     };

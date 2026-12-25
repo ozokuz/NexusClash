@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="FactionCatalogResource" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="FactionCatalogResource" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Game/Data/FactionCatalogResource.cs" id="1"]
 [ext_resource type="Resource" path="res://Game/Factions/clankers.tres" id="2"]
 [ext_resource type="Resource" path="res://Game/Factions/elarans.tres" id="3"]
+[ext_resource type="Resource" path="res://Game/Factions/snaggletooths.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
-Factions = Array[Resource]([ExtResource("2"), ExtResource("3")])
+Factions = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4")])

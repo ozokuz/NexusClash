@@ -172,6 +172,8 @@ internal sealed partial class BotWorld
     public OrderOutcome ReleaseCrew(BuildingState building, IReadOnlyList<EntityId> units) =>
         Submit(MatchOrder.ReleaseCrew(Side, building.Id, Ids(units)));
 
+    public OrderOutcome SetCranked(BuildingState building, bool cranked) => Submit(MatchOrder.SetCranked(Side, building.Id, cranked));
+
     public OrderOutcome Deconstruct(BuildingState building) =>
         Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));
 

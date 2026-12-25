@@ -12,8 +12,9 @@ internal static class ShippedGoods
     public static DefinitionId Metal { get; } = new("metal");
     public static DefinitionId Ammo { get; } = new("ammo");
     public static DefinitionId Mana { get; } = new("mana");
+    public static DefinitionId Scrap { get; } = new("scrap");
 
-    public static GoodAmounts Of(int wood = 0, int ore = 0, int crystal = 0, int metal = 0, int ammo = 0, int mana = 0) =>
+    public static GoodAmounts Of(int wood = 0, int ore = 0, int crystal = 0, int metal = 0, int ammo = 0, int mana = 0, int scrap = 0) =>
     [
         new GoodAmount(Wood, wood),
         new GoodAmount(Ore, ore),
@@ -21,6 +22,7 @@ internal static class ShippedGoods
         new GoodAmount(Metal, metal),
         new GoodAmount(Ammo, ammo),
         new GoodAmount(Mana, mana),
+        new GoodAmount(Scrap, scrap),
     ];
 
     extension(GoodAmounts amounts)
@@ -31,5 +33,6 @@ internal static class ShippedGoods
         public int Metal => amounts[ShippedGoods.Metal];
         public int Ammo => amounts[ShippedGoods.Ammo];
         public int Mana => amounts[ShippedGoods.Mana];
+        public int Scrap => amounts[ShippedGoods.Scrap];
     }
 }

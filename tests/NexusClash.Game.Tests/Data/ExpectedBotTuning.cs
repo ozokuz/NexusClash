@@ -49,5 +49,9 @@ internal static class ExpectedBotTuning
         HeroSiteWorkLeft = v.HeroSiteWorkLeft,
         HeroTravelMaxSeconds = v.HeroTravelMaxSeconds,
         HeroTravellerRadius = v.HeroTravellerRadius,
+        PileWorkers = v.PileWorkers,
+        PileMaxDistance = v.PileMaxDistance,
+        CrankStartHpShare = v.CrankStartHpShare,
+        CrankStopHpShare = v.CrankStopHpShare,
     };
 }

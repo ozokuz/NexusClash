@@ -94,6 +94,18 @@ public sealed class BotTuningValues
     /// <summary>How near the portal a Unit must be to be sent through it, in meters.</summary>
     public float HeroTravellerRadius { get; set; }
 
+    /// <summary>How many Workers at once the Bot sends to carry off Piles.</summary>
+    public int PileWorkers { get; set; }
+
+    /// <summary>How far by the ground from its HQ a Pile may lie for the Bot to send Workers there, in meters.</summary>
+    public float PileMaxDistance { get; set; }
+
+    /// <summary>The share of its HP a building must have for the Bot to Crank it.</summary>
+    public float CrankStartHpShare { get; set; }
+
+    /// <summary>The share of its HP at which the Bot turns a Crank off, well before the building explodes.</summary>
+    public float CrankStopHpShare { get; set; }
+
     public BotTuningValues Clone()
     {
         return (BotTuningValues)MemberwiseClone();
@@ -145,6 +157,10 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float HeroSiteWorkLeft { get; set; }
     [Export] public float HeroTravelMaxSeconds { get; set; }
     [Export] public float HeroTravellerRadius { get; set; }
+    [Export] public int PileWorkers { get; set; }
+    [Export] public float PileMaxDistance { get; set; }
+    [Export] public float CrankStartHpShare { get; set; }
+    [Export] public float CrankStopHpShare { get; set; }
 
     public BotTuningValues ToValues()
     {
@@ -191,6 +207,10 @@ public sealed partial class BotTuningDefinition : Resource
             HeroSiteWorkLeft = HeroSiteWorkLeft,
             HeroTravelMaxSeconds = HeroTravelMaxSeconds,
             HeroTravellerRadius = HeroTravellerRadius,
+            PileWorkers = PileWorkers,
+            PileMaxDistance = PileMaxDistance,
+            CrankStartHpShare = CrankStartHpShare,
+            CrankStopHpShare = CrankStopHpShare,
         };
     }
 
@@ -237,5 +257,9 @@ public sealed partial class BotTuningDefinition : Resource
         HeroSiteWorkLeft = HeroSiteWorkLeft,
         HeroTravelMaxSeconds = HeroTravelMaxSeconds,
         HeroTravellerRadius = HeroTravellerRadius,
+        PileWorkers = PileWorkers,
+        PileMaxDistance = PileMaxDistance,
+        CrankStartHpShare = CrankStartHpShare,
+        CrankStopHpShare = CrankStopHpShare,
     };
 }

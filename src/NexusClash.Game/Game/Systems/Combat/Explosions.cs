@@ -9,11 +9,12 @@ using NexusClash.World;
 
 namespace NexusClash.Systems.Combat;
 
-/// <summary>Shows and sounds each explosion the local viewer saw, as wide as it hurt.</summary>
+/// <summary>Shows and sounds each explosion the local viewer saw, and shows each shot that burst, as wide as it hurt.</summary>
 public sealed partial class Explosions : Node3D
 {
     [Export] private MatchController? _matchController;
     [Export] private PackedScene _explosionScene = null!;
+    [Export] private PackedScene _shotBurstScene = null!;
     /// <summary>How far an explosion is drawn when the viewer no longer has the building, in metres.</summary>
     [Export] private float _unknownReach = 4f;
 
@@ -25,6 +26,7 @@ public sealed partial class Explosions : Node3D
         if (_matchController != null)
         {
             _matchController.ExplosionSeen += Show;
+            _matchController.ShotBurstSeen += ShowShotBurst;
             _matchController.EffectsCleared += Clear;
         }
     }
@@ -34,6 +36,7 @@ public sealed partial class Explosions : Node3D
         if (_matchController != null)
         {
             _matchController.ExplosionSeen -= Show;
+            _matchController.ShotBurstSeen -= ShowShotBurst;
             _matchController.EffectsCleared -= Clear;
         }
     }
@@ -43,11 +46,19 @@ public sealed partial class Explosions : Node3D
         float reach = _matchController!.TryGetBuilding(exploded.Building, out Building? building) && building.Definition?.Crank is CrankDefinition crank
             ? crank.BlastRadius + (Mathf.Min(building.FootprintSize.X, building.FootprintSize.Y) * 0.5f)
             : _unknownReach;
-        ExplosionVisual visual = _explosionScene.Instantiate<ExplosionVisual>();
-        visual.Position = exploded.Position.ToGodot();
+        Begin(_explosionScene, exploded.Position.ToGodot(), reach);
+        NexusClashAudio.PlayCue(this, AudioCue.Hit);
+    }
+
+    /// <summary>What the shot hits sounds by itself, so the burst stays silent.</summary>
+    private void ShowShotBurst(Vector3 at, float radius) => Begin(_shotBurstScene, at, radius);
+
+    private void Begin(PackedScene scene, Vector3 at, float reach)
+    {
+        ExplosionVisual visual = scene.Instantiate<ExplosionVisual>();
+        visual.Position = at;
         AddChild(visual);
         visual.Begin(reach);
-        NexusClashAudio.PlayCue(this, AudioCue.Hit);
     }
 
     private void Clear()

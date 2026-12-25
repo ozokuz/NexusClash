@@ -150,6 +150,7 @@ public sealed class MatchBot : IOrderSource
         _economy.TickUnitProduction(w, _combat.HasFullReserve(w));
         _economy.TickRetraining(w, _combat.HasFullReserve(w));
         _economy.TickExtraCrews(w, _combat.HasFullReserve(w));
+        _economy.TickCranks(w);
         _combat.TickCombatAndDefense(w, deltaTime, MatchElapsedSeconds);
         _hero.Tick(w, _combat, deltaTime);
     }

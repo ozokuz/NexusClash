@@ -8,6 +8,7 @@ using NexusClash.Entities.Units;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Combat;
+using NexusClash.World;
 
 namespace NexusClash.Match;
 
@@ -30,6 +31,9 @@ public sealed partial class MatchController
 
     /// <summary>Raised when the local viewer saw a Cranked building explode, while the views still hold it.</summary>
     public event Action<BuildingExploded>? ExplosionSeen;
+
+    /// <summary>Raised when the local viewer saw a shot burst: where it landed and how far around it hurts.</summary>
+    public event Action<Vector3, float>? ShotBurstSeen;
 
     /// <summary>Raised when every running effect has to go.</summary>
     public event Action? EffectsCleared;
@@ -111,9 +115,11 @@ public sealed partial class MatchController
         {
             case ShotFired shot:
                 CombatEffects.Play(this, shot);
+                ShowBurst(shot.TargetPoint.ToGodot(), shot.BlastRadius);
                 break;
             case UnseenShot unseen:
                 CombatEffects.Play(unseen);
+                ShowBurst(unseen.Position.ToGodot(), unseen.BlastRadius);
                 break;
             case EntityDamaged damaged:
                 if (_nodes.Entities.TryGetEntity(damaged.Target, out SideEntity? target))
@@ -145,6 +151,14 @@ public sealed partial class MatchController
             case Simulation.Matches.HqDamaged alert:
                 HqDamaged?.Invoke(alert.Side, alert.Hq, alert.Amount);
                 break;
+        }
+    }
+
+    private void ShowBurst(Vector3 at, float radius)
+    {
+        if (radius > 0f)
+        {
+            ShotBurstSeen?.Invoke(at, radius);
         }
     }
 }

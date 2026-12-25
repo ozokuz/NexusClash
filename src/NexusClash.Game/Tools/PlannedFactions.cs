@@ -49,7 +49,6 @@ public static class PlannedFactions
         Planned("tailwrights", "Tailwrights", "Beavers", "Carve every weapon and wall from wood, and drop trees on enemies.", "Grandmother Bramble", "Skip Quicktail"),
         Planned("sylvaren", "Sylvaren", "Elves", "Buildings are grown and strengthen with age.", "Ithrenne Rootspeaker", "Caelith of the Last Arrow"),
         Planned("underkarn", "Underkarn", "Dwarves", "Dig buildings deeper instead of building more.", "Thane Brunhild Oathanvil", "Old Dregg Deepdelver"),
-        Planned("snaggletooths", "Snaggletooths", "Goblins", "Build from the Scrap of everything destroyed.", "Boss Grizzik", "Auntie Fizz"),
         Planned("unresting", "Unresting", "Undead", "Raise the fallen of both sides.", "Marshal Oswin the Late", "Sister Pallor"),
         Planned("mycelate", "Mycelate", "Fungus folk", "Linked buildings share all damage.", "The Eldest Cap", "Mother Morel"),
         Planned("combhold", "Combhold", "Bees", "Buildings that touch power each other.", "Queen Amberlyn IV", "Sir Bumble of the Wax Gate"),

@@ -65,18 +65,18 @@ public static class MatchSettingsDescriptions
             $"{about}Starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}. Builds {JoinList(buildable)}. {cap}.");
     }
 
-    public static TooltipContent StartingResources(MatchRulesResource rules, StartingResourcesLevel level)
+    /// <summary>What a Side that plays each of <paramref name="factions"/>, those in the Seats, starts with at <paramref name="level"/>.</summary>
+    public static TooltipContent StartingResources(MatchRulesResource rules, IReadOnlyList<FactionDefinition> factions, StartingResourcesLevel level)
     {
         float multiplier = rules.GetStartingResourcesMultiplier(level);
         string scaling = level == StartingResourcesLevel.Standard
             ? "Each Stockpile starts with"
             : $"Every Good ×{FormatNumber(multiplier)}, rounded down. Each Stockpile starts with";
-        FactionDefinition[] factions = (rules.FactionCatalog ?? MatchConfig.LoadDefaultRules().FactionCatalog)?.Factions ?? [];
         List<string> openings = [];
         foreach (FactionDefinition definition in factions)
         {
             FactionRecord faction = definition.ToRecord();
-            string name = factions.Length > 1 ? $"{definition.DisplayName}: " : string.Empty;
+            string name = factions.Count > 1 ? $"{definition.DisplayName}: " : string.Empty;
             openings.Add($"{name}{FormatGoods(faction.OpeningGoodsAt(multiplier))}. Each side still starts with {FormatUnits(faction.OpeningUnits, UnitCatalog.For(rules.UnitCatalog))}.");
         }
 

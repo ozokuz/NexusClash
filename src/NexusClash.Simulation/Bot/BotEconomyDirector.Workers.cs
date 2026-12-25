@@ -48,6 +48,11 @@ internal sealed partial class BotEconomyDirector
         _idleWorkersBuffer.Clear();
         _gatheringWorkersBuffer.Clear();
 
+        if (w.Match.Piles.Count > 0)
+        {
+            w.GetVisibleEnemyUnits(_enemiesNearPiles);
+        }
+
         foreach (UnitState unit in w.Units)
         {
             if (!unit.IsAlive || (unit.Gathering == null && unit.Builder == null))
@@ -82,8 +87,13 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
+            if (IsGatheringPile(unit) && !IsPileInDanger(w, unit))
+            {
+                continue;
+            }
+
             BuildingState? assigned = w.Building(unit.Gathering?.Station ?? EntityId.None);
-            bool activelyWorking = unit.Gathering is { Phase: not GatheringPhase.Idle } && assigned != null && assigned.IsOperational;
+            bool activelyWorking = unit.Gathering is { Phase: not GatheringPhase.Idle, Pile.IsNone: true } && assigned != null && assigned.IsOperational;
             if (!activelyWorking)
             {
                 _idleWorkersBuffer.Add(unit);
@@ -121,6 +131,7 @@ internal sealed partial class BotEconomyDirector
             }
         }
 
+        SendWorkersToPiles(w);
         foreach (UnitState worker in _idleWorkersBuffer)
         {
             if (worker.Gathering is not GatheringState job)

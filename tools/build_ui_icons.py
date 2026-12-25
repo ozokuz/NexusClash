@@ -39,6 +39,8 @@ COLOR_AMMO = rgb(224, 188, 92)
 COLOR_MANA = rgb(92, 122, 255)
 COLOR_UNIT = rgb(60, 199, 214)
 COLOR_SKIN = rgb(226, 178, 140)
+COLOR_SCRAP = rgb(158, 120, 92)
+COLOR_GOBLIN = rgb(134, 168, 92)
 COLOR_STRAW = rgb(224, 190, 108)
 COLOR_WHITE = (1.0, 1.0, 1.0)
 
@@ -144,6 +146,15 @@ def add_round(shapes: list[Shape], x: float, color: Color) -> None:
     shapes.append(RoundRect(x, 15.0, 6.0, 3.0, 0.0, hex_color("#a3843a")))
 
 
+def add_goblin_head(s: list[Shape], x: float, y: float) -> None:
+    """A goblin's head with its long ears and amber eyes, centred on (x, y)."""
+    s.append(polygon(COLOR_GOBLIN, x - 2.4, y - 1.6, x - 7.0, y - 3.6, x - 2.4, y + 1.4))
+    s.append(polygon(COLOR_GOBLIN, x + 2.4, y - 1.6, x + 7.0, y - 3.6, x + 2.4, y + 1.4))
+    s.append(Ellipse(x, y, 3.6, 3.3, COLOR_GOBLIN))
+    s.append(Ellipse(x - 1.4, y - 0.3, 0.8, 0.8, hex_color("#ffd27a")))
+    s.append(Ellipse(x + 1.4, y - 0.3, 0.8, 0.8, hex_color("#ffd27a")))
+
+
 def shapes_for(name: str) -> list[Shape]:
     s: list[Shape] = []
     if name == "wood":
@@ -222,6 +233,35 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(RoundRect(16.0, 5.0, 1.5, 13.5, 0.6, hex_color("#9c6a40")))
         s.append(Ellipse(16.7, 4.0, 2.7, 2.7, COLOR_MANA))
         s.append(Ellipse(16.1, 3.3, 0.9, 0.9, COLOR_WHITE))
+    elif name == "scrap":
+        # A bent plate, a gear and a bolt, thrown together.
+        s.append(polygon(hex_color("#8496ad"), 1.5, 12.0, 9.5, 8.6, 13.0, 15.6, 4.6, 18.6))
+        s.append(polygon(COLOR_METAL, 1.5, 12.0, 9.5, 8.6, 10.4, 10.4, 2.4, 13.8))
+        for x, y in ((12.0, 2.0), (16.5, 4.0), (18.5, 8.4), (16.5, 12.6), (12.0, 14.6), (7.6, 12.6), (5.6, 8.4), (7.6, 4.0)):
+            s.append(RoundRect(x - 1.5, y - 1.5, 3.0, 3.0, 0.5, COLOR_SCRAP))
+        s.append(Ellipse(12.0, 8.3, 5.4, 5.4, COLOR_SCRAP))
+        s.append(Ellipse(12.0, 8.3, 2.2, 2.2, hex_color("#3a2a20")))
+        s.append(polygon(hex_color("#c99d78"), 13.0, 16.0, 18.6, 14.2, 19.2, 16.4, 13.6, 18.2))
+    elif name == "goblin_worker":
+        s.append(polygon(COLOR_UNIT, 8.0, 7.0, 14.0, 18.5, 2.0, 18.5))
+        add_goblin_head(s, 8.0, 7.4)
+        s.append(RoundRect(3.8, 1.8, 8.4, 3.4, 0.8, COLOR_METAL))
+        s.append(RoundRect(11.6, 2.6, 4.0, 1.2, 0.5, hex_color("#8496ad")))
+        s.append(RoundRect(15.8, 7.0, 1.8, 11.5, 0.6, hex_color("#8496ad")))
+        s.append(polygon(COLOR_METAL, 14.0, 4.4, 15.8, 7.6, 17.6, 7.6, 19.4, 4.4, 17.6, 6.0, 15.8, 6.0))
+    elif name == "stabber":
+        s.append(polygon(COLOR_UNIT, 7.4, 9.0, 12.6, 18.5, 2.2, 18.5))
+        add_goblin_head(s, 7.4, 9.4)
+        s.append(polygon(hex_color("#9cf0f7"), 4.0, 7.4, 7.4, 4.8, 10.8, 7.4))
+        s.append(polygon(hex_color("#dbe6f0"), 13.6, 12.0, 13.6, 4.0, 16.4, 0.8, 18.4, 5.0, 17.2, 12.0))
+        s.append(RoundRect(12.4, 11.8, 6.4, 1.8, 0.8, hex_color("#c08a55")))
+        s.append(RoundRect(14.6, 13.4, 1.8, 4.0, 0.6, hex_color("#9c6a40")))
+    elif name == "boomer":
+        s.append(polygon(COLOR_UNIT, 8.0, 8.4, 14.4, 18.5, 1.6, 18.5))
+        add_goblin_head(s, 8.0, 10.0)
+        s.append(RoundRect(1.0, 2.6, 13.0, 4.6, 1.2, hex_color("#8496ad")))
+        s.append(RoundRect(3.4, 2.6, 1.8, 4.6, 0.0, hex_color("#9cf0f7")))
+        s.append(polygon(hex_color("#d0563c"), 14.0, 2.2, 16.6, 2.2, 19.6, 4.9, 16.6, 7.6, 14.0, 7.6))
     elif name == "pause":
         s.append(RoundRect(4.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
         s.append(RoundRect(12.0, 3.0, 4.0, 14.0, 1.5, COLOR_WHITE))
@@ -251,6 +291,10 @@ ICON_NAMES: tuple[str, ...] = (
     "human_worker",
     "guard",
     "mage",
+    "scrap",
+    "goblin_worker",
+    "stabber",
+    "boomer",
 )
 
 

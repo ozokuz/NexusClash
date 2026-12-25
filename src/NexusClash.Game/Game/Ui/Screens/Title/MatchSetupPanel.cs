@@ -423,6 +423,7 @@ public sealed partial class MatchSetupPanel : Panel
     private void RefreshRows()
     {
         RefreshSeatRows();
+        RefreshStartingResourcesTooltip();
         _startingResourcesRow.Select((int)Settings.StartingResources);
         _depositYieldRow.Select((int)Settings.DepositYield);
         _hiddenMapRow.Display(Settings.HiddenMap);
@@ -551,7 +552,6 @@ public sealed partial class MatchSetupPanel : Panel
     {
         MatchRulesResource rules = MatchConfig.LoadDefaultRules();
         ApplySeatTooltips();
-        _startingResourcesRow.SetDescriptions(level => MatchSettingsDescriptions.StartingResources(rules, (StartingResourcesLevel)level));
         _depositYieldRow.SetDescriptions(level => MatchSettingsDescriptions.DepositYield(rules, (DepositYieldLevel)level));
         _hiddenMapRow.SetDescription(MatchSettingsDescriptions.HiddenMap);
         _mapControls.ApplyDescriptions();

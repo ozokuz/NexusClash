@@ -70,6 +70,13 @@ public sealed partial class UnitDefinition : Resource
     /// <summary>The id of the Good its weapon fires and its Magazine holds; empty without a Magazine.</summary>
     [Export] public string WeaponGood { get; set; } = string.Empty;
 
+    /// <summary>How far around where it lands each shot also hurts, in metres; 0 when a shot hurts only what it hits.</summary>
+    [Export] public float BlastRadius { get; set; }
+    /// <summary>The share of its bursting shots that land off their mark.</summary>
+    [Export(PropertyHint.Range, "0,1,0.01")] public float ScatterChance { get; set; }
+    /// <summary>How far off at most, in metres.</summary>
+    [Export] public float ScatterDistance { get; set; }
+
     /// <summary>True when it shoots without a Magazine, for free, as a ranged Hero does.</summary>
     [Export] public bool FiresFreely { get; set; }
 
@@ -144,6 +151,7 @@ public sealed partial class UnitDefinition : Resource
                 Charge = EngageRange > 0f ? new ChargeRecord(EngageRange, EngageLeash) : null,
                 Magazine = HasMagazine ? new MagazineRecord(MagazineCapacity, new DefinitionId(WeaponGood)) : null,
                 FiresFreely = FiresFreely,
+                Blast = BlastRadius > 0f ? new BlastRecord(BlastRadius, ScatterChance, ScatterDistance) : null,
             }
             : null,
         Hero = IsHero ? new HeroRecord([.. Abilities.Select(ability => ability.ToRecord())]) : null,

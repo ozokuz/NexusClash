@@ -73,6 +73,10 @@ internal sealed partial class BotWorld
         return null;
     }
 
+    /// <summary>True when the Side has a finished building Workers bring <paramref name="good"/> to from Piles.</summary>
+    public bool CanDeliver(DefinitionId good) =>
+        _buildings.Exists(b => b.IsOperational && Match.Definitions.GetBuilding(b.Definition).DeliveryGood == good);
+
     /// <summary>
     /// The matching Deposit the Side's Workers reach soonest from its HQ, by the ground path they
     /// walk, not the straight line. Deposits no path reaches are skipped.

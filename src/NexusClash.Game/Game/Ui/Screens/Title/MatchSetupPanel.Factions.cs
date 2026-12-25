@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Factions;
@@ -95,6 +96,14 @@ public sealed partial class MatchSetupPanel
         {
             FactionField(side).Visible = _factionChoices.Count > 1;
         }
+    }
+
+    /// <summary>Describes Starting resources with the Factions in the Seats, each once, in Seat order.</summary>
+    private void RefreshStartingResourcesTooltip()
+    {
+        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
+        FactionDefinition[] factions = [.. SideIds.All.Take(Settings.Seats.Count).Select(side => _factionChoices[ShownFactionIndex(side)]).Distinct()];
+        _startingResourcesRow.SetDescriptions(level => MatchSettingsDescriptions.StartingResources(rules, factions, (StartingResourcesLevel)level));
     }
 
     private void RefreshFactionField(SideId side)

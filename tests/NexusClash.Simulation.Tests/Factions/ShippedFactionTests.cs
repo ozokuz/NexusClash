@@ -21,8 +21,6 @@ namespace NexusClash.Simulation.Tests.Factions;
 /// </summary>
 public sealed class ShippedFactionTests
 {
-    private const int HeroesPerFaction = 2;
-
     /// <summary>How far from the Hero the buildings of the cast stage stand: near enough for every cast range.</summary>
     private const float StageRadius = 9f;
 
@@ -59,7 +57,7 @@ public sealed class ShippedFactionTests
         return casts;
     }
 
-    /// <summary>On its own a Faction has all it needs, two Heroes and a Bot plan it can follow.</summary>
+    /// <summary>On its own a Faction has all it needs, two Heroes (but for a known gap) and a Bot plan it can follow.</summary>
     [Theory]
     [MemberData(nameof(Factions))]
     public void AFactionsDefinitionsAreValidByThemselves(string id)
@@ -69,11 +67,24 @@ public sealed class ShippedFactionTests
         FactionRecord faction = Assert.Single(definitions.Factions);
         Assert.NotEmpty(faction.OpeningUnits);
         Assert.True(faction.UnitCap > 0);
-        Assert.Equal(HeroesPerFaction, faction.Buildings.Count(building => definitions.GetBuilding(building).HeroHome != null));
+        Assert.Equal(ShippedGaps.HeroesOf(faction.Id), faction.Buildings.Count(building => definitions.GetBuilding(building).HeroHome != null));
         Assert.All(faction.Buildings, building => Assert.True(definitions.GetBuilding(building).Buildable, $"\"{building}\" can't be placed."));
         Assert.NotEmpty(faction.BotPlan.Opening);
         Assert.All(faction.BotPlan.Opening, building => Assert.True(faction.CanPlace(building), $"The Bot plan opens with \"{building}\", which the Faction can't place."));
         Assert.All(faction.BotPlan.Expansions, expansion => Assert.True(faction.CanPlace(expansion.Building), $"The Bot plan expands with \"{expansion.Building}\", which the Faction can't place."));
+    }
+
+    /// <summary>A gap names a Faction that ships and lacks something; one that lacks nothing any more has to go.</summary>
+    [Fact]
+    public void EveryKnownGapIsOfAShippedFactionThatStillLacksHeroes()
+    {
+        Assert.Equal(ShippedGaps.Heroes.Count, ShippedGaps.Heroes.Select(gap => gap.Faction).Distinct().Count());
+        Assert.All(ShippedGaps.Heroes, gap =>
+        {
+            Assert.InRange(gap.Missing, 1, ShippedGaps.HeroesPerFaction);
+            ShippedFaction shipped = ShippedDefinitions.Factions().Single(each => each.Faction.Id == gap.Faction);
+            Assert.Equal(ShippedGaps.HeroesPerFaction - gap.Missing, shipped.Units.Count(unit => unit.Hero != null));
+        });
     }
 
     /// <summary>What a Faction adds to the catalogue is in reach of a Side that plays it.</summary>

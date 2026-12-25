@@ -76,4 +76,16 @@ public sealed record BotTuningRecord
 
     /// <summary>How near the portal a Unit must be to be sent through it, in meters.</summary>
     public float HeroTravellerRadius { get; init; }
+
+    /// <summary>How many Workers at once the Bot sends to carry off Piles.</summary>
+    public int PileWorkers { get; init; }
+
+    /// <summary>How far by the ground from its HQ a Pile may lie for the Bot to send Workers there, in meters.</summary>
+    public float PileMaxDistance { get; init; }
+
+    /// <summary>The share of its HP a building must have for the Bot to Crank it.</summary>
+    public float CrankStartHpShare { get; init; }
+
+    /// <summary>The share of its HP at which the Bot turns a Crank off, well before the building explodes.</summary>
+    public float CrankStopHpShare { get; init; }
 }
