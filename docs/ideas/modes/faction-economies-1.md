@@ -4,6 +4,10 @@ How eleven Factions make a living in Short Economy and in Long Combined matches:
 
 The most important idea: **a Faction's economy is one worry**. The Clankers worry about the plan, the elves about time, the giants about having only six of everything. If a new building or technology doesn't make that worry sharper or funnier, it belongs to another Faction. Every technology here follows the places and rules on the [Research](research.md) page: six per Faction, and exactly one takes the place of a shared one.
 
+## How to read the entries
+
+Recipes show proportions, not balance. A Faction's own recipe for a shared Good stands beside the shared recipe, unless the text says it replaces it. In Short Economy all Goods sit in one Stockpile, so everything under **Hauling** is about Long matches.
+
 ## What sets these apart
 
 "Best mode" is where the Rule is most fun, not where the Faction is strongest.
@@ -25,8 +29,6 @@ The most important idea: **a Faction's economy is one worry**. The Clankers worr
 ## Factions
 
 ![Goblins feed a closed bakery into a red-hot crusher while the baker watches with his last crate](art/faction-economies-1/breakers_yard_at_work.webp)
-
-Recipes show proportions, not balance. A Faction's own recipe for a shared Good stands beside the shared recipe, unless the text says it replaces it. In Short Economy all Goods sit in one Stockpile, so everything under **Hauling** is about Long matches.
 
 ### Clankers
 

@@ -74,7 +74,7 @@ Wood, Ore, Crystal, Metal, Ammo and Mana are in the game today and keep their re
 
 Substitutes: Ice melts into Water. Gas or Sulphur burns wherever Coal does. Petrified Wood can be cut into Planks, slowly. By-products and luxuries: Slag, Sawdust, Manure, Brandy, Fizz and Jewels.
 
-Short Economy uses fewer Goods. Bricks, Cloth, Steel, Bread, Meat, Clay, Water, Ammo and Mana don't exist on its Market, and four recipes are shorter. The table is in [Production chains](production-chains.md#short-economy-and-long-side-by-side).
+Short Economy uses fewer Goods. Bricks, Cloth, Steel, Bread, Meat, Clay, Water, Ammo and Mana don't exist on its Market, and five recipes are different. The table is in [Production chains](production-chains.md#short-economy-and-long-side-by-side).
 
 Faction Goods such as Honey, Timber or Scrap are described with their Faction. Two names changed to avoid a clash with shared words: the Kilnborn's living clay is **Old Clay**, and what the Aeonshell owe is **Owed Goods**, not Debt. [Faction and Hero ideas](../factions-and-heroes.md) still uses the old names.
 
@@ -88,4 +88,4 @@ Faction Goods such as Honey, Timber or Scrap are described with their Faction. T
 
 ## Pictures
 
-Everything under [art](art/) comes from scripts: `models.py` in each folder for the Blender models, `icons.py` for the icons. `art/render.sh art/<section>/models.py <name>` renders one again, and the `.blend` files are in each `blend` folder. The models are concepts for judging shapes and style, like the ones for the Factions and Heroes. Nothing in the game uses them.
+Everything under [art](art/) comes from scripts: `models.py` in each folder for the Blender models, `icons.py` for the icons. `docs/ideas/modes/art/render.sh docs/ideas/modes/art/<section>/models.py <name>` renders one again, and the `.blend` files are in each `blend` folder. The models are concepts for judging shapes and style, like the ones for the Factions and Heroes. Nothing in the game uses them.

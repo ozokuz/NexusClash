@@ -1,4 +1,8 @@
 {
+if (!window.IDEAS) {
+  document.getElementById("main").innerHTML = '<p class="wait">data.js has no ideas in it. In a fresh checkout, run "git lfs pull" to download it.</p>';
+  throw new Error("data.js is missing or is still a Git LFS pointer");
+}
 const { pages, factions, apart, icons, tree } = window.IDEAS;
 const base = document.documentElement.dataset.base || "";
 // The packed copy keeps its pictures in window.ART, see build.py.
@@ -32,7 +36,8 @@ const chapters = CHAPTERS.filter(([id]) => id === "factions" ? factions.length :
 
 /* ---- Marks: keep, maybe, cut. Only in this browser. ---- */
 let marks = {};
-try { marks = JSON.parse(localStorage.getItem("nexusclash-marks")) || {}; } catch { /* private window */ }
+const loadMarks = () => { try { marks = JSON.parse(localStorage.getItem("nexusclash-marks")) || {}; } catch { /* private window */ } };
+loadMarks();
 const saveMarks = () => { try { localStorage.setItem("nexusclash-marks", JSON.stringify(marks)); } catch { /* fine */ } countMarks(); };
 const markButtons = (id, title) => `<div class="marks" role="group" aria-label="Your verdict on ${esc(title)}">${["Keep", "Maybe", "Cut"].map(m =>
   `<button type="button" data-mark="${m}" data-id="${id}" aria-pressed="${marks[id] === m}">${m}</button>`).join("")}</div>`;
@@ -69,17 +74,19 @@ const entry = (e, note = "") => {
 
 /* ---- The web of all recipes. Columns are how many steps a Good is from raw. ---- */
 const web = rows => {
-  const made = {}, users = {};
-  for (const r of rows) for (const o of r.out) (made[o.good] ||= []).push(r);
-  for (const r of rows) for (const i of r.in) (users[i.good] ||= []).push(r);
+  const made = new Set(rows.flatMap(r => r.out.map(o => o.good)));
   const RAW = ["Wood", "Ore", "Crystal", "Stone", "Clay", "Coal", "Berries", "Meat", "Herbs", "Water", "Ice", "Salt", "Sulphur", "Gas", "Petrified Wood"];
-  const depth = Object.fromEntries(RAW.map(g => [g, 0])), walk = (g, seen) => {
-    if (depth[g] !== undefined) return depth[g];
-    if (!made[g] || seen.includes(g)) return 0;
-    return depth[g] = 1 + Math.min(...made[g].map(r => Math.max(...r.in.map(i => walk(i.good, [...seen, g])))));
-  };
   const all = [...new Set(rows.flatMap(r => [...r.in, ...r.out].map(x => x.good)))];
-  all.forEach(g => depth[g] = walk(g, []));
+  const depth = Object.fromEntries(all.map(g => [g, RAW.includes(g) || !made.has(g) ? 0 : Infinity]));
+  // Repeat until nothing gets closer to raw, so recipes that feed each other don't depend on their order.
+  for (let moved = true; moved;) {
+    moved = false;
+    for (const r of rows) for (const o of r.out) {
+      const d = 1 + Math.max(...r.in.map(i => depth[i.good]));
+      if (d < depth[o.good]) { depth[o.good] = d; moved = true; }
+    }
+  }
+  all.forEach(g => { if (depth[g] === Infinity) depth[g] = 1; });
   const cols = [];
   all.forEach(g => (cols[depth[g]] ||= []).push(g));
   const names = ["Gathered", "One step", "Two steps", "Three steps", "Four steps", "Five steps", "Six steps"];
@@ -223,9 +230,10 @@ const picksView = () => {
 
 /* ---- Routing ---- */
 let shown = null;
+const narrow = matchMedia("(max-width: 900px)");
 const go = () => {
   const id = decodeURIComponent(location.hash.slice(1)) || "start";
-  if (id === "main") return;
+  if (id === "main" && shown) return;
   const f = factions.find(x => x.id === id);
   const p = [...pages].sort((a, b) => b.id.length - a.id.length).find(x => id === x.id || id.startsWith(x.id + "-"));
   const view = f ? f.id : p ? p.id : id === "picks" ? "picks" : id.startsWith("factions") ? "factions" : "start";
@@ -234,7 +242,7 @@ const go = () => {
     main.innerHTML = f ? factionView(f) : p ? chapterView(p) : view === "picks" ? picksView() : view === "factions" ? factionsView() : startView();
     $$(".web", main).forEach(wireWeb);
     if ($("#research-tree")) wireTree($("#research-tree"));
-    if (matchMedia("(max-width: 900px)").matches) $(".aside details", main)?.removeAttribute("open");
+    if (narrow.matches) $(".aside details", main)?.removeAttribute("open");
     const chapter = f ? "factions" : view;
     $$("#chapters a").forEach(a => a.getAttribute("href") === "#" + chapter ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     $("#chapters [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
@@ -267,6 +275,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("button[data-mark]");
   if (b) {
     const { id, mark } = b.dataset;
+    loadMarks(); // another tab may have saved some since
     if (marks[id] === mark) delete marks[id]; else marks[id] = mark;
     $$("button", b.parentElement).forEach(x => x.setAttribute("aria-pressed", marks[id] === x.dataset.mark));
     saveMarks();
@@ -295,5 +304,12 @@ document.addEventListener("keydown", e => {
   if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); search.focus(); }
 });
 addEventListener("hashchange", go);
+addEventListener("storage", () => {
+  loadMarks();
+  countMarks();
+  $$("button[data-mark]").forEach(b => b.setAttribute("aria-pressed", marks[b.dataset.id] === b.dataset.mark));
+  if (shown === "picks") go();
+});
+narrow.addEventListener("change", () => $(".aside details", main)?.toggleAttribute("open", !narrow.matches));
 go();
 }

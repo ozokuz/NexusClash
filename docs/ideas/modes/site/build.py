@@ -22,6 +22,8 @@ from PIL import Image
 SITE = Path(__file__).resolve().parent
 MODES = SITE.parent
 IDEAS = MODES.parent
+REPO = IDEAS.parent.parent
+SOURCE = "https://github.com/ozokuz/NexusClash/blob/main/"
 PAGES = [
     "basics",
     "short-economy",
@@ -45,6 +47,7 @@ def slug(text: str) -> str:
 
 def link(match: re.Match) -> str:
     text, target = match.groups()
+    target = target.replace('"', "&quot;")
     file, _, anchor = target.partition("#")
     name = Path(file).stem or current
     if file == "README.md":
@@ -55,6 +58,11 @@ def link(match: re.Match) -> str:
         return f'<a href="#{"faction-" + anchor if anchor else "factions"}">{text}</a>'
     if name in PAGES and "/" not in file:
         return f'<a href="#{name}{"-" + anchor if anchor else ""}">{text}</a>'
+    other = (MODES / file).resolve()
+    if other.is_file() and other.is_relative_to(REPO):
+        where = SOURCE + other.relative_to(REPO).as_posix() + ("#" + anchor if anchor else "")
+        return f'<a href="{where}">{text}</a>'
+    problems.append(f"{current}: link to nothing: {target}")
     return text
 
 
@@ -67,8 +75,8 @@ def inline(text: str) -> str:
 
 
 def picture(alt: str, path: str, page: str) -> dict | None:
-    file = MODES / path
-    if not file.exists():
+    file = (MODES / path).resolve()
+    if not file.is_file() or not file.is_relative_to(MODES / "art"):
         problems.append(f"{page}: no picture {path}")
         return None
     block = {"t": "img", "alt": alt, "src": path}

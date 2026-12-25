@@ -99,7 +99,7 @@ A match of 25 minutes has no time for Sawdust. Short Economy follows three rules
 | Nexus Cores | Engines, Instruments and Mana | Engines, Instruments and Crystal |
 | Water | Drawn, or melted from Ice | Not a Good |
 | Paste | Salt and Water | Salt and Ice |
-| Luxuries | Brandy, Fizz, Jewels | The same, with the wildest prices on the market |
+| Luxuries | Brandy, Fizz, Jewels | The same, but Fizz is made from Ice. They have the wildest prices on the market |
 
 These are the only recipes that are different in Short Economy:
 
@@ -108,6 +108,7 @@ These are the only recipes that are different in Short Economy:
 2 Metal + 1 Coal + 2 Parts -> Engine works -> 1 Engines
 1 Engines + 1 Instruments + 3 Crystal -> Core foundry -> 1 Nexus Cores
 1 Salt + 2 Ice -> Paste vats -> 3 Paste
+2 Ice + 1 Gas -> Fizz works -> 3 Fizz
 ```
 
 What a Nexus Core is for in Short Economy: selling. It is the most expensive thing on the market, and making one tells everybody you are about to be very rich or very overstretched.

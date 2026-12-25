@@ -367,7 +367,7 @@ Too many acorns last autumn. Now there are three hundred boars, and they have fo
 - **Announced:** the Rumour shows the herd at the edge, already looking at someone's Berries.
 - **On the Map:** the herd eats one farm or Berry Deposit bare, then goes to the next nearest. It flees from people who make a line: 4 Workers side by side turn it around.
 - **Win by:** driving it. Into your own fence, or away from it.
-- **Reward:** 60 Meat if you close 4 Workers behind it inside your colony. That costs you one field first, because something must bring them in.
+- **Reward:** 60 Meat if you close 4 Workers behind it inside your colony. Short Economy has no Meat, so there it is 60 Rations. Either way it costs you one field first, because something must bring them in.
 - **If nobody answers:** they eat about a third of all farms, then leave. All those fields give more in the next cycle, for reasons that nobody discusses at dinner.
 - **The dilemma:** every push sends the herd toward somebody. A line of four Workers with sticks is the cheapest weapon in Short Economy, and it is perfectly legal.
 
