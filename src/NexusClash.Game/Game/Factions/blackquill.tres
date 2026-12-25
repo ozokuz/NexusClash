@@ -29,7 +29,7 @@ DonorPenalty = 60.0
 
 [sub_resource type="Resource" id="bot_plan"]
 script = ExtResource("2")
-Opening = PackedStringArray("crow_wood_station", "crow_ore_station", "boarding_school", "smithy", "fences_stall", "crow_crystal_station")
+Opening = PackedStringArray("crow_wood_station", "crow_ore_station", "smithy", "fences_stall", "crow_crystal_station", "boarding_school")
 Expansions = Array[Resource]([SubResource("more_nests")])
 Thieves = 3
 StockedFighterCosts = 2

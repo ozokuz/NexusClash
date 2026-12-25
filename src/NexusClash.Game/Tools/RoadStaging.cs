@@ -12,7 +12,6 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Systems.Construction;
-using NexusClash.Ui.Hud;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -23,15 +22,14 @@ namespace NexusClash.Tools;
 /// </summary>
 internal static class RoadStaging
 {
-    public const string ForestShot = "hud_long_roads";
+    public const string ShotPrefix = "hud_long_roads";
+    public const string ForestShot = ShotPrefix;
     public const string MineralShot = "hud_long_roads_mineral_planet";
     public const string RampShot = "hud_long_roads_ramp";
     public const string DrawingShot = "hud_long_roads_drawing";
 
     private const int MapSeed = 4242;
     private const int LogisticsPage = 6;
-
-    public static bool IsRoadShot(string shotId) => shotId is ForestShot or MineralShot or RampShot or DrawingShot;
 
     /// <summary>Has the next match scene play Long Combined where <paramref name="shotId"/> is.</summary>
     public static void ChooseMatch(string shotId)
@@ -83,16 +81,22 @@ internal static class RoadStaging
         return At(9f, 5f);
     }
 
-    /// <summary>Holds a paved road with a turn over the roads that are there.</summary>
-    public static void HoldRoad(ArenaBuildResult arena, ArenaHudController hud)
+    /// <summary>For <see cref="DrawingShot"/>, holds a paved road with a turn over the roads that are there.</summary>
+    public static void Settle(NavSceneRoot nav, string shotId)
     {
+        if (shotId != DrawingShot)
+        {
+            return;
+        }
+
+        ArenaBuildResult arena = nav.Arena!;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
         BuildingPlacementController placement = arena.PlacementController;
         placement.BeginPlacement(RoadTools.Paved);
         placement.DrawRoad(hq + (inward * new Vector3(12f, 0f, 11f)), hq + (inward * new Vector3(5f, 0f, 6f)), letGo: false);
         placement.SetProcess(false);
-        hud.BuildBar.ShowPage(LogisticsPage);
+        nav.Hud!.BuildBar.ShowPage(LogisticsPage);
     }
 
     /// <summary>Every kind of road side by side up the Ramp nearest <paramref name="hq"/>.</summary>

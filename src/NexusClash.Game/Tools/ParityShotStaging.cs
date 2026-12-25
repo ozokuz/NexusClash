@@ -106,7 +106,7 @@ public static class ParityShotStaging
         RoadStaging.RampShot,
         RoadStaging.DrawingShot,
         SharedGoodsStaging.ManyGoodsShot,
-        ParityUiStaging.ClaimsShot,
+        ClaimsStaging.ClaimsShot,
         NeighbourhoodStaging.PreviewShot,
         NeighbourhoodStaging.FenceShot,
         ElaranStaging.BaseShot,

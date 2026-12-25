@@ -210,7 +210,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>How many Combat units of <paramref name="side"/> on the ground stand closer to a finished enemy HQ than to every one of its own.</summary>
+    /// <summary>How many Combat units of <paramref name="side"/> on the ground stand closer to a finished enemy HQ its Side knows of than to every one of its own. Everyone is told the number, so an HQ still hidden mustn't change it.</summary>
     private int CountForwardFighters(SideId side)
     {
         int count = 0;
@@ -241,7 +241,7 @@ public sealed partial class Match
             {
                 own = SimMath.Min(own, distance);
             }
-            else if (!AreAllies(building.Side, unit.Side))
+            else if (!AreAllies(building.Side, unit.Side) && KnowsHq(unit.Side, building))
             {
                 enemy = SimMath.Min(enemy, distance);
             }
@@ -249,6 +249,9 @@ public sealed partial class Match
 
         return enemy < own;
     }
+
+    /// <summary>True when <paramref name="side"/> knows of <paramref name="hq"/>: a Side's starting one, or one its Team found.</summary>
+    internal bool KnowsHq(SideId side, BuildingState hq) => hq.Id == StartingHqOf(hq.Side) || Fog.HasDiscovered(side, hq.Id);
 
     /// <summary>Notes that <paramref name="by"/> took <paramref name="hp"/> off something of <paramref name="victim"/>.</summary>
     private void NoteHurt(SideId? by, SideId victim, int hp)

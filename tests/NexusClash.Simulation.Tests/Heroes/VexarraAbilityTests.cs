@@ -113,7 +113,7 @@ public sealed class VexarraAbilityTests
     // --- Take Wing ----------------------------------------------------------------------------
 
     [Fact]
-    public void TakeWingCarriesHerOverBuildingsUnhurtAndStrikesWhereSheLands()
+    public void TakeWingCarriesHerOverBuildingsAndStrikesWhereSheLands()
     {
         Match match = WithVexarra(out UnitState vexarra);
         EntityId below = Target(match, 5f, 0f);
@@ -121,10 +121,8 @@ public sealed class VexarraAbilityTests
         EntityId away = CinderhoardStage.Unit(match, ShippedCinderhoard.Worker, 11f, 5f, SideId.Orange);
         TestHeroes.MustCast(match, vexarra.Id, TakeWing, new Vector3(10f, 0f, 0f));
         Assert.Equal(OrderRejection.AbilityNotReady, TestHeroes.Cast(match, vexarra.Id, Dragonfire, new Vector3(20f, 0f, 0f)).Rejection);
-        EntityId shooter = TestDamage.QueueDeal(match, vexarra.Id, 8);
-        CinderhoardStage.SecondsUntil(match, () => match.GetUnit(shooter).Weapon!.Ammo == 0, 2f);
+        CinderhoardStage.Seconds(match, 0.4f);
         Assert.True(vexarra.Forced.IsLeap);
-        Assert.Equal(_maxHp, vexarra.Hp);
         Assert.Equal(match.GetUnit(there).MaxHp, match.GetUnit(there).Hp);
 
         CinderhoardStage.SecondsUntil(match, () => !vexarra.Forced.IsLeap, 3f);

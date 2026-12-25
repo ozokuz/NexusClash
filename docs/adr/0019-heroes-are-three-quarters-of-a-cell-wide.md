@@ -17,3 +17,4 @@ status: accepted
 - A 0.75 m Hero passes through a one-cell gap alone with other Units following behind it, though nothing can pass beside it in the gap.
 - Terrain erosion stays at 0.5 m (`MapTerrain.AgentRadius`), which already leaves clearance for a 0.375 m radius against **Cliffs** and the **Map** edge.
 - **GLOSSARY.md**'s **Unit** entry notes that standard Units are at most half a cell wide while a **Hero** may be wider.
+- A Hero's gear may be drawn past its body as [ADR 0016](0016-robots-are-half-a-build-grid-cell-wide.md) says for every Unit (#89). Measured from side to side, the widest are Vexarra with her wings (1.69 m), Bulwark (1.25 m), Warmother Ursha and Sir Bumble (1.23 m), Queen Amberlyn (1.18 m), Captain Jackdaw Finch (1.12 m) and Boss Grizzik (1.07 m).

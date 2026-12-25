@@ -112,7 +112,7 @@ These are the only recipes that are different in Short Economy, apart from the w
 1 Engines + 1 Instruments + 3 Crystal -> Core foundry -> 1 Nexus Cores
 1 Salt + 2 Ice -> Paste vats -> 3 Paste
 2 Ice + 1 Gas -> Fizz works -> 3 Fizz
-4 Ice -> Hothouse -> 4 Wood
+4 Ice -> Hothouse -> 8 Wood
 3 Ice -> Hothouse -> 4 Fibre
 3 Ice -> Hothouse -> 2 Herbs
 ```

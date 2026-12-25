@@ -4,6 +4,7 @@ using System;
 using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
+using NexusClash.Match;
 using NexusClash.Tests.Shared;
 using NexusClash.Ui.Dialogs.Controls;
 using NexusClash.Ui.Screens.Title;
@@ -56,10 +57,11 @@ public sealed class PlayerHelpTests
 
             AssertThat(seenPages.Count).IsEqual(guide.PageCount);
 
+            MatchRulesResource rules = MatchConfig.LoadDefaultRules();
             foreach (string instruction in new[]
             {
                 "Objective:", "destroy the enemy HQ", "losing your own HQ",
-                "without a crew",
+                "0 Metal", "without a crew",
                 "Scrap", "Crank", "Stabbers", "Boomers", "Boss Grizzik", "Auntie Fizz", "Warmother Ursha", "Weakness:", "Munitions Factory", "Mana Well", "House", "Retrain", "Guards", "Mages", "Smelter", "Arcane Towers",
                 "Wood Station (B 1), then an Ore Station (B 2)", "Command group", "Left-click a valid preview",
                 "right-click a friendly Construction site", "Waiting for Worker",
@@ -68,15 +70,14 @@ public sealed class PlayerHelpTests
                 "melee", "right-click a visible enemy", "only attack when ordered",
                 "Ctrl-right-click the ground or the Minimap to Attack-move", "Workers just move",
                 "Nothing can be queued after Assign to Station", "unless Auto-rearm is on",
-                "idle Units", "Shift+I", "Press H to select your Hero", "Revive Now"
+                "idle Units", "Shift+I", "Press H to select your Hero", "Revive Now", $"{rules.HeroHomeHealPerSecond:0} HP per second", $"after {rules.HeroRespawnSeconds:0} seconds", $"within {rules.UnitHqHealRange:0} m of their own HQ", $"{rules.UnitHqHealPerSecond:0} HP per second after {rules.RecoveryDelaySeconds:0} seconds", "regain HP"
             })
             {
                 AssertThat(allCopy.Contains(instruction, StringComparison.OrdinalIgnoreCase)).IsTrue();
             }
 
-            // Every number is filled in from the Resource it is about.
-            AssertThat(allCopy).NotContains("{");
             AssertThat(allCopy.Contains("Gatherer", StringComparison.OrdinalIgnoreCase)).IsFalse();
+            AssertThat(allCopy.Contains('{')).IsFalse(); // Every number it names was found.
 
             guide.CloseButton.InvokeClick();
             AssertThat(FieldGuideDialog.IsOpenIn(host)).IsFalse();

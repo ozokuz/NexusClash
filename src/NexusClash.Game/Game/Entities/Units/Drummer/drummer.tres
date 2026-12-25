@@ -12,6 +12,8 @@ Units = PackedStringArray("orc_worker", "cleaver", "drummer", "elite_cleaver", "
 DamageFactor = 1.15
 SpeedFactor = 1.1
 StandBehind = 3.0
+EscortSlack = 0.5
+EscortReach = 2.0
 
 [resource]
 script = ExtResource("1")
