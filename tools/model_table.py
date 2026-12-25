@@ -144,6 +144,23 @@ MODELS: tuple[Model, ...] = (
         ),
     ),
     Model(
+        "auction_house",
+        "World/Exchange/auction_house",
+        3,
+        has_side_color=False,
+        longest_side=2.4,
+        blend="modes/art/short-economy/blend/auction_house.blend",
+        # Without the one who sells behind the desk and the one who bids at the bench.
+        keeps=(
+            ((-3.0, -1.2, 0.0), (3.0, 3.0, 0.25)),
+            ((-3.0, -0.35, 0.0), (3.0, 3.0, 6.0)),
+            ((-0.6, -1.2, 0.0), (3.0, 3.0, 6.0)),
+            ((-3.0, -1.2, 0.0), (-1.4, 3.0, 6.0)),
+            ((-3.0, -1.2, 2.0), (3.0, 3.0, 6.0)),
+            ((-1.2, -1.2, 0.5), (-0.7, -0.75, 0.7)),
+        ),
+    ),
+    Model(
         "back_market",
         "World/Exchange/back_market",
         2,

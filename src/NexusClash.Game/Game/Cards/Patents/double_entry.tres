@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/double_entry.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/LowerSideCostDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+PerMille = 500
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("3")
+Cost = 5
+PerMille = 500
+
+[resource]
+script = ExtResource("1")
+Id = "double_entry"
+DisplayName = "Double Entry"
+Description = "Your Debt counts once in your Worth instead of twice, and you pay {Effects.0.PerMille:permille} of the interest."
+StatusText = "Double Entry: Debt counts once, at half the interest"
+Icon = ExtResource("2")
+Target = 2
+Effects = [SubResource("effect_1"), SubResource("effect_2")]

@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Definitions;
@@ -6,7 +7,11 @@ namespace NexusClash.Simulation.Definitions;
 /// One thing a card does while it works, with its numbers. The match asks for the effects on a building where a rule needs them (<see cref="Matches.Match"/>, Match.Cards.cs)
 /// and picks the behaviour by the record's type, so what played the card makes no difference.
 /// </summary>
-public abstract record CardEffect;
+public abstract record CardEffect
+{
+    /// <summary>Whether a card with this effect that is on a whole Side shows at <paramref name="building"/>, so that whoever looks at a rival's base learns of it: at the HQ, unless something else does the work.</summary>
+    public virtual bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+}
 
 /// <summary>The building does no work and its crew can't leave it. What it was making keeps its progress.</summary>
 public sealed record StopWork : CardEffect;
@@ -23,6 +28,8 @@ public sealed record LowerSideCost(LoweredCost Cost, int PerMille) : CardEffect;
 /// <summary>Whenever a building of the Side makes <paramref name="Making"/>, it needs none of <paramref name="Goods"/> for it.</summary>
 public sealed record WaiveInputs(DefinitionId Making, ValueList<DefinitionId> Goods) : CardEffect
 {
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => definitions?.RecipesOf(building.Id).Any(Changes) == true;
+
     /// <summary>True when <paramref name="recipe"/> needs less for it.</summary>
     public bool Changes(FactoryRecipeRecord recipe)
     {
@@ -49,4 +56,7 @@ public sealed record WaiveInputs(DefinitionId Making, ValueList<DefinitionId> Go
 }
 
 /// <summary>Workers of the Side go on at a Deposit that is empty, at <paramref name="SpeedPerMille"/> thousandths of their speed.</summary>
-public sealed record DigEmptyDeposits(int SpeedPerMille) : CardEffect;
+public sealed record DigEmptyDeposits(int SpeedPerMille) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.StationGood != null;
+}

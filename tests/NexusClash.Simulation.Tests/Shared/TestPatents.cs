@@ -74,7 +74,7 @@ internal static class TestPatents
     public static DefinitionId Win(Match match, SideId side)
     {
         RunToAuction(match);
-        Dictionary<SideId, Credits> before = MatchFormats.Sides(match.Settings.Format).ToDictionary(each => each, each => TestLand.CreditsOf(match, each));
+        var before = MatchFormats.Sides(match.Settings.Format).ToDictionary(each => each, each => TestLand.CreditsOf(match, each));
         DefinitionId patent = match.AuctionHouse!.Current!.Patent!.Value;
         Assert.Equal(OrderRejection.None, Bid(match, side));
         RunToEndOfAuction(match);

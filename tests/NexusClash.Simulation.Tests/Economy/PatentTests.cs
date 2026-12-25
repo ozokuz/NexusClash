@@ -24,7 +24,7 @@ public sealed class PatentTests
     [Fact]
     public void AWaivedGoodIsNotNeededByTheOwnerAndItsBranches()
     {
-        Match match = Match(_freeOre);
+        Match match = With(_freeOre);
         TestPatents.Win(match, SideId.Cyan);
         TestBuyouts.BuyOut(match, SideId.Cyan, SideId.Lime);
         foreach (SideId side in (SideId[])[SideId.Cyan, SideId.Lime, SideId.Orange])
@@ -42,7 +42,7 @@ public sealed class PatentTests
     [Fact]
     public void HalfTheInterestAndHalfTheDebtInTheWorthButNeverLessThanIsOwed()
     {
-        Match match = Match(new LowerSideCost(LoweredCost.Interest, 500), new LowerSideCost(LoweredCost.DebtInWorth, 250));
+        Match match = With(new LowerSideCost(LoweredCost.Interest, 500), new LowerSideCost(LoweredCost.DebtInWorth, 250));
         TestPatents.Win(match, SideId.Cyan);
         foreach (SideId side in (SideId[])[SideId.Cyan, SideId.Orange])
         {
@@ -59,7 +59,7 @@ public sealed class PatentTests
     [Fact]
     public void WorkersGoOnAtAnEmptyDepositButSlowerAndOnlyTheOwners()
     {
-        Match match = Match(new DigEmptyDeposits(500));
+        Match match = With(new DigEmptyDeposits(500));
         foreach (SideId side in (SideId[])[SideId.Cyan, SideId.Orange])
         {
             Vector3 at = new(0f, 0f, side == SideId.Cyan ? -14f : 14f);
@@ -115,7 +115,7 @@ public sealed class PatentTests
     [Fact]
     public void ALicenceWorksForARivalThatPaysWhenItTakesItAndAgainEachTime()
     {
-        Match match = Match(_freeOre);
+        Match match = With(_freeOre);
         DefinitionId patent = TestPatents.Win(match, SideId.Cyan);
         TestMatches.SetGoods(match, SideId.Orange, ShippedGoods.Of(wood: 40));
         match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, _spot);
@@ -148,7 +148,7 @@ public sealed class PatentTests
     [InlineData(SideId.Orange)]
     public void EitherOfTheTwoEndsALicence(SideId ending)
     {
-        Match match = Match(_freeOre);
+        Match match = With(_freeOre);
         DefinitionId patent = Licensed(match, SideId.Cyan, SideId.Orange);
         Assert.Equal(OrderRejection.LicenceGone, End(SideId.Lime));
 
@@ -181,7 +181,7 @@ public sealed class PatentTests
     [Fact]
     public void AnOfferIsSentOnlyToTheTwoItIsBetween()
     {
-        Match match = Match(_freeOre);
+        Match match = With(_freeOre);
         DefinitionId patent = TestPatents.Win(match, SideId.Cyan);
         TestPatents.OfferLicence(match, SideId.Cyan, patent, SideId.Orange, 30);
 
@@ -212,6 +212,22 @@ public sealed class PatentTests
         Assert.Equal(LotKind.Claim, TestPatents.RunToAuction(match).Kind);
     }
 
+    /// <summary>Goods are named by id, so a misspelt one would make a Patent that does nothing, and nothing else would tell.</summary>
+    [Fact]
+    public void EachShippedPatentIsOfUseInSomeMatch()
+    {
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        MatchModeRecord mode = shipped.Modes.Single(each => each.Economy?.Patents != null);
+        Match[] matches =
+        [
+            .. shipped.Factions.Select(faction => new Match(
+                new MatchStartSettings(MatchFormat.OneVsOne, 7) { Mode = mode.Id, MapSize = new(48f, 48f), Factions = [faction.Id, faction.Id] }, shipped, TestMaps.FlatPathfinder(48, 48))),
+        ];
+        matches[0].AddDeposit(ShippedGoods.Wood, _spot, 10);
+
+        Assert.All(mode.Economy!.Patents!.Catalogue, patent => Assert.Contains(matches, match => match.IsOfUse(patent)));
+    }
+
     [Fact]
     public void AKeyframeKeepsTheAuctionTheBidsThePatentsAndTheLicences()
     {
@@ -232,7 +248,7 @@ public sealed class PatentTests
         Assert.Equal([SideId.Cyan, SideId.Lime], restored.AuctionHouse!.Patents.Select(held => held.Owner));
     }
 
-    private static Match Match(params CardEffect[] effects) => TestPatents.OnFlatGround(patents: TestPatents.Patents(TestPatents.Card(TestPatents.First, effects)));
+    private static Match With(params CardEffect[] effects) => TestPatents.OnFlatGround(patents: TestPatents.Patents(TestPatents.Card(TestPatents.First, effects)));
 
     private static DefinitionId Licensed(Match match, SideId owner, SideId rival)
     {

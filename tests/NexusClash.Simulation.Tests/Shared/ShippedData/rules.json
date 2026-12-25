@@ -1444,6 +1444,39 @@
           "PoorestPerMille": 750,
           "BuildingRestSeconds": 90,
           "SameSchemeRestSeconds": 180
+        },
+        "Patents": {
+          "Catalogue": [
+            {
+              "Id": "cold_crucible",
+              "Target": "OwnSide",
+              "Effects": [{ "$type": "WaiveInputs", "Making": "metal", "Goods": ["coal", "gas", "sulphur", "wood"] }]
+            },
+            {
+              "Id": "double_entry",
+              "Target": "OwnSide",
+              "Effects": [
+                { "$type": "LowerSideCost", "Cost": "Interest", "PerMille": 500 },
+                { "$type": "LowerSideCost", "Cost": "DebtInWorth", "PerMille": 500 }
+              ]
+            },
+            { "Id": "deep_drill", "Target": "OwnSide", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 333 }] }
+          ],
+          "Lots": [
+            { "AtSeconds": 300, "Kind": "Patent" },
+            { "AtSeconds": 540, "Kind": "Patent" },
+            { "AtSeconds": 540, "Kind": "Claim" },
+            { "AtSeconds": 780, "Kind": "Patent" },
+            { "AtSeconds": 1020, "Kind": "Patent" },
+            { "AtSeconds": 1020, "Kind": "Claim" },
+            { "AtSeconds": 1260, "Kind": "Patent" }
+          ],
+          "OpenSeconds": 20,
+          "BidSeconds": 8,
+          "BidStep": 20,
+          "LosersPerMille": 500,
+          "LicenceSeconds": 60,
+          "MostLicenceCredits": 100
         }
       },
       "BusinessBot": {

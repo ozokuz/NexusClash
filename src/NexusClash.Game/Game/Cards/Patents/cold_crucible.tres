@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/cold_crucible.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/WaiveInputsDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Making = "metal"
+Goods = PackedStringArray("coal", "gas", "sulphur", "wood")
+
+[resource]
+script = ExtResource("1")
+Id = "cold_crucible"
+DisplayName = "Cold Crucible"
+Description = "Your buildings that make Metal need no fuel."
+StatusText = "Cold Crucible: makes Metal without fuel"
+Icon = ExtResource("2")
+Target = 2
+Effects = [SubResource("effect_1")]

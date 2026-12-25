@@ -79,6 +79,9 @@ public static class ControlBindings
     /// <summary>M gives the keyboard to the Market, and takes it back.</summary>
     public const Key ToggleMarket = Key.M;
 
+    /// <summary>G bids for the lot under the hammer what it asks for next, whatever the player is doing.</summary>
+    public const Key Bid = Key.G;
+
     public const string ActionSelectHero = "select_hero";
 
     /// <summary>H selects the Side's Hero; Shift+H adds it to the selection.</summary>
@@ -341,7 +344,8 @@ public static class ControlBindings
             new ControlsEntry("Sell / buy 1", "Left", "Right"),
             new ControlsEntry("Sell / buy 10", "Shift", "Left", "Right"),
             new ControlsEntry("Type its automatic lines", "Enter"),
-            new ControlsEntry("Next field of a line", "Tab")),
+            new ControlsEntry("Next field of a line", "Tab"),
+            new ControlsEntry("Bid at the auction", KeyLabel(Bid))),
         new ControlsSection("Other",
             new ControlsEntry("This screen", KeyLabel(ToggleControls)),
             new ControlsEntry("Pause menu", "Esc"))

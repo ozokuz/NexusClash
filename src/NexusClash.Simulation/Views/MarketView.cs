@@ -50,8 +50,11 @@ public sealed record MarketGoodView(DefinitionId Good, Credits Price, int Shelf)
 /// <param name="DebtLimit">How far below zero it may go by buying now; zero in a Match mode without Debt.</param>
 public sealed record SideBooksView(Credits Credits, GoodAmounts Upkeep, Credits DebtLimit)
 {
+    /// <summary>What it bid for the lot it leads, which is spoken for until the lot is sold or somebody bids more.</summary>
+    public Credits Bid { get; init; }
+
     /// <summary>The most it can pay for something now, on Debt if need be.</summary>
-    public Credits SpendingRoom => Credits + DebtLimit;
+    public Credits SpendingRoom => Credits - Bid + DebtLimit;
 
     /// <summary>True when it owes all it may, or more: it can buy nothing by hand and sells part of what comes in.</summary>
     public bool IsAtDebtLimit => Credits < default(Credits) && SpendingRoom <= default(Credits);

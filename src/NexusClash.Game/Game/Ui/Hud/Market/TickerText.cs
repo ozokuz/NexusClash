@@ -2,6 +2,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Economy;
+using NexusClash.Ui.Hud.Auctions;
 using NexusClash.Ui.Hud.Schemes;
 
 namespace NexusClash.Ui.Hud.Market;
@@ -26,6 +27,8 @@ public static class TickerText
             SalesTaxed tax => $"{who} tax{(isReader ? string.Empty : "es")} everybody's sales: {CreditsText.Whole(tax.Amount)}",
             SchemeSold sold => $"a {MatchConfig.GetCardDisplayName(sold.Scheme)} was sold at the Back Market",
             SenderExposed exposed => SchemesText.Exposed(exposed.Side, exposed.Victim, exposed.Scheme, exposed.WasCaught, reader),
+            LotSold sold => $"{who} win{(isReader ? string.Empty : "s")} {AuctionText.Lot(sold.Lot, sold.Patent)} for {CreditsText.Whole(sold.Paid)}",
+            PatentLicensed licence => $"{who} let{(isReader ? string.Empty : "s")} {(licence.Licensee == reader ? "you" : SideNames.Of(licence.Licensee))} use {MatchConfig.GetCardDisplayName(licence.Patent)}",
             _ => throw new System.ArgumentException($"The ticker can't write {entry.Kind}.", nameof(entry)),
         };
         return $"{Clock(entry.Tick)} {news}";

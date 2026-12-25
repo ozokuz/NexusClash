@@ -48,15 +48,7 @@ public sealed partial class Match
         GoodAmounts inputs = recipe.Inputs;
         foreach (CardInPlay card in _cards)
         {
-            if (!WorksFor(card, building.Side))
-            {
-                continue;
-            }
-
-            foreach (CardEffect effect in CardRecordOf(card.Card).Effects)
-            {
-                inputs = effect is WaiveInputs waived ? waived.LeftOf(recipe, inputs) : inputs;
-            }
+            inputs = WorksFor(card, building.Side) ? CardRecordOf(card.Card).InputsLeftOf(recipe, inputs) : inputs;
         }
 
         return inputs;
@@ -78,7 +70,7 @@ public sealed partial class Match
     }
 
     /// <summary>Whether <paramref name="card"/> does anything for anybody with the rules, the Map and the Factions of this match. Every effect a card on a Side can have has a line here.</summary>
-    private bool IsOfUse(CardRecord card)
+    internal bool IsOfUse(CardRecord card)
     {
         foreach (CardEffect effect in card.Effects)
         {

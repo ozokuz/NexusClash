@@ -5,6 +5,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
 using NexusClash.Simulation.Matches;
@@ -173,6 +174,7 @@ public sealed partial class SelectionPanelView
         if (mine && detail?.AutomaticFactory is FactoryView factory)
         {
             ValueList<FactoryRecipeRecord> recipes = _match?.Definitions?.RecipesOf(building.Definition) ?? [];
+            recipes = [.. recipes.Select(recipe => SideCards.RecipeFor(view, ModeRules?.Economy, building.Side, recipe))];
             int times = building.Bigger is { IsClosed: false } ? ModeRules?.Economy?.Bigger?.Times ?? 1 : 1;
             FactoryRecipeRecord? active = recipes.FirstOrDefault(recipe => recipe.Id == factory.Recipe);
             if (active != null && building.Conditions.HasFlag(BuildingConditionFlags.TiredField) && _match?.Definitions?.GetBuilding(building.Definition).Field is FieldRecord field)

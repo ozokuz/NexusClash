@@ -21,9 +21,9 @@ public sealed class EconomySettingsTests
     }
 
     [Fact]
-    public void WithoutClaimsTradersAndSchemesBotsBuildWithoutStakesAndNobodyComesOrSellsSchemes()
+    public void WithoutClaimsTradersSchemesAndPatentsBotsBuildWithoutStakesAndNobodyComesOrSellsAnyOfThem()
     {
-        MatchRunner runner = BotMatches.Create(5, catalogue: With(new() { HasClaims = false, HasTraders = false, HasSchemes = false }), mode: _mode);
+        MatchRunner runner = BotMatches.Create(5, catalogue: With(new() { HasClaims = false, HasTraders = false, HasSchemes = false, HasPatents = false }), mode: _mode);
         Match match = runner.Match;
 
         runner.Run(4 * 60 * TickRate.TicksPerSecond);
@@ -33,6 +33,7 @@ public sealed class EconomySettingsTests
         Assert.Empty(match.Stakes);
         Assert.Empty(match.Landings);
         Assert.Null(match.BackMarket);
+        Assert.Null(match.AuctionHouse);
     }
 
     [Fact]

@@ -25,6 +25,11 @@
 [ext_resource type="Script" path="res://Game/Match/SchemesDefinition.cs" id="23"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/strike.tres" id="24"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/watchman.tres" id="25"]
+[ext_resource type="Script" path="res://Game/Match/PatentsDefinition.cs" id="26"]
+[ext_resource type="Script" path="res://Game/Match/LotDefinition.cs" id="27"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/cold_crucible.tres" id="28"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/double_entry.tres" id="29"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/deep_drill.tres" id="30"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -184,6 +189,47 @@ PoorestPerMille = 750
 BuildingRestSeconds = 90
 SameSchemeRestSeconds = 180
 
+[sub_resource type="Resource" id="lot_1"]
+script = ExtResource("27")
+AtSeconds = 300
+
+[sub_resource type="Resource" id="lot_2"]
+script = ExtResource("27")
+AtSeconds = 540
+
+[sub_resource type="Resource" id="lot_3"]
+script = ExtResource("27")
+AtSeconds = 540
+Kind = 1
+
+[sub_resource type="Resource" id="lot_4"]
+script = ExtResource("27")
+AtSeconds = 780
+
+[sub_resource type="Resource" id="lot_5"]
+script = ExtResource("27")
+AtSeconds = 1020
+
+[sub_resource type="Resource" id="lot_6"]
+script = ExtResource("27")
+AtSeconds = 1020
+Kind = 1
+
+[sub_resource type="Resource" id="lot_7"]
+script = ExtResource("27")
+AtSeconds = 1260
+
+[sub_resource type="Resource" id="patents"]
+script = ExtResource("26")
+Catalogue = Array[Resource]([ExtResource("28"), ExtResource("29"), ExtResource("30")])
+Lots = Array[Resource]([SubResource("lot_1"), SubResource("lot_2"), SubResource("lot_3"), SubResource("lot_4"), SubResource("lot_5"), SubResource("lot_6"), SubResource("lot_7")])
+OpenSeconds = 20
+BidSeconds = 8
+BidStep = 20
+LosersPerMille = 500
+LicenceSeconds = 60
+MostLicenceCredits = 100
+
 [sub_resource type="Resource" id="partners"]
 script = ExtResource("20")
 SendFeePerMille = 100
@@ -210,6 +256,7 @@ Shares = SubResource("shares")
 Buyouts = SubResource("buyouts")
 Heroes = SubResource("heroes")
 Schemes = SubResource("schemes")
+Patents = SubResource("patents")
 Partners = SubResource("partners")
 LineTradesPerSecond = 5
 LineTradeAmount = 3

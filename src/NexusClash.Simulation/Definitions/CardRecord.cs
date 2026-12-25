@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>What a card is played on. Resources hold the numbers: append only.</summary>
@@ -30,6 +32,17 @@ public sealed record CardRecord
 
     /// <summary>How long it works, in seconds; 0 for until something ends it.</summary>
     public int Seconds { get; init; }
+
+    /// <summary>What <paramref name="recipe"/> still needs of <paramref name="inputs"/> on a Side this card works for.</summary>
+    public GoodAmounts InputsLeftOf(FactoryRecipeRecord recipe, GoodAmounts inputs)
+    {
+        foreach (CardEffect effect in Effects)
+        {
+            inputs = effect is WaiveInputs waived ? waived.LeftOf(recipe, inputs) : inputs;
+        }
+
+        return inputs;
+    }
 
     /// <summary>Its effect of type <typeparamref name="T"/>; null when it has none.</summary>
     public T? EffectOf<T>()

@@ -415,7 +415,7 @@ public static partial class ParityUiStaging
         }
     }
 
-    private static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint, DefinitionId? type = null)
+    internal static void StagePlacementGhost(ArenaBuildResult arena, Camera3D cam, Vector3 groundPoint, DefinitionId? type = null)
     {
         BuildingPlacementController placement = arena.PlacementController;
         placement.BeginPlacement(type ?? BuildingIds.WoodStation);

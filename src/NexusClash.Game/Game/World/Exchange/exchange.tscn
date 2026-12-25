@@ -4,10 +4,12 @@
 [ext_resource type="PackedScene" path="res://Game/World/Exchange/contract_board.glb" id="2"]
 [ext_resource type="Script" path="res://Game/World/ExchangeVisual.cs" id="3"]
 [ext_resource type="PackedScene" path="res://Game/World/Exchange/back_market.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Exchange/auction_house.glb" id="5"]
 
-[node name="Exchange" type="Node3D" node_paths=PackedStringArray("_backMarket")]
+[node name="Exchange" type="Node3D" node_paths=PackedStringArray("_backMarket", "_auctionHouse")]
 script = ExtResource("3")
 _backMarket = NodePath("BackMarket")
+_auctionHouse = NodePath("AuctionHouse")
 
 [node name="Model" parent="." instance=ExtResource("1")]
 rotation = Vector3(0, 3.1415927, 0)
@@ -17,3 +19,6 @@ transform = Transform3D(-0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, -0.707
 
 [node name="BackMarket" parent="." instance=ExtResource("4")]
 transform = Transform3D(-0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, -0.7071068, -2.3, 0, -4)
+
+[node name="AuctionHouse" parent="." instance=ExtResource("5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.1, 0, 2.2)

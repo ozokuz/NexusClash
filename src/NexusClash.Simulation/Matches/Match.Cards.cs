@@ -20,7 +20,7 @@ public sealed partial class Match
 
     /// <summary>What card <paramref name="id"/> does. The one place that knows every catalogue a card can come from.</summary>
     internal CardRecord CardRecordOf(DefinitionId id) =>
-        SchemeRules?.Find(id)?.Card ?? PatentRules?.Find(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
+        Mode.Economy?.FindCard(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
 
     /// <summary>Plays <paramref name="card"/> on <paramref name="target"/> now. It begins to work after its notice and ends by itself unless its time is 0.</summary>
     private CardInPlay PutInPlay(CardRecord card, CardTarget target)

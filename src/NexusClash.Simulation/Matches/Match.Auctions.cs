@@ -27,11 +27,10 @@ public sealed partial class Match
     private void OpenAuctionHouse() => _auctionHouse = PatentRules != null ? new AuctionHouse() : null;
 
     /// <summary>The Credits <paramref name="side"/> has for anything it chooses to pay, before any Debt: those it bid for the lot it leads are spoken for.</summary>
-    private Credits SpendableOf(SideId side)
-    {
-        Credits credits = BooksOf(side)!.Credits;
-        return _auctionHouse?.Current is { Leader: SideId leader } auction && leader == OwnerOf(side) ? credits - auction.Bid : credits;
-    }
+    private Credits SpendableOf(SideId side) => BooksOf(side)!.Credits - BidOf(side);
+
+    /// <summary>What <paramref name="side"/>, or the owner whose purse it uses, bid for the lot it leads; nothing when it leads none.</summary>
+    internal Credits BidOf(SideId side) => _auctionHouse?.Current is { Leader: SideId leader } auction && leader == OwnerOf(side) ? auction.Bid : default;
 
     private OrderOutcome SubmitBid(SideId issuer, MatchOrder order, OrderTag tag) =>
         OrderOutcome.Of(tag, order.Kind, _auctionHouse is AuctionHouse house ? Bid(house, issuer, order.Target, order.Price) : OrderRejection.InvalidOrder);
