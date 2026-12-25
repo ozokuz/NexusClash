@@ -24,6 +24,7 @@ public static class OrderRejectionText
     public const string CannotRearm = "Needs a Unit with a Magazine";
 
     public const string OutOfCastRange = "Out of range";
+    public const string HeroNotAllowed = "That ability doesn't work on a Hero";
 
     /// <summary>What a text calls the building a Unit Rearms at when its Faction has none for its weapon.</summary>
     public const string UnnamedRearmBuilding = "building to Rearm at";
@@ -110,6 +111,8 @@ public static class OrderRejectionText
             OrderRejection.NotCastable => "That ability can't be used",
             OrderRejection.AbilityNotReady => "That ability isn't ready",
             OrderRejection.OutOfCastRange => OutOfCastRange,
+            OrderRejection.HeroNotAllowed => HeroNotAllowed,
+            OrderRejection.InvalidChoice => "That ability doesn't offer that choice",
             OrderRejection.NothingToAffect => "Nothing here for that ability",
             OrderRejection.HeroNotDead => "Your Hero is alive",
             OrderRejection.NotAHeroBuilding => "Not a Hero building",

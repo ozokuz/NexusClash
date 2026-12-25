@@ -8,6 +8,8 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
+using NexusClash.Heroes;
+using NexusClash.Heroes.Effects;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Tools;
@@ -545,6 +547,24 @@ public sealed class DefinitionRecordConversionTests
 
         AssertThat(definitions.Rules.MaxWaitingUnits).IsEqual(7);
         AssertThat(definitions.BotTuning.ReserveCount).IsEqual(9);
+    }
+
+    [TestCase]
+    [RequireGodotRuntime]
+    public void AnAbilityConvertsWithItsLimitsAndChoices()
+    {
+        AbilityRecord record = new AbilityDefinition
+        {
+            Id = "test_cast",
+            Targeting = AbilityTargeting.EnemyBuilding,
+            TargetLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites,
+            Choices = [0.5f, 1f],
+            Effect = new BraceBuildingDefinition(),
+        }.ToRecord();
+
+        AssertThat(record.Targeting).IsEqual(AbilityTargeting.EnemyBuilding);
+        AssertThat(record.TargetLimits).IsEqual(AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites);
+        AssertThat(record.Choices).IsEqual(Floats(0.5f, 1f));
     }
 
     private static void AssertDistinct(IEnumerable<DefinitionId> ids)

@@ -85,6 +85,11 @@ public sealed partial class HumanPlayerInput : Node
         {
             _matchController.OrderRefused -= ShowMatchRefusal;
         }
+
+        if (_shownCursor != Input.CursorShape.Arrow)
+        {
+            Input.SetDefaultCursorShape();
+        }
     }
 
     public override void _Ready()
@@ -98,6 +103,7 @@ public sealed partial class HumanPlayerInput : Node
         _selection.PruneDeadEntities();
         PruneSelectionToView();
         KeepAimWhileItCanBeCast();
+        ShowAimCursor();
 
         if (ActiveMatch != null && ActiveMatch.HasMatchEnded)
         {
@@ -190,6 +196,11 @@ public sealed partial class HumanPlayerInput : Node
         if (match == null || match.HasMatchEnded || match.IsSpectating)
         {
             return false;
+        }
+
+        if (ChoosingAbility != null && ControlBindings.ChoiceForKey(key) is int choice and > 0)
+        {
+            return Choose(choice);
         }
 
         // B arms only the very next key: a digit then picks a building instead of a Command group.

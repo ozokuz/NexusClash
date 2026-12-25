@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using GdUnit4;
@@ -10,6 +11,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
+using NexusClash.Simulation.Views;
 using NexusClash.Tests.Shared;
 using NexusClash.World;
 using HeroIds = NexusClash.Simulation.Tests.Shared.ShippedHeroes;
@@ -44,7 +46,25 @@ public sealed class HeroReplayTests
     }
 
     [TestCase(Timeout = 120000)]
-    public async Task AReplayPlaysAHerosAbilitiesBackInSync()
+    public async Task AReplayPlaysAHerosAbilitiesBackInSync() => await PlaysBackInSync((_, hero) =>
+    [
+        MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat),
+        MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, (hero.GlobalPosition + new Vector3(3f, 0f, 3f)).ToNumerics()),
+    ]);
+
+    [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysCastsOnAUnitAndWithAChoiceBackInSync()
+    {
+        using IDisposable caster = TestCasterHero.Install();
+        await PlaysBackInSync((match, hero) =>
+        [
+            MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, target: NearestWorker(match, hero)),
+            MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, (hero.GlobalPosition + new Vector3(3f, 0f, 3f)).ToNumerics(), choice: 2),
+        ]);
+    }
+
+    /// <summary>Records a match in which the Hero, once it is there, gets the <paramref name="casts"/>, all of which must go off, and plays it back.</summary>
+    private static async Task PlaysBackInSync(Func<MatchController, Unit, MatchOrder[]> casts)
     {
         MatchSettings settings = ReplayTestMatches.BotDuel(mapSeed: 7171) with { Seats = MatchSeats.HostVsBot };
         Replay replay = await ReplayTestMatches.RecordAsync(settings, RecordedSeconds, match =>
@@ -61,11 +81,15 @@ public sealed class HeroReplayTests
             }
 
             Unit hero = HeroOf(match)!;
-            Vector3 aim = hero.GlobalPosition;
-            match.Submit(MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat));
-            match.Submit(MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat, (aim + new Vector3(3f, 0f, 3f)).ToNumerics()));
+            MatchOrder[] orders = casts(match, hero);
+            foreach (MatchOrder order in orders)
+            {
+                match.Submit(order);
+            }
+
             match.RunTicks(2);
-            AssertThat(match.LastView!.Units.Single(unit => unit.Id == hero.Id).Detail!.Hero!.CooldownOf(AbilitySlot.SecondCombat)).IsGreater(0f);
+            HeroUnitView cooldowns = match.LastView!.Units.Single(unit => unit.Id == hero.Id).Detail!.Hero!;
+            AssertThat(orders.All(order => cooldowns.CooldownOf(order.Slot) > 0f)).IsTrue();
         });
         AssertThat(replay.Orders.Count(order => order.Order.Kind == MatchOrderKind.CastAbility)).IsEqual(2);
 
@@ -75,6 +99,9 @@ public sealed class HeroReplayTests
         AssertThat(outcome.VerifiedHashes).IsEqual(replay.Hashes.Count);
         AssertThat(outcome.ReachedTick).IsEqual(replay.Header.LengthTicks);
     }
+
+    private static EntityId NearestWorker(MatchController match, Unit hero) => match.GetUnits(SideId.Cyan)
+        .Where(unit => unit.Definition is { IsHero: false }).MinBy(unit => unit.GetHorizontalDistanceToEdge(hero.GlobalPosition))!.Id;
 
     private static Unit? HeroOf(MatchController match) => match.GetUnits(SideId.Cyan).FirstOrDefault(unit => unit.Definition is { IsHero: true });
 }
