@@ -121,8 +121,9 @@ internal static class JobBook
         double steady = 0d;
         foreach (DepositState deposit in world.Match.Deposits)
         {
-            if (!record.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherable(deposit)
-                || BotWorld.HorizontalSqrDistance(deposit.Position, position) > range * range)
+            // The distance first: a search asks this of many places, and hardly any Deposit is near one.
+            if (BotWorld.HorizontalSqrDistance(deposit.Position, position) > range * range
+                || !record.GathersAt(deposit.Good) || !home.Knows(deposit) || !world.Match.IsGatherable(deposit))
             {
                 continue;
             }

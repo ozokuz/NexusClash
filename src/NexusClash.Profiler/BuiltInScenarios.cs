@@ -52,7 +52,13 @@ public static class BuiltInScenarios
             "4-side Free-for-All of the four Bot characters in Short Economy, measured from minute 8",
             DefaultTicks: 1800,
             DefaultSeed: 31,
-            Run: RunEconomyBots),
+            Run: (ticks, warmup, seed) => RunEconomyBots("bot_economy", "Short Economy with four Bots, from minute 8", MatchFormat.FreeForAllFour, ticks, warmup, seed)),
+        new ProfileScenario(
+            "bot_economy_1v1",
+            "1v1 of two Bot characters in Short Economy, measured from minute 8, to compare with bot_1v1",
+            DefaultTicks: 1800,
+            DefaultSeed: 11,
+            Run: (ticks, warmup, seed) => RunEconomyBots("bot_economy_1v1", "Short Economy with two Bots, from minute 8", MatchFormat.OneVsOne, ticks, warmup, seed)),
         new ProfileScenario(
             "combat_skirmish",
             "16v16 Combat robots, Turrets and Munitions Factories clashing across center",
@@ -92,14 +98,14 @@ public static class BuiltInScenarios
         return ExecuteMeasured(name, description, seed, ticks, warmup, mapGenMs, navInitMs, runner, onTick: null);
     }
 
-    private static ScenarioReport RunEconomyBots(int ticks, int warmup, int seed)
+    private static ScenarioReport RunEconomyBots(string name, string description, MatchFormat format, int ticks, int warmup, int seed)
     {
         string[] characters = ["miller", "shark", "gambler", "gossip"];
         DefinitionId clankers = new("clankers");
-        Match match = StandardMatches.Create(seed, MatchFormat.FreeForAllFour, [clankers, clankers, clankers, clankers], mode: new DefinitionId("short_economy"));
-        List<IOrderSource> bots = [.. MatchFormats.Sides(MatchFormat.FreeForAllFour).Select(side => new MatchBot(side, character: new DefinitionId(characters[(int)side])))];
+        Match match = StandardMatches.Create(seed, format, [.. MatchFormats.Sides(format).Select(_ => clankers)], mode: new DefinitionId("short_economy"));
+        List<IOrderSource> bots = [.. MatchFormats.Sides(format).Select(side => new MatchBot(side, character: new DefinitionId(characters[(int)side])))];
         MatchRunner runner = new(match, bots, record: false);
-        return ExecuteMeasured("bot_economy", "Short Economy with four Bots, from minute 8", seed, ticks, warmup + 8 * 60 * TickRate.TicksPerSecond, 0, 0, runner, onTick: null);
+        return ExecuteMeasured(name, description, seed, ticks, warmup + 8 * 60 * TickRate.TicksPerSecond, 0, 0, runner, onTick: null);
     }
 
     private static ScenarioReport RunCombatSkirmish(int ticks, int warmup, int seed)

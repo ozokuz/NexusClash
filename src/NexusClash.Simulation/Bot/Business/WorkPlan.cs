@@ -11,12 +11,17 @@ internal sealed class WorkPlan
 {
     private readonly MarketOutlook _outlook;
     private readonly double[] _paces;
+    private readonly int[] _changedAt;
     private int[] _hands = [];
+    private double[] _gains = [];
+    private int[] _gainedAt = [];
+    private int _changes;
 
     public WorkPlan(MarketOutlook outlook)
     {
         _outlook = outlook;
         _paces = new double[outlook.Count];
+        _changedAt = new int[outlook.Count];
     }
 
     public IReadOnlyList<Job> Jobs { get; private set; } = [];
@@ -40,10 +45,15 @@ internal sealed class WorkPlan
         if (_hands.Length < jobs.Count)
         {
             _hands = new int[jobs.Count + 8];
+            _gains = new double[_hands.Length];
+            _gainedAt = new int[_hands.Length];
         }
 
         Array.Clear(_hands);
         Array.Clear(_paces);
+        Array.Clear(_changedAt);
+        Array.Fill(_gainedAt, -1);
+        _changes = 0;
         LastHand = 0d;
         Value = 0d;
         foreach (Pace pace in always)
@@ -70,7 +80,7 @@ internal sealed class WorkPlan
                     continue;
                 }
 
-                double gain = GainOf(job, 1);
+                double gain = NextGainOf(i);
                 if (gain > most)
                 {
                     (best, most) = (i, gain);
@@ -115,12 +125,33 @@ internal sealed class WorkPlan
     {
         Job job = Jobs[index];
         Value += GainOf(job, hands);
+        _changes++;
         foreach (Pace pace in job.Paces)
         {
+            _changedAt[pace.Good] = _changes;
             _paces[pace.Good] += pace.PerMinute * hands;
         }
 
         _hands[index] += hands;
+    }
+
+    /// <summary>What one more adds at the job at <paramref name="index"/>, worked out anew only once the pace of one of its Goods has changed.</summary>
+    private double NextGainOf(int index)
+    {
+        Job job = Jobs[index];
+        bool isCurrent = _gainedAt[index] >= 0;
+        foreach (Pace pace in job.Paces)
+        {
+            isCurrent &= _changedAt[pace.Good] <= _gainedAt[index];
+        }
+
+        if (!isCurrent)
+        {
+            _gains[index] = GainOf(job, 1);
+            _gainedAt[index] = _changes;
+        }
+
+        return _gains[index];
     }
 
     /// <summary>Starts what needs nobody and is still worth it.</summary>
