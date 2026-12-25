@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Godot;
+using NexusClash.App;
+using NexusClash.Simulation.Orders;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Units;
@@ -26,6 +28,9 @@ namespace NexusClash.Tools;
 /// </summary>
 public static class ParityUiStaging
 {
+    /// <summary>Short Economy with the Market panel over a selected factory, looking at the Exchange.</summary>
+    public const string MarketShot = "hud_market";
+
     private const string FixedHostAddress = "192.168.1.10:7777";
     private const string FixedMapSeed = "12345";
     private static readonly Vector2 _cursorPoint = new(560f, 300f);
@@ -83,6 +88,11 @@ public static class ParityUiStaging
         if (HeroStaging.IsHeroShot(shotId))
         {
             HeroStaging.ChooseFaction(shotId);
+        }
+
+        if (shotId == MarketShot)
+        {
+            SceneRoutes.UseMatchSettings(MatchSettings.Default with { Mode = new DefinitionId("short_economy") });
         }
 
         NavSceneRoot navRoot = BuildMatch(parent);
@@ -169,6 +179,22 @@ public static class ParityUiStaging
             case "hud_minimap":
                 StageMinimap(arena);
                 break;
+
+            case MarketShot:
+                {
+                    Building? factory = PlaceCompleted(match, BuildingIds.RobotFactory, hq + new Vector3(1.5f, 0f, 8.5f));
+                    MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(24, 36, 8, 4, 12));
+                    match.GiveDebugOrder(MatchOrder.DebugExploreMap(side.Side));
+                    match.Submit(MatchOrder.BuyGood(side.Side, StagedGoods.Wood, 10));
+                    match.RunTicks(1);
+                    if (factory != null)
+                    {
+                        selection.SelectSingleBuilding(factory);
+                    }
+
+                    focus = match.LastView?.Market?.Exchange?.Position.ToGodot() ?? focus;
+                    break;
+                }
 
             case ElaranStaging.BaseShot:
             case ElaranStaging.BarracksShot:

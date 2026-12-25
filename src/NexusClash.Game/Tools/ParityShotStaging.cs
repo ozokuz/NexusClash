@@ -75,6 +75,7 @@ public static class ParityShotStaging
         "hud_cursor_message",
         "hud_health_bars",
         "hud_minimap",
+        ParityUiStaging.MarketShot,
         ElaranStaging.BaseShot,
         ElaranStaging.BarracksShot,
         ElaranStaging.CrewShot,

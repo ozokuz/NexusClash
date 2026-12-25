@@ -7,6 +7,7 @@ namespace NexusClash.Ui.Hud;
 /// Rule states in the HUD: what each Faction's own rule has going, and its choices. They stand below the Idle finder,
 /// or below the Spectator's panel. Where the other Sides' panel would reach the Minimap or the Build bar there, with
 /// three or four Sides at a large UI scale, it stands beside the player's own panel, or for a Spectator right of the Minimap.
+/// In a match with a Market they stand beside its panel.
 /// </summary>
 public sealed partial class ArenaHudController
 {
@@ -23,7 +24,7 @@ public sealed partial class ArenaHudController
     private void KeepRuleStatesClear()
     {
         _ruleStatesCorner = new Vector2(_ruleStatesRoot.OffsetLeft, _ruleStatesRoot.OffsetTop);
-        foreach (Control panel in new[] { _spectatorPanel.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _buildBar.Panel })
+        foreach (Control panel in new[] { _spectatorPanel.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _buildBar.Panel, _market.Panel })
         {
             panel.Resized += PlaceRuleStates;
             panel.VisibilityChanged += PlaceRuleStates;
@@ -54,6 +55,12 @@ public sealed partial class ArenaHudController
         if (standsByMinimap)
         {
             spot.X = MinimapPanel.GetGlobalRect().End.X + RuleStatesGap;
+        }
+
+        // The Market has the place below the Idle finder in a match that has one.
+        if (_market.Panel.Visible)
+        {
+            spot.X = Mathf.Max(spot.X, _market.Panel.GetRect().End.X + RuleStatesGap);
         }
 
         _ruleStatesRoot.Position = spot;

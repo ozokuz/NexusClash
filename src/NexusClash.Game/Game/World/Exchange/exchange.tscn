@@ -5,3 +5,4 @@
 [node name="Exchange" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("1")]
+rotation = Vector3(0, 3.1415927, 0)
