@@ -12,11 +12,13 @@ internal sealed partial class BotEconomyDirector
 {
     private readonly BotPlacementPlanner _placement;
     private readonly BotOathDirector _oaths;
+    private readonly BotHoardDirector _hoard;
 
-    public BotEconomyDirector(BotPlacementPlanner placementPlanner, BotOathDirector oaths)
+    public BotEconomyDirector(BotPlacementPlanner placementPlanner, BotOathDirector oaths, BotHoardDirector hoard)
     {
         _placement = placementPlanner;
         _oaths = oaths;
+        _hoard = hoard;
     }
 
     /// <summary>True once every building of the opening build order stands or is being built.</summary>
@@ -84,6 +86,20 @@ internal sealed partial class BotEconomyDirector
         }
     }
 
+    /// <summary>True when every step of the opening its Faction can take is done.</summary>
+    internal static bool HasOpening(BotWorld w)
+    {
+        foreach (DefinitionId building in w.Roster.Plan.Opening)
+        {
+            if (w.Roster.Faction.CanPlace(building) && !IsStanding(w, building))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>True when that step of the opening is done: the building stands, or a Station serves its Deposits.</summary>
     private static bool IsStanding(BotWorld w, DefinitionId building) =>
         w.Match.Definitions.GetBuilding(building).StationGood is DefinitionId good
@@ -115,7 +131,7 @@ internal sealed partial class BotEconomyDirector
             : building.IsProductionBuilding || building.Retrains.Count > 0
             ? CanStockMoreFighters(w, building, stockpile)
             : w.Match.Definitions.RecipesOf(building.Id).Any(recipe => IsShortForFighters(roster, recipe.MainGood, stockpile));
-        return wanted && w.CanAfford(building.Cost) && stockpile.Covers(expansion.MinStockpile);
+        return wanted && w.CanSpend(building.Cost) && stockpile.Covers(expansion.MinStockpile);
     }
 
     /// <summary>True when the Stockpile lacks <paramref name="good"/> to build the next fighters or to fill one's Magazine.</summary>

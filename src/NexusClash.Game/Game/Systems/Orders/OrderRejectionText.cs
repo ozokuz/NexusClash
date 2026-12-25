@@ -53,7 +53,7 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked => BuildingGone,
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 _ => "Invalid target",
@@ -102,10 +102,11 @@ public static class OrderRejectionText
             OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
             OrderRejection.NotInCrew => "Not in its crew",
             OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-                or MatchOrderKind.SetCranked => "Building not operational",
+                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => "Building not operational",
             OrderRejection.NotOperational when kind == MatchOrderKind.Steal => "Still under construction",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.CannotCrank => "That building can't be Cranked",
+            OrderRejection.NoPaidArrivals => "That building takes nothing to bring its Units sooner",
             OrderRejection.InvalidUnitType => "Invalid Unit type",
             OrderRejection.UnitNotProducedHere => "This Factory cannot make that Unit",
             OrderRejection.BuildingNotInFaction => "Your Faction cannot build that",
@@ -158,7 +159,7 @@ public static class OrderRejectionText
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-            or MatchOrderKind.SetCranked => "Cannot control an enemy building",
+            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

@@ -8,6 +8,7 @@
 script = ExtResource("1")
 Id = "wood"
 DisplayName = "Wood"
+Step = 0
 Use = "Used in construction and as fuel to refine Metal. Elarans also Retrain Guards with it."
 Icon = ExtResource("2")
 MapColor = Color(0.4627451, 0.7647059, 0.41568628, 1)

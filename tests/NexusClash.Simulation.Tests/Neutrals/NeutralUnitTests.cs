@@ -77,6 +77,31 @@ public sealed class NeutralUnitTests
     }
 
     [Fact]
+    public void EveryShippedUnitAndBuildingThatNeedsNoSideStandsAndFallsAsNeutral()
+    {
+        MatchDefinitions definitions = TestDamage.WithAttackers(ShippedDefinitions.Create());
+        foreach (BuildingRecord record in definitions.Buildings.Where(building => !building.IsHq && building.HeroHome == null))
+        {
+            Match match = TestMatches.OnFlatGround(definitions: definitions);
+            Fell(match, match.AddBuilding(SideId.Neutral, record.Id, Vector3.Zero));
+        }
+
+        foreach (UnitRecord record in definitions.Units.Where(unit => unit.Hero == null))
+        {
+            Match match = TestMatches.OnFlatGround(definitions: definitions);
+            Fell(match, match.SpawnNeutral(record.Id, Vector3.Zero, NeutralGoal.Guard(8f, 10f)));
+        }
+
+        static void Fell(Match match, EntityId neutral)
+        {
+            TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+            OverLan(Observer.Observe(match, Viewer.Spectator));
+            TestDamage.Destroy(match, neutral, by: SideId.Cyan);
+            TestMatches.RunTicks(match, 2);
+        }
+    }
+
+    [Fact]
     public void NobodyMayOrderNeutralUnitsOrIssueOrdersAsNeutral()
     {
         Match match = TestMatches.OnFlatGround();

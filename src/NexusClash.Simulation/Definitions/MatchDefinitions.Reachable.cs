@@ -13,7 +13,8 @@ public sealed partial class MatchDefinitions
     /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
     /// they open with, place, make, bring, Retrain into, crew with, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
-    /// Map's Deposits hold, whoever uses them. So does every Match mode and Environment. What a Bot plan names besides is dropped from the plan.
+    /// Map's Deposits hold, whoever uses them. So does every Match mode and Environment. What a Bot plan names besides is
+    /// dropped from the plan, and a Raw resource only a Worker's gathering names is dropped from its gathering.
     /// </summary>
     public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods)
     {
@@ -36,7 +37,7 @@ public sealed partial class MatchDefinitions
             Rules,
             BotTuning,
             [.. Goods.Where(good => reach.Goods.Contains(good.Id))],
-            [.. Units.Where(unit => reach.Units.Contains(unit.Id))],
+            [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id))],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.TrimPlan)],
@@ -65,6 +66,12 @@ public sealed partial class MatchDefinitions
                 AddUnit(opening.Unit);
             }
 
+            foreach (FittingPair pair in faction.Neighbours?.Fitting ?? [])
+            {
+                AddBuilding(pair.One);
+                AddBuilding(pair.Other);
+            }
+
             AddBuilding(faction.Hq);
             foreach (DefinitionId building in faction.Buildings)
             {
@@ -88,6 +95,15 @@ public sealed partial class MatchDefinitions
             };
         }
 
+        /// <summary>
+        /// <paramref name="unit"/> gathering only what was found. Workers can gather the Raw resources of every
+        /// world, which must not bring those of the others into the match.
+        /// </summary>
+        public UnitRecord TrimGathering(UnitRecord unit) =>
+            unit.Gathering is GatheringRecord gathering && !gathering.Goods.All(Goods.Contains)
+                ? unit with { Gathering = gathering with { Goods = [.. gathering.Goods.Where(Goods.Contains)] } }
+                : unit;
+
         private void AddUnit(DefinitionId id)
         {
             if (!Units.Add(id))
@@ -98,7 +114,6 @@ public sealed partial class MatchDefinitions
             UnitRecord unit = all.GetUnit(id);
             AddGoods(Goods, unit.BuildCost);
             AddGood(Goods, unit.Weapon?.Magazine?.Good);
-            Goods.UnionWith(unit.Gathering?.Goods ?? []);
             AddUnits(unit.Aura?.Units ?? []);
             foreach (AbilityRecord ability in unit.Hero?.Abilities ?? [])
             {
@@ -151,6 +166,7 @@ public sealed partial class MatchDefinitions
             if (building.Arrivals is ArrivalRecord arrivals)
             {
                 AddUnit(arrivals.Unit);
+                AddGood(Goods, arrivals.Price?.Cost.Good);
             }
 
             if (building.HeroHome is HeroHomeRecord home)

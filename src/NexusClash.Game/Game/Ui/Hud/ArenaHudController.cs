@@ -36,7 +36,9 @@ namespace NexusClash.Ui.Hud;
 public sealed partial class ArenaHudController : CanvasLayer
 {
     public const string ScenePath = "res://Game/Ui/Hud/hud.tscn";
+    /// <summary>Where the HQ alert stands, 8 px under a Stockpile bar with one row of Goods.</summary>
     public const float HqAlertTop = 64f;
+    private const float HqAlertGap = 8f;
     public const float DefaultHqAlertDuration = 3.2f;
 
     [Export] private float _hqAlertDurationSeconds = DefaultHqAlertDuration;
@@ -65,7 +67,6 @@ public sealed partial class ArenaHudController : CanvasLayer
     private MatchFlowController? _matchFlow;
     private int _displayedMatchSeconds;
     private SideState? _playerSide;
-    private GoodAmounts? _shownGoods;
     private SelectionManager? _selectionManager;
     private BuildingPlacementController? _placementController;
     private HumanPlayerInput? _boundInput;
@@ -102,6 +103,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     {
         _lastTicksUsec = Time.GetTicksUsec();
         KeepRuleStatesClear();
+        _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
         _buildBar.BuildingPicked += OnBuildButtonClicked;
@@ -420,7 +422,8 @@ public sealed partial class ArenaHudController : CanvasLayer
             if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)));
+                    config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    NeighbourText.Bonus(_placementController!.Neighbours?.Bonus));
             }
             else
             {
@@ -428,12 +431,18 @@ public sealed partial class ArenaHudController : CanvasLayer
             }
         }
 
-        if (_hqAlertPanel != null)
-        {
-            _hqAlertPanel.OffsetTop = isPlacing ? HqAlertTop + 42f : HqAlertTop;
-        }
+        PlaceUnderStockpileBar();
+    }
 
-        _theftNotice.PlaceUnderAlert(isPlacing);
+    /// <summary>Puts the placement hint, the HQ alert and the theft notice under the Stockpile bar, however many rows it has.</summary>
+    private void PlaceUnderStockpileBar()
+    {
+        UiPanel bar = _stockpileBar.Panel;
+        float down = bar.Visible ? Mathf.Max(0f, bar.OffsetTop + bar.Size.Y + HqAlertGap - HqAlertTop) : 0f;
+        bool isPlacing = _placementController != null && _placementController.IsPlacing;
+        _placementHint.Panel.OffsetTop = PlacementHintChip.TopOffset + down;
+        _hqAlertPanel.OffsetTop = HqAlertTop + down + (isPlacing ? 42f : 0f);
+        _theftNotice.PlaceUnderAlert(down, isPlacing);
     }
 
     private void UnbindAll()
@@ -521,20 +530,6 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
     }
 
-    /// <summary>Redraws what shows the own Side's Goods when they changed; the Goods raise no events, so this polls.</summary>
-    private void RefreshGoods()
-    {
-        GoodAmounts? goods = PlayerStockpileAmounts();
-        if (goods.Equals(_shownGoods))
-        {
-            return;
-        }
-
-        _shownGoods = goods;
-        _stockpileBar?.Refresh();
-        RefreshBuildMenuVisuals();
-    }
-
     private void HandleUnitCapChanged(SideState side) => _stockpileBar?.Refresh();
 
     private void HandlePlacementModeChanged(bool isPlacing, DefinitionId activeType)
@@ -549,19 +544,6 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         RefreshBuildMenuVisuals();
-    }
-
-    private MatchController? GoodsMatch() => _boundMatch ?? MatchController.FindFor(this);
-
-    private GoodAmounts? PlayerStockpileAmounts()
-    {
-        MatchController? match = GoodsMatch();
-        if (_playerSide == null || match == null || !GodotObject.IsInstanceValid(match) || !match.IsInitialized)
-        {
-            return null;
-        }
-
-        return match.LastView?.SideOf(_playerSide.Side)?.Goods;
     }
 
     private void RefreshSelectionPanel()

@@ -18,9 +18,9 @@ internal static class ShippedDefinitions
     public static MatchDefinitions Create() => new(
         ShippedData.Rules.Rules,
         ShippedData.Rules.BotTuning,
-        [.. ShippedData.Factions.SelectMany(faction => faction.Goods)],
+        [.. ShippedData.Factions.SelectMany(faction => faction.Goods), .. ShippedData.Rules.Goods],
         [.. ShippedData.Factions.SelectMany(faction => faction.Units)],
-        [.. ShippedData.Factions.SelectMany(faction => faction.Buildings)],
+        [.. Buildings()],
         [.. ShippedData.Factions.SelectMany(faction => faction.Recipes)],
         [.. ShippedData.Factions.Select(faction => faction.Faction)],
         ShippedData.Rules.Modes,
@@ -32,7 +32,7 @@ internal static class ShippedDefinitions
 
     public static UnitRecord Unit(DefinitionId id) => ShippedData.Factions.SelectMany(faction => faction.Units).Single(unit => unit.Id == id);
 
-    public static BuildingRecord Building(DefinitionId id) => ShippedData.Factions.SelectMany(faction => faction.Buildings).Single(building => building.Id == id);
+    public static BuildingRecord Building(DefinitionId id) => Buildings().Single(building => building.Id == id);
 
     public static FactoryRecipeRecord Recipe(DefinitionId factory) => ShippedData.Factions.SelectMany(faction => faction.Recipes).Single(recipe => recipe.Factory == factory);
 
@@ -46,4 +46,7 @@ internal static class ShippedDefinitions
     /// <summary>How <paramref name="unit"/> becomes a <paramref name="job"/> in <paramref name="building"/>.</summary>
     public static RetrainRecord Retrain(DefinitionId building, DefinitionId unit, DefinitionId job) =>
         Building(building).Retrains.Single(change => change.From == unit && change.To == job);
+
+    private static IEnumerable<BuildingRecord> Buildings() =>
+        ShippedData.Factions.SelectMany(faction => faction.Buildings).Concat(ShippedData.Rules.Stations);
 }

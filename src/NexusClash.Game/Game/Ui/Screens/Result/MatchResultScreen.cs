@@ -3,6 +3,7 @@ using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
 using NexusClash.Ui.Kit;
@@ -65,7 +66,6 @@ public sealed partial class MatchResultScreen : Panel
     public override void _Ready()
     {
         _stockpileRow.Configure(16f, 14);
-        _stockpileRow.ShowZeros = true;
         _stockpileRow.SetCost(default);
     }
 
@@ -111,13 +111,14 @@ public sealed partial class MatchResultScreen : Panel
             : "HQ destroyed";
     }
 
-    /// <summary>Fills the summary line and, when known, the final Stockpile.</summary>
-    public void ShowSummary(string summary, GoodAmounts? stockpile, MatchGoods? goods = null)
+    /// <summary>Fills the summary line and, when known, the final Stockpile: what is left, and the <paramref name="used"/> Goods even at 0.</summary>
+    public void ShowSummary(string summary, GoodAmounts? stockpile, MatchGoods? goods, IReadOnlyCollection<DefinitionId> used)
     {
         _summaryText.Text = summary;
         _stockpileContainer.Visible = stockpile.HasValue;
         if (stockpile.HasValue)
         {
+            _stockpileRow.ShownAtZero = used;
             _stockpileRow.SetCost(stockpile.Value, goods: goods);
         }
     }

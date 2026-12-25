@@ -86,19 +86,24 @@ public sealed partial class SelectionPanelView
             button.Name = $"RetrainBtn_{change.To}";
             _retrainGrid.AddChild(button);
             UnitQueueButton job = button.GetNode<UnitQueueButton>("%QueueLogic");
-            job.Bind(unit, [], () => new TooltipContent
-            {
-                Title = $"Retrain as {unit.DisplayName}",
-                Body = $"Then right-click a building that trains it. Takes {change.Seconds:0.#} s.{(unit.HalfPlaces < UnitRecord.WholePlace ? $" {UnitPlaces.HalfNote}" : string.Empty)}",
-                Cost = change.Cost,
-                Goods = _match?.Config?.Goods,
-                Available = StockpileAmounts(),
-                CostEffect = _match?.DescribePurchase(change.Cost),
-            });
+            job.Bind(unit, [], () => RetrainTooltip(change, unit));
             job.Picked += OnRetrainJobPicked;
             _retrainButtons.Add(job);
         }
     }
+
+    /// <summary>The tooltip of the button for <paramref name="job"/>, as it reads now; null when it isn't on offer.</summary>
+    public TooltipContent? RetrainTooltip(DefinitionId job) => _retrainButtons.Find(button => button.Type == job)?.Tooltip();
+
+    private TooltipContent RetrainTooltip(RetrainRecord change, UnitDefinition unit) => new()
+    {
+        Title = $"Retrain as {unit.DisplayName}",
+        Body = $"Then right-click a building that trains it. Takes {change.Seconds:0.#} s.{(unit.HalfPlaces < UnitRecord.WholePlace ? $" {UnitPlaces.HalfNote}" : string.Empty)}",
+        Cost = change.Cost,
+        Goods = _match?.Config?.Goods,
+        Available = StockpileAmounts(),
+        CostEffect = _match?.DescribePurchase(change.Cost, _selectedViews.Count(selected => selected.Side == _side?.Side && RetrainJobs.CanTake(selected, change))),
+    };
 
     private void OnRetrainJobPicked(string job)
     {

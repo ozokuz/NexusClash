@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GoodDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/salt.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Deposits/salt_deposit.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "salt"
+DisplayName = "Salt"
+Step = 0
+Use = "Made into Paste, and into Medicine where no Herbs grow."
+Icon = ExtResource("2")
+MapColor = Color(1, 1, 1, 1)
+BarColor = Color(0.9647059, 0.945098, 0.9254902, 1)
+DepositScene = ExtResource("3")
+DepositYield = 150

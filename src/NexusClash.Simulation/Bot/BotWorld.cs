@@ -94,7 +94,19 @@ internal sealed partial class BotWorld
 
     public GoodAmounts Stockpile => Match.Goods.Available(Side, GoodsContext.SideWide);
 
+    /// <summary>How much Hoard (<see cref="HoardRecord"/>) this decision leaves unspent; 0 for a Faction without that rule.</summary>
+    public int KeptHoard { get; set; }
+
     public bool CanAfford(GoodAmounts cost) => Match.Goods.CanAfford(Side, GoodsContext.SideWide, cost);
+
+    /// <summary>True when the Side can pay <paramref name="cost"/> and still has the Hoard it keeps.</summary>
+    public bool CanSpend(GoodAmounts cost) => CanAfford(cost) && SparesHoard(cost);
+
+    /// <summary>True when paying <paramref name="cost"/> leaves the Hoard the Side keeps, or nothing is kept.</summary>
+    public bool SparesHoard(GoodAmounts cost) => cost.IsEmpty || SparesHoard(HoardRecord.WeightOf(cost, Match.Definitions.Goods));
+
+    /// <summary>The same for what weighs <paramref name="weight"/> in the Hoard.</summary>
+    public bool SparesHoard(int weight) => KeptHoard == 0 || Match.HoardOf(Side) - weight >= KeptHoard;
 
     public GoodAmounts BuildingCost(DefinitionId building) => Match.Definitions.GetBuilding(building).Cost;
 
@@ -173,6 +185,8 @@ internal sealed partial class BotWorld
         Submit(MatchOrder.ReleaseCrew(Side, building.Id, Ids(units)));
 
     public OrderOutcome SetCranked(BuildingState building, bool cranked) => Submit(MatchOrder.SetCranked(Side, building.Id, cranked));
+
+    public OrderOutcome SetPaidArrivals(BuildingState building, bool pays) => Submit(MatchOrder.SetPaidArrivals(Side, building.Id, pays));
 
     public OrderOutcome Deconstruct(BuildingState building) =>
         Submit(MatchOrder.ForBuilding(MatchOrderKind.Deconstruct, Side, building.Id));

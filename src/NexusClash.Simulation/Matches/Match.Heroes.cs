@@ -41,9 +41,9 @@ public sealed partial class Match
         return [.. cost];
     }
 
-    /// <summary>The live Hero of <paramref name="side"/> standing on the ground, whose abilities work; null while it has none or it is inside a building.</summary>
+    /// <summary>The live Hero of <paramref name="side"/> standing on the ground, whose abilities work; null while it has none or it is inside a building, and for what is neutral.</summary>
     private UnitState? HeroInPlay(SideId side) =>
-        _unitsById.TryGetValue(_heroes[(int)side].Unit, out UnitState? unit) && unit.IsAlive ? unit : null;
+        side != SideId.Neutral && _unitsById.TryGetValue(_heroes[(int)side].Unit, out UnitState? unit) && unit.IsAlive ? unit : null;
 
     private OrderOutcome SubmitReviveHero(SideId issuer, MatchOrder order, OrderTag tag)
     {

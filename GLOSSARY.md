@@ -39,7 +39,7 @@ To choose one of the **Oaths** on offer. A **Side** has at most one sworn Oath a
 _Avoid_: Accept, pick, activate
 
 **Hoard**:
-The **Goods** a **Side** leaves unspent in its **Stockpile**, added up by what each one weighs: 1 for most, 3 for scarce ones such as **Metal** and **Crystal**. Only a **Faction** with this **Rule** gains from it. Goods being carried or already paid for don't count. What is in it is private, but its **Hoard level** isn't.
+The **Goods** a **Side** leaves unspent in its **Stockpile**, added up by what each one weighs. A Good weighs more the more goes into it: a **Raw resource** 1, **Metal** and **Crystal** 3, and a Nexus Core most of all. Only a **Faction** with this **Rule** gains from it. Goods being carried or already paid for don't count. What is in it is private, but its **Hoard level** isn't.
 _Avoid_: Treasury, bank, savings, wealth, treasure (that is only how it looks around the **HQ**)
 
 **Hoard level**:
@@ -73,6 +73,14 @@ _Avoid_: Orcs (when meaning the Faction), Gorrakais
 **Orc**:
 A **Unit** of the **Gorrakai**.
 _Avoid_: Gorrakai (when meaning one Orc), greenskin, brute
+
+**Cinderhoard**:
+The **Faction** whose **Units** are **Kobolds**. The name is also the adjective, as in "a Cinderhoard building".
+_Avoid_: Kobolds (when meaning the Faction), Cinderhoards
+
+**Kobold**:
+A **Unit** of the **Cinderhoard**.
+_Avoid_: Cinderhoard (when meaning one Kobold), lizard, dragonling
 
 **Match mode**:
 The rules a match is played by: how it is won, and how **Goods** are stored and moved. The modes are Short Combat, Short Economy and Long Combined. The **Host** chooses one in **Match setup** from those that are offered.
@@ -162,8 +170,20 @@ Any item that can sit in a building's inventory and be carried by a **Unit**.
 _Avoid_: Item, resource (when meaning any good), material
 
 **Raw resource**:
-A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The **Environment** says which ones a **Map** has.
+A **Good** that **Workers** gather from **Deposits** on the map, such as **Wood**, **Ore** or **Crystal**. The **Environment** says which ones a **Map** has. The others are Stone, Clay, Coal, Berries, Herbs, Water, Ice, Salt, Sulphur, Gas and Petrified Wood, which have Deposits, and Meat, Grain and Fibre, which have none yet. No **Faction** needs them by itself, so they are only in a match whose **Environment** or mode brings them.
 _Avoid_: Natural resource, raw material
+
+**Step**:
+How far a **Good** is from the ground: a **Raw resource**, then Simple, Skilled and Fine Goods, each made from those before it, and last a Wonder. **By-products**, **Luxuries** and the Goods of a single **Faction** each stand beside these. The **Stockpile** at the top of the screen is grouped by it when it shows many Goods.
+_Avoid_: Tier, level, stage
+
+**By-product**:
+A **Good** that a building makes beside the one it is run for: Slag, Sawdust or Manure.
+_Avoid_: Waste, side product, secondary output
+
+**Luxury**:
+A **Good** that nothing needs, made to please or to trade: Brandy, Fizz or Jewels.
+_Avoid_: Treat, delicacy
 
 **Wood**:
 A **Raw resource** used in construction and as fuel to refine **Metal**. The **Elarans** also use it to **Retrain** **Guards**.
@@ -183,6 +203,10 @@ A **Good** made from **Metal** and consumed when **Combat robots** and **Turrets
 **Mana**:
 A **Good** made from **Crystal** and consumed when **Mages** and **Arcane Towers** fire. The **Elarans** use it where the **Clankers** use **Ammo**.
 _Avoid_: Energy, magic
+
+**Embers**:
+A **Good** made from **Wood** and **Crystal** and consumed when **Ember Priests** and **Ember Spitters** fire. The **Cinderhoard** use it where the **Clankers** use **Ammo**.
+_Avoid_: Fire, coal, ash, cinders
 
 **Glory**:
 A **Good** a **Side** gets by keeping its **Oaths**, and from **Warmother Ursha** for the enemies she defeats. Nobody can gather, carry or make it. The **Gorrakai** turn fighters into **Elites** with it.
@@ -308,7 +332,7 @@ The **Units** a **Production building** has been ordered to build, waiting in or
 _Avoid_: Build order, wish list
 
 **Magazine**:
-The limited supply of **Ammo**, **Mana** or **Scrap** carried by a **Combat unit** that fires it, refillable where it can **Rearm**. Some weapons take from it with each hit. A **Guard** or **Stabber** has none.
+The limited supply of **Ammo**, **Mana**, **Scrap** or **Embers** carried by a **Combat unit** that fires it, refillable where it can **Rearm**. Some weapons take from it with each hit. A **Guard**, **Stabber** or **Spearling** has none.
 
 **Rearm**:
 The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**, a **Scrap Workshop** for **Scrap**.
@@ -328,6 +352,10 @@ _Avoid_: Make way, yield (as the behaviour's name)
 **Reserve**:
 The **Bot**'s **Combat units** held near its **HQ** to defend it while other Units attack.
 
+**One-strike weapon**:
+A melee weapon that kills the **Unit** using it as its strike lands. That Unit counts as lost, and nobody gets the credit. If the target is gone before the strike, the Unit lives.
+_Avoid_: Suicide attack, kamikaze, sacrifice, self-destruct
+
 ## Humans
 
 **Guard**:
@@ -339,7 +367,7 @@ A **Combat unit** of the **Elarans**: a **Human** who fights at range with **Man
 _Avoid_: Wizard, marksman
 
 **Retrain**:
-An **Order** for a **Human**, **Goblin** or **Orc** to go to a building that trains them, such as a **Barracks**, **Fight Pit** or **Fighting Ring**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
+An **Order** for a **Human**, **Goblin**, **Orc** or **Kobold** to go to a building that trains them, such as a **Barracks**, **Fight Pit**, **Fighting Ring** or **Drill Cave**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
 _Avoid_: Produce, upgrade, convert
 
 ## Goblins
@@ -366,6 +394,16 @@ _Avoid_: Bard, musician, support, healer
 A **Cleaver** or **Drummer** who has **Retrained** at a **Moot Stone** for **Glory**, and is a stronger one of the same kind: an _Elite Cleaver_ or _Elite Drummer_.
 _Avoid_: Veteran, champion, level, upgrade
 
+## Kobolds
+
+**Spearling**:
+A **Combat unit** of the **Cinderhoard**: a **Kobold** who fights in melee, cheap and weaker than most.
+_Avoid_: Spearman, pikeman, lancer
+
+**Ember Priest**:
+A **Combat unit** of the **Cinderhoard**: a **Kobold** who throws fire from range, using **Embers** from a **Magazine**.
+_Avoid_: Mage (that is the Elarans' fighter), shaman, pyromancer, priest (alone)
+
 ## Commands
 
 **Order**:
@@ -377,7 +415,7 @@ An **Order** to move to a point and fight the enemy **Units** and buildings met 
 _Avoid_: A-move, attack-ground
 
 **Charge**:
-A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers** and **Cleavers** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers**, **Cleavers** and **Spearlings** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
 _Avoid_: Chase, aggro, rush
 
 **Order queue**:
@@ -395,7 +433,19 @@ The starting building and storage for a side, where idle friendly **Units** can 
 _Avoid_: Base, headquarters, main base
 
 **Resource Station**:
-A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**. A **Faction** may have its own of each.
+A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. Each takes one kind and is named after it, such as the **Wood Station**. A **Faction** may have its own for **Wood**, **Ore** and **Crystal**; those for the other Raw resources are the same for all.
+
+**Gathering around a Deposit**:
+How a **Resource Station** with this rule gets a **Good** that no **Deposit** holds: **Workers** collect it around any Deposit of a **Raw resource** near the Station. The Deposit loses nothing, and several Stations can use the same one, but once it is gone the gathering there stops.
+_Avoid_: Infinite Deposit, free resource, farming, tapping
+
+**Neighbour**:
+A finished building that shares at least one cell edge with another of the same **Side**. Touching at a corner doesn't count, nor does an ally's building, a **Construction site** or one being **Deconstructed**. In a **Faction** with this rule each Neighbour makes a building that works or shoots faster, and any other take less damage, up to a most that count.
+_Avoid_: Adjacent building, cluster, connected building, aura
+
+**Fit**:
+Said of two kinds of building that give each other more as **Neighbours** than others do. Which kinds Fit is part of the **Faction**, and it always holds both ways.
+_Avoid_: Match, combo, synergy, pair bonus
 
 **Construction site**:
 A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes. It may be placed over its **Team**'s **Idle** **Units**, which **step aside** off it; Workers make no progress while any Unit stands on it.
@@ -441,6 +491,10 @@ _Avoid_: Home, hut
 **Housing**:
 The room for **Units** in a **Side**'s **HQs** and **Houses** or **Hovels**, which sets how many it may have. The **Faction**'s maximum also limits it, and so the arrivals: Housing beyond that maximum brings nobody more. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
 _Avoid_: Shelter (that is protection from hazards), population, supply
+
+**Paid arrival**:
+An arrival of a new **Unit** that its building brings sooner by taking some of a **Good**: once per countdown, it cuts the time left. The building pays by itself whenever its **Side** can, until its player turns that off.
+_Avoid_: Bribe, rush, boost, buying Units
 
 **Barracks**:
 The **Elaran** building where **Humans** **Retrain**.
@@ -491,6 +545,26 @@ _Avoid_: Altar, shrine, totem, oath stone
 The **Gorrakai** stationary defense building, which throws **Ore**.
 _Avoid_: Turret (that is the Clankers' building), catapult
 
+**Warren Hole**:
+A **Cinderhoard** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: House, Hovel, Hide Tent (those are other Factions' buildings), burrow
+
+**Drill Cave**:
+The **Cinderhoard** building where **Kobolds** **Retrain**.
+_Avoid_: Barracks, Fight Pit (those are other Factions' buildings), mine
+
+**Melting Pit**:
+The **Cinderhoard** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Smelter, Forge (those are other Factions' buildings), cauldron
+
+**Ember Shrine**:
+The **Cinderhoard** building that makes **Embers** from **Wood** and **Crystal**, and where **Ember Priests** **Rearm**.
+_Avoid_: Altar, temple, Mana Well (that is the Elarans' building)
+
+**Ember Spitter**:
+The **Cinderhoard** stationary defense building, which consumes **Embers** to fire.
+_Avoid_: Turret (that is the Clankers' building), flame tower, dragon head
+
 **The Walker Shed**:
 The **Snaggletooth** building that spawns, revives, and shelters **Boss Grizzik**, and where he gets a new walker for **Scrap** from the **Stockpile**.
 
@@ -510,7 +584,7 @@ The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale*
 The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tarn**.
 
 **Crew**:
-The **Humans**, **Goblins** or **Orcs** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop** or **Forge** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
+The **Humans**, **Goblins**, **Orcs** or **Kobolds** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit** or **Ember Shrine** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
 **Evacuate**:
