@@ -13,7 +13,7 @@ public sealed partial class MatchDefinitions
     /// order: those Factions (the first one when none is named), and every Good, Unit, building and recipe
     /// they open with, place, make, bring, Retrain into, crew with, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
-    /// Map's Deposits hold, whoever uses them. So does every Match mode. What a Bot plan names besides is dropped from the plan.
+    /// Map's Deposits hold, whoever uses them. So does every Match mode and Environment. What a Bot plan names besides is dropped from the plan.
     /// A Faction's Upkeep only counts in a <paramref name="mode"/> with an economy, and is dropped in any other when nothing else needs its Good.
     /// </summary>
     public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods, DefinitionId? mode = null)
@@ -43,7 +43,8 @@ public sealed partial class MatchDefinitions
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id))],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory))],
             [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.Trim)],
-            Modes);
+            Modes,
+            Environments);
     }
 
     /// <summary>
@@ -61,6 +62,7 @@ public sealed partial class MatchDefinitions
             AddGoods(Goods, faction.OpeningGoods);
             AddGood(Goods, faction.Wreckage?.Good);
             AddGood(Goods, faction.Oaths?.Good);
+            AddGood(Goods, faction.UnusedGoodsBecome);
             foreach (OpeningUnits opening in faction.OpeningUnits)
             {
                 AddUnit(opening.Unit);

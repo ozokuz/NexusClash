@@ -51,6 +51,7 @@ public static class GameReplays
             kept)
         {
             Mode = settings.Mode,
+            Environment = settings.Environment,
         };
     }
 
@@ -77,9 +78,9 @@ public static class GameReplays
         return sides;
     }
 
-    /// <summary>Reads the Match settings at the start of the header's own; a header that names no Match mode is from before they held one.</summary>
+    /// <summary>Reads the Match settings at the start of the header's own; a header that names no Match mode or no Environment is from before they held one.</summary>
     private static MatchSettings ReadMatchSettings(PacketReader reader, ReplayHeader header) =>
-        LanMessages.ReadMatchSettings(reader, hasMode: header.Mode != null);
+        LanMessages.ReadMatchSettings(reader, hasMode: header.Mode != null, hasEnvironment: header.Environment != null);
 
     /// <summary>The build that recorded the Replay, as players see it: "v2.0.0+sim2 (Map generator 4)".</summary>
     public static string VersionOf(ReplayHeader header)

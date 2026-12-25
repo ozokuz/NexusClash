@@ -5,7 +5,9 @@
 [ext_resource type="Script" path="res://Game/Entities/Units/CombatUnitLogic.cs" id="3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Units/Pilferer/pilferer_sack.glb" id="4"]
 
-[node name="Pilferer" node_paths=PackedStringArray("_combatLogic", "_sideColorMeshes") instance=ExtResource("1")]
+[node name="Pilferer" node_paths=PackedStringArray("_model", "_modelWithSack", "_combatLogic", "_sideColorMeshes") instance=ExtResource("1")]
+_model = NodePath("Visuals/Model")
+_modelWithSack = NodePath("Visuals/ModelWithSack")
 _combatLogic = NodePath("CombatUnitLogic")
 _sideColorMeshes = [NodePath("Visuals/Model/SideColor"), NodePath("Visuals/Model/GearSideColor"), NodePath("Visuals/ModelWithSack/SideColor"), NodePath("Visuals/ModelWithSack/GearSideColor")]
 

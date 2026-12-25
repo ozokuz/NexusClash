@@ -24,7 +24,7 @@ public sealed partial class MapPreviewView : Control
 {
     [Export] private Label _overlayLabel = null!;
 
-    private readonly record struct PreviewRequest(MapSettings Map, int Seed, SideId ViewingSide, MatchFormat Format);
+    private readonly record struct PreviewRequest(MapGenerationRules Rules, MapSettings Map, int Seed, SideId ViewingSide);
 
     private sealed record Rendered(PreviewRequest Request, MapGenerationResult Result, byte[]? Pixels, int TextureSide, int UpHeading);
 
@@ -63,6 +63,7 @@ public sealed partial class MapPreviewView : Control
     /// <summary>The drawn terrain, one pixel per Map cell along the longer side; null under Hidden map.</summary>
     public Image? TerrainImage => IsShowingMap ? _image : null;
 
+    /// <summary>Generates later requests by <paramref name="generationRules"/>, those of the Environment.</summary>
     public void SetRules(MapGenerationRules generationRules)
     {
         ArgumentNullException.ThrowIfNull(generationRules);
@@ -77,7 +78,9 @@ public sealed partial class MapPreviewView : Control
     {
         ArgumentNullException.ThrowIfNull(map);
         _hidden = hideMap;
-        PreviewRequest request = new(map, seed, ViewingSide, format);
+        // Match setup sets the rules when it opens; a preview used alone draws with the shipped rules.
+        _rules ??= MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
+        PreviewRequest request = new(_rules with { Format = format }, map, seed, ViewingSide);
         if (_latest == request)
         {
             RefreshOverlay();
@@ -170,11 +173,8 @@ public sealed partial class MapPreviewView : Control
             return;
         }
 
-        // Match setup sets the rules when it opens; a preview used alone draws with the shipped rules.
-        _rules ??= MapGenerationRules.FromConfig(MatchConfig.LoadDefault());
-        MapGenerationRules generationRules = _rules;
         var terrainColors = TerrainColors.From(this);
-        _task = Task.Run(() => Render(request, generationRules, terrainColors));
+        _task = Task.Run(() => Render(request, terrainColors));
     }
 
     private void Collect()
@@ -227,9 +227,9 @@ public sealed partial class MapPreviewView : Control
 
     private Color MapColor(string name) => GetThemeColor(name, MinimapView.ThemeType);
 
-    private static Rendered Render(PreviewRequest request, MapGenerationRules rules, TerrainColors colors)
+    private static Rendered Render(PreviewRequest request, TerrainColors colors)
     {
-        MapGenerationResult result = MapGenerator.Generate(request.Map, request.Seed, rules with { Format = request.Format });
+        MapGenerationResult result = MapGenerator.Generate(request.Map, request.Seed, request.Rules);
         if (!result.Succeeded)
         {
             return new Rendered(request, result, null, 0, MinimapTerrainShading.UpHeadingFor(StartHeading.Fallback));

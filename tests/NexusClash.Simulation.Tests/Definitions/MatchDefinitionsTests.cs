@@ -219,7 +219,8 @@ public sealed class MatchDefinitionsTests
             buildings: [.. buildings ?? [WoodStation(), new BuildingRecord { Id = _metalFactory, IsAutomaticFactory = true }], Hq()],
             recipes: recipes ?? [MetalRecipe()],
             factions: factions ?? [Faction()],
-            modes: [TestMatches.ShortCombat]);
+            modes: [TestMatches.ShortCombat],
+            environments: [TestMatches.Forest]);
     }
 
     private static BuildingRecord Hq() => new() { Id = _hq, IsHq = true, WidthCells = 4, DepthCells = 4 };

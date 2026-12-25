@@ -13,7 +13,7 @@ namespace NexusClash.Simulation.Replays;
 
 /// <summary>
 /// The Replay file: a magic and format number, the <see cref="ReplayHeader"/> length-prefixed so a
-/// list can read it alone (Replays from before Factions end theirs at the kept mark, those from before Match modes at the Factions), then the orders, the state hashes and the persisted Keyframes.
+/// list can read it alone (Replays from before Factions end theirs at the kept mark, those from before Match modes at the Factions, those from before Environments at the Match mode), then the orders, the state hashes and the persisted Keyframes.
 /// Little-endian throughout.
 /// <para>
 /// Each order ends with its Build grid placement (format 5): grid X, grid Z and quarter turn.
@@ -287,6 +287,7 @@ public static class ReplayCodec
             }
 
             writer.Write(header.Mode?.Value ?? string.Empty);
+            writer.Write(header.Environment?.Value ?? string.Empty);
         }
 
         return stream.ToArray();
@@ -320,7 +321,8 @@ public static class ReplayCodec
             }
         }
 
-        string mode = reader.BaseStream.Position < reader.BaseStream.Length ? reader.ReadString() : string.Empty;
+        DefinitionId? mode = ReadLaterId(reader);
+        DefinitionId? environment = ReadLaterId(reader);
         return new ReplayHeader(
             simulationVersion,
             mapGeneratorVersion,
@@ -334,8 +336,16 @@ public static class ReplayCodec
             kept)
         {
             Factions = [.. factions],
-            Mode = mode.Length == 0 ? null : ReadDefinitionId(mode),
+            Mode = mode,
+            Environment = environment,
         };
+    }
+
+    /// <summary>An id that older headers end before; null when this one does, or names none.</summary>
+    private static DefinitionId? ReadLaterId(BinaryReader reader)
+    {
+        string id = reader.BaseStream.Position < reader.BaseStream.Length ? reader.ReadString() : string.Empty;
+        return id.Length == 0 ? null : ReadDefinitionId(id);
     }
 
     private static void WriteOrder(BinaryWriter writer, AppliedOrder recorded)

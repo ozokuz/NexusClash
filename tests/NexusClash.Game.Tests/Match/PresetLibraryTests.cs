@@ -177,6 +177,7 @@ public sealed class PresetLibraryTests
         AssertThat(economyChanged.MatchPresetName).IsEqual(PresetLibrary.CustomName);
         AssertThat(economyChanged.MapPresetName).IsEqual("Island");
         AssertThat(library.WithPresetNames(rush with { Mode = _longCombined }).MatchPresetName).IsEqual(PresetLibrary.CustomName);
+        AssertThat(library.WithPresetNames(rush with { Environment = new DefinitionId("elsewhere") }).MatchPresetName).IsEqual(PresetLibrary.CustomName);
 
         MatchSettings mapChanged = library.WithPresetNames(rush with { Map = _islandMap with { Width = 120 } });
         AssertThat(mapChanged.MapPresetName).IsEqual(PresetLibrary.CustomName);
@@ -210,6 +211,7 @@ public sealed class PresetLibraryTests
     {
         const string path = "user://test_settings_presets_109.cfg";
         using OfferedModes modes = new();
+        using TestWorld world = new();
         DeleteIfExists(path);
         GameSettings standIn = new() { Name = "PresetsStandIn" };
         GameSettings restarted = new() { Name = "PresetsRestarted" };
@@ -220,13 +222,17 @@ public sealed class PresetLibraryTests
 
             PresetLibrary saved = standIn.Presets
                 .SaveMap("Island", _islandMap)
-                .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: true, "Island") with { Mode = _longCombined });
+                .SaveMatch("Rush", Economy(StartingResourcesLevel.Plentiful, DepositYieldLevel.Rich, hidden: true, "Island") with { Mode = _longCombined, Environment = TestWorld.Id });
             standIn.SetPresets(saved);
 
             restarted.UseSettingsPath(path);
             AssertThat(restarted.Presets.FindMap("Island")).IsEqual(saved.FindMap("Island"));
             AssertThat(restarted.Presets.FindMatch("Rush")).IsEqual(saved.FindMatch("Rush"));
             AssertThat(restarted.Presets.ApplyMatchPreset(MatchSettings.Default, "Rush").Mode).IsEqual(_longCombined);
+            MatchSettings rush = restarted.Presets.ApplyMatchPreset(MatchSettings.Default, "Rush");
+            AssertThat(rush.Environment).IsEqual(TestWorld.Id);
+            AssertThat(rush.Map).IsEqual(world.Definition.ToRecord().Fit(_islandMap));
+            AssertThat(restarted.Presets.WithPresetNames(rush).MapPresetName).IsEqual("Island");
             AssertThat(restarted.Presets.MapPresets.Select(p => p.Name).ToArray())
                 .IsEqual(saved.MapPresets.Select(p => p.Name).ToArray());
 
@@ -245,8 +251,10 @@ public sealed class PresetLibraryTests
                     "[match_preset_1]\nname=\"Broken\"\nstarting_resources=99\n");
             }
             restarted.Reload();
-            // Saved before there were Match modes.
+            // Saved before there were Match modes and Environments.
             AssertThat(restarted.Presets.FindMatch("Lost")!.Mode).IsEqual(MatchSettings.ShortCombat);
+            AssertThat(restarted.Presets.FindMatch("Lost")!.Environment).IsEqual(MatchSettings.ForestWorld);
+            AssertThat(restarted.Presets.ApplyMapPreset(MatchSettings.Default, "Wide").Map.Clusters).IsEqual(MatchSettings.Default.Map.Clusters);
             AssertThat(restarted.Presets.MapPresets.Select(p => p.Name).ToArray())
                 .IsEqual(new[] { "Standard", "Open field", "Highlands", "Maze", "Wide" });
             AssertThat(restarted.Presets.FindMap("Wide")!.Map.Width).IsEqual(160);

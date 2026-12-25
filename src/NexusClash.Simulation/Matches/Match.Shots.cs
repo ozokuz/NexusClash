@@ -174,6 +174,7 @@ public sealed partial class Match
         if (result == ShotResult.Hit)
         {
             DealDamage(target, damage, shooter);
+            DrainMagazine(shooter, target);
         }
     }
 

@@ -20,7 +20,7 @@ public sealed record MatchModeRecord
     /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
     public float RecipeSwitchSeconds { get; init; }
 
-    /// <summary>True when nobody can fight: no Unit or building has a weapon, and what is only for fighting isn't there (<see cref="MatchDefinitions.PlayedIn"/>).</summary>
+    /// <summary>True when nobody can fight: no Unit or building has a weapon, nobody steals, and what is only for fighting isn't there (<see cref="MatchDefinitions.PlayedIn"/>).</summary>
     public bool IsCombatOff { get; init; }
 
     /// <summary>The Market and the Credits of each Side; null when the mode has neither.</summary>

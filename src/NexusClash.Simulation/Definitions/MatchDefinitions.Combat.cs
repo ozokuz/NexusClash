@@ -8,7 +8,7 @@ public sealed partial class MatchDefinitions
 {
     /// <summary>
     /// The definitions as a match in <paramref name="mode"/> plays them: these ones, unless its combat is off. Then no Unit or
-    /// building has a weapon, nobody becomes a Combat unit, and no Faction may place a building that is only for fighting.
+    /// building has a weapon, nobody steals or becomes a Combat unit, and no Faction may place a building that is only for fighting.
     /// </summary>
     public MatchDefinitions PlayedIn(MatchModeRecord mode)
     {
@@ -18,15 +18,15 @@ public sealed partial class MatchDefinitions
             return this;
         }
 
-        // Judged by the weapons they have here, before those are taken away.
-        HashSet<DefinitionId> fighters = [.. Units.Where(unit => unit.IsCombatUnit).Select(unit => unit.Id)];
+        // Judged by what they can do here, before that is taken away.
+        HashSet<DefinitionId> fighters = [.. Units.Where(unit => unit.IsOnlyForHarm).Select(unit => unit.Id)];
         BuildingRecord[] buildings = [.. Buildings.Select(building => WithoutCombat(building, fighters))];
         HashSet<DefinitionId> useless = [.. Buildings.Zip(buildings).Where(pair => pair.First != pair.Second && !HasUse(pair.Second)).Select(pair => pair.First.Id)];
         return new MatchDefinitions(
             Rules,
             BotTuning,
             Goods,
-            [.. Units.Select(unit => unit with { Weapon = null })],
+            [.. Units.Select(unit => unit with { Weapon = null, Stealing = null })],
             buildings,
             Recipes,
             [.. Factions.Select(faction => faction with
@@ -34,13 +34,15 @@ public sealed partial class MatchDefinitions
                 Buildings = [.. faction.Buildings.Where(building => !useless.Contains(building) || building == faction.Oaths?.SwornAt)],
                 OpeningUnits = [.. faction.OpeningUnits.Where(opening => !fighters.Contains(opening.Unit))],
             })],
-            Modes);
+            Modes,
+            Environments);
     }
 
     private static BuildingRecord WithoutCombat(BuildingRecord building, HashSet<DefinitionId> fighters) => building with
     {
         WeaponDamage = 0,
         RearmGood = null,
+        TakesStolenGoods = false,
         Produces = [.. building.Produces.Where(unit => !fighters.Contains(unit))],
         Retrains = [.. building.Retrains.Where(change => !fighters.Contains(change.From) && !fighters.Contains(change.To))],
 

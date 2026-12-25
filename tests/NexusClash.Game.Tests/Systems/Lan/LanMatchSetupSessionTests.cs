@@ -61,8 +61,9 @@ public sealed class LanMatchSetupSessionTests
     [TestCase]
     public void GuestJoiningReceivesTheHostsSettingsWithoutLoadingTheArena()
     {
+        ushort port = LanTestHelper.FreePort();
         _host.UpdateMatchSettings(_chosen);
-        Join(17841);
+        Join(port);
 
         AssertThat(_guest!.HostMatchSettings).IsEqual(_chosen);
         AssertThat(_host.Phase).IsEqual(LanSessionPhase.InMatchSetup);
@@ -72,8 +73,9 @@ public sealed class LanMatchSetupSessionTests
     [TestCase]
     public void EveryHostChangeReachesTheGuest()
     {
+        ushort port = LanTestHelper.FreePort();
         _host.UpdateMatchSettings(_chosen);
-        Join(17842);
+        Join(port);
 
         MatchSettings changed = _chosen with { DepositYield = DepositYieldLevel.Rich };
         _host.UpdateMatchSettings(changed);
@@ -86,8 +88,9 @@ public sealed class LanMatchSetupSessionTests
     [TestCase]
     public void StartLoadsTheArenaForBothWithTheHostsSettings()
     {
+        ushort port = LanTestHelper.FreePort();
         _host.UpdateMatchSettings(_chosen);
-        Join(17843);
+        Join(port);
 
         _host.BeginMatch();
         AssertThat(_loads).ContainsExactly(SceneRoutes.MatchSceneName);
@@ -102,6 +105,7 @@ public sealed class LanMatchSetupSessionTests
     [TestCase]
     public void GuestGeneratesTheHostsMapAtJoinAfterAChangeAndAtStart()
     {
+        ushort port = LanTestHelper.FreePort();
         MatchSettings obstacles = _chosen with
         {
             HiddenMap = true,
@@ -111,7 +115,7 @@ public sealed class LanMatchSetupSessionTests
             Map = TestMapSettings.Standard(MapShape.Rectangle, 104, 88) with { ObstacleDensity = 70, ObstacleBias = 85 }
         };
         _host.UpdateMatchSettings(obstacles);
-        Join(17846);
+        Join(port);
 
         AssertThat(_guest!.HostMatchSettings).IsEqual(obstacles);
         AssertThat(GuestFingerprint()).IsEqual(Fingerprint(obstacles));
@@ -142,7 +146,8 @@ public sealed class LanMatchSetupSessionTests
     [TestCase]
     public void BeginMatchDoesNothingWithoutAGuest()
     {
-        AssertThat(_host.StartHost(17844)).IsTrue();
+        ushort port = LanTestHelper.FreePort();
+        AssertThat(_host.StartHost(port)).IsTrue();
         _host.BeginMatch();
 
         AssertThat(_loads).IsEmpty();
@@ -152,9 +157,10 @@ public sealed class LanMatchSetupSessionTests
     [TestCase]
     public void AGuestJoinsAsASpectatorAndStartWaitsUntilItTakesTheOpenSeat()
     {
+        ushort port = LanTestHelper.FreePort();
         _host.UpdateMatchSettings(_chosen);
-        AssertThat(_host.StartHost(17847)).IsTrue();
-        AssertThat(_guest!.StartGuest("127.0.0.1:17847")).IsTrue();
+        AssertThat(_host.StartHost(port)).IsTrue();
+        AssertThat(_guest!.StartGuest($"127.0.0.1:{port}")).IsTrue();
         bool joined = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.InMatchSetup && _host.Roster.Count == 1 && _guest.Roster.Count == 1, TimeoutMs, _host, _guest);
 
         AssertThat(joined).IsTrue();
@@ -171,7 +177,8 @@ public sealed class LanMatchSetupSessionTests
     [TestCase]
     public void HostWaitsAgainWhenTheGuestDropsDuringMatchSetup()
     {
-        Join(17845);
+        ushort port = LanTestHelper.FreePort();
+        Join(port);
 
         _guest!.ShutdownSession(silent: true);
         bool waiting = LanTestHelper.PumpUntil(() => !_host.HasGuest, TimeoutMs, _host);

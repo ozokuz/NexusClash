@@ -47,6 +47,20 @@ public sealed class CombatOffTests
     }
 
     [Fact]
+    public void NobodyCanSteal()
+    {
+        MatchDefinitions peaceful = TestThieves.AddTo(TestEconomy.Definitions()).PlayedIn(TestEconomy.Mode);
+        Match match = TestEconomy.OnFlatGround();
+        EntityId unit = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new(0f, 0f, 0f));
+        EntityId hq = match.AddBuilding(SideId.Orange, TestMatches.Hq, new System.Numerics.Vector3(8f, 0f, 0f));
+
+        Assert.DoesNotContain(peaceful.Units, one => one.Stealing != null);
+        Assert.Empty(peaceful.GetFaction(TestThieves.Thieves).OpeningUnits);
+        Assert.DoesNotContain(TestThieves.Stall, peaceful.GetFaction(TestThieves.Thieves).Buildings);
+        Assert.Equal(OrderRejection.CombatIsOff, TestOrders.For(match, MatchOrderKind.Steal, [unit], hq).Rejection);
+    }
+
+    [Fact]
     public void AHeroKeepsItsWorkAbilitiesOnly()
     {
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { MapSize = new(32f, 32f) };

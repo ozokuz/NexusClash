@@ -6,7 +6,7 @@ using NexusClash.Simulation.MapGeneration;
 namespace NexusClash.World.MapGeneration;
 
 /// <summary>
-/// Editor-authored placement of one Raw resource in match_rules.tres: the Good its Deposits hold,
+/// Editor-authored placement of one Raw resource in an Environment: the Good its Deposits hold,
 /// the size of its Clusters and where they go. Match setup shows one Cluster control for each.
 /// </summary>
 [GlobalClass]
@@ -21,10 +21,14 @@ public sealed partial class RawResourceDefinition : Resource
     [Export] public bool FormsStarterClusters { get; set; }
     /// <summary>True when the Map settings can send its Clusters to High ground first.</summary>
     [Export] public bool PrefersHighGround { get; set; }
+    /// <summary>How many Clusters of it Map settings made for another Environment get.</summary>
+    [Export] public int DefaultClusters { get; set; }
     /// <summary>The most Clusters of it Match setup offers.</summary>
     [Export] public int MaxClusters { get; set; }
+    /// <summary>What its Deposits look like in this Environment, a <see cref="Entities.Deposits.Deposit"/> scene; null is the Good's own.</summary>
+    [Export] public PackedScene? DepositScene { get; set; }
 
-    public RawResourceRules ToRules()
+    public RawResourceRules ToRecord()
     {
         int min = Math.Max(1, DepositsPerClusterMin);
         return new RawResourceRules
@@ -34,6 +38,7 @@ public sealed partial class RawResourceDefinition : Resource
             ClusterRadius = ClusterRadius,
             FormsStarterClusters = FormsStarterClusters,
             PrefersHighGround = PrefersHighGround,
+            DefaultClusters = DefaultClusters,
         };
     }
 }

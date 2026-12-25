@@ -109,7 +109,7 @@ public sealed partial class Match
 
     private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        if (Mode.IsCombatOff && order.Kind is (MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm or MatchOrderKind.SetAutoRearm))
+        if (Mode.IsCombatOff && order.Kind is (MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm or MatchOrderKind.SetAutoRearm or MatchOrderKind.Steal))
         {
             return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.CombatIsOff, order.Units.Count);
         }
@@ -125,6 +125,7 @@ public sealed partial class Match
             MatchOrderKind.AssignWorker or MatchOrderKind.DeliverCargo or MatchOrderKind.Build
                 or MatchOrderKind.GatherPile => SubmitWorkerOrder(issuer, order, tag),
             MatchOrderKind.Attack => SubmitAttack(issuer, order, tag),
+            MatchOrderKind.Steal => SubmitSteal(issuer, order, tag),
             MatchOrderKind.Rearm => SubmitRearm(issuer, order, tag),
             MatchOrderKind.Retrain => SubmitRetrain(issuer, order, tag),
             MatchOrderKind.Crew => SubmitCrew(issuer, order, tag),

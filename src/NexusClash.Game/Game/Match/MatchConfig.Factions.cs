@@ -84,7 +84,7 @@ public sealed partial class MatchConfig
         List<UnitDefinition> units = [];
         foreach (UnitDefinition unit in Units.All)
         {
-            if (ids.Contains(unit.Id) && !(IsCombatOff && unit.IsCombatUnit))
+            if (ids.Contains(unit.Id) && !(IsCombatOff && unit.ToRecord().IsOnlyForHarm))
             {
                 units.Add(unit);
             }

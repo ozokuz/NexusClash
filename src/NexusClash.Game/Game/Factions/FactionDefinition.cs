@@ -60,6 +60,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The Oaths its Sides may swear; null when they swear none.</summary>
     [Export] public OathsDefinition? Oaths { get; set; }
 
+    /// <summary>The id of the Good that stolen Goods it doesn't use are delivered as, one for one; empty when they are delivered as they are.</summary>
+    [Export] public string UnusedGoodsBecome { get; set; } = string.Empty;
+
     /// <summary>What its Sides' unspent Goods do for their Units; null when nothing.</summary>
     [Export] public HoardDefinition? Hoard { get; set; }
 
@@ -80,6 +83,7 @@ public sealed partial class FactionDefinition : Resource
         Upkeep = AuthoredGoods.ToOptionalId(UpkeepGood) is DefinitionId good ? new UpkeepRecord(good, UnitsPerUpkeepGood) : null,
         Wreckage = Wreckage?.ToRecord(),
         Oaths = Oaths?.ToRecord(),
+        UnusedGoodsBecome = AuthoredGoods.ToOptionalId(UnusedGoodsBecome),
         Hoard = Hoard?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };

@@ -13,7 +13,7 @@ namespace NexusClash.Ui.Screens.Title;
 /// The Map settings controls of Match setup, authored in match_setup.tscn: a dropdown or a slider
 /// for every Map setting, wherever the scene lays them out. <see cref="Display"/> shows a
 /// <see cref="MapSettings"/>; a change by the player raises <see cref="Changed"/> with the new Map
-/// settings. The generator rules set the limits of Width and Depth, and <see cref="ApplyLimits"/> adds
+/// settings. The generator rules set the limits of Width, Depth and Elevation, and <see cref="ApplyLimits"/> adds
 /// one Cluster slider for each Raw resource they list.
 /// </summary>
 public sealed partial class MapSettingsControls : Node
@@ -33,6 +33,7 @@ public sealed partial class MapSettingsControls : Node
 
     private readonly List<(RawResourceRules Raw, MatchSliderRow Row)> _clusters = [];
     private MapSettings? _shown;
+    private string[]? _elevationLevelNames;
 
     /// <summary>The Map settings on show; the default (Standard) ones until <see cref="Display"/> is called.</summary>
     private MapSettings Shown => _shown ??= MatchSettings.Default.Map;
@@ -77,7 +78,7 @@ public sealed partial class MapSettingsControls : Node
     }
 
     /// <summary>
-    /// Takes the Width, Depth and Elevation coverage limits and the Raw resources to show from the
+    /// Takes the Width, Depth and Elevation limits and the Raw resources to show from the
     /// generator rules, and the most Clusters to offer of each from <paramref name="maxClusters"/>.
     /// </summary>
     public void ApplyLimits(MapGenerationRules rules, Func<DefinitionId, int> maxClusters)
@@ -87,6 +88,8 @@ public sealed partial class MapSettingsControls : Node
         _widthRow.SetRange(rules.MinMapSide, rules.MaxMapSide);
         _depthRow.SetRange(rules.MinMapSide, rules.MaxMapSide);
         _elevationCoverageRow.SetRange(0, rules.MaxElevationCoverage);
+        _elevationLevelNames ??= _elevationLevelsRow.ItemNames;
+        _elevationLevelsRow.SetItems(_elevationLevelNames[..(rules.MaxElevationLevels + 1)]);
         AddClusterRows(rules.RawResources, maxClusters);
         Display(Shown);
     }

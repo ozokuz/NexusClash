@@ -203,12 +203,17 @@ public sealed partial class LanSession
         MatchSettingsReceived?.Invoke(_hostMatchSettings);
     }
 
-    /// <summary>Why this build couldn't show or play the Host's match: a Match mode or Faction it doesn't have. Null when it can.</summary>
+    /// <summary>Why this build couldn't show or play the Host's match: a Match mode, Environment or Faction it doesn't have. Null when it can.</summary>
     private static string? WhyUnplayable(MatchSettings settings)
     {
         if (MatchConfig.FindMode(settings.Mode) == null)
         {
             return $"The Host picked a Match mode this game doesn't have ({settings.Mode}).";
+        }
+
+        if (MatchConfig.FindEnvironment(settings.Environment) == null)
+        {
+            return $"The Host picked an Environment this game doesn't have ({settings.Environment}).";
         }
 
         return settings.FindUnknownFaction() is { } faction ? $"The Host picked a Faction this game doesn't have ({faction})." : null;

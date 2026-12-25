@@ -58,6 +58,13 @@ public sealed record SideDefeated(long Tick, SideId Side, Vector3 Position, int 
 public sealed record MatchEnded(long Tick, SideId Side, Vector3 Position, MatchOutcome Outcome)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>
+/// Someone took <paramref name="Amount"/> of <paramref name="Good"/> from <paramref name="Side"/>'s Stockpile at its <paramref name="Building"/>.
+/// It is the victim's notice, so it says nothing of who did it: the victim sees the thief when it has it in sight.
+/// </summary>
+public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
 public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);
