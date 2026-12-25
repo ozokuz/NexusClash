@@ -30,7 +30,7 @@ public sealed record CardInPlay(EntityId Id, DefinitionId Card, CardTarget Targe
     {
         int id = card?.Id.Value ?? 0;
         DefinitionId named = card?.Card ?? default;
-        CardTarget target = CardTarget.Walk(walker, card?.Target ?? default);
+        var target = CardTarget.Walk(walker, card?.Target ?? default);
         long startsAt = card?.StartsAt ?? 0;
         long endsAt = card?.EndsAt ?? 0;
         walker.Walk(ref id);

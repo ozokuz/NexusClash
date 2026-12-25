@@ -19,7 +19,7 @@ public sealed record SchemeHit(
         DefinitionId scheme = hit?.Scheme ?? default;
         int sender = (int)(hit?.Sender ?? default);
         int victim = (int)(hit?.Victim ?? default);
-        CardTarget target = CardTarget.Walk(walker, hit?.Target ?? default);
+        var target = CardTarget.Walk(walker, hit?.Target ?? default);
         long paid = hit?.Paid.Hundredths ?? 0;
         long startsAt = hit?.StartsAt ?? 0;
         long tellUntil = hit?.TellUntil ?? 0;
