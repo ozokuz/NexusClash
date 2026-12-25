@@ -37,6 +37,7 @@ public static class StatusText
             UnitActivityKind.Unloading => subject != null ? $"Unloading at {subject}" : "Unloading",
             UnitActivityKind.FetchingGoods => cargo != null && subject != null ? $"Fetching {cargo} from {subject}" : "Fetching Goods",
             UnitActivityKind.BringingGoods => cargo != null && subject != null ? $"Carrying {cargo} to {subject}" : "Carrying Goods",
+            UnitActivityKind.WaitingToHaul => subject != null ? $"Hauls for the {subject}, nothing to carry now" : "Waiting for something to haul",
             UnitActivityKind.MovingToBuild => subject != null ? $"Moving to build {subject}" : "Moving to build",
             UnitActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",

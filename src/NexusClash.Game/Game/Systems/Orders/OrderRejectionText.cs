@@ -57,7 +57,8 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize => BuildingGone,
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize
+                    or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
@@ -186,6 +187,7 @@ public static class OrderRejectionText
             OrderRejection.NoRoomForGoods => "It has all it needs",
             OrderRejection.NoRoomForCargo => "Nowhere has room for what they carry",
             OrderRejection.HasNoTrays => "That building has no trays",
+            OrderRejection.NotADepot => "Only an HQ or a Depot has haulers",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 
@@ -203,7 +205,8 @@ public static class OrderRejectionText
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize => "Cannot control an enemy building",
+            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize
+            or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

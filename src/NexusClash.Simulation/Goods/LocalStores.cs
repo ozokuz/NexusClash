@@ -44,6 +44,7 @@ public sealed partial class LocalStores : ILogistics
         }
 
         _available = new GoodAmounts?[_sides.Length];
+        _firstCalls = new EntityId[_sides.Length];
         Ledger = new GoodsLedger(_goods.Length);
     }
 
@@ -196,23 +197,6 @@ public sealed partial class LocalStores : ILogistics
         }
     }
 
-    /// <summary>The HQ or Depot that what stands at <paramref name="position"/> belongs to: the nearest one in reach; null without one.</summary>
-    internal BuildingStores? DepotServing(SideId side, Vector3 position)
-    {
-        BuildingStores? nearest = null;
-        float closest = _depotReach * _depotReach;
-        foreach (BuildingStores each in _buildings)
-        {
-            if (each.Side == side && each.Depot != null && FlatDistanceSquared(each.Position, position) is float distance
-                && (distance < closest || (nearest == null && distance <= closest)))
-            {
-                (nearest, closest) = (each, distance);
-            }
-        }
-
-        return nearest;
-    }
-
     /// <summary>The stores of <paramref name="building"/>, new ones when it has none yet.</summary>
     internal BuildingStores Open(EntityId building, SideId side, Vector3 position)
     {
@@ -230,6 +214,7 @@ public sealed partial class LocalStores : ILogistics
 
         _buildings.Insert(at, stores);
         _buildingsById.Add(building, stores);
+        ForgetCircles();
         return stores;
     }
 
@@ -256,6 +241,7 @@ public sealed partial class LocalStores : ILogistics
         }
 
         CancelHaulsAt(building);
+        LetHaulersGo(building);
         List<GoodAmount> held = [];
         foreach (GoodsStore? store in new[] { stores.InTray, stores.OutTray, stores.Depot, stores.Site })
         {
@@ -268,6 +254,7 @@ public sealed partial class LocalStores : ILogistics
 
         _buildings.Remove(stores);
         _buildingsById.Remove(building);
+        ForgetCircles();
         return [.. held];
     }
 
@@ -281,9 +268,11 @@ public sealed partial class LocalStores : ILogistics
 
     internal GoodAmounts HeldIn(GoodsStore store) => store.HeldOf(_goods);
 
+    internal GoodAmounts ComingTo(GoodsStore store) => store.ComingOf(_goods);
+
     internal GoodAmounts LimitsOf(GoodsStore store) => store.LimitsOf(_goods);
 
-    /// <summary>Visits every store in entity-id order of its building, then every Haul and Carry Order in that of its carrier, then the ledger.</summary>
+    /// <summary>Visits every store in entity-id order of its building, then every Haul, Carry Order and hauler in that of the Unit, the First calls in Seat order and the ledger.</summary>
     internal void Walk(IStateWalker walker)
     {
         int count = _buildings.Count;
@@ -304,6 +293,7 @@ public sealed partial class LocalStores : ILogistics
         }
 
         WalkHauls(walker);
+        WalkHaulers(walker);
         Ledger.Walk(walker);
         if (walker.IsReading)
         {
@@ -327,6 +317,7 @@ public sealed partial class LocalStores : ILogistics
     private void CountAgain()
     {
         Array.Clear(_available);
+        ForgetCircles();
         foreach (int[] amounts in _usable)
         {
             Array.Clear(amounts);

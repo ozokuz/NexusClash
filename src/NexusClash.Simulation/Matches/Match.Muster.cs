@@ -72,6 +72,12 @@ public sealed partial class Match
     /// <summary>What <paramref name="unit"/> is doing now, as an Order it can be given again; null when it is Idle.</summary>
     private QueuedOrder? CurrentOrderOf(UnitState unit)
     {
+        if (IsHauler(unit.Id))
+        {
+            // Its Depot takes it or another one when it is back.
+            return null;
+        }
+
         float stopping = Definitions.Rules.MoveStoppingDistance;
         if (unit.Retraining is RetrainState retraining)
         {

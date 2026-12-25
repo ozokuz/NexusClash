@@ -7,13 +7,14 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/World/world_health_bar.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/no_crew_icon.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/recipe_switch_icon.tscn" id="recipe_switch_icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/World/hauling_icons.tscn" id="hauling_icons"]
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/building_condition_icon.tscn" id="condition_icon"]
 [ext_resource type="Resource" path="res://Game/Match/side_palette.tres" id="side_palette"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_footprint"]
 size = Vector3(4, 3, 4)
 
-[node name="Building" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_hitBody", "_hitShape", "_healthBarAnchor", "_operationalVisuals", "_constructionVisuals", "_selectionOutline", "_noCrewIcon", "_recipeSwitchIcon", "_conditionIcon")]
+[node name="Building" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_hitBody", "_hitShape", "_healthBarAnchor", "_operationalVisuals", "_constructionVisuals", "_selectionOutline", "_noCrewIcon", "_recipeSwitchIcon", "_haulingIcons", "_conditionIcon")]
 script = ExtResource("1")
 _sidePalette = ExtResource("side_palette")
 _worldHealthBar = NodePath("HealthBarAnchor/WorldHealthBar")
@@ -25,6 +26,7 @@ _constructionVisuals = NodePath("ConstructionVisuals")
 _selectionOutline = NodePath("SelectionOutline")
 _noCrewIcon = NodePath("HealthBarAnchor/NoCrewIcon")
 _recipeSwitchIcon = NodePath("HealthBarAnchor/RecipeSwitchIcon")
+_haulingIcons = NodePath("HaulingIcons")
 _conditionIcon = NodePath("HealthBarAnchor/ConditionIcon")
 
 [node name="HitBody" type="StaticBody3D" parent="."]
@@ -45,6 +47,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 
 [node name="ConditionIcon" parent="HealthBarAnchor" instance=ExtResource("condition_icon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+
+[node name="HaulingIcons" parent="." instance=ExtResource("hauling_icons")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 2)
 
 [node name="OperationalVisuals" type="Node3D" parent="."]
 

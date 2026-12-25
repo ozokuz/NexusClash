@@ -53,7 +53,11 @@ public sealed record BuildingView(
 /// <summary>One of the places at a building that hold Goods.</summary>
 /// <param name="Limits">The most of each Good it takes, or a site's bill; empty for a Depot, and for another Team's building.</param>
 /// <param name="Room">How many Goods of any kind a Depot holds; 0 for a tray or a site, and for another Team's Depot.</param>
-public sealed record StoreView(StoreRole Role, GoodAmounts Held, GoodAmounts Limits = default, int Room = 0);
+public sealed record StoreView(StoreRole Role, GoodAmounts Held, GoodAmounts Limits = default, int Room = 0)
+{
+    /// <summary>What somebody has reserved room for and brings; empty for another Team's building.</summary>
+    public GoodAmounts Coming { get; init; } = [];
+}
 
 /// <summary>What everyone who sees a factory that is switching recipes sees: which <see cref="Recipe"/> it gets ready for, and how long that still takes.</summary>
 public sealed record RecipeSwitchView(DefinitionId Recipe, float SecondsLeft);
@@ -95,7 +99,26 @@ public sealed record BuildingDetail(
 {
     /// <summary>How much its Side has it keep in its trays; null when it has none.</summary>
     public TraySize? TraySize { get; init; }
+
+    /// <summary>Who hauls for it when it is an HQ or a Depot; null for any other.</summary>
+    public HaulersView? Haulers { get; init; }
+
+    /// <summary>Who brings and fetches its Goods; null when nobody needs to.</summary>
+    public HaulingView? Hauling { get; init; }
+
+    /// <summary>True for the one building of its Side that gets every Good first.</summary>
+    public bool HasFirstCall { get; init; }
 }
+
+/// <summary>The haulers of an HQ or a Depot.</summary>
+/// <param name="Wanted">How many its Side set.</param>
+/// <param name="Count">How many Workers haul for it now.</param>
+/// <param name="Busy">How many of them are on a trip; the others wait for something to carry.</param>
+public sealed record HaulersView(int Wanted, int Count, int Busy);
+
+/// <summary>Whether somebody hauls for a building.</summary>
+/// <param name="Depot">The HQ or Depot in whose circle it stands; none when it is in no circle.</param>
+public sealed record HaulingView(EntityId Depot, HaulingState State);
 
 /// <summary>
 /// A Turret's state: whether its Side ran out of the Good it fires, how much of that it can draw on (null to an ally:

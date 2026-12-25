@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Parcels;
 using NexusClash.Entities.Units;
 using NexusClash.Entities.Units.Worker;
 using NexusClash.Heroes.Visuals;
@@ -61,6 +62,9 @@ public sealed partial class Unit : SideEntity
     public bool IsWallShown => _wall is { Visible: true };
     public bool IsSackShown => _modelWithSack is { Visible: true } && _model is { Visible: false };
     public bool IsShownEnlarged => _visuals != null && _visuals.Scale.Y > 1f;
+
+    /// <summary>What it carries from store to store; null on one that never did.</summary>
+    public CarriedLoad? CarriedLoad { get; private set; }
     public WorkerBehavior? Worker => _workerBehavior;
     public CombatUnitLogic? Combat => _combatLogic;
     public float MoveSpeed => _moveSpeed;
@@ -138,6 +142,7 @@ public sealed partial class Unit : SideEntity
         ShowHealth(view.Hp, view.MaxHp);
         ShowConditions(view.Conditions);
         ShowSizeAndFlight(view);
+        ShowLoad(view.Load?.Good);
         if (view.Detail is UnitDetail detail && detail.MagazineCapacity > 0)
         {
             _magazineCapacity = detail.MagazineCapacity;
@@ -165,6 +170,16 @@ public sealed partial class Unit : SideEntity
         {
             _modelWithSack.Visible = conditions.HasFlag(UnitConditionFlags.CarriesStolenGoods);
             _model.Visible = !_modelWithSack.Visible;
+        }
+    }
+
+    /// <summary>Puts a parcel of <paramref name="good"/> in its hands, or empties them. A Unit that never carried has no node for it.</summary>
+    private void ShowLoad(DefinitionId? good)
+    {
+        if (good != null || CarriedLoad != null)
+        {
+            CarriedLoad ??= CarriedLoad.Create(_visuals ?? this);
+            CarriedLoad.Show(good, Config?.Goods ?? MatchGoods.Shipped);
         }
     }
 

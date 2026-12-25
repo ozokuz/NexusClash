@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Ui.Hud.SelectionPanel;
 
 namespace NexusClash.Ui.Hud;
@@ -16,11 +17,12 @@ public sealed partial class ArenaHudController
         }
     }
 
-    /// <summary>What the building would get where the preview stands: from the Deposit under it and from its neighbours.</summary>
+    /// <summary>What the building would get where the preview stands: from the Deposit under it, from its neighbours and from haulers.</summary>
     private string PlacementSpotText()
     {
         string neighbours = _placementController?.NeighbourText ?? string.Empty;
         string deposit = GoodsMatch() is { Config: { } config } match ? DepositSiteText.Of(_placementController?.SiteRecipe, match.Definitions, config.Goods) : string.Empty;
-        return neighbours.Length > 0 && deposit.Length > 0 ? $"{deposit} · {neighbours}" : deposit + neighbours;
+        string hauling = _placementController?.HaulingText ?? string.Empty;
+        return string.Join(" · ", new[] { deposit, neighbours, hauling }.Where(part => part.Length > 0));
     }
 }

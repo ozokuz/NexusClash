@@ -24,6 +24,12 @@ TurretBatch = 4
 HqRoom = 300
 DepotReach = 12.0
 HandLoad = 4
+MaxHaulers = 6
+HqHaulers = 2
+DepotHaulers = 2
+HaulerLookSeconds = 0.5
+LowTrayShare = 0.5
+UnreachableSeconds = 10.0
 
 [sub_resource type="Resource" id="page_base"]
 script = ExtResource("build_page")

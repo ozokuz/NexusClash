@@ -212,6 +212,12 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/>'s <paramref name="building"/> keeps trays of <paramref name="size"/>.</summary>
     public static MatchOrder SetTraySize(SideId side, EntityId building, TraySize size) => ForBuilding(MatchOrderKind.SetTraySize, side, building, (int)size);
 
+    /// <summary><paramref name="count"/> Workers haul for <paramref name="side"/>'s HQ or Depot <paramref name="depot"/>.</summary>
+    public static MatchOrder SetHaulers(SideId side, EntityId depot, int count) => ForBuilding(MatchOrderKind.SetHaulers, side, depot, count);
+
+    /// <summary><paramref name="side"/>'s <paramref name="building"/> gets First call, or loses it.</summary>
+    public static MatchOrder SetFirstCall(SideId side, EntityId building, bool has) => ForBuilding(MatchOrderKind.SetFirstCall, side, building, has ? 1 : 0);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

@@ -31,6 +31,24 @@ public sealed partial class LocalStoresDefinition : Resource
     /// <summary>How many Goods a Unit on foot carries at once from store to store.</summary>
     [Export] public int HandLoad { get; set; }
 
+    /// <summary>The most Workers that haul for one HQ or Depot.</summary>
+    [Export] public int MaxHaulers { get; set; }
+
+    /// <summary>How many Workers haul for a new HQ until its Side says otherwise.</summary>
+    [Export] public int HqHaulers { get; set; }
+
+    /// <summary>How many Workers haul for a new Depot until its Side says otherwise.</summary>
+    [Export] public int DepotHaulers { get; set; }
+
+    /// <summary>How often, in seconds, an HQ or Depot looks for idle Workers and has those that wait look for a job.</summary>
+    [Export] public float HaulerLookSeconds { get; set; }
+
+    /// <summary>Below this share of its room an In-tray is served with less than a full load too.</summary>
+    [Export] public float LowTrayShare { get; set; }
+
+    /// <summary>How long, in seconds, haulers leave a building alone that one of them found no way to.</summary>
+    [Export] public float UnreachableSeconds { get; set; }
+
     public LocalStoresRecord ToRecord() => new()
     {
         LeanBatches = LeanBatches,
@@ -41,5 +59,11 @@ public sealed partial class LocalStoresDefinition : Resource
         HqRoom = HqRoom,
         DepotReach = DepotReach,
         HandLoad = HandLoad,
+        MaxHaulers = MaxHaulers,
+        HqHaulers = HqHaulers,
+        DepotHaulers = DepotHaulers,
+        HaulerLookSeconds = HaulerLookSeconds,
+        LowTrayShare = LowTrayShare,
+        UnreachableSeconds = UnreachableSeconds,
     };
 }

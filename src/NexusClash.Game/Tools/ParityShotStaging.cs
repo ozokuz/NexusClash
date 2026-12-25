@@ -101,6 +101,8 @@ public static class ParityShotStaging
         LongStoresStaging.TraysShot,
         LongStoresStaging.DepotShot,
         LongStoresStaging.SiteShot,
+        LongStoresStaging.HaulersShot,
+        LongStoresStaging.PlacingShot,
         SharedGoodsStaging.ManyGoodsShot,
         ClaimsStaging.ClaimsShot,
         NeighbourhoodStaging.PreviewShot,
