@@ -15,7 +15,7 @@ namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 /// <summary>How large a <see cref="LargeLongMatch"/> is.</summary>
 internal sealed record LargeLongMatchSize
 {
-    /// <summary>The Units of each Side, half of which walk to and fro as haulers would. Its Carts come on top.</summary>
+    /// <summary>The Units of each Side, half of which haul. Its Carts come on top.</summary>
     public int Units { get; init; } = 80;
 
     /// <summary>The stand-ins for Carts of each Side.</summary>
@@ -27,8 +27,8 @@ internal sealed record LargeLongMatchSize
 
 /// <summary>
 /// The most a Long match may have to carry (#166): four Capitals on the largest Map, with Cliffs and Obstacles. Half of
-/// each Side's Units walk between its buildings without a rest, as haulers would, a few gather and the others fight.
-/// Haulers and Carts don't exist yet, so Workers with Move orders stand in for both. A Cart's stand-in goes round
+/// each Side's Units haul for its HQ and Depots, which have room and Goods without end, a few gather and the others fight.
+/// Carts don't exist yet, so Workers with Move orders stand in for them. A Cart's stand-in goes round
 /// its base one cell per Move, which costs more than a Cart that needs no path will.
 /// </summary>
 internal static class LargeLongMatch
@@ -38,7 +38,12 @@ internal static class LargeLongMatch
     public static readonly DefinitionId MineralPlanet = new("mineral_planet");
 
     private static readonly DefinitionId _worker = new("worker");
+    private static readonly DefinitionId _depot = new("depot");
     private const int Gatherers = 14;
+
+    /// <summary>What each HQ and Depot has of every Good, and how much more fits.</summary>
+    private const int GoodsInDepot = 500;
+    private const int RoomInDepot = 100_000;
 
     /// <summary>What stands in a Capital besides the Stations; what the world has no work for is left out.</summary>
     private static readonly DefinitionId[] _capital =
@@ -63,10 +68,10 @@ internal static class LargeLongMatch
         var builder = ScenarioBuilder.OnGeneratedMap(seed, format);
         return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
-                .WithStep(match => FillStockpile(match, side))
-                .WithStep(match => BuildCapital(match, side))
+                .WithStep(match => BuildCapital(match, side, size.Units / 2))
                 .WithUnits(side, StageScenarios.CombatRobot, (size.Units / 2) - Gatherers)
-                .WithStep(match => AddWorkers(match, side, (size.Units / 2) + Gatherers + size.Carts)))
+                .WithStep(match => AddWorkers(match, side, Gatherers + size.Carts))
+                .WithStep(match => AddHaulers(match, side, size.Units / 2)))
             .WithDriver(() => new Traffic(size));
     }
 
@@ -78,10 +83,8 @@ internal static class LargeLongMatch
         return MapGenerator.Generate(environment.Fit(settings, Mode), seed, rules);
     }
 
-    private static void FillStockpile(Match match, SideId side) =>
-        ScenarioStaging.SetGoods(match, side, [.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, 5000))]);
-
-    private static void BuildCapital(Match match, SideId side)
+    /// <summary>The Depots stand among the other buildings, as many as <paramref name="haulers"/> need beside the HQ.</summary>
+    private static void BuildCapital(Match match, SideId side, int haulers)
     {
         FactionRecord faction = match.FactionOf(side);
         foreach (DefinitionId good in _gathered.Where(good => match.Deposits.Any(deposit => deposit.Good == good)))
@@ -89,9 +92,30 @@ internal static class LargeLongMatch
             ScenarioStaging.AddStation(match, side, good, workers: 0);
         }
 
-        foreach (DefinitionId building in _capital.Where(faction.CanPlace))
+        DefinitionId[] capital = [.. _capital.Where(faction.CanPlace)];
+        int most = match.Mode.Stores!.MaxHaulers;
+        int depots = ((haulers + most - 1) / most) - 1;
+        for (int i = 0; i < capital.Length; i++)
         {
-            ScenarioStaging.AddNearHq(match, side, building, finished: true, reach: 70f);
+            if (i * depots / capital.Length != (i - 1) * depots / capital.Length || i == 1)
+            {
+                ScenarioStaging.AddNearHq(match, side, _depot, finished: true, reach: 70f);
+            }
+
+            ScenarioStaging.AddNearHq(match, side, capital[i], finished: true, reach: 70f);
+        }
+    }
+
+    /// <summary>Has every HQ and Depot of <paramref name="side"/> full of Goods and its share of <paramref name="count"/> haulers standing beside it.</summary>
+    private static void AddHaulers(Match match, SideId side, int count)
+    {
+        foreach (BuildingStores at in match.Stores!.Buildings.Where(at => at.Side == side && at.Depot != null))
+        {
+            match.StageGoods(at.Building, StoreRole.Depot, [.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, GoodsInDepot))]);
+            at.Depot!.Room = RoomInDepot;
+            at.Haulers = Math.Min(count, match.Mode.Stores!.MaxHaulers);
+            ScenarioStaging.SpawnNear(match, side, _worker, at.Haulers, at.Position, 2.5f);
+            count -= at.Haulers;
         }
     }
 
@@ -110,7 +134,7 @@ internal static class LargeLongMatch
     }
 
     /// <summary>
-    /// Gives the haulers, Carts and fighters of every Side their next Order whenever they have carried out the last.
+    /// Gives the Carts and fighters of every Side their next Order whenever they have carried out the last.
     /// Like a Bot's, what it remembers is not match state.
     /// </summary>
     private sealed class Traffic(LargeLongMatchSize size) : IOrderSource
@@ -164,28 +188,13 @@ internal static class LargeLongMatch
         private void Plan(Match match, SideId side)
         {
             UnitState[] workers = [.. match.Units.Where(unit => unit.Side == side && unit.Gathering != null).Skip(Gatherers)];
-            Vector3[] doors = [.. match.Buildings.Where(building => building.Side == side).Select(building => DoorOf(match, building)).OfType<Vector3>()];
             Vector3[] loop = CartLoop(match, side);
-            int haulers = size.Units / 2;
-            for (int i = 0; i < haulers; i++)
-            {
-                // Far enough apart in the list that neighbours don't all walk the same way.
-                Vector3[] ends = [doors[i % doors.Length], doors[(i + 1 + (i * 5 % (doors.Length - 1))) % doors.Length]];
-                _walkers.Add(new Walker(side, workers[i].Id, ends));
-            }
-
             for (int i = 0; i < size.Carts; i++)
             {
-                _walkers.Add(new Walker(side, workers[haulers + i].Id, loop) { Stop = i * loop.Length / size.Carts });
+                _walkers.Add(new Walker(side, workers[i].Id, loop) { Stop = i * loop.Length / size.Carts });
             }
 
             _armies.Add((side, [.. match.Units.Where(unit => unit.Side == side && unit.Definition == StageScenarios.CombatRobot).Select(unit => unit.Id)]));
-        }
-
-        private static Vector3? DoorOf(Match match, BuildingState building)
-        {
-            Vector3 door = building.Position + new Vector3(0f, 0f, (building.Footprint.Y * 0.5f) + 0.8f);
-            return match.TrySampleNavMesh(door, 1f, out Vector3 sampled) ? sampled : null;
         }
 
         /// <summary>The cells of a square road round the HQ, without those something stands on or that lie on another level.</summary>

@@ -21,6 +21,9 @@ public sealed partial class LocalStores
     /// <summary>Every circle in entity-id order of its HQ or Depot; null once a building came or went. Worked out from the stores, so not walked.</summary>
     private List<Circle>? _circles;
 
+    /// <summary>The circle each served building stands in, drawn with <see cref="_circles"/>.</summary>
+    private readonly Dictionary<EntityId, Circle> _circleOf = [];
+
     /// <summary>An HQ or Depot with the buildings it serves, the nearest first.</summary>
     internal sealed record Circle(BuildingStores Depot, List<BuildingStores> Served);
 
@@ -36,6 +39,13 @@ public sealed partial class LocalStores
 
     internal List<Circle> Circles => _circles ??= DrawCircles();
 
+    /// <summary>The circle <paramref name="building"/> stands in; null for one in none, and for an HQ or a Depot.</summary>
+    internal Circle? CircleOf(EntityId building)
+    {
+        _ = Circles;
+        return _circleOf.GetValueOrDefault(building);
+    }
+
     internal EntityId FirstCallOf(SideId side) => _firstCalls[IndexOf(side)];
 
     internal void SetFirstCall(SideId side, EntityId building) => _firstCalls[IndexOf(side)] = building;
@@ -44,6 +54,20 @@ public sealed partial class LocalStores
     internal EntityId DepotOfHauler(EntityId unit) => _haulers.GetValueOrDefault(unit);
 
     internal void SetHauler(EntityId unit, EntityId depot) => _haulers[unit] = depot;
+
+    /// <summary>True when somebody hauls for <paramref name="depot"/>.</summary>
+    internal bool HasHaulers(EntityId depot)
+    {
+        foreach (EntityId place in _haulers.Values)
+        {
+            if (place == depot)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>The haulers of <paramref name="depot"/> in entity-id order.</summary>
     internal List<EntityId> HaulersOf(EntityId depot)
@@ -183,11 +207,14 @@ public sealed partial class LocalStores
         }
 
         _circles = circles;
+        _circleOf.Clear();
         foreach (BuildingStores each in _buildings)
         {
             if (each.Depot == null && DepotServing(each.Side, each.Position) is BuildingStores depot)
             {
-                circles.Find(circle => circle.Depot == depot)!.Served.Add(each);
+                Circle circle = circles.Find(drawn => drawn.Depot == depot)!;
+                circle.Served.Add(each);
+                _circleOf.Add(each.Building, circle);
             }
         }
 

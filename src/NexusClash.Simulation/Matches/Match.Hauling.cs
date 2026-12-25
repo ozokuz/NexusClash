@@ -102,8 +102,17 @@ public sealed partial class Match
             return FindTrip(hauler, new CarryAsk(EntityId.None, depot, null));
         }
 
+        if (!IsOpenForGoods(depot))
+        {
+            return null;
+        }
+
+        ISimulationProfiler? profiler = _profiler;
+        profiler?.BeginSection(SimulationProfileSection.Hauling);
         LocalStores.Circle circle = _stores!.Circles.Find(each => each.Depot.Building == depot)!;
-        return IsOpenForGoods(depot) ? _stores.NextJob(hauler.Id, circle, Mode.Stores!, _tick, IsOpenForGoods) : null;
+        Haul? trip = _stores.NextJob(hauler.Id, circle, Mode.Stores!, _tick, IsOpenForGoods);
+        profiler?.EndSection(SimulationProfileSection.Hauling);
+        return trip;
     }
 
     /// <summary>True for a Unit that hauls for an HQ or a Depot, also while it waits for something to carry.</summary>
@@ -203,13 +212,13 @@ public sealed partial class Match
             return null;
         }
 
-        if (_stores.DepotServing(building.Side, building.Position) is not BuildingStores depot)
+        if (_stores.CircleOf(building.Id)?.Depot is not BuildingStores depot)
         {
             return (EntityId.None, HaulingState.InNoCircle);
         }
 
         return (depot.Building, depot.Haulers == 0 ? HaulingState.NoHaulersWanted
-            : _stores.HaulersOf(depot.Building).Count == 0 ? HaulingState.NoIdleWorkers
+            : !_stores.HasHaulers(depot.Building) ? HaulingState.NoIdleWorkers
             : _tick < at.UnreachableUntil ? HaulingState.NoWayThere
             : HaulingState.Served);
     }
