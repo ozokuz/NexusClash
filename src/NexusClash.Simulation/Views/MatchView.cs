@@ -47,6 +47,9 @@ public sealed record MatchView(
     /// <summary>The Final Calls, the buyouts so far and the Closing Bell, which everyone knows; null in a Match mode without buyouts.</summary>
     public BuyoutsView? Buyouts { get; init; }
 
+    /// <summary>The stall that sells Schemes, which everyone sees alike; null in a Match mode without one.</summary>
+    public BackMarketView? BackMarket { get; init; }
+
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
 

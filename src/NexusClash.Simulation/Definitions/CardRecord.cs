@@ -1,0 +1,45 @@
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>What a card is played on. Resources hold the numbers: append only.</summary>
+public enum CardTargetKind
+{
+    /// <summary>A finished building of a rival.</summary>
+    RivalBuilding = 0,
+
+    /// <summary>A finished building of the player's own.</summary>
+    OwnBuilding = 1,
+}
+
+/// <summary>
+/// A card: a few <see cref="CardEffect"/>s that work on a target for a time. A Scheme, a Patent and a shock each are one with rules of their own around it, and what a
+/// card does is only here. A new card is data wherever its effects exist; nothing compares its <see cref="Id"/>.
+/// </summary>
+public sealed record CardRecord
+{
+    public required DefinitionId Id { get; init; }
+
+    public CardTargetKind Target { get; init; }
+
+    public ValueList<CardEffect> Effects { get; init; } = [];
+
+    /// <summary>How long after it was played it begins to work, in seconds. Meanwhile it shows at its target.</summary>
+    public int NoticeSeconds { get; init; }
+
+    /// <summary>How long it works, in seconds; 0 for until something ends it.</summary>
+    public int Seconds { get; init; }
+
+    /// <summary>Its effect of type <typeparamref name="T"/>; null when it has none.</summary>
+    public T? EffectOf<T>()
+        where T : CardEffect
+    {
+        foreach (CardEffect effect in Effects)
+        {
+            if (effect is T found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+}

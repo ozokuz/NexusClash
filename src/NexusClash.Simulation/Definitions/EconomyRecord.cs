@@ -83,4 +83,7 @@ public sealed record EconomyRecord
 
     /// <summary>What a Broker's Office does; null when there are none.</summary>
     public BrokerageRecord? Brokerage { get; init; }
+
+    /// <summary>The Back Market and the Schemes it sells; null when there are none.</summary>
+    public SchemesRecord? Schemes { get; init; }
 }

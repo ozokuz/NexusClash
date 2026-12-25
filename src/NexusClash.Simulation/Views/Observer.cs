@@ -76,6 +76,7 @@ public static partial class Observer
                 Shares = SharesViewOf(match, each, seat),
                 Land = mine ? LandViewOf(match, each) : null,
                 Broker = mine ? BrokerViewOf(match, each) : null,
+                Pocket = mine ? PocketViewOf(match, each) : null,
                 MarketLines = mine || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
             });
         }
@@ -207,6 +208,7 @@ public static partial class Observer
             Fences = FencesOf(match, seat),
             Controlled = seat is SideId ordering ? [.. match.Control.SidesOf(ordering)] : [],
             Buyouts = BuyoutsOf(match),
+            BackMarket = BackMarketOf(match),
         };
     }
 

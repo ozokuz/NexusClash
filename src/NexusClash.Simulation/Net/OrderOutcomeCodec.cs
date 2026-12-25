@@ -10,7 +10,7 @@ public static class OrderOutcomeCodec
         System.ArgumentNullException.ThrowIfNull(writer);
         writer.Write(outcome.Tag.Value);
         writer.Write((byte)outcome.Kind);
-        writer.Write((byte)outcome.Rejection);
+        writer.WriteCompact((int)outcome.Rejection);
         writer.Write(outcome.Created);
         writer.Write(outcome.Accepted);
         writer.Write(outcome.Refused);
@@ -22,9 +22,18 @@ public static class OrderOutcomeCodec
         return new OrderOutcome(
             new OrderTag(reader.ReadUInt32()),
             reader.ReadEnum<MatchOrderKind>(),
-            reader.ReadEnum<OrderRejection>(),
+            ReadRejection(reader),
             reader.ReadEntityId(),
             reader.ReadInt32(),
             reader.ReadInt32());
+    }
+
+    /// <summary>Refusals have more numbers than a byte holds.</summary>
+    private static OrderRejection ReadRejection(PacketReader reader)
+    {
+        long number = reader.ReadCompact();
+        return number is >= 0 and <= ushort.MaxValue && System.Enum.IsDefined((OrderRejection)number)
+            ? (OrderRejection)number
+            : throw new System.IO.InvalidDataException($"{number} is no reason to refuse an order.");
     }
 }

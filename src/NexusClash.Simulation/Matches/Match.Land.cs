@@ -133,7 +133,7 @@ public sealed partial class Match
     }
 
     /// <summary>The count of <paramref name="list"/>, then each entry through <paramref name="walk"/>, which gets the default when reading.</summary>
-    private static void WalkList<T>(IStateWalker walker, List<T> list, Func<T?, T> walk)
+    internal static void WalkList<T>(IStateWalker walker, List<T> list, Func<T?, T> walk)
     {
         int count = list.Count;
         walker.Walk(ref count);

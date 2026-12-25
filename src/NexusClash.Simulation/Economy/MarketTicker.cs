@@ -30,6 +30,8 @@ public enum TickerEntryKind : byte
     TraderAnnounced = 23,
     GoodBorrowed = 24,
     SalesTaxed = 25,
+    SchemeSold = 26,
+    SenderExposed = 27,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -105,6 +107,14 @@ public sealed record ShareTraded(long Tick, SideId? Side, SideId Of, SideId? Fro
     public override bool IsNamePublic => true;
 
     public override TickerEntryKind Kind => TickerEntryKind.ShareTraded;
+}
+
+/// <summary>Somebody bought <paramref name="Scheme"/> at the Back Market. It carries no name even on the Host: not a Broker's Office may know, and Spectators see every pocket.</summary>
+public sealed record SchemeSold(long Tick, DefinitionId Scheme) : TickerEntry(Tick, null)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.SchemeSold;
 }
 
 /// <summary>The newest <see cref="EconomyRecord.TickerLength"/> pieces of news of a match, with every name.</summary>
@@ -187,6 +197,10 @@ public sealed class MarketTicker
                 walker.Walk(ref load);
                 walker.Walk(ref wants);
                 return entry ?? new TraderAnnounced(tick, new DefinitionId(dealt), load, wants);
+            case TickerEntryKind.SchemeSold:
+                string sold = (entry as SchemeSold)?.Scheme.Value ?? string.Empty;
+                walker.Walk(ref sold);
+                return entry ?? new SchemeSold(tick, new DefinitionId(sold));
             case TickerEntryKind.SalesTaxed:
                 long taken = (entry as SalesTaxed)?.Amount.Hundredths ?? 0;
                 walker.Walk(ref taken);

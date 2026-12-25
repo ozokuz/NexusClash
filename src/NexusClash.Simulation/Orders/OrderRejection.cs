@@ -1,7 +1,7 @@
 namespace NexusClash.Simulation.Orders;
 
 /// <summary>Why the match refused an order, or some of its Units did. The numeric values travel over LAN: append only.</summary>
-public enum OrderRejection : byte
+public enum OrderRejection : ushort
 {
     None = 0,
 
@@ -323,4 +323,27 @@ public enum OrderRejection : byte
 
     /// <summary>The Side is a Branch: it can't build anything new, raise a Charter, trade Shares or surrender.</summary>
     IsBranch = 250,
+
+    // Schemes.
+
+    /// <summary>What lay there on the stall was sold, or never was there.</summary>
+    SchemeGone = 300,
+
+    /// <summary>The Side holds as many Schemes as it can.</summary>
+    PocketFull = 301,
+
+    /// <summary>The Side doesn't hold that Scheme.</summary>
+    SchemeNotHeld = 302,
+
+    /// <summary>A Scheme hit the building too short a time ago.</summary>
+    BuildingHitLately = 303,
+
+    /// <summary>The Side the building belongs to got the same Scheme too short a time ago.</summary>
+    SideHitLately = 304,
+
+    /// <summary>There is no such Tell for the Side to look into, or no longer.</summary>
+    TellGone = 305,
+
+    /// <summary>The crew can't leave while a Scheme stops its building.</summary>
+    CrewHeld = 306,
 }

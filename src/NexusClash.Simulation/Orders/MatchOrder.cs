@@ -176,6 +176,19 @@ public sealed record MatchOrder(
     public static MatchOrder SellShare(SideId side, SideId of, Credits least) =>
         new(MatchOrderKind.SellShare, side, Array.Empty<EntityId>(), Value: (int)of) { Price = least };
 
+    /// <summary><paramref name="side"/> buys what lies on the stall of the Back Market as <paramref name="offer"/>.</summary>
+    public static MatchOrder BuyScheme(SideId side, EntityId offer) => ForBuilding(MatchOrderKind.BuyScheme, side, offer);
+
+    /// <summary><paramref name="side"/> plays <paramref name="scheme"/>, which it holds, on <paramref name="building"/>.</summary>
+    public static MatchOrder PlayScheme(SideId side, DefinitionId scheme, EntityId building) =>
+        new(MatchOrderKind.PlayScheme, side, Array.Empty<EntityId>(), building, Definition: scheme);
+
+    /// <summary><paramref name="side"/> looks into <paramref name="tell"/>, the Tell of a Scheme that hit it.</summary>
+    public static MatchOrder ExposeScheme(SideId side, EntityId tell) => ForBuilding(MatchOrderKind.ExposeScheme, side, tell);
+
+    /// <summary><paramref name="side"/> pays to end what a Scheme does to its <paramref name="building"/>.</summary>
+    public static MatchOrder BuyOffScheme(SideId side, EntityId building) => ForBuilding(MatchOrderKind.BuyOffScheme, side, building);
+
     public static MatchOrder ClearSellLine(SideId side, DefinitionId good) =>
         new(MatchOrderKind.ClearSellLine, side, Array.Empty<EntityId>(), Definition: good);
 

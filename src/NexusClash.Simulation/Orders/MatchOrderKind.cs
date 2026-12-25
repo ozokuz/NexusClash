@@ -131,6 +131,18 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side sends Credits to a partner on its Team, who gets them less a fee.</summary>
     SendCredits = 91,
+
+    /// <summary>The Side buys a Scheme off the stall of the Back Market.</summary>
+    BuyScheme = 100,
+
+    /// <summary>The Side uses up a Scheme it holds on a target.</summary>
+    PlayScheme = 101,
+
+    /// <summary>The Side looks into a Tell it found: everyone reads who sent the Scheme.</summary>
+    ExposeScheme = 102,
+
+    /// <summary>The Side pays to end at once what a Scheme does to one of its buildings.</summary>
+    BuyOffScheme = 103,
 }
 
 /// <summary>
