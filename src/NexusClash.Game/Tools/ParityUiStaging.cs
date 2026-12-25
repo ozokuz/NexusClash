@@ -70,6 +70,7 @@ public static partial class ParityUiStaging
             case "screen_field_guide":
             case "screen_field_guide_worlds":
             case "screen_field_guide_longer_modes":
+            case "screen_field_guide_short_economy":
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":

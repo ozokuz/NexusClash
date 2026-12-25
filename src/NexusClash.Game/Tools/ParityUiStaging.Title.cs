@@ -75,6 +75,9 @@ public static partial class ParityUiStaging
             case "screen_field_guide_longer_modes":
                 OpenFieldGuideAt(title, "What the longer modes");
                 break;
+            case "screen_field_guide_short_economy":
+                OpenFieldGuideAt(title, "Short Economy");
+                break;
             case "screen_field_guide_heroes":
                 OpenFieldGuideAt(title, "Heroes");
                 break;

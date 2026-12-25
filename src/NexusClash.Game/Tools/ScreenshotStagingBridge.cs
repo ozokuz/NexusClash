@@ -33,6 +33,7 @@ public sealed partial class ScreenshotStagingBridge : Node
             "MineralPlanet",
             "Orders",
             "StationOrders",
+            "ShortEconomy",
             "Construction",
             "Production",
             "Elarans",
@@ -118,6 +119,11 @@ public sealed partial class ScreenshotStagingBridge : Node
         else
         {
             SceneRoutes.UseMatchSettings(MatchSettings.Default);
+        }
+
+        if (shotId == "ShortEconomy")
+        {
+            return StageShortEconomy(parent);
         }
 
         var navRoot = NavSceneRoot.Instantiate();
@@ -220,6 +226,18 @@ public sealed partial class ScreenshotStagingBridge : Node
         }
 
         return navRoot;
+    }
+
+    /// <summary>A match of four Sides with the Market, the contracts and the Shares in view.</summary>
+    private static NavSceneRoot StageShortEconomy(Node parent)
+    {
+        NavSceneRoot nav = MarketStaging.BuildMatch(parent, MarketStaging.DealsShot);
+        nav.Hud!.Hints.Bind(null);
+        Vector3 focus = MarketStaging.Stage(nav.Arena!, MarketStaging.DealsShot);
+        nav.Arena!.FogOfWar?.RefreshVisibility();
+        nav.Hud.RefreshBuildMenuVisuals();
+        nav.Arena.CameraController.CenterOn(focus);
+        return nav;
     }
 
     private static Vector3 GetShotFocus(string shotId, ArenaBuildResult arena)
