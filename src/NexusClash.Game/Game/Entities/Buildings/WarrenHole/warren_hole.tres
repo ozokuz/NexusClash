@@ -17,6 +17,6 @@ SightRange = 10.0
 FootprintCells = Vector2i(3, 3)
 Housing = 4
 ArrivingUnit = "kobold_worker"
-ArrivalSeconds = 45.0
+ArrivalSeconds = 60.0
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

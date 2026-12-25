@@ -384,7 +384,7 @@ public static class ReplayCodec
     }
 
     /// <summary>The first <see cref="SimulationVersion"/> in whose Replays a trade in Goods names a price.</summary>
-    private const int TradePricesSince = 94;
+    private const int TradePricesSince = 100;
 
     private static bool HadPrice(MatchOrderKind kind, int simulationVersion) =>
         kind.HasPrice() && (simulationVersion >= TradePricesSince || kind is not (MatchOrderKind.BuyGood or MatchOrderKind.SellGood));

@@ -102,7 +102,7 @@ public static class ParityShotStaging
         MarketStaging.IndustryShot,
         MarketStaging.HouseholdShot,
         SharedGoodsStaging.ManyGoodsShot,
-        ParityUiStaging.ClaimsShot,
+        ClaimsStaging.ClaimsShot,
         NeighbourhoodStaging.PreviewShot,
         NeighbourhoodStaging.FenceShot,
         ElaranStaging.BaseShot,

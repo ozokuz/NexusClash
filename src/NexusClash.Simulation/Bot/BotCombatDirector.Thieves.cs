@@ -21,6 +21,7 @@ internal sealed partial class BotCombatDirector
     private void HuntThieves(BotWorld w, EntityId hqThreat, Vector3 hqRallyPoint)
     {
         List<UnitState> thieves = hqThreat.IsNone ? ThievesInReach(w) : [];
+        ForgetDeadHunters(w);
         foreach (UnitState unit in w.Units)
         {
             if (_hunts.TryGetValue(unit.Id, out EntityId prey) && !KeepsHunting(w, unit, prey, thieves))
@@ -50,9 +51,21 @@ internal sealed partial class BotCombatDirector
         }
     }
 
+    /// <summary>Drops the hunts of fighters that died, which would count towards how many go after a thief.</summary>
+    private void ForgetDeadHunters(BotWorld w)
+    {
+        foreach (EntityId id in new List<EntityId>(_hunts.Keys))
+        {
+            if (w.Unit(id) is not { IsAlive: true })
+            {
+                _hunts.Remove(id);
+            }
+        }
+    }
+
     private bool KeepsHunting(BotWorld w, UnitState hunter, EntityId prey, List<UnitState> thieves)
     {
-        if (!hunter.IsAlive || !w.IsFighter(hunter) || _attackGroup.Contains(hunter.Id) || hunter.Weapon is not { IsLoaded: true } weapon || !thieves.Exists(thief => thief.Id == prey))
+        if (!w.IsFighter(hunter) || _attackGroup.Contains(hunter.Id) || hunter.Weapon is not { IsLoaded: true } weapon || !thieves.Exists(thief => thief.Id == prey))
         {
             return false;
         }

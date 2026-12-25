@@ -65,7 +65,7 @@ public sealed partial class MatchDefinitions
                     throw new ArgumentException($"Card \"{card.Id}\" of shock \"{shock.Id}\" is there twice, does nothing, never ends, or is on neither the world nor a Good.");
                 }
 
-                CheckEffects(card);
+                RequireSaneEffects(card);
             }
         }
     }

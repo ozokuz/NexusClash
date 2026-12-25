@@ -73,22 +73,6 @@ public sealed class MatchBot : IOrderSource
     /// <summary>True when every Reserve slot holds a fully loaded fighting Unit.</summary>
     public bool HasFullReserve(Match match) => _combat.HasFullReserve(World(match, new RefusingSink()));
 
-    /// <summary>Forgets everything the Bot decided so far.</summary>
-    public void Reset()
-    {
-        _decisionAccumulator = 0f;
-        MatchElapsedSeconds = 0f;
-        _placement.Reset();
-        _economy.Reset();
-        _combat.Reset();
-        _hero.Reset();
-        _oaths.Reset();
-        _hoard.Reset();
-        _thieves.Reset();
-        _paths.Clear();
-        _business = null;
-    }
-
     public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
     {
         ArgumentNullException.ThrowIfNull(match);

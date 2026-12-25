@@ -20,10 +20,12 @@ namespace NexusClash.Tools;
 /// <summary>Stages matches where Cyan plays the Gorrakai, for the parity screenshot set (see <see cref="ParityShotStaging"/>).</summary>
 internal static class GorrakaiStaging
 {
-    public const string BaseShot = "hud_gorrakai_base";
-    public const string FightShot = "hud_gorrakai_fight";
-    public const string FourSidesShot = "hud_gorrakai_four_sides";
-    public const string LargeFourSidesShot = "hud_gorrakai_four_sides_150";
+    public const string ShotPrefix = "hud_gorrakai_";
+
+    public const string BaseShot = ShotPrefix + "base";
+    public const string FightShot = ShotPrefix + "fight";
+    public const string FourSidesShot = ShotPrefix + "four_sides";
+    public const string LargeFourSidesShot = ShotPrefix + "four_sides_150";
 
     private static readonly DefinitionId _gorrakai = new("gorrakai");
     private static readonly DefinitionId _hideTent = new("hide_tent");
@@ -38,8 +40,6 @@ internal static class GorrakaiStaging
 
     private static GoodAmounts Plenty =>
         [new GoodAmount(StagedGoods.Wood, 240), new GoodAmount(StagedGoods.Ore, 160), new GoodAmount(new DefinitionId("metal"), 20), new GoodAmount(new DefinitionId("glory"), 14)];
-
-    public static bool IsGorrakaiShot(string shotId) => shotId is BaseShot or FightShot or FourSidesShot or LargeFourSidesShot || UrshaStaging.IsUrshaShot(shotId) || SkarnStaging.IsSkarnShot(shotId);
 
     public static float UiScaleOf(string shotId) => shotId == LargeFourSidesShot ? 1.5f : 1f;
 

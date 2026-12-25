@@ -56,6 +56,11 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} has an aura that reaches or changes nobody, or stands further back than it reaches.");
         }
 
+        if (!(aura.EscortSlack >= 0f) || (unit.Weapon == null && !(aura.EscortReach >= 1f)))
+        {
+            throw new ArgumentException($"{owner} would not follow the Units its aura helps.");
+        }
+
         foreach (DefinitionId other in aura.Units)
         {
             RequireUnit(other, owner);

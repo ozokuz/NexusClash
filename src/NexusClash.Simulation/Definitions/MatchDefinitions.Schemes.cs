@@ -33,7 +33,7 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Scheme \"{card.Id}\" would hurt its target for good.");
             }
 
-            CheckEffects(card);
+            RequireSaneEffects(card);
             bool isOnBuilding = card.Target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding;
             if (scheme.Tell switch
             {
@@ -48,27 +48,11 @@ public sealed partial class MatchDefinitions
         }
     }
 
-    /// <summary>Each effect needs a target it can work on, and numbers it can work with.</summary>
-    private static void CheckEffects(CardRecord card)
+    private static void RequireSaneEffects(CardRecord card)
     {
         foreach (CardEffect effect in card.Effects)
         {
-            bool isSound = effect switch
-            {
-                StopWork or GuardBuilding => card.Target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding,
-                MovePrice price => card.Target == CardTargetKind.Good && price is { PerMille: >= 100 and <= 10_000, AfterPerMille: >= 100 and <= 10_000 },
-                MoveSharePrice shares => card.Target is CardTargetKind.RivalSide or CardTargetKind.OwnSide && shares.PerMille is >= 1 and <= 10_000,
-                SpreadFalseNews news => card.Target == (news.Kind == FalseNewsKind.ShipComing ? CardTargetKind.Good : CardTargetKind.RivalSide),
-                ReadBooks => card.Target == CardTargetKind.RivalSide,
-                HideTrades hidden => card.Target == CardTargetKind.OwnSide && hidden is { Trades: > 0, TellSeconds: >= 0 },
-                SlowSources slowed => card.Target == CardTargetKind.World && slowed is { Goods.Count: > 0, PerMille: >= 0 and < 1000 },
-                WorkThroughShocks => card.Target == CardTargetKind.OwnBuilding,
-                _ => true,
-            };
-            if (!isSound)
-            {
-                throw new ArgumentException($"Card \"{card.Id}\" can't do this to its target: {effect}.");
-            }
+            effect.RequireSane($"Card \"{card.Id}\"", card.Target);
         }
     }
 }
