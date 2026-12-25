@@ -32,9 +32,10 @@ public static class ParityUiStaging
     private const string FixedMapSeed = "12345";
     private static readonly Vector2 _cursorPoint = new(560f, 300f);
 
-    public static NavSceneRoot BuildMatch(Node parent)
+    public static NavSceneRoot BuildMatch(Node parent, MatchRulesResource? rules = null)
     {
         var navRoot = NavSceneRoot.Instantiate();
+        navRoot.MatchRules = rules;
         parent.AddChild(navRoot);
         navRoot.BuildMatchScene(initializeMatch: true);
 
@@ -64,6 +65,7 @@ public static class ParityUiStaging
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
+            case "screen_field_guide_cinderhoard":
                 return StageTitle(parent, shotId);
         }
 
@@ -82,19 +84,26 @@ public static class ParityUiStaging
             GorrakaiStaging.ChooseFactions(shotId);
         }
 
+        if (CinderhoardStaging.IsCinderhoardShot(shotId))
+        {
+            CinderhoardStaging.ChooseFactions();
+        }
+
         if (HeroStaging.IsHeroShot(shotId))
         {
             HeroStaging.ChooseFaction(shotId);
         }
 
-        NavSceneRoot navRoot = MarketStaging.IsMarketShot(shotId) ? MarketStaging.BuildMatch(parent, shotId) : BuildMatch(parent);
+        NavSceneRoot navRoot = MarketStaging.IsMarketShot(shotId)
+            ? MarketStaging.BuildMatch(parent, shotId)
+            : BuildMatch(parent, SharedGoodsStaging.RulesFor(shotId));
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
         SideState side = match.GetSide(SideId.Cyan);
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (!GorrakaiStaging.IsGorrakaiShot(shotId))
+        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot)
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
         }
@@ -188,6 +197,11 @@ public static class ParityUiStaging
             case SnaggletoothStaging.BaseShot:
             case SnaggletoothStaging.FightShot:
                 focus = SnaggletoothStaging.Stage(arena, shotId);
+                break;
+
+            case CinderhoardStaging.BaseShot:
+            case CinderhoardStaging.FightShot:
+                focus = CinderhoardStaging.Stage(arena, shotId);
                 break;
 
             case "screen_pause":
@@ -340,6 +354,9 @@ public static class ParityUiStaging
                 break;
             case "screen_field_guide_gorrakai":
                 OpenFieldGuideAt(title, "The Gorrakai");
+                break;
+            case "screen_field_guide_cinderhoard":
+                OpenFieldGuideAt(title, "The Cinderhoard");
                 break;
         }
 

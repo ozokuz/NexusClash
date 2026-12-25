@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/drill_cave.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/DrillCave/drill_cave.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/RetrainDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="kobold_worker_to_spearling"]
+script = ExtResource("4")
+From = "kobold_worker"
+To = "spearling"
+Cost = Dictionary[String, int]({"wood": 6, "metal": 3})
+Seconds = 9.0
+
+[sub_resource type="Resource" id="kobold_worker_to_ember_priest"]
+script = ExtResource("4")
+From = "kobold_worker"
+To = "ember_priest"
+Cost = Dictionary[String, int]({"crystal": 4, "metal": 4})
+Seconds = 16.0
+
+[sub_resource type="Resource" id="spearling_to_kobold_worker"]
+script = ExtResource("4")
+From = "spearling"
+To = "kobold_worker"
+Seconds = 6.0
+
+[sub_resource type="Resource" id="ember_priest_to_kobold_worker"]
+script = ExtResource("4")
+From = "ember_priest"
+To = "kobold_worker"
+Seconds = 6.0
+
+[resource]
+script = ExtResource("1")
+Id = "drill_cave"
+DisplayName = "Drill Cave"
+Description = "Retrains Workers into Spearlings and Ember Priests, and back. Holds {Places} at once."
+Buildable = true
+Cost = Dictionary[String, int]({"wood": 40, "ore": 25})
+ConstructionSeconds = 12.0
+MaxHp = 240
+SightRange = 10.0
+FootprintCells = Vector2i(4, 4)
+Places = 4
+Retrains = Array[Resource]([SubResource("kobold_worker_to_spearling"), SubResource("kobold_worker_to_ember_priest"), SubResource("spearling_to_kobold_worker"), SubResource("ember_priest_to_kobold_worker")])
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

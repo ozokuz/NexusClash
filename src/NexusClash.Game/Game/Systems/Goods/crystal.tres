@@ -8,6 +8,7 @@
 script = ExtResource("1")
 Id = "crystal"
 DisplayName = "Crystal"
+Step = 0
 Use = "Used for Robots, Mages and Mana. Scarcer than Wood and Ore."
 Icon = ExtResource("2")
 MapColor = Color(0.7058824, 0.54901963, 1, 1)

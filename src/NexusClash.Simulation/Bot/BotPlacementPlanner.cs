@@ -63,7 +63,7 @@ internal sealed partial class BotPlacementPlanner
     /// </summary>
     public bool TryPlaceResourceStation(BotWorld w, DefinitionId stationType, DefinitionId good)
     {
-        if (!w.CanAfford(w.BuildingCost(stationType)) || w.Hq == null)
+        if (!w.CanSpend(w.BuildingCost(stationType)) || w.Hq == null)
         {
             return false;
         }
@@ -203,7 +203,7 @@ internal sealed partial class BotPlacementPlanner
     private bool TryPlaceOnRings(BotWorld w, DefinitionId type, BuildingState ownHq, float baseAngle, float[] radii, int anglesPerRing, float minDistance = 0f)
     {
         BotTuningRecord tuning = w.Tuning;
-        if (!w.CanAfford(w.BuildingCost(type)))
+        if (!w.CanSpend(w.BuildingCost(type)))
         {
             return false;
         }

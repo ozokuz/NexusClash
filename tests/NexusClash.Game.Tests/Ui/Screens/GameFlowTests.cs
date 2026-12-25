@@ -120,11 +120,13 @@ public sealed class GameFlowTests
             flow.HandleEscapePressed();
             AssertThat(flow.CurrentScreen).IsEqual(MatchFlowScreen.Victory);
 
-            foreach (DefinitionId good in GoodCatalog.All)
+            foreach (DefinitionId good in new[] { ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal, ShippedGoods.Metal, ShippedGoods.Ammo })
             {
                 AssertThat(flow.VictoryStockpileRow!.IsShown(good)).IsTrue();
                 AssertThat(flow.VictoryStockpileRow.AmountText(good)).IsEqual(match.GoodsOf(SideId.Cyan)[good].ToString());
             }
+
+            AssertThat(flow.VictoryStockpileRow!.IsShown(ShippedGoods.Mana)).IsFalse();
         }
         finally
         {

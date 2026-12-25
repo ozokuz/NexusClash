@@ -5,7 +5,9 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Lan;
@@ -14,6 +16,7 @@ using NexusClash.Tools;
 using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.RuleStates;
 using NexusClash.Ui.World;
+using Kobolds = NexusClash.Simulation.Tests.Shared.ShippedCinderhoard;
 using static GdUnit4.Assertions;
 
 namespace NexusClash.Tests.Ui.Hud.RuleStates;
@@ -105,6 +108,42 @@ public sealed class HoardDisplayTests
         Store(nav, ShippedGoods.Of(wood: wood + 300, ore: ore));
         nav.Hud!.BuildBar.CardFor(BuildingIds.WoodStation)!.Button.InvokeClick();
         AssertThat(nav.Hud.PlacementHint.ActionText).IsEqual($"{PlacementHintChip.ReadyText} · Hoard stays at level 6");
+    }
+
+    [TestCase]
+    public void ARetrainPriceCountsEverySelectedUnitThatCanBePaidFor()
+    {
+        SceneRoutes.UseMatchSettings(MatchSettings.Default with { Factions = [Kobolds.Id, Kobolds.Id] });
+        _rules.Dispose();
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
+        _host = created;
+        MatchController match = nav.MatchController;
+        match.SetBotEnabled(false);
+        MatchStaging.SetGoods(match, SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500));
+        MatchStaging.FinishConstruction(UiTestHelper.PlacePlayerBuilding(match, Kobolds.DrillCave));
+        SelectionManager selection = nav.Arena!.PlayerInput.Selection;
+        GoodAmounts one = match.Definitions!.GetBuilding(Kobolds.DrillCave).Retrains.First(change => change.To == Kobolds.Spearling).Cost;
+        int wood = one[ShippedGoods.Wood];
+        int metal = one[ShippedGoods.Metal];
+        int weight = wood + (3 * metal);
+        Unit[] workers = [.. match.GetUnits(SideId.Cyan)];
+        Unit fighter = match.SpawnUnit(SideId.Cyan, Kobolds.Spearling, match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 6f));
+
+        // Exactly level 2 is left once two are paid for, and a third takes it below that. The fighter has the job already.
+        Store(nav, ShippedGoods.Of(wood: 80 + (2 * weight) - (9 * metal), metal: 3 * metal));
+        AssertThat(Said(workers[0], workers[1], fighter)).IsEqual("Hoard stays at level 2");
+        AssertThat(Said(workers[0], workers[1], workers[2])).IsEqual("Hoard drops from level 2 to 1");
+
+        // Only one of the three can be paid for.
+        Store(nav, ShippedGoods.Of(wood: 80 + wood, metal: metal));
+        AssertThat(Said(workers[0], workers[1], workers[2])).IsEqual("Hoard stays at level 2");
+
+        string? Said(params Unit[] units)
+        {
+            selection.ReplaceWithUnits([.. units]);
+            nav.Hud!.SelectionView.Refresh(selection, match.GetSide(SideId.Cyan), match);
+            return nav.Hud.SelectionView.RetrainTooltip(Kobolds.Spearling)!.CostEffect;
+        }
     }
 
     [TestCase]

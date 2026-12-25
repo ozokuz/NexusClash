@@ -53,8 +53,8 @@ public sealed partial class TheftNotice : Node
         }
     }
 
-    /// <summary>Keeps the notice below the HQ alert, which makes room for the placement hint.</summary>
-    public void PlaceUnderAlert(bool isPlacing) => _button.OffsetTop = isPlacing ? Top + PlacementHintHeight : Top;
+    /// <summary>Keeps the notice below the HQ alert, which makes room for the placement hint and stands <paramref name="down"/> lower under a tall Stockpile bar.</summary>
+    public void PlaceUnderAlert(float down, bool isPlacing) => _button.OffsetTop = Top + down + (isPlacing ? PlacementHintHeight : 0f);
 
     public override void _Process(double delta)
     {

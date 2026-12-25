@@ -10,6 +10,8 @@ public sealed partial class GoodDefinition : Resource
     /// <summary>The stable id costs, recipes and weapons name this Good by, in lowercase snake_case.</summary>
     [Export] public string Id { get; set; } = string.Empty;
     [Export] public string DisplayName { get; set; } = string.Empty;
+    [Export] public GoodStep Step { get; set; } = GoodStep.Faction;
+    /// <summary>What it is for, in a sentence or two.</summary>
     [Export] public string Use { get; set; } = string.Empty;
     [Export] public Texture2D? Icon { get; set; }
     /// <summary>The colour of its Deposits on the Minimap and the Map preview.</summary>
