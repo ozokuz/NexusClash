@@ -37,6 +37,9 @@ public sealed record FactionRecord
     /// <summary>The Oaths its Sides may swear; null when none.</summary>
     public OathsRecord? Oaths { get; init; }
 
+    /// <summary>What its Sides' unspent Goods do for their Units; null when nothing.</summary>
+    public HoardRecord? Hoard { get; init; }
+
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();
 

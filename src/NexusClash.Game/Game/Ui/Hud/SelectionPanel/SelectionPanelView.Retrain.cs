@@ -93,6 +93,7 @@ public sealed partial class SelectionPanelView
                 Cost = change.Cost,
                 Goods = _match?.Config?.Goods,
                 Available = StockpileAmounts(),
+                CostEffect = _match?.DescribePurchase(change.Cost),
             });
             job.Picked += OnRetrainJobPicked;
             _retrainButtons.Add(job);

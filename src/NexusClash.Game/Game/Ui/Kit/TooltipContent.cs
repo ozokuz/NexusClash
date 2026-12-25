@@ -7,7 +7,7 @@ namespace NexusClash.Ui.Kit;
 
 /// <summary>
 /// What a tooltip shows. Every part is optional; empty parts are hidden.
-/// Layout: [Title ............ Hotkey badge] / Body / cost row / red Warning.
+/// Layout: [Title ............ Hotkey badge] / Body / cost row / what paying it does / red Warning.
 /// Ported 1:1 from Unity's TooltipContent.
 /// </summary>
 public sealed class TooltipContent : IEquatable<TooltipContent>
@@ -17,6 +17,9 @@ public sealed class TooltipContent : IEquatable<TooltipContent>
     public string? Body;
     public GoodAmounts? Cost;
     public GoodAmounts? Available;
+
+    /// <summary>What paying the cost would do to one's own Side by its Faction's rules (<see cref="NexusClash.Match.MatchController.DescribePurchase"/>).</summary>
+    public string? CostEffect;
 
     /// <summary>The Goods of the match the cost is from; null for the shipped ones.</summary>
     public MatchGoods? Goods;
@@ -45,6 +48,7 @@ public sealed class TooltipContent : IEquatable<TooltipContent>
             && Nullable.Equals(Cost, other.Cost)
             && Nullable.Equals(Available, other.Available)
             && ReferenceEquals(Goods, other.Goods)
+            && CostEffect == other.CostEffect
             && Warning == other.Warning;
     }
 
