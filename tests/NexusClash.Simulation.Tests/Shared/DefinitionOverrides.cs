@@ -56,7 +56,7 @@ internal static class DefinitionOverrides
 
         return new MatchDefinitions(
             from.Rules, (BotTuningRecord)tuning, (ValueList<GoodRecord>)goods, (ValueList<UnitRecord>)units,
-            (ValueList<BuildingRecord>)buildings, (ValueList<FactoryRecipeRecord>)recipes, (ValueList<FactionRecord>)factions);
+            (ValueList<BuildingRecord>)buildings, (ValueList<FactoryRecipeRecord>)recipes, (ValueList<FactionRecord>)factions, from.Modes);
     }
 
     /// <summary>A copy of <paramref name="from"/> with the value at the end of <paramref name="path"/> read from <paramref name="text"/>.</summary>

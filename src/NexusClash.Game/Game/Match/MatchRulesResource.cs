@@ -21,6 +21,9 @@ public sealed partial class MatchRulesResource : Resource
     /// <summary>The Factions a Side may play, the default one first; null takes the shipped ones.</summary>
     [Export] public FactionCatalogResource? FactionCatalog { get; set; }
 
+    /// <summary>The Match modes, the default one first; null takes the shipped ones.</summary>
+    [Export] public MatchModeCatalogResource? ModeCatalog { get; set; }
+
     [Export] public MapGenerationDefinition? MapGeneration { get; set; }
 
     /// <summary>The built-in Map presets, in order; the first is Standard, whose Map settings are the default.</summary>

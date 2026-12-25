@@ -26,6 +26,7 @@ public sealed partial class MatchController
     /// <summary>The settings the match starts from: the Match settings, the Map and who knows the enemy HQs.</summary>
     internal MatchStartSettings StartSettings() => new(_config!.Format, _map?.Seed ?? _config.MapSeed)
     {
+        Mode = _config.Mode,
         Map = _map,
         DepositYieldMultiplier = _config.DepositYieldMultiplier,
         Factions = _config.SideFactions,

@@ -8,8 +8,7 @@ using NexusClash.Simulation.Victory;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Defeat and the match's end, decided by the <see cref="IVictoryRule"/> chosen at creation (HQ
-/// destruction by default). The rule is evaluated at the end of every Side phase, so Sides that lose
+/// Defeat and the match's end, decided by the <see cref="IVictoryRule"/> the Match mode names. The rule is evaluated at the end of every Side phase, so Sides that lose
 /// their last HQ in the same tick share a placing; a Surrender, or an HQ lost outside a tick, is
 /// evaluated at once. A Defeated Side's Units and buildings are destroyed then; its buildings (and
 /// any other destroyed so far) leave the navmesh at once, its Units at the tick's removal point. The <see cref="Outcome"/> is part of every keyframe and of the state hash.
@@ -19,13 +18,12 @@ public sealed partial class Match
     private readonly List<SideId> _hqLosses = new();
     private readonly List<SideId> _surrenders = new();
     private MatchOutcome _outcome = MatchOutcome.Ongoing;
-    private IVictoryRule? _victoryRule;
+
+    /// <summary>The rule that decides Defeat and the match's end.</summary>
+    private readonly IVictoryRule _victoryRule;
 
     /// <summary>How the match stands: the Defeated Sides and, once it is over, who won.</summary>
     public MatchOutcome Outcome => _outcome;
-
-    /// <summary>The rule that decides Defeat and the match's end.</summary>
-    private IVictoryRule VictoryRule => _victoryRule ??= Settings.VictoryRule ?? new HqDestructionVictory();
 
     /// <summary>True once <paramref name="side"/> is out of the match.</summary>
     public bool IsDefeated(SideId side) => _outcome.IsDefeated(side);
@@ -58,7 +56,7 @@ public sealed partial class Match
         _hqLosses.Clear();
         _surrenders.Clear();
         int groupsBefore = _outcome.DefeatGroups.Count;
-        VictoryRule.Evaluate(this, new VictoryContext(hqLosses, surrenders, DefeatAndDestroy, EndMatch));
+        _victoryRule.Evaluate(this, new VictoryContext(hqLosses, surrenders, DefeatAndDestroy, EndMatch));
         // Destroying a Defeated Side's HQs notes them as lost again; that is settled already.
         _hqLosses.Clear();
         if (_outcome.DefeatGroups.Count != groupsBefore)

@@ -41,6 +41,12 @@ public sealed record ReplayHeader(
     /// </summary>
     public ValueList<DefinitionId> Factions { get; init; } = [];
 
+    /// <summary>
+    /// The Match mode the match was played in, which it is rebuilt in. Null only in a header no recording
+    /// filled in, and in Replays older than Match modes.
+    /// </summary>
+    public DefinitionId? Mode { get; init; }
+
     /// <summary>The match's length in simulated seconds.</summary>
     public float LengthSeconds => TickRate.SecondsOf(LengthTicks);
 

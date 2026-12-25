@@ -7,6 +7,7 @@ using NexusClash.App;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -86,7 +87,7 @@ public sealed class LanMatchSetupTests
     {
         bool[] rows =
         [
-            setup.SeatRow(SideId.Orange).IsHighlighted, setup.StartingResourcesRow.IsHighlighted, setup.DepositYieldRow.IsHighlighted,
+            setup.ModeRow.IsHighlighted, setup.SeatRow(SideId.Orange).IsHighlighted, setup.StartingResourcesRow.IsHighlighted, setup.DepositYieldRow.IsHighlighted,
             setup.HiddenMapRow.IsHighlighted, setup.SeedField.IsHighlighted,
             setup.MapControls.ShapeRow.IsHighlighted, setup.MapControls.WidthRow.IsHighlighted,
             setup.MapControls.ClustersRow(ShippedGoods.Wood).IsHighlighted
@@ -233,7 +234,16 @@ public sealed class LanMatchSetupTests
         setup.DepositYieldRow.Pick(0);
         AssertThat(setup.Settings).IsEqual(_hostChoice);
 
-        MatchSettings changed = _hostChoice with { DepositYield = DepositYieldLevel.Rich };
+        // A mode that isn't offered here still shows by its name.
+        AssertThat(setup.ModeRow.SelectedText).IsEqual("Short Combat");
+        MatchSettings otherMode = _hostChoice with { Mode = new DefinitionId("long_combined") };
+        _standIn.UpdateMatchSettings(otherMode);
+        AssertThat(LanTestHelper.PumpUntil(() => setup.Settings == otherMode, TimeoutMs, Session, _standIn)).IsTrue();
+        AssertThat(setup.ModeRow.SelectedText).IsEqual("Long Combined");
+        AssertThat(setup.ModeRow.IsHighlighted).IsTrue();
+        setup.ModeRow.ClearHighlight();
+
+        MatchSettings changed = otherMode with { DepositYield = DepositYieldLevel.Rich };
         _standIn.UpdateMatchSettings(changed);
         bool updated = LanTestHelper.PumpUntil(() => setup.Settings == changed, TimeoutMs, Session, _standIn);
         AssertThat(updated).IsTrue();

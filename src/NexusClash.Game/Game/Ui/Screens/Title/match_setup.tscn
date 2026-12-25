@@ -20,7 +20,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/faction_picker.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Screens/Title/seat_row.tscn" id="20"]
 
-[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
+[node name="MatchSetupOverlay" type="Panel" node_paths=PackedStringArray("_center", "_card", "_cyanFactionField", "_orangeFactionField", "_limeFactionField", "_magentaFactionField", "_cyanSeatLabel", "_orangeSeatLabel", "_opponentStatus", "_opponentStatusText", "_modeRow", "_formatRow", "_cyanSeatRow", "_orangeSeatRow", "_limePlayerRow", "_magentaPlayerRow", "_limeSeatLabel", "_magentaSeatLabel", "_limeSeatRow", "_magentaSeatRow", "_startingResourcesRow", "_depositYieldRow", "_startButton", "_cancelButton", "_hostAddressRow", "_hostAddress", "_copyAddressButton", "_lanStatus", "_confirmDialog", "_hiddenMapRow", "_mapControls", "_seedField", "_preview", "_mapStatus", "_matchPresetRow", "_mapPresetRow", "_nameDialog", "_lanRoster", "_factionPicker")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -36,6 +36,7 @@ _cyanSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/Cya
 _orangeSeatLabel = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OrangeSeat")
 _opponentStatus = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus")
 _opponentStatusText = NodePath("Center/Card/Margin/Content/Columns/PlayersSection/OrangeRow/OpponentStatus/Text")
+_modeRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/ModeRow")
 _formatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/FormatRow")
 _cyanSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/CyanSeatRow")
 _orangeSeatRow = NodePath("Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow")
@@ -88,9 +89,9 @@ _topStrip = NodePath("TopStrip")
 
 [node name="Margin" parent="Center/Card"]
 theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 26
+theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_bottom = 16
 
 [node name="Content" parent="Center/Card/Margin"]
 theme_override_constants/separation = 12
@@ -325,6 +326,10 @@ vertical_alignment = 1
 [node name="MatchPresetRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("14")]
 layout_mode = 2
 OptionName = "Match preset"
+
+[node name="ModeRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
+layout_mode = 2
+OptionName = "Match mode"
 
 [node name="FormatRow" parent="Center/Card/Margin/Content/Columns/SettingsSection" instance=ExtResource("8")]
 layout_mode = 2
@@ -561,6 +566,7 @@ layout_mode = 1
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/SettingsSection/OrangeSeatRow/Faction" to="." method="OnOrangeFactionPressed"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/SettingsSection/LimeSeatRow/Faction" to="." method="OnLimeFactionPressed"]
 [connection signal="pressed" from="Center/Card/Margin/Content/Columns/SettingsSection/MagentaSeatRow/Faction" to="." method="OnMagentaFactionPressed"]
+[connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/ModeRow" to="." method="OnModeChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/FormatRow" to="." method="OnFormatChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/StartingResourcesRow" to="." method="OnStartingResourcesChosen"]
 [connection signal="ItemChosen" from="Center/Card/Margin/Content/Columns/SettingsSection/DepositYieldRow" to="." method="OnDepositYieldChosen"]

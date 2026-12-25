@@ -1,5 +1,10 @@
 {
   "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai"],
+  "Modes": [
+    { "Id": "short_combat", "Victory": "HqDestruction", "Logistics": "SideStockpile" },
+    { "Id": "short_economy", "Victory": "HqDestruction", "Logistics": "SideStockpile" },
+    { "Id": "long_combined", "Victory": "HqDestruction", "Logistics": "SideStockpile" }
+  ],
   "Rules": {
     "MaxWaitingUnits": 24,
     "MovingAvoidancePriority": 40,

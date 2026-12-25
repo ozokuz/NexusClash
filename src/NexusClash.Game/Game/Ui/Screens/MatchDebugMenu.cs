@@ -15,7 +15,8 @@ namespace NexusClash.Ui.Screens;
 
 /// <summary>
 /// The F3 debug menu at the right edge, authored in match_debug_menu.tscn: explore or reveal
-/// the map, add Goods and spawn Units for the local player. Every tool that changes the match is a
+/// the map, add Goods and spawn Units for the local player, or start a new match with the same Match
+/// settings in a Match mode that Match setup doesn't offer. Every tool that changes the match is a
 /// debug order (<see cref="MatchController.GiveDebugOrder"/>), so a Solo Replay records it.
 /// </summary>
 public sealed partial class MatchDebugMenu : Control
@@ -33,6 +34,7 @@ public sealed partial class MatchDebugMenu : Control
     [Export] private UiButton _fullMapVisibilityButton = null!;
     [Export] private Control _spawnButtons = null!;
     [Export] private PackedScene _spawnButtonScene = null!;
+    [Export] private Control _modeButtons = null!;
     [Export] private Label _status = null!;
 
     private MatchController? _boundMatch;
@@ -47,6 +49,9 @@ public sealed partial class MatchDebugMenu : Control
     /// <summary>The button that spawns Unit <paramref name="type"/>, once the menu has opened on a match with it.</summary>
     public UiButton SpawnButton(DefinitionId type) => _spawnButtons.GetNode<UiButton>($"Spawn_{type}");
 
+    /// <summary>The button that starts a match in <paramref name="mode"/>, once the menu has opened on a match that is no Replay.</summary>
+    public UiButton ModeButton(DefinitionId mode) => _modeButtons.GetNode<UiButton>($"Play_{mode}");
+
     /// <summary>Instantiates the authored debug menu scene.</summary>
     public static MatchDebugMenu Instantiate()
     {
@@ -57,6 +62,7 @@ public sealed partial class MatchDebugMenu : Control
     {
         _boundMatch = match;
         ShowSpawnButtons(match?.Config?.UnitsOf(match.LocalSide) ?? UnitCatalog.Default.All);
+        ShowModeButtons();
         UpdateFullMapVisibilityButton();
         _status.Visible = false;
         Visible = true;
@@ -120,6 +126,31 @@ public sealed partial class MatchDebugMenu : Control
             _spawnButtons.AddChild(button);
             button.Text = $"Spawn {unit.DisplayName}";
             button.Pressed += () => SpawnUnit(id);
+        }
+    }
+
+    /// <summary>One button per Match mode that Match setup doesn't offer; none while a Replay plays.</summary>
+    private void ShowModeButtons()
+    {
+        _modeButtons.Visible = SceneRoutes.CurrentReplay == null;
+        if (_modeButtons.GetChildCount() > 0)
+        {
+            return;
+        }
+
+        foreach (MatchModeDefinition mode in MatchConfig.AvailableModes)
+        {
+            if (mode.Offered)
+            {
+                continue;
+            }
+
+            DefinitionId id = new(mode.Id);
+            UiButton button = _spawnButtonScene.Instantiate<UiButton>();
+            button.Name = $"Play_{id}";
+            _modeButtons.AddChild(button);
+            button.Text = $"Play {mode.DisplayName}";
+            button.Pressed += () => SceneRoutes.LoadMatchScene(SceneRoutes.CurrentMatchSettings with { Mode = id });
         }
     }
 

@@ -13,7 +13,7 @@ namespace NexusClash.Ui.Screens.Replays;
 
 /// <summary>
 /// The words the Replays screen shows for a <see cref="ReplayHeader"/>: when it was recorded, its
-/// Format, Seats by Team, Map seed and length, who won, and why another Game version can't play it.
+/// Match mode, Format, Seats by Team, Map seed and length, who won, and why another Game version can't play it.
 /// </summary>
 public static class ReplayDescriptions
 {
@@ -23,11 +23,12 @@ public static class ReplayDescriptions
     public static string Date(ReplayHeader header) =>
         header.RecordedAtUtc().ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
-    /// <summary>"2v2  ·  Host + Guest vs Bot + Bot  ·  Seed 77  ·  12:34".</summary>
+    /// <summary>"Short Combat  ·  2v2  ·  Host + Guest vs Bot + Bot  ·  Seed 77  ·  12:34".</summary>
     public static string Detail(ReplayHeader header)
     {
         MatchSettings settings = header.MatchSettings();
         return string.Join(Separator,
+            MatchConfig.GetModeDisplayName(settings.Mode),
             MatchSettingsDescriptions.Format(settings.Format).Title ?? string.Empty,
             Seats(settings.Format, settings.Seats),
             $"Seed {settings.MapSeed.ToString(CultureInfo.InvariantCulture)}",

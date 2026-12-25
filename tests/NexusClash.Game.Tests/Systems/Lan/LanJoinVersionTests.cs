@@ -1,6 +1,7 @@
 using GdUnit4;
 using Godot;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Lan;
 using NexusClash.Tests.Shared;
@@ -39,6 +40,7 @@ public sealed class LanJoinVersionTests
         LanTestHelper.FreeStandInSession(_guest, _guestRoot);
         _host.UseBuildVersion(null);
         _host.ShutdownSession(silent: true);
+        _host.UpdateMatchSettings(MatchSettings.Default);
     }
 
     [TestCase]
@@ -76,6 +78,20 @@ public sealed class LanJoinVersionTests
         AssertThat(_guest.LastError).StartsWith("Host is running a different version");
         AssertThat(_guest.LastError).Contains($"(Map generator {MapGenerator.Version + 1})");
         AssertThat(_host.HasGuest).IsFalse();
+    }
+
+    [TestCase]
+    public void AGuestWithoutTheHostsMatchModeIsTurnedAwayWithTheReason()
+    {
+        _host.UpdateMatchSettings(MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Mode = new DefinitionId("gone") });
+
+        ushort port = LanTestHelper.HostOnFreePort(_host);
+        AssertThat(_guest!.StartGuest($"127.0.0.1:{port}")).IsTrue();
+        bool rejected = LanTestHelper.PumpUntil(() => _guest.Phase == LanSessionPhase.Idle, TimeoutMs, _host, _guest);
+
+        AssertThat(rejected).IsTrue();
+        AssertThat(_guest.LastError).IsEqual("The Host picked a Match mode this game doesn't have (gone).");
+        AssertThat(LanTestHelper.PumpUntil(() => !_host.HasGuest, TimeoutMs, _host, _guest)).IsTrue();
     }
 
     [TestCase]

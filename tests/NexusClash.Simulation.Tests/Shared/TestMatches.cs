@@ -7,6 +7,7 @@ using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Victory;
 
 using Xunit;
 
@@ -34,6 +35,15 @@ internal static class TestMatches
     public static readonly DefinitionId RobotFactory = new("robot_factory");
     public static readonly DefinitionId MetalFactory = new("metal_factory");
     public static readonly DefinitionId MunitionsFactory = new("munitions_factory");
+
+    /// <summary>The Match mode the test definitions play: the last Team with an HQ wins, and each Side has one Stockpile.</summary>
+    public static readonly MatchModeRecord ShortCombat = new()
+    {
+        Id = new DefinitionId("short_combat"),
+        Victory = VictoryRuleKind.HqDestruction,
+        Logistics = LogisticsKind.SideStockpile,
+    };
+
     public const int UnitCap = 6;
     public const int MaxWaitingUnits = 4;
 
@@ -164,7 +174,8 @@ internal static class TestMatches
                 OpeningGoods = [new GoodAmount(new DefinitionId("wood"), 200), new GoodAmount(new DefinitionId("ore"), 100)],
                 UnitCap = UnitCap,
             },
-        ]));
+        ],
+        modes: [ShortCombat]));
 
     /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>; without Fog of war unless <paramref name="fogOfWar"/>.</summary>
     public static Match OnGeneratedMap(int seed = 4242, float depositYieldMultiplier = 1f, bool fogOfWar = false)

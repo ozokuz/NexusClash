@@ -89,7 +89,7 @@ public sealed partial class PresetLibrary
     }
 
     /// <summary>
-    /// Adds a custom Match preset holding the Starting resources, Deposit yield and Hidden map of
+    /// Adds a custom Match preset holding the Match mode, Starting resources, Deposit yield and Hidden map of
     /// <paramref name="settings"/> and its Map preset name, which must name a saved Map preset.
     /// </summary>
     public PresetLibrary SaveMatch(string name, MatchSettings settings)
@@ -98,7 +98,7 @@ public sealed partial class PresetLibrary
         string trimmed = RequireNewName(PresetKind.Match, name, renaming: null);
         MapPreset map = FindMap(settings.MapPresetName)
             ?? throw new InvalidOperationException("Save the Map settings as a Map preset first.");
-        MatchPreset preset = new(trimmed, settings.StartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false);
+        MatchPreset preset = new(trimmed, settings.Mode, settings.StartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false);
         return new PresetLibrary(_maps, _matches.Append(preset));
     }
 
@@ -159,6 +159,7 @@ public sealed partial class PresetLibrary
         MapPreset map = FindMap(preset.MapPresetName) ?? Standard;
         return settings with
         {
+            Mode = preset.Mode,
             StartingResources = preset.StartingResources,
             DepositYield = preset.DepositYield,
             HiddenMap = preset.HiddenMap,
@@ -190,6 +191,7 @@ public sealed partial class PresetLibrary
     private static bool Matches(MatchPreset preset, MatchSettings settings, MapPreset? map) =>
         map != null
         && SameName(preset.MapPresetName, map.Name)
+        && preset.Mode == settings.Mode
         && preset.StartingResources == settings.StartingResources
         && preset.DepositYield == settings.DepositYield
         && preset.HiddenMap == settings.HiddenMap;

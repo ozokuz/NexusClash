@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
 /// Every definition record a match uses: the match rules, the Bot tuning, and the Goods, Units,
-/// buildings, factory recipes and Factions keyed by id, each list in its authored order. All Factions
+/// buildings, factory recipes, Factions and Match modes keyed by id, each list in its authored order. All Factions
 /// share the one catalogue. Construction checks that ids are unique, that every id a record names
 /// exists and that all HQs share one footprint.
 /// </summary>
@@ -27,7 +27,8 @@ public sealed partial class MatchDefinitions
         IReadOnlyList<UnitRecord> units,
         IReadOnlyList<BuildingRecord> buildings,
         IReadOnlyList<FactoryRecipeRecord> recipes,
-        IReadOnlyList<FactionRecord> factions)
+        IReadOnlyList<FactionRecord> factions,
+        IReadOnlyList<MatchModeRecord> modes)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(botTuning);
@@ -38,12 +39,14 @@ public sealed partial class MatchDefinitions
         Buildings = ValueList.Create<BuildingRecord>([.. buildings]);
         Recipes = ValueList.Create<FactoryRecipeRecord>([.. recipes]);
         Factions = ValueList.Create<FactionRecord>([.. factions]);
+        Modes = ValueList.Create<MatchModeRecord>([.. modes]);
 
         _goodsById = IndexById(Goods, g => g.Id, "Good");
         _unitsById = IndexById(Units, r => r.Id, "Unit");
         _buildingsById = IndexById(Buildings, b => b.Id, "building");
         _recipesByFactory = IndexById(Recipes, r => r.Factory, "factory recipe for");
         _factionsById = IndexById(Factions, f => f.Id, "Faction");
+        _modesById = IndexById(Modes, m => m.Id, "Match mode");
         _abilitiesById = IndexAbilities(Units);
         Validate();
     }
@@ -258,6 +261,7 @@ public sealed partial class MatchDefinitions
 
         ValidateHqFootprints();
         ValidateFactions();
+        ValidateModes();
     }
 
     private void ValidateRetrains(BuildingRecord building)

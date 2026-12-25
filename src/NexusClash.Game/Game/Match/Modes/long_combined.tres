@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MatchModeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Game/Match/MatchModeDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Id = "long_combined"
+DisplayName = "Long Combined"
+Description = "Grow a colony with roads, power and food, and win in one of several ways."
+Victory = 1
+Logistics = 1
