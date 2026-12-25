@@ -5,7 +5,7 @@ using NexusClash.Match;
 namespace NexusClash.App;
 
 /// <summary>
-/// App-lifetime autoload storing player settings (master volume, UI scale, quality, fullscreen) the Host's last Match settings and their presets,
+/// App-lifetime autoload storing player settings (master volume, UI scale, quality, fullscreen) the Host's last Match settings and their presets, and the hints already shown,
 /// persisted via Godot ConfigFile at user://settings.cfg.
 /// </summary>
 public sealed partial class GameSettings : Node
@@ -119,6 +119,7 @@ public sealed partial class GameSettings : Node
             _presets = PresetLibrary.BuiltIn;
         }
 
+        ReadHints(cfg);
         _loaded = true;
     }
 
@@ -215,6 +216,7 @@ public sealed partial class GameSettings : Node
         cfg.SetValue(SectionName, FullscreenKey, _fullscreen);
         _matchSettings.WriteTo(cfg, MatchSettingsSectionName);
         _presets.WriteTo(cfg);
+        WriteHints(cfg);
         cfg.Save(_settingsPath);
     }
 

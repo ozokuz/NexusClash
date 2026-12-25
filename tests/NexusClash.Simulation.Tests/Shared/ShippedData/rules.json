@@ -1387,6 +1387,8 @@
           "SharesNeeded": 6,
           "FinalCallSeconds": 60,
           "TwoTeamFinalCallSeconds": 40,
+          "NextCallPerMille": 500,
+          "LeastFinalCallSeconds": 10,
           "ClosingBellSeconds": 1800,
           "BellNoticeSeconds": 300
         },

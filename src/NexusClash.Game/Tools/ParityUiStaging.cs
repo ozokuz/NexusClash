@@ -57,6 +57,7 @@ public static partial class ParityUiStaging
             case "screen_title":
             case "screen_lan_host":
             case "screen_match_setup_four":
+            case EconomySetupShot:
             case MineralPlanetStaging.SetupShot:
             case MineralPlanetStaging.LongSetupShot:
             case FactionPickerStaging.PickerShot:
@@ -69,6 +70,7 @@ public static partial class ParityUiStaging
             case "screen_field_guide":
             case "screen_field_guide_worlds":
             case "screen_field_guide_longer_modes":
+            case "screen_field_guide_short_economy":
             case "screen_field_guide_heroes":
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
@@ -112,6 +114,11 @@ public static partial class ParityUiStaging
         if (MineralPlanetStaging.IsMineralPlanetShot(shotId))
         {
             MineralPlanetStaging.ChooseEnvironment();
+        }
+
+        if (LongBuildStaging.IsLongBuildShot(shotId))
+        {
+            LongBuildStaging.ChooseMode(shotId);
         }
 
         if (HeroStaging.IsHeroShot(shotId))
@@ -226,6 +233,10 @@ public static partial class ParityUiStaging
                 focus = MarketStaging.Stage(arena, shotId);
                 break;
 
+            case var _ when LongBuildStaging.IsLongBuildShot(shotId):
+                focus = LongBuildStaging.Stage(arena);
+                break;
+
             case var _ when BuyoutStaging.IsBuyoutShot(shotId):
                 focus = BuyoutStaging.Stage(arena, shotId);
                 break;
@@ -330,7 +341,7 @@ public static partial class ParityUiStaging
                     MineralPlanetStaging.SettleLongSetup(title.TitleController);
                 }
             }
-            else if (shotId is "screen_lan_host" or "screen_match_setup_four")
+            else if (shotId is "screen_lan_host" or "screen_match_setup_four" or EconomySetupShot)
             {
                 PinHostAddressText(title.TitleController);
                 title.TitleController.MatchSetup.Preview.WaitForMap();
@@ -363,6 +374,10 @@ public static partial class ParityUiStaging
 
             case var _ when MarketStaging.IsMarketShot(shotId) || shotId == BuyoutStaging.PartnersShot:
                 MarketStaging.Settle(navRoot, shotId);
+                break;
+
+            case var _ when LongBuildStaging.IsLongBuildShot(shotId):
+                LongBuildStaging.Settle(navRoot, shotId);
                 break;
 
             case "hud_notice_line":

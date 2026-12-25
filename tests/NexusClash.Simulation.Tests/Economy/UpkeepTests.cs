@@ -39,6 +39,29 @@ public sealed class UpkeepTests
         Assert.Equal(38, match.Market.ShelfOf(ShippedGoods.Wood));
     }
 
+    /// <summary>Who buys first pays least, so that is another Seat each time.</summary>
+    [Fact]
+    public void AnotherSideBuysItsUpkeepFirstEachSettlement()
+    {
+        Match match = WithWorkers(6);
+        for (int i = 0; i < 6; i++)
+        {
+            match.SpawnUnit(SideId.Orange, TestMatches.Worker, new(-6f + (i * 2f), 0f, 6f));
+        }
+
+        bool[] cyanPaidLess = new bool[2];
+        for (int i = 0; i < cyanPaidLess.Length; i++)
+        {
+            TestMatches.SetGoods(match, SideId.Cyan, []);
+            TestMatches.SetGoods(match, SideId.Orange, []);
+            (Credits cyan, Credits orange) = (match.BooksOf(SideId.Cyan)!.Credits, match.BooksOf(SideId.Orange)!.Credits);
+            TestEconomy.RunToSettlement(match);
+            cyanPaidLess[i] = cyan - match.BooksOf(SideId.Cyan)!.Credits < orange - match.BooksOf(SideId.Orange)!.Credits;
+        }
+
+        Assert.Equal([true, false], cyanPaidLess);
+    }
+
     /// <summary>What there is of the second Good fills in for the first, and what lacks of both is bought of the first.</summary>
     [Fact]
     public void UpkeepTakesItsOtherGoodBeforeAnythingIsBought()

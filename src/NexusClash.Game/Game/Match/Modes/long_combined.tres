@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="MatchModeDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="MatchModeDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchModeDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Match/BuildPageDefinition.cs" id="build_page"]
 [ext_resource type="Script" path="res://Game/Match/LocalStoresDefinition.cs" id="3"]
 
 [sub_resource type="Resource" id="deposit_growth"]
@@ -24,6 +25,47 @@ HqRoom = 300
 DepotReach = 12.0
 HandLoad = 4
 
+[sub_resource type="Resource" id="page_base"]
+script = ExtResource("build_page")
+Title = "Base"
+Groups = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="page_gathering"]
+script = ExtResource("build_page")
+Title = "Gathering"
+Groups = PackedInt32Array(1)
+StationGoods = PackedStringArray("wood", "berries", "herbs", "water", "honey")
+
+[sub_resource type="Resource" id="page_mines"]
+script = ExtResource("build_page")
+Title = "Mines"
+Groups = PackedInt32Array(1)
+
+[sub_resource type="Resource" id="page_materials"]
+script = ExtResource("build_page")
+Title = "Materials"
+Groups = PackedInt32Array(2)
+
+[sub_resource type="Resource" id="page_machines"]
+script = ExtResource("build_page")
+Title = "Machines"
+Groups = PackedInt32Array(4)
+
+[sub_resource type="Resource" id="page_household"]
+script = ExtResource("build_page")
+Title = "Household"
+Groups = PackedInt32Array(3)
+
+[sub_resource type="Resource" id="page_logistics"]
+script = ExtResource("build_page")
+Title = "Logistics"
+Groups = PackedInt32Array(5)
+
+[sub_resource type="Resource" id="page_power"]
+script = ExtResource("build_page")
+Title = "Power"
+Groups = PackedInt32Array(6)
+
 [resource]
 script = ExtResource("1")
 Id = "long_combined"
@@ -35,4 +77,5 @@ Stores = SubResource("stores")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
 Buildings = PackedStringArray("depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller")
+BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power")])
 DepositGrowth = SubResource("deposit_growth")

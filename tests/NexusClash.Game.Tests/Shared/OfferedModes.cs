@@ -1,21 +1,27 @@
 using System;
 using System.Linq;
 using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Tests.Shared;
 
-/// <summary>Has Match setup offer every shipped Match mode, as it will once they can all be played, until disposed.</summary>
+/// <summary>Has Match setup offer every shipped Match mode, as it will once they can all be played, or only some, until disposed.</summary>
 internal sealed class OfferedModes : IDisposable
 {
-    private readonly MatchModeDefinition[] _hidden = [.. MatchConfig.AvailableModes.Where(mode => !mode.Offered)];
+    private readonly (MatchModeDefinition Mode, bool Offered)[] _usual = [.. MatchConfig.AvailableModes.Select(mode => (mode, mode.Offered))];
 
-    public OfferedModes() => Offer(true);
-
-    public void Dispose() => Offer(false);
-
-    private void Offer(bool offered)
+    /// <summary>Offers <paramref name="only"/>, or every mode when none is named.</summary>
+    public OfferedModes(params DefinitionId[] only)
     {
-        foreach (MatchModeDefinition mode in _hidden)
+        foreach ((MatchModeDefinition mode, bool _) in _usual)
+        {
+            mode.Offered = only.Length == 0 || only.Contains(new DefinitionId(mode.Id));
+        }
+    }
+
+    public void Dispose()
+    {
+        foreach ((MatchModeDefinition mode, bool offered) in _usual)
         {
             mode.Offered = offered;
         }

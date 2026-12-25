@@ -3,26 +3,27 @@
 Measured on 25 December 2026 on **titan** (laptop, Intel Core i7-13700H, 13.7 GB, GeForce RTX 4050 Laptop, Linux 7.3), .NET 10.0.16,
 Release, pinned to the P-cores with nothing else heavy running, at simulation version 87. Times are milliseconds. Those of the
 simulation are the median of three runs; those of the game are one run of 12 s for each speed. Another machine has another budget.
+Drawing was measured again at version 89, once the game [drew once a frame](#drawing-once-a-frame).
 
 ## In short
 
 - **The Unit cap can stay at 80 for two, three and four Sides.** Four Sides of 80, with 60 stand-ins for Carts, now play at 4x at about
-  50 frames a second. Before the changes in this ticket it was 13.
+  68 frames a second. Before #166 it was 13.
 - **All systems still to come share 0.8 ms per tick** ([the split](#the-budget-for-the-systems-to-come)). With that spent, four Sides
-  still draw about 30 frames a second at 4x.
-- **First make the game draw once a frame instead of once a tick.** At 4x it redraws every Unit, building and fog cell for ticks nobody
-  sees. That is about 2.7 ms per tick, more than the whole simulation.
+  should still draw nearly 60 frames a second at 4x.
+- **The game draws once a frame**, however many ticks fall in it. Until then it redrew every Unit, building and fog cell for ticks nobody
+  saw, which took 28% of a frame at 4x.
 - The largest Map generates for four Sides on both worlds, 10 seeds of 10, in about 1 s (worst 2.8 s), and its navmesh takes 0.2 s.
 
-| `long_4` | Before | After |
-| --- | --- | --- |
-| Tick, mean | 4.52 | 2.32 |
-| Tick, p95 | 5.64 | 2.75 |
-| View of one player | 1.96 | 0.34 |
-| Tick + view | 6.48 | 2.66 |
-| A frame, paused | 10.6 | 5.1 |
-| A frame at 1x | 16.4 | 7.7 |
-| A frame at 4x | 78.8 | 19.4 |
+| `long_4` | Before | After | Drawn once a frame |
+| --- | --- | --- | --- |
+| Tick, mean | 4.52 | 2.32 | same |
+| Tick, p95 | 5.64 | 2.75 | same |
+| View of one player | 1.96 | 0.34 | same |
+| Tick + view | 6.48 | 2.66 | same |
+| A frame, paused | 10.6 | 5.1 | 5.2 |
+| A frame at 1x | 16.4 | 7.7 | 8.0 |
+| A frame at 4x | 78.8 | 19.4 | 14.7 |
 
 ## What was measured
 
@@ -40,13 +41,13 @@ buildings and 80 Units each. Of those 80, 40 walk between building doors as haul
 
 `bot_ffa4` is the largest match measured until now: four Bots on 128 x 128 m, 16 Units at its end.
 
-The simulation runs 30 ticks a second, so 120 at 4x. A tick is then followed by a new view and by redrawing every node. A frame thus
-costs D + n x t: D for drawing, and t for each of the n ticks that fall in it. At 4x that is **frame = D / (1 - 0.12 t)**. In `long_4`,
-D = 5.1 and t = 6.1, which gives the 19 ms measured. This grows steeply near its end: 30 frames a second need t below 7.0, 60 need t
-below 5.8, and above 8.3 the match falls behind.
+The simulation runs 30 ticks a second, so 120 at 4x. The last tick of a frame is followed by a new view and by redrawing every node. A
+frame with ticks in it thus costs D + n x t: D for drawing and redrawing, and t for each of the n ticks that fall in it. At 4x that is
+**frame = D / (1 - 0.12 t)**. In `long_4`, t is about 2.4 (the tick, and a little to follow each Unit), so the 14.7 ms measured mean D = 10.5.
+This grows steeply near its end: 30 frames a second need t below 5.7, 60 need t below 3.1, and above 8.3 the match falls behind.
 
-Where the 6.1 ms go: tick 2.3, view 0.4 (a Spectator's, who sees everything), redrawing Units and buildings 1.9, fog texture 0.4, the
-rest (drawing Units between two ticks, interface, garbage collection, the GPU) about 1.
+A new system therefore costs a frame less than it did: with the view and the redraw after every tick, t was 6.1 already. The redraw was about
+2.7 of that: view 0.4 (a Spectator's, who sees everything), Units and buildings 1.9, fog texture 0.4.
 
 ## The budget for the systems to come
 
@@ -60,7 +61,7 @@ Milliseconds per tick, mean, for the whole match of four Sides. Measure with `lo
 | Reason chain | 0.10 | Work out reasons when a building's state changes, or a few buildings per tick. 120 buildings each tick leave 0.8 microseconds for each. |
 | Power | 0.05 | Recompute a grid only when it changes. |
 | Bots | 0.15 | Three Bots in Solo, with their thinking spread over ticks. Four small Bots cost 0.1 to 0.2 today, so this needs care. |
-| **All** | **0.80** | t = 6.9: about 30 frames a second at 4x |
+| **All** | **0.80** | t = 3.2: nearly 60 frames a second at 4x |
 
 A Unit costs about 0.008 ms per tick in the simulation and view (`long_4` against `long_4_half`), and about as much again in the game.
 Single ticks may go over: one of 10 ms costs one late frame.
@@ -73,22 +74,31 @@ Single ticks may go over: one of 10 ms costs one late frame.
 | 3 | 80 | 240 and 45 Carts | 1.9 | yes |
 | 4 | 80 | 320 and 60 Carts | 2.7 | yes, while the coming systems stay within 0.8 |
 
-For two and three Sides only the simulation was measured. A match should not go over 320 Units and 60 Carts in all, whatever its Sides. If the budget
-is overspent and drawing is still once a tick, lower four Sides to 60 before anything else: that saves about 1.3 ms per tick.
+For two and three Sides only the simulation was measured. A match should not go over 320 Units and 60 Carts in all, whatever its Sides. The budget was
+set for 30 frames a second with a redraw after every tick. Up to about 3 ms per tick would now still give 30, but that leaves nothing for a slower machine.
 
 LAN runs at 1x. There a Host's tick has 33 ms and each Guest costs it one more view (0.35) and its encoding (0.1), so LAN sets no limit.
 
 ## What must get faster first
 
-1. **Draw once a frame.** `MatchController.RunTick` takes a view, redraws and publishes after each tick; at 4x only the last tick of a frame is
-   seen. It would save about 2.7 ms on each other tick and so bring 60 frames a second within reach. It wasn't done here because it isn't a
-   small change: the events of a tick are filtered by the view before it, deaths are drawn from them, and movement is drawn
-   between the last two ticks.
-2. **Repathing after a navmesh change.** Everybody who moves repaths in the same tick. Spread it over ticks, or only repath those whose path crosses the
+1. **Repathing after a navmesh change.** Everybody who moves repaths in the same tick. Spread it over ticks, or only repath those whose path crosses the
    changed tiles. This changes play, so it needs a new simulation version. Do it before roads.
-3. **The fog's stamping** is now the largest part of a tick (0.67). Only Units that changed cell need a new stamp.
-4. **Drawing each Unit** (about 27 nodes each): 384 health bars turn to the camera each frame even when hidden (0.8 ms), and the drawn position of
+2. **The fog's stamping** is now the largest part of a tick (0.67). Only Units that changed cell need a new stamp.
+3. **Drawing each Unit** (about 27 nodes each): 384 health bars turn to the camera each frame even when hidden (0.8 ms), and the drawn position of
    Units that stand still is set again (1.6 ms a frame with all Units).
+
+## Drawing once a frame
+
+Done after #166. `MatchController.RunTicks` draws and publishes a view after the last tick of a frame only (`DrawTicks`). What had to stay right:
+
+- **Events.** Those of every tick play as before. What a player sees of them depends on their view of the tick before, so a player's view is
+  still taken after every tick (0.34 ms); only a Spectator's is skipped, who sees everything. Only matches without a player can be sped up, so
+  that is where it counts.
+- **Deaths** are kept until the next redraw, so that a Unit that died in an earlier tick of the frame still dies on screen.
+- **What appears within a frame** gets its node at once, by an extra redraw, or hits on it would find nobody to play on.
+- **Movement** is drawn between the last two ticks: where a Unit stood before the last one comes from the match when no node was drawn there.
+- **`TickCompleted`** is still raised for every tick, with `LastView` possibly older; `ViewUpdated` once a frame. A Replay's seek runs up to 600 ticks a
+  frame, all behind one redraw. Guests get one snapshot a frame, as before.
 
 ## What was made faster
 
@@ -178,10 +188,20 @@ Not changed by this ticket. Largest Maps (192 x 192 m), 10 seeds each:
 ## Drawing
 
 Drawing `long_4` in the game (`tools/measure_long_match_drawing.py`): a Spectator who sees all 384 Units, 1280 x 720 at the default
-quality, GeForce RTX 4050 Laptop, the game built optimised, no vsync, 12 s for each speed:
+quality, GeForce RTX 4050 Laptop, the game built optimised, no vsync, 12 s for each speed. "After" is after #166:
 
 | Speed | A frame, before | after | Its p95, before | after | Ticks in a frame, before | after | GPU, before | after |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | paused | 10.6 | 5.1 | 14.1 | 6.4 | 0 | 0 | 2.3 | 1.5 |
 | 1x | 16.4 | 7.7 | 23.4 | 13.4 | 0.5 | 0.2 | 4.3 | 2.3 |
 | 4x | 78.8 | 19.4 | 97.3 | 26.0 | 9.5 | 2.3 | 12.5 | 5.4 |
+
+Drawing once a frame, at version 89 with the same tool (the mean of two runs after it):
+
+| Speed | A frame, before | after | Its p95, before | after | Ticks in a frame, before | after | GPU, before | after |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| paused | 5.0 | 5.2 | 6.3 | 6.8 | 0 | 0 | 1.5 | 1.6 |
+| 1x | 7.7 | 8.0 | 13.3 | 14.3 | 0.2 | 0.2 | 2.3 | 2.4 |
+| 4x | 20.3 | 14.7 | 27.5 | 19.1 | 2.5 | 1.8 | 5.5 | 4.1 |
+
+Paused and at 1x hardly a frame has more than one tick, so nothing changes there but noise.

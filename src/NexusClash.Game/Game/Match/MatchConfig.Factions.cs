@@ -65,7 +65,11 @@ public sealed partial class MatchConfig
     }
 
     /// <summary>What <paramref name="side"/> can place, with the keys that pick it.</summary>
-    public BuildMenu BuildMenuOf(SideId side) => BuildMenu.Of(BuildableBy(side), id => Buildings.Find(id)!.Group);
+    public BuildMenu BuildMenuOf(SideId side)
+    {
+        BuildPageDefinition[] pages = FindMode(PlayedMode)?.BuildPages ?? [];
+        return BuildMenu.Of(BuildableBy(side), [.. pages.Select(page => page.Title)], id => Array.FindIndex(pages, page => page.Holds(Buildings.Find(id)!)));
+    }
 
     /// <summary>
     /// The Units <paramref name="side"/> can have, in catalogue order: those its Faction opens with and

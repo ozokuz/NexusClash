@@ -12,7 +12,7 @@ public static partial class LanMessages
 {
     /// <summary>
     /// Host → Guest: the Host's current Match settings, sent on join and after every change. They
-    /// carry the Match mode, the Environment, each Seat's Faction and Bot character, Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
+    /// carry the Match mode, the Environment, each Seat's Faction and Bot character, Hidden map, the preset names, the Map seed, every Map setting and what the Host changed about the economy, so the Guest shows them
     /// and generates the same Map (ADR 0008).
     /// </summary>
     public const string MatchSettingsUpdate = "NexusClash.MatchSettings";
@@ -125,6 +125,27 @@ public static partial class LanMessages
         writer.Write(settings.Map.ElevationCoverage);
         writer.Write(settings.Map.ObstacleDensity);
         writer.Write(settings.Map.ObstacleBias);
+        WriteOptional(writer, settings.Economy.LengthSeconds);
+        WriteOptional(writer, settings.Economy.OpeningCredits);
+        writer.Write(settings.Economy.HasClaims);
+        writer.Write(settings.Economy.HasTraders);
+    }
+
+    private static void WriteOptional(PacketWriter writer, int? value)
+    {
+        writer.Write(value.HasValue);
+        if (value is int number)
+        {
+            writer.Write(number);
+        }
+    }
+
+    private static int? ReadOptional(PacketReader reader) => reader.ReadBool() ? reader.ReadInt32() : null;
+
+    private static EconomySettings ReadEconomy(PacketReader reader)
+    {
+        EconomySettings read = new() { LengthSeconds = ReadOptional(reader), OpeningCredits = ReadOptional(reader), HasClaims = reader.ReadBool(), HasTraders = reader.ReadBool() };
+        return read.IsSound ? read : throw new InvalidDataException("No match can have these economy settings.");
     }
 
     /// <summary>
@@ -153,7 +174,7 @@ public static partial class LanMessages
 
     /// <summary>
     /// Reads settings written by <see cref="WriteMatchSettings"/>; throws on an unknown level. Those
-    /// in an older <paramref name="format"/> are in Short Combat or in the Forest World where they name neither, and leave Bot characters to chance.
+    /// in an older <paramref name="format"/> are in Short Combat or in the Forest World where they name neither, leave Bot characters to chance and the economy as the mode has it.
     /// </summary>
     public static MatchSettings ReadMatchSettings(PacketReader reader, MatchSettingsFormat format = MatchSettingsFormat.Current)
     {
@@ -187,7 +208,7 @@ public static partial class LanMessages
             factions[i] = reader.ReadDefinitionId();
         }
 
-        int characterCount = format >= MatchSettingsFormat.Current ? reader.ReadByte() : 0;
+        int characterCount = format >= MatchSettingsFormat.WithCharacters ? reader.ReadByte() : 0;
         if (characterCount > seatCount)
         {
             throw new InvalidDataException($"{characterCount} Bot characters don't fit {seatCount} Seats.");
@@ -206,6 +227,7 @@ public static partial class LanMessages
         string matchPresetName = reader.ReadString();
         int mapSeed = reader.ReadInt32();
         MapSettings map = ReadMap(reader);
+        EconomySettings economy = format >= MatchSettingsFormat.Current ? ReadEconomy(reader) : new EconomySettings();
         return new MatchSettings(startingResources, depositYield, map)
         {
             Mode = mode,
@@ -217,7 +239,8 @@ public static partial class LanMessages
             HiddenMap = hiddenMap,
             MapPresetName = mapPresetName,
             MatchPresetName = matchPresetName,
-            MapSeed = mapSeed
+            MapSeed = mapSeed,
+            Economy = economy,
         };
     }
 

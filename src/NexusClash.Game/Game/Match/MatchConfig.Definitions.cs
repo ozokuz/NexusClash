@@ -24,7 +24,7 @@ public sealed partial class MatchConfig
     /// <summary>
     /// Converts the Resources this config was built from into the simulation's definition records:
     /// the match rules, the Bot tuning, the factory recipes, and every Good, Unit and building
-    /// definition this config resolves, its <see cref="Factions"/>, the Match modes and the Environments. Other field overrides made on this
+    /// definition this config resolves, its <see cref="Factions"/>, the Match modes, the played one with the Host's <see cref="Economy"/>, and the Environments. Other field overrides made on this
     /// config are not included.
     /// </summary>
     public MatchDefinitions BuildDefinitions()
@@ -69,7 +69,7 @@ public sealed partial class MatchConfig
             buildings,
             recipes,
             Factions,
-            Array.ConvertAll(ModesOf(rules), mode => mode.ToRecord()),
+            Array.ConvertAll(ModesOf(rules), mode => mode.Id == PlayedMode.Value ? Economy.Apply(mode.ToRecord()) : mode.ToRecord()),
             Array.ConvertAll(EnvironmentsOf(rules), environment => environment.ToRecord()));
     }
 }

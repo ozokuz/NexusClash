@@ -68,8 +68,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool TakesStolenGoods { get; set; }
 
     [Export] public bool IsAutomaticFactory { get; set; }
-    /// <summary>True for a factory of what people eat, wear and enjoy, which the build bar keeps apart from the others.</summary>
-    [Export] public bool IsHousehold { get; set; }
+    /// <summary>What kind of building it is in the build bar; <see cref="BuildGroup.Base"/> leaves that to what the building does (<see cref="Group"/>).</summary>
+    [Export] public BuildGroup BuildGroup { get; set; }
     /// <summary>True when its smoke slows buildings beside it that mind smoke, in a Match mode with that rule.</summary>
     [Export] public bool HasChimney { get; set; }
     /// <summary>True for a factory of food, cloth or medicine, which smoke slows.</summary>
@@ -130,11 +130,11 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>True for a Hero building.</summary>
     public bool IsHeroHome => Hero.Length > 0;
 
-    /// <summary>Where the build bar puts it when it has groups.</summary>
-    public BuildGroup Group => StationGoodId != null ? BuildGroup.Stations
-        : !IsAutomaticFactory ? BuildGroup.Base
-        : IsHousehold ? BuildGroup.Household
-        : BuildGroup.Industry;
+    /// <summary>What kind of building it is in the build bar.</summary>
+    public BuildGroup Group => BuildGroup != BuildGroup.Base ? BuildGroup
+        : StationGoodId != null ? BuildGroup.Stations
+        : IsAutomaticFactory ? BuildGroup.Industry
+        : BuildGroup.Base;
 
     public bool IsFactory => IsAutomaticFactory || IsProductionBuilding;
     [Export] public Texture2D? PreviewIcon { get; set; }

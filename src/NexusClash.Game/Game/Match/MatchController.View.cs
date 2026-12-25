@@ -4,15 +4,15 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Match;
 
 /// <summary>
-/// The local viewer's <see cref="MatchView"/>: taken once after every tick, after a keyframe
-/// restore and after an order applied between ticks. The minimap, the Path markers and the
+/// The local viewer's <see cref="MatchView"/>: taken after the last tick of a frame (a player's after
+/// every tick, as it decides which events they see), after a keyframe restore and after an order applied between ticks. The minimap, the Path markers and the
 /// selection read it. A LAN Guest runs no simulation: its view is the one the Host last sent.
 /// </summary>
 public sealed partial class MatchController
 {
     private MatchView? _lastView;
 
-    /// <summary>Raised with each new <see cref="LastView"/>.</summary>
+    /// <summary>Raised with each <see cref="LastView"/> that is drawn: once for all the ticks of a frame.</summary>
     public event Action<MatchView>? ViewUpdated;
 
     /// <summary>

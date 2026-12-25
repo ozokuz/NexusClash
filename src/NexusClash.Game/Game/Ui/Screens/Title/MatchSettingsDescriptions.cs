@@ -106,6 +106,25 @@ public static class MatchSettingsDescriptions
         return Tooltip(level.ToString(), $"Each Deposit holds {share}: {JoinList(yields)} per Deposit.");
     }
 
+    /// <summary>"25 min", or "1:30 min" for one that isn't whole.</summary>
+    public static string LengthName(int seconds) => seconds % 60 == 0 ? $"{seconds / 60} min" : $"{seconds / 60}:{seconds % 60:00} min";
+
+    public static TooltipContent Length(int seconds) => Tooltip(
+        LengthName(seconds),
+        $"The Closing Bell ends the match after {LengthName(seconds)}, and the highest Worth wins. It ends sooner when only one Team is left that nobody has bought.");
+
+    public static string CreditsName(int credits) => $"{credits.ToString("N0", CultureInfo.InvariantCulture)} Credits";
+
+    public static TooltipContent OpeningCredits(int credits) => Tooltip(CreditsName(credits), $"Each Side starts with {CreditsName(credits)}. The opening Goods stay the same.");
+
+    public static TooltipContent Claims => Tooltip(
+        "Claims",
+        "With Claims, a Side can only have as many buildings as it has Claims, stakes the ground first and buys more with Charters. Without them everybody builds wherever there is room, and nobody sells buildings.");
+
+    public static TooltipContent Traders => Tooltip(
+        "Traders",
+        "Every few minutes a Trader lands somewhere on the Map and pays more than the Market, or sells for less, to the Workers who get there first.");
+
     public static TooltipContent HiddenMap => Tooltip(
         "Hidden map",
         "Hides the Map preview from both players, so you go into the match without having seen the Map. The Map seed stays visible.");

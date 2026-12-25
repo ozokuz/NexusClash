@@ -91,7 +91,7 @@ public sealed partial class PresetLibrary
     }
 
     /// <summary>
-    /// Adds a custom Match preset holding the Match mode, Environment, Starting resources, Deposit yield and Hidden map of
+    /// Adds a custom Match preset holding the Match mode with its own settings, Environment, Starting resources, Deposit yield and Hidden map of
     /// <paramref name="settings"/> and its Map preset name, which must name a saved Map preset.
     /// </summary>
     public PresetLibrary SaveMatch(string name, MatchSettings settings)
@@ -100,7 +100,7 @@ public sealed partial class PresetLibrary
         string trimmed = RequireNewName(PresetKind.Match, name, renaming: null);
         MapPreset map = FindMap(settings.MapPresetName)
             ?? throw new InvalidOperationException("Save the Map settings as a Map preset first.");
-        MatchPreset preset = new(trimmed, settings.Mode, settings.Environment, settings.StartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false);
+        MatchPreset preset = new(trimmed, settings.Mode, settings.Environment, settings.PlayedStartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false) { Economy = settings.PlayedEconomy };
         return new PresetLibrary(_maps, _matches.Append(preset));
     }
 
@@ -187,6 +187,7 @@ public sealed partial class PresetLibrary
             StartingResources = preset.StartingResources,
             DepositYield = preset.DepositYield,
             HiddenMap = preset.HiddenMap,
+            Economy = preset.Economy,
             MapPresetName = map.Name,
             MatchPresetName = preset.Name,
         };
@@ -217,9 +218,10 @@ public sealed partial class PresetLibrary
         && SameName(preset.MapPresetName, map.Name)
         && preset.Mode == settings.Mode
         && preset.Environment == settings.Environment
-        && preset.StartingResources == settings.StartingResources
+        && preset.StartingResources == settings.PlayedStartingResources
         && preset.DepositYield == settings.DepositYield
-        && preset.HiddenMap == settings.HiddenMap;
+        && preset.HiddenMap == settings.HiddenMap
+        && preset.Economy == settings.PlayedEconomy;
 
     private string RequireNewName(PresetKind kind, string name, string? renaming)
     {

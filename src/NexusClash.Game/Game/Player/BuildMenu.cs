@@ -2,17 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Player;
 
-/// <summary>One page of a <see cref="BuildMenu"/>: buildings of one <paramref name="Group"/>, in the order of their keys.</summary>
-public sealed record BuildPage(BuildGroup Group, IReadOnlyList<DefinitionId> Buildings);
+/// <summary>One page of a <see cref="BuildMenu"/>: what its tab says, and its buildings in the order of their keys.</summary>
+public sealed record BuildPage(string Title, IReadOnlyList<DefinitionId> Buildings);
 
 /// <summary>
 /// The buildings a Side can place and the keys that pick them. As long as every building has a key of its own there is one page and B, then
-/// that key, picks it. With more of them each <see cref="BuildGroup"/> has a page, and B, the page's number and the building's key pick it.
+/// that key, picks it. With more of them there are the pages of the Match mode, and B, the page's number and the building's key pick it.
 /// The build bar and the keyboard both read it, so a building's keys never depend on what the bar shows.
 /// </summary>
 public sealed class BuildMenu
@@ -23,23 +22,34 @@ public sealed class BuildMenu
 
     public bool HasPages => Pages.Count > 1;
 
-    /// <summary>The menu of <paramref name="buildable"/>, each page in its order. A group with more buildings than keys goes on in a page of its own.</summary>
-    public static BuildMenu Of(IReadOnlyList<DefinitionId> buildable, Func<DefinitionId, BuildGroup> groupOf) =>
-        buildable.Count <= ControlBindings.PickBuilding.Length
-            ? OnOnePage(buildable)
-            : new([.. buildable.GroupBy(groupOf).OrderBy(group => group.Key)
-                .SelectMany(group => group.Chunk(ControlBindings.PickBuilding.Length).Select(page => new BuildPage(group.Key, page)))]);
+    /// <summary>
+    /// The menu of <paramref name="buildable"/>: a page for each of <paramref name="titles"/> with a building on it, which
+    /// <paramref name="pageOf"/> tells by its place there; what has none there goes on the first. A page with more buildings than keys goes on in one of its own.
+    /// </summary>
+    public static BuildMenu Of(IReadOnlyList<DefinitionId> buildable, IReadOnlyList<string> titles, Func<DefinitionId, int> pageOf)
+    {
+        if (buildable.Count <= ControlBindings.PickBuilding.Length || titles.Count == 0)
+        {
+            return OnOnePage(buildable);
+        }
+
+        List<BuildPage> pages = [];
+        foreach (IGrouping<int, DefinitionId> group in buildable.GroupBy(id => Math.Max(0, pageOf(id))).OrderBy(group => group.Key))
+        {
+            string title = titles[group.Key];
+            int part = 0;
+            foreach (DefinitionId[] buildings in group.Chunk(ControlBindings.PickBuilding.Length))
+            {
+                part++;
+                pages.Add(new BuildPage(part == 1 ? title : $"{title} {part}", buildings));
+            }
+        }
+
+        return new BuildMenu(pages);
+    }
 
     /// <summary>All of <paramref name="buildable"/> together; those past the last key have none.</summary>
-    public static BuildMenu OnOnePage(IReadOnlyList<DefinitionId> buildable) => new([new BuildPage(BuildGroup.Base, buildable)]);
-
-    /// <summary>What page <paramref name="page"/> is called: its group, with a number from the group's second page on.</summary>
-    public string TitleOf(int page)
-    {
-        BuildGroup group = Pages[page].Group;
-        int before = Pages.Take(page).Count(other => other.Group == group);
-        return before == 0 ? group.ToString() : $"{group} {before + 1}";
-    }
+    public static BuildMenu OnOnePage(IReadOnlyList<DefinitionId> buildable) => new([new BuildPage(string.Empty, buildable)]);
 
     /// <summary>The place in <see cref="Pages"/> of the one with <paramref name="type"/>, or -1.</summary>
     public int PageOf(DefinitionId type)

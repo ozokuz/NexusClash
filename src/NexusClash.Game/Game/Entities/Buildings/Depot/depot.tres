@@ -16,5 +16,6 @@ MaxHp = 300
 SightRange = 8.0
 FootprintCells = Vector2i(4, 3)
 DepotRoom = 200
+BuildGroup = 5
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")

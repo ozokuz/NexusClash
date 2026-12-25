@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Debt, in a Match mode that allows it (<see cref="DebtRecord"/>). Whatever a player buys by hand goes through <see cref="Pay"/>, which
-/// lends up to a share of what the Side owns. Lines never borrow. Upkeep and Freight are always paid, and may go past the limit, as may a Side whose Goods get cheaper.
+/// lends up to a share of what the Side owns. Lines never borrow. Interest and Upkeep stop at the limit. Freight, dividends and penalties are always paid, and may go past it, as may a Side whose Goods get cheaper.
 /// </summary>
 public sealed partial class Match
 {

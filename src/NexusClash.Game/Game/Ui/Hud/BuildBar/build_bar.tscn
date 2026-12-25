@@ -29,16 +29,36 @@ theme_override_constants/margin_bottom = 10
 [node name="Content" parent="Margin" index="0"]
 theme_override_constants/separation = 8
 
-[node name="Tabs" type="VBoxContainer" parent="Margin/Content" index="0"]
+[node name="Tabs" type="HBoxContainer" parent="Margin/Content" index="0"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 3
 
-[node name="BuildBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_cardRow", "_tabColumn")]
+[node name="Left" type="VBoxContainer" parent="Margin/Content/Tabs"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Right" type="VBoxContainer" parent="Margin/Content/Tabs"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Filler" type="Control" parent="Margin/Content/Tabs/Right"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BuildBarLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_cardRow", "_tabArea", "_leftTabs", "_rightTabs", "_rightFiller")]
 script = ExtResource("3")
 _panel = NodePath("..")
 _cardRow = NodePath("../Margin/Content")
 _cardScene = ExtResource("2")
-_tabColumn = NodePath("../Margin/Content/Tabs")
+_tabArea = NodePath("../Margin/Content/Tabs")
+_leftTabs = NodePath("../Margin/Content/Tabs/Left")
+_rightTabs = NodePath("../Margin/Content/Tabs/Right")
+_rightFiller = NodePath("../Margin/Content/Tabs/Right/Filler")
 _tabScene = ExtResource("4")

@@ -18,7 +18,7 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The views of a match that runs here (Solo, the LAN Host, a Replay): nodes bound to the match's
-/// Units, buildings and Deposits by entity id. After every tick, and after a change between ticks,
+/// Units, buildings and Deposits by entity id. After the last tick of a frame, and after a change between ticks,
 /// they reconcile against the local viewer's <see cref="MatchView"/>, making and freeing nodes
 /// through the same <see cref="BuildingViewSync"/> and <see cref="UnitViewSync"/> a LAN Guest uses:
 /// a Unit has a node exactly while the view shows it, however the match made it (a factory, the
@@ -34,6 +34,8 @@ internal sealed class HostViewSync
     private readonly BuildingViewSync _buildings;
     private readonly UnitViewSync _units;
     private int _drawnViewEpoch;
+    /// <summary>What the local viewer saw destroyed since the views were last drawn.</summary>
+    private HashSet<EntityId> _deaths = new();
 
     public HostViewSync(MatchController match, MatchViewNodes nodes, SimulationMatch simulation)
     {
@@ -141,13 +143,71 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>Remembers where each Unit is drawn before the tick, so frames can draw between the last two ticks.</summary>
-    public void BeginTick()
+    /// <summary>
+    /// Remembers where each Unit is before the tick, so frames can draw between the last two ticks:
+    /// where its node stands, or in the match when <paramref name="hasUndrawnTicks"/> has left the nodes behind.
+    /// </summary>
+    public void BeginTick(bool hasUndrawnTicks)
     {
-        foreach (Unit unit in CollectUnitViews())
+        foreach (Unit unit in _nodes.AllUnits())
         {
-            unit.Mover?.BeginTick();
+            if (!unit.IsBound || unit.IsRemoteView)
+            {
+                continue;
+            }
+
+            if (!hasUndrawnTicks)
+            {
+                unit.Mover?.BeginTick();
+            }
+            else if (_simulation.TryGetUnit(unit.Id, out UnitState state))
+            {
+                unit.Mover?.BeginTick(state.Position.ToGodot(), state.Yaw);
+            }
         }
+    }
+
+    /// <summary>True when a Unit or building in <paramref name="sight"/>, or in the whole match for a Spectator (null), has no node yet.</summary>
+    public bool LacksNodes(MatchView? sight)
+    {
+        if (sight != null)
+        {
+            foreach (UnitView unit in sight.Units)
+            {
+                if (!_nodes.Entities.TryGetUnit(unit.Id, out _))
+                {
+                    return true;
+                }
+            }
+
+            foreach (BuildingView building in sight.Buildings)
+            {
+                if (!building.IsRemembered && !_nodes.Entities.TryGetBuilding(building.Id, out _))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        foreach (UnitState unit in _simulation.Units)
+        {
+            if (unit.IsAlive && !_nodes.Entities.TryGetUnit(unit.Id, out _))
+            {
+                return true;
+            }
+        }
+
+        foreach (BuildingState building in _simulation.Buildings)
+        {
+            if (building.IsAlive && !_nodes.Entities.TryGetBuilding(building.Id, out _))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Tells each Production building that finished a Unit in the tick that closed with <paramref name="events"/> of the Unit's node, once it has one.</summary>
@@ -166,25 +226,19 @@ internal sealed class HostViewSync
     }
 
     /// <summary>
-    /// Redraws every view where the tick left the match, as <paramref name="view"/> shows it.
-    /// <paramref name="seen"/> are the tick's events the local viewer saw: only an entity they
-    /// destroy dies on screen; one destroyed out of sight just goes, or stays as its Team remembers it.
+    /// Keeps the deaths among <paramref name="seen"/>, a tick's events the local viewer saw, for the
+    /// next time the views draw: only an entity they destroy dies on screen; one destroyed out of
+    /// sight just goes, or stays as its Team remembers it.
     /// </summary>
-    public void DrawTick(IEnumerable<TickEvent> seen, MatchView? view, bool effectsSuppressed)
+    public void NoteDeaths(IEnumerable<TickEvent> seen)
     {
-        HashSet<EntityId> destroyed = new();
-        if (!effectsSuppressed)
+        foreach (TickEvent tickEvent in seen)
         {
-            foreach (TickEvent tickEvent in seen)
+            if (tickEvent is EntityDestroyed gone)
             {
-                if (tickEvent is EntityDestroyed gone)
-                {
-                    destroyed.Add(gone.Entity);
-                }
+                _deaths.Add(gone.Entity);
             }
         }
-
-        Draw(view, destroyed);
     }
 
     /// <summary>
@@ -193,27 +247,29 @@ internal sealed class HostViewSync
     /// </summary>
     public void DrawStaged(MatchView? before, MatchView? view, bool effectsSuppressed)
     {
-        HashSet<EntityId> destroyed = new();
         if (!effectsSuppressed)
         {
             foreach (SideState side in _nodes.Sides.Values)
             {
-                CollectStagedDeaths(side.Units, before, destroyed);
-                CollectStagedDeaths(side.Buildings, before, destroyed);
+                CollectStagedDeaths(side.Units, before);
+                CollectStagedDeaths(side.Buildings, before);
             }
         }
 
-        Draw(view, destroyed);
+        DrawEntities(view);
     }
 
-    private void Draw(MatchView? view, HashSet<EntityId> destroyed)
+    /// <summary>Redraws the buildings and Units as <paramref name="view"/> shows them, with the deaths noted since the last time.</summary>
+    public void DrawEntities(MatchView? view)
     {
+        HashSet<EntityId> destroyed = _deaths;
+        _deaths = new HashSet<EntityId>();
         DrawBuildings(view, destroyed);
         DrawUnits(view, destroyed);
     }
 
     /// <summary>Adds the bound views among <paramref name="views"/> whose entity is dead or gone and which <paramref name="before"/> saw.</summary>
-    private void CollectStagedDeaths<T>(IEnumerable<T> views, MatchView? before, HashSet<EntityId> destroyed)
+    private void CollectStagedDeaths<T>(IEnumerable<T> views, MatchView? before)
         where T : SideEntity
     {
         foreach (T entity in views)
@@ -231,7 +287,7 @@ internal sealed class HostViewSync
             };
             if (!alive)
             {
-                destroyed.Add(entity.Id);
+                _deaths.Add(entity.Id);
             }
         }
     }
@@ -248,11 +304,11 @@ internal sealed class HostViewSync
         }
     }
 
-    /// <summary>Draws the Deposits, buildings and Units as <paramref name="view"/> shows them, outside any tick and its deaths.</summary>
+    /// <summary>Draws the Deposits, buildings and Units as <paramref name="view"/> shows them, after a change outside any tick.</summary>
     public void DrawView(MatchView? view)
     {
         DrawDeposits(view);
-        Draw(view, new HashSet<EntityId>());
+        DrawEntities(view);
     }
 
     /// <summary>A node the view made for building <paramref name="shown"/> draws the match's building: it binds to it.</summary>
@@ -402,6 +458,7 @@ internal sealed class HostViewSync
     /// </summary>
     public void ResyncAfterRestore()
     {
+        _deaths.Clear();
         DrawDeposits(null);
         foreach (SideEntity entity in CollectViewsGone())
         {

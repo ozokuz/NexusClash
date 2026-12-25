@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://Game/Match/HeroRulesDefinition.cs" id="19"]
 [ext_resource type="Script" path="res://Game/Match/PartnersDefinition.cs" id="20"]
 [ext_resource type="Resource" path="res://Game/Match/Modes/short_economy_bots.tres" id="21"]
+[ext_resource type="Script" path="res://Game/Match/BuildPageDefinition.cs" id="build_page"]
+[ext_resource type="Script" path="res://Game/Match/ModeSettingsDefinition.cs" id="22"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -78,6 +80,8 @@ script = ExtResource("17")
 SharesNeeded = 6
 FinalCallSeconds = 60
 TwoTeamFinalCallSeconds = 40
+NextCallPerMille = 500
+LeastFinalCallSeconds = 10
 ClosingBellSeconds = 1800
 BellNoticeSeconds = 300
 
@@ -208,16 +212,47 @@ ReturnSeconds = 240.0
 ReturnShare = 0.1
 SteadySeconds = 150.0
 
+[sub_resource type="Resource" id="page_base"]
+script = ExtResource("build_page")
+Title = "Base"
+Groups = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="page_stations"]
+script = ExtResource("build_page")
+Title = "Stations"
+Groups = PackedInt32Array(1)
+
+[sub_resource type="Resource" id="page_industry"]
+script = ExtResource("build_page")
+Title = "Industry"
+Groups = PackedInt32Array(2, 4)
+
+[sub_resource type="Resource" id="page_household"]
+script = ExtResource("build_page")
+Title = "Household"
+Groups = PackedInt32Array(3)
+
+[sub_resource type="Resource" id="own_settings"]
+script = ExtResource("22")
+LengthMinutes = PackedInt32Array(15, 20, 30, 45)
+OpeningCredits = PackedInt32Array(250, 500, 1000, 2000)
+ClaimsCanBeOff = true
+TradersCanBeOff = true
+
 [resource]
 script = ExtResource("1")
 Id = "short_economy"
 DisplayName = "Short Economy"
 Description = "Trade on a shared market and buy every rival out, without fighting."
+Offered = true
+OwnSettings = SubResource("own_settings")
+HidesStartingResources = true
 Victory = 2
 Logistics = 2
 RecipeSwitchSeconds = 40.0
 DepositGrowth = SubResource("deposit_growth")
 CombatOff = true
 Buildings = PackedStringArray("warehouse", "brokers_office", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
+BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_stations"), SubResource("page_industry"), SubResource("page_household")])
 Economy = SubResource("economy")
 BusinessBot = ExtResource("21")

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -178,6 +179,43 @@ public sealed class BuildBarTests
         }
         finally
         {
+            UiTestHelper.CleanupUiSingletonsAndHost(host);
+        }
+    }
+
+    /// <summary>Long Combined groups its buildings its own way: each is on one page, no kind runs over two, and every tab fits in the bar beside the cards, also with the pages that are still empty.</summary>
+    [TestCase]
+    [RequireGodotRuntime]
+    public void LongCombinedHasAPageForEachKindOfBuilding()
+    {
+        var longCombined = new DefinitionId("long_combined");
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, longCombined));
+        BuildingDefinition jeweller = BuildingCatalog.Default.Find(new DefinitionId("jeweller"))!;
+        BuildingDefinition still = BuildingCatalog.Default.Find(new DefinitionId("still"))!;
+        (BuildGroup jewellerGroup, BuildGroup stillGroup) = (jeweller.BuildGroup, still.BuildGroup);
+        // Nothing of these two kinds is there yet.
+        jeweller.BuildGroup = BuildGroup.Logistics;
+        still.BuildGroup = BuildGroup.Power;
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host);
+        try
+        {
+            MatchConfig config = nav.MatchController.Config;
+            nav.Hud!.RefreshBuildMenuVisuals();
+            BuildBarView bar = nav.Hud.BuildBar;
+            BuildMenu menu = config.BuildMenuOf(SideId.Cyan);
+
+            AssertThat(string.Join(", ", menu.Pages.Select(page => page.Title))).IsEqual(string.Join(", ", MatchConfig.FindMode(longCombined)!.BuildPages.Select(page => page.Title)));
+            AssertThat(menu.Pages.SelectMany(page => page.Buildings).ToHashSet()).HasSize(config.BuildableBy(SideId.Cyan).Count);
+            int gathering = menu.PageOf(BuildingIds.WoodStation);
+            AssertThat(menu.PageOf(new DefinitionId("berries_station"))).IsEqual(gathering);
+            AssertThat(menu.PageOf(BuildingIds.OreStation)).IsNotEqual(gathering);
+            AssertThat(menu.PageOf(jeweller.DefinitionId)).IsNotEqual(menu.PageOf(still.DefinitionId));
+            AssertThat(bar.Tabs.Count).IsEqual(menu.Pages.Count);
+            AssertThat(bar.Panel.GetCombinedMinimumSize().Y).IsLessEqual(bar.TopEdge - BuildBarView.BottomOffset);
+        }
+        finally
+        {
+            (jeweller.BuildGroup, still.BuildGroup) = (jewellerGroup, stillGroup);
             UiTestHelper.CleanupUiSingletonsAndHost(host);
         }
     }

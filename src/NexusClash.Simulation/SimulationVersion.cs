@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 90;
+    public const int Current = 92;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -87,6 +87,8 @@ public static class SimulationVersion
         "87: a Seat may give Orders for several Sides, and a Side may be bought out, live on as a Branch of its buyer, and win when it is the last or at the Closing Bell (#153)",
         "88: in a Match mode that says so Heroes cost Credits and their support abilities have a second meaning, and partners send each other Goods and Credits and share the Side that is left (#155)",
         "89: Bots play Short Economy, each as a character that Match settings over LAN and Replays carry (#156)",
-        "90: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
+        "90: the Host sets the length and the opening Credits of Short Economy, and may play it without Claims or Traders, which Match settings over LAN and Replays carry (#157)",
+        "91: no rival pays more for a building than it counts for in a Worth, Upkeep takes no Side past its Debt limit, and each Final Call that is stopped makes the next one on that Side shorter, and Upkeep and Bots start with another Seat each time (#157)",
+        "92: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
     ];
 }

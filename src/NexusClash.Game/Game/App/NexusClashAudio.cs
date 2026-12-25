@@ -6,14 +6,14 @@ namespace NexusClash.App;
 
 /// <summary>
 /// Plays the short sound effects for each <see cref="AudioCue"/> (UI clicks, gathering,
-/// construction, shots, hits, distinct victory/defeat stings, Error buzz, Alert chime)
+/// construction, shots, hits, distinct victory/defeat stings, Error buzz, Alert chime, and what an economy brings)
 /// from the editor-authored <see cref="AudioCueLibrary"/>, with per-cue rate limits.
 /// </summary>
 public sealed partial class NexusClashAudio : Node
 {
     public const string AutoloadName = "NexusClashAudio";
     public const string LibraryPath = "res://Game/App/Audio/audio_cues.tres";
-    private const int CueCount = 9;
+    private const int CueCount = 13;
     private const int PlayerPoolSize = 8;
     public const float ErrorMinInterval = 0.3f;
     public const float AlertMinInterval = 10f;
@@ -171,6 +171,8 @@ public sealed partial class NexusClashAudio : Node
             AudioCue.Gather => 0.10f,
             AudioCue.Error => ErrorMinInterval,
             AudioCue.Alert => AlertMinInterval,
+            AudioCue.Sale => 0.25f,
+            AudioCue.ShareBought => 1f,
             _ => 0f
         };
     }

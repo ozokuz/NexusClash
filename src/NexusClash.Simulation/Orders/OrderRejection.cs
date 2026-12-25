@@ -262,6 +262,9 @@ public enum OrderRejection : ushort
     /// <summary>The building is offered at another price than the Side agreed to.</summary>
     PriceChanged = 195,
 
+    /// <summary>The building costs more than it counts for in a Worth, which no rival may pay.</summary>
+    PriceTooHigh = 196,
+
     // Neighbours and Bigger buildings.
 
     /// <summary>No such trade can go over the fence: the two don't touch, or one doesn't make what the other uses.</summary>

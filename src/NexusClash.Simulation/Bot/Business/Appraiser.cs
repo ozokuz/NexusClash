@@ -218,7 +218,7 @@ internal sealed class Appraiser
     {
         _tried.Clear();
         _tried.AddRange(_jobs);
-        int free = world.Match.ClaimsOf(home.Side) - world.Match.ClaimsInUseOf(home.Side);
+        int free = world.FreeClaimsOf(home.Side);
         foreach ((Job job, double _) in _openings.Values)
         {
             if (free-- > 0 && job.Side == home.Side)
