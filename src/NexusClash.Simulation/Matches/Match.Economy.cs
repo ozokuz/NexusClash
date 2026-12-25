@@ -65,7 +65,7 @@ public sealed partial class Match
         OpenMarketLines(_market);
         _ticker = new MarketTicker(economy);
         _priceHistory = new PriceHistory(economy, _market);
-        _books = [.. _sides.Select(side => new SideBooks(side, Credits.Of(economy.OpeningCredits)))];
+        _books = [.. _sides.Select(side => new SideBooks(side, Credits.Of(economy.OpeningCredits), _market.Goods.Count))];
         OpenLand();
     }
 
@@ -131,9 +131,10 @@ public sealed partial class Match
             return OrderRejection.StockpileFull;
         }
 
-        if (!BooksOf(side)!.TryPay(market.CostOf(good, amount)))
+        OrderRejection rejection = Pay(side, market.CostOf(good, amount));
+        if (rejection != OrderRejection.None)
         {
-            return OrderRejection.NotEnoughCredits;
+            return rejection;
         }
 
         market.Take(good, amount);
@@ -156,7 +157,8 @@ public sealed partial class Match
 
     /// <summary>
     /// Settles the economy for this tick, after its Orders and its production. In order: every Side sells what its Stockpile
-    /// has no room for; the automatic lines trade; at a settlement every Side pays its Upkeep; the Shelves drift and the prices are remembered. Sides go in Seat order, Goods in their authored order.
+    /// has no room for; the automatic lines trade; at a settlement every Side pays its Upkeep, then every
+    /// Side the interest on its Debt; the Shelves drift and the prices are remembered; the Worth of every Side is counted. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
     {
@@ -179,6 +181,8 @@ public sealed partial class Match
             {
                 PayUpkeep(books, market);
             }
+
+            ChargeInterest();
         }
 
         market.Drift(TicksPerSettlement);

@@ -24,6 +24,11 @@ public sealed record MarketGoodView(DefinitionId Good, Credits Price, int Shelf)
 }
 
 /// <summary>One Side's books, for itself and Spectators.</summary>
-/// <param name="Credits">Its Credits, below zero when Upkeep took more than it had.</param>
+/// <param name="Credits">Its Credits, below zero when it is in Debt.</param>
 /// <param name="Upkeep">What it would use up if the settlement came now.</param>
-public sealed record SideBooksView(Credits Credits, GoodAmounts Upkeep);
+/// <param name="DebtLimit">How far below zero it may go by buying now; zero in a Match mode without Debt.</param>
+public sealed record SideBooksView(Credits Credits, GoodAmounts Upkeep, Credits DebtLimit)
+{
+    /// <summary>True when it owes all it may, or more: it can buy nothing by hand and sells part of what comes in.</summary>
+    public bool IsAtDebtLimit => Credits < default(Credits) && Credits + DebtLimit <= default(Credits);
+}

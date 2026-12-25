@@ -63,5 +63,6 @@ public static class SimulationVersion
         "63: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
         "64: Sides may set lines that trade a Good by themselves, and the Market remembers its prices and large trades (#148)",
         "65: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
+        "66: Sides may have a Worth that everyone sees and may go into Debt, which costs interest and has a limit (#151)",
     ];
 }

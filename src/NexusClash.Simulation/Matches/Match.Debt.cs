@@ -1,0 +1,106 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Orders;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Debt, in a Match mode that allows it (<see cref="DebtRecord"/>). Whatever a player buys by hand goes through <see cref="Pay"/>, which
+/// lends up to a share of what the Side owns. Lines never borrow. Upkeep and Freight are always paid, and may go past the limit, as may a Side whose Goods get cheaper.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>How far below zero <paramref name="side"/> may go by buying now; zero in a mode without Debt.</summary>
+    public Credits DebtLimitOf(SideId side) => DebtLimitOf(side, []);
+
+    /// <summary>The Debt limit of <paramref name="side"/> once <paramref name="gone"/> has left its Stockpile.</summary>
+    private Credits DebtLimitOf(SideId side, GoodAmounts gone)
+    {
+        if (Mode.Economy is not { Worth: WorthRecord worth, Debt: DebtRecord debt } || BooksOf(side) is not SideBooks books)
+        {
+            return default;
+        }
+
+        Credits property = CountWorth(books, worth).Property;
+        foreach (GoodAmount amount in gone)
+        {
+            if (_market!.Trades(amount.Good))
+            {
+                property -= _market.PriceOf(amount.Good) * amount.Amount;
+            }
+        }
+
+        return new Credits(property.Hundredths * debt.LimitPerMille / 1000);
+    }
+
+    /// <summary>True when <paramref name="books"/> owe all their Side may, or more.</summary>
+    private bool IsAtDebtLimit(SideBooks books) => Mode.Economy?.Debt != null && books.Debt > default(Credits) && books.Debt >= DebtLimitOf(books.Side);
+
+    /// <summary>
+    /// Pays for something <paramref name="side"/> buys by hand, on Debt when it must, or refuses and changes nothing. What it buys doesn't count towards the limit
+    /// before it has it, and <paramref name="goods"/> that go as part of the price no longer do.
+    /// </summary>
+    private OrderRejection Pay(SideId side, Credits cost, GoodAmounts goods = default)
+    {
+        SideBooks books = BooksOf(side)!;
+        if (cost > books.Credits)
+        {
+            if (Mode.Economy?.Debt == null)
+            {
+                return OrderRejection.NotEnoughCredits;
+            }
+
+            if (cost > books.Credits + DebtLimitOf(side, goods))
+            {
+                return OrderRejection.DebtLimitReached;
+            }
+        }
+
+        books.Owe(cost);
+        return OrderRejection.None;
+    }
+
+    /// <summary>Every Side in Debt owes a share of it on top, in Seat order, but never so much that this alone takes it past its limit.</summary>
+    private void ChargeInterest()
+    {
+        if (Mode.Economy?.Debt is not DebtRecord rules)
+        {
+            return;
+        }
+
+        foreach (SideBooks books in _books)
+        {
+            if (books.Debt == default || IsDefeated(books.Side))
+            {
+                continue;
+            }
+
+            Credits room = DebtLimitOf(books.Side) - books.Debt;
+            if (room > default(Credits))
+            {
+                books.Owe(new Credits(SimMath.Min(room.Hundredths, books.Debt.Hundredths * rules.InterestPerMille / 1000)));
+            }
+        }
+    }
+
+    /// <summary>Sells part of <paramref name="goods"/>, which just came in, when their Side is at its Debt limit: one in <see cref="DebtRecord.SaleOneIn"/> of each Good, counted on from load to load.</summary>
+    private void SellForDebt(SideBooks books, GoodAmounts goods)
+    {
+        if (!IsAtDebtLimit(books))
+        {
+            return;
+        }
+
+        int saleOneIn = Mode.Economy!.Debt!.SaleOneIn;
+        for (int i = 0; i < _market!.Goods.Count; i++)
+        {
+            DefinitionId good = _market.Goods[i].Id;
+            int sold = goods[good] > 0 ? books.TakeForDebtSale(i, goods[good], saleOneIn) : 0;
+            if (sold > 0)
+            {
+                Sell(books.Side, _market, good, sold);
+            }
+        }
+    }
+}

@@ -233,6 +233,9 @@ public enum OrderRejection : byte
     /// <summary>The Match mode has no combat, and the Order or ability is for fighting.</summary>
     CombatIsOff = 175,
 
+    /// <summary>It would take the Side further into Debt than what it owns allows.</summary>
+    DebtLimitReached = 176,
+
     // Claims. The numbers from 176 on are the Market's.
 
     /// <summary>The stake is another Side's and hasn't expired.</summary>

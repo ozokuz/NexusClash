@@ -83,9 +83,10 @@ public sealed partial class Match
             return OrderRejection.BuildingLimitReached;
         }
 
-        if (!BooksOf(buyer)!.TryPay(Credits.Of(price)))
+        OrderRejection rejection = Pay(buyer, Credits.Of(price));
+        if (rejection != OrderRejection.None)
         {
-            return OrderRejection.NotEnoughCredits;
+            return rejection;
         }
 
         BooksOf(building.Side)!.Receive(Credits.Of(price));

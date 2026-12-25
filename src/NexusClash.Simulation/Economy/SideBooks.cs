@@ -7,9 +7,13 @@ public sealed class SideBooks
 {
     private long _hundredths;
 
-    internal SideBooks(SideId side, Credits opening)
+    /// <summary>For each Good on the Market, how many came in at the Debt limit since the last one was sold for it.</summary>
+    private readonly int[] _sinceDebtSale;
+
+    internal SideBooks(SideId side, Credits opening, int goods)
     {
         Side = side;
+        _sinceDebtSale = new int[goods];
         _hundredths = opening.Hundredths;
     }
 
@@ -29,21 +33,21 @@ public sealed class SideBooks
     /// <summary>Pays <paramref name="amount"/> whether or not the Side has it.</summary>
     internal void Owe(Credits amount) => _hundredths -= amount.Hundredths;
 
-    /// <summary>Pays <paramref name="amount"/> when the Side has all of it; false and no change otherwise.</summary>
-    internal bool TryPay(Credits amount)
+    /// <summary>Counts <paramref name="amount"/> of the Market's Good number <paramref name="good"/> that came in at the Debt limit, and returns how many of them go when one in <paramref name="saleOneIn"/> does.</summary>
+    internal int TakeForDebtSale(int good, int amount, int saleOneIn)
     {
-        if (Credits < amount)
-        {
-            return false;
-        }
-
-        Owe(amount);
-        return true;
+        int counted = _sinceDebtSale[good] + amount;
+        _sinceDebtSale[good] = counted % saleOneIn;
+        return counted / saleOneIn;
     }
 
     internal void Walk(IStateWalker walker)
     {
         walker.Walk(ref _hundredths);
         Worth = WorthBreakdown.Walk(walker, Worth);
+        for (int i = 0; i < _sinceDebtSale.Length; i++)
+        {
+            walker.Walk(ref _sinceDebtSale[i]);
+        }
     }
 }

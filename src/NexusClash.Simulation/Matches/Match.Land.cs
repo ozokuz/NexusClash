@@ -70,7 +70,7 @@ public sealed partial class Match
 
     private OrderRejection RaiseCharter(SideId side)
     {
-        if (LandRules is not LandRecord rules || LandOf(side) is not SideLand land || BooksOf(side) is not SideBooks books)
+        if (LandRules is not LandRecord rules || LandOf(side) is not SideLand land)
         {
             return OrderRejection.InvalidOrder;
         }
@@ -91,9 +91,10 @@ public sealed partial class Match
             return OrderRejection.NotAffordable;
         }
 
-        if (!books.TryPay(Credits.Of(charter.Credits)))
+        OrderRejection rejection = Pay(side, Credits.Of(charter.Credits), charter.Goods);
+        if (rejection != OrderRejection.None)
         {
-            return OrderRejection.NotEnoughCredits;
+            return rejection;
         }
 
         Goods.TryCharge(side, GoodsContext.SideWide, charter.Goods);
