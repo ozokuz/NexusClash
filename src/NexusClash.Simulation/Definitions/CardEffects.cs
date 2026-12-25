@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Goods;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -14,3 +16,37 @@ public sealed record StopWork : CardEffect;
 /// </summary>
 /// <param name="SeenWithin">How near a rival needs a Unit or a building to see it, in metres.</param>
 public sealed record GuardBuilding(float SeenWithin) : CardEffect;
+
+/// <summary>The Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>, at every building of its own.</summary>
+public sealed record LowerSideCost(LoweredCost Cost, int PerMille) : CardEffect;
+
+/// <summary>Whenever a building of the Side makes <paramref name="Making"/>, it needs none of <paramref name="Goods"/> for it.</summary>
+public sealed record WaiveInputs(DefinitionId Making, ValueList<DefinitionId> Goods) : CardEffect
+{
+    /// <summary>True when <paramref name="recipe"/> needs less for it.</summary>
+    public bool Changes(FactoryRecipeRecord recipe)
+    {
+        System.ArgumentNullException.ThrowIfNull(recipe);
+        return LeftOf(recipe, recipe.Inputs) != recipe.Inputs;
+    }
+
+    /// <summary>What <paramref name="recipe"/> still needs of <paramref name="inputs"/>.</summary>
+    public GoodAmounts LeftOf(FactoryRecipeRecord recipe, GoodAmounts inputs)
+    {
+        System.ArgumentNullException.ThrowIfNull(recipe);
+        if (recipe.Outputs[Making] <= 0)
+        {
+            return inputs;
+        }
+
+        foreach (DefinitionId good in Goods)
+        {
+            inputs = inputs[good] > 0 ? inputs.Less(good, inputs[good]) : inputs;
+        }
+
+        return inputs;
+    }
+}
+
+/// <summary>Workers of the Side go on at a Deposit that is empty, at <paramref name="SpeedPerMille"/> thousandths of their speed.</summary>
+public sealed record DigEmptyDeposits(int SpeedPerMille) : CardEffect;

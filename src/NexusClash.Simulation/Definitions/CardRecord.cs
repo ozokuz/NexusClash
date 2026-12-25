@@ -8,6 +8,9 @@ public enum CardTargetKind
 
     /// <summary>A finished building of the player's own.</summary>
     OwnBuilding = 1,
+
+    /// <summary>The player's own Side, with its Branches: every building and the books.</summary>
+    OwnSide = 2,
 }
 
 /// <summary>

@@ -1,0 +1,125 @@
+using System.Linq;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Units;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Cards that work for a whole Side and its Branches, whatever they came from, and the one place that says how several effects on the same thing combine:
+/// <list type="bullet">
+/// <item>Thousandths of a cost, of Heroes and cards alike, are multiplied: two that halve it leave a quarter (<see cref="CostPerMilleOf"/>).</item>
+/// <item>Goods that aren't needed add up (<see cref="InputsOf"/>).</item>
+/// <item>Of several that let a Side do something, such as to go on at an empty Deposit, the best one counts (<see cref="EmptyDepositSpeedOf"/>).</item>
+/// </list>
+/// A card counts once however often a Side has it, for as an owner it gives up any licence.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>True when <paramref name="card"/> works for <paramref name="side"/> now: it is on that Side, its owner or another Branch of that one.</summary>
+    private bool WorksFor(CardInPlay card, SideId side) =>
+        card.Target.Side is SideId target && OwnerOf(target) == OwnerOf(side) && card.WorksAt(_tick);
+
+    /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/>, at <paramref name="building"/> when it is paid there, in thousandths of the usual: all of them unless its own Hero or a card lowers it.</summary>
+    private int CostPerMilleOf(SideId side, LoweredCost cost, BuildingState? building = null)
+    {
+        int perMille = HeroCostPerMilleOf(side, cost, building);
+        foreach (CardInPlay card in _cards)
+        {
+            if (!WorksFor(card, side))
+            {
+                continue;
+            }
+
+            foreach (CardEffect effect in CardRecordOf(card.Card).Effects)
+            {
+                perMille = effect is LowerSideCost lower && lower.Cost == cost ? perMille * lower.PerMille / 1000 : perMille;
+            }
+        }
+
+        return perMille;
+    }
+
+    /// <summary>What a batch of <paramref name="recipe"/> needs at <paramref name="building"/>: its inputs without those a card of its Side waives.</summary>
+    internal GoodAmounts InputsOf(BuildingState building, FactoryRecipeRecord recipe)
+    {
+        GoodAmounts inputs = recipe.Inputs;
+        foreach (CardInPlay card in _cards)
+        {
+            if (!WorksFor(card, building.Side))
+            {
+                continue;
+            }
+
+            foreach (CardEffect effect in CardRecordOf(card.Card).Effects)
+            {
+                inputs = effect is WaiveInputs waived ? waived.LeftOf(recipe, inputs) : inputs;
+            }
+        }
+
+        return inputs;
+    }
+
+    /// <summary>How fast Workers of <paramref name="side"/> go on at a Deposit that is empty, as a share of their speed there; 0 when they don't.</summary>
+    private float EmptyDepositSpeedOf(SideId side)
+    {
+        int best = 0;
+        foreach (CardInPlay card in _cards)
+        {
+            if (WorksFor(card, side) && CardRecordOf(card.Card).EffectOf<DigEmptyDeposits>() is DigEmptyDeposits dig)
+            {
+                best = SimMath.Max(best, dig.SpeedPerMille);
+            }
+        }
+
+        return best / 1000f;
+    }
+
+    /// <summary>Whether <paramref name="card"/> does anything for anybody with the rules, the Map and the Factions of this match. Every effect a card on a Side can have has a line here.</summary>
+    private bool IsOfUse(CardRecord card)
+    {
+        foreach (CardEffect effect in card.Effects)
+        {
+            bool isOfUse = effect switch
+            {
+                WaiveInputs waived => Definitions.Recipes.Any(waived.Changes),
+                DigEmptyDeposits => _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady),
+                LowerSideCost lower => lower.Cost switch
+                {
+                    LoweredCost.Interest => Mode.Economy?.Debt != null,
+                    LoweredCost.DebtInWorth => Mode.Economy is { Debt: not null, Worth: not null },
+                    LoweredCost.Freight => Mode.Economy?.Freight != null,
+                    LoweredCost.ContractPenalty => ContractRules != null,
+                    LoweredCost.Smoke => NeighbourhoodRules != null,
+                    _ => true,
+                },
+                _ => false,
+            };
+            if (isOfUse)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Has the Workers of <paramref name="side"/> and its Branches that stand idle at their Station look for a Deposit again, as a card may let them go on at an empty one.</summary>
+    private void SendIdleWorkersBack(SideId side)
+    {
+        if (EmptyDepositSpeedOf(side) <= 0f)
+        {
+            return;
+        }
+
+        foreach (UnitState unit in _units)
+        {
+            if (unit.IsAlive && OwnerOf(unit.Side) == OwnerOf(side) && unit.Gathering is { Phase: GatheringPhase.Idle, Station.IsNone: false } && !HasCurrentOrder(unit))
+            {
+                MoveToNextDepositOrIdle(unit);
+            }
+        }
+    }
+}

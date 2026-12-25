@@ -103,11 +103,12 @@ public sealed partial class Match
         return IsOutOfPlay(order.Side) ? OrderRejection.SideDefeated : OrderRejection.None;
     }
 
-    /// <summary>True for what a Branch can't do: it gets no new building, no Claims, no Shares, no contract, no loan and no Schemes of its own, and only its owner can give up.</summary>
+    /// <summary>True for what a Branch can't do: it gets no new building, no Claims, no Shares, no contract, no loan, no Schemes and no Patents of its own, and only its owner can give up.</summary>
     private static bool IsNotForABranch(MatchOrderKind kind) => kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.SetStake or MatchOrderKind.RaiseCharter
         or MatchOrderKind.BuyBuilding or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.Surrender
         or MatchOrderKind.SignContract or MatchOrderKind.BorrowGood or MatchOrderKind.WatchRival or MatchOrderKind.SendGoods or MatchOrderKind.SendCredits
-        or MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme;
+        or MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme
+        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence;
 
     /// <summary>
     /// False when <paramref name="order"/> carries a number no input could give (not finite, a point off the map,
@@ -176,6 +177,8 @@ public sealed partial class Match
             MatchOrderKind.BuyShare or MatchOrderKind.SellShare => SubmitShareTrade(issuer, order, tag),
             MatchOrderKind.SendGoods or MatchOrderKind.SendCredits => SubmitSend(issuer, order, tag),
             MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme or MatchOrderKind.ExposeScheme or MatchOrderKind.BuyOffScheme => SubmitSchemeOrder(issuer, order, tag),
+            MatchOrderKind.Bid => SubmitBid(issuer, order, tag),
+            MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence => SubmitPatentOrder(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

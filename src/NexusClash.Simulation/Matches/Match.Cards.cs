@@ -7,8 +7,8 @@ using NexusClash.Simulation.Economy;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// The cards in play, whatever they came from: a Scheme, later a Patent or a shock. Whoever plays one calls <see cref="PutInPlay"/> and, for one that doesn't run out,
-/// <see cref="EndCard"/>. A rule that a card can change asks for the effect where it applies (<see cref="CardOn{T}"/>), so it knows nothing of where the card came from.
+/// The cards in play, whatever they came from: a Scheme, a Patent, later a shock. Whoever plays one calls <see cref="PutInPlay"/> and, for one that doesn't run out,
+/// <see cref="EndCard"/>. A rule that a card can change asks for the effect where it applies (<see cref="CardOn{T}"/> for a building, Match.SideCards.cs for a Side), so it knows nothing of where the card came from.
 /// Who played it is not kept here, as that may be a secret.
 /// </summary>
 public sealed partial class Match
@@ -20,7 +20,7 @@ public sealed partial class Match
 
     /// <summary>What card <paramref name="id"/> does. The one place that knows every catalogue a card can come from.</summary>
     internal CardRecord CardRecordOf(DefinitionId id) =>
-        SchemeRules?.Find(id)?.Card ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
+        SchemeRules?.Find(id)?.Card ?? PatentRules?.Find(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
 
     /// <summary>Plays <paramref name="card"/> on <paramref name="target"/> now. It begins to work after its notice and ends by itself unless its time is 0.</summary>
     private CardInPlay PutInPlay(CardRecord card, CardTarget target)
@@ -65,6 +65,15 @@ public sealed partial class Match
             {
                 _cards.RemoveAt(i);
             }
+        }
+    }
+
+    /// <summary>The cards in play, in a mode that has any kind of them.</summary>
+    private void WalkCards(IStateWalker walker)
+    {
+        if (SchemeRules != null || PatentRules != null)
+        {
+            WalkList<CardInPlay>(walker, _cards, card => CardInPlay.Walk(walker, card));
         }
     }
 

@@ -74,7 +74,7 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        Credits has = BooksOf(side)!.Credits;
+        Credits has = SpendableOf(side);
         return cost <= has ? OrderRejection.None
             : Mode.Economy?.Debt == null ? OrderRejection.NotEnoughCredits
             : cost > has + DebtLimitOf(side, goods) ? OrderRejection.DebtLimitReached

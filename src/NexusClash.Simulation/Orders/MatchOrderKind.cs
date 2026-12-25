@@ -143,6 +143,18 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side pays to end at once what a Scheme does to one of its buildings.</summary>
     BuyOffScheme = 103,
+
+    /// <summary>The Side bids for the lot under the hammer, for the price it names.</summary>
+    Bid = 130,
+
+    /// <summary>The Side offers a rival a licence for its Patent, for a price each time.</summary>
+    OfferLicence = 131,
+
+    /// <summary>The Side takes a licence it was offered.</summary>
+    TakeLicence = 132,
+
+    /// <summary>The Side ends a licence it gave or has, takes its offer back, or turns one down.</summary>
+    EndLicence = 133,
 }
 
 /// <summary>
@@ -160,7 +172,8 @@ public static class MatchOrderKinds
 {
     /// <summary>True for an Order that names a price, which only then is saved, sent and hashed with it.</summary>
     public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine
-        or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits;
+        or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits
+        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence;
 
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>

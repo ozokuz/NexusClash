@@ -33,6 +33,8 @@ public enum TickerEntryKind : byte
     SalesTaxed = 25,
     SchemeSold = 26,
     SenderExposed = 27,
+    LotSold = 28,
+    PatentLicensed = 29,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -129,6 +131,22 @@ public sealed record SenderExposed(long Tick, SideId? Side, SideId Victim, Defin
     public override TickerEntryKind Kind => TickerEntryKind.SenderExposed;
 }
 
+/// <summary>A Side won an auction and paid <paramref name="Paid"/> for a Claim, or for <paramref name="Patent"/>. Everybody saw it bid.</summary>
+public sealed record LotSold(long Tick, SideId? Side, LotKind Lot, DefinitionId? Patent, Credits Paid) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.LotSold;
+}
+
+/// <summary>A Side lets <paramref name="Licensee"/> use its <paramref name="Patent"/> for <paramref name="Each"/> every time. Everybody is told.</summary>
+public sealed record PatentLicensed(long Tick, SideId? Side, SideId Licensee, DefinitionId Patent, Credits Each) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.PatentLicensed;
+}
+
 /// <summary>The newest <see cref="EconomyRecord.TickerLength"/> pieces of news of a match, with every name.</summary>
 public sealed class MarketTicker
 {
@@ -220,6 +238,23 @@ public sealed class MarketTicker
                 walker.Walk(ref played);
                 walker.Walk(ref wasCaught);
                 return entry ?? new SenderExposed(tick, who, (SideId)victim, new DefinitionId(played), wasCaught);
+            case TickerEntryKind.LotSold:
+                var lot = entry as LotSold;
+                int lotKind = (int)(lot?.Lot ?? default);
+                DefinitionId? won = lot?.Patent;
+                long paid = lot?.Paid.Hundredths ?? 0;
+                walker.Walk(ref lotKind);
+                walker.Walk(ref won);
+                walker.Walk(ref paid);
+                return entry ?? new LotSold(tick, who, (LotKind)lotKind, won, new Credits(paid));
+            case TickerEntryKind.PatentLicensed:
+                var licensed = entry as PatentLicensed;
+                SideId? licensee = WalkSide(walker, licensed?.Licensee);
+                string used = licensed?.Patent.Value ?? string.Empty;
+                long each = licensed?.Each.Hundredths ?? 0;
+                walker.Walk(ref used);
+                walker.Walk(ref each);
+                return entry ?? new PatentLicensed(tick, who, licensee ?? throw new InvalidDataException("A licence is for no Side."), new DefinitionId(used), new Credits(each));
             case TickerEntryKind.SalesTaxed:
                 long taken = (entry as SalesTaxed)?.Amount.Hundredths ?? 0;
                 walker.Walk(ref taken);

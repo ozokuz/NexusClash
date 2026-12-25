@@ -346,4 +346,30 @@ public enum OrderRejection : ushort
 
     /// <summary>The crew can't leave while a Scheme stops its building.</summary>
     CrewHeld = 306,
+
+    // Auctions and Patents.
+
+    /// <summary>That auction is over.</summary>
+    AuctionOver = 330,
+
+    /// <summary>Somebody else bid that much first.</summary>
+    Outbid = 331,
+
+    /// <summary>The Side or its partner leads the auction already.</summary>
+    AlreadyLeading = 332,
+
+    /// <summary>The Side doesn't own the Patent.</summary>
+    NotYourPatent = 333,
+
+    /// <summary>The Patent has a licence that has to end first.</summary>
+    PatentLicensed = 334,
+
+    /// <summary>A licence can only be offered to a rival that is in the match and no Branch.</summary>
+    LicenceForRivalsOnly = 335,
+
+    /// <summary>A licence may not cost that much.</summary>
+    LicenceTooDear = 336,
+
+    /// <summary>There is no such licence or offer, or no longer.</summary>
+    LicenceGone = 337,
 }

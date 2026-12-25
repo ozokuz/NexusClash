@@ -16,8 +16,8 @@ public sealed partial class Match
 {
     private HeroRulesRecord? HeroRules => Mode.Economy?.Heroes;
 
-    /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/>, at <paramref name="building"/> when it is paid there, in thousandths of the usual: all of them unless its own Hero lowers it.</summary>
-    private int CostPerMilleOf(SideId side, LoweredCost cost, BuildingState? building = null) =>
+    /// <summary>What the Hero of <paramref name="side"/> leaves of <paramref name="cost"/>, in thousandths; cards may lower it further (<see cref="CostPerMilleOf"/>).</summary>
+    private int HeroCostPerMilleOf(SideId side, LoweredCost cost, BuildingState? building) =>
         Mode.IsCombatOff && HeroInPlay(side) is UnitState hero && HeroRecordOf(hero).EffectOf<LowerCost>() is LowerCost lower && lower.Cost == cost
         && (lower.Radius <= 0f || (building != null && DistanceToEdge(building, hero.Position) <= lower.Radius))
             ? lower.PerMille

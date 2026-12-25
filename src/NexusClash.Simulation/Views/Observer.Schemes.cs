@@ -23,11 +23,12 @@ public static partial class Observer
     ];
 
     /// <summary>
-    /// Whether <paramref name="side"/>'s Team, null for a Spectator, sees <paramref name="card"/>: it has to see the building it is on, and for a guard of somebody else's it needs to be near.
+    /// Whether <paramref name="side"/>'s Team, null for a Spectator, sees <paramref name="card"/>: a Patent works in the open; of any other it has to see the building it is on, and for a guard of somebody else's it needs to be near.
     /// The only place that says so.
     /// </summary>
     private static bool MaySee(Match match, CardInPlay card, SideId? side) =>
         side is not SideId viewer
+        || match.IsPatent(card.Card)
         || (match.TryGetBuilding(card.Target.Building, out BuildingState building)
             && (match.AreAllies(viewer, building.Side)
                 || (match.Fog.IsVisibleTo(viewer, building.Id)
