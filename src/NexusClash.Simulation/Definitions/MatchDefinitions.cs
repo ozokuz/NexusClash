@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
 /// Every definition record a match uses: the match rules, the Bot tuning, and the Goods, Units,
-/// buildings, factory recipes, Factions and Match modes keyed by id, each list in its authored order. All Factions
+/// buildings, factory recipes, Factions, Match modes and Environments keyed by id, each list in its authored order. All Factions
 /// share the one catalogue. Construction checks that ids are unique, that every id a record names
 /// exists and that all HQs share one footprint.
 /// </summary>
@@ -28,7 +28,8 @@ public sealed partial class MatchDefinitions
         IReadOnlyList<BuildingRecord> buildings,
         IReadOnlyList<FactoryRecipeRecord> recipes,
         IReadOnlyList<FactionRecord> factions,
-        IReadOnlyList<MatchModeRecord> modes)
+        IReadOnlyList<MatchModeRecord> modes,
+        IReadOnlyList<EnvironmentRecord> environments)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(botTuning);
@@ -40,6 +41,7 @@ public sealed partial class MatchDefinitions
         Recipes = ValueList.Create<FactoryRecipeRecord>([.. recipes]);
         Factions = ValueList.Create<FactionRecord>([.. factions]);
         Modes = ValueList.Create<MatchModeRecord>([.. modes]);
+        Environments = ValueList.Create<EnvironmentRecord>([.. environments]);
 
         _goodsById = IndexById(Goods, g => g.Id, "Good");
         _unitsById = IndexById(Units, r => r.Id, "Unit");
@@ -47,6 +49,7 @@ public sealed partial class MatchDefinitions
         _recipesByFactory = IndexById(Recipes, r => r.Factory, "factory recipe for");
         _factionsById = IndexById(Factions, f => f.Id, "Faction");
         _modesById = IndexById(Modes, m => m.Id, "Match mode");
+        _environmentsById = IndexById(Environments, e => e.Id, "Environment");
         _abilitiesById = IndexAbilities(Units);
         Validate();
     }
@@ -262,6 +265,7 @@ public sealed partial class MatchDefinitions
         ValidateHqFootprints();
         ValidateFactions();
         ValidateModes();
+        ValidateEnvironments();
     }
 
     private void ValidateRetrains(BuildingRecord building)

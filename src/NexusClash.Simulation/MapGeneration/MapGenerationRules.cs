@@ -111,8 +111,11 @@ public sealed record MapGenerationRules
     /// <summary>The least distance from a Cluster centre to the Map edge, in metres.</summary>
     public required float ClusterEdgeInset { get; init; }
 
+    /// <summary>The most Elevation levels the Environment allows.</summary>
+    public int MaxElevationLevels { get; init; } = MapSettings.MaxElevationLevels;
+
     /// <summary>
-    /// The Raw resources Maps have Clusters of. Their order is the order the generator draws their
+    /// The Raw resources Maps have Clusters of, those of the Environment. Their order is the order the generator draws their
     /// Clusters in, so reordering them changes every Map.
     /// </summary>
     public required ValueList<RawResourceRules> RawResources { get; init; }

@@ -47,6 +47,9 @@ public sealed record ReplayHeader(
     /// </summary>
     public DefinitionId? Mode { get; init; }
 
+    /// <summary>The Environment the match was played in, which it is rebuilt in. Null as <see cref="Mode"/> is, and in Replays older than Environments.</summary>
+    public DefinitionId? Environment { get; init; }
+
     /// <summary>The match's length in simulated seconds.</summary>
     public float LengthSeconds => TickRate.SecondsOf(LengthTicks);
 

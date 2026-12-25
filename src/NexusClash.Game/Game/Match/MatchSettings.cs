@@ -2,16 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NexusClash.Data;
 using NexusClash.Factions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
-using NexusClash.World.MapGeneration;
+using NexusClash.World.Environments;
 
 namespace NexusClash.Match;
 
 /// <summary>
-/// The Host's Match settings: Match mode, Format, Seats and their Factions, economy options, Hidden map, the Map settings and the Map seed.
+/// The Host's Match settings: Match mode, Environment, Format, Seats and their Factions, economy options, Hidden map, the Map settings and the Map seed.
 /// Applied to a <see cref="MatchConfig"/> built from the match rules, equally for both sides.
 /// </summary>
 /// <param name="Map">
@@ -67,6 +68,15 @@ public sealed record MatchSettings(
 
         return ShortCombat;
     }
+
+    /// <summary>The Environment of settings that name none, such as those saved before there were Environments.</summary>
+    public static readonly DefinitionId ForestWorld = new("forest_world");
+
+    /// <summary>The Environment the match is played in, by id.</summary>
+    public DefinitionId Environment { get; init; } = ForestWorld;
+
+    /// <summary><paramref name="map"/>, such as a Map preset's, for these settings' Environment (<see cref="EnvironmentRecord.Fit"/>).</summary>
+    public MapSettings Fit(MapSettings map) => MatchConfig.FindEnvironment(Environment)?.ToRecord().Fit(map) ?? map;
 
     /// <summary>How many Sides the match has and how they form Teams.</summary>
     public MatchFormat Format { get; init; } = MatchFormat.OneVsOne;
@@ -132,6 +142,7 @@ public sealed record MatchSettings(
         ArgumentNullException.ThrowIfNull(rules);
 
         config.Mode = Mode;
+        config.Environment = Environment;
         config.StartingResourcesMultiplier = rules.GetStartingResourcesMultiplier(StartingResources);
         config.DepositYieldMultiplier = rules.GetDepositYieldMultiplier(DepositYield);
         config.MapSettings = Map;
@@ -152,6 +163,7 @@ public sealed record MatchSettings(
     {
         ArgumentNullException.ThrowIfNull(file);
         WriteMode(file, section, Mode);
+        WriteEnvironment(file, section, Environment);
         file.SetValue(section, FormatKey, (int)Format);
         file.SetValue(section, SeatsKey, Array.ConvertAll(Seats.ToArray(), occupant => (int)occupant));
         file.SetValue(section, FactionsKey, Array.ConvertAll<DefinitionId, string>([.. Factions], faction => faction.Value));
@@ -166,17 +178,18 @@ public sealed record MatchSettings(
     {
         ArgumentNullException.ThrowIfNull(file);
         MatchFormat format = ReadLevel(file, section, FormatKey, MatchFormat.OneVsOne);
-        return new MatchSettings(
+        MatchSettings read = new(
             ReadLevel(file, section, StartingResourcesKey, Default.StartingResources),
             ReadLevel(file, section, DepositYieldKey, Default.DepositYield))
         {
             Mode = ReadMode(file, section),
+            Environment = ReadEnvironment(file, section),
             Format = format,
             Seats = ReadSeats(file, section, format),
             Factions = ReadFactions(file, section, format),
             HiddenMap = ReadBool(file, section, HiddenMapKey, Default.HiddenMap),
-            Map = ReadMap(file, section)
         };
+        return read with { Map = read.Fit(ReadMap(file, section)) };
     }
 
     /// <summary>Stores the Map settings alone in <paramref name="section"/> of <paramref name="file"/>.</summary>
@@ -185,9 +198,9 @@ public sealed record MatchSettings(
         file.SetValue(section, MapShapeKey, (int)map.Shape);
         file.SetValue(section, MapWidthKey, map.Width);
         file.SetValue(section, MapDepthKey, map.Depth);
-        foreach (RawResourceDefinition raw in RawResources())
+        foreach (ClusterCount clusters in map.Clusters)
         {
-            file.SetValue(section, MapClustersKey(raw), map.ClustersOf(new DefinitionId(raw.Good)));
+            file.SetValue(section, MapClustersKey(clusters.Good), clusters.Count);
         }
 
         file.SetValue(section, MapStarterClustersPerSideKey, map.StarterClustersPerSide);
@@ -199,7 +212,10 @@ public sealed record MatchSettings(
         file.SetValue(section, MapObstacleBiasKey, map.ObstacleBias);
     }
 
-    /// <summary>Reads Map settings saved by <see cref="WriteMap"/>; any missing or invalid value falls back to its default.</summary>
+    /// <summary>
+    /// Reads Map settings saved by <see cref="WriteMap"/>; any missing or invalid value falls back to its
+    /// default. Only the saved Cluster counts are listed, whichever Environment they are from: <see cref="Fit"/> adds the others.
+    /// </summary>
     internal static MapSettings ReadMap(ConfigFile file, string section)
     {
         MapSettings fallback = Default.Map;
@@ -208,7 +224,7 @@ public sealed record MatchSettings(
             ReadInt(file, section, MapWidthKey, fallback.Width),
             ReadInt(file, section, MapDepthKey, fallback.Depth))
         {
-            Clusters = [.. RawResources().Select(raw => ReadClusters(file, section, raw, fallback))],
+            Clusters = [.. GoodCatalog.All.Where(good => ReadInt(file, section, MapClustersKey(good), -1) >= 0).Select(good => new ClusterCount(good, ReadInt(file, section, MapClustersKey(good), 0)))],
             StarterClustersPerSide = ReadInt(file, section, MapStarterClustersPerSideKey, fallback.StarterClustersPerSide),
             ClusterSpread = ReadFloat(file, section, MapClusterSpreadKey, fallback.ClusterSpread),
             PreferHighGround = ReadBool(file, section, MapPreferHighGroundKey, fallback.PreferHighGround),
@@ -220,6 +236,7 @@ public sealed record MatchSettings(
     }
 
     private const string ModeKey = "match_mode";
+    private const string EnvironmentKey = "environment";
     private const string FormatKey = "format";
     private const string SeatsKey = "seats";
     private const string FactionsKey = "factions";
@@ -240,15 +257,7 @@ public sealed record MatchSettings(
     private const string MapObstacleBiasKey = "map_obstacle_bias";
 
     /// <summary>The key of one Raw resource's Cluster count, such as <c>map_wood_clusters</c>.</summary>
-    private static string MapClustersKey(RawResourceDefinition raw) => $"map_{raw.Good}_clusters";
-
-    private static RawResourceDefinition[] RawResources() => MatchConfig.LoadDefaultRules().MapGeneration?.RawResources ?? [];
-
-    private static ClusterCount ReadClusters(ConfigFile file, string section, RawResourceDefinition raw, MapSettings fallback)
-    {
-        DefinitionId good = new(raw.Good);
-        return new ClusterCount(good, ReadInt(file, section, MapClustersKey(raw), fallback.ClustersOf(good)));
-    }
+    private static string MapClustersKey(DefinitionId good) => $"map_{good}_clusters";
 
     /// <summary>
     /// Reads the Seats saved by <see cref="WriteTo"/>, or derives them from a saved Mode; Seats that
@@ -333,6 +342,24 @@ public sealed record MatchSettings(
     /// <summary>Reads a saved Match mode: Short Combat when there is none, or one Match setup doesn't offer.</summary>
     internal static DefinitionId ReadMode(ConfigFile file, string section) =>
         OfferedOrShortCombat(file.GetValue(section, ModeKey, string.Empty) is { VariantType: Variant.Type.String } saved ? saved.AsString() : string.Empty);
+
+    /// <summary>Stores <paramref name="environment"/> in <paramref name="section"/> of <paramref name="file"/>, for <see cref="ReadEnvironment"/>.</summary>
+    internal static void WriteEnvironment(ConfigFile file, string section, DefinitionId environment) => file.SetValue(section, EnvironmentKey, environment.Value);
+
+    /// <summary>Reads a saved Environment: the Forest World when there is none, or one this build doesn't have.</summary>
+    internal static DefinitionId ReadEnvironment(ConfigFile file, string section)
+    {
+        Variant saved = file.GetValue(section, EnvironmentKey, string.Empty);
+        foreach (EnvironmentDefinition environment in MatchConfig.AvailableEnvironments)
+        {
+            if (saved.VariantType == Variant.Type.String && environment.Id == saved.AsString())
+            {
+                return new DefinitionId(environment.Id);
+            }
+        }
+
+        return ForestWorld;
+    }
 
     private static int ReadInt(ConfigFile file, string section, string key, int fallback)
     {

@@ -1,8 +1,10 @@
+using System.Linq;
 using GdUnit4;
 using NexusClash.Data;
 using NexusClash.Entities.Deposits;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Systems.Goods;
 using NexusClash.Tools;
@@ -38,9 +40,9 @@ public sealed class MapGenerationRulesConfigTests
 
         AssertThat(rules.Problem()).IsEmpty();
         AssertThat(rules.InteractionReach).IsEqual(config.Units.Worker.InteractionReach);
-        foreach (RawResourceRules raw in rules.RawResources)
+        foreach (RawResourceDefinition raw in MatchConfig.AvailableEnvironments.SelectMany(environment => environment.RawResources))
         {
-            Deposit deposit = GoodCatalog.GetDepositDefinition(raw.Good)!.Value.Scene.Instantiate<Deposit>();
+            Deposit deposit = (raw.DepositScene ?? GoodCatalog.GetDepositDefinition(new DefinitionId(raw.Good))!.Value.Scene).Instantiate<Deposit>();
             AssertThat(deposit.FootprintSize).IsEqual(rules.DepositFootprint.ToGodot());
             deposit.Free();
         }

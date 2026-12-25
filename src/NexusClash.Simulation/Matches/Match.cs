@@ -45,6 +45,7 @@ public sealed partial class Match
         BuildGrid = BuildGrid.For(settings);
         _sides = MatchFormats.Sides(settings.Format);
         Mode = definitions.ModeOrDefault(settings.Mode);
+        Environment = definitions.EnvironmentOrDefault(settings.Environment);
         _victoryRule = VictoryRules.Create(Mode.Victory);
         Factions = FactionsOf(settings, definitions, _sides.Count);
         _oaths = [.. Factions.Select(faction => faction.Oaths != null ? new SideOaths() : null)];
@@ -74,6 +75,9 @@ public sealed partial class Match
 
     /// <summary>The Match mode the match is played in. Fixed when the match is made, so not part of the walked state.</summary>
     public MatchModeRecord Mode { get; }
+
+    /// <summary>The Environment the match is played in. Fixed when the match is made, so not part of the walked state.</summary>
+    public EnvironmentRecord Environment { get; }
 
     /// <summary>The Faction each Side plays, in Seat order. Fixed when the match is made, so not part of the walked state.</summary>
     public ValueList<FactionRecord> Factions { get; }

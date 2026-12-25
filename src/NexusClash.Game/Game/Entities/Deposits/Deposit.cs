@@ -88,15 +88,16 @@ public sealed partial class Deposit : Node3D
         return Instantiate(good, definition, definition.DepositYield);
     }
 
-    /// <summary>Instances a Deposit holding <paramref name="totalYield"/>, such as the Deposit yield Match setting scaled it to.</summary>
-    public static Deposit Instantiate(DefinitionId good, GoodDefinition definition, int totalYield)
+    /// <summary>Instances a Deposit holding <paramref name="totalYield"/>, such as the Deposit yield Match setting scaled it to; <paramref name="scene"/> replaces the Good's own.</summary>
+    public static Deposit Instantiate(DefinitionId good, GoodDefinition definition, int totalYield, PackedScene? scene = null)
     {
-        if (definition.DepositScene == null)
+        scene ??= definition.DepositScene;
+        if (scene == null)
         {
             throw new InvalidOperationException($"Missing DepositScene on GoodDefinition for {good}.");
         }
 
-        Deposit deposit = definition.DepositScene.Instantiate<Deposit>();
+        Deposit deposit = scene.Instantiate<Deposit>();
         deposit.Definition = definition;
         deposit.Configure(good, totalYield, deposit._footprintSize);
         return deposit;

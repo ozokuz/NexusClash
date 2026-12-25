@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchRulesResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
@@ -9,8 +9,8 @@
 [ext_resource type="Script" path="res://Game/World/MapGeneration/MapGenerationDefinition.cs" id="7"]
 [ext_resource type="Script" path="res://Game/Match/MapPresetDefinition.cs" id="8"]
 [ext_resource type="Resource" path="res://Game/Data/faction_catalog.tres" id="9"]
-[ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="10"]
 [ext_resource type="Resource" path="res://Game/Data/match_mode_catalog.tres" id="11"]
+[ext_resource type="Resource" path="res://Game/Data/environment_catalog.tres" id="12"]
 
 [sub_resource type="Resource" id="metal_recipe"]
 script = ExtResource("2")
@@ -115,36 +115,6 @@ OathWorkersMin = 3
 OathBuildingsMax = 10
 OathGroundShare = 0.1
 
-[sub_resource type="Resource" id="raw_wood"]
-script = ExtResource("10")
-Good = "wood"
-DepositsPerClusterMin = 3
-DepositsPerClusterMax = 6
-ClusterRadius = 6.6
-FormsStarterClusters = true
-PrefersHighGround = false
-MaxClusters = 24
-
-[sub_resource type="Resource" id="raw_ore"]
-script = ExtResource("10")
-Good = "ore"
-DepositsPerClusterMin = 2
-DepositsPerClusterMax = 3
-ClusterRadius = 5.0
-FormsStarterClusters = true
-PrefersHighGround = false
-MaxClusters = 24
-
-[sub_resource type="Resource" id="raw_crystal"]
-script = ExtResource("10")
-Good = "crystal"
-DepositsPerClusterMin = 1
-DepositsPerClusterMax = 3
-ClusterRadius = 3.8
-FormsStarterClusters = false
-PrefersHighGround = true
-MaxClusters = 12
-
 [sub_resource type="Resource" id="map_generation"]
 script = ExtResource("7")
 RetryBudget = 16
@@ -203,7 +173,6 @@ ObstacleCellsPerShape = 480
 ObstacleClearanceCells = 3
 ObstacleShapes = PackedVector3Array(3, 2, 3, 3, 3, 7, 7, 3, 3)
 ObstacleMiddleBandSharpness = 16.0
-RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal")])
 
 [sub_resource type="Resource" id="map_preset_standard"]
 script = ExtResource("8")
@@ -272,6 +241,7 @@ BuildingCatalog = ExtResource("5")
 UnitCatalog = ExtResource("6")
 FactionCatalog = ExtResource("9")
 ModeCatalog = ExtResource("11")
+EnvironmentCatalog = ExtResource("12")
 MapGeneration = SubResource("map_generation")
 BuiltInMapPresets = Array[Resource]([SubResource("map_preset_standard"), SubResource("map_preset_open_field"), SubResource("map_preset_highlands"), SubResource("map_preset_maze")])
 MaxWaitingUnits = 24

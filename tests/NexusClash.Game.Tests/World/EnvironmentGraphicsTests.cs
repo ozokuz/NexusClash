@@ -33,7 +33,7 @@ public sealed class EnvironmentGraphicsTests
 
             Godot.Environment env = envResult.WorldEnvironment.Environment;
             AssertThat(env.BackgroundMode).IsEqual(Godot.Environment.BGMode.Color);
-            AssertThat(env.BackgroundColor).IsEqual(ArenaBuilder.BackgroundColor);
+            AssertThat(env.BackgroundColor).IsEqual(Color.Color8(32, 45, 54));
             AssertThat(env.AmbientLightSource).IsEqual(Godot.Environment.AmbientSource.Sky);
             AssertThat(env.Sky).IsNotNull();
             AssertThat(env.Sky.SkyMaterial).IsInstanceOf<ProceduralSkyMaterial>();

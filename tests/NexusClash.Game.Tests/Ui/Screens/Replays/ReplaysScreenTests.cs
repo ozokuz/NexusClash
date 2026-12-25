@@ -83,10 +83,10 @@ public sealed class ReplaysScreenTests
         IReadOnlyList<ReplayRow> rows = title.Replays.Rows;
         AssertThat(rows.Count).IsEqual(2);
         AssertThat(rows[0].DateText.Text).Contains("2026-12-03");
-        AssertThat(rows[0].DetailText.Text).IsEqual("Short Combat  ·  2v2  ·  Host + Guest vs Bot + Bot  ·  Seed 77  ·  12:34");
+        AssertThat(rows[0].DetailText.Text).IsEqual("Short Combat  ·  Forest World  ·  2v2  ·  Host + Guest vs Bot + Bot  ·  Seed 77  ·  12:34");
         AssertThat(rows[0].WinnerText.Text).IsEqual("Lime + Magenta win");
         AssertThat(rows[1].DateText.Text).Contains("2026-12-01");
-        AssertThat(rows[1].DetailText.Text).IsEqual("Short Combat  ·  1v1  ·  Host vs Bot  ·  Seed 5  ·  1:00");
+        AssertThat(rows[1].DetailText.Text).IsEqual("Short Combat  ·  Forest World  ·  1v1  ·  Host vs Bot  ·  Seed 5  ·  1:00");
         AssertThat(rows[1].WinnerText.Text).IsEqual("Orange wins");
         AssertThat(rows.All(r => !r.IsGreyedOut && r.WatchButton.Interactable)).IsTrue();
 
@@ -150,17 +150,21 @@ public sealed class ReplaysScreenTests
         AssertThat(SceneRoutes.CurrentReplay!.Header.MatchSettings().MapSeed).IsEqual(5);
     }
 
-    [TestCase]
-    public void AReplayFromBeforeMatchModesIsStillListed()
+    [TestCase(56, false)]
+    [TestCase(58, true)]
+    public void AReplayFromBeforeMatchModesOrEnvironmentsIsStillListed(int version, bool hasMode)
     {
         Replay old = Sample(new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc), MatchFormat.TwoVsTwo, MatchSeats.DefaultFor(MatchFormat.TwoVsTwo), 3, 900, SideId.Lime);
         using PacketWriter mode = new();
         mode.Write(MatchSettings.ShortCombat);
-        Library.Save(old.WithHeader(old.Header with { SimulationVersion = 56, Mode = null, Settings = old.Header.Settings[mode.ToArray().Length..] }));
+        int modeEnd = mode.ToArray().Length;
+        mode.Write(MatchSettings.ForestWorld);
+        byte[] settings = [.. hasMode ? old.Header.Settings[..modeEnd] : [], .. old.Header.Settings[mode.ToArray().Length..]];
+        Library.Save(old.WithHeader(old.Header with { SimulationVersion = version, Mode = hasMode ? old.Header.Mode : null, Environment = null, Settings = settings }));
 
         ReplayRow row = OpenReplays().Replays.Rows.Single();
 
-        AssertThat(row.DetailText.Text).StartsWith("Short Combat  ·  2v2").Contains("Seed 3");
+        AssertThat(row.DetailText.Text).StartsWith("Short Combat  ·  Forest World  ·  2v2").Contains("Seed 3");
         AssertThat(row.WinnerText.Text).IsEqual("Lime + Magenta win");
     }
 

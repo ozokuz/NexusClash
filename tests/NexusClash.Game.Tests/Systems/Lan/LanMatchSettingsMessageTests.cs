@@ -14,7 +14,7 @@ namespace NexusClash.Tests.Systems.Lan;
 
 /// <summary>
 /// The Host → Guest Match settings message (ADR 0005 raw-packet style) carries every
-/// combination of Seats and option levels, plus the Match mode, Hidden map, the Map seed, every Map setting and the
+/// combination of Seats and option levels, plus the Match mode, the Environment, Hidden map, the Map seed, every Map setting and the
 /// preset names, unchanged.
 /// </summary>
 [TestSuite]
@@ -47,6 +47,7 @@ public sealed class LanMatchSettingsMessageTests
                             })
                         {
                             Mode = mode == 0 ? MatchSettings.ShortCombat : new DefinitionId("long_combined"),
+                            Environment = mode == 0 ? MatchSettings.ForestWorld : new DefinitionId("other_world"),
                             Seats = allSeats[mode],
                             HiddenMap = ((int)shape + (int)yield) % 2 == 0,
                             MapPresetName = shape == MapShape.Round ? string.Empty : $"Highlands {(int)shape} – Größe",
@@ -82,6 +83,7 @@ public sealed class LanMatchSettingsMessageTests
     {
         using PacketWriter writer = new();
         writer.Write(MatchSettings.ShortCombat);
+        writer.Write(MatchSettings.ForestWorld);
         writer.Write((byte)0);
         writer.Write((byte)9);
         writer.Write((byte)1);
@@ -95,6 +97,7 @@ public sealed class LanMatchSettingsMessageTests
     {
         using PacketWriter writer = new();
         writer.Write(MatchSettings.ShortCombat);
+        writer.Write(MatchSettings.ForestWorld);
         writer.Write((byte)MatchFormat.OneVsOne);
         writer.Write((byte)2);
         writer.Write((byte)SeatOccupant.Host);
