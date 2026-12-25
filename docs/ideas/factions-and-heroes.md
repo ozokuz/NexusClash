@@ -1,6 +1,6 @@
 # Faction and Hero ideas
 
-The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The Snaggletooths are built; the details of the others are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
+The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The Snaggletooths are built, and the Gorrakai all but their Heroes; the details of the others are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
 
 It builds on [vision.md](../vision.md), [ADR 0017](../adr/0017-living-factions-share-a-baseline.md) and the names decided in #55. Except for the built Factions, all names are placeholders. There are no balance numbers: those of a built Faction are in the [spec](../spec.md).
 
@@ -484,6 +484,7 @@ Why get hit yourself when you can build something that gets hit for you?
 
 A promise shouted in front of witnesses is the only kind that counts.
 
+- **Built:** in the game since the Snaggletooths spec (#89), without their Heroes yet. The Rule and both fighters are as below, with this change: the Moot Stone offers three of six Oaths at a time.
 - **Rule:** at the Moot Stone the player picks one of three **Oaths**, such as "destroy a building in two minutes" or "lose nobody for one minute". **Everyone can see it.** Keeping it pays **Glory**. Breaking it weakens the orcs for a while. Fighters Retrain for free, and only Glory makes them elite.
 - **Fighters:** *Cleaver*, melee, faster when wounded. *Drummer*, no weapon, strengthens those around it.
 - **Goods:** **Glory**, which can't be gathered, only earned.

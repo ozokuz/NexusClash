@@ -23,10 +23,12 @@ vertical = true
 [node name="Own" parent="Spots" instance=ExtResource("2")]
 visible = false
 layout_mode = 2
+size_flags_vertical = 0
 
 [node name="Others" parent="Spots" instance=ExtResource("2")]
 visible = false
 layout_mode = 2
+size_flags_vertical = 0
 
 [node name="List" type="GridContainer" parent="Spots/Others/Margin/Content" index="0"]
 layout_mode = 2

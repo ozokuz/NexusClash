@@ -27,7 +27,7 @@ What a **Side**'s **Rule** has going right now, such as a sworn **Oath** with it
 _Avoid_: Faction status, buff (when meaning a Rule state), resource bar
 
 **Oath**:
-A public promise a **Side** makes: to do something within a set time. A Side whose **Faction** swears is offered a few at a time at one of its buildings and swears one of them. It is **kept**, which pays **Glory**, or **broken** once its time runs out, which weakens all its **Units** for a while.
+A public promise a **Side** makes: to do something within a set time. A Side whose **Faction** swears is offered a few at a time once it has a building for it, the **Moot Stone** of the **Gorrakai**, and swears one of them. It is **kept**, which pays **Glory**, or **broken** once its time runs out, which weakens all its **Units** for a while.
 _Avoid_: Quest, mission, objective, challenge, bet
 
 **Swear**:
@@ -53,6 +53,14 @@ _Avoid_: Goblins (when meaning the Faction), Snaggletooth (when meaning one Gobl
 **Goblin**:
 A **Unit** of the **Snaggletooths**.
 _Avoid_: Snaggletooth (as a noun), greenskin
+
+**Gorrakai**:
+The **Faction** whose **Units** are **Orcs**. The name is also the adjective, as in "a Gorrakai building".
+_Avoid_: Orcs (when meaning the Faction), Gorrakais
+
+**Orc**:
+A **Unit** of the **Gorrakai**.
+_Avoid_: Gorrakai (when meaning one Orc), greenskin, brute
 
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
@@ -157,7 +165,7 @@ A **Good** made from **Crystal** and consumed when **Mages** and **Arcane Towers
 _Avoid_: Energy, magic
 
 **Glory**:
-A **Good** a **Side** gets only by keeping its **Oaths**. Nobody can gather, carry or make it.
+A **Good** a **Side** gets only by keeping its **Oaths**. Nobody can gather, carry or make it. The **Gorrakai** turn fighters into **Elites** with it.
 _Avoid_: Honour, fame, points, score
 
 **Stockpile**:
@@ -299,7 +307,7 @@ A **Combat unit** of the **Elarans**: a **Human** who fights at range with **Man
 _Avoid_: Wizard, marksman
 
 **Retrain**:
-An **Order** for a **Human** or **Goblin** to go to a **Barracks** or **Fight Pit** and change job: a **Worker** becomes a **Combat unit**, or one of those becomes a Worker again. They stay the same **Unit** throughout.
+An **Order** for a **Human**, **Goblin** or **Orc** to go to a building that trains them, such as a **Barracks**, **Fight Pit** or **Fighting Ring**, and change job: a **Worker** becomes a **Combat unit**, one of those becomes a Worker again, or an Orc becomes an **Elite** at a **Moot Stone**. They stay the same **Unit** throughout.
 _Avoid_: Produce, upgrade, convert
 
 ## Goblins
@@ -312,6 +320,20 @@ _Avoid_: Shiv, rogue, assassin
 A **Combat unit** of the **Snaggletooths**: a **Goblin** who fires rockets that burst where they land, some of them off their mark. The rockets are **Scrap** from a **Magazine**.
 _Avoid_: Rocketeer, bomber, artillery
 
+## Orcs
+
+**Cleaver**:
+A **Combat unit** of the **Gorrakai**: an **Orc** who fights in melee and strikes faster the more they are hurt.
+_Avoid_: Berserker, warrior, axeman
+
+**Drummer**:
+A **Combat unit** of the **Gorrakai**: an **Orc** without a weapon, whose **Aura** makes the Orcs near them stronger and faster.
+_Avoid_: Bard, musician, support, healer
+
+**Elite**:
+A **Cleaver** or **Drummer** who has **Retrained** at a **Moot Stone** for **Glory**, and is a stronger one of the same kind: an _Elite Cleaver_ or _Elite Drummer_.
+_Avoid_: Veteran, champion, level, upgrade
+
 ## Commands
 
 **Order**:
@@ -323,7 +345,7 @@ An **Order** to move to a point and fight the enemy **Units** and buildings met 
 _Avoid_: A-move, attack-ground
 
 **Charge**:
-A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards** and **Stabbers** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards**, **Stabbers** and **Cleavers** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
 _Avoid_: Chase, aggro, rush
 
 **Order queue**:
@@ -413,6 +435,26 @@ _Avoid_: Scrapyard, junkyard
 The **Snaggletooth** stationary defense building, whose rockets use up **Scrap** and burst where they land.
 _Avoid_: Turret (that is the Clankers' building), rocket tower
 
+**Hide Tent**:
+A **Gorrakai** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: House, Hovel (those are other Factions' buildings), yurt
+
+**Fighting Ring**:
+The **Gorrakai** building where **Workers** **Retrain** into **Cleavers** and **Drummers** for free, and any of these back into Workers.
+_Avoid_: Barracks, Fight Pit (those are other Factions' buildings), arena
+
+**Forge**:
+The **Gorrakai** building that makes **Metal** from **Wood** and **Ore**.
+_Avoid_: Smelter (that is the Elarans' building), smithy
+
+**Moot Stone**:
+The **Gorrakai** building where a **Side** swears **Oaths** and **Elites** are made. A Side has one at most.
+_Avoid_: Altar, shrine, totem, oath stone
+
+**Boulder Tower**:
+The **Gorrakai** stationary defense building, which throws **Ore**.
+_Avoid_: Turret (that is the Clankers' building), catapult
+
 **The Walker Shed**:
 The **Snaggletooth** building that spawns, revives, and shelters **Boss Grizzik**, and where he gets a new walker for **Scrap** from the **Stockpile**.
 
@@ -426,7 +468,7 @@ The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale*
 The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tarn**.
 
 **Crew**:
-The **Humans** or **Goblins** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well** or **Scrap Workshop** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
+The **Humans**, **Goblins** or **Orcs** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop** or **Forge** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
 **Evacuate**:
