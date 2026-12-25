@@ -125,7 +125,6 @@ function showFaction(f) {
 let current = null;
 function route(event) {
   const id = location.hash.slice(1);
-  if (id === "main" && main.childElementCount) return; // The skip link.
   const next = byId.get(id) ?? null;
   current = next;
   next ? showFaction(next) : showWall();
@@ -133,6 +132,12 @@ function route(event) {
 }
 
 document.addEventListener("click", (event) => {
+  // The skip link only moves the focus, so it never ends up in the browser history.
+  if (event.target.closest(".skip")) {
+    event.preventDefault();
+    main.focus();
+    return;
+  }
   // Remember the place on the wall before a tile opens.
   if (!current && event.target.closest(".tile a")) wallScroll = window.scrollY;
 });

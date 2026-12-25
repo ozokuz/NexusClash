@@ -1,6 +1,6 @@
 """Builds the low-poly concept models: a .glb and a preview render for each.
 
-blender -b --factory-startup --python docs/ideas/concept-art/build_models.py [-- name ...]
+blender -b --factory-startup --python docs/ideas/concept-art/generator/build_models.py [-- name ...]
 
 Models face -Y in Blender, which is +Z in Godot, like the game's Robots.
 The material named "side_color" is the part to recolour per Side.

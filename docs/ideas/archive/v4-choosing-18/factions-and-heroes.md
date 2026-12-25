@@ -2,7 +2,7 @@
 
 A brainstorm to pick from. Nothing here is decided. The target is 20 Factions: the Clankers, the Elarans and 18 of the 40 below. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
 
-It builds on [vision.md](../vision.md), [ADR 0017](../adr/0017-living-factions-share-a-baseline.md) and the names decided in #55. All names are placeholders. There are no balance numbers.
+It builds on [vision.md](../../../vision.md), [ADR 0017](../../../adr/0017-living-factions-share-a-baseline.md) and the names decided in #55. All names are placeholders. There are no balance numbers.
 
 For easier reading, open [site/index.html](site/index.html) in a browser. It shows the same ideas one Faction at a time. After editing this file, run `uv run docs/ideas/site/build.py` to update it.
 

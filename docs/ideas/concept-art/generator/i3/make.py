@@ -18,7 +18,7 @@ def go(j):
 if __name__=="__main__":
     (HERE/"png").mkdir(exist_ok=True)
     with ThreadPoolExecutor(10) as e: list(e.map(go,[j for j in J if not only or j[0] in only or j[2] in only]))
-    for q in range(4):
+    for q in range(0 if only else 4): # The sheets need every icon.
         fs=list(F)[q*11:q*11+11] ; W=10; o=Image.new("RGB",(W*140,len(fs)*156),"#fff"); d=ImageDraw.Draw(o)
         for y,k in enumerate(fs):
             for x,(s,n) in enumerate(F[k]):

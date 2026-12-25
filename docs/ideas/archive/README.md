@@ -1,5 +1,7 @@
 # Older versions
 
+These are snapshots to look at and copy from, not to run. Their scripts, commands and some links still point to where the files were at the time.
+
 - `v1-bright/`: the first, more colourful models.
 - `v2-first-beavers/`: the beavers before they became woodworkers.
 - `v2-muted-generator/`: the scripts behind the second round.
