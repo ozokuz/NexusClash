@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -17,7 +18,7 @@ internal sealed class SiteSearch
 {
     private const int DepositsTried = 5;
 
-    private static readonly float[] _stationRadii = [3.5f, 5f, 7f];
+    private static readonly ImmutableArray<float> _stationRadii = [3.5f, 5f, 7f];
 
     private readonly List<(double Score, BuildPlacement Placement)> _places = [];
     private int _next;
