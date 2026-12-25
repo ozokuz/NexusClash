@@ -7,7 +7,7 @@ using NexusClash.Ui.Hud.Reasons;
 
 namespace NexusClash.Ui.Hud;
 
-/// <summary>What stands still, in the HUD: the signs over buildings, and the alarms below the Idle finder or below the Rule states when those are there. A click on either selects the building, whose panel tells the chain.</summary>
+/// <summary>What stands still, in the HUD: the signs over buildings, and the alarms below the Stockpile bar, or below the Rule states when those reach further down. A click on either selects the building, whose panel tells the chain.</summary>
 public sealed partial class ArenaHudController
 {
     [Export] private StandstillSigns _signs = null!;
@@ -29,7 +29,7 @@ public sealed partial class ArenaHudController
                 ReasonPlaces.JumpTo(this, building.GlobalPosition);
             }
         };
-        foreach (Control panel in new[] { _ruleStatesRoot, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _market.Panel })
+        foreach (Control panel in new[] { _ruleStatesRoot, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _stockpileBar.Panel })
         {
             panel.ItemRectChanged += PlaceAlarms;
             panel.VisibilityChanged += PlaceAlarms;
@@ -59,7 +59,7 @@ public sealed partial class ArenaHudController
     private void PlaceAlarms()
     {
         float top = _alarmsCorner.Y;
-        foreach (Control panel in new[] { _ruleStates.OwnPanel, _ruleStates.OthersPanel })
+        foreach (Control panel in new[] { _stockpileBar.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel })
         {
             top = panel.Visible ? Mathf.Max(top, panel.GetGlobalRect().End.Y + RuleStatesGap) : top;
         }
