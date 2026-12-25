@@ -14,7 +14,7 @@ public sealed class TradeTests
 {
     private static readonly DefinitionId[] _traded = [ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal];
 
-    /// <summary>Whatever a Side buys, sells and waits for, once its Stockpile is as it was it has no more Credits than before.</summary>
+    /// <summary>Whatever a Side buys and sells, by hand or by its lines, and waits for, once its Stockpile is as it was it has no more Credits than before.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -36,6 +36,14 @@ public sealed class TradeTests
             else
             {
                 TestEconomy.Sell(match, good, amount);
+            }
+
+            if (random.Next(3) == 0)
+            {
+                Credits price = new(random.Next(500, 4000));
+                TestMatches.Order(match, SideId.Cyan, random.Next(2) == 0
+                    ? MatchOrder.SetSellLine(SideId.Cyan, good, random.Next(0, 40), price)
+                    : MatchOrder.SetBuyLine(SideId.Cyan, good, random.Next(1, 60), price));
             }
 
             // Long enough at times for the Shelves to drift.
@@ -112,6 +120,12 @@ public sealed class TradeTests
     /// <summary>Brings the Stockpile back to <paramref name="opening"/>, waiting for the Shelves when they are too empty, and compares the Credits.</summary>
     private static void AssertNothingEarned(Match match, GoodAmounts opening)
     {
+        foreach (DefinitionId good in _traded)
+        {
+            TestMatches.Order(match, SideId.Cyan, MatchOrder.ClearSellLine(SideId.Cyan, good));
+            TestMatches.Order(match, SideId.Cyan, MatchOrder.ClearBuyLine(SideId.Cyan, good));
+        }
+
         foreach (DefinitionId good in _traded)
         {
             int over = match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, good) - opening[good];

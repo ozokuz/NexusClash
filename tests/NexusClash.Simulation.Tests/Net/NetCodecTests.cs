@@ -5,6 +5,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
@@ -88,6 +89,7 @@ public sealed class NetCodecTests
             MatchOrder.SetCranked(SideId.Lime, new EntityId(8), true),
             MatchOrder.SwitchRecipe(SideId.Cyan, new EntityId(8), new DefinitionId("slag_bricks")),
             MatchOrder.CastAbility(SideId.Cyan, new EntityId(7), AbilitySlot.Support, new Vector3(3f, 0f, 4f), new EntityId(12), choice: 3),
+            MatchOrder.SetBuyLine(SideId.Cyan, new DefinitionId("wood"), 20, new Credits(1250)),
             MatchOrder.Surrender(SideId.Magenta),
         ];
 

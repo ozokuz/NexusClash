@@ -59,6 +59,18 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side sells an amount of a Good at the Exchange, all of it or nothing.</summary>
     SellGood = 32,
+
+    /// <summary>The Side sells a Good by itself from now on: whatever it has over an amount, while the price is above the Order's.</summary>
+    SetSellLine = 33,
+
+    /// <summary>The Side buys a Good by itself from now on: up to an amount, while the price is below the Order's.</summary>
+    SetBuyLine = 34,
+
+    /// <summary>The Side no longer sells a Good by itself.</summary>
+    ClearSellLine = 35,
+
+    /// <summary>The Side no longer buys a Good by itself.</summary>
+    ClearBuyLine = 36,
 }
 
 /// <summary>
@@ -74,6 +86,9 @@ public enum MatchOrderPhase : byte
 /// <summary>Questions about a <see cref="MatchOrderKind"/>.</summary>
 public static class MatchOrderKinds
 {
+    /// <summary>True for an Order that names a price, which only then is saved, sent and hashed with it.</summary>
+    public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine;
+
     /// <summary>True for the debug menu's orders, which the game gives only when no human Guest plays.</summary>
     public static bool IsDebug(this MatchOrderKind kind) =>
         kind is MatchOrderKind.DebugSpawnUnit or MatchOrderKind.DebugExploreMap or MatchOrderKind.DebugAddGoods

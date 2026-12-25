@@ -362,6 +362,10 @@ public static class ReplayCodec
         writer.Write(order.Placement.GridX);
         writer.Write(order.Placement.GridZ);
         writer.Write((byte)order.Placement.Rotation);
+        if (order.Kind.HasPrice())
+        {
+            writer.Write(order.Price.Hundredths);
+        }
     }
 
     private static AppliedOrder ReadOrder(BinaryReader reader)
@@ -382,6 +386,7 @@ public static class ReplayCodec
         MatchOrder order = new(kind, side, units, target, point, reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32());
         string definition = reader.ReadString();
         order = order with { Placement = new BuildPlacement(reader.ReadInt32(), reader.ReadInt32(), ReadEnum<BuildRotation>(reader.ReadByte())) };
+        order = kind.HasPrice() ? order with { Price = new Economy.Credits(reader.ReadInt64()) } : order;
         return new AppliedOrder(tick, phase, definition.Length == 0 ? order : order with { Definition = ReadDefinitionId(definition) });
     }
 

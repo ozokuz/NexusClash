@@ -21,6 +21,7 @@ public static partial class MatchViewCodec
             writer.Write(good.Good);
             writer.Write(good.Price.Hundredths);
             writer.Write(good.Shelf);
+            WriteHistory(writer, good);
         }
 
         writer.Write(market.SecondsToSettlement);
@@ -32,6 +33,8 @@ public static partial class MatchViewCodec
             writer.Write(exchange.Footprint.X);
             writer.Write(exchange.Footprint.Y);
         }
+
+        WriteTicker(writer, market.Ticker);
     }
 
     private static MarketView? ReadMarket(PacketReader reader)
@@ -44,14 +47,15 @@ public static partial class MatchViewCodec
         var goods = new MarketGoodView[reader.ReadCount()];
         for (int i = 0; i < goods.Length; i++)
         {
-            goods[i] = new MarketGoodView(reader.ReadDefinitionId(), new Credits(reader.ReadInt64()), reader.ReadInt32());
+            MarketGoodView good = new(reader.ReadDefinitionId(), new Credits(reader.ReadInt64()), reader.ReadInt32());
+            goods[i] = good with { History = ReadHistory(reader, good) };
         }
 
         float seconds = reader.ReadSingle();
         Exchange? exchange = reader.ReadBool()
             ? new Exchange(reader.ReadEntityId(), reader.ReadVector3(), new Vector2(reader.ReadSingle(), reader.ReadSingle()))
             : null;
-        return new MarketView([.. goods], seconds, exchange);
+        return new MarketView([.. goods], seconds, exchange) { Ticker = ReadTicker(reader) };
     }
 
     private static void WriteBooks(PacketWriter writer, SideBooksView? books)

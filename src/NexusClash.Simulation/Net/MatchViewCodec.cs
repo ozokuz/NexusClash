@@ -172,6 +172,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, side.HalfPlacesUsed);
         WriteRuleStates(writer, side.RuleStates);
         WriteBooks(writer, side.Books);
+        WriteLines(writer, side.MarketLines);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -185,6 +186,7 @@ public static partial class MatchViewCodec
         {
             RuleStates = ReadRuleStates(reader),
             Books = ReadBooks(reader),
+            MarketLines = ReadLines(reader),
         };
     }
 

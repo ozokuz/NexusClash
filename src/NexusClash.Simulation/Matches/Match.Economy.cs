@@ -25,6 +25,15 @@ public sealed partial class Match
     /// <summary>Every Side's books, in Seat order; empty without an economy.</summary>
     private SideBooks[] _books = [];
 
+    private MarketTicker? _ticker;
+    private PriceHistory? _priceHistory;
+
+    /// <summary>What the ticker of the match reports, names included; null when its mode has no Market.</summary>
+    public MarketTicker? Ticker => _ticker;
+
+    /// <summary>The past prices of every Good on the Market; null when the mode has none.</summary>
+    public PriceHistory? PriceHistory => _priceHistory;
+
     /// <summary>The Market of the match; null when its mode has none.</summary>
     public Market? Market => _market;
 
@@ -53,6 +62,9 @@ public sealed partial class Match
         }
 
         _market = new Market(economy, Definitions.Goods);
+        OpenMarketLines(_market);
+        _ticker = new MarketTicker(economy);
+        _priceHistory = new PriceHistory(economy, _market);
         _books = [.. _sides.Select(side => new SideBooks(side, Credits.Of(economy.OpeningCredits)))];
     }
 
@@ -69,6 +81,15 @@ public sealed partial class Match
         {
             _exchange = new Exchange(AllocateId(), spot, new Vector2(economy.ExchangeCells * BuildGrid.CellSize));
             Pathfinder.SetFootprint(_exchange.Id, _exchange.NavFootprint);
+        }
+    }
+
+    /// <summary>Puts a trade on the ticker when it is large enough.</summary>
+    private void Report(SideId side, DefinitionId good, int amount, bool isPurchase)
+    {
+        if (amount >= Mode.Economy!.LargeTrade)
+        {
+            _ticker!.Add(new GoodTraded(_tick, side, good, amount, isPurchase));
         }
     }
 
@@ -100,6 +121,7 @@ public sealed partial class Match
         }
 
         market.Take(good, amount);
+        Report(side, good, amount, isPurchase: true);
         Goods.Deposit(side, GoodsContext.SideWide, good, amount);
         return OrderRejection.None;
     }
@@ -112,12 +134,13 @@ public sealed partial class Match
         }
 
         BooksOf(side)!.Receive(market.Put(good, amount));
+        Report(side, good, amount, isPurchase: false);
         return OrderRejection.None;
     }
 
     /// <summary>
     /// Settles the economy for this tick, after its Orders and its production. In order: every Side sells what its Stockpile
-    /// has no room for; at a settlement every Side pays its Upkeep; the Shelves drift. Sides go in Seat order, Goods in their authored order.
+    /// has no room for; the automatic lines trade; at a settlement every Side pays its Upkeep; the Shelves drift and the prices are remembered. Sides go in Seat order, Goods in their authored order.
     /// </summary>
     private void TickEconomy()
     {
@@ -131,6 +154,8 @@ public sealed partial class Match
             SellWhatDoesNotFit(books, market);
         }
 
+        TickMarketLines(market);
+
         // This tick is the last of its settlement when the next one starts a new count.
         if ((_tick + 1) % TicksPerSettlement == 0)
         {
@@ -141,6 +166,7 @@ public sealed partial class Match
         }
 
         market.Drift(TicksPerSettlement);
+        _priceHistory!.Tick(_tick + 1, market);
     }
 
     private void SellWhatDoesNotFit(SideBooks books, Market market)
@@ -171,10 +197,11 @@ public sealed partial class Match
             int stored = SimMath.Min(due.Amount, Goods.Available(books.Side, GoodsContext.SideWide, due.Good));
             Goods.TryCharge(books.Side, GoodsContext.SideWide, due.Good, stored);
             books.Owe(market.Take(due.Good, due.Amount - stored));
+            Report(books.Side, due.Good, due.Amount - stored, isPurchase: true);
         }
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines, the ticker and the past prices. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -182,5 +209,9 @@ public sealed partial class Match
         {
             books.Walk(walker);
         }
+
+        WalkMarketLines(walker);
+        _ticker?.Walk(walker);
+        _priceHistory?.Walk(walker);
     }
 }
