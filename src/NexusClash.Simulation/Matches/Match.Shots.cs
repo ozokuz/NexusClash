@@ -203,6 +203,7 @@ public sealed partial class Match
             SideId? attacker = source.IsNone ? null : by ?? SideOf(source);
             if (!source.IsNone)
             {
+                amount = AfterIgnoredHit(unit, amount);
                 toHp = AfterConditions(unit, ref amount, attacker);
             }
 
