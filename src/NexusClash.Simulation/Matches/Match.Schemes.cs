@@ -53,6 +53,8 @@ public sealed partial class Match
                 MatchOrderKind.PlayScheme => PlayScheme(market, rules, issuer, order),
                 MatchOrderKind.ExposeScheme => ExposeScheme(issuer, order.Target),
                 MatchOrderKind.BuyOffScheme => BuyOffScheme(rules, issuer, order.Target),
+                MatchOrderKind.LookIntoNews => LookIntoNews(issuer, order.Value),
+                MatchOrderKind.OpenBooks => OpenBooks(rules, issuer),
                 _ => OrderRejection.InvalidOrder,
             };
         return OrderOutcome.Of(tag, order.Kind, rejection);
@@ -79,6 +81,7 @@ public sealed partial class Match
                 return rejection;
             }
 
+            BooksOf(side)!.HoldBack(price);
             market.PocketOf(side).Add(new HeldScheme(id, price));
             market.SetSlot(i, new StallSlot(EntityId.None, null, _tick + ((long)rules.RefillSeconds * TickRate.TicksPerSecond)));
             _ticker!.Add(new SchemeSold(_tick, id));
@@ -124,6 +127,19 @@ public sealed partial class Match
         {
             market.Walk(walker);
             WalkList<SchemeHit>(walker, _schemeHits, hit => SchemeHit.Walk(walker, hit));
+            foreach (SideBooks books in _books)
+            {
+                books.WalkHeldBack(walker);
+            }
+
+            WalkCardEffects(walker);
         }
+    }
+
+    /// <summary>Puts <paramref name="scheme"/> in the pocket of <paramref name="side"/> as if it had paid the price in the middle, to stage a match.</summary>
+    public void GiveScheme(SideId side, DefinitionId scheme)
+    {
+        SchemeRecord given = SchemeRules?.Find(scheme) ?? throw new System.ArgumentException($"The Back Market never has \"{scheme}\".");
+        _backMarket!.PocketOf(side).Add(new HeldScheme(scheme, Credits.Of(given.Credits)));
     }
 }

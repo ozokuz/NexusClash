@@ -11,8 +11,14 @@ public enum CardTargetKind
     /// <summary>A finished building of the player's own.</summary>
     OwnBuilding = 1,
 
-    /// <summary>The player's own Side, with its Branches: every building and the books.</summary>
-    OwnSide = 2,
+    /// <summary>A Good on the Market.</summary>
+    Good = 2,
+
+    /// <summary>A rival that nobody bought.</summary>
+    RivalSide = 3,
+
+    /// <summary>The player's own Side, with its Branches where the effect says so.</summary>
+    OwnSide = 4,
 }
 
 /// <summary>
@@ -32,6 +38,9 @@ public sealed record CardRecord
 
     /// <summary>How long it works, in seconds; 0 for until something ends it.</summary>
     public int Seconds { get; init; }
+
+    /// <summary>How long its aftermath lasts once it no longer works, in seconds. Only the effects that say so have one.</summary>
+    public int AfterSeconds { get; init; }
 
     /// <summary>What <paramref name="recipe"/> still needs of <paramref name="inputs"/> on a Side this card works for.</summary>
     public GoodAmounts InputsLeftOf(FactoryRecipeRecord recipe, GoodAmounts inputs)

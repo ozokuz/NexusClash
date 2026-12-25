@@ -284,6 +284,38 @@ public sealed class SchemeTests
         Assert.Empty(match.BackMarket.PocketOf(SideId.Orange));
     }
 
+    /// <summary>With a partner still in play it sees with that one's eyes and plays its Side: its pocket and its Tells without a sender, and no more of the rivals than before. Alone it is a Spectator.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ABoughtPlayerIsSentTheSecretsOfRivalsOnlyWithoutAPartnerLeft(bool withPartnerRules)
+    {
+        EconomyRecord economy = TestSchemes.Economy with { Partners = withPartnerRules ? TestPartners.Economy.Partners : null };
+        Match match = TestBuyouts.OnFlatGround(MatchFormat.TwoVsTwo, economy: economy);
+        EntityId partners = TestSchemes.Factory(match, TestPartners.Partner, _spot);
+        EntityId rivals = TestSchemes.Factory(match, TestPartners.OtherRival, -_spot);
+        TestBuyouts.Hold(match, TestPartners.Rival, SideId.Cyan, 6);
+        TestLand.RunSeconds(match, TestBuyouts.FinalCallSeconds);
+        Assert.True(match.IsBranch(SideId.Cyan));
+        Hit(match, TestPartners.Rival, partners);
+        Hit(match, TestPartners.Partner, rivals);
+        foreach (SideId side in MatchFormats.Sides(MatchFormat.TwoVsTwo).Where(side => side != SideId.Cyan))
+        {
+            TestSchemes.Give(match, side, TestSchemes.Guard);
+        }
+
+        MatchView seen = TestDeals.Seen(match, SideId.Cyan);
+
+        Assert.All(seen.Sides.Where(side => side.Side != TestPartners.Partner), side => Assert.True(side is { Pocket: null, Books: null, Goods: null, MarketLines: null, Worth: null or { Parts: null } }));
+        Assert.Equal(withPartnerRules, seen.SideOf(TestPartners.Partner)!.Pocket != null);
+        Assert.Equal(withPartnerRules ? [TestPartners.Partner] : [], seen.Tells.Select(tell => tell.Victim));
+        Assert.All(seen.Tells, tell => Assert.Null(tell.Sender));
+
+        TestBuyouts.Hold(match, TestPartners.Rival, TestPartners.Partner, 6);
+        TestLand.RunSeconds(match, TestBuyouts.FinalCallSeconds);
+        Assert.NotNull(TestDeals.Seen(match, SideId.Cyan).SideOf(TestPartners.Rival)!.Pocket);
+    }
+
     [Fact]
     public void AKeyframeKeepsTheStallThePocketsAndWhatIsInPlay()
     {

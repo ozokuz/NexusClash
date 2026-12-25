@@ -1,5 +1,21 @@
 namespace NexusClash.Simulation.Definitions;
 
+/// <summary>Where the Tell of a Scheme is found. Resources hold the numbers: append only.</summary>
+public enum TellPlace
+{
+    /// <summary>At the building it hit.</summary>
+    Building = 0,
+
+    /// <summary>On the steps of the Exchange, for everybody to see.</summary>
+    Exchange = 1,
+
+    /// <summary>At the HQ of the Side it hit.</summary>
+    Hq = 2,
+
+    /// <summary>In the false news it spread. That there is a Tell at all is only for the Host and Spectators to know: a player looks into the news.</summary>
+    News = 3,
+}
+
 /// <summary>A Scheme: a card sold at the Back Market.</summary>
 public sealed record SchemeRecord
 {
@@ -12,6 +28,11 @@ public sealed record SchemeRecord
 
     /// <summary>What the owner of the building pays to end it at once; 0 when that can't be done.</summary>
     public int BuyOffCredits { get; init; }
+
+    /// <summary>For how long the Side it is on lets everybody read its Stockpile to end it at once, in seconds; 0 when that can't be done.</summary>
+    public int OpenBooksSeconds { get; init; }
+
+    public TellPlace Tell { get; init; }
 }
 
 /// <summary>The Back Market of an economy and the rules every Scheme goes by.</summary>
@@ -35,7 +56,7 @@ public sealed record SchemesRecord
     /// <summary>What the Side with the lowest Worth pays, in thousandths of the price.</summary>
     public int PoorestPerMille { get; init; }
 
-    /// <summary>How long a building that was hit can't be hit again, in seconds from when the Scheme begins to work.</summary>
+    /// <summary>How long a building or a Good that was hit can't be hit again, in seconds from when the Scheme begins to work.</summary>
     public int BuildingRestSeconds { get; init; }
 
     /// <summary>How long a Side can't get the same Scheme again, counted alike.</summary>

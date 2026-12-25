@@ -60,11 +60,12 @@ public static partial class Observer
         foreach (SideId each in MatchFormats.Sides(format))
         {
             bool mine = Mine(each);
+            bool readsBooks = mine || match.ReadsBooksOf(seat!.Value, each);
             sides.Add(new SideView(
                 each, match.TeamOf(each),
                 match.FactionOf(each).Id,
                 match.IsDefeated(each),
-                mine || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
+                readsBooks || match.HasOpenBooks(each) || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
                 mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap,
                 mine ? HeroOf(match, each) : null,
@@ -72,13 +73,13 @@ public static partial class Observer
             {
                 Owner = match.IsBranch(each) ? match.OwnerOf(each) : null,
                 RuleStates = RuleStatesOf(match, each, side, mine),
-                Books = mine ? BooksViewOf(match, each) : null,
+                Books = readsBooks ? BooksViewOf(match, each) : null,
                 Worth = WorthViewOf(match, each, mine),
-                Shares = SharesViewOf(match, each, trader),
+                Shares = SharesViewOf(match, each, trader, Mine),
                 Land = mine ? LandViewOf(match, each) : null,
                 Broker = mine ? BrokerViewOf(match, each) : null,
-                Pocket = mine ? PocketViewOf(match, each) : null,
-                MarketLines = mine || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
+                Pocket = readsBooks ? PocketViewOf(match, each) : null,
+                MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
             });
         }
 
@@ -210,7 +211,7 @@ public static partial class Observer
             Controlled = seat is SideId ordering ? [.. match.Control.SidesOf(ordering)] : [],
             Buyouts = BuyoutsOf(match),
             BackMarket = BackMarketOf(match),
-            Cards = CardsOf(match, side),
+            Cards = CardsOf(match, side, seat),
             Tells = TellsOf(match, seat),
             AuctionHouse = AuctionHouseOf(match, seat),
         };

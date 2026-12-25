@@ -22,25 +22,90 @@ public sealed partial class Match
     internal CardRecord CardRecordOf(DefinitionId id) =>
         Mode.Economy?.FindCard(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
 
-    /// <summary>Plays <paramref name="card"/> on <paramref name="target"/> now. It begins to work after its notice and ends by itself unless its time is 0.</summary>
+    /// <summary>
+    /// Plays <paramref name="card"/> on <paramref name="target"/> now. It begins to work after its notice and ends by itself unless its time is 0. One without a notice works at once, in the same tick.
+    /// </summary>
     private CardInPlay PutInPlay(CardRecord card, CardTarget target)
     {
         long startsAt = _tick + TicksOf(card.NoticeSeconds);
-        CardInPlay played = new(AllocateId(), card.Id, target, startsAt, card.Seconds > 0 ? startsAt + TicksOf(card.Seconds) : long.MaxValue);
+        long endsAt = card.Seconds > 0 ? startsAt + TicksOf(card.Seconds) : long.MaxValue;
+        CardInPlay played = new(AllocateId(), card.Id, target, startsAt, endsAt)
+        {
+            GoneAt = card.Seconds > 0 ? endsAt + TicksOf(card.AfterSeconds) : long.MaxValue,
+            UsesLeft = card.EffectOf<HideTrades>()?.Trades ?? 0,
+        };
         _cards.Add(played);
+        if (startsAt == _tick)
+        {
+            StartCard(_cards.Count - 1);
+        }
+
         return played;
     }
 
-    /// <summary>Ends card <paramref name="id"/> at once.</summary>
-    private void EndCard(EntityId id) => _cards.RemoveAll(card => card.Id == id);
+    /// <summary>Does what a card does once, as it begins to work.</summary>
+    private void StartCard(int index)
+    {
+        CardInPlay card = _cards[index];
+        CardRecord record = CardRecordOf(card.Card);
+        if (record.EffectOf<MovePrice>() is MovePrice price)
+        {
+            MovePriceBy(index, price.PerMille);
+        }
+
+        if (record.EffectOf<SpreadFalseNews>() is SpreadFalseNews news)
+        {
+            Spread(news.Kind, card);
+        }
+    }
+
+    /// <summary>Ends card <paramref name="id"/> at once, without its aftermath.</summary>
+    private void EndCard(EntityId id)
+    {
+        int index = _cards.FindIndex(card => card.Id == id);
+        if (index >= 0)
+        {
+            RemoveCard(index);
+        }
+    }
+
+    private void RemoveCard(int index)
+    {
+        CardInPlay card = _cards[index];
+        _cards.RemoveAt(index);
+        MoveShelves();
+        if (card.Target.Side is SideId side && CardRecordOf(card.Card).EffectOf<HideTrades>() != null)
+        {
+            ShowSharesOf(side);
+        }
+    }
+
+    /// <summary>Ends what works on <paramref name="side"/> as a whole: it changes hands, and what it had written down is somebody else's now.</summary>
+    private void EndCardsOn(SideId side)
+    {
+        for (int i = _cards.Count - 1; i >= 0; i--)
+        {
+            if (_cards[i].Target.Side == side)
+            {
+                RemoveCard(i);
+            }
+        }
+    }
 
     /// <summary>The first card that works on <paramref name="building"/> now and has an effect of type <typeparamref name="T"/>; null when there is none.</summary>
     internal CardInPlay? CardOn<T>(BuildingState building)
+        where T : CardEffect => WorkingCard<T>(target => target.Building == building.Id);
+
+    /// <summary>The same for a card on <paramref name="side"/> as a whole.</summary>
+    internal CardInPlay? CardOn<T>(SideId side)
+        where T : CardEffect => WorkingCard<T>(target => target.Side == side);
+
+    private CardInPlay? WorkingCard<T>(System.Predicate<CardTarget> isOn)
         where T : CardEffect
     {
         foreach (CardInPlay card in _cards)
         {
-            if (card.Target.Building == building.Id && card.WorksAt(_tick) && CardRecordOf(card.Card).EffectOf<T>() != null)
+            if (isOn(card.Target) && card.WorksAt(_tick) && CardRecordOf(card.Card).EffectOf<T>() != null)
             {
                 return card;
             }
@@ -49,7 +114,10 @@ public sealed partial class Match
         return null;
     }
 
-    /// <summary>Tells whose cards begin to work with this tick, and takes away those that are over or whose building is gone. The last thing cards do in a tick.</summary>
+    /// <summary>
+    /// Tells whose cards begin to work with this tick, starts those that work from the next one on and begins the aftermath of those that no longer do, and takes away those that are over or whose
+    /// building is gone. The last thing cards do in a tick.
+    /// </summary>
     private void TickCards()
     {
         for (int i = _cards.Count - 1; i >= 0; i--)
@@ -61,9 +129,17 @@ public sealed partial class Match
                 _tickEvents.Add(new CardStarted(_tick, building!.Side, building.Position, building.Id, card.Card));
             }
 
-            if (card.EndsAt <= _tick + 1 || (!card.Target.Building.IsNone && !isAt))
+            if (card.GoneAt <= _tick + 1 || (!card.Target.Building.IsNone && !isAt))
             {
-                _cards.RemoveAt(i);
+                RemoveCard(i);
+            }
+            else if (card.StartsAt == _tick + 1)
+            {
+                StartCard(i);
+            }
+            else if (card.EndsAt == _tick + 1 && CardRecordOf(card.Card).EffectOf<MovePrice>() is MovePrice price)
+            {
+                MovePriceBy(i, price.AfterPerMille);
             }
         }
     }

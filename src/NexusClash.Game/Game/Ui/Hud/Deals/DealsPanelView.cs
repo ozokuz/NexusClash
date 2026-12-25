@@ -151,7 +151,8 @@ public sealed partial class DealsPanelView : Node
         {
             Contract contract = contracts[i];
             bool isOwn = contract.Side != null && contract.Side == reader;
-            int? stock = isOwn ? view.SideOf(reader!.Value)?.Goods?[contract.Good] : null;
+            // Of a rival's too, while the player reads its Stockpile.
+            int? stock = reader != null && contract.Side is SideId signer ? view.SideOf(signer)?.Goods?[contract.Good] : null;
             Action? asked = isOwn ? (stock >= contract.Amount ? () => Give(MatchOrder.DeliverContract) : null)
                 : canSign ? () => Give(side => MatchOrder.SignContract(side, contract.Id)) : null;
             RowAt(_contractRows, _board, i).ShowDeal(

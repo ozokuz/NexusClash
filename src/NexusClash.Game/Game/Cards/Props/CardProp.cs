@@ -20,6 +20,10 @@ public sealed partial class CardProp : Node3D
     /// <summary>Names the sender for a Spectator; null for a card without a Tell.</summary>
     [Export] private Label3D? _senderLabel;
 
+    /// <summary>Where it stands from the middle of the Exchange when it stands there, and how far from that each further one like it.</summary>
+    [Export] private Vector3 _atExchange;
+    [Export] private Vector3 _nextAtExchange;
+
     /// <summary>The Tell the viewer finds here; null when there is none, or none for this viewer.</summary>
     public TellView? Tell { get; private set; }
 
@@ -27,6 +31,13 @@ public sealed partial class CardProp : Node3D
 
     /// <summary>What a Spectator reads over it; empty for a player.</summary>
     public string SenderText => _senderLabel is { Visible: true } label ? label.Text : string.Empty;
+
+    /// <summary>Stands number <paramref name="index"/> of those like it before the <paramref name="exchange"/>, whose front is along -Z.</summary>
+    public void StandAt(Vector3 exchange, int index)
+    {
+        Position = exchange + _atExchange + (_nextAtExchange * index);
+        Rotation = new Vector3(0f, Mathf.Pi, 0f);
+    }
 
     /// <param name="isWorking">Whether the card works now.</param>
     /// <param name="tell">The Tell the viewer knows of; null for none.</param>

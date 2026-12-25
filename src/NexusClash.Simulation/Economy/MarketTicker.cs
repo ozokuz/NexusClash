@@ -17,6 +17,9 @@ public abstract record TickerEntry(long Tick, SideId? Side)
     /// <summary>True when everyone may know who did it. Otherwise only the Side itself and Spectators do.</summary>
     public abstract bool IsNamePublic { get; }
 
+    /// <summary>True for a trade by a gentleman nobody knows (<see cref="HideTrades"/>): only the Side itself and Spectators are told who that was.</summary>
+    public bool IsDisguised { get; init; }
+
     public abstract TickerEntryKind Kind { get; }
 }
 
@@ -33,8 +36,11 @@ public enum TickerEntryKind : byte
     SalesTaxed = 25,
     SchemeSold = 26,
     SenderExposed = 27,
-    LotSold = 28,
-    PatentLicensed = 29,
+    FalseNews = 28,
+    SideInTrouble = 29,
+    BooksOpened = 30,
+    LotSold = 31,
+    PatentLicensed = 32,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -110,6 +116,9 @@ public sealed record ShareTraded(long Tick, SideId? Side, SideId Of, SideId? Fro
     public override bool IsNamePublic => true;
 
     public override TickerEntryKind Kind => TickerEntryKind.ShareTraded;
+
+    /// <summary>True when the Share came from a gentleman, whose name <see cref="From"/> has only for those who may know it.</summary>
+    public bool IsFromDisguised { get; init; }
 }
 
 /// <summary>Somebody bought <paramref name="Scheme"/> at the Back Market. It carries no name even on the Host: not a Broker's Office may know, and Spectators see every pocket.</summary>
@@ -129,6 +138,32 @@ public sealed record SenderExposed(long Tick, SideId? Side, SideId Victim, Defin
     public override bool IsNamePublic => true;
 
     public override TickerEntryKind Kind => TickerEntryKind.SenderExposed;
+}
+
+/// <summary>
+/// News that <paramref name="Side"/> made up. Only Spectators ever get this: whoever it is for gets <paramref name="Shown"/> in its place, and no hint that there is more to it.
+/// </summary>
+public sealed record FalseNews(long Tick, SideId? Side, TickerEntry Shown) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => false;
+
+    public override TickerEntryKind Kind => TickerEntryKind.FalseNews;
+}
+
+/// <summary>A newspaper writes that <paramref name="Of"/> is in trouble. Nobody says who told it so.</summary>
+public sealed record SideInTrouble(long Tick, SideId Of) : TickerEntry(Tick, null)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.SideInTrouble;
+}
+
+/// <summary>A Side lets everybody read its Stockpile for a while.</summary>
+public sealed record BooksOpened(long Tick, SideId? Side) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    public override TickerEntryKind Kind => TickerEntryKind.BooksOpened;
 }
 
 /// <summary>A Side won an auction and paid <paramref name="Paid"/> for a Claim, or for <paramref name="Patent"/>. Everybody saw it bid.</summary>
@@ -190,8 +225,8 @@ public sealed class MarketTicker
         }
     }
 
-    /// <summary>Walks one entry: the one place that knows what each kind is made of.</summary>
-    internal static TickerEntry WalkEntry(IStateWalker walker, TickerEntry? entry)
+    /// <summary>Walks one entry: the one place that knows what each kind is made of. What <see cref="FalseNews"/> shows is never false news itself.</summary>
+    internal static TickerEntry WalkEntry(IStateWalker walker, TickerEntry? entry, bool isShown = false)
     {
         int kind = (int)(entry?.Kind ?? 0);
         long tick = entry?.Tick ?? 0;
@@ -267,14 +302,28 @@ public sealed class MarketTicker
                 walker.Walk(ref good);
                 walker.Walk(ref amount);
                 walker.Walk(ref isPurchase);
-                return entry ?? new GoodTraded(tick, who, new DefinitionId(good), amount, isPurchase);
+                bool isDisguised = entry?.IsDisguised ?? false;
+                walker.Walk(ref isDisguised);
+                return entry ?? new GoodTraded(tick, who, new DefinitionId(good), amount, isPurchase) { IsDisguised = isDisguised };
             case TickerEntryKind.ShareTraded:
                 var share = entry as ShareTraded;
                 bool isBought = share?.IsPurchase ?? false;
                 SideId? of = WalkSide(walker, share?.Of);
                 SideId? from = WalkSide(walker, share?.From);
                 walker.Walk(ref isBought);
-                return entry ?? new ShareTraded(tick, who, of ?? throw new InvalidDataException("A Share is of no Side."), from, isBought);
+                bool isHidden = entry?.IsDisguised ?? false;
+                bool isFromHidden = share?.IsFromDisguised ?? false;
+                walker.Walk(ref isHidden);
+                walker.Walk(ref isFromHidden);
+                return entry ?? new ShareTraded(tick, who, of ?? throw new InvalidDataException("A Share is of no Side."), from, isBought) { IsDisguised = isHidden, IsFromDisguised = isFromHidden };
+            case TickerEntryKind.SideInTrouble:
+                SideId? troubled = WalkSide(walker, (entry as SideInTrouble)?.Of);
+                return entry ?? new SideInTrouble(tick, troubled ?? throw new InvalidDataException("No Side is in trouble."));
+            case TickerEntryKind.BooksOpened:
+                return entry ?? new BooksOpened(tick, who);
+            case TickerEntryKind.FalseNews when !isShown:
+                TickerEntry shown = WalkEntry(walker, (entry as FalseNews)?.Shown, isShown: true);
+                return entry ?? new FalseNews(tick, who, shown);
             default:
                 throw new InvalidDataException($"Unknown ticker entry {kind}.");
         }

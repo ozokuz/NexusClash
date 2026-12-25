@@ -26,8 +26,8 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
     /// <summary>The partner the player can send some of it to; null for none.</summary>
     public SideId? Partner { get; init; }
 
-    /// <summary>The rival whose lines the player's Broker's Office reads; null for none.</summary>
-    public SideView? Read => Rivals.FirstOrDefault(rival => rival.MarketLines != null);
+    /// <summary>The rivals whose lines the player reads, through a Broker's Office or their books.</summary>
+    public IReadOnlyList<SideView> Read => [.. Rivals.Where(rival => rival.MarketLines != null)];
 
     public DefinitionId Id => Shown.Good;
 

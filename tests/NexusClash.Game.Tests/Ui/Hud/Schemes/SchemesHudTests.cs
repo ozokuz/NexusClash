@@ -13,7 +13,10 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.Market;
+using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Hud.Schemes;
+using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.Ui.Screens;
 using static GdUnit4.Assertions;
 
@@ -60,19 +63,22 @@ public sealed class SchemesHudTests
         BackMarketBar bar = _nav.Hud!.Deals.BackMarket;
         _nav.Hud.Deals.Refresh();
         AssertThat(bar.PocketButtons.Count).IsEqual(0);
-        bar.StallButtons.First(button => button.Scheme?.Card?.Id == _watchman.Value).Button.InvokeClick();
-        _match.RunTicks(1);
-        _nav.Hud.Deals.Refresh();
+        string sold = bar.StallButtons[0].Scheme!.Card!.Id;
+        bar.StallButtons[0].Button.InvokeClick();
+        Play(1);
+        AssertThat(bar.PocketButtons.Single().Scheme?.Card?.Id).IsEqual(sold);
 
-        SchemeButton held = bar.PocketButtons.Single();
-        held.Button.InvokeClick();
+        // What the stall has is random.
+        _match.Simulation!.GiveScheme(_match.LocalSide, _watchman);
+        Play(1);
+        bar.PocketButtons[1].Button.InvokeClick();
         AssertThat(_nav.PlayerInput.AimedScheme).IsEqual(_watchman);
         _nav.PlayerInput.ConfirmScheme(_nav.Arena!.PlayerHq, Vector2.Zero);
         AssertThat(_nav.PlayerInput.AimedScheme).IsNull();
         _match.RunTicks(1);
         _nav.Hud.Deals.Refresh();
 
-        AssertThat(bar.PocketButtons.Count).IsEqual(0);
+        AssertThat(bar.PocketButtons.Count).IsEqual(1);
         AssertThat(_match.LastView!.Cards.Single().Target.Building).IsEqual(_nav.Arena.PlayerHq.Id);
         AssertThat(Props().Props.Count).IsEqual(1);
     }
@@ -84,9 +90,7 @@ public sealed class SchemesHudTests
         MatchStaging.SpawnUnit(_match, SideId.Orange, UnitIds.Worker, new Vector3(12f, 0f, 8f));
         _match.RunTicks(1);
         AssertThat(_match.TryGetBuilding(id, out Building? factory)).IsTrue();
-        StallSlot slot = _match.Simulation.BackMarket!.Slots.First(each => each.Scheme == _strike);
-        _match.Submit(MatchOrder.BuyScheme(SideId.Orange, slot.Offer));
-        _match.RunTicks(1);
+        _match.Simulation.GiveScheme(SideId.Orange, _strike);
         _match.Submit(MatchOrder.PlayScheme(SideId.Orange, _strike, id));
         _match.RunTicks(2);
 
@@ -110,6 +114,118 @@ public sealed class SchemesHudTests
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         AssertThat(_nav.Hud.SelectionView.CardBar.Visible).IsFalse();
+    }
+
+    /// <summary>The row of a Good is its target while the Scheme waits, and opens that Good's panel at any other time. The sender sees the crates and has nothing to find there.</summary>
+    [TestCase]
+    public void ASchemeForAGoodIsUsedOnItsRowInTheMarket()
+    {
+        Pick("false_shortage");
+        AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).Contains("Market");
+        MarketRow row = _nav.Hud.Market.Rows[1];
+        string price = row.PriceLabel.Text;
+
+        row.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(_nav.Hud.Market.Picked).IsNull();
+        Play(1);
+
+        AssertThat(_nav.PlayerInput.AimedScheme).IsNull();
+        AssertThat(row.PriceLabel.Text).IsNotEqual(price);
+        AssertThat(Props().Props.Values.Single().Tell).IsNull();
+        AssertThat(_nav.Hud.Deals.BackMarket.WorkingText).StartsWith($"False Shortage on {row.NameLabel.Text}: ");
+    }
+
+    [TestCase]
+    public void AClickOnNewsOfAShipThatIsNotComingExposesTheSender()
+    {
+        _match.Simulation!.GiveScheme(SideId.Orange, new DefinitionId("phantom_ship"));
+        _match.Submit(MatchOrder.PlaySchemeOnGood(SideId.Orange, new DefinitionId("phantom_ship"), 0));
+        Play(2);
+        TickerView ticker = _nav.Hud!.Ticker;
+        AssertThat(ticker.Entries[0].Text).Contains("a Trader brings");
+        AssertThat(ticker.Entries[0].MouseFilter).IsEqual(Control.MouseFilterEnum.Stop);
+
+        ticker.LookInto(0);
+        Play(2);
+
+        AssertThat(ticker.Entries[0].Text).EndsWith("Orange was behind the Phantom Ship");
+        AssertThat(ticker.Entries[0].MouseFilter).IsEqual(Control.MouseFilterEnum.Ignore);
+    }
+
+    /// <summary>What the player can do about a rumour is a button in their own row, and what they read of a rival stands in that rival's.</summary>
+    [TestCase]
+    public void TheRowsOfTheSidesShowARumourAndTheBooksThatAreRead()
+    {
+        RivalRow own = _nav.Hud!.Rivals.Rows[0];
+        RivalRow rival = _nav.Hud.Rivals.Rows[1];
+        _match.Simulation!.GiveScheme(SideId.Orange, new DefinitionId("planted_rumour"));
+        _match.Submit(MatchOrder.PlaySchemeOnSide(SideId.Orange, new DefinitionId("planted_rumour"), _match.LocalSide));
+        Play(2);
+        AssertThat(own.RumourText).Contains("25% less");
+        AssertThat(rival.BooksText).IsEmpty();
+
+        own.OpenBooksButton.InvokeClick();
+        Pick("leaked_books");
+        rival.Head.EmitSignal(BaseButton.SignalName.Pressed);
+        Play(2);
+
+        AssertThat(own.RumourText).IsEmpty();
+        AssertThat(own.BooksText).IsEmpty();
+        AssertThat(rival.BooksText).Contains("Credits");
+        AssertThat(rival.BooksText).Contains("Stockpile: ");
+    }
+
+    /// <summary>A lamp at the HQ is all the victim is told: the HUD says nothing of it.</summary>
+    [TestCase]
+    public void WhoseBooksAreReadSeesOnlyALampAtTheHq()
+    {
+        _match.Simulation!.GiveScheme(SideId.Orange, new DefinitionId("leaked_books"));
+        _match.Submit(MatchOrder.PlaySchemeOnSide(SideId.Orange, new DefinitionId("leaked_books"), _match.LocalSide));
+        Play(2);
+
+        CardProp lamp = Props().Props.Values.Single();
+        AssertThat(lamp.GlobalPosition.DistanceTo(_nav.Arena!.PlayerHq.GlobalPosition)).IsLess(8f);
+        AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).IsEmpty();
+        CardBar bar = _nav.Hud.SelectionView.CardBar;
+        bar.Refresh(_match.LastView!.Buildings.Single(building => building.Id == _nav.Arena.PlayerHq.Id), _match);
+        AssertThat(bar.StatusText).IsEmpty();
+        AssertThat(_nav.PlayerInput.TryClickTell(lamp)).IsTrue();
+    }
+
+    /// <summary>He has no target to click. Straw lies at the Exchange only after a trade, and whoever bought it reads of the trades left.</summary>
+    [TestCase]
+    public void AGentlemanIsHiredWithOneClickAndLeavesStraw()
+    {
+        _match.Simulation!.GiveScheme(SideId.Orange, new DefinitionId("straw_buyer"));
+        _match.Submit(MatchOrder.PlaySchemeOnSide(SideId.Orange, new DefinitionId("straw_buyer"), SideId.Orange));
+        Pick("straw_buyer");
+        Play(1);
+        AssertThat(Props().Props.Count).IsEqual(0);
+        AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).IsEqual("Straw Buyer: 3 more trades");
+
+        _match.Submit(MatchOrder.BuyShare(SideId.Orange, SideId.Orange, null, Credits.Of(9999)));
+        Play(2);
+
+        AssertThat(_nav.Hud.Ticker.Entries[0].Text).Contains("a gentleman buys an open Share of Orange");
+        AssertThat(_nav.Hud.Rivals.Rows[1].Shares.Boxes.Count(box => box.Holder == SideId.Neutral)).IsEqual(1);
+        AssertThat(_nav.PlayerInput.TryClickTell(Props().Props.Values.Single())).IsTrue();
+    }
+
+    /// <summary>Has the player hold <paramref name="scheme"/> and click it in the HUD.</summary>
+    private void Pick(string scheme)
+    {
+        _match.Simulation!.GiveScheme(_match.LocalSide, new DefinitionId(scheme));
+        Play(1);
+        _nav.Hud!.Deals.BackMarket.PocketButtons.Single().Button.InvokeClick();
+    }
+
+    private void Play(int ticks)
+    {
+        _match.RunTicks(ticks);
+        _nav.Hud!.Deals.Refresh();
+        _nav.Hud.Market.Refresh();
+        _nav.Hud.Rivals.Refresh();
+        _nav.Hud.Ticker.Refresh();
     }
 
     private CardProps Props() => UiTestHelper.FindAllOfType<CardProps>(_nav).Single();

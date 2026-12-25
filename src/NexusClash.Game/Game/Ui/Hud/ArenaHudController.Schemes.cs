@@ -2,8 +2,10 @@ using NexusClash.App;
 using NexusClash.Cards;
 using NexusClash.Match;
 using NexusClash.Player;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Schemes;
 
@@ -23,6 +25,8 @@ public sealed partial class ArenaHudController
         {
             _schemeInput.AimedSchemeChanged += ShowAimedScheme;
             _deals.BackMarket.SchemePicked += PickScheme;
+            _market.AimedAt = _schemeInput.ConfirmSchemeOnGood;
+            _rivals.AimedAt = _schemeInput.ConfirmSchemeOnSide;
         }
     }
 
@@ -32,6 +36,8 @@ public sealed partial class ArenaHudController
         {
             _schemeInput.AimedSchemeChanged -= ShowAimedScheme;
             _deals.BackMarket.SchemePicked -= PickScheme;
+            _market.AimedAt = null;
+            _rivals.AimedAt = null;
             _schemeInput = null;
         }
     }
@@ -51,10 +57,29 @@ public sealed partial class ArenaHudController
             _cardsOf.CardNews -= TellOfCard;
         }
 
+        _rivals.OwnSharesFell -= TellOfRumour;
+        _ticker.LookAsked -= LookIntoNews;
+
         _cardsOf = match;
         if (match != null)
         {
             match.CardNews += TellOfCard;
+            _rivals.OwnSharesFell += TellOfRumour;
+            _ticker.LookAsked += LookIntoNews;
+        }
+    }
+
+    private void TellOfRumour()
+    {
+        NexusClashAudio.PlayCue(this, AudioCue.Alert);
+        ShowNotice("A paper writes that you are in trouble: your Shares are cheap for everybody");
+    }
+
+    private void LookIntoNews(long tick)
+    {
+        if (_cardsOf?.ControlledSeat is SideId player)
+        {
+            HudOrders.Give(this, _cardsOf, MatchOrder.LookIntoNews(player, tick));
         }
     }
 

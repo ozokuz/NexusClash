@@ -1,9 +1,11 @@
 using Godot;
 using NexusClash.Cards;
+using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Market;
 
 namespace NexusClash.Ui.Hud.Schemes;
 
@@ -18,7 +20,9 @@ public static class SchemesText
         string who = isReader ? "you were" : $"{(sender is SideId side ? SideNames.Of(side) : "somebody")} was";
         string card = MatchConfig.GetCardDisplayName(scheme);
         string whom = victim == reader ? "you" : SideNames.Of(victim);
-        return wasCaught ? $"{who} caught sending a {card} against {whom}" : $"{who} behind the {card} against {whom}";
+        // Whoever finds one that was on nobody more than others is no victim.
+        string against = MatchConfig.FindCard(scheme)?.Target is CardTargetKind.Good or CardTargetKind.OwnSide ? string.Empty : $" against {whom}";
+        return wasCaught ? $"{who} caught sending a {card}{against}" : $"{who} behind the {card}{against}";
     }
 
     /// <summary>"On strike: your Smelter".</summary>
@@ -33,6 +37,20 @@ public static class SchemesText
         !view.IsWorking ? $"{card.DisplayName} in {Mathf.CeilToInt(view.StartsInSeconds)} s"
         : view.SecondsLeft is float left ? $"{card.StatusText} for {Mathf.CeilToInt(left)} s"
         : card.StatusText;
+
+    /// <summary>"False Shortage on Ore: 0:32", "Straw Buyer: 2 more trades": a card that is at no building. A Spectator also reads whose it is and how much it hides.</summary>
+    /// <param name="sender">Who played it, for a Spectator; null for a player.</param>
+    public static string Working(CardDefinition card, CardView view, MatchGoods goods, SideId? sender)
+    {
+        string on = view.Target.Good is DefinitionId good ? $" on {goods.GetDisplayName(good)}"
+            : view.Target.Side is SideId side && card.Target == CardTargetKind.RivalSide ? $" on {SideNames.Of(side)}"
+            : string.Empty;
+        string left = view.UsesLeft > 0 ? $"{view.UsesLeft} more trade{(view.UsesLeft == 1 ? string.Empty : "s")}"
+            : view.SecondsLeft is float seconds ? TickerText.Span(Mathf.CeilToInt(seconds))
+            : string.Empty;
+        string whose = sender is SideId by ? $"{SideNames.Of(by)}'s " : string.Empty;
+        return $"{whose}{card.DisplayName}{on}: {left}{(view.Hidden > 0 ? $", {view.Hidden} hidden" : string.Empty)}";
+    }
 
     /// <summary><paramref name="text"/> with a capital letter in front.</summary>
     public static string Sentence(string text) => $"{char.ToUpperInvariant(text[0])}{text[1..]}";

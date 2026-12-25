@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 94;
+    public const int Current = 95;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -91,6 +91,7 @@ public static class SimulationVersion
         "91: no rival pays more for a building than it counts for in a Worth, Upkeep takes no Side past its Debt limit, and each Final Call that is stopped makes the next one on that Side shorter, and Upkeep and Bots start with another Seat each time (#157)",
         "92: a loan moves no price, a Final Call counts as stopped only when another Team took the Share, and calls on one Side can't go on for ever, what a Branch delivers is sold from its own Stockpile, its Shares can't be sold, and the last way to an HQ stays open without Claims too (#128)",
         "93: a Match mode may have a Back Market, whose Schemes stop or guard a building and leave a Tell that exposes who played them (#158)",
-        "94: a Match mode may have an Auction House that sells Patents and Claims, and a Patent changes rules for its owner and whoever has a licence for it (#161)",
+        "94: a card may move the price of a Good or of Shares, spread false news, open a Side's books or hide who trades, what a Scheme cost shows in no Worth before it was played, and a trade may name what it may cost (#159)",
+        "95: a Match mode may have an Auction House that sells Patents and Claims, and a Patent changes rules for its owner and whoever has a licence for it (#161)",
     ];
 }

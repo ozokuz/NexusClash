@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -21,7 +22,17 @@ public sealed partial class Match
     /// True while <paramref name="hit"/> has a Tell to look into: not exposed yet, in time, its building still there, and victim and sender not on one Team by now, as they are once one bought the other.
     /// </summary>
     internal bool HasTell(SchemeHit hit) =>
-        !hit.IsExposed && _tick < hit.TellUntil && !AreAllies(hit.Sender, hit.Victim) && (hit.Target.Building.IsNone || IsStanding(hit.Target.Building));
+        !hit.IsExposed && _tick < hit.TellUntil && !(hit.Victim is SideId victim && AreAllies(hit.Sender, victim)) && (hit.Target.Building.IsNone || IsStanding(hit.Target.Building));
+
+    /// <summary>Whether <paramref name="side"/> may look into the Tell of <paramref name="hit"/>: it is the victim's, or for one that hit nobody more than others that of any rival of the sender.</summary>
+    internal bool MayLookInto(SideId side, SchemeHit hit) =>
+        HasTell(hit) && (hit.Victim is SideId victim ? OwnerOf(victim) == OwnerOf(side) : !AreAllies(side, hit.Sender) && !IsOutOfPlay(side));
+
+    internal TellPlace TellPlaceOf(SchemeHit hit) => SchemeRules!.Find(hit.Scheme)!.Tell;
+
+    /// <summary>The building at which the Tell of <paramref name="hit"/> is found; none for one at the Exchange or in the news.</summary>
+    internal EntityId TellBuildingOf(SchemeHit hit) => TellPlaceOf(hit) != TellPlace.Hq ? hit.Target.Building
+        : _buildings.Find(building => building.Side == hit.Victim && building.IsAlive && IsHq(building))?.Id ?? EntityId.None;
 
     /// <summary>True when the Team of <paramref name="side"/> has a Unit or a building within <paramref name="metres"/> of <paramref name="building"/>.</summary>
     internal bool HasSomebodyNear(SideId side, BuildingState building, float metres) =>
@@ -41,35 +52,76 @@ public sealed partial class Match
 
         HeldScheme held = pocket[index];
         CardRecord card = rules.Find(held.Scheme)!.Card;
-        OrderRejection rejection = CheckTarget(side, card, order.Target, out BuildingState? building);
-        if (rejection != OrderRejection.None || building == null)
+        OrderRejection rejection = FindTarget(side, card, order, out CardTarget target, out SideId? victim, out BuildingState? building);
+        if (rejection != OrderRejection.None)
         {
             return rejection;
         }
 
-        CardTarget target = new(building.Id);
         if (card.Target == CardTargetKind.OwnBuilding)
         {
             PutInPlay(card, target);
         }
-        else if ((rejection = CheckRest(rules, card, building.Side, target)) != OrderRejection.None)
+        else if ((rejection = CheckRest(rules, card, victim, target)) != OrderRejection.None)
         {
             return rejection;
         }
-        else if (GuardOf(building) is CardInPlay guard)
+        else if (building != null && GuardOf(building) is CardInPlay guard)
         {
             EndCard(guard.Id);
-            Expose(new SchemeHit(guard.Id, card.Id, side, building.Side, target, held.Paid, _tick, _tick), wasCaught: true);
+            Expose(new SchemeHit(guard.Id, card.Id, side, building.Side, target, held.Paid, _tick, _tick), building.Side, wasCaught: true);
         }
         else
         {
-            // The Tell is there from the notice for as long as the card would work, even if that is ended sooner.
+            // The Tell is there from the notice for as long as the card would work, even if that is ended sooner. A gentleman leaves his only once he has traded.
             CardInPlay played = PutInPlay(card, target);
-            _schemeHits.Add(new SchemeHit(played.Id, card.Id, side, building.Side, target, held.Paid, played.StartsAt, played.EndsAt));
+            _schemeHits.Add(new SchemeHit(played.Id, card.Id, side, victim, target, held.Paid, played.StartsAt, card.EffectOf<HideTrades>() != null ? _tick : played.EndsAt));
         }
 
         pocket.RemoveAt(index);
+        BooksOf(side)!.ShowSoon(held.Paid, last: pocket.Count == 0);
         return OrderRejection.None;
+    }
+
+    /// <summary>What <paramref name="order"/> has <paramref name="side"/> play <paramref name="card"/> on, and whom that hits, null for nobody more than others; or why it can't, however lately that was hit.</summary>
+    private OrderRejection FindTarget(SideId side, CardRecord card, MatchOrder order, out CardTarget target, out SideId? victim, out BuildingState? building)
+    {
+        building = null;
+        victim = null;
+        target = default;
+        switch (card.Target)
+        {
+            case CardTargetKind.Good:
+                if (order.Value < 0 || order.Value >= _market!.Goods.Count)
+                {
+                    return OrderRejection.NotOnMarket;
+                }
+
+                target = new CardTarget(Good: _market.Goods[order.Value].Id);
+                return OrderRejection.None;
+            case CardTargetKind.RivalSide or CardTargetKind.OwnSide:
+                var named = (SideId)order.Value;
+                if (!_sides.Contains(named) || IsBranch(named) || IsOutOfPlay(named) || (card.Target == CardTargetKind.OwnSide && named != side))
+                {
+                    return OrderRejection.InvalidTarget;
+                }
+
+                if (card.Target == CardTargetKind.RivalSide && AreAllies(named, side))
+                {
+                    return OrderRejection.FriendlyTarget;
+                }
+
+                target = new CardTarget(Side: named);
+                victim = card.Target == CardTargetKind.RivalSide ? named : null;
+                return card.EffectOf<MoveSharePrice>() != null && SharesOf(named) == null ? OrderRejection.NothingToAffect
+                    : card.EffectOf<HideTrades>() != null && HidesTrades(named) ? OrderRejection.AlreadySet
+                    : OrderRejection.None;
+            default:
+                OrderRejection rejection = CheckTarget(side, card, order.Target, out building);
+                target = new CardTarget(order.Target);
+                victim = building?.Side;
+                return rejection;
+        }
     }
 
     /// <summary>Whether <paramref name="side"/> may play <paramref name="card"/> on building <paramref name="id"/>, however lately that was hit.</summary>
@@ -101,7 +153,7 @@ public sealed partial class Match
     }
 
     /// <summary>Whether <paramref name="target"/> and <paramref name="victim"/> have been left alone for long enough. A Side and its Branches count as one.</summary>
-    private OrderRejection CheckRest(SchemesRecord rules, CardRecord card, SideId victim, CardTarget target)
+    private OrderRejection CheckRest(SchemesRecord rules, CardRecord card, SideId? victim, CardTarget target)
     {
         foreach (SchemeHit hit in _schemeHits)
         {
@@ -110,7 +162,12 @@ public sealed partial class Match
                 return OrderRejection.BuildingHitLately;
             }
 
-            if (hit.Scheme == card.Id && OwnerOf(hit.Victim) == OwnerOf(victim) && _tick < hit.StartsAt + TicksOf(rules.SameSchemeRestSeconds))
+            if (target.Good != null && hit.Target.Good == target.Good && _tick < hit.StartsAt + TicksOf(rules.BuildingRestSeconds))
+            {
+                return OrderRejection.GoodHitLately;
+            }
+
+            if (hit.Scheme == card.Id && hit.Victim is SideId before && victim is SideId now && OwnerOf(before) == OwnerOf(now) && _tick < hit.StartsAt + TicksOf(rules.SameSchemeRestSeconds))
             {
                 return OrderRejection.SideHitLately;
             }
@@ -135,28 +192,57 @@ public sealed partial class Match
     private OrderRejection ExposeScheme(SideId side, EntityId tell)
     {
         // One answer for all, so that trying numbers tells nobody anything.
-        int index = _schemeHits.FindIndex(hit => hit.Id == tell && OwnerOf(hit.Victim) == OwnerOf(side) && HasTell(hit));
+        int index = _schemeHits.FindIndex(hit => hit.Id == tell && TellPlaceOf(hit) != TellPlace.News && MayLookInto(side, hit));
+        return ExposeHit(side, index) ? OrderRejection.None : OrderRejection.TellGone;
+    }
+
+    /// <summary>Looks for a Scheme behind the news of tick <paramref name="tick"/>. True news gets the same answer as false news about somebody else.</summary>
+    private OrderRejection LookIntoNews(SideId side, long tick)
+    {
+        int index = _schemeHits.FindIndex(hit => hit.StartsAt == tick && TellPlaceOf(hit) == TellPlace.News && MayLookInto(side, hit));
+        return ExposeHit(side, index) ? OrderRejection.None : OrderRejection.NewsHolds;
+    }
+
+    private bool ExposeHit(SideId finder, int index)
+    {
         if (index < 0)
         {
-            return OrderRejection.TellGone;
+            return false;
         }
 
         _schemeHits[index] = _schemeHits[index] with { IsExposed = true };
-        Expose(_schemeHits[index], wasCaught: false);
-        return OrderRejection.None;
+        Expose(_schemeHits[index], _schemeHits[index].Victim ?? finder, wasCaught: false);
+        return true;
     }
 
     /// <summary>
-    /// Tells everybody who sent <paramref name="hit"/> and has the sender pay the victim what the Scheme had cost, whether or not it has the Credits, as with any other penalty.
-    /// A sender that was bought is still the one named, and its owner pays; one that is out of the match pays nothing.
+    /// Tells everybody who sent <paramref name="hit"/> and has the sender pay <paramref name="victim"/>, or whoever found it out, what the Scheme had cost, whether or not it has the Credits, as with any
+    /// other penalty. A sender that was bought is still the one named, and its owner pays; one that is out of the match pays nothing.
     /// </summary>
-    private void Expose(SchemeHit hit, bool wasCaught)
+    private void Expose(SchemeHit hit, SideId victim, bool wasCaught)
     {
         Credits paid = IsOutOfPlay(hit.Sender) ? default : hit.Paid;
         BooksOf(hit.Sender)!.Owe(paid);
-        BooksOf(hit.Victim)!.Receive(paid);
-        _ticker!.Add(new SenderExposed(_tick, hit.Sender, hit.Victim, hit.Scheme, wasCaught));
-        _tickEvents.Add(new SchemeExposed(_tick, hit.Victim, System.Numerics.Vector3.Zero, hit.Sender, hit.Scheme, paid, wasCaught));
+        BooksOf(victim)!.Receive(paid);
+        _ticker!.Add(new SenderExposed(_tick, hit.Sender, victim, hit.Scheme, wasCaught));
+        _tickEvents.Add(new SchemeExposed(_tick, victim, System.Numerics.Vector3.Zero, hit.Sender, hit.Scheme, paid, wasCaught));
+    }
+
+    /// <summary>Lets everybody read the Stockpile of <paramref name="side"/> for a while, which ends the first card on it that this can end. Its Tell stays.</summary>
+    private OrderRejection OpenBooks(SchemesRecord rules, SideId side)
+    {
+        foreach (CardInPlay card in _cards)
+        {
+            if (card.Target.Side == side && card.WorksAt(_tick) && rules.Find(card.Card) is { OpenBooksSeconds: > 0 } scheme)
+            {
+                EndCard(card.Id);
+                _openBooksUntil[(int)side] = _tick + TicksOf(scheme.OpenBooksSeconds);
+                _ticker!.Add(new BooksOpened(_tick, side));
+                return OrderRejection.None;
+            }
+        }
+
+        return OrderRejection.NothingToAffect;
     }
 
     private OrderRejection BuyOffScheme(SchemesRecord rules, SideId side, EntityId id)
@@ -194,7 +280,13 @@ public sealed partial class Match
         {
             List<HeldScheme> pocket = market.PocketOf(side);
             List<HeldScheme> buyers = market.PocketOf(buyer);
-            buyers.AddRange(pocket.GetRange(0, SimMath.Clamp(SchemeRules!.MostHeld - buyers.Count, 0, pocket.Count)));
+            int kept = SimMath.Clamp(SchemeRules!.MostHeld - buyers.Count, 0, pocket.Count);
+            buyers.AddRange(pocket.GetRange(0, kept));
+            foreach (HeldScheme lost in pocket.GetRange(kept, pocket.Count - kept))
+            {
+                BooksOf(buyer)!.ShowSoon(lost.Paid, last: false);
+            }
+
             pocket.Clear();
         }
     }
@@ -212,5 +304,5 @@ public sealed partial class Match
     }
 
     private void ForgetOldHits(SchemesRecord rules) => _schemeHits.RemoveAll(hit =>
-        _tick >= hit.TellUntil && _tick >= hit.StartsAt + TicksOf(SimMath.Max(rules.BuildingRestSeconds, rules.SameSchemeRestSeconds)));
+        _tick >= hit.TellUntil && !_cards.Exists(card => card.Id == hit.Id) && _tick >= hit.StartsAt + TicksOf(SimMath.Max(rules.BuildingRestSeconds, rules.SameSchemeRestSeconds)));
 }

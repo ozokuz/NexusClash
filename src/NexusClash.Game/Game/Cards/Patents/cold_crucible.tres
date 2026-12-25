@@ -16,5 +16,5 @@ DisplayName = "Cold Crucible"
 Description = "Your buildings that make Metal need no fuel."
 StatusText = "Cold Crucible: makes Metal without fuel"
 Icon = ExtResource("2")
-Target = 2
+Target = 4
 Effects = [SubResource("effect_1")]

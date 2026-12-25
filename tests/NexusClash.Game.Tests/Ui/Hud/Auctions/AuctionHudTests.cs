@@ -96,6 +96,7 @@ public sealed class AuctionHudTests
         Refresh();
         AssertThat(UiTestHelper.FindAllOfType<ExchangeVisual>(_nav).Single().HasAuctionHouse).IsTrue();
 
+        AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).IsEmpty();
         Bar.PatentButtons.Single().Button.InvokeClick();
         AssertThat(Bar.Licence.Visible).IsTrue();
         Bar.Licence.OnMorePressed();

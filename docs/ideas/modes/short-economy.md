@@ -399,9 +399,9 @@ The **Back Market** is a stall in a gap between two walls. Schemes are the only 
 
 - **Four at a time.** The stall shows four Schemes. Bought ones are replaced after a while. All Sides see the same four and can take them from under your nose.
 - **Two in your pocket.** You can hold two Schemes at most, and nobody sees which.
-- **The ticker talks.** "A Strike was sold." It never says to whom.
-- **Every Scheme leaves a Tell.** If the victim finds it and clicks it in time, the sender is **exposed**: everybody reads the name, and the sender pays the victim what the Scheme had cost, on Debt if need be. The Scheme itself goes on. A Tell stays until the Scheme would have ended.
-- **No piling on.** A building that was hit can't be hit again for 90 seconds, and a Side can't get the same Scheme twice within three minutes.
+- **The ticker talks.** "A Strike was sold." It never says to whom. What it cost stays in the buyer's Worth until the first settlement after it was used, so that Worth doesn't say it either.
+- **Every Scheme leaves a Tell.** If the victim finds it and clicks it in time, or any rival where the Scheme hit nobody in particular, the sender is **exposed**: everybody reads the name, and the sender pays the finder what the Scheme had cost, on Debt if need be. The Scheme itself goes on. A Tell stays until the Scheme would have ended.
+- **No piling on.** A building or a Good that was hit can't be hit again for 90 seconds, and a Side can't get the same Scheme twice within three minutes.
 
 Prices below are for a Side in the middle. Each Faction also has a Scheme of its own, described with the Factions.
 
@@ -424,9 +424,9 @@ The best building of a rival closes, and its people stand outside with signs.
 
 The Market believes that a shelf is nearly empty.
 
-- **Does:** one Good costs 60% more for 45 seconds. Then the crates are "found" and it costs a little less than before.
+- **Does:** one Good costs 60% more for 45 seconds, for everyone and their automatic lines. The missing pieces can't be bought. What is sold meanwhile fills the shelf and brings the price down. Then the crates are "found" and it costs a little less than before.
 - **Costs:** 170.
-- **Tell:** the number on the shelf falls, but the ticker shows no buyer. At the Exchange the painted crates are visible if you look.
+- **Tell:** the number on the shelf falls, but the ticker shows no buyer. At the Exchange the painted crates are visible if you look. Any rival may click them, and the first is paid.
 - **Answer:** sell into it. The sender hoped to sell alone at the high price, and every piece you sell takes from their share. If you were about to buy, wait.
 
 ### Phantom Ship
@@ -437,7 +437,7 @@ A rumour says that a ship full of one Good is about to land.
 
 - **Does:** that Good loses a third of its price for 60 seconds. When no ship comes, the price jumps above normal for a moment.
 - **Costs:** 130.
-- **Tell:** real ships are always announced with a landing. This one has none.
+- **Tell:** real ships are always announced with a landing. This one has none. Any rival who clicks the news in the ticker finds out who wrote it. True news is just true.
 - **Answer:** buy. If you are the one with a contract for that Good, you should send flowers.
 
 ### Forged Claim
@@ -470,7 +470,7 @@ You read everything a rival has written down.
 
 - **Does:** for two minutes you see one Side's Credits, Stockpile, automatic lines, contract progress and the Schemes in its pocket.
 - **Costs:** 80.
-- **Tell:** a light in the HQ window at the wrong time.
+- **Tell:** a reading lamp burning at the HQ at the wrong time.
 - **Answer:** change your lines, and leave one that is a trap. If they buy Coal because your books say you will need it, sell them yours.
 
 ### Planted Rumour
@@ -481,7 +481,7 @@ A newspaper writes that a Side is in trouble. It is printed very nicely.
 
 - **Does:** the Shares of one Side cost a quarter less for 45 seconds, for **everybody**. Its Worth doesn't change.
 - **Costs:** 200.
-- **Tell:** the paper has tomorrow's date.
+- **Tell:** the paper has tomorrow's date. Only the Side it writes about can find out who paid for it, by clicking the news.
 - **Answer:** buy your own Shares at a discount. Or **open your books**: everyone sees your Stockpile for a minute, and the rumour ends at once.
 
 ### Inspector
@@ -512,9 +512,9 @@ The office that handles Shares can't find the form. It will take a moment.
 
 A gentleman made mostly of straw buys things for you.
 
-- **Does:** your next three trades appear as "a gentleman", even Shares and even for a Broker's Office. The Share boxes stay grey until the third one.
+- **Does:** your next three trades appear as "a gentleman", even Shares and even for a Broker's Office. The Share boxes stay grey until the third one. Trades too small for the ticker don't count, and automatic lines don't either. A Final Call still names its buyer.
 - **Costs:** 100.
-- **Tell:** straw on the steps of the Exchange. And somebody's Worth falls at the same moment.
+- **Tell:** straw on the steps of the Exchange for a minute after each trade. And somebody's Worth falls at the same moment.
 - **Answer:** in 1v1 there is nothing to guess, and nobody should buy this. In an FFA, compare Worths. The one that dropped by 264 has just bought a Share for 264.
 
 ### Watchman

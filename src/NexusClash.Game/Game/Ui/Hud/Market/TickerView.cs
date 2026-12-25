@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using NexusClash.Match;
@@ -8,7 +9,7 @@ using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Market;
 
-/// <summary>The strip of paper with the Market's news, authored in ticker.tscn: the newest on the left, and as many as fit whole.</summary>
+/// <summary>The strip of paper with the Market's news, authored in ticker.tscn: the newest on the left, and as many as fit whole. A click on news that somebody may have made up looks into it.</summary>
 public sealed partial class TickerView : Node
 {
     private const string NoNews = "Large trades show up here, without a name.";
@@ -24,12 +25,15 @@ public sealed partial class TickerView : Node
 
     public Control Panel => _panel;
 
+    /// <summary>Raised with the tick of the news the player wants to look into.</summary>
+    public event Action<long>? LookAsked;
+
     /// <summary>What the strip has room for, newest first.</summary>
     public IReadOnlyList<Label> Entries => _entries;
 
     public override void _Ready()
     {
-        _entries.Add(_entry);
+        Add(_entry);
         _strip.Resized += HideWhatDoesNotFit;
     }
 
@@ -59,7 +63,7 @@ public sealed partial class TickerView : Node
         {
             var more = (Label)_entry.Duplicate();
             _row.AddChild(more);
-            _entries.Add(more);
+            Add(more);
         }
 
         for (int i = 0; i < _entries.Count; i++)
@@ -68,9 +72,38 @@ public sealed partial class TickerView : Node
                 ? TickerText.Format(_shown[_shown.Count - 1 - i], match.Config.Goods, match.IsSpectating ? null : match.LocalSide)
                 : i == 0 ? NoNews : string.Empty;
             UiKit.SetText(_entries[i], text);
+            // Everything else on the strip lets a click through to the Map.
+            bool canLook = !match.IsSpectating && NewsAt(i) is TickerEntry news && TickerText.CanBeFalse(news);
+            _entries[i].MouseFilter = canLook ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
+            _entries[i].MouseDefaultCursorShape = canLook ? Control.CursorShape.PointingHand : Control.CursorShape.Arrow;
         }
 
         HideWhatDoesNotFit();
+    }
+
+    /// <summary>Asks to look into entry number <paramref name="index"/>, the newest being 0; nothing for news that can only be true.</summary>
+    public void LookInto(int index)
+    {
+        if (_match is { IsSpectating: false } && NewsAt(index) is TickerEntry news && TickerText.CanBeFalse(news))
+        {
+            LookAsked?.Invoke(news.Tick);
+        }
+    }
+
+    private TickerEntry? NewsAt(int index) => _shown is { } news && index < news.Count ? news[news.Count - 1 - index] : null;
+
+    private void Add(Label entry)
+    {
+        int index = _entries.Count;
+        _entries.Add(entry);
+        entry.GuiInput += @event =>
+        {
+            if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+            {
+                LookInto(index);
+            }
+        };
+        UiKit.AddTooltip(entry, () => new TooltipContent { Title = "News", Body = "Click to find out whether somebody made this up. Only a Side in trouble can find out who wrote that about it." });
     }
 
     private void HideWhatDoesNotFit()

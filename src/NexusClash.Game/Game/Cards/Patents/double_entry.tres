@@ -20,5 +20,5 @@ DisplayName = "Double Entry"
 Description = "Your Debt counts once in your Worth instead of twice, and you pay {Effects.0.PerMille:permille} of the interest."
 StatusText = "Double Entry: Debt counts once, at half the interest"
 Icon = ExtResource("2")
-Target = 2
+Target = 4
 Effects = [SubResource("effect_1"), SubResource("effect_2")]

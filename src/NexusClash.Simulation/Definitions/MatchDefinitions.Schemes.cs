@@ -23,14 +23,49 @@ public sealed partial class MatchDefinitions
         foreach (SchemeRecord scheme in schemes.Catalogue)
         {
             CardRecord card = scheme.Card;
-            if (!named.Add(card.Id) || scheme.Credits < 1 || scheme.BuyOffCredits < 0 || card.NoticeSeconds < 0 || card.Seconds < 0 || card.Effects.Count == 0 || !Enum.IsDefined(card.Target))
+            if (!named.Add(card.Id) || scheme.Credits < 1 || scheme.BuyOffCredits < 0 || card.NoticeSeconds < 0 || card.Seconds < 0 || card.AfterSeconds < 0 || scheme.OpenBooksSeconds < 0 || !Enum.IsDefined(scheme.Tell) || card.Effects.Count == 0 || !Enum.IsDefined(card.Target))
             {
                 throw new ArgumentException($"Scheme \"{card.Id}\" of Match mode \"{mode.Id}\" is there twice, does nothing or has a number that makes no sense.");
             }
 
-            if (card.Seconds == 0 && card.EffectOf<StopWork>() != null)
+            if (card.Seconds == 0 && card.EffectOf<GuardBuilding>() == null && card.EffectOf<HideTrades>() == null)
             {
-                throw new ArgumentException($"Scheme \"{card.Id}\" would stop a building for good.");
+                throw new ArgumentException($"Scheme \"{card.Id}\" would hurt its target for good.");
+            }
+
+            CheckEffects(card);
+            bool isOnBuilding = card.Target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding;
+            if (scheme.Tell switch
+            {
+                TellPlace.Building => !isOnBuilding,
+                TellPlace.Hq => card.Target != CardTargetKind.RivalSide,
+                TellPlace.News => card.EffectOf<SpreadFalseNews>() == null,
+                _ => isOnBuilding,
+            })
+            {
+                throw new ArgumentException($"The Tell of Scheme \"{card.Id}\" is where nobody can find it.");
+            }
+        }
+    }
+
+    /// <summary>Each effect needs a target it can work on, and numbers it can work with.</summary>
+    private static void CheckEffects(CardRecord card)
+    {
+        foreach (CardEffect effect in card.Effects)
+        {
+            bool isSound = effect switch
+            {
+                StopWork or GuardBuilding => card.Target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding,
+                MovePrice price => card.Target == CardTargetKind.Good && price is { PerMille: >= 100 and <= 10_000, AfterPerMille: >= 100 and <= 10_000 },
+                MoveSharePrice shares => card.Target is CardTargetKind.RivalSide or CardTargetKind.OwnSide && shares.PerMille is >= 1 and <= 10_000,
+                SpreadFalseNews news => card.Target == (news.Kind == FalseNewsKind.ShipComing ? CardTargetKind.Good : CardTargetKind.RivalSide),
+                ReadBooks => card.Target == CardTargetKind.RivalSide,
+                HideTrades hidden => card.Target == CardTargetKind.OwnSide && hidden is { Trades: > 0, TellSeconds: >= 0 },
+                _ => true,
+            };
+            if (!isSound)
+            {
+                throw new ArgumentException($"Card \"{card.Id}\" can't do this to its target: {effect}.");
             }
         }
     }

@@ -347,6 +347,12 @@ public enum OrderRejection : ushort
     /// <summary>The crew can't leave while a Scheme stops its building.</summary>
     CrewHeld = 306,
 
+    /// <summary>A Scheme moved the price of the Good too short a time ago.</summary>
+    GoodHitLately = 310,
+
+    /// <summary>There is nothing behind that news for the Side to find, or no longer.</summary>
+    NewsHolds = 311,
+
     // Auctions and Patents.
 
     /// <summary>That auction is over.</summary>

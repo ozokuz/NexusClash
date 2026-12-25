@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SchemeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/SchemeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/false_shortage.svg" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/painted_crates_prop.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("5")
+PerMille = 1600
+AfterPerMille = 900
+
+[sub_resource type="Resource" id="card"]
+script = ExtResource("2")
+Id = "false_shortage"
+DisplayName = "False Shortage"
+Description = "One Good costs {Effects.0.PerMille:change} more for {Seconds} seconds, because its Shelf looks nearly empty. Then the rest is found and it costs a little less than before."
+StatusText = "Seems short"
+Icon = ExtResource("3")
+Prop = ExtResource("4")
+Target = 2
+Effects = [SubResource("effect_1")]
+Seconds = 45
+AfterSeconds = 15
+
+[resource]
+script = ExtResource("1")
+Card = SubResource("card")
+Credits = 170
+Tell = 1
+Answer = "They can sell into it as well as you. A click on the painted crates at the Exchange exposes you."

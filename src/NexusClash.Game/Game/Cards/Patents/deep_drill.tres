@@ -15,5 +15,5 @@ DisplayName = "Deep Drill"
 Description = "Your Workers go on at Deposits that are empty, at {Effects.0.SpeedPerMille:permille} of their speed. Nobody may have built there."
 StatusText = "Deep Drill: goes on at empty Deposits"
 Icon = ExtResource("2")
-Target = 2
+Target = 4
 Effects = [SubResource("effect_1")]

@@ -89,6 +89,9 @@ public static partial class MatchViewCodec
             {
                 writer.Write(left);
             }
+
+            writer.Write(card.UsesLeft);
+            writer.Write(card.Hidden);
         }
     }
 
@@ -102,7 +105,11 @@ public static partial class MatchViewCodec
                 reader.ReadDefinitionId(),
                 new CardTarget(reader.ReadEntityId(), reader.ReadOptionalSide(), reader.ReadOptionalDefinitionId()),
                 reader.ReadSingle(),
-                reader.ReadBool() ? reader.ReadSingle() : null);
+                reader.ReadBool() ? reader.ReadSingle() : null)
+            {
+                UsesLeft = reader.ReadInt32(),
+                Hidden = reader.ReadInt32(),
+            };
         }
 
         return [.. cards];
@@ -116,6 +123,7 @@ public static partial class MatchViewCodec
             writer.Write(tell.Id);
             writer.Write(tell.Scheme);
             writer.Write(tell.Victim);
+            writer.Write((byte)tell.Place);
             writer.Write(tell.Building);
             writer.Write(tell.SecondsLeft);
             writer.Write(tell.Sender);
@@ -128,7 +136,7 @@ public static partial class MatchViewCodec
         for (int i = 0; i < tells.Length; i++)
         {
             tells[i] = new TellView(
-                reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadEntityId(), reader.ReadSingle(), reader.ReadOptionalSide());
+                reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadOptionalSide(), reader.ReadEnum<TellPlace>(), reader.ReadEntityId(), reader.ReadSingle(), reader.ReadOptionalSide());
         }
 
         return [.. tells];

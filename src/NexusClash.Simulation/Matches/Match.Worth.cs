@@ -53,18 +53,25 @@ public sealed partial class Match
 
         Credits loan = LoanValueOf(side, gone);
         Credits owed = new(SimMath.Max(0, -loan.Hundredths));
+
+        // As if it had bought no Scheme that it may keep to itself: everybody sees the Worth and the Debt.
+        Credits debt = books.DebtInPublic;
+        Credits has = books.Credits + books.Debt;
         return new WorthBreakdown(
-            books.Credits + books.Debt + loan + owed,
+            has + loan + owed,
             SaleValueOf(side, gone),
             Credits.Of(rules.ClaimCredits) * ClaimsInUseOf(side),
             new Credits(cost * rules.BuildingSharePerMille / 1000),
-            books.Debt,
-            DebtTakenFrom(books, rules) + owed);
+            debt,
+            DebtTakenFrom(books.Side, debt, rules) + owed)
+        {
+            Schemes = books.Credits + books.HeldBack + debt - has,
+        };
     }
 
-    /// <summary>What the Debt of a Side takes off its Worth: never less than the Debt, or what it buys on Debt would make it worth more.</summary>
-    private Credits DebtTakenFrom(SideBooks books, WorthRecord rules) =>
-        new(SimMath.Max(books.Debt.Hundredths, Lowered(books.Debt * rules.DebtFactor, CostPerMilleOf(books.Side, LoweredCost.DebtInWorth)).Hundredths));
+    /// <summary>What <paramref name="debt"/> takes off the Worth of <paramref name="side"/>: never less than the Debt, or what it buys on Debt would make it worth more.</summary>
+    private Credits DebtTakenFrom(SideId side, Credits debt, WorthRecord rules) =>
+        new(SimMath.Max(debt.Hundredths, Lowered(debt * rules.DebtFactor, CostPerMilleOf(side, LoweredCost.DebtInWorth)).Hundredths));
 
     /// <summary>What <paramref name="building"/> cost at normal prices, with what making it Bigger took.</summary>
     private Credits CostOf(BuildingState building) =>

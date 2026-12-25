@@ -30,6 +30,11 @@
 [ext_resource type="Resource" path="res://Game/Cards/Patents/cold_crucible.tres" id="28"]
 [ext_resource type="Resource" path="res://Game/Cards/Patents/double_entry.tres" id="29"]
 [ext_resource type="Resource" path="res://Game/Cards/Patents/deep_drill.tres" id="30"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/false_shortage.tres" id="false_shortage"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/phantom_ship.tres" id="phantom_ship"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/planted_rumour.tres" id="planted_rumour"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/leaked_books.tres" id="leaked_books"]
+[ext_resource type="Resource" path="res://Game/Cards/Schemes/straw_buyer.tres" id="straw_buyer"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -180,7 +185,7 @@ AreSeenByAll = true
 
 [sub_resource type="Resource" id="schemes"]
 script = ExtResource("23")
-Catalogue = Array[Resource]([ExtResource("24"), ExtResource("25")])
+Catalogue = Array[Resource]([ExtResource("24"), ExtResource("25"), ExtResource("false_shortage"), ExtResource("phantom_ship"), ExtResource("planted_rumour"), ExtResource("leaked_books"), ExtResource("straw_buyer")])
 Offers = 4
 MostHeld = 2
 RefillSeconds = 45

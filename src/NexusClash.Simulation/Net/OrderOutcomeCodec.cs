@@ -14,6 +14,7 @@ public static class OrderOutcomeCodec
         writer.Write(outcome.Created);
         writer.Write(outcome.Accepted);
         writer.Write(outcome.Refused);
+        writer.WriteCompact(outcome.Sum.Hundredths);
     }
 
     public static OrderOutcome Read(PacketReader reader)
@@ -25,7 +26,10 @@ public static class OrderOutcomeCodec
             ReadRejection(reader),
             reader.ReadEntityId(),
             reader.ReadInt32(),
-            reader.ReadInt32());
+            reader.ReadInt32())
+        {
+            Sum = new Economy.Credits(reader.ReadCompact()),
+        };
     }
 
     /// <summary>Refusals have more numbers than a byte holds.</summary>

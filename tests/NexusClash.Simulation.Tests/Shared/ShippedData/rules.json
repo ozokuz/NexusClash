@@ -1435,6 +1435,52 @@
             {
               "Card": { "Id": "watchman", "Target": "OwnBuilding", "Effects": [{ "$type": "GuardBuilding", "SeenWithin": 12 }] },
               "Credits": 90
+            },
+            {
+              "Card": {
+                "Id": "false_shortage",
+                "Target": "Good",
+                "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 900 }],
+                "Seconds": 45,
+                "AfterSeconds": 15
+              },
+              "Credits": 170,
+              "Tell": "Exchange"
+            },
+            {
+              "Card": {
+                "Id": "phantom_ship",
+                "Target": "Good",
+                "Effects": [
+                  { "$type": "MovePrice", "PerMille": 667, "AfterPerMille": 1200 },
+                  { "$type": "SpreadFalseNews", "Kind": "ShipComing" }
+                ],
+                "Seconds": 60,
+                "AfterSeconds": 15
+              },
+              "Credits": 130,
+              "Tell": "News"
+            },
+            {
+              "Card": {
+                "Id": "planted_rumour",
+                "Target": "RivalSide",
+                "Effects": [{ "$type": "MoveSharePrice", "PerMille": 750 }, { "$type": "SpreadFalseNews", "Kind": "SideInTrouble" }],
+                "Seconds": 45
+              },
+              "Credits": 200,
+              "OpenBooksSeconds": 60,
+              "Tell": "News"
+            },
+            {
+              "Card": { "Id": "leaked_books", "Target": "RivalSide", "Effects": [{ "$type": "ReadBooks" }], "Seconds": 120 },
+              "Credits": 80,
+              "Tell": "Hq"
+            },
+            {
+              "Card": { "Id": "straw_buyer", "Target": "OwnSide", "Effects": [{ "$type": "HideTrades", "Trades": 3, "TellSeconds": 60 }] },
+              "Credits": 100,
+              "Tell": "Exchange"
             }
           ],
           "Offers": 4,

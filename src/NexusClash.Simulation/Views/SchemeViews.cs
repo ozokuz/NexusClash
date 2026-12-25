@@ -23,13 +23,19 @@ public sealed record PocketView(ValueList<DefinitionId> Held, int PricePerMille)
 /// <param name="SecondsLeft">How long it still works, counted from now; null for one that something has to end.</param>
 public sealed record CardView(EntityId Id, DefinitionId Card, CardTarget Target, float StartsInSeconds, float? SecondsLeft)
 {
+    /// <summary>How often it still does something before that ends it; 0 for a card that doesn't count.</summary>
+    public int UsesLeft { get; init; }
+
+    /// <summary>How many of its Good it keeps from sale: only for Spectators, never for a player.</summary>
+    public int Hidden { get; init; }
+
     public bool IsWorking => StartsInSeconds <= 0f;
 }
 
 /// <summary>What a Scheme left behind that gives its sender away.</summary>
 /// <param name="Id">What an Order to look into it names.</param>
-/// <param name="Victim">The Side it hit, which gives that Order.</param>
-/// <param name="Building">Where it is to be found.</param>
+/// <param name="Victim">The Side it hit, which gives that Order; for one that anybody may look into the viewer's own, or null for a Spectator.</param>
+/// <param name="Building">The building at which it is to be found; none for one that isn't at any.</param>
 /// <param name="SecondsLeft">How long it is still there.</param>
 /// <param name="Sender">Who it gives away: only for Spectators, never for a player.</param>
-public sealed record TellView(EntityId Id, DefinitionId Scheme, SideId Victim, EntityId Building, float SecondsLeft, SideId? Sender);
+public sealed record TellView(EntityId Id, DefinitionId Scheme, SideId? Victim, TellPlace Place, EntityId Building, float SecondsLeft, SideId? Sender);

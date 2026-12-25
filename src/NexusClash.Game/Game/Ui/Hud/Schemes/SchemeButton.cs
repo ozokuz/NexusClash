@@ -25,7 +25,7 @@ public sealed partial class SchemeButton : MarginContainer
     /// <param name="scheme">What is there; null for nothing.</param>
     /// <param name="text">The word beside it.</param>
     /// <param name="price">What it costs, for the tooltip; null when that is no question.</param>
-    /// <param name="isPicked">Whether it waits for its building.</param>
+    /// <param name="isPicked">Whether it waits for its target.</param>
     /// <param name="asked">What a click does; null while it can't be clicked.</param>
     public void ShowScheme(SchemeDefinition? scheme, string text, string? price, bool isPicked, Action? asked)
     {

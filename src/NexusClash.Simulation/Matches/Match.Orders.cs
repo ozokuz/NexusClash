@@ -107,7 +107,7 @@ public sealed partial class Match
     private static bool IsNotForABranch(MatchOrderKind kind) => kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.SetStake or MatchOrderKind.RaiseCharter
         or MatchOrderKind.BuyBuilding or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.Surrender
         or MatchOrderKind.SignContract or MatchOrderKind.BorrowGood or MatchOrderKind.WatchRival or MatchOrderKind.SendGoods or MatchOrderKind.SendCredits
-        or MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme
+        or MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme or MatchOrderKind.OpenBooks
         or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence;
 
     /// <summary>
@@ -176,7 +176,8 @@ public sealed partial class Match
                 or MatchOrderKind.ClearBuyLine => SubmitLine(issuer, order, tag),
             MatchOrderKind.BuyShare or MatchOrderKind.SellShare => SubmitShareTrade(issuer, order, tag),
             MatchOrderKind.SendGoods or MatchOrderKind.SendCredits => SubmitSend(issuer, order, tag),
-            MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme or MatchOrderKind.ExposeScheme or MatchOrderKind.BuyOffScheme => SubmitSchemeOrder(issuer, order, tag),
+            MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme or MatchOrderKind.ExposeScheme or MatchOrderKind.BuyOffScheme
+                or MatchOrderKind.LookIntoNews or MatchOrderKind.OpenBooks => SubmitSchemeOrder(issuer, order, tag),
             MatchOrderKind.Bid => SubmitBid(issuer, order, tag),
             MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence => SubmitPatentOrder(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),

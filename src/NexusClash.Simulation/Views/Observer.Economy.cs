@@ -15,7 +15,7 @@ public static partial class Observer
             match.SecondsToSettlement,
             match.Exchange)
         {
-            Ticker = [.. match.Ticker!.Entries.Select(entry => MayName(match, entry, viewer) ? entry : entry with { Side = null })],
+            Ticker = [.. match.Ticker!.Entries.Select(entry => AsKnown(match, entry, viewer))],
             Contracts = [.. match.Contracts],
             Landings = [.. match.Landings],
             Trader = match.Trader,
@@ -25,11 +25,42 @@ public static partial class Observer
         };
 
     /// <summary>
+    /// <paramref name="entry"/> as <paramref name="viewer"/>, null for a Spectator, gets it: without the names it may not know, and with what false news says in place of the truth. A Spectator reads that it is false,
+    /// and who had it spread for as long as the match remembers.
+    /// </summary>
+    private static TickerEntry AsKnown(Match match, TickerEntry entry, SideId? viewer)
+    {
+        switch (entry)
+        {
+            case FalseNews news:
+                return viewer != null ? news.Shown : news with { Side = SenderOfNews(match, news) };
+            case ShareTraded { IsFromDisguised: true, From: SideId from } share when viewer is SideId side && !match.Control.MayOrder(side, from):
+                entry = share with { From = null };
+                break;
+        }
+
+        return MayName(match, entry, viewer) ? entry : entry with { Side = null };
+    }
+
+    private static SideId? SenderOfNews(Match match, FalseNews news)
+    {
+        foreach (SchemeHit hit in match.SchemeHits)
+        {
+            if (hit.StartsAt == news.Tick && match.TellPlaceOf(hit) == TellPlace.News)
+            {
+                return hit.Sender;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Whether <paramref name="viewer"/>, null for a Spectator, may know who a ticker entry is about. This is the only place that says so: whatever
     /// else hides or shows a name belongs here. It goes by the Sides the Seat gives Orders for now, not by the one it started with, which a rival may have bought; and a name that is hidden never leaves the Host.
     /// </summary>
     private static bool MayName(Match match, TickerEntry entry, SideId? viewer) =>
-        entry.IsNamePublic || viewer is not SideId side || (entry.Side is SideId named && match.Control.MayOrder(side, named)) || match.KnowsNames(side);
+        viewer is not SideId side || (entry.Side is SideId named && match.Control.MayOrder(side, named)) || (!entry.IsDisguised && (entry.IsNamePublic || match.KnowsNames(side)));
 
     private static BrokerView? BrokerViewOf(Match match, SideId side) =>
         match.DeskOf(side) is BrokerDesk desk && !match.IsBranch(side) ? new BrokerView(match.HasBrokersOffice(side), desk.Watched, desk.Next, desk.ChangesAt, desk.Loan) : null;
