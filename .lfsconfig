@@ -1,0 +1,4 @@
+# Large files are stored on Forgejo, not GitHub. Downloads are public, uploads use your SSH key.
+[lfs]
+	url = https://git.nrth.xyz/ozoku/NexusClash.git/info/lfs
+	pushurl = ssh://git@git.nrth.xyz/ozoku/NexusClash.git

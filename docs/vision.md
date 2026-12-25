@@ -34,7 +34,7 @@ All modes support **PvE (Solo / vs Bots)** and **PvP (LAN)**.
 
 ## Asymmetric Factions (Examples & Direction)
 
-Factions differ at the core-mechanic level, not just stat reskins. Living factions share a baseline, and the Clankers are the exception to it ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)):
+Factions differ at the core-mechanic level, not just stat reskins. Living factions share a baseline, and the Clankers are the first exception to it ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)):
 
 | | Living factions | Clankers |
 | --- | --- | --- |
@@ -50,7 +50,10 @@ Factions differ at the core-mechanic level, not just stat reskins. Living factio
   - People **evacuate** a building that is close to destruction.
   - Hungry for Wood: Houses, Guards and the Smelter all need it.
   - In Long matches: they walk off-road freely, and roads grant a speed bonus. Basic dirt roads are **free** but take time to build. They need **food** (berries, wildlife/boars, farming) rather than electricity.
-- **Future Factions:** Dwarves, Elves, Goblins, and others—each with distinct logistics, resource needs, and environmental strengths/weaknesses.
+- **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans and 40 more, including Dwarves, Elves, Goblins and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
+  - They are described in [Faction and Hero ideas](ideas/factions-and-heroes.md), with a suggested build order. That they are planned is decided. Their names, rules and Heroes are still ideas.
+  - Most follow the living baseline. At least twelve leave it, such as the undead and the chess pieces.
+  - They come after v1, one at a time. Each is finished with its tests and Bot support before the next one starts.
 
 ## Environments & Biomes
 

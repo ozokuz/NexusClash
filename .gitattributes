@@ -1,0 +1,7 @@
+# Git LFS: stored on Forgejo, see .lfsconfig. The game's own images, sounds and fonts are
+# in normal git: before adding any under src/, make CI download LFS files.
+*.blend filter=lfs diff=lfs merge=lfs -text
+docs/ideas/**/*.png filter=lfs diff=lfs merge=lfs -text
+docs/ideas/**/*.webp filter=lfs diff=lfs merge=lfs -text
+docs/ideas/**/*.woff2 filter=lfs diff=lfs merge=lfs -text
+docs/ideas/**/data.js filter=lfs diff=lfs merge=lfs -text
