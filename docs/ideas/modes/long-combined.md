@@ -580,4 +580,4 @@ A Capital has eighty Units and forty buildings. The number of clicks must not gr
 - **Is one morale for the whole Side enough?** I suggest yes at first. Morale per Commons would be richer and would make raids sharper, but the player would need a map for it.
 - **When may a Hero come?** I suggest at Settlement. At Outpost a Hero is a third of your army and decides the match before there is one.
 - **Can envy work in 1v1?** There it is a duel of two shelves, and could last for ever. The time limit or the growing Storms end it. If that feels bad, let envy count only from the second Storm of the three.
-- **How many Units can we afford?** Four Sides at 80 Units, plus Carts, is more than any match today. I suggest measuring that in the simulation first, and lowering the caps for three and four Sides if needed.
+- **How many Units can we afford?** Measured: 80 each, for two, three and four Sides, also at four times the speed, as long as everything this mode adds stays within a small budget. See [what a large Long match costs](../../research/large-long-match-cost.md).
