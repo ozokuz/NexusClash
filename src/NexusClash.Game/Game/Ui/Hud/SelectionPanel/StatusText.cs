@@ -81,40 +81,43 @@ public static class StatusText
             : $"Ready  •  Stockpile {good}: {stockpile}";
     }
 
-    /// <summary>What Heroes' abilities do to a Unit now, one line; empty when nothing does.</summary>
-    /// <param name="conditions">What its view shows.</param>
+    /// <summary>What is done to a Unit now, one line; empty when nothing is.</summary>
+    /// <param name="unit">What the viewer sees of it.</param>
     /// <param name="job">What it is now, for one with another job for a while.</param>
-    public static string Conditions(UnitConditionFlags conditions, string job)
+    public static string Conditions(UnitView unit, string job)
     {
+        (UnitConditionFlags Flags, string Text)[] texts =
+        [
+            (UnitConditionFlags.Stunned, "Stunned"),
+            (UnitConditionFlags.Silenced, "Silenced: can't use abilities"),
+            (UnitConditionFlags.Armoured, $"Armour {unit.Armour}"),
+            (UnitConditionFlags.MovesFaster | UnitConditionFlags.AttacksFaster, "Moves and attacks faster"),
+            (UnitConditionFlags.MovesFaster, "Moves faster"),
+            (UnitConditionFlags.AttacksFaster, "Attacks faster"),
+            (UnitConditionFlags.MovesSlower | UnitConditionFlags.AttacksSlower, "Moves and attacks slower"),
+            (UnitConditionFlags.MovesSlower, "Moves slower"),
+            (UnitConditionFlags.AttacksSlower, "Attacks slower"),
+            (UnitConditionFlags.DealsMoreDamage, "Deals more damage"),
+            (UnitConditionFlags.DealsLessDamage, "Deals less damage"),
+            (UnitConditionFlags.TakesLessDamage, "Takes less damage"),
+            (UnitConditionFlags.TakesMoreDamage, "Takes more damage"),
+            (UnitConditionFlags.Marked, "Marked"),
+            (UnitConditionFlags.Blocking, "Blocks every shot"),
+            (UnitConditionFlags.Mustered, $"{job} for a while"),
+            (UnitConditionFlags.Wall, "Stands as a wall"),
+            (UnitConditionFlags.Pulled, "Dragged away"),
+            (UnitConditionFlags.Pushed, "Pushed away"),
+            (UnitConditionFlags.Leaping, "Leaping"),
+        ];
+        UnitConditionFlags left = unit.Conditions;
         List<string> parts = [];
-        if (conditions.HasFlag(UnitConditionFlags.Overclocked))
+        foreach ((UnitConditionFlags flags, string text) in texts)
         {
-            parts.Add("Overclocked: moves and fires faster");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Tired))
-        {
-            parts.Add("Worn out: moves and fires slower");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Blocking))
-        {
-            parts.Add("Blocks every shot");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Mustered))
-        {
-            parts.Add($"{job} for a while");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Wall))
-        {
-            parts.Add("Stands as a wall");
-        }
-
-        if (conditions.HasFlag(UnitConditionFlags.Pulled))
-        {
-            parts.Add("Dragged away");
+            if (left.HasFlag(flags))
+            {
+                parts.Add(text);
+                left &= ~flags;
+            }
         }
 
         return string.Join("  •  ", parts);
