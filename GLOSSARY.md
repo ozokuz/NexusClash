@@ -639,6 +639,9 @@ _Avoid_: Common building, neutral factory
 **The Great Drum**:
 The **Gorrakai** building that spawns, revives, and shelters **Skarn One-Drum**.
 
+**The Volcano Nest**:
+The **Cinderhoard** building that spawns, revives, and shelters **Vexarra, the Waking Dream**.
+
 **The Tax Vault**:
 The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.
 
