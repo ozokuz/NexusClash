@@ -174,7 +174,7 @@ public sealed class HudLayoutTests
     private NavSceneRoot Start(DefinitionId cyan, float uiScale, DefinitionId? mode = null)
     {
         MatchSettings settings = MatchSettings.Default with { Factions = [cyan, _clankers] };
-        SceneRoutes.UseMatchSettings(mode is DefinitionId named ? settings.InMode(named) : settings);
+        SceneRoutes.UseMatchSettings(mode is DefinitionId named ? PresetLibrary.BuiltIn.ApplyMode(settings, named) : settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);

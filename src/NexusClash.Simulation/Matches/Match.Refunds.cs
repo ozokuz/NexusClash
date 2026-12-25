@@ -4,7 +4,7 @@ using NexusClash.Simulation.Goods;
 
 namespace NexusClash.Simulation.Matches;
 
-/// <summary>What a Side gets back for a building that goes.</summary>
+/// <summary>What a Side gets back of what a building cost it.</summary>
 public sealed partial class Match
 {
     /// <summary>Puts <paramref name="fraction"/> of the building's cost, and of what making it Bigger did, each Good rounded down, back into its Side's Goods there, and of a site as much of its Credits.</summary>
@@ -28,4 +28,6 @@ public sealed partial class Match
             Goods.Deposit(side, at, amount.Good, RoundDown(amount.Amount * fraction));
         }
     }
+
+    private static int RoundDown(float value) => (int)SimMath.Floor(value);
 }

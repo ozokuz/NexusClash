@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 81;
+    public const int Current = 87;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -62,22 +62,28 @@ public static class SimulationVersion
         "62: the Combhold; Units may fight better near their buildings, and a Station may limit the loads brought to it (#119)",
         "63: Heroes may grow with a Hoard, set ground on fire, fly where nothing hurts them, smell where enemies bring Goods, and fetch Goods from any Deposit in sight; Spearlings are weaker (#108)",
         "64: Bots steal, pull thieves back and hunt those of an enemy, and the Blackquill can be played (#113)",
-        "65: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
-        "66: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
-        "67: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
-        "68: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
-        "69: buildings may stand on a Deposit that one of their recipes is for, and an Environment sets how fast its Raw resources are gathered (#142)",
-        "70: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
-        "71: an Environment may have Raw resources of its own for each Match mode, and a mode shared buildings that every Side may place (#238)",
-        "72: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
-        "73: Sides may set lines that trade a Good by themselves, and the Market remembers its prices and large trades (#148)",
-        "74: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
-        "75: Sides may have a Worth that everyone sees and may go into Debt, which costs interest and has a limit (#151)",
-        "76: Sides may be split into Shares, which anyone buys and sells and which pay rivals a dividend (#152)",
-        "77: in a Match mode that says so neighbours save input or smoke, Sides trade over the fence, and a building can be made Bigger once (#150)",
-        "78: a Match mode may have a contract board, Traders that land for a while and a Broker's Office that lends Goods (#154)",
-        "79: a Match mode offers no shared factory to a Faction with its own for the same Good, Upkeep may take a second Good, and deals keep to their worth (#128)",
-        "80: a Seat may give Orders for several Sides, and a Side may be bought out, live on as a Branch of its buyer, and win when it is the last or at the Closing Bell (#153)",
-        "81: in a Match mode that says so Heroes cost Credits and their support abilities have a second meaning, and partners send each other Goods and Credits and share the Side that is left (#155)",
+        "65: Queen Amberlyn IV and The Queen Cell; a building always takes a least share of damage whatever its neighbours save it, and Stingers and Drone Guards are weaker (#120)",
+        "66: Heroes may ignore a hit, fly at an enemy, make enemies attack them and show their Units the way (#121)",
+        "67: Heroes may turn a hit away, swing to edges, steal with each hit, and break buildings until they are repaired; the Blackquill have Captain Jackdaw Finch, and Hookblades are weaker (#114)",
+        "68: a Unit exactly level with a building's corner no longer loses its position for the rest of the match (#123)",
+        "69: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
+        "70: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
+        "71: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
+        "72: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
+        "73: buildings may stand on a Deposit that one of their recipes is for, and an Environment sets how fast its Raw resources are gathered (#142)",
+        "74: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
+        "75: an Environment may have Raw resources of its own for each Match mode, and a mode shared buildings that every Side may place (#238)",
+        "76: the debug order that adds Goods may name one Good (#146)",
+        "77: a match has only recipes whose inputs can be had there, a new factory starts with one supplied at full speed, and a Hero hauls from a Deposit at the speed of the Environment (#127)",
+        "78: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
+        "79: Sides may set lines that trade a Good by themselves, and the Market remembers its prices and large trades (#148)",
+        "80: a Match mode may ask Claims for ground, Freight for deliveries and a way kept open between the HQs, and buildings can be sold (#149)",
+        "81: Sides may have a Worth that everyone sees and may go into Debt, which costs interest and has a limit (#151)",
+        "82: Sides may be split into Shares, which anyone buys and sells and which pay rivals a dividend (#152)",
+        "83: in a Match mode that says so neighbours save input or smoke, Sides trade over the fence, and a building can be made Bigger once (#150)",
+        "84: a Match mode may have a contract board, Traders that land for a while and a Broker's Office that lends Goods (#154)",
+        "85: a Match mode offers no shared factory to a Faction with its own for the same Good, Upkeep may take a second Good, and deals keep to their worth (#128)",
+        "86: a Seat may give Orders for several Sides, and a Side may be bought out, live on as a Branch of its buyer, and win when it is the last or at the Closing Bell (#153)",
+        "87: in a Match mode that says so Heroes cost Credits and their support abilities have a second meaning, and partners send each other Goods and Credits and share the Side that is left (#155)",
     ];
 }

@@ -14,10 +14,11 @@ public static partial class MatchViewCodec
             writer.Write(known.Share);
             writer.Write(known.Count);
             writer.Write(known.Fitting);
+            writer.Write(known.Extra);
         }
     }
 
     private static NeighbourBonus? ReadNeighbours(PacketReader reader) => reader.ReadBool()
-        ? new NeighbourBonus(reader.ReadBool(), reader.ReadSingle(), reader.ReadInt32(), reader.ReadInt32())
+        ? new NeighbourBonus(reader.ReadBool(), reader.ReadSingle(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32())
         : null;
 }

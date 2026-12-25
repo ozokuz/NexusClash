@@ -69,7 +69,7 @@ public sealed partial class MatchConfig
             buildings,
             recipes,
             Factions,
-            ModeRecords(rules),
+            Array.ConvertAll(ModesOf(rules), mode => mode.ToRecord()),
             Array.ConvertAll(EnvironmentsOf(rules), environment => environment.ToRecord()));
     }
 }

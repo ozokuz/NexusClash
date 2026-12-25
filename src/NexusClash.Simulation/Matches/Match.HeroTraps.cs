@@ -59,8 +59,7 @@ public sealed partial class Match
 
         area.End();
         _tickEvents.Add(new AbilityBlast(_tick, area.Side, area.Position, area.Caster, area.Position, trap.Radius, IsKnownToTeam: true));
-        DealDamage(victim.Id, trap.Damage, area.Caster, area.Side);
-        if (victim.IsAlive)
+        if (DealDamage(victim.Id, trap.Damage, area.Caster, area.Side) && victim.IsAlive)
         {
             GiveConditions(victim, trap.Conditions, area.Side);
         }

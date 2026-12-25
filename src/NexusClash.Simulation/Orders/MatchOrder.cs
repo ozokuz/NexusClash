@@ -12,7 +12,7 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade is about, by its stable id; <see cref="Placement"/>
+/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade or a DebugAddGoods order is about, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding or SetStake order names; <see cref="Value"/> is
 /// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
@@ -214,9 +214,9 @@ public sealed record MatchOrder(
     /// <summary>Debug: <paramref name="side"/>'s Team has explored the whole Map and found every Deposit.</summary>
     public static MatchOrder DebugExploreMap(SideId side) => new(MatchOrderKind.DebugExploreMap, side, Array.Empty<EntityId>());
 
-    /// <summary>Debug: <paramref name="side"/> gains <paramref name="amount"/> of every Good, side-wide.</summary>
-    public static MatchOrder DebugAddGoods(SideId side, int amount) =>
-        new(MatchOrderKind.DebugAddGoods, side, Array.Empty<EntityId>(), Value: amount);
+    /// <summary>Debug: <paramref name="side"/> gains <paramref name="amount"/> of <paramref name="good"/>, or of every Good when it is null, side-wide.</summary>
+    public static MatchOrder DebugAddGoods(SideId side, int amount, DefinitionId? good = null) =>
+        new(MatchOrderKind.DebugAddGoods, side, Array.Empty<EntityId>(), Value: amount, Definition: good);
 }
 
 /// <summary>An order the match applied: after <see cref="Tick"/> ticks, in <see cref="Phase"/>. What a Replay logs.</summary>

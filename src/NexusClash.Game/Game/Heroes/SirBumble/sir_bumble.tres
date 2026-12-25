@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/UnitConditionDefinition.cs" id="condition"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/SirBumble/sir_bumble.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/SirBumble/sir_bumble.png" id="icon"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/waxen_plate.svg" id="waxen_plate_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/IgnoreHitDefinition.cs" id="IgnoreHit"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/lance_charge.svg" id="lance_charge_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/FlyAtUnitDefinition.cs" id="FlyAtUnit"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/hold_the_gate.svg" id="hold_the_gate_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/AffectUnitsDefinition.cs" id="AffectUnits"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/waggle_dance.svg" id="waggle_dance_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/KnownWaysDefinition.cs" id="KnownWays"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/seal_the_cell.svg" id="seal_the_cell_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/BraceBuildingDefinition.cs" id="BraceBuilding"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/OpenSoonerDefinition.cs" id="OpenSooner"]
+
+[sub_resource type="Resource" id="lance_stun"]
+script = ExtResource("condition")
+Kind = 4
+Seconds = 1.5
+
+[sub_resource type="Resource" id="gate_taunt"]
+script = ExtResource("condition")
+Kind = 14
+Seconds = 4.0
+Strength = 5.0
+
+[sub_resource type="Resource" id="gate_guard"]
+script = ExtResource("condition")
+Kind = 3
+Seconds = 4.0
+Strength = 0.6
+
+[sub_resource type="Resource" id="waxen_plate_effect"]
+script = ExtResource("IgnoreHit")
+AfterSeconds = 6.0
+
+[sub_resource type="Resource" id="waxen_plate"]
+script = ExtResource("ability")
+Id = "waxen_plate"
+DisplayName = "Waxen Plate"
+Description = "After {Effect.AfterSeconds} seconds without damage, the next hit on him does nothing."
+Icon = ExtResource("waxen_plate_icon")
+Effect = SubResource("waxen_plate_effect")
+
+[sub_resource type="Resource" id="lance_charge_effect"]
+script = ExtResource("FlyAtUnit")
+Speed = 16.0
+HitReach = 1.5
+Damage = 20
+DamagePerMetre = 4.0
+Conditions = Array[Resource]([SubResource("lance_stun")])
+
+[sub_resource type="Resource" id="lance_charge"]
+script = ExtResource("ability")
+Id = "lance_charge"
+DisplayName = "Lance Charge"
+Description = "Flies at an enemy Unit, over other Units but not over Cliffs or buildings. It takes {Effect.Damage} damage and {Effect.DamagePerMetre} more for each metre flown, and is stunned for {Effect.Conditions.0.Seconds} seconds."
+Icon = ExtResource("lance_charge_icon")
+Kind = 1
+Targeting = 5
+CooldownSeconds = 18.0
+CastRange = 10.0
+Effect = SubResource("lance_charge_effect")
+
+[sub_resource type="Resource" id="hold_the_gate_effect"]
+script = ExtResource("AffectUnits")
+Radius = 5.0
+Conditions = Array[Resource]([SubResource("gate_taunt"), SubResource("gate_guard")])
+
+[sub_resource type="Resource" id="hold_the_gate"]
+script = ExtResource("ability")
+Id = "hold_the_gate"
+DisplayName = "Hold the Gate"
+Description = "For {Effect.Conditions.0.Seconds} seconds, enemy Units within {Effect.Radius} m must attack him, and he takes {Effect.Conditions.1.Strength:%} less damage."
+Icon = ExtResource("hold_the_gate_icon")
+Kind = 1
+CooldownSeconds = 30.0
+Effect = SubResource("hold_the_gate_effect")
+
+[sub_resource type="Resource" id="waggle_dance_effect"]
+script = ExtResource("KnownWays")
+Radius = 10.0
+Seconds = 90.0
+MoveFactor = 1.15
+
+[sub_resource type="Resource" id="waggle_dance"]
+script = ExtResource("ability")
+Id = "waggle_dance"
+DisplayName = "Waggle Dance"
+Description = "Your Units move {Effect.MoveFactor:%} faster while their Order leads to within {Effect.Radius} m of a place he was at in the last {Effect.Seconds} seconds."
+Icon = ExtResource("waggle_dance_icon")
+Effect = SubResource("waggle_dance_effect")
+
+[sub_resource type="Resource" id="seal_the_cell_effect"]
+script = ExtResource("BraceBuilding")
+Seconds = 8.0
+
+[sub_resource type="Resource" id="seal_the_cell_in_trade_effect"]
+script = ExtResource("OpenSooner")
+Seconds = 30.0
+
+[sub_resource type="Resource" id="seal_the_cell_in_trade"]
+script = ExtResource("ability")
+Id = "seal_the_cell_in_trade"
+DisplayName = "Seal the Cell"
+Description = "A friendly building that is closed to be made Bigger or to change its recipe opens {Effect.Seconds} seconds sooner."
+Icon = ExtResource("seal_the_cell_icon")
+Kind = 1
+Targeting = 2
+CastRange = 8.0
+Effect = SubResource("seal_the_cell_in_trade_effect")
+
+[sub_resource type="Resource" id="seal_the_cell"]
+script = ExtResource("ability")
+Id = "seal_the_cell"
+DisplayName = "Seal the Cell"
+Description = "A friendly building can't lose HP for {Effect.Seconds} seconds. It does no work meanwhile."
+Icon = ExtResource("seal_the_cell_icon")
+Kind = 1
+Targeting = 2
+CooldownSeconds = 45.0
+CastRange = 8.0
+Effect = SubResource("seal_the_cell_effect")
+WithoutCombat = SubResource("seal_the_cell_in_trade")
+
+[resource]
+script = ExtResource("unit")
+Id = "sir_bumble"
+DisplayName = "Sir Bumble of the Wax Gate"
+Description = "Hero. Flies at an enemy lance first, draws enemies to himself, seals buildings, and shows your Units the way."
+MaxHp = 390
+Speed = 3.4
+SightRange = 12.0
+WeaponDamage = 18
+AttackInterval = 1.2
+AttackRange = 1.4
+PicksTargets = true
+EngageRange = 8.0
+EngageLeash = 12.0
+Abilities = Array[Resource]([SubResource("waxen_plate"), SubResource("lance_charge"), SubResource("hold_the_gate"), SubResource("waggle_dance"), SubResource("seal_the_cell")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")

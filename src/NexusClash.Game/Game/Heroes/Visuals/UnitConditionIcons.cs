@@ -4,7 +4,7 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Heroes.Visuals;
 
 /// <summary>
-/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened, armoured, in a duel, kept from dying or drumming;
+/// The row of icons over a Unit that says whether it is stunned, silenced, slowed, strengthened, weakened, armoured, in a duel or taunted, kept from dying, drumming or on guard;
 /// authored in unit_condition_icons.tscn. Each shows once, however many conditions it stands for.
 /// </summary>
 public sealed partial class UnitConditionIcons : Node3D
@@ -12,7 +12,7 @@ public sealed partial class UnitConditionIcons : Node3D
     private const UnitConditionFlags Strengthening = UnitConditionFlags.MovesFaster | UnitConditionFlags.AttacksFaster
         | UnitConditionFlags.DealsMoreDamage | UnitConditionFlags.TakesLessDamage | UnitConditionFlags.WorksFaster;
     private const UnitConditionFlags Weakening = UnitConditionFlags.AttacksSlower | UnitConditionFlags.DealsLessDamage
-        | UnitConditionFlags.TakesMoreDamage | UnitConditionFlags.Marked;
+        | UnitConditionFlags.TakesMoreDamage | UnitConditionFlags.Marked | UnitConditionFlags.SeesLess;
 
     [Export] private Sprite3D _stunned = null!;
     [Export] private Sprite3D _silenced = null!;
@@ -23,6 +23,7 @@ public sealed partial class UnitConditionIcons : Node3D
     [Export] private Sprite3D _challenged = null!;
     [Export] private Sprite3D _undying = null!;
     [Export] private Sprite3D _drumming = null!;
+    [Export] private Sprite3D _onGuard = null!;
 
     /// <summary>From the middle of one icon to the next, in pixels of the icon.</summary>
     [Export] private float _spacing = 136f;
@@ -42,10 +43,11 @@ public sealed partial class UnitConditionIcons : Node3D
             (_slowed, UnitConditionFlags.MovesSlower),
             (_weakened, Weakening),
             (_strengthened, Strengthening),
-            (_armoured, UnitConditionFlags.Armoured),
-            (_challenged, UnitConditionFlags.Challenged),
-            (_undying, UnitConditionFlags.Undying),
+            (_armoured, UnitConditionFlags.Armoured | UnitConditionFlags.IgnoresNextHit),
+            (_challenged, UnitConditionFlags.Challenged | UnitConditionFlags.Taunted),
+            (_undying, UnitConditionFlags.Undying | UnitConditionFlags.SurvivesStrike),
             (_drumming, UnitConditionFlags.Drumming),
+            (_onGuard, UnitConditionFlags.OnGuard),
         ];
         int count = 0;
         foreach ((Sprite3D icon, UnitConditionFlags shownFor) in icons)

@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
@@ -69,6 +70,18 @@ public sealed class DebugOrderTests
 
         GoodAmounts after = TestMatches.GoodsOf(match, SideId.Cyan);
         Assert.Equal(ShippedGoods.Of(before.Wood + 50, before.Ore + 50, before.Crystal + 50, before.Metal + 50, before.Ammo + 50), after);
+    }
+
+    [Fact]
+    public void DebugGoodsOfOneGoodAddOnlyThatOneAndOnlyIfTheMatchHasIt()
+    {
+        Match match = BotMatches.CreateMatch(Seed);
+        GoodAmounts before = TestMatches.GoodsOf(match, SideId.Cyan);
+
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugAddGoods(SideId.Cyan, 50, ShippedGoods.Metal)).Rejection);
+        Assert.NotEqual(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugAddGoods(SideId.Cyan, 50, new DefinitionId("no_such_good"))).Rejection);
+
+        Assert.Equal(ShippedGoods.Of(before.Wood, before.Ore, before.Crystal, before.Metal + 50, before.Ammo), TestMatches.GoodsOf(match, SideId.Cyan));
     }
 
     [Fact]

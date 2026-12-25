@@ -105,7 +105,8 @@ public static partial class Observer
                 unit.Mover.IsMoving && unit.CanAct,
                 team ? DetailOf(match, unit, Mine(unit.Side), side) : null,
                 ConditionsOf(match, unit, team),
-                unit.Conditions.Armour)
+                unit.Conditions.Armour,
+                unit.Conditions.SightLimit)
             {
                 Goal = unit.Neutral?.Goal.Kind,
             });

@@ -125,11 +125,22 @@ public sealed partial class Match
             case (ChallengeUnit challenge, { Unit: UnitState unit }):
                 Challenge(hero, unit, challenge.Seconds);
                 return OrderRejection.None;
+            case (FlyAtUnit fly, { Unit: UnitState unit }):
+                return FlyAt(hero, unit, fly);
             case (StickyBomb bomb, { Unit: UnitState unit }):
                 AddArea(hero, ability.Id, unit.Position, unit.Position, bomb.Seconds, unit.Id);
                 return OrderRejection.None;
+            case (SwarmUnit swarm, { Unit: UnitState unit }):
+                AddArea(hero, ability.Id, unit.Position, unit.Position, swarm.Seconds, unit.Id);
+                return OrderRejection.None;
+            case (ExtraNeighbours extra, { Building: BuildingState building }):
+                return AddNeighbours(building, extra);
             case (StripSite, { Building: BuildingState { IsUnderConstruction: true } site }):
                 StartStripping(hero, site);
+                return OrderRejection.None;
+            case (GutBuilding gut, { Building: BuildingState { IsUnderConstruction: false } building }):
+                StartStripping(hero, building);
+                hero.Hero!.StartGutting(gut.Seconds);
                 return OrderRejection.None;
             case (WorkBurst burst, { Building: BuildingState building }):
                 if (!building.IsOperational || !DoesWork(building) || building.Conditions.IsBursting || building.Conditions.IsResting)

@@ -26,7 +26,7 @@ public sealed partial class Match
             MatchOrderKind.DebugSpawnUnit => DebugSpawnUnit(issuer, order, out created),
             MatchOrderKind.DebugExploreMap => DebugExploreMap(issuer),
             MatchOrderKind.DebugDestroy => DebugDestroy(issuer, order.Target),
-            _ => DebugAddGoods(issuer, order.Value),
+            _ => DebugAddGoods(issuer, order.Value, order.Definition),
         };
 
         return rejection == OrderRejection.None
@@ -91,18 +91,23 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    private OrderRejection DebugAddGoods(SideId issuer, int amount)
+    private OrderRejection DebugAddGoods(SideId issuer, int amount, DefinitionId? only)
     {
         if (amount <= 0 || amount > MaxDebugGoods)
         {
             return OrderRejection.InvalidOrder;
         }
 
+        bool added = false;
         foreach (GoodRecord good in Definitions.Goods)
         {
-            Goods.Deposit(issuer, GoodsContext.SideWide, good.Id, amount);
+            if (only == null || good.Id == only)
+            {
+                Goods.Deposit(issuer, GoodsContext.SideWide, good.Id, amount);
+                added = true;
+            }
         }
 
-        return OrderRejection.None;
+        return added ? OrderRejection.None : OrderRejection.InvalidOrder;
     }
 }

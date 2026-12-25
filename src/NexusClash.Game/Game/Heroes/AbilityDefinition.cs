@@ -38,6 +38,9 @@ public sealed partial class AbilityDefinition : Resource
     /// <summary>What it is in a Match mode without combat, for one that would mean nothing there; null when it stays the same.</summary>
     [Export] public AbilityDefinition? WithoutCombat { get; set; }
 
+    /// <summary>The seconds it counts down from once used, a Passive one after it did something; 0 when it never does.</summary>
+    public float FullCooldown => Kind == AbilityKind.Passive ? Effect?.RechargeSeconds ?? 0f : CooldownSeconds;
+
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
     public string Describe() => DataText.Fill(Description, this);
 

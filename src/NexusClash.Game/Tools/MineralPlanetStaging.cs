@@ -50,7 +50,7 @@ internal static class MineralPlanetStaging
         }
 
         OfferLongCombined(true);
-        title.MatchSetup.Open(MatchSettings.Default.InMode(_longCombined));
+        title.MatchSetup.Open(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, _longCombined));
     }
 
     /// <summary>Scrolls the opened setup of <see cref="LongSetupShot"/> down to the last Cluster control.</summary>

@@ -109,7 +109,7 @@ public sealed class BuildingState
 
     public bool IsDamaged => IsAlive && _hp < _maxHp;
     public bool IsUnderConstruction => _isUnderConstruction;
-    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing;
+    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing && !Conditions.IsBroken;
     public float ConstructionDuration => _constructionDuration;
     public float ConstructionElapsed => _constructionElapsed;
     public float ConstructionProgress => _constructionDuration <= 0f ? 1f : SimMath.Clamp(_constructionElapsed / _constructionDuration, 0f, 1f);

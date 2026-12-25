@@ -31,7 +31,7 @@ public sealed class NeighbourhoodTests
     [BeforeTest]
     public void SetUp()
     {
-        SceneRoutes.UseMatchSettings((MatchSettings.Default with { MapSeed = 4242 }).InMode(new DefinitionId("short_economy")));
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242 }, new DefinitionId("short_economy")));
         _nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         _match = _nav.MatchController;

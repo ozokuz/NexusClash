@@ -18,7 +18,7 @@ public sealed partial class MatchSetupPanel
     [Export] private MatchDropdownRow _environmentRow = null!;
 
     /// <summary>The Environment and the Match mode that the Map controls, their limits and the preview are set to.</summary>
-    private (DefinitionId Environment, DefinitionId Mode)? _shownWorld;
+    private (DefinitionId Environment, DefinitionId Mode)? _shownEnvironment;
     private MapGenerationRules? _mapRules;
 
     public MatchDropdownRow EnvironmentRow => _environmentRow;
@@ -33,12 +33,12 @@ public sealed partial class MatchSetupPanel
     private void RefreshEnvironmentRow()
     {
         _environmentRow.Select(MatchConfig.AvailableEnvironments.ToList().FindIndex(environment => environment.Id == Settings.Environment.Value));
-        if (_shownWorld == (Settings.Environment, Settings.Mode))
+        if (_shownEnvironment == (Settings.Environment, Settings.Mode))
         {
             return;
         }
 
-        _shownWorld = (Settings.Environment, Settings.Mode);
+        _shownEnvironment = (Settings.Environment, Settings.Mode);
         MatchRulesResource matchRules = MatchConfig.LoadDefaultRules();
         var config = MatchConfig.FromRules(matchRules);
         config.Environment = Settings.Environment;

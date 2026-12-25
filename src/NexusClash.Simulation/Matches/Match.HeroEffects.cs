@@ -149,6 +149,7 @@ public sealed partial class Match
     {
         hero.Tick(TickRate.TickSeconds);
         TickStripping(unit, hero);
+        TickFlight(unit, hero);
         if (HeroRecordOf(unit).EffectOf<PassiveHauling>() is PassiveHauling hauling)
         {
             DropHaul(unit, hero, hauling);
@@ -195,7 +196,7 @@ public sealed partial class Match
             return;
         }
 
-        if (hero.AdvanceHauling(TickRate.TickSeconds, hauling.SecondsPerGood) && Extract(deposit, 1) is > 0 and int extracted)
+        if (hero.AdvanceHauling(TickRate.TickSeconds * Environment.GatherSpeedOf(deposit.Good), hauling.SecondsPerGood) && Extract(deposit, 1) is > 0 and int extracted)
         {
             hero.Load(deposit.Good, extracted);
         }

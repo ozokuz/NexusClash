@@ -751,6 +751,12 @@ A support ability that makes sense without combat works here as it does everywhe
 | | *Airlift* | Brings up to 20 Goods from a Deposit in sight, and pays Freight for them. Not from a Deposit that a rival uses, nor from one that never runs out |
 | Skitch | *Audit* | You pay half the interest on your Debt |
 | | *Tax Season* | Every rival pays you a tenth of what it sold since the last settlement |
+| Captain Jackdaw Finch | *Light Fingers* | Your buildings near him pay no Freight |
+| | *Everything Not Nailed Down* | Takes one of your finished buildings apart at once. All it cost comes back, and its Claim is free |
+| Queen Amberlyn IV | *Royal Presence* | Unchanged. New Workers arrive beside her |
+| | *Royal Decree* | Unchanged. For 20 seconds one of your buildings counts two more neighbours |
+| Sir Bumble | *Waggle Dance* | Unchanged. The way to a landing he has just walked is faster for everybody |
+| | *Seal the Cell* | A building of yours that is closed, to be made Bigger or for another recipe, opens 30 seconds sooner |
 
 Numbers are tunable. The table shows the first try.
 

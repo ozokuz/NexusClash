@@ -293,6 +293,15 @@ public sealed partial class Match
         {
             ReopenWhenRecovered(building);
             TickBigger(building);
+        }
+
+        if (!building.IsDamaged)
+        {
+            building.Conditions.Mend();
+        }
+
+        if (building.Side != SideId.Neutral)
+        {
             TickProduction(building);
             TickRetraining(building);
             TickArrivals(building);
@@ -498,8 +507,6 @@ public sealed partial class Match
             }
         }
     }
-
-    private static int RoundDown(float value) => (int)SimMath.Floor(value);
 
     private void SpawnHqs(GeneratedMap map)
     {

@@ -50,7 +50,7 @@ internal static class LanTestHelper
     /// <paramref name="mode"/>, connected to stand-in sessions over a real loopback connection
     /// (<see cref="ConnectLoopback"/>). As a Guest it holds the first Guest Seat.
     /// </summary>
-    public static NavSceneRoot CreateLanMatchScene(NetworkRole mode, out Node3D host)
+    public static NavSceneRoot CreateLanMatchScene(NetworkRole mode, out Node3D host, MatchRulesResource? rules = null)
     {
         MatchSettings settings = SceneRoutes.CurrentMatchSettings;
         if (settings.Seats.GuestSides.Count == 0)
@@ -58,7 +58,7 @@ internal static class LanTestHelper
             settings = settings with { Seats = MatchSeats.HostVsGuest };
         }
 
-        return CreateLanMatchScene(mode, out host, settings, settings.Seats.GuestSides[0]);
+        return CreateLanMatchScene(mode, out host, settings, settings.Seats.GuestSides[0], rules);
     }
 
     /// <summary>
@@ -67,11 +67,11 @@ internal static class LanTestHelper
     /// stand-in Guests hold every other Guest Seat. The match starts the way the game starts one: the
     /// Host's Start, both arenas loaded, then the match-start handshake.
     /// </summary>
-    public static NavSceneRoot CreateLanMatchScene(NetworkRole mode, out Node3D host, MatchSettings settings, SideId? guestSeat)
+    public static NavSceneRoot CreateLanMatchScene(NetworkRole mode, out Node3D host, MatchSettings settings, SideId? guestSeat, MatchRulesResource? rules = null)
     {
         LanSession local = LanSession.From(null)!;
         List<LanSession> sessions = ConnectLoopback(local, mode, settings, guestSeat);
-        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host);
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out host, rules);
         StartLoopbackMatch(sessions);
         return nav;
     }

@@ -80,6 +80,7 @@ public sealed class TradingHeroTests
         System.Type[] useful =
         [
             typeof(WorkSpeedAura), typeof(WorkerSpeedAura), typeof(WorkBurst), typeof(PassiveHauling), typeof(CallBuilders), typeof(PortalPair), typeof(KickCranks), typeof(DeliveryScent),
+            typeof(ArrivalsAtHero), typeof(ExtraNeighbours), typeof(KnownWays),
             typeof(AffectUnits), typeof(LowerCost), typeof(OpenSooner), typeof(TakeApart), typeof(PostponeContract), typeof(TaxSales), typeof(FetchFromDeposit),
         ];
         MatchDefinitions shipped = ShippedDefinitions.Create();

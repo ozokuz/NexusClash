@@ -45,9 +45,10 @@ public sealed record NeighbourForecast(NeighbourBonus Bonus, ValueList<Neighbour
             fitting += fits ? 1 : 0;
             (int count, int fittingIt) = NeighboursOf(view, rule, building);
             BuildingRecord touched = definitions.GetBuilding(building.Definition);
+            int extra = building.Detail?.Neighbours?.Extra ?? 0;
             neighbours.Add(new NeighbourGain(
-                building.Id, fits, NeighbourBonus.Of(rule, touched, count, fittingIt),
-                NeighbourBonus.Of(rule, touched, count + 1, fittingIt + (fits ? 1 : 0))));
+                building.Id, fits, NeighbourBonus.Of(rule, touched, count, fittingIt, extra),
+                NeighbourBonus.Of(rule, touched, count + 1, fittingIt + (fits ? 1 : 0), extra)));
         }
 
         return new NeighbourForecast(NeighbourBonus.Of(rule, record, neighbours.Count, fitting), [.. neighbours]);

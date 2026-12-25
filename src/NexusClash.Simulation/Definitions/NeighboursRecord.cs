@@ -16,6 +16,12 @@ public sealed record NeighboursRecord
     /// <summary>How many neighbours count at most, those that fit first.</summary>
     public int MostCounted { get; init; }
 
+    /// <summary>
+    /// The least damage a building takes whatever its neighbours give, as a share of 1 above 0. What they would save it beyond that is lost,
+    /// so no number of them makes a building one that can't be hurt.
+    /// </summary>
+    public float LeastDamageTaken { get; init; }
+
     /// <summary>The buildings that fit each other, each pair once; it holds from both sides.</summary>
     public ValueList<FittingPair> Fitting { get; init; } = [];
 
@@ -33,12 +39,12 @@ public sealed record NeighboursRecord
         return false;
     }
 
-    /// <summary>The bonus of a building with <paramref name="neighbours"/> of them, <paramref name="fitting"/> of which fit.</summary>
-    public float BonusOf(int neighbours, int fitting)
+    /// <summary>The bonus of a building with <paramref name="neighbours"/> of them, <paramref name="fitting"/> of which fit, and <paramref name="extra"/> that fit above the most that count.</summary>
+    public float BonusOf(int neighbours, int fitting, int extra = 0)
     {
         int counted = SimMath.Min(neighbours, MostCounted);
         int fits = SimMath.Min(fitting, counted);
-        return (fits * FittingShare) + ((counted - fits) * Share);
+        return ((fits + extra) * FittingShare) + ((counted - fits) * Share);
     }
 }
 

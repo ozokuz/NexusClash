@@ -28,15 +28,15 @@ internal sealed class BuyoutRules : IDisposable
     }
 
     public static MatchSettings FreeForAll(params SeatOccupant[] seats) =>
-        (MatchSettings.Default with { MapSeed = 4242, Format = MatchFormat.FreeForAllThree, Seats = MatchSeats.Of(seats) }).InMode(Mode);
+        PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Format = MatchFormat.FreeForAllThree, Seats = MatchSeats.Of(seats) }, Mode);
 
     /// <summary>Cyan and its partner, in the hands of <paramref name="partner"/>, against two Bots.</summary>
-    public static MatchSettings TwoVsTwo(SeatOccupant partner) => (MatchSettings.Default with
+    public static MatchSettings TwoVsTwo(SeatOccupant partner) => PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with
     {
         MapSeed = 4242,
         Format = MatchFormat.TwoVsTwo,
         Seats = MatchSeats.Of([.. MatchFormats.Sides(MatchFormat.TwoVsTwo).Select(side => side == SideId.Cyan ? SeatOccupant.Host : side == Partner ? partner : SeatOccupant.Bot)]),
-    }).InMode(Mode);
+    }, Mode);
 
     /// <summary>The partner of Cyan in 2v2.</summary>
     public static SideId Partner { get; } = MatchFormats.AlliesOf(MatchFormat.TwoVsTwo, SideId.Cyan).Single(side => side != SideId.Cyan);

@@ -28,6 +28,7 @@ public static class OrderRejectionText
 
     public const string OutOfCastRange = "Out of range";
     public const string TargetNotVisible = "Target not visible";
+    public const string NothingToSwingTo = "Aim at a building in sight or a Cliff edge";
     public const string HeroNotAllowed = "That ability doesn't work on a Hero";
     public const string NoOathToChange = "You have sworn no Oath to change";
     public const string OathAlreadyChanged = "This Oath was already changed once";
@@ -143,6 +144,7 @@ public static class OrderRejectionText
             OrderRejection.HeroNotAllowed => HeroNotAllowed,
             OrderRejection.InvalidChoice => "That ability doesn't offer that choice",
             OrderRejection.NothingToAffect => "Nothing here for that ability",
+            OrderRejection.NothingToSwingTo => NothingToSwingTo,
             OrderRejection.HeroNotDead => "Your Hero is alive",
             OrderRejection.NotAHeroBuilding => "Not a Hero building",
             OrderRejection.StandsAsWall => "Turn Lockdown off first",

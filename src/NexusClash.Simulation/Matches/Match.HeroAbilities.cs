@@ -138,6 +138,8 @@ public sealed partial class Match
                 return CallFighters(unit, ability.Id, call);
             case SpendForArmour spend:
                 return SpendOnArmour(unit, spend, ability.Choices[choice - 1]);
+            case BladeFlurry flurry:
+                return Flurry(unit, flurry);
             case TaxBuildings tax:
                 return CollectTax(unit, tax);
             case PostponeContract postpone:
@@ -186,6 +188,8 @@ public sealed partial class Match
                 return Leap(unit, leap, point);
             case FlyToPoint flight:
                 return FlyTo(unit, flight, point);
+            case SwingToEdge swing:
+                return SwingTo(unit, swing, point);
             case BurningLine line:
                 point = BreatheFire(unit, ability.Id, line, point);
                 return OrderRejection.None;

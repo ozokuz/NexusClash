@@ -8,7 +8,8 @@ namespace NexusClash.Simulation.Definitions;
 /// <summary>The Heroes among the definitions: their abilities by id, and the checks on Heroes and Hero buildings.</summary>
 public sealed partial class MatchDefinitions
 {
-    private const AbilityTargetLimits BuildingLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites | AbilityTargetLimits.OnlyGoodsFactories;
+    private const AbilityTargetLimits BuildingLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites | AbilityTargetLimits.OnlyGoodsFactories
+        | AbilityTargetLimits.OnlyFinished;
 
     private static readonly int _abilitySlots = Enum.GetValues<AbilitySlot>().Length;
 
@@ -146,6 +147,28 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} would lower, bring or gain nothing.");
         }
 
+        if (effect is SwingToEdge { Speed: not > 0f } or SwingToEdge { EdgeReach: not > 0f } or SwingToEdge { PushMetres: > 0f, PushSpeed: not > 0f }
+            or StealOnHit { Amount: < 1 } or GutBuilding { Seconds: not > 0f } or GutBuilding { HpShareLost: not (> 0f and <= 1f) })
+        {
+            throw new ArgumentException($"{owner} would never end, or do nothing.");
+        }
+
+        if (effect is GuardedByUnits { DamageFactor: not >= 1f } or SwarmUnit { Seconds: not > 0f } or SwarmUnit { DamagePerSecond: < 0 } or SwarmUnit { SightRange: not > 0f }
+            or ExtraNeighbours { Seconds: not > 0f } or ExtraNeighbours { Neighbours: < 1 })
+        {
+            throw new ArgumentException($"{owner} helps for no time or not at all, or blinds a Unit whole.");
+        }
+
+        if (effect is IgnoreHit { AfterSeconds: not > 0f } or KnownWays { Radius: not > 0f } or KnownWays { Seconds: not > 0f } or KnownWays { MoveFactor: not >= 1f } or FlyAtUnit { Speed: not > 0f })
+        {
+            throw new ArgumentException($"{owner} would help always, never or the wrong way.");
+        }
+
+        if (effect is FlyAtUnit fly)
+        {
+            RequireSaneConditions(fly.Conditions, owner);
+        }
+
         if (effect is LayTrap trap)
         {
             RequireSaneConditions(trap.Conditions, owner);
@@ -168,7 +191,7 @@ public sealed partial class MatchDefinitions
     {
         foreach (UnitCondition condition in conditions)
         {
-            if (condition.Kind == UnitConditionKind.Challenged || !(condition.Seconds > 0f) || !(condition.Strength >= 0f) || !float.IsFinite(condition.Strength))
+            if (condition.Kind is UnitConditionKind.Challenged or UnitConditionKind.Taunted or UnitConditionKind.KnowsTheWay || !(condition.Seconds > 0f) || !(condition.Strength >= 0f) || !float.IsFinite(condition.Strength))
             {
                 throw new ArgumentException($"{owner} gives {condition.Kind} for {condition.Seconds} s at {condition.Strength}.");
             }
@@ -231,6 +254,8 @@ public sealed partial class MatchDefinitions
         FreeShotAura aura => aura.Units,
         LeaveBody leave => [leave.OnFoot],
         SpendForArmour spend => spend.Units,
+        GuardedByUnits guard => guard.Units,
+        ArrivalsAtHero arrivals => arrivals.Units,
         _ => [],
     };
 

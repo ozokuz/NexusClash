@@ -11,6 +11,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Runner;
+using NexusClash.Simulation.Tests.Definitions;
 using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Simulation.Tests.MapGeneration;
@@ -100,8 +101,9 @@ public sealed class ShippedEnvironmentTests
     }
 
     /// <summary>Its Bot shows it: what it can pay for from the Starting resources and the Clusters near its HQ leads to a Unit that fights.
-    /// It adds no Housing to spare, so that this asks what the ground gives and not how a Bot spends its opening there.</summary>
+    /// It adds no Housing to spare, so that this asks what the ground gives and not how a Bot spends its opening there. <see cref="ProductionWebTests"/> has the quick half of it: that all it needs for one can be had.</summary>
     [Theory]
+    [Trait("Category", "Soak")]
     [MemberData(nameof(Factions))]
     public void EveryFactionGetsItsFirstFighter(string faction)
     {
