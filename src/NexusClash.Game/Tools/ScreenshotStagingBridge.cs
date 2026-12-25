@@ -20,7 +20,7 @@ namespace NexusClash.Tools;
 
 /// <summary>
 /// C# staging bridge used by tools/capture_screenshots.gd to build deterministic
-/// match and title states for the 9 Field Guide illustrations, 5 reference views and the
+/// match and title states for the Field Guide illustrations, 5 reference views and the
 /// parity shot set (see <see cref="ParityShotStaging"/>).
 /// </summary>
 public sealed partial class ScreenshotStagingBridge : Node
@@ -35,6 +35,7 @@ public sealed partial class ScreenshotStagingBridge : Node
             "Construction",
             "Production",
             "Elarans",
+            "Snaggletooths",
             "Heroes",
             "Combat",
             "Recovery"
@@ -85,6 +86,10 @@ public sealed partial class ScreenshotStagingBridge : Node
         {
             ElaranStaging.ChooseFactions();
         }
+        else if (shotId == "Snaggletooths")
+        {
+            SnaggletoothStaging.ChooseFactions();
+        }
         else
         {
             SceneRoutes.UseMatchSettings(MatchSettings.Default);
@@ -129,6 +134,10 @@ public sealed partial class ScreenshotStagingBridge : Node
 
             case "Elarans":
                 stagedFocus = ElaranStaging.Stage(arena, ElaranStaging.BaseShot);
+                break;
+
+            case "Snaggletooths":
+                stagedFocus = SnaggletoothStaging.Stage(arena, SnaggletoothStaging.BaseShot);
                 break;
 
             case "Heroes":

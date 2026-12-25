@@ -114,7 +114,8 @@ public static class ParityShotStaging
         "screen_settings",
         "screen_controls",
         "screen_field_guide",
-        "screen_field_guide_heroes"
+        "screen_field_guide_heroes",
+        "screen_field_guide_snaggletooths"
     };
 
     // Open ground candidates for close-ups, away from HQs, ridges and Deposit zones.

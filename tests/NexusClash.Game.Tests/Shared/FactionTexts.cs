@@ -7,7 +7,7 @@ using NexusClash.Simulation.Tests.Shared;
 
 namespace NexusClash.Tests.Shared;
 
-/// <summary>Checks the texts the Faction picker shows, which each Faction authors.</summary>
+/// <summary>Checks the texts each Faction authors, for the Faction picker and the Field Guide.</summary>
 internal static class FactionTexts
 {
     /// <summary>What is wrong with the texts of <paramref name="faction"/>; empty when they are complete.</summary>
@@ -28,6 +28,11 @@ internal static class FactionTexts
         if (string.IsNullOrWhiteSpace(faction.Rule) || faction.Rule.TrimEnd().IndexOf('.') != faction.Rule.TrimEnd().Length - 1)
         {
             problems.Add($"{faction.Id} doesn't give its Rule in one sentence.");
+        }
+
+        if (faction.GuidePage is not { Picture: not null } page || string.IsNullOrWhiteSpace(page.Title) || string.IsNullOrWhiteSpace(page.Body))
+        {
+            problems.Add($"{faction.Id} has no whole page in the Field Guide.");
         }
 
         string[] roster = [.. faction.Buildings.Select(id => buildings.Find(new DefinitionId(id))?.Hero ?? string.Empty)

@@ -60,6 +60,7 @@ public static class ParityUiStaging
             case "screen_controls":
             case "screen_field_guide":
             case "screen_field_guide_heroes":
+            case "screen_field_guide_snaggletooths":
                 return StageTitle(parent, shotId);
         }
 
@@ -305,17 +306,25 @@ public static class ParityUiStaging
                 title.OpenFieldGuide();
                 break;
             case "screen_field_guide_heroes":
-                title.OpenFieldGuide();
-                FieldGuide guide = FieldGuide.Find(title)!;
-                while (guide.PageTitleLabel.Text != "Heroes" && guide.PageIndex < guide.PageCount - 1)
-                {
-                    guide.NextButton.InvokeClick();
-                }
-
+                OpenFieldGuideAt(title, "Heroes");
+                break;
+            case "screen_field_guide_snaggletooths":
+                OpenFieldGuideAt(title, "The Snaggletooths");
                 break;
         }
 
         return titleRoot;
+    }
+
+    /// <summary>Opens the Field Guide at the page whose title starts with <paramref name="start"/>.</summary>
+    private static void OpenFieldGuideAt(TitleScreenController title, string start)
+    {
+        title.OpenFieldGuide();
+        FieldGuide guide = FieldGuide.Find(title)!;
+        while (!guide.PageTitleLabel.Text.StartsWith(start) && guide.PageIndex < guide.PageCount - 1)
+        {
+            guide.NextButton.InvokeClick();
+        }
     }
 
     // LAN Match setup shows this machine's LAN address; pin a sample one so the baseline is stable.

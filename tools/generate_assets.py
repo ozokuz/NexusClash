@@ -53,7 +53,7 @@ def main() -> None:
         ],
     )
 
-    # Capture the 7 Field Guide screenshots at 1280x720 (plus optional --ref-dir=... args).
+    # Capture the Field Guide screenshots at 1280x720 (plus optional --ref-dir=... args).
     capture_cmd = [
         str(godot_bin),
         "--path",

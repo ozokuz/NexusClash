@@ -27,6 +27,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The names of its two Heroes for the Faction picker, in the order <see cref="Buildings"/> lists their buildings.</summary>
     [Export] public string[] Heroes { get; set; } = [];
 
+    /// <summary>Its page in the Field Guide.</summary>
+    [Export] public FieldGuidePageDefinition? GuidePage { get; set; }
+
     /// <summary>The id of the HQ its Sides start with.</summary>
     [Export] public string Hq { get; set; } = string.Empty;
 
