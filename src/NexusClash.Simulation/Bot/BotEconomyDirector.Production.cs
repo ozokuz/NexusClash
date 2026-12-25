@@ -29,6 +29,7 @@ internal sealed partial class BotEconomyDirector
 
             if (PickUnitToBuild(w, w.Match.Definitions.GetBuilding(b.Definition), desiredWorkers) is UnitRecord next
                 && w.Match.HasRoomFor(w.Side, next.HalfPlaces)
+                && w.SparesHoard(next.BuildCost)
                 && !(_isSavingForHero && hasFullReserve && BotRoster.IsFighter(next)))
             {
                 w.EnqueueUnit(b, next.Id);
@@ -47,6 +48,11 @@ internal sealed partial class BotEconomyDirector
         if (_oaths.WantsFighters)
         {
             desiredWorkers = SimMath.Min(desiredWorkers, tuning.OathWorkersMin);
+        }
+
+        if (_hoard.WantsFighters)
+        {
+            desiredWorkers = SimMath.Min(desiredWorkers, tuning.HoardWorkersMin);
         }
 
         return SimMath.Min(desiredWorkers, tuning.MaxDesiredWorkers) + CountCrewWorkers(w);

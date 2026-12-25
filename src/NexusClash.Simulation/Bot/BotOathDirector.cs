@@ -174,7 +174,7 @@ internal sealed partial class BotOathDirector
         {
             BuildingRecord building = w.Match.Definitions.GetBuilding(id);
             int most = building.MaxPerSide > 0 ? building.MaxPerSide : w.Tuning.OathBuildingsMax;
-            if (!building.IsHq && building.StationGood == null && building.HeroHome == null && w.CanAfford(building.Cost)
+            if (!building.IsHq && building.StationGood == null && building.HeroHome == null && w.CanSpend(building.Cost)
                 && (best == null || Total(building) < Total(best)) && w.CountBuildings(id) < most)
             {
                 best = building;
