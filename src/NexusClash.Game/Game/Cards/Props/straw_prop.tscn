@@ -9,7 +9,7 @@ size = Vector3(1.4, 0.7, 1.2)
 
 [node name="StrawProp" type="Node3D" node_paths=PackedStringArray("_tellBody", "_senderLabel")]
 script = ExtResource("1")
-_atExchange = Vector3(-0.75, 0, -3.1)
+_atExchange = Vector3(-0.3, 0, -2.15)
 _nextAtExchange = Vector3(0, 0, -1.2)
 _tellBody = NodePath("TellBody")
 _senderLabel = NodePath("Sender")

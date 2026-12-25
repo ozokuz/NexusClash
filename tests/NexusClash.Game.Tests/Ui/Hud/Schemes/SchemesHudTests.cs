@@ -174,6 +174,20 @@ public sealed class SchemesHudTests
         AssertThat(rival.BooksText).Contains("Stockpile: ");
     }
 
+    /// <summary>A lamp at the HQ is all the victim is told: the HUD says nothing of it.</summary>
+    [TestCase]
+    public void WhoseBooksAreReadSeesOnlyALampAtTheHq()
+    {
+        _match.Simulation!.GiveScheme(SideId.Orange, new DefinitionId("leaked_books"));
+        _match.Submit(MatchOrder.PlaySchemeOnSide(SideId.Orange, new DefinitionId("leaked_books"), _match.LocalSide));
+        Play(2);
+
+        CardProp lamp = Props().Props.Values.Single();
+        AssertThat(lamp.GlobalPosition.DistanceTo(_nav.Arena!.PlayerHq.GlobalPosition)).IsLess(8f);
+        AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).IsEmpty();
+        AssertThat(_nav.PlayerInput.TryClickTell(lamp)).IsTrue();
+    }
+
     /// <summary>He has no target to click. Straw lies at the Exchange only after a trade, and whoever bought it reads of the trades left.</summary>
     [TestCase]
     public void AGentlemanIsHiredWithOneClickAndLeavesStraw()

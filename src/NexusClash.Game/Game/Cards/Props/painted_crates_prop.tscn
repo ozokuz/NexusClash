@@ -9,7 +9,7 @@ size = Vector3(1.8, 1.2, 1)
 
 [node name="PaintedCratesProp" type="Node3D" node_paths=PackedStringArray("_tellBody", "_senderLabel")]
 script = ExtResource("1")
-_atExchange = Vector3(0.55, 0, -3.3)
+_atExchange = Vector3(0.5, 0, -3.7)
 _nextAtExchange = Vector3(0, 0, -1.2)
 _tellBody = NodePath("TellBody")
 _senderLabel = NodePath("Sender")

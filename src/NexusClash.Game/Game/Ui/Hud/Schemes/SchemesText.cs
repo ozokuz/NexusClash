@@ -38,8 +38,9 @@ public static class SchemesText
         : view.SecondsLeft is float left ? $"{card.StatusText} for {Mathf.CeilToInt(left)} s"
         : card.StatusText;
 
-    /// <summary>"False Shortage on Ore: 0:32", "Straw Buyer: 2 more trades": a card that is at no building. A Spectator also reads how much it hides.</summary>
-    public static string Working(CardDefinition card, CardView view, MatchGoods goods)
+    /// <summary>"False Shortage on Ore: 0:32", "Straw Buyer: 2 more trades": a card that is at no building. A Spectator also reads whose it is and how much it hides.</summary>
+    /// <param name="sender">Who played it, for a Spectator; null for a player.</param>
+    public static string Working(CardDefinition card, CardView view, MatchGoods goods, SideId? sender)
     {
         string on = view.Target.Good is DefinitionId good ? $" on {goods.GetDisplayName(good)}"
             : view.Target.Side is SideId side && card.Target == CardTargetKind.RivalSide ? $" on {SideNames.Of(side)}"
@@ -47,7 +48,8 @@ public static class SchemesText
         string left = view.UsesLeft > 0 ? $"{view.UsesLeft} more trade{(view.UsesLeft == 1 ? string.Empty : "s")}"
             : view.SecondsLeft is float seconds ? TickerText.Span(Mathf.CeilToInt(seconds))
             : string.Empty;
-        return $"{card.DisplayName}{on}: {left}{(view.Hidden > 0 ? $", {view.Hidden} hidden" : string.Empty)}";
+        string whose = sender is SideId by ? $"{SideNames.Of(by)}'s " : string.Empty;
+        return $"{whose}{card.DisplayName}{on}: {left}{(view.Hidden > 0 ? $", {view.Hidden} hidden" : string.Empty)}";
     }
 
     /// <summary><paramref name="text"/> with a capital letter in front.</summary>

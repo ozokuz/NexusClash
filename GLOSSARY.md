@@ -357,15 +357,15 @@ The stall beside the **Exchange** that sells **Schemes**, a few at a time and th
 _Avoid_: Black market, shop
 
 **Scheme**:
-Something a **Side** buys at the **Back Market** and uses once, by an **Order**, on one building: a **Strike** on a rival's or a **Watchman** for its own. A Side holds only a few, and only a **Spectator** sees whose they are. Each leaves a **Tell**. A building that was hit is safe from others for a while, and a Side is safe from the same Scheme for longer.
+Something a **Side** buys at the **Back Market** and uses once, by an **Order**: on a building (**Strike**, **Watchman**), on a **Good** (**False Shortage**, **Phantom Ship**), on a rival (**Planted Rumour**, **Leaked Books**) or for itself (**Straw Buyer**). A Side holds only a few, and only a **Spectator** sees whose they are. What one makes players see can be false, but nobody ever trades at a false price. Each leaves a **Tell**. A building or a Good that was hit is safe from others for a while, and a Side is safe from the same Scheme for longer.
 _Avoid_: Card (when meaning only these), trick, **Ability** (that is a **Hero**'s)
 
 **Tell**:
-The trace a **Scheme** leaves on the **Map**, such as a brazier by the door, from before it works until it would end. The victim can click it once to have the sender **Exposed**.
+The trace a **Scheme** leaves, such as a brazier by the door, straw at the **Exchange** or a mistake in the news on the **Ticker**. A click on it has the sender **Exposed**, once. The victim can do that, or any rival of the sender where nobody was hit more than others. Nobody is told that news has a Tell: they have to look.
 _Avoid_: Clue, evidence, hint
 
 **Exposed**:
-Said of the **Side** that used a **Scheme** when the victim found its **Tell** in time, or a **Watchman** caught it. Everyone reads its name on the **Ticker**, and it pays the victim what the Scheme had cost, on **Debt** if it must. The Scheme goes on, unless a Watchman stopped it.
+Said of the **Side** that used a **Scheme** when somebody found its **Tell** in time, or a **Watchman** caught it. Everyone reads its name on the **Ticker**, and it pays the finder what the Scheme had cost, on **Debt** if it must. The Scheme goes on, unless a Watchman stopped it.
 _Avoid_: Caught, revealed
 
 **Strike**:
@@ -375,6 +375,26 @@ _Avoid_: Attack, sabotage
 **Watchman**:
 A **Scheme** that guards one's own building and those of the same **Team** touching it, until it has stopped one Scheme and had its sender **Exposed**. Rivals see its lantern only from near.
 _Avoid_: Guard, shield
+
+**False Shortage**:
+A **Scheme** that hides much of one **Good**'s Shelf, so that it costs more for everyone. The hidden part can't be bought until it is "found", and then the Good is a little cheaper for a moment. Its **Tell** is a pile of painted crates at the **Exchange**.
+_Avoid_: Corner, hoarding
+
+**Phantom Ship**:
+A **Scheme** that announces a **Trader** who never comes, which makes one **Good** cheaper for everyone, and dearer for a moment afterwards. Its **Tell** is in that news: there is no landing.
+_Avoid_: Fake Trader
+
+**Planted Rumour**:
+A **Scheme** that has a paper write that a rival is in trouble. Its **Shares** cost less for everyone, but its **Worth** stays. The rival can end it by opening its books: everyone reads its **Stockpile** for a while. Its **Tell** is the date of the paper, and only that rival can find it.
+_Avoid_: Slander
+
+**Leaked Books**:
+A **Scheme** with which a **Side** reads a rival's **Credits**, **Stockpile**, automatic lines and Schemes for a while. Its **Tell** is a reading lamp at the rival's **HQ**.
+_Avoid_: Spying, hacking
+
+**Straw Buyer**:
+A **Scheme** that has a gentleman do the next few trades for a **Side**. Nobody can read whose they are, not even with a **Broker's Office**, and **Shares** he buys show as his until the last trade. Its **Tell** is straw at the **Exchange** for a while after each one.
+_Avoid_: Proxy, alias
 
 **Contract**:
 An offer on the board beside the **Exchange** to pay a fixed price for an amount of one **Good** by a certain time. One **Side** signs it, and everyone sees who. A Side that lacks the Goods when it is due pays a penalty. A Side can have one at a time.
