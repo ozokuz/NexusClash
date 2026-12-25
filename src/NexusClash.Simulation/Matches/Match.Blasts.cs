@@ -31,6 +31,7 @@ public sealed partial class Match
             {
                 DealDamage(hit, damage, shooter, side);
                 DrainMagazine(shooter, hit);
+                GiveHitConditions(shooter, hit);
             }
         }
     }

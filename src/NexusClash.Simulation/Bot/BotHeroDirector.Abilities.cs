@@ -30,7 +30,18 @@ internal sealed partial class BotHeroDirector
 
         foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
         {
-            if (record.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability || hero.CooldownOf(slot) > 0f)
+            if (record.AbilityIn(slot) is not { Kind: not AbilityKind.Passive } ability)
+            {
+                continue;
+            }
+
+            if (w.Match.AreaToSend(w.Side, ability) is AbilityArea flock)
+            {
+                SendOn(w, unit, slot, ability, flock);
+                continue;
+            }
+
+            if (hero.CooldownOf(slot) > 0f)
             {
                 continue;
             }
@@ -71,6 +82,9 @@ internal sealed partial class BotHeroDirector
                     break;
                 case BurningLine line when BestLine(w, unit, line.Length, line.Width) is Vector3 along:
                     Cast(w, unit, slot, along, choice: choice);
+                    break;
+                case BladeFan fan when FanAim(w, unit, fan) is Vector3 middle:
+                    Cast(w, unit, slot, middle, choice: choice);
                     break;
                 case FlyToPoint flight when DensestSpot(w, unit, ability.CastRange, flight.BlastRadius) is Vector3 crowd:
                     Cast(w, unit, slot, crowd, choice: choice);

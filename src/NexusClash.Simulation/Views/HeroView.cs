@@ -104,6 +104,9 @@ public enum BuildingConditionFlags : byte
 
     /// <summary>It counts as touching more neighbours than it does.</summary>
     ExtraNeighbours = 64,
+
+    /// <summary>The next batch it finishes gives nothing. Only the Team that saw to that is told, never its owner.</summary>
+    Spoiled = 128,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 65;
+    public const int Current = 66;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -63,5 +63,6 @@ public static class SimulationVersion
         "63: Heroes may grow with a Hoard, set ground on fire, fly where nothing hurts them, smell where enemies bring Goods, and fetch Goods from any Deposit in sight; Spearlings are weaker (#108)",
         "64: Bots steal, pull thieves back and hunt those of an enemy, and the Blackquill can be played (#113)",
         "65: Queen Amberlyn IV and The Queen Cell; a building always takes a least share of damage whatever its neighbours save it, and Stingers and Drone Guards are weaker (#120)",
+        "66: Madam Corvina and The Back Room; Heroes may mark whom they hit, throw blades in a fan, send a storm elsewhere, know other Sides' Stockpiles, and spoil the next batch a building finishes (#115)",
     ];
 }

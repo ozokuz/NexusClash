@@ -57,7 +57,8 @@ internal sealed partial class BotHeroDirector
         {
             float distance = Match.DistanceToEdge(building, unit.Position);
             if (distance <= best && (nearest == null || distance < best)
-                && w.Match.Definitions.Allows(ability.TargetLimits, building.Definition, building.IsUnderConstruction))
+                && w.Match.Definitions.Allows(ability.TargetLimits, building.Definition, building.IsUnderConstruction)
+                && !(ability.Effect is SpoilBatch && w.Match.KnowsSpoiled(w.Side, building)))
             {
                 (nearest, best) = (building, distance);
             }

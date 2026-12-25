@@ -491,6 +491,7 @@ public sealed partial class Match
         {
             DealDamage(target, damage, unit.Id);
             DrainMagazine(unit.Id, target);
+            GiveHitConditions(unit.Id, target);
             DieByOwnStrike(unit);
             return;
         }

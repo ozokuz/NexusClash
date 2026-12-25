@@ -213,6 +213,11 @@ public sealed class ShippedFactionTests
         }
 
         match.AddBuilding(SideId.Orange, buildings[0], new Vector3(4f, 0f, 0f), underConstruction: true);
+        if (buildings.Where(id => match.Definitions.GetBuilding(id).IsAutomaticFactory).ToArray() is [DefinitionId factory, ..])
+        {
+            match.AddBuilding(SideId.Orange, factory, new Vector3(-4f, 0f, 0f));
+        }
+
         match.AddDeposit(match.Definitions.Goods[0].Id, new Vector3(0f, 0f, StageRadius + 6f), 100);
         DefinitionId[] units = [.. match.Definitions.Units.Where(unit => unit.Hero == null).Select(unit => unit.Id)];
         for (int i = 0; i < units.Length; i++)

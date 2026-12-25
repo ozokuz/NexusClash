@@ -3,6 +3,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
@@ -128,6 +129,8 @@ public sealed partial class Match
                 return OrderRejection.None;
             case (ExtraNeighbours extra, { Building: BuildingState building }):
                 return AddNeighbours(building, extra);
+            case (SpoilBatch, { Building: BuildingState { AutomaticFactory: AutomaticFactoryState cycle } building }):
+                return SpoilNextBatch(hero, building, cycle);
             case (StripSite, { Building: BuildingState { IsUnderConstruction: true } site }):
                 StartStripping(hero, site);
                 return OrderRejection.None;

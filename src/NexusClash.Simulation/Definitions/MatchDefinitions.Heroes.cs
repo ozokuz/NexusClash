@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Definitions;
 /// <summary>The Heroes among the definitions: their abilities by id, and the checks on Heroes and Hero buildings.</summary>
 public sealed partial class MatchDefinitions
 {
-    private const AbilityTargetLimits BuildingLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites | AbilityTargetLimits.OnlyGoodsFactories;
+    private const AbilityTargetLimits BuildingLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites | AbilityTargetLimits.OnlyGoodsFactories | AbilityTargetLimits.OnlyFinished;
 
     private static readonly int _abilitySlots = Enum.GetValues<AbilitySlot>().Length;
 
@@ -127,6 +127,16 @@ public sealed partial class MatchDefinitions
             or ExtraNeighbours { Seconds: not > 0f } or ExtraNeighbours { Neighbours: < 1 })
         {
             throw new ArgumentException($"{owner} helps for no time or not at all, or blinds a Unit whole.");
+        }
+
+        if (effect is BladeFan { Blades: < 1 } or BladeFan { Length: not > 0f } or BladeFan { MostHitsClose: < 1 } or DamageStorm { PulseSeconds: not > 0f } or DamageStorm { AttackFactor: not (> 0f and <= 1f) })
+        {
+            throw new ArgumentException($"{owner} throws nothing, or helps the enemies it should hurt.");
+        }
+
+        if (effect is ConditionsOnHit onHit)
+        {
+            RequireSaneConditions(onHit.Conditions, owner);
         }
 
         if (effect is LayTrap trap)

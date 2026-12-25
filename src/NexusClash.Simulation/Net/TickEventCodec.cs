@@ -24,6 +24,7 @@ public static class TickEventCodec
         BuildingExploded = 12,
         AbilityBlast = 13,
         GoodsStolen = 14,
+        BatchSpoiled = 15,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -111,6 +112,11 @@ public static class TickEventCodec
                 writer.Write(stolen.Good);
                 writer.Write(stolen.Amount);
                 break;
+            case BatchSpoiled spoiled:
+                writer.Write(spoiled.Building);
+                writer.Write(spoiled.Good);
+                writer.Write(spoiled.Amount);
+                break;
             case AbilityBlast blast:
                 writer.Write(blast.Caster);
                 writer.Write(blast.From);
@@ -147,6 +153,7 @@ public static class TickEventCodec
             Kind.UnitProduced => new UnitProduced(tick, side, position, reader.ReadEntityId(), reader.ReadEntityId()),
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
             Kind.GoodsStolen => new GoodsStolen(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
+            Kind.BatchSpoiled => new BatchSpoiled(tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()),
             Kind.AbilityBlast => new AbilityBlast(tick, side, position, reader.ReadEntityId(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool()),
             Kind.AbilityCast => new AbilityCast(
                 tick, side, position, reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadVector3(), reader.ReadEntityId(), reader.ReadBool()),
@@ -169,6 +176,7 @@ public static class TickEventCodec
         AbilityCast => Kind.AbilityCast,
         BuildingExploded => Kind.BuildingExploded,
         GoodsStolen => Kind.GoodsStolen,
+        BatchSpoiled => Kind.BatchSpoiled,
         AbilityBlast => Kind.AbilityBlast,
         _ => throw new System.ArgumentException($"No wire form for {tickEvent.GetType().Name}.", nameof(tickEvent)),
     };

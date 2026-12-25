@@ -208,11 +208,19 @@ public sealed partial class Match
             return;
         }
 
-        Goods.Deposit(
-            building.Side,
-            new GoodsContext(building.Id, building.Position),
-            recipe.OutputGood,
-            recipe.OutputAmount);
+        if (cycle.TakeSpoiled())
+        {
+            _tickEvents.Add(new BatchSpoiled(_tick, building.Side, building.Position, building.Id, recipe.OutputGood, recipe.OutputAmount));
+        }
+        else
+        {
+            Goods.Deposit(
+                building.Side,
+                new GoodsContext(building.Id, building.Position),
+                recipe.OutputGood,
+                recipe.OutputAmount);
+        }
+
         TryStartCycle(building, cycle);
     }
 

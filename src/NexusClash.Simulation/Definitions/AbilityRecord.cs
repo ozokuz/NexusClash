@@ -71,6 +71,9 @@ public enum AbilityTargetLimits
 
     /// <summary>Finished or not, only what makes a Good.</summary>
     OnlyGoodsFactories = 16,
+
+    /// <summary>No Construction site.</summary>
+    OnlyFinished = 32,
 }
 
 /// <summary>One of a Hero's five abilities, in the order the UI shows them (ADR 0020). Orders name them by number: append only.</summary>
