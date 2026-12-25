@@ -56,6 +56,7 @@ internal static class ExpectedBotTuning
         CrankStopHpShare = v.CrankStopHpShare,
         FightersPerHelper = v.FightersPerHelper,
         OathMinChance = v.OathMinChance,
+        OathChangeLag = v.OathChangeLag,
         OathWorkersMin = v.OathWorkersMin,
         OathBuildingsMax = v.OathBuildingsMax,
         OathGroundShare = v.OathGroundShare,

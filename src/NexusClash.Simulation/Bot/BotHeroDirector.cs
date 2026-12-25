@@ -16,9 +16,10 @@ namespace NexusClash.Simulation.Bot;
 /// point. Badly hurt it goes into its Hero building, or to the HQ without one; dead it is revived
 /// for Goods once the Side has plenty. When it uses which ability is in BotHeroDirector.Abilities.cs,
 /// how it leaves its body and gets it back
-/// in BotHeroDirector.Body.cs, and what it bombs and strips in BotHeroDirector.Bombs.cs.
+/// in BotHeroDirector.Body.cs, what it bombs and strips in BotHeroDirector.Bombs.cs, and whom it
+/// challenges or keeps alive in BotHeroDirector.Duels.cs.
 /// </summary>
-internal sealed partial class BotHeroDirector
+internal sealed partial class BotHeroDirector(BotOathDirector oaths)
 {
     private readonly List<UnitState> _enemies = new();
     private readonly List<BuildingState> _enemyBuildings = new();

@@ -109,6 +109,7 @@ CrankStartHpShare = 0.9
 CrankStopHpShare = 0.5
 FightersPerHelper = 4
 OathMinChance = 0.5
+OathChangeLag = 0.5
 OathWorkersMin = 3
 OathBuildingsMax = 10
 OathGroundShare = 0.1

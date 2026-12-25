@@ -22,6 +22,7 @@ internal sealed partial class BotHeroDirector
     {
         AbilityTargeting.FriendlyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, w.Units),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) && ability.Effect is StickyBomb bomb => UnitToBomb(w, unit, ability, bomb),
+        AbilityTargeting.EnemyUnit when ability.Effect is ChallengeUnit => UnitToChallenge(w, unit, ability),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, _enemies),
         AbilityTargeting.EnemyBuilding when ability.Effect is StripSite && IsEngaged(w, unit) => EntityId.None,
         AbilityTargeting.EnemyBuilding => NearestEnemyBuilding(w, unit, ability, ability.CastRange > 0f ? ability.CastRange : float.PositiveInfinity)?.Id ?? EntityId.None,
@@ -65,10 +66,16 @@ internal sealed partial class BotHeroDirector
 
     /// <summary>
     /// The number of the choice to cast <paramref name="ability"/> with; 0 for one that offers none. Of what spends
-    /// a Good the largest share the Stockpile holds several times over, null when it holds none so often; else the last offered.
+    /// a Good the largest share the Stockpile holds several times over, null when it holds none so often; of another Oath the
+    /// likeliest, null while the sworn one goes well enough; else the last offered.
     /// </summary>
-    private static int? ChoiceFor(BotWorld w, AbilityRecord ability)
+    private int? ChoiceFor(BotWorld w, AbilityRecord ability, BotCombatDirector combat)
     {
+        if (ability.Effect is ChangeOath)
+        {
+            return oaths.BetterOath(w, combat);
+        }
+
         if (ability.Choices.Count == 0 || ability.Effect is not PiercingLine line)
         {
             return ability.Choices.Count;

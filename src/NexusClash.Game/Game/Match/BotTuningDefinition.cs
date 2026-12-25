@@ -115,6 +115,9 @@ public sealed class BotTuningValues
     /// <summary>The chance of keeping an offered Oath from which the Bot swears it.</summary>
     public float OathMinChance { get; set; }
 
+    /// <summary>How far an Oath may lag behind its time before the Bot would change it, as a share of both.</summary>
+    public float OathChangeLag { get; set; }
+
     /// <summary>How many Workers keep gathering while the Bot has sworn to Retrain fighters.</summary>
     public int OathWorkersMin { get; set; }
 
@@ -182,6 +185,7 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float CrankStopHpShare { get; set; }
     [Export] public int FightersPerHelper { get; set; }
     [Export] public float OathMinChance { get; set; }
+    [Export] public float OathChangeLag { get; set; }
     [Export] public int OathWorkersMin { get; set; }
     [Export] public int OathBuildingsMax { get; set; }
     [Export] public float OathGroundShare { get; set; }
@@ -238,6 +242,7 @@ public sealed partial class BotTuningDefinition : Resource
             CrankStopHpShare = CrankStopHpShare,
             FightersPerHelper = FightersPerHelper,
             OathMinChance = OathMinChance,
+            OathChangeLag = OathChangeLag,
             OathWorkersMin = OathWorkersMin,
             OathBuildingsMax = OathBuildingsMax,
             OathGroundShare = OathGroundShare,
@@ -294,6 +299,7 @@ public sealed partial class BotTuningDefinition : Resource
         CrankStopHpShare = CrankStopHpShare,
         FightersPerHelper = FightersPerHelper,
         OathMinChance = OathMinChance,
+        OathChangeLag = OathChangeLag,
         OathWorkersMin = OathWorkersMin,
         OathBuildingsMax = OathBuildingsMax,
         OathGroundShare = OathGroundShare,

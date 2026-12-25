@@ -203,6 +203,7 @@ internal static class ShippedDefinitions
         CrankStopHpShare = 0.5f,
         FightersPerHelper = 4,
         OathMinChance = 0.5f,
+        OathChangeLag = 0.5f,
         OathWorkersMin = 3,
         OathBuildingsMax = 10,
         OathGroundShare = 0.1f,

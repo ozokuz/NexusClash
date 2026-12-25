@@ -21,7 +21,7 @@ public sealed class MatchBot : IOrderSource
     private readonly BotPlacementPlanner _placement = new();
     private readonly BotEconomyDirector _economy;
     private readonly BotCombatDirector _combat;
-    private readonly BotHeroDirector _hero = new();
+    private readonly BotHeroDirector _hero;
     private readonly BotOathDirector _oaths = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
@@ -33,6 +33,7 @@ public sealed class MatchBot : IOrderSource
         Side = side;
         _decisionInterval = decisionInterval;
         _economy = new BotEconomyDirector(_placement, _oaths);
+        _hero = new BotHeroDirector(_oaths);
         _combat = new BotCombatDirector(_hero, _oaths);
     }
 

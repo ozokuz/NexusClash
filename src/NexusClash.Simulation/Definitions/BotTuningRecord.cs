@@ -98,6 +98,9 @@ public sealed record BotTuningRecord
     /// <summary>The Bot swears no Oath it is less likely to keep than this, from 0 to 1.</summary>
     public float OathMinChance { get; init; }
 
+    /// <summary>How far the share of an Oath that is done may be behind the share of its time that is gone before the Bot would change it, from 0 to 1.</summary>
+    public float OathChangeLag { get; init; }
+
     /// <summary>How many Workers gather while the Bot has sworn to Retrain fighters.</summary>
     public int OathWorkersMin { get; init; }
 

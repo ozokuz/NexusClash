@@ -35,7 +35,7 @@ internal sealed partial class BotHeroDirector
                 continue;
             }
 
-            if (ChoiceFor(w, ability) is not int choice)
+            if (ChoiceFor(w, ability, combat) is not int choice)
             {
                 continue;
             }
@@ -57,6 +57,8 @@ internal sealed partial class BotHeroDirector
                 case TemporaryJob job when AreThreatened(w, unit, job):
                 case StandAsWall when ShouldStandAsWall(w, unit) && unit.SecondsSinceLastDamage <= w.Tuning.HeroUnderFireSeconds:
                 case MagnetPull pull when IsWorthPulling(w, unit, pull):
+                case AffectUnits affect when AreDying(w, unit, affect):
+                case ChangeOath:
                     Cast(w, unit, slot, choice: choice);
                     break;
                 case DeployBuilding when NearestEnemy(unit, w.Tuning.HeroEngageRadius) is Vector3 enemy:
