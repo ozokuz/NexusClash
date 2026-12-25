@@ -296,6 +296,20 @@ public enum OrderRejection : byte
     /// <summary>The Side has borrowed nothing.</summary>
     NoLoan = 226,
 
+    // Heroes and partners in an economy.
+
+    /// <summary>The Match mode has no Heroes yet.</summary>
+    TooEarlyForHero = 227,
+
+    /// <summary>A rival uses the Deposit, or it gives without end, so a Hero can't fetch from it here.</summary>
+    DepositNotFree = 228,
+
+    /// <summary>The Side has no such partner to send to: it is on another Team or out, or it was bought.</summary>
+    NoPartner = 229,
+
+    /// <summary>A Side that is being bought can't give what it has to its partner.</summary>
+    CannotSendInFinalCall = 230,
+
     // Shares.
 
     /// <summary>Whoever the Share should come from has none of that Side, or no open one is left.</summary>

@@ -22,6 +22,7 @@ public static class TickerText
             ContractFailed failed => $"{who} break{(isReader ? string.Empty : "s")} the contract for {failed.Amount} {goods.GetDisplayName(failed.Good)}",
             TraderAnnounced trader => $"a Trader {(trader.Wants ? "wants" : "brings")} {trader.Amount} {goods.GetDisplayName(trader.Good)}",
             GoodBorrowed loan => $"{who} borrow{(isReader ? string.Empty : "s")} {loan.Amount} {goods.GetDisplayName(loan.Good)}, due {Clock(loan.DueAt)}",
+            SalesTaxed tax => $"{who} tax{(isReader ? string.Empty : "es")} everybody's sales: {CreditsText.Whole(tax.Amount)}",
             _ => throw new System.ArgumentException($"The ticker can't write {entry.Kind}.", nameof(entry)),
         };
         return $"{Clock(entry.Tick)} {news}";

@@ -208,11 +208,11 @@ public sealed class CorvinaAbilityTests
         TestHeroes.Kill(match, corvina.Id); // What she did stays done.
 
         BatchSpoiled told = Assert.Single(BlackquillStage.Events(match, _recipe.CycleSeconds + 1f).OfType<BatchSpoiled>());
-        Assert.Equal((SideId.Orange, factory, _recipe.MainGood, _recipe.Outputs[0].Amount), (told.Side, told.Building, told.Good, told.Amount));
+        Assert.Equal((SideId.Orange, factory, _recipe.MainGood, _recipe.Outputs[_recipe.MainGood]), (told.Side, told.Building, told.Good, told.Amount));
         Assert.Equal(0, MetalOf(match));
 
         Assert.Empty(BlackquillStage.Events(match, _recipe.CycleSeconds).OfType<BatchSpoiled>());
-        Assert.Equal(_recipe.Outputs[0].Amount, MetalOf(match));
+        Assert.Equal(_recipe.Outputs[_recipe.MainGood], MetalOf(match));
     }
 
     [Fact]

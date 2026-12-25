@@ -71,6 +71,7 @@ public sealed partial class MarketGoodPanel : Node
         _sellFew.Pressed += () => Trade(-Few);
         _buyFew.Pressed += () => Trade(Few);
         _buyMany.Pressed += () => Trade(Many);
+        ReadySends();
         _broker.OrderAsked += order => Ask(order);
         _sellLine.Changed += line => Ask((side, good) =>
             line is (int keep, Credits above) ? MatchOrder.SetSellLine(side, good, keep, above) : MatchOrder.ClearSellLine(side, good));
@@ -142,6 +143,7 @@ public sealed partial class MarketGoodPanel : Node
         _buyLine.SetVisible(good.IsOwn);
         UiKit.SetActive(_sideLines, !good.IsOwn || good.Read != null);
         _broker.ShowGood(good);
+        ShowSends(good);
         UiKit.SetActive(_keys, hasKeys);
         UiKit.SetText(_keys, good.IsOwn ? TraderKeys : SpectatorKeys);
         if (good.IsOwn && good.Sides.Count > 0)

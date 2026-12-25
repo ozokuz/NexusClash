@@ -10,5 +10,8 @@ public sealed partial class FetchFromDepositDefinition : AbilityEffectDefinition
     [Export] public int Amount { get; set; }
     [Export] public float AwaySeconds { get; set; }
 
-    public override AbilityEffect ToRecord() => new FetchFromDeposit(Amount, AwaySeconds);
+    /// <summary>Only from a Deposit no rival uses and that runs out, and for its Freight.</summary>
+    [Export] public bool IsFair { get; set; }
+
+    public override AbilityEffect ToRecord() => new FetchFromDeposit(Amount, AwaySeconds, IsFair);
 }

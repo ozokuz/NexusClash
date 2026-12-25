@@ -143,6 +143,10 @@ public sealed partial class Match
                 return Flurry(unit, flurry);
             case TaxBuildings tax:
                 return CollectTax(unit, tax);
+            case PostponeContract postpone:
+                return PostponeContractOf(unit.Side, postpone.Seconds);
+            case TaxSales tax:
+                return TaxSalesFor(unit.Side, tax.Share);
             case DrumBeat beat:
                 SwitchDrum(unit, hero, beat);
                 return OrderRejection.None;

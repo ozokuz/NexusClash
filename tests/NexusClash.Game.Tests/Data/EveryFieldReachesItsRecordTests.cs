@@ -19,6 +19,9 @@ namespace NexusClash.Tests.Data;
 [TestSuite]
 public sealed class EveryFieldReachesItsRecordTests
 {
+    /// <summary>What no Resource authors, as <see cref="MatchDefinitions.PlayedIn"/> works it out from the Match mode.</summary>
+    private const string SetByTheMode = "BuildingRecord.Credits";
+
     [TestCase]
     [RequireGodotRuntime]
     public void NoFieldOfARecordKeepsItsDefault()
@@ -27,19 +30,23 @@ public sealed class EveryFieldReachesItsRecordTests
         SortedSet<string> missing = [];
         foreach (Type definition in definitions)
         {
-            CollectDefaults(definition.GetMethod("ToRecord")!.Invoke(Filled(definition), null)!, missing);
+            CollectDefaults(definition.GetMethod("ToRecord")!.Invoke(Filled(definition, []), null)!, [], missing);
         }
 
         AssertThat(definitions).Contains(typeof(UnitDefinition));
-        AssertThat(string.Join(", ", missing)).OverrideFailureMessage($"ToRecord() never sets: {string.Join(", ", missing)}").IsEmpty();
+        AssertThat(string.Join(", ", missing)).OverrideFailureMessage($"ToRecord() never sets: {string.Join(", ", missing)}").IsEqual(SetByTheMode);
     }
 
-    private static Resource Filled(Type definition)
+    /// <summary>
+    /// A <paramref name="definition"/> with every field set. One that can hold another of its own type gets one, and that one none:
+    /// <paramref name="around"/> has the types it is inside of.
+    /// </summary>
+    private static Resource Filled(Type definition, Type[] around)
     {
         var resource = (Resource)Activator.CreateInstance(definition)!;
         foreach (PropertyInfo field in definition.GetProperties().Where(field => field.IsDefined(typeof(ExportAttribute))))
         {
-            if (Unusual(field.PropertyType, field.GetValue(resource)) is { } value)
+            if (Unusual(field.PropertyType, field.GetValue(resource), [.. around, definition]) is { } value)
             {
                 field.SetValue(resource, value);
             }
@@ -49,7 +56,7 @@ public sealed class EveryFieldReachesItsRecordTests
     }
 
     /// <summary>A value of <paramref name="type"/> no field has by default; null for what only shows, such as an icon.</summary>
-    private static object? Unusual(Type type, object? usual) => usual switch
+    private static object? Unusual(Type type, object? usual, Type[] around) => usual switch
     {
         bool value => !value,
         int => 7,
@@ -59,15 +66,15 @@ public sealed class EveryFieldReachesItsRecordTests
         Vector2I => new Vector2I(7, 7),
         Enum => Enum.GetValues(type).Cast<object>().Last(),
         GoodCounts => new GoodCounts { ["unusual"] = 7 },
-        Array => OneOf(type.GetElementType()!),
-        _ when type.IsAssignableTo(typeof(Resource)) && DefinitionOf(type) is { } definition => Filled(definition),
+        Array => OneOf(type.GetElementType()!, around),
+        _ when type.IsAssignableTo(typeof(Resource)) && DefinitionOf(type) is { } definition && around.Count(outer => outer == definition) < 2 => Filled(definition, around),
         _ => null,
     };
 
-    private static Array OneOf(Type element)
+    private static Array OneOf(Type element, Type[] around)
     {
         var array = Array.CreateInstance(element, 1);
-        array.SetValue(Unusual(element, element == typeof(string) ? string.Empty : element.IsValueType ? Activator.CreateInstance(element) : null), 0);
+        array.SetValue(Unusual(element, element == typeof(string) ? string.Empty : element.IsValueType ? Activator.CreateInstance(element) : null, around), 0);
         return array;
     }
 
@@ -75,20 +82,21 @@ public sealed class EveryFieldReachesItsRecordTests
     private static Type? DefinitionOf(Type type) =>
         type.Assembly.GetTypes().FirstOrDefault(other => !other.IsAbstract && other.IsAssignableTo(type) && other.GetMethod("ToRecord") != null);
 
-    private static void CollectDefaults(object record, SortedSet<string> missing)
+    /// <summary>Adds the fields <paramref name="record"/> leaves at their default; one inside another of its type is checked on the outer one.</summary>
+    private static void CollectDefaults(object record, Type[] around, SortedSet<string> missing)
     {
         Type type = record.GetType();
         if (record is IEnumerable items)
         {
             foreach (object item in items)
             {
-                CollectDefaults(item, missing);
+                CollectDefaults(item, around, missing);
             }
 
             return;
         }
 
-        if (type.Assembly != typeof(UnitRecord).Assembly || type.IsEnum || record is DefinitionId)
+        if (type.Assembly != typeof(UnitRecord).Assembly || type.IsEnum || record is DefinitionId || around.Contains(type))
         {
             return;
         }
@@ -104,7 +112,7 @@ public sealed class EveryFieldReachesItsRecordTests
             }
             else if (value != null)
             {
-                CollectDefaults(value, missing);
+                CollectDefaults(value, [.. around, type], missing);
             }
         }
     }

@@ -56,14 +56,15 @@ public sealed partial class MatchDefinitions
     {
         // Judged by what they can do here, before that is taken away.
         HashSet<DefinitionId> fighters = [.. Units.Where(unit => unit.IsOnlyForHarm).Select(unit => unit.Id)];
-        BuildingRecord[] buildings = [.. Buildings.Select(building => WithoutCombat(building, fighters))];
-        HashSet<DefinitionId> wanted = GoodsWantedWithoutCombat(mode, buildings, fighters);
+        BuildingRecord[] buildings = [.. Buildings.Select(building => WithoutCombat(building, fighters, mode))];
+        UnitRecord[] units = [.. Units.Select(unit => unit with { Weapon = null, Stealing = null, HomeGround = null, Hero = WithoutCombat(unit.Hero, mode) })];
+        HashSet<DefinitionId> wanted = GoodsWantedWithoutCombat(mode, buildings, units, fighters);
         HashSet<DefinitionId> useless = [.. Buildings.Zip(buildings).Where(pair => pair.First != pair.Second && !HasUse(pair.Second, wanted)).Select(pair => pair.First.Id)];
         return new MatchDefinitions(
             Rules,
             BotTuning,
             Goods,
-            [.. Units.Select(unit => unit with { Weapon = null, Stealing = null, HomeGround = null })],
+            units,
             buildings,
             Recipes,
             [.. Factions.Select(faction => faction with
@@ -84,6 +85,41 @@ public sealed partial class MatchDefinitions
             Environments);
     }
 
+    /// <summary>
+    /// <paramref name="hero"/> with each ability as it is without combat: what <paramref name="mode"/> leaves out does nothing, and what means something
+    /// else there is that. Its cast has the cooldown the mode gives.
+    /// </summary>
+    private static HeroRecord? WithoutCombat(HeroRecord? hero, MatchModeRecord mode)
+    {
+        if (hero == null)
+        {
+            return null;
+        }
+
+        AbilityRecord[] abilities = [.. hero.Abilities.Select(ability => ability.WithoutCombat ?? ability)];
+        for (int i = 0; i < abilities.Length; i++)
+        {
+            if (!mode.Allows(abilities[i], (AbilitySlot)i))
+            {
+                abilities[i] = abilities[i] with { Effect = new SwitchedOff(), Choices = [] };
+            }
+            else if (abilities[i].Kind != AbilityKind.Passive && mode.Economy?.Heroes is HeroRulesRecord rules)
+            {
+                abilities[i] = abilities[i] with { CooldownSeconds = rules.SupportCooldownSeconds };
+            }
+        }
+
+        return new HeroRecord([.. abilities]);
+    }
+
+    private static BuildingRecord WithoutCombat(BuildingRecord building, HashSet<DefinitionId> fighters, MatchModeRecord mode)
+    {
+        BuildingRecord peaceful = WithoutCombat(building, fighters);
+        return building.HeroHome is HeroHomeRecord home && mode.Economy?.Heroes is HeroRulesRecord rules
+            ? peaceful with { Cost = [], Credits = rules.HomeCredits, HeroHome = home with { ReviveCost = [] } }
+            : peaceful;
+    }
+
     private static BuildingRecord WithoutCombat(BuildingRecord building, HashSet<DefinitionId> fighters) => building with
     {
         WeaponDamage = 0,
@@ -99,7 +135,7 @@ public sealed partial class MatchDefinitions
     };
 
     /// <summary>The Goods somebody can sell, pay with, make something of or keep an Oath with when nobody fights.</summary>
-    private HashSet<DefinitionId> GoodsWantedWithoutCombat(MatchModeRecord mode, BuildingRecord[] buildings, HashSet<DefinitionId> fighters)
+    private HashSet<DefinitionId> GoodsWantedWithoutCombat(MatchModeRecord mode, BuildingRecord[] buildings, UnitRecord[] units, HashSet<DefinitionId> fighters)
     {
         HashSet<DefinitionId> wanted = [.. Goods.Where(good => mode.Economy != null && good.IsOnMarket).Select(good => good.Id)];
         foreach (BuildingRecord building in buildings)
@@ -123,15 +159,12 @@ public sealed partial class MatchDefinitions
             AddGoods(wanted, recipe.Inputs);
         }
 
-        foreach (UnitRecord unit in Units.Where(unit => !fighters.Contains(unit.Id)))
+        foreach (UnitRecord unit in units.Where(unit => !fighters.Contains(unit.Id)))
         {
             AddGoods(wanted, unit.BuildCost);
-            foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
+            foreach (AbilityRecord ability in unit.Hero?.Abilities ?? [])
             {
-                if (unit.Hero?.AbilityIn(slot) is AbilityRecord ability && mode.Allows(ability, slot))
-                {
-                    wanted.UnionWith(GoodsNamedBy(ability.Effect));
-                }
+                wanted.UnionWith(GoodsNamedBy(ability.Effect));
             }
         }
 

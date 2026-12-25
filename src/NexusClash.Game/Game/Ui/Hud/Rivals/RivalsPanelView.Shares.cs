@@ -11,7 +11,7 @@ using NexusClash.Systems.Orders;
 
 namespace NexusClash.Ui.Hud.Rivals;
 
-/// <summary>Buying and selling Shares from the rivals panel.</summary>
+/// <summary>Buying and selling Shares from the rivals panel, and sending a partner Credits.</summary>
 public sealed partial class RivalsPanelView
 {
     /// <summary>
@@ -44,6 +44,20 @@ public sealed partial class RivalsPanelView
         if (SideAt(index) is { Shares: SideSharesView shares } side && _match?.ControlledSeat is SideId player && holder == player)
         {
             Give(MatchOrder.SellShare(player, side.Side, shares.Prices.Sale - RoomOf(shares.Prices.Sale)));
+        }
+    }
+
+    private void ShowSends(RivalRow row, SideView side, MatchController match)
+    {
+        bool isPartner = side.Side == match.PartnerToSendTo && !match.HasMatchEnded;
+        row.ShowSends(isPartner ? side.Side : null, _shown?.SideOf(match.LocalSide)?.Books?.Credits ?? default, match.PartnerRules?.SendFeePerMille ?? 0);
+    }
+
+    private void SendCredits(SideId partner, Credits amount)
+    {
+        if (_match?.ControlledSeat is SideId player)
+        {
+            Give(MatchOrder.SendCredits(player, partner, amount));
         }
     }
 

@@ -90,6 +90,9 @@ public sealed partial class Match
             return PlacementRejection.InsufficientResources;
         }
 
+        // CheckPlacement found that it can.
+        Pay(side, Economy.Credits.Of(record.Credits));
+
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
         BuildOverStakes(side, site.NavFootprint);
         Pathfinder.ApplyChanges();

@@ -11,10 +11,16 @@ public sealed class SideBooks
     /// <summary>For each Good on the Market, how many came in at the Debt limit since the last one was sold for it.</summary>
     private readonly int[] _sinceDebtSale;
 
+    /// <summary>For each Good on the Market, how many more it got from partners than it sent them.</summary>
+    private readonly int[] _goodsFromPartners;
+    private long _creditsFromPartners;
+    private long _worthAlone;
+
     internal SideBooks(SideId side, Credits opening, int goods)
     {
         Side = side;
         _sinceDebtSale = new int[goods];
+        _goodsFromPartners = new int[goods];
         _hundredths = opening.Hundredths;
     }
 
@@ -31,6 +37,28 @@ public sealed class SideBooks
 
     /// <summary>What it got for Goods since the last settlement, which dividends are a part of. Buildings, Shares and dividends are no sales.</summary>
     public Credits Sales => new(_sales);
+
+    /// <summary>How many more Credits it got from partners than it gave them; below zero when it gave more. A building counts for what it adds to Worth.</summary>
+    internal Credits CreditsFromPartners => new(_creditsFromPartners);
+
+    /// <summary>What it would have been worth at the last update had nothing passed between it and its partners.</summary>
+    internal Credits WorthAlone
+    {
+        get => new(_worthAlone);
+        set => _worthAlone = value.Hundredths;
+    }
+
+    internal int GoodsFromPartners(int good) => _goodsFromPartners[good];
+
+    internal void NoteFromPartner(Credits amount) => _creditsFromPartners += amount.Hundredths;
+
+    internal void NoteFromPartner(int good, int amount) => _goodsFromPartners[good] += amount;
+
+    internal void ForgetPartners()
+    {
+        _creditsFromPartners = 0;
+        System.Array.Clear(_goodsFromPartners);
+    }
 
     internal void Receive(Credits amount) => _hundredths += amount.Hundredths;
 
@@ -57,6 +85,8 @@ public sealed class SideBooks
         other._sales = 0;
         other.Worth = default;
         System.Array.Clear(other._sinceDebtSale);
+        other.ForgetPartners();
+        other._worthAlone = 0;
     }
 
     /// <summary>Pays <paramref name="amount"/> whether or not the Side has it.</summary>
@@ -78,6 +108,17 @@ public sealed class SideBooks
         for (int i = 0; i < _sinceDebtSale.Length; i++)
         {
             walker.Walk(ref _sinceDebtSale[i]);
+        }
+    }
+
+    /// <summary>What passed between partners, for a Match mode with rules for them.</summary>
+    internal void WalkPartners(IStateWalker walker)
+    {
+        walker.Walk(ref _creditsFromPartners);
+        walker.Walk(ref _worthAlone);
+        for (int i = 0; i < _goodsFromPartners.Length; i++)
+        {
+            walker.Walk(ref _goodsFromPartners[i]);
         }
     }
 }

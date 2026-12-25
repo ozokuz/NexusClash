@@ -312,6 +312,10 @@ _Avoid_: Takeover, merger, conquest
 A **Side** that was bought out and works for its owner. It keeps its **Faction**, people, buildings, **Stockpile** and **Lines**, uses its owner's **Credits** and **Claims**, and counts towards its owner's **Worth**. It takes **Orders** from its owner's **Seat**, but can't get new buildings or land, or make deals of its own on **Shares**, Contracts or Loans.
 _Avoid_: Colony, subsidiary, vassal, puppet
 
+**Partner**:
+Another **Side** of the same **Team** in a **Match mode** with **Buyouts**. Partners send each other **Goods** and **Credits**, their **Shares** of a rival count together, and they can't buy each other out. The **Seat** of one that was bought gives **Orders** for the other from then on, together with the Seat it started with.
+_Avoid_: Ally (when meaning these rules), teammate
+
 **Closing Bell**:
 The end of a match in a **Match mode** with **Buyouts** when its time is up. The **Team** with the highest **Worth** wins. In the last minutes before it, taking a **Share** from a holder gets cheaper.
 _Avoid_: Time limit, sudden death, overtime
@@ -353,7 +357,7 @@ The paper a **Worker** carries to a **Trader**, good for a few **Goods**. The Go
 _Avoid_: Ticket, receipt, cargo
 
 **Race**:
-Sending **Workers** to a place where there is a limited amount to be had, such as a **Trader**. They are served in the order they arrive.
+Sending **Workers** to a place where there is a limited amount to be had, such as a **Trader**. They are served in the order they arrive. A **Hero** counts as more than one Worker. Everyone sees how many each **Side** has sent.
 _Avoid_: Queue (when meaning the whole race), rush
 
 **Broker's Office**:
@@ -412,8 +416,12 @@ _Avoid_: Robot (when meaning any Faction's Unit), troop
 A **Unit** of the **Clankers**.
 
 **Hero**:
-A unique **Unit** specific to its **Faction**, spawned from its own building. A **Side** can have only one at a time, and it does not count toward the **Unit cap** or **Housing**. Each Hero has three combat abilities and two support abilities, which are **Passive**, **Castable**, or **Active**.
+A unique **Unit** specific to its **Faction**, spawned from its own building. A **Side** can have only one at a time, and it does not count toward the **Unit cap** or **Housing**. Each Hero has three combat abilities and two support abilities, which are **Passive**, **Castable**, or **Active**. In a **Match mode** without combat only the support abilities work, some with a **Second meaning**.
 _Avoid_: Commander, champion
+
+**Second meaning**:
+What a support ability of a **Hero** does in a **Match mode** without combat when what it does elsewhere would be nothing there. It keeps its name.
+_Avoid_: Alternate ability, economy version
 
 **On foot**:
 What a **Hero** is that has left the machine it rides, such as **Boss Grizzik** after he leaps out of his walker: the same Hero and the same **Orders** in a weaker body, until the Side has given it what a new machine takes.

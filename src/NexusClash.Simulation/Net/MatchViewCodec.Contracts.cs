@@ -63,6 +63,27 @@ public static partial class MatchViewCodec
         }
     }
 
+    private static void WriteRace(PacketWriter writer, ValueList<RaceCount> race)
+    {
+        writer.WriteCount(race.Count);
+        foreach (RaceCount count in race)
+        {
+            writer.Write(count.Side);
+            writer.Write(count.Sent);
+        }
+    }
+
+    private static ValueList<RaceCount> ReadRace(PacketReader reader)
+    {
+        var race = new RaceCount[reader.ReadCount()];
+        for (int i = 0; i < race.Length; i++)
+        {
+            race[i] = new RaceCount(reader.ReadSide(), reader.ReadInt32());
+        }
+
+        return [.. race];
+    }
+
     private static ValueList<Landing> ReadLandings(PacketReader reader)
     {
         var landings = new Landing[reader.ReadCount()];

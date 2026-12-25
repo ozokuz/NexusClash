@@ -14,7 +14,7 @@ namespace NexusClash.Simulation.Orders;
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
 /// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade or a DebugAddGoods order is about, by its stable id; <see cref="Placement"/>
 /// is the Build grid cells and quarter turn a PlaceBuilding or SetStake order names; <see cref="Value"/> is
-/// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
+/// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
 /// of replacing its current Order.
 /// </summary>
@@ -56,6 +56,12 @@ public sealed record MatchOrder(
 
     /// <summary>Who a BuyShare order takes the Share from; null for the open pile.</summary>
     public SideId? ShareHolder => Value >> HolderShift is > 0 and int holder ? (SideId)(holder - 1) : null;
+
+    /// <summary>The partner a SendGoods or SendCredits order is for.</summary>
+    public SideId Receiver => (SideId)(Value & ((1 << HolderShift) - 1));
+
+    /// <summary>How many of its Good a SendGoods order sends.</summary>
+    public int SentAmount => Value >> HolderShift;
 
     /// <summary>An order for <paramref name="units"/> of <paramref name="side"/> on <paramref name="target"/> (none by default).</summary>
     public static MatchOrder ForUnits(MatchOrderKind kind, SideId side, IReadOnlyList<EntityId> units, EntityId target = default) =>
@@ -157,6 +163,14 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> buys a Share of <paramref name="of"/> from <paramref name="holder"/>, null for an open one, at the price of then if that is at <paramref name="most"/> this.</summary>
     public static MatchOrder BuyShare(SideId side, SideId of, SideId? holder, Credits most) =>
         new(MatchOrderKind.BuyShare, side, Array.Empty<EntityId>(), Value: (int)of | (((int?)holder + 1 ?? 0) << HolderShift)) { Price = most };
+
+    /// <summary><paramref name="side"/> sends <paramref name="amount"/> of <paramref name="good"/> to its partner <paramref name="to"/>.</summary>
+    public static MatchOrder SendGoods(SideId side, SideId to, DefinitionId good, int amount) =>
+        new(MatchOrderKind.SendGoods, side, Array.Empty<EntityId>(), Value: (int)to | (amount << HolderShift), Definition: good);
+
+    /// <summary><paramref name="side"/> sends <paramref name="amount"/> to its partner <paramref name="to"/>, which gets it less the fee.</summary>
+    public static MatchOrder SendCredits(SideId side, SideId to, Credits amount) =>
+        new(MatchOrderKind.SendCredits, side, Array.Empty<EntityId>(), Value: (int)to) { Price = amount };
 
     /// <summary><paramref name="side"/> puts a Share of <paramref name="of"/> back on the open pile, at the price of then if that is at <paramref name="least"/> this.</summary>
     public static MatchOrder SellShare(SideId side, SideId of, Credits least) =>

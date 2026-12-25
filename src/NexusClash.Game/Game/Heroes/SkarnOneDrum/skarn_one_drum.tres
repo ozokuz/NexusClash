@@ -88,6 +88,27 @@ script = ExtResource("CallCombatUnits")
 Seconds = 10.0
 MoveFactor = 1.3
 
+[sub_resource type="Resource" id="quickened"]
+script = ExtResource("condition")
+Seconds = 20.0
+Strength = 1.4
+
+[sub_resource type="Resource" id="sound_the_moot_in_trade_effect"]
+script = ExtResource("AffectUnits")
+Affected = 3
+Radius = 12.0
+Conditions = Array[Resource]([SubResource("quickened")])
+
+[sub_resource type="Resource" id="sound_the_moot_in_trade"]
+script = ExtResource("ability")
+Id = "sound_the_moot_in_trade"
+DisplayName = "Sound the Moot"
+Description = "He and your Team's Units within {Effect.Radius} m of him walk {Effect.Conditions.0.Strength:%} faster for {Effect.Conditions.0.Seconds} seconds."
+Icon = ExtResource("sound_the_moot_icon")
+Kind = 1
+Effect = SubResource("sound_the_moot_in_trade_effect")
+AreaScene = ExtResource("moot_horn")
+
 [sub_resource type="Resource" id="sound_the_moot"]
 script = ExtResource("ability")
 Id = "sound_the_moot"
@@ -98,6 +119,7 @@ Kind = 1
 CooldownSeconds = 60.0
 Effect = SubResource("sound_the_moot_effect")
 AreaScene = ExtResource("moot_horn")
+WithoutCombat = SubResource("sound_the_moot_in_trade")
 
 [resource]
 script = ExtResource("unit")

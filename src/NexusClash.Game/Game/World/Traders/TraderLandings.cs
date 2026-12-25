@@ -52,7 +52,13 @@ public sealed partial class TraderLandings : Node3D
             }
 
             TraderVisit? visit = market.Trader?.Landing == i ? market.Trader : null;
-            _landings[i].ShowVisit(visit, view.Tick, visit == null ? string.Empty : DealsText.Offer(visit, _matchController!.Config.Goods));
+            _landings[i].ShowVisit(visit, view.Tick, visit == null ? string.Empty : SignOf(visit, market));
         }
+    }
+
+    private string SignOf(TraderVisit visit, MarketView market)
+    {
+        string offer = DealsText.Offer(visit, _matchController!.Config.Goods);
+        return market.SentToTrader.Count == 0 ? offer : $"{offer}\n{DealsText.Sent(market.SentToTrader)}";
     }
 }

@@ -58,7 +58,7 @@ public sealed partial class Match
 
     private void Gut(UnitState unit, HeroState hero, GutBuilding gut, BuildingState building)
     {
-        TakeApart(unit, building, gut.HpShareLost * TickRate.TickSeconds / gut.Seconds);
+        WearDown(unit, building, gut.HpShareLost * TickRate.TickSeconds / gut.Seconds);
         if (!building.IsAlive || hero.AdvanceGutting(TickRate.TickSeconds))
         {
             hero.StopStripping();
@@ -68,7 +68,7 @@ public sealed partial class Match
     }
 
     /// <summary>Takes <paramref name="share"/> of its full HP from <paramref name="building"/>.</summary>
-    private void TakeApart(UnitState unit, BuildingState building, float share)
+    private void WearDown(UnitState unit, BuildingState building, float share)
     {
         int lost = building.WearDown(share);
         if (lost > 0)
@@ -95,7 +95,7 @@ public sealed partial class Match
         }
 
         site.LoseProgress(share);
-        TakeApart(unit, site, share);
+        WearDown(unit, site, share);
         if (!site.IsAlive)
         {
             hero.StopStripping();

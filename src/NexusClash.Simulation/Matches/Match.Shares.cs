@@ -18,9 +18,11 @@ public sealed partial class Match
     /// <summary>The Shares of <paramref name="side"/>; null in a mode without them.</summary>
     public SideShares? SharesOf(SideId side) => Array.Find(_shares, shares => shares.Side == side);
 
-    /// <summary>What a Share of <paramref name="side"/> costs and brings now; null in a mode without Shares.</summary>
-    public SharePrices? SharePricesOf(SideId side) =>
-        SharesOf(side) is SideShares shares ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, BooksOf(side)!.Worth.Worth, shares.Open) : null;
+    /// <summary>What a Share of <paramref name="side"/> costs and brings now; null in a mode without Shares. For <paramref name="trader"/> when it is the Side itself or its partner that may differ.</summary>
+    public SharePrices? SharePricesOf(SideId side, SideId? trader = null) =>
+        SharesOf(side) is SideShares shares
+            ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open)
+            : null;
 
     /// <summary>What a Share that somebody holds costs now, as a share of the plain price, in thousandths: less late in the match. 0 in a mode without Shares.</summary>
     public int HeldSharePricePerMille => Mode.Economy?.Shares is ShareRecord rules ? HeldPriceAt(rules, _tick) : 0;
@@ -96,7 +98,7 @@ public sealed partial class Match
             return OrderRejection.ShareWait;
         }
 
-        SharePrices prices = SharePricesOf(shares.Side)!.Value;
+        SharePrices prices = SharePricesOf(shares.Side, buyer)!.Value;
         Credits price = holder == null ? prices.Open : prices.Held;
         if (price > most)
         {
@@ -130,7 +132,7 @@ public sealed partial class Match
             return OrderRejection.ShareNotHeld;
         }
 
-        Credits price = SharePricesOf(shares.Side)!.Value.Sale;
+        Credits price = SharePricesOf(shares.Side, seller)!.Value.Sale;
         if (price < least)
         {
             return OrderRejection.PriceChanged;

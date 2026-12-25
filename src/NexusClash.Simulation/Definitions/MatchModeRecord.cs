@@ -40,6 +40,6 @@ public sealed record MatchModeRecord
     public bool Allows(AbilityRecord ability, AbilitySlot slot)
     {
         System.ArgumentNullException.ThrowIfNull(ability);
-        return !(IsCombatOff && ability.IsForCombat(slot)) && !(Economy != null && ability.Effect is TaxBuildings);
+        return ability.Effect is not SwitchedOff && !(IsCombatOff && ability.IsForCombat(slot)) && !(Economy != null && ability.Effect is TaxBuildings);
     }
 }

@@ -138,7 +138,7 @@ public sealed class CombatOffTests
         Assert.NotEqual(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.Support, new(3f, 0f, 0f)).Rejection);
     }
 
-    /// <summary>He has no weapon and nobody steals, so neither of his two support abilities has a use either.</summary>
+    /// <summary>He has no weapon and nobody steals, so his two support abilities have only their second meanings, which leave a rival's building alone.</summary>
     [Fact]
     public void JackdawFinchNeitherFightsStealsNorBreaksBuildings()
     {
@@ -149,7 +149,7 @@ public sealed class CombatOffTests
         HeroRecord record = ShippedDefinitions.Unit(ShippedHeroes.JackdawFinch).Hero!;
 
         Assert.All(System.Enum.GetValues<AbilitySlot>(), slot => Assert.False(match.Mode.Allows(record.AbilityIn(slot)!, slot)));
-        Assert.Equal(OrderRejection.CombatIsOff, TestHeroes.Cast(match, hero, AbilitySlot.Support, target: hq).Rejection);
+        Assert.Equal(OrderRejection.InvalidTarget, TestHeroes.Cast(match, hero, AbilitySlot.Support, target: hq).Rejection);
         Assert.False(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Units.Single(unit => unit.Id == hero).Conditions.HasFlag(UnitConditionFlags.OnGuard));
     }
 
@@ -157,13 +157,17 @@ public sealed class CombatOffTests
     [Fact]
     public void ATaxBringsInNothingWhereGoodsAreTraded()
     {
-        Match match = TestHeroes.Match(ShippedCinderhoard.Id, definitions: ShippedDefinitions.Create().With(modes: [TestEconomy.Mode]));
+        // A Hero with no second meaning for it.
+        MatchDefinitions shipped = ShippedDefinitions.Create();
+        UnitRecord skitch = shipped.GetUnit(ShippedHeroes.Skitch);
+        skitch = skitch with { Hero = new HeroRecord([.. skitch.Hero!.Abilities.Select(ability => ability with { WithoutCombat = null })]) };
+        Match match = TestHeroes.Match(ShippedCinderhoard.Id, definitions: shipped.With(units: [.. shipped.Units.Select(unit => unit.Id == skitch.Id ? skitch : unit)], modes: [TestEconomy.Mode]));
         EntityId hero = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Skitch, new(0f, 0f, 0f));
 
         Assert.Equal(OrderRejection.NotCastable, TestHeroes.Cast(match, hero, AbilitySlot.Support).Rejection);
     }
 
-    /// <summary>Without a Hoard she keeps one size; her nose and the Airlift, which takes what a Deposit holds, are work.</summary>
+    /// <summary>Without a Hoard she keeps one size; her nose and the Airlift, which takes what a Deposit nobody works holds, are work.</summary>
     [Fact]
     public void VexarraFetchesAndSmellsButNeitherBurnsNorFlies()
     {
@@ -182,6 +186,9 @@ public sealed class CombatOffTests
         Assert.Equal(ShippedGoods.Wood, Assert.Single(match.GetUnit(hero).Hero!.Scents).Good);
         Assert.Equal(ShippedDefinitions.Unit(ShippedHeroes.Vexarra).MaxHp, match.GetUnit(hero).MaxHp);
 
+        Assert.Equal(OrderRejection.DepositNotFree, TestHeroes.Cast(match, hero, AbilitySlot.Support, target: wood).Rejection);
+        wood = match.AddDeposit(ShippedGoods.Wood, new System.Numerics.Vector3(17f, 0f, 0f), 100);
+        TestMatches.RunTicks(match, 1);
         int left = match.GetDeposit(wood).RemainingYield;
         TestHeroes.MustCast(match, hero, AbilitySlot.Support, target: wood);
         Assert.True(match.GetDeposit(wood).RemainingYield < left - 10);

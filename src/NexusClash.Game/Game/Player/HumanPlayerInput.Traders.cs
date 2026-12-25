@@ -23,7 +23,8 @@ public sealed partial class HumanPlayerInput
             return string.Empty;
         }
 
-        int workers = SelectedRunners(match).Count;
+        // A Hero carries as many bills as it counts for, as nothing it can load is known here.
+        int workers = SelectedRunners(match).Sum(unit => unit.Shown?.Detail?.Hero == null ? 1 : match.Config.HeroRules?.RaceWeight ?? 1);
         string what = $"{workers * rules.GoodsPerBill} {match.Config.Goods.GetDisplayName(visit.Good)} at {CreditsText.Exact(visit.Each)}";
         return workers == 0 ? string.Empty : $"Right-click to send {(workers == 1 ? "a bill" : $"{workers} bills")}: {(visit.Wants ? "sell" : "buy")} {what} each";
     }

@@ -103,7 +103,14 @@
             "CooldownSeconds": 60,
             "Effect": { "$type": "TemporaryJob", "Radius": 8, "Seconds": 15, "From": "human_worker", "To": "guard" }
           },
-          { "Id": "many_hats", "Effect": { "$type": "RetrainSpeed", "Factor": 1.5 } },
+          {
+            "Id": "many_hats",
+            "Effect": { "$type": "RetrainSpeed", "Factor": 1.5 },
+            "WithoutCombat": {
+              "Id": "many_hats_in_trade",
+              "Effect": { "$type": "LowerCost", "Cost": "RecipeSwitch", "Factor": 0.5, "Radius": 0 }
+            }
+          },
           {
             "Id": "many_hands",
             "Kind": "Castable",
@@ -159,7 +166,19 @@
               "MoveSpeed": 0
             }
           },
-          { "Id": "wellspring", "Effect": { "$type": "WorkSpeedAura", "Radius": 10, "Factor": 1.5, "Buildings": ["mana_well"] } },
+          {
+            "Id": "wellspring",
+            "Effect": { "$type": "WorkSpeedAura", "Radius": 10, "Factor": 1.5, "Buildings": ["mana_well"] },
+            "WithoutCombat": {
+              "Id": "wellspring_in_trade",
+              "Effect": {
+                "$type": "WorkSpeedAura",
+                "Radius": 10,
+                "Factor": 1.5,
+                "Buildings": ["farm", "hothouse", "apothecary", "paste_vats", "still", "fizz_works"]
+              }
+            }
+          },
           {
             "Id": "open_the_way",
             "Kind": "Castable",

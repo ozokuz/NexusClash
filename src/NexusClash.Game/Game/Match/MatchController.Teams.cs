@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Match;
 
@@ -38,4 +39,29 @@ public sealed partial class MatchController
     public IReadOnlyList<SideId> AlliesOf(SideId side) => HasBranches ? [.. Sides.Where(other => AreAllies(side, other))] : MatchFormats.AlliesOf(Format, side);
 
     private bool HasBranches => _lastView?.Buyouts?.Done.Count > 0;
+
+    /// <summary>The partner that the Side the local player gives Orders for can send Goods and Credits to now; null for none, as in every mode without rules for it.</summary>
+    public SideId? PartnerToSendTo
+    {
+        get
+        {
+            if (PartnerRules == null || ControlledSeat is not SideId own || own != LocalSide)
+            {
+                return null;
+            }
+
+            foreach (SideId partner in MatchFormats.AlliesOf(Format, own))
+            {
+                if (partner != own && OwnerOf(partner) == partner && !IsDefeated(partner))
+                {
+                    return partner;
+                }
+            }
+
+            return null;
+        }
+    }
+
+    /// <summary>What partners may do for each other in the match's mode; null for nothing.</summary>
+    public PartnersRecord? PartnerRules => Definitions?.ModeOrDefault(Config.Mode).Economy?.Partners;
 }

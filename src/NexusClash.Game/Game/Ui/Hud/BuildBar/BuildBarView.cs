@@ -8,6 +8,9 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Economy;
+using NexusClash.Ui.Hud.Market;
 using NexusClash.Systems.Construction;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
@@ -256,10 +259,11 @@ public sealed partial class BuildBarView : Node
         {
             BuildCard card = _cards[i];
             GoodAmounts cost = config != null ? config.GetBuildingCost(card.Type) : default;
+            int credits = config?.GetBuildingCredits(card.Type) ?? 0;
             bool affordable = config == null || !available.HasValue
-                || string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value));
+                || (string.IsNullOrEmpty(config.Goods.FormatMissing(cost, available.Value)) && CreditsWarning(match, credits) == null);
             bool withinLimit = LimitWarning(match, card.Type) == null;
-            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods);
+            card.Refresh(cost, available, affordable, activeType.HasValue && activeType.Value == card.Type, withinLimit, config?.Goods, credits);
         }
     }
 
@@ -271,8 +275,20 @@ public sealed partial class BuildBarView : Node
             return null;
         }
 
-        return BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string message) ? message : null;
+        return BuildingPlacementService.IsAtBuildingLimit(match, side, type, out string message) ? message : TooEarlyWarning(match, type);
     }
+
+    /// <summary>"Heroes come at 3:00" for a Hero building that nobody may build yet, or null.</summary>
+    private static string? TooEarlyWarning(MatchController match, DefinitionId type) =>
+        match.Config.Buildings.Find(type) is { IsHeroHome: true } && match.Config.HeroRules is { } rules && match.LastView is { } view && rules.ToRecord().IsTooEarly(view.Tick)
+            ? $"Heroes come at {TickerText.Span(rules.FromSeconds)}"
+            : null;
+
+    /// <summary>"Not enough Credits" when the local Side can't pay <paramref name="credits"/>, on Debt neither, or null.</summary>
+    private static string? CreditsWarning(MatchController? match, int credits) =>
+        credits > 0 && match?.ControlledSide is SideId side && match.LastView?.SideOf(side)?.Books is { } books && books.SpendingRoom < Credits.Of(credits)
+            ? PlacementRejectionText.OfGround(PlacementRejection.NotEnoughCredits)
+            : null;
 
     public static TooltipContent TooltipFor(DefinitionId type, GoodAmounts? available, Node? context = null)
     {
@@ -293,6 +309,9 @@ public sealed partial class BuildBarView : Node
             content.Available = available;
             content.Goods = config.Goods;
             content.CostEffect = match?.DescribePurchase(cost);
+            int credits = config.GetBuildingCredits(type);
+            content.Credits = credits > 0 ? $"{credits} Credits" : null;
+            content.Warning = CreditsWarning(match, credits);
             if (available.HasValue)
             {
                 string missing = config.Goods.FormatMissing(cost, available.Value, "more ");

@@ -15,6 +15,7 @@ namespace NexusClash.Match;
 public sealed partial class MatchController
 {
     private SideId? _pickedSide;
+    private SideId? _announcedSide;
 
     /// <summary>Raised when the player gives Orders for another of their Sides from now on.</summary>
     public event Action? LocalSideChanged;
@@ -30,11 +31,21 @@ public sealed partial class MatchController
     /// </summary>
     public SideId LocalSide => _pickedSide is SideId picked && Controls(picked) ? picked : _lastView?.Buyouts == null ? SeatSide : UnboughtOf(SeatSide);
 
-    /// <summary>The Side of the local player's Seat while it still plays, or null while spectating.</summary>
-    public SideId? ControlledSeat => IsSpectating ? null : SeatSide;
+    /// <summary>
+    /// The Side that the local player deals in Shares and contracts as, or null while spectating: their Seat's, or a partner's once theirs was bought out and they give Orders for the partner's.
+    /// </summary>
+    public SideId? ControlledSeat => IsSpectating ? null : HasMovedIn ? UnboughtOf(SeatSide) : SeatSide;
+
+    /// <summary>The Side the local player may Surrender, or null when they have none: a partner's never is theirs to give up.</summary>
+    public SideId? SideToSurrender => IsSpectating || HasMovedIn ? null : SeatSide;
+
+    /// <summary>True when the local player's own Side was bought out and they give Orders for a partner's now, together with the partner.</summary>
+    public bool HasMovedIn => HoldsSeat && UnboughtOf(SeatSide) is SideId partner && partner != SeatSide && !IsDefeated(partner) && ControlledNow.Contains(partner);
+
+    private IReadOnlyList<SideId> ControlledNow => _simulation?.Control.SidesOf(SeatSide) ?? (IReadOnlyList<SideId>?)_lastView?.Controlled ?? [];
 
     /// <summary>True when the local player gives Orders for <paramref name="side"/>.</summary>
-    public bool Controls(SideId side) => !IsSpectating && (side == SeatSide || (_lastView?.Controlled.Contains(side) ?? false));
+    public bool Controls(SideId side) => !IsSpectating && ((side == SeatSide && !IsDefeated(side)) || ControlledNow.Contains(side));
 
     /// <summary>Gives Orders for <paramref name="side"/> from now on; nothing when the player's Seat has no say over it.</summary>
     public void PlayAs(SideId side)
@@ -45,7 +56,19 @@ public sealed partial class MatchController
         }
 
         _pickedSide = side;
-        LocalSideChanged?.Invoke();
+        AnnounceLocalSide();
+    }
+
+    /// <summary>Raises <see cref="LocalSideChanged"/> when the player gives Orders for another Side than when last asked: they picked one, or lost the one they played.</summary>
+    private void AnnounceLocalSide()
+    {
+        SideId side = LocalSide;
+        bool isChanged = _announcedSide is SideId before && before != side;
+        _announcedSide = side;
+        if (isChanged)
+        {
+            LocalSideChanged?.Invoke();
+        }
     }
 
     /// <summary>Who was bought out by whom and when so far, in order.</summary>

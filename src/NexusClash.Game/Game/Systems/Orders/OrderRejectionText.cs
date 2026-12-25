@@ -136,6 +136,7 @@ public static class OrderRejectionText
             OrderRejection.HqNeedsAnotherHq => HqNeedsAnotherHq,
             OrderRejection.CannotDemolishHq => CannotDemolishHq,
             OrderRejection.NotAffordable => "Not enough goods",
+            OrderRejection.DepositNotFree => "Only from a Deposit that no rival uses and that runs out",
             OrderRejection.OtherHeroAlive => PlacementRejectionText.AnotherHeroAlive,
             OrderRejection.NotCastable => "That ability can't be used",
             OrderRejection.AbilityNotReady => "That ability isn't ready",
@@ -173,6 +174,8 @@ public static class OrderRejectionText
             OrderRejection.HasLoan => "One loan at a time: bring yours back first",
             OrderRejection.NoLoan => "You have borrowed nothing",
             OrderRejection.IsBranch => "A Branch can't do that",
+            OrderRejection.NoPartner => "No partner to send that to",
+            OrderRejection.CannotSendInFinalCall => "A Side in a Final Call can't send anything away",
             OrderRejection.CombatIsOff => "Nobody can fight in this Match mode",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };

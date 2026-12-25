@@ -25,4 +25,6 @@ public sealed record DeliveryScent(float EverySeconds, float WindowSeconds) : Ab
 /// Cast on a Deposit: the Hero takes up to <paramref name="Amount"/> of its Yield, is out of the match for <paramref name="AwaySeconds"/>, and comes
 /// back where it left with that for its Side's Goods. Its Orders are over.
 /// </summary>
-public sealed record FetchFromDeposit(int Amount, float AwaySeconds) : AbilityEffect;
+/// <param name="IsFair">True when it follows the rules for Goods that cost their Side something: it pays the Freight from the Deposit, and takes
+/// nothing from one that gives without end or that a rival uses, with Workers, a building or a stake.</param>
+public sealed record FetchFromDeposit(int Amount, float AwaySeconds, bool IsFair = false) : AbilityEffect;

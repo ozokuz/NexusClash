@@ -172,6 +172,7 @@ public sealed partial class Match
             Control.PassTo(branch, buyer);
         }
 
+        MoveInWithPartner(side);
         foreach (BuildingState building in _buildings)
         {
             if (group.Contains(building.Side))

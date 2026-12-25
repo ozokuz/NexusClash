@@ -230,10 +230,7 @@ public sealed partial class Match
         GoodAmounts batch = outputs.Times(TimesOf(building));
         if (cycle.TakeSpoiled())
         {
-            foreach (GoodAmount lost in batch)
-            {
-                _tickEvents.Add(new BatchSpoiled(_tick, building.Side, building.Position, building.Id, lost.Good, lost.Amount));
-            }
+            _tickEvents.Add(new BatchSpoiled(_tick, building.Side, building.Position, building.Id, recipe.MainGood, batch[recipe.MainGood]));
         }
         else
         {

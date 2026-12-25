@@ -58,6 +58,16 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"the Worth or the Debt of Match mode \"{mode.Id}\" has a number that makes no sense, or a Debt limit without Worth to measure it by.");
         }
 
+        if (economy.Heroes is { HomeCredits: < 0 } or { FromSeconds: < 0 } or { SupportCooldownSeconds: < 0 } or { RaceWeight: < 1 })
+        {
+            throw new ArgumentException($"the Heroes of Match mode \"{mode.Id}\" have a number that makes no sense.");
+        }
+
+        if (economy.Partners is { SendFeePerMille: < 0 or > 1000 })
+        {
+            throw new ArgumentException($"the fee between partners in Match mode \"{mode.Id}\" is no share.");
+        }
+
         ValidateShares(mode);
         foreach (FactionRecord faction in Factions)
         {

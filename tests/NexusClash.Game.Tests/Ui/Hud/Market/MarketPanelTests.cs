@@ -3,14 +3,19 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
+using NexusClash.Entities.Units;
+using NexusClash.Heroes;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.BuildBar;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Kit;
 using NexusClash.Ui.Screens;
@@ -157,6 +162,51 @@ public sealed class MarketPanelTests
     }
 
     [TestCase]
+    public void AHeroIsPaidForInCreditsAndItsAbilitiesReadAsTheyAreHere()
+    {
+        NavSceneRoot nav = Start(_shortEconomy);
+        MatchConfig config = nav.MatchController.Config;
+        HeroRulesDefinition rules = config.HeroRules!;
+        BuildCard card = nav.Hud!.BuildBar.CardFor(new DefinitionId("switch_room"))!;
+        Play(nav, 1);
+
+        AssertThat(card.CreditsText).IsEqual($"{rules.HomeCredits} Credits");
+        AssertThat(card.IsAvailable).IsFalse();
+        AssertThat(BuildBarView.TooltipFor(card.Type, null, card).Warning).IsEqual($"Heroes come at {TickerText.Span(rules.FromSeconds)}");
+
+        AbilityDefinition cast = config.AbilityOf(config.Units.Find(new DefinitionId("bulwark"))!, AbilitySlot.Support)!;
+        AssertThat(cast.Id).IsEqual("hold_the_door_in_trade");
+        AssertThat(cast.CooldownSeconds).IsEqual(rules.SupportCooldownSeconds);
+        AssertThat(config.Units.FindAbility(new DefinitionId(cast.Id))).IsNotNull();
+
+        config.Mode = null;
+        AssertThat(config.AbilityOf(config.Units.Find(new DefinitionId("bulwark"))!, AbilitySlot.Support)!.Id).IsEqual("hold_the_door");
+        AssertThat(config.GetBuildingCost(card.Type).IsEmpty).IsFalse();
+    }
+
+    /// <summary>The match knows the Hero's abilities only by what they are here, and a cast on an enemy may be one without a target.</summary>
+    [TestCase]
+    public void ASelectedHeroShowsAndCastsWhatItsAbilitiesAreHere()
+    {
+        NavSceneRoot nav = Start(_shortEconomy, factions: [ShippedBlackquill.Id, new DefinitionId("clankers")]);
+        MatchController match = nav.MatchController;
+        Unit corvina = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Corvina, match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 8f));
+        Play(nav, 1);
+        HumanPlayerInput input = nav.Arena!.PlayerInput;
+        input.Selection.SelectSingleUnit(corvina);
+        nav.Hud!.SelectionView.Refresh(input.Selection, match.GetSide(SideId.Cyan), match);
+
+        AssertThat(nav.Hud.SelectionView.AbilityButtons.Select(button => button.Slot)).ContainsExactly(AbilitySlot.SupportPassive, AbilitySlot.Support);
+        string? refusal = null;
+        input.OrderRefused += reason => refusal = reason;
+        input.OrderRefusedAtCursor += (reason, _) => refusal = reason;
+        AssertThat(input.UseAbility(AbilitySlot.Support)).IsTrue();
+        AssertThat(input.AimedAbility).IsNull();
+        Play(nav, 2);
+        AssertThat(refusal).IsNotNull(); // It has no contract to put off.
+    }
+
+    [TestCase]
     public void ThereIsNoMarketPanelInAnotherMode()
     {
         NavSceneRoot nav = Start(null);
@@ -166,9 +216,10 @@ public sealed class MarketPanelTests
         AssertThat(nav.Hud.BuildBar.CardFor(new DefinitionId("turret"))).IsNotNull();
     }
 
-    private NavSceneRoot Start(DefinitionId? mode, MatchSeats? seats = null)
+    private NavSceneRoot Start(DefinitionId? mode, MatchSeats? seats = null, DefinitionId[]? factions = null)
     {
         MatchSettings settings = MatchSettings.Default with { MapSeed = 4242, Seats = seats ?? MatchSeats.HostVsBot };
+        settings = factions == null ? settings : settings with { Factions = [.. factions] };
         SceneRoutes.UseMatchSettings(mode is DefinitionId named ? PresetLibrary.BuiltIn.ApplyMode(settings, named) : settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;

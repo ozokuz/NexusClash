@@ -81,6 +81,7 @@ public sealed partial class Match
             return;
         }
 
+        DepositState from = GetDeposit(unit.Inside);
         _unitsInside.Remove(unit);
         unit.Inside = EntityId.None;
         unit.Position = GroundToReturnTo(unit);
@@ -89,7 +90,16 @@ public sealed partial class Match
         _unitsById.Add(unit.Id, unit);
         if (hero.CargoType is DefinitionId good)
         {
-            Goods.Deposit(side, GoodsContext.At(unit.Position), good, hero.CargoAmount);
+            var at = GoodsContext.At(unit.Position);
+            if (HeroRecordOf(unit).EffectOf<FetchFromDeposit>() is { IsFair: true })
+            {
+                Deliver(side, at, [new GoodAmount(good, hero.CargoAmount)], FreightFrom(side, from));
+            }
+            else
+            {
+                Goods.Deposit(side, at, good, hero.CargoAmount);
+            }
+
             hero.Unload();
         }
     }

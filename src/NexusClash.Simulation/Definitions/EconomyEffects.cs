@@ -1,0 +1,38 @@
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>Something a Side pays in Credits, in time or in speed, which a Hero can lower. Resources hold the numbers: append only.</summary>
+public enum LoweredCost
+{
+    /// <summary>The interest on its Debt.</summary>
+    Interest = 0,
+
+    /// <summary>The Freight of what comes in at a building.</summary>
+    Freight = 1,
+
+    /// <summary>What it pays for a contract it didn't keep.</summary>
+    ContractPenalty = 2,
+
+    /// <summary>The time a factory needs to change to another recipe.</summary>
+    RecipeSwitch = 3,
+
+    /// <summary>What a chimney takes off the speed of a building beside it.</summary>
+    Smoke = 4,
+}
+
+/// <summary>Passive: the Hero's own Side pays <paramref name="Factor"/> times as much of <paramref name="Cost"/>; at a building only within <paramref name="Radius"/> of the Hero, unless that is 0.</summary>
+public sealed record LowerCost(LoweredCost Cost, float Factor, float Radius) : AbilityEffect;
+
+/// <summary>Cast on a building that is closed to be made Bigger, or that changes to another recipe: it is ready <paramref name="Seconds"/> sooner.</summary>
+public sealed record OpenSooner(float Seconds) : AbilityEffect;
+
+/// <summary>Cast on a finished building of the Hero's own Side: it is gone at once, and all of what it cost comes back.</summary>
+public sealed record TakeApart : AbilityEffect;
+
+/// <summary>Cast: the contract the Hero's Side has signed is due <paramref name="Seconds"/> later.</summary>
+public sealed record PostponeContract(float Seconds) : AbilityEffect;
+
+/// <summary>Cast: every rival pays the Hero's Side <paramref name="Share"/> of what it got for Goods since the last settlement.</summary>
+public sealed record TaxSales(float Share) : AbilityEffect;
+
+/// <summary>Nothing: what is left of an ability in a Match mode that leaves it out.</summary>
+public sealed record SwitchedOff : AbilityEffect;
