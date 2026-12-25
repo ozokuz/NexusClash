@@ -13,6 +13,7 @@ Use = "Fuel for Bricks, Glass, Steel and Brandy, and for Generators."
 Icon = ExtResource("2")
 MapColor = Color(0.2941176, 0.3333333, 0.4078431, 1)
 BarColor = Color(0.372549, 0.4196078, 0.5098039, 1)
+Parcel = 5
 DepositScene = ExtResource("3")
 DepositYield = 200
 Price = 8

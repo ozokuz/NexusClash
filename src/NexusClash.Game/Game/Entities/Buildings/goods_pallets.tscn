@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/Entities/Buildings/GoodsPallets.cs" id="1"]
 [ext_resource type="Material" path="res://Game/Entities/Buildings/Materials/wood_accent.tres" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Parcels/parcels.tscn" id="3"]
 
 [sub_resource type="BoxMesh" id="pallet"]
 material = ExtResource("2")
@@ -12,28 +13,16 @@ resource_local_to_scene = true
 transform_format = 1
 mesh = SubResource("pallet")
 
-[sub_resource type="StandardMaterial3D" id="crate_material"]
+[sub_resource type="StandardMaterial3D" id="tint"]
 vertex_color_use_as_albedo = true
 vertex_color_is_srgb = true
 roughness = 0.85
 
-[sub_resource type="BoxMesh" id="crate"]
-material = SubResource("crate_material")
-size = Vector3(0.96, 0.96, 0.96)
-
-[sub_resource type="MultiMesh" id="crates"]
-resource_local_to_scene = true
-transform_format = 1
-use_colors = true
-mesh = SubResource("crate")
-
-[node name="GoodsPallets" type="Node3D" node_paths=PackedStringArray("_pallets", "_crates")]
+[node name="GoodsPallets" type="Node3D" node_paths=PackedStringArray("_pallets")]
 script = ExtResource("1")
 _pallets = NodePath("Pallets")
-_crates = NodePath("Crates")
+_parcels = ExtResource("3")
+_tint = SubResource("tint")
 
 [node name="Pallets" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("pallets")
-
-[node name="Crates" type="MultiMeshInstance3D" parent="."]
-multimesh = SubResource("crates")

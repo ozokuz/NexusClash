@@ -56,7 +56,7 @@ public sealed class StoreBarTests
         AssertThat(bar.Rows[0].AmountText(_wood)).StartsWith("0/");
         string normal = bar.Rows[1].AmountText(_planks);
         AssertThat(normal).StartsWith("7/");
-        AssertThat(BuildingOf(mill).GoodsPallets!.Stacks.Select(stack => (stack.Good.Value, stack.Crates > 0)).ToArray())
+        AssertThat(BuildingOf(mill).GoodsPallets!.Stacks.Select(stack => (stack.Good.Value, stack.Parcels > 0)).ToArray())
             .IsEqual(new[] { ("wood", false), ("planks", true), ("sawdust", false) });
 
         bar.SizeButton(TraySize.Lean).InvokeClick();

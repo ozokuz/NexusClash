@@ -18,6 +18,8 @@ public sealed partial class GoodDefinition : Resource
     [Export] public Color MapColor { get; set; } = Colors.White;
     /// <summary>The fill of a cargo bar holding it.</summary>
     [Export] public Color BarColor { get; set; } = Colors.White;
+    /// <summary>What it is packed in where it is carried or stacked, in its <see cref="BarColor"/>.</summary>
+    [Export] public ParcelKind Parcel { get; set; }
     [Export] public PackedScene? DepositScene { get; set; }
     [Export] public int DepositYield { get; set; }
     /// <summary>What becomes of its Deposits in the Match modes where they grow; in the others all run out.</summary>
