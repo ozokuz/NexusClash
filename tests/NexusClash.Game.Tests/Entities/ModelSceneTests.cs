@@ -80,7 +80,7 @@ public sealed class ModelSceneTests
 
     private static IEnumerable<MeshInstance3D> Meshes(Node root) =>
         new[] { "Visuals/Model", "Visuals/ModelWithSack", "OperationalVisuals/Model", "Heap/Model" }
-            .Select(root.GetNodeOrNull).OfType<Node>()
+            .Select(path => root.GetNodeOrNull(path)).OfType<Node>()
             .SelectMany(model => model.FindChildren("*", nameof(MeshInstance3D), recursive: true, owned: false)).Cast<MeshInstance3D>();
 
     /// <summary>The scenes with a model of their own whose root is a Unit, a building or a Pile.</summary>
