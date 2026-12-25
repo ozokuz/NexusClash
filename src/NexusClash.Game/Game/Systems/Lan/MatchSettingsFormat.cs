@@ -9,6 +9,9 @@ public enum MatchSettingsFormat
     /// <summary>They name a Match mode, but no Environment.</summary>
     WithMode,
 
-    /// <summary>They name a Match mode and an Environment.</summary>
+    /// <summary>They name a Match mode and an Environment, but no Bot characters.</summary>
+    WithEnvironment,
+
+    /// <summary>They name a Match mode, an Environment and Bot characters.</summary>
     Current,
 }

@@ -764,13 +764,15 @@ Numbers are tunable. The table shows the first try.
 
 ## Bots and formats
 
-A Bot plays by the same rules and prices as a human. It doesn't see through the Fog of war, and it doesn't get cheaper Goods. What makes Bots interesting here is that they have a character you can learn.
+A Bot plays by the same rules and prices as a human. It doesn't see through the Fog of war, and it doesn't get cheaper Goods. What makes Bots interesting here is that they have a character you can learn. The Host picks one for each Bot's Seat or leaves it to chance, and everyone sees its name.
+
+All four are the same Bot with other numbers. What it doesn't do: trade over the fence, build a Broker's Office or a Warehouse, borrow Goods, buy or sell buildings, or raise a second HQ. None of these earned it enough to be worth the thinking.
 
 ### The Miller
 
 A patient Bot that believes in Bread, and is sad that this mode has only Rations.
 
-- **Plays:** full chains, few Schemes, never in Debt after minute 6. Buys its own Shares when it has nothing better to do.
+- **Plays:** full chains, few Schemes, and after minute 6 no new Debt for its base. It still borrows to buy somebody out or to stay its own. Buys its own Shares when it has nothing better to do.
 - **You notice it by:** automatic lines that sell in lots of five, every ten seconds, like a clock.
 - **Beat it by:** its habits. It always buys the same inputs. Empty that shelf, and the clock stops.
 
@@ -786,6 +788,7 @@ It doesn't want to make anything. It wants to own things that others made.
 
 This one lives behind the Back Market and knows everybody.
 
+- **Until there are secrets:** it buys what a contract, a Trader or an empty Shelf will soon make dear, sends the most Workers to landings, and stops other people's buyouts.
 - **Plays:** always has two Schemes. Uses them when a building of yours is busiest, and likes to blame it on the third Side.
 - **You notice it by:** "sold at the Back Market" on the ticker every ninety seconds.
 - **Beat it by:** finding Tells. Each one you click takes money from it. An Inspector is nearly always right about this Bot, and a Watchman ruins its evening.
@@ -794,7 +797,7 @@ This one lives behind the Back Market and knows everybody.
 
 It has a system. The system isn't good, but it is fast.
 
-- **Plays:** deep in Debt from the first minute. Signs the largest contract on the board, borrows Goods, and bids on everything.
+- **Plays:** deep in Debt from the first minute. Signs the largest contract on the board, and bids on everything.
 - **You notice it by:** being behind it at minute 8. Everybody is.
 - **Beat it by:** reading its promises, which are all public. Buy what it must deliver. Then wait, because a Gambler falls down by itself. If you don't push, one time in four the system works.
 

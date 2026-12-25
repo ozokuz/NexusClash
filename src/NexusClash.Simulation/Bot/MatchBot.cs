@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using NexusClash.Simulation.Bot.Business;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
@@ -12,7 +14,8 @@ namespace NexusClash.Simulation.Bot;
 /// Stockpile, production, order and sight rules as a player, since every order it gives goes through
 /// <see cref="Match.Submit"/>. It acts in the tick's Bot step: it answers damage to its HQs every
 /// tick and decides once its decision interval has passed. Its own state (Reserve, wave, timers,
-/// ground-path fields) is not match state: neither keyframed nor hashed.
+/// ground-path fields) is not match state: neither keyframed nor hashed. In a Match mode that is won on the Market it
+/// thinks with <see cref="BusinessMind"/> and as its <see cref="Character"/> instead.
 /// </summary>
 public sealed class MatchBot : IOrderSource
 {
@@ -27,12 +30,17 @@ public sealed class MatchBot : IOrderSource
     private readonly BotThiefDirector _thieves = new();
     private readonly List<EntityId> _autoRearmOffUnits = new();
     private BotRoster? _roster;
+    private BusinessMind? _business;
     private float _decisionAccumulator;
 
-    /// <summary>A Bot for <paramref name="side"/>; a positive <paramref name="decisionInterval"/> overrides the tuning's.</summary>
-    public MatchBot(SideId side, float decisionInterval = 0f)
+    /// <summary>
+    /// A Bot for <paramref name="side"/>; a positive <paramref name="decisionInterval"/> overrides the tuning's. Its <paramref name="character"/> counts in a Match mode
+    /// with characters, where it is the first of them when none is named.
+    /// </summary>
+    public MatchBot(SideId side, float decisionInterval = 0f, DefinitionId? character = null)
     {
         Side = side;
+        Character = character;
         _decisionInterval = decisionInterval;
         _economy = new BotEconomyDirector(_placement, _oaths, _hoard);
         _hero = new BotHeroDirector(_oaths);
@@ -40,6 +48,9 @@ public sealed class MatchBot : IOrderSource
     }
 
     public SideId Side { get; }
+
+    /// <summary>The character it was given (<see cref="BotCharacterRecord"/>); null for none.</summary>
+    public DefinitionId? Character { get; }
 
     /// <summary>False stops the Bot deciding; it gives no orders until enabled again.</summary>
     public bool Enabled { get; set; } = true;
@@ -75,6 +86,7 @@ public sealed class MatchBot : IOrderSource
         _hoard.Reset();
         _thieves.Reset();
         _paths.Clear();
+        _business = null;
     }
 
     public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
@@ -83,6 +95,19 @@ public sealed class MatchBot : IOrderSource
         ArgumentNullException.ThrowIfNull(sink);
         if (phase != MatchOrderPhase.Bots || !Enabled || match.Outcome.IsOver || match.IsDefeated(Side))
         {
+            return;
+        }
+
+        if (match.Mode.BusinessBot is BusinessBotRecord business)
+        {
+            _decisionAccumulator += TickRate.TickSeconds;
+            if (_decisionAccumulator >= SimMath.Max(0.05f, _decisionInterval > 0f ? _decisionInterval : business.DecisionSeconds))
+            {
+                MatchElapsedSeconds += _decisionAccumulator;
+                _decisionAccumulator = 0f;
+                DoBusiness(match, business, sink);
+            }
+
             return;
         }
 
@@ -104,9 +129,27 @@ public sealed class MatchBot : IOrderSource
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(sink);
-        if (Enabled && !match.Outcome.IsOver)
+        if (!Enabled || match.Outcome.IsOver)
         {
-            Decide(World(match, sink), deltaTime);
+            return;
+        }
+
+        if (match.Mode.BusinessBot is BusinessBotRecord business)
+        {
+            MatchElapsedSeconds += deltaTime;
+            DoBusiness(match, business, sink);
+            return;
+        }
+
+        Decide(World(match, sink), deltaTime);
+    }
+
+    private void DoBusiness(Match match, BusinessBotRecord rules, IOrderSink sink)
+    {
+        if (rules.CharacterOrDefault(Character) is BotCharacterRecord character)
+        {
+            _business ??= new BusinessMind(rules, character, _paths);
+            _business.Decide(match, Side, sink);
         }
     }
 

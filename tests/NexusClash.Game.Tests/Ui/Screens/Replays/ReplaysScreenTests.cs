@@ -150,17 +150,22 @@ public sealed class ReplaysScreenTests
         AssertThat(SceneRoutes.CurrentReplay!.Header.MatchSettings().MapSeed).IsEqual(5);
     }
 
-    [TestCase(56, false)]
-    [TestCase(58, true)]
-    public void AReplayFromBeforeMatchModesOrEnvironmentsIsStillListed(int version, bool hasMode)
+    [TestCase(56, false, false)]
+    [TestCase(58, true, false)]
+    [TestCase(88, true, true)]
+    public void AReplayFromBeforeMatchModesEnvironmentsOrBotCharactersIsStillListed(int version, bool hasMode, bool hasEnvironment)
     {
         Replay old = Sample(new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc), MatchFormat.TwoVsTwo, MatchSeats.DefaultFor(MatchFormat.TwoVsTwo), 3, 900, SideId.Lime);
-        using PacketWriter mode = new();
-        mode.Write(MatchSettings.ShortCombat);
-        int modeEnd = mode.ToArray().Length;
-        mode.Write(MatchSettings.ForestWorld);
-        byte[] settings = [.. hasMode ? old.Header.Settings[..modeEnd] : [], .. old.Header.Settings[mode.ToArray().Length..]];
-        Library.Save(old.WithHeader(old.Header with { SimulationVersion = version, Mode = hasMode ? old.Header.Mode : null, Environment = null, Settings = settings }));
+        byte[] now = old.Header.Settings;
+        using PacketWriter start = new();
+        start.Write(MatchSettings.ShortCombat);
+        int modeEnd = start.ToArray().Length;
+        start.Write(MatchSettings.ForestWorld);
+        int environmentEnd = start.ToArray().Length;
+        // The Format, the count of Seats, four Seats and the count of Factions, none of them named, come before the count of characters.
+        int factionsEnd = environmentEnd + 7;
+        byte[] settings = [.. hasMode ? now[..modeEnd] : [], .. hasEnvironment ? now[modeEnd..environmentEnd] : [], .. now[environmentEnd..factionsEnd], .. now[(factionsEnd + 1)..]];
+        Library.Save(old.WithHeader(old.Header with { SimulationVersion = version, Mode = hasMode ? old.Header.Mode : null, Environment = hasEnvironment ? old.Header.Environment : null, Settings = settings }));
 
         ReplayRow row = OpenReplays().Replays.Rows.Single();
 

@@ -77,8 +77,8 @@ internal static class MatchSetup
         nodes.Deposits.AddRange(spawned);
     }
 
-    /// <summary>Has a Bot play every Seat a Bot holds, unless Bots are off for the match. Fills <paramref name="seatedBots"/> by Side.</summary>
-    public static void SeatBots(MatchSeats seats, bool enabled, Dictionary<SideId, MatchBot> seatedBots)
+    /// <summary>Has a Bot play every Seat a Bot holds, as its character, unless Bots are off for the match. Fills <paramref name="seatedBots"/> by Side.</summary>
+    public static void SeatBots(MatchConfig config, bool enabled, Dictionary<SideId, MatchBot> seatedBots)
     {
         seatedBots.Clear();
         if (!enabled)
@@ -86,12 +86,12 @@ internal static class MatchSetup
             return;
         }
 
-        for (int i = 0; i < seats.Count; i++)
+        for (int i = 0; i < config.Seats.Count; i++)
         {
             var side = (SideId)i;
-            if (seats[side] == SeatOccupant.Bot)
+            if (config.Seats[side] == SeatOccupant.Bot)
             {
-                seatedBots[side] = new MatchBot(side);
+                seatedBots[side] = new MatchBot(side, character: config.CharacterOf(side));
             }
         }
     }

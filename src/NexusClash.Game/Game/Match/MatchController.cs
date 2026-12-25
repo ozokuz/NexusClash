@@ -456,7 +456,7 @@ public sealed partial class MatchController : Node
         _fogOfWar?.Initialize(this);
 
         // Bots play the Bot Seats; over LAN the Guests hold the Guest Seats or spectate.
-        MatchSetup.SeatBots(Config.Seats, _botEnabledForMatch, _seatedBots);
+        MatchSetup.SeatBots(Config, _botEnabledForMatch, _seatedBots);
         CreateRunner();
         if (lan != null && lan.IsLanHost)
         {
