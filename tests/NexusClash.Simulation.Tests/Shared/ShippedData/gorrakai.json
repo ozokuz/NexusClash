@@ -32,7 +32,7 @@
       "BrokenDamageFactor": 0.8,
       "BrokenSeconds": 30
     },
-    "Upkeep": { "Good": "wood", "UnitsPerGood": 2 },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
     "BotPlan": {
       "Opening": ["orc_wood_station", "orc_ore_station", "fighting_ring", "moot_stone", "forge"],
       "Expansions": [{ "Building": "hide_tent", "MaxCount": 6, "MinStockpile": { "wood": 100 } }],

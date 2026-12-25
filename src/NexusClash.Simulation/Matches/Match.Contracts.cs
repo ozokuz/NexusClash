@@ -104,7 +104,7 @@ public sealed partial class Match
 
         // What a Trader brought was there for everybody.
         DefinitionId[] goods = GoodsForDeals();
-        goods = _broughtGood is DefinitionId brought && !goods.Contains(brought) ? [.. goods, brought] : goods;
+        goods = InReach(_broughtGood is DefinitionId brought && !goods.Contains(brought) ? [.. goods, brought] : goods, rules.LeastWorth, rules.MostWorth);
         for (; open < rules.Offers && goods.Length > 0; open++)
         {
             _contracts.Add(DrawContract(rules, goods));
@@ -116,8 +116,7 @@ public sealed partial class Match
     {
         DefinitionId[] fresh = [.. goods.Where(good => !_contracts.Exists(contract => contract.Side == null && contract.Good == good))];
         GoodRecord good = Definitions.GetGood(EventRandom.Pick(fresh.Length > 0 ? fresh : goods));
-        int worth = EventRandom.Next(rules.LeastWorth, rules.MostWorth + 1);
-        int amount = AmountWorth(good, worth);
+        int amount = DrawAmount(good, rules.LeastWorth, rules.MostWorth);
         Credits each = OfferedPrice(Credits.Of(good.Price), EventRandom.Next(rules.LeastPricePerMille, rules.MostPricePerMille + 1));
         long term = (long)EventRandom.Next(rules.LeastTermSeconds, rules.MostTermSeconds + 1) * TickRate.TicksPerSecond;
         return new Contract(AllocateId(), good.Id, amount, each, new Credits(each.Hundredths * amount * rules.PenaltyPerMille / 1000), _tick + term, null);
@@ -126,8 +125,17 @@ public sealed partial class Match
     /// <summary><paramref name="perMille"/> thousandths of <paramref name="price"/>, in tenths of a Credit, as players read it, and never nothing.</summary>
     private static Credits OfferedPrice(Credits price, int perMille) => new(SimMath.Max(1, (int)(price.Hundredths * perMille / 10_000)) * 10L);
 
-    /// <summary>How many of <paramref name="good"/> are worth about <paramref name="worth"/> Credits at its normal price: at least one, and no more than any Stockpile holds.</summary>
-    private int AmountWorth(GoodRecord good, int worth) => SimMath.Clamp((worth + (good.Price / 2)) / good.Price, 1, Mode.Economy!.StockpileRoom);
+    /// <summary>Those of <paramref name="goods"/> of which some whole amount is worth <paramref name="least"/> to <paramref name="most"/> Credits. A very dear one may be worth more by itself.</summary>
+    private DefinitionId[] InReach(DefinitionId[] goods, int least, int most) =>
+        [.. goods.Where(id => Definitions.GetGood(id) is GoodRecord good && most / good.Price * good.Price >= least)];
+
+    /// <summary>How many of <paramref name="good"/> a deal is about: worth <paramref name="least"/> to <paramref name="most"/> Credits at its normal price, but no more than any Stockpile holds.</summary>
+    private int DrawAmount(GoodRecord good, int least, int most)
+    {
+        int worth = EventRandom.Next(least, most + 1);
+        int amount = SimMath.Clamp((worth + (good.Price / 2)) / good.Price, (least + good.Price - 1) / good.Price, most / good.Price);
+        return SimMath.Min(amount, Mode.Economy!.StockpileRoom);
+    }
 
     /// <summary>
     /// The Goods on the Market that a contract or a Trader may ask for, in the Market's order: those every Side can make, so that nobody gains

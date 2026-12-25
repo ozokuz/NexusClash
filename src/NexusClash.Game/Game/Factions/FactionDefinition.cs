@@ -51,6 +51,9 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The id of the Good its Units use up at every settlement in a Match mode with a Market; empty for none.</summary>
     [Export] public string UpkeepGood { get; set; } = string.Empty;
 
+    /// <summary>The id of the Good that does as well when the Stockpile has none of that left; empty when nothing does.</summary>
+    [Export] public string OtherUpkeepGood { get; set; } = string.Empty;
+
     /// <summary>How many Units use up one of the <see cref="UpkeepGood"/> together.</summary>
     [Export] public int UnitsPerUpkeepGood { get; set; } = 1;
 
@@ -83,7 +86,7 @@ public sealed partial class FactionDefinition : Resource
         OpeningUnits = [.. Array.ConvertAll(OpeningUnits, opening => opening.ToRecord())],
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         UnitCap = UnitCap,
-        Upkeep = AuthoredGoods.ToOptionalId(UpkeepGood) is DefinitionId good ? new UpkeepRecord(good, UnitsPerUpkeepGood) : null,
+        Upkeep = AuthoredGoods.ToOptionalId(UpkeepGood) is DefinitionId good ? new UpkeepRecord(good, UnitsPerUpkeepGood) { OtherGood = AuthoredGoods.ToOptionalId(OtherUpkeepGood) } : null,
         Wreckage = Wreckage?.ToRecord(),
         Oaths = Oaths?.ToRecord(),
         UnusedGoodsBecome = AuthoredGoods.ToOptionalId(UnusedGoodsBecome),

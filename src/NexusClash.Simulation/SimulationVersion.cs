@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 74;
+    public const int Current = 75;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -72,5 +72,6 @@ public static class SimulationVersion
         "72: Sides may be split into Shares, which anyone buys and sells and which pay rivals a dividend (#152)",
         "73: in a Match mode that says so neighbours save input or smoke, Sides trade over the fence, and a building can be made Bigger once (#150)",
         "74: a Match mode may have a contract board, Traders that land for a while and a Broker's Office that lends Goods (#154)",
+        "75: a Match mode offers no shared factory to a Faction with its own for the same Good, Upkeep may take a second Good, and deals keep to their worth (#128)",
     ];
 }

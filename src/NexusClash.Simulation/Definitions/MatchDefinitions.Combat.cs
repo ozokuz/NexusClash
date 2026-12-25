@@ -45,7 +45,7 @@ public sealed partial class MatchDefinitions
     private bool HasItsOwnFor(FactionRecord faction, DefinitionId shared, MatchModeRecord mode)
     {
         HashSet<DefinitionId> made = MadeIn([shared], mode);
-        return made.Count > 0 && made.IsSubsetOf(MadeIn(faction.Buildings.Except(mode.Buildings), mode));
+        return GetBuilding(shared).IsAutomaticFactory && made.Count > 0 && made.IsSubsetOf(MadeIn(faction.Buildings.Except(mode.Buildings), mode));
     }
 
     /// <summary>What <paramref name="factories"/> are for in <paramref name="mode"/>, by-products aside.</summary>

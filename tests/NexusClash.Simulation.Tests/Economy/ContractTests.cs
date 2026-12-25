@@ -51,7 +51,7 @@ public sealed class ContractTests
                 {
                     int price = match.Definitions.GetGood(offer.Good).Price;
                     asked.Add(offer.Good);
-                    Assert.InRange(offer.Amount * price, TestDeals.Contracts.LeastWorth - price, TestDeals.Contracts.MostWorth + price);
+                    Assert.InRange(offer.Amount * price, TestDeals.Contracts.LeastWorth, TestDeals.Contracts.MostWorth);
                     Assert.True(offer.Each > Credits.Of(price), $"{offer} pays no more than the Market.");
                     Assert.True(offer.DueAt > match.Tick);
                 }
@@ -62,6 +62,23 @@ public sealed class ContractTests
 
         // Crystal lies on the Map, but nobody has a Station for it; Metal has no price.
         Assert.Equal([ShippedGoods.Ore, ShippedGoods.Wood], asked.OrderBy(good => good.Value));
+    }
+
+    /// <summary>One piece of a very dear Good may be worth more than any contract, and two of another more than the most, though one is less than the least.</summary>
+    [Fact]
+    public void AGoodThatComesInNoFittingAmountIsNeverAskedFor()
+    {
+        foreach (int price in new[] { TestDeals.Contracts.MostWorth + 1, TestDeals.Contracts.LeastWorth - 1 })
+        {
+            MatchDefinitions definitions = TestDeals.Definitions();
+            definitions = definitions.With(goods: [.. definitions.Goods.Select(good => good.Id == ShippedGoods.Ore ? good with { Price = price } : good)]);
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                Match match = TestDeals.OnFlatGround(seed, definitions: definitions);
+                TestLand.RunSeconds(match, TestDeals.Contracts.OpensAtSeconds + 1);
+                Assert.All(match.Contracts, offer => Assert.Equal(ShippedGoods.Wood, offer.Good));
+            }
+        }
     }
 
     [Fact]

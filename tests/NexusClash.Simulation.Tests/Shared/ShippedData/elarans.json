@@ -18,7 +18,7 @@
     "OpeningUnits": [{ "Unit": "human_worker", "Count": 5 }],
     "OpeningGoods": { "wood": 40, "ore": 20, "crystal": 8, "mana": 24 },
     "UnitCap": 32,
-    "Upkeep": { "Good": "wood", "UnitsPerGood": 2 },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
     "BotPlan": {
       "Opening": ["wood_station", "ore_station", "smelter", "crystal_station", "barracks", "mana_well"],
       "StockedFighterCosts": 2,
