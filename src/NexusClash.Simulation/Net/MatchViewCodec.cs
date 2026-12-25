@@ -380,6 +380,7 @@ public static partial class MatchViewCodec
         writer.Write((uint)building.Conditions);
         WriteSwitch(writer, building.Switching);
         WriteOptional(writer, building.Bigger?.SecondsLeft);
+        WriteFolding(writer, building.Folding);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -426,6 +427,7 @@ public static partial class MatchViewCodec
         var conditions = (BuildingConditionFlags)reader.ReadUInt32();
         RecipeSwitchView? switching = ReadSwitch(reader);
         BiggerView? bigger = ReadOptionalFloat(reader) is float closed ? new BiggerView(closed) : null;
+        FoldingView? folding = ReadFolding(reader);
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -443,7 +445,7 @@ public static partial class MatchViewCodec
 
         return new BuildingView(
             id, side, definition, position, yaw, footprint, remembered, hp, maxHp,
-            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, bigger);
+            underConstruction, constructionProgress, deconstructing, deconstructProgress, detail, conditions, switching, bigger, folding);
     }
 
     private static void WriteFactory(PacketWriter writer, FactoryView? factory)

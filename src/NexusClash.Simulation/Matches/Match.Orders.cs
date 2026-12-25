@@ -180,6 +180,7 @@ public sealed partial class Match
                 or MatchOrderKind.LookIntoNews or MatchOrderKind.OpenBooks => SubmitSchemeOrder(issuer, order, tag),
             MatchOrderKind.Bid => SubmitBid(issuer, order, tag),
             MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence => SubmitPatentOrder(issuer, order, tag),
+            MatchOrderKind.MoveBuilding => OrderOutcome.Of(tag, order.Kind, FoldBuilding(issuer, order)),
             MatchOrderKind.NameGood => OrderOutcome.Of(tag, order.Kind, NameGood(issuer, order.Target, order.Definition)),
             MatchOrderKind.ChooseBuilding => OrderOutcome.Of(tag, order.Kind, ChooseBuilding(issuer, order)),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),

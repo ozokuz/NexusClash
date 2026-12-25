@@ -60,3 +60,9 @@ public sealed record HearNewsEarly(int Seconds) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
 }
+
+/// <summary>The Side may fold up a building that uses a Claim and open it on another free place, for nothing. It is closed for <paramref name="Seconds"/> while it moves.</summary>
+public sealed record FoldBuildings(int Seconds) : CardEffect
+{
+    public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+}

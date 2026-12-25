@@ -240,6 +240,98 @@ public sealed class PatentEffectTests
         OrderRejection Join(SideId side, EntityId worker) => TestMatches.Order(match, side, MatchOrder.JoinRace(side, [worker], visit.Id)).Rejection;
     }
 
+    /// <summary>A folded building keeps its Claim, its crew and what it is, works again on the new place, and its Side's people there step off. Only its Side is told where it goes.</summary>
+    [Fact]
+    public void AFoldedBuildingOpensAgainWhereItsSideWantsIt()
+    {
+        Match match = WithFolding();
+        EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, Vector3.Zero);
+        EntityId idle = match.SpawnUnit(SideId.Cyan, TestMatches.Worker, FoldTo);
+        TestMatches.RunTicks(match, 1);
+        (int claims, Credits credits) = (match.ClaimsInUseOf(SideId.Cyan), TestLand.CreditsOf(match, SideId.Cyan));
+
+        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, FoldTo));
+        TestMatches.RunTicks(match, 1);
+        BuildingView mine = Seen(match, SideId.Cyan, factory);
+        BuildingView theirs = Seen(match, SideId.Orange, factory);
+        Assert.Equal((PlaceAt(match, FoldTo), true, null), (mine.Folding!.To, theirs.Folding!.SecondsLeft > 0f, theirs.Folding.To));
+        Assert.Equal(OrderRejection.NotOperational, Fold(match, SideId.Cyan, factory, FoldTo));
+        TestLand.RunSeconds(match, FoldSeconds + 1);
+
+        BuildingState moved = match.GetBuilding(factory);
+        Assert.Equal((PlaceAt(match, FoldTo), false, claims, credits), (moved.Placement, moved.Works.IsClosed, match.ClaimsInUseOf(SideId.Cyan), TestLand.CreditsOf(match, SideId.Cyan)));
+        Assert.Null(Seen(match, SideId.Cyan, factory).Folding);
+        TestLand.RunSeconds(match, 2);
+        Assert.False(match.Pathfinder.TryFindNearestPoint(moved.Position, out Vector3 beside) && Vector3.Distance(beside, moved.Position) < 1f);
+        Assert.True(Vector3.Distance(match.GetUnit(idle).Position, moved.Position) > 1.5f);
+        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, Vector3.Zero));
+    }
+
+    /// <summary>The new place isn't kept for it: one that a rival stakes and builds on meanwhile sends it back to where it was.</summary>
+    [Fact]
+    public void AFoldedBuildingWhosePlaceIsTakenOpensWhereItWas()
+    {
+        Match match = WithFolding();
+        EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, Vector3.Zero);
+        EntityId worker = TestLand.WorkerAt(match, SideId.Orange, FoldTo);
+        BuildPlacement before = match.GetBuilding(factory).Placement;
+        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, FoldTo));
+
+        Assert.Equal(OrderRejection.None, TestLand.Stake(match, worker, TestMatches.Shed, FoldTo).Rejection);
+        TestLand.RunSeconds(match, (FoldSeconds * 2) + 1);
+
+        Assert.Equal((before, false), (match.GetBuilding(factory).Placement, match.GetBuilding(factory).Works.IsClosed));
+        Assert.Equal(OrderRejection.BlockedByBuilding, Fold(match, SideId.Cyan, factory, FoldTo));
+        EntityId rival = match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, -FoldTo);
+        Assert.Equal(OrderRejection.NoSuchPatent, Fold(match, SideId.Orange, rival, new Vector3(0f, 0f, 9f)));
+    }
+
+    /// <summary>A Keyframe taken with a Good named, a factory chosen, a sale on its way, news only one Side has heard and a folded building plays on just the same.</summary>
+    [Fact]
+    public void AKeyframeKeepsWhatPatentsAreInTheMiddleOf()
+    {
+        CardRecord card = TestPatents.Card(
+            TestPatents.First, new ReplaceRawGoods(20), new RunWithoutCrew(1), new DelaySales(DelaySeconds), new HearNewsEarly(3), new FoldBuildings(FoldSeconds));
+        Match match = Start();
+        match.GivePatent(TestPatents.First, SideId.Cyan);
+        EntityId factory = match.AddBuilding(SideId.Cyan, TestMatches.MetalFactory, Vector3.Zero);
+        TestMatches.RunTicks(match, 1);
+        Assert.Equal(OrderRejection.None, Name(match, ShippedGoods.Wood));
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.ChooseBuilding(SideId.Cyan, TestPatents.First, factory, true)).Rejection);
+        Assert.Equal(OrderRejection.None, TestEconomy.Sell(match, ShippedGoods.Ore, 10));
+        Assert.Equal(OrderRejection.None, Fold(match, SideId.Cyan, factory, FoldTo));
+        Assert.NotEmpty(TestDeals.Seen(match, SideId.Cyan).Market!.ComingContracts);
+
+        SimulationKeyframe keyframe = match.CaptureKeyframe();
+        TestLand.RunSeconds(match, 12);
+        Match restored = Start();
+        restored.RestoreKeyframe(keyframe);
+        Assert.Equal(keyframe.StateHash, restored.ComputeStateHash());
+        TestLand.RunSeconds(restored, 12);
+
+        Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
+        Assert.Equal(PlaceAt(match, FoldTo), restored.GetBuilding(factory).Placement);
+
+        Match Start() => TestDeals.OnFlatGround(definitions: TestDeals.Definitions(economy => economy with { Patents = TestPatents.Patents(card) }));
+    }
+
+    private const int FoldSeconds = 4;
+
+    private static readonly Vector3 FoldTo = new(9f, 0f, 0f);
+
+    private static Match WithFolding()
+    {
+        Match match = TestLand.OnFlatGround(definitions: TestLand.Definitions(economy: TestEconomy.Economy with { Patents = TestPatents.Patents(TestPatents.Card(TestPatents.First, new FoldBuildings(FoldSeconds))) }));
+        match.GivePatent(TestPatents.First, SideId.Cyan);
+        return match;
+    }
+
+    private static BuildPlacement PlaceAt(Match match, Vector3 at) => match.BuildGrid.Near(match.Definitions.GetBuilding(TestMatches.MetalFactory), at);
+
+    private static OrderRejection Fold(Match match, SideId side, EntityId building, Vector3 to) => TestMatches.Order(match, side, MatchOrder.MoveBuilding(side, building, PlaceAt(match, to))).Rejection;
+
+    private static BuildingView Seen(Match match, SideId side, EntityId building) => TestDeals.Seen(match, side).Buildings.Single(each => each.Id == building);
+
     private const int DelaySeconds = 6;
 
     private static Match OnMarket(params CardEffect[] effects) => OnMarket(MatchFormat.OneVsOne, effects);

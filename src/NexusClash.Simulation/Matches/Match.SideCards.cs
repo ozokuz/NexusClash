@@ -13,7 +13,11 @@ namespace NexusClash.Simulation.Matches;
 /// <list type="bullet">
 /// <item>Thousandths of a cost, of Heroes and cards alike, are multiplied: two that halve it leave a quarter (<see cref="CostPerMilleOf"/>).</item>
 /// <item>Goods that aren't needed add up (<see cref="InputsOf"/>).</item>
-/// <item>Of several that let a Side do something, such as to go on at an empty Deposit, the best one counts (<see cref="EmptyDepositSpeedOf"/>).</item>
+/// <item>Of several that let a Side do something, such as to go on at an empty Deposit, the best one counts: the fastest work at an empty Deposit (<see cref="EmptyDepositSpeedOf"/>), the shortest folding, the longest head start, the longest delay of a sale.</item>
+/// <item>What the holder of a Share gets for it is raised by each card in turn, as costs are (<see cref="SharePriceOf"/>).</item>
+/// <item>Brands on the same Good each take their part of the sale, together no more than all of it (<see cref="BrandShareOf"/>).</item>
+/// <item>Of several named Raw resources that could stand in, that of the card played first goes first.</item>
+/// <item>Rival neighbours either count or don't, and each card that runs factories without a crew has places of its own.</item>
 /// </list>
 /// A card counts once however often a Side has it, for as an owner it gives up any licence.
 /// </summary>
@@ -119,6 +123,7 @@ public sealed partial class Match
                 HearNewsEarly => ContractRules != null || (TraderRules != null && _landings.Count > 0),
                 RunWithoutCrew => MatchFormats.Sides(Settings.Format).Any(side => FactionOf(side) is FactionRecord faction
                     && faction.Buildings.Any(id => Definitions.GetBuilding(id) is { } building && MayRunWithoutCrew(building) && Definitions.CrewOf(faction, id) != null)),
+                FoldBuildings => LandRules != null,
                 RaiseHeldSharePrice => Mode.Economy?.Shares != null,
                 _ => false,
             };

@@ -399,6 +399,6 @@ public enum OrderRejection : ushort
     /// <summary>The building needs nobody to run it, so nothing stops its people.</summary>
     RunsByItself = 345,
 
-    /// <summary>The building can't be folded: it uses no Claim, or isn't open.</summary>
+    /// <summary>The building can't be folded: it uses no Claim.</summary>
     CannotFold = 346,
 }

@@ -305,7 +305,7 @@ public sealed partial class Match
         return amount;
     }
 
-    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks, the Back Market, the Auction House, the cards in play, and sales that are on their way. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    /// <summary>The Shelves, then every Side's books in Seat order, then their lines and Shares, the Final Calls and buyouts, the ticker, the past prices, what buildings keep and the trades over the fence, the contracts, and the landings, the Trader and who races to it, and the brokers' desks, the Back Market, the Auction House, the cards in play, sales that are on their way, and folded buildings. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
     private void WalkEconomy(IStateWalker walker)
     {
         _market?.Walk(walker);
@@ -334,5 +334,6 @@ public sealed partial class Match
         WalkSchemes(walker);
         WalkPatents(walker);
         WalkLateSales(walker);
+        WalkFolds(walker);
     }
 }

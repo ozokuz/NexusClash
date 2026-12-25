@@ -42,7 +42,7 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         Vector3 position = GroundCenterOf(record, placement);
-        if (record.Buildable && !FactionOf(side).CanPlace(definition))
+        if (record.Buildable && purpose != PlacementPurpose.Move && !FactionOf(side).CanPlace(definition))
         {
             return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
         }
@@ -101,12 +101,13 @@ public sealed partial class Match
             return PlacementRejection.InvalidBuildingType;
         }
 
-        if (record.MaxPerSide > 0 && CountLive(side, record.Id) >= record.MaxPerSide)
+        bool isMove = purpose == PlacementPurpose.Move;
+        if (!isMove && record.MaxPerSide > 0 && CountLive(side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
         }
 
-        PlacementRejection heroBuilding = CheckHeroBuilding(side, record);
+        PlacementRejection heroBuilding = isMove ? PlacementRejection.None : CheckHeroBuilding(side, record);
         if (heroBuilding != PlacementRejection.None)
         {
             return heroBuilding;
@@ -150,7 +151,7 @@ public sealed partial class Match
         // Only what the Side sees or knows of blocks by name: the clearance rings reach past the
         // footprint, and naming a hidden blocker there would reveal it.
         SiteArea area = new(position, halfX, halfZ, rules.PlacementUnitClearancePadding);
-        if (purpose != PlacementPurpose.Stake && !SortUnitsOnSite(side, area))
+        if (purpose != PlacementPurpose.Stake && !isMove && !SortUnitsOnSite(side, area))
         {
             return PlacementRejection.BlockedByUnit;
         }
@@ -183,7 +184,7 @@ public sealed partial class Match
             return PlacementRejection.BlockedByUnit;
         }
 
-        if (purpose == PlacementPurpose.Stake)
+        if (purpose == PlacementPurpose.Stake || isMove)
         {
             return PlacementRejection.None;
         }

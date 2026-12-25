@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Views;
 /// <summary>
 /// A building the viewer sees now, or an enemy one its Team found earlier and remembers
 /// (<see cref="IsRemembered"/>): a remembered building shows only what never changes (what and
-/// where it is); its HP and progress are null. <see cref="Switching"/> is null while it isn't switching recipes, and <see cref="Bigger"/> for one that was never made Bigger or is only remembered. <see cref="Detail"/> is null for another Team's building.
+/// where it is); its HP and progress are null. <see cref="Switching"/> is null while it isn't switching recipes, and <see cref="Bigger"/> for one that was never made Bigger or is only remembered. <see cref="Folding"/> is null unless it is folded up to move. <see cref="Detail"/> is null for another Team's building.
 /// </summary>
 public sealed record BuildingView(
     EntityId Id,
@@ -30,7 +30,8 @@ public sealed record BuildingView(
     BuildingDetail? Detail,
     BuildingConditionFlags Conditions = BuildingConditionFlags.None,
     RecipeSwitchView? Switching = null,
-    BiggerView? Bigger = null);
+    BiggerView? Bigger = null,
+    FoldingView? Folding = null);
 
 /// <summary>What everyone who sees a factory that is switching recipes sees: which <see cref="Recipe"/> it gets ready for, and how long that still takes.</summary>
 public sealed record RecipeSwitchView(DefinitionId Recipe, float SecondsLeft);
