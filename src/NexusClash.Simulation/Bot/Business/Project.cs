@@ -45,7 +45,6 @@ internal sealed class Project
     /// <summary>Takes the next step.</summary>
     public ProjectState Step(BusinessWorld world, OwnBase home, WorkDirector work)
     {
-        const double PatienceSeconds = 75d;
         if (Idea.Kind == IdeaKind.Build)
         {
             if (_placement is BuildPlacement staked && StakeAt(world, home, staked) is StakeState stake)
@@ -71,7 +70,7 @@ internal sealed class Project
             }
         }
 
-        if (world.Seconds - _startedAt > PatienceSeconds || world.PriceOfMissing(home, Idea.Goods) + Idea.Fee > world.PurseFor(Idea))
+        if (world.Seconds - _startedAt > world.Rules.ProjectPatienceSeconds || world.PriceOfMissing(home, Idea.Goods) + Idea.Fee > world.PurseFor(Idea))
         {
             return ProjectState.GivenUp;
         }
@@ -132,7 +131,6 @@ internal sealed class Project
     /// <summary>Builds on <paramref name="stake"/>, or pulls it out when the Bot can't pay for that any more.</summary>
     private ProjectState Build(BusinessWorld world, OwnBase home, WorkDirector work, BuildPlacement place, StakeState stake)
     {
-        const double PatienceSeconds = 15d;
         if (world.BuyMissing(home, Idea.Goods) && world.Does(MatchOrder.PlaceBuilding(home.Side, Idea.Building!.Id, place)) && SiteAt(world, home, place) is BuildingState site)
         {
             if (work.Nearest(world, home, site.Position) is UnitState builder)
@@ -144,7 +142,7 @@ internal sealed class Project
         }
 
         _stakedAt ??= world.Seconds;
-        if (world.Seconds - _stakedAt.Value > PatienceSeconds && work.Nearest(world, home, stake.Position) is UnitState puller)
+        if (world.Seconds - _stakedAt.Value > world.Rules.StakePatienceSeconds && work.Nearest(world, home, stake.Position) is UnitState puller)
         {
             world.Submit(MatchOrder.ForUnits(MatchOrderKind.PullStake, home.Side, [puller.Id], stake.Id));
             _stakedAt = world.Seconds;

@@ -137,7 +137,6 @@ public sealed class SchemeTests
 
         TestLand.RunSeconds(match, TestSchemes.NoticeSeconds + TestSchemes.StopSeconds);
 
-        Assert.Empty(TestDeals.Seen(match, SideId.Orange).Tells);
         Assert.Equal(OrderRejection.TellGone, TestMatches.Order(match, SideId.Orange, MatchOrder.ExposeScheme(SideId.Orange, tell)).Rejection);
         Assert.Equal(before, TestLand.CreditsOf(match, SideId.Orange));
     }
@@ -239,6 +238,7 @@ public sealed class SchemeTests
         Assert.Equal(buyer, match.OwnerOf(SideId.Orange));
         EntityId tell = Assert.Single(match.SchemeHits).Id;
         Credits before = TestLand.CreditsOf(match, buyer);
+        Assert.Equal(canExpose ? [tell] : [], TestDeals.Seen(match, buyer).Tells.Select(seen => seen.Id));
 
         OrderRejection rejection = TestMatches.Order(match, buyer, MatchOrder.ExposeScheme(SideId.Orange, tell)).Rejection;
 
@@ -250,6 +250,24 @@ public sealed class SchemeTests
         TestLand.RunSeconds(match, 1);
         Assert.Equal(ProductionBlock.Stopped, BlockOf(match, factory));
         Assert.Equal(OrderRejection.IsBranch, TestMatches.Order(match, buyer, MatchOrder.PlayScheme(SideId.Orange, TestSchemes.Stop, factory)).Rejection);
+    }
+
+    [Fact]
+    public void ASenderBoughtOutMeanwhileIsStillTheOneNamedAndItsOwnerPays()
+    {
+        Match match = TestSchemes.OnFlatGround();
+        EntityId factory = TestSchemes.Factory(match, SideId.Orange, _spot);
+        TestBuyouts.Hold(match, SideId.Lime, SideId.Cyan, 6);
+        TestLand.RunSeconds(match, TestBuyouts.FinalCallSeconds - 2);
+        Hit(match, SideId.Cyan, factory);
+        TestLand.RunSeconds(match, 3);
+        Assert.Equal(SideId.Lime, match.OwnerOf(SideId.Cyan));
+        Credits before = TestLand.CreditsOf(match, SideId.Lime);
+
+        Assert.Equal(OrderRejection.None, Expose(match, SideId.Orange));
+
+        Assert.Equal(before - Credits.Of(140), TestLand.CreditsOf(match, SideId.Lime));
+        Assert.Equal(SideId.Cyan, TestDeals.Seen(match, SideId.Orange).Market!.Ticker.OfType<SenderExposed>().Single().Side);
     }
 
     [Fact]

@@ -64,6 +64,6 @@ public sealed partial class Match
         }
 
         // Searching the ways takes a while, so one that waits for a way looks once a second.
-        return _land.Length == 0 || (_tick % TickRate.TicksPerSecond == 0 && KeepsWaysOpen(FootprintOf(deposit), AllSolids(), _ => true));
+        return !WaysStayOpen || (_tick % TickRate.TicksPerSecond == 0 && KeepsWaysOpen(FootprintOf(deposit), AllSolids(), _ => true));
     }
 }

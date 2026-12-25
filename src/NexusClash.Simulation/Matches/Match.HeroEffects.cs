@@ -190,7 +190,7 @@ public sealed partial class Match
 
     private void PickUpHaul(UnitState unit, HeroState hero, PassiveHauling hauling)
     {
-        if (hero.CargoAmount >= hauling.Capacity || !unit.CanWork || !IsStandingIdle(unit) || NearestDepositFor(unit, hero, hauling.PickupRange) is not DepositState deposit)
+        if (hero.CargoAmount >= hauling.Capacity || !unit.CanWork || !IsStandingIdle(unit) || NearestDepositFor(unit, hero, hauling) is not DepositState deposit)
         {
             hero.StopHauling();
             return;
@@ -202,11 +202,11 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The nearest Deposit with Yield left within <paramref name="range"/> of the Hero, of the Good it already hauls if any.</summary>
-    private DepositState? NearestDepositFor(UnitState unit, HeroState hero, float range)
+    /// <summary>The nearest Deposit with Yield left that the Hero may haul from where it stands, of the Good it already hauls if any.</summary>
+    private DepositState? NearestDepositFor(UnitState unit, HeroState hero, PassiveHauling hauling)
     {
         DepositState? nearest = null;
-        float best = range;
+        float best = hauling.PickupRange;
         foreach (DepositState deposit in _deposits)
         {
             if (!IsGatherable(deposit) || (hero.CargoType is DefinitionId cargo && cargo != deposit.Good))
@@ -216,7 +216,7 @@ public sealed partial class Match
 
             Vector3 edge = ClosestEdgePoint(deposit.Position, Settings.DepositFootprint, unit.Position);
             float distance = Movement.UnitMover.FlatDistance(edge, unit.Position);
-            if (distance <= best && (nearest == null || distance < best) && (HeroRules == null || MayFetchFairly(unit.Side, deposit)))
+            if (distance <= best && (nearest == null || distance < best) && (!hauling.IsFair || MayFetchFairly(unit.Side, deposit)))
             {
                 best = distance;
                 nearest = deposit;

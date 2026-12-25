@@ -53,9 +53,7 @@ public sealed partial class Match
             rejection = ReviveHero(building);
         }
 
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection ReviveHero(BuildingState building)

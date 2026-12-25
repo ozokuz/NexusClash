@@ -4,6 +4,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Replays;
 using NexusClash.Simulation.Tests.Shared;
@@ -152,6 +153,40 @@ public sealed class PartnerTests
         BuyTogether(match, _partner);
         Assert.Empty(match.Control.SidesOf(Own));
         Assert.True(match.Outcome.IsOver);
+    }
+
+    /// <summary>
+    /// Whoever moved in with its partner is sent just what the partner is: names, a rival's lines, waits and prices. Its own old Side belongs to a rival now, whose Broker's Office is no use to it.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WhoMovedInIsSentWhatThePartnerIs(bool partnerHasTheOffice)
+    {
+        MatchDefinitions from = TestLand.Definitions(economy: TestPartners.Economy with { Brokerage = TestDeals.Brokerage });
+        Match match = TestLand.OnFlatGround(
+            definitions: from.With(buildings: [.. from.Buildings, from.GetBuilding(TestMatches.Shed) with { Id = TestDeals.Office, IsBrokersOffice = true }]), format: MatchFormat.TwoVsTwo);
+        foreach (SideId side in MatchFormats.Sides(MatchFormat.TwoVsTwo))
+        {
+            TestDebt.Give(match, side, 5000, []);
+        }
+
+        TestLand.RunSeconds(match, 1);
+        match.AddBuilding(partnerHasTheOffice ? _partner : _rival, TestDeals.Office, new Vector3(6f, 0f, 6f));
+        TestMatches.Order(match, _rival, MatchOrder.SetSellLine(_rival, ShippedGoods.Ore, 7, Credits.Of(900)));
+        TestMatches.Order(match, _partner, MatchOrder.WatchRival(_partner, _rival));
+        TestBuyouts.BuyOut(match, _rival, Own);
+        TestEconomy.Buy(match, ShippedGoods.Wood, 12, _rival);
+        Assert.Equal(OrderRejection.None, TestShares.Buy(match, _partner, TestPartners.OtherRival));
+
+        MatchView seen = TestDeals.Seen(match, Own);
+        GoodTraded trade = seen.Market!.Ticker.OfType<GoodTraded>().Single();
+        Assert.Equal(partnerHasTheOffice ? _rival : null, trade.Side);
+        Assert.Equal(partnerHasTheOffice, seen.SideOf(_rival)!.MarketLines != null);
+        Assert.True(seen.SideOf(TestPartners.OtherRival)!.Shares!.WaitTicks > 0);
+        Assert.Equal(SentTo(_partner), SentTo(Own));
+
+        byte[] SentTo(SideId seat) => MatchSnapshot.Encode(Observer.Observe(match, Viewer.Of(seat)) with { Viewer = Viewer.Spectator }, []);
     }
 
     /// <summary>A Branch the remaining Side has is run by both as well.</summary>

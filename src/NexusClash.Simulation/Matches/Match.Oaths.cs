@@ -51,9 +51,7 @@ public sealed partial class Match
     private OrderOutcome SubmitChoose(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = SwearOath(issuer, order.Definition);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection SwearOath(SideId side, DefinitionId? choice)

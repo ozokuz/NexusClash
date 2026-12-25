@@ -76,6 +76,11 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"The Bots of Match mode \"{mode.Id}\" need a Market, a character and a time between decisions.");
         }
 
+        if (bot.SellOffRoomOneIn < 1 || bot.RunnersOneIn < 1 || bot.RaceShelfOneIn < 1 || bot.RumourShelfOneIn < 1 || bot.ContractPauseSeconds < 1)
+        {
+            throw new ArgumentException($"A share of one in so many of the Bots of Match mode \"{mode.Id}\", or their pause between purchases, is below 1.");
+        }
+
         HashSet<DefinitionId> named = [];
         foreach (BotCharacterRecord character in bot.Characters)
         {

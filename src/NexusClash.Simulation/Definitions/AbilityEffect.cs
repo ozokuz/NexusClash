@@ -48,8 +48,9 @@ public sealed record MagnetPull(float Radius, float Seconds, float Speed) : Abil
 /// Passive: while Idle within <paramref name="PickupRange"/> of a Deposit the Hero takes one of its Good
 /// every <paramref name="SecondsPerGood"/>, up to <paramref name="Capacity"/>, and puts them into its
 /// Side's Goods on coming within <paramref name="DropRange"/> of its HQ or a Station for that Good.
+/// With <paramref name="IsFair"/> it leaves alone what a <see cref="FetchFromDeposit"/> that is fair does.
 /// </summary>
-public sealed record PassiveHauling(float PickupRange, float DropRange, float SecondsPerGood, int Capacity) : AbilityEffect;
+public sealed record PassiveHauling(float PickupRange, float DropRange, float SecondsPerGood, int Capacity, bool IsFair = false) : AbilityEffect;
 
 /// <summary>Cast on a building: for <paramref name="Seconds"/> it loses no HP to attacks and does no work.</summary>
 public sealed record BraceBuilding(float Seconds) : AbilityEffect;

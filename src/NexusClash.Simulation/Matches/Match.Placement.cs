@@ -207,10 +207,13 @@ public sealed partial class Match
         return count;
     }
 
+    /// <summary>True over the Exchange or a landing. Everyone knows where they are.</summary>
+    private bool OverlapsPlace(Vector3 center, float halfX, float halfZ) =>
+        _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ));
+
     private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, System.Func<EntityId, bool> counts)
     {
-        // Everyone knows where the Exchange and the landings are.
-        if (_exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ)))
+        if (OverlapsPlace(center, halfX, halfZ))
         {
             return true;
         }
@@ -265,7 +268,7 @@ public sealed partial class Match
             return PlacementRejection.InFogOfWar;
         }
 
-        if (_land.Length > 0 && !KeepsWaysOpen(new NavFootprint(position, footprint), AllSolids(), _ => true))
+        if (WaysStayOpen && !KeepsWaysOpen(new NavFootprint(position, footprint), AllSolids(), _ => true))
         {
             return PlacementRejection.InFogOfWar;
         }

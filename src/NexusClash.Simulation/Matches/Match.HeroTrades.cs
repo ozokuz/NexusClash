@@ -16,14 +16,15 @@ public sealed partial class Match
 {
     private HeroRulesRecord? HeroRules => Mode.Economy?.Heroes;
 
-    /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/>, at <paramref name="building"/> when it is paid there, as a share of the usual: 1 unless its own Hero lowers it.</summary>
-    private float CostFactorOf(SideId side, LoweredCost cost, BuildingState? building = null) =>
+    /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/>, at <paramref name="building"/> when it is paid there, in thousandths of the usual: all of them unless its own Hero lowers it.</summary>
+    private int CostPerMilleOf(SideId side, LoweredCost cost, BuildingState? building = null) =>
         Mode.IsCombatOff && HeroInPlay(side) is UnitState hero && HeroRecordOf(hero).EffectOf<LowerCost>() is LowerCost lower && lower.Cost == cost
         && (lower.Radius <= 0f || (building != null && DistanceToEdge(building, hero.Position) <= lower.Radius))
-            ? lower.Factor
-            : 1f;
+            ? lower.PerMille
+            : 1000;
 
-    private static Credits Lowered(Credits cost, float factor) => factor == 1f ? cost : new Credits((long)SimMath.Floor(cost.Hundredths * factor));
+    /// <summary><paramref name="perMille"/> thousandths of <paramref name="cost"/>, rounded down to whole hundredths.</summary>
+    private static Credits Lowered(Credits cost, int perMille) => new(cost.Hundredths * perMille / 1000);
 
     /// <summary>Has a <paramref name="building"/> that is being made Bigger or changes its recipe open <paramref name="seconds"/> sooner.</summary>
     private static OrderRejection OpenSooner(BuildingState building, float seconds)
@@ -75,8 +76,8 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    /// <summary>Has every rival of <paramref name="side"/> pay it <paramref name="share"/> of its sales since the last settlement. Everyone reads how much that was.</summary>
-    private OrderRejection TaxSalesFor(SideId side, float share)
+    /// <summary>Has every rival of <paramref name="side"/> pay it <paramref name="perMille"/> thousandths of its sales since the last settlement. Everyone reads how much that was.</summary>
+    private OrderRejection TaxSalesFor(SideId side, int perMille)
     {
         if (BooksOf(side) is not SideBooks purse)
         {
@@ -88,7 +89,7 @@ public sealed partial class Match
         {
             if (!AreAllies(books.Side, side) && !IsOutOfPlay(books.Side))
             {
-                Credits tax = Lowered(books.Sales, share);
+                Credits tax = Lowered(books.Sales, perMille);
                 books.Owe(tax);
                 taken += tax;
             }
@@ -160,5 +161,5 @@ public sealed partial class Match
     }
 
     /// <summary>True when <paramref name="side"/> knows where <paramref name="unit"/> is: it sees it, or it is a Hero where everyone knows that of them.</summary>
-    internal bool KnowsWhere(SideId side, UnitState unit) => Fog.IsVisibleTo(side, unit.Id) || (unit.Hero != null && HeroRules != null);
+    internal bool KnowsWhere(SideId side, UnitState unit) => Fog.IsVisibleTo(side, unit.Id) || (unit.Hero != null && HeroRules?.AreSeenByAll == true);
 }

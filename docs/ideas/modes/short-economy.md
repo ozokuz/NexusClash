@@ -146,7 +146,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 ### Upkeep
 
-Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units, or half as many once its field is tired. Factions without mouths pay in their own way: the Clankers use up Wood. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt, but not past your Debt limit: what you can't pay for you go without, and nobody dies of it. If the shelf is empty too, the rest comes from outside at the price of the last piece.
+Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste when the Rations are gone. A Farm needs no Deposit, so there is food to be made on every Map, and one Farm with its Cookhouse feeds about twenty Units, or half as many once its field is tired. Factions without mouths pay in their own way: the Clankers use up Wood. The Blackquill eat less than others: one Rations for three Units instead of two. If your Stockpile has no food, Rations are bought for you at today's price, even into Debt, but not past your Debt limit: what you can't pay for you go without, and nobody dies of it. If the shelf is empty too, the rest comes from outside at the price of the last piece.
 
 - **You see:** a small line at the top: "9 Rations, next in 0:22".
 - **You decide:** make your own food and spend a Claim on it, or trust the Market.
@@ -191,6 +191,7 @@ The board next to the Exchange has three open contracts, such as "30 Glass by 14
 At a Broker's Office you can **borrow** 20 of a Good from the shelf, sell them at once, and return them within three minutes. If the price has fallen by then, you keep the difference.
 
 - **You see:** a line on the ticker for everybody: "20 Metal borrowed, due 14:00". You must leave the value of the loan in Credits as a deposit.
+- **The price stays:** what is lent can't be bought, but the price goes on as if it lay on the shelf. Borrowing and returning are free, so if they moved the price, you could sell your own Goods while the loan makes them dear, return it, and buy them back for less.
 - **You decide:** when you know something the others don't, such as that your own second Smelter opens in a minute.
 - **Goes wrong:** everyone knows you must buy 20 Metal by 14:00. If they buy it first, you pay whatever they like.
 - **When it is due:** what you have goes back by itself, and what is missing is bought for you at the price of that moment, even into Debt and past its limit. You get your deposit back. One loan at a time. It stays when you lose the office.
@@ -311,7 +312,7 @@ What a Side is worth if it were sold today.
 
 Every Side is split into ten. You start with four of your own. Six are **open**: they belong to nobody.
 
-- **Rule:** the price of one Share is a tenth of the Worth, plus 10% for each Share above four that is no longer open. The least it can cost is 20.
+- **Rule:** the price of one Share is a tenth of the Worth, plus 25% for each Share above four that is no longer open. So six open Shares cost about what the whole Side is worth. The least one can cost is 20. The first try was 10%, and between Bots matches then took only about 16 minutes. The example match above and the worked example below still count with 10%.
 - **A moving price:** the Worth changes every second. Your click names the most you will pay, 5% above the price you saw, and you pay the price of the moment it counts. If someone else bought the Share first, the next one costs more than that 5%, so you are refused instead of paying for their speed.
 - **Open Shares:** you pay the price. The Credits leave the match.
 - **Shares that someone holds:** you pay **twice** the price, and the holder can't refuse. They get half of it, and the other half leaves the match. This also works on the owner's own four.
@@ -339,7 +340,8 @@ Everyone can go below zero Credits. You don't ask. You just keep buying.
 Whoever holds **six** of ten Shares starts a **Final Call**. A bell rings for everybody, and a clock of 60 seconds appears over that HQ.
 
 - **To stop it:** take one Share away from the buyer, at twice the price. You, or anyone else who likes you better than them, or hates them more.
-- **If it stops:** the buyer may take a Share again. Each Final Call on the same Side is half as long as the one before: 60 seconds, 30, 15, and then 10. With two Teams it is 40, 20, 10. A Side worth nothing can be saved for 40 Credits, so without this it could be saved for ever.
+- **If it stops:** the buyer may take a Share again. Each time another Team stops a Final Call, the next one on the same Side is half as long: 60 seconds, 30, 15, and then 10. With two Teams it is 40, 20, 10. Those last 10 seconds are all there is: when a call of 10 seconds stops with 4 left, the next one has 4. A Side worth nothing can be saved for 40 Credits, so without this it could be saved for ever.
+- **No hurrying:** a buyer that sells a Share itself, to buy it back or to let its partner buy it, stops its own clock, and the next one is as long as this one was.
 - **If the clock runs out:** the buyer gets the buildings, the Claims, the Stockpile, the Patents, every Share that Side held in others, **and the Debt**. The buyer pays other holders the plain price for theirs, into Debt if it must, and then holds all ten.
 - **What ends:** the Side's contract is off without a penalty. Its loan is settled at once, and what is missing is bought on the buyer's bill. Its trades over the fence stop, and its Workers leave the queue at a Trader.
 - **Two at once:** Final Calls that run out in the same moment go in the order they started. If two Sides are buying each other, the first one wins, and the other's Final Call is over: whoever is bought buys nobody.

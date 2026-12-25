@@ -184,24 +184,30 @@ public sealed partial class Match
         return OrderRejection.NothingToAffect;
     }
 
-    /// <summary>A bought Side's Schemes go to its owner as far as that has room for them, and the rest are lost, as are those of a Side that is out.</summary>
-    private void EmptyPocketsOfTheGone(BackMarket market, SchemesRecord rules)
+    /// <summary>
+    /// Gives the Schemes that bought <paramref name="side"/> holds to <paramref name="buyer"/>, as far as that has room for them; the rest are lost. Those already played stay as they are:
+    /// a Tell belongs to whoever owns the victim now, and whoever owns the sender now pays for it.
+    /// </summary>
+    private void PassSchemes(SideId side, SideId buyer)
+    {
+        if (_backMarket is BackMarket market)
+        {
+            List<HeldScheme> pocket = market.PocketOf(side);
+            List<HeldScheme> buyers = market.PocketOf(buyer);
+            buyers.AddRange(pocket.GetRange(0, SimMath.Clamp(SchemeRules!.MostHeld - buyers.Count, 0, pocket.Count)));
+            pocket.Clear();
+        }
+    }
+
+    /// <summary>What a Side that is out of the match held is lost.</summary>
+    private void EmptyPocketsOfTheGone(BackMarket market)
     {
         foreach (SideId side in _sides)
         {
-            List<HeldScheme> pocket = market.PocketOf(side);
-            if (pocket.Count == 0 || (!IsBranch(side) && !IsOutOfPlay(side)))
+            if (IsOutOfPlay(side))
             {
-                continue;
+                market.PocketOf(side).Clear();
             }
-
-            if (!IsOutOfPlay(side))
-            {
-                List<HeldScheme> owners = market.PocketOf(OwnerOf(side));
-                owners.AddRange(pocket.GetRange(0, SimMath.Clamp(rules.MostHeld - owners.Count, 0, pocket.Count)));
-            }
-
-            pocket.Clear();
         }
     }
 

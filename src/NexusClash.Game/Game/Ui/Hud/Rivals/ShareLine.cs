@@ -26,6 +26,7 @@ public sealed partial class ShareLine : HBoxContainer
     private SideView? _side;
     private SideView? _player;
     private ShareRecord? _rules;
+    private int _settlementSeconds;
 
     /// <summary>The player wants to buy a Share from this holder, null for an open one.</summary>
     public event Action<SideId?>? BuyAsked;
@@ -50,9 +51,10 @@ public sealed partial class ShareLine : HBoxContainer
     }
 
     /// <summary>Shows the Shares of <paramref name="side"/> to <paramref name="player"/>, null for a Spectator.</summary>
-    public void ShowSide(SideView side, SideView? player, ShareRecord? rules)
+    public void ShowSide(SideView side, SideView? player, EconomyRecord? economy)
     {
-        (_side, _player, _rules) = (side, player, rules);
+        (_side, _player, _rules) = (side, player, economy?.Shares);
+        _settlementSeconds = economy?.SettlementSeconds ?? 0;
         UiKit.SetActive(this, side.Shares != null);
         if (side.Shares is not SideSharesView shares)
         {
@@ -85,7 +87,7 @@ public sealed partial class ShareLine : HBoxContainer
             : $"Held by {who}. Taking it costs {CreditsText.Exact(price)} Credits. {who} gets {CreditsText.Exact(new Credits(price.Hundredths * rules.HolderPerMille / 1000))} of them and can't refuse.";
         if (holder != null && holder != side.Side)
         {
-            body += $" A rival who holds it gets {rules.DividendPerMille / 10f:0.#}% of what {name} sells, every minute.";
+            body += $" A rival who holds it gets {rules.DividendPerMille / 10f:0.#}% of what {name} sells, every {_settlementSeconds} s.";
         }
 
         string action = _player == null || side.IsDefeated && !isOwn ? string.Empty : isOwn ? " Right-click to sell it." : " Click to buy it.";

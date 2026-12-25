@@ -39,7 +39,7 @@ public sealed partial class Match
         }
 
         FactionRecord faction = FactionOf(building.Side);
-        bool isBought = LandRules != null && building.Definition != faction.Hq && !faction.CanPlace(building.Definition);
+        bool isBought = AreBuildingsBought && building.Definition != faction.Hq && !faction.CanPlace(building.Definition);
         return isBought ? Definitions.GetBuilding(building.Definition).Crew : Definitions.CrewOf(faction, building.Definition);
     }
 

@@ -35,9 +35,7 @@ public sealed partial class Match
             : ContractOf(issuer) is not Contract signed ? OrderRejection.NoContract
             : KeepContract(signed) ? OrderRejection.None
             : OrderRejection.NotEnoughGoods;
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection SignContract(SideId side, EntityId id)
@@ -88,7 +86,7 @@ public sealed partial class Match
         {
             if (!KeepContract(contract))
             {
-                BooksOf(contract.Side!.Value)!.Owe(Lowered(contract.Penalty, CostFactorOf(contract.Side!.Value, LoweredCost.ContractPenalty)));
+                BooksOf(contract.Side!.Value)!.Owe(Lowered(contract.Penalty, CostPerMilleOf(contract.Side!.Value, LoweredCost.ContractPenalty)));
                 _contracts.Remove(contract);
                 _ticker!.Add(new ContractFailed(_tick, contract.Side, contract.Good, contract.Amount));
             }

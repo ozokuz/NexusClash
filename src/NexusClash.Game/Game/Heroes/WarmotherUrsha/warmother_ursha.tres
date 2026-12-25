@@ -78,13 +78,13 @@ TimeFactor = 0.5
 [sub_resource type="Resource" id="oath_keeper_in_trade_effect"]
 script = ExtResource("LowerCost")
 Cost = 2
-Factor = 0.5
+PerMille = 500
 
 [sub_resource type="Resource" id="oath_keeper_in_trade"]
 script = ExtResource("ability")
 Id = "oath_keeper_in_trade"
 DisplayName = "Oath-Keeper"
-Description = "A contract you don't keep costs you {Effect.Factor:share} of its penalty."
+Description = "A contract you don't keep costs you {Effect.PerMille:permille} of its penalty."
 Icon = ExtResource("oath_keeper_icon")
 Effect = SubResource("oath_keeper_in_trade_effect")
 

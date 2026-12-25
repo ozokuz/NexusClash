@@ -340,6 +340,7 @@ public sealed partial class Match
             }
         }
 
+        ForgetBuildingIndex(isChanged: kept < _buildings.Count);
         _buildings.RemoveRange(kept, _buildings.Count - kept);
         // The tick's one navmesh batch: removed buildings and depleted Deposits leave it together, and Deposits that came back enter it.
         Pathfinder.ApplyChanges();
@@ -455,6 +456,7 @@ public sealed partial class Match
 
         BuildingState building = new(AllocateId(), side, record, placement, GroundCenterOf(record, placement), underConstruction);
         _buildings.Add(building);
+        ForgetBuildingIndex();
         _buildingsById.Add(building.Id, building);
         ChooseFirstRecipe(building);
         if (record.IsHq && _startingHqs[(int)side].IsNone)
@@ -572,6 +574,7 @@ public sealed partial class Match
         if (walker.IsReading)
         {
             _buildings.Clear();
+            ForgetBuildingIndex();
             _buildingsById.Clear();
             for (int i = 0; i < count; i++)
             {

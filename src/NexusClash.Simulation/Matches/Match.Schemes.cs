@@ -55,9 +55,7 @@ public sealed partial class Match
                 MatchOrderKind.BuyOffScheme => BuyOffScheme(rules, issuer, order.Target),
                 _ => OrderRejection.InvalidOrder,
             };
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection BuyScheme(BackMarket market, SchemesRecord rules, SideId side, EntityId offer)
@@ -97,7 +95,7 @@ public sealed partial class Match
         if (_backMarket is BackMarket market)
         {
             FillStall(market, SchemeRules!);
-            EmptyPocketsOfTheGone(market, SchemeRules!);
+            EmptyPocketsOfTheGone(market);
             ForgetOldHits(SchemeRules!);
             TickCards();
         }

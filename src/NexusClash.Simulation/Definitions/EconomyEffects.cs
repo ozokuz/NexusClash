@@ -19,8 +19,8 @@ public enum LoweredCost
     Smoke = 4,
 }
 
-/// <summary>Passive: the Hero's own Side pays <paramref name="Factor"/> times as much of <paramref name="Cost"/>; at a building only within <paramref name="Radius"/> of the Hero, unless that is 0.</summary>
-public sealed record LowerCost(LoweredCost Cost, float Factor, float Radius) : AbilityEffect;
+/// <summary>Passive: the Hero's own Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>; at a building only within <paramref name="Radius"/> of the Hero, unless that is 0.</summary>
+public sealed record LowerCost(LoweredCost Cost, int PerMille, float Radius) : AbilityEffect;
 
 /// <summary>Cast on a building that is closed to be made Bigger, or that changes to another recipe: it is ready <paramref name="Seconds"/> sooner.</summary>
 public sealed record OpenSooner(float Seconds) : AbilityEffect;
@@ -31,8 +31,8 @@ public sealed record TakeApart : AbilityEffect;
 /// <summary>Cast: the contract the Hero's Side has signed is due <paramref name="Seconds"/> later.</summary>
 public sealed record PostponeContract(float Seconds) : AbilityEffect;
 
-/// <summary>Cast: every rival pays the Hero's Side <paramref name="Share"/> of what it got for Goods since the last settlement.</summary>
-public sealed record TaxSales(float Share) : AbilityEffect;
+/// <summary>Cast: every rival pays the Hero's Side <paramref name="PerMille"/> thousandths of what it got for Goods since the last settlement.</summary>
+public sealed record TaxSales(int PerMille) : AbilityEffect;
 
 /// <summary>Nothing: what is left of an ability in a Match mode that leaves it out.</summary>
 public sealed record SwitchedOff : AbilityEffect;

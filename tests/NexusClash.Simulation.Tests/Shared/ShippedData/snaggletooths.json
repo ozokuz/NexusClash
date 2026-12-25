@@ -132,7 +132,7 @@
           {
             "Id": "magpie",
             "Effect": { "$type": "PileMagnet", "Good": "scrap", "Radius": 8, "Speed": 2 },
-            "WithoutCombat": { "Id": "magpie_in_trade", "Effect": { "$type": "LowerCost", "Cost": "Freight", "Factor": 0, "Radius": 8 } }
+            "WithoutCombat": { "Id": "magpie_in_trade", "Effect": { "$type": "LowerCost", "Cost": "Freight", "PerMille": 0, "Radius": 8 } }
           },
           { "Id": "kick_it", "Kind": "Castable", "CooldownSeconds": 60, "Effect": { "$type": "KickCranks", "Radius": 10, "Seconds": 10 } }
         ]
@@ -176,7 +176,10 @@
           {
             "Id": "tidy_bang",
             "Effect": { "$type": "RicherWrecks", "Good": "scrap", "Radius": 8, "Factor": 2 },
-            "WithoutCombat": { "Id": "tidy_bang_in_trade", "Effect": { "$type": "LowerCost", "Cost": "Smoke", "Factor": 0, "Radius": 8 } }
+            "WithoutCombat": {
+              "Id": "tidy_bang_in_trade",
+              "Effect": { "$type": "LowerCost", "Cost": "Smoke", "PerMille": 0, "Radius": 8 }
+            }
           },
           {
             "Id": "finders_keepers",

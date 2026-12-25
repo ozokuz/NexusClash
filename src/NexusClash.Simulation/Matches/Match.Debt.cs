@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
@@ -11,8 +12,30 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
+    /// <summary>What the views since the last step were told; no part of the state.</summary>
+    private readonly Dictionary<SideId, Credits> _shownDebtLimits = [];
+
     /// <summary>How far below zero <paramref name="side"/> may go by buying now; zero in a mode without Debt.</summary>
     public Credits DebtLimitOf(SideId side) => DebtLimitOf(side, []);
+
+    /// <summary>
+    /// <see cref="DebtLimitOf(SideId)"/> for the views of one tick, which share one count: nothing changes between two steps. Within a step it is counted anew.
+    /// </summary>
+    internal Credits DebtLimitToShow(SideId side)
+    {
+        if (_inStep)
+        {
+            return DebtLimitOf(side);
+        }
+
+        if (!_shownDebtLimits.TryGetValue(side, out Credits limit))
+        {
+            limit = DebtLimitOf(side);
+            _shownDebtLimits.Add(side, limit);
+        }
+
+        return limit;
+    }
 
     /// <summary>The Debt limit of <paramref name="side"/> once <paramref name="gone"/> has left its Stockpile.</summary>
     private Credits DebtLimitOf(SideId side, GoodAmounts gone)
@@ -76,13 +99,13 @@ public sealed partial class Match
             Credits room = DebtLimitOf(books.Side) - books.Debt;
             if (room > default(Credits))
             {
-                books.Owe(new Credits(SimMath.Min(room.Hundredths, Lowered(books.Debt, CostFactorOf(books.Side, LoweredCost.Interest)).Hundredths * rules.InterestPerMille / 1000)));
+                books.Owe(new Credits(SimMath.Min(room.Hundredths, Lowered(books.Debt, CostPerMilleOf(books.Side, LoweredCost.Interest)).Hundredths * rules.InterestPerMille / 1000)));
             }
         }
     }
 
-    /// <summary>Sells part of <paramref name="goods"/>, which just came in, when their Side is at its Debt limit: one in <see cref="DebtRecord.SaleOneIn"/> of each Good, counted on from load to load.</summary>
-    private void SellForDebt(SideBooks books, GoodAmounts goods)
+    /// <summary>Sells part of <paramref name="goods"/>, which just came in at <paramref name="side"/>, from its Stockpile when it, or the owner of a Branch, is at its Debt limit: one in <see cref="DebtRecord.SaleOneIn"/> of each Good, counted on from load to load.</summary>
+    private void SellForDebt(SideId side, SideBooks books, GoodAmounts goods)
     {
         if (!IsAtDebtLimit(books))
         {
@@ -96,7 +119,7 @@ public sealed partial class Match
             int sold = goods[good] > 0 ? books.TakeForDebtSale(i, goods[good], saleOneIn) : 0;
             if (sold > 0)
             {
-                Sell(books.Side, _market, good, sold);
+                Sell(side, _market, good, sold);
             }
         }
     }
