@@ -21,13 +21,13 @@ public sealed partial class Match
     /// <summary>The rules for Claims; null in a mode without them.</summary>
     private LandRecord? LandRules => Mode.Economy?.Land;
 
-    /// <summary>The Claims and Charters of <paramref name="side"/>; null in a mode without them.</summary>
-    public SideLand? LandOf(SideId side) => Array.Find(_land, land => land.Side == side);
+    /// <summary>The Claims and Charters of <paramref name="side"/>; null in a mode without them. A Branch has those of its owner.</summary>
+    public SideLand? LandOf(SideId side) => Array.Find(_land, land => land.Side == OwnerOf(side));
 
     /// <summary>How many Claims <paramref name="side"/> has, in use or not.</summary>
     public int ClaimsOf(SideId side) => LandOf(side)?.Claims ?? 0;
 
-    /// <summary>How many Claims of <paramref name="side"/> are under a stake or a building that needs one. One being taken down keeps its Claim until it is gone.</summary>
+    /// <summary>How many Claims of <paramref name="side"/>, its owner and that one's other Branches are under a stake or a building that needs one. One being taken down keeps its Claim until it is gone.</summary>
     public int ClaimsInUseOf(SideId side)
     {
         if (_land.Length == 0)
@@ -35,10 +35,10 @@ public sealed partial class Match
             return 0;
         }
 
-        int inUse = _stakes.Count(stake => stake.Side == side);
+        int inUse = _stakes.Count(stake => OwnerOf(stake.Side) == OwnerOf(side));
         foreach (BuildingState building in _buildings)
         {
-            if (building.Side == side && UsesClaim(building))
+            if (OwnerOf(building.Side) == OwnerOf(side) && UsesClaim(building))
             {
                 inUse++;
             }

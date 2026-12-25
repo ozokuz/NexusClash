@@ -12,8 +12,8 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>What <paramref name="side"/> was worth at the last update; null in a mode without Worth.</summary>
-    public WorthBreakdown? WorthOf(SideId side) => Mode.Economy?.Worth == null ? null : BooksOf(side)?.Worth;
+    /// <summary>What <paramref name="side"/> was worth at the last update; null in a mode without Worth, and for a Branch, whose owner is worth more for it.</summary>
+    public WorthBreakdown? WorthOf(SideId side) => Mode.Economy?.Worth == null || IsBranch(side) ? null : BooksOf(side)?.Worth;
 
     /// <summary>Counts what every Side is worth now.</summary>
     private void UpdateWorths()
@@ -25,7 +25,7 @@ public sealed partial class Match
 
         foreach (SideBooks books in _books)
         {
-            books.Worth = CountWorth(books, rules, []);
+            books.Worth = IsBranch(books.Side) ? default : CountWorth(books, rules, []);
         }
     }
 
@@ -37,14 +37,14 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>What a Side is worth by <paramref name="rules"/> once <paramref name="gone"/> has left its Stockpile.</summary>
+    /// <summary>What a Side is worth with all its Branches by <paramref name="rules"/> once <paramref name="gone"/> has left its Stockpile.</summary>
     private WorthBreakdown CountWorth(SideBooks books, WorthRecord rules, GoodAmounts gone)
     {
         SideId side = books.Side;
         long cost = 0;
         foreach (BuildingState building in _buildings)
         {
-            if (building.Side == side && building.IsAlive)
+            if (OwnerOf(building.Side) == side && building.IsAlive)
             {
                 cost += NormalPriceOf(Definitions.GetBuilding(building.Definition).Cost).Hundredths;
             }
@@ -60,7 +60,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// What the Goods of <paramref name="side"/>, without <paramref name="gone"/>, would bring if it sold them all now. Each Good's price times its number would be more, but
+    /// What the Goods of <paramref name="side"/> and its Branches, without <paramref name="gone"/>, would bring if it sold them all now. Each Good's price times its number would be more, but
     /// then a Side that empties a Shelf on Debt would be worth more for it, and could borrow more to go on.
     /// </summary>
     private Credits SaleValueOf(SideId side, GoodAmounts gone)
@@ -68,7 +68,13 @@ public sealed partial class Match
         Credits value = default;
         foreach (GoodRecord good in _market!.Goods)
         {
-            value += _market.EarnedBy(good.Id, SimMath.Max(0, Goods.Available(side, GoodsContext.SideWide, good.Id) - gone[good.Id]));
+            int stored = 0;
+            foreach (SideId each in _sides)
+            {
+                stored += OwnerOf(each) == side ? Goods.Available(each, GoodsContext.SideWide, good.Id) : 0;
+            }
+
+            value += _market.EarnedBy(good.Id, SimMath.Max(0, stored - gone[good.Id]));
         }
 
         return value;

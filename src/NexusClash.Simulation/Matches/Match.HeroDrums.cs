@@ -76,7 +76,7 @@ public sealed partial class Match
 
             foreach (UnitState other in _units)
             {
-                if (MatchFormats.AreAllies(Settings.Format, other.Side, side) && IsUnitNear(unit, other, beat.Radius, beat.Units))
+                if (AreAllies(other.Side, side) && IsUnitNear(unit, other, beat.Radius, beat.Units))
                 {
                     other.Conditions.Give(new UnitCondition(UnitConditionKind.AttackSpeed, OneTickOfCondition, hero.DrumFactor), side);
                 }

@@ -119,7 +119,7 @@ public sealed partial class Match
             return CombatOrderRejection.InvalidTarget;
         }
 
-        if (MatchFormats.AreAllies(Settings.Format, shape.Side, unit.Side))
+        if (AreAllies(shape.Side, unit.Side))
         {
             return CombatOrderRejection.FriendlyTarget;
         }

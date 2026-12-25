@@ -71,7 +71,7 @@ public sealed partial class Match
             for (int i = 0; i < _marketLines.Length; i++)
             {
                 MarketLines lines = _marketLines[(int)((turn + i) % _marketLines.Length)];
-                if (!IsDefeated(lines.Side))
+                if (!IsOutOfPlay(lines.Side))
                 {
                     TradeByLines(lines.Side, lines.Of(good.Id), market, good, economy);
                 }

@@ -214,7 +214,7 @@ public sealed partial class UnitMover
         _agent.Radius = _owner.Radius > 0f ? _owner.Radius : match.Definitions.Rules.FallbackUnitRadius;
         _agent.MaxSpeed = _owner.Speed;
         _agent.Priority = _avoidancePriority;
-        _agent.Team = MatchFormats.TeamOf(match.Settings.Format, _owner.Side).Index;
+        _agent.Team = match.TeamOf(_owner.Side).Index;
         _agent.PreferredVelocity = Vector2.Zero;
         _agent.IsMoving = false;
         _agent.IsRooted = _owner.Conditions.IsStunned || _owner.Hero is { IsStripping: true };

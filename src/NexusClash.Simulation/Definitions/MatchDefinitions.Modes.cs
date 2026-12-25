@@ -49,6 +49,7 @@ public sealed partial class MatchDefinitions
             }
 
             ValidateEconomy(mode);
+            ValidateBuyouts(mode);
             ValidateLand(mode);
         }
     }

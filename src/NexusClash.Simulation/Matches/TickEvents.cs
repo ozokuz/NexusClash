@@ -46,7 +46,7 @@ public sealed record CombatStopped(long Tick, SideId Side, Vector3 Position, Ent
 
 /// <summary>
 /// <paramref name="Side"/> was Defeated with <paramref name="Placing"/> (1 is first place; Sides Defeated
-/// together share it) for <paramref name="Reason"/>. Everything it had was destroyed just before.
+/// together share it) for <paramref name="Reason"/>. Everything it had was destroyed just before, unless it was bought out or the match closed.
 /// </summary>
 public sealed record SideDefeated(long Tick, SideId Side, Vector3 Position, int Placing, MatchEndReason Reason)
     : TickEvent(Tick, Side, Position);
@@ -56,6 +56,18 @@ public sealed record SideDefeated(long Tick, SideId Side, Vector3 Position, int 
 /// first Side, or in a Draw the first Side of the last to fall.
 /// </summary>
 public sealed record MatchEnded(long Tick, SideId Side, Vector3 Position, MatchOutcome Outcome)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Buyer"/> holds enough Shares of <paramref name="Side"/>: a Final Call began. Everybody hears it, so it names no place.</summary>
+public sealed record FinalCallStarted(long Tick, SideId Side, Vector3 Position, SideId Buyer)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Buyer"/> no longer holds enough Shares of <paramref name="Side"/>: its Final Call stopped.</summary>
+public sealed record FinalCallStopped(long Tick, SideId Side, Vector3 Position, SideId Buyer)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>The Final Call on <paramref name="Side"/> ran out: it is a Branch of <paramref name="Buyer"/> now.</summary>
+public sealed record SideBoughtOut(long Tick, SideId Side, Vector3 Position, SideId Buyer)
     : TickEvent(Tick, Side, Position);
 
 /// <summary>

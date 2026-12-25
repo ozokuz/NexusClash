@@ -61,6 +61,8 @@ public static partial class MatchViewCodec
         WritePiles(writer, view.Piles);
         WriteMarket(writer, view.Market);
         WriteLand(writer, view.Land);
+        WriteControlled(writer, view);
+        WriteBuyouts(writer, view.Buyouts);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -109,6 +111,8 @@ public static partial class MatchViewCodec
             Piles = ReadPiles(reader),
             Market = ReadMarket(reader),
             Land = ReadLand(reader),
+            Controlled = [.. ReadControlled(reader)],
+            Buyouts = ReadBuyouts(reader),
         };
     }
 
@@ -162,6 +166,7 @@ public static partial class MatchViewCodec
         writer.Write(side.Team.Index);
         writer.Write(side.Faction);
         writer.Write(side.IsDefeated);
+        writer.Write(side.Owner);
         writer.Write(side.Goods.HasValue);
         if (side.Goods is GoodAmounts goods)
         {
@@ -186,9 +191,11 @@ public static partial class MatchViewCodec
         TeamId team = new(reader.ReadInt32());
         DefinitionId faction = reader.ReadDefinitionId();
         bool defeated = reader.ReadBool();
+        SideId? owner = reader.ReadOptionalSide();
         GoodAmounts? goods = reader.ReadBool() ? ReadGoods(reader) : null;
         return new SideView(side, team, faction, defeated, goods, ReadOptionalInt(reader), reader.ReadInt32(), ReadHero(reader), ReadOptionalInt(reader))
         {
+            Owner = owner,
             RuleStates = ReadRuleStates(reader),
             Books = ReadBooks(reader),
             Worth = ReadWorth(reader),

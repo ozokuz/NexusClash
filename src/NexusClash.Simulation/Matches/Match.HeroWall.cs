@@ -74,7 +74,7 @@ public sealed partial class Match
         float best = float.MaxValue;
         foreach (SideId side in _sides)
         {
-            if (MatchFormats.AreAllies(Settings.Format, side, shooter)
+            if (AreAllies(side, shooter)
                 || HeroInPlay(side) is not { Hero: { IsWall: true } hero } unit || unit.Id == target)
             {
                 continue;

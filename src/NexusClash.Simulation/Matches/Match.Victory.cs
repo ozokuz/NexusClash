@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -36,6 +37,16 @@ public sealed partial class Match
             return;
         }
 
+        if (_finalCalls.FindIndex(call => call.Side == side) is >= 0 and int index)
+        {
+            // Nobody escapes a buyer by giving up: the Final Call is over at once.
+            BuyOut(_finalCalls[index]);
+            EvaluateVictory([side]);
+            return;
+        }
+
+        DissolveShares(side);
+        CheckFinalCalls();
         _surrenders.Add(side);
         EvaluateVictory();
     }
@@ -44,9 +55,11 @@ public sealed partial class Match
     /// Asks the victory rule about the HQ losses and Surrenders since the last evaluation. The Side
     /// phase ends with it; the game calls it after an HQ is lost outside a tick.
     /// </summary>
-    private void EvaluateVictory()
+    /// <param name="boughtOut">The Sides bought out just now.</param>
+    /// <param name="isClosingBell">True when the match has to end now.</param>
+    private void EvaluateVictory(IReadOnlyList<SideId>? boughtOut = null, bool isClosingBell = false)
     {
-        if (_hqLosses.Count == 0 && _surrenders.Count == 0)
+        if (_hqLosses.Count == 0 && _surrenders.Count == 0 && boughtOut == null && !isClosingBell)
         {
             return;
         }
@@ -56,7 +69,7 @@ public sealed partial class Match
         _hqLosses.Clear();
         _surrenders.Clear();
         int groupsBefore = _outcome.DefeatGroups.Count;
-        _victoryRule.Evaluate(this, new VictoryContext(hqLosses, surrenders, DefeatAndDestroy, EndMatch));
+        _victoryRule.Evaluate(this, new VictoryContext(hqLosses, surrenders, boughtOut ?? [], isClosingBell, DefeatAndDestroy, PlaceOut, EndMatch));
         // Destroying a Defeated Side's HQs notes them as lost again; that is settled already.
         _hqLosses.Clear();
         if (_outcome.DefeatGroups.Count != groupsBefore)
@@ -76,6 +89,8 @@ public sealed partial class Match
     }
 
     private void DefeatAndDestroy(IReadOnlyList<SideId> sides, MatchEndReason reason) => RecordDefeat(sides, reason, destroy: true);
+
+    private void PlaceOut(IReadOnlyList<SideId> sides, MatchEndReason reason) => RecordDefeat(sides, reason, destroy: false);
 
     private void RecordDefeat(IReadOnlyList<SideId> sides, MatchEndReason reason, bool destroy)
     {
@@ -113,7 +128,7 @@ public sealed partial class Match
         _outcome = _outcome with { DefeatGroups = [.. groups] };
         if (destroy)
         {
-            foreach (SideId side in group)
+            foreach (SideId side in group.SelectMany(GroupOf))
             {
                 DestroyEverythingOf(side);
             }

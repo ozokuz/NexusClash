@@ -212,7 +212,7 @@ public sealed partial class Match
         bool any = false;
         foreach (UnitState other in _units)
         {
-            if (other.CanBeForced && !MatchFormats.AreAllies(Settings.Format, other.Side, hero.Side)
+            if (other.CanBeForced && !AreAllies(other.Side, hero.Side)
                 && UnitEdgeDistance(other, hero.Position) <= pull.Radius && IsVisibleTo(hero.Side, other.Id))
             {
                 other.Forced.Drag(hero.Id, pull.Speed, pull.Seconds);
@@ -282,7 +282,7 @@ public sealed partial class Match
         List<EntityId> hit = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && unit != wall && !MatchFormats.AreAllies(Settings.Format, unit.Side, hero.Side)
+            if (unit.IsAlive && unit != wall && !AreAllies(unit.Side, hero.Side)
                 && UnitMover.FlatDistanceToSegment(unit.Position, from, to) <= (line.Width * 0.5f) + unit.CollisionRadius)
             {
                 hit.Add(unit.Id);
@@ -291,7 +291,7 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings)
         {
-            if (building.IsAlive && !MatchFormats.AreAllies(Settings.Format, building.Side, hero.Side)
+            if (building.IsAlive && !AreAllies(building.Side, hero.Side)
                 && LineTouches(building, from, to, line.Width * 0.5f))
             {
                 hit.Add(building.Id);

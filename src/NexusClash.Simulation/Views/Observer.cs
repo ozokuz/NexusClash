@@ -48,16 +48,19 @@ public static partial class Observer
     private static MatchView ObserveCore(Match match, Viewer viewer)
     {
         FogOfWar fog = match.Fog;
-        SideId? side = viewer.Side;
+        SideId? side = SightOf(match, viewer);
+        viewer = side == null ? Viewer.Spectator : viewer;
+        SideId? seat = viewer.Side;
         MatchFormat format = match.Settings.Format;
+        bool Mine(SideId owner) => seat == null || match.Control.MayOrder(seat.Value, owner);
         TeamFog? teamFog = side is SideId own && fog.Enabled ? fog.TeamOf(own) : null;
 
         List<SideView> sides = new();
         foreach (SideId each in MatchFormats.Sides(format))
         {
-            bool mine = side == null || side == each;
+            bool mine = Mine(each);
             sides.Add(new SideView(
-                each, MatchFormats.TeamOf(format, each),
+                each, match.TeamOf(each),
                 match.FactionOf(each).Id,
                 match.IsDefeated(each),
                 mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
@@ -66,10 +69,11 @@ public static partial class Observer
                 mine ? HeroOf(match, each) : null,
                 mine ? match.HalfPlacesUsedBy(each) : null)
             {
+                Owner = match.IsBranch(each) ? match.OwnerOf(each) : null,
                 RuleStates = RuleStatesOf(match, each, side, mine),
                 Books = mine ? BooksViewOf(match, each) : null,
                 Worth = WorthViewOf(match, each, mine),
-                Shares = SharesViewOf(match, each, side),
+                Shares = SharesViewOf(match, each, seat),
                 Land = mine ? LandViewOf(match, each) : null,
                 MarketLines = mine ? match.MarketLinesOf(each)?.Set : null,
             });
@@ -83,7 +87,7 @@ public static partial class Observer
                 continue;
             }
 
-            bool team = IsTeam(format, side, unit.Side);
+            bool team = IsTeam(match, side, unit.Side);
             if (!team && !fog.IsVisibleTo(side!.Value, unit.Id))
             {
                 continue;
@@ -98,7 +102,7 @@ public static partial class Observer
                 unit.Hp,
                 unit.MaxHp,
                 unit.Mover.IsMoving && unit.CanAct,
-                team ? DetailOf(match, unit, side == null || side == unit.Side, side) : null,
+                team ? DetailOf(match, unit, Mine(unit.Side), side) : null,
                 ConditionsOf(match, unit),
                 unit.Conditions.Armour)
             {
@@ -114,7 +118,7 @@ public static partial class Observer
                 continue;
             }
 
-            bool team = IsTeam(format, side, building.Side);
+            bool team = IsTeam(match, side, building.Side);
             bool seen = team || fog.IsVisibleTo(side!.Value, building.Id);
             if (seen)
             {
@@ -132,7 +136,7 @@ public static partial class Observer
                     building.ConstructionProgress,
                     building.IsDeconstructing,
                     building.DeconstructProgress,
-                    team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && (side == null || side == building.Side), side) : null,
+                    team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
                     ConditionsOf(match, building),
                     SwitchOf(building)));
             }
@@ -195,8 +199,10 @@ public static partial class Observer
         {
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
-            Market = MarketOf(match, side),
+            Market = MarketOf(match, seat),
             Land = LandOf(match, side),
+            Controlled = seat is SideId ordering ? [.. match.Control.SidesOf(ordering)] : [],
+            Buyouts = BuyoutsOf(match),
         };
     }
 
@@ -214,7 +220,7 @@ public static partial class Observer
     {
         System.ArgumentNullException.ThrowIfNull(after);
         SideId? viewer = after.Viewer.Side;
-        TeamId? team = viewer is SideId side ? after.SideOf(side)?.Team : null;
+        TeamId? team = viewer is SideId side ? TeamSeenWith(after, side) : null;
         return Filter(
             events,
             after.Viewer,
@@ -235,10 +241,9 @@ public static partial class Observer
     {
         System.ArgumentNullException.ThrowIfNull(match);
         System.ArgumentNullException.ThrowIfNull(viewer);
-        MatchFormat format = match.Settings.Format;
-        if (viewer.Side is not SideId side)
+        if (SightOf(match, viewer) is not SideId side)
         {
-            return Filter(events, viewer, before, match.ViewEpoch, static _ => true, static _ => true, static _ => true, static _ => null);
+            return Filter(events, Viewer.Spectator, before, match.ViewEpoch, static _ => true, static _ => true, static _ => true, static _ => null);
         }
 
         return Filter(
@@ -248,9 +253,13 @@ public static partial class Observer
             match.ViewEpoch,
             id => match.Fog.IsVisibleTo(side, id),
             at => match.Fog.IsVisible(side, at),
-            owner => MatchFormats.AreAllies(format, owner, side),
+            owner => match.AreAllies(owner, side),
             id => SideIn(match, id) ?? (before != null && before.Epoch == match.ViewEpoch ? SideIn(before, id) : null));
     }
+
+    /// <summary>The Team <paramref name="seat"/> sees with in <paramref name="view"/>: the one it still controls a Side of, else its own.</summary>
+    private static TeamId? TeamSeenWith(MatchView view, SideId seat) =>
+        view.SideOf(view.Controlled.Count > 0 ? view.Controlled[0] : seat)?.Team;
 
     private static SideId? SideIn(MatchView view, EntityId id)
     {
@@ -392,8 +401,8 @@ public static partial class Observer
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
         new(id, memory.Side, memory.Definition, memory.Position, memory.Yaw, memory.Footprint, true, null, memory.MaxHp, null, null, null, null, null);
 
-    private static bool IsTeam(MatchFormat format, SideId? viewer, SideId owner) =>
-        viewer == null || MatchFormats.AreAllies(format, viewer.Value, owner);
+    private static bool IsTeam(Match match, SideId? viewer, SideId owner) =>
+        viewer == null || match.AreAllies(viewer.Value, owner);
 
     private static UnitDetail DetailOf(Match match, UnitState unit, bool withRoute, SideId? viewer)
     {

@@ -15,11 +15,11 @@ public static partial class Observer
             match.SecondsToSettlement,
             match.Exchange)
         {
-            Ticker = [.. match.Ticker!.Entries.Select(entry => MayName(entry, viewer) ? entry : entry with { Side = null })],
+            Ticker = [.. match.Ticker!.Entries.Select(entry => MayName(match, entry, viewer) ? entry : entry with { Side = null })],
         };
 
     /// <summary>Whether <paramref name="viewer"/>, null for a Spectator, may know who a ticker entry is about.</summary>
-    private static bool MayName(TickerEntry entry, SideId? viewer) => entry.IsNamePublic || viewer == null || entry.Side == viewer;
+    private static bool MayName(Match match, TickerEntry entry, SideId? viewer) => entry.IsNamePublic || viewer == null || (entry.Side is SideId side && match.Control.MayOrder(viewer.Value, side));
 
     private static SideBooksView? BooksViewOf(Match match, SideId side) =>
         match.BooksOf(side) is SideBooks books ? new SideBooksView(books.Credits, match.UpkeepOf(side), match.DebtLimitOf(side)) : null;

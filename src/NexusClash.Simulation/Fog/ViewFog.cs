@@ -73,7 +73,7 @@ public sealed class ViewFog
 
         foreach (BuildingView building in view.Buildings)
         {
-            if (!building.IsRemembered && IsOnTeam(building.Side))
+            if (!building.IsRemembered && IsOnTeam(view, building.Side))
             {
                 float range = building.IsUnderConstruction == true
                     ? _definitions.Rules.ConstructionSiteSightRange
@@ -84,7 +84,7 @@ public sealed class ViewFog
 
         foreach (UnitView unit in view.Units)
         {
-            if (IsOnTeam(unit.Side))
+            if (IsOnTeam(view, unit.Side))
             {
                 Stamp(cells, unit.Position, _definitions.GetUnit(unit.Definition).SightRange);
             }
@@ -101,7 +101,7 @@ public sealed class ViewFog
         discovered.Clear();
         foreach (BuildingView building in view.Buildings)
         {
-            if (!IsOnTeam(building.Side))
+            if (!IsOnTeam(view, building.Side))
             {
                 discovered[building.Id] = new RememberedBuilding(
                     building.Side, building.Definition, building.Position, building.Yaw, building.Footprint, building.MaxHp);
@@ -114,17 +114,5 @@ public sealed class ViewFog
     private void Stamp(VisibilityState[] cells, Vector3 center, float range) =>
         SightStamp.StampCircle(cells, Width, Height, Origin, _terrain, center, range);
 
-    private bool IsOnTeam(SideId side)
-    {
-        IReadOnlyList<SideId> sides = _fog.Sides;
-        for (int i = 0; i < sides.Count; i++)
-        {
-            if (sides[i] == side)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    private bool IsOnTeam(MatchView view, SideId side) => view.SideOf(side)?.Team == _fog.Team;
 }

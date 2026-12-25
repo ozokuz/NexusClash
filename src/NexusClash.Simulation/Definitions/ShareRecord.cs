@@ -18,6 +18,9 @@ public sealed record ShareRecord
     /// <summary>What a Share that somebody holds costs, as a share of the plain price, in thousandths.</summary>
     public int HeldPricePerMille { get; init; }
 
+    /// <summary>What it costs instead from some time in the match on, earliest first; the last one that has begun counts.</summary>
+    public ValueList<LateSharePriceRecord> LatePrices { get; init; } = [];
+
     /// <summary>How much of that its holder gets, in thousandths. The rest leaves the match.</summary>
     public int HolderPerMille { get; init; }
 
@@ -27,3 +30,6 @@ public sealed record ShareRecord
     /// <summary>What each Share pays a rival who holds it at a settlement, as a share of the Side's sales since the last one, in thousandths.</summary>
     public int DividendPerMille { get; init; }
 }
+
+/// <summary>What a Share that somebody holds costs from <paramref name="FromSeconds"/> of the match on, as a share of the plain price, in thousandths.</summary>
+public sealed record LateSharePriceRecord(int FromSeconds, int HeldPricePerMille);

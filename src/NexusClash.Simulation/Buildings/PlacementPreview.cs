@@ -176,7 +176,7 @@ public static class PlacementPreview
             }
 
             // Only the Team's Units carry a Detail: an Idle one steps off, anything else blocks.
-            if (unit.Detail is not { IsIdle: true } || !MatchFormats.AreAllies(settings.Format, side, unit.Side))
+            if (unit.Detail is not { IsIdle: true } || view.SideOf(unit.Side)?.Team != view.SideOf(side)?.Team)
             {
                 return PlacementRejection.BlockedByUnit;
             }

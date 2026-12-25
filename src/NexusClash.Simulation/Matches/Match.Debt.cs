@@ -62,7 +62,7 @@ public sealed partial class Match
 
         foreach (SideBooks books in _books)
         {
-            if (books.Debt == default || IsDefeated(books.Side))
+            if (books.Debt == default || IsOutOfPlay(books.Side))
             {
                 continue;
             }

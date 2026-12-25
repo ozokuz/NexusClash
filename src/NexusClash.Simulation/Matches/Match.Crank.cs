@@ -146,7 +146,7 @@ public sealed partial class Match
 
         return near;
 
-        bool IsSpared(SideId side) => sparesOwnTeam && MatchFormats.AreAllies(Settings.Format, side, middle.Side);
+        bool IsSpared(SideId side) => sparesOwnTeam && AreAllies(side, middle.Side);
     }
 
     private void HurtAll(List<EntityId> targets, int damage, EntityId source, SideId side)

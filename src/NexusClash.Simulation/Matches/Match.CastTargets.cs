@@ -81,7 +81,7 @@ public sealed partial class Match
 
     private OrderRejection CheckCastSide(SideId side, AbilityRecord ability, SideId target)
     {
-        bool isAlly = MatchFormats.AreAllies(Settings.Format, target, side);
+        bool isAlly = AreAllies(target, side);
         if (ability.Targeting is AbilityTargeting.EnemyUnit or AbilityTargeting.EnemyBuilding)
         {
             return isAlly ? OrderRejection.FriendlyTarget : OrderRejection.None;

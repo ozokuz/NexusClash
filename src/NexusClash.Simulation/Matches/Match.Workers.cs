@@ -89,7 +89,7 @@ public sealed partial class Match
         }
 
         // Only a Hero's call sends a Side's Workers to an ally's building.
-        if (building.Side != worker.Side && (repairHpPerSecond <= 0f || !MatchFormats.AreAllies(Settings.Format, building.Side, worker.Side)))
+        if (building.Side != worker.Side && (repairHpPerSecond <= 0f || !AreAllies(building.Side, worker.Side)))
         {
             return WorkerOrderRejection.EnemyConstructionSite;
         }
@@ -136,7 +136,7 @@ public sealed partial class Match
     {
         return _unitsById.TryGetValue(unit, out UnitState? worker) && worker.IsAlive && worker.CanWork && worker.Builder != null
             && _buildingsById.TryGetValue(site, out BuildingState? building)
-            && building.IsAlive && building.IsUnderConstruction && MatchFormats.AreAllies(Settings.Format, building.Side, worker.Side)
+            && building.IsAlive && building.IsUnderConstruction && AreAllies(building.Side, worker.Side)
             && worker.Builder.Phase == BuilderPhase.Building && worker.Builder.ConstructionSite == site
             && IsInBuildReach(worker, building);
     }

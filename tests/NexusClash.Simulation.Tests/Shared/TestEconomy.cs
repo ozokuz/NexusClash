@@ -3,6 +3,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
@@ -39,7 +40,10 @@ internal static class TestEconomy
         .WithFaction(faction => faction with { Upkeep = new UpkeepRecord(ShippedGoods.Wood, 2), OpeningGoods = ShippedGoods.Of(wood: 20, ore: 20) })
         .With(
             goods: [.. TestMatches.Definitions().Goods.Select(Priced)],
-            modes: [TestMatches.ShortCombat, Mode with { Economy = economy ?? Economy }]);
+            modes: [TestMatches.ShortCombat, Mode with { Economy = economy ?? Economy, Victory = VictoryOf(economy) }]);
+
+    /// <summary>How a mode with <paramref name="economy"/> is won: by buyouts when it has the rules for them.</summary>
+    public static VictoryRuleKind VictoryOf(EconomyRecord? economy) => economy?.Buyouts != null ? VictoryRuleKind.Buyout : VictoryRuleKind.HqDestruction;
 
     public static Match OnFlatGround(EconomyRecord? economy = null, bool fogOfWar = false, MatchFormat format = MatchFormat.OneVsOne) => new(
         new MatchStartSettings(format, 7) { Mode = Mode.Id, MapSize = new(32f, 32f), FogOfWar = fogOfWar },

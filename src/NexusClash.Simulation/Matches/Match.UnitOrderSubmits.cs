@@ -224,7 +224,7 @@ public sealed partial class Match
     /// <remarks>An id nothing has and an enemy the issuer can't target are refused alike, so the answer never tells what the fog hides.</remarks>
     private OrderRejection ValidateAttackTarget(SideId issuer, EntityId target)
     {
-        if (TryGetTarget(target, out TargetShape shape) && MatchFormats.AreAllies(Settings.Format, shape.Side, issuer))
+        if (TryGetTarget(target, out TargetShape shape) && AreAllies(shape.Side, issuer))
         {
             return OrderRejection.FriendlyTarget;
         }

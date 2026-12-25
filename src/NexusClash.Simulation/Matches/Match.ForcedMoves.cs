@@ -64,7 +64,7 @@ public sealed partial class Match
             return false;
         }
 
-        bool isAlly = MatchFormats.AreAllies(Settings.Format, unit.Side, hero.Side);
+        bool isAlly = AreAllies(unit.Side, hero.Side);
         return effect.Affected switch
         {
             AffectedUnits.OwnSide => unit.Side == hero.Side,
