@@ -216,6 +216,11 @@ public enum OrderRejection : byte
     /// <summary>The recipe needs a building that stands on a Deposit, and this one doesn't.</summary>
     RecipeNeedsDeposit = 163,
 
+    // Swinging.
+
+    /// <summary>There is neither a building in sight nor a Cliff edge at the point.</summary>
+    NothingToSwingTo = 164,
+
     // The Market.
 
     /// <summary>The match has no Market, or the Good isn't on it.</summary>

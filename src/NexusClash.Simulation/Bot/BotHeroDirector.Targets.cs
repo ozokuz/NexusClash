@@ -27,6 +27,8 @@ internal sealed partial class BotHeroDirector
         AbilityTargeting.EnemyUnit when ability.Effect is FlyAtUnit => UnitToFlyAt(w, unit, ability),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, _enemies),
         AbilityTargeting.EnemyBuilding when ability.Effect is StripSite && IsEngaged(w, unit) => EntityId.None,
+        AbilityTargeting.EnemyBuilding when ability.Effect is GutBuilding =>
+            combat.HqThreat.IsNone ? BuildingToBreak(w, unit, ability, ability.CastRange)?.Id ?? EntityId.None : EntityId.None,
         AbilityTargeting.Deposit when ability.Effect is FetchFromDeposit fetch => DepositToFetchFrom(w, unit, fetch, combat),
         AbilityTargeting.EnemyBuilding => NearestEnemyBuilding(w, unit, ability, ability.CastRange > 0f ? ability.CastRange : float.PositiveInfinity)?.Id ?? EntityId.None,
         _ => EntityId.None,

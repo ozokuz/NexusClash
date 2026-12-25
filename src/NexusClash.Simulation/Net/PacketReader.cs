@@ -32,6 +32,7 @@ public sealed class PacketReader : IDisposable
     public int Remaining => (int)(_stream.Length - _stream.Position);
 
     public byte ReadByte() => Guard(static r => r.ReadByte());
+    public ushort ReadUInt16() => Guard(static r => r.ReadUInt16());
     public bool ReadBool() => Guard(static r => r.ReadBoolean());
     public int ReadInt32() => Guard(static r => r.ReadInt32());
     public uint ReadUInt32() => Guard(static r => r.ReadUInt32());

@@ -50,6 +50,7 @@ public sealed partial class Building : SideEntity
     [Export] private TurretBehavior? _turretBehavior;
 
     private bool _isUnderConstruction;
+    private bool _isBroken;
     private float _constructionDuration;
     private float _constructionElapsed;
     private float _operationalSightRange;
@@ -76,7 +77,7 @@ public sealed partial class Building : SideEntity
     public Node3D? OperationalVisuals => _operationalVisuals;
     public Node3D? ConstructionVisuals => _constructionVisuals;
     public bool IsUnderConstruction => _isUnderConstruction;
-    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing;
+    public bool IsOperational => IsAlive && !_isUnderConstruction && !_isDeconstructing && !_isBroken;
     public float ConstructionDuration => _constructionDuration;
     public float ConstructionElapsed => _constructionElapsed;
     public float ConstructionProgress => _constructionDuration <= 0f ? 1f : Mathf.Clamp(_constructionElapsed / _constructionDuration, 0f, 1f);
@@ -309,6 +310,7 @@ public sealed partial class Building : SideEntity
             return;
         }
 
+        _isBroken = view.Conditions.HasFlag(BuildingConditionFlags.Broken);
         ShowConstruction(hp, view.MaxHp, view.IsUnderConstruction ?? false, view.ConstructionProgress ?? 1f, view.Detail?.Builders ?? 0);
         ShowRemoval(view.IsDeconstructing ?? false, view.DeconstructProgress ?? 0f, view.Detail?.UnderAttackSeconds ?? 0f);
         ShowBigger(view.Bigger);

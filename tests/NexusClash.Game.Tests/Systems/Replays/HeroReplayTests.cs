@@ -39,7 +39,7 @@ public sealed class HeroReplayTests
         Open("clankers", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50, ["ammo"] = 24 });
         Open("snaggletooths", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["scrap"] = 100 });
         Open("cinderhoard", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
-        Open("combhold", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
+        Open("blackquill", new() { ["wood"] = 200, ["ore"] = 200, ["metal"] = 50, ["shinies"] = 50 });
         Open("gorrakai", new() { ["wood"] = 200, ["ore"] = 200, ["metal"] = 50 });
         Open("combhold", new() { ["wood"] = 200, ["ore"] = 200, ["crystal"] = 50, ["metal"] = 50 });
     }
@@ -202,6 +202,37 @@ public sealed class HeroReplayTests
         "cinderhoard",
         HeroIds.TaxVault,
         seconds: 110);
+
+    [TestCase(Timeout = 120000)]
+    public async Task AReplayPlaysAFlurryASwingAndABrokenBuildingBackInSync() => await PlaysBackInSync(
+        (match, hero) =>
+        {
+            EntityId enemy = BringAnEnemyNear(match, hero.GlobalPosition);
+            Vector3 at = hero.GlobalPosition;
+            Vector3 spot = LanTestHelper.FindValidBuildSpot(match, SideId.Orange, BuildingIds.WoodStation, at + new Vector3(2f, 0f, 0f));
+            match.Submit(LanTestHelper.PlaceNear(match, SideId.Orange, BuildingIds.WoodStation, spot));
+            OrderOutcome station = TestTicks.ApplyOrders(match);
+            AssertThat(station.Succeeded).IsTrue();
+            match.Submit(MatchOrder.ForUnits(MatchOrderKind.Build, SideId.Orange, [enemy], station.Created));
+            for (int second = 0; second < 60 && !match.Simulation!.GetBuilding(station.Created).IsOperational; second++)
+            {
+                match.RunTicks(TickRate.TicksPerSecond);
+            }
+
+            match.Submit(TestUnits.Move(SideId.Orange, [enemy], at));
+            match.Submit(MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.FirstCombat, match.Simulation!.GetBuilding(station.Created).Position));
+            AssertThat(TestTicks.ApplyOrders(match).Succeeded).IsTrue();
+            match.RunTicks(3 * TickRate.TicksPerSecond);
+            return
+            [
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.SecondCombat),
+                MatchOrder.CastAbility(SideId.Cyan, hero.Id, AbilitySlot.Support, target: station.Created),
+            ];
+        },
+        "blackquill",
+        HeroIds.WreckedProw,
+        seconds: 150,
+        castsBefore: 1);
 
     [TestCase(Timeout = 120000)]
     public async Task AReplayPlaysAJellyASwarmAndADecreeBackInSync() => await PlaysBackInSync(

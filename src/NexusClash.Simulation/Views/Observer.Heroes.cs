@@ -42,6 +42,10 @@ public static partial class Observer
         {
             cooldowns[(int)AbilitySlot.CombatPassive] = SimMath.Max(0f, ignore.AfterSeconds - unit.SecondsSinceLastDamage);
         }
+        else if (record.EffectOf<Riposte>() != null)
+        {
+            cooldowns[(int)AbilitySlot.CombatPassive] = hero.FightSecondsLeft;
+        }
 
         return new HeroUnitView([.. cooldowns], unit.HeroDefinition, hero.GoodsToRebuild)
         {
@@ -98,6 +102,7 @@ public static partial class Observer
             | When(unit.Hero is { IsWall: true }, UnitConditionFlags.Wall)
             | When(unit.Hero is { IsDrumming: true }, UnitConditionFlags.Drumming)
             | When(team && match.HomeGroundOf(unit) != null, UnitConditionFlags.OnHomeGround)
+            | When(unit.Hero is { IsFighting: false } && match.Definitions.GetUnit(unit.HeroDefinition).Hero?.EffectOf<Riposte>() != null, UnitConditionFlags.OnGuard)
             | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
             | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
 
@@ -112,7 +117,8 @@ public static partial class Observer
         | (building.Conditions.IsKicked ? BuildingConditionFlags.Kicked : 0)
         | (building.Conditions.ExtraNeighbours > 0 ? BuildingConditionFlags.ExtraNeighbours : 0)
         | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0)
-        | (building.AutomaticFactory is { IsTired: true } ? BuildingConditionFlags.TiredField : 0);
+        | (building.AutomaticFactory is { IsTired: true } ? BuildingConditionFlags.TiredField : 0)
+        | (building.Conditions.IsBroken ? BuildingConditionFlags.Broken : 0);
 
     /// <summary>
     /// The storms, portal mouths, barrels and burning ground <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb or a swarm shows with

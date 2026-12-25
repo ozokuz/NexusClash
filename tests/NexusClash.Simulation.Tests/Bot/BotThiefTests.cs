@@ -29,7 +29,7 @@ public sealed class BotThiefTests
 
         stage.Run(70f);
 
-        Assert.True(stage.Thefts.Count(theft => theft.Building == station) >= 3, $"Robbed {stage.Thefts.Count} times.");
+        Assert.True(stage.Thefts.Count(theft => theft.From == station) >= 3, $"Robbed {stage.Thefts.Count} times.");
         Assert.True(TestMatches.GoodsOf(stage.Match, SideId.Cyan).Wood >= 8);
     }
 
@@ -44,7 +44,7 @@ public sealed class BotThiefTests
         Discover(match, other);
         TestMatches.SetGoods(match, SideId.Orange, _wealth);
         Assert.True(stage.RunUntil(() => stage.Thefts.Count == 2, 40f), "They stole nothing.");
-        EntityId first = stage.Thefts[0].Building;
+        EntityId first = stage.Thefts[0].From;
         Vector3 guarded = match.GetBuilding(first).Position;
         for (int i = 0; i < 3; i++)
         {
@@ -55,8 +55,8 @@ public sealed class BotThiefTests
         stage.Run(60f);
 
         Assert.Equal(2, match.Units.Count(unit => unit.Side == SideId.Cyan && unit.Stealing != null));
-        Assert.Contains(stage.Thefts, theft => theft.Building == (first == near ? other : near));
-        Assert.DoesNotContain(stage.Thefts, theft => theft.Building == first);
+        Assert.Contains(stage.Thefts, theft => theft.From == (first == near ? other : near));
+        Assert.DoesNotContain(stage.Thefts, theft => theft.From == first);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class BotThiefTests
 
         stage.Run(60f);
 
-        Assert.Contains(stage.Thefts, theft => theft.Building == factory);
+        Assert.Contains(stage.Thefts, theft => theft.From == factory);
     }
 
     [Fact]

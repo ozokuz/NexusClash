@@ -269,8 +269,7 @@ public static class ParityUiStaging
                 focus = CinderhoardStaging.Stage(arena, shotId);
                 break;
 
-            case BlackquillStaging.BaseShot:
-            case BlackquillStaging.RobberyShot:
+            case var _ when BlackquillStaging.IsBlackquillShot(shotId):
                 focus = BlackquillStaging.Stage(arena, shotId);
                 break;
 

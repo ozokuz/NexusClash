@@ -10,8 +10,9 @@
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/challenged.svg" id="challenged"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/undying.svg" id="undying"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/drumming.svg" id="drumming"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/on_guard.svg" id="on_guard"]
 
-[node name="ConditionIcons" type="Node3D" node_paths=PackedStringArray("_stunned", "_silenced", "_slowed", "_strengthened", "_weakened", "_armoured", "_challenged", "_undying", "_drumming")]
+[node name="ConditionIcons" type="Node3D" node_paths=PackedStringArray("_stunned", "_silenced", "_slowed", "_strengthened", "_weakened", "_armoured", "_challenged", "_undying", "_drumming", "_onGuard")]
 script = ExtResource("1")
 _stunned = NodePath("Stunned")
 _silenced = NodePath("Silenced")
@@ -22,6 +23,7 @@ _armoured = NodePath("Armoured")
 _challenged = NodePath("Challenged")
 _undying = NodePath("Undying")
 _drumming = NodePath("Drumming")
+_onGuard = NodePath("OnGuard")
 
 [node name="Stunned" type="Sprite3D" parent="."]
 visible = false
@@ -94,3 +96,11 @@ billboard = 1
 no_depth_test = true
 render_priority = 1
 texture = ExtResource("drumming")
+
+[node name="OnGuard" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.0032
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("on_guard")

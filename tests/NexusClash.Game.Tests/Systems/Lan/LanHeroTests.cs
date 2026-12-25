@@ -266,6 +266,33 @@ public sealed class LanHeroTests
     }
 
     [TestCase]
+    public void AGuestSwingsBreaksABuildingAndSeesItStandStill()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [new DefinitionId("clankers"), new DefinitionId("blackquill")] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 7f);
+        EntityId hero = MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.JackdawFinch, at);
+        EntityId factory = host.Simulation!.AddBuilding(SideId.Cyan, BuildingIds.MetalFactory, host.OnGround(at + new Vector3(0f, 0f, -6f)).ToNumerics());
+        host.RunTicks(5);
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.FirstCombat, host.Simulation.GetBuilding(factory).Position)).Rejection).IsEqual(OrderRejection.None);
+        host.RunTicks(3);
+        byte[] swinging = LanTestHelper.SerializeLastTickForGuest(host);
+        host.RunTicks(2 * TickRate.TicksPerSecond);
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.Support, target: factory)).Succeeded).IsTrue();
+        host.RunTicks(6 * TickRate.TicksPerSecond);
+        byte[] broken = LanTestHelper.SerializeLastTickForGuest(host);
+
+        MatchController guest = Play(NetworkRole.LanGuest, settings).MatchController;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, swinging);
+        AssertThat(guest.TryGetUnit(hero, out Unit? drawn)).IsTrue();
+        AssertThat(drawn!.IsDrawnFlying).IsTrue();
+
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, broken);
+        AssertThat(drawn.IsDrawnFlying).IsFalse();
+        AssertThat(guest.GetBuildings(SideId.Cyan).Single(building => building.Id == factory).ConditionIcon!.Visible).IsTrue();
+    }
+
+    [TestCase]
     public void AGuestLaysATrapSpendsItsHoardAndIsNotToldOfTheHostsTrap()
     {
         MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [Kobolds.Id, Kobolds.Id] };

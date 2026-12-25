@@ -286,6 +286,11 @@ public sealed partial class Match
             building.AdvanceRecovery(tickSeconds, rules);
         }
 
+        if (!building.IsDamaged)
+        {
+            building.Conditions.Mend();
+        }
+
         if (building.Side != SideId.Neutral)
         {
             ReopenWhenRecovered(building);

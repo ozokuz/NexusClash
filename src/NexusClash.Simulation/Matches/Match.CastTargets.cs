@@ -138,6 +138,10 @@ public sealed partial class Match
             case (StripSite, { Building: BuildingState { IsUnderConstruction: true } site }):
                 StartStripping(hero, site);
                 return OrderRejection.None;
+            case (GutBuilding gut, { Building: BuildingState { IsUnderConstruction: false } building }):
+                StartStripping(hero, building);
+                hero.Hero!.StartGutting(gut.Seconds);
+                return OrderRejection.None;
             case (WorkBurst burst, { Building: BuildingState building }):
                 if (!building.IsOperational || !DoesWork(building) || building.Conditions.IsBursting || building.Conditions.IsResting)
                 {
