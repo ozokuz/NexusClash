@@ -337,7 +337,7 @@ The building near the middle of the **Map** where the **Market** is. It belongs 
 _Avoid_: Market (when meaning the building), trading post
 
 **Shelf**:
-How many of one **Good** the **Exchange** has. Buying takes from it and selling adds to it. A Shelf drifts back towards its normal amount, where the Good has its normal price.
+How many of one **Good** the **Exchange** has to sell. Buying takes from it and selling adds to it. What is on **Loan** can't be bought, but the price goes on as if it were there. A Shelf drifts back towards its normal amount, where the Good has its normal price.
 _Avoid_: Stock, supply, inventory, **Stockpile** (that is a **Side**'s own)
 
 **Upkeep**:

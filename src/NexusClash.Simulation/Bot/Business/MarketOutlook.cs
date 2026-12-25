@@ -60,7 +60,7 @@ internal sealed class MarketOutlook
         for (int i = 0; i < _shelf.Length; i++)
         {
             GoodRecord good = Market.Goods[i];
-            _shelf[i] += (Market.ShelfOf(good.Id) - _shelf[i]) * Fresh;
+            _shelf[i] += (Market.PricedShelfOf(good.Id) - _shelf[i]) * Fresh;
             _rest[i] = good.NormalShelf + ((_shelf[i] - good.NormalShelf) * _stay);
         }
     }
@@ -89,15 +89,15 @@ internal sealed class MarketOutlook
     /// <summary>What <paramref name="amount"/> pieces bring when they are sold now.</summary>
     public double SaleOf(int index, int amount)
     {
-        double shelf = Market.ShelfOf(Market.Goods[index].Id);
+        double shelf = Market.PricedShelfOf(Market.Goods[index].Id);
         return amount <= 0 ? 0d : 2d * _root[index] * (SimMath.Sqrt(shelf + amount) - SimMath.Sqrt(SimMath.Max(0d, shelf))) * _kept;
     }
 
     /// <summary>What <paramref name="amount"/> pieces cost now; infinite when the Shelf hasn't got as many.</summary>
     public double CostOf(int index, int amount)
     {
-        double shelf = Market.ShelfOf(Market.Goods[index].Id);
-        return amount <= 0 ? 0d : amount > shelf ? double.PositiveInfinity
+        double shelf = Market.PricedShelfOf(Market.Goods[index].Id);
+        return amount <= 0 ? 0d : amount > Market.ShelfOf(Market.Goods[index].Id) ? double.PositiveInfinity
             : 2d * _root[index] * (SimMath.Sqrt(shelf + 1d) - SimMath.Sqrt(shelf - amount + 1d));
     }
 }

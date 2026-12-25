@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>
 /// The Broker's Office of a mode that has one (<see cref="BrokerageRecord"/>). A Side with a finished one reads the names on the ticker
 /// (the Observer decides that) and one rival's lines, and may borrow a Good from the Exchange. What it borrows goes to its
-/// Stockpile like any other Good, so it can sell it and buy it back later. A loan outlives the building; a mode without a Broker's Office holds and walks none of this.
+/// Stockpile like any other Good, so it can sell it and buy it back later. What is lent can't be bought, but still counts for the price: borrowing and returning cost nothing and may not move it. A loan outlives the building; a mode without a Broker's Office holds and walks none of this.
 /// </summary>
 public sealed partial class Match
 {
@@ -83,7 +83,7 @@ public sealed partial class Match
             return rejection;
         }
 
-        _market.Take(good, rules.LoanAmount);
+        _market.Lend(good, rules.LoanAmount);
         Goods.Deposit(desk.Side, GoodsContext.SideWide, good, rules.LoanAmount);
         desk.Loan = new Loan(good, rules.LoanAmount, deposit, _tick + ((long)rules.ReturnSeconds * TickRate.TicksPerSecond));
         _ticker!.Add(new GoodBorrowed(_tick, desk.Side, good, rules.LoanAmount, desk.Loan.DueAt));
@@ -117,7 +117,7 @@ public sealed partial class Match
         int missing = loan.Amount - stored;
         Goods.TryCharge(desk.Side, GoodsContext.SideWide, loan.Good, stored);
         books.Owe(_market!.Take(loan.Good, missing));
-        _market.Put(loan.Good, loan.Amount);
+        _market.TakeBack(loan.Good, loan.Amount);
         books.Receive(loan.Deposit);
         Report(desk.Side, loan.Good, missing, isPurchase: true);
         desk.Loan = null;
@@ -160,11 +160,16 @@ public sealed partial class Match
     /// <summary>How many of <paramref name="good"/> in the Stockpile of <paramref name="side"/> are borrowed.</summary>
     private int OwedBy(SideId side, DefinitionId good) => DeskOf(side)?.Loan is Loan loan && loan.Good == good ? loan.Amount : 0;
 
-    /// <summary>A Defeated Side reads nobody's lines and brings nothing back.</summary>
+    /// <summary>A Defeated Side reads nobody's lines and brings nothing back: the Exchange gets others for the deposit it keeps.</summary>
     private void CloseDeskOf(SideId side)
     {
         if (DeskOf(side) is BrokerDesk desk)
         {
+            if (desk.Loan is Loan loan)
+            {
+                _market!.TakeBack(loan.Good, loan.Amount);
+            }
+
             desk.Loan = null;
             desk.StopWatching();
         }

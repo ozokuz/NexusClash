@@ -191,6 +191,7 @@ The board next to the Exchange has three open contracts, such as "30 Glass by 14
 At a Broker's Office you can **borrow** 20 of a Good from the shelf, sell them at once, and return them within three minutes. If the price has fallen by then, you keep the difference.
 
 - **You see:** a line on the ticker for everybody: "20 Metal borrowed, due 14:00". You must leave the value of the loan in Credits as a deposit.
+- **The price stays:** what is lent can't be bought, but the price goes on as if it lay on the shelf. Borrowing and returning are free, so if they moved the price, you could sell your own Goods while the loan makes them dear, return it, and buy them back for less.
 - **You decide:** when you know something the others don't, such as that your own second Smelter opens in a minute.
 - **Goes wrong:** everyone knows you must buy 20 Metal by 14:00. If they buy it first, you pay whatever they like.
 - **When it is due:** what you have goes back by itself, and what is missing is bought for you at the price of that moment, even into Debt and past its limit. You get your deposit back. One loan at a time. It stays when you lose the office.

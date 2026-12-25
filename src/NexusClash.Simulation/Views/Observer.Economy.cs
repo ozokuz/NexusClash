@@ -11,7 +11,7 @@ public static partial class Observer
     private static MarketView? MarketOf(Match match, SideId? viewer) => match.Market is not Market market
         ? null
         : new MarketView(
-            [.. market.Goods.Select(good => new MarketGoodView(good.Id, market.PriceOf(good.Id), market.ShelfOf(good.Id)) { History = match.PriceHistory!.Of(good.Id) })],
+            [.. market.Goods.Select(good => new MarketGoodView(good.Id, market.PriceOf(good.Id), market.ShelfOf(good.Id)) { Lent = market.PricedShelfOf(good.Id) - market.ShelfOf(good.Id), History = match.PriceHistory!.Of(good.Id) })],
             match.SecondsToSettlement,
             match.Exchange)
         {

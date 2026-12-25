@@ -82,14 +82,14 @@ public sealed partial class Match
     private void TradeByLines(SideId side, GoodLines lines, Market market, GoodRecord good, EconomyRecord economy)
     {
         int stock = Goods.Available(side, GoodsContext.SideWide, good.Id);
-        int sold = lines.PiecesToSell(good, market.ShelfOf(good.Id), stock, economy.LineTradeAmount);
+        int sold = lines.PiecesToSell(good, market.PricedShelfOf(good.Id), stock, economy.LineTradeAmount);
         if (sold > 0)
         {
             Sell(side, market, good.Id, sold);
             return;
         }
 
-        int bought = lines.PiecesToBuy(good, market.ShelfOf(good.Id), stock, RoomOf(side), BooksOf(side)!.Credits, economy.LineTradeAmount);
+        int bought = lines.PiecesToBuy(good, market.PricedShelfOf(good.Id), market.ShelfOf(good.Id), stock, RoomOf(side), BooksOf(side)!.Credits, economy.LineTradeAmount);
         if (bought > 0)
         {
             Buy(side, market, good.Id, bought);

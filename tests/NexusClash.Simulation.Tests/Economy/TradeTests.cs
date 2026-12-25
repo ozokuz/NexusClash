@@ -1,10 +1,12 @@
 using System;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Economy;
@@ -14,7 +16,7 @@ public sealed class TradeTests
 {
     private static readonly DefinitionId[] _traded = [ShippedGoods.Wood, ShippedGoods.Ore, ShippedGoods.Crystal];
 
-    /// <summary>Whatever a Side buys and sells, by hand or by its lines, and waits for, once its Stockpile is as it was it has no more Credits than before.</summary>
+    /// <summary>Whatever a Side buys and sells, by hand or by its lines, borrows, brings back and waits for, once its Stockpile is as it was it has no more Credits than before.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -23,7 +25,7 @@ public sealed class TradeTests
     public void NoSequenceOfTradesByOneSideEarnsCredits(int seed)
     {
         Random random = new(seed);
-        Match match = TestEconomy.OnFlatGround();
+        Match match = WithAnOffice();
         GoodAmounts opening = TestMatches.GoodsOf(match, SideId.Cyan);
         for (int i = 0; i < 200; i++)
         {
@@ -46,6 +48,11 @@ public sealed class TradeTests
                     : MatchOrder.SetBuyLine(SideId.Cyan, good, random.Next(1, 60), price));
             }
 
+            if (random.Next(3) == 0)
+            {
+                TestMatches.Order(match, SideId.Cyan, random.Next(2) == 0 ? MatchOrder.BorrowGood(SideId.Cyan, good) : MatchOrder.ReturnLoan(SideId.Cyan));
+            }
+
             // Long enough at times for the Shelves to drift.
             TestMatches.RunTicks(match, random.Next(4) == 0 ? random.Next(300) : 0);
             if (i % 20 == 19)
@@ -53,6 +60,29 @@ public sealed class TradeTests
                 AssertNothingEarned(match, opening);
             }
         }
+    }
+
+    /// <summary>What is lent can't be bought, but the price goes on as if it were there: otherwise a Side could sell its own while its loan makes them dear, and buy them back once it doesn't.</summary>
+    [Fact]
+    public void ALoanTakesGoodsOffTheShelfButNeverMovesThePrice()
+    {
+        Match match = WithAnOffice();
+        Market market = match.Market!;
+        Credits price = market.PriceOf(ShippedGoods.Ore);
+
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.BorrowGood(SideId.Cyan, ShippedGoods.Ore)).Rejection);
+        Assert.Equal((price, 20), (market.PriceOf(ShippedGoods.Ore), market.ShelfOf(ShippedGoods.Ore)));
+        MarketGoodView seen = Assert.Single(TestDeals.Seen(match, SideId.Orange).Market!.Goods, good => good.Good == ShippedGoods.Ore);
+        Assert.Equal((price, 20, 20), (seen.Price, seen.Shelf, seen.Lent));
+        Assert.Equal(OrderRejection.ShelfTooEmpty, TestEconomy.Buy(match, ShippedGoods.Ore, 21, SideId.Orange));
+
+        // Sells its own 20, brings the loan back and buys them again.
+        Assert.Equal(OrderRejection.None, TestEconomy.Sell(match, ShippedGoods.Ore, 20));
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.ReturnLoan(SideId.Cyan)).Rejection);
+        Assert.Equal(OrderRejection.None, TestEconomy.Buy(match, ShippedGoods.Ore, 20));
+
+        Assert.Equal((price, 40), (market.PriceOf(ShippedGoods.Ore), market.ShelfOf(ShippedGoods.Ore)));
+        Assert.True(match.BooksOf(SideId.Cyan)!.Credits <= Credits.Of(500));
     }
 
     [Fact]
@@ -117,9 +147,24 @@ public sealed class TradeTests
         Assert.Equal(100, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Metal));
     }
 
+    /// <summary>A match in which Cyan has a Broker's Office, and Shelves drift.</summary>
+    private static Match WithAnOffice()
+    {
+        MatchDefinitions from = TestEconomy.Definitions(TestEconomy.Economy with { Brokerage = TestDeals.Brokerage });
+        Match match = TestEconomy.OnFlatGround(from.With(buildings: [.. from.Buildings, from.GetBuilding(TestMatches.Shed) with { Id = TestDeals.Office, IsBrokersOffice = true }]));
+        match.AddBuilding(SideId.Cyan, TestDeals.Office, Vector3.Zero);
+        return match;
+    }
+
     /// <summary>Brings the Stockpile back to <paramref name="opening"/>, waiting for the Shelves when they are too empty, and compares the Credits.</summary>
     private static void AssertNothingEarned(Match match, GoodAmounts opening)
     {
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.ReturnLoan(SideId.Cyan));
+        if (match.DeskOf(SideId.Cyan)!.Loan is Loan loan)
+        {
+            TestMatches.RunTicks(match, (int)(loan.DueAt - match.Tick) + 1);
+        }
+
         foreach (DefinitionId good in _traded)
         {
             TestMatches.Order(match, SideId.Cyan, MatchOrder.ClearSellLine(SideId.Cyan, good));

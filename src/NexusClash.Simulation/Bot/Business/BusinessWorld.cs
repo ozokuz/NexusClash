@@ -186,7 +186,7 @@ internal sealed class BusinessWorld
     }
 
     /// <summary>
-    /// Sells by hand until it has <paramref name="cash"/>, those Goods first whose Shelf is least full. It keeps what its bases need, unless <paramref name="everything"/> may go.
+    /// Sells by hand until it has <paramref name="cash"/>, those Goods first whose Shelf, with what is lent from it, is least full. It keeps what its bases need, unless <paramref name="everything"/> may go.
     /// </summary>
     public void SellUntil(double cash, bool everything)
     {
@@ -206,7 +206,7 @@ internal sealed class BusinessWorld
                     }
 
                     GoodRecord record = Outlook.Market.Goods[i];
-                    double fullness = (double)record.NormalShelf / SimMath.Max(1, Outlook.Market.ShelfOf(record.Id));
+                    double fullness = (double)record.NormalShelf / SimMath.Max(1, Outlook.Market.PricedShelfOf(record.Id));
                     if (fullness > best)
                     {
                         (seller, good, best) = (home, i, fullness);

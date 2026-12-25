@@ -30,13 +30,13 @@ public sealed record GoodLines(DefinitionId Good, SellLine? Sell, BuyLine? Buy)
     }
 
     /// <summary>
-    /// How many pieces the buy line buys now, up to <paramref name="most"/>, for a Side with <paramref name="stock"/> of them, room for
+    /// How many pieces the buy line buys now, up to <paramref name="most"/> and the <paramref name="onSale"/> there are, for a Side with <paramref name="stock"/> of them, room for
     /// <paramref name="room"/> and <paramref name="credits"/> to spend. It stops before a piece that the Side's own sell line would sell straight back.
     /// </summary>
-    internal int PiecesToBuy(GoodRecord good, int shelf, int stock, int room, Credits credits, int most)
+    internal int PiecesToBuy(GoodRecord good, int shelf, int onSale, int stock, int room, Credits credits, int most)
     {
         int pieces = 0;
-        while (Buy is BuyLine buy && pieces < most && shelf - pieces > 0 && stock + pieces < SimMath.Min(buy.UpTo, room)
+        while (Buy is BuyLine buy && pieces < most && pieces < onSale && stock + pieces < SimMath.Min(buy.UpTo, room)
             && MarketPrices.PriceAt(good, shelf - pieces) < buy.Below && MarketPrices.CostOf(good, shelf, pieces + 1) <= credits
             && !(Sell is SellLine sell && stock + pieces + 1 > sell.Keep && MarketPrices.PriceAt(good, shelf - pieces - 1) > sell.Above))
         {
