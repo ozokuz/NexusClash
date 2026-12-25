@@ -40,6 +40,12 @@ public sealed partial class EconomyDefinition : Resource
     /// <summary>The rules for Debt, which need a Worth; null for a mode in which nobody can borrow.</summary>
     [Export] public DebtDefinition? Debt { get; set; }
 
+    /// <summary>What buildings that touch do to each other; null for nothing.</summary>
+    [Export] public NeighbourhoodDefinition? Neighbourhood { get; set; }
+
+    /// <summary>What making a building Bigger takes; null when nobody can.</summary>
+    [Export] public BiggerDefinition? Bigger { get; set; }
+
     /// <summary>How many times a second a Side's automatic lines may trade.</summary>
     [Export(PropertyHint.Range, "1,30,1")] public int LineTradesPerSecond { get; set; }
 
@@ -71,6 +77,8 @@ public sealed partial class EconomyDefinition : Resource
         Freight = Freight?.ToRecord(),
         Worth = Worth?.ToRecord(),
         Debt = Debt?.ToRecord(),
+        Neighbourhood = Neighbourhood?.ToRecord(),
+        Bigger = Bigger?.ToRecord(),
         LineTradesPerSecond = LineTradesPerSecond,
         LineTradeAmount = LineTradeAmount,
         PriceSampleSeconds = PriceSampleSeconds,

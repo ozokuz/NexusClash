@@ -211,7 +211,8 @@
       "SightRange": 10,
       "WidthCells": 4,
       "DepthCells": 4,
-      "IsAutomaticFactory": true
+      "IsAutomaticFactory": true,
+      "HasChimney": true
     },
     {
       "Id": "robot_factory",
@@ -234,6 +235,7 @@
       "WidthCells": 4,
       "DepthCells": 4,
       "IsAutomaticFactory": true,
+      "HasChimney": true,
       "RearmGood": "ammo"
     },
     {
