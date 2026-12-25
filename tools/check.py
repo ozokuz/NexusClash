@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -323,6 +324,16 @@ def build_test_projects(godot_tests: bool) -> bool:
     return all([run_check(*command) for command in commands])
 
 
+def yielding(*command: str) -> tuple[str, ...]:
+    """The command at low priority, where the system has `nice`.
+
+    The gdUnit4 suite's LAN tests hold real connections, which drop when their process gets no CPU
+    for a few seconds. Whatever runs beside that suite and watches no clock takes only the CPU it
+    leaves.
+    """
+    return ("nice", "-n", "10", *command) if shutil.which("nice") else command
+
+
 def suite_command(suite: str) -> tuple[str, ...]:
     return (sys.executable, "tools/run_tests.py", "--suite", suite, "--no-build")
 
@@ -526,14 +537,14 @@ def main() -> int:
     # Built first and only here: the stages below read the same obj and bin folders side by side.
     built = timed("build", lambda: build_test_projects(godot_tests), times)
     parallel: list[tuple[str, tuple[str, ...]]] = [
-        ("dotnet format", ("dotnet", "format", SOLUTION, "--verify-no-changes")),
+        ("dotnet format", yielding("dotnet", "format", SOLUTION, "--verify-no-changes")),
         ("ruff", ("ruff", "check", ".")),
     ]
     if (ROOT / "tools/tests").is_dir():
         unittest = (sys.executable, "-m", "unittest", "discover", "-s", "tools/tests")
         parallel.append(("tool tests", unittest))
     if built:
-        parallel.append(("simulation suite", suite_command("simulation")))
+        parallel.append(("simulation suite", yielding(*suite_command("simulation"))))
         if godot_tests:
             parallel.append(("gdUnit4 suite", suite_command("godot")))
     else:
