@@ -553,7 +553,7 @@ The mode's numbers are in `Game/Match/Modes/short_economy.tres` and those of its
 - **Heroes:** they cost Credits and count as more than one Worker with a Trader. Support abilities that only make sense in a fight mean something else here.
 - **Worth and Debt:** the **Worth** of a Side is what it would bring if it were sold now, and counts Debt more than once. Everyone sees it. A Side can buy by hand on Debt up to a limit, and pays interest.
 - **Shares:** every Side has ten, a few its own and the rest open. A Share costs a tenth of the Worth, and more as fewer are open. Anyone can buy an open one, or take one from its holder at a higher price. A rival who holds Shares gets part of that Side's sales.
-- **Buyout:** more than half of a Side's Shares in the hands of one Team starts a **Final Call**. Taking a Share from the buyer stops it. If its clock runs out, the Side becomes a **Branch** of the buyer, who gives it Orders and takes over its Debt ([ADR 0023](adr/0023-a-seat-can-give-orders-for-several-sides.md)).
+- **Buyout:** more than half of a Side's Shares in the hands of one Team starts a **Final Call**. Taking a Share from the buyer stops it, and makes the next one on that Side shorter; what is left of a shortest one is all the next gets. If its clock runs out, the Side becomes a **Branch** of the buyer, who gives it Orders and takes over its Debt ([ADR 0023](adr/0023-a-seat-can-give-orders-for-several-sides.md)).
 - **Closing Bell:** when the match length is up, the Team with the highest Worth wins. Shares that somebody holds get cheaper towards the end.
 - **2v2:** the Shares of partners count together, and partners can send each other Goods and Credits. A player who is bought moves in with their partner.
 

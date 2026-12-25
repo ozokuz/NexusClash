@@ -64,8 +64,8 @@ public sealed partial class BuyoutNotice : Node
         }
     }
 
-    /// <summary>Keeps the notice below the alerts, which stand <paramref name="down"/> lower under a tall Stockpile bar.</summary>
-    public void PlaceUnderAlerts(float down) => _panel.OffsetTop = _panel.OffsetBottom = _top + down;
+    /// <summary>Keeps the notice below the alerts, which stand <paramref name="down"/> lower under a tall Stockpile bar, and no higher than <paramref name="least"/>.</summary>
+    public void PlaceUnderAlerts(float down, float least) => _panel.OffsetTop = _panel.OffsetBottom = Mathf.Max(_top + down, least);
 
     public override void _Process(double delta)
     {

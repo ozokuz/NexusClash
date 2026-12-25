@@ -114,8 +114,6 @@ internal sealed class TradeDirector
     /// <summary>What <paramref name="hands"/> at <paramref name="job"/> use up for a while; a piece may cost what the job still earns something with.</summary>
     private static void NeedInputs(BusinessWorld world, OwnBase home, Job job, int hands, Need[] needs)
     {
-        const double LeastMargin = 0.95d;
-        const double DearestTimes = 3d;
         double costs = 0d;
         double brings = 0d;
         foreach (Pace pace in job.Paces)
@@ -130,7 +128,7 @@ internal sealed class TradeDirector
             return;
         }
 
-        double worth = brings * LeastMargin / costs;
+        double worth = brings * (world.Rules.InputMarginPerMille / 1000d) / costs;
         foreach (Pace pace in job.Paces)
         {
             if (pace.PerMinute >= 0d)
@@ -139,8 +137,8 @@ internal sealed class TradeDirector
             }
 
             GoodRecord good = world.Outlook.Market.Goods[pace.Good];
-            int amount = SimMath.Max(4, (int)SimMath.Ceiling(-pace.PerMinute * hands * world.Rules.InputSeconds / 60d));
-            double price = SimMath.Min(good.Price * DearestTimes, BusinessWorld.ToDouble(world.Outlook.Market.PriceOf(good.Id)) * worth);
+            int amount = SimMath.Max(world.Rules.LeastInput, (int)SimMath.Ceiling(-pace.PerMinute * hands * world.Rules.InputSeconds / 60d));
+            double price = SimMath.Min(good.Price * (double)world.Rules.DearestInputTimes, BusinessWorld.ToDouble(world.Outlook.Market.PriceOf(good.Id)) * worth);
             needs[pace.Good] = new Need(SimMath.Min(home.Room, needs[pace.Good].UpTo + amount), SimMath.Max(needs[pace.Good].Price, price));
             home.Keep(pace.Good, amount);
         }
@@ -151,7 +149,7 @@ internal sealed class TradeDirector
     {
         GoodRecord good = world.Outlook.Market.Goods[index];
         int keep = home.KeepOf(index);
-        bool isFull = home.StockOf(index) > keep + ((home.Room - keep) * 2 / 3);
+        bool isFull = home.StockOf(index) > keep + ((home.Room - keep) * (world.Rules.SellOffRoomOneIn - 1) / world.Rules.SellOffRoomOneIn);
         double floor = isFull ? 0d : good.Price * world.Character.PatiencePerMille / 1000d;
         if (lines.Sell == null || IsOff(lines.Sell.Keep, keep) || lines.Sell.Above != BusinessWorld.ToCredits(floor))
         {
@@ -175,7 +173,6 @@ internal sealed class TradeDirector
 
     private static void BuyOnDebt(BusinessWorld world, OwnBase home, int index, Need need)
     {
-        const int Lot = 5;
         GoodRecord good = world.Outlook.Market.Goods[index];
         int missing = need.UpTo - home.StockOf(index);
         if (missing <= 0 || world.Cash > 0d || world.InputPurse <= 0d || BusinessWorld.ToDouble(world.Outlook.Market.PriceOf(good.Id)) > need.Price)
@@ -183,7 +180,7 @@ internal sealed class TradeDirector
             return;
         }
 
-        int amount = SimMath.Min(SimMath.Min(Lot, missing), world.Outlook.Market.ShelfOf(good.Id));
+        int amount = SimMath.Min(SimMath.Min(world.Rules.SaleLot, missing), world.Outlook.Market.ShelfOf(good.Id));
         if (amount > 0 && world.Outlook.CostOf(index, amount) <= world.InputPurse)
         {
             world.Submit(MatchOrder.BuyGood(home.Side, good.Id, amount));
@@ -208,7 +205,7 @@ internal sealed class TradeDirector
         // Only what it may not even buy is worth less to it than Credits: anything else it would have to buy back.
         if (-world.Cash >= limit)
         {
-            world.SellUntil(-limit * 0.95d, everything: true);
+            world.SellUntil(-limit * (world.Rules.DebtReliefPerMille / 1000d), everything: true);
         }
     }
 }

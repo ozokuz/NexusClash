@@ -22,6 +22,11 @@ public readonly record struct OrderOutcome(
     /// <summary>True when the order was applied with nothing refused.</summary>
     public bool Succeeded => Applied && Rejection == OrderRejection.None;
 
+    /// <summary>The answer to an Order that one thing takes or refuses as a whole: taken with <see cref="OrderRejection.None"/>, refused with any other.</summary>
+    /// <param name="refused">How many Units it named, for a refusal.</param>
+    public static OrderOutcome Of(OrderTag tag, MatchOrderKind kind, OrderRejection rejection, EntityId created = default, int refused = 0) =>
+        rejection == OrderRejection.None ? new(tag, kind, rejection, created, Accepted: 1) : Refuse(tag, kind, rejection, refused);
+
     public static OrderOutcome Refuse(OrderTag tag, MatchOrderKind kind, OrderRejection rejection, int refused = 0) =>
         new(tag, kind, rejection, EntityId.None, 0, refused);
 }

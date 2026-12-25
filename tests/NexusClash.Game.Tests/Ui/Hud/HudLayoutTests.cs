@@ -180,6 +180,26 @@ public sealed class HudLayoutTests
         }
     }
 
+    [TestCase]
+    public async Task TheAlertsStandBelowTheDealsPanel()
+    {
+        NavSceneRoot nav = Start(_clankers, 1f, _shortEconomy);
+        nav.MatchController.RunTicks(1);
+        Control[] alerts = [nav.Hud!.HqAlertPanel, nav.Hud.BuyoutNotice.Panel];
+        foreach (Control alert in alerts)
+        {
+            alert.Visible = true;
+        }
+
+        await LayOut();
+        Rect2 deals = nav.Hud.Deals.Panel.GetGlobalRect();
+        AssertThat(nav.Hud.Deals.Panel.IsVisibleInTree()).IsTrue();
+        foreach (Control alert in alerts)
+        {
+            AssertThat(alert.GetGlobalRect().Position.Y).OverrideFailureMessage($"{alert.Name} {alert.GetGlobalRect()} covers the deals {deals}.").IsGreaterEqual(deals.End.Y);
+        }
+    }
+
     [TestCase(1f)]
     [TestCase(1.5f)]
     public async Task TheControlsOverlayKeepsItsTitleAndCloseButtonOnScreen(float uiScale)

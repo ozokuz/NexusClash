@@ -106,7 +106,7 @@ public sealed partial class Match
     public int RoomOf(SideId side)
     {
         int room = Mode.Economy?.StockpileRoom ?? 0;
-        foreach (BuildingState building in _buildings)
+        foreach (BuildingState building in Stores)
         {
             if (building.Side == side && IsStore(building))
             {
@@ -131,9 +131,7 @@ public sealed partial class Match
         OrderRejection rejection = order.Value < 1 ? OrderRejection.InvalidOrder
             : order.Definition is not DefinitionId good || _market?.Trades(good) != true ? OrderRejection.NotOnMarket
             : order.Kind == MatchOrderKind.BuyGood ? Buy(issuer, _market, good, order.Value) : Sell(issuer, _market, good, order.Value);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection Buy(SideId side, Market market, DefinitionId good, int amount)

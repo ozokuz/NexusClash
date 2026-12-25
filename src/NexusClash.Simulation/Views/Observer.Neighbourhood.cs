@@ -21,6 +21,11 @@ public static partial class Observer
 
     private static ValueList<FenceView> FencesOf(Match match, SideId? seat)
     {
+        if (match.Mode.Economy?.Neighbourhood?.TradesOverTheFence != true)
+        {
+            return [];
+        }
+
         IEnumerable<FenceTrade> known = seat is SideId viewer
             ? match.Control.SidesOf(viewer).SelectMany(side => match.Fences.Where(trade => trade.IsBetween(side)).Concat(match.PossibleFencesOf(side)))
             : match.Fences;

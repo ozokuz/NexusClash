@@ -152,10 +152,24 @@
           },
           {
             "Id": "load_bearer",
-            "Effect": { "$type": "PassiveHauling", "PickupRange": 3, "DropRange": 2.5, "SecondsPerGood": 1, "Capacity": 20 },
+            "Effect": {
+              "$type": "PassiveHauling",
+              "PickupRange": 3,
+              "DropRange": 2.5,
+              "SecondsPerGood": 1,
+              "Capacity": 20,
+              "IsFair": false
+            },
             "WithoutCombat": {
               "Id": "load_bearer_in_trade",
-              "Effect": { "$type": "PassiveHauling", "PickupRange": 3, "DropRange": 2.5, "SecondsPerGood": 1, "Capacity": 20 }
+              "Effect": {
+                "$type": "PassiveHauling",
+                "PickupRange": 3,
+                "DropRange": 2.5,
+                "SecondsPerGood": 1,
+                "Capacity": 20,
+                "IsFair": true
+              }
             }
           },
           {

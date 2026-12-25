@@ -155,7 +155,7 @@ WatchChangeSeconds = 60
 script = ExtResource("10")
 OpeningOwn = 4
 WorthPerMille = 100
-StepPerMille = 100
+StepPerMille = 250
 LeastPrice = 20
 HeldPricePerMille = 2000
 LatePrices = Array[Resource]([SubResource("late_price_1"), SubResource("late_price_2")])
@@ -169,6 +169,7 @@ HomeCredits = 400
 FromSeconds = 180
 SupportCooldownSeconds = 120
 RaceWeight = 2
+AreSeenByAll = true
 
 [sub_resource type="Resource" id="partners"]
 script = ExtResource("20")

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
@@ -7,7 +8,7 @@ namespace NexusClash.Simulation.Economy;
 
 /// <summary>
 /// One piece of news on the ticker. Each kind of news is a record of its own, with a number in <see cref="TickerEntryKind"/>, a walk in
-/// <see cref="MarketTicker"/> and a line in the codec.
+/// <see cref="MarketTicker.WalkEntry"/>, which Keyframes and the wire share.
 /// </summary>
 /// <param name="Tick">When it happened.</param>
 /// <param name="Side">Who did it; null in a view whose viewer may not know.</param>
@@ -150,16 +151,14 @@ public sealed class MarketTicker
         }
     }
 
-    private static TickerEntry WalkEntry(IStateWalker walker, TickerEntry? entry)
+    /// <summary>Walks one entry: the one place that knows what each kind is made of.</summary>
+    internal static TickerEntry WalkEntry(IStateWalker walker, TickerEntry? entry)
     {
-        const int NoSide = -1;
         int kind = (int)(entry?.Kind ?? 0);
         long tick = entry?.Tick ?? 0;
-        int side = (int?)entry?.Side ?? NoSide;
         walker.Walk(ref kind);
         walker.Walk(ref tick);
-        walker.Walk(ref side);
-        SideId? who = side == NoSide ? null : (SideId)side;
+        SideId? who = WalkSide(walker, entry?.Side);
         switch ((TickerEntryKind)kind)
         {
             case TickerEntryKind.ContractSigned or TickerEntryKind.ContractKept or TickerEntryKind.ContractFailed:
@@ -202,15 +201,23 @@ public sealed class MarketTicker
                 return entry ?? new GoodTraded(tick, who, new DefinitionId(good), amount, isPurchase);
             case TickerEntryKind.ShareTraded:
                 var share = entry as ShareTraded;
-                int of = (int)(share?.Of ?? default);
-                int from = (int?)share?.From ?? NoSide;
                 bool isBought = share?.IsPurchase ?? false;
-                walker.Walk(ref of);
-                walker.Walk(ref from);
+                SideId? of = WalkSide(walker, share?.Of);
+                SideId? from = WalkSide(walker, share?.From);
                 walker.Walk(ref isBought);
-                return entry ?? new ShareTraded(tick, who, (SideId)of, from == NoSide ? null : (SideId)from, isBought);
+                return entry ?? new ShareTraded(tick, who, of ?? throw new InvalidDataException("A Share is of no Side."), from, isBought);
             default:
-                throw new InvalidOperationException($"Unknown ticker entry {kind}.");
+                throw new InvalidDataException($"Unknown ticker entry {kind}.");
         }
+    }
+
+    private static SideId? WalkSide(IStateWalker walker, SideId? side)
+    {
+        const int NoSide = -1;
+        int value = (int?)side ?? NoSide;
+        walker.Walk(ref value);
+        return value == NoSide ? null
+            : !walker.IsReading || (Enum.IsDefined((SideId)value) && (SideId)value != SideId.Neutral) ? (SideId)value
+            : throw new InvalidDataException($"There is no Side {value}.");
     }
 }

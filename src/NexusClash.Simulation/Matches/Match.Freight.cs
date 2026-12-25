@@ -26,7 +26,7 @@ public sealed partial class Match
 
     private Credits FreightOf(BuildingState building) =>
         Mode.Logistics == LogisticsKind.FreightedStockpile && Mode.Economy?.Freight is FreightRecord freight
-            ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostFactorOf(building.Side, LoweredCost.Freight, building))
+            ? Lowered(freight.CostOf(WaysOf(building.Side).From(building.NavFootprint)), CostPerMilleOf(building.Side, LoweredCost.Freight, building))
             : default;
 
     /// <summary>Puts what came in at <paramref name="building"/> into its Side's Goods and charges the Freight.</summary>
@@ -40,7 +40,7 @@ public sealed partial class Match
         if (BooksOf(side) is SideBooks books)
         {
             books.Owe(new Credits(each.Hundredths * goods.Sum(amount => (long)SimMath.Max(0, amount.Amount))));
-            SellForDebt(books, goods);
+            SellForDebt(side, books, goods);
         }
     }
 
@@ -97,6 +97,9 @@ public sealed partial class Match
             .Concat(_deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(FootprintOf));
         return _exchange is Exchange exchange ? solids.Append(exchange.NavFootprint) : solids;
     }
+
+    /// <summary>In a mode with an economy no building may close the last way between the HQs, with Claims or without: Freight, Traders and races need it.</summary>
+    private bool WaysStayOpen => Mode.Economy != null;
 
     /// <summary>True when a building on <paramref name="added"/> leaves a way between the HQs, among <paramref name="solids"/>.</summary>
     private bool KeepsWaysOpen(NavFootprint added, IEnumerable<NavFootprint> solids, System.Func<BuildingState, bool> counts) =>

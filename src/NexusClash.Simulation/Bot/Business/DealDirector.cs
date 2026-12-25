@@ -99,12 +99,12 @@ internal sealed class DealDirector
     /// <summary>Hands over what was promised once it is there, and buys what is missing: a little at a time while there is time.</summary>
     private void KeepContract(BusinessWorld world, Contract signed)
     {
-        const double LastSeconds = 25d;
-        const double PauseSeconds = 8d;
+        double lastSeconds = world.Rules.ContractLastSeconds;
+        double pauseSeconds = world.Rules.ContractPauseSeconds;
         int good = world.Outlook.IndexOf(signed.Good);
         int missing = signed.Amount - world.Home.StockOf(good);
         double left = SecondsTo(world, signed.DueAt);
-        if (missing > 0 && left < LastSeconds)
+        if (missing > 0 && left < lastSeconds)
         {
             // The rest at any price that still beats the penalty.
             double cost = world.Outlook.CostOf(good, missing);
@@ -115,9 +115,9 @@ internal sealed class DealDirector
         }
         else if (missing > 0 && world.Seconds >= _nextPurchaseAt)
         {
-            _nextPurchaseAt = world.Seconds + PauseSeconds;
-            double makes = SimMath.Max(0d, _work.Now.PaceOf(good)) * (left - LastSeconds) / 60d;
-            int amount = (int)SimMath.Ceiling((missing - makes) * PauseSeconds / SimMath.Max(PauseSeconds, left - LastSeconds));
+            _nextPurchaseAt = world.Seconds + pauseSeconds;
+            double makes = SimMath.Max(0d, _work.Now.PaceOf(good)) * (left - lastSeconds) / 60d;
+            int amount = (int)SimMath.Ceiling((missing - makes) * pauseSeconds / SimMath.Max(pauseSeconds, left - lastSeconds));
             if (amount > 0 && world.Outlook.Market.PriceOf(signed.Good) < signed.Each && world.Outlook.CostOf(good, amount) <= world.BasePurse)
             {
                 world.Submit(MatchOrder.BuyGood(world.Seat, signed.Good, amount));
@@ -133,8 +133,6 @@ internal sealed class DealDirector
     /// <summary>Sends Workers of <paramref name="home"/> to the Trader when each of them brings more there than at home, so that they are there when it lands.</summary>
     private void Race(BusinessWorld world, OwnBase home, TraderVisit visit)
     {
-        const double EarlySeconds = 4d;
-        const double PurchaseSeconds = 12d;
         if (home.Hq == null || home.Workers.Count == 0 || world.Outlook.IndexOf(visit.Good) is not (>= 0 and int good))
         {
             return;
@@ -144,7 +142,7 @@ internal sealed class DealDirector
         Vector3 place = world.Match.Landings[visit.Landing].Position;
         double seconds = home.FromHq(place) / home.WorkerSpeed;
         double lands = SecondsTo(world, visit.LandsAt);
-        if (double.IsInfinity(seconds) || lands > seconds + PurchaseSeconds)
+        if (double.IsInfinity(seconds) || lands > seconds + world.Rules.RacePurchaseSeconds)
         {
             return;
         }
@@ -152,22 +150,22 @@ internal sealed class DealDirector
         double each = BusinessWorld.ToDouble(visit.Each);
         double price = BusinessWorld.ToDouble(world.Outlook.Market.PriceOf(visit.Good));
         int stock = home.StockOf(good);
-        int most = visit.Wants ? stock + (each > price ? world.Outlook.Market.ShelfOf(visit.Good) / 4 : 0) : home.Room - stock;
+        int most = visit.Wants ? stock + (each > price ? world.Outlook.Market.ShelfOf(visit.Good) / world.Rules.RaceShelfOneIn : 0) : home.Room - stock;
         double gain = (visit.Wants ? each - price : price - each) * rules.GoodsPerBill;
-        double wage = _work.Now.Value / SimMath.Max(1, home.Workers.Count) * ((seconds * 2d) + (rules.BillSeconds * 3d)) / 60d;
+        double wage = _work.Now.Value / SimMath.Max(1, home.Workers.Count) * ((seconds * 2d) + (rules.BillSeconds * (double)world.Rules.RaceWaitBills)) / 60d;
         if (gain <= wage)
         {
             return;
         }
 
-        int runners = SimMath.Min(SimMath.Min(world.Character.MostRunners, home.Workers.Count / 2), (SimMath.Min(visit.Left, most) + rules.GoodsPerBill - 1) / rules.GoodsPerBill);
+        int runners = SimMath.Min(SimMath.Min(world.Character.MostRunners, home.Workers.Count / world.Rules.RunnersOneIn), (SimMath.Min(visit.Left, most) + rules.GoodsPerBill - 1) / rules.GoodsPerBill);
         int missing = SimMath.Min(visit.Left, runners * rules.GoodsPerBill) - stock;
-        if (visit.Wants && missing > 0 && world.Outlook.CostOf(good, missing) < SimMath.Min(world.BasePurse, missing * each * 0.9d))
+        if (visit.Wants && missing > 0 && world.Outlook.CostOf(good, missing) < SimMath.Min(world.BasePurse, missing * each * (world.Rules.RaceSpendPerMille / 1000d)))
         {
             world.Submit(MatchOrder.BuyGood(home.Side, visit.Good, missing));
         }
 
-        if (lands > seconds + EarlySeconds || SecondsTo(world, visit.LeavesAt) < seconds)
+        if (lands > seconds + world.Rules.RaceEarlySeconds || SecondsTo(world, visit.LeavesAt) < seconds)
         {
             return;
         }
@@ -186,7 +184,6 @@ internal sealed class DealDirector
     /// </summary>
     private void Listen(BusinessWorld world)
     {
-        const int Lot = 8;
         if (world.Character.RumourCredits <= 0 || world.Match.Ticker == null)
         {
             return;
@@ -233,7 +230,7 @@ internal sealed class DealDirector
                 spent += rumour.Paid;
             }
 
-            int amount = SimMath.Min(Lot, SimMath.Min(world.Outlook.Market.ShelfOf(id) / 3, world.Home.Room - world.Home.StockOf(good)));
+            int amount = SimMath.Min(world.Rules.RumourLot, SimMath.Min(world.Outlook.Market.ShelfOf(id) / world.Rules.RumourShelfOneIn, world.Home.Room - world.Home.StockOf(good)));
             double cost = world.Outlook.CostOf(good, amount);
             if (amount > 0 && spent + cost <= world.Character.RumourCredits && cost <= world.Cash - world.PutAside
                 && world.Outlook.Market.PriceOf(id) <= Credits.Of(world.Outlook.Market.Goods[good].Price) && world.Does(MatchOrder.BuyGood(world.Seat, id, amount)))

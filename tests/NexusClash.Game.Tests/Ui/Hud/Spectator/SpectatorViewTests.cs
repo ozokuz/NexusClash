@@ -1,6 +1,7 @@
 using GdUnit4;
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
@@ -93,6 +94,7 @@ public sealed class SpectatorViewTests
             FogView.FullReveal, cyanTeam, limeTeam,
             FogView.Of(SideId.Cyan), FogView.Of(SideId.Orange), FogView.Of(SideId.Lime), FogView.Of(SideId.Magenta));
         AssertThat(nav.Hud!.SpectatorPanel.FogChoiceNames).Contains("Cyan + Orange", "Lime + Magenta");
+        AssertThat(nav.Hud.SpectatorPanel.SideRows.Select(row => row.NameColour).Distinct().Count()).IsEqual(4);
 
         fog.ShowSpectatorView(cyanTeam);
         AssertThat(fog.SpectatorView).IsEqual(cyanTeam);

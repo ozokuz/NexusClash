@@ -43,6 +43,7 @@ public sealed partial class Match
         }
 
         _inStep = true;
+        _shownDebtLimits.Clear();
         ISimulationProfiler? profiler = _profiler;
         long tick = _tick;
         profiler?.BeginTick(tick);

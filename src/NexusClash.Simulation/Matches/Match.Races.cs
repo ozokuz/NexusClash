@@ -162,11 +162,11 @@ public sealed partial class Match
     private void SortRacers() => _racers.Sort((a, b) =>
     {
         int byTime = a.ArrivedAt.CompareTo(b.ArrivedAt);
-        int bySeat = byTime != 0 ? byTime : SeatOf(a.Unit).CompareTo(SeatOf(b.Unit));
+        int bySeat = byTime != 0 ? byTime : SideNumberOf(a.Unit).CompareTo(SideNumberOf(b.Unit));
         return bySeat != 0 ? bySeat : a.Unit.CompareTo(b.Unit);
     });
 
-    private int SeatOf(EntityId unit) => _unitsById.TryGetValue(unit, out UnitState? state) ? (int)state.Side : int.MaxValue;
+    private int SideNumberOf(EntityId unit) => _unitsById.TryGetValue(unit, out UnitState? state) ? (int)state.Side : int.MaxValue;
 
     private void WalkRaces(IStateWalker walker) => WalkList<RaceEntry>(walker, _racers, entry => RaceEntry.Walk(walker, entry));
 }

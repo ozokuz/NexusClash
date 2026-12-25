@@ -78,9 +78,7 @@ public sealed partial class Match
         return AnswerStakeOrder(order, tag, rejection);
     }
 
-    private static OrderOutcome AnswerStakeOrder(MatchOrder order, OrderTag tag, OrderRejection rejection) => rejection == OrderRejection.None
-        ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-        : OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
+    private static OrderOutcome AnswerStakeOrder(MatchOrder order, OrderTag tag, OrderRejection rejection) => OrderOutcome.Of(tag, order.Kind, rejection, refused: order.Units.Count);
 
     /// <summary>Its own Side may pull out a stake whenever it likes, everybody else once it has expired.</summary>
     private bool MayPull(SideId side, StakeState stake) => stake.Side == side || IsExpired(stake);
@@ -115,14 +113,9 @@ public sealed partial class Match
             : PlacementRejection.NoClaimFree;
     }
 
-    /// <summary>What Claims and stakes say about a building of <paramref name="side"/> on a place that is free otherwise.</summary>
+    /// <summary>What Claims, stakes and open ways say about a building of <paramref name="side"/> on a place that is free otherwise.</summary>
     private PlacementRejection CheckLand(SideId side, BuildingRecord record, Vector3 position, float halfX, float halfZ, PlacementPurpose purpose)
     {
-        if (_land.Length == 0)
-        {
-            return PlacementRejection.None;
-        }
-
         bool own = false;
         foreach (StakeState stake in _stakes)
         {
@@ -138,12 +131,12 @@ public sealed partial class Match
         }
 
         NavFootprint ground = new(position, new Vector2(halfX * 2f, halfZ * 2f));
-        if (purpose != PlacementPurpose.Cell && !KeepsWaysOpen(ground, KnownSolids(side), building => Fog.HasDiscovered(side, building.Id)))
+        if (WaysStayOpen && purpose != PlacementPurpose.Cell && !KeepsWaysOpen(ground, KnownSolids(side), building => Fog.HasDiscovered(side, building.Id)))
         {
             return PlacementRejection.ClosesLastWay;
         }
 
-        return LandPreview.Answer(record, purpose, own, ClaimsInUseOf(side) < ClaimsOf(side));
+        return LandRules == null ? PlacementRejection.None : LandPreview.Answer(record, purpose, own, ClaimsInUseOf(side) < ClaimsOf(side));
     }
 
     /// <summary>Takes out every stake of <paramref name="side"/> that <paramref name="ground"/> covers: a building stands there now.</summary>
