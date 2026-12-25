@@ -63,5 +63,6 @@ internal static class ExpectedBotTuning
         NeighbourWalkPenalty = v.NeighbourWalkPenalty,
         NeighbourOpenSpots = v.NeighbourOpenSpots,
         NeighbourSitesTried = v.NeighbourSitesTried,
+        NeedStaffingMargin = v.NeedStaffingMargin,
     };
 }

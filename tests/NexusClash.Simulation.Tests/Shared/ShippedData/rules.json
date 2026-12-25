@@ -1,5 +1,5 @@
 {
-  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai"],
+  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "combhold"],
   "Rules": {
     "MaxWaitingUnits": 24,
     "MovingAvoidancePriority": 40,
@@ -119,7 +119,11 @@
     "OathChangeLag": 0.5,
     "OathWorkersMin": 3,
     "OathBuildingsMax": 10,
-    "OathGroundShare": 0.1
+    "OathGroundShare": 0.1,
+    "NeighbourWalkPenalty": 0.01,
+    "NeighbourOpenSpots": 5,
+    "NeighbourSitesTried": 12,
+    "NeedStaffingMargin": 20
   },
   "StandardMap": {
     "Shape": "Square",

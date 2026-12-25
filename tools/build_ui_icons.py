@@ -46,6 +46,9 @@ COLOR_ORC = rgb(112, 140, 96)
 COLOR_BONE = rgb(226, 216, 190)
 COLOR_GLORY = rgb(222, 176, 74)
 COLOR_BLOOD = rgb(178, 66, 54)
+COLOR_HONEY = rgb(242, 178, 46)
+COLOR_BEE_DARK = rgb(74, 56, 44)
+COLOR_WING = rgb(206, 226, 236)
 COLOR_STEEL = hex_color("#dbe6f0")
 COLOR_HANDLE = hex_color("#9c6a40")
 COLOR_STRAW = rgb(224, 190, 108)
@@ -210,6 +213,32 @@ def orc_unit_shapes(name: str) -> list[Shape]:
     return s
 
 
+def bee_unit_shapes(name: str) -> list[Shape]:
+    """The Combhold's Units, told apart by a honey jar, a long sting or a shield."""
+    s: list[Shape] = []
+    s.append(Ellipse(3.6, 11.0, 3.2, 4.8, COLOR_WING))
+    s.append(polygon(COLOR_UNIT, 8.4, 7.0, 14.2, 18.5, 2.6, 18.5))
+    s.append(Ellipse(8.4, 6.8, 4.6, 4.4, COLOR_HONEY))
+    s.append(RoundRect(4.2, 4.2, 8.4, 1.7, 0.6, COLOR_BEE_DARK))
+    s.append(polygon(COLOR_BEE_DARK, 5.8, 3.4, 3.4, 0.6, 4.6, 0.2, 7.2, 3.0))
+    s.append(polygon(COLOR_BEE_DARK, 11.0, 3.4, 13.4, 0.6, 12.2, 0.2, 9.6, 3.0))
+    s.append(Ellipse(6.6, 7.6, 1.0, 1.3, COLOR_BEE_DARK))
+    s.append(Ellipse(10.2, 7.6, 1.0, 1.3, COLOR_BEE_DARK))
+    if name == "bee_worker":
+        s.append(RoundRect(11.6, 11.0, 7.4, 7.6, 2.0, COLOR_HONEY))
+        s.append(RoundRect(11.2, 9.8, 8.2, 2.2, 0.7, COLOR_HANDLE))
+    elif name == "stinger":
+        s.append(polygon(COLOR_STEEL, 18.8, 1.2, 17.4, 12.6, 14.6, 12.0))
+        s.append(RoundRect(13.4, 11.6, 5.4, 1.5, 0.5, COLOR_HONEY))
+        s.append(RoundRect(15.0, 12.8, 1.8, 5.6, 0.6, COLOR_HANDLE))
+    else:
+        shield = (11.0, 10.2, 15.0, 8.0, 19.0, 10.2, 19.0, 15.4, 15.0, 18.8, 11.0, 15.4)
+        s.append(polygon(COLOR_METAL, *shield))
+        core = (12.8, 11.4, 15.0, 10.2, 17.2, 11.4, 17.2, 14.6, 15.0, 16.4, 12.8, 14.6)
+        s.append(polygon(COLOR_HONEY, *core))
+    return s
+
+
 def oath_shapes(name: str) -> list[Shape]:
     """What each Oath of the Gorrakai is about, in few big shapes: they are drawn small."""
     s: list[Shape] = []
@@ -365,6 +394,16 @@ def shapes_for(name: str) -> list[Shape]:
         s.append(Ellipse(10.0, 8.0, 7.2, 7.2, COLOR_GLORY))
         s.append(Ellipse(10.0, 8.0, 5.6, 5.6, hex_color("#8f6a2a")))
         add_star(s, 10.0, 8.2, 5.2, hex_color("#ffe2a0"))
+    elif name == "honey":
+        # A cell of comb with a drop of honey running out of it.
+        cell = (10.0, 0.8, 17.6, 5.0, 17.6, 12.4, 10.0, 16.6, 2.4, 12.4, 2.4, 5.0)
+        s.append(polygon(COLOR_HONEY, *cell))
+        inner = (10.0, 3.8, 14.8, 6.4, 14.8, 11.0, 10.0, 13.6, 5.2, 11.0, 5.2, 6.4)
+        s.append(polygon(hex_color("#a8641c"), *inner))
+        s.append(Ellipse(10.0, 14.8, 3.2, 3.8, hex_color("#ffd766")))
+        s.append(polygon(hex_color("#ffd766"), 7.2, 13.4, 10.0, 7.2, 12.8, 13.4))
+    elif name in BEE_UNITS:
+        s = bee_unit_shapes(name)
     elif name in ORC_UNITS:
         s = orc_unit_shapes(name)
     elif name.startswith("oath_"):
@@ -389,6 +428,8 @@ ORC_UNITS: tuple[str, ...] = (
     "elite_cleaver",
     "elite_drummer",
 )
+
+BEE_UNITS: tuple[str, ...] = ("bee_worker", "stinger", "drone_guard")
 
 ICON_NAMES: tuple[str, ...] = (
     "wood",
@@ -418,6 +459,8 @@ ICON_NAMES: tuple[str, ...] = (
     "oath_hold_the_ground",
     "oath_call_to_arms",
     "oath_raise_the_hall",
+    "honey",
+    *BEE_UNITS,
 )
 
 

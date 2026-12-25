@@ -24,9 +24,20 @@ internal sealed partial class BotCombatDirector
     /// <summary>True for one that joins no attack: it comes along only once the Side holds nobody back.</summary>
     private bool StaysHome(BotWorld w, UnitState unit) => !IsAllIn && !IsLastPush && IsHomeGuard(w, unit);
 
-    private void AimOneStrikers(BotWorld w)
+    /// <summary>True for one that dies of its strike, so that it goes only where <see cref="AimOneStrikers"/> sends it or a wave goes.</summary>
+    private static bool StrikesOnce(BotWorld w, UnitState unit) => w.Match.Definitions.GetUnit(unit.Definition).Weapon is { KillsUser: true };
+
+    /// <summary>How many fighters make a wave: what the plan says, or else what is usual.</summary>
+    private static int WaveSize(BotWorld w) => w.Roster.Plan.WaveSize > 0 ? w.Roster.Plan.WaveSize : w.Tuning.AttackLaunchCount;
+
+    /// <summary>How many do when no more came for a while: as large a part of the plan's as is usual.</summary>
+    private static int FallbackWaveSize(BotWorld w) =>
+        w.Roster.Plan.WaveSize > 0 ? w.Roster.Plan.WaveSize * w.Tuning.FallbackLaunchCount / SimMath.Max(1, w.Tuning.AttackLaunchCount) : w.Tuning.FallbackLaunchCount;
+
+    /// <summary>Sends them at the strongest enemies near each, and those at home at <paramref name="hqThreat"/> wherever it is, when nothing better is there.</summary>
+    private void AimOneStrikers(BotWorld w, EntityId hqThreat)
     {
-        UnitState[] strikers = [.. w.Units.Where(unit => unit.IsAlive && w.IsFighter(unit) && w.Match.Definitions.GetUnit(unit.Definition).Weapon is { KillsUser: true })];
+        UnitState[] strikers = [.. w.Units.Where(unit => unit.IsAlive && w.IsFighter(unit) && StrikesOnce(w, unit))];
         if (strikers.Length == 0)
         {
             _strikes.Clear();
@@ -34,6 +45,11 @@ internal sealed partial class BotCombatDirector
         }
 
         List<StrikeTarget> targets = StrikeTargets(w);
+        if (!hqThreat.IsNone && !targets.Exists(target => target.Id == hqThreat) && w.Unit(hqThreat) is UnitState intruder)
+        {
+            targets.Add(new StrikeTarget(intruder.Id, intruder.Position, IsHero: false, intruder.MaxHp) { HpLeft = intruder.Hp });
+        }
+
         Dictionary<EntityId, EntityId> earlier = new(_strikes);
         _strikes.Clear();
 
@@ -42,7 +58,8 @@ internal sealed partial class BotCombatDirector
         {
             int damage = w.Match.Definitions.GetUnit(striker.Definition).Weapon!.Damage;
             StrikeTarget? target = targets.Find(each => earlier.TryGetValue(striker.Id, out EntityId before) && each.Id == before && each.HpLeft > 0)
-                ?? targets.Find(each => each.HpLeft > 0 && BotWorld.HorizontalDistance(each.Position, striker.Position) <= w.Tuning.LocalThreatRadius);
+                ?? targets.Find(each => each.HpLeft > 0
+                    && (BotWorld.HorizontalDistance(each.Position, striker.Position) <= w.Tuning.LocalThreatRadius || (each.Id == hqThreat && !_attackGroup.Contains(striker.Id))));
             if (target != null
                 && (BotWorld.IsAttacking(striker.Weapon!, target.Id) || w.ForUnit(MatchOrderKind.Attack, striker.Id, target.Id).Applied))
             {

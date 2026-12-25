@@ -37,6 +37,11 @@ public sealed partial class MatchDefinitions
         {
             throw new ArgumentException($"building \"{building.Id}\" gathers around Deposits but names no Good.");
         }
+
+        if (building.StationLoad < 0 || (building.StationLoad > 0 && building.StationGood == null))
+        {
+            throw new ArgumentException($"building \"{building.Id}\" limits the loads brought to it but is no Station, or limits them below nothing.");
+        }
     }
 
     private void ValidateArrivalPrice(BuildingRecord building)

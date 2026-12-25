@@ -169,7 +169,7 @@ internal sealed partial class BotCombatDirector
         }
 
         Vector3 hqRallyPoint = w.GetHqRallyPoint(ownHq);
-        AimOneStrikers(w);
+        AimOneStrikers(w, hqThreat);
         DriveHomeCombatUnits(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
         DriveHomeHelpers(w, hqThreat, hqRallyPoint, tuning.RallyArrivalTolerance);
 
@@ -224,7 +224,7 @@ internal sealed partial class BotCombatDirector
 
     private static bool TryIssueRecallAttackOrder(BotWorld w, EntityId unit, EntityId threat)
     {
-        if (threat.IsNone || w.Unit(unit) is not { IsAlive: true, Weapon: WeaponState combat } || !combat.IsLoaded)
+        if (threat.IsNone || w.Unit(unit) is not { IsAlive: true, Weapon: WeaponState combat } || !combat.IsLoaded || StrikesOnce(w, w.Unit(unit)!))
         {
             return false;
         }
@@ -296,7 +296,7 @@ internal sealed partial class BotCombatDirector
                 continue;
             }
 
-            if (!hqThreat.IsNone && combat.IsLoaded)
+            if (!hqThreat.IsNone && combat.IsLoaded && !StrikesOnce(w, unit))
             {
                 if (!BotWorld.IsAttacking(combat, hqThreat))
                 {
@@ -368,8 +368,8 @@ internal sealed partial class BotCombatDirector
 
         // All in, small waves have failed for long enough: the next ones are twice as strong.
         int strength = IsAllIn && !presses ? 2 : 1;
-        int normalThreshold = IsLastPush ? 1 : SimMath.Max(1, tuning.AttackLaunchCount * strength);
-        int fallbackThreshold = SimMath.Max(1, tuning.FallbackLaunchCount * strength);
+        int normalThreshold = IsLastPush ? 1 : SimMath.Max(1, WaveSize(w) * strength);
+        int fallbackThreshold = SimMath.Max(1, FallbackWaveSize(w) * strength);
         float fallbackWait = SimMath.Max(1f, tuning.FallbackWaitSeconds);
 
         // A small fighter counts for the half place it takes, so a wave of them is as strong as one of whole Units.

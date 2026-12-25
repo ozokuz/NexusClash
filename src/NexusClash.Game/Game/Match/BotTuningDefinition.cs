@@ -136,6 +136,9 @@ public sealed class BotTuningValues
     /// <summary>How many of the best sites beside other buildings the Bot checks for closing anyone in before it places the building apart.</summary>
     public int NeighbourSitesTried { get; set; }
 
+    /// <summary>How much more than twice the scarcest Good a Stockpile holds of another before a Worker changes Station, for a plan that staffs by need.</summary>
+    public int NeedStaffingMargin { get; set; }
+
     public BotTuningValues Clone()
     {
         return (BotTuningValues)MemberwiseClone();
@@ -202,6 +205,9 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public int NeighbourOpenSpots { get; set; }
     [Export] public int NeighbourSitesTried { get; set; }
 
+    /// <summary>How much more than twice the scarcest Good a Stockpile holds of another before a Worker changes Station, for a plan that staffs by need.</summary>
+    [Export] public int NeedStaffingMargin { get; set; }
+
     public BotTuningValues ToValues()
     {
         return new BotTuningValues
@@ -261,6 +267,7 @@ public sealed partial class BotTuningDefinition : Resource
             NeighbourWalkPenalty = NeighbourWalkPenalty,
             NeighbourOpenSpots = NeighbourOpenSpots,
             NeighbourSitesTried = NeighbourSitesTried,
+            NeedStaffingMargin = NeedStaffingMargin,
         };
     }
 
@@ -321,5 +328,6 @@ public sealed partial class BotTuningDefinition : Resource
         NeighbourWalkPenalty = NeighbourWalkPenalty,
         NeighbourOpenSpots = NeighbourOpenSpots,
         NeighbourSitesTried = NeighbourSitesTried,
+        NeedStaffingMargin = NeedStaffingMargin,
     };
 }

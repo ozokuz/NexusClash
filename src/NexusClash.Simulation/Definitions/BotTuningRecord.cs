@@ -118,4 +118,7 @@ public sealed record BotTuningRecord
 
     /// <summary>How many of the best sites beside other buildings the Bot checks for closing anyone in before it places the building apart.</summary>
     public int NeighbourSitesTried { get; init; }
+
+    /// <summary>How much more than twice the scarcest Good the Stockpile holds of another before a Worker changes Station, for a plan that staffs by need.</summary>
+    public int NeedStaffingMargin { get; init; }
 }

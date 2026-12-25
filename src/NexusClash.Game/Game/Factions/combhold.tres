@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/Factions/BotExpansionDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Factions/BotScarceGoodDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Factions/OpeningUnitsDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Factions/NeighboursDefinition.cs" id="6"]
+[ext_resource type="Script" path="res://Game/Factions/FittingPairDefinition.cs" id="7"]
+[ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/combhold.png" id="guide_picture"]
+
+[sub_resource type="Resource" id="fits_honey_press_hex_hive"]
+script = ExtResource("7")
+One = "honey_press"
+Other = "hex_hive"
+
+[sub_resource type="Resource" id="fits_honey_press_royal_yard"]
+script = ExtResource("7")
+One = "honey_press"
+Other = "royal_yard"
+
+[sub_resource type="Resource" id="fits_wax_smelter_bee_ore_station"]
+script = ExtResource("7")
+One = "wax_smelter"
+Other = "bee_ore_station"
+
+[sub_resource type="Resource" id="fits_wax_smelter_bee_wood_station"]
+script = ExtResource("7")
+One = "wax_smelter"
+Other = "bee_wood_station"
+
+[sub_resource type="Resource" id="fits_royal_yard_bee_hq"]
+script = ExtResource("7")
+One = "royal_yard"
+Other = "bee_hq"
+
+[sub_resource type="Resource" id="fits_royal_yard_wax_smelter"]
+script = ExtResource("7")
+One = "royal_yard"
+Other = "wax_smelter"
+
+[sub_resource type="Resource" id="fits_sting_post_hex_hive"]
+script = ExtResource("7")
+One = "sting_post"
+Other = "hex_hive"
+
+[sub_resource type="Resource" id="fits_sting_post_honey_press"]
+script = ExtResource("7")
+One = "sting_post"
+Other = "honey_press"
+
+[sub_resource type="Resource" id="neighbours"]
+script = ExtResource("6")
+Share = 0.08
+FittingShare = 0.16
+MostCounted = 6
+Fitting = Array[Resource]([SubResource("fits_honey_press_hex_hive"), SubResource("fits_honey_press_royal_yard"), SubResource("fits_wax_smelter_bee_ore_station"), SubResource("fits_wax_smelter_bee_wood_station"), SubResource("fits_royal_yard_bee_hq"), SubResource("fits_royal_yard_wax_smelter"), SubResource("fits_sting_post_hex_hive"), SubResource("fits_sting_post_honey_press")])
+
+[sub_resource type="Resource" id="more_hives"]
+script = ExtResource("3")
+Building = "hex_hive"
+MaxCount = 6
+MinStockpile = Dictionary[String, int]({"wood": 40})
+
+[sub_resource type="Resource" id="scarce_wood"]
+script = ExtResource("4")
+Good = "wood"
+Below = 41
+ComparedTo = "ore"
+DonorPenalty = 80.0
+
+[sub_resource type="Resource" id="scarce_honey"]
+script = ExtResource("4")
+Good = "honey"
+Below = 20
+DonorPenalty = 60.0
+
+[sub_resource type="Resource" id="bot_plan"]
+script = ExtResource("2")
+Opening = PackedStringArray("bee_wood_station", "bee_ore_station", "honey_press", "royal_yard", "wax_smelter")
+Expansions = Array[Resource]([SubResource("more_hives")])
+StockedFighterCosts = 2
+SpareHousing = 3
+ArrivalPriceReserve = 20
+CrewReleaseStock = 6
+HomeGuards = 4
+WaveSize = 9
+StaffsByNeed = true
+AllInAfterSeconds = 900.0
+StaffFirst = PackedStringArray("honey")
+ScarceGoods = Array[Resource]([SubResource("scarce_wood"), SubResource("scarce_honey")])
+UnderstaffedDonorPenalty = 200.0
+CargoDonorPenalty = 50.0
+
+[sub_resource type="Resource" id="opening_workers"]
+script = ExtResource("5")
+Unit = "bee_worker"
+Count = 4
+
+[sub_resource type="Resource" id="guide_page"]
+script = ExtResource("guide")
+Title = "The Combhold: Neighbours"
+Body = "Build flush: buildings that touch help each other. Stations and factories work faster, and all take less damage. Neighbours that fit count double, such as a Honey Press by a Hex Hive or a Wax Smelter by a Station. The placement preview shows what a spot gives.
+
+A Honey Press collects Honey beside any Deposit without using it up. Select an HQ or Hex Hive to pay Honey, once per countdown, and bring its next Worker sooner.
+
+A Royal Yard Retrains Workers. A Stinger strikes once, hard, and dies by it: spend them on Heroes and strong fighters. Drone Guards cost Metal from a Wax Smelter, and are at their best near your buildings. Sting Posts fire Honey.
+
+Leave gaps for your Workers to walk through.
+
+Weakness: a packed base suffers from every blast, and one lost building weakens all around it."
+Picture = ExtResource("guide_picture")
+
+[resource]
+script = ExtResource("1")
+Id = "combhold"
+DisplayName = "Combhold"
+People = "Bees"
+Rule = "Buildings that touch speed up and protect each other, more so when they fit; Honey brings Workers sooner."
+GuidePage = SubResource("guide_page")
+Hq = "bee_hq"
+Buildings = PackedStringArray("bee_wood_station", "bee_ore_station", "bee_crystal_station", "honey_press", "hex_hive", "royal_yard", "wax_smelter", "sting_post", "bee_hq")
+OpeningUnits = Array[Resource]([SubResource("opening_workers")])
+OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "honey": 12})
+UnitCap = 34
+Neighbours = SubResource("neighbours")
+BotPlan = SubResource("bot_plan")

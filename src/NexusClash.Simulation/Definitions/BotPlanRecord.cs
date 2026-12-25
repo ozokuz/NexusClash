@@ -41,6 +41,15 @@ public sealed record BotPlanRecord
     /// <summary>How many fighters that are stronger on their home ground the Bot trains; they stay at home. Unused without such a Unit.</summary>
     public int HomeGuards { get; init; }
 
+    /// <summary>How many fighters the Bot gathers for an attack; 0 for as many as is usual.</summary>
+    public int WaveSize { get; init; }
+
+    /// <summary>
+    /// True when Workers beyond the first of each Station go where the Stockpile holds least, rather than evenly to all: for a
+    /// Faction whose fighters cost mostly one gathered Good.
+    /// </summary>
+    public bool StaffsByNeed { get; init; }
+
     /// <summary>
     /// How long into a match the Bot goes all in: it keeps no Reserve, sends waves twice as strong, no longer calls its attacks
     /// back to its HQ, and its Hero no longer goes home to heal, so that a match nobody is winning ends. Null for never.

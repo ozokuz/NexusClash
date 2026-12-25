@@ -30,6 +30,9 @@ public sealed record BuildingRecord
     /// </summary>
     public bool GathersAroundDeposits { get; init; }
 
+    /// <summary>The most a Worker carries here from one visit to a Deposit, in the time its own full load takes; 0 for its full load.</summary>
+    public int StationLoad { get; init; }
+
     /// <summary>The Good from Piles that Workers bring here; null when they bring none. A Station takes its <see cref="StationGood"/> without this.</summary>
     public DefinitionId? DeliveryGood { get; init; }
 
