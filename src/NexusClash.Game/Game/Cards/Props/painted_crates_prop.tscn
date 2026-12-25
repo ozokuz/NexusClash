@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/Props/CardProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/painted_crates.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Stakes/price_tag.tscn" id="3"]
+
+[sub_resource type="BoxShape3D" id="hit"]
+size = Vector3(1.8, 1.2, 1)
+
+[node name="PaintedCratesProp" type="Node3D" node_paths=PackedStringArray("_tellBody", "_senderLabel")]
+script = ExtResource("1")
+_atExchange = Vector3(0.55, 0, -3.3)
+_nextAtExchange = Vector3(0, 0, -1.2)
+_tellBody = NodePath("TellBody")
+_senderLabel = NodePath("Sender")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="TellBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.6, 0.4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TellBody"]
+shape = SubResource("hit")
+
+[node name="Sender" parent="." instance=ExtResource("3")]
+visible = false
+position = Vector3(0, 1.8, 0.4)
+pixel_size = 0.007

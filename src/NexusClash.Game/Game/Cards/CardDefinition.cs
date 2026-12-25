@@ -33,6 +33,9 @@ public sealed partial class CardDefinition : Resource
     /// <summary>How long it works, in seconds; 0 for until something ends it.</summary>
     [Export] public int Seconds { get; set; }
 
+    /// <summary>How long its aftermath lasts after that, in seconds.</summary>
+    [Export] public int AfterSeconds { get; set; }
+
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
     public string Describe() => DataText.Fill(Description, this);
 
@@ -43,5 +46,6 @@ public sealed partial class CardDefinition : Resource
         Effects = [.. Array.ConvertAll(Effects, effect => effect.ToRecord())],
         NoticeSeconds = NoticeSeconds,
         Seconds = Seconds,
+        AfterSeconds = AfterSeconds,
     };
 }

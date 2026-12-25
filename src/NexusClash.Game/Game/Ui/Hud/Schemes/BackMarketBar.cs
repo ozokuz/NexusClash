@@ -16,13 +16,14 @@ namespace NexusClash.Ui.Hud.Schemes;
 
 /// <summary>
 /// The Back Market in the deals panel, authored in back_market_bar.tscn: what lies on the stall with what it costs the player now, and below it the Schemes the player holds,
-/// each used with a click and then one on a building. A Spectator sees what every Side holds and buys nothing.
+/// each used with a click and then one on what it is for. Under them stands what the player has working that is at no building. A Spectator sees what every Side holds and buys nothing.
 /// </summary>
 public sealed partial class BackMarketBar : VBoxContainer
 {
     [Export] private Container _stall = null!;
     [Export] private Control _pocketRow = null!;
     [Export] private Container _pocket = null!;
+    [Export] private Label _working = null!;
     [Export] private PackedScene _buttonScene = null!;
 
     private readonly List<SchemeButton> _stallButtons = [];
@@ -31,7 +32,7 @@ public sealed partial class BackMarketBar : VBoxContainer
     /// <summary>Raised when the player clicks a Scheme they hold.</summary>
     public event Action<DefinitionId>? SchemePicked;
 
-    /// <summary>The Scheme that waits for its building, which is lit; null when none does.</summary>
+    /// <summary>The Scheme that waits for its target, which is lit; null when none does.</summary>
     public DefinitionId? Picked { get; set; }
 
     /// <summary>The places of the stall, in order.</summary>
@@ -39,6 +40,9 @@ public sealed partial class BackMarketBar : VBoxContainer
 
     /// <summary>The Schemes held, as far as the viewer knows of them.</summary>
     public IReadOnlyList<SchemeButton> PocketButtons => [.. _pocketButtons.Where(button => button.Visible)];
+
+    /// <summary>What to pick for the Scheme that waits, and the cards at work that are at no building.</summary>
+    public string WorkingText => _working.Visible ? _working.Text : string.Empty;
 
     /// <summary>Shows the Back Market of <paramref name="view"/>, or nothing in a mode without one.</summary>
     public void Refresh(MatchController match, MatchView view)
@@ -52,6 +56,34 @@ public sealed partial class BackMarketBar : VBoxContainer
         SideView? own = match.ControlledSeat is SideId seat ? view.SideOf(seat) : null;
         ShowStall(match, market, own);
         ShowPockets(match, view, own);
+        ShowWorking(match, view, own);
+    }
+
+    /// <summary>A Side reads of its own cards. One that is there for it to find is a Tell on the Map, and saying it here would give that away.</summary>
+    private void ShowWorking(MatchController match, MatchView view, SideView? own)
+    {
+        List<string> lines = [];
+        if (Picked is DefinitionId picked && MatchConfig.FindCard(picked) is CardDefinition waiting)
+        {
+            lines.Add(waiting.Target switch
+            {
+                CardTargetKind.Good => "Click a Good in the Market",
+                CardTargetKind.RivalSide => "Click a rival in the list on the right",
+                _ => "Click a building",
+            });
+        }
+
+        foreach (CardView card in view.Cards.Where(card => card.Target.Building.IsNone))
+        {
+            bool isFound = own != null && (view.Tells.Any(tell => tell.Id == card.Id) || (card.Target.Side is SideId on && match.Controls(on) && MatchConfig.FindCard(card.Card)?.Target == CardTargetKind.RivalSide));
+            if (!isFound && MatchConfig.FindCard(card.Card) is CardDefinition definition)
+            {
+                lines.Add(SchemesText.Working(definition, card, match.Config.Goods));
+            }
+        }
+
+        UiKit.SetText(_working, string.Join('\n', lines));
+        UiKit.SetActive(_working, lines.Count > 0);
     }
 
     private void ShowStall(MatchController match, BackMarketView market, SideView? own)

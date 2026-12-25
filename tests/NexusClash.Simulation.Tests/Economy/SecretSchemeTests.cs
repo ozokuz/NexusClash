@@ -72,7 +72,7 @@ public sealed class SecretSchemeTests
         Match match = TestMarketSchemes.OnFlatGround();
         EntityId hq = match.AddBuilding(Victim, TestMatches.Hq, default(System.Numerics.Vector3));
         TestMatches.Order(match, Victim, MatchOrder.SetSellLine(Victim, ShippedGoods.Ore, 5, Credits.Of(99)));
-        match.BackMarket!.PocketOf(Victim).Add(new HeldScheme(TestMarketSchemes.Dearer, Credits.Of(100)));
+        match.GiveScheme(Victim, TestMarketSchemes.Dearer);
 
         Assert.Equal(OrderRejection.None, TestMarketSchemes.PlayOn(match, Sender, TestMarketSchemes.Reader, Victim));
 

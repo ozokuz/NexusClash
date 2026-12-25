@@ -137,4 +137,11 @@ public sealed partial class Match
             WalkCardEffects(walker);
         }
     }
+
+    /// <summary>Puts <paramref name="scheme"/> in the pocket of <paramref name="side"/> as if it had paid the price in the middle, to stage a match.</summary>
+    public void GiveScheme(SideId side, DefinitionId scheme)
+    {
+        SchemeRecord given = SchemeRules?.Find(scheme) ?? throw new System.ArgumentException($"The Back Market never has \"{scheme}\".");
+        _backMarket!.PocketOf(side).Add(new HeldScheme(scheme, Credits.Of(given.Credits)));
+    }
 }

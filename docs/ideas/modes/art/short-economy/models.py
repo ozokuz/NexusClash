@@ -187,6 +187,47 @@ def exchange():
     sack(-3.35, -2.2, 0.0)
 
 
+@model(1.222)
+def scheme_tells():
+    """What Schemes that hit no building leave behind, side by side: painted crates, straw with a hat in it, and a desk where somebody reads another Side's books."""
+    # a pile that is a painted front: two rows of flat boards with crates on them, leaning on props, one fallen over
+    for i, (x, z, s) in enumerate(((-2.75, 0.0, 0.62), (-2.05, 0.0, 0.62), (-2.42, 0.64, 0.56))):
+        m = "woodlight" if i % 2 else "wood"
+        box(m, (x, -0.02 * i, z + s / 2), (s, 0.05, s))
+        for zz in (0.08, 0.92):
+            box("bark", (x, -0.03 - 0.02 * i, z + s * zz), (s * 1.02, 0.05, s * 0.12))
+        limb("bark", (x - s * 0.4, -0.06 - 0.02 * i, z + s * 0.12), (x + s * 0.4, -0.06 - 0.02 * i, z + s * 0.88), 0.03)
+    for x in (-2.75, -2.05):
+        limb("wood", (x, 0.02, 0.52), (x, 0.48, 0.02), 0.025)
+    crate(-1.45, 0.15, 0.0, 0.46, turn=0.35)
+    cone("steel", (-1.4, -0.42, 0.09), 0.09, 0.11, 0.18, n=9)
+    cone("wine", (-1.4, -0.42, 0.185), 0.095, 0.095, 0.015, n=9)
+    limb("woodlight", (-1.47, -0.42, 0.1), (-1.25, -0.42, 0.34), 0.018)
+    # straw, trodden down the steps, and the hat it lost
+    rnd = random.Random(5)
+    ball("gold", (0.0, 0.05, 0.05), (0.42, 0.3, 0.12), sub=2)
+    for i in range(46):
+        a, r = rnd.uniform(0, 2 * PI), rnd.uniform(0.05, 0.62)
+        x, y, b = r * math.cos(a), 0.05 + r * 0.75 * math.sin(a), rnd.uniform(0, 2 * PI)
+        z = max(0.02, 0.15 - r * 0.22)
+        limb("canvas" if i % 3 else "gold", (x, y, z), (x + 0.2 * math.cos(b), y + 0.2 * math.sin(b), z + rnd.uniform(0.0, 0.1)), 0.012)
+    cone("dark", (0.1, -0.02, 0.2), 0.24, 0.22, 0.03, rot=(0.25, 0.1, 0), n=12)
+    cone("dark", (0.11, -0.05, 0.31), 0.13, 0.14, 0.22, rot=(0.25, 0.1, 0), n=12)
+    cone("wine", (0.105, -0.03, 0.235), 0.138, 0.138, 0.05, rot=(0.25, 0.1, 0), n=12)
+    # a reading desk with an open ledger, a lamp over it and more books below
+    for x in (1.75, 2.45):
+        for y in (-0.2, 0.22):
+            limb("bark", (x, y, 0.0), (x, y, 0.62), 0.03)
+    box("wood", (2.1, 0.0, 0.66), (0.92, 0.6, 0.07))
+    for s in (-1, 1):
+        box("paper", (2.03 + 0.15 * s, -0.04, 0.73), (0.29, 0.38, 0.04), rot=(0, -0.12 * s, 0))
+    for i, m in enumerate(("wine", "navy", "moss")):
+        box(m, (2.1, 0.05, 0.05 + i * 0.09), (0.44 - i * 0.03, 0.32, 0.085), rot=(0, 0, 0.15 * i))
+    limb("dark", (2.44, 0.18, 0.7), (2.44, 0.18, 1.12), 0.022)
+    limb("dark", (2.44, 0.18, 1.12), (2.28, 0.05, 1.2), 0.022)
+    lantern(2.28, 0.05, 1.05, 1.15)
+
+
 @model(3.6)
 def back_market():
     box("stonedark", (0, 0.2, 0.06), (4.4, 3.4, 0.12))

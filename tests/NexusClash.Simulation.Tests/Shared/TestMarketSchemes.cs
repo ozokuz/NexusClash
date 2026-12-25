@@ -54,14 +54,14 @@ internal static class TestMarketSchemes
 
     public static OrderRejection PlayOn(Match match, SideId sender, DefinitionId scheme, DefinitionId good)
     {
-        Give(match, sender, scheme);
+        match.GiveScheme(sender, scheme);
         int index = match.Market!.Goods.ToList().FindIndex(each => each.Id == good);
         return TestMatches.Order(match, sender, MatchOrder.PlaySchemeOnGood(sender, scheme, index)).Rejection;
     }
 
     public static OrderRejection PlayOn(Match match, SideId sender, DefinitionId scheme, SideId target)
     {
-        Give(match, sender, scheme);
+        match.GiveScheme(sender, scheme);
         return TestMatches.Order(match, sender, MatchOrder.PlaySchemeOnSide(sender, scheme, target)).Rejection;
     }
 
@@ -71,9 +71,6 @@ internal static class TestMarketSchemes
         TellView tell = Assert.Single(TestDeals.Seen(match, side).Tells);
         return TestMatches.Order(match, side, MatchOrder.ExposeScheme(tell.Victim!.Value, tell.Id)).Rejection;
     }
-
-    private static void Give(Match match, SideId side, DefinitionId scheme) =>
-        match.BackMarket!.PocketOf(side).Add(new HeldScheme(scheme, Credits.Of(Schemes.Find(scheme)!.Credits)));
 
     private static SchemeRecord Scheme(DefinitionId id, CardTargetKind target, TellPlace tell, params CardEffect[] effects) => new()
     {
