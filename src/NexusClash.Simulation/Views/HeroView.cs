@@ -67,6 +67,9 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It fights better, as a building of its Side is near. Only its own Team is told: an enemy may not know of that building.</summary>
     OnHomeGround = 1 << 23,
+
+    /// <summary>A Hero that turns the next hit away.</summary>
+    OnGuard = 1 << 24,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>
@@ -90,8 +93,11 @@ public enum BuildingConditionFlags : byte
     /// <summary>A Hero Cranked it for a while: it works faster without wearing down.</summary>
     Kicked = 16,
 
-    /// <summary>An enemy Hero takes this Construction site apart.</summary>
+    /// <summary>An enemy Hero takes this building or Construction site apart.</summary>
     Stripped = 32,
+
+    /// <summary>An enemy Hero broke it: it does nothing until it is back at full HP.</summary>
+    Broken = 64,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

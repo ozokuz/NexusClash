@@ -16,6 +16,7 @@ internal static class ShippedHeroes
     public static DefinitionId Skarn { get; } = new("skarn_one_drum");
     public static DefinitionId Vexarra { get; } = new("vexarra");
     public static DefinitionId Skitch { get; } = new("skitch");
+    public static DefinitionId JackdawFinch { get; } = new("jackdaw_finch");
     public static DefinitionId SwitchRoom { get; } = new("switch_room");
     public static DefinitionId BlastDock { get; } = new("blast_dock");
     public static DefinitionId CaptainsQuarters { get; } = new("captains_quarters");
@@ -26,5 +27,6 @@ internal static class ShippedHeroes
     public static DefinitionId GreatDrum { get; } = new("great_drum");
     public static DefinitionId VolcanoNest { get; } = new("volcano_nest");
     public static DefinitionId TaxVault { get; } = new("tax_vault");
+    public static DefinitionId WreckedProw { get; } = new("wrecked_prow");
     public static DefinitionId FieldTurret { get; } = new("field_turret");
 }

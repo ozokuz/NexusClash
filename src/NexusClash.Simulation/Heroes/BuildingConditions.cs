@@ -3,7 +3,7 @@ using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Heroes;
 
-/// <summary>What Heroes' abilities do to a building for a while: work faster and then rest, stand braced, or stand at all.</summary>
+/// <summary>What Heroes' abilities do to a building for a while: work faster and then rest, stand braced, stand at all, or stop working until they are repaired.</summary>
 public sealed class BuildingConditions
 {
     private float _burstSeconds;
@@ -13,6 +13,7 @@ public sealed class BuildingConditions
     private float _kickSeconds;
     private bool _isTemporary;
     private float _secondsLeft;
+    private bool _isBroken;
 
     /// <summary>True while it works faster (<see cref="WorkBurst"/>).</summary>
     public bool IsBursting => _burstSeconds > 0f;
@@ -30,8 +31,11 @@ public sealed class BuildingConditions
     public bool IsTemporary => _isTemporary;
     public float SecondsLeft => _secondsLeft;
 
-    /// <summary>Its share of its own rate: 0 while it rests or stands braced.</summary>
-    internal float WorkFactor => IsBraced || IsResting ? 0f : IsBursting ? _burstFactor : 1f;
+    /// <summary>True after a Hero broke it (<see cref="GutBuilding"/>), until it is back at full HP: it does no work of any kind.</summary>
+    public bool IsBroken => _isBroken;
+
+    /// <summary>Its share of its own rate: 0 while it rests, stands braced or is broken.</summary>
+    internal float WorkFactor => IsBraced || IsResting || IsBroken ? 0f : IsBursting ? _burstFactor : 1f;
 
     internal void Burst(WorkBurst burst)
     {
@@ -41,6 +45,10 @@ public sealed class BuildingConditions
     }
 
     internal void Brace(float seconds) => _braceSeconds = seconds;
+
+    internal void Break() => _isBroken = true;
+
+    internal void Mend() => _isBroken = false;
 
     internal void Kick(float seconds) => _kickSeconds = seconds;
 
@@ -77,5 +85,6 @@ public sealed class BuildingConditions
         walker.Walk(ref _kickSeconds);
         walker.Walk(ref _isTemporary);
         walker.Walk(ref _secondsLeft);
+        walker.Walk(ref _isBroken);
     }
 }

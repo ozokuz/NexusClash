@@ -18,7 +18,8 @@ namespace NexusClash.Simulation.Bot;
 /// how it leaves its body and gets it back
 /// in BotHeroDirector.Body.cs, what it bombs and strips in BotHeroDirector.Bombs.cs, whom it
 /// challenges or keeps alive in BotHeroDirector.Duels.cs, when it drums, drives enemies off
-/// and calls the fighters in BotHeroDirector.Drums.cs, where it flies in BotHeroDirector.Dragon.cs, and where it lays traps and what it spends in BotHeroDirector.Ledger.cs.
+/// and calls the fighters in BotHeroDirector.Drums.cs, where it flies in BotHeroDirector.Dragon.cs, where it
+/// swings and what it breaks in BotHeroDirector.Swashbuckler.cs, and where it lays traps and what it spends in BotHeroDirector.Ledger.cs.
 /// </summary>
 internal sealed partial class BotHeroDirector(BotOathDirector oaths)
 {
@@ -64,7 +65,7 @@ internal sealed partial class BotHeroDirector(BotOathDirector oaths)
         w.GetVisibleEnemyUnits(_enemies);
         _enemies.RemoveAll(static enemy => !enemy.PicksTargets);
         w.GetVisibleEnemyBuildings(_enemyBuildings);
-        _enemyBuildings.RemoveAll(building => !w.IsDefensive(building));
+        _enemyBuildings.RemoveAll(building => !w.IsDefensive(building) || building.Conditions.IsBroken);
 
         float hpShare = unit.Hp / (float)unit.MaxHp;
         _isRetreating = !combat.IsLastPush && !combat.IsAllIn && hpShare < (_isRetreating ? w.Tuning.HeroHealedHpShare : w.Tuning.HeroRetreatHpShare);
@@ -85,6 +86,7 @@ internal sealed partial class BotHeroDirector(BotOathDirector oaths)
             TryOpenWay(w, unit, hero, record, combat);
             TryLeaveBody(w, unit, hero, record);
             TryFlyHome(w, unit, hero, record);
+            TrySwingHome(w, unit, hero, record);
             TryDriveOff(w, unit, hero, record);
             TryTrapPursuers(w, unit, hero, record);
             Retreat(w, unit);
@@ -103,7 +105,7 @@ internal sealed partial class BotHeroDirector(BotOathDirector oaths)
             {
                 WalkWithDrum(w, unit, combat);
             }
-            else if (!SeekSite(w, unit, hero, record, combat))
+            else if (!SeekSite(w, unit, hero, record, combat) && !SeekBuildingToBreak(w, unit, hero, record, combat))
             {
                 Lead(w, unit, weapon, record, combat);
             }

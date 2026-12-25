@@ -2,6 +2,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
@@ -12,8 +13,8 @@ using NexusClash.World;
 namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
-/// Tells the player what was stolen from their Stockpile and at which building, authored in theft_notice.tscn. A click takes the
-/// camera there. More of the same Good from the same building adds up while the notice shows; any other theft replaces it.
+/// Tells the player what was stolen from their Stockpile and at which building or Unit, authored in theft_notice.tscn. A click takes the
+/// camera there. More of the same Good from the same one adds up while the notice shows; any other theft replaces it.
 /// </summary>
 public sealed partial class TheftNotice : Node
 {
@@ -32,7 +33,7 @@ public sealed partial class TheftNotice : Node
     public UiButton Button => _button;
     public bool IsVisible => _button.Visible;
 
-    public override void _Ready() => _button.Pressed += GoToBuilding;
+    public override void _Ready() => _button.Pressed += GoToTheft;
 
     public override void _ExitTree() => Bind(null);
 
@@ -82,15 +83,17 @@ public sealed partial class TheftNotice : Node
         {
             NexusClashAudio.PlayCue(this, AudioCue.Alert);
         }
-        else if (_shown is { } last && last.Building == theft.Building && last.Good == theft.Good)
+        else if (_shown is { } last && last.From == theft.From && last.Good == theft.Good)
         {
             theft = theft with { Amount = last.Amount + theft.Amount };
         }
 
         _shown = theft;
         _remainingSeconds = DurationSeconds;
-        string building = _match.TryGetBuilding(theft.Building, out Building? robbed) ? robbed.DisplayName : "building";
-        _button.Text = $"{theft.Amount} {_match.Config.Goods.GetDisplayName(theft.Good)} stolen from your {building}";
+        string robbed = _match.TryGetBuilding(theft.From, out Building? building) ? building.DisplayName
+            : _match.TryGetUnit(theft.From, out Unit? unit) ? unit.DisplayName
+            : "Stockpile";
+        _button.Text = $"{theft.Amount} {_match.Config.Goods.GetDisplayName(theft.Good)} stolen from your {robbed}";
         float half = (_button.Label.GetMinimumSize().X * 0.5f) + SidePadding;
         _button.OffsetLeft = -half;
         _button.OffsetRight = half;
@@ -103,7 +106,7 @@ public sealed partial class TheftNotice : Node
         _button.Visible = false;
     }
 
-    private void GoToBuilding()
+    private void GoToTheft()
     {
         if (_shown is { } theft && GetViewport()?.GetCamera3D() is RtsCameraController camera)
         {

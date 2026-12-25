@@ -204,6 +204,7 @@ public sealed partial class Match
     {
         bool lands = unit.Forced.IsLeap;
         unit.Forced.End();
+        unit.Hero?.EndSwing();
         unit.Mover.ResumeMove(this);
         if (lands && unit.Hero != null)
         {

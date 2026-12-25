@@ -87,6 +87,7 @@ public static partial class Observer
             | When(unit.Hero is { IsWall: true }, UnitConditionFlags.Wall)
             | When(unit.Hero is { IsDrumming: true }, UnitConditionFlags.Drumming)
             | When(team && match.HomeGroundOf(unit) != null, UnitConditionFlags.OnHomeGround)
+            | When(unit.Hero is { IsFighting: false } && match.Definitions.GetUnit(unit.HeroDefinition).Hero?.EffectOf<Riposte>() != null, UnitConditionFlags.OnGuard)
             | When(unit.Stolen != null, UnitConditionFlags.CarriesStolenGoods)
             | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
 
@@ -99,7 +100,8 @@ public static partial class Observer
         | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0)
         | (building.IsCranked ? BuildingConditionFlags.Cranked : 0)
         | (building.Conditions.IsKicked ? BuildingConditionFlags.Kicked : 0)
-        | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0);
+        | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0)
+        | (building.Conditions.IsBroken ? BuildingConditionFlags.Broken : 0);
 
     /// <summary>
     /// The storms, portal mouths, barrels and burning ground <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb shows with

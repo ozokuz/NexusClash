@@ -192,4 +192,7 @@ public enum OrderRejection : byte
 
     /// <summary>The building takes nothing to bring its Units sooner.</summary>
     NoPaidArrivals = 161,
+
+    /// <summary>There is neither a building in sight nor a Cliff edge at the point.</summary>
+    NothingToSwingTo = 162,
 }

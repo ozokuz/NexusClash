@@ -84,9 +84,9 @@ public sealed partial class Match
         combat.Order = combat.PicksTargets ? CombatOrder.Moving : CombatOrder.Idle;
     }
 
-    /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit neither carries out an Order nor drums.</summary>
+    /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit neither carries out an Order, nor drums, nor breaks a building (<see cref="GutBuilding"/>).</summary>
     private static bool MayPickTarget(UnitState unit, WeaponState combat) =>
-        combat.PicksTargets && combat.Order == CombatOrder.Idle && !unit.IsWorking && unit.Hero is not { IsDrumming: true };
+        combat.PicksTargets && combat.Order == CombatOrder.Idle && !unit.IsWorking && unit.Hero is not ({ IsDrumming: true } or { IsGutting: true });
 
     private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
