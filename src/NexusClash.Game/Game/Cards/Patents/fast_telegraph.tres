@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/fast_telegraph.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/HearNewsEarlyDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Seconds = 60
+
+[resource]
+script = ExtResource("1")
+Id = "fast_telegraph"
+DisplayName = "Fast Telegraph"
+Description = "You hear of Traders and contracts {Effects.0.Seconds} seconds before the others do."
+StatusText = "Fast Telegraph: hears the news early"
+Icon = ExtResource("2")
+Target = 4
+Effects = [SubResource("effect_1")]
