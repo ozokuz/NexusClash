@@ -293,10 +293,10 @@ One organism with many opinions.
 
 An efficient monarchy with excellent snacks.
 
-- **Built:** in the game since the Snaggletooths spec (#89), with both Heroes. The Rule, the fighters and the Heroes are as below; her Decree works on any building. Which kinds fit is fixed, and a fitting neighbour counts double.
+- **Built:** in the game since the Snaggletooths spec (#89), with both Heroes. The Rule, the fighters and the Heroes are as below; her Decree works on any building. Which kinds fit is fixed, and a fitting neighbour counts double. Without Honey their Workers arrive more slowly than any other Faction's.
 - **Rule:** buildings are six-sided in style and get a bonus for each **neighbour they touch**. The best layouts are dense, and the choice of what touches what matters. A gap for Units to pass through costs a bonus.
 - **Fighters:** *Stinger*, one huge hit that kills the bee. *Drone Guard*, a defender that stays near the base.
-- **Goods:** **Honey**, made from any Deposit's surroundings without using the Deposit up. It pays for arrivals, so population grows faster than for other Factions.
+- **Goods:** **Honey**, made from any Deposit's surroundings without using the Deposit up. It pays for arrivals, so population grows faster than for most other Factions while the Honey lasts.
 - **Other modes:** Honey is a luxury every rival wants. In Long matches the bees hibernate through cold storms.
 - **Weak to:** area damage on a packed base.
 - **Heroes:**

@@ -17,10 +17,14 @@ public sealed partial class BotExpansionDefinition : Resource
     /// <summary>What the Stockpile must hold before the Bot adds one, by Good id, besides its cost.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> MinStockpile { get; set; } = new();
 
+    /// <summary>True when the Bot adds it even while it saves for its Hero building or a second HQ.</summary>
+    [Export] public bool WhileSaving { get; set; }
+
     public BotExpansionRecord ToRecord() => new()
     {
         Building = new DefinitionId(Building),
         MaxCount = MaxCount,
         MinStockpile = AuthoredGoods.ToAmounts(MinStockpile),
+        WhileSaving = WhileSaving,
     };
 }
