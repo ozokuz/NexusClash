@@ -58,11 +58,11 @@
     },
     {
       "Id": "hookblade",
-      "MaxHp": 125,
+      "MaxHp": 95,
       "Speed": 3.6,
       "SightRange": 10,
       "Weapon": {
-        "Damage": 13,
+        "Damage": 10,
         "Interval": 1,
         "Range": 1.25,
         "PicksTargets": true,

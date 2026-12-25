@@ -272,7 +272,7 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 | Ember Priest | 80 | 3 m/s | 19 | 2 s | 7 m |
 | Ember Spitter | 180 | — | 18 | 1.8 s | 9 m |
 | Pilferer | 60 | 4.2 m/s | 6 | 1 s | 1.25 m |
-| Hookblade | 125 | 3.6 m/s | 13 | 1 s | 1.25 m |
+| Hookblade | 95 | 3.6 m/s | 10 | 1 s | 1.25 m |
 | Hook Tower | 200 | — | 16 | 1.6 s | 9 m |
 | Stinger | 45 | 4.2 m/s | 60, once | — | 1.25 m |
 | Drone Guard | 80 | 3.2 m/s | 10 | 1 s | 1.25 m |
