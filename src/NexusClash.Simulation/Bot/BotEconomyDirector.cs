@@ -5,7 +5,7 @@ namespace NexusClash.Simulation.Bot;
 
 /// <summary>
 /// Runs the Bot's economy by its Faction's <see cref="BotPlanRecord"/>: the opening build order, Housing,
-/// its Hero building and further factories here, then its Workers, its crews, its Production buildings, and its Stations and second HQ.
+/// its Hero building and further factories here, then its Workers, the Piles they carry off, its crews and Cranks, its Production buildings, and its Stations and second HQ.
 /// </summary>
 internal sealed partial class BotEconomyDirector
 {

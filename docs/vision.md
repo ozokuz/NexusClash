@@ -50,7 +50,11 @@ Factions differ at the core-mechanic level, not just stat reskins. Living factio
   - People **evacuate** a building that is close to destruction.
   - Hungry for Wood: Houses, Guards and the Smelter all need it.
   - In Long matches: they walk off-road freely, and roads grant a speed bonus. Basic dirt roads are **free** but take time to build. They need **food** (berries, wildlife/boars, farming) rather than electricity.
-- **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans and 40 more, including Dwarves, Elves, Goblins and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
+- **Snaggletooths** (their units are Goblins): scavengers on the living baseline.
+  - Whatever is destroyed near them leaves **Scrap**, which they build, train and shoot with.
+  - They can **Crank** a building to work twice as fast, until it explodes.
+  - Small **Stabbers** (melee, two to a place) and **Boomers** (rockets that burst, and often miss).
+- **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans, the Snaggletooths and 39 more, including Dwarves, Elves and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
   - They are described in [Faction and Hero ideas](ideas/factions-and-heroes.md), with a suggested build order. That they are planned is decided. Their names, rules and Heroes are still ideas.
   - Most follow the living baseline. At least twelve leave it, such as the undead and the chess pieces.
   - They are built one at a time, in nine groups. The first group (Snaggletooths, Gorrakai, Cinderhoard, Blackquill and Combhold) starts now, before the Mineral Planet (decided 2026-12-25). Each Faction is finished with its tests and Bot support before the next one starts.

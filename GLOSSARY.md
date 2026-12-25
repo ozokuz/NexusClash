@@ -34,6 +34,14 @@ _Avoid_: Humans (when meaning the Faction), Elaran (when meaning one Human)
 A **Unit** of the **Elarans**.
 _Avoid_: Person, Elaran (as a noun)
 
+**Snaggletooths**:
+The **Faction** whose **Units** are **Goblins**. _Snaggletooth_ is the adjective, as in "a Snaggletooth building".
+_Avoid_: Goblins (when meaning the Faction), Snaggletooth (when meaning one Goblin)
+
+**Goblin**:
+A **Unit** of the **Snaggletooths**.
+_Avoid_: Snaggletooth (as a noun), greenskin
+
 **Format**:
 How many **Sides** a match has and how they form **Teams**: 1v1, 2v2, FFA with three Sides, or FFA with four. The **Host** chooses it in **Match setup**.
 _Avoid_: Mode, game mode
@@ -151,7 +159,7 @@ An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. *
 _Avoid_: Deposit (that is a source of a **Raw resource** placed with the map), loot, drop, corpse
 
 **Scrap**:
-The **Good** left in a **Pile** where a **Unit** or building is destroyed near a **Side** whose **Faction** lives off wrecks. Buildings leave a share of what they cost and Units a share of theirs. Taking a building down with **Deconstruct** or **Demolish** leaves none.
+The **Good** left in a **Pile** where a **Unit** or building is destroyed near a **Side** whose **Faction** lives off wrecks. Buildings leave a share of what they cost and Units a share of theirs. Taking a building down with **Deconstruct** or **Demolish** leaves none. The **Snaggletooths** build and **Retrain** with it, and their rockets use it up. They also make it from **Wood** and **Ore**.
 _Avoid_: Metal (when meaning Scrap), salvage, wreckage (when meaning the Good), debris
 
 **Cluster**:
@@ -214,7 +222,7 @@ An order for a **Worker** to repeatedly gather a **Raw resource** and deliver it
 A one-time order for a **Worker** to unload the **Raw resource** it is already carrying at a matching **Resource Station**.
 
 **Combat unit**:
-A **Unit** whose main job is fighting. One that fires **Ammo** or **Mana** carries it in a **Magazine**.
+A **Unit** whose main job is fighting. One that fires **Ammo**, **Mana** or **Scrap** carries it in a **Magazine**.
 _Avoid_: Soldier, battle unit
 
 **Combat robot**:
@@ -236,10 +244,10 @@ The **Units** a **Production building** has been ordered to build, waiting in or
 _Avoid_: Build order, wish list
 
 **Magazine**:
-The limited supply of **Ammo** or **Mana** carried by a **Combat unit** that fires it, refillable at a friendly **Munitions Factory** or **Mana Well**. A **Guard** has none.
+The limited supply of **Ammo**, **Mana** or **Scrap** carried by a **Combat unit** that fires it, refillable where it can **Rearm**. A **Guard** or **Stabber** has none.
 
 **Rearm**:
-The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**.
+The action of a **Combat unit** refilling its **Magazine** from the **Stockpile** at a friendly building that supplies its **Good**: a **Munitions Factory** for **Ammo**, a **Mana Well** for **Mana**, a **Scrap Workshop** for **Scrap**.
 _Avoid_: Resupply, reload (as the order or state name)
 
 **Auto-rearm**:
@@ -267,8 +275,18 @@ A **Combat unit** of the **Elarans**: a **Human** who fights at range with **Man
 _Avoid_: Wizard, marksman
 
 **Retrain**:
-An **Order** for a **Human** to go to a **Barracks** and change job: a **Worker** becomes a **Guard** or **Mage**, or either of those becomes a Worker again. They stay the same Human throughout.
+An **Order** for a **Human** or **Goblin** to go to a **Barracks** or **Fight Pit** and change job: a **Worker** becomes a **Combat unit**, or one of those becomes a Worker again. They stay the same **Unit** throughout.
 _Avoid_: Produce, upgrade, convert
+
+## Goblins
+
+**Stabber**:
+A **Combat unit** of the **Snaggletooths**: a small **Goblin** who fights in melee and takes only a **Half place**.
+_Avoid_: Shiv, rogue, assassin
+
+**Boomer**:
+A **Combat unit** of the **Snaggletooths**: a **Goblin** who fires rockets that burst where they land, some of them off their mark. The rockets are **Scrap** from a **Magazine**.
+_Avoid_: Rocketeer, bomber, artillery
 
 ## Commands
 
@@ -281,7 +299,7 @@ An **Order** to move to a point and fight the enemy **Units** and buildings met 
 _Avoid_: A-move, attack-ground
 
 **Charge**:
-A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
+A **Combat unit** going, without an **Order**, for an enemy past its weapon range but within its engage range, as **Guards** and **Stabbers** do. An **Idle** Unit charges only as far as its leash and then walks back to where it stood.
 _Avoid_: Chase, aggro, rush
 
 **Order queue**:
@@ -299,7 +317,7 @@ The starting building and storage for a side, where idle friendly **Units** can 
 _Avoid_: Base, headquarters, main base
 
 **Resource Station**:
-A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**.
+A building where **Workers** deliver a single **Raw resource** from nearby **Deposits** into the **Stockpile**. The types so far are the **Wood Station**, **Ore Station**, and **Crystal Station**. A **Faction** may have its own of each.
 
 **Construction site**:
 A placed, unfinished building that **Workers** can be ordered to build. It can take damage and begins operating when construction finishes. It may be placed over its **Team**'s **Idle** **Units**, which **step aside** off it; Workers make no progress while any Unit stands on it.
@@ -339,7 +357,7 @@ An **Elaran** building that provides **Housing** and that new **Workers** arrive
 _Avoid_: Home, hut
 
 **Housing**:
-The room for **Humans** in a **Side**'s **HQs** and **Houses**, which sets how many it may have. The **Faction**'s maximum also limits it, and so the arrivals: Housing beyond that maximum brings nobody more. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
+The room for **Units** in a **Side**'s **HQs** and **Houses** or **Hovels**, which sets how many it may have. The **Faction**'s maximum also limits it, and so the arrivals: Housing beyond that maximum brings nobody more. While there is room, new **Workers** arrive over time for free. Losing Housing harms nobody, but nobody arrives until there is room again.
 _Avoid_: Shelter (that is protection from hazards), population, supply
 
 **Barracks**:
@@ -355,6 +373,22 @@ The **Elaran** building that makes **Mana** from **Crystal**, and where **Mages*
 The **Elaran** stationary defense building, which consumes **Mana** to fire.
 _Avoid_: Turret (that is the Clankers' building), mage tower
 
+**Hovel**:
+A **Snaggletooth** building that provides **Housing** and that new **Workers** arrive at.
+_Avoid_: House (that is the Elarans' building), hut, shack
+
+**Fight Pit**:
+The **Snaggletooth** building where **Goblins** **Retrain**.
+_Avoid_: Barracks (that is the Elarans' building), arena
+
+**Scrap Workshop**:
+The **Snaggletooth** building that makes **Scrap** from **Wood** and **Ore**, takes in Scrap that **Workers** carry off, and where **Boomers** **Rearm**.
+_Avoid_: Scrapyard, junkyard
+
+**Rocket Post**:
+The **Snaggletooth** stationary defense building, whose rockets use up **Scrap** and burst where they land.
+_Avoid_: Turret (that is the Clankers' building), rocket tower
+
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
 
@@ -362,7 +396,7 @@ The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale*
 The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tarn**.
 
 **Crew**:
-The **Humans** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter** or **Mana Well** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
+The **Humans** or **Goblins** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well** or **Scrap Workshop** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
 **Evacuate**:

@@ -79,6 +79,8 @@ public static class ParityShotStaging
         ElaranStaging.BarracksShot,
         ElaranStaging.CrewShot,
         ElaranStaging.FightShot,
+        SnaggletoothStaging.BaseShot,
+        SnaggletoothStaging.FightShot,
         HeroStaging.ForemanShot,
         HeroStaging.BulwarkShot,
         HeroStaging.MarenShot,

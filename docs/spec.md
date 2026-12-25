@@ -2,7 +2,7 @@
 
 This spec describes the game as it is now. [vision.md](vision.md) says where it is going, and [GLOSSARY.md](../GLOSSARY.md) defines the terms used here. When a number here disagrees with the shipped Resources (`match_rules.tres` and the Faction, building, Unit and Good `.tres` files), the Resource is right.
 
-NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood, Ore and Crystal, turns them into Metal and what its weapons fire, and fields Combat units to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. Each Side plays one of two Factions: the Clankers, who build Robots in factories, or the Elarans, Humans who arrive in their Housing and Retrain into fighters. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
+NexusClash is a small 3D RTS built with Godot 4.7.2 .NET (C#). It grew from RoboClash, which was ported from Unity ([ADR 0004](adr/0004-port-from-unity-to-godot.md)). A Side gathers Wood, Ore and Crystal, turns them into Metal and what its weapons fire, and fields Combat units to destroy the enemy HQs. A Side with no finished HQ left is Defeated, and the last Team standing wins. Each Side plays one of three Factions: the Clankers, who build Robots in factories; the Elarans, Humans who arrive in their Housing and Retrain into fighters; or the Snaggletooths, Goblins who do the same with the Scrap of what is destroyed near them. Aim for 10–20 minute matches and a first Bot attack around 4–6 minutes. Check both pacing targets in playtests.
 
 The game includes resource gathering, construction, production, combat, High ground, fog of war, generated Maps, matches for two to four Sides in Teams, Bots, Spectators, LAN matches, Replays, presets, a HUD, simple 3D graphics and sound. It has no roads, logistics dispatch, docks, lanes or saved games.
 
@@ -57,7 +57,7 @@ On the Standard preset in 1v1 the Clusters are:
 
 Matching Clusters hold the same number of Deposits, close enough together for one Resource Station to serve them all. The Deposit yield setting multiplies the Yield by 0.6 (Poor), 1 (Standard) or 1.5 (Rich).
 
-A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). Both Factions start with one HQ, 40 Wood, 20 Ore, 8 Crystal and 0 Metal. The Clankers also have four Workers and 24 Ammo, and the Elarans five Workers and 24 Mana. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
+A Side's Faction decides what it starts with, what it may build and its Unit cap ([ADR 0018](adr/0018-factions-are-data-over-a-shared-catalogue.md)). Every Faction starts with one HQ, 40 Wood, 20 Ore and 8 Crystal. The Clankers also have four Workers and 24 Ammo, the Elarans five Workers and 24 Mana, and the Snaggletooths four Workers and 24 Scrap. The Starting resources setting multiplies these Goods by 0.5 (Meager), 1 (Standard) or 2 (Plentiful). The standard Wood and Ore buy one Wood Station and one Ore Station.
 
 ## Fog of war and High ground
 
@@ -90,7 +90,7 @@ Wood and Ore are charged when the site is placed. A Construction site can take d
 
 A build Order sends Workers to a site, and each contributes once it is in reach. One Worker builds in the time in the table. Each further Worker adds half as much as the one before, for 1×, 1.5×, 1.75× and 1.875× with one to four Workers. With no Worker in reach the site keeps its progress and shows **Waiting for Worker**. Nothing is built while a Unit stands on the footprint. The Workers go Idle when the building is finished.
 
-| Building | Wood | Ore | Construction | HP | Footprint |
+| Building | Wood | Ore or Scrap | Construction | HP | Footprint |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | HQ (two at most, including the starting one) | 120 | 80 | 40 s | 800 | 4 × 4 |
 | Wood Station | 20 | 10 | 6 s | 160 | 3 × 3 |
@@ -105,35 +105,46 @@ A build Order sends Workers to a site, and each contributes once it is in reach.
 | Smelter | 40 | 25 | 12 s | 240 | 4 × 4 |
 | Mana Well | 40 | 25 | 12 s | 240 | 4 × 4 |
 | Arcane Tower | 40 | 15 | 10 s | 180 | 2 × 2 |
+| Hovel | 20 | 8 Scrap | 8 s | 130 | 3 × 3 |
+| Fight Pit | 30 | 16 Scrap | 12 s | 220 | 4 × 4 |
+| Scrap Workshop | 30 | 20 | 10 s | 220 | 4 × 4 |
+| Rocket Post | 15 | 20 Scrap | 8 s | 160 | 2 × 2 |
 
 A Hero building also costs Metal and Crystal; see [Heroes](#heroes).
 
-Both Factions build Resource Stations and their own HQ, with the same numbers. The Metal Factory, Robot Factory, Munitions Factory and Turret are the Clankers'; the House, Barracks, Smelter, Mana Well and Arcane Tower are the Elarans'.
+Every Faction builds Resource Stations and its own HQ, with the same numbers. The Snaggletooths' Stations look like their own. The Metal Factory, Robot Factory, Munitions Factory and Turret are the Clankers'; the House, Barracks, Smelter, Mana Well and Arcane Tower are the Elarans'; the Hovel, Fight Pit, Scrap Workshop and Rocket Post are the Snaggletooths'.
 
 A player can remove their own buildings and Construction sites in two ways. Both are refused for 5 s after a hit.
 
 - **Deconstruct** takes half the construction time and refunds half the cost, rounded down. The building stops working meanwhile, an attack pauses the progress, and the player can cancel. A site takes time in proportion to its progress. A site with no progress goes at once for a full refund. An HQ can be Deconstructed only while the Side has another finished HQ.
 - **Demolish** removes the building at once with no refund. It isn't available for HQs.
 
+## Scrap and the Crank
+
+The Snaggletooths live off wrecks. Whatever is destroyed within 10 m of one of their Units or buildings leaves a Pile of Scrap where it stood, whichever Side it belonged to: a quarter of what a building cost, and half of what a Unit cost but at least 2. Deconstruct and Demolish leave none. A Pile disappears after 120 s. Right-click it with their Workers selected and they carry it, 10 at a time, to the nearest HQ or Scrap Workshop until it is gone.
+
+They can also **Crank** each of their buildings but the HQ and the Stations. A Cranked building works twice as fast: its cycle, its shots, its training or its arrivals. It loses 3% of its HP a second and doesn't heal, so an unhurt one lasts about 33 s. The player turns it off again in the selection panel. A building that reaches 0 HP while Cranked explodes for 40 damage to everything within 3 m, the Side's own included.
+
 ## Production
 
-Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters and Mana Wells run on their own while supplied, the last two only with a crew inside.
+Factories draw from their Side's Stockpile. Inputs are charged when a cycle starts, and finished Goods go back into the Stockpile. Metal Factories, Munitions Factories, Smelters, Mana Wells and Scrap Workshops run on their own while supplied, the last three only with a crew inside.
 
 A Robot Factory works through its Production queue one Unit at a time. It holds up to 24 waiting entries, which can be removed for free. The Goods and a place under the Unit cap are taken when a build starts. An active build can't be cancelled, and nothing is refunded if the Factory is lost. The finished Unit appears on reachable ground beside the Factory. Every Factory can be paused.
 
-The Clankers buy their Units, up to 24 a Side. The Elarans get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 50 s, a House houses 4 and brings one every 60 s, and the maximum is 32. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
+The Clankers buy their Units, up to 24 a Side. The Elarans and Snaggletooths get theirs from Housing instead ([ADR 0017](adr/0017-living-factions-share-a-baseline.md)): an HQ houses 8 and brings a Worker every 50 s, a House houses 4 and brings one every 60 s, a Hovel houses 4 and brings one every 45 s, and the maximum is 32. A Stabber takes half a place, so two fit where one other Unit does. The Side's Unit cap is then the Housing of its finished buildings added up, limited by its Faction's maximum. While the Side is below its cap, each finished building that brings people counts down on its own and then puts one new Unit beside it for free. At the cap, and while the building is being Deconstructed, the countdown pauses. Losing Housing harms nobody, but nobody arrives until the Side is below its cap again. The HQ always brings people, so a Side that has lost every Unit recovers. Other Sides see only the Faction's maximum, not the current cap.
 
-The Elarans' Units also Retrain: they change job inside a Barracks, which holds four at once, instead of being built as a fighter for good. The Clankers' don't. The player selects Units, picks the job in the selection panel and right-clicks a finished building that offers it. A Unit walks there and waits until a place inside is free and the Stockpile covers the change. Then the Goods are taken, its cargo and the shots left in its Magazine go to the Stockpile, and it trains. Until then any other Order releases it; after that nothing cancels it. It comes out beside the building as the same Unit, in the same Command groups and with the same share of its HP. A new fighter's Magazine is empty. Going back to Worker is free and refunds half of what the change to that fighter costs, once it is done. One fighter becomes another by way of the Worker, which Shift queues.
+The Elarans' and Snaggletooths' Units also Retrain: they change job inside a Barracks or Fight Pit, which holds four at once, instead of being built as a fighter for good. The Clankers' don't. The player selects Units, picks the job in the selection panel and right-clicks a finished building that offers it. A Unit walks there and waits until a place inside is free and the Stockpile covers the change. Then the Goods are taken, its cargo and the shots left in its Magazine go to the Stockpile, and it trains. Until then any other Order releases it; after that nothing cancels it. It comes out beside the building as the same Unit, in the same Command groups and with the same share of its HP. A new fighter's Magazine is empty. Going back to Worker is free and refunds half of what the change to that fighter costs, once it is done. One fighter becomes another by way of the Worker, which Shift queues.
 
-Some Elaran buildings take a **Crew**. The player selects Units and right-clicks a finished building of their own that they can crew; Shift queues it. The nearest go in while there are places and the others keep to what they were doing. One that arrives at a full or closed building stops beside it, Idle.
+Some Elaran and Snaggletooth buildings take a **Crew**. The player selects Units and right-clicks a finished building of their own that they can crew; Shift queues it. The nearest go in while there are places and the others keep to what they were doing. One that arrives at a full or closed building stops beside it, Idle.
 
 | Building | Places | Who | Speed with nobody inside | Each one inside adds |
 | --- | ---: | --- | ---: | ---: |
 | Smelter | 3 | Workers | 0%, it stops | 50% |
 | Mana Well | 3 | Workers | 0%, it stops | 50% |
 | Arcane Tower | 1 | Mage | 100% | 100% |
+| Scrap Workshop | 3 | Workers | 0%, it stops | 50% |
 
-The speed divides the cycle or the time between shots; what a cycle or shot costs and does stays the same. A cycle keeps its progress when the crew changes, and waits when the last one leaves. On the way in a Worker's cargo goes to the Stockpile, while a Mage keeps the Mana in their Magazine. Nobody recovers HP inside. The selection panel lets one or all of them out at once, Idle beside the building. Nobody crews a building by themselves, not even those who built it or were evacuated from it. Mages can Rearm at a Mana Well without a crew, so a right-click with Mages there means that.
+The speed divides the cycle or the time between shots; what a cycle or shot costs and does stays the same. A cycle keeps its progress when the crew changes, and waits when the last one leaves. On the way in a Worker's cargo goes to the Stockpile, while a Mage keeps the Mana in their Magazine. Nobody recovers HP inside. The selection panel lets one or all of them out at once, Idle beside the building. Nobody crews a building by themselves, not even those who built it or were evacuated from it. Mages can Rearm at a Mana Well without a crew, and Boomers at a Scrap Workshop, so a right-click with them there means that.
 
 A Unit inside a building can't be seen, targeted, selected or ordered and gives no sight, but it counts under the Unit cap. When a building with Units inside drops below 25% of its HP they Evacuate: all come out beside it at once as what they were, and the training and its Goods are lost. Nobody goes in again until the building is above 50%; those waiting outside keep waiting. Deconstruct and Demolish let everyone out first in the same way. Units die inside only when one hit takes the building from 25% or more to nothing.
 
@@ -145,12 +156,15 @@ A Unit inside a building can't be seen, targeted, selected or ordered and gives 
 | Robot Factory | 1 Combat robot | 8 Metal + 4 Crystal | 24 s |
 | Smelter, at 100% speed | 2 Metal | 2 Ore + 2 Wood | 6 s |
 | Mana Well, at 100% speed | 8 Mana | 1 Crystal | 6 s |
+| Scrap Workshop, at 100% speed | 4 Scrap | 1 Wood + 1 Ore | 6 s |
 
-| Retrain at a Barracks | Cost | Time |
+| Retrain at a Barracks or Fight Pit | Cost | Time |
 | --- | --- | ---: |
 | Worker into Guard | 10 Wood + 6 Metal | 12 s |
 | Worker into Mage | 6 Metal + 4 Crystal | 18 s |
-| Guard or Mage into Worker | Free, half the cost above refunded | 6 s |
+| Worker into Stabber | 4 Scrap | 8 s |
+| Worker into Boomer | 6 Scrap + 4 Crystal | 18 s |
+| Any of these into Worker | Free, half the cost above refunded | 6 s |
 
 The Unit cap counts live Units and active builds. Entries wait in the Production queue while Goods or room under the cap are missing.
 
@@ -158,31 +172,35 @@ The Unit cap counts live Units and active builds. Entries wait in the Production
 
 | Entity | HP | Speed | Damage per hit | Attack interval | Range |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Worker (either Faction) | 80 | 3.5 m/s | 5 | 1 s | 1.25 m |
+| Worker (every Faction) | 80 | 3.5 m/s | 5 | 1 s | 1.25 m |
 | Combat robot | 120 | 3 m/s | 10 | 1 s | 7 m |
 | Turret | 200 | — | 12 | 1.2 s | 9 m |
 | Guard | 110 | 3.5 m/s | 12 | 1 s | 1.25 m |
 | Mage | 80 | 3 m/s | 24 | 2 s | 8 m |
 | Arcane Tower | 180 | — | 20 | 2 s, 1 s with a Mage inside | 9 m |
+| Stabber | 50 | 4 m/s | 7 | 0.8 s | 1.25 m |
+| Boomer | 75 | 3 m/s | 30 in a blast | 2.5 s | 8 m |
+| Rocket Post | 160 | — | 18 in a blast | 1.8 s | 9 m |
 | Foreman-01 | 300 | 3.2 m/s | 14 | 1 s | 7 m |
 | Bulwark | 420 | 3.2 m/s | 18 | 1.2 s | 1.4 m |
 | Captain Maren Vale | 360 | 3.5 m/s | 18 | 1 s | 1.4 m |
 | Archmage Ysolde Tarn | 280 | 3.2 m/s | 22 | 1.5 s | 8 m |
 
-- Workers attack only on Orders. Workers and Guards fight in melee and use no Ammo or Mana. A Worker that is attacked keeps gathering or building.
+- Workers attack only on Orders. Workers, Guards and Stabbers fight in melee and use no Ammo, Mana or Scrap. A Worker that is attacked keeps gathering or building.
 - Idle Combat units fire at visible enemy Combat units in range. An attack Order can target any visible enemy Unit, building or Construction site, and ends when the target leaves sight.
-- On an **Attack-move**, Combat units fight visible enemies in weapon range on the way (Combat units first, then Turrets and Arcane Towers, Workers and other buildings), then carry on to the point.
-- A Combat unit whose weapon has an **engage range** charges enemies past its weapon range. When Idle it charges the nearest visible enemy Combat unit within engage range that it can reach. It gives up once it is further than its **leash** from where it stood, and walks back there after the fight. On an Attack-move it charges by the priorities above without a leash, then carries on to the point. It leaves an enemy alone when the way there leads out of the leash, or on an Attack-move out of engage range of that enemy. Only Guards charge: their engage range is 8 m and their leash 12 m.
+- On an **Attack-move**, Combat units fight visible enemies in weapon range on the way (Combat units first, then defence buildings, Workers and other buildings), then carry on to the point.
+- A Combat unit whose weapon has an **engage range** charges enemies past its weapon range. When Idle it charges the nearest visible enemy Combat unit within engage range that it can reach. It gives up once it is further than its **leash** from where it stood, and walks back there after the fight. On an Attack-move it charges by the priorities above without a leash, then carries on to the point. It leaves an enemy alone when the way there leads out of the leash, or on an Attack-move out of engage range of that enemy. Only Guards and Stabbers charge: their engage range is 8 m and their leash 12 m.
 - A Unit with a **shield** has a chance to block a shot from a Unit or defence building completely, from any direction; a Guard's is 30%. A blocked shot still uses its Ammo or Mana, and shows as a flash of the shield. Melee strikes are never blocked.
-- Turrets and Arcane Towers fire at the nearest visible enemy Unit in range.
-- Each shot uses one of the Good the weapon fires, Ammo for the Clankers and Mana for the Elarans. It comes from the Combat unit's Magazine, or from the Stockpile for a Turret or Arcane Tower, which stops firing when the Stockpile has none.
+- The rockets of Boomers and Rocket Posts burst where they land and hurt every enemy within 1 m by the full damage, buildings too. A quarter of a Boomer's rockets land up to 1.5 m off their mark. A shield saves its bearer from a rocket aimed at them, but not those beside them.
+- Turrets, Arcane Towers and Rocket Posts fire at the nearest visible enemy Unit in range.
+- Each shot uses one of the Good the weapon fires, Ammo for the Clankers, Mana for the Elarans and Scrap for the Snaggletooths. It comes from the Combat unit's Magazine, or from the Stockpile for a defence building, which stops firing when the Stockpile has none.
 
-A Combat robot's Magazine holds 24 Ammo and a Mage's 12 Mana, and both start empty. A Guard has none. A player can order Combat robots to rearm at one of their Munitions Factories, and Mages at one of their Mana Wells. They clear any attack, fill up from the Stockpile, and wait there until the Magazine is full.
+A Combat robot's Magazine holds 24 Ammo, a Mage's 12 Mana and a Boomer's 8 Scrap, and all start empty. A Guard or Stabber has none. A player can order Combat robots to rearm at one of their Munitions Factories, Mages at one of their Mana Wells, and Boomers at one of their Scrap Workshops. They clear any attack, fill up from the Stockpile, and wait there until the Magazine is full.
 
 Each Combat unit with a Magazine also has an **Auto-rearm** setting, off by default:
 
 - **Off:** an empty Magazine stops the Unit and drops its Order queue. Attack Orders are refused until it rearms.
-- **On:** an empty Magazine sends the Unit to the nearest reachable Munitions Factory or Mana Well of its Side. It then resumes its Order, if that is still valid, and the rest of its queue. A partly filled Magazine is enough to resume an attack. With none of its Good in the Stockpile it waits there. With no such building in reach it stops and drops its queue.
+- **On:** an empty Magazine sends the Unit to the nearest reachable building of its Side that supplies its Good. It then resumes its Order, if that is still valid, and the rest of its queue. A partly filled Magazine is enough to resume an attack. With none of its Good in the Stockpile it waits there. With no such building in reach it stops and drops its queue.
 
 A new valid Order overrides a rearm trip.
 
@@ -192,7 +210,7 @@ Finished buildings, HQs included, heal 2.5% of their maximum HP per second once 
 
 A **Hero** is a strong Unit of which a Side has at most one. It doesn't count under the Unit cap and needs no Housing. It is 0.75 m wide where other Units are at most 0.5 m ([ADR 0019](adr/0019-heroes-are-three-quarters-of-a-cell-wide.md)), sees 12 m, has no Magazine and never rearms. It doesn't level up during a match.
 
-Each Hero has a building of its own, which brings it:
+The Snaggletooths have no Heroes yet. Each Hero has a building of its own, which brings it:
 
 | Faction | Hero building | Hero | Cost | Full price of Revive Now |
 | --- | --- | --- | --- | --- |
@@ -249,11 +267,14 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - There is one difficulty. A Bot can hold any Seat, and pays the same costs under the same rules as a player. Its Combat units keep Auto-rearm on.
 - A Bot plans its attacks around the enemy starting HQs without having to find them. Everything else it acts on comes from its Team's sight.
 - Its Faction says which buildings it opens with and when it adds more. With the Clankers it opens with a Wood Station, Ore Station, Metal Factory, Crystal Station, Robot Factory and Munitions Factory, in that order, with one Worker building each site. With the Elarans it opens with a Wood Station, Ore Station, Smelter, Crystal Station, Barracks and Mana Well, and adds Houses so that its Housing stays ahead of its Units. It Retrains the Workers it can spare into whichever of Guards and Mages it has fewer of. If no spot near a Deposit is in sight, it sends a Worker to look first.
-- After the opening it replaces lost buildings first, puts idle Workers to work, builds a second of some Factories where its Faction's plan says so and its Stockpile allows, and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build Turrets or Arcane Towers.
-- Where its Faction has buildings that stop without a crew, it first keeps a Worker gathering at each Station, then sends one into each building whose Good its fighters are short of. More join, of those it could Retrain, only while that Good is all that holds up a fighter. They come out when the Stockpile holds three times what its fighters need of it, or when a Station has nobody.
+- With the Snaggletooths it opens with a Wood Station, Ore Station, Fight Pit, Scrap Workshop and Crystal Station, with a Hovel whenever its Housing runs short, and Retrains into Stabbers and Boomers in the same way.
+- After the opening it replaces lost buildings first, puts idle Workers to work, builds a second of some Factories where its Faction's plan says so and its Stockpile allows, and Deconstructs Stations whose Deposits have run out. With its opening complete, a full Reserve and at least five Workers, it builds a second HQ behind the first. It doesn't build defence buildings.
+- Where its Faction has buildings that stop without a crew, it first keeps a Worker gathering at each Station, then sends one into each building whose Good its fighters are short of. More join, of those it could Retrain, only while that Good is all that holds up a fighter. They come out when the Stockpile holds several times what its fighters need of it (its Faction's plan says how many), or when a Station has nobody.
+- Where its Faction lives off wrecks, up to three Workers at a time carry off the Piles in sight within 45 m of its HQ, the nearest first. One Worker stays at each Station, and nobody goes near enemies that fight.
+- Where its Faction has a Crank, it Cranks a sound factory whose Good its fighters are short of. It turns the Crank off at half of the factory's HP, when it is attacked, or once the Good is no longer short.
 - It sends one of its Reserve into each defence building a crew speeds up while enemy fighters are near it, and lets them out once none have been for 3 s.
-- With its opening complete it builds one of its Faction's two Hero buildings, before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
-- It keeps two Combat units, their Magazines full, near its HQ as the Reserve. It attacks with four more, or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack. A Bot with a Hero that can make no more fighters attacks with everything it has left, the Reserve included.
+- With its opening complete it builds one of its Faction's two Hero buildings, if it has them, before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
+- It keeps two Combat units, their Magazines full, near its HQ as the Reserve. It attacks with four more (two Stabbers count as one), or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack. A Bot with a Hero that can make no more fighters attacks with everything it has left, the Reserve included.
 - An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and defence buildings that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
 - The Reserve answers threats near the HQ. The attack group is called back only when the Bot's HQ takes damage. Survivors regroup and rearm before the next attack.
 
@@ -262,7 +283,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 All controls are listed in the Controls overlay (`F1`), and the Field Guide explains the rules.
 
 - **Select:** left-click a Unit or building, or drag a box over Units. Shift adds or toggles. `Q` selects all Combat units but the Hero, and Shift+`Q` adds them.
-- **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, a Munitions Factory or Mana Well to rearm, a Smelter, Mana Well or Arcane Tower to crew, or a Barracks to Retrain. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat units, and `T` toggles their Auto-rearm.
+- **Order:** right-click the ground to move, an enemy to attack, a Construction site to build, a Resource Station to assign Workers, a building that supplies their Good to rearm, one that takes a crew to crew it, a Pile to carry it off, or a Barracks or Fight Pit to Retrain. Alt-right-click a Station to deliver cargo once. Ctrl-right-click to Attack-move. Move and Attack-move also work on the Minimap. `R` rearms the selected Combat units, and `T` toggles their Auto-rearm.
 - **Queue:** Shift with any right-click Order adds it to each Unit's Order queue. Without Shift, an Order replaces the current one and clears the queue. Nothing can be queued after Assign to Station or Crew.
 - **Mixed selections:** Units that can follow an Order take it, and the others keep theirs. In an Attack-move, Workers only move. When an Order can't be followed, a short reason appears near the cursor.
 - **Command groups:** Ctrl+digit saves the selection as a group, Shift+digit adds to it, the digit selects it, and a double-tap also centers the camera. A Unit can be in several groups.
@@ -270,7 +291,8 @@ All controls are listed in the Controls overlay (`F1`), and the Field Guide expl
 - **Build:** press `B` and a digit (or `-` for the eleventh), or use the build bar. The preview shows the footprint on the Build grid and why a spot is invalid. `R` turns it 90°, left-click places it, Shift-click places it and keeps placing, and right-click or Esc cancels. A refused placement costs nothing and keeps the preview.
 - **Hero:** `H` selects the Hero, or the building it is inside, a double-tap also centers the camera, and Shift+`H` adds the Hero to the selection. With it selected, `Z` and `X` use its combat abilities and `C` its support one, as do the buttons in the selection panel. An ability that needs a target is aimed first: left-click casts it, and right-click, Esc or its key puts it back. While it is aimed, rings mark every Unit, building or Deposit it can be cast on, and the pointer is a cross over one and barred elsewhere. An ability with a choice first shows its choices in the selection panel: click one, or press its digit. Right-click its Hero building to send a hurt Hero inside.
 - **Produce:** with a Robot Factory selected, `Z` queues a Worker, `X` queues a Combat robot and `P` pauses production.
-- **Retrain:** with Elaran Units selected, pick the job in the selection panel and right-click a Barracks.
+- **Retrain:** with Elaran or Snaggletooth Units selected, pick the job in the selection panel and right-click a Barracks or Fight Pit.
+- **Crank:** with a building that has one selected, turn its Crank on or off in the selection panel.
 - **Crew:** with Units selected, the cursor says when a right-click would send them into the building under it. Release one or all of them in the building's selection panel.
 - **Camera:** pan with WASD, the arrow keys or the screen edges, zoom with the wheel, and turn by dragging the middle mouse button or holding comma or period. Home returns to the Start heading. Space centers once on the selection, or on the nearer HQ when nothing is selected. Pressing it again switches to the other HQ.
 
@@ -297,7 +319,7 @@ The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). I
 
 **Match setup** holds the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
 
-The Faction beside a Seat opens the Faction picker. It lists every Faction with its people, its Rule in one sentence and its two Heroes, which are authored on the Faction. Typing filters the list by any of these, the arrow keys and Page Up and Page Down move through it, Enter picks and Esc cancels. The focus then returns to the Seat. A Guest can't open it, and reads the same texts in the tooltip.
+The Faction beside a Seat opens the Faction picker. It lists every Faction with its people, its Rule in one sentence and its two Heroes (none yet for the Snaggletooths), which are authored on the Faction. Typing filters the list by any of these, the arrow keys and Page Up and Page Down move through it, Enter picks and Esc cancels. The focus then returns to the Seat. A Guest can't open it, and reads the same texts in the tooltip.
 
 Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc first cancels an aimed ability or a placement, and otherwise opens the pause menu: Resume, Settings, Controls, Field Guide, Surrender, Restart and Quit to Title. A Solo match freezes while the menu is open. A LAN match keeps running, has no Restart, and offers Leave Match instead of Quit to Title. A Spectator has no Surrender. Surrender, Restart, Quit and Leave ask for confirmation.
 

@@ -66,6 +66,11 @@ public static class ParityUiStaging
             ElaranStaging.ChooseFactions();
         }
 
+        if (SnaggletoothStaging.IsSnaggletoothShot(shotId))
+        {
+            SnaggletoothStaging.ChooseFactions();
+        }
+
         if (HeroStaging.IsHeroShot(shotId))
         {
             HeroStaging.ChooseFaction(shotId);
@@ -158,6 +163,11 @@ public static class ParityUiStaging
             case ElaranStaging.CrewShot:
             case ElaranStaging.FightShot:
                 focus = ElaranStaging.Stage(arena, shotId);
+                break;
+
+            case SnaggletoothStaging.BaseShot:
+            case SnaggletoothStaging.FightShot:
+                focus = SnaggletoothStaging.Stage(arena, shotId);
                 break;
 
             case "screen_pause":
