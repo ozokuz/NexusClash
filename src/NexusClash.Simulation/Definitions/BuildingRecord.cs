@@ -43,6 +43,9 @@ public sealed record BuildingRecord
     public bool IsHq { get; init; }
     public bool IsAutomaticFactory { get; init; }
 
+    /// <summary>The field its cycles tire, for an automatic factory; null when they tire nothing.</summary>
+    public FieldRecord? Field { get; init; }
+
     /// <summary>The Units this building manufactures as a Production building, in the order the UI shows them; empty when it is not one.</summary>
     public ValueList<DefinitionId> Produces { get; init; } = [];
     public bool IsProductionBuilding => Produces.Count > 0;

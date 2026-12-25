@@ -173,30 +173,40 @@ public sealed partial class Match
         _tickEvents.Add(new UnitProduced(_tick, building.Side, position, building.Id, spawned));
     }
 
+    /// <summary>Runs an automatic factory's cycle, or lets its field rest while none runs.</summary>
     private void TickAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
+    {
+        if (!RunAutomaticFactory(building, cycle, seconds) && Definitions.GetBuilding(building.Definition).Field is FieldRecord field)
+        {
+            cycle.Rest(field, seconds);
+        }
+    }
+
+    /// <summary>True when a cycle ran this tick.</summary>
+    private bool RunAutomaticFactory(BuildingState building, AutomaticFactoryState cycle, float seconds)
     {
         if (!building.IsOperational || ActiveRecipeOf(building) is not FactoryRecipeRecord recipe)
         {
-            return;
+            return false;
         }
 
         if (cycle.IsSwitching)
         {
             // Real time: a pause, a missing crew, a Crank or an attack doesn't change it.
             cycle.AdvanceSwitch(seconds);
-            return;
+            return false;
         }
 
         if (cycle.IsPaused)
         {
-            return;
+            return false;
         }
 
         float speed = WorkSpeedOf(building);
         if (speed <= 0f)
         {
             cycle.SetBlock(StandstillOf(building), default);
-            return;
+            return false;
         }
 
         if (cycle.IsProducing)
@@ -207,16 +217,36 @@ public sealed partial class Match
 
         if (!cycle.IsProducing && !TryStartCycle(building, cycle))
         {
-            return;
+            return false;
         }
 
         if (!cycle.Advance(seconds * speed))
         {
-            return;
+            return true;
         }
 
-        Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), recipe.Outputs);
+        FieldRecord? field = Definitions.GetBuilding(building.Definition).Field;
+        GoodAmounts outputs = field != null && cycle.IsTired ? SmallHarvest(recipe.Outputs, field.TiredOutput) : recipe.Outputs;
+        Goods.Deposit(building.Side, new GoodsContext(building.Id, building.Position), outputs);
+        if (field != null)
+        {
+            cycle.Tire(field);
+        }
+
         TryStartCycle(building, cycle);
+        return true;
+    }
+
+    /// <summary><paramref name="share"/> of <paramref name="outputs"/>, each rounded down to one at least.</summary>
+    private static GoodAmounts SmallHarvest(GoodAmounts outputs, float share)
+    {
+        List<GoodAmount> harvest = new(outputs.Count);
+        foreach (GoodAmount output in outputs)
+        {
+            harvest.Add(new GoodAmount(output.Good, SimMath.Max(1, (int)SimMath.Floor(output.Amount * share))));
+        }
+
+        return [.. harvest];
     }
 
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>

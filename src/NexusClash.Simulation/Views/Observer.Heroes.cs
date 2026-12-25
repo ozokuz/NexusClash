@@ -93,7 +93,8 @@ public static partial class Observer
         | (building.Conditions.IsBraced ? BuildingConditionFlags.Braced : 0)
         | (building.IsCranked ? BuildingConditionFlags.Cranked : 0)
         | (building.Conditions.IsKicked ? BuildingConditionFlags.Kicked : 0)
-        | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0);
+        | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0)
+        | (building.AutomaticFactory is { IsTired: true } ? BuildingConditionFlags.TiredField : 0);
 
     /// <summary>
     /// The storms, portal mouths and barrels <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb shows with

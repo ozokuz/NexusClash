@@ -175,11 +175,11 @@ public sealed partial class Match
 
     /// <summary>
     /// Takes up to <paramref name="amount"/> Yield out of <paramref name="deposit"/>. A Deposit this
-    /// depletes leaves the navmesh with the tick's other removals.
+    /// depletes leaves the navmesh with the tick's other removals. A Renewable one may return (Match.DepositGrowth.cs).
     /// </summary>
     private int Extract(DepositState deposit, int amount)
     {
-        int extracted = deposit.Extract(amount);
+        int extracted = deposit.Extract(amount, Mode.DepositGrowth);
         if (extracted > 0 && deposit.IsDepleted)
         {
             Pathfinder.RemoveFootprint(deposit.Id);
@@ -348,7 +348,7 @@ public sealed partial class Match
 
     private DepositState CreateDeposit(DefinitionId good, Vector3 position, int yield)
     {
-        DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield));
+        DepositState deposit = new(AllocateId(), good, position, SimMath.Max(1, yield), DepositKindOf(good));
         _deposits.Add(deposit);
         _depositsById.Add(deposit.Id, deposit);
         Pathfinder.SetFootprint(deposit.Id, FootprintOf(deposit));

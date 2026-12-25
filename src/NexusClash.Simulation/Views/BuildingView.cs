@@ -69,6 +69,7 @@ public sealed record TurretView(bool OutOfAmmo, int? StockpileAmmo, DefinitionId
 /// <param name="Active">The Unit being built; null when none (or for an automatic factory).</param>
 /// <param name="IsProducing">True while a build or cycle runs.</param>
 /// <param name="Recipe">The active recipe of an automatic factory, also while it gets ready for it; null for a Production building.</param>
+/// <param name="Tiredness">How tired its field is, from 0 for a rested one to 1; null when it has none.</param>
 public sealed record FactoryView(
     ValueList<DefinitionId> Waiting,
     DefinitionId? Active,
@@ -78,4 +79,5 @@ public sealed record FactoryView(
     bool IsPaused,
     ProductionBlock Block,
     GoodAmounts Missing,
-    DefinitionId? Recipe = null);
+    DefinitionId? Recipe = null,
+    float? Tiredness = null);
