@@ -513,7 +513,7 @@ A promise shouted in front of witnesses is the only kind that counts.
 
 Officially, a shipping company.
 
-- **Built:** in the game since the Snaggletooths spec (#89), without their Heroes yet. The Rule and both fighters are as below, with these changes: HQs can be robbed too, and the buildings that would need a foreign Good cost Shinies, which stolen Goods the crows don't use turn into.
+- **Built:** in the game since the Snaggletooths spec (#89), with Captain Jackdaw Finch and not yet Madam Corvina. The Rule, both fighters and he are as below, with these changes: HQs can be robbed too, and the buildings that would need a foreign Good cost Shinies, which stolen Goods the crows don't use turn into.
 - **Rule:** *Pilferers* **steal Goods** from enemy Resource Stations and factories and carry them home. The victim sees what is missing, and gets it back by killing the thief on the way. Some of the Blackquill's best buildings need Goods that only another Faction makes.
 - **Fighters:** *Pilferer*, fast and weak. *Hookblade*, melee, takes a little of the target's Magazine with each hit.
 - **Goods:** **Shinies**, a wild card that stands in for any foreign Good.

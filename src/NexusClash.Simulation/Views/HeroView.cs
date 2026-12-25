@@ -82,6 +82,9 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It must attack a Hero near it, and its Orders wait.</summary>
     Taunted = 1 << 28,
+
+    /// <summary>A Hero that turns the next hit away.</summary>
+    OnGuard = 1 << 29,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>
@@ -105,11 +108,14 @@ public enum BuildingConditionFlags : byte
     /// <summary>A Hero Cranked it for a while: it works faster without wearing down.</summary>
     Kicked = 16,
 
-    /// <summary>An enemy Hero takes this Construction site apart.</summary>
+    /// <summary>An enemy Hero takes this building or Construction site apart.</summary>
     Stripped = 32,
 
     /// <summary>It counts as touching more neighbours than it does.</summary>
     ExtraNeighbours = 64,
+
+    /// <summary>An enemy Hero broke it: it does nothing until it is back at full HP.</summary>
+    Broken = 128,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

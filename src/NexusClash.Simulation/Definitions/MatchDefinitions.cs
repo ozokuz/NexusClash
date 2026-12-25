@@ -87,6 +87,7 @@ public sealed partial class MatchDefinitions
     public bool Allows(AbilityTargetLimits limits, DefinitionId building, bool isSite) =>
         !(limits.HasFlag(AbilityTargetLimits.NoHqs) && GetBuilding(building).IsHq)
         && !(limits.HasFlag(AbilityTargetLimits.OnlySites) && !isSite)
+        && !(limits.HasFlag(AbilityTargetLimits.OnlyFinished) && isSite)
         && !(limits.HasFlag(AbilityTargetLimits.OnlyGoodsFactories) && !GetBuilding(building).IsAutomaticFactory);
 
     public bool TryGetRecipe(DefinitionId factory, [NotNullWhen(true)] out FactoryRecipeRecord? recipe)

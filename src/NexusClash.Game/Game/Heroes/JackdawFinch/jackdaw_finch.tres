@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="UnitDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Units/UnitDefinition.cs" id="unit"]
+[ext_resource type="Script" path="res://Game/Heroes/AbilityDefinition.cs" id="ability"]
+[ext_resource type="PackedScene" path="res://Game/Heroes/JackdawFinch/jackdaw_finch.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/JackdawFinch/jackdaw_finch.png" id="icon"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/riposte.svg" id="riposte_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/RiposteDefinition.cs" id="Riposte"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/grapple.svg" id="grapple_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/SwingToEdgeDefinition.cs" id="SwingToEdge"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/cutlass_flurry.svg" id="cutlass_flurry_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/BladeFlurryDefinition.cs" id="BladeFlurry"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/light_fingers.svg" id="light_fingers_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/StealOnHitDefinition.cs" id="StealOnHit"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/everything_not_nailed_down.svg" id="everything_not_nailed_down_icon"]
+[ext_resource type="Script" path="res://Game/Heroes/Effects/GutBuildingDefinition.cs" id="GutBuilding"]
+
+[sub_resource type="Resource" id="riposte_effect"]
+script = ExtResource("Riposte")
+QuietSeconds = 5.0
+StrikeReach = 2.0
+DamageFactor = 1.5
+
+[sub_resource type="Resource" id="riposte"]
+script = ExtResource("ability")
+Id = "riposte"
+DisplayName = "Riposte"
+Description = "After {Effect.QuietSeconds} seconds without fighting, the first hit on him does nothing. If the attacker is within {Effect.StrikeReach} m, he strikes back at once with {Effect.DamageFactor:share} of his damage."
+Icon = ExtResource("riposte_icon")
+Effect = SubResource("riposte_effect")
+
+[sub_resource type="Resource" id="grapple_effect"]
+script = ExtResource("SwingToEdge")
+Speed = 14.0
+EdgeReach = 1.0
+PathRadius = 1.0
+Damage = 20
+PushMetres = 1.0
+PushSpeed = 6.0
+
+[sub_resource type="Resource" id="grapple"]
+script = ExtResource("ability")
+Id = "grapple"
+DisplayName = "Grapple"
+Description = "Swings to a building in sight or a Cliff edge, over Cliffs and buildings. Enemy Units on his way take {Effect.Damage} damage and are pushed {Effect.PushMetres} m."
+Icon = ExtResource("grapple_icon")
+Kind = 1
+Targeting = 1
+CooldownSeconds = 16.0
+CastRange = 12.0
+Effect = SubResource("grapple_effect")
+
+[sub_resource type="Resource" id="cutlass_flurry_effect"]
+script = ExtResource("BladeFlurry")
+Radius = 2.5
+Damage = 25
+WeakestDamage = 25
+
+[sub_resource type="Resource" id="cutlass_flurry"]
+script = ExtResource("ability")
+Id = "cutlass_flurry"
+DisplayName = "Cutlass Flurry"
+Description = "Does {Effect.Damage} damage to every enemy Unit near him, then {Effect.WeakestDamage} more to the one with the least HP."
+Icon = ExtResource("cutlass_flurry_icon")
+Kind = 1
+CooldownSeconds = 12.0
+Effect = SubResource("cutlass_flurry_effect")
+
+[sub_resource type="Resource" id="light_fingers_effect"]
+script = ExtResource("StealOnHit")
+Amount = 1
+
+[sub_resource type="Resource" id="light_fingers"]
+script = ExtResource("ability")
+Id = "light_fingers"
+DisplayName = "Light Fingers"
+Description = "Each of his hits takes {Effect.Amount} of what the target's owner has most of, straight to your Stockpile. Goods the crows don't use become Shinies."
+Icon = ExtResource("light_fingers_icon")
+Effect = SubResource("light_fingers_effect")
+
+[sub_resource type="Resource" id="everything_not_nailed_down_effect"]
+script = ExtResource("GutBuilding")
+Seconds = 5.0
+HpShareLost = 0.3
+
+[sub_resource type="Resource" id="everything_not_nailed_down"]
+script = ExtResource("ability")
+Id = "everything_not_nailed_down"
+DisplayName = "Everything Not Nailed Down"
+Description = "Takes {Effect.HpShareLost:share} of the HP of an enemy building beside him over {Effect.Seconds} seconds; not an HQ. If he finishes, it stops working until it is back at full HP. Moving or a stun stops him."
+Icon = ExtResource("everything_not_nailed_down_icon")
+Kind = 1
+Targeting = 6
+TargetLimits = 36
+CooldownSeconds = 60.0
+CastRange = 3.0
+Effect = SubResource("everything_not_nailed_down_effect")
+
+[resource]
+script = ExtResource("unit")
+Id = "jackdaw_finch"
+DisplayName = "Captain Jackdaw Finch"
+Description = "Hero. Turns the first hit away, swings to buildings and Cliffs, robs whoever he hits, and breaks buildings."
+MaxHp = 340
+Speed = 3.7
+SightRange = 12.0
+WeaponDamage = 18
+AttackInterval = 0.9
+AttackRange = 1.4
+PicksTargets = true
+EngageRange = 8.0
+EngageLeash = 12.0
+Abilities = Array[Resource]([SubResource("riposte"), SubResource("grapple"), SubResource("cutlass_flurry"), SubResource("light_fingers"), SubResource("everything_not_nailed_down")])
+InteractionReach = 1.25
+Radius = 0.375
+Height = 1.4
+Icon = ExtResource("icon")
+Scene = ExtResource("scene")
