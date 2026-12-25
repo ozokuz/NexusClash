@@ -127,7 +127,7 @@ internal static class Orca
             return;
         }
 
-        if (s >= 0f && s < 1f && distSqLine <= radiusSq)
+        if (s >= 0f && s <= 1f && distSqLine <= radiusSq)
         {
             // Touching the wall itself.
             lines.Add(new OrcaLine(OrcaVector.Zero, -out1));
@@ -150,7 +150,7 @@ internal static class Orca
             hasOut2 = true;
             out2 = out1;
             oneVertex = true;
-            float leg1 = SimMath.Sqrt(distSq1 - radiusSq);
+            float leg1 = LegLength(distSq1, radiusSq);
             leftLegDirection = LeftLeg(relativePosition1, leg1, clearance, distSq1);
             rightLegDirection = RightLeg(relativePosition1, leg1, clearance, distSq1);
         }
@@ -167,17 +167,17 @@ internal static class Orca
             in1 = out1;
             out1 = hasOut2 ? out2 : out1;
             oneVertex = true;
-            float leg2 = SimMath.Sqrt(distSq2 - radiusSq);
+            float leg2 = LegLength(distSq2, radiusSq);
             leftLegDirection = LeftLeg(relativePosition2, leg2, clearance, distSq2);
             rightLegDirection = RightLeg(relativePosition2, leg2, clearance, distSq2);
         }
         else
         {
             leftLegDirection = convex1
-                ? LeftLeg(relativePosition1, SimMath.Sqrt(distSq1 - radiusSq), clearance, distSq1)
+                ? LeftLeg(relativePosition1, LegLength(distSq1, radiusSq), clearance, distSq1)
                 : -out1;
             rightLegDirection = convex2
-                ? RightLeg(relativePosition2, SimMath.Sqrt(distSq2 - radiusSq), clearance, distSq2)
+                ? RightLeg(relativePosition2, LegLength(distSq2, radiusSq), clearance, distSq2)
                 : out1;
         }
 
@@ -319,6 +319,9 @@ internal static class Orca
 
         return result;
     }
+
+    /// <summary>How far away a leg touches the circle; 0 when rounding has the agent, right at its edge, just inside.</summary>
+    private static float LegLength(float distSq, float radiusSq) => SimMath.Sqrt(SimMath.Max(distSq - radiusSq, 0f));
 
     private static OrcaVector LeftLeg(OrcaVector relativePosition, float leg, float radius, float distSq) =>
         new OrcaVector((relativePosition.X * leg) - (relativePosition.Y * radius), (relativePosition.X * radius) + (relativePosition.Y * leg)) / distSq;
