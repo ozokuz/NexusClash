@@ -16,6 +16,7 @@ public static partial class Observer
             match.Exchange)
         {
             Ticker = [.. match.Ticker!.Entries.Select(entry => MayName(entry, viewer) ? entry : entry with { Side = null })],
+            Contracts = [.. match.Contracts],
         };
 
     /// <summary>Whether <paramref name="viewer"/>, null for a Spectator, may know who a ticker entry is about.</summary>

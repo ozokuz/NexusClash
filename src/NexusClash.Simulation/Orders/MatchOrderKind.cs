@@ -92,6 +92,12 @@ public enum MatchOrderKind : byte
 
     /// <summary>The Side buys a building another one offers.</summary>
     BuyBuilding = 44,
+
+    /// <summary>The Side signs an open contract on the board.</summary>
+    SignContract = 60,
+
+    /// <summary>The Side hands over all the Goods its contract asks for.</summary>
+    DeliverContract = 61,
 }
 
 /// <summary>

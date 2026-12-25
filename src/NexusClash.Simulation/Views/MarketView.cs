@@ -12,6 +12,9 @@ public sealed record MarketView(ValueList<MarketGoodView> Goods, float SecondsTo
 {
     /// <summary>The newest large trades and other news, oldest first.</summary>
     public ValueList<TickerEntry> Ticker { get; init; } = [];
+
+    /// <summary>The contracts on the board, open and signed; empty while there are none.</summary>
+    public ValueList<Contract> Contracts { get; init; } = [];
 }
 
 /// <summary>One Good on the Market.</summary>

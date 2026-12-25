@@ -50,4 +50,7 @@ public sealed record EconomyRecord
 
     /// <summary>How many entries the ticker holds; the oldest make way for new ones.</summary>
     public int TickerLength { get; init; }
+
+    /// <summary>The contract board; null when there is none.</summary>
+    public ContractsRecord? Contracts { get; init; }
 }

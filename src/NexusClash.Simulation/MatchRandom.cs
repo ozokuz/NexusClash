@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace NexusClash.Simulation;
 
 /// <summary>
@@ -47,5 +50,19 @@ public sealed class MatchRandom
     public double NextDouble()
     {
         return (NextUInt64() >> 11) * (1.0 / (1UL << 53));
+    }
+
+    /// <summary>A uniform whole number from <paramref name="minInclusive"/> up to but without <paramref name="maxExclusive"/>.</summary>
+    public int Next(int minInclusive, int maxExclusive)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(minInclusive, maxExclusive);
+        return (int)(minInclusive + (long)(NextUInt64() % (ulong)((long)maxExclusive - minInclusive)));
+    }
+
+    /// <summary>One of <paramref name="items"/>, each as likely as another.</summary>
+    public T Pick<T>(IReadOnlyList<T> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        return items[Next(0, items.Count)];
     }
 }

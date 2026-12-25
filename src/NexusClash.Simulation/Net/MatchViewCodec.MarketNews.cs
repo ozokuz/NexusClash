@@ -52,6 +52,10 @@ public static partial class MatchViewCodec
                     writer.Write(trade.Amount);
                     writer.Write(trade.IsPurchase);
                     break;
+                case ContractNews contract:
+                    writer.Write(contract.Good);
+                    writer.Write(contract.Amount);
+                    break;
                 default:
                     throw new System.ArgumentException($"Ticker entry {entry.Kind} can't be sent.", nameof(ticker));
             }
@@ -69,6 +73,8 @@ public static partial class MatchViewCodec
             entries[i] = kind switch
             {
                 TickerEntryKind.GoodTraded => new GoodTraded(tick, side, reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool()),
+                TickerEntryKind.ContractSigned or TickerEntryKind.ContractKept or TickerEntryKind.ContractFailed =>
+                    ContractNews.Of(kind, tick, side, reader.ReadDefinitionId(), reader.ReadInt32())!,
                 _ => throw new InvalidDataException($"Unknown ticker entry {kind}."),
             };
         }

@@ -23,6 +23,9 @@ public abstract record TickerEntry(long Tick, SideId? Side)
 public enum TickerEntryKind : byte
 {
     GoodTraded = 0,
+    ContractSigned = 20,
+    ContractKept = 21,
+    ContractFailed = 22,
 }
 
 /// <summary>Somebody bought or sold <paramref name="Amount"/> of <paramref name="Good"/> at once. Nobody is told who.</summary>
@@ -31,6 +34,39 @@ public sealed record GoodTraded(long Tick, SideId? Side, DefinitionId Good, int 
     public override bool IsNamePublic => false;
 
     public override TickerEntryKind Kind => TickerEntryKind.GoodTraded;
+}
+
+/// <summary>A Side signed a contract for <paramref name="Amount"/> of <paramref name="Good"/>. Everyone is told who.</summary>
+public sealed record ContractSigned(long Tick, SideId? Side, DefinitionId Good, int Amount) : ContractNews(Tick, Side, Good, Amount)
+{
+    public override TickerEntryKind Kind => TickerEntryKind.ContractSigned;
+}
+
+/// <summary>A Side handed over what its contract asked for.</summary>
+public sealed record ContractKept(long Tick, SideId? Side, DefinitionId Good, int Amount) : ContractNews(Tick, Side, Good, Amount)
+{
+    public override TickerEntryKind Kind => TickerEntryKind.ContractKept;
+}
+
+/// <summary>A Side lacked the Goods when its contract was due.</summary>
+public sealed record ContractFailed(long Tick, SideId? Side, DefinitionId Good, int Amount) : ContractNews(Tick, Side, Good, Amount)
+{
+    public override TickerEntryKind Kind => TickerEntryKind.ContractFailed;
+}
+
+/// <summary>News about a contract for <paramref name="Amount"/> of <paramref name="Good"/>, which always carries a name.</summary>
+public abstract record ContractNews(long Tick, SideId? Side, DefinitionId Good, int Amount) : TickerEntry(Tick, Side)
+{
+    public override bool IsNamePublic => true;
+
+    /// <summary>The news of <paramref name="kind"/>; null when that is about no contract.</summary>
+    internal static ContractNews? Of(TickerEntryKind kind, long tick, SideId? side, DefinitionId good, int amount) => kind switch
+    {
+        TickerEntryKind.ContractSigned => new ContractSigned(tick, side, good, amount),
+        TickerEntryKind.ContractKept => new ContractKept(tick, side, good, amount),
+        TickerEntryKind.ContractFailed => new ContractFailed(tick, side, good, amount),
+        _ => null,
+    };
 }
 
 /// <summary>The newest <see cref="EconomyRecord.TickerLength"/> pieces of news of a match, with every name.</summary>
@@ -88,6 +124,13 @@ public sealed class MarketTicker
         SideId? who = side == NoSide ? null : (SideId)side;
         switch ((TickerEntryKind)kind)
         {
+            case TickerEntryKind.ContractSigned or TickerEntryKind.ContractKept or TickerEntryKind.ContractFailed:
+                var contract = entry as ContractNews;
+                string asked = contract?.Good.Value ?? string.Empty;
+                int pieces = contract?.Amount ?? 0;
+                walker.Walk(ref asked);
+                walker.Walk(ref pieces);
+                return entry ?? ContractNews.Of((TickerEntryKind)kind, tick, who, new DefinitionId(asked), pieces)!;
             case TickerEntryKind.GoodTraded:
                 var trade = entry as GoodTraded;
                 string good = trade?.Good.Value ?? string.Empty;

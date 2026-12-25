@@ -129,6 +129,12 @@ public sealed record MatchOrder(
     public static MatchOrder SetBuyLine(SideId side, DefinitionId good, int upTo, Credits below) =>
         new(MatchOrderKind.SetBuyLine, side, Array.Empty<EntityId>(), Value: upTo, Definition: good) { Price = below };
 
+    /// <summary><paramref name="side"/> signs <paramref name="contract"/> on the board.</summary>
+    public static MatchOrder SignContract(SideId side, EntityId contract) => ForBuilding(MatchOrderKind.SignContract, side, contract);
+
+    /// <summary><paramref name="side"/> hands over what its contract asks for.</summary>
+    public static MatchOrder DeliverContract(SideId side) => new(MatchOrderKind.DeliverContract, side, Array.Empty<EntityId>());
+
     public static MatchOrder ClearSellLine(SideId side, DefinitionId good) =>
         new(MatchOrderKind.ClearSellLine, side, Array.Empty<EntityId>(), Definition: good);
 

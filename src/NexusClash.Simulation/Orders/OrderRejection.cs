@@ -252,4 +252,15 @@ public enum OrderRejection : byte
 
     /// <summary>The building is offered at another price than the Side agreed to.</summary>
     PriceChanged = 195,
+
+    // Contracts, Traders and the Broker's Office.
+
+    /// <summary>The contract is off the board, or signed.</summary>
+    ContractGone = 220,
+
+    /// <summary>The Side has a contract to keep first.</summary>
+    HasContract = 221,
+
+    /// <summary>The Side has signed no contract.</summary>
+    NoContract = 222,
 }
