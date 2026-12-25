@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Carts/cart_broken.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Carts/Loads/load_crates.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Carts/Loads/load_sacks.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Carts/Loads/load_barrels.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Carts/Loads/load_logs.glb" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Carts/Loads/load_boards.glb" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Carts/Loads/load_heap.glb" id="7"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Carts/Loads/load_bars.glb" id="8"]
+
+[node name="CartBroken" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Load" type="Node3D" parent="."]
+transform = Transform3D(0.942755, -0.333487, 0, 0.32684, 0.923962, -0.198669, 0.0662537, 0.187296, 0.980067, -0.0900415, 0.24947, 0.05057)
+
+[node name="Crates" parent="Load" instance=ExtResource("2")]
+visible = false
+
+[node name="Sacks" parent="Load" instance=ExtResource("3")]
+visible = false
+
+[node name="Barrels" parent="Load" instance=ExtResource("4")]
+visible = false
+
+[node name="Logs" parent="Load" instance=ExtResource("5")]
+visible = false
+
+[node name="Boards" parent="Load" instance=ExtResource("6")]
+visible = false
+
+[node name="Heap" parent="Load" instance=ExtResource("7")]
+visible = false
+
+[node name="Bars" parent="Load" instance=ExtResource("8")]
+visible = false
