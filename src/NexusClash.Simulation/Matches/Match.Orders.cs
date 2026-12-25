@@ -109,6 +109,11 @@ public sealed partial class Match
 
     private OrderOutcome ValidateAndApply(SideId issuer, MatchOrder order, OrderTag tag)
     {
+        if (Mode.IsCombatOff && order.Kind is (MatchOrderKind.Attack or MatchOrderKind.AttackMove or MatchOrderKind.Rearm or MatchOrderKind.SetAutoRearm))
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, OrderRejection.CombatIsOff, order.Units.Count);
+        }
+
         if (order.IsQueued && order.Kind != MatchOrderKind.Crew)
         {
             return SubmitQueued(issuer, order, tag);
@@ -134,6 +139,7 @@ public sealed partial class Match
 
             MatchOrderKind.SetCranked => SubmitSetCranked(issuer, order, tag),
             MatchOrderKind.Choose => SubmitChoose(issuer, order, tag),
+            MatchOrderKind.BuyGood or MatchOrderKind.SellGood => SubmitTrade(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

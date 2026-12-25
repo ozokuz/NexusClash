@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>What is left of the definitions in a Match mode without combat.</summary>
+public sealed partial class MatchDefinitions
+{
+    /// <summary>
+    /// The definitions as a match in <paramref name="mode"/> plays them: these ones, unless its combat is off. Then no Unit or
+    /// building has a weapon, nobody becomes a Combat unit, and no Faction may place a building that is only for fighting.
+    /// </summary>
+    public MatchDefinitions PlayedIn(MatchModeRecord mode)
+    {
+        System.ArgumentNullException.ThrowIfNull(mode);
+        if (!mode.IsCombatOff)
+        {
+            return this;
+        }
+
+        // Judged by the weapons they have here, before those are taken away.
+        HashSet<DefinitionId> fighters = [.. Units.Where(unit => unit.IsCombatUnit).Select(unit => unit.Id)];
+        BuildingRecord[] buildings = [.. Buildings.Select(building => WithoutCombat(building, fighters))];
+        HashSet<DefinitionId> useless = [.. Buildings.Zip(buildings).Where(pair => pair.First != pair.Second && !HasUse(pair.Second)).Select(pair => pair.First.Id)];
+        return new MatchDefinitions(
+            Rules,
+            BotTuning,
+            Goods,
+            [.. Units.Select(unit => unit with { Weapon = null })],
+            buildings,
+            Recipes,
+            [.. Factions.Select(faction => faction with
+            {
+                Buildings = [.. faction.Buildings.Where(building => !useless.Contains(building) || building == faction.Oaths?.SwornAt)],
+                OpeningUnits = [.. faction.OpeningUnits.Where(opening => !fighters.Contains(opening.Unit))],
+            })],
+            Modes);
+    }
+
+    private static BuildingRecord WithoutCombat(BuildingRecord building, HashSet<DefinitionId> fighters) => building with
+    {
+        WeaponDamage = 0,
+        RearmGood = null,
+        Produces = [.. building.Produces.Where(unit => !fighters.Contains(unit))],
+        Retrains = [.. building.Retrains.Where(change => !fighters.Contains(change.From) && !fighters.Contains(change.To))],
+
+        // A crew that only served a weapon has nothing left to do.
+        Crew = building.IsAutomaticFactory ? building.Crew : null,
+        Arrivals = building.Arrivals is ArrivalRecord arrivals && fighters.Contains(arrivals.Unit) ? null : building.Arrivals,
+    };
+
+    /// <summary>True when <paramref name="building"/> does anything besides standing there.</summary>
+    private static bool HasUse(BuildingRecord building) =>
+        building.IsHq || building.IsAutomaticFactory || building.IsProductionBuilding || building.Retrains.Count > 0 || building.Crew != null
+        || building.Housing > 0 || building.Arrivals != null || building.HeroHome != null || building.StationGood != null || building.DeliveryGood != null;
+}

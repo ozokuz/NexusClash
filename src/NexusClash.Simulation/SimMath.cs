@@ -37,6 +37,23 @@ public static class SimMath
     /// <summary>The square root of <paramref name="value"/>, in float precision.</summary>
     public static float Sqrt(float value) => MathF.Sqrt(value);
 
+    /// <summary>The largest whole number whose square is at most <paramref name="value"/>, exact for every value from 0.</summary>
+    public static long WholeSqrt(long value)
+    {
+        long root = (long)Math.Sqrt(value);
+        while (root > 0 && root > value / root)
+        {
+            root--;
+        }
+
+        while (root + 1 <= value / (root + 1))
+        {
+            root++;
+        }
+
+        return root;
+    }
+
     /// <summary>e raised to <paramref name="power"/>.</summary>
     public static double Exp(double power) => Math.Exp(power);
 

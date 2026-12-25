@@ -1,0 +1,186 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// The economy of a Match mode that has one (<see cref="EconomyRecord"/>): the Market, each Side's books and the trades that
+/// move Goods and Credits between them. Trades are Orders and settle as those apply, one after the other. Everything else that
+/// moves Credits happens in <see cref="TickEconomy"/>, once a tick after production. A mode without an economy holds and walks none of this.
+/// </summary>
+public sealed partial class Match
+{
+    private Market? _market;
+    private Exchange? _exchange;
+
+    /// <summary>Every Side's books, in Seat order; empty without an economy.</summary>
+    private SideBooks[] _books = [];
+
+    /// <summary>The Market of the match; null when its mode has none.</summary>
+    public Market? Market => _market;
+
+    /// <summary>The Exchange on the Map; null without a Market, without a Map, or when the Map has no room for it, which stops no trade.</summary>
+    public Exchange? Exchange => _exchange;
+
+    /// <summary>How many ticks pass from one settlement to the next.</summary>
+    private int TicksPerSettlement => (Mode.Economy?.SettlementSeconds ?? 0) * TickRate.TicksPerSecond;
+
+    /// <summary>How long until the next settlement, in seconds.</summary>
+    public float SecondsToSettlement => TicksPerSettlement == 0 ? 0f : TickRate.SecondsOf(TicksPerSettlement - (_tick % TicksPerSettlement));
+
+    /// <summary>What <paramref name="side"/> has besides its Goods; null when the mode has no economy.</summary>
+    public SideBooks? BooksOf(SideId side) => Array.Find(_books, books => books.Side == side);
+
+    /// <summary>What <paramref name="side"/> would use up if Upkeep were due now.</summary>
+    public GoodAmounts UpkeepOf(SideId side) =>
+        FactionOf(side).Upkeep is UpkeepRecord upkeep ? [new GoodAmount(upkeep.Good, upkeep.AmountFor(UnitCountOf(side)))] : [];
+
+    /// <summary>Opens the Market with full Shelves and gives every Side its opening Credits.</summary>
+    private void OpenEconomy()
+    {
+        if (Mode.Economy is not EconomyRecord economy)
+        {
+            return;
+        }
+
+        _market = new Market(economy, Definitions.Goods);
+        _books = [.. _sides.Select(side => new SideBooks(side, Credits.Of(economy.OpeningCredits)))];
+    }
+
+    /// <summary>Stands the Exchange on <paramref name="map"/>, once the HQs and Deposits are there.</summary>
+    private void StandExchange(GeneratedMap map)
+    {
+        if (Mode.Economy is not EconomyRecord economy)
+        {
+            return;
+        }
+
+        List<NavFootprint> taken = [.. _buildings.Select(building => building.NavFootprint), .. _deposits.Select(FootprintOf)];
+        if (Exchange.FindSpot(map, BuildGrid, economy, Settings.RampBuildClearance, taken) is Vector3 spot)
+        {
+            _exchange = new Exchange(AllocateId(), spot, new Vector2(economy.ExchangeCells * BuildGrid.CellSize));
+            Pathfinder.SetFootprint(_exchange.Id, _exchange.NavFootprint);
+        }
+    }
+
+    private OrderOutcome SubmitTrade(SideId issuer, MatchOrder order, OrderTag tag)
+    {
+        OrderRejection rejection = order.Value < 1 ? OrderRejection.InvalidOrder
+            : order.Definition is not DefinitionId good || _market?.Trades(good) != true ? OrderRejection.NotOnMarket
+            : order.Kind == MatchOrderKind.BuyGood ? Buy(issuer, _market, good, order.Value) : Sell(issuer, _market, good, order.Value);
+        return rejection == OrderRejection.None
+            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
+            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+    }
+
+    private OrderRejection Buy(SideId side, Market market, DefinitionId good, int amount)
+    {
+        if (amount > market.ShelfOf(good))
+        {
+            return OrderRejection.ShelfTooEmpty;
+        }
+
+        if (amount > Mode.Economy!.StockpileRoom - Goods.Available(side, GoodsContext.SideWide, good))
+        {
+            return OrderRejection.StockpileFull;
+        }
+
+        if (!BooksOf(side)!.TryPay(market.CostOf(good, amount)))
+        {
+            return OrderRejection.NotEnoughCredits;
+        }
+
+        market.Take(good, amount);
+        Goods.Deposit(side, GoodsContext.SideWide, good, amount);
+        return OrderRejection.None;
+    }
+
+    private OrderRejection Sell(SideId side, Market market, DefinitionId good, int amount)
+    {
+        if (!Goods.TryCharge(side, GoodsContext.SideWide, good, amount))
+        {
+            return OrderRejection.NotEnoughGoods;
+        }
+
+        BooksOf(side)!.Receive(market.Put(good, amount));
+        return OrderRejection.None;
+    }
+
+    /// <summary>
+    /// Settles the economy for this tick, after its Orders and its production. In order: every Side sells what its Stockpile
+    /// has no room for; at a settlement every Side pays its Upkeep; the Shelves drift. Sides go in Seat order, Goods in their authored order.
+    /// </summary>
+    private void TickEconomy()
+    {
+        if (_market is not Market market)
+        {
+            return;
+        }
+
+        foreach (SideBooks books in _books)
+        {
+            SellWhatDoesNotFit(books, market);
+        }
+
+        // This tick is the last of its settlement when the next one starts a new count.
+        if ((_tick + 1) % TicksPerSettlement == 0)
+        {
+            foreach (SideBooks books in _books)
+            {
+                PayUpkeep(books, market);
+            }
+        }
+
+        market.Drift(TicksPerSettlement);
+    }
+
+    private void SellWhatDoesNotFit(SideBooks books, Market market)
+    {
+        foreach (GoodRecord good in market.Goods)
+        {
+            int over = Goods.Available(books.Side, GoodsContext.SideWide, good.Id) - Mode.Economy!.StockpileRoom;
+            if (over > 0)
+            {
+                Sell(books.Side, market, good.Id, over);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Takes the Upkeep of a Side out of its Stockpile and buys what is missing at today's price, whether or not it has the Credits:
+    /// a Side always pays, and goes below zero when it must. What the Exchange lacks too comes from outside (<see cref="Market.Take"/>).
+    /// </summary>
+    private void PayUpkeep(SideBooks books, Market market)
+    {
+        if (IsDefeated(books.Side))
+        {
+            return;
+        }
+
+        foreach (GoodAmount due in UpkeepOf(books.Side))
+        {
+            int stored = SimMath.Min(due.Amount, Goods.Available(books.Side, GoodsContext.SideWide, due.Good));
+            Goods.TryCharge(books.Side, GoodsContext.SideWide, due.Good, stored);
+            books.Owe(market.Take(due.Good, due.Amount - stored));
+        }
+    }
+
+    /// <summary>The Shelves, then every Side's books in Seat order. Nothing at all in a mode without an economy, so its hashes don't know of it.</summary>
+    private void WalkEconomy(IStateWalker walker)
+    {
+        _market?.Walk(walker);
+        foreach (SideBooks books in _books)
+        {
+            books.Walk(walker);
+        }
+    }
+}

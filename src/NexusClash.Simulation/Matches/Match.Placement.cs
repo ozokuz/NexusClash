@@ -191,6 +191,12 @@ public sealed partial class Match
 
     private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, System.Func<EntityId, bool> counts)
     {
+        // Everyone knows where the Exchange stands.
+        if (_exchange?.Overlaps(center, halfX, halfZ) == true)
+        {
+            return true;
+        }
+
         foreach (BuildingState building in _buildings)
         {
             if (building.IsAlive && counts(building.Id)

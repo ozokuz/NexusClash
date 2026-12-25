@@ -181,4 +181,24 @@ public enum OrderRejection : byte
 
     /// <summary>The Hero drums: it can't attack until it stops.</summary>
     Drumming = 158,
+
+    // The Market.
+
+    /// <summary>The match has no Market, or the Good isn't on it.</summary>
+    NotOnMarket = 170,
+
+    /// <summary>The Exchange has fewer of the Good than the Side wants to buy.</summary>
+    ShelfTooEmpty = 171,
+
+    /// <summary>The Side can't pay what the trade costs.</summary>
+    NotEnoughCredits = 172,
+
+    /// <summary>The Side has fewer of the Good than it wants to sell.</summary>
+    NotEnoughGoods = 173,
+
+    /// <summary>The Side's Stockpile has no room for what it wants to buy.</summary>
+    StockpileFull = 174,
+
+    /// <summary>The Match mode has no combat, and the Order or ability is for fighting.</summary>
+    CombatIsOff = 175,
 }

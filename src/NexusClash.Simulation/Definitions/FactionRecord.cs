@@ -40,6 +40,9 @@ public sealed record FactionRecord
     /// <summary>What its Sides' unspent Goods do for their Units; null when nothing.</summary>
     public HoardRecord? Hoard { get; init; }
 
+    /// <summary>What its Sides use up every minute in a Match mode with an economy; null when nothing.</summary>
+    public UpkeepRecord? Upkeep { get; init; }
+
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();
 

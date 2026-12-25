@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 58;
+    public const int Current = 59;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -56,5 +56,6 @@ public static class SimulationVersion
         "56: the Gorrakai have new numbers (#105)",
         "57: a Side's unspent Goods may be a Hoard that strengthens its Units, which every viewer sees the level of (#106)",
         "58: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
+        "59: a Match mode may have a Market, Credits and Upkeep, and may turn combat off (#147)",
     ];
 }

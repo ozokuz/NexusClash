@@ -1,0 +1,55 @@
+using System;
+using NexusClash.Simulation.Economy;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>Checks what the definitions say about the Market.</summary>
+public sealed partial class MatchDefinitions
+{
+    private void ValidateMarket()
+    {
+        foreach (GoodRecord good in Goods)
+        {
+            if (good.Price is < 0 or > MarketPrices.MaxPrice || good.NormalShelf is < 0 or > MarketPrices.MaxShelf || (good.Price > 0) != (good.NormalShelf > 0))
+            {
+                throw new ArgumentException($"Good \"{good.Id}\" needs both a price and a normal Shelf to be on the Market, or neither.");
+            }
+        }
+
+        foreach (FactionRecord faction in Factions)
+        {
+            if (faction.Upkeep is not UpkeepRecord upkeep)
+            {
+                continue;
+            }
+
+            RequireGood(upkeep.Good, $"the Upkeep of Faction \"{faction.Id}\"");
+            if (upkeep.UnitsPerGood < 1)
+            {
+                throw new ArgumentException($"the Upkeep of Faction \"{faction.Id}\" is for no Units.");
+            }
+        }
+    }
+
+    private void ValidateEconomy(MatchModeRecord mode)
+    {
+        if (mode.Economy is not EconomyRecord economy)
+        {
+            return;
+        }
+
+        if (economy.OpeningCredits < 0 || economy.StockpileRoom < 1 || economy.SettlementSeconds < 1 || economy.ExchangeCells < 1 || economy.ExchangeClearCells < 1
+            || economy.SaleFeePerMille is < 0 or > 1000 || economy.ShelfDriftPerMille is < 0 or > 1000)
+        {
+            throw new ArgumentException($"the economy of Match mode \"{mode.Id}\" has a number that makes no sense.");
+        }
+
+        foreach (FactionRecord faction in Factions)
+        {
+            if (faction.Upkeep is UpkeepRecord upkeep && !GetGood(upkeep.Good).IsOnMarket)
+            {
+                throw new ArgumentException($"Faction \"{faction.Id}\" pays its Upkeep in \"{upkeep.Good}\", which it couldn't buy.");
+            }
+        }
+    }
+}

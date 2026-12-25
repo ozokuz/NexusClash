@@ -5,7 +5,7 @@ namespace NexusClash.Simulation.Views;
 
 /// <summary>
 /// One Side as a viewer knows it. Everyone knows a Side's Team, its Faction and whether it is Defeated; only the
-/// Side itself (or a spectator) knows its Goods, Unit count and Hero, and all of its Rule state.
+/// Side itself (or a spectator) knows its Goods, books, Unit count and Hero, and all of its Rule state.
 /// </summary>
 /// <param name="Faction">The Faction it plays.</param>
 /// <param name="Goods">Its side-wide Goods; null when hidden.</param>
@@ -19,4 +19,7 @@ public sealed record SideView(
 {
     /// <summary>What its Faction's rules have going for the whole Side: all of it for the Side itself and a spectator, what is public for everyone else.</summary>
     public ValueList<RuleStateView> RuleStates { get; init; } = [];
+
+    /// <summary>Its books; null when hidden, and in a Match mode without an economy.</summary>
+    public SideBooksView? Books { get; init; }
 }

@@ -37,6 +37,9 @@ public sealed record MatchView(
     /// <summary>What lies on the ground where the viewer sees now, in entity-id order.</summary>
     public ValueList<GroundPileView> Piles { get; init; } = [];
 
+    /// <summary>The Market, which everyone sees alike; null in a Match mode without one.</summary>
+    public MarketView? Market { get; init; }
+
     public bool TryGetUnit(EntityId id, out UnitView unit)
     {
         unit = Find(Units, id, static r => r.Id)!;

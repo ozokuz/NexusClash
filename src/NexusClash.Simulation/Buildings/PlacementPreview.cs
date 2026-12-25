@@ -182,6 +182,11 @@ public static class PlacementPreview
             moving?.Add(unit.Id);
         }
 
+        if (view.Market?.Exchange?.Overlaps(position, halfX, halfZ) == true)
+        {
+            return PlacementRejection.BlockedByBuilding;
+        }
+
         foreach (BuildingView building in view.Buildings)
         {
             if (FootprintsOverlap(position, halfX, halfZ, building.Position, building.Footprint))
@@ -281,7 +286,7 @@ public static class PlacementPreview
         return x >= 0 && x < width && z >= 0 && z < height && fog.Cells[(z * width) + x] == VisibilityState.Visible;
     }
 
-    private static bool Overlaps(NavFootprint obstacle, Vector3 center, float reachX, float reachZ)
+    internal static bool Overlaps(NavFootprint obstacle, Vector3 center, float reachX, float reachZ)
     {
         float minX = float.MaxValue;
         float maxX = float.MinValue;

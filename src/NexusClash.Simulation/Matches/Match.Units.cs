@@ -168,6 +168,10 @@ public sealed partial class Match
         }
 
         ResolveExplosions();
+        if (!matchEnded)
+        {
+            TickEconomy();
+        }
 
         EvaluateVictory();
     }

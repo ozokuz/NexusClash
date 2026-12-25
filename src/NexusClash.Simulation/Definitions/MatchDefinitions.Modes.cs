@@ -37,6 +37,8 @@ public sealed partial class MatchDefinitions
             {
                 throw new ArgumentException($"Match mode \"{mode.Id}\" names no victory rule or no logistics.");
             }
+
+            ValidateEconomy(mode);
         }
     }
 }

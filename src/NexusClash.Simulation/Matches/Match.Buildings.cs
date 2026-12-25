@@ -380,6 +380,11 @@ public sealed partial class Match
             }
         }
 
+        if (_exchange is Economy.Exchange exchange)
+        {
+            obstacles.Add(new(exchange.Id, exchange.NavFootprint));
+        }
+
         Pathfinder.Restore(obstacles, removing, navigationVersion);
     }
 

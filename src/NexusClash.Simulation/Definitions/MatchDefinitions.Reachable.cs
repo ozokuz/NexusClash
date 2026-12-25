@@ -14,8 +14,9 @@ public sealed partial class MatchDefinitions
     /// they open with, place, make, bring, Retrain into, crew with, house as a Hero or name in an ability,
     /// directly or through each other. The <paramref name="mapGoods"/> stay too: the Raw resources the
     /// Map's Deposits hold, whoever uses them. So does every Match mode. What a Bot plan names besides is dropped from the plan.
+    /// A Faction's Upkeep only counts in a <paramref name="mode"/> with an economy, and is dropped in any other when nothing else needs its Good.
     /// </summary>
-    public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods)
+    public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods, DefinitionId? mode = null)
     {
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
@@ -26,10 +27,12 @@ public sealed partial class MatchDefinitions
             reach.Goods.Add(good);
         }
 
+        bool hasEconomy = ModeOrDefault(mode).Economy != null;
         HashSet<DefinitionId> played = [.. factions.Count > 0 ? factions : [Factions[0].Id]];
         foreach (DefinitionId id in played)
         {
             reach.AddFaction(HasFaction(id) ? GetFaction(id) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(factions)));
+            AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.Good : null);
         }
 
         return new MatchDefinitions(
@@ -39,7 +42,7 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id))],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id))],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.TrimPlan)],
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(reach.Trim)],
             Modes);
     }
 
@@ -70,12 +73,13 @@ public sealed partial class MatchDefinitions
             }
         }
 
-        /// <summary><paramref name="faction"/> with a Bot plan that names only what was found; a Bot skips the rest anyway.</summary>
-        public FactionRecord TrimPlan(FactionRecord faction)
+        /// <summary><paramref name="faction"/> with an Upkeep and a Bot plan that name only what was found; a Bot skips the rest anyway.</summary>
+        public FactionRecord Trim(FactionRecord faction)
         {
             BotPlanRecord plan = faction.BotPlan;
             return faction with
             {
+                Upkeep = faction.Upkeep is UpkeepRecord upkeep && Goods.Contains(upkeep.Good) ? upkeep : null,
                 BotPlan = plan with
                 {
                     Opening = [.. plan.Opening.Where(Buildings.Contains)],

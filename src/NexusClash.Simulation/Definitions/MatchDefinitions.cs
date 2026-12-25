@@ -261,6 +261,7 @@ public sealed partial class MatchDefinitions
 
         ValidateHqFootprints();
         ValidateFactions();
+        ValidateMarket();
         ValidateModes();
     }
 

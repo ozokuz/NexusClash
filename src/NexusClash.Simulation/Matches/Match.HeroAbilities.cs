@@ -40,6 +40,11 @@ public sealed partial class Match
             return OrderRejection.NotCastable;
         }
 
+        if (Mode.IsCombatOff && ability.IsForCombat(slot))
+        {
+            return OrderRejection.CombatIsOff;
+        }
+
         if (unit.Conditions.IsStunned || unit.Conditions.IsSilenced)
         {
             return unit.Conditions.IsStunned ? OrderRejection.Stunned : OrderRejection.Silenced;
