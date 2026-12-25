@@ -78,9 +78,7 @@ public sealed partial class Match
         return AnswerStakeOrder(order, tag, rejection);
     }
 
-    private static OrderOutcome AnswerStakeOrder(MatchOrder order, OrderTag tag, OrderRejection rejection) => rejection == OrderRejection.None
-        ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-        : OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
+    private static OrderOutcome AnswerStakeOrder(MatchOrder order, OrderTag tag, OrderRejection rejection) => OrderOutcome.Of(tag, order.Kind, rejection, refused: order.Units.Count);
 
     /// <summary>Its own Side may pull out a stake whenever it likes, everybody else once it has expired.</summary>
     private bool MayPull(SideId side, StakeState stake) => stake.Side == side || IsExpired(stake);

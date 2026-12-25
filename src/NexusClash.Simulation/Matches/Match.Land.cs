@@ -66,9 +66,7 @@ public sealed partial class Match
     private OrderOutcome SubmitRaiseCharter(SideId issuer, OrderTag tag)
     {
         OrderRejection rejection = RaiseCharter(issuer);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, MatchOrderKind.RaiseCharter, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, MatchOrderKind.RaiseCharter, rejection);
+        return OrderOutcome.Of(tag, MatchOrderKind.RaiseCharter, rejection);
     }
 
     private OrderRejection RaiseCharter(SideId side)

@@ -26,9 +26,7 @@ public sealed partial class Match
             : _fences.RemoveAll(trade => trade.IsBetween(issuer) && trade.IsOver(order.Target, new EntityId(order.Value), good)) == 0
                 ? OrderRejection.NothingOverTheFence
             : OrderRejection.None;
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection AgreeFence(SideId issuer, EntityId makerId, EntityId userId, DefinitionId good)

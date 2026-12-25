@@ -73,9 +73,7 @@ public sealed partial class Match
         OrderRejection rejection = SharesOf(order.ShareOf) is not SideShares shares || IsDefeated(shares.Side) ? OrderRejection.InvalidOrder
             : order.Kind == MatchOrderKind.BuyShare ? BuyShare(issuer, shares, order.ShareHolder, order.Price)
             : SellShare(issuer, shares, order.Price);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     /// <summary>

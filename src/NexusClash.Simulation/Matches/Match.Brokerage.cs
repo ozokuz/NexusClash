@@ -41,9 +41,7 @@ public sealed partial class Match
             : !HasBrokersOffice(issuer) ? OrderRejection.NeedsBrokersOffice
             : order.Kind == MatchOrderKind.BorrowGood ? Borrow(desk, order.Definition)
             : Watch(desk, (SideId)order.Value);
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection);
     }
 
     private OrderRejection Watch(BrokerDesk desk, SideId rival)

@@ -29,9 +29,7 @@ public sealed partial class Match
             _ => DebugAddGoods(issuer, order.Value, order.Definition),
         };
 
-        return rejection == OrderRejection.None
-            ? new OrderOutcome(tag, order.Kind, OrderRejection.None, created, Accepted: 1)
-            : OrderOutcome.Refuse(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection, created);
     }
 
     private OrderRejection DebugSpawnUnit(SideId issuer, MatchOrder order, out EntityId created)
