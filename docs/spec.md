@@ -110,7 +110,7 @@ A build Order sends Workers to a site, and each contributes once it is in reach.
 | Scrap Workshop | 30 | 20 | 10 s | 220 | 4 × 4 |
 | Rocket Post | 15 | 20 Scrap | 8 s | 160 | 2 × 2 |
 
-A Hero building also costs Metal and Crystal; see [Heroes](#heroes).
+A Hero building also costs Metal or Scrap, and Crystal; see [Heroes](#heroes).
 
 Every Faction builds Resource Stations and its own HQ, with the same numbers. The Snaggletooths' Stations look like their own. The Metal Factory, Robot Factory, Munitions Factory and Turret are the Clankers'; the House, Barracks, Smelter, Mana Well and Arcane Tower are the Elarans'; the Hovel, Fight Pit, Scrap Workshop and Rocket Post are the Snaggletooths'.
 
@@ -210,7 +210,7 @@ Finished buildings, HQs included, heal 2.5% of their maximum HP per second once 
 
 A **Hero** is a strong Unit of which a Side has at most one. It doesn't count under the Unit cap and needs no Housing. It is 0.75 m wide where other Units are at most 0.5 m ([ADR 0019](adr/0019-heroes-are-three-quarters-of-a-cell-wide.md)), sees 12 m, has no Magazine and never rearms. It doesn't level up during a match.
 
-The Snaggletooths have no Heroes yet. Each Hero has a building of its own, which brings it:
+The Snaggletooths have one Hero so far. Each Hero has a building of its own, which brings it:
 
 | Faction | Hero building | Hero | Cost | Full price of Revive Now |
 | --- | --- | --- | --- | --- |
@@ -218,8 +218,9 @@ The Snaggletooths have no Heroes yet. Each Hero has a building of its own, which
 | Clankers | The Blast Dock | Bulwark | 50 Wood + 30 Ore + 10 Metal + 6 Crystal | 16 Metal + 8 Crystal |
 | Elarans | The Captain's Quarters | Captain Maren Vale | 60 Wood + 25 Ore + 10 Metal + 6 Crystal | 20 Wood + 12 Metal + 8 Crystal |
 | Elarans | The Mana Spire | Archmage Ysolde Tarn | 60 Wood + 25 Ore + 10 Metal + 6 Crystal | 20 Wood + 12 Metal + 8 Crystal |
+| Snaggletooths | The Walker Shed | Boss Grizzik | 50 Wood + 25 Ore + 20 Scrap + 6 Crystal | 24 Scrap + 8 Crystal |
 
-All four have 300 HP and a 4 × 4 footprint, see 12 m and take 20 s to construct.
+All five have 300 HP and a 4 × 4 footprint, see 12 m and take 20 s to construct.
 
 - A Side may have one Hero building at a time, Construction sites included. While its Hero lives it may only build that Hero's own. Once the Hero is dead and the building gone, it may build the other one and so switch Heroes.
 - The Hero appears as soon as its building is finished. Losing the building doesn't harm a living Hero.
@@ -255,6 +256,15 @@ A push, a drag or a leap moves a Unit against its own way. A pushed or dragged U
 | | Starfall | Combat 2, a point within 11 m | 8 damage every 0.5 s for 4 s to enemies within 3 m of the point | 30 s |
 | | Wellspring | Support, Passive | Mana Wells within 10 m produce 1.5× as fast | |
 | | Open the Way | Support, an explored point within 20 m | Links a portal at her with one at the point for 10 s. Any Unit can go through, enemies too | 60 s |
+| Boss Grizzik | Bolt It On | Combat, Passive | Piles of Scrap within 3 m become armour, 3 for each Scrap, up to 150. What is too much goes to the Stockpile | |
+| | Shoulder Rockets | Combat 1, a point within 9 m | 4 rockets, and one more for each 30 armour, land within 3 m of the point. Each does 14 damage to enemies within 1.5 m of it | 20 s |
+| | Eject! | Combat 2, a point within 8 m | His walker blows up for 60 damage to enemies within 3.5 m and he leaps to the point on foot, over buildings and Cliffs too | 60 s, from when he has a walker again |
+| | Magpie | Support, Passive | Piles of Scrap within 8 m roll towards him at 2 m/s. They stop at Cliffs and buildings | |
+| | Kick It | Support | The Side's buildings within 10 m that have a Crank work as if Cranked for 10 s, without losing HP | 60 s |
+
+**Boss Grizzik on foot** has 120 HP, hits for 8 instead of 14 and has lost his armour, but he keeps his Orders and his other abilities. 30 Scrap give him a new walker with the HP the old one had: he takes it from Piles as he does his armour, or from the Stockpile inside The Walker Shed, which he may enter for this unhurt. Dying on foot is a Hero's death like any other, and he comes back with his walker.
+
+The Walker Shed has a Crank like the Snaggletooths' other buildings; Cranked, it heals him twice as fast. While Kick It works on a Cranked building, that one doesn't lose HP either. It still explodes if it is shot down.
 
 ## Defeat and victory
 
@@ -273,7 +283,7 @@ A Defeated player spectates. They keep their Team's view while an ally still pla
 - Where its Faction lives off wrecks, up to three Workers at a time carry off the Piles in sight within 45 m of its HQ, the nearest first. One Worker stays at each Station, and nobody goes near enemies that fight.
 - Where its Faction has a Crank, it Cranks a sound factory whose Good its fighters are short of. It turns the Crank off at half of the factory's HP, when it is attacked, or once the Good is no longer short.
 - It sends one of its Reserve into each defence building a crew speeds up while enemy fighters are near it, and lets them out once none have been for 3 s.
-- With its opening complete it builds one of its Faction's two Hero buildings, if it has them, before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
+- With its opening complete it builds one of its Faction's Hero buildings before a second HQ. The Map seed and its Side decide which. The Hero goes with the attack group, or defends the HQ with the Reserve, and a badly hurt one goes back inside its building to heal. The Bot pays for Revive Now when it can easily afford it. It uses each ability when that ability would help, such as Magnet Pulse on a cluster of enemies, not whenever it is ready. A Hero on foot goes to The Walker Shed when the Stockpile has the Scrap it needs, and otherwise to the nearest safe Pile near its base; no new attack sets out while that can get it a walker. While it saves for its Hero building and its Reserve is full it makes no more fighters, and an attack waits while the Hero heals.
 - It keeps two Combat units, their Magazines full, near its HQ as the Reserve. It attacks with four more (two Stabbers count as one), or with two more once three minutes have passed without an attack. That timer first starts when the Reserve is first full, and restarts at every attack. A Bot with a Hero that can make no more fighters attacks with everything it has left, the Reserve included.
 - An attack uses Attack-move toward the enemy HQ that is nearest by ground. On the way it deals first with Combat units and defence buildings that threaten it, then with the HQ itself if it is close, then with visible Resource Stations and Factories.
 - The Reserve answers threats near the HQ. The attack group is called back only when the Bot's HQ takes damage. Survivors regroup and rearm before the next attack.
@@ -319,7 +329,7 @@ The game starts in the title scene (`Game/Ui/Screens/Title/title_scene.tscn`). I
 
 **Match setup** holds the Format, the Seats and their Factions, Starting resources, Deposit yield, Hidden map, the Map settings and the Map seed, with a preview of the Map. It draws a new seed each time it opens, and the player can re-roll it or type one in. Hidden map hides the preview but not the seed. Map settings and whole Match settings can be saved as presets. Start stays disabled until the Map is valid and every Guest Seat is taken.
 
-The Faction beside a Seat opens the Faction picker. It lists every Faction with its people, its Rule in one sentence and its two Heroes (none yet for the Snaggletooths), which are authored on the Faction. Typing filters the list by any of these, the arrow keys and Page Up and Page Down move through it, Enter picks and Esc cancels. The focus then returns to the Seat. A Guest can't open it, and reads the same texts in the tooltip.
+The Faction beside a Seat opens the Faction picker. It lists every Faction with its people, its Rule in one sentence and its Heroes (two, but one so far for the Snaggletooths), which are authored on the Faction. Typing filters the list by any of these, the arrow keys and Page Up and Page Down move through it, Enter picks and Esc cancels. The focus then returns to the Seat. A Guest can't open it, and reads the same texts in the tooltip.
 
 Start loads a fresh match in `Game/Match/nav_scene.tscn`. Esc first cancels an aimed ability or a placement, and otherwise opens the pause menu: Resume, Settings, Controls, Field Guide, Surrender, Restart and Quit to Title. A Solo match freezes while the menu is open. A LAN match keeps running, has no Restart, and offers Leave Match instead of Quit to Title. A Spectator has no Surrender. Surrender, Restart, Quit and Leave ask for confirmation.
 

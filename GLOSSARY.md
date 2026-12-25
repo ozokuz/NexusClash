@@ -183,6 +183,10 @@ A **Unit** of the **Clankers**.
 A unique **Unit** specific to its **Faction**, spawned from its own building. A **Side** can have only one at a time, and it does not count toward the **Unit cap** or **Housing**. Each Hero has three combat abilities and two support abilities, which are **Passive**, **Castable**, or **Active**.
 _Avoid_: Commander, champion
 
+**On foot**:
+What a **Hero** is that has left the machine it rides, such as **Boss Grizzik** after he leaps out of his walker: the same Hero and the same **Orders** in a weaker body, until the Side has given it what a new machine takes.
+_Avoid_: Dismounted, pilot, second form
+
 **Passive ability**:
 A **Hero** ability that is always on without needing an **Order**.
 
@@ -331,7 +335,7 @@ To destroy one's own building or **Construction site** at once, getting nothing 
 _Avoid_: Self-destruct, scuttle
 
 **Crank**:
-An **Order** that makes a building work faster until its player turns it off. While Cranked it doesn't heal and steadily loses HP. A building that reaches 0 HP while Cranked explodes, which hurts everything close to it, its own **Side**'s too.
+An **Order** that makes a building work faster until its player turns it off. While Cranked it doesn't heal and steadily loses HP. A building that reaches 0 HP while Cranked explodes, which hurts everything close to it, its own **Side**'s too. **Boss Grizzik**'s Kick It has buildings work as if Cranked without losing HP.
 _Avoid_: Overclock (that is a **Hero** ability on **Units**), overdrive, boost
 
 **Metal Factory**:
@@ -388,6 +392,9 @@ _Avoid_: Scrapyard, junkyard
 **Rocket Post**:
 The **Snaggletooth** stationary defense building, whose rockets use up **Scrap** and burst where they land.
 _Avoid_: Turret (that is the Clankers' building), rocket tower
+
+**The Walker Shed**:
+The **Snaggletooth** building that spawns, revives, and shelters **Boss Grizzik**, and where he gets a new walker for **Scrap** from the **Stockpile**.
 
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
