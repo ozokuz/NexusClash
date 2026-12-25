@@ -59,6 +59,7 @@ Set the `GODOT_BIN` environment variable to the Godot 4.7.2 .NET **console** exe
 GitHub holds the code, PRs and issues. `.github/workflows/sync-to-forgejo.yaml` mirrors every branch and tag to git.nrth.xyz/ozoku/NexusClash, where `.forgejo/workflows/ci.yaml` tests each push on our own hardware and reports the commit status `forgejo/test`. The PR check `ci` (`.github/workflows/ci.yaml`) waits for that status; PRs from forks and Dependabot run the same commands on a GitHub-hosted runner instead.
 
 - Never push to the Forgejo mirror: the next sync overwrites it and deletes any branch or tag that isn't on GitHub.
+- Large files use Git LFS and are stored on Forgejo, not GitHub: `.lfsconfig` holds the addresses and `.gitattributes` the file types. Run `git lfs install` once per machine. `git push` to GitHub uploads them to Forgejo over SSH, which is the one allowed way to write there. CI doesn't download LFS files, so before putting any under `src/` or `tests/`, turn on `lfs` for the checkout in both `ci.yaml` files.
 - Untrusted code must never reach Forgejo. Don't sync `refs/pull/*`, use `pull_request_target`, or register our hardware as a GitHub runner without the user's approval.
 - Keep the test commands and tool versions the same in both `ci.yaml` files.
 - To retry a failed or stuck `forgejo/test`, re-run the job on Forgejo first (the status links to it), then re-run `ci` on GitHub. Re-running only `ci` reads the old status again.
