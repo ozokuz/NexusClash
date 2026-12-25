@@ -59,7 +59,7 @@ public sealed class AmberlynAbilityTests
         UnitState bee = Spawn(match, ShippedCombhold.DroneGuard, 1f, 2f);
 
         Assert.Equal(Raised(bee, _guard.DamageFactor), HitOn(match, bee, station));
-        Assert.Equal(16, HitOn(match, queen, station));
+        Assert.Equal(Raised(queen, 1f), HitOn(match, queen, station));
 
         queen.Position = new Vector3(0f, 0f, -20f);
         TestOrders.Move(match, [queen.Id], queen.Position);
