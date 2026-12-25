@@ -65,7 +65,7 @@ internal static class ShippedData
                 [.. used.Recipes.Where(recipe => ownBuildings.Any(building => building.Id == recipe.Factory))]));
         }
 
-        Dictionary<string, string> files = factions.ToDictionary(faction => $"{faction.Faction.Id}.json", ShippedJson.Write);
+        var files = factions.ToDictionary(faction => $"{faction.Faction.Id}.json", ShippedJson.Write);
         files.Add(RulesFile, ShippedJson.Write(new ShippedRules(
             [.. shipped.Factions.Select(faction => faction.Id)], shipped.Rules, shipped.BotTuning, standardMap, mapRules)));
 
