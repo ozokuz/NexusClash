@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Depots/SelectedDepotCircle.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Depots/depot_circle.tscn" id="2"]
+
+[node name="SelectedDepotCircle" type="Node3D" node_paths=PackedStringArray("_circle")]
+script = ExtResource("1")
+_circle = NodePath("Circle")
+
+[node name="Circle" parent="." instance=ExtResource("2")]

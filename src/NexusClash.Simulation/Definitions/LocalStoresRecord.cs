@@ -27,6 +27,24 @@ public sealed record LocalStoresRecord
     /// <summary>How many Goods a Unit on foot carries at once from store to store.</summary>
     public int HandLoad { get; init; }
 
+    /// <summary>The most Workers that haul for one HQ or Depot.</summary>
+    public int MaxHaulers { get; init; }
+
+    /// <summary>How many Workers haul for a new HQ until its Side says otherwise.</summary>
+    public int HqHaulers { get; init; }
+
+    /// <summary>How many Workers haul for a new Depot until its Side says otherwise.</summary>
+    public int DepotHaulers { get; init; }
+
+    /// <summary>How often, in seconds, an HQ or Depot looks for idle Workers and has those that wait look for a job.</summary>
+    public float HaulerLookSeconds { get; init; }
+
+    /// <summary>Below this share of its room an In-tray is served with less than a full load too.</summary>
+    public float LowTrayShare { get; init; }
+
+    /// <summary>How long, in seconds, haulers leave a building alone that one of them found no way to.</summary>
+    public float UnreachableSeconds { get; init; }
+
     /// <summary>For how many batches trays of <paramref name="size"/> have room.</summary>
     public int BatchesOf(Goods.TraySize size) => size switch
     {

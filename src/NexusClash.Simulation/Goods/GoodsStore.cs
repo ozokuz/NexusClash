@@ -20,6 +20,7 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
     /// <summary>What it holds and has room for as lists, kept until that changes: every view asks. Worked out from the counts, so not walked.</summary>
     private GoodAmounts? _heldList;
     private GoodAmounts? _limitList;
+    private GoodAmounts? _comingList;
 
     public StoreRole Role => role;
 
@@ -43,6 +44,8 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
     }
 
     public GoodAmounts HeldOf(DefinitionId[] goods) => _heldList ??= Listed(goods, _held);
+
+    public GoodAmounts ComingOf(DefinitionId[] goods) => _comingList ??= Listed(goods, _coming);
 
     public GoodAmounts LimitsOf(DefinitionId[] goods) => _limitList ??= Listed(goods, _limits);
 
@@ -68,6 +71,7 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
         _leaving[good] += leaving;
         _coming[good] += coming;
         _heldList = held == 0 ? _heldList : null;
+        _comingList = coming == 0 ? _comingList : null;
     }
 
     public void Walk(IStateWalker walker)

@@ -25,10 +25,28 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 | A frame at 1x | 16.4 | 7.7 | 8.0 |
 | A frame at 4x | 78.8 | 19.4 | 14.7 |
 
+## With real haulers (#168)
+
+Measured at simulation version 100 (94 before a renumbering) on the same machine, one run each. `long_4` now has 6 Depots a Side with real haulers in place of the 40
+Units that walked between doors, which makes it 144 buildings in place of 120. Its numbers can't be compared with the tables below, so the
+stand-ins were measured again on the same day.
+
+| `long_4` | Tick + view | View | Path queries | Hauler jobs |
+| --- | --- | --- | --- | --- |
+| Stand-ins | 2.35 | 0.36 | 0.56 | |
+| Real haulers | 2.06 | 0.41 | 0.25 | **0.008** of 0.20 |
+
+Each Depot looks for idle Workers and jobs twice a second, in a tick of its own, and a hauler that arrives gets its next job at once. Real
+haulers stay in their circle and walk short ways, so they look for fewer paths.
+
+Drawing it (`tools/measure_long_match_drawing.py`, 12 s for each speed) took 5.9 ms a frame paused, 9.0 at 1x and 18.5 at 4x. Without the
+circles, marks and carried parcels of #168 the same stage took 5.8, 9.0 and 17.9, so most of what it adds to the 14.7 of version 89 comes
+from the 24 extra buildings and the pallets of #167.
+
 ## What was measured
 
 `long_4` is the stage `LargeLongMatch` of the scenario catalogue: Long Combined on a raised 192 x 192 m Forest World, four Sides with 30
-buildings and 80 Units each. Of those 80, 40 walk between building doors as haulers, 14 gather and 26 stand guard. On top, each Side has
+buildings and 80 Units each (what follows was so until #168). Of those 80, 40 walk between building doors as haulers, 14 gather and 26 stand guard. On top, each Side has
 15 Workers that get a new Move every cell, as stand-ins for Carts. No Bot thinks in it, so nothing here counts Bots.
 
 | Name | Differs from `long_4` in |
@@ -55,7 +73,7 @@ Milliseconds per tick, mean, for the whole match of four Sides. Measure with `lo
 
 | System | Budget | Notes |
 | --- | --- | --- |
-| Hauler jobs | 0.20 | Choosing jobs only: the walking of 160 haulers is in the numbers already. That is one new job every few ticks; never search all jobs for each hauler on each tick. |
+| Hauler jobs | 0.20 | Uses 0.008 ([#168](#with-real-haulers-168)). Choosing jobs only: the walking of 160 haulers is in the numbers already. That is one new job every few ticks; never search all jobs for each hauler on each tick. |
 | Carts | 0.15 | On top of the 0.39 that the 60 stand-ins cost (0.0065 each, as Units with navmesh paths and avoidance). Carts that walk from cell to cell over roads need neither, so they should cost less than the stand-ins and give time back. |
 | Roads and path cost | 0.15 | Spread over many ticks. Each navmesh change costs 2 to 4 ms, and in the next tick everybody who moves looks for a new path (3.1 ms in all). Lay a dragged road as one change, and don't cut the navmesh for roads at all if a cost by cell can do it. |
 | Reason chain | 0.10 | Work out reasons when a building's state changes, or a few buildings per tick. 120 buildings each tick leave 0.8 microseconds for each. |

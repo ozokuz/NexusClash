@@ -14,4 +14,5 @@ public enum SimulationProfileSection
     BotAi = 8,
     StateHashing = 9,
     Observe = 10,
+    Hauling = 11,
 }

@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/HaulingBar.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="HaulingBar" type="VBoxContainer" node_paths=PackedStringArray("_haulers", "_haulersLabel", "_fewerButton", "_moreButton", "_statusLabel", "_firstCallButton")]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("1")
+_haulers = NodePath("Haulers")
+_haulersLabel = NodePath("Haulers/Label")
+_fewerButton = NodePath("Haulers/FewerButton")
+_moreButton = NodePath("Haulers/MoreButton")
+_statusLabel = NodePath("Status")
+_firstCallButton = NodePath("FirstCallButton")
+
+[node name="Haulers" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FewerButton" parent="Haulers" instance=ExtResource("2")]
+custom_minimum_size = Vector2(34, 30)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Haulers/FewerButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "−"
+
+[node name="Label" type="Label" parent="Haulers"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"ButtonLabelSmall"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MoreButton" parent="Haulers" instance=ExtResource("2")]
+custom_minimum_size = Vector2(34, 30)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Haulers/MoreButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "+"
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+autowrap_mode = 2
+
+[node name="FirstCallButton" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="FirstCallButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Give First call"
+
+[connection signal="pressed" from="Haulers/FewerButton" to="." method="OnHaulersPressed" binds= [-1]]
+[connection signal="pressed" from="Haulers/MoreButton" to="." method="OnHaulersPressed" binds= [1]]
+[connection signal="pressed" from="FirstCallButton" to="." method="OnFirstCallPressed"]
+
+[editable path="Haulers/FewerButton"]
+[editable path="Haulers/MoreButton"]
+[editable path="FirstCallButton"]

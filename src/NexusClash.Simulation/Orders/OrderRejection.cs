@@ -349,6 +349,11 @@ public enum OrderRejection : ushort
     /// <summary>The building has no trays to make bigger or smaller.</summary>
     HasNoTrays = 405,
 
+    // Haulers.
+
+    /// <summary>The building is no HQ or finished Depot, so nobody hauls for it.</summary>
+    NotADepot = 410,
+
     // Roads.
 
     /// <summary>The Faction carries on roads only, and no road joins the two buildings.</summary>

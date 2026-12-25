@@ -212,6 +212,7 @@ public sealed partial class Match
         {
             if (!TryKeepWalkingTo(unit, building))
             {
+                NoteNoWay(unit, end);
                 EndCarrying(unit);
             }
 
@@ -238,10 +239,17 @@ public sealed partial class Match
         unit.RepathCooldown = 0f;
     }
 
-    /// <summary>Sets off on the next trip of the Order, or ends it.</summary>
+    /// <summary>Sets off on the next trip of the Order or for its Depot, or ends it.</summary>
     private void CarryOn(UnitState unit)
     {
-        if (_stores!.AskOf(unit.Id) is CarryAsk ask && FindTrip(unit, ask) is Haul trip)
+        EntityId depot = _stores!.DepotOfHauler(unit.Id);
+        if (!depot.IsNone && LeaveWhenTooMany(unit, depot))
+        {
+            return;
+        }
+
+        Haul? next = !depot.IsNone ? FindHaulerTrip(unit, depot) : _stores.AskOf(unit.Id) is CarryAsk ask ? FindTrip(unit, ask) : null;
+        if (next is Haul trip)
         {
             SetOff(unit.Gathering!, trip);
             unit.Mover.Stop(this);
@@ -253,9 +261,16 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Ends a Carry Order. A hauler stays one, and waits where it stands until there is something to carry.</summary>
     private void EndCarrying(UnitState unit)
     {
+        EntityId depot = _stores!.DepotOfHauler(unit.Id);
         ClearWork(unit);
+        if (!depot.IsNone)
+        {
+            _stores.SetHauler(unit.Id, depot);
+        }
+
         unit.Mover.Stop(this);
     }
 
@@ -418,9 +433,13 @@ public sealed partial class Match
     private bool IsOpenForGoods(EntityId building) =>
         _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.Conditions.IsBroken;
 
-    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one.</summary>
-    private EntityId NearestTakerOf(UnitState unit, DefinitionId good, EntityId from = default) =>
-        TryFindNearestStore(unit, building => _stores!.RoomAt(building, good, gathered: true) > 0 && !LacksRoad(unit.Side, from, building), out BuildingState? taker) ? taker.Id : EntityId.None;
+    /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one. A hauler passes over those that haulers found no way to.</summary>
+    private EntityId NearestTakerOf(UnitState unit, DefinitionId good, EntityId from = default)
+    {
+        bool isHauler = IsHauler(unit.Id);
+        return TryFindNearestStore(unit, building => _stores!.RoomAt(building, good, gathered: true) > 0 && !LacksRoad(unit.Side, from, building)
+            && (!isHauler || _tick >= _stores.At(building)!.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
+    }
 
     /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot comes from trays, never from another Depot.</summary>
     private EntityId NearestSourceOf(UnitState unit, DefinitionId good, EntityId to, bool evenWithoutRoad) =>

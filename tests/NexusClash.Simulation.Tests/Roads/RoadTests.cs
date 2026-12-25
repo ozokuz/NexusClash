@@ -123,6 +123,22 @@ public sealed class RoadTests
     }
 
     [Fact]
+    public void HaulersOfClankersLeaveABuildingAloneUntilARoadLeadsThere()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers, haulers: 2);
+        Vector3 door = match.GetBuilding(TestColonies.HqOf(match)).Position;
+        EntityId site = TestMatches.Place(match, SideId.Cyan, TestColonies.Sawmill, door + new Vector3(11f, 0f, 0f)).Created;
+        TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
+        Assert.Empty(match.Stores!.Hauls);
+        Assert.Equal(HaulingState.NoRoad, match.HaulingAt(match.GetBuilding(site))!.Value.State);
+
+        Assert.True(TestRoads.Place(match, RoadKind.Dirt, door + new Vector3(3.5f, 0f, 0.5f), door + new Vector3(8.5f, 0f, 0.5f)).Succeeded);
+
+        Assert.Equal(HaulingState.Served, match.HaulingAt(match.GetBuilding(site))!.Value.State);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, site, StoreRole.Site) == match.Definitions.GetBuilding(TestColonies.Sawmill).Cost, 60f));
+    }
+
+    [Fact]
     public void AGuestSeesTheRoadsItsTeamHasSeen()
     {
         Match match = TestRoads.BeginAtOnce(fogOfWar: true);

@@ -74,7 +74,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>True for a Construction site that hasn't got all of its bill while the Side has some of what is missing.</summary>
     private bool LacksGoodsThereAre(BuildingView site) => site.StoreFor(StoreRole.Site) is StoreView brought
         && ActiveMatch?.LastView?.SideOf(site.Side)?.Goods is GoodAmounts have
-        && brought.Limits.Any(due => brought.Held[due.Good] < due.Amount && have[due.Good] > 0);
+        && brought.Limits.Any(due => brought.Held[due.Good] + brought.Coming[due.Good] < due.Amount && have[due.Good] > 0);
 
     /// <summary>Carrying means to <paramref name="building"/>, but away from one that only gives: a Station's Goods go to the nearest Depot.</summary>
     private bool TryFindEndsOfCarry(BuildingView building, out EntityId to, out EntityId from)

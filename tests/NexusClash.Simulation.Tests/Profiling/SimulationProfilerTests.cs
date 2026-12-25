@@ -91,9 +91,17 @@ public sealed class SimulationProfilerTests
         double totalPercent = snapshot.Sections.Sum(section => section.PercentOfTotal);
         Assert.InRange(totalPercent, 0.0, 100.5);
 
+        // Only a mode where Goods lie in stores has haulers.
+        Match colony = TestColonies.Begin(haulers: null);
+        SimulationProfiler colonyProfiler = new(ticks);
+        colony.Profiler = colonyProfiler;
+        TestMatches.RunTicks(colony, TickRate.TicksPerSecond);
+        SimulationProfileSnapshot colonySnapshot = colonyProfiler.Snapshot();
+
         foreach (SimulationProfileSection section in System.Enum.GetValues<SimulationProfileSection>())
         {
-            SimulationSectionStats stats = snapshot.Sections.Single(s => s.Section == section);
+            SimulationProfileSnapshot measured = section == SimulationProfileSection.Hauling ? colonySnapshot : snapshot;
+            SimulationSectionStats stats = measured.Sections.Single(s => s.Section == section);
             Assert.True(stats.CallCount > 0, $"Expected section {section} to be recorded.");
         }
     }

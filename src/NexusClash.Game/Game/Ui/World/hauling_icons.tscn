@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/World/HaulingIcons.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Entities/Buildings/Icons/no_circle_hook.svg" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Entities/Buildings/Icons/first_call.svg" id="3"]
+
+[node name="HaulingIcons" type="Node3D" node_paths=PackedStringArray("_hook", "_flag")]
+visible = false
+script = ExtResource("1")
+_hook = NodePath("Hook")
+_flag = NodePath("Flag")
+
+[node name="Hook" type="Sprite3D" parent="."]
+pixel_size = 0.0085
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("2")
+
+[node name="Flag" type="Sprite3D" parent="."]
+pixel_size = 0.011
+offset = Vector2(90, 20)
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("3")

@@ -7,6 +7,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -21,7 +22,15 @@ internal static class LongStoresStaging
     public const string DepotShot = "hud_long_depot";
     public const string SiteShot = "hud_long_site";
 
-    public static readonly string[] Shots = [TraysShot, DepotShot, SiteShot];
+    /// <summary>The HQ selected, with its circle and its haulers at work, the Sawmill with First call and a Brickworks in no circle.</summary>
+    public const string HaulersShot = "hud_long_haulers";
+
+    /// <summary>A Depot held where it would serve part of the colony, and a Brickworks that stays in no circle.</summary>
+    public const string PlacingShot = "hud_long_depot_placing";
+
+    private const int SecondsOfHauling = 9;
+
+    public static readonly string[] Shots = [TraysShot, DepotShot, SiteShot, HaulersShot, PlacingShot];
 
     /// <summary>Stands the colony beside the HQ of <paramref name="arena"/>, selects what <paramref name="shotId"/> is about and returns the point to look at.</summary>
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
@@ -29,6 +38,11 @@ internal static class LongStoresStaging
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        if (shotId is HaulersShot or PlacingShot)
+        {
+            return StageHaulers(arena, hq, inward, shotId == PlacingShot);
+        }
+
         EntityId depot = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("depot"), hq + (inward * new Vector3(9f, 0f, 1f)));
         EntityId mill = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("sawmill"), hq + (inward * new Vector3(16f, 0f, 5f)));
         EntityId brickworks = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("brickworks"), hq + (inward * new Vector3(1f, 0f, 10f)));
@@ -42,6 +56,31 @@ internal static class LongStoresStaging
         EntityId chosen = shotId == DepotShot ? depot : shotId == SiteShot ? site : mill;
         arena.PlayerInput.Selection.SelectSingleBuilding(match.GetBuildings(SideId.Cyan).First(building => building.Id == chosen));
         return hq + (inward * new Vector3(9f, 0f, 3f));
+    }
+
+    /// <summary>Where the Depot of <see cref="PlacingShot"/> is held.</summary>
+    public static Vector3 PlacingSpot(ArenaBuildResult arena) => arena.CameraController.FocusPoint;
+
+    private static Vector3 StageHaulers(ArenaBuildResult arena, Vector3 hq, Vector3 inward, bool isPlacing)
+    {
+        MatchController match = arena.MatchController;
+        EntityId mill = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("sawmill"), hq + (inward * new Vector3(10f, 0f, 1f)));
+        MatchStaging.AddSite(match, SideId.Cyan, new DefinitionId("toolmaker"), hq + (inward * new Vector3(3f, 0f, 9f)));
+        MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("brickworks"), hq + (inward * new Vector3(isPlacing ? 20f : 16f, 0f, 9f)));
+        MatchStaging.AddGoods(match, mill, StoreRole.OutTray, Goods(("planks", 20), ("sawdust", 5)));
+        match.Submit(MatchOrder.SetFirstCall(SideId.Cyan, mill, true));
+        if (isPlacing)
+        {
+            MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("glassworks"), hq + (inward * new Vector3(19f, 0f, -4f)));
+            MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("sawmill"), hq + (inward * new Vector3(33f, 0f, 2f)));
+            match.RunTicks(1);
+            return hq + (inward * new Vector3(18f, 0f, 3f));
+        }
+
+        match.Submit(MatchOrder.SetHaulers(SideId.Cyan, match.PlayerHq!.Id, 3));
+        match.RunTicks(SecondsOfHauling * TickRate.TicksPerSecond);
+        arena.PlayerInput.Selection.SelectSingleBuilding(match.PlayerHq);
+        return hq + (inward * new Vector3(6f, 0f, 4f));
     }
 
     private static GoodAmounts Goods(params (string Good, int Amount)[] goods) => [.. goods.Select(each => new GoodAmount(new DefinitionId(each.Good), each.Amount))];

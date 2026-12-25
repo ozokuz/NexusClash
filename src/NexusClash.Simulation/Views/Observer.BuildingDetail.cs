@@ -86,6 +86,9 @@ public static partial class Observer
             NeighbourhoodOf(match, building))
         {
             TraySize = match.Stores?.At(building.Id) is { Depot: null, Site: null } trays ? trays.Size : null,
+            Haulers = HaulersOf(match, building.Id),
+            Hauling = match.HaulingAt(building) is (EntityId depot, HaulingState state) ? new HaulingView(depot, state) : null,
+            HasFirstCall = match.Stores?.FirstCallOf(building.Side) == building.Id,
         };
     }
 
@@ -102,10 +105,21 @@ public static partial class Observer
         {
             if (store != null)
             {
-                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0));
+                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0) { Coming = team ? stores.ComingTo(store) : [] });
             }
         }
 
         return [.. views];
+    }
+
+    private static HaulersView? HaulersOf(Match match, EntityId building)
+    {
+        if (match.Stores?.At(building) is not { Depot: not null } depot)
+        {
+            return null;
+        }
+
+        List<EntityId> haulers = match.Stores.HaulersOf(building);
+        return new HaulersView(depot.Haulers, haulers.Count, haulers.FindAll(hauler => match.Stores.HaulOf(hauler) != null).Count);
     }
 }

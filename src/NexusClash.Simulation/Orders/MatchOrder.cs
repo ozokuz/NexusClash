@@ -226,6 +226,12 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/>'s <paramref name="building"/> keeps trays of <paramref name="size"/>.</summary>
     public static MatchOrder SetTraySize(SideId side, EntityId building, TraySize size) => ForBuilding(MatchOrderKind.SetTraySize, side, building, (int)size);
 
+    /// <summary><paramref name="count"/> Workers haul for <paramref name="side"/>'s HQ or Depot <paramref name="depot"/>.</summary>
+    public static MatchOrder SetHaulers(SideId side, EntityId depot, int count) => ForBuilding(MatchOrderKind.SetHaulers, side, depot, count);
+
+    /// <summary><paramref name="side"/>'s <paramref name="building"/> gets First call, or loses it.</summary>
+    public static MatchOrder SetFirstCall(SideId side, EntityId building, bool has) => ForBuilding(MatchOrderKind.SetFirstCall, side, building, has ? 1 : 0);
+
     /// <summary><paramref name="side"/> draws a road of <paramref name="kind"/> from one cell to another, with one turn; <paramref name="units"/> go and lay it, if any.</summary>
     public static MatchOrder PlaceRoad(SideId side, RoadKind kind, (int X, int Z) from, (int X, int Z) to, bool alongXFirst = true, IReadOnlyList<EntityId>? units = null) =>
         ForRoad(MatchOrderKind.PlaceRoad, side, kind, from, to, alongXFirst, units);

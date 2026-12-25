@@ -69,12 +69,17 @@ internal static class ScenarioStaging
     public static IReadOnlyList<EntityId> SpawnNearHq(Match match, SideId side, DefinitionId unit, int count, bool loaded, SideId besideHqOf)
     {
         BuildingState hq = HqOf(match, besideHqOf);
-        Vector3 forward = TowardCentre(hq.Position);
-        float start = (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + 2f;
+        return SpawnNear(match, side, unit, count, hq.Position, (Math.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + 2f, loaded);
+    }
+
+    /// <summary>Stands <paramref name="count"/> of <paramref name="unit"/> in rings round <paramref name="around"/>, the first <paramref name="start"/> metres away, on its level.</summary>
+    public static IReadOnlyList<EntityId> SpawnNear(Match match, SideId side, DefinitionId unit, int count, Vector3 around, float start, bool loaded = false)
+    {
+        Vector3 forward = TowardCentre(around);
         List<EntityId> spawned = new();
         for (float radius = start; spawned.Count < count && radius < start + 30f; radius += UnitSpacing)
         {
-            foreach (Vector3 point in Ring(hq.Position, radius, forward))
+            foreach (Vector3 point in Ring(around, radius, forward))
             {
                 if (spawned.Count == count)
                 {
@@ -87,7 +92,7 @@ internal static class ScenarioStaging
                 }
 
                 sampled.Y = match.GroundHeightAt(sampled);
-                if (MathF.Abs(sampled.Y - match.GroundHeightAt(hq.Position)) < 0.1f
+                if (MathF.Abs(sampled.Y - match.GroundHeightAt(around)) < 0.1f
                     && !match.Units.Any(r => r.IsAlive && Horizontal(r.Position, sampled) < UnitSpacing))
                 {
                     float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
@@ -104,7 +109,7 @@ internal static class ScenarioStaging
 
         if (spawned.Count < count)
         {
-            throw new InvalidOperationException($"No room for {count} of {side}'s {unit} in front of its HQ.");
+            throw new InvalidOperationException($"No room for {count} of {side}'s {unit} near {around}.");
         }
 
         return spawned;

@@ -40,6 +40,7 @@ public sealed partial class Building : SideEntity
     [Export] private Node3D? _selectionOutline;
     [Export] private NoCrewIcon? _noCrewIcon;
     [Export] private RecipeSwitchIcon? _recipeSwitchIcon;
+    [Export] private HaulingIcons? _haulingIcons;
     [Export] private BuildingConditionIcon? _conditionIcon;
     [Export] private MeshInstance3D[] _sideMaterialSlots = [];
     /// <summary>What a Side's Rule state piles up around its starting HQ, from the first level on: at each level it and those before it show.</summary>
@@ -73,6 +74,7 @@ public sealed partial class Building : SideEntity
     public AutomaticFactory? AutomaticFactory => _automaticFactory;
     public NoCrewIcon? NoCrewIcon => _noCrewIcon;
     public RecipeSwitchIcon? RecipeSwitchIcon => _recipeSwitchIcon;
+    public HaulingIcons? HaulingIcons => _haulingIcons;
     public BuildingConditionIcon? ConditionIcon => _conditionIcon;
     public ProductionBuilding? ProductionBuilding => _productionBuilding;
     public TurretBehavior? Turret => _turretBehavior;
@@ -304,6 +306,7 @@ public sealed partial class Building : SideEntity
         _noCrewIcon?.ShowFor(view, Definition, OpeningUnitsOf(view.Side));
         _recipeSwitchIcon?.ShowFor(view, view.Switching == null ? null : MatchController.FindFor(this)?.Definitions);
         _conditionIcon?.ShowFor(view);
+        _haulingIcons?.ShowFor(view, _footprintSize);
     }
 
     /// <summary>

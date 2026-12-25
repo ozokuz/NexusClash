@@ -138,6 +138,12 @@ public enum MatchOrderKind : byte
     /// <summary>A building keeps more or less in its trays (<see cref="Goods.TraySize"/> in Value).</summary>
     SetTraySize = 161,
 
+    /// <summary>How many Workers haul for an HQ or a Depot, in Value.</summary>
+    SetHaulers = 165,
+
+    /// <summary>A building of the Side gets every Good first (Value 1), in place of the one that did, or no longer does (0).</summary>
+    SetFirstCall = 166,
+
     /// <summary>The Side draws a road from one cell to another and pays for it; Workers named with it go and lay it.</summary>
     PlaceRoad = 172,
 
