@@ -18,37 +18,34 @@ public sealed partial class RoadNetwork
     /// <summary>How much the ground may rise between two cells of one box, in metres.</summary>
     private const float LevelSlack = 0.05f;
 
+    /// <summary>How many cells change the navmesh together at most: each tile of it that they reach is built again in that tick.</summary>
+    private const int MostAtOnce = 64;
+
     /// <summary>True when Rail-bed was laid or torn up that the navmesh doesn't know of yet.</summary>
     internal bool AreWallsBehind { get; private set; } = true;
 
     /// <summary>
     /// Has the Rail-bed laid since the last time stand in the way, but where one of <paramref name="occupied"/> is, which waits for the next
-    /// time. True when anything changed.
+    /// time. So does what is over <see cref="MostAtOnce"/> of a very long one. True when anything changed.
     /// </summary>
     internal bool RaiseWalls(HashSet<int> occupied)
     {
-        bool changed = false;
-        bool isBehind = false;
-        foreach (int cell in _touched)
+        List<int> behind = [.. _touched];
+        behind.RemoveAll(cell => At(cell).IsBarrier == _walls[cell]);
+        behind.Sort();
+        int changed = 0;
+        foreach (int cell in behind)
         {
             bool isBarrier = At(cell).IsBarrier;
-            if (isBarrier == _walls[cell])
+            if (changed < MostAtOnce && !(isBarrier && occupied.Contains(cell)))
             {
-                continue;
+                _walls[cell] = isBarrier;
+                changed++;
             }
-
-            if (isBarrier && occupied.Contains(cell))
-            {
-                isBehind = true;
-                continue;
-            }
-
-            _walls[cell] = isBarrier;
-            changed = true;
         }
 
-        AreWallsBehind = isBehind;
-        return changed;
+        AreWallsBehind = changed < behind.Count;
+        return changed > 0;
     }
 
     /// <summary>

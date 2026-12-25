@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Tests.Shared.Scenarios;
@@ -20,6 +21,9 @@ internal sealed record LargeLongMatchSize
 
     /// <summary>The stand-ins for Carts of each Side.</summary>
     public int Carts { get; init; } = 15;
+
+    /// <summary>True when Dirt and Paved roads with a Rail-bed among them run through every Capital, about a thousand cells each.</summary>
+    public bool HasRoads { get; init; }
 
     /// <summary>True when every fighter attacks towards the middle of the Map; else they stand by their HQ.</summary>
     public bool IsBattle { get; init; }
@@ -95,6 +99,22 @@ internal static class LargeLongMatch
         }
     }
 
+    /// <summary>A net of roads every 16 m round the HQ. What stands in the way leaves a gap.</summary>
+    private static void LayRoads(Match match, SideId side, IOrderSink sink)
+    {
+        const int reach = 40;
+        BuildGrid grid = match.BuildGrid;
+        grid.TryCellAt(match.GetBuilding(match.StartingHqOf(side)).Position, out int middleX, out int middleZ);
+        for (int along = -reach; along <= reach; along += 16)
+        {
+            RoadKind kind = along == -8 ? RoadKind.RailBed : along % 32 == 8 ? RoadKind.Paved : RoadKind.Dirt;
+            sink.Submit(side, MatchOrder.PlaceRoad(side, kind, Within(-reach, along), Within(reach, along)));
+            sink.Submit(side, MatchOrder.PlaceRoad(side, along == -8 ? RoadKind.Paved : kind, Within(along, -reach), Within(along, reach)));
+        }
+
+        (int X, int Z) Within(int x, int z) => (Math.Clamp(middleX + x, 0, grid.CellsX - 1), Math.Clamp(middleZ + z, 0, grid.CellsZ - 1));
+    }
+
     /// <summary>Fills <paramref name="side"/>'s Workers up to <paramref name="count"/>, and sends the first ones gathering.</summary>
     private static void AddWorkers(Match match, SideId side, int count)
     {
@@ -119,6 +139,9 @@ internal static class LargeLongMatch
         private const int CartLoopReach = 14;
         private const int AttackEveryTicks = 90;
 
+        /// <summary>From this tick on each Side sees its base, where alone its roads are there at once.</summary>
+        private const int FogHasLifted = 5;
+
         private readonly List<Walker> _walkers = [];
         private readonly List<(SideId Side, EntityId[] Units)> _armies = [];
         private bool _isReady;
@@ -136,6 +159,14 @@ internal static class LargeLongMatch
                 foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
                 {
                     Plan(match, side);
+                }
+            }
+
+            if (size.HasRoads && match.Tick == FogHasLifted)
+            {
+                foreach (SideId side in MatchFormats.Sides(match.Settings.Format))
+                {
+                    LayRoads(match, side, sink);
                 }
             }
 
