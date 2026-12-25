@@ -8,7 +8,7 @@
 script = ExtResource("1")
 Id = "depot"
 DisplayName = "Depot"
-Description = "Holds {DepotRoom} Goods of any kind. The buildings around it take what they need from here."
+Description = "Holds {DepotRoom} Goods of any kind. Its haulers carry Goods to and from the buildings in its circle."
 Buildable = true
 Cost = Dictionary[String, int]({"planks": 15, "stone": 10})
 ConstructionSeconds = 15.0

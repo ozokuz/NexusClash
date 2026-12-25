@@ -252,8 +252,20 @@ _Avoid_: Nectar, food, wax
 A side’s shared supply of **Goods**. Deliveries to its **Resource Stations** enter this supply. In a **Match mode** with a **Market** it has room for a limited amount of each Good, which each **Warehouse** adds to, and what doesn’t fit is sold at once. In Long Combined there is none: each Good lies in an **In-tray**, an **Out-tray** or a **Depot**, and the numbers at the top of the screen add these up.
 
 **Depot**:
-A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands near one belongs to it: what it does that costs Goods, such as **Retraining**, is paid from there.
+A building that holds a limited mix of **Goods** of any kind, in a **Match mode** without a **Stockpile**. An **HQ** is one too. Whatever stands in its **Depot circle** belongs to it: its **Haulers** serve it, and what it does that costs Goods, such as **Retraining**, is paid from there.
 _Avoid_: Warehouse (that adds room to a Stockpile), storage, storehouse
+
+**Depot circle**:
+The ground a **Depot** or an **HQ** serves. A building stands in the circle of the nearest one that reaches it, and in no other. A building in none has a grey hook over its door, and nobody hauls for it.
+_Avoid_: Range, radius, district, zone
+
+**Hauler**:
+A **Worker** without an **Order** who carries **Goods** between a **Depot** and the buildings in its **Depot circle** by itself. A Side sets how many each Depot may have. The Depot takes them from the Workers who stand idle in its circle, and any Order takes them away again.
+_Avoid_: Porter, carrier (that is whoever has a **Haul**), logistics worker
+
+**First call**:
+The flag on the one building of a Side that **Haulers** fill before any other, in a **Match mode** without a **Stockpile**.
+_Avoid_: Priority, favourite
 
 **In-tray**:
 The small store a building works from, in a **Match mode** without a **Stockpile**. It takes only what the building uses: the inputs of its recipe, the cost of the **Units** it is about to make, or a **Turret**'s **Goods** to fire.
