@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.World;
 
@@ -53,9 +54,11 @@ internal static class HeroStaging
             YsoldeShot or AimShot => "mana_spire",
             _ => "switch_room",
         });
-        MatchStaging.SetGoods(match, SideId.Cyan, StagedGoods.Of(300, 200, 60, 60, 60, mana: 40));
+        // Only the Elarans use Mana, and a match holds only what its Factions use.
+        GoodAmounts goods = StagedGoods.Of(300, 200, 60, 60, 60, mana: shotId is MarenShot or YsoldeShot or AimShot ? 40 : 0);
+        MatchStaging.SetGoods(match, SideId.Cyan, goods);
         Building? building = ParityUiStaging.PlaceCompleted(match, home, hq + new Vector3(1.5f, 0f, 9f));
-        MatchStaging.SetGoods(match, SideId.Cyan, StagedGoods.Of(300, 200, 60, 60, 60, mana: 40));
+        MatchStaging.SetGoods(match, SideId.Cyan, goods);
         Building? turret = shotId == ForemanShot ? ParityUiStaging.PlaceCompleted(match, BuildingIds.RobotFactory, hq + new Vector3(9f, 0f, 0f)) : null;
         match.RunTicks(2);
         Unit? hero = match.GetUnits(SideId.Cyan).FirstOrDefault(unit => unit.Definition is { IsHero: true });

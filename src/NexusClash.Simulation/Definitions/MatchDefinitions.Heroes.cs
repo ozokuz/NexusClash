@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>The Heroes among the definitions: their abilities by id, and the checks on Heroes and Hero buildings.</summary>
 public sealed partial class MatchDefinitions
 {
+    private const AbilityTargetLimits BuildingLimits = AbilityTargetLimits.NoHqs | AbilityTargetLimits.OnlySites | AbilityTargetLimits.OnlyGoodsFactories;
+
     private static readonly int _abilitySlots = Enum.GetValues<AbilitySlot>().Length;
 
     private readonly Dictionary<DefinitionId, AbilityRecord> _abilitiesById;
@@ -61,6 +64,7 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"{owner} has the {ability.Kind} ability \"{ability.Id}\" in the {(AbilitySlot)i} slot.");
             }
 
+            ValidateCast(ability);
             RequireEffectIds(ability.Effect, $"ability \"{ability.Id}\"");
             RequireSaneEffect(ability.Effect, $"ability \"{ability.Id}\"");
         }
@@ -90,6 +94,28 @@ public sealed partial class MatchDefinitions
             {
                 throw new ArgumentException($"{owner} gives {condition.Kind} for {condition.Seconds} s at {condition.Strength}.");
             }
+        }
+    }
+
+    /// <summary>A choice is between two or more, and an ability limits only what its targeting takes.</summary>
+    private static void ValidateCast(AbilityRecord ability)
+    {
+        if (ability.Choices.Count is 1 or > MatchOrder.MaxChoice)
+        {
+            throw new ArgumentException($"Ability \"{ability.Id}\" offers {ability.Choices.Count} choices.");
+        }
+
+        AbilityTargetLimits fitting = ability.Targeting switch
+        {
+            AbilityTargeting.FriendlyUnit => AbilityTargetLimits.NoHeroes | AbilityTargetLimits.OnlyOwnSide,
+            AbilityTargeting.EnemyUnit => AbilityTargetLimits.NoHeroes,
+            AbilityTargeting.Building => AbilityTargetLimits.OnlyOwnSide | BuildingLimits,
+            AbilityTargeting.EnemyBuilding => BuildingLimits,
+            _ => AbilityTargetLimits.None,
+        };
+        if ((ability.TargetLimits & ~fitting) != AbilityTargetLimits.None)
+        {
+            throw new ArgumentException($"Ability \"{ability.Id}\" takes a {ability.Targeting}, which can't be limited by {ability.TargetLimits & ~fitting}.");
         }
     }
 

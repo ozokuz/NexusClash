@@ -82,7 +82,8 @@ public sealed record PortalPair(float Radius, float Seconds, ValueList<float> Ex
 
 /// <summary>
 /// Cast on or around the Hero, or at a point: <paramref name="Conditions"/> on every Unit it works on, which it also
-/// pushes <paramref name="PushMetres"/> straight away from the middle when that is more than 0.
+/// pushes <paramref name="PushMetres"/> straight away from the middle when that is more than 0. Cast on a Unit, it
+/// works on that one alone, whatever <paramref name="Affected"/> and <paramref name="Radius"/> say, and pushes it away from the Hero.
 /// </summary>
 /// <param name="Units">The kinds of Unit it works on; all of them when empty.</param>
 /// <param name="PushSpeed">How fast a pushed Unit goes, in metres per second.</param>

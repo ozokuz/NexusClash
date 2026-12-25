@@ -32,18 +32,24 @@ public sealed partial class Match
 
         foreach (UnitState unit in affected)
         {
-            foreach (UnitCondition condition in effect.Conditions)
-            {
-                unit.Conditions.Give(condition, hero.Side);
-            }
-
-            if (effect.PushMetres > 0f)
-            {
-                PushAway(unit, middle, effect.PushMetres, effect.PushSpeed);
-            }
+            AffectOne(unit, effect, hero.Side, middle);
         }
 
         return affected.Count > 0 ? OrderRejection.None : OrderRejection.NothingToAffect;
+    }
+
+    /// <summary>Gives <paramref name="unit"/> the conditions of <paramref name="effect"/> from <paramref name="side"/>, and pushes it away from <paramref name="middle"/>.</summary>
+    private static void AffectOne(UnitState unit, AffectUnits effect, SideId side, Vector3 middle)
+    {
+        foreach (UnitCondition condition in effect.Conditions)
+        {
+            unit.Conditions.Give(condition, side);
+        }
+
+        if (effect.PushMetres > 0f)
+        {
+            PushAway(unit, middle, effect.PushMetres, effect.PushSpeed);
+        }
     }
 
     private bool IsAffected(UnitState hero, UnitState unit, AffectUnits effect, Vector3 middle)

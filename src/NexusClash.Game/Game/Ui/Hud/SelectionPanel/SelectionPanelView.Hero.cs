@@ -39,7 +39,7 @@ public sealed partial class SelectionPanelView
     /// <summary>Raised when the player pays to bring their Hero back at the selected building.</summary>
     public event Action<Building>? HeroReviveRequested;
 
-    /// <summary>The ability the player is aiming, whose button is lit.</summary>
+    /// <summary>The ability the player is aiming or makes a choice for, whose button is lit.</summary>
     public AbilitySlot? AimedAbility { get; set; }
 
     /// <summary>The selected Hero's abilities, in slot order; none without one.</summary>
@@ -58,6 +58,7 @@ public sealed partial class SelectionPanelView
         UnitView? hero = views?.FirstOrDefault(unit => unit.Detail?.Hero != null);
         UnitDefinition? definition = hero == null ? null : (_match?.Config?.Units ?? UnitCatalog.Default).Find(hero.Definition);
         UiKit.SetActive(_abilityRow, definition != null);
+        RefreshChoice();
         if (hero?.Detail?.Hero is not { } state || definition == null)
         {
             return;

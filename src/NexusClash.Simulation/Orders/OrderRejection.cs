@@ -155,6 +155,12 @@ public enum OrderRejection : byte
     /// <summary>The Hero is silenced: it can't cast until that ends.</summary>
     Silenced = 149,
 
+    /// <summary>The ability is for ordinary Units, and its target is a Hero.</summary>
+    HeroNotAllowed = 150,
+
+    /// <summary>The cast names no choice where the ability needs one, or one it doesn't offer.</summary>
+    InvalidChoice = 151,
+
     /// <summary>The building has no Crank to turn on or off.</summary>
-    CannotCrank = 150,
+    CannotCrank = 152,
 }

@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Deposits;
+using NexusClash.Entities.Units;
 using NexusClash.Heroes.Effects;
 using NexusClash.Match;
 using NexusClash.Player;
@@ -32,6 +35,10 @@ public sealed partial class AbilityOverlay : Node3D
     [Export] private float _pulseSeconds = 0.6f;
     /// <summary>How wide the ring of an ability on a building spreads, in metres.</summary>
     [Export] private float _buildingPulseRadius = 3f;
+    /// <summary>How wide the ring of an ability on a Unit spreads, in metres.</summary>
+    [Export] private float _unitPulseRadius = 1.2f;
+    /// <summary>How far outside a Unit the ring that marks it as a target runs, in metres.</summary>
+    [Export] private float _unitRingMargin = 0.25f;
 
     private readonly List<Pulse> _pulses = [];
     private readonly ImmediateMesh _mesh = new();
@@ -97,7 +104,7 @@ public sealed partial class AbilityOverlay : Node3D
         }
 
         bool isLine = ability.Targeting == AbilityTargeting.Direction;
-        float radius = !cast.Target.IsNone ? _buildingPulseRadius : ability.Targeting == AbilityTargeting.Self ? ability.Effect?.Reach ?? 0f : 0f;
+        float radius = !cast.Target.IsNone ? (ability.Targeting is AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit ? _unitPulseRadius : _buildingPulseRadius) : ability.Targeting == AbilityTargeting.Self ? ability.Effect?.Reach ?? 0f : 0f;
         Color colour = SidePaletteResource.Default.Of(cast.Side).Colour;
         float width = ability.Effect is PiercingLineDefinition line ? line.Width : 0f;
         _pulses.Add(new Pulse(cast.Position.ToGodot(), cast.Point.ToGodot(), isLine ? 0f : Mathf.Max(radius, 1f), width, colour, 0f));
@@ -126,18 +133,23 @@ public sealed partial class AbilityOverlay : Node3D
             AddRing(from, ability.CastRange, _lineThickness, _rangeColour);
         }
 
-        if (ability.Targeting == AbilityTargeting.Building)
+        if (!input.TryAim(ability, cursor, out Node3D? target, out Vector3 point))
         {
-            if (input.BuildingAt(cursor) is Building building)
-            {
-                AddRing(building.GlobalPosition, building.FootprintSize.Length() * 0.5f, _lineThickness, ColourOf(input, hero, ability, building, default));
-            }
-
             return;
         }
 
-        if (!input.TryAimPoint(cursor, out Vector3 point))
+        if (ability.Targeting.NamesTarget())
         {
+            foreach (Node3D candidate in input.TargetsOf(hero, ability).Where(candidate => candidate != target))
+            {
+                AddRing(candidate.GlobalPosition, RingRadiusOf(candidate), _lineThickness, _rangeColour);
+            }
+
+            if (target != null)
+            {
+                AddRing(target.GlobalPosition, RingRadiusOf(target), _lineThickness * 2f, ColourOf(input, hero, ability, target, default));
+            }
+
             return;
         }
 
@@ -157,8 +169,17 @@ public sealed partial class AbilityOverlay : Node3D
         }
     }
 
-    private Color ColourOf(HumanPlayerInput input, UnitView hero, AbilityDefinition ability, Building? building, Vector3 point) =>
-        input.WhyNoTarget(hero, ability, building, point) == null ? _targetColour : _refusedColour;
+    private Color ColourOf(HumanPlayerInput input, UnitView hero, AbilityDefinition ability, Node3D? target, Vector3 point) =>
+        input.WhyNoTarget(hero, ability, target, point) == null ? _targetColour : _refusedColour;
+
+    /// <summary>The radius of a ring round <paramref name="target"/>, a Unit, building or Deposit.</summary>
+    private float RingRadiusOf(Node3D target) => target switch
+    {
+        Building building => building.FootprintSize.Length() * 0.5f,
+        Deposit deposit => deposit.FootprintSize.Length() * 0.5f,
+        Unit unit => unit.CollisionRadius + _unitRingMargin,
+        _ => 0.5f,
+    };
 
     private int StockOf(string good) =>
         _matchController is { LastView: MatchView view } match && view.SideOf(match.LocalSide)?.Goods is { } goods ? goods[new DefinitionId(good)] : 0;

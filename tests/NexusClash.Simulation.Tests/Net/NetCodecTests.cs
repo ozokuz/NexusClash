@@ -85,6 +85,7 @@ public sealed class NetCodecTests
             MatchOrder.SetAutoRearm(SideId.Cyan, [new(1), new(2)], true),
             MatchOrder.ForUnits(MatchOrderKind.GatherPile, SideId.Cyan, [new(3), new(5)], new EntityId(31)),
             MatchOrder.SetCranked(SideId.Lime, new EntityId(8), true),
+            MatchOrder.CastAbility(SideId.Cyan, new EntityId(7), AbilitySlot.Support, new Vector3(3f, 0f, 4f), new EntityId(12), choice: 3),
             MatchOrder.Surrender(SideId.Magenta),
         ];
 
