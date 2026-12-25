@@ -8,6 +8,10 @@
 [ext_resource type="Script" path="res://Game/Match/RoadKindDefinition.cs" id="road_kind"]
 [ext_resource type="Script" path="res://Game/Match/RoadPriceDefinition.cs" id="road_price"]
 [ext_resource type="Script" path="res://Game/Match/RoadToolDefinition.cs" id="road_tool"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_dirt.png" id="picture_dirt"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_paved.png" id="picture_paved"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_rail_bed.png" id="picture_rail_bed"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_tear_up.png" id="picture_tear_up"]
 
 [sub_resource type="Resource" id="deposit_growth"]
 script = ExtResource("2")
@@ -53,6 +57,7 @@ Cells = 1
 script = ExtResource("road_kind")
 DisplayName = "Dirt road"
 Description = "Everyone walks {FootSpeed:%} faster on it, enemies too."
+Picture = ExtResource("picture_dirt")
 DigSeconds = 1.0
 FootSpeed = 1.25
 CartSpeed = 1.0
@@ -61,6 +66,7 @@ CartSpeed = 1.0
 script = ExtResource("road_kind")
 DisplayName = "Paved road"
 Description = "Everyone walks {FootSpeed:%} faster on it, enemies too."
+Picture = ExtResource("picture_paved")
 Prices = Array[Resource]([SubResource("pay_stone"), SubResource("pay_bricks")])
 DigSeconds = 2.0
 FootSpeed = 1.5
@@ -70,6 +76,7 @@ CartSpeed = 1.5
 script = ExtResource("road_kind")
 DisplayName = "Rail-bed"
 Description = "For Carts only. Nobody can walk across it, except at a crossing: draw a road straight over it."
+Picture = ExtResource("picture_rail_bed")
 Prices = Array[Resource]([SubResource("pay_steel")])
 DigSeconds = 3.0
 FootSpeed = 1.0
@@ -79,6 +86,7 @@ CartSpeed = 3.0
 script = ExtResource("road_tool")
 DisplayName = "Tear up"
 Description = "Workers tear up any road or Rail-bed you see, yours or not. Nothing comes back but the Goods of what isn't laid yet."
+Picture = ExtResource("picture_tear_up")
 
 [sub_resource type="Resource" id="roads"]
 script = ExtResource("roads")

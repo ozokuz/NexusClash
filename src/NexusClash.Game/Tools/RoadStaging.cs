@@ -12,6 +12,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Roads;
 using NexusClash.Systems.Construction;
+using NexusClash.Ui.Hud;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -28,6 +29,7 @@ internal static class RoadStaging
     public const string DrawingShot = "hud_long_roads_drawing";
 
     private const int MapSeed = 4242;
+    private const int LogisticsPage = 6;
 
     public static bool IsRoadShot(string shotId) => shotId is ForestShot or MineralShot or RampShot or DrawingShot;
 
@@ -82,7 +84,7 @@ internal static class RoadStaging
     }
 
     /// <summary>Holds a paved road with a turn over the roads that are there.</summary>
-    public static void HoldRoad(ArenaBuildResult arena)
+    public static void HoldRoad(ArenaBuildResult arena, ArenaHudController hud)
     {
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
@@ -90,6 +92,7 @@ internal static class RoadStaging
         placement.BeginPlacement(RoadTools.Paved);
         placement.DrawRoad(hq + (inward * new Vector3(12f, 0f, 11f)), hq + (inward * new Vector3(5f, 0f, 6f)), letGo: false);
         placement.SetProcess(false);
+        hud.BuildBar.ShowPage(LogisticsPage);
     }
 
     /// <summary>Every kind of road side by side up the Ramp nearest <paramref name="hq"/>.</summary>

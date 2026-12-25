@@ -406,7 +406,7 @@ public static partial class ParityUiStaging
                 break;
 
             case RoadStaging.DrawingShot:
-                RoadStaging.HoldRoad(arena);
+                RoadStaging.HoldRoad(arena, hud);
                 break;
 
             case MineralPlanetStaging.PlaceShot:
