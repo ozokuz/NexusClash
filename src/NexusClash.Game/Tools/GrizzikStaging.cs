@@ -16,7 +16,7 @@ namespace NexusClash.Tools;
 /// <summary>Stages Boss Grizzik at work for the parity screenshot set, in a match of <see cref="SnaggletoothStaging"/>.</summary>
 internal static class GrizzikStaging
 {
-    private const string ShotPrefix = "hud_snaggletooth_grizzik_";
+    public const string ShotPrefix = "hud_snaggletooth_grizzik_";
 
     public const string AimShot = ShotPrefix + "aim";
     public const string RocketsShot = ShotPrefix + "rockets";
@@ -25,8 +25,6 @@ internal static class GrizzikStaging
     public const string ShedShot = ShotPrefix + "shed";
 
     private static readonly DefinitionId _scrap = new("scrap");
-
-    public static bool IsGrizzikShot(string shotId) => shotId.StartsWith(ShotPrefix);
 
     /// <summary>Stages <paramref name="shotId"/> in <paramref name="arena"/> and returns the point to look at.</summary>
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)

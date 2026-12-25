@@ -91,6 +91,9 @@ public sealed class BotTuningValues
     /// <summary>How many busy buildings near the Hero make Cranking them all at once worth it.</summary>
     public int HeroBuildingsToCrank { get; set; }
 
+    /// <summary>How many finished buildings make collecting taxes from them worth it.</summary>
+    public int HeroBuildingsToTax { get; set; }
+
     /// <summary>How long Units sent through a portal may take before they get other Orders, in seconds.</summary>
     public float HeroTravelMaxSeconds { get; set; }
 
@@ -123,6 +126,24 @@ public sealed class BotTuningValues
 
     /// <summary>The chance of keeping an offered Oath from which the Bot swears it.</summary>
     public float OathMinChance { get; set; }
+
+    /// <summary>The chance the Bot gives an Oath it has all it takes for.</summary>
+    public float OathChanceDone { get; set; }
+
+    /// <summary>The chance it gives one that looks good.</summary>
+    public float OathChanceLikely { get; set; }
+
+    /// <summary>The chance it gives one it just has enough fighters for.</summary>
+    public float OathChanceEven { get; set; }
+
+    /// <summary>The chance it gives one that looks bad.</summary>
+    public float OathChanceUnlikely { get; set; }
+
+    /// <summary>How much a little more in its favour adds to a chance.</summary>
+    public float OathChanceStep { get; set; }
+
+    /// <summary>The chance that part of what an Oath takes comes near to as it nears the whole.</summary>
+    public float OathChancePart { get; set; }
 
     /// <summary>How far an Oath may lag behind its time before the Bot would change it, as a share of both.</summary>
     public float OathChangeLag { get; set; }
@@ -225,6 +246,7 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float HeroHurtBuildingShare { get; set; }
     [Export] public float HeroSiteWorkLeft { get; set; }
     [Export] public int HeroBuildingsToCrank { get; set; }
+    [Export] public int HeroBuildingsToTax { get; set; }
     [Export] public float HeroTravelMaxSeconds { get; set; }
     [Export] public float HeroTravellerRadius { get; set; }
     [Export] public int PileWorkers { get; set; }
@@ -236,6 +258,12 @@ public sealed partial class BotTuningDefinition : Resource
     [Export] public float CrankStopHpShare { get; set; }
     [Export] public int FightersPerHelper { get; set; }
     [Export] public float OathMinChance { get; set; }
+    [Export] public float OathChanceDone { get; set; }
+    [Export] public float OathChanceLikely { get; set; }
+    [Export] public float OathChanceEven { get; set; }
+    [Export] public float OathChanceUnlikely { get; set; }
+    [Export] public float OathChanceStep { get; set; }
+    [Export] public float OathChancePart { get; set; }
     [Export] public float OathChangeLag { get; set; }
     [Export] public int OathWorkersMin { get; set; }
     [Export] public int OathBuildingsMax { get; set; }
@@ -298,6 +326,7 @@ public sealed partial class BotTuningDefinition : Resource
             HeroHurtBuildingShare = HeroHurtBuildingShare,
             HeroSiteWorkLeft = HeroSiteWorkLeft,
             HeroBuildingsToCrank = HeroBuildingsToCrank,
+            HeroBuildingsToTax = HeroBuildingsToTax,
             HeroTravelMaxSeconds = HeroTravelMaxSeconds,
             HeroTravellerRadius = HeroTravellerRadius,
             PileWorkers = PileWorkers,
@@ -309,6 +338,12 @@ public sealed partial class BotTuningDefinition : Resource
             CrankStopHpShare = CrankStopHpShare,
             FightersPerHelper = FightersPerHelper,
             OathMinChance = OathMinChance,
+            OathChanceDone = OathChanceDone,
+            OathChanceLikely = OathChanceLikely,
+            OathChanceEven = OathChanceEven,
+            OathChanceUnlikely = OathChanceUnlikely,
+            OathChanceStep = OathChanceStep,
+            OathChancePart = OathChancePart,
             OathChangeLag = OathChangeLag,
             OathWorkersMin = OathWorkersMin,
             OathBuildingsMax = OathBuildingsMax,
@@ -371,6 +406,7 @@ public sealed partial class BotTuningDefinition : Resource
         HeroHurtBuildingShare = HeroHurtBuildingShare,
         HeroSiteWorkLeft = HeroSiteWorkLeft,
         HeroBuildingsToCrank = HeroBuildingsToCrank,
+        HeroBuildingsToTax = HeroBuildingsToTax,
         HeroTravelMaxSeconds = HeroTravelMaxSeconds,
         HeroTravellerRadius = HeroTravellerRadius,
         PileWorkers = PileWorkers,
@@ -382,6 +418,12 @@ public sealed partial class BotTuningDefinition : Resource
         CrankStopHpShare = CrankStopHpShare,
         FightersPerHelper = FightersPerHelper,
         OathMinChance = OathMinChance,
+        OathChanceDone = OathChanceDone,
+        OathChanceLikely = OathChanceLikely,
+        OathChanceEven = OathChanceEven,
+        OathChanceUnlikely = OathChanceUnlikely,
+        OathChanceStep = OathChanceStep,
+        OathChancePart = OathChancePart,
         OathChangeLag = OathChangeLag,
         OathWorkersMin = OathWorkersMin,
         OathBuildingsMax = OathBuildingsMax,

@@ -72,7 +72,8 @@ internal sealed partial class BotHeroDirector
                 case DrumBeat beat when !hero.IsDrumming && CountStriking(w, unit, beat) >= w.Tuning.HeroUnitsToSpeedUp:
                 case CallCombatUnits when ShouldCallFighters(w, unit, combat):
                 case BladeFlurry flurry when IsWorthAFlurry(w, unit, flurry):
-                case ChangeOath or SpendForArmour or TaxBuildings:
+                case TaxBuildings when IsWorthTaxing(w, unit):
+                case ChangeOath or SpendForArmour:
                     Cast(w, unit, slot, choice: choice);
                     break;
                 case DeployBuilding when NearestEnemy(unit, w.Tuning.HeroEngageRadius) is Vector3 enemy:

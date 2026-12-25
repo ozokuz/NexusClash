@@ -102,6 +102,28 @@ public sealed class NeutralUnitTests
     }
 
     [Fact]
+    public void EveryShippedHeroCanHitANeutralUnitAndANeutralBuilding()
+    {
+        MatchDefinitions definitions = ShippedDefinitions.Create();
+        foreach (UnitRecord record in definitions.Units.Where(unit => unit.Hero != null && unit.Weapon != null))
+        {
+            Match match = TestMatches.OnFlatGround(definitions: definitions);
+            UnitState hero = match.GetUnit(match.SpawnUnit(SideId.Cyan, record.Id, Vector3.Zero));
+            EntityId unit = match.SpawnNeutral(TestMatches.CombatRobot, new Vector3(2f, 0f, 0f), NeutralGoal.Stand());
+            EntityId building = match.AddBuilding(SideId.Neutral, TestMatches.Turret, new Vector3(-4f, 0f, 0f));
+            foreach (EntityId target in new[] { unit, building })
+            {
+                TestOrders.For(match, MatchOrderKind.Attack, [hero.Id], target);
+                Assert.True(TestMatches.RunUntil(match, () => HasBeenHit(match, target), 10f), $"{record.Id} did not hit {target}.");
+            }
+        }
+
+        static bool HasBeenHit(Match match, EntityId target) => match.TryGetUnit(target, out UnitState unit)
+            ? unit.Hp < unit.MaxHp
+            : !match.TryGetBuilding(target, out BuildingState building) || building.Hp < building.MaxHp;
+    }
+
+    [Fact]
     public void NobodyMayOrderNeutralUnitsOrIssueOrdersAsNeutral()
     {
         Match match = TestMatches.OnFlatGround();

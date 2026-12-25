@@ -262,7 +262,7 @@ public sealed partial class Match
         _chargeCandidates.Clear();
         foreach (UnitState candidate in _units)
         {
-            if (candidate.IsAlive && (attackMove || candidate.DrawsFire) && IsHostile(candidate, unit.Side))
+            if (candidate.CanBeHit && (attackMove || candidate.DrawsFire) && IsHostile(candidate, unit.Side))
             {
                 Consider(candidate.Id, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }

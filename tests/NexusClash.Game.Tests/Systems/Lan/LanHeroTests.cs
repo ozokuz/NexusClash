@@ -106,12 +106,13 @@ public sealed class LanHeroTests
         MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
         Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 9f);
         EntityId hero = MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.Grizzik, at);
+        LeaveBody eject = ShippedAbilities.Effect<LeaveBody>(HeroIds.Grizzik);
         host.RunTicks(1);
         byte[] walking = LanTestHelper.SerializeLastTickForGuest(host);
         AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.SecondCombat, (at + new Vector3(4f, 0f, 0f)).ToNumerics())).Succeeded).IsTrue();
         byte[] ejected = LanTestHelper.SerializeLastTickForGuest(host);
         host.RunTicks(TickRate.TicksPerSecond);
-        host.Simulation!.AddPile(ShippedGoods.Scrap, host.Simulation.GetUnit(hero).Position, 30, 120f);
+        host.Simulation!.AddPile(ShippedGoods.Scrap, host.Simulation.GetUnit(hero).Position, eject.RebuildGoods, 120f);
         host.RunTicks(2);
         byte[] rebuilt = LanTestHelper.SerializeLastTickForGuest(host);
 
@@ -127,14 +128,14 @@ public sealed class LanHeroTests
         input._Process(0.0);
         panel.Refresh(input.Selection, guest.GetSide(SideId.Orange), guest);
         AssertThat(input.Selection.SelectedUnits.Single().Type).IsEqual(HeroIds.GrizzikOnFoot);
-        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).CooldownText).IsEqual("-30");
-        AssertThat(nav.GetNode<Explosions>("MatchSystems/Explosions").Running.Single().Reach).IsEqual(3.5f);
+        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).CooldownText).IsEqual($"-{eject.RebuildGoods}");
+        AssertThat(nav.GetNode<Explosions>("MatchSystems/Explosions").Running.Single().Reach).IsEqual(eject.BlastRadius);
 
         LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, rebuilt);
         input._Process(0.0);
         panel.Refresh(input.Selection, guest.GetSide(SideId.Orange), guest);
         AssertThat(input.Selection.SelectedUnits.Single().Type).IsEqual(HeroIds.Grizzik);
-        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).CooldownText).IsEqual("60");
+        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Grizzik, AbilitySlot.SecondCombat));
     }
 
     [TestCase]
@@ -227,7 +228,7 @@ public sealed class LanHeroTests
         panel.Refresh(nav.PlayerInput.Selection, guest.GetSide(SideId.Orange), guest);
 
         AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.FirstCombat).IsLit).IsTrue();
-        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).BonusText).IsEqual("+40%");
+        AssertThat(panel.AbilityButtons.Single(button => button.Slot == AbilitySlot.SecondCombat).BonusText).IsEqual(ShippedAbilities.Bonus(2f * ShippedAbilities.Effect<Rhythm>(HeroIds.Skarn).StepBonus));
         AssertThat(guest.LastView!.Units.Single(unit => unit.Id == friend).Conditions.HasFlag(UnitConditionFlags.AttacksFaster)).IsTrue();
         AssertThat(nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Count).IsEqual(1);
     }
@@ -263,7 +264,7 @@ public sealed class LanHeroTests
         string? refusal = null;
         nav.PlayerInput.OrderRefused += text => refusal = text;
         nav.PlayerInput.HandleHotkey(Key.H, shiftHeld: false, guest);
-        AssertThat(refusal).IsEqual("Your Hero is back in 6 s");
+        AssertThat(refusal).IsEqual($"Your Hero is back in {ShippedAbilities.WholeSeconds(ShippedAbilities.Effect<FetchFromDeposit>(HeroIds.Vexarra).AwaySeconds)} s");
     }
 
     [TestCase]

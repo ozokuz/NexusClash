@@ -84,9 +84,9 @@ def screen():
         out += [t(1116, y + 94, f"Worth {worth}", 16), t(1400, y + 94, f"Debt {debt}" if debt else "no Debt", 16, RED if debt else DIM, "end"), t(1116, y + 118, note, 14, DIM),
                 r(1116, y + 130, 136, 32, "#363b47", 3, c), t(1184, y + 152, "Buy one", 15, a="middle", b=True), r(1262, y + 130, 138, 32, "#363b47", 3, LINE), t(1331, y + 152, "Sell one back" if name == "You" else "Look closer", 15, DIM, "middle")]
         return out
-    o += side(128, "You", TEAL, [TEAL] * 4 + [GOLD] + [None] * 5, 343, "3,120", 0, "1 held by a rival pays 21 a minute")
-    o += side(318, "Clankers", RED, [RED] * 4 + [TEAL] * 2 + [GOLD] * 2 + [None] * 2, 294, "2,100", 340, "You need 4 more to buy it out")
-    o += side(508, "Gilded Mire", GOLD, [GOLD] * 5 + [None] * 5, 286, "2,600", 0, "Its books: open a Broker's Office")
+    o += side(128, "You", TEAL, [TEAL] * 4 + [GOLD] + [None] * 5, 390, "3,120", 0, "1 held by a rival pays 21 a minute")
+    o += side(318, "Clankers", RED, [RED] * 4 + [TEAL] * 2 + [GOLD] * 2 + [None] * 2, 420, "2,100", 340, "You need 4 more to buy it out")
+    o += side(508, "Gilded Mire", GOLD, [GOLD] * 5 + [None] * 5, 325, "2,600", 0, "Its books: open a Broker's Office")
     # bottom: ticker, contracts, back market
     o += [r(16, 738, 1408, 40, "#c9bd9c", 2)]
     x = 32
@@ -114,9 +114,9 @@ def chart():
         o.append(t(X(m), 586, f"{m}:00", 15, DIM, "middle"))
     o.append(t(X(0) + 8, 80, "Worth, in Credits", 15, DIM))
     data = {
-        "Clankers": (RED, [(0, 1000), (3, 1250), (5, 1500), (7, 2100), (9, 2700), (10.6, 2100), (12, 2700), (14, 4100), (16, 5700), (18.8, 7470), (20.1, 5110), (21, 5200), (22, 5750), (23.4, 5750), (23.9, 2070), (25.1, 2100)]),
-        "Elarans": (TEAL, [(0, 1000), (3, 1150), (6, 1900), (9, 2900), (11, 3600), (13, 4300), (14, 2700), (16, 2250), (18.8, 2000), (20.7, 2000), (20.8, 720), (22, 950)]),
-        "Gilded Mire": (GOLD, [(0, 1000), (3, 1300), (6, 1500), (9, 1900), (11, 2100), (14, 3000), (17, 3900), (20, 4700), (22.8, 5000), (23.35, 2600), (23.9, 3520), (24.1, 2860), (25.1, 2950)]),
+        "Clankers": (RED, [(0, 1000), (3, 1250), (5, 1500), (7, 2100), (9, 2700), (10.6, 2100), (12, 2700), (14, 4100), (16, 5700), (18.8, 7470), (20.1, 5140), (21, 5700), (23.4, 5700), (23.9, 0), (25.1, 30)]),
+        "Elarans": (TEAL, [(0, 1000), (3, 1150), (6, 1900), (9, 2900), (11, 3600), (13, 4300), (14, 2700), (16, 1900), (18.8, 1200), (20.7, 1200), (20.8, 0), (21.5, 40)]),
+        "Gilded Mire": (GOLD, [(0, 1000), (3, 1300), (6, 1500), (9, 1900), (11, 2100), (14, 3000), (17, 3900), (20, 4700), (22.8, 5000), (23.35, 1580), (23.9, 3005), (24.1, 2965), (25.1, 3055)]),
     }
     for n, (c, p) in data.items():
         o.append(line([(X(m), Y(w)) for m, w in p], c, 4))
@@ -124,7 +124,7 @@ def chart():
     def note(n, m, w, dy=0):
         x, y = X(m), Y(w) + dy
         return dot(x, y, 13, "#e4dcc6", "#1c1e24") + t(x, y + 6, str(n), 16, "#1c1e24", "middle", True)
-    o += [note(1, 5, 1500, -24), note(2, 10.6, 2100, 26), note(3, 14, 2700, 26), note(4, 18.8, 7470, -22), note(5, 22, 950, 24), note(6, 23.9, 2070, 26), note(7, 25.1, 2950, -24)]
+    o += [note(1, 5, 1500, -24), note(2, 10.6, 2100, 26), note(3, 14, 2700, 26), note(4, 18.8, 7470, -22), note(5, 21.5, 40, -24), note(6, 23.9, 0, -24), note(7, 25.1, 3055, -24)]
     keys = ("1 First auction", "2 The strike", "3 The Glass contract fails", "4 First Share order", "5 Elarans bought", "6 Buying back on Debt", "7 Clankers bought")
     x = 90
     for k in keys:

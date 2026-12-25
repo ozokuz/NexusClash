@@ -30,9 +30,6 @@ namespace NexusClash.Tools;
 /// </summary>
 public static partial class ParityUiStaging
 {
-    /// <summary>Short Economy with a stake waiting for its Goods, a building for sale and the HQ's Charter.</summary>
-    public const string ClaimsShot = "hud_claims";
-
     private static readonly Vector2 _cursorPoint = new(560f, 300f);
 
     public static NavSceneRoot BuildMatch(Node parent, MatchRulesResource? rules = null)
@@ -80,64 +77,22 @@ public static partial class ParityUiStaging
                 return StageTitle(parent, shotId);
         }
 
-        if (ElaranStaging.IsElaranShot(shotId))
+        var staging = ShotStaging.For(shotId);
+        staging?.ChooseFactions(shotId);
+        if (shotId == "hud_debug_menu")
         {
-            ElaranStaging.ChooseFactions();
+            // The debug menu is at its longest with the Gorrakai, who have the most Units.
+            GorrakaiStaging.ChooseFactions();
         }
 
-        if (SnaggletoothStaging.IsSnaggletoothShot(shotId))
-        {
-            SnaggletoothStaging.ChooseFactions();
-        }
-
-        // The debug menu is at its longest with the Gorrakai, who have the most Units.
-        if (GorrakaiStaging.IsGorrakaiShot(shotId) || shotId == "hud_debug_menu")
-        {
-            GorrakaiStaging.ChooseFactions(shotId);
-        }
-
-        if (CinderhoardStaging.IsCinderhoardShot(shotId))
-        {
-            CinderhoardStaging.ChooseFactions();
-        }
-
-        if (BlackquillStaging.IsBlackquillShot(shotId))
-        {
-            BlackquillStaging.ChooseFactions();
-        }
-
-        if (CombholdStaging.IsCombholdShot(shotId))
-        {
-            CombholdStaging.ChooseFactions();
-        }
-
-        if (MineralPlanetStaging.IsMineralPlanetShot(shotId))
-        {
-            MineralPlanetStaging.ChooseEnvironment();
-        }
-
-        if (HeroStaging.IsHeroShot(shotId))
-        {
-            HeroStaging.ChooseFaction(shotId);
-        }
-
-        if (shotId == ClaimsShot || NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
-        {
-            SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")));
-        }
-
-        NavSceneRoot navRoot = MarketStaging.IsMarketShot(shotId)
-            ? MarketStaging.BuildMatch(parent, shotId)
-            : BuyoutStaging.IsBuyoutShot(shotId) ? BuyoutStaging.BuildMatch(parent, shotId)
-            : BuildMatch(parent, SharedGoodsStaging.RulesFor(shotId));
+        NavSceneRoot navRoot = staging?.Build != null ? staging.Build(parent, shotId) : BuildMatch(parent, SharedGoodsStaging.RulesFor(shotId));
         ArenaBuildResult arena = navRoot.Arena!;
         MatchController match = arena.MatchController;
         SideState side = match.GetSide(SideId.Cyan);
         SelectionManager selection = arena.PlayerInput.Selection;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
         Vector3 focus = hq;
-        if (!GorrakaiStaging.IsGorrakaiShot(shotId) && !MarketStaging.IsMarketShot(shotId) && !BuyoutStaging.IsBuyoutShot(shotId) && shotId != SharedGoodsStaging.ManyGoodsShot && shotId != ClaimsShot
-            && !NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
+        if (staging == null && shotId != SharedGoodsStaging.ManyGoodsShot)
         {
             MatchStaging.SetGoods(match, side.Side, StagedGoods.Of(140, 100, 20, 24, 24));
         }
@@ -224,66 +179,6 @@ public static partial class ParityUiStaging
                 StageMinimap(arena);
                 break;
 
-            case var _ when MarketStaging.IsMarketShot(shotId):
-                focus = MarketStaging.Stage(arena, shotId);
-                break;
-
-            case var _ when BuyoutStaging.IsBuyoutShot(shotId):
-                focus = BuyoutStaging.Stage(arena, shotId);
-                break;
-
-            case ClaimsShot:
-                {
-                    Building? sold = PlaceCompleted(match, new DefinitionId("warehouse"), hq + new Vector3(8f, 0f, 0f));
-                    MatchStaging.SetGoods(match, side.Side, default);
-                    LandStaging.Stake(match, side.Side, BuildingIds.RobotFactory, hq + new Vector3(2f, 0f, 9f));
-                    if (sold != null)
-                    {
-                        match.Submit(MatchOrder.OfferBuilding(side.Side, sold.Id, 300));
-                    }
-
-                    selection.SelectSingleBuilding(arena.PlayerHq);
-                    match.RunTicks(1);
-                    focus = hq + new Vector3(6f, 0f, 1f);
-                    break;
-                }
-
-            case NeighbourhoodStaging.PreviewShot:
-            case NeighbourhoodStaging.FenceShot:
-                focus = NeighbourhoodStaging.Stage(arena, shotId);
-                break;
-
-            case ElaranStaging.BaseShot:
-            case ElaranStaging.BarracksShot:
-            case ElaranStaging.CrewShot:
-            case ElaranStaging.FightShot:
-                focus = ElaranStaging.Stage(arena, shotId);
-                break;
-
-            case SnaggletoothStaging.BaseShot:
-            case SnaggletoothStaging.FightShot:
-                focus = SnaggletoothStaging.Stage(arena, shotId);
-                break;
-
-            case var _ when CinderhoardStaging.IsCinderhoardShot(shotId):
-                focus = CinderhoardStaging.Stage(arena, shotId);
-                break;
-
-            case var _ when BlackquillStaging.IsBlackquillShot(shotId):
-                focus = BlackquillStaging.Stage(arena, shotId);
-                break;
-
-            case var _ when CombholdStaging.IsCombholdShot(shotId):
-                focus = CombholdStaging.Stage(arena, shotId);
-                break;
-
-            case MineralPlanetStaging.BaseShot:
-            case MineralPlanetStaging.PlaceShot:
-            case MineralPlanetStaging.VentShot:
-            case MineralPlanetStaging.RocksShot:
-                focus = MineralPlanetStaging.Stage(arena, shotId);
-                break;
-
             case "screen_pause":
                 navRoot.MatchFlow!.PauseMatch();
                 break;
@@ -297,21 +192,9 @@ public static partial class ParityUiStaging
                 break;
         }
 
-        if (HeroStaging.IsHeroShot(shotId))
+        if (staging != null)
         {
-            focus = HeroStaging.Stage(arena, shotId);
-        }
-        else if (GorrakaiStaging.IsGorrakaiShot(shotId))
-        {
-            focus = GorrakaiStaging.Stage(arena, shotId);
-        }
-        else if (GrizzikStaging.IsGrizzikShot(shotId))
-        {
-            focus = GrizzikStaging.Stage(arena, shotId);
-        }
-        else if (FizzStaging.IsFizzShot(shotId))
-        {
-            focus = FizzStaging.Stage(arena, shotId);
+            focus = staging.Stage(arena, shotId);
         }
 
         arena.CameraController.CenterOn(focus);
@@ -349,6 +232,7 @@ public static partial class ParityUiStaging
         ArenaBuildResult arena = navRoot.Arena!;
         ArenaHudController hud = navRoot.Hud!;
         Camera3D cam = arena.MainCamera!;
+        ShotStaging.For(shotId)?.Settle?.Invoke(navRoot, shotId);
 
         switch (shotId)
         {
@@ -362,10 +246,6 @@ public static partial class ParityUiStaging
                     tooltips.SetProcess(false);
                     break;
                 }
-
-            case var _ when MarketStaging.IsMarketShot(shotId) || shotId == BuyoutStaging.PartnersShot:
-                MarketStaging.Settle(navRoot, shotId);
-                break;
 
             case "hud_notice_line":
                 hud.ShowNotice("Unit cap reached");

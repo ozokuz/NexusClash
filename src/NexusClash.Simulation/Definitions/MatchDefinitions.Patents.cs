@@ -43,13 +43,7 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Patent \"{card.Id}\" of Match mode \"{mode.Id}\" has to work on its owner's Side from the start and without end, and to do something.");
             }
 
-            foreach (CardEffect effect in card.Effects)
-            {
-                if (effect is LowerSideCost { PerMille: < 0 or > 1000 } or DigEmptyDeposits { SpeedPerMille: < 1 or > 1000 })
-                {
-                    throw new ArgumentException($"Patent \"{card.Id}\" of Match mode \"{mode.Id}\" has an effect with a number that makes no sense.");
-                }
-            }
+            RequireSaneEffects(card);
         }
     }
 }

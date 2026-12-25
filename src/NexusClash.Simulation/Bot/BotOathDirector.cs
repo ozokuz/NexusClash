@@ -35,7 +35,7 @@ internal enum BotStance
 /// </summary>
 internal sealed partial class BotOathDirector
 {
-    /// <summary>The places tried for holding ground: how much further along the way, and how far to its side, in metres.</summary>
+    /// <summary>The places tried for holding ground, a search pattern and no tuning: how much further along the way, and how far to its side, in metres.</summary>
     private static ReadOnlySpan<float> GroundShares => [0f, 0.05f, 0.1f];
     private static ReadOnlySpan<float> GroundOffsets => [0f, 8f, -8f, 16f, -16f];
 
@@ -58,17 +58,12 @@ internal sealed partial class BotOathDirector
     /// <summary>True while the Bot has sworn to Retrain fighters: fewer Workers gather meanwhile.</summary>
     public bool WantsFighters => _sworn?.Task == OathTask.RetrainFighters;
 
-    public void Reset()
+    public void Tick(BotWorld w, BotCombatDirector combat)
     {
         _sworn = null;
         _enemyTask = null;
         Stance = BotStance.Usual;
         Ground = null;
-    }
-
-    public void Tick(BotWorld w, BotCombatDirector combat)
-    {
-        Reset();
         w.GetVisibleEnemyUnits(_enemyUnits);
         w.GetVisibleEnemyBuildings(_enemyBuildings);
         if (w.Match.OathsOf(w.Side) is SideOaths own && w.Roster.Faction.Oaths is OathsRecord rule)
