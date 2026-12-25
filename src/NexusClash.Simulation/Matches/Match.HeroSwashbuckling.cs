@@ -54,10 +54,11 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>A hit of <paramref name="source"/> landed on <paramref name="target"/> of <paramref name="victim"/>: a Hero that steals takes its Goods.</summary>
+    /// <summary>A hit of <paramref name="source"/> landed on <paramref name="target"/> of <paramref name="victim"/>: a Hero that steals takes its Goods. What is neutral has none.</summary>
     private void StealWithHit(EntityId source, EntityId target, SideId victim, Vector3 at)
     {
-        if (!_unitsById.TryGetValue(source, out UnitState? thief) || thief.Hero == null || HeroRecordOf(thief).EffectOf<StealOnHit>() is not StealOnHit steal
+        if (victim == SideId.Neutral || !_unitsById.TryGetValue(source, out UnitState? thief) || thief.Hero == null
+            || HeroRecordOf(thief).EffectOf<StealOnHit>() is not StealOnHit steal
             || AreAllies(thief.Side, victim) || MostStoredGood(victim, GoodsContext.SideWide) is not DefinitionId good)
         {
             return;
@@ -127,7 +128,7 @@ public sealed partial class Match
 
         foreach (UnitState other in _units)
         {
-            if (!other.IsAlive || AreAllies(other.Side, unit.Side)
+            if (!other.CanBeHit || AreAllies(other.Side, unit.Side)
                 || UnitMover.FlatDistanceToSegment(other.Position, from, unit.Position) > swing.PathRadius + other.CollisionRadius
                 || !hero.KicksFirstTime(other.Id))
             {
@@ -146,7 +147,7 @@ public sealed partial class Match
         List<UnitState> near = [];
         foreach (UnitState other in _units)
         {
-            if (other.IsAlive && !AreAllies(other.Side, hero.Side)
+            if (other.CanBeHit && !AreAllies(other.Side, hero.Side)
                 && UnitEdgeDistance(other, hero.Position) <= flurry.Radius && IsVisibleTo(hero.Side, other.Id))
             {
                 near.Add(other);

@@ -17,8 +17,10 @@ namespace NexusClash.Tools;
 /// <summary>Stages matches where Cyan plays the Blackquill, for the parity screenshot set (see <see cref="ParityShotStaging"/>).</summary>
 internal static class BlackquillStaging
 {
-    public const string BaseShot = "hud_blackquill_base";
-    public const string RobberyShot = "hud_blackquill_robbery";
+    public const string ShotPrefix = "hud_blackquill_";
+
+    public const string BaseShot = ShotPrefix + "base";
+    public const string RobberyShot = ShotPrefix + "robbery";
 
     private static readonly DefinitionId _nest = new("crows_nest");
     private static readonly DefinitionId _school = new("boarding_school");
@@ -27,9 +29,6 @@ internal static class BlackquillStaging
     private static readonly DefinitionId _tower = new("hook_tower");
     private static readonly DefinitionId _pilferer = new("pilferer");
     private static readonly DefinitionId _hookblade = new("hookblade");
-
-    /// <summary>True when <paramref name="shotId"/> needs a match set up with <see cref="ChooseFactions"/>.</summary>
-    public static bool IsBlackquillShot(string shotId) => shotId is BaseShot or RobberyShot || JackdawStaging.IsJackdawShot(shotId) || CorvinaStaging.IsCorvinaShot(shotId);
 
     /// <summary>Has the next match scene pit the Blackquill, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>

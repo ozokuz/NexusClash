@@ -25,8 +25,6 @@ public static class NeighbourhoodStaging
     private static readonly Vector3 _toEast = new(3.5f, 0f, 0.5f);
     private static readonly Vector3 _toWest = new(-3.5f, 0f, 0.5f);
 
-    public static bool IsNeighbourhoodShot(string shotId) => shotId is PreviewShot or FenceShot;
-
     /// <summary>Stages <paramref name="shotId"/> in <paramref name="arena"/> and returns the point to look at.</summary>
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {

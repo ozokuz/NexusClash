@@ -24,12 +24,6 @@ internal sealed partial class BotEconomyDirector
     /// <summary>True once every building of the opening build order stands or is being built.</summary>
     public bool IsOpeningComplete { get; private set; }
 
-    public void Reset()
-    {
-        IsOpeningComplete = false;
-        _isSavingForHero = false;
-    }
-
     public void TickEconomyAndConstruction(BotWorld w, bool hasFullReserve)
     {
         IsOpeningComplete = false;
@@ -66,7 +60,7 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        if (TickHeroBuilding(w))
+        if (TryExpand(w, whileSaving: true) || TickHeroBuilding(w))
         {
             return;
         }
@@ -76,14 +70,22 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
+        TryExpand(w, whileSaving: false);
+    }
+
+    /// <summary>Places the first expansion that is due, of those the plan adds even <paramref name="whileSaving"/> or of all; true when it placed one.</summary>
+    private bool TryExpand(BotWorld w, bool whileSaving)
+    {
         GoodAmounts stockpile = w.Stockpile;
         foreach (BotExpansionRecord expansion in w.Roster.Plan.Expansions)
         {
-            if (IsExpansionDue(w, expansion, stockpile) && _placement.TryPlaceNearHq(w, expansion.Building, w.Hq))
+            if ((expansion.WhileSaving || !whileSaving) && IsExpansionDue(w, expansion, stockpile) && _placement.TryPlaceNearHq(w, expansion.Building, w.Hq))
             {
-                return;
+                return true;
             }
         }
+
+        return false;
     }
 
     /// <summary>True when every step of the opening its Faction can take is done; one that needs a Deposit to stand on doesn't count.</summary>

@@ -77,8 +77,8 @@ public sealed class UrshaInputTests
         _match.RunTicks(2);
         Refresh();
 
-        AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual("25");
-        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual("60");
+        AssertThat(ButtonOf(AbilitySlot.FirstCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Ursha, AbilitySlot.FirstCombat));
+        AssertThat(ButtonOf(AbilitySlot.SecondCombat).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Ursha, AbilitySlot.SecondCombat));
         AssertThat(IconsOf(_ursha)).IsEqual("Challenged Undying");
         AssertThat(IconsOf(enemy)).IsEqual("Challenged");
         AssertThat(_panel.DetailsLabel.Text).Contains("In a duel: can only attack its opponent");
@@ -124,7 +124,7 @@ public sealed class UrshaInputTests
         _match.RunTicks(2);
         Refresh();
         AssertThat(_match.Simulation!.OathsOf(SideId.Cyan)!.Sworn).IsEqual(offers[2]);
-        AssertThat(ButtonOf(AbilitySlot.Support).CooldownText).IsEqual("90");
+        AssertThat(ButtonOf(AbilitySlot.Support).CooldownText).IsEqual(ShippedAbilities.Cooldown(HeroIds.Ursha, AbilitySlot.Support));
         AssertThat(_panel.ChoiceButtons.Count).IsEqual(0);
     }
 

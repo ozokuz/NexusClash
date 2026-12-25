@@ -6,9 +6,6 @@ namespace NexusClash.Simulation.Definitions;
 /// <summary>Checks what a Match mode says about its Auction House and Patents.</summary>
 public sealed partial class MatchDefinitions
 {
-    /// <summary>The most a card may make of a held Share's price, in thousandths, which keeps the sums within 64 bits.</summary>
-    private const int MostHeldShareRaise = 10_000;
-
     private static void ValidatePatents(MatchModeRecord mode)
     {
         if (mode.Economy?.Patents is not PatentsRecord patents)
@@ -46,14 +43,7 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Patent \"{card.Id}\" of Match mode \"{mode.Id}\" has to work on its owner's Side from the start and without end, and to do something.");
             }
 
-            foreach (CardEffect effect in card.Effects)
-            {
-                if (effect is LowerSideCost { PerMille: < 0 or > 1000 } or DigEmptyDeposits { SpeedPerMille: < 1 or > 1000 } or RaiseHeldSharePrice { PerMille: < 1000 or > MostHeldShareRaise }
-                    or DelaySales { Seconds: < 1 } or BrandGood { PerMille: < 1 or > 1000 } or ReplaceRawGoods { EverySeconds: < 1 } or RunWithoutCrew { Buildings: < 1 } or HearNewsEarly { Seconds: < 1 } or FoldBuildings { Seconds: < 1 })
-                {
-                    throw new ArgumentException($"Patent \"{card.Id}\" of Match mode \"{mode.Id}\" has an effect with a number that makes no sense.");
-                }
-            }
+            RequireSaneEffects(card);
         }
     }
 }

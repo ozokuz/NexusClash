@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Matches;
@@ -7,7 +8,7 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Bot;
 
-/// <summary>Where the Bot's Hero lays traps, and how much of its Side's Goods it spends on armour.</summary>
+/// <summary>Where the Bot's Hero lays traps, when it collects taxes, and how much of its Side's Goods it spends on armour.</summary>
 internal sealed partial class BotHeroDirector
 {
     /// <summary>
@@ -35,6 +36,18 @@ internal sealed partial class BotHeroDirector
         float reach = ability.CastRange - 0.1f;
         Vector3 spot = best <= reach ? nearest.Position : unit.Position + ((nearest.Position - unit.Position) * (reach / best));
         return HasTrapAt(w, ability.Id, spot, trap.Radius) ? null : spot;
+    }
+
+    /// <summary>True in peace, once enough finished buildings pay: until then the cast waits for more of them.</summary>
+    private bool IsWorthTaxing(BotWorld w, UnitState unit)
+    {
+        int taxed = 0;
+        foreach (BuildingState building in w.Buildings)
+        {
+            taxed += building.IsOperational ? 1 : 0;
+        }
+
+        return taxed >= w.Tuning.HeroBuildingsToTax && !IsEngaged(w, unit);
     }
 
     private static bool HasTrapAt(BotWorld w, DefinitionId ability, Vector3 spot, float radius)

@@ -14,8 +14,10 @@ namespace NexusClash.Tools;
 /// <summary>Stages matches where Cyan plays the Combhold, for the parity screenshot set (see <see cref="ParityShotStaging"/>).</summary>
 internal static class CombholdStaging
 {
-    public const string BaseShot = "hud_combhold_base";
-    public const string FightShot = "hud_combhold_fight";
+    public const string ShotPrefix = "hud_combhold_";
+
+    public const string BaseShot = ShotPrefix + "base";
+    public const string FightShot = ShotPrefix + "fight";
 
     private static readonly DefinitionId _hive = new("hex_hive");
     private static readonly DefinitionId _press = new("honey_press");
@@ -27,8 +29,6 @@ internal static class CombholdStaging
 
     private static GoodAmounts Plenty =>
         [new GoodAmount(StagedGoods.Wood, 240), new GoodAmount(StagedGoods.Ore, 160), new GoodAmount(StagedGoods.Crystal, 8), new GoodAmount(new DefinitionId("metal"), 24), new GoodAmount(new DefinitionId("honey"), 48)];
-
-    public static bool IsCombholdShot(string shotId) => shotId is BaseShot or FightShot || AmberlynStaging.IsAmberlynShot(shotId) || BumbleStaging.IsBumbleShot(shotId);
 
     /// <summary>Has the next match scene pit the Combhold, as Cyan, against the Clankers.</summary>
     public static void ChooseFactions() =>

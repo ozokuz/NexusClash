@@ -171,7 +171,7 @@ public sealed class HeroTradeTests
     [Fact]
     public void AFairAirliftPaysItsWayAndLeavesARivalsDepositAlone()
     {
-        Match match = WithCast(new FetchFromDeposit(10, 1f, IsFair: true), AbilityTargeting.Deposit, range: 0f, edit: economy => economy with { Freight = new FreightRecord { HundredthsPerGood = 100, Cells = 10 } });
+        Match match = WithCast(new FetchFromDeposit(10, 1f, ReturnDistance: 16f, IsFair: true), AbilityTargeting.Deposit, range: 0f, edit: economy => economy with { Freight = new FreightRecord { HundredthsPerGood = 100, Cells = 10 } });
         match.AddBuilding(SideId.Cyan, TestMatches.Hq, new Vector3(-10f, 0f, -10f));
         EntityId wood = match.AddDeposit(ShippedGoods.Wood, new Vector3(10f, 0f, -10f), 100);
         EntityId ore = match.AddDeposit(ShippedGoods.Ore, new Vector3(10f, 0f, 10f), 100);

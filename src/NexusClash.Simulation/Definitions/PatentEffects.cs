@@ -6,12 +6,19 @@ namespace NexusClash.Simulation.Definitions;
 public sealed record WelcomeRivalNeighbours : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsAutomaticFactory == true;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide, owner);
 }
 
 /// <summary>Whoever takes a Share the Side holds, its own or another's, pays <paramref name="PerMille"/> thousandths of what a held one costs.</summary>
 public sealed record RaiseHeldSharePrice(int PerMille) : CardEffect
 {
+    /// <summary>More than this, and several such cards could take the sums out of 64 bits.</summary>
+    private const int Most = 10_000;
+
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && PerMille is >= 1000 and <= Most, owner);
 }
 
 /// <summary>
@@ -21,12 +28,16 @@ public sealed record RaiseHeldSharePrice(int PerMille) : CardEffect
 public sealed record DelaySales(int Seconds) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Seconds >= 1, owner);
 }
 
 /// <summary>The Side names one Good, once. Of what a rival gets for it on the Market <paramref name="PerMille"/> thousandths go to the Side.</summary>
 public sealed record BrandGood(int PerMille) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && PerMille is >= 1 and <= 1000, owner);
 }
 
 /// <summary>The Side names a Raw resource, another one every <paramref name="EverySeconds"/> at most. A batch that lacks any other Raw resource takes that one instead, piece for piece.</summary>
@@ -47,22 +58,31 @@ public sealed record ReplaceRawGoods(int EverySeconds) : CardEffect
         System.ArgumentNullException.ThrowIfNull(definitions);
         return definitions.GetGood(good).DepositYield > 0;
     }
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && EverySeconds >= 1, owner);
 }
 
 /// <summary>
 /// The Side chooses up to <paramref name="Buildings"/> of its factories that run at full speed with nobody inside. What stops a building through its people (<see cref="StopWork"/>) can't be played on one, and ends
 /// when it is chosen.
 /// </summary>
-public sealed record RunWithoutCrew(int Buildings) : CardEffect;
+public sealed record RunWithoutCrew(int Buildings) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Buildings >= 1, owner);
+}
 
 /// <summary>The Side hears of everything that is announced to everybody <paramref name="Seconds"/> earlier: Traders, contracts and whatever else asks for a head start (Match.HeadStarts.cs).</summary>
 public sealed record HearNewsEarly(int Seconds) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Seconds >= 1, owner);
 }
 
 /// <summary>The Side may fold up a building that uses a Claim and open it on another free place, for nothing. It is closed for <paramref name="Seconds"/> while it moves.</summary>
 public sealed record FoldBuildings(int Seconds) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Seconds >= 1, owner);
 }

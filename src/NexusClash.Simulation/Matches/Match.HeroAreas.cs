@@ -49,7 +49,7 @@ public sealed partial class Match
             bool pulses = area.Advance(TickRate.TickSeconds, effect switch
             {
                 DamageStorm storm => storm.PulseSeconds,
-                SwarmUnit => 1f,
+                SwarmUnit => SwarmUnit.PulseSeconds,
                 BurningLine line => line.PulseSeconds,
                 LayTrap => 0f,
                 _ => float.MaxValue,

@@ -19,6 +19,9 @@ public enum ForcedMoveKind
 
     /// <summary>It goes straight for the Unit that taunts it, at its own speed, and stands still where it can strike.</summary>
     Follow = 4,
+
+    /// <summary>A leap on which nothing its enemies do reaches it.</summary>
+    Flight = 5,
 }
 
 /// <summary>
@@ -38,7 +41,11 @@ public sealed class ForcedMove
 
     public ForcedMoveKind Kind => (ForcedMoveKind)_kind;
     public bool IsActive => Kind != ForcedMoveKind.None;
-    public bool IsLeap => Kind == ForcedMoveKind.Leap;
+    /// <summary>True for a leap of either kind.</summary>
+    public bool IsLeap => Kind is ForcedMoveKind.Leap or ForcedMoveKind.Flight;
+
+    /// <summary>True for a leap on which nothing can hit it.</summary>
+    public bool IsFlight => Kind == ForcedMoveKind.Flight;
 
     /// <summary>The Unit that drags it, or that it follows; none when there is none.</summary>
     internal EntityId Puller => new(Kind is ForcedMoveKind.Drag or ForcedMoveKind.Follow ? _puller : 0);
@@ -65,6 +72,9 @@ public sealed class ForcedMove
     internal void Redirect(Vector3 to) => _way = to;
 
     internal void Leap(Vector3 to, float speed) => Start(ForcedMoveKind.Leap, EntityId.None, to, speed, 0f);
+
+    /// <summary>Makes the leap it is on one that nothing can hit it on.</summary>
+    internal void Fly() => _kind = (int)ForcedMoveKind.Flight;
 
     internal void End() => Start(ForcedMoveKind.None, EntityId.None, default, 0f, 0f);
 
