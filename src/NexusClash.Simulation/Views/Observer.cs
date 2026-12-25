@@ -111,6 +111,7 @@ public static partial class Observer
                 unit.Conditions.SightLimit)
             {
                 Goal = unit.Neutral?.Goal.Kind,
+                Load = match.Stores != null && unit.Gathering is { HasCargo: true, CargoType: DefinitionId carried } hands ? new GoodAmount(carried, hands.CargoAmount) : null,
             });
         }
 
@@ -433,12 +434,15 @@ public static partial class Observer
             withRoute ? RouteOf(match, unit, viewer) : null,
             ActivityOf(match, unit, viewer),
             TargetsOf(match, unit, viewer),
-            match.IsUnitIdle(unit.Id),
+            match.IsUnitIdle(unit.Id) && !match.IsHauler(unit.Id),
             match.EndsWithLoopingOrder(unit.Id),
             gathering?.IsOneTimeDelivery ?? false,
             builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite),
             match.JobAfterOrdersOf(unit),
-            HeroPartOf(match, unit, isOwn: withRoute));
+            HeroPartOf(match, unit, isOwn: withRoute))
+        {
+            HaulsFor = match.Stores?.DepotOfHauler(unit.Id) ?? EntityId.None,
+        };
     }
 
     /// <summary>What <paramref name="unit"/>'s Order works on, naming only what the viewer may know.</summary>

@@ -11,6 +11,8 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     private Vector3 _position = position;
     private TraySize _size;
     private bool _isStation;
+    private int _haulers;
+    private long _unreachableUntil;
 
     public EntityId Building => _building;
     public SideId Side => _side;
@@ -19,6 +21,12 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
 
     /// <summary>True for a Station: Workers put what they gathered into its Out-tray.</summary>
     public bool IsStation { get => _isStation; set => _isStation = value; }
+
+    /// <summary>How many Workers its Side wants to haul for it; means nothing without a <see cref="Depot"/>.</summary>
+    public int Haulers { get => _haulers; set => _haulers = value; }
+
+    /// <summary>The tick from which haulers try it again after one found no way to it.</summary>
+    public long UnreachableUntil { get => _unreachableUntil; set => _unreachableUntil = value; }
 
     public GoodsStore? InTray { get; set; }
     public GoodsStore? OutTray { get; set; }
@@ -46,6 +54,8 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         walker.Walk(ref size);
         _size = (TraySize)size;
         walker.Walk(ref _isStation);
+        walker.Walk(ref _haulers);
+        walker.Walk(ref _unreachableUntil);
         InTray = Walk(walker, InTray, StoreRole.InTray, goodCount);
         OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount);
         Depot = Walk(walker, Depot, StoreRole.Depot, goodCount);

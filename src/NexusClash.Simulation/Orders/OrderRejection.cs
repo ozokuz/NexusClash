@@ -343,4 +343,9 @@ public enum OrderRejection : ushort
 
     /// <summary>The building has no trays to make bigger or smaller.</summary>
     HasNoTrays = 305,
+
+    // Haulers.
+
+    /// <summary>The building is no HQ or finished Depot, so nobody hauls for it.</summary>
+    NotADepot = 310,
 }

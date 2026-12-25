@@ -203,6 +203,11 @@ public sealed partial class Match
         {
             if (!TryKeepWalkingTo(unit, building))
             {
+                if (IsHauler(unit.Id))
+                {
+                    stores.At(end)!.UnreachableUntil = _tick + (long)(Mode.Stores!.UnreachableSeconds * TickRate.TicksPerSecond);
+                }
+
                 EndCarrying(unit);
             }
 
@@ -229,10 +234,17 @@ public sealed partial class Match
         unit.RepathCooldown = 0f;
     }
 
-    /// <summary>Sets off on the next trip of the Order, or ends it.</summary>
+    /// <summary>Sets off on the next trip of the Order or for its Depot, or ends it.</summary>
     private void CarryOn(UnitState unit)
     {
-        if (_stores!.AskOf(unit.Id) is CarryAsk ask && FindTrip(unit, ask) is Haul trip)
+        EntityId depot = _stores!.DepotOfHauler(unit.Id);
+        if (!depot.IsNone && LeaveWhenTooMany(unit, depot))
+        {
+            return;
+        }
+
+        Haul? next = !depot.IsNone ? FindHaulerTrip(unit, depot) : _stores.AskOf(unit.Id) is CarryAsk ask ? FindTrip(unit, ask) : null;
+        if (next is Haul trip)
         {
             SetOff(unit.Gathering!, trip);
             unit.Mover.Stop(this);
@@ -244,9 +256,16 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Ends a Carry Order. A hauler stays one, and waits where it stands until there is something to carry.</summary>
     private void EndCarrying(UnitState unit)
     {
+        EntityId depot = _stores!.DepotOfHauler(unit.Id);
         ClearWork(unit);
+        if (!depot.IsNone)
+        {
+            _stores.SetHauler(unit.Id, depot);
+        }
+
         unit.Mover.Stop(this);
     }
 

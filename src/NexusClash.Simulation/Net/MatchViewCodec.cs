@@ -229,6 +229,7 @@ public static partial class MatchViewCodec
             writer.Write(unit.SightLimit ?? 0f);
         }
 
+        WriteLoad(writer, unit.Load);
         writer.Write(unit.Detail != null);
         if (unit.Detail is not UnitDetail detail)
         {
@@ -258,6 +259,7 @@ public static partial class MatchViewCodec
         writer.Write(detail.EndsWithLoopingOrder);
         writer.Write(detail.IsOneTimeDelivery);
         writer.Write(detail.IsBuildingInReach);
+        writer.Write(detail.HaulsFor);
         WriteOptionalDefinition(writer, detail.JobAfterOrders);
         WriteHeroPart(writer, detail.Hero);
         writer.Write(detail.Route != null);
@@ -299,6 +301,7 @@ public static partial class MatchViewCodec
         int armour = reader.ReadInt32();
         NeutralGoalKind? goal = reader.ReadBool() ? reader.ReadEnum<NeutralGoalKind>() : null;
         float? sightLimit = conditions.HasFlag(UnitConditionFlags.SeesLess) ? reader.ReadSingle() : null;
+        GoodAmount? load = ReadLoad(reader);
         UnitDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -323,6 +326,7 @@ public static partial class MatchViewCodec
             bool endsWithLoopingOrder = reader.ReadBool();
             bool oneTimeDelivery = reader.ReadBool();
             bool buildingInReach = reader.ReadBool();
+            EntityId haulsFor = reader.ReadEntityId();
             DefinitionId? jobAfterOrders = ReadOptionalDefinition(reader);
             HeroUnitView? hero = ReadHeroPart(reader);
             RouteView? route = null;
@@ -346,10 +350,13 @@ public static partial class MatchViewCodec
             }
 
             detail = new UnitDetail(gathering, cargo, cargoAmount, building, combatOrder, stop, ammo, magazine, autoRearm, queued, route, activity,
-                targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero);
+                targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero)
+            {
+                HaulsFor = haulsFor,
+            };
         }
 
-        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour, sightLimit) { Goal = goal };
+        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour, sightLimit) { Goal = goal, Load = load };
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)
@@ -397,6 +404,7 @@ public static partial class MatchViewCodec
             writer.Write(detail.RetrainDiscount);
             WriteNeighbourhood(writer, detail.Neighbourhood);
             WriteOptional(writer, (int?)detail.TraySize);
+            WriteHauling(writer, detail);
         }
     }
 
@@ -434,6 +442,9 @@ public static partial class MatchViewCodec
                 ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader))
             {
                 TraySize = ReadTraySize(reader),
+                Haulers = reader.ReadBool() ? new HaulersView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()) : null,
+                Hauling = reader.ReadBool() ? new HaulingView(reader.ReadEntityId(), reader.ReadEnum<HaulingState>()) : null,
+                HasFirstCall = reader.ReadBool(),
             };
         }
 

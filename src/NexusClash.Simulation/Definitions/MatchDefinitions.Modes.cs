@@ -81,6 +81,12 @@ public sealed partial class MatchDefinitions
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" has trays or Depots without room.");
         }
+
+        if (mode.Stores is { } hauled && !(hauled is { MaxHaulers: > 0, HqHaulers: >= 0, DepotHaulers: >= 0, HaulerLookSeconds: > 0f, UnreachableSeconds: > 0f }
+            && hauled.HqHaulers <= hauled.MaxHaulers && hauled.DepotHaulers <= hauled.MaxHaulers))
+        {
+            throw new ArgumentException($"Match mode \"{mode.Id}\" starts Depots with more haulers than they may have, or its haulers never look for a job.");
+        }
     }
 
     private static void ValidateBusinessBot(MatchModeRecord mode)
