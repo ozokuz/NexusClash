@@ -47,7 +47,7 @@ public sealed class BumbleAbilityTests
     {
         Match match = WithBumble(out UnitState bumble);
         UnitState enemy = Enemy(match, 1.2f);
-        Assert.NotEqual(0, HitsOn(match, bumble.Id, _plate.AfterSeconds - 1f)[0].Amount); // He just came: it isn't ready.
+        Assert.NotEqual(0, HitsOn(match, bumble.Id, 2f)[0].Amount); // He just came: it isn't ready.
 
         TestHeroes.Kill(match, enemy.Id, SideId.Orange);
         CombholdStage.Seconds(match, _plate.AfterSeconds + 0.1f);

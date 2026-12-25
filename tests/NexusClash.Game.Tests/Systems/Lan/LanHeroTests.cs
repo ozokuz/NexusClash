@@ -300,6 +300,31 @@ public sealed class LanHeroTests
     }
 
     [TestCase]
+    public void AGuestJelliesAUnitSeesTheSwarmOnItsOwnAndHowLittleThatSees()
+    {
+        MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [Bees.Id, Bees.Id] };
+        MatchController host = Play(NetworkRole.LanHost, settings).MatchController;
+        Vector3 at = OpenGround.Near(host, host.OrangeHq!.GlobalPosition + new Vector3(0f, 0f, -12f), 7f);
+        EntityId hero = MatchStaging.SpawnUnit(host, SideId.Orange, HeroIds.Amberlyn, at);
+        EntityId worker = MatchStaging.SpawnUnit(host, SideId.Orange, Bees.Worker, at + new Vector3(-2f, 0f, 0f));
+        EntityId rival = MatchStaging.SpawnUnit(host, SideId.Cyan, HeroIds.Amberlyn, at + new Vector3(4f, 0f, 0f));
+        host.RunTicks(1);
+        AssertThat(LanTestHelper.SubmitAsGuest(host, SideId.Orange, MatchOrder.CastAbility(SideId.Orange, hero, AbilitySlot.FirstCombat, target: worker)).Succeeded).IsTrue();
+        host.Submit(MatchOrder.CastAbility(SideId.Cyan, rival, AbilitySlot.SecondCombat, target: worker));
+        host.RunTicks(2);
+        byte[] cast = LanTestHelper.SerializeLastTickForGuest(host);
+
+        NavSceneRoot nav = Play(NetworkRole.LanGuest, settings);
+        MatchController guest = nav.MatchController;
+        LanTestHelper.ApplySerializedSnapshot(guest.LanSync!, cast);
+
+        AssertThat(guest.LastView!.Units.Single(unit => unit.Id == worker).SightLimit).IsEqual(2f);
+        AssertThat(guest.TryGetUnit(worker, out Unit? drawn)).IsTrue();
+        AssertThat(drawn!.IsShownEnlarged).IsTrue();
+        AssertThat(nav.GetNode<AbilityAreas>("MatchSystems/AbilityAreas").Visuals.Count).IsEqual(1);
+    }
+
+    [TestCase]
     public void AGuestLancesATargetAndSeesItsUnitsTauntedByTheHostsHero()
     {
         MatchSettings settings = MatchSettings.Default with { Seats = MatchSeats.HostVsGuest, Factions = [Bees.Id, Bees.Id] };

@@ -36,14 +36,23 @@ public enum UnitConditionKind
     /// <summary>It can only attack its opponent, which only a <see cref="ChallengeUnit"/> gives it.</summary>
     Challenged = 10,
 
+    /// <summary>It sees no further than so many metres.</summary>
+    SightLimit = 11,
+
+    /// <summary>It lives through the next strike of a weapon that would kill it (<see cref="WeaponRecord.KillsUser"/>), which uses this up.</summary>
+    SurvivesStrike = 12,
+
+    /// <summary>It is drawn larger, and nothing else.</summary>
+    Enlarged = 13,
+
     /// <summary>Enemy Units within so many metres of it must attack it.</summary>
-    Taunting = 11,
+    Taunting = 14,
 
     /// <summary>It must attack a taunting Unit near it, which only that Unit's <see cref="Taunting"/> gives it.</summary>
-    Taunted = 12,
+    Taunted = 15,
 
     /// <summary>How fast it moves to where a Hero of its Side was, by a factor, which only a <see cref="KnownWays"/> gives it. Its enemies aren't told.</summary>
-    KnowsTheWay = 13,
+    KnowsTheWay = 16,
 }
 
 /// <summary>

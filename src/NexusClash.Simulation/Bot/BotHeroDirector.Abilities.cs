@@ -96,7 +96,7 @@ internal sealed partial class BotHeroDirector
                 case PortalPair:
                     TryOpenWay(w, unit, hero, record, combat);
                     break;
-                case WorkBurst or BraceBuilding or CallBuilders when BuildingToHelp(w, unit, ability, ability.CastRange) is BuildingState building:
+                case WorkBurst or BraceBuilding or CallBuilders or ExtraNeighbours when BuildingToHelp(w, unit, ability, ability.CastRange) is BuildingState building:
                     Cast(w, unit, slot, target: building.Id, choice: choice);
                     break;
             }
@@ -377,6 +377,7 @@ internal sealed partial class BotHeroDirector
             bool helps = ability.Effect switch
             {
                 WorkBurst => IsWorking(w, building) && building.Conditions is { IsBursting: false, IsResting: false },
+                ExtraNeighbours => GainsFromNeighbours(w, building),
                 BraceBuilding => building.SecondsSinceLastDamage <= w.Tuning.HeroUnderFireSeconds && building.Hp < building.MaxHp * w.Tuning.HeroHurtBuildingShare,
                 CallBuilders call => NeedsBuilders(w, building)
                     && CountBuildersNear(w, unit, call.Radius) >= w.Tuning.HeroUnitsToHelp

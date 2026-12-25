@@ -112,6 +112,8 @@ public static class StatusText
             (UnitConditionFlags.Taunted, "Taunted: must attack the Hero near it"),
             (UnitConditionFlags.IgnoresNextHit, "Ignores the next hit"),
             (UnitConditionFlags.Undying, "Can't fall below 1 HP"),
+            (UnitConditionFlags.SurvivesStrike, "Survives its next strike"),
+            (UnitConditionFlags.SeesLess, $"Sees only {unit.SightLimit:0.#} m"),
             (UnitConditionFlags.Blocking, "Blocks every shot"),
             (UnitConditionFlags.Mustered, $"{job} for a while"),
             (UnitConditionFlags.WorksFaster, "Works faster"),
@@ -157,6 +159,11 @@ public static class StatusText
         else if (conditions.HasFlag(BuildingConditionFlags.Cranked))
         {
             parts.Add("Cranked: works faster, loses HP, explodes at 0 HP");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.ExtraNeighbours))
+        {
+            parts.Add("Counts more neighbours");
         }
 
         if (conditions.HasFlag(BuildingConditionFlags.Bursting))

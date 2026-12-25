@@ -23,7 +23,7 @@ Seconds = 1.5
 
 [sub_resource type="Resource" id="gate_taunt"]
 script = ExtResource("condition")
-Kind = 11
+Kind = 14
 Seconds = 4.0
 Strength = 5.0
 

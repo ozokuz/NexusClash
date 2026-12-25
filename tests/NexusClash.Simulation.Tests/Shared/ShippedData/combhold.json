@@ -11,6 +11,7 @@
       "royal_yard",
       "wax_smelter",
       "sting_post",
+      "queen_cell",
       "wax_gate",
       "bee_hq"
     ],
@@ -21,6 +22,7 @@
       "Share": 0.08,
       "FittingShare": 0.16,
       "MostCounted": 6,
+      "LeastDamageTaken": 0.04,
       "Fitting": [
         { "One": "honey_press", "Other": "hex_hive" },
         { "One": "honey_press", "Other": "royal_yard" },
@@ -70,7 +72,7 @@
       "Speed": 4.2,
       "SightRange": 10,
       "Weapon": {
-        "Damage": 70,
+        "Damage": 60,
         "Interval": 1,
         "Range": 1.25,
         "PicksTargets": true,
@@ -81,12 +83,69 @@
     },
     {
       "Id": "drone_guard",
-      "MaxHp": 110,
+      "MaxHp": 80,
       "Speed": 3.2,
       "SightRange": 10,
-      "Weapon": { "Damage": 12, "Interval": 1, "Range": 1.25, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Weapon": { "Damage": 10, "Interval": 1, "Range": 1.25, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
       "HomeGround": { "Radius": 15, "DamageFactor": 1.25, "DamageTakenFactor": 0.8 },
       "InteractionReach": 1.25
+    },
+    {
+      "Id": "queen_amberlyn",
+      "MaxHp": 340,
+      "Speed": 3.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 16, "Interval": 1, "Range": 1.4, "PicksTargets": true, "Charge": { "EngageRange": 8, "Leash": 12 } },
+      "Hero": {
+        "Abilities": [
+          {
+            "Id": "royal_guard",
+            "Effect": { "$type": "GuardedByUnits", "Radius": 8, "DamageFactor": 1.15, "Units": ["bee_worker", "stinger", "drone_guard"] }
+          },
+          {
+            "Id": "royal_jelly",
+            "Kind": "Castable",
+            "Targeting": "FriendlyUnit",
+            "TargetLimits": "NoHeroes",
+            "CooldownSeconds": 20,
+            "CastRange": 8,
+            "Effect": {
+              "$type": "AffectUnits",
+              "Affected": "Self",
+              "Radius": 0,
+              "Units": [],
+              "Conditions": [
+                { "Kind": "DamageDealt", "Seconds": 10, "Strength": 1.5 },
+                { "Kind": "Armour", "Seconds": 10, "Strength": 60 },
+                { "Kind": "SurvivesStrike", "Seconds": 10, "Strength": 1 },
+                { "Kind": "Enlarged", "Seconds": 10, "Strength": 1 }
+              ],
+              "PushMetres": 0,
+              "PushSpeed": 0
+            }
+          },
+          {
+            "Id": "swarm",
+            "Kind": "Castable",
+            "Targeting": "EnemyUnit",
+            "CooldownSeconds": 20,
+            "CastRange": 10,
+            "Effect": { "$type": "SwarmUnit", "Seconds": 6, "DamagePerSecond": 6, "SightRange": 2 }
+          },
+          { "Id": "royal_presence", "Effect": { "$type": "ArrivalsAtHero", "Units": ["bee_worker"] } },
+          {
+            "Id": "royal_decree",
+            "Kind": "Castable",
+            "Targeting": "Building",
+            "TargetLimits": "OnlyOwnSide",
+            "CooldownSeconds": 45,
+            "CastRange": 12,
+            "Effect": { "$type": "ExtraNeighbours", "Seconds": 20, "Neighbours": 2 }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
     },
     {
       "Id": "sir_bumble",
@@ -257,6 +316,18 @@
       "IsHq": true,
       "Housing": 8,
       "Arrivals": { "Unit": "bee_worker", "Seconds": 50, "Price": { "Cost": { "Good": "honey", "Amount": 4 }, "TimeCut": 0.5 } }
+    },
+    {
+      "Id": "queen_cell",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 10, "crystal": 6 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "queen_amberlyn", "ReviveCost": { "metal": 12, "crystal": 4, "honey": 12 } }
     },
     {
       "Id": "wax_gate",

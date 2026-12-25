@@ -20,6 +20,7 @@ internal sealed partial class BotHeroDirector
     /// </summary>
     private EntityId TargetFor(BotWorld w, UnitState unit, AbilityRecord ability, BotCombatDirector combat) => ability.Targeting switch
     {
+        AbilityTargeting.FriendlyUnit when IsEngaged(w, unit) && SparesUser(ability) => UnitToSpare(w, unit, ability),
         AbilityTargeting.FriendlyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, w.Units),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) && ability.Effect is StickyBomb bomb => UnitToBomb(w, unit, ability, bomb),
         AbilityTargeting.EnemyUnit when ability.Effect is ChallengeUnit => UnitToChallenge(w, unit, ability),

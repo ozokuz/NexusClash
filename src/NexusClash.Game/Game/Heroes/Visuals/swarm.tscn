@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://Game/Heroes/Visuals/AbilityAreaVisual.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Heroes/Visuals/swarm.glb" id="2"]
 
-[node name="Swarm" type="Node3D"]
+[node name="Swarm" type="Node3D" node_paths=PackedStringArray("_spinner")]
 script = ExtResource("1")
+_spinner = NodePath("Model")
 
 [node name="Model" parent="." instance=ExtResource("2")]
