@@ -29,8 +29,8 @@ public sealed class ShippedOpeningTests
             return (faction.Id.Value, purse.Whole, Enumerable.Range(0, needed).Sum(sold => plain * (1000 + (shares.StepPerMille * sold)) / 100_000));
         })];
 
-        var buyer = openings.MaxBy(opening => opening.Purse);
-        var target = openings.MinBy(opening => opening.Price);
+        (string Faction, long Purse, long Price) buyer = openings.MaxBy(opening => opening.Purse);
+        (string Faction, long Purse, long Price) target = openings.MinBy(opening => opening.Price);
 
         Assert.True(buyer.Purse < target.Price, $"{buyer.Faction} has {buyer.Purse} Credits at the start, and {target.Faction} costs {target.Price}.");
     }
