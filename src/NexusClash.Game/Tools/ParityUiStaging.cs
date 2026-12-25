@@ -65,6 +65,7 @@ public static class ParityUiStaging
             case "screen_field_guide_snaggletooths":
             case "screen_field_guide_gorrakai":
             case "screen_field_guide_cinderhoard":
+            case "screen_field_guide_blackquill":
             case "screen_field_guide_combhold":
                 return StageTitle(parent, shotId);
         }
@@ -87,6 +88,11 @@ public static class ParityUiStaging
         if (CinderhoardStaging.IsCinderhoardShot(shotId))
         {
             CinderhoardStaging.ChooseFactions();
+        }
+
+        if (BlackquillStaging.IsBlackquillShot(shotId))
+        {
+            BlackquillStaging.ChooseFactions();
         }
 
         if (CombholdStaging.IsCombholdShot(shotId))
@@ -203,6 +209,11 @@ public static class ParityUiStaging
 
             case var _ when CinderhoardStaging.IsCinderhoardShot(shotId):
                 focus = CinderhoardStaging.Stage(arena, shotId);
+                break;
+
+            case BlackquillStaging.BaseShot:
+            case BlackquillStaging.RobberyShot:
+                focus = BlackquillStaging.Stage(arena, shotId);
                 break;
 
             case CombholdStaging.BaseShot:
@@ -372,6 +383,9 @@ public static class ParityUiStaging
                 break;
             case "screen_field_guide_cinderhoard":
                 OpenFieldGuideAt(title, "The Cinderhoard");
+                break;
+            case "screen_field_guide_blackquill":
+                OpenFieldGuideAt(title, "The Blackquill");
                 break;
             case "screen_field_guide_combhold":
                 OpenFieldGuideAt(title, "The Combhold");

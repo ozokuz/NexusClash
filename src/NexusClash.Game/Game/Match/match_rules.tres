@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=35 format=3]
+[gd_resource type="Resource" script_class="MatchRulesResource" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://Game/Match/MatchRulesResource.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
@@ -130,6 +130,32 @@ OutputAmount = 10
 Inputs = Dictionary[String, int]({"wood": 1, "crystal": 1})
 CycleSeconds = 6.0
 
+[sub_resource type="Resource" id="smithy_vent_recipe"]
+script = ExtResource("2")
+Id = "smithy_on_vent"
+Factory = "smithy"
+OutputGood = "metal"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"ore": 2})
+CycleSeconds = 6.0
+OnDeposit = "gas"
+
+[sub_resource type="Resource" id="smithy_recipe"]
+script = ExtResource("2")
+Factory = "smithy"
+OutputGood = "metal"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"wood": 2, "ore": 2})
+CycleSeconds = 6.0
+
+[sub_resource type="Resource" id="shinies_recipe"]
+script = ExtResource("2")
+Factory = "fences_stall"
+OutputGood = "shinies"
+OutputAmount = 3
+Inputs = Dictionary[String, int]({"crystal": 1})
+CycleSeconds = 10.0
+
 [sub_resource type="Resource" id="wax_vent_recipe"]
 script = ExtResource("2")
 Id = "wax_smelter_on_vent"
@@ -208,6 +234,12 @@ OathGroundShare = 0.1
 HoardAttackLevel = 3
 HoardMaxWaitSeconds = 60.0
 HoardWorkersMin = 3
+ThiefDangerRadius = 10.0
+ThiefWarySeconds = 20.0
+ThiefPatienceSeconds = 4.0
+ThiefScoutRadius = 30.0
+ThiefHunters = 2
+ThiefHuntRadius = 16.0
 NeighbourWalkPenalty = 0.01
 NeighbourOpenSpots = 5
 NeighbourSitesTried = 12
@@ -386,7 +418,7 @@ ReopenAboveHpShare = 0.5
 UphillMissChance = 0.3
 HighGroundRevealSeconds = 2.0
 PlaybackSpeeds = PackedFloat32Array(0.5, 1, 2, 4, 8)
-AutomaticRecipes = Array[Resource]([SubResource("metal_vent_recipe"), SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_vent_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_vent_recipe"), SubResource("scrap_recipe"), SubResource("forge_vent_recipe"), SubResource("forge_recipe"), SubResource("melting_vent_recipe"), SubResource("melting_recipe"), SubResource("ember_recipe"), SubResource("wax_vent_recipe"), SubResource("wax_recipe")])
+AutomaticRecipes = Array[Resource]([SubResource("metal_vent_recipe"), SubResource("metal_recipe"), SubResource("ammo_recipe"), SubResource("smelter_vent_recipe"), SubResource("smelter_recipe"), SubResource("mana_recipe"), SubResource("scrap_vent_recipe"), SubResource("scrap_recipe"), SubResource("forge_vent_recipe"), SubResource("forge_recipe"), SubResource("melting_vent_recipe"), SubResource("melting_recipe"), SubResource("ember_recipe"), SubResource("smithy_vent_recipe"), SubResource("smithy_recipe"), SubResource("shinies_recipe"), SubResource("wax_vent_recipe"), SubResource("wax_recipe")])
 SharedRecipes = Array[Resource]([ExtResource("13"), ExtResource("14")])
 BotTuning = SubResource("bot_tuning")
 StartingResourcesMultipliers = PackedFloat32Array(0.5, 1, 2)

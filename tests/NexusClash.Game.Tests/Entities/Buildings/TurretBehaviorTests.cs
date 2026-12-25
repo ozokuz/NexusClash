@@ -56,6 +56,7 @@ public sealed class TurretBehaviorTests
 
     [TestCase("gorrakai", "boulder_tower", "ore")]
     [TestCase("cinderhoard", "ember_spitter", "embers")]
+    [TestCase("blackquill", "hook_tower", "metal")]
     [TestCase("combhold", "sting_post", "honey")]
     public void ATowerOfAFactionTurnsItsHeadToItsTargetAndFiresItsGood(string faction, string building, string good)
     {
@@ -64,7 +65,7 @@ public sealed class TurretBehaviorTests
         _root = root;
         MatchController match = nav.MatchController;
         match.SetBotEnabled(false);
-        match.SetGoods(SideId.Cyan, ShippedGoods.Of(wood: 500, ore: 500, metal: 50, honey: good == "honey" ? 50 : 0));
+        match.SetGoods(SideId.Cyan, match.Simulation!.Definitions.GetBuilding(new DefinitionId(building)).Cost);
         Building tower = LanTestHelper.PlaceOperationalBuilding(match, SideId.Cyan, new DefinitionId(building), match.PlayerHq!.GlobalPosition + new Vector3(6f, 0f, 2f));
         match.SetGoods(SideId.Cyan, [new GoodAmount(new DefinitionId(good), 10)]);
         Node3D head = tower.GetNode<Node3D>("OperationalVisuals/Model/Head");

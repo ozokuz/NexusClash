@@ -60,10 +60,13 @@ Factions differ at the core-mechanic level, not just stat reskins. Living factio
 - **Cinderhoard** (their units are Kobolds): savers on the living baseline.
   - The Goods they don't spend are their **Hoard**. The bigger it is, the harder all their Units hit and the less they are hurt, and everyone sees its level.
   - **Spearlings** (cheap, melee) and **Ember Priests** (throw fire, made of Wood and Crystal, from range).
+- **Blackquill** (their units are Crows): thieves on the living baseline.
+  - **Pilferers** (fast, weak) steal Goods from enemy buildings and carry them home. A thief killed on the way gives them back.
+  - What they can't use becomes **Shinies**, which pay for **Hookblades** (melee, empty the Magazines they hit).
 - **Combhold** (their units are Bees): builders on the living baseline.
   - Buildings that touch are **Neighbours**: they work faster or take less damage, more so when the two kinds fit. A packed base is strong until something in it falls.
   - **Honey** comes from around any Deposit without using it up. It brings Workers sooner and pays for **Stingers** (one great strike, and the bee dies) and **Drone Guards** (at their best near their buildings).
-- **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans, the Snaggletooths, the Gorrakai, the Cinderhoard, the Combhold and 36 more, including Dwarves, Elves and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
+- **Future Factions:** the goal is **42 factions**: the Clankers, the Elarans, the Snaggletooths, the Gorrakai, the Cinderhoard, the Blackquill, the Combhold and 35 more, including Dwarves, Elves and Beavers. Each has one rule that makes it play differently, plus its own logistics, resource needs, and environmental strengths/weaknesses.
   - They are described in [Faction and Hero ideas](ideas/factions-and-heroes.md), with a suggested build order. That they are planned is decided. Their names, rules and Heroes are still ideas.
   - Most follow the living baseline. At least twelve leave it, such as the undead and the chess pieces.
   - They are built one at a time, in nine groups. The first group (Snaggletooths, Gorrakai, Cinderhoard, Blackquill and Combhold) starts now, before the Mineral Planet (decided 2026-12-25). Each Faction is finished with its tests and Bot support before the next one starts.
