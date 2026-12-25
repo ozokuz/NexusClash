@@ -687,6 +687,9 @@ The **Cinderhoard** building that spawns, revives, and shelters **Vexarra, the W
 **The Tax Vault**:
 The **Cinderhoard** building that spawns, revives, and shelters **Skitch the Taxman**.
 
+**The Queen Cell**:
+The **Combhold** building that spawns, revives, and shelters **Queen Amberlyn IV**.
+
 **The Captain's Quarters**:
 The **Elaran** building that spawns, revives, and shelters **Captain Maren Vale**.
 

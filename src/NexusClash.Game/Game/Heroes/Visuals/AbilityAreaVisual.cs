@@ -2,7 +2,7 @@ using Godot;
 
 namespace NexusClash.Heroes.Visuals;
 
-/// <summary>What an ability leaves for a while: a disc as wide as it reaches with particles that fall or rise in it, a bomb on a Unit, a barrel that rolls, a trap, or ground that burns along a line. One scene per ability.</summary>
+/// <summary>What an ability leaves for a while: a disc as wide as it reaches with particles that fall or rise in it, a bomb or a swarm on a Unit, a barrel that rolls, a trap, or ground that burns along a line. One scene per ability.</summary>
 public sealed partial class AbilityAreaVisual : Node3D
 {
     [Export] private Node3D? _disc;
@@ -19,6 +19,10 @@ public sealed partial class AbilityAreaVisual : Node3D
 
     /// <summary>What shows once something can set it off; none for what works at once.</summary>
     [Export] private Node3D? _readyMark;
+
+    /// <summary>What circles all the time, and how fast, in turns per second; none for what doesn't.</summary>
+    [Export] private Node3D? _spinner;
+    [Export] private float _spinsPerSecond = 0.5f;
 
     private Vector3 _from;
     private Vector3 _to;
@@ -80,6 +84,7 @@ public sealed partial class AbilityAreaVisual : Node3D
 
     public override void _Process(double delta)
     {
+        _spinner?.RotateY((float)delta * _spinsPerSecond * Mathf.Tau);
         if (_seconds <= 0f)
         {
             return;

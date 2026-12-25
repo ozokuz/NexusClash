@@ -58,7 +58,8 @@ public sealed partial class Match
 
         if (IsChargeScanTick(unit, combat))
         {
-            if (!TryPickChargeTarget(unit, combat, charge, attackMove: false) && !(fighting && TryApproach(unit, combat, shape)))
+            bool keepsTarget = charge.IsCalled && fighting && TryApproach(unit, combat, shape);
+            if (!keepsTarget && !TryPickChargeTarget(unit, combat, charge, attackMove: false) && !(fighting && TryApproach(unit, combat, shape)))
             {
                 if (wasFighting)
                 {

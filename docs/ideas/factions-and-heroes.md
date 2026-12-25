@@ -1,6 +1,6 @@
 # Faction and Hero ideas
 
-The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The Snaggletooths, the Gorrakai and the Cinderhoard are built, and the Blackquill and the Combhold all but their Heroes; the details of the others are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
+The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The Snaggletooths, the Gorrakai and the Cinderhoard are built, the Blackquill all but their Heroes, and the Combhold all but their second Hero; the details of the others are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
 
 It builds on [vision.md](../vision.md), [ADR 0017](../adr/0017-living-factions-share-a-baseline.md) and the names decided in #55. Except for the built Factions, all names are placeholders. There are no balance numbers: those of a built Faction are in the [spec](../spec.md).
 
@@ -293,7 +293,7 @@ One organism with many opinions.
 
 An efficient monarchy with excellent snacks.
 
-- **Built:** in the game since the Snaggletooths spec (#89), without their Heroes yet. The Rule and both fighters are as below. Which kinds fit is fixed, and a fitting neighbour counts double.
+- **Built:** in the game since the Snaggletooths spec (#89), with Queen Amberlyn IV but without Sir Bumble yet. The Rule, both fighters and she are as below; her Decree works on any building. Which kinds fit is fixed, and a fitting neighbour counts double.
 - **Rule:** buildings are six-sided in style and get a bonus for each **neighbour they touch**. The best layouts are dense, and the choice of what touches what matters. A gap for Units to pass through costs a bonus.
 - **Fighters:** *Stinger*, one huge hit that kills the bee. *Drone Guard*, a defender that stays near the base.
 - **Goods:** **Honey**, made from any Deposit's surroundings without using the Deposit up. It pays for arrivals, so population grows faster than for other Factions.

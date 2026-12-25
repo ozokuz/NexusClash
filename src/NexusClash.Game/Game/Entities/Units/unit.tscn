@@ -18,7 +18,7 @@ top_radius = 0.5
 bottom_radius = 0.5
 height = 2.0
 
-[node name="Unit" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_mover", "_selectionRing", "_willMoveRing", "_healthBarAnchor", "_conditionRing", "_conditionIcons")]
+[node name="Unit" type="Node3D" node_paths=PackedStringArray("_worldHealthBar", "_mover", "_selectionRing", "_willMoveRing", "_healthBarAnchor", "_conditionRing", "_conditionIcons", "_visuals")]
 script = ExtResource("1")
 _sidePalette = ExtResource("side_palette")
 _worldHealthBar = NodePath("Visuals/HealthBarAnchor/WorldHealthBar")
@@ -28,6 +28,7 @@ _willMoveRing = NodePath("Visuals/WillMoveRing")
 _healthBarAnchor = NodePath("Visuals/HealthBarAnchor")
 _conditionRing = NodePath("Visuals/ConditionRing")
 _conditionIcons = NodePath("Visuals/HealthBarAnchor/ConditionIcons")
+_visuals = NodePath("Visuals")
 
 [node name="MoveToTarget" type="Node" parent="." node_paths=PackedStringArray("_body", "_visuals")]
 script = ExtResource("2")

@@ -12,7 +12,7 @@ public sealed partial class UnitConditionIcons : Node3D
     private const UnitConditionFlags Strengthening = UnitConditionFlags.MovesFaster | UnitConditionFlags.AttacksFaster
         | UnitConditionFlags.DealsMoreDamage | UnitConditionFlags.TakesLessDamage | UnitConditionFlags.WorksFaster;
     private const UnitConditionFlags Weakening = UnitConditionFlags.AttacksSlower | UnitConditionFlags.DealsLessDamage
-        | UnitConditionFlags.TakesMoreDamage | UnitConditionFlags.Marked;
+        | UnitConditionFlags.TakesMoreDamage | UnitConditionFlags.Marked | UnitConditionFlags.SeesLess;
 
     [Export] private Sprite3D _stunned = null!;
     [Export] private Sprite3D _silenced = null!;
@@ -44,7 +44,7 @@ public sealed partial class UnitConditionIcons : Node3D
             (_strengthened, Strengthening),
             (_armoured, UnitConditionFlags.Armoured),
             (_challenged, UnitConditionFlags.Challenged),
-            (_undying, UnitConditionFlags.Undying),
+            (_undying, UnitConditionFlags.Undying | UnitConditionFlags.SurvivesStrike),
             (_drumming, UnitConditionFlags.Drumming),
         ];
         int count = 0;
