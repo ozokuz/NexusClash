@@ -74,7 +74,7 @@ public sealed class VexarraAbilityTests
         EntityId beside = CinderhoardStage.Unit(match, ShippedCinderhoard.Worker, 3f, 2.5f, SideId.Orange);
         EntityId own = CinderhoardStage.Unit(match, ShippedCinderhoard.Worker, 4f, -0.5f);
 
-        MatchOrder cast = MatchOrder.CastAbility(SideId.Cyan, vexarra.Id, Dragonfire, new Vector3(3f, 0f, 0f));
+        var cast = MatchOrder.CastAbility(SideId.Cyan, vexarra.Id, Dragonfire, new Vector3(3f, 0f, 0f));
         match.Submit(SideId.Cyan, cast);
         TickResult first = match.Step();
         Assert.True(first.Outcomes[0].Succeeded);

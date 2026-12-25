@@ -29,7 +29,7 @@ internal sealed partial class BotHeroDirector
         float reach = SimMath.Min(distance, record.AbilityIn(slot)!.CastRange - 0.5f);
         for (int quarters = 4; quarters >= 2; quarters--)
         {
-            Vector3 point = Vector3.Lerp(unit.Position, home, reach * quarters / (4f * distance));
+            var point = Vector3.Lerp(unit.Position, home, reach * quarters / (4f * distance));
             if (w.Match.Fog.IsVisible(w.Side, point) && Cast(w, unit, slot, point))
             {
                 return;

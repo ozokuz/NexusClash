@@ -84,7 +84,7 @@ Buying costs strength at once, and tooltips say how much. Buy fighters, save up 
 
 Workers arrive while there is room; Warren Holes add some. A Drill Cave Retrains them into cheap Spearlings or Ember Priests, who throw fire. A crewed Melting Pit makes Metal, an Ember Shrine the Embers that Priests and Ember Spitters fire.
 
-Vexarra grows with the Hoard, and flies over anything.
+Vexarra grows with the Hoard, and can fly.
 
 Weakness: early on, and after spending, their fighters are weaker than most."
 Picture = ExtResource("guide_picture")
@@ -98,7 +98,7 @@ Rule = "The Goods they leave unspent are their Hoard: the bigger it is, the more
 GuidePage = SubResource("guide_page")
 Hq = "kobold_hq"
 Buildings = PackedStringArray("kobold_wood_station", "kobold_ore_station", "kobold_crystal_station", "warren_hole", "drill_cave", "melting_pit", "ember_shrine", "ember_spitter", "volcano_nest", "kobold_hq")
-Heroes = PackedStringArray("Vexarra")
+Heroes = PackedStringArray("Vexarra, the Waking Dream")
 OpeningUnits = Array[Resource]([SubResource("opening_workers")])
 OpeningGoods = Dictionary[String, int]({"wood": 40, "ore": 20, "crystal": 8, "embers": 16})
 UnitCap = 36
