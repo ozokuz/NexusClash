@@ -47,7 +47,7 @@ public sealed partial class HumanPlayerInput
         return true;
     }
 
-    /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, a Pile to gather, a stake to pull out, or a building to rob; empty anywhere else.</summary>
+    /// <summary>What a right-click at <paramref name="screenPos"/> would do where that isn't plain: "Right-click to crew the Smelter (1/3)", a hurt Hero to heal, a Pile to gather, a stake to pull out, a planned road to work on, or a building to rob; empty anywhere else.</summary>
     public string RightClickHintAt(Vector2 screenPos)
     {
         if (!_selection.CanTakeOrders || _mainCamera == null || _isBoxDragging || PickedRetrainJob != null
@@ -56,7 +56,7 @@ public sealed partial class HumanPlayerInput
             return string.Empty;
         }
 
-        if (!PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hitNode, out _))
+        if (!PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? hitNode, out Vector3 point))
         {
             return string.Empty;
         }
@@ -64,6 +64,7 @@ public sealed partial class HumanPlayerInput
         return PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake ? StakeHintFor(stake)
             : PlayerWorldPicking.FindAncestor<TraderLanding>(hitNode) is TraderLanding landing ? LandingHintFor(landing)
             : PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile ? PileHintFor(pile)
+            : PlayerWorldPicking.FindAncestor<Entities.SideEntity>(hitNode) == null && RoadHintAt(point) is { Length: > 0 } road ? road
             : HintFor(PlayerWorldPicking.FindAncestor<Building>(hitNode));
     }
 

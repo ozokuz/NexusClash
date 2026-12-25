@@ -121,6 +121,11 @@ public static partial class ParityUiStaging
             LongBuildStaging.ChooseMode(shotId);
         }
 
+        if (RoadStaging.IsRoadShot(shotId))
+        {
+            RoadStaging.ChooseMatch(shotId);
+        }
+
         if (HeroStaging.IsHeroShot(shotId))
         {
             HeroStaging.ChooseFaction(shotId);
@@ -239,6 +244,10 @@ public static partial class ParityUiStaging
 
             case var _ when LongStoresStaging.IsStoresShot(shotId):
                 focus = LongStoresStaging.Stage(arena, shotId);
+                break;
+
+            case var _ when RoadStaging.IsRoadShot(shotId):
+                focus = RoadStaging.Stage(arena, shotId);
                 break;
 
             case var _ when BuyoutStaging.IsBuyoutShot(shotId):
@@ -394,6 +403,10 @@ public static partial class ParityUiStaging
 
             case NeighbourhoodStaging.PreviewShot:
                 StagePlacementGhost(arena, cam, arena.CameraController.FocusPoint, BuildingIds.MetalFactory);
+                break;
+
+            case RoadStaging.DrawingShot:
+                RoadStaging.HoldRoad(arena);
                 break;
 
             case MineralPlanetStaging.PlaceShot:

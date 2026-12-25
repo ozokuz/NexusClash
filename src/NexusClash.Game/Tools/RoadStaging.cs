@@ -1,0 +1,139 @@
+using System;
+using System.Linq;
+using Godot;
+using NexusClash.App;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
+using NexusClash.Systems.Construction;
+using NexusClash.World;
+
+namespace NexusClash.Tools;
+
+/// <summary>
+/// Stages the roads of Long Combined for the parity screenshot set: every kind laid beside a base on the Forest World, Elaran Workers laying
+/// some on the Mineral Planet, roads up a Ramp, and one being drawn.
+/// </summary>
+internal static class RoadStaging
+{
+    public const string ForestShot = "hud_long_roads";
+    public const string MineralShot = "hud_long_roads_mineral_planet";
+    public const string RampShot = "hud_long_roads_ramp";
+    public const string DrawingShot = "hud_long_roads_drawing";
+
+    private const int MapSeed = 4242;
+
+    public static bool IsRoadShot(string shotId) => shotId is ForestShot or MineralShot or RampShot or DrawingShot;
+
+    /// <summary>Has the next match scene play Long Combined where <paramref name="shotId"/> is.</summary>
+    public static void ChooseMatch(string shotId)
+    {
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined")) with { MapSeed = MapSeed };
+        if (shotId == MineralShot)
+        {
+            settings = settings with { Environment = new DefinitionId("mineral_planet"), Factions = [new DefinitionId("elarans"), new DefinitionId("clankers")] };
+        }
+
+        MapSettings map = settings.Fit(settings.Map);
+        SceneRoutes.UseMatchSettings(settings with { Map = shotId == RampShot ? map with { ElevationLevels = 1, ElevationCoverage = 30 } : map });
+    }
+
+    /// <summary>Lays the roads of <paramref name="shotId"/> in <paramref name="arena"/> and returns the point to look at.</summary>
+    public static Vector3 Stage(ArenaBuildResult arena, string shotId)
+    {
+        MatchController match = arena.MatchController;
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        MatchStaging.SetGoods(match, SideId.Cyan, Goods(("ore", 60), ("stone", 90), ("bricks", 40), ("steel", 40), ("planks", 80)));
+        if (shotId == RampShot)
+        {
+            return StageRamp(match, hq);
+        }
+
+        Vector3 At(float x, float z) => hq + (inward * new Vector3(x, 0f, z));
+        MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("depot"), At(5f, 2f));
+        MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("sawmill"), At(15f, 2f));
+        match.RunTicks(2);
+        Lay(match, RoadKind.Paved, At(1f, 5f), At(17f, 5f));
+        Lay(match, RoadKind.Dirt, At(9f, 0f), At(9f, 11f));
+        Lay(match, RoadKind.RailBed, At(1f, 8f), At(17f, 8f));
+        if (shotId == MineralShot)
+        {
+            // Long enough for half of it, so that what is planned shows beside what is there.
+            match.RunTicks(22 * TickRate.TicksPerSecond);
+            Lay(match, RoadKind.None, At(13f, 5f), At(17f, 5f));
+            match.RunTicks(1);
+        }
+        else
+        {
+            MatchStaging.SpawnUnit(match, SideId.Cyan, UnitIds.Worker, At(4f, 5f));
+            EntityId walker = MatchStaging.SpawnUnit(match, SideId.Cyan, UnitIds.Worker, At(9f, 9.5f));
+            match.RunTicks(2);
+            arena.PlayerInput.Selection.SelectSingleUnit(match.GetUnits(SideId.Cyan).First(unit => unit.Id == walker));
+        }
+
+        return At(9f, 5f);
+    }
+
+    /// <summary>Holds a paved road with a turn over the roads that are there.</summary>
+    public static void HoldRoad(ArenaBuildResult arena)
+    {
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        BuildingPlacementController placement = arena.PlacementController;
+        placement.BeginPlacement(RoadTools.Paved);
+        placement.DrawRoad(hq + (inward * new Vector3(12f, 0f, 11f)), hq + (inward * new Vector3(5f, 0f, 6f)), letGo: false);
+        placement.SetProcess(false);
+    }
+
+    /// <summary>Every kind of road side by side up the Ramp nearest <paramref name="hq"/>.</summary>
+    private static Vector3 StageRamp(MatchController match, Vector3 hq)
+    {
+        MapTerrain terrain = match.Map!.Terrain;
+        MapRamp ramp = terrain.Ramps.MinBy(each => each.BottomLanding(terrain).ToGodot().DistanceTo(hq))!;
+        var bottom = ramp.BottomLanding(terrain).ToGodot();
+        var top = ramp.TopLanding(terrain).ToGodot();
+        MatchStaging.SpawnUnit(match, SideId.Cyan, UnitIds.Worker, bottom);
+        MatchStaging.SpawnUnit(match, SideId.Cyan, UnitIds.Worker, top);
+        match.RunTicks(2);
+        Vector3 up = (top - bottom) with { Y = 0f };
+        Vector3 aside = up.Normalized().Cross(Vector3.Up);
+        RoadKind[] kinds = [RoadKind.Dirt, RoadKind.Paved, RoadKind.RailBed];
+        for (int i = 0; i < kinds.Length; i++)
+        {
+            Vector3 lane = aside * ((i - 1) * 1f);
+            Lay(match, kinds[i], bottom - (up.Normalized() * 2f) + lane, top + (up.Normalized() * 2f) + lane);
+        }
+
+        match.RunTicks(2);
+        return bottom.Lerp(top, 0.5f);
+    }
+
+    /// <summary>Has Cyan draw a road from <paramref name="from"/> to <paramref name="to"/>, or tear one up for <see cref="RoadKind.None"/>, with whoever is Idle.</summary>
+    private static void Lay(MatchController match, RoadKind kind, Vector3 from, Vector3 to)
+    {
+        var grid = BuildGrid.For(match.StartSettings());
+        grid.TryCellAt(from.ToNumerics(), out int fromX, out int fromZ);
+        grid.TryCellAt(to.ToNumerics(), out int toX, out int toZ);
+        EntityId[] workers = [.. match.GetUnits(SideId.Cyan).Where(unit => unit.Type == UnitIds.Worker).Select(unit => unit.Id)];
+        MatchOrder order = kind == RoadKind.None
+            ? MatchOrder.TearUpRoad(SideId.Cyan, (fromX, fromZ), (toX, toZ), units: workers)
+            : MatchOrder.PlaceRoad(SideId.Cyan, kind, (fromX, fromZ), (toX, toZ), units: workers);
+        match.Submit(order, outcome =>
+        {
+            if (!outcome.Succeeded)
+            {
+                throw new InvalidOperationException($"No {kind} road for the screenshot: {outcome.Rejection}.");
+            }
+        });
+        match.RunTicks(1);
+    }
+
+    private static GoodAmounts Goods(params (string Good, int Amount)[] goods) => [.. goods.Select(each => new GoodAmount(new DefinitionId(each.Good), each.Amount))];
+}
