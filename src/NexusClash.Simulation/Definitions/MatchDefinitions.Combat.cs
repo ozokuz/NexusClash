@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -9,12 +10,13 @@ public sealed partial class MatchDefinitions
     /// <summary>
     /// The definitions as a match in <paramref name="mode"/> plays them: these ones, with the mode's own buildings for every
     /// Faction. When its combat is off, no Unit or building has a weapon, nobody steals or becomes a Combat unit, and no Faction
-    /// has a Hoard or may place a building that is only for fighting.
+    /// has a Hoard or may place a building that is only for fighting. That includes a factory whose Goods were only fired: nobody
+    /// opens with those either, unless the mode has a Market that takes them.
     /// </summary>
     public MatchDefinitions PlayedIn(MatchModeRecord mode)
     {
-        System.ArgumentNullException.ThrowIfNull(mode);
-        return mode.IsCombatOff ? WithBuildingsOf(mode).WithoutCombat() : WithBuildingsOf(mode);
+        ArgumentNullException.ThrowIfNull(mode);
+        return mode.IsCombatOff ? WithBuildingsOf(mode).WithoutCombat(mode) : WithBuildingsOf(mode);
     }
 
     /// <summary>These definitions with the buildings of <paramref name="mode"/> among those each Faction may place, behind its own.</summary>
@@ -37,12 +39,13 @@ public sealed partial class MatchDefinitions
             Environments);
     }
 
-    private MatchDefinitions WithoutCombat()
+    private MatchDefinitions WithoutCombat(MatchModeRecord mode)
     {
         // Judged by what they can do here, before that is taken away.
         HashSet<DefinitionId> fighters = [.. Units.Where(unit => unit.IsOnlyForHarm).Select(unit => unit.Id)];
         BuildingRecord[] buildings = [.. Buildings.Select(building => WithoutCombat(building, fighters))];
-        HashSet<DefinitionId> useless = [.. Buildings.Zip(buildings).Where(pair => pair.First != pair.Second && !HasUse(pair.Second)).Select(pair => pair.First.Id)];
+        HashSet<DefinitionId> wanted = GoodsWantedWithoutCombat(mode, buildings, fighters);
+        HashSet<DefinitionId> useless = [.. Buildings.Zip(buildings).Where(pair => pair.First != pair.Second && !HasUse(pair.Second, wanted)).Select(pair => pair.First.Id)];
         return new MatchDefinitions(
             Rules,
             BotTuning,
@@ -53,6 +56,7 @@ public sealed partial class MatchDefinitions
             [.. Factions.Select(faction => faction with
             {
                 Buildings = [.. faction.Buildings.Where(building => !useless.Contains(building) || building == faction.Oaths?.SwornAt)],
+                OpeningGoods = [.. faction.OpeningGoods.Where(amount => wanted.Contains(amount.Good))],
                 OpeningUnits = [.. faction.OpeningUnits.Where(opening => !fighters.Contains(opening.Unit))],
 
                 // It only helps in a fight, and its level would tell rivals how full the Stockpile is.
@@ -65,6 +69,7 @@ public sealed partial class MatchDefinitions
     private static BuildingRecord WithoutCombat(BuildingRecord building, HashSet<DefinitionId> fighters) => building with
     {
         WeaponDamage = 0,
+        WeaponGood = null,
         RearmGood = null,
         TakesStolenGoods = false,
         Produces = [.. building.Produces.Where(unit => !fighters.Contains(unit))],
@@ -75,8 +80,54 @@ public sealed partial class MatchDefinitions
         Arrivals = building.Arrivals is ArrivalRecord arrivals && fighters.Contains(arrivals.Unit) ? null : building.Arrivals,
     };
 
-    /// <summary>True when <paramref name="building"/> does anything besides standing there.</summary>
-    private static bool HasUse(BuildingRecord building) =>
-        building.IsHq || building.IsAutomaticFactory || building.IsProductionBuilding || building.Retrains.Count > 0 || building.Crew != null
+    /// <summary>The Goods somebody can sell, pay with, make something of or keep an Oath with when nobody fights.</summary>
+    private HashSet<DefinitionId> GoodsWantedWithoutCombat(MatchModeRecord mode, BuildingRecord[] buildings, HashSet<DefinitionId> fighters)
+    {
+        HashSet<DefinitionId> wanted = [.. Goods.Where(good => mode.Economy != null && good.IsOnMarket).Select(good => good.Id)];
+        foreach (BuildingRecord building in buildings)
+        {
+            AddGoods(wanted, building.Cost);
+            AddGood(wanted, building.Arrivals?.Price?.Cost.Good);
+            AddGoods(wanted, building.HeroHome?.ReviveCost ?? []);
+            foreach (RetrainRecord change in building.Retrains)
+            {
+                AddGoods(wanted, change.Cost);
+            }
+        }
+
+        foreach (CharterRecord charter in mode.Economy?.Land?.Charters ?? [])
+        {
+            AddGoods(wanted, charter.Goods);
+        }
+
+        foreach (FactoryRecipeRecord recipe in Recipes)
+        {
+            AddGoods(wanted, recipe.Inputs);
+        }
+
+        foreach (UnitRecord unit in Units.Where(unit => !fighters.Contains(unit.Id)))
+        {
+            AddGoods(wanted, unit.BuildCost);
+            foreach (AbilitySlot slot in Enum.GetValues<AbilitySlot>())
+            {
+                if (unit.Hero?.AbilityIn(slot) is AbilityRecord ability && !ability.IsForCombat(slot))
+                {
+                    wanted.UnionWith(GoodsNamedBy(ability.Effect));
+                }
+            }
+        }
+
+        foreach (FactionRecord faction in Factions)
+        {
+            AddGood(wanted, faction.Upkeep?.Good);
+            AddGood(wanted, faction.Oaths?.Good);
+        }
+
+        return wanted;
+    }
+
+    /// <summary>True when <paramref name="building"/> does anything besides standing there and making Goods that aren't <paramref name="wanted"/>.</summary>
+    private bool HasUse(BuildingRecord building, HashSet<DefinitionId> wanted) =>
+        building.IsHq || (building.IsAutomaticFactory && RecipesOf(building.Id).Any(recipe => recipe.Outputs.Any(output => wanted.Contains(output.Good)))) || building.IsProductionBuilding || building.Retrains.Count > 0 || building.Crew != null
         || building.Housing > 0 || building.Arrivals != null || building.HeroHome != null || building.StationGood != null || building.DeliveryGood != null || building.StockpileRoom > 0;
 }

@@ -5,6 +5,7 @@ using NexusClash.Entities.Units;
 using NexusClash.Heroes;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
 
 namespace NexusClash.Match;
 
@@ -25,23 +26,23 @@ public sealed partial class MatchConfig
     /// <summary>The Match mode this match is played in; null plays the default one.</summary>
     public DefinitionId? Mode;
 
-    private (DefinitionId? Mode, ValueList<FactionRecord> Factions)? _playedFactions;
+    private (DefinitionId Mode, DefinitionId? Environment, MapSettings Map, IReadOnlyList<DefinitionId> SideFactions, ValueList<FactionRecord> Factions)? _playedFactions;
 
     /// <summary>True when nobody can fight in this match.</summary>
     public bool IsCombatOff => Mode is DefinitionId mode && FindMode(mode) is { CombatOff: true };
 
-    /// <summary><see cref="FactionOf"/> as the Match mode has it: with the buildings the mode adds, and without those that are only for fighting when nobody can.</summary>
+    /// <summary><see cref="FactionOf"/> as the Match mode of this match plays it: without what is only for fighting when nobody can, and with the buildings the mode adds.</summary>
     private FactionRecord PlayedFactionOf(SideId side)
     {
         FactionRecord faction = FactionOf(side);
-        if (Mode is not DefinitionId id || FindMode(id) is not ({ CombatOff: true } or { Buildings.Length: > 0 }))
+        if (Mode is not DefinitionId mode)
         {
             return faction;
         }
 
-        if (_playedFactions is not { } played || played.Mode != Mode)
+        if (_playedFactions is not { } played || played.Mode != mode || played.Environment != Environment || played.Map != MapSettings || !ReferenceEquals(played.SideFactions, SideFactions))
         {
-            _playedFactions = played = (Mode, PlayedInMode(BuildDefinitions()).Factions);
+            _playedFactions = played = (mode, Environment, MapSettings, SideFactions, BuildMatchDefinitions().Factions);
         }
 
         return played.Factions.First(one => one.Id == faction.Id);

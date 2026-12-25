@@ -148,6 +148,8 @@ public sealed class MarketPanelTests
         MatchConfig config = nav.MatchController.Config;
 
         AssertThat(nav.Hud!.BuildBar.CardFor(new DefinitionId("turret"))).IsNull();
+        AssertThat(nav.Hud.BuildBar.CardFor(new DefinitionId("munitions_factory"))).IsNull();
+        AssertThat(nav.Hud.StockpileBar.IsShown(new DefinitionId("ammo"))).IsFalse();
         AssertThat(nav.Hud.BuildBar.CardFor(new DefinitionId("robot_factory"))).IsNotNull();
         AssertThat(config.UnitsOf(SideId.Cyan).Any(unit => unit.IsCombatUnit)).IsFalse();
         AssertThat(config.AbilityOf(config.Units.Find(new DefinitionId("foreman_01"))!, AbilitySlot.FirstCombat)).IsNull();

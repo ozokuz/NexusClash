@@ -79,7 +79,9 @@ A match of 25 minutes has no time for Sawdust. Short Economy follows three rules
 
 - **No fetching.** Water isn't a Good there. Farms and vats have their own well.
 - **Nothing is further than four buildings from the ground.** Steps that only prepare the next step are gone: Bricks, Cloth and Steel.
-- **Nobody shoots, so nobody makes Ammo or Mana**, unless a Faction has its own use for them. Everything a building made for a fight now goes to the market.
+- **Nobody shoots, so nobody makes Ammo or Mana**, unless a Faction has its own use for them. They aren't traded either, and neither are the Cinderhoard's Embers. A building that only makes them isn't offered.
+
+Every other Good is on the Market from the start, also when nobody in the match can make it. The skipped ones aren't: Water, Clay, Slag, Sawdust, Manure, Bricks, Cloth, Steel, Bread and Meat. Each step of a chain is worth more than what goes into it, even after the Exchange's fee, and luxuries have the smallest Shelves. A Side may place the shared Station of every traded Raw resource that the Map has.
 
 | Chain | Long Combined | Short Economy |
 | --- | --- | --- |

@@ -1,8 +1,9 @@
 """Every model that tools/export_models.py exports, and how each is fitted to the game.
 
 A Faction's models are in docs/ideas/concept-art/<faction>.blend, one object each, whose name starts
-with the Faction's. A model from another .blend names that file. Add a line per model to MODELS; its
-target is relative to src/NexusClash.Game/Game, without the ending.
+with the Faction's. deposits.blend holds the Deposits, which are nobody's. A model from another
+.blend names that file. Add a line per model to MODELS; its target is relative to
+src/NexusClash.Game/Game, without the ending.
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ from dataclasses import dataclass
 
 UNIT_WIDTH = 0.5
 HERO_WIDTH = 0.75
+# What the art of a Deposit covers. Its scene scales that to its footprint (Deposit.ArtFootprint).
+DEPOSIT_WIDTH = 1.3
 
 Point = tuple[float, float, float]
 
@@ -249,6 +252,22 @@ MODELS: tuple[Model, ...] = (
     hero("combhold_sir_bumble", "Heroes/SirBumble/sir_bumble", body_reach=0.36),
     building("combhold_queen_cell", "Heroes/QueenCell/queen_cell", 4, 3.8),
     building("combhold_wax_gate", "Heroes/WaxGate/wax_gate", 4, 3.8),
+    *(
+        prop(f"deposits_{good}", f"Entities/Deposits/Models/{good}_deposit", widest=DEPOSIT_WIDTH)
+        for good in (
+            "stone",
+            "clay",
+            "coal",
+            "berries",
+            "herbs",
+            "water",
+            "ice",
+            "salt",
+            "sulphur",
+            "gas",
+            "petrified_wood",
+        )
+    ),
 )
 
 

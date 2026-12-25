@@ -35,7 +35,7 @@ internal sealed class MatchViewNodes
     /// <summary>The views by entity id.</summary>
     public EntityViews Entities { get; } = new();
 
-    /// <summary>Each Side's Unit and building views, by Side.</summary>
+    /// <summary>Each Side's Unit and building views, by Side, then those of what is neutral.</summary>
     public Dictionary<SideId, SideState> Sides { get; } = new();
 
     /// <summary>Every Deposit view, in the order they were made.</summary>
@@ -75,6 +75,17 @@ internal sealed class MatchViewNodes
             _exchange.Position = exchange.Position.ToGodot();
             BuildingParent.AddChild(_exchange);
         }
+    }
+
+    /// <summary>Starts empty lists for <paramref name="sides"/> and for what is neutral.</summary>
+    public void StartSides(IReadOnlyList<SideId> sides)
+    {
+        foreach (SideId side in sides)
+        {
+            Sides[side] = new SideState(side);
+        }
+
+        Sides[SideId.Neutral] = new SideState(SideId.Neutral);
     }
 
     /// <summary>Lists a node that draws an entity of the match under its id.</summary>
@@ -122,7 +133,7 @@ internal sealed class MatchViewNodes
         }
     }
 
-    /// <summary>Every live Unit view of every Side, the match's and remote ones alike.</summary>
+    /// <summary>Every live Unit view, neutral ones too, the match's and remote ones alike.</summary>
     public IEnumerable<Unit> AllUnits()
     {
         foreach (SideState side in Sides.Values)

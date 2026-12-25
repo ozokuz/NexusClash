@@ -41,9 +41,9 @@ public static class MatchFormats
     /// <summary>The Sides of <paramref name="format"/>, one per Seat in Seat order.</summary>
     public static IReadOnlyList<SideId> Sides(MatchFormat format) => _sides[IndexOf(format)];
 
-    /// <summary>The Team <paramref name="side"/> belongs to in <paramref name="format"/>.</summary>
+    /// <summary>The Team <paramref name="side"/> belongs to in <paramref name="format"/>; <see cref="TeamId.Neutral"/> for what is neutral.</summary>
     public static TeamId TeamOf(MatchFormat format, SideId side) =>
-        format == MatchFormat.TwoVsTwo ? new TeamId((int)side / 2) : new TeamId((int)side);
+        side == SideId.Neutral ? TeamId.Neutral : format == MatchFormat.TwoVsTwo ? new TeamId((int)side / 2) : new TeamId((int)side);
 
     /// <summary>True when <paramref name="a"/> and <paramref name="b"/> are on the same Team, which includes being the same Side.</summary>
     public static bool AreAllies(MatchFormat format, SideId a, SideId b) => TeamOf(format, a) == TeamOf(format, b);

@@ -16,9 +16,9 @@ public sealed class DebtTests
     [Fact]
     public void ASideBuysIntoDebtUpToHalfOfWhatItOwnsAndIsThenWorthNextToNothing()
     {
-        // 20 Wood at 10 Credits: it may owe 100.
+        // 20 Wood that would sell for about 170: it may owe half of that.
         Match match = Start(0, ShippedGoods.Of(wood: 20));
-        Assert.Equal(Credits.Of(100), match.DebtLimitOf(SideId.Cyan));
+        Assert.Equal(new Credits(match.Market!.EarnedBy(ShippedGoods.Wood, 20).Hundredths / 2), match.DebtLimitOf(SideId.Cyan));
 
         Assert.Equal(OrderRejection.DebtLimitReached, TestEconomy.Buy(match, ShippedGoods.Ore, 12));
         Assert.Equal(OrderRejection.None, TestEconomy.Buy(match, ShippedGoods.Ore, 5));
@@ -38,6 +38,27 @@ public sealed class DebtTests
         Assert.InRange(match.WorthOf(SideId.Cyan)!.Value.Worth.Whole, 0, 60);
     }
 
+    /// <summary>A Side that empties a Shelf makes its Goods dear, but couldn't sell them for more than it paid. Neither its Worth nor its limit may gain by it.</summary>
+    [Fact]
+    public void BuyingUpAShelfOnDebtMakesASideCheaperNotDearer()
+    {
+        Match match = Start(0, ShippedGoods.Of(wood: 20));
+        match.AddBuilding(SideId.Cyan, TestMatches.Hq, _hq);
+        TestLand.RunSeconds(match, 1);
+        Credits worth = match.WorthOf(SideId.Cyan)!.Value.Worth;
+        Credits limit = match.DebtLimitOf(SideId.Cyan);
+
+        while (TestEconomy.Buy(match, ShippedGoods.Ore, 1) == OrderRejection.None)
+        {
+        }
+
+        TestLand.RunSeconds(match, 1);
+        Credits debt = match.BooksOf(SideId.Cyan)!.Debt;
+        Assert.True(debt > Credits.Of(100));
+        Assert.True(match.WorthOf(SideId.Cyan)!.Value.Worth <= worth - debt);
+        Assert.True(match.DebtLimitOf(SideId.Cyan) - limit <= new Credits(debt.Hundredths / 2));
+    }
+
     [Fact]
     public void ACharterAndABuildingCanBeBoughtOnDebtButTheGoodsACharterTakesNoLongerCount()
     {
@@ -45,15 +66,16 @@ public sealed class DebtTests
         match.AddBuilding(SideId.Cyan, TestMatches.Hq, _hq);
         EntityId warehouse = match.AddBuilding(SideId.Orange, TestLand.Warehouse, new Vector3(6f, 0f, 0f));
         Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.OfferBuilding(SideId.Orange, warehouse, 50)).Succeeded);
-        Credits hq = match.DebtLimitOf(SideId.Cyan) - Credits.Of(125);
 
-        // The Charter costs 100 Credits and 10 Wood, which takes 50 off the limit.
-        TestDebt.Give(match, SideId.Cyan, (int)-(hq + Credits.Of(75)).Whole + 99, ShippedGoods.Of(wood: 25));
+        // The Charter costs 100 Credits and 10 Wood: what is left has to carry the Debt.
+        TestDebt.Give(match, SideId.Cyan, 0, ShippedGoods.Of(wood: 15));
+        int most = (int)match.DebtLimitOf(SideId.Cyan).Whole;
+        TestDebt.Give(match, SideId.Cyan, 100 - most - 1, ShippedGoods.Of(wood: 25));
         Assert.Equal(OrderRejection.DebtLimitReached, TestMatches.Order(match, SideId.Cyan, MatchOrder.RaiseCharter(SideId.Cyan)).Rejection);
-        Assert.Equal(25, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Wood));
-        TestDebt.Give(match, SideId.Cyan, (int)-(hq + Credits.Of(75)).Whole + 100, ShippedGoods.Of(wood: 25));
+        Assert.Equal(25, WoodOf(match));
+        TestDebt.Give(match, SideId.Cyan, 100 - most, ShippedGoods.Of(wood: 25));
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Cyan, MatchOrder.RaiseCharter(SideId.Cyan)).Rejection);
-        Assert.Equal(match.DebtLimitOf(SideId.Cyan), match.BooksOf(SideId.Cyan)!.Debt);
+        Assert.Equal(Credits.Of(most), match.BooksOf(SideId.Cyan)!.Debt);
 
         Assert.Equal(OrderRejection.DebtLimitReached, TestMatches.Order(match, SideId.Cyan, MatchOrder.BuyBuilding(SideId.Cyan, warehouse, 50)).Rejection);
         TestDebt.Give(match, SideId.Cyan, 0, []);
@@ -77,17 +99,17 @@ public sealed class DebtTests
     [Fact]
     public void InterestGrowsTheDebtUpToTheLimitAndNeverPastIt()
     {
-        Match match = Start(-80, ShippedGoods.Of(wood: 20));
+        Match match = Start(-70, ShippedGoods.Of(wood: 20));
 
         TestEconomy.RunToSettlement(match);
-        Assert.Equal(Credits.Of(88), match.BooksOf(SideId.Cyan)!.Debt);
+        Assert.Equal(Credits.Of(77), match.BooksOf(SideId.Cyan)!.Debt);
 
         for (int i = 0; i < 5; i++)
         {
             TestEconomy.RunToSettlement(match);
         }
 
-        Assert.Equal(Credits.Of(100), match.BooksOf(SideId.Cyan)!.Debt);
+        Assert.Equal(match.DebtLimitOf(SideId.Cyan), match.BooksOf(SideId.Cyan)!.Debt);
     }
 
     /// <summary>Upkeep is always paid, by a Side at its limit too. It comes before the interest of the same settlement.</summary>
@@ -118,7 +140,7 @@ public sealed class DebtTests
     [Fact]
     public void FallingPricesPutASideOverItsLimitUntilItsProductionAndItsSalesBringItBack()
     {
-        Match match = Start(-90, ShippedGoods.Of(wood: 20));
+        Match match = Start(-90, ShippedGoods.Of(wood: 20, ore: 10));
         EntityId station = match.AddBuilding(SideId.Cyan, TestMatches.Station, new Vector3(9.5f, 0f, 0.5f));
         match.AddBuilding(SideId.Cyan, TestLand.Warehouse, new Vector3(-4f, 0f, 0f));
 

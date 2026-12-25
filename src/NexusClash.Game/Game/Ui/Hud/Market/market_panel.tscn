@@ -41,7 +41,7 @@ mouse_filter = 2
 theme_override_constants/separation = 5
 
 [node name="Good" type="Label" parent="List/Margin/Content/HeadSpace/Heads"]
-custom_minimum_size = Vector2(99, 0)
+custom_minimum_size = Vector2(115, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2

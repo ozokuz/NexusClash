@@ -208,6 +208,7 @@ public static partial class MatchViewCodec
         writer.Write(unit.IsMoving);
         writer.Write((uint)unit.Conditions);
         writer.Write(unit.Armour);
+        WriteOptionalByte(writer, unit.Goal is NeutralGoalKind goal ? (byte)goal : null);
         writer.Write(unit.Detail != null);
         if (unit.Detail is not UnitDetail detail)
         {
@@ -267,7 +268,7 @@ public static partial class MatchViewCodec
     private static UnitView ReadUnit(PacketReader reader)
     {
         EntityId id = reader.ReadEntityId();
-        SideId side = reader.ReadSide();
+        SideId side = reader.ReadOwner();
         DefinitionId definition = reader.ReadDefinitionId();
         Vector3 position = reader.ReadVector3();
         float yaw = reader.ReadSingle();
@@ -276,6 +277,7 @@ public static partial class MatchViewCodec
         bool moving = reader.ReadBool();
         var conditions = (UnitConditionFlags)reader.ReadUInt32();
         int armour = reader.ReadInt32();
+        NeutralGoalKind? goal = reader.ReadBool() ? reader.ReadEnum<NeutralGoalKind>() : null;
         UnitDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -326,7 +328,7 @@ public static partial class MatchViewCodec
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero);
         }
 
-        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour);
+        return new UnitView(id, side, definition, position, yaw, hp, maxHp, moving, detail, conditions, armour) { Goal = goal };
     }
 
     private static void WriteBuilding(PacketWriter writer, BuildingView building)
@@ -375,7 +377,7 @@ public static partial class MatchViewCodec
     private static BuildingView ReadBuilding(PacketReader reader)
     {
         EntityId id = reader.ReadEntityId();
-        SideId side = reader.ReadSide();
+        SideId side = reader.ReadOwner();
         DefinitionId definition = reader.ReadDefinitionId();
         Vector3 position = reader.ReadVector3();
         float yaw = reader.ReadSingle();

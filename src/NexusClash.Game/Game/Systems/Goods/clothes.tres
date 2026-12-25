@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoodDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/clothes.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "clothes"
+DisplayName = "Clothes"
+Step = 3
+Use = "Sewn from Cloth and dyed with Herbs. A comfort, and warm enough for a cold Storm."
+Icon = ExtResource("2")
+BarColor = Color(0.4352941, 0.6078431, 0.8156863, 1)
+HoardWeight = 6
+Price = 60
+NormalShelf = 16

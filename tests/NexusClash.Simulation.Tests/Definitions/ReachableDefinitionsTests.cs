@@ -87,6 +87,18 @@ public sealed class ReachableDefinitionsTests
         Assert.True(settlers.GetGood(ShippedGoods.Crystal).DepositYield > 0);
     }
 
+    /// <summary>A Worker can gather every Raw resource of every world, but a match holds only those of its own.</summary>
+    [Fact]
+    public void AWorkerBringsNoRawResourceThatTheMatchHasNoOtherUseFor()
+    {
+        MatchDefinitions settlers = TestFactions.WithSettlers(TestMatches.Definitions());
+
+        MatchDefinitions held = settlers.ReachableBy([TestFactions.Settlers], [ShippedGoods.Wood, ShippedGoods.Ore]);
+
+        Assert.DoesNotContain(held.Goods, good => good.Id == ShippedGoods.Crystal);
+        Assert.Contains(held.Units, unit => unit.Gathering is { } gathering && gathering.Gathers(ShippedGoods.Wood) && !gathering.Gathers(ShippedGoods.Crystal));
+    }
+
     [Fact]
     public void AMatchWithoutNamedFactionsHoldsTheDefaultOne() =>
         Assert.Equal([TestFactions.Clankers], ShippedDefinitions.Create().ReachableBy([], _raw).Factions.Select(faction => faction.Id));

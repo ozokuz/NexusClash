@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
@@ -36,7 +37,7 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>The Market and the Credits of each Side; null for a mode without them.</summary>
     [Export] public EconomyDefinition? Economy { get; set; }
 
-    /// <summary>The ids of the buildings every Faction can place in this mode besides its own, in the order the build bar shows them.</summary>
+    /// <summary>The ids of the buildings every Faction can place in this mode besides its own, in the order the build bar shows them. A Resource Station is only offered where the Map has its Raw resource.</summary>
     [Export] public string[] Buildings { get; set; } = [];
 
     public MatchModeRecord ToRecord() => new()

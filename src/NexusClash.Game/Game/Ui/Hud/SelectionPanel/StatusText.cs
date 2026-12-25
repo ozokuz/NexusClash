@@ -57,6 +57,19 @@ public static class StatusText
         };
     }
 
+    /// <summary>What a neutral Unit does with itself, one line; empty for any other Unit.</summary>
+    public static string Goal(NeutralGoalKind? goal) => goal switch
+    {
+        NeutralGoalKind.Stand => "Stands here, even when attacked",
+        NeutralGoalKind.WalkRoute => "Walks its route",
+        NeutralGoalKind.Wander => "Wanders around here",
+        NeutralGoalKind.Guard => "Guards this area and attacks who comes near",
+        NeutralGoalKind.Flee => "Runs away from who comes near",
+        NeutralGoalKind.Carry => "Carries Goods and drops them when it dies",
+        NeutralGoalKind.Retaliate => "Attacks only who attacks it",
+        _ => string.Empty,
+    };
+
     /// <summary>Why a Combat unit stopped; empty when it did not.</summary>
     public static string Stop(CombatStop stop, DefinitionId? weaponGood, string? rearmBuilding, MatchConfig? config = null) =>
         CombatUnitLogic.FormatStop(stop, weaponGood, rearmBuilding, config?.Goods);

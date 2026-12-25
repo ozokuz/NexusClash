@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoodDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/fizz.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "fizz"
+DisplayName = "Fizz"
+Step = 6
+Use = "Made from Water and Gas. It does nothing, and people want it anyway."
+Icon = ExtResource("2")
+BarColor = Color(0.372549, 0.8156863, 0.5411765, 1)
+HoardWeight = 5
+Price = 18
+NormalShelf = 10

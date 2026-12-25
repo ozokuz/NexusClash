@@ -11,37 +11,29 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
 using NexusClash.World;
+using NexusClash.World.Environments;
+using NexusClash.World.MapGeneration;
 
 namespace NexusClash.Tools;
 
 /// <summary>
 /// Stages Short Economy a few minutes in, with trades behind it, for the parity screenshot set (see <see cref="ParityShotStaging"/>):
-/// with a Good open, with as many Goods as the full catalogue is planned to have, and as a Spectator of four Sides.
+/// with a Good open, on a Map with Deposits of every Good a shared Station is for, and as a Spectator of four Sides.
 /// </summary>
 internal static class MarketStaging
 {
     public const string OpenShot = "hud_market";
-    public const string FullShot = "hud_market_full";
+    public const string StationsShot = "hud_market_stations";
     public const string SpectatorShot = "hud_market_spectator";
     public const string WorthShot = "hud_worth";
 
-    private const int FullCount = 25;
-
-    /// <summary>The Goods a match between Clankers has on the Market.</summary>
-    private const int ShippedOnMarket = 5;
     private const int TradeRounds = 34;
 
     /// <summary>The cheapest Goods are traded, which the Sides can pay for.</summary>
     private const int TradedGoods = 10;
     private const float SecondsBetweenTrades = 5f;
 
-    private static readonly string[] _extraNames =
-    [
-        "Coal", "Stone", "Clay", "Sand", "Oil", "Steel", "Glass", "Bricks", "Planks", "Tools", "Bread", "Fish", "Cloth", "Paper", "Rubber",
-        "Plastic", "Circuits", "Batteries", "Medicine", "Furniture", "Machinery", "Jewellery",
-    ];
-
-    public static bool IsMarketShot(string shotId) => shotId is OpenShot or FullShot or SpectatorShot or WorthShot;
+    public static bool IsMarketShot(string shotId) => shotId is OpenShot or StationsShot or SpectatorShot or WorthShot;
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
     public static NavSceneRoot BuildMatch(Node parent, string shotId)
@@ -65,23 +57,16 @@ internal static class MarketStaging
             };
         }
 
-        SceneRoutes.UseMatchSettings(settings);
-        if (shotId != FullShot)
+        if (shotId != StationsShot)
         {
+            SceneRoutes.UseMatchSettings(settings);
             return ParityUiStaging.BuildMatch(parent);
         }
 
-        MatchRulesResource rules = MatchConfig.LoadDefaultRules();
-        (GoodCatalogResource? catalog, FactoryRecipeDefinition[] recipes) = (rules.GoodCatalog, rules.AutomaticRecipes);
-        try
-        {
-            AddGoods(rules);
-            return ParityUiStaging.BuildMatch(parent);
-        }
-        finally
-        {
-            (rules.GoodCatalog, rules.AutomaticRecipes) = (catalog, recipes);
-        }
+        MatchRulesResource rules = WithEveryDeposit();
+        EnvironmentRecord world = rules.EnvironmentCatalog!.Environments[0].ToRecord();
+        SceneRoutes.UseMatchSettings(settings with { Map = world.Fit(settings.Map) });
+        return ParityUiStaging.BuildMatch(parent, rules);
     }
 
     /// <summary>Plays <paramref name="shotId"/>'s trades in <paramref name="arena"/> and returns the point to look at.</summary>
@@ -91,7 +76,7 @@ internal static class MarketStaging
         SideId[] sides = [.. match.LastView!.Sides.Select(side => side.Side)];
         foreach (SideId side in sides)
         {
-            MatchStaging.SetGoods(match, side, StagedGoods.Of(64, 48, 20, 24, 12));
+            MatchStaging.SetGoods(match, side, StagedGoods.Of(60, 48, 20, 24, 0));
             match.GiveDebugOrder(MatchOrder.DebugExploreMap(side));
         }
 
@@ -158,33 +143,24 @@ internal static class MarketStaging
         }
     }
 
-    /// <summary>Adds Goods to <paramref name="rules"/> until there are <see cref="FullCount"/> on the Market, made by a recipe so that the match has them.</summary>
-    private static void AddGoods(MatchRulesResource rules)
+    /// <summary>The shipped rules with a world that also has a few Deposits of every Raw resource a Match mode offers a Station for.</summary>
+    private static MatchRulesResource WithEveryDeposit()
     {
-        GoodDefinition[] shipped = rules.GoodCatalog?.Goods ?? [.. GoodCatalog.All.Select(good => GoodCatalog.GetDefinition(good)!)];
-        GoodDefinition[] made = [.. _extraNames.Take(FullCount - ShippedOnMarket).Select((name, i) => new GoodDefinition
-        {
-            Id = $"staged_{name.ToLowerInvariant()}",
-            DisplayName = name,
-            Icon = shipped[i % shipped.Length].Icon,
-            Price = 3 + (i * 7 % 60),
-            NormalShelf = 20 + (i * 11 % 70),
-        })];
-        rules.GoodCatalog = new GoodCatalogResource { Goods = [.. shipped, .. made] };
-        var others = new Godot.Collections.Dictionary<string, int>();
-        foreach (GoodDefinition good in made.Skip(1))
-        {
-            others[good.Id] = 1;
-        }
-
-        rules.AutomaticRecipes =
+        var rules = (MatchRulesResource)MatchConfig.LoadDefaultRules().Duplicate();
+        var world = (EnvironmentDefinition)rules.EnvironmentCatalog!.Environments[0].Duplicate();
+        world.RawResources =
         [
-            .. rules.AutomaticRecipes,
-            new FactoryRecipeDefinition
-            {
-                Id = "staged_everything", Factory = BuildingIds.MetalFactory.Value, Inputs = new() { ["wood"] = 1 },
-                OutputGood = made[0].Id, OutputAmount = 1, ByProducts = others, CycleSeconds = 5f,
-            },
+            .. world.RawResources,
+            .. rules.ModeCatalog!.Modes.SelectMany(mode => mode.Buildings)
+                .Select(id => BuildingCatalog.Default.Find(new DefinitionId(id))!.StationGoodId)
+                .OfType<DefinitionId>()
+                .Distinct()
+                .Select(good => new RawResourceDefinition
+                {
+                    Good = good.Value, DefaultClusters = 2, MaxClusters = 2, DepositsPerClusterMin = 1, DepositsPerClusterMax = 2, ClusterRadius = 4f,
+                }),
         ];
+        rules.EnvironmentCatalog = new EnvironmentCatalogResource { Environments = [world] };
+        return rules;
     }
 }

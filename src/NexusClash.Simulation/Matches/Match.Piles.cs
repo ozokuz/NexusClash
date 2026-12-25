@@ -95,7 +95,7 @@ public sealed partial class Match
     {
         DefinitionId job = unit.Muster?.From ?? unit.Definition;
         GoodAmounts built = Definitions.GetUnit(job).BuildCost;
-        if (built.Count > 0)
+        if (built.Count > 0 || unit.Side == SideId.Neutral)
         {
             return built;
         }

@@ -424,8 +424,9 @@ public sealed partial class MinimapView : Control
             DrawCircle(pt, 2.6f, tint);
         }
 
-        // The other Teams first, so the local Team draws on top.
+        // What is neutral and the other Teams first, so the local Team draws on top.
         SideId localSide = _match.LocalSide;
+        DrawSide(size, SideId.Neutral, MapColor("neutral"));
         foreach (SideId side in _match.EnemiesOf(localSide))
         {
             DrawSide(size, side, MapColor("enemy"));
@@ -470,6 +471,8 @@ public sealed partial class MinimapView : Control
         SideId localSide = _match!.LocalSide;
         Color enemy = MapColor("enemy");
         Color player = MapColor("player");
+        Color neutral = MapColor("neutral");
+        Color ColourOf(SideId side) => side == SideId.Neutral ? neutral : _match.AreAllies(side, localSide) ? player : enemy;
         for (int pass = 0; pass < 2; pass++)
         {
             bool allies = pass == 1;
@@ -478,7 +481,7 @@ public sealed partial class MinimapView : Control
                 if (_match.AreAllies(building.Side, localSide) == allies && DrawsFromView(view, building.Id))
                 {
                     Vector2 pt = NormToLocal(WorldToNormalizedMapPoint(building.Position.ToGodot()), size);
-                    DrawRect(new Rect2(pt - new Vector2(3.5f, 3.5f), new Vector2(7f, 7f)), allies ? player : enemy, true);
+                    DrawRect(new Rect2(pt - new Vector2(3.5f, 3.5f), new Vector2(7f, 7f)), ColourOf(building.Side), true);
                 }
             }
 
@@ -486,7 +489,7 @@ public sealed partial class MinimapView : Control
             {
                 if (_match.AreAllies(unit.Side, localSide) == allies && DrawsFromView(view, unit.Id))
                 {
-                    DrawCircle(NormToLocal(WorldToNormalizedMapPoint(unit.Position.ToGodot()), size), 2.4f, allies ? player : enemy);
+                    DrawCircle(NormToLocal(WorldToNormalizedMapPoint(unit.Position.ToGodot()), size), 2.4f, ColourOf(unit.Side));
                 }
             }
         }

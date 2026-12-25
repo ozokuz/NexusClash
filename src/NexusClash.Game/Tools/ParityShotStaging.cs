@@ -63,6 +63,8 @@ public static class ParityShotStaging
         "entity_deposit_wood",
         "entity_deposit_ore",
         "entity_deposit_crystal",
+        SharedGoodsStaging.DepositsShot,
+        SharedGoodsStaging.StationsShot,
         "hud_selection_worker",
         "hud_selection_combat_group",
         "hud_selection_building",
@@ -76,9 +78,10 @@ public static class ParityShotStaging
         "hud_health_bars",
         "hud_minimap",
         MarketStaging.OpenShot,
-        MarketStaging.FullShot,
+        MarketStaging.StationsShot,
         MarketStaging.SpectatorShot,
         MarketStaging.WorthShot,
+        SharedGoodsStaging.ManyGoodsShot,
         ParityUiStaging.ClaimsShot,
         ElaranStaging.BaseShot,
         ElaranStaging.BarracksShot,
@@ -98,6 +101,8 @@ public static class ParityShotStaging
         SkarnStaging.BreakShot,
         SkarnStaging.MootShot,
         SkarnStaging.HomeShot,
+        CinderhoardStaging.BaseShot,
+        CinderhoardStaging.FightShot,
         GrizzikStaging.AimShot,
         GrizzikStaging.RocketsShot,
         GrizzikStaging.OnFootShot,
@@ -133,7 +138,8 @@ public static class ParityShotStaging
         "screen_field_guide",
         "screen_field_guide_heroes",
         "screen_field_guide_snaggletooths",
-        "screen_field_guide_gorrakai"
+        "screen_field_guide_gorrakai",
+        "screen_field_guide_cinderhoard"
     };
 
     // Open ground candidates for close-ups, away from HQs, ridges and Deposit zones.
@@ -235,6 +241,8 @@ public static class ParityShotStaging
             "entity_human_worker" or "entity_guard" or "entity_mage" => 6f,
             "entity_hq" or "entity_elaran_hq" => 15f,
             "entity_turret" or "entity_arcane_tower" => 8.5f,
+            SharedGoodsStaging.DepositsShot => 17f,
+            SharedGoodsStaging.StationsShot => 22f,
             _ when shotId.StartsWith("entity_deposit") => 7f,
             _ => 11f
         };
@@ -310,6 +318,12 @@ public static class ParityShotStaging
                 break;
             case "entity_deposit_crystal":
                 StageDeposits(container, spot, right, StagedGoods.Crystal);
+                break;
+            case SharedGoodsStaging.DepositsShot:
+                SharedGoodsStaging.StageDeposits(container, spot, right);
+                break;
+            case SharedGoodsStaging.StationsShot:
+                SharedGoodsStaging.StageStations(arena, container, spot, right);
                 break;
         }
 

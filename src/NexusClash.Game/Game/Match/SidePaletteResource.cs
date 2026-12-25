@@ -6,7 +6,7 @@ namespace NexusClash.Match;
 
 /// <summary>
 /// The fixed look of every Side, in Seat order (Cyan, Orange, Lime, Magenta), authored in
-/// side_palette.tres (ADR 0006). Units, buildings, tracers and Match setup all read it.
+/// side_palette.tres (ADR 0006), and that of what belongs to no Side. Units, buildings, tracers and Match setup all read it.
 /// </summary>
 [GlobalClass]
 public sealed partial class SidePaletteResource : Resource
@@ -17,10 +17,13 @@ public sealed partial class SidePaletteResource : Resource
     /// <summary>Each Side's look, in Seat order.</summary>
     [Export] public SideLookDefinition[] Sides { get; set; } = [];
 
+    /// <summary>How what is neutral looks: a grey no Side has.</summary>
+    [Export] public SideLookDefinition Neutral { get; set; } = new();
+
     /// <summary>The palette authored in side_palette.tres.</summary>
     public static SidePaletteResource Default => _cachedDefault ??= ResourceLoader.Load<SidePaletteResource>(DefaultPath)
         ?? throw new InvalidOperationException($"Failed to load SidePaletteResource at {DefaultPath}.");
 
     /// <summary>How <paramref name="side"/> looks.</summary>
-    public SideLookDefinition Of(SideId side) => Sides[(int)side];
+    public SideLookDefinition Of(SideId side) => side == SideId.Neutral ? Neutral : Sides[(int)side];
 }

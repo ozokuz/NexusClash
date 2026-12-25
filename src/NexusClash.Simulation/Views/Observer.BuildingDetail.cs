@@ -75,7 +75,7 @@ public static partial class Observer
             automatic,
             turret,
             building.UnderAttackRemaining,
-            ArrivalView.Of(match, building),
+            building.Side == SideId.Neutral ? null : ArrivalView.Of(match, building),
             InteriorView.Of(match, building),
             HeroHomeOf(match, building, ownGoods),
             building.Conditions.IsTemporary ? building.Conditions.SecondsLeft : null,

@@ -1,5 +1,176 @@
 {
-  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai"],
+  "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard"],
+  "Goods": [
+    { "Id": "stone", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
+    { "Id": "clay", "DepositYield": 200 },
+    { "Id": "coal", "DepositYield": 200, "Price": 8, "NormalShelf": 50 },
+    { "Id": "berries", "DepositYield": 150, "Price": 9, "NormalShelf": 40 },
+    { "Id": "meat" },
+    { "Id": "herbs", "DepositYield": 100, "Price": 15, "NormalShelf": 30 },
+    { "Id": "water", "DepositYield": 300 },
+    { "Id": "grain", "Price": 8, "NormalShelf": 50 },
+    { "Id": "fibre", "Price": 8, "NormalShelf": 40 },
+    { "Id": "ice", "DepositYield": 200, "Price": 8, "NormalShelf": 40 },
+    { "Id": "salt", "DepositYield": 150, "Price": 10, "NormalShelf": 30 },
+    { "Id": "sulphur", "DepositYield": 100, "Price": 12, "NormalShelf": 30 },
+    { "Id": "gas", "DepositYield": 150, "Price": 12, "NormalShelf": 40 },
+    { "Id": "petrified_wood", "DepositYield": 200, "Price": 8, "NormalShelf": 40 },
+    { "Id": "planks", "HoardWeight": 2, "Price": 15, "NormalShelf": 40 },
+    { "Id": "bricks", "HoardWeight": 2 },
+    { "Id": "cloth", "HoardWeight": 2 },
+    { "Id": "rations", "HoardWeight": 2, "Price": 20, "NormalShelf": 60 },
+    { "Id": "paste", "HoardWeight": 2, "Price": 14, "NormalShelf": 60 },
+    { "Id": "tools", "HoardWeight": 4, "Price": 80, "NormalShelf": 20 },
+    { "Id": "glass", "HoardWeight": 3, "Price": 25, "NormalShelf": 30 },
+    { "Id": "bread", "HoardWeight": 3 },
+    { "Id": "medicine", "HoardWeight": 4, "Price": 52, "NormalShelf": 20 },
+    { "Id": "parts", "HoardWeight": 4, "Price": 42, "NormalShelf": 24 },
+    { "Id": "steel", "HoardWeight": 8 },
+    { "Id": "instruments", "HoardWeight": 8, "Price": 80, "NormalShelf": 16 },
+    { "Id": "clothes", "HoardWeight": 6, "Price": 60, "NormalShelf": 16 },
+    { "Id": "engines", "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
+    { "Id": "nexus_cores", "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
+    { "Id": "slag" },
+    { "Id": "sawdust" },
+    { "Id": "manure" },
+    { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 10 },
+    { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 10 },
+    { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 }
+  ],
+  "Buildings": [
+    {
+      "Id": "stone_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "stone"
+    },
+    {
+      "Id": "clay_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "clay"
+    },
+    {
+      "Id": "coal_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "coal"
+    },
+    {
+      "Id": "berries_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "berries"
+    },
+    {
+      "Id": "herbs_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "herbs"
+    },
+    {
+      "Id": "water_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "water"
+    },
+    {
+      "Id": "ice_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "ice"
+    },
+    {
+      "Id": "salt_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "salt"
+    },
+    {
+      "Id": "sulphur_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "sulphur"
+    },
+    {
+      "Id": "gas_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "gas"
+    },
+    {
+      "Id": "petrified_wood_station",
+      "Buildable": true,
+      "Cost": { "wood": 20, "ore": 10 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 160,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "StationGood": "petrified_wood"
+    },
+    {
+      "Id": "warehouse",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 20 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "StockpileRoom": 60
+    }
+  ],
   "Modes": [
     { "Id": "short_combat", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 },
     {
@@ -8,7 +179,18 @@
       "Logistics": "FreightedStockpile",
       "RecipeSwitchSeconds": 40,
       "IsCombatOff": true,
-      "Buildings": ["warehouse"],
+      "Buildings": [
+        "warehouse",
+        "stone_station",
+        "coal_station",
+        "berries_station",
+        "herbs_station",
+        "ice_station",
+        "salt_station",
+        "sulphur_station",
+        "gas_station",
+        "petrified_wood_station"
+      ],
       "Economy": {
         "OpeningCredits": 500,
         "StockpileRoom": 60,
@@ -21,9 +203,9 @@
           "OpeningClaims": 6,
           "ClaimsPerCharter": 3,
           "Charters": [
-            { "Credits": 200, "Goods": { "wood": 40, "ore": 40 } },
-            { "Credits": 350, "Goods": { "metal": 20, "crystal": 20 } },
-            { "Credits": 500, "Goods": { "metal": 40, "crystal": 40 } }
+            { "Credits": 200, "Goods": { "planks": 12, "stone": 12 } },
+            { "Credits": 350, "Goods": { "tools": 6, "glass": 9 } },
+            { "Credits": 500, "Goods": { "instruments": 5, "clothes": 5 } }
           ],
           "StakeSeconds": 45,
           "TakeDownSeconds": 45
@@ -40,19 +222,6 @@
       }
     },
     { "Id": "long_combined", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 }
-  ],
-  "ModeBuildings": [
-    {
-      "Id": "warehouse",
-      "Buildable": true,
-      "Cost": { "wood": 50, "ore": 20 },
-      "ConstructionSeconds": 15,
-      "MaxHp": 300,
-      "SightRange": 8,
-      "WidthCells": 4,
-      "DepthCells": 3,
-      "StockpileRoom": 60
-    }
   ],
   "Environments": [
     {
@@ -184,7 +353,10 @@
     "OathChangeLag": 0.5,
     "OathWorkersMin": 3,
     "OathBuildingsMax": 10,
-    "OathGroundShare": 0.1
+    "OathGroundShare": 0.1,
+    "HoardAttackLevel": 3,
+    "HoardMaxWaitSeconds": 60,
+    "HoardWorkersMin": 3
   },
   "StandardMap": {
     "Shape": "Square",

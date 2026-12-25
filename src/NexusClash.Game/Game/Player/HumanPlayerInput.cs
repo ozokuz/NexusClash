@@ -378,7 +378,7 @@ public sealed partial class HumanPlayerInput : Node
     /// </summary>
     public void HandleRightMouseClick(Vector2 screenPos, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false)
     {
-        if (!_selection.HasUnitSelection || _mainCamera == null || IsSpectating)
+        if (!_selection.CanTakeOrders || _mainCamera == null || IsSpectating)
         {
             return;
         }
@@ -401,7 +401,7 @@ public sealed partial class HumanPlayerInput : Node
     public void HandleRightClickTarget(
         Node? hitNode, Vector3 hitPoint, bool shiftHeld, bool altHeld = false, bool ctrlHeld = false, Vector2? cursorPos = null)
     {
-        if (hitNode == null || !_selection.HasUnitSelection || IsSpectating)
+        if (hitNode == null || !_selection.CanTakeOrders || IsSpectating)
         {
             return;
         }

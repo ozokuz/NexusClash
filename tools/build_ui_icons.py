@@ -8,28 +8,29 @@ Shapes follow the HUD prototype's 20x20 SVG icons.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import Protocol
 
 from godot_env import GAME_PROJECT
+from good_icons import GOOD_SHAPES
+from icon_shapes import (
+    COLOR_WHITE,
+    Color,
+    Ellipse,
+    Poly,
+    RoundRect,
+    Shape,
+    add_cubic,
+    hex_color,
+    polygon,
+    rgb,
+)
 from PIL import Image
 
 SIZE = 64
 SAMPLES = 5
 ICON_DIR = Path(__file__).resolve().parent.parent / GAME_PROJECT / "Game" / "Ui" / "Kit" / "Icons"
-
-Color = tuple[float, float, float]
-
-
-def rgb(r: int, g: int, b: int) -> Color:
-    return (r / 255.0, g / 255.0, b / 255.0)
-
-
-def hex_color(code: str) -> Color:
-    code = code.lstrip("#")
-    return rgb(int(code[0:2], 16), int(code[2:4], 16), int(code[4:6], 16))
-
 
 # Colours matching UiTheme.cs
 COLOR_WOOD = rgb(192, 138, 85)
@@ -45,100 +46,12 @@ COLOR_GOBLIN = rgb(134, 168, 92)
 COLOR_ORC = rgb(112, 140, 96)
 COLOR_BONE = rgb(226, 216, 190)
 COLOR_GLORY = rgb(222, 176, 74)
+COLOR_KOBOLD = rgb(176, 112, 80)
+COLOR_EMBER = rgb(236, 106, 52)
 COLOR_BLOOD = rgb(178, 66, 54)
 COLOR_STEEL = hex_color("#dbe6f0")
 COLOR_HANDLE = hex_color("#9c6a40")
 COLOR_STRAW = rgb(224, 190, 108)
-COLOR_WHITE = (1.0, 1.0, 1.0)
-
-
-class Shape(Protocol):
-    color: Color
-
-    def contains(self, x: float, y: float) -> bool: ...
-
-
-@dataclass(frozen=True)
-class Poly:
-    points: tuple[tuple[float, float], ...]
-    color: Color
-
-    def contains(self, x: float, y: float) -> bool:
-        inside = False
-        pts = self.points
-        n = len(pts)
-        j = n - 1
-        for i in range(n):
-            ax, ay = pts[i]
-            bx, by = pts[j]
-            if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
-                inside = not inside
-            j = i
-        return inside
-
-
-@dataclass(frozen=True)
-class RoundRect:
-    x: float
-    y: float
-    w: float
-    h: float
-    r: float
-    color: Color
-
-    def contains(self, x: float, y: float) -> bool:
-        if x < self.x or x > self.x + self.w or y < self.y or y > self.y + self.h:
-            return False
-        cx = min(max(x, self.x + self.r), self.x + self.w - self.r)
-        cy = min(max(y, self.y + self.r), self.y + self.h - self.r)
-        dx = x - cx
-        dy = y - cy
-        return dx * dx + dy * dy <= self.r * self.r + 1e-4
-
-
-@dataclass(frozen=True)
-class Ellipse:
-    cx: float
-    cy: float
-    rx: float
-    ry: float
-    color: Color
-
-    def contains(self, x: float, y: float) -> bool:
-        dx = (x - self.cx) / self.rx
-        dy = (y - self.cy) / self.ry
-        return dx * dx + dy * dy <= 1.0
-
-
-def polygon(color: Color, *xy: float) -> Poly:
-    points = tuple((xy[i], xy[i + 1]) for i in range(0, len(xy), 2))
-    return Poly(points=points, color=color)
-
-
-def add_cubic(
-    points: list[tuple[float, float]],
-    p0: tuple[float, float],
-    p1: tuple[float, float],
-    p2: tuple[float, float],
-    p3: tuple[float, float],
-    steps: int = 16,
-) -> None:
-    for i in range(1, steps + 1):
-        t = i / steps
-        u = 1.0 - t
-        x = (
-            u * u * u * p0[0]
-            + 3.0 * u * u * t * p1[0]
-            + 3.0 * u * t * t * p2[0]
-            + t * t * t * p3[0]
-        )
-        y = (
-            u * u * u * p0[1]
-            + 3.0 * u * u * t * p1[1]
-            + 3.0 * u * t * t * p2[1]
-            + t * t * t * p3[1]
-        )
-        points.append((x, y))
 
 
 def add_round(shapes: list[Shape], x: float, color: Color) -> None:
@@ -248,7 +161,57 @@ def oath_shapes(name: str) -> list[Shape]:
     return s
 
 
+def add_kobold_head(s: list[Shape], x: float, y: float) -> None:
+    """A kobold's head with its long snout and swept horns, looking right, centred on (x, y)."""
+    s.append(polygon(COLOR_BONE, x - 2.2, y - 2.2, x - 6.4, y - 6.0, x - 0.6, y - 3.2))
+    s.append(polygon(COLOR_BONE, x + 0.4, y - 2.6, x - 2.4, y - 7.2, x + 2.2, y - 2.8))
+    s.append(Ellipse(x - 0.4, y, 3.4, 3.3, COLOR_KOBOLD))
+    s.append(polygon(COLOR_KOBOLD, x, y - 2.4, x + 6.0, y + 0.2, x + 6.0, y + 2.0, x, y + 3.0))
+    s.append(Ellipse(x + 1.0, y - 0.7, 0.9, 0.9, hex_color("#ffd27a")))
+
+
+def add_flame(s: list[Shape], x: float, y: float, size: float) -> None:
+    """A flame with a bright heart that stands on (x, y)."""
+    for reach, color in ((size, COLOR_EMBER), (size * 0.55, hex_color("#ffd27a"))):
+        tip = (x + reach * 0.15, y - reach * 2.6)
+        s.append(polygon(color, x - reach, y - reach, *tip, x + reach, y - reach))
+        s.append(Ellipse(x, y - reach, reach, reach, color))
+
+
+def cinderhoard_shapes(name: str) -> list[Shape]:
+    """What only the Cinderhoard have: their Units, their Embers and the Hoard itself."""
+    s: list[Shape] = []
+    if name == "embers":
+        add_flame(s, 10.0, 15.4, 5.2)
+        s.append(polygon(hex_color("#4a3a36"), 2.0, 15.0, 6.4, 13.0, 9.6, 18.6, 3.4, 18.6))
+        s.append(polygon(hex_color("#5e4a44"), 8.8, 18.6, 11.4, 14.0, 17.4, 14.2, 18.0, 18.6))
+        return s
+    if name == "hoard":
+        # A heap of coins with a gem on top.
+        for x, y in ((3.6, 16.8), (10.0, 16.8), (16.4, 16.8), (6.8, 13.6), (13.2, 13.6)):
+            s.append(Ellipse(x, y, 3.5, 2.3, hex_color("#8f6a2a")))
+            s.append(Ellipse(x, y - 0.8, 3.5, 2.0, COLOR_GLORY))
+            s.append(Ellipse(x, y - 0.8, 2.1, 1.1, hex_color("#ffe2a0")))
+        s.append(polygon(COLOR_BLOOD, 6.0, 5.2, 8.0, 2.6, 12.0, 2.6, 14.0, 5.2, 10.0, 11.6))
+        s.append(polygon(hex_color("#e08a78"), 8.0, 2.6, 12.0, 2.6, 10.0, 5.2))
+        return s
+    s.append(polygon(COLOR_UNIT, 7.4, 8.0, 13.4, 18.5, 1.4, 18.5))
+    add_kobold_head(s, 7.4, 9.0)
+    if name == "kobold_worker":
+        s.append(RoundRect(15.6, 5.4, 1.7, 13.2, 0.6, COLOR_HANDLE))
+        s.append(polygon(COLOR_METAL, 11.6, 7.0, 16.4, 3.0, 20.0, 7.4, 16.4, 5.6))
+    elif name == "spearling":
+        s.append(RoundRect(16.0, 5.0, 1.4, 14.0, 0.5, COLOR_HANDLE))
+        s.append(polygon(COLOR_STEEL, 16.7, 0.6, 18.8, 4.4, 16.7, 7.4, 14.6, 4.4))
+    else:
+        s.append(RoundRect(15.8, 8.0, 1.5, 11.0, 0.5, COLOR_HANDLE))
+        add_flame(s, 16.4, 9.0, 3.0)
+    return s
+
+
 def shapes_for(name: str) -> list[Shape]:
+    if name in GOOD_SHAPES:
+        return GOOD_SHAPES[name]()
     s: list[Shape] = []
     if name == "wood":
         s.append(RoundRect(2.0, 6.5, 13.0, 8.0, 2.5, COLOR_WOOD))
@@ -367,6 +330,8 @@ def shapes_for(name: str) -> list[Shape]:
         add_star(s, 10.0, 8.2, 5.2, hex_color("#ffe2a0"))
     elif name in ORC_UNITS:
         s = orc_unit_shapes(name)
+    elif name in CINDERHOARD_ICONS:
+        s = cinderhoard_shapes(name)
     elif name.startswith("oath_"):
         s = oath_shapes(name)
     elif name == "pause":
@@ -388,6 +353,14 @@ ORC_UNITS: tuple[str, ...] = (
     "drummer",
     "elite_cleaver",
     "elite_drummer",
+)
+
+CINDERHOARD_ICONS: tuple[str, ...] = (
+    "embers",
+    "hoard",
+    "kobold_worker",
+    "spearling",
+    "ember_priest",
 )
 
 ICON_NAMES: tuple[str, ...] = (
@@ -418,6 +391,8 @@ ICON_NAMES: tuple[str, ...] = (
     "oath_hold_the_ground",
     "oath_call_to_arms",
     "oath_raise_the_hall",
+    *CINDERHOARD_ICONS,
+    *GOOD_SHAPES,
 )
 
 
@@ -459,18 +434,21 @@ def render(shapes: list[Shape]) -> Image.Image:
     return img
 
 
-def build_icons(output_dir: Path = ICON_DIR) -> list[Path]:
+def _build(name: str, output_dir: Path) -> Path:
+    out_path = output_dir / f"{name}.png"
+    render(shapes_for(name)).save(out_path, format="PNG")
+    return out_path
+
+
+def build_icons(output_dir: Path = ICON_DIR, names: tuple[str, ...] = ICON_NAMES) -> list[Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
-    written: list[Path] = []
-    for name in ICON_NAMES:
-        out_path = output_dir / f"{name}.png"
-        render(shapes_for(name)).save(out_path, format="PNG")
-        written.append(out_path)
-    return written
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        return list(pool.map(_build, names, [output_dir] * len(names)))
 
 
 def main() -> None:
-    written = build_icons()
+    """Draws every icon, or only the ones named on the command line."""
+    written = build_icons(names=tuple(sys.argv[1:]) or ICON_NAMES)
     print(f"[NexusClash] Built {len(written)} UI icons in {ICON_DIR}.")
 
 

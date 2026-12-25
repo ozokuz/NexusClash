@@ -97,7 +97,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
-text = "Goods at market price"
+text = "Goods if sold now"
 
 [node name="Stockpile" type="Label" parent="PartsSpace/Parts"]
 layout_mode = 2

@@ -22,13 +22,14 @@ public sealed class WorthTests
         TestDebt.Give(match, SideId.Cyan, 70, ShippedGoods.Of(wood: 5, ore: 10, metal: 30));
         TestLand.RunSeconds(match, 1);
 
-        // 70, then 50 and 120 of Goods (Metal isn't traded), 100 for the Claim and half of 400.
-        Assert.Equal(new WorthBreakdown(Credits.Of(70), Credits.Of(170), Credits.Of(100), Credits.Of(200), default, default), match.WorthOf(SideId.Cyan));
-        Assert.Equal(Credits.Of(540), match.WorthOf(SideId.Cyan)!.Value.Worth);
+        // 70, then what the Goods would sell for (Metal isn't traded), 100 for the Claim and half of 400.
+        Credits goods = match.Market!.EarnedBy(ShippedGoods.Wood, 5) + match.Market.EarnedBy(ShippedGoods.Ore, 10);
+        Assert.Equal(new WorthBreakdown(Credits.Of(70), goods, Credits.Of(100), Credits.Of(200), default, default), match.WorthOf(SideId.Cyan));
+        Assert.Equal(Credits.Of(370) + goods, match.WorthOf(SideId.Cyan)!.Value.Worth);
 
         TestDebt.Give(match, SideId.Cyan, -130, ShippedGoods.Of(wood: 5, ore: 10));
         TestLand.RunSeconds(match, 1);
-        Assert.Equal(Credits.Of(470 - 260), match.WorthOf(SideId.Cyan)!.Value.Worth);
+        Assert.Equal(Credits.Of(300 - 260) + goods, match.WorthOf(SideId.Cyan)!.Value.Worth);
         Assert.Equal(Credits.Of(130), match.WorthOf(SideId.Cyan)!.Value.Debt);
     }
 
@@ -43,9 +44,10 @@ public sealed class WorthTests
         SideView rival = Decoded(match, Viewer.Of(SideId.Orange));
         SideView spectator = Decoded(match, Viewer.Spectator);
 
-        Assert.Equal(new SideWorthView(Credits.Of(200), Credits.Of(50), match.WorthOf(SideId.Cyan)), own.Worth);
+        Credits worth = match.Market!.EarnedBy(ShippedGoods.Wood, 30) - Credits.Of(100);
+        Assert.Equal(new SideWorthView(worth, Credits.Of(50), match.WorthOf(SideId.Cyan)), own.Worth);
         Assert.Equal(own.Worth, spectator.Worth);
-        Assert.Equal(new SideWorthView(Credits.Of(200), Credits.Of(50), null), rival.Worth);
+        Assert.Equal(new SideWorthView(worth, Credits.Of(50), null), rival.Worth);
         Assert.Null(rival.Books);
         Assert.Null(rival.Goods);
     }

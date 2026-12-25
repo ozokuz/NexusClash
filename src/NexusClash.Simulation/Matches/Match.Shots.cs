@@ -80,20 +80,21 @@ public sealed partial class Match
             return;
         }
 
-        weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
+        bool needsGoods = turret.Side != SideId.Neutral;
+        weapon.OutOfAmmo = needsGoods && Goods.Available(turret.Side, at, good) <= 0;
         if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f || speed <= 0f)
         {
             return;
         }
 
-        if (!Goods.TryCharge(turret.Side, at, good, 1))
+        if (needsGoods && !Goods.TryCharge(turret.Side, at, good, 1))
         {
             weapon.OutOfAmmo = true;
             return;
         }
 
         weapon.ShotCooldown = interval;
-        weapon.OutOfAmmo = Goods.Available(turret.Side, at, good) <= 0;
+        weapon.OutOfAmmo = needsGoods && Goods.Available(turret.Side, at, good) <= 0;
         ResolveShot(turret.Id, turret.Side, turret.Position, turret.Position + _turretMuzzle, target.Id, target.Position + _turretAim, damage, record.WeaponBlast);
     }
 
@@ -104,7 +105,7 @@ public sealed partial class Match
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
         {
-            if (!candidate.IsAlive || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || MatchFormats.AreAllies(Settings.Format, candidate.Side, side))
+            if (!candidate.IsAlive || (!only.IsNone && candidate.Id != only) || (fightersOnly && !candidate.DrawsFire) || !IsHostile(candidate, side))
             {
                 continue;
             }
@@ -211,6 +212,7 @@ public sealed partial class Match
             }
 
             NoteHurt(attacker, unit.Side, toHp);
+            NoteAttacker(unit, source, attacker);
             if (DamageUnit(target, toHp))
             {
                 NoteDefeated(attacker, unit);

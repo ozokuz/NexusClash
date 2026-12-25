@@ -25,7 +25,7 @@ public sealed partial class Match
 
         foreach (SideBooks books in _books)
         {
-            books.Worth = CountWorth(books, rules);
+            books.Worth = CountWorth(books, rules, []);
         }
     }
 
@@ -37,15 +37,10 @@ public sealed partial class Match
         }
     }
 
-    private WorthBreakdown CountWorth(SideBooks books, WorthRecord rules)
+    /// <summary>What a Side is worth by <paramref name="rules"/> once <paramref name="gone"/> has left its Stockpile.</summary>
+    private WorthBreakdown CountWorth(SideBooks books, WorthRecord rules, GoodAmounts gone)
     {
         SideId side = books.Side;
-        Credits stock = default;
-        foreach (GoodRecord good in _market!.Goods)
-        {
-            stock += _market.PriceOf(good.Id) * Goods.Available(side, GoodsContext.SideWide, good.Id);
-        }
-
         long cost = 0;
         foreach (BuildingState building in _buildings)
         {
@@ -57,11 +52,26 @@ public sealed partial class Match
 
         return new WorthBreakdown(
             books.Credits + books.Debt,
-            stock,
+            SaleValueOf(side, gone),
             Credits.Of(rules.ClaimCredits) * ClaimsInUseOf(side),
             new Credits(cost * rules.BuildingSharePerMille / 1000),
             books.Debt,
             books.Debt * rules.DebtFactor);
+    }
+
+    /// <summary>
+    /// What the Goods of <paramref name="side"/>, without <paramref name="gone"/>, would bring if it sold them all now. Each Good's price times its number would be more, but
+    /// then a Side that empties a Shelf on Debt would be worth more for it, and could borrow more to go on.
+    /// </summary>
+    private Credits SaleValueOf(SideId side, GoodAmounts gone)
+    {
+        Credits value = default;
+        foreach (GoodRecord good in _market!.Goods)
+        {
+            value += _market.EarnedBy(good.Id, SimMath.Max(0, Goods.Available(side, GoodsContext.SideWide, good.Id) - gone[good.Id]));
+        }
+
+        return value;
     }
 
     /// <summary>What <paramref name="goods"/> cost when the Market is at rest; a Good that isn't traded counts for nothing.</summary>

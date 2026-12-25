@@ -11,7 +11,7 @@ namespace NexusClash.Ui.Kit;
 
 /// <summary>
 /// The one way the UI writes amounts of goods, authored in ui_cost_row.tscn: an icon and a
-/// number (ui_cost_entry.tscn) for each Good of the match, in display order. Amounts the Stockpile can't cover read as short
+/// number (ui_cost_entry.tscn) for each Good it has an amount of, in display order. Amounts the Stockpile can't cover read as short
 /// (red). As a recipe it ends in an arrow and the outputs.
 /// </summary>
 public sealed partial class UiCostRow : HBoxContainer
@@ -25,6 +25,7 @@ public sealed partial class UiCostRow : HBoxContainer
     [Export] private float _iconSize = DefaultIconSize;
     [Export] private int _fontSize = DefaultFontSize;
 
+    /// <summary>The entries made so far, each when an amount of its Good was first shown.</summary>
     private readonly Dictionary<DefinitionId, UiCostEntry> _entries = new();
     /// <summary>Entries for the outputs of a recipe after its first, made when one first needs them.</summary>
     private readonly List<UiCostEntry> _byProducts = [];
@@ -32,7 +33,8 @@ public sealed partial class UiCostRow : HBoxContainer
     private MatchGoods? _goods;
     private UiCostAmountState _textState = UiCostAmountState.Normal;
 
-    public bool ShowZeros { get; set; }
+    /// <summary>The Goods that show even when there are none of them.</summary>
+    public IReadOnlyCollection<DefinitionId> ShownAtZero { get; set; } = [];
 
     public bool HasOutput => _output.Visible;
     public DefinitionId OutputGood => _output.Good;
@@ -41,35 +43,14 @@ public sealed partial class UiCostRow : HBoxContainer
     /// <summary>What is shown after the first output, by Good and amount.</summary>
     public IEnumerable<(DefinitionId Good, string Amount)> ByProducts => _byProducts.Where(entry => entry.Visible).Select(entry => (entry.Good, entry.Amount.Text));
 
-    public bool IsShown(DefinitionId good) => Entries.TryGetValue(good, out UiCostEntry? entry) && entry.Visible;
+    public bool IsShown(DefinitionId good) => _entries.TryGetValue(good, out UiCostEntry? entry) && entry.Visible;
     public bool IsShort(DefinitionId good) => IsShown(good) && _shortGoods.Contains(good);
-    public string AmountText(DefinitionId good) => Entries.TryGetValue(good, out UiCostEntry? entry) ? entry.Amount.Text : string.Empty;
-    public Color AmountColor(DefinitionId good) => Entries.TryGetValue(good, out UiCostEntry? entry) ? entry.AmountColor : Colors.Transparent;
-    public TextureRect? IconOf(DefinitionId good) => Entries.TryGetValue(good, out UiCostEntry? entry) ? entry.Icon : null;
+    public string AmountText(DefinitionId good) => _entries.TryGetValue(good, out UiCostEntry? entry) ? entry.Amount.Text : string.Empty;
+    public Color AmountColor(DefinitionId good) => _entries.TryGetValue(good, out UiCostEntry? entry) ? entry.AmountColor : Colors.Transparent;
+    public TextureRect? IconOf(DefinitionId good) => _entries.TryGetValue(good, out UiCostEntry? entry) ? entry.Icon : null;
 
-    /// <summary>The Goods the row has entries for: the shipped ones until a match's are given.</summary>
+    /// <summary>The Goods the row can show: the shipped ones until a match's are given.</summary>
     private MatchGoods Goods => _goods ??= MatchGoods.Shipped;
-
-    private Dictionary<DefinitionId, UiCostEntry> Entries
-    {
-        get
-        {
-            if (_entries.Count == 0)
-            {
-                foreach (DefinitionId good in Goods.All)
-                {
-                    UiCostEntry entry = _entryScene.Instantiate<UiCostEntry>();
-                    entry.Name = $"Cost_{good.Value.ToPascalCase()}";
-                    entry.ShowGood(good, Goods.GetIcon(good));
-                    AddChild(entry);
-                    MoveChild(entry, _entries.Count);
-                    _entries.Add(good, entry);
-                }
-            }
-
-            return _entries;
-        }
-    }
 
     /// <summary>Applies the authored icon and font sizes.</summary>
     public override void _Ready()
@@ -83,7 +64,7 @@ public sealed partial class UiCostRow : HBoxContainer
         _iconSize = amountIconSize;
         _fontSize = amountFontSize;
         AddThemeConstantOverride("separation", Mathf.RoundToInt(_iconSize * 0.55f));
-        foreach (UiCostEntry entry in Entries.Values)
+        foreach (UiCostEntry entry in _entries.Values)
         {
             entry.SetIconSize(_iconSize);
         }
@@ -112,10 +93,22 @@ public sealed partial class UiCostRow : HBoxContainer
     {
         UseGoods(goods);
         _shortGoods.Clear();
-        foreach ((DefinitionId good, UiCostEntry entry) in Entries)
+        int before = 0;
+        foreach (DefinitionId good in Goods.All)
         {
             int amount = cost[good];
-            bool shown = amount > 0 || ShowZeros;
+            bool shown = amount > 0 || ShownAtZero.Contains(good);
+            if (!_entries.TryGetValue(good, out UiCostEntry? entry))
+            {
+                if (!shown)
+                {
+                    continue;
+                }
+
+                entry = AddEntry(good, before);
+            }
+
+            before++;
             UiKit.SetActive(entry, shown);
             UiKit.SetText(entry.Amount, amount.ToString());
             if (shown && available.HasValue && available.Value[good] < amount)
@@ -157,7 +150,20 @@ public sealed partial class UiCostRow : HBoxContainer
         }
     }
 
-    /// <summary>Makes the entries anew for the Goods of another match.</summary>
+    /// <summary>Makes the entry of <paramref name="good"/>, behind the <paramref name="before"/> entries of the Goods before it.</summary>
+    private UiCostEntry AddEntry(DefinitionId good, int before)
+    {
+        UiCostEntry entry = _entryScene.Instantiate<UiCostEntry>();
+        entry.Name = $"Cost_{good.Value.ToPascalCase()}";
+        entry.ShowGood(good, Goods.GetIcon(good));
+        AddChild(entry);
+        MoveChild(entry, before);
+        entry.SetIconSize(_iconSize);
+        _entries.Add(good, entry);
+        return entry;
+    }
+
+    /// <summary>Drops the entries of another match's Goods.</summary>
     private void UseGoods(MatchGoods? goods)
     {
         if (goods == null || ReferenceEquals(goods, _goods))
@@ -173,15 +179,11 @@ public sealed partial class UiCostRow : HBoxContainer
 
         _entries.Clear();
         _goods = goods;
-        foreach (UiCostEntry entry in Entries.Values)
-        {
-            entry.SetIconSize(_iconSize);
-        }
     }
 
     private void ApplyStates()
     {
-        foreach (KeyValuePair<DefinitionId, UiCostEntry> pair in Entries)
+        foreach (KeyValuePair<DefinitionId, UiCostEntry> pair in _entries)
         {
             UiCostAmountState state = _shortGoods.Contains(pair.Key) ? UiCostAmountState.Short : _textState;
             pair.Value.SetAmountVariation(UiStyles.CostAmount(_fontSize, state));

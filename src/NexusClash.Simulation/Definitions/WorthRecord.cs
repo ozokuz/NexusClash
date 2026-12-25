@@ -1,6 +1,6 @@
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>What counts towards the Worth of a Side: its Credits and its Goods at today's prices as they are, and these.</summary>
+/// <summary>What counts towards the Worth of a Side: its Credits, what its Goods would bring if sold now, and these.</summary>
 public sealed record WorthRecord
 {
     /// <summary>What each Claim in use is worth, in whole Credits.</summary>

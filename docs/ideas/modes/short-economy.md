@@ -146,7 +146,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 ### Upkeep
 
-Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste. Factions without mouths pay in their own way, such as Credits for power. If your Stockpile has no food, it is bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
+Once a minute every Side uses up a few Goods. Living Units eat Rations, or Paste. (Until there is a Cookhouse nobody can make Rations, and buying them for everybody would empty the Shelf in minutes. So for now every Side uses up Wood.) Factions without mouths pay in their own way, such as Credits for power. If your Stockpile has no food, it is bought for you at today's price, even into Debt. If the shelf is empty too, the rest comes from outside at the price of the last piece.
 
 - **You see:** a small line at the top: "9 Rations, next in 0:22".
 - **You decide:** make your own food and spend a Claim on it, or trust the Market.
@@ -200,7 +200,7 @@ Money is never the main limit. Room is. Good players know what they would do wit
 
 A Claim is the right to put one building on one place, on a Deposit or on free ground. Everything that makes, stores or studies something needs one. The HQ, the houses of your people and your Hero's Home don't.
 
-- **Rule:** you start with six. The second, third and fourth **Charter** at the HQ give three more each. They cost Credits and Goods: first Planks and Stone, then Tools and Glass, then Instruments and Clothes. Until those Goods exist, Charters cost Wood and Ore, then Metal and Crystal. More Claims come only from auctions, Glades and Map events.
+- **Rule:** you start with six. The second, third and fourth **Charter** at the HQ give three more each. They cost Credits and Goods: first Planks and Stone, then Tools and Glass, then Instruments and Clothes. What they cost can be bought from a normal Shelf by three Sides. More Claims come only from auctions, Glades and Map events.
 - **You decide:** a Claim on a rich Deposit far away, or on plain ground at home. Or on a spot you don't need, because your neighbour does.
 - **Rival's answer:** a stake without a building is only yours for 45 seconds. After that anyone may pull it out. Until somebody does, you can still build on it.
 
@@ -290,7 +290,10 @@ This is how you win. It needs only two numbers, and both are on the screen all t
 
 What a Side is worth if it were sold today.
 
-- **Rule:** Credits, plus the Stockpile at Market prices, plus 100 for each Claim in use, plus half of what the buildings cost, **minus twice the Debt**.
+- **Rule:** Credits, plus what the Stockpile would bring if it were sold now, plus 100 for each Claim in use, plus half of what the buildings cost, **minus twice the Debt**.
+- **The Stockpile** counts for what the Exchange would really pay: the price falls with each piece, and it keeps its 5%. If every piece counted at today's price, a Side could empty a shelf on Debt, be worth more for it, and borrow more to go on.
+- **The buildings** count at the usual prices of their Goods, not today's, so a shortage of Wood makes no base dearer. A building counts from its first day as a site until it is gone, the HQ too.
+- **You see:** the Worth and Debt of every Side, new each second. Your own opens into its lines. Those of a rival don't, because they would give away its Credits and Goods.
 - **Why twice:** so that Debt really makes you cheap. Borrow 100, buy something worth 100, and you are worth 100 less than before.
 - **What doesn't count:** Shares you hold in others. An investor looks poorer than they are, and is easier to buy.
 
@@ -309,8 +312,11 @@ Every Side is split into ten. You start with four of your own. Six are **open**:
 
 Everyone can go below zero Credits. You don't ask. You just keep buying.
 
-- **Rule:** Debt costs 5% interest a minute. It can't grow above half of what you own, not counting the Debt. At exactly that point your Worth is zero and your Shares cost about 20 each.
-- **At the limit:** you can't buy anything by hand, and a third of your production is sold automatically. You are still in the match, and anyone with 200 Credits can end that.
+- **Rule:** Debt costs 5% interest a minute. You can't borrow more than half of what you own besides Credits. At exactly that point your Worth is zero and your Shares cost about 20 each.
+- **What counts:** what you own before you buy. Goods that are part of the price, as for a Charter, no longer count.
+- **Past the limit:** interest stops at the limit. Upkeep and Freight are always paid, even past it, and falling prices or a lost building can put you over it as well. Then your Worth is below zero until you sell something.
+- **Lines** never borrow. Only what you buy by hand does.
+- **At the limit:** you can't buy anything by hand, and every third piece of each Good that comes in at your buildings is sold at once. Your lines go on selling, and you can sell by hand. You are still in the match, and anyone with 200 Credits can end that.
 - **Used well:** a Charter at 2:30 instead of 4:00, for about 10 Credits of interest. Most good players are in Debt until minute 8 and never after minute 15.
 
 ### Buying a Side out
@@ -341,7 +347,7 @@ The Elarans have 1,100 in Claims, 1,900 in buildings, 600 in Goods and a Debt of
 | 7 | Clankers take one from the Elarans, at double | 521 | 1,719 | about 2,150 |
 
 - **Without step 4** the six Shares would have cost 1,650. By borrowing 286, the Elarans made their own buyout only 69 Credits dearer. That is a bad trade.
-- **Better:** sell the Goods at step 4 and pay off Debt. 600 in Goods brings about 500 Credits after the price falls. The Debt drops to 200 and the Worth rises to 2,600. Every Share left costs 18% more, and the Clankers may not have it.
+- **Better:** sell the Goods at step 4 and pay off Debt. The Goods bring the 600 they count for. The Debt drops to 100 and the Worth rises to 2,800. Every Share left costs 27% more, and the Clankers may not have it.
 - **Best:** do that at minute 15, when nobody is asking.
 
 ### Comeback tools

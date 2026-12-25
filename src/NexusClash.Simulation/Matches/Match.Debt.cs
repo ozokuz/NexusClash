@@ -22,16 +22,7 @@ public sealed partial class Match
             return default;
         }
 
-        Credits property = CountWorth(books, worth).Property;
-        foreach (GoodAmount amount in gone)
-        {
-            if (_market!.Trades(amount.Good))
-            {
-                property -= _market.PriceOf(amount.Good) * amount.Amount;
-            }
-        }
-
-        return new Credits(property.Hundredths * debt.LimitPerMille / 1000);
+        return new Credits(CountWorth(books, worth, gone).Property.Hundredths * debt.LimitPerMille / 1000);
     }
 
     /// <summary>True when <paramref name="books"/> owe all their Side may, or more.</summary>

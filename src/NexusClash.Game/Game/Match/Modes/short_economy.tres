@@ -11,17 +11,17 @@
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
 Credits = 200
-Goods = Dictionary[String, int]({"wood": 40, "ore": 40})
+Goods = Dictionary[String, int]({"planks": 12, "stone": 12})
 
 [sub_resource type="Resource" id="charter_2"]
 script = ExtResource("4")
 Credits = 350
-Goods = Dictionary[String, int]({"metal": 20, "crystal": 20})
+Goods = Dictionary[String, int]({"tools": 6, "glass": 9})
 
 [sub_resource type="Resource" id="charter_3"]
 script = ExtResource("4")
 Credits = 500
-Goods = Dictionary[String, int]({"metal": 40, "crystal": 40})
+Goods = Dictionary[String, int]({"instruments": 5, "clothes": 5})
 
 [sub_resource type="Resource" id="land"]
 script = ExtResource("3")
@@ -78,5 +78,5 @@ Victory = 1
 Logistics = 2
 RecipeSwitchSeconds = 40.0
 CombatOff = true
+Buildings = PackedStringArray("warehouse", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
 Economy = SubResource("economy")
-Buildings = PackedStringArray("warehouse")

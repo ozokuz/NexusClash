@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoodDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Goods/GoodDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/planks.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "planks"
+DisplayName = "Planks"
+Step = 1
+Use = "Sawn from Wood. Used in most buildings and Carts, and for Tools."
+Icon = ExtResource("2")
+BarColor = Color(0.8862745, 0.6980392, 0.4509804, 1)
+HoardWeight = 2
+Price = 15
+NormalShelf = 40

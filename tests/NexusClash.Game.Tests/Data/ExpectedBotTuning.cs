@@ -60,5 +60,8 @@ internal static class ExpectedBotTuning
         OathWorkersMin = v.OathWorkersMin,
         OathBuildingsMax = v.OathBuildingsMax,
         OathGroundShare = v.OathGroundShare,
+        HoardAttackLevel = v.HoardAttackLevel,
+        HoardMaxWaitSeconds = v.HoardMaxWaitSeconds,
+        HoardWorkersMin = v.HoardWorkersMin,
     };
 }
