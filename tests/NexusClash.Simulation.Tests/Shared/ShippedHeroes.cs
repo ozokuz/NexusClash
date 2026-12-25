@@ -17,6 +17,7 @@ internal static class ShippedHeroes
     public static DefinitionId GrizzikOnFoot { get; } = new("boss_grizzik_on_foot");
     public static DefinitionId Fizz { get; } = new("auntie_fizz");
     public static DefinitionId Ursha { get; } = new("warmother_ursha");
+    public static DefinitionId Skarn { get; } = new("skarn_one_drum");
     public static DefinitionId SwitchRoom { get; } = new("switch_room");
     public static DefinitionId BlastDock { get; } = new("blast_dock");
     public static DefinitionId CaptainsQuarters { get; } = new("captains_quarters");
@@ -24,6 +25,7 @@ internal static class ShippedHeroes
     public static DefinitionId WalkerShed { get; } = new("walker_shed");
     public static DefinitionId BangHut { get; } = new("bang_hut");
     public static DefinitionId TuskHall { get; } = new("tusk_hall");
+    public static DefinitionId GreatDrum { get; } = new("great_drum");
     public static DefinitionId FieldTurret { get; } = new("field_turret");
 
     private static readonly DefinitionId _robotWorker = new("worker");
@@ -90,11 +92,18 @@ internal static class ShippedHeroes
             Cast("bloodroar", 60f, new AffectUnits(AffectedUnits.Team, 7f, ShippedGorrakai.Orcs, [new UnitCondition(UnitConditionKind.Undying, 3f)])),
             Passive("oath_keeper", new ShorterOathPenalty(0.5f)),
             Cast("swear_it_loud", 90f, new ChangeOath()) with { Choices = [1f, 2f] }),
+        Hero(Skarn, hp: 330, speed: 3.4f, Melee(damage: 15, interval: 1f),
+            Passive("rhythm", new Rhythm(12f, 0.2f, 0.4f)),
+            Cast("war_beat", 5f, new DrumBeat(8f, 1.4f, ShippedGorrakai.Orcs)) with { Kind = AbilityKind.Active },
+            Cast("break_the_beat", 25f, new AffectUnits(AffectedUnits.Enemies, 5f, [], [new UnitCondition(UnitConditionKind.Silenced, 3f)], PushMetres: 4f, PushSpeed: 8f)),
+            Passive("work_song", new WorkerSpeedAura(10f, 1.3f)),
+            Cast("sound_the_moot", 60f, new CallCombatUnits(10f, 1.3f))),
     ];
 
     public static BuildingRecord[] GorrakaiBuildings() =>
     [
         Home(TuskHall, Ursha, ShippedGoods.Of(wood: 60, ore: 35, metal: 14), ShippedGoods.Of(metal: 20, glory: 6)),
+        Home(GreatDrum, Skarn, ShippedGoods.Of(wood: 60, ore: 35, metal: 14), ShippedGoods.Of(metal: 20, glory: 6)),
     ];
 
     public static BuildingRecord[] SnaggletoothBuildings() =>

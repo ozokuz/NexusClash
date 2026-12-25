@@ -46,6 +46,7 @@ public static class OrderRejections
         CombatOrderRejection.MunitionsFactoryUnderConstruction => OrderRejection.MunitionsFactoryUnderConstruction,
         CombatOrderRejection.MunitionsFactoryUnreachable => OrderRejection.MunitionsFactoryUnreachable,
         CombatOrderRejection.Challenged => OrderRejection.Challenged,
+        CombatOrderRejection.Drumming => OrderRejection.Drumming,
         CombatOrderRejection.NoReachableMunitionsFactory => OrderRejection.NoReachableMunitionsFactory,
         _ => OrderRejection.InvalidOrder,
     };
@@ -57,6 +58,7 @@ public static class OrderRejections
         QueueRejection.CannotGather => OrderRejection.CannotGather,
         QueueRejection.CannotBuild => OrderRejection.CannotBuild,
         QueueRejection.CannotAttack => OrderRejection.CannotAttack,
+        QueueRejection.Drumming => OrderRejection.Drumming,
         QueueRejection.CannotRearm => OrderRejection.CannotRearm,
         QueueRejection.NotAStation => OrderRejection.NotAStation,
         QueueRejection.CannotGatherGood => OrderRejection.CannotGatherGood,

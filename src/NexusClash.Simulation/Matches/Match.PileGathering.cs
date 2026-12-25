@@ -117,7 +117,7 @@ public sealed partial class Match
         GatheringRecord record = Definitions.GetUnit(worker.Definition).Gathering!;
         int capacity = SimMath.Max(1, record.CarryCapacity);
         float secondsPerUnit = SimMath.Max(0.1f, record.FillSeconds) / capacity;
-        job.GatherUnitTimer += seconds;
+        job.GatherUnitTimer += seconds * WorkerSpeedOf(worker);
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && pile.Amount > 0)
         {
             job.GatherUnitTimer -= secondsPerUnit;

@@ -73,7 +73,14 @@ public sealed partial class Match
             }
         }
 
-        bool turnsWallOff = ability.Kind == AbilityKind.Active && hero.IsWall;
+        bool turnsOff = ability.Kind == AbilityKind.Active && (hero.IsWall || hero.IsDrumming);
+        Rhythm? rhythm = turnsOff ? null : HeroRecordOf(unit).EffectOf<Rhythm>();
+        float bonus = rhythm == null ? 0f : hero.BonusOf(slot, rhythm);
+        if (bonus > 0f)
+        {
+            ability = ability with { Effect = ability.Effect.StrongerBy(bonus) };
+        }
+
         OrderRejection rejection = !target.Id.IsNone
             ? CastOn(unit, ability, target, chosen)
             : ability.Targeting == AbilityTargeting.Self ? CastAround(unit, hero, ability, choice) : CastAt(unit, ability, ref point, chosen);
@@ -83,9 +90,14 @@ public sealed partial class Match
         }
 
         // A Hero that left its body gets the cooldown with it.
-        if ((ability.Kind == AbilityKind.Castable && ability.Effect is not LeaveBody) || turnsWallOff)
+        if ((ability.Kind == AbilityKind.Castable && ability.Effect is not LeaveBody) || turnsOff)
         {
             hero.StartCooldown(slot, ability.CooldownSeconds);
+        }
+
+        if (rhythm != null)
+        {
+            hero.NoteCast(slot, bonus, rhythm);
         }
 
         // Only a line's end and a target show in the event: a storm or a portal shows by itself, to whoever sees it.
@@ -112,6 +124,11 @@ public sealed partial class Match
                 return KickCranksNear(unit, kick);
             case ChangeOath:
                 return ChangeSwornOath(unit.Side, choice);
+            case CallCombatUnits call:
+                return CallFighters(unit, ability.Id, call);
+            case DrumBeat beat:
+                SwitchDrum(unit, hero, beat);
+                return OrderRejection.None;
             case StandAsWall wall:
                 SwitchWall(unit, hero, wall);
                 return OrderRejection.None;

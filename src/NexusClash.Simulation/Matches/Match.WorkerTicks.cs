@@ -106,7 +106,7 @@ public sealed partial class Match
             return;
         }
 
-        job.GatherUnitTimer += dt;
+        job.GatherUnitTimer += dt * WorkerSpeedOf(worker);
         while (job.GatherUnitTimer >= secondsPerUnit && job.CargoAmount < capacity && !deposit.IsDepleted)
         {
             job.GatherUnitTimer -= secondsPerUnit;

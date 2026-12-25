@@ -6,7 +6,7 @@ using NexusClash.Simulation.Navigation;
 
 namespace NexusClash.Simulation.Heroes;
 
-/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, what it strikes and what it hauls. What its abilities do stands in its definition.</summary>
+/// <summary>The Hero part of a Unit: its abilities' cooldowns, the wall it stands as, its drum and rhythm, what it strikes and what it hauls. What its abilities do stands in its definition.</summary>
 public sealed class HeroState
 {
     private readonly float[] _cooldowns = new float[Enum.GetValues<AbilitySlot>().Length];
@@ -24,6 +24,10 @@ public sealed class HeroState
     private int _goodsToRebuild;
     private int _strippedSite;
     private float _strippedGoods;
+    private float _drumFactor;
+    private int _lastCast;
+    private float _lastCastBonus;
+    private float _rhythmSeconds;
 
     /// <summary>Seconds until the ability in <paramref name="slot"/> can be used again.</summary>
     public float CooldownOf(AbilitySlot slot) => _cooldowns[(int)slot];
@@ -33,6 +37,18 @@ public sealed class HeroState
 
     /// <summary>The ground the wall covers, while it is one.</summary>
     public NavFootprint Wall => new(_wallCenter, new Vector2(_wallSize.X, _wallSize.Z), _wallYaw);
+
+    /// <summary>True while it drums (<see cref="DrumBeat"/>): it can't attack.</summary>
+    public bool IsDrumming => _drumFactor > 0f;
+
+    /// <summary>How fast those who hear its drum attack; 0 while it doesn't drum.</summary>
+    internal float DrumFactor => _drumFactor;
+
+    /// <summary>Seconds in which another cast than its last one is still stronger (<see cref="Rhythm"/>); 0 once a cast starts anew.</summary>
+    public float RhythmSeconds => _rhythmSeconds;
+
+    /// <summary>What it cast last, while that counts for its <see cref="Rhythm"/>; null otherwise.</summary>
+    public AbilitySlot? RhythmSlot => _rhythmSeconds > 0f ? (AbilitySlot)_lastCast : null;
 
     /// <summary>What it struck last, while that is recent enough to count for <see cref="FocusDamage"/>; none otherwise.</summary>
     public EntityId FocusTarget => new(_focusSeconds > 0f ? _focusTarget : 0);
@@ -82,6 +98,22 @@ public sealed class HeroState
     }
 
     internal void PackUp() => _isWall = false;
+
+    internal void StartDrum(float factor) => _drumFactor = factor;
+
+    internal void StopDrum() => _drumFactor = 0f;
+
+    /// <summary>How much stronger a cast of <paramref name="slot"/> is now, 0.2 for 20%.</summary>
+    internal float BonusOf(AbilitySlot slot, Rhythm rhythm) =>
+        RhythmSlot is AbilitySlot last && last != slot ? SimMath.Min(rhythm.MaxBonus, _lastCastBonus + rhythm.StepBonus) : 0f;
+
+    /// <summary>Counts a cast of <paramref name="slot"/> that was <paramref name="bonus"/> stronger towards the next one.</summary>
+    internal void NoteCast(AbilitySlot slot, float bonus, Rhythm rhythm)
+    {
+        _lastCast = (int)slot;
+        _lastCastBonus = bonus;
+        _rhythmSeconds = rhythm.WindowSeconds;
+    }
 
     internal void StartStripping(EntityId site)
     {
@@ -143,6 +175,7 @@ public sealed class HeroState
         }
 
         _focusSeconds = SimMath.Max(0f, _focusSeconds - seconds);
+        _rhythmSeconds = SimMath.Max(0f, _rhythmSeconds - seconds);
     }
 
     internal void Walk(IStateWalker walker)
@@ -166,5 +199,9 @@ public sealed class HeroState
         walker.Walk(ref _goodsToRebuild);
         walker.Walk(ref _strippedSite);
         walker.Walk(ref _strippedGoods);
+        walker.Walk(ref _drumFactor);
+        walker.Walk(ref _lastCast);
+        walker.Walk(ref _lastCastBonus);
+        walker.Walk(ref _rhythmSeconds);
     }
 }

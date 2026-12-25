@@ -55,6 +55,12 @@ public enum UnitConditionFlags : uint
 
     /// <summary>It and one enemy can only attack each other.</summary>
     Challenged = 1 << 19,
+
+    /// <summary>It gathers or builds faster.</summary>
+    WorksFaster = 1 << 20,
+
+    /// <summary>A Hero that drums and can't attack meanwhile.</summary>
+    Drumming = 1 << 21,
 }
 
 /// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>
@@ -102,6 +108,18 @@ public sealed record HeroUnitView(ValueList<float> Cooldowns, DefinitionId Hero,
     /// Side and Spectators; empty when there is nothing to choose now.
     /// </summary>
     public ValueList<DefinitionId> Choices { get; init; } = [];
+
+    /// <summary>What it cast last, while another cast is still stronger for it (<see cref="Simulation.Definitions.Rhythm"/>); null otherwise.</summary>
+    public AbilitySlot? RhythmSlot { get; init; }
+
+    /// <summary>How long that still goes for.</summary>
+    public float RhythmSeconds { get; init; }
+
+    /// <summary>How much stronger any other cast would be now, 0.2 for 20%.</summary>
+    public float RhythmBonus { get; init; }
+
+    /// <summary>How much stronger a cast of <paramref name="slot"/> would be now, 0.2 for 20%.</summary>
+    public float BonusOf(AbilitySlot slot) => RhythmSlot is AbilitySlot last && last != slot ? RhythmBonus : 0f;
 
     public float CooldownOf(AbilitySlot slot) => (int)slot >= 0 && (int)slot < Cooldowns.Count ? Cooldowns[(int)slot] : 0f;
 }

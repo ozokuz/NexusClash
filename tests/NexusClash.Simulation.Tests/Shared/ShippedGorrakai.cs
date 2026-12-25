@@ -25,8 +25,8 @@ internal static class ShippedGorrakai
     public static DefinitionId EliteCleaver { get; } = new("elite_cleaver");
     public static DefinitionId EliteDrummer { get; } = new("elite_drummer");
 
-    /// <summary>Whom what helps "friendly orcs" reaches: all their Units, the Hero included.</summary>
-    public static ValueList<DefinitionId> Orcs => [Worker, Cleaver, Drummer, EliteCleaver, EliteDrummer, ShippedHeroes.Ursha];
+    /// <summary>Whom what helps "friendly orcs" reaches: all their Units, the Heroes included.</summary>
+    public static ValueList<DefinitionId> Orcs => [Worker, Cleaver, Drummer, EliteCleaver, EliteDrummer, ShippedHeroes.Ursha, ShippedHeroes.Skarn];
 
     public static DefinitionId TearItDown { get; } = new("tear_it_down");
     public static DefinitionId FirstBlood { get; } = new("first_blood");
@@ -42,7 +42,7 @@ internal static class ShippedGorrakai
     {
         Id = Id,
         Hq = Hq,
-        Buildings = [WoodStation, OreStation, HideTent, FightingRing, Forge, MootStone, BoulderTower, ShippedHeroes.TuskHall, Hq],
+        Buildings = [WoodStation, OreStation, HideTent, FightingRing, Forge, MootStone, BoulderTower, ShippedHeroes.TuskHall, ShippedHeroes.GreatDrum, Hq],
         OpeningUnits = [new OpeningUnits(Worker, 4)],
         OpeningGoods = ShippedGoods.Of(wood: 50, ore: 30, glory: 6),
         UnitCap = 32,

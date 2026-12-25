@@ -215,7 +215,7 @@ Body = "With a Moot Stone the orcs swear Oaths: choose one of three in the panel
 
 Workers arrive while there is room; Hide Tents add some. In a Fighting Ring they Retrain for free into Cleavers, who strike faster the more they are hurt, or Drummers, who have no weapon but make orcs near them stronger and faster.
 
-The Moot Stone turns Cleavers and Drummers into elites for Glory. The Forge makes Metal, and the Boulder Tower throws Ore. Warmother Ursha wins Glory in melee and can change a sworn Oath.
+The Moot Stone turns Cleavers and Drummers into elites for Glory. The Forge makes Metal, and the Boulder Tower throws Ore. Warmother Ursha wins Glory and can change an Oath; Skarn One-Drum speeds up attacks and work.
 
 Weakness: enemies know what you swore and can deny it. All orcs fight in melee, and without their Drummers they hit less hard."
 Picture = ExtResource("guide_picture")
@@ -228,8 +228,8 @@ People = "Orcs"
 Rule = "They swear Oaths every player can see: a kept one pays the Glory that makes elites, and a broken one weakens them for a while."
 GuidePage = SubResource("guide_page")
 Hq = "orc_hq"
-Buildings = PackedStringArray("orc_wood_station", "orc_ore_station", "hide_tent", "fighting_ring", "forge", "moot_stone", "boulder_tower", "tusk_hall", "orc_hq")
-Heroes = PackedStringArray("Warmother Ursha")
+Buildings = PackedStringArray("orc_wood_station", "orc_ore_station", "hide_tent", "fighting_ring", "forge", "moot_stone", "boulder_tower", "tusk_hall", "great_drum", "orc_hq")
+Heroes = PackedStringArray("Warmother Ursha", "Skarn One-Drum")
 OpeningUnits = Array[Resource]([SubResource("opening_workers")])
 OpeningGoods = Dictionary[String, int]({"wood": 50, "ore": 30, "glory": 6})
 UnitCap = 32

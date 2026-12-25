@@ -142,6 +142,7 @@ public sealed partial class Match
         if (!matchEnded)
         {
             TickAuras();
+            TickDrums();
             WeakenOathbreakers();
         }
 

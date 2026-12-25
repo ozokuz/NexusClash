@@ -216,6 +216,7 @@ public sealed partial class Match
         return order.Kind switch
         {
             UnitOrderKind.Move or UnitOrderKind.AttackMove => QueueRejection.None,
+            UnitOrderKind.Attack when state.Hero is { IsDrumming: true } => QueueRejection.Drumming,
             UnitOrderKind.Attack => job.Weapon != null ? QueueRejection.None : QueueRejection.CannotAttack,
             UnitOrderKind.AssignWorker or UnitOrderKind.DeliverCargo when job.Gathering == null => QueueRejection.CannotGather,
             UnitOrderKind.GatherPile when job.Gathering == null => QueueRejection.CannotGather,
@@ -364,4 +365,7 @@ public enum QueueRejection
 
     /// <summary>The Unit, with the job it will have by then, can't join the building's crew.</summary>
     CannotCrew,
+
+    /// <summary>The Hero drums, and can't attack until it stops.</summary>
+    Drumming,
 }

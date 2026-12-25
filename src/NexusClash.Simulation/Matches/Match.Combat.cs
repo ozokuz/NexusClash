@@ -59,10 +59,10 @@ public sealed partial class Match
         BeginAttackMove(id, destination, stoppingDistance);
     }
 
-    /// <summary>Makes Unit <paramref name="id"/>'s current Order an Attack-move to <paramref name="destination"/>; it is already walking there. Only a move for one whose weapon picks no targets.</summary>
+    /// <summary>Makes Unit <paramref name="id"/>'s current Order an Attack-move to <paramref name="destination"/>; it is already walking there. Only a move for one whose weapon picks no targets, or that drums.</summary>
     private void BeginAttackMove(EntityId id, Vector3 destination, float stoppingDistance)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || unit.Weapon is not { PicksTargets: true } combat)
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || unit.Weapon is not { PicksTargets: true } combat || unit.Hero is { IsDrumming: true })
         {
             return;
         }
@@ -84,9 +84,9 @@ public sealed partial class Match
         combat.Order = combat.PicksTargets ? CombatOrder.Moving : CombatOrder.Idle;
     }
 
-    /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit isn't carrying out any Order.</summary>
+    /// <summary>True when the Unit's weapon may pick a target now: it does so by itself, and the Unit neither carries out an Order nor drums.</summary>
     private static bool MayPickTarget(UnitState unit, WeaponState combat) =>
-        combat.PicksTargets && combat.Order == CombatOrder.Idle && !unit.IsWorking;
+        combat.PicksTargets && combat.Order == CombatOrder.Idle && !unit.IsWorking && unit.Hero is not { IsDrumming: true };
 
     private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
@@ -107,6 +107,11 @@ public sealed partial class Match
         if (matchEnded)
         {
             return CombatOrderRejection.MatchEnded;
+        }
+
+        if (unit.Hero is { IsDrumming: true })
+        {
+            return CombatOrderRejection.Drumming;
         }
 
         if (!TryGetTarget(target, out TargetShape shape))

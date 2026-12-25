@@ -101,6 +101,16 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} lasts for no time, or makes a penalty longer.");
         }
 
+        if (effect is Rhythm rhythm && !(rhythm is { WindowSeconds: > 0f, StepBonus: > 0f } && rhythm.MaxBonus >= rhythm.StepBonus))
+        {
+            throw new ArgumentException($"{owner} makes no cast stronger.");
+        }
+
+        if (effect is DrumBeat { AttackFactor: not >= 1f } or WorkerSpeedAura { Factor: not >= 1f } or CallCombatUnits { MoveFactor: not >= 1f } or CallCombatUnits { Seconds: not > 0f })
+        {
+            throw new ArgumentException($"{owner} slows down those it should help, or helps for no time.");
+        }
+
         if (effect is not AffectUnits affect)
         {
             return;
@@ -171,6 +181,7 @@ public sealed partial class MatchDefinitions
         SalvageAura aura => aura.Units,
         BlockShots block => block.Units,
         AffectUnits affect => affect.Units,
+        DrumBeat beat => beat.Units,
         TemporaryJob job => [job.From, job.To],
         FreeShotAura aura => aura.Units,
         LeaveBody leave => [leave.OnFoot],

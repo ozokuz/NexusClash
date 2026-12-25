@@ -25,4 +25,7 @@ public enum CombatOrderRejection
 
     /// <summary>Attack: a challenge lets it attack only its opponent.</summary>
     Challenged = 15,
+
+    /// <summary>Attack: the Hero drums, and can't attack until it stops.</summary>
+    Drumming = 16,
 }

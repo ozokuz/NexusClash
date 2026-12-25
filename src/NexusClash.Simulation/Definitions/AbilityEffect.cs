@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace NexusClash.Simulation.Definitions;
 
 /// <summary>
@@ -6,7 +8,11 @@ namespace NexusClash.Simulation.Definitions;
 /// building's edge. "Friendly" is the Hero's Team for what only helps; an effect that changes what
 /// Units do takes only its own Side's.
 /// </summary>
-public abstract record AbilityEffect;
+public abstract record AbilityEffect
+{
+    /// <summary>What it does when it is cast <paramref name="share"/> stronger (<see cref="Rhythm"/>), 0.2 for 20%; itself for one that nothing strengthens.</summary>
+    internal virtual AbilityEffect StrongerBy(float share) => this;
+}
 
 /// <summary>Passive: friendly <paramref name="Units"/> nearby deal more damage the lower their HP, up to <paramref name="MaxBonus"/> of their damage as it nears 0.</summary>
 public sealed record WoundedDamageAura(float Radius, float MaxBonus, ValueList<DefinitionId> Units) : AbilityEffect;
@@ -88,7 +94,19 @@ public sealed record PortalPair(float Radius, float Seconds, ValueList<float> Ex
 /// <param name="Units">The kinds of Unit it works on; all of them when empty.</param>
 /// <param name="PushSpeed">How fast a pushed Unit goes, in metres per second.</param>
 public sealed record AffectUnits(
-    AffectedUnits Affected, float Radius, ValueList<DefinitionId> Units, ValueList<UnitCondition> Conditions, float PushMetres = 0f, float PushSpeed = 0f) : AbilityEffect;
+    AffectedUnits Affected, float Radius, ValueList<DefinitionId> Units, ValueList<UnitCondition> Conditions, float PushMetres = 0f, float PushSpeed = 0f) : AbilityEffect
+{
+    internal override AbilityEffect StrongerBy(float share)
+    {
+        List<UnitCondition> conditions = [];
+        foreach (UnitCondition condition in Conditions)
+        {
+            conditions.Add(condition.StrongerBy(share));
+        }
+
+        return this with { Conditions = [.. conditions], PushMetres = PushMetres * (1f + share) };
+    }
+}
 
 /// <summary>
 /// Cast at a point: the Hero leaps there over any Unit, and lands on the nearest free ground. It can't act on the way.
@@ -171,3 +189,31 @@ public sealed record ShorterOathPenalty(float TimeFactor) : AbilityEffect;
 /// they were offered. That starts anew with its full time, and the old one is neither kept nor broken. Once per Oath.
 /// </summary>
 public sealed record ChangeOath : AbilityEffect;
+
+/// <summary>
+/// Passive: a cast of another ability than the Hero's last one, within <paramref name="WindowSeconds"/> of that, is <paramref name="StepBonus"/>
+/// stronger than that one was, up to <paramref name="MaxBonus"/> (see <see cref="AbilityEffect.StrongerBy"/>). The same one again, or a
+/// longer wait, starts anew. Turning an Active ability on is a cast; turning it off isn't.
+/// </summary>
+public sealed record Rhythm(float WindowSeconds, float StepBonus, float MaxBonus) : AbilityEffect;
+
+/// <summary>
+/// Active: friendly <paramref name="Units"/> nearby attack <paramref name="AttackFactor"/> times as fast while the Hero drums. It can't attack
+/// meanwhile, but goes where it likes. It ends when the Hero goes inside a building, and is not heard while the Hero is stunned.
+/// </summary>
+public sealed record DrumBeat(float Radius, float AttackFactor, ValueList<DefinitionId> Units) : AbilityEffect
+{
+    internal override AbilityEffect StrongerBy(float share) => this with { AttackFactor = UnitCondition.StrongerFactor(AttackFactor, share) };
+}
+
+/// <summary>Passive: friendly Workers nearby gather and build <paramref name="Factor"/> times as fast. It doesn't speed up walking, unloading or repairs.</summary>
+public sealed record WorkerSpeedAura(float Radius, float Factor) : AbilityEffect;
+
+/// <summary>
+/// Cast: the Side's Combat units, wherever they are, drop their Orders and walk to where the Hero stands, <paramref name="MoveFactor"/> times as
+/// fast for <paramref name="Seconds"/>. The place is marked for as long.
+/// </summary>
+public sealed record CallCombatUnits(float Seconds, float MoveFactor) : AbilityEffect
+{
+    internal override AbilityEffect StrongerBy(float share) => this with { MoveFactor = UnitCondition.StrongerFactor(MoveFactor, share) };
+}

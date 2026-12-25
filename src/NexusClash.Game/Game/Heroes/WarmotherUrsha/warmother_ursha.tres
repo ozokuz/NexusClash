@@ -56,7 +56,7 @@ Effect = SubResource("challenge_effect")
 script = ExtResource("AffectUnits")
 Affected = 3
 Radius = 7.0
-Units = PackedStringArray("orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha")
+Units = PackedStringArray("orc_worker", "cleaver", "drummer", "elite_cleaver", "elite_drummer", "warmother_ursha", "skarn_one_drum")
 Conditions = Array[Resource]([SubResource("undying")])
 
 [sub_resource type="Resource" id="bloodroar"]

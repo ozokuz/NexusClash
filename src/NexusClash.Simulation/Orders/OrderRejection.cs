@@ -178,4 +178,7 @@ public enum OrderRejection : byte
 
     /// <summary>A challenge lets the Unit attack nobody but its opponent.</summary>
     Challenged = 157,
+
+    /// <summary>The Hero drums: it can't attack until it stops.</summary>
+    Drumming = 158,
 }

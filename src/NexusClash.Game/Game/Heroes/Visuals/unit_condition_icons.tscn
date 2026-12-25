@@ -9,8 +9,9 @@
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/armoured.svg" id="armoured"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/challenged.svg" id="challenged"]
 [ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/undying.svg" id="undying"]
+[ext_resource type="Texture2D" path="res://Game/Heroes/Icons/Conditions/drumming.svg" id="drumming"]
 
-[node name="ConditionIcons" type="Node3D" node_paths=PackedStringArray("_stunned", "_silenced", "_slowed", "_strengthened", "_weakened", "_armoured", "_challenged", "_undying")]
+[node name="ConditionIcons" type="Node3D" node_paths=PackedStringArray("_stunned", "_silenced", "_slowed", "_strengthened", "_weakened", "_armoured", "_challenged", "_undying", "_drumming")]
 script = ExtResource("1")
 _stunned = NodePath("Stunned")
 _silenced = NodePath("Silenced")
@@ -20,6 +21,7 @@ _weakened = NodePath("Weakened")
 _armoured = NodePath("Armoured")
 _challenged = NodePath("Challenged")
 _undying = NodePath("Undying")
+_drumming = NodePath("Drumming")
 
 [node name="Stunned" type="Sprite3D" parent="."]
 visible = false
@@ -84,3 +86,11 @@ billboard = 1
 no_depth_test = true
 render_priority = 1
 texture = ExtResource("undying")
+
+[node name="Drumming" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.0032
+billboard = 1
+no_depth_test = true
+render_priority = 1
+texture = ExtResource("drumming")

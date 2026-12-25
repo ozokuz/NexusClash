@@ -47,6 +47,10 @@ public static partial class MatchViewCodec
         {
             writer.Write(choice);
         }
+
+        writer.Write(hero.RhythmSlot is AbilitySlot slot ? (int)slot : -1);
+        writer.Write(hero.RhythmSeconds);
+        writer.Write(hero.RhythmBonus);
     }
 
     private static HeroUnitView? ReadHeroPart(PacketReader reader)
@@ -69,7 +73,14 @@ public static partial class MatchViewCodec
             choices[i] = reader.ReadDefinitionId();
         }
 
-        return hero with { Choices = [.. choices] };
+        int slot = reader.ReadInt32();
+        return hero with
+        {
+            Choices = [.. choices],
+            RhythmSlot = slot >= 0 ? (AbilitySlot)slot : null,
+            RhythmSeconds = reader.ReadSingle(),
+            RhythmBonus = reader.ReadSingle(),
+        };
     }
 
     private static void WriteHeroHome(PacketWriter writer, HeroHomeView? home)

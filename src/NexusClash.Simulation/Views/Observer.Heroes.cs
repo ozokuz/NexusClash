@@ -33,9 +33,13 @@ public static partial class Observer
             cooldowns.Add(hero.CooldownOf(slot));
         }
 
+        HeroRecord record = match.Definitions.GetUnit(unit.HeroDefinition).Hero!;
         return new HeroUnitView([.. cooldowns], unit.HeroDefinition, hero.GoodsToRebuild)
         {
-            Choices = isOwn && match.Definitions.GetUnit(unit.HeroDefinition).Hero?.EffectOf<ChangeOath>() != null && match.OathsOf(unit.Side) is { } oaths
+            RhythmSlot = hero.RhythmSlot,
+            RhythmSeconds = hero.RhythmSeconds,
+            RhythmBonus = hero.RhythmSlot != null && record.EffectOf<Rhythm>() is Rhythm rhythm ? hero.BonusOf(AbilitySlot.CombatPassive, rhythm) : 0f,
+            Choices = isOwn && record.EffectOf<ChangeOath>() != null && match.OathsOf(unit.Side) is { } oaths
                 ? [.. oaths.Others]
                 : [],
         };
@@ -74,7 +78,9 @@ public static partial class Observer
             | When(unit.Forced.Kind == ForcedMoveKind.Push, UnitConditionFlags.Pushed)
             | When(unit.Forced.Kind == ForcedMoveKind.Leap, UnitConditionFlags.Leaping)
             | When(unit.Muster != null, UnitConditionFlags.Mustered)
-            | When(unit.Hero is { IsWall: true }, UnitConditionFlags.Wall);
+            | When(unit.Hero is { IsWall: true }, UnitConditionFlags.Wall)
+            | When(unit.Hero is { IsDrumming: true }, UnitConditionFlags.Drumming)
+            | When((unit.Gathering is { Phase: GatheringPhase.Gathering } || unit.Builder is { Phase: BuilderPhase.Building }) && match.WorkerSpeedOf(unit) > 1f, UnitConditionFlags.WorksFaster);
 
         static UnitConditionFlags When(bool holds, UnitConditionFlags flag) => holds ? flag : UnitConditionFlags.None;
     }

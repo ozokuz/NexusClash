@@ -260,7 +260,7 @@ public sealed partial class Match
 
         if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building))
         {
-            if (building.AdvanceConstruction(tickSeconds, CountActiveBuilders(building), rules))
+            if (building.AdvanceConstruction(tickSeconds * PaceOfBuilders(building), CountActiveBuilders(building), rules))
             {
                 ReleaseBuildersOf(building.Id);
                 NoteFinished(building.Side);

@@ -130,6 +130,7 @@ public sealed partial class Match
     private void EnterBuilding(UnitState unit, BuildingState building)
     {
         unit.Mover.Stop(this);
+        SilenceDrum(unit);
         unit.Inside = building.Id;
         unit.Position = building.Position;
         _units.Remove(unit);

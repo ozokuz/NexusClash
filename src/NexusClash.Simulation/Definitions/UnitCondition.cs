@@ -48,6 +48,18 @@ public enum UnitConditionKind
 public sealed record UnitCondition(UnitConditionKind Kind, float Seconds, float Strength = 1f)
 {
     public const float Forever = float.PositiveInfinity;
+
+    /// <summary>The factor whose change is <paramref name="share"/> larger: 1.4 becomes 1.48 at 0.2, and 0.5 becomes 0.4.</summary>
+    internal static float StrongerFactor(float factor, float share) => SimMath.Max(0f, 1f + ((factor - 1f) * (1f + share)));
+
+    /// <summary>It with a factor that changes more, more armour, or for one that is only there or not, a longer time.</summary>
+    internal UnitCondition StrongerBy(float share) => Kind switch
+    {
+        UnitConditionKind.MoveSpeed or UnitConditionKind.AttackSpeed or UnitConditionKind.DamageDealt or UnitConditionKind.DamageTaken
+            or UnitConditionKind.Marked => this with { Strength = StrongerFactor(Strength, share) },
+        UnitConditionKind.Armour => this with { Strength = Strength * (1f + share) },
+        _ => this with { Seconds = Seconds * (1f + share) },
+    };
 }
 
 /// <summary>Whom an <see cref="AffectUnits"/> works on.</summary>
