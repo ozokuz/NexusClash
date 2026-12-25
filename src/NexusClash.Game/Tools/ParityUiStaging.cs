@@ -217,8 +217,7 @@ public static class ParityUiStaging
                 focus = BlackquillStaging.Stage(arena, shotId);
                 break;
 
-            case CombholdStaging.BaseShot:
-            case CombholdStaging.FightShot:
+            case var _ when CombholdStaging.IsCombholdShot(shotId):
                 focus = CombholdStaging.Stage(arena, shotId);
                 break;
 

@@ -189,7 +189,8 @@ public sealed partial class FogOfWar
         {
             if (unit.IsAlive && IsOnTeam(sides, unit.Side))
             {
-                sources.Add(new SightSource(unit.Position, _match.Definitions.GetUnit(unit.Definition).SightRange));
+                float range = _match.Definitions.GetUnit(unit.Definition).SightRange;
+                sources.Add(new SightSource(unit.Position, unit.Conditions.SightLimit is float limit ? SimMath.Min(range, limit) : range));
             }
         }
     }

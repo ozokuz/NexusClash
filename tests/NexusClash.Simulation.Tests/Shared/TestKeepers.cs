@@ -98,6 +98,7 @@ internal static class TestKeepers
                         Share = 0.08f,
                         FittingShare = 0.16f,
                         MostCounted = 6,
+                        LeastDamageTaken = 0.04f,
                         Fitting = [new(Press, Den), new(Post, Press), new(Hall, School), new(Kiln, TestMatches.Station)],
                     },
                     BotPlan = new BotPlanRecord

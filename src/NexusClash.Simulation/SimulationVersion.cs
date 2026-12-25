@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 71;
+    public const int Current = 72;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -62,12 +62,13 @@ public static class SimulationVersion
         "62: the Combhold; Units may fight better near their buildings, and a Station may limit the loads brought to it (#119)",
         "63: Heroes may grow with a Hoard, set ground on fire, fly where nothing hurts them, smell where enemies bring Goods, and fetch Goods from any Deposit in sight; Spearlings are weaker (#108)",
         "64: Bots steal, pull thieves back and hunt those of an enemy, and the Blackquill can be played (#113)",
-        "65: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
-        "66: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
-        "67: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
-        "68: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
-        "69: buildings may stand on a Deposit that one of their recipes is for, and an Environment sets how fast its Raw resources are gathered (#142)",
-        "70: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
-        "71: an Environment may have Raw resources of its own for each Match mode, and a mode shared buildings that every Side may place (#238)",
+        "65: Queen Amberlyn IV and The Queen Cell; a building always takes a least share of damage whatever its neighbours save it, and Stingers and Drone Guards are weaker (#120)",
+        "66: a match is played in a Match mode, which Match settings over LAN and Replays carry (#137)",
+        "67: a factory may have several recipes with several outputs, and an order switches between them, which takes time everyone sees (#139)",
+        "68: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
+        "69: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
+        "70: buildings may stand on a Deposit that one of their recipes is for, and an Environment sets how fast its Raw resources are gathered (#142)",
+        "71: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
+        "72: an Environment may have Raw resources of its own for each Match mode, and a mode shared buildings that every Side may place (#238)",
     ];
 }
