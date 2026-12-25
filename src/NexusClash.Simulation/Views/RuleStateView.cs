@@ -1,4 +1,5 @@
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Views;
 
@@ -22,6 +23,9 @@ public sealed record RuleStateView(DefinitionId Rule, DefinitionId Status, Defin
 
     /// <summary>False when the Side can see its <see cref="Choices"/> but can't take one now.</summary>
     public bool CanChoose { get; init; }
+
+    /// <summary>The building the Map shows this state around, by how far its first measure is, once the viewer has found it; <see cref="EntityId.None"/> when it knows none.</summary>
+    public EntityId ShownAt { get; init; }
 
     /// <summary>True for what only the Side itself and Spectators know.</summary>
     public bool IsPrivate { get; init; }

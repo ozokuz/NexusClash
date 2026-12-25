@@ -7,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Tests.Stealing;
 
@@ -43,6 +44,25 @@ public sealed class StealingTests
         Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan)[delivered] == 8, 20f));
         Assert.Null(match.GetUnit(thief).Stolen);
         Assert.True(TestMatches.RunUntil(match, () => TestMatches.GoodsOf(match, SideId.Cyan)[delivered] >= before - 8 - 7, 60f), "It did not go back for more.");
+    }
+
+    /// <summary>The Hoard of a robbed Side (#106) shrinks when the thief takes the Goods, not when they are delivered.</summary>
+    [Fact]
+    public void TheVictimsHoardLosesItsLevelInTheTickOfTheTheft()
+    {
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(40f, 40f), Factions = [TestThieves.Thieves, TestHoarders.Hoarders] };
+        Match match = new(settings, TestThieves.AddTo(TestHoarders.AddTo(TestMatches.Definitions())), TestMaps.FlatPathfinder(40, 40));
+        match.AddBuilding(SideId.Cyan, TestThieves.Hq, _home);
+        EntityId station = match.AddBuilding(SideId.Orange, TestMatches.Station, _target);
+        EntityId thief = match.SpawnUnit(SideId.Cyan, TestThieves.Filcher, _beside);
+        TestMatches.SetGoods(match, SideId.Orange, [new(ShippedGoods.Wood, 40)]);
+        Assert.Equal(1, Level());
+
+        TestThieves.StealFrom(match, thief, station);
+
+        Assert.Equal(0, Level());
+
+        int Level() => Assert.Single(Observer.Observe(match, Viewer.Of(SideId.Cyan)).SideOf(SideId.Orange)!.RuleStates).Measures[0].Amount;
     }
 
     [Fact]

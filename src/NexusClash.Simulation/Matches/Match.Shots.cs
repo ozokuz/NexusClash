@@ -195,7 +195,7 @@ public sealed partial class Match
     /// <param name="by">The Side it comes from, when the source may be gone; the source's own otherwise.</param>
     private void DealDamage(EntityId target, int amount, EntityId source, SideId? by = null)
     {
-        amount = DamageWithBonuses(amount, source, target);
+        amount = DamageWithBonuses(amount, source, target, by);
         if (_unitsById.TryGetValue(target, out UnitState? unit) && unit.IsAlive)
         {
             int toHp = amount;
@@ -230,7 +230,7 @@ public sealed partial class Match
     /// <summary>Damage to a Unit inside a building, where only what stuck to it reaches it; one it kills leaves at the tick's removal point.</summary>
     private void DamageUnitInside(UnitState unit, int amount, EntityId source, SideId by)
     {
-        amount = DamageWithBonuses(amount, source, unit.Id);
+        amount = DamageWithBonuses(amount, source, unit.Id, by);
         int toHp = AfterConditions(unit, ref amount, by);
         NoteHurt(by, unit.Side, toHp);
         if (unit.TakeDamage(toHp))

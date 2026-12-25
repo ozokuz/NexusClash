@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Factions.Rules;
@@ -56,11 +57,14 @@ public sealed partial class FactionDefinition : Resource
     /// <summary>The id of the Good that stolen Goods it doesn't use are delivered as, one for one; empty when they are delivered as they are.</summary>
     [Export] public string UnusedGoodsBecome { get; set; } = string.Empty;
 
+    /// <summary>What its Sides' unspent Goods do for their Units; null when nothing.</summary>
+    [Export] public HoardDefinition? Hoard { get; set; }
+
     /// <summary>How a Bot plays it; without one a Bot builds nothing.</summary>
     [Export] public BotPlanDefinition? BotPlan { get; set; }
 
     /// <summary>Its rules that show a Rule state on the HUD.</summary>
-    public IEnumerable<RuleDefinition> Rules => Oaths != null ? [Oaths] : [];
+    public IEnumerable<RuleDefinition> Rules => new RuleDefinition?[] { Oaths, Hoard }.OfType<RuleDefinition>();
 
     public FactionRecord ToRecord() => new()
     {
@@ -73,6 +77,7 @@ public sealed partial class FactionDefinition : Resource
         Wreckage = Wreckage?.ToRecord(),
         Oaths = Oaths?.ToRecord(),
         UnusedGoodsBecome = AuthoredGoods.ToOptionalId(UnusedGoodsBecome),
+        Hoard = Hoard?.ToRecord(),
         BotPlan = BotPlan?.ToRecord() ?? new BotPlanRecord(),
     };
 }

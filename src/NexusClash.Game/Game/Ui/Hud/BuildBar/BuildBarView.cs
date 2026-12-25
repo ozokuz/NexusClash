@@ -221,6 +221,7 @@ public sealed partial class BuildBarView : Node
             content.Cost = cost;
             content.Available = available;
             content.Goods = config.Goods;
+            content.CostEffect = match?.DescribePurchase(cost);
             if (available.HasValue)
             {
                 string missing = config.Goods.FormatMissing(cost, available.Value, "more ");

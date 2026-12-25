@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 56;
+    public const int Current = 57;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -54,6 +54,7 @@ public static class SimulationVersion
         "54: Heroes may challenge an enemy, keep Units from dying, earn Goods by defeating enemies, and change their Side's Oath and shorten its penalty (#102)",
         "55: Heroes may drum to speed up attacks, make Workers work faster, call their Side's Combat units, and cast stronger in a rhythm (#103)",
         "56: the Gorrakai have new numbers (#105)",
-        "57: Units may steal Goods from enemy buildings, and weapons may empty the Magazines they hit (#112)",
+        "57: a Side's unspent Goods may be a Hoard that strengthens its Units, which every viewer sees the level of (#106)",
+        "58: Units may steal Goods from enemy buildings, and weapons may empty the Magazines they hit (#112)",
     ];
 }

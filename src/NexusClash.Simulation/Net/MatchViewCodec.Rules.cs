@@ -32,6 +32,7 @@ public static partial class MatchViewCodec
 
             writer.Write(state.CanChoose);
             writer.Write(state.IsPrivate);
+            writer.Write(state.ShownAt);
         }
     }
 
@@ -64,6 +65,7 @@ public static partial class MatchViewCodec
                 Choices = [.. choices],
                 CanChoose = reader.ReadBool(),
                 IsPrivate = reader.ReadBool(),
+                ShownAt = reader.ReadEntityId(),
             };
         }
 

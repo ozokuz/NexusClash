@@ -41,6 +41,8 @@ public sealed partial class Building : SideEntity
     [Export] private NoCrewIcon? _noCrewIcon;
     [Export] private BuildingConditionIcon? _conditionIcon;
     [Export] private MeshInstance3D[] _sideMaterialSlots = [];
+    /// <summary>What a Side's Rule state piles up around its starting HQ, from the first level on: at each level it and those before it show.</summary>
+    [Export] private Node3D[] _levelVisuals = [];
     /// <summary>Where each Side's building material comes from; the default palette when unset.</summary>
     [Export] private SidePaletteResource? _sidePalette;
     [Export] private AutomaticFactory? _automaticFactory;

@@ -34,6 +34,14 @@ _Avoid_: Quest, mission, objective, challenge, bet
 To choose one of the **Oaths** on offer. A **Side** has at most one sworn Oath at a time, and can't take it back.
 _Avoid_: Accept, pick, activate
 
+**Hoard**:
+The **Goods** a **Side** leaves unspent in its **Stockpile**, added up by what each one weighs: 1 for most, 3 for scarce ones such as **Metal** and **Crystal**. Only a **Faction** with this **Rule** gains from it. Goods being carried or already paid for don't count. What is in it is private, but its **Hoard level** isn't.
+_Avoid_: Treasury, bank, savings, wealth, treasure (that is only how it looks around the **HQ**)
+
+**Hoard level**:
+How strong a **Side**'s **Hoard** makes its **Units**, **Heroes** included: each level they deal more damage and take less. It follows the **Stockpile** at once, up and down. Everyone sees it as a **Rule state**, and around the Side's starting **HQ** once they have found that.
+_Avoid_: Rank, tier, upgrade, veterancy, greed (that is one Hero's ability)
+
 **Clankers**:
 The **Faction** whose **Units** are **Robots**.
 _Avoid_: Robots (when meaning the Faction), Clanker (when meaning one Robot)

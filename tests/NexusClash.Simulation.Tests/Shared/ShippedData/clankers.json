@@ -37,8 +37,8 @@
   "Goods": [
     { "Id": "wood", "DepositYield": 200 },
     { "Id": "ore", "DepositYield": 200 },
-    { "Id": "crystal", "DepositYield": 75 },
-    { "Id": "metal" },
+    { "Id": "crystal", "DepositYield": 75, "HoardWeight": 3 },
+    { "Id": "metal", "HoardWeight": 3 },
     { "Id": "ammo" }
   ],
   "Units": [
