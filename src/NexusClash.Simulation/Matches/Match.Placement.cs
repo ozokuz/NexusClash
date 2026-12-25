@@ -33,7 +33,8 @@ public sealed partial class Match
     public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement) =>
         CheckPlacement(side, definition, placement, PlacementPurpose.Site);
 
-    private PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement, PlacementPurpose purpose)
+    /// <summary>The same for whatever <paramref name="purpose"/> the ground is wanted for.</summary>
+    public PlacementCheck CheckPlacement(SideId side, DefinitionId definition, BuildPlacement placement, PlacementPurpose purpose)
     {
         if (!Definitions.HasBuilding(definition))
         {

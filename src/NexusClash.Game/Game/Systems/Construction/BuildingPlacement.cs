@@ -60,7 +60,7 @@ public static class BuildingPlacementService
     /// <summary>
     /// Checks <paramref name="side"/>'s placement of <paramref name="type"/>, turned by
     /// <paramref name="rotation"/>, on the Build grid cells nearest <paramref name="worldPosition"/>, as a
-    /// Construction site or as a stake for one.
+    /// Construction site, as a stake for one, or for one of its buildings that moves there.
     /// </summary>
     public static PlacementValidationResult ValidatePlacement(
         SideId side,
@@ -85,8 +85,8 @@ public static class BuildingPlacementService
         PlacementCheck check;
         if (controller.Simulation is Simulation.Matches.Match simulation)
         {
-            check = purpose == PlacementPurpose.Stake && controller.Definitions!.HasBuilding(type)
-                ? simulation.CheckStake(side, type, simulation.BuildGrid.Near(controller.Definitions.GetBuilding(type), flat.ToNumerics(), rotation))
+            check = purpose != PlacementPurpose.Site && controller.Definitions!.HasBuilding(type)
+                ? simulation.CheckPlacement(side, type, simulation.BuildGrid.Near(controller.Definitions.GetBuilding(type), flat.ToNumerics(), rotation), purpose)
                 : simulation.CheckPlacement(side, type, flat.ToNumerics(), rotation);
         }
         else if (controller.LastView is MatchView view)

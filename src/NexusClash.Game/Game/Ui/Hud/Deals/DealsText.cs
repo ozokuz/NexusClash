@@ -31,6 +31,11 @@ public static class DealsText
         return stock is int have ? $"{System.Math.Min(have, contract.Amount)} of {what}" : what;
     }
 
+    /// <summary>What a contract will ask for that only the reader knows of yet, and when everybody will.</summary>
+    public static string Coming(ComingContract contract, long tick, MatchGoods goods) => $"{contract.Amount} {goods.GetDisplayName(contract.Good)}, comes in {Left(contract.ComesAt, tick)}";
+
+    public static string Pay(ComingContract contract) => $"pays {CreditsText.Whole(contract.Pays)}, or costs {CreditsText.Whole(contract.Penalty)}";
+
     /// <summary>What a contract pays and what failing it costs.</summary>
     public static string Pay(Contract contract) => $"pays {CreditsText.Whole(contract.Pays)}, or costs {CreditsText.Whole(contract.Penalty)}";
 

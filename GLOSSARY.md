@@ -401,7 +401,7 @@ The hall beside the **Exchange** that sells one lot after the other at times eve
 _Avoid_: Shop, bidding war
 
 **Patent**:
-A technology that only one **Side** owns, bought at the **Auction House**. It changes a rule for that Side and its **Branches** for as long as it is theirs. Everyone sees whose it is. It goes to the buyer when the Side is bought. A match never sells one that nobody in it could use.
+A technology that only one **Side** owns, bought at the **Auction House**. It changes a rule for that Side and its **Branches** for as long as it is theirs. Everyone sees whose it is. It goes to the buyer when the Side is bought. A match never sells one that nobody in it could use. Some ask their owner to choose buildings or name a **Good**.
 _Avoid_: Upgrade, research, card (when meaning only these)
 
 **Licence**:

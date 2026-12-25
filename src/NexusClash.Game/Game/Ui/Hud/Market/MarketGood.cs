@@ -23,6 +23,9 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
     /// <summary>The rivals of the player's own Side, in Seat order; empty for a Spectator.</summary>
     public IReadOnlyList<SideView> Rivals { get; init; } = [];
 
+    /// <summary>What the viewer knew when this was made.</summary>
+    public MatchView? View { get; init; }
+
     /// <summary>The partner the player can send some of it to; null for none.</summary>
     public SideId? Partner { get; init; }
 
@@ -51,7 +54,10 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
 
     public Credits CostOf(int amount) => MarketPrices.CostOf(Good, Shown.PricedShelf, amount);
 
-    public Credits EarnedBy(int amount) => MarketPrices.EarnedBy(Good, Shown.PricedShelf, amount, Economy.SaleFeePerMille);
+    /// <summary>What the player gets for selling <paramref name="amount"/>, with what the Patents of everybody change about it. A Spectator reads what anybody without one would.</summary>
+    public Credits EarnedBy(int amount) => IsOwn && View is MatchView view && Sides.Count > 0
+        ? SideCards.EarnedBy(view, Economy, Sides[0].Side, Good, Shown.PricedShelf, amount)
+        : MarketPrices.EarnedBy(Good, Shown.PricedShelf, amount, Economy.SaleFeePerMille);
 
     /// <summary>Whether <paramref name="side"/> could buy <paramref name="amount"/> now, on Debt if need be.</summary>
     public bool CanBuy(SideView side, int amount) =>
@@ -70,6 +76,6 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
         SideView[] sides = [.. view.Sides.Where(side => isOwn ? side.Side == match.LocalSide : side.Goods != null)];
         TeamId? team = isOwn && sides.Length > 0 ? sides[0].Team : null;
         SideView[] rivals = [.. view.Sides.Where(side => team != null && side.Team != team && !side.IsDefeated)];
-        return [.. market.Goods.Select(good => new MarketGood(good, definitions.GetGood(good.Good), match.Config.GetGoodDefinition(good.Good), economy, sides, isOwn) { Rivals = rivals, Partner = match.PartnerToSendTo })];
+        return [.. market.Goods.Select(good => new MarketGood(good, definitions.GetGood(good.Good), match.Config.GetGoodDefinition(good.Good), economy, sides, isOwn) { View = view, Rivals = rivals, Partner = match.PartnerToSendTo })];
     }
 }

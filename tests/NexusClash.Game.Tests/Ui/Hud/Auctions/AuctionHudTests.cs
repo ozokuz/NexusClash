@@ -11,6 +11,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.Auctions;
@@ -121,10 +122,7 @@ public sealed class AuctionHudTests
     [TestCase]
     public void ARivalsPatentShowsAtItsBuildingsThatHaveToDoWithIt()
     {
-        RunToAuction();
-        AuctionView auction = _match.LastView!.AuctionHouse!.Current!;
-        _match.Submit(MatchOrder.Bid(SideId.Orange, auction.Id, auction.NextBid));
-        RunToEnd();
+        Give("cold_crucible", SideId.Orange);
         DefinitionId[] buildings = [BuildingIds.MetalFactory, BuildingIds.WoodStation, BuildingIds.Hq];
         EntityId[] ids = [.. buildings.Select((building, i) => _match.Simulation!.AddBuilding(SideId.Orange, building, new System.Numerics.Vector3(8f * (i - 1), 0f, 8f)))];
         MatchStaging.SpawnUnit(_match, _match.LocalSide, UnitIds.Worker, new Vector3(0f, 0f, 12f));
@@ -135,15 +133,113 @@ public sealed class AuctionHudTests
         {
             AssertThat(_match.LastView!.TryGetBuilding(ids[i], out BuildingView building)).IsTrue();
             bar.Refresh(building, _match);
-            return bar.StatusText.Contains(MatchConfig.GetCardDisplayName(auction.Patent!.Value), System.StringComparison.Ordinal);
+            return bar.StatusText.Contains("Cold Crucible", System.StringComparison.Ordinal);
         })];
-        DefinitionId expected = auction.Patent!.Value.Value switch
+        AssertThat(shown).ContainsExactly(BuildingIds.MetalFactory);
+    }
+
+    /// <summary>The owner picks the new place as for a building to build, sees it fold and finds it there.</summary>
+    [TestCase]
+    public void ABuildingFoldsUpAndIsDrawnWhereItOpens()
+    {
+        Give("folding_walls", _match.LocalSide);
+        DefinitionId type = new("warehouse");
+        Vector3 hq = _match.PlayerHq!.GlobalPosition;
+        MatchStaging.SetGoods(_match, _match.LocalSide, _match.Config.GetBuildingCost(type));
+        Building building = LandStaging.Stake(_match, _match.LocalSide, type, hq + new Vector3(8f, 0f, 0f))!;
+        MatchStaging.FinishConstruction(building);
+        _match.RunTicks(1);
+        Select(building);
+        CardBar bar = _nav.Hud!.SelectionView.CardBar;
+        Vector3 before = building.GlobalPosition;
+        BuildingPlacementController placement = _nav.PlacementController;
+
+        bar.MoveButton.InvokeClick();
+        AssertThat(placement.IsMoving).IsTrue();
+        Vector3 to = SpotToMoveTo(placement, before);
+        AssertThat(placement.TryConfirmPlacementAt(to, Vector2.Zero)).IsTrue();
+        _match.RunTicks(1);
+        AssertThat(placement.IsPlacing).IsFalse();
+        AssertThat(building.BiggerVisuals!.ShowsScaffold).IsTrue();
+        Select(building);
+        AssertThat(bar.MoveButton.Visible).IsFalse();
+        AssertThat(building.GlobalPosition).IsEqual(before);
+
+        _match.RunTicks(21 * TickRate.TicksPerSecond);
+        AssertThat(building.GlobalPosition.DistanceTo(to)).IsLess(0.1f);
+        AssertThat(building.BiggerVisuals).IsNull();
+        Select(building);
+        AssertThat(bar.MoveButton.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public void AGoodIsPickedAndThenNamedForGood()
+    {
+        Give("makers_mark", _match.LocalSide);
+        Refresh();
+        Bar.PatentButtons.Single().Button.InvokeClick();
+        AssertThat(Bar.Naming.NameButton.Interactable).IsFalse();
+        DefinitionId good = Bar.Naming.Choices[3];
+        Bar.Naming.Pick(3);
+        Bar.Naming.NameButton.InvokeClick();
+        _match.RunTicks(1);
+        Refresh();
+
+        AssertThat(_match.LastView!.Cards.Single().Named).IsEqual(good);
+        AssertThat(Bar.Licence.Text).Contains(_match.Config.Goods.GetDisplayName(good));
+        AssertThat(Bar.Naming.Visible).IsFalse();
+    }
+
+    [TestCase]
+    public void AFactoryIsChosenToRunWithoutACrewAndGivenOneAgain()
+    {
+        Give("self_winding_engine", _match.LocalSide);
+        MatchStaging.SetGoods(_match, _match.LocalSide, _match.Config.GetBuildingCost(BuildingIds.MetalFactory));
+        Building factory = LandStaging.Stake(_match, _match.LocalSide, BuildingIds.MetalFactory, _match.PlayerHq!.GlobalPosition + new Vector3(8f, 0f, 0f))!;
+        MatchStaging.FinishConstruction(factory);
+        _match.RunTicks(1);
+        Select(factory);
+        CardBar bar = _nav.Hud!.SelectionView.CardBar;
+        AssertThat(bar.StatusText).IsEmpty();
+
+        bar.RunButton.InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(_match.LastView!.Cards.Single().Chosen.Contains(factory.Id)).IsTrue();
+        Select(factory);
+        AssertThat(bar.StatusText).Contains("Self-Winding Engine");
+        bar.RunButton.InvokeClick();
+        _match.RunTicks(1);
+        AssertThat(_match.LastView!.Cards.Single().Chosen.Count).IsEqual(0);
+    }
+
+    private void Give(string patent, SideId side)
+    {
+        _match.Simulation!.GivePatent(new DefinitionId(patent), side);
+        _match.RunTicks(1);
+    }
+
+    /// <summary>Selects <paramref name="building"/>, afresh so that the Info card shows it as it is now.</summary>
+    private void Select(Building building)
+    {
+        _nav.PlayerInput.Selection.Clear();
+        _nav.PlayerInput.Selection.SelectSingleBuilding(building);
+    }
+
+    private static Vector3 SpotToMoveTo(BuildingPlacementController placement, Vector3 from)
+    {
+        for (int ring = 6; ring < 30; ring++)
         {
-            "cold_crucible" => BuildingIds.MetalFactory,
-            "deep_drill" => BuildingIds.WoodStation,
-            _ => BuildingIds.Hq,
-        };
-        AssertThat(shown).ContainsExactly(expected);
+            foreach (Vector3 way in new[] { Vector3.Right, Vector3.Left, Vector3.Forward, Vector3.Back })
+            {
+                placement.UpdatePreviewAt(from + (way * ring), Vector2.Zero);
+                if (placement.LastValidation.IsValid)
+                {
+                    return placement.LastValidation.PlacementPosition;
+                }
+            }
+        }
+
+        throw new System.InvalidOperationException("No free place to move to");
     }
 
     private void Refresh() => _nav.Hud!.Deals.Refresh();

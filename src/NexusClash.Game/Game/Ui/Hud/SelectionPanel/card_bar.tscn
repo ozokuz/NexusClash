@@ -3,12 +3,14 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/CardBar.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
 
-[node name="CardBar" type="VBoxContainer" node_paths=PackedStringArray("_statusLabel", "_buyOffButton")]
+[node name="CardBar" type="VBoxContainer" node_paths=PackedStringArray("_statusLabel", "_buyOffButton", "_moveButton", "_runButton")]
 visible = false
 theme_override_constants/separation = 6
 script = ExtResource("1")
 _statusLabel = NodePath("StatusLabel")
 _buyOffButton = NodePath("BuyOffButton")
+_moveButton = NodePath("MoveButton")
+_runButton = NodePath("RunButton")
 
 [node name="StatusLabel" type="Label" parent="."]
 layout_mode = 2
@@ -23,6 +25,29 @@ theme_type_variation = &"HudSmallAmberButton"
 [node name="Label" parent="BuyOffButton/Content" index="1"]
 theme_type_variation = &"ButtonLabelSmall"
 
+[node name="MoveButton" parent="." instance=ExtResource("2")]
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="MoveButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Fold up and move"
+
+[node name="RunButton" parent="." instance=ExtResource("2")]
+visible = false
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="RunButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+
 [connection signal="pressed" from="BuyOffButton" to="." method="OnBuyOffPressed"]
+[connection signal="pressed" from="MoveButton" to="." method="OnMovePressed"]
+[connection signal="pressed" from="RunButton" to="." method="OnRunPressed"]
 
 [editable path="BuyOffButton"]
+[editable path="MoveButton"]
+[editable path="RunButton"]

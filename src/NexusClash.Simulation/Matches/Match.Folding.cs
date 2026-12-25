@@ -20,13 +20,6 @@ public sealed partial class Match
     /// <summary>The move <paramref name="building"/> is folded up for; null when it isn't.</summary>
     internal BuildingFold? FoldOf(EntityId building) => _folds.Find(fold => fold.Building == building);
 
-    /// <summary>Whether <paramref name="building"/> could open at <paramref name="placement"/>, as far as its Team knows. Units there don't matter yet.</summary>
-    public PlacementCheck CheckMove(EntityId building, BuildPlacement placement)
-    {
-        BuildingState moving = GetBuilding(building);
-        return CheckPlacement(moving.Side, moving.Definition, placement, PlacementPurpose.Move);
-    }
-
     private OrderRejection FoldBuilding(SideId side, MatchOrder order)
     {
         OrderRejection rejection = ValidateOwnBuilding(side, order.Target, out BuildingState? building);
@@ -82,7 +75,7 @@ public sealed partial class Match
     private OrderRejection CheckNewPlace(BuildingState building, BuildPlacement placement)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
-        PlacementCheck check = CheckMove(building.Id, placement);
+        PlacementCheck check = CheckPlacement(building.Side, building.Definition, placement, PlacementPurpose.Move);
         PlacementRejection rejection = check.IsValid ? CheckPhysicalRoom(record, placement, check.Position) : check.Rejection;
         if (rejection != PlacementRejection.None)
         {

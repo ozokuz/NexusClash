@@ -35,6 +35,8 @@ internal static class MarketStaging
     public const string LiesSpectatorShot = "hud_lies_spectator";
     public const string AuctionShot = "hud_auction";
     public const string PatentShot = "hud_patent";
+    public const string EveryPatentShot = "hud_every_patent";
+    public const string FoldedShot = "hud_folded";
     public const string ForecastShot = "hud_forecast";
     public const string WetWeekShot = "hud_wet_week";
     public const string FlareShot = "hud_flare";
@@ -49,7 +51,7 @@ internal static class MarketStaging
 
     public static readonly string[] Shots =
     [
-        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, BackMarketShot, LiesShot, LiesSpectatorShot, AuctionShot, PatentShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot,
+        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, BackMarketShot, LiesShot, LiesSpectatorShot, AuctionShot, PatentShot, EveryPatentShot, FoldedShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot,
     ];
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
@@ -76,7 +78,7 @@ internal static class MarketStaging
             settings = settings with { Map = settings.Fit(settings.Map) };
         }
 
-        if (shotId is WorthShot or DealsShot or StrikeShot or BackMarketShot or LiesShot or AuctionShot or PatentShot)
+        if (shotId is WorthShot or DealsShot or StrikeShot or BackMarketShot or LiesShot or AuctionShot or PatentShot or EveryPatentShot or FoldedShot)
         {
             settings = settings with
             {
@@ -129,6 +131,11 @@ internal static class MarketStaging
             return AuctionStaging.Stage(arena, sides[0], sides[1], isBidding: shotId == AuctionShot);
         }
 
+        if (shotId is EveryPatentShot or FoldedShot)
+        {
+            return AuctionStaging.StageEveryPatent(arena, sides, looksAtFolded: shotId == FoldedShot);
+        }
+
         if (ShocksStaging.IsShockShot(shotId))
         {
             return ShocksStaging.Stage(arena, sides[0], shotId);
@@ -176,6 +183,10 @@ internal static class MarketStaging
         else if (shotId is AuctionShot or PatentShot)
         {
             AuctionStaging.Settle(nav, isBidding: shotId == AuctionShot);
+        }
+        else if (shotId is EveryPatentShot or FoldedShot)
+        {
+            AuctionStaging.SettleEveryPatent(nav, isOpen: shotId == EveryPatentShot);
         }
         else if (ShocksStaging.IsShockShot(shotId))
         {

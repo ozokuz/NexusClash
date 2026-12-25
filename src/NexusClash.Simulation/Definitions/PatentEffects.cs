@@ -68,6 +68,9 @@ public sealed record ReplaceRawGoods(int EverySeconds) : CardEffect
 /// </summary>
 public sealed record RunWithoutCrew(int Buildings) : CardEffect
 {
+    /// <summary>True for a building that somebody works in: a factory of either kind.</summary>
+    public static bool MayRun(BuildingRecord building) => building != null && (building.IsAutomaticFactory || building.Produces.Count > 0);
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Buildings >= 1, owner);
 }
 

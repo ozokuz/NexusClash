@@ -122,7 +122,7 @@ public sealed partial class Match
                 ReplaceRawGoods => Definitions.Recipes.Any(recipe => ReplaceRawGoods.IsOfUse(recipe, Definitions)),
                 HearNewsEarly => HasShocks || ContractRules != null || (TraderRules != null && _landings.Count > 0),
                 RunWithoutCrew => MatchFormats.Sides(Settings.Format).Any(side => FactionOf(side) is FactionRecord faction
-                    && faction.Buildings.Any(id => Definitions.GetBuilding(id) is { } building && MayRunWithoutCrew(building) && Definitions.CrewOf(faction, id) != null)),
+                    && faction.Buildings.Any(id => Definitions.GetBuilding(id) is { } building && RunWithoutCrew.MayRun(building) && Definitions.CrewOf(faction, id) != null)),
                 FoldBuildings => LandRules != null,
                 RaiseHeldSharePrice => Mode.Economy?.Shares != null,
                 _ => false,

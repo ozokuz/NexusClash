@@ -10,9 +10,6 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>Buildings that a Side chose to run without a crew (<see cref="RunWithoutCrew"/>). The choice is kept on the card, and counts while the building belongs to a Side the card works for.</summary>
 public sealed partial class Match
 {
-    /// <summary>True for a building that somebody works in: a factory of either kind.</summary>
-    private static bool MayRunWithoutCrew(BuildingRecord building) => building.IsAutomaticFactory || building.Produces.Count > 0;
-
     /// <summary>True while a card runs <paramref name="building"/> at full speed with nobody inside.</summary>
     internal bool RunsByItself(BuildingState building)
     {
@@ -54,7 +51,7 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        if (!MayRunWithoutCrew(Definitions.GetBuilding(building.Definition)))
+        if (!RunWithoutCrew.MayRun(Definitions.GetBuilding(building.Definition)))
         {
             return OrderRejection.NothingToAffect;
         }
