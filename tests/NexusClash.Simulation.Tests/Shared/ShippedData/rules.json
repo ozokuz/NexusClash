@@ -175,7 +175,7 @@
     { "Id": "short_combat", "Victory": "HqDestruction", "Logistics": "SideStockpile", "RecipeSwitchSeconds": 20 },
     {
       "Id": "short_economy",
-      "Victory": "HqDestruction",
+      "Victory": "Buyout",
       "Logistics": "FreightedStockpile",
       "RecipeSwitchSeconds": 40,
       "IsCombatOff": true,
@@ -219,9 +219,17 @@
           "StepPerMille": 100,
           "LeastPrice": 20,
           "HeldPricePerMille": 2000,
+          "LatePrices": [{ "FromSeconds": 1500, "HeldPricePerMille": 1500 }, { "FromSeconds": 1680, "HeldPricePerMille": 1000 }],
           "HolderPerMille": 500,
           "WaitSeconds": 15,
           "DividendPerMille": 50
+        },
+        "Buyouts": {
+          "SharesNeeded": 6,
+          "FinalCallSeconds": 60,
+          "TwoTeamFinalCallSeconds": 40,
+          "ClosingBellSeconds": 1800,
+          "BellNoticeSeconds": 300
         },
         "LineTradesPerSecond": 5,
         "LineTradeAmount": 3,
