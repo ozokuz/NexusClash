@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 64;
+    public const int Current = 65;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -61,6 +61,7 @@ public static class SimulationVersion
         "61: Heroes may hit harder each time, lay hidden traps, spend Goods on armour, tax buildings and make Retraining cheaper (#109)",
         "62: the Combhold; Units may fight better near their buildings, and a Station may limit the loads brought to it (#119)",
         "63: Heroes may grow with a Hoard, set ground on fire, fly where nothing hurts them, smell where enemies bring Goods, and fetch Goods from any Deposit in sight; Spearlings are weaker (#108)",
-        "64: Heroes may ignore a hit, fly at an enemy, make enemies attack them and show their Units the way (#121)",
+        "64: Bots steal, pull thieves back and hunt those of an enemy, and the Blackquill can be played (#113)",
+        "65: Heroes may ignore a hit, fly at an enemy, make enemies attack them and show their Units the way (#121)",
     ];
 }

@@ -85,6 +85,8 @@ public static class ParityShotStaging
         GorrakaiStaging.FightShot,
         GorrakaiStaging.FourSidesShot,
         GorrakaiStaging.LargeFourSidesShot,
+        BlackquillStaging.BaseShot,
+        BlackquillStaging.RobberyShot,
         UrshaStaging.ChallengeAimShot,
         UrshaStaging.DuelShot,
         UrshaStaging.OathShot,
@@ -147,6 +149,7 @@ public static class ParityShotStaging
         "screen_field_guide_snaggletooths",
         "screen_field_guide_gorrakai",
         "screen_field_guide_cinderhoard",
+        "screen_field_guide_blackquill",
         "screen_field_guide_combhold"
     };
 
