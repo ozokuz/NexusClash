@@ -15,6 +15,9 @@ internal static class TestHeroes
 {
     public static readonly DefinitionId Clankers = new("clankers");
 
+    /// <summary>The Worker of a Side that plays the Clankers.</summary>
+    public static readonly DefinitionId OrangeWorker = new("worker");
+
     /// <summary>A 1v1 on 64 m of flat ground: Cyan plays <paramref name="faction"/>, Orange <paramref name="enemy"/> (the Clankers by default).</summary>
     public static Match Match(DefinitionId faction, DefinitionId? enemy = null, bool fogOfWar = false, MatchDefinitions? definitions = null)
     {

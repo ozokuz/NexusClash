@@ -83,6 +83,18 @@ public sealed class UnitState
         _healRemainder = 0f;
     }
 
+    /// <summary>Changes its maximum HP and keeps its share of HP, to the nearest whole one, so going up and back changes nothing.</summary>
+    internal void ResizeHp(int maxHp)
+    {
+        if (maxHp == _maxHp || !IsAlive)
+        {
+            return;
+        }
+
+        _hp = SimMath.Clamp((int)SimMath.Floor((_hp * (maxHp / (double)_maxHp)) + 0.5), 1, maxHp);
+        _maxHp = maxHp;
+    }
+
     private void TakeDefinition(UnitRecord record)
     {
         _definition = record.Id;

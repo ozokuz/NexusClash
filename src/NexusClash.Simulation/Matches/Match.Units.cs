@@ -133,7 +133,7 @@ public sealed partial class Match
     }
 
     /// <summary>
-    /// The Side phase of a tick: what auras and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order runs its Units in entity-id order, then its
+    /// The Side phase of a tick: what auras and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, then its
     /// buildings (<see cref="TickBuildingsOf"/>); then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
@@ -149,6 +149,12 @@ public sealed partial class Match
 
         foreach (SideId side in MatchFormats.Sides(Settings.Format))
         {
+            if (!matchEnded)
+            {
+                TickHeroAway(side);
+                GrowWithHoard(side);
+            }
+
             foreach (EntityId id in UnitIdsOf(side))
             {
                 TickUnit(id, matchEnded);

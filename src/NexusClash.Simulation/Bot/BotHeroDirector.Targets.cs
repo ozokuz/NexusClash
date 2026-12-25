@@ -16,9 +16,9 @@ internal sealed partial class BotHeroDirector
 
     /// <summary>
     /// In a fight, the sturdiest own fighter or enemy the ability reaches, which gets the most out of
-    /// what helps or hurts one Unit; at any time, the nearest enemy building it takes. None when there is none.
+    /// what helps or hurts one Unit; at any time, the nearest enemy building it takes; without a fight, a Deposit to fetch from. None when there is none.
     /// </summary>
-    private EntityId TargetFor(BotWorld w, UnitState unit, AbilityRecord ability) => ability.Targeting switch
+    private EntityId TargetFor(BotWorld w, UnitState unit, AbilityRecord ability, BotCombatDirector combat) => ability.Targeting switch
     {
         AbilityTargeting.FriendlyUnit when IsEngaged(w, unit) && SparesUser(ability) => UnitToSpare(w, unit, ability),
         AbilityTargeting.FriendlyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, w.Units),
@@ -26,6 +26,7 @@ internal sealed partial class BotHeroDirector
         AbilityTargeting.EnemyUnit when ability.Effect is ChallengeUnit => UnitToChallenge(w, unit, ability),
         AbilityTargeting.EnemyUnit when IsEngaged(w, unit) => SturdiestInReach(w, unit, ability, _enemies),
         AbilityTargeting.EnemyBuilding when ability.Effect is StripSite && IsEngaged(w, unit) => EntityId.None,
+        AbilityTargeting.Deposit when ability.Effect is FetchFromDeposit fetch => DepositToFetchFrom(w, unit, fetch, combat),
         AbilityTargeting.EnemyBuilding => NearestEnemyBuilding(w, unit, ability, ability.CastRange > 0f ? ability.CastRange : float.PositiveInfinity)?.Id ?? EntityId.None,
         _ => EntityId.None,
     };

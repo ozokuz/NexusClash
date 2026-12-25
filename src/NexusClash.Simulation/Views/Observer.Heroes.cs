@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -17,7 +18,10 @@ public static partial class Observer
     {
         SideHero hero = match.HeroOf(side);
         UnitState? unit = match.LivingUnitOf(hero);
-        return new SideHeroView(hero.Unit, unit?.HeroDefinition, unit?.Inside ?? EntityId.None, hero.RespawnSeconds);
+        return new SideHeroView(hero.Unit, unit?.HeroDefinition, unit is { Hero.IsAway: false } ? unit.Inside : EntityId.None, hero.RespawnSeconds)
+        {
+            AwaySeconds = unit?.Hero?.AwaySeconds ?? 0f,
+        };
     }
 
     private static HeroUnitView? HeroPartOf(Match match, UnitState unit, bool isOwn)
@@ -43,6 +47,7 @@ public static partial class Observer
             Choices = isOwn && record.EffectOf<ChangeOath>() != null && match.OathsOf(unit.Side) is { } oaths
                 ? [.. oaths.Others]
                 : [],
+            Scents = isOwn ? [.. hero.Scents.Select(scent => new ScentView(scent.Side, scent.Position, scent.Good))] : [],
         };
     }
 
@@ -101,7 +106,7 @@ public static partial class Observer
         | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0);
 
     /// <summary>
-    /// The storms, portal mouths and barrels <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb or a swarm shows with
+    /// The storms, portal mouths, barrels and burning ground <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb or a swarm shows with
     /// the Unit it sticks to, or on the ground to who sees that: it doesn't tell the Team that threw it where its Unit went. A trap shows to nobody else.
     /// </summary>
     private static ValueList<AbilityAreaView> AreasFor(Match match, FogOfWar fog, SideId? side)
@@ -119,11 +124,23 @@ public static partial class Observer
                     areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, at, area.SecondsLeft, carrier?.Id ?? EntityId.None));
                 }
             }
+            else if (match.Definitions.GetAbility(area.Ability).Effect is BurningLine)
+            {
+                if (side is not SideId watcher || IsTeam(match.Settings.Format, watcher, area.Side) || SeesPartOf(fog, watcher, area))
+                {
+                    Vector3 half = area.Exit - area.Position;
+                    areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft)
+                    {
+                        Yaw = (float)SimMath.Atan2(half.X, half.Z),
+                        Length = 2f * UnitMover.FlatDistance(area.Position, area.Exit),
+                    });
+                }
+            }
             else if (match.Definitions.GetAbility(area.Ability).Effect is LayTrap)
             {
                 if (side is not SideId owner || IsTeam(match.Settings.Format, owner, area.Side))
                 {
-                    areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft, EntityId.None, area.SecondsUntilReady));
+                    areas.Add(new AbilityAreaView(area.Id, area.Side, area.Ability, area.Position, area.SecondsLeft) { SecondsUntilReady = area.SecondsUntilReady });
                 }
             }
             else if (side is not SideId viewer || IsTeam(match.Settings.Format, viewer, area.Side) || fog.IsVisible(viewer, area.Position))
@@ -133,5 +150,21 @@ public static partial class Observer
         }
 
         return [.. areas];
+    }
+
+    /// <summary>True when <paramref name="viewer"/> sees any of a long area, looked at every metre or less.</summary>
+    private static bool SeesPartOf(FogOfWar fog, SideId viewer, AbilityArea area)
+    {
+        Vector3 from = area.Position - (area.Exit - area.Position);
+        int steps = SimMath.Max(1, (int)SimMath.Ceiling(UnitMover.FlatDistance(from, area.Exit)));
+        for (int i = 0; i <= steps; i++)
+        {
+            if (fog.IsVisible(viewer, Vector3.Lerp(from, area.Exit, i / (float)steps)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

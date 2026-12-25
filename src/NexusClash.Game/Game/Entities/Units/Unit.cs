@@ -137,6 +137,7 @@ public sealed partial class Unit : SideEntity
 
         ShowHealth(view.Hp, view.MaxHp);
         ShowConditions(view.Conditions);
+        ShowSizeAndFlight(view);
         if (view.Detail is UnitDetail detail && detail.MagazineCapacity > 0)
         {
             _magazineCapacity = detail.MagazineCapacity;

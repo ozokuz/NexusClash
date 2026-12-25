@@ -18,7 +18,7 @@ namespace NexusClash.Simulation.Bot;
 /// how it leaves its body and gets it back
 /// in BotHeroDirector.Body.cs, what it bombs and strips in BotHeroDirector.Bombs.cs, whom it
 /// challenges or keeps alive in BotHeroDirector.Duels.cs, when it drums, drives enemies off
-/// and calls the fighters in BotHeroDirector.Drums.cs, where it lays traps and what it spends in BotHeroDirector.Ledger.cs,
+/// and calls the fighters in BotHeroDirector.Drums.cs, where it flies in BotHeroDirector.Dragon.cs, where it lays traps and what it spends in BotHeroDirector.Ledger.cs,
 /// and whom it spares and which building it favours in BotHeroDirector.Court.cs.
 /// </summary>
 internal sealed partial class BotHeroDirector(BotOathDirector oaths)
@@ -55,7 +55,7 @@ internal sealed partial class BotHeroDirector(BotOathDirector oaths)
             return;
         }
 
-        // Inside its building it heals, and comes out whole by itself.
+        // Inside its building it heals, and comes out whole by itself; one that is away comes back by itself too.
         if (w.Unit(side.Unit) is not { IsAlive: true, Hero: HeroState hero, Weapon: WeaponState weapon } unit
             || w.Match.Definitions.GetUnit(unit.HeroDefinition).Hero is not HeroRecord record)
         {
@@ -85,6 +85,7 @@ internal sealed partial class BotHeroDirector(BotOathDirector oaths)
         {
             TryOpenWay(w, unit, hero, record, combat);
             TryLeaveBody(w, unit, hero, record);
+            TryFlyHome(w, unit, hero, record);
             TryDriveOff(w, unit, hero, record);
             TryTrapPursuers(w, unit, hero, record);
             Retreat(w, unit);
