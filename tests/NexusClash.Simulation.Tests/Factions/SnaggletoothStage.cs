@@ -20,7 +20,7 @@ internal static class SnaggletoothStage
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [ShippedSnaggletooths.Id, ShippedSnaggletooths.Id] };
 
         // The test attackers shoot the Clankers' Ammo.
-        Match match = new(settings, TestDamage.WithAttackers(ShippedDefinitions.For(ShippedSnaggletooths.Id, TestFactions.Clankers)), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(settings, TestDamage.WithAttackers(ShippedDefinitions.For(ShippedSnaggletooths.Id, TestFactions.Clankers)), TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, ShippedSnaggletooths.Hq, CyanHq);
         match.AddBuilding(SideId.Orange, ShippedSnaggletooths.Hq, new Vector3(28f, 0f, 28f));
         TestMatches.SetGoods(match, SideId.Cyan, []);

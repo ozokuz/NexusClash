@@ -42,7 +42,7 @@ public sealed class BuildingKeyframeTests
         match.Step([capture]);
         SimulationKeyframe keyframe = Assert.IsType<SimulationKeyframe>(capture.Keyframe);
         Assert.Contains(wall, capture.PendingRemovals);
-        Match twin = new(match.Settings, match.Definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        Match twin = new(match.Settings, match.Definitions, TestMaps.FlatPathfinder(32, 32));
         twin.RestoreKeyframe(keyframe);
 
         // Until its removal point, the footprint still blocks paths in the twin as it did in the match.

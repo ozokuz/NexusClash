@@ -51,6 +51,13 @@ SHARDS_DIR = ROOT / "TestResults" / "gdunit-shards"
 _NS = "FullyQualifiedName~NexusClash.Tests."
 SOAK_EXCLUSION = "Category!=Soak"
 
+# The Map generator's sweeps run about three times faster optimized than in Debug.
+SIMULATION_CONFIGURATION = "Release"
+
+# Hexadecimal bytes (128 MB). Every test thread stops for each garbage collection, and by default
+# there are thousands; .NET reads this setting only from the environment.
+SIMULATION_GEN0_SIZE = "0x8000000"
+
 
 @dataclass(frozen=True)
 class Shard:
@@ -59,13 +66,16 @@ class Shard:
     """Namespaces under NexusClash.Tests; an empty tuple takes every test no other shard takes."""
 
 
+# Balanced by time, about 35 to 45 s of tests each. The slowest sets how long the suite takes, so
+# split one that grows well past the others.
 SHARDS = (
-    Shard("match", ("Match.",)),
     Shard("lan", ("Systems.Lan.",)),
+    Shard("lan-a-to-g", tuple(f"Systems.Lan.Lan{initial}" for initial in "ABCDEFG")),
     Shard("replays", ("Systems.Replays.",)),
     # Ui.Screens (MatchSetupPanel's DefaultPort 7777) stays in its own shard.
     Shard("ui-other", ("Ui.",)),
     Shard("ui-screens", ("Ui.Screens.",)),
+    Shard("player", ("Player.",)),
     Shard("rest", ()),
 )
 SHARD_PORT_BASE = 19100
@@ -86,9 +96,16 @@ def shard_filter(shard: Shard) -> str:
     return f"({own})&" + "&".join(_NS.replace("~", "!~") + ns for ns in excluded)
 
 
-def run(cmd: list[str]) -> int:
+def run(cmd: list[str], env: dict[str, str] | None = None) -> int:
     print(f"Running {' '.join(cmd)}", flush=True)
-    return subprocess.run(cmd, cwd=ROOT, check=False).returncode
+    return subprocess.run(cmd, cwd=ROOT, env=env, check=False).returncode
+
+
+def build_commands(suite: str) -> list[list[str]]:
+    """What builds the suite's test projects ("all" for both), for its --no-build runs."""
+    simulation = ["dotnet", "build", SIMULATION_TESTS, "--configuration", SIMULATION_CONFIGURATION]
+    godot = ["dotnet", "build", GODOT_TESTS]
+    return {"all": [simulation, godot], "simulation": [simulation], "godot": [godot]}[suite]
 
 
 def simulation_filter(test_filter: str, soak: bool) -> str:
@@ -100,20 +117,27 @@ def simulation_filter(test_filter: str, soak: bool) -> str:
     return SOAK_EXCLUSION
 
 
-def run_simulation_suite(test_filter: str, extra: list[str]) -> int:
-    # Release: the Map generator's sweeps run about three times faster optimized than in Debug.
-    cmd = ["dotnet", "test", SIMULATION_TESTS, "--configuration", "Release"]
+def run_simulation_suite(test_filter: str, extra: list[str], no_build: bool = False) -> int:
+    cmd = ["dotnet", "test", SIMULATION_TESTS, "--configuration", SIMULATION_CONFIGURATION]
+    if no_build:
+        cmd.append("--no-build")
     if test_filter:
         cmd.extend(["--filter", test_filter])
-    return run(cmd + extra)
+    return run(cmd + extra, {"DOTNET_GCgen0size": SIMULATION_GEN0_SIZE} | os.environ)
 
 
 def godot_test_command(
-    test_filter: str, extra: list[str], *, results_dir: Path | None = None
+    test_filter: str,
+    extra: list[str],
+    *,
+    results_dir: Path | None = None,
+    no_build: bool = False,
 ) -> list[str]:
     cmd = ["dotnet", "test", GODOT_TESTS, "--settings", ".runsettings"]
+    if no_build:
+        cmd.append("--no-build")
     if results_dir is not None:
-        cmd.extend(["--no-build", "--results-directory", str(results_dir)])
+        cmd.extend(["--results-directory", str(results_dir)])
     if test_filter:
         cmd.extend(["--filter", test_filter])
     return cmd + extra
@@ -127,13 +151,15 @@ def print_godot_log(log_lines: int, data_home: Path | None = None, label: str = 
         print(f"\n--- {heading} ---\n{tail}", file=sys.stderr, flush=True)
 
 
-def run_godot_suite(test_filter: str, extra: list[str], log_lines: int) -> int:
+def run_godot_suite(
+    test_filter: str, extra: list[str], log_lines: int, no_build: bool = False
+) -> int:
     find_godot()
     if not ensure_imported(ROOT):
         return 1
     if not test_filter and godot_data_env(SHARDS_DIR) is not None:
-        return run_godot_shards(extra, log_lines)
-    cmd = godot_test_command(test_filter, extra)
+        return run_godot_shards(extra, log_lines, no_build)
+    cmd = godot_test_command(test_filter, extra, no_build=no_build)
     if test_filter:
         # A filter aimed at the simulation suite must not fail this one for finding nothing.
         cmd.extend([] if "--" in extra else ["--"])
@@ -144,10 +170,11 @@ def run_godot_suite(test_filter: str, extra: list[str], log_lines: int) -> int:
     return returncode
 
 
-def run_godot_shards(extra: list[str], log_lines: int) -> int:
-    returncode = run(["dotnet", "build", GODOT_TESTS])
-    if returncode != 0:
-        return returncode
+def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -> int:
+    for build in [] if no_build else build_commands("godot"):
+        returncode = run(build)
+        if returncode != 0:
+            return returncode
 
     shutil.rmtree(SHARDS_DIR, ignore_errors=True)
     started = time.monotonic()
@@ -163,7 +190,9 @@ def run_godot_shards(extra: list[str], log_lines: int) -> int:
             | {"NEXUSCLASH_TEST_PORT_BASE": port_base}
         )
         output_path = shard_dir / "output.log"
-        cmd = godot_test_command(shard_filter(shard), extra, results_dir=shard_dir / "results")
+        cmd = godot_test_command(
+            shard_filter(shard), extra, results_dir=shard_dir / "results", no_build=True
+        )
         print(f"Starting shard {shard.name}: {' '.join(cmd)}", flush=True)
         with output_path.open("wb") as output:
             process = subprocess.Popen(
@@ -218,6 +247,11 @@ def main() -> int:
         help="Also run the simulation suite's Soak tests (Category=Soak), left out by default.",
     )
     parser.add_argument(
+        "--no-build",
+        action="store_true",
+        help="Test what is already built (simulation: Release, godot: Debug), as check.py does.",
+    )
+    parser.add_argument(
         "--log-lines",
         type=int,
         default=80,
@@ -231,9 +265,10 @@ def main() -> int:
 
     results: list[int] = []
     if args.suite in ("all", "simulation"):
-        results.append(run_simulation_suite(simulation_filter(args.test_filter, args.soak), extra))
+        test_filter = simulation_filter(args.test_filter, args.soak)
+        results.append(run_simulation_suite(test_filter, extra, args.no_build))
     if args.suite in ("all", "godot"):
-        results.append(run_godot_suite(args.test_filter, extra, args.log_lines))
+        results.append(run_godot_suite(args.test_filter, extra, args.log_lines, args.no_build))
     return next((code for code in results if code != 0), 0)
 
 

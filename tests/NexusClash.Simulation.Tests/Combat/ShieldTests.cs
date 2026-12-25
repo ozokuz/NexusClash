@@ -125,7 +125,7 @@ public sealed class ShieldTests
         return new Match(
             new MatchStartSettings(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(32f, 32f) },
             definitions,
-            new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+            TestMaps.FlatPathfinder(32, 32));
     }
 
     /// <summary>Each Side opens with three Shieldbearers and an HQ that fires at whatever comes near.</summary>
@@ -143,7 +143,7 @@ public sealed class ShieldTests
             OpeningGoods = [new GoodAmount(ShippedGoods.Ammo, 1000)],
         });
         const int seed = 4242;
-        GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped()).Map!;
-        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map }, definitions, new DotRecastPathfinder(map.Terrain));
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped()).Map!;
+        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map }, definitions, TestMaps.Pathfinder(map.Terrain));
     }
 }

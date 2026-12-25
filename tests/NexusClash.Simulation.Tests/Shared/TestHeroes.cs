@@ -24,7 +24,7 @@ internal static class TestHeroes
             MapSize = new Vector2(64f, 64f),
             Factions = [faction, enemy ?? Clankers],
         };
-        Match match = new(settings, TestDamage.WithAttackers(definitions ?? ShippedDefinitions.Create()), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(settings, TestDamage.WithAttackers(definitions ?? ShippedDefinitions.Create()), TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-28f, 0f, -28f));
         match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(28f, 0f, 28f));
         return match;

@@ -75,7 +75,7 @@ public sealed class TeamHeroTests
             MapSize = new Vector2(64f, 64f),
             Factions = [.. MatchFormats.Sides(MatchFormat.TwoVsTwo).Select(side => side == SideId.Cyan ? faction : side == _ally ? ShippedElarans.Id : TestHeroes.Clankers)],
         };
-        Match match = new(settings, TestDamage.WithAttackers(ShippedDefinitions.Create()), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(settings, TestDamage.WithAttackers(ShippedDefinitions.Create()), TestMaps.FlatPathfinder(64, 64));
         Vector3[] corners = [new(-28f, 0f, -28f), new(28f, 0f, 28f), new(-28f, 0f, 28f), new(28f, 0f, -28f)];
         foreach ((SideId side, Vector3 corner) in MatchFormats.Sides(MatchFormat.TwoVsTwo).Zip(corners))
         {

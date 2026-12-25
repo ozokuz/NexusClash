@@ -19,12 +19,12 @@ public sealed class OpeningWorkersTests
 
     private static Match Create(int openingWorkers = 4)
     {
-        GeneratedMap map = MapGenerator.Generate(TestMapSettings.Default, Seed, TestMapRules.Shipped()).Map
+        GeneratedMap map = TestMaps.Generate(TestMapSettings.Default, Seed, TestMapRules.Shipped()).Map
             ?? throw new InvalidOperationException("No Map.");
         MatchStartSettings start = new(MatchFormat.OneVsOne, Seed) { Map = map };
         MatchDefinitions definitions = ShippedDefinitions.Create().WithFaction(faction =>
             faction with { OpeningUnits = [new OpeningUnits(TestMatches.Worker, openingWorkers)] });
-        return new Match(start, definitions, new DotRecastPathfinder(map.Terrain));
+        return new Match(start, definitions, TestMaps.Pathfinder(map.Terrain));
     }
 
     [Fact]

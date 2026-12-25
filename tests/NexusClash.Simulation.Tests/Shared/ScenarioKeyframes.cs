@@ -78,9 +78,10 @@ internal static class ScenarioKeyframes
     private static Match TwinOf(Match match)
     {
         SimulationKeyframe keyframe = match.CaptureKeyframe();
-        MapTerrain terrain = match.Map?.Terrain
-            ?? MapTerrain.CreateFlat((int)MathF.Ceiling(match.Settings.MapSize.X), (int)MathF.Ceiling(match.Settings.MapSize.Y));
-        Match twin = new(match.Settings, match.Definitions, new DotRecastPathfinder(terrain));
+        DotRecastPathfinder pathfinder = match.Map is { } map
+            ? TestMaps.Pathfinder(map.Terrain)
+            : TestMaps.FlatPathfinder((int)MathF.Ceiling(match.Settings.MapSize.X), (int)MathF.Ceiling(match.Settings.MapSize.Y));
+        Match twin = new(match.Settings, match.Definitions, pathfinder);
         twin.RestoreKeyframe(keyframe);
         Assert.True(
             match.ComputeStateHash() == twin.ComputeStateHash(),

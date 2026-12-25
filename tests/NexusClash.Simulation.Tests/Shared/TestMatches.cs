@@ -169,10 +169,10 @@ internal static class TestMatches
     /// <summary>A 1v1 match on the Standard Map generated from <paramref name="seed"/>; without Fog of war unless <paramref name="fogOfWar"/>.</summary>
     public static Match OnGeneratedMap(int seed = 4242, float depositYieldMultiplier = 1f, bool fogOfWar = false)
     {
-        MapGenerationResult result = MapGenerator.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped());
+        MapGenerationResult result = TestMaps.Generate(TestMapSettings.Default, seed, TestMapRules.Shipped());
         GeneratedMap map = result.Map!;
         MatchStartSettings settings = new(MatchFormat.OneVsOne, seed) { Map = map, DepositYieldMultiplier = depositYieldMultiplier, FogOfWar = fogOfWar };
-        return new Match(settings, Definitions(), new DotRecastPathfinder(map.Terrain));
+        return new Match(settings, Definitions(), TestMaps.Pathfinder(map.Terrain));
     }
 
     /// <summary>
@@ -188,7 +188,7 @@ internal static class TestMatches
             MapSize = new System.Numerics.Vector2(32f, 32f),
             SidesKnowingEnemyHqs = sidesKnowingEnemyHqs ?? [],
         };
-        return new Match(settings, definitions ?? Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        return new Match(settings, definitions ?? Definitions(), TestMaps.FlatPathfinder(32, 32));
     }
 
     /// <summary>Submits <paramref name="side"/>'s order to place <paramref name="building"/> on the Build grid cells nearest <paramref name="at"/>.</summary>

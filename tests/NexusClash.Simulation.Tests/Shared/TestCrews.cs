@@ -94,7 +94,7 @@ internal static class TestCrews
             MapSize = new Vector2(48f, 48f),
             Factions = [TestRetraining.Village, TestFactions.Clankers],
         };
-        Match match = new(settings, definitions ?? Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(48, 48)));
+        Match match = new(settings, definitions ?? Definitions(), TestMaps.FlatPathfinder(48, 48));
         TestMatches.SetGoods(match, SideId.Cyan, [.. match.Definitions.Goods.Select(good => new GoodAmount(good.Id, 100))]);
         id = match.AddBuilding(SideId.Cyan, building, Vector3.Zero);
         return match;

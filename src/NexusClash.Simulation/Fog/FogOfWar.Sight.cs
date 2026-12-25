@@ -160,7 +160,13 @@ public sealed partial class FogOfWar
     /// <summary>The live sight sources of <paramref name="viewer"/>'s Team: Units, then buildings.</summary>
     private List<SightSource> TeamSources(SideId viewer)
     {
-        IReadOnlyList<SideId> sides = TeamOf(viewer).Sides;
+        TeamFog team = TeamOf(viewer);
+        if (team == _gatheredTeam)
+        {
+            return _sources;
+        }
+
+        IReadOnlyList<SideId> sides = team.Sides;
         _sources.Clear();
         AddUnitSources(sides, _sources);
         foreach (BuildingState building in _match.Buildings)

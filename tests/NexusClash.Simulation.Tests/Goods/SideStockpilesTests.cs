@@ -10,6 +10,7 @@ using NexusClash.Simulation.Tests.Shared;
 namespace NexusClash.Simulation.Tests.Goods;
 
 /// <summary>A match's Goods, reached only through <see cref="ILogistics"/>: charges, refusals, deposits, keyframes and the hash.</summary>
+[Collection(RunsAlone.Name)]
 public sealed class SideStockpilesTests
 {
     private static readonly GoodsContext _atStation = GoodsContext.At(new Vector3(4f, 0f, 6f));
@@ -28,7 +29,7 @@ public sealed class SideStockpilesTests
     {
         MatchStartSettings settings = new(MatchFormat.FreeForAllThree, 1) { StartingResourcesMultiplier = 0.5f };
         MatchDefinitions definitions = TestMatches.Definitions().WithFaction(faction => faction with { OpeningGoods = ShippedGoods.Of(41, 21, 7, 3, 24) });
-        Match match = new(settings, definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(8, 8)));
+        Match match = new(settings, definitions, TestMaps.FlatPathfinder(8, 8));
 
         Assert.Equal(ShippedGoods.Of(20, 10, 3, 1, 12), match.Goods.Available(SideId.Lime, GoodsContext.SideWide));
     }
@@ -128,14 +129,14 @@ public sealed class SideStockpilesTests
         match.Goods.Available(SideId.Cyan, GoodsContext.SideWide);
         match.FactionOf(SideId.Orange);
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+        Assert.Equal(0, RunsAlone.BytesAllocatedBy(() =>
         {
-            match.Goods.Available(SideId.Cyan, GoodsContext.SideWide);
-            match.FactionOf(SideId.Orange);
-        }
-
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 100; i++)
+            {
+                match.Goods.Available(SideId.Cyan, GoodsContext.SideWide);
+                match.FactionOf(SideId.Orange);
+            }
+        }));
     }
 
     private static SideStockpiles Stockpiles(GoodAmounts each) =>
@@ -144,6 +145,6 @@ public sealed class SideStockpilesTests
     private static Match MatchStarting(GoodAmounts stockpile)
     {
         MatchDefinitions definitions = TestMatches.Definitions().WithFaction(faction => faction with { OpeningGoods = stockpile });
-        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 3), definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(8, 8)));
+        return new Match(new MatchStartSettings(MatchFormat.OneVsOne, 3), definitions, TestMaps.FlatPathfinder(8, 8));
     }
 }

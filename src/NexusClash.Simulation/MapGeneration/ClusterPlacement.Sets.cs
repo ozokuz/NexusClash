@@ -39,31 +39,46 @@ public static partial class ClusterPlacement
         }
 
         /// <summary>
-        /// True when <paramref name="cell"/> is nearer some HQ than that Side's nearest Cluster of
-        /// <paramref name="good"/> already placed, so a Cluster there would be that Side's nearest.
+        /// Each Side's ground cost to its nearest Cluster of <paramref name="good"/> already placed, or
+        /// <see cref="int.MaxValue"/> with none.
         /// </summary>
-        private bool IsNearerThanNearest(DefinitionId good, int cell)
+        private int[] NearestCosts(DefinitionId good)
         {
-            for (int side = 0; side < _fields.Count; side++)
+            int[] nearest = new int[_fields.Count];
+            Array.Fill(nearest, int.MaxValue);
+            foreach (GeneratedCluster cluster in _draft.Clusters)
             {
-                int nearest = int.MaxValue;
-                foreach (GeneratedCluster cluster in _draft.Clusters)
+                if (cluster.Good != good)
                 {
-                    if (cluster.Good != good)
+                    continue;
+                }
+
+                foreach (Vector3 deposit in cluster.Deposits)
+                {
+                    if (!_terrain.TryWorldToCell(deposit, out int x, out int z))
                     {
                         continue;
                     }
 
-                    foreach (Vector3 deposit in cluster.Deposits)
+                    for (int side = 0; side < nearest.Length; side++)
                     {
-                        if (_terrain.TryWorldToCell(deposit, out int x, out int z))
-                        {
-                            nearest = SimMath.Min(nearest, _fields[side].CostAt(_terrain.Index(x, z)));
-                        }
+                        nearest[side] = SimMath.Min(nearest[side], _fields[side].CostAt(_terrain.Index(x, z)));
                     }
                 }
+            }
 
-                if (nearest != int.MaxValue && _fields[side].CostAt(cell) < nearest)
+            return nearest;
+        }
+
+        /// <summary>
+        /// True when <paramref name="cell"/> is nearer some HQ than that Side's nearest Cluster so far
+        /// (<see cref="NearestCosts"/>), so a Cluster there would be that Side's nearest.
+        /// </summary>
+        private bool IsNearerThanNearest(int[] nearestCosts, int cell)
+        {
+            for (int side = 0; side < nearestCosts.Length; side++)
+            {
+                if (nearestCosts[side] != int.MaxValue && _fields[side].CostAt(cell) < nearestCosts[side])
                 {
                     return true;
                 }
@@ -275,7 +290,8 @@ public static partial class ClusterPlacement
             List<int> spaced = Spaced(pool);
             if (_fields.Count > 2)
             {
-                spaced = spaced.FindAll(cell => !IsNearerThanNearest(resource.Good, cell));
+                int[] nearestCosts = NearestCosts(resource.Good);
+                spaced = spaced.FindAll(cell => !IsNearerThanNearest(nearestCosts, cell));
             }
 
             int[] spreads = new int[spaced.Count];

@@ -166,7 +166,7 @@ public sealed class ReachableDefinitionsTests
     private static Match Play(MatchDefinitions catalogue, DefinitionId cyan, DefinitionId orange)
     {
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(64f, 64f), Factions = [cyan, orange] };
-        Match match = new(settings, catalogue.ReachableBy(settings.Factions, _raw), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(settings, catalogue.ReachableBy(settings.Factions, _raw), TestMaps.FlatPathfinder(64, 64));
         match.AddBuilding(SideId.Cyan, match.FactionOf(SideId.Cyan).Hq, new Vector3(-28f, 0f, -28f));
         match.AddBuilding(SideId.Orange, match.FactionOf(SideId.Orange).Hq, new Vector3(28f, 0f, 28f));
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);

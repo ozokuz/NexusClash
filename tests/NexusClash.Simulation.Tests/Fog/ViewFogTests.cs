@@ -72,7 +72,7 @@ public sealed class ViewFogTests
         }
 
         GeneratedMap map = new(TestMapSettings.Default, 1, 0, terrain, new Vector3(-12f, 0f, -12f), new Vector3(12f, MapTerrain.LevelHeight, 12f), []);
-        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = true }, TestMatches.Definitions(), new DotRecastPathfinder(terrain));
+        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map, FogOfWar = true }, TestMatches.Definitions(), TestMaps.Pathfinder(terrain));
         match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-3f, 0f, 0f));
         match.SpawnUnit(SideId.Orange, TestMatches.Worker, new Vector3(3f, MapTerrain.LevelHeight, 0f));
         ViewFog guest = ForGuest(match, SideId.Cyan);

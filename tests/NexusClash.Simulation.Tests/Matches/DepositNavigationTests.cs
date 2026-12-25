@@ -60,7 +60,7 @@ public sealed class DepositNavigationTests
         match.ExtractFromDeposit(deposit, 1);
 
         SimulationKeyframe keyframe = match.CaptureKeyframe();
-        Match twin = new(match.Settings, match.Definitions, new DotRecastPathfinder(MapTerrain.CreateFlat(32, 32)));
+        Match twin = new(match.Settings, match.Definitions, TestMaps.FlatPathfinder(32, 32));
         twin.RestoreKeyframe(keyframe);
 
         Assert.Equal(match.Pathfinder.FindPath(_from, _to).Corners, twin.Pathfinder.FindPath(_from, _to).Corners);

@@ -179,7 +179,7 @@ public sealed class BotScrapTests
     private static Match Staged(int workers, int scrap)
     {
         MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { FogOfWar = false, MapSize = new Vector2(80f, 64f), Factions = [ShippedSnaggletooths.Id, ShippedSnaggletooths.Id] };
-        Match match = new(settings, ShippedDefinitions.For(settings.Factions), new DotRecastPathfinder(MapTerrain.CreateFlat(80, 64)));
+        Match match = new(settings, ShippedDefinitions.For(settings.Factions), TestMaps.FlatPathfinder(80, 64));
         match.AddBuilding(SideId.Cyan, ShippedSnaggletooths.Hq, _hq);
         match.AddBuilding(SideId.Orange, ShippedSnaggletooths.Hq, new Vector3(34f, 0f, 26f));
         AddStation(match, ShippedSnaggletooths.WoodStation, ShippedGoods.Wood, new Vector3(-32f, 0f, 6f));

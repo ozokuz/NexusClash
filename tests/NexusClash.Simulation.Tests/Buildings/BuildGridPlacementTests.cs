@@ -123,9 +123,9 @@ public sealed class BuildGridPlacementTests
     public void EveryDepositCoversTwoByTwoWholeCells(int seed, int elevationLevels)
     {
         MapSettings settings = TestMapSettings.Standard(MapShape.Square, 112, 112) with { ElevationLevels = elevationLevels, ElevationCoverage = 40 };
-        GeneratedMap map = MapGenerator.Generate(settings, seed, TestMapRules.Shipped()).Map
+        GeneratedMap map = TestMaps.Generate(settings, seed, TestMapRules.Shipped()).Map
             ?? throw new System.InvalidOperationException($"Seed {seed} made no Map.");
-        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map }, TestMatches.Definitions(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, seed) { Map = map }, TestMatches.Definitions(), TestMaps.Pathfinder(map.Terrain));
 
         Assert.Equal(new Vector2(2f, 2f), match.Settings.DepositFootprint);
         Assert.NotEmpty(match.Deposits);

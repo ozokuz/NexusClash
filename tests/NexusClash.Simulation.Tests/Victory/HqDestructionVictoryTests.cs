@@ -17,7 +17,7 @@ public sealed class HqDestructionVictoryTests
 {
     private static Match MatchWithHqs(MatchFormat format, out Dictionary<SideId, EntityId> hqs)
     {
-        Match match = new(new MatchStartSettings(format, 7), TestMatches.Definitions(), new DotRecastPathfinder(MapTerrain.CreateFlat(64, 64)));
+        Match match = new(new MatchStartSettings(format, 7), TestMatches.Definitions(), TestMaps.FlatPathfinder(64, 64));
         hqs = new();
         float x = -24f;
         foreach (SideId side in MatchFormats.Sides(format))

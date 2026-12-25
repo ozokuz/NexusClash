@@ -18,7 +18,7 @@ public sealed class ElevatedPlacementTests
     public void BuildingsStandOnTheirLevelAndKeepClearOfRampsAndCliffs()
     {
         GeneratedMap map = TestElevationMaps.TwoLevelMap();
-        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map }, ShippedDefinitions.Create(), new DotRecastPathfinder(map.Terrain));
+        Match match = new(new MatchStartSettings(MatchFormat.OneVsOne, 1) { Map = map }, ShippedDefinitions.Create(), TestMaps.Pathfinder(map.Terrain));
         // Placement needs current sight: two Cyan Workers stand by the spots under test.
         match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(-3f, 0f, 6f));
         match.SpawnUnit(SideId.Cyan, TestMatches.Worker, new Vector3(14f, MapTerrain.LevelHeight, 5f));

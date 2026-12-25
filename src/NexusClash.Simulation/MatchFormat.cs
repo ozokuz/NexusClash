@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 
 namespace NexusClash.Simulation;
@@ -19,6 +20,11 @@ public enum MatchFormat
 /// </summary>
 public static class MatchFormats
 {
+    // Asked for every cell of a Map being generated, so each answer is worked out once.
+    private static readonly ImmutableArray<IReadOnlyList<SideId>> _sides = PerFormat(format => SideIds.All.Take(SideCount(format)));
+    private static readonly ImmutableArray<ImmutableArray<IReadOnlyList<SideId>>> _allies = PerFormatAndSide((format, side) => Sides(format).Where(other => AreAllies(format, side, other)));
+    private static readonly ImmutableArray<ImmutableArray<IReadOnlyList<SideId>>> _enemies = PerFormatAndSide((format, side) => Sides(format).Where(other => !AreAllies(format, side, other)));
+
     /// <summary>The number of Sides, and so of Seats, in <paramref name="format"/>.</summary>
     public static int SideCount(MatchFormat format) => format switch
     {
@@ -29,11 +35,11 @@ public static class MatchFormats
         _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown Format."),
     };
 
-    /// <summary>The Sides of <paramref name="format"/>, one per Seat in Seat order.</summary>
     /// <summary>True for FFA with three or four Sides, where every Side is its own Team.</summary>
     public static bool IsFreeForAll(MatchFormat format) => format is MatchFormat.FreeForAllThree or MatchFormat.FreeForAllFour;
 
-    public static IReadOnlyList<SideId> Sides(MatchFormat format) => [.. SideIds.All.Take(SideCount(format))];
+    /// <summary>The Sides of <paramref name="format"/>, one per Seat in Seat order.</summary>
+    public static IReadOnlyList<SideId> Sides(MatchFormat format) => _sides[IndexOf(format)];
 
     /// <summary>The Team <paramref name="side"/> belongs to in <paramref name="format"/>.</summary>
     public static TeamId TeamOf(MatchFormat format, SideId side) =>
@@ -43,32 +49,18 @@ public static class MatchFormats
     public static bool AreAllies(MatchFormat format, SideId a, SideId b) => TeamOf(format, a) == TeamOf(format, b);
 
     /// <summary>The Sides of <paramref name="format"/> on <paramref name="side"/>'s Team, itself included, in Seat order.</summary>
-    public static IReadOnlyList<SideId> AlliesOf(MatchFormat format, SideId side)
-    {
-        List<SideId> allies = new();
-        foreach (SideId other in Sides(format))
-        {
-            if (AreAllies(format, side, other))
-            {
-                allies.Add(other);
-            }
-        }
-
-        return allies;
-    }
+    public static IReadOnlyList<SideId> AlliesOf(MatchFormat format, SideId side) => _allies[IndexOf(format)][(int)side];
 
     /// <summary>The Sides of <paramref name="format"/> on another Team than <paramref name="side"/>, in Seat order.</summary>
-    public static IReadOnlyList<SideId> EnemiesOf(MatchFormat format, SideId side)
-    {
-        List<SideId> enemies = new();
-        foreach (SideId other in Sides(format))
-        {
-            if (!AreAllies(format, side, other))
-            {
-                enemies.Add(other);
-            }
-        }
+    public static IReadOnlyList<SideId> EnemiesOf(MatchFormat format, SideId side) => _enemies[IndexOf(format)][(int)side];
 
-        return enemies;
-    }
+    private static int IndexOf(MatchFormat format) => format is >= MatchFormat.OneVsOne and <= MatchFormat.FreeForAllFour
+        ? (int)format
+        : throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown Format.");
+
+    private static ImmutableArray<IReadOnlyList<SideId>> PerFormat(Func<MatchFormat, IEnumerable<SideId>> sides) =>
+        [.. Enum.GetValues<MatchFormat>().Select(format => (IReadOnlyList<SideId>)sides(format).ToImmutableArray())];
+
+    private static ImmutableArray<ImmutableArray<IReadOnlyList<SideId>>> PerFormatAndSide(Func<MatchFormat, SideId, IEnumerable<SideId>> sides) =>
+        [.. Enum.GetValues<MatchFormat>().Select(format => SideIds.All.Select(side => (IReadOnlyList<SideId>)sides(format, side).ToImmutableArray()).ToImmutableArray())];
 }
