@@ -161,7 +161,7 @@ public sealed partial class ShockWeather : Node3D
                     mark.Texture = hit.Shock.Icon;
                     mark.PixelSize = _markSize / Mathf.Max(1f, hit.Shock.Icon?.GetWidth() ?? 1);
                     mark.Modulate = new Color(1f, 1f, 1f, hit.IsOn ? 1f : _forecastAlpha);
-                    mark.Position = (node.GetNodeOrNull<Node3D>("HealthBarAnchor")?.GlobalPosition ?? node.GlobalPosition) + (Vector3.Up * _markAbove);
+                    mark.Position = node.GlobalPosition + (Vector3.Up * (node.HealthBarHeight + _markAbove));
                 }
             }
         }
