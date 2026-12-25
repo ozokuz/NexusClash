@@ -28,6 +28,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer saw a Hero use an ability.</summary>
     public event Action<AbilityCast>? AbilityCastSeen;
 
+    /// <summary>Raised when the local viewer saw a Cranked building explode, while the views still hold it.</summary>
+    public event Action<BuildingExploded>? ExplosionSeen;
+
     /// <summary>Raised when every running effect has to go.</summary>
     public event Action? EffectsCleared;
 
@@ -99,7 +102,7 @@ public sealed partial class MatchController
 
     /// <summary>
     /// Plays one moment the local viewer saw, the same on the Host and a Guest: shots and unseen
-    /// shots, hits, a Hero's ability, a Combat unit's stop note, a finished construction and the HQ alert. Destructions play as their views
+    /// shots, hits, a Hero's ability, an explosion, a Combat unit's stop note, a finished construction and the HQ alert. Destructions play as their views
     /// go; defeats and the end play on their own.
     /// </summary>
     private void PlayEvent(TickEvent tickEvent)
@@ -121,6 +124,9 @@ public sealed partial class MatchController
                 break;
             case AbilityCast cast:
                 AbilityCastSeen?.Invoke(cast);
+                break;
+            case BuildingExploded exploded:
+                ExplosionSeen?.Invoke(exploded);
                 break;
             case CombatStopped stopped:
                 if (_nodes.Entities.TryGetUnit(stopped.Unit, out Unit? unit) && unit.Combat != null)

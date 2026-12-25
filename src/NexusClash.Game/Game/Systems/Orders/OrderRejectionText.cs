@@ -23,6 +23,8 @@ public static class OrderRejectionText
     public const string CannotAttack = "Needs a Unit with a weapon";
     public const string CannotRearm = "Needs a Unit with a Magazine";
 
+    public const string PileGone = "That pile is gone";
+
     public const string OutOfCastRange = "Out of range";
 
     /// <summary>What a text calls the building a Unit Rearms at when its Faction has none for its weapon.</summary>
@@ -47,12 +49,13 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish => BuildingGone,
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory => "Invalid Factory",
                 _ => "Invalid target",
             },
             OrderRejection.FriendlyTarget => "Cannot attack friendly entity",
+            OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,
             OrderRejection.TargetNotVisible => "Target not visible",
             OrderRejection.TargetUnreachable => "Target unreachable",
             OrderRejection.DestinationUnreachable => "Destination unreachable",
@@ -68,6 +71,7 @@ public static class OrderRejectionText
             OrderRejection.NoCargo => stationGood != null ? $"No {stationGood} cargo to deliver" : "No cargo to deliver",
             OrderRejection.CargoMismatch => target != null ? $"Cargo does not match {target.DisplayName}" : "Cargo does not match the Station",
             OrderRejection.StationUnreachable => "Station unreachable",
+            OrderRejection.NoCargoStation when kind == MatchOrderKind.GatherPile => "No reachable building to bring it to",
             OrderRejection.NoCargoStation => cargo != null ? $"No reachable {cargo} Station for cargo" : "No reachable Station for cargo",
             OrderRejection.NoReachableDeposit => "No reachable Deposit in range",
             OrderRejection.InvalidConstructionSite => "Invalid Construction site",
@@ -90,8 +94,10 @@ public static class OrderRejectionText
             OrderRejection.CrewFull => "Its crew is full",
             OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
             OrderRejection.NotInCrew => "Not in its crew",
-            OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero => "Building not operational",
+            OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
+                or MatchOrderKind.SetCranked => "Building not operational",
             OrderRejection.NotOperational => "Factory not operational",
+            OrderRejection.CannotCrank => "That building can't be Cranked",
             OrderRejection.InvalidUnitType => "Invalid Unit type",
             OrderRejection.UnitNotProducedHere => "This Factory cannot make that Unit",
             OrderRejection.BuildingNotInFaction => "Your Faction cannot build that",
@@ -131,7 +137,8 @@ public static class OrderRejectionText
         MatchOrderKind.Crew => "Cannot crew an enemy building",
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory => "Cannot control enemy Factory",
-        MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero => "Cannot control an enemy building",
+        MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
+            or MatchOrderKind.SetCranked => "Cannot control an enemy building",
         _ => "Cannot command enemy Units",
     };
 }

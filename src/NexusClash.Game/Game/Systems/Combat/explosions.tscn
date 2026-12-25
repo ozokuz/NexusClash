@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Systems/Combat/Explosions.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Systems/Combat/explosion.tscn" id="2"]
+
+[node name="Explosions" type="Node3D"]
+script = ExtResource("1")
+_explosionScene = ExtResource("2")

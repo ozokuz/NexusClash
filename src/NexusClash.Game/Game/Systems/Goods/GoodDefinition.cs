@@ -18,6 +18,8 @@ public sealed partial class GoodDefinition : Resource
     [Export] public Color BarColor { get; set; } = Colors.White;
     [Export] public PackedScene? DepositScene { get; set; }
     [Export] public int DepositYield { get; set; }
+    /// <summary>What a Pile of it looks like, a scene with a Pile at its root; null for the plain heap in its <see cref="BarColor"/>.</summary>
+    [Export] public PackedScene? PileScene { get; set; }
 
     /// <summary><see cref="Id"/> as a definition id; throws when it is empty or malformed.</summary>
     public DefinitionId GoodId => new(Id);

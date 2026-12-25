@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.Simulation.Views;
 using NexusClash.Data;
 using NexusClash.Entities.Buildings;
+using NexusClash.Entities.Piles;
 using NexusClash.Entities.Units;
 using NexusClash.Entities;
 using NexusClash.Match;
@@ -394,6 +395,12 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
+        // A Pile sends those who gather its Good; for anyone else it is only ground.
+        if (PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile && TryRightClickPile(pile, shiftHeld, cursorPos))
+        {
+            return;
+        }
+
         SideId localSide = LocalSide;
 
         // Right-clicking a visible enemy Unit or Building orders eligible selected Units to attack.
@@ -426,6 +433,7 @@ public sealed partial class HumanPlayerInput : Node
                 : hitBuilding.IsUnderConstruction ? MatchOrderKind.Build
                 : hitBuilding.IsResourceStation ? MatchOrderKind.AssignWorker
                 : hitBuilding.IsMunitionsFactory ? MatchOrderKind.Rearm
+                : SelectionBringsCargoTo(hitBuilding) ? MatchOrderKind.DeliverCargo
                 : null;
             if (buildingOrder != null)
             {

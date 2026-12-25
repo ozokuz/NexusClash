@@ -33,6 +33,7 @@ public sealed partial class SelectionPanelView
             if (!view.TryGetBuilding(_selection.SelectedBuildingId, out BuildingView building))
             {
                 _removalBar.Clear();
+                _crankBar.Clear();
                 Hide();
                 return;
             }
@@ -51,6 +52,7 @@ public sealed partial class SelectionPanelView
             bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
             RefreshCrew(isWorking ? building.Detail?.Interior : null, _match?.ControlledSide == building.Side);
             RefreshHeroHome(isWorking ? building : null);
+            _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
                 _side != null && _match != null && !building.IsRemembered && building.Side == _match.ControlledSide,
@@ -60,6 +62,7 @@ public sealed partial class SelectionPanelView
         }
 
         _removalBar.Clear();
+        _crankBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)
         {

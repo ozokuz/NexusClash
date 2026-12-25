@@ -1,0 +1,60 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.App;
+using NexusClash.Entities.Buildings;
+using NexusClash.Match;
+using NexusClash.Simulation.Matches;
+using NexusClash.World;
+
+namespace NexusClash.Systems.Combat;
+
+/// <summary>Shows and sounds each explosion the local viewer saw, as wide as it hurt.</summary>
+public sealed partial class Explosions : Node3D
+{
+    [Export] private MatchController? _matchController;
+    [Export] private PackedScene _explosionScene = null!;
+    /// <summary>How far an explosion is drawn when the viewer no longer has the building, in metres.</summary>
+    [Export] private float _unknownReach = 4f;
+
+    /// <summary>The explosions still showing.</summary>
+    public IReadOnlyList<ExplosionVisual> Running => [.. GetChildren().OfType<ExplosionVisual>().Where(visual => !visual.IsQueuedForDeletion())];
+
+    public override void _EnterTree()
+    {
+        if (_matchController != null)
+        {
+            _matchController.ExplosionSeen += Show;
+            _matchController.EffectsCleared += Clear;
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        if (_matchController != null)
+        {
+            _matchController.ExplosionSeen -= Show;
+            _matchController.EffectsCleared -= Clear;
+        }
+    }
+
+    private void Show(BuildingExploded exploded)
+    {
+        float reach = _matchController!.TryGetBuilding(exploded.Building, out Building? building) && building.Definition?.Crank is CrankDefinition crank
+            ? crank.BlastRadius + (Mathf.Min(building.FootprintSize.X, building.FootprintSize.Y) * 0.5f)
+            : _unknownReach;
+        ExplosionVisual visual = _explosionScene.Instantiate<ExplosionVisual>();
+        visual.Position = exploded.Position.ToGodot();
+        AddChild(visual);
+        visual.Begin(reach);
+        NexusClashAudio.PlayCue(this, AudioCue.Hit);
+    }
+
+    private void Clear()
+    {
+        foreach (ExplosionVisual visual in Running)
+        {
+            visual.QueueFree();
+        }
+    }
+}

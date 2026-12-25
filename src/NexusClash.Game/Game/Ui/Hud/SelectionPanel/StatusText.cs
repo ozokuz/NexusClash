@@ -30,6 +30,7 @@ public static class StatusText
             UnitActivityKind.Moving => "Moving",
             UnitActivityKind.AttackMoving => "Attack-moving",
             UnitActivityKind.MovingToDeposit => cargo != null ? $"Moving to {cargo} Deposit" : "Moving to Deposit",
+            UnitActivityKind.MovingToPile => cargo != null ? $"Moving to gather {cargo}" : "Moving to a pile",
             UnitActivityKind.Gathering => cargo != null ? $"Gathering {cargo}" : "Gathering",
             UnitActivityKind.DeliveringCargo => subject != null && cargo != null ? $"Delivering {cargo} to {subject}" : "Delivering cargo",
             UnitActivityKind.ReturningCargo => subject != null ? $"Returning to {subject}" : "Returning cargo",
@@ -120,10 +121,15 @@ public static class StatusText
         return string.Join("  •  ", parts);
     }
 
-    /// <summary>What Heroes' abilities do to a building now, one line; empty when nothing does.</summary>
+    /// <summary>What its Crank and Heroes' abilities do to a building now, one line; empty when nothing does.</summary>
     public static string Conditions(BuildingConditionFlags conditions)
     {
         List<string> parts = [];
+        if (conditions.HasFlag(BuildingConditionFlags.Cranked))
+        {
+            parts.Add("Cranked: works faster, loses HP, explodes at 0 HP");
+        }
+
         if (conditions.HasFlag(BuildingConditionFlags.Bursting))
         {
             parts.Add("Works faster");

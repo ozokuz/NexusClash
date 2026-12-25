@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Kit/Icons/arrow.png" id="10"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/unit_tile_grid.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/building_removal_bar.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/crank_bar.tscn" id="crank_bar"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/FactoryPanel/unit_queue_button.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/crew_row.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/SelectionPanel/ability_button.tscn" id="15"]
@@ -304,10 +305,13 @@ _chipText = NodePath("../../../Header/StatusChip/Text")
 _pauseButton = NodePath("../../../Header/ProductionPauseButton")
 _pauseIcon = NodePath("../../../Header/ProductionPauseButton/Content/Icon_Pause")
 
+[node name="CrankBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("crank_bar")]
+layout_mode = 2
+
 [node name="RemovalBar" parent="Margin/Content/Scroll/Sections" instance=ExtResource("12")]
 layout_mode = 2
 
-[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton")]
+[node name="SelectionPanelLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_scroll", "_sections", "_titleText", "_detailsText", "_recipeRoot", "_recipeRow", "_recipeTime", "_hpBar", "_cargoBar", "_magazineBar", "_groupsRoot", "_autoFactoryRoot", "_autoProgressBar", "_autoPauseButton", "_factoryPanel", "_unitTiles", "_crankBar", "_removalBar", "_autoRearmButton", "_retrainGrid", "_crewRoot", "_crewText", "_crewRows", "_releaseAllButton", "_abilityRow", "_heroHomeRoot", "_heroHomeText", "_heroHomeHp", "_reviveButton", "_reviveCost", "_exitButton")]
 script = ExtResource("2")
 _panel = NodePath("..")
 _scroll = NodePath("../Margin/Content/Scroll")
@@ -327,6 +331,7 @@ _autoProgressBar = NodePath("../Margin/Content/Scroll/Sections/AutoFactory/Progr
 _autoPauseButton = NodePath("../Margin/Content/Scroll/Sections/AutoFactory/PauseToggleButton")
 _factoryPanel = NodePath("../Margin/Content/Scroll/Sections/FactoryControls")
 _unitTiles = NodePath("../Margin/Content/Scroll/Sections/UnitTiles")
+_crankBar = NodePath("../Margin/Content/Scroll/Sections/CrankBar")
 _removalBar = NodePath("../Margin/Content/Scroll/Sections/RemovalBar")
 _autoRearmButton = NodePath("../Margin/Content/Scroll/Sections/AutoRearmButton")
 _retrainGrid = NodePath("../Margin/Content/Scroll/Sections/RetrainButtons")
