@@ -24,7 +24,7 @@ internal static class DefinitionOverrides
 
     public static MatchDefinitions With(MatchDefinitions from, IEnumerable<string> overrides)
     {
-        object goods = from.Goods, units = from.Units, buildings = from.Buildings, recipes = from.Recipes, factions = from.Factions, tuning = from.BotTuning;
+        object goods = from.Goods, units = from.Units, buildings = from.Buildings, recipes = from.Recipes, factions = from.Factions, modes = from.Modes, tuning = from.BotTuning;
         foreach (string line in overrides)
         {
             string[] halves = line.Split('=', 2, StringSplitOptions.TrimEntries);
@@ -44,6 +44,7 @@ internal static class DefinitionOverrides
                     case "buildings": buildings = Changed(buildings, rest, halves[1]); break;
                     case "recipes": recipes = Changed(recipes, rest, halves[1]); break;
                     case "factions": factions = Changed(factions, rest, halves[1]); break;
+                    case "modes": modes = Changed(modes, rest, halves[1]); break;
                     case "bot": tuning = Changed(tuning, rest, halves[1]); break;
                     default: throw new ArgumentException($"there is no \"{path[0]}\"");
                 }
@@ -56,7 +57,7 @@ internal static class DefinitionOverrides
 
         return new MatchDefinitions(
             from.Rules, (BotTuningRecord)tuning, (ValueList<GoodRecord>)goods, (ValueList<UnitRecord>)units,
-            (ValueList<BuildingRecord>)buildings, (ValueList<FactoryRecipeRecord>)recipes, (ValueList<FactionRecord>)factions, from.Modes, from.Environments);
+            (ValueList<BuildingRecord>)buildings, (ValueList<FactoryRecipeRecord>)recipes, (ValueList<FactionRecord>)factions, (ValueList<MatchModeRecord>)modes, from.Environments);
     }
 
     /// <summary>A copy of <paramref name="from"/> with the value at the end of <paramref name="path"/> read from <paramref name="text"/>.</summary>

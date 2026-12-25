@@ -12,6 +12,7 @@
       "fences_stall",
       "hook_tower",
       "wrecked_prow",
+      "back_room",
       "crow_hq"
     ],
     "OpeningUnits": [{ "Unit": "crow_worker", "Count": 4 }],
@@ -152,6 +153,67 @@
       },
       "InteractionReach": 1.25,
       "Radius": 0.375
+    },
+    {
+      "Id": "madam_corvina",
+      "MaxHp": 270,
+      "Speed": 3.4,
+      "SightRange": 12,
+      "Weapon": { "Damage": 15, "Interval": 1.1, "Range": 7, "PicksTargets": true, "FiresFreely": true },
+      "Hero": {
+        "Abilities": [
+          {
+            "Id": "evil_eye",
+            "Effect": { "$type": "ConditionsOnHit", "Conditions": [{ "Kind": "Marked", "Seconds": 5, "Strength": 1.2 }] }
+          },
+          {
+            "Id": "feather_knives",
+            "Kind": "Castable",
+            "Targeting": "Direction",
+            "CooldownSeconds": 12,
+            "Effect": {
+              "$type": "BladeFan",
+              "Blades": 5,
+              "SpreadDegrees": 40,
+              "Length": 7,
+              "Width": 0.3,
+              "Damage": 14,
+              "CloseRange": 2.5,
+              "MostHitsClose": 3
+            }
+          },
+          {
+            "Id": "murder_of_crows",
+            "Kind": "Castable",
+            "Targeting": "Point",
+            "CooldownSeconds": 30,
+            "CastRange": 12,
+            "Effect": {
+              "$type": "DamageStorm",
+              "Radius": 3,
+              "Seconds": 10,
+              "PulseSeconds": 1,
+              "Damage": 4,
+              "AttackFactor": 0.7,
+              "SightRange": 6,
+              "MoveSpeed": 10
+            }
+          },
+          { "Id": "informants", "Effect": { "$type": "KnownStockpiles" } },
+          {
+            "Id": "counterfeit",
+            "Kind": "Castable",
+            "Targeting": "EnemyBuilding",
+            "TargetLimits": "OnlyGoodsFactories, OnlyFinished",
+            "CooldownSeconds": 45,
+            "CastRange": 8,
+            "Effect": { "$type": "SpoilBatch" },
+            "WithoutCombat": { "Id": "counterfeit_in_trade", "Kind": "Castable", "Effect": { "$type": "PostponeContract", "Seconds": 45 } }
+          }
+        ]
+      },
+      "InteractionReach": 1.25,
+      "Radius": 0.375
     }
   ],
   "Buildings": [
@@ -260,6 +322,30 @@
       "WeaponGood": "metal"
     },
     {
+      "Id": "wrecked_prow",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 8, "shinies": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "jackdaw_finch", "ReviveCost": { "metal": 10, "shinies": 12 } }
+    },
+    {
+      "Id": "back_room",
+      "Buildable": true,
+      "Cost": { "wood": 50, "ore": 25, "metal": 8, "shinies": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 300,
+      "SightRange": 12,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "HeroHome": { "Hero": "madam_corvina", "ReviveCost": { "metal": 10, "shinies": 12 } }
+    },
+    {
       "Id": "crow_hq",
       "Buildable": true,
       "MaxPerSide": 2,
@@ -272,18 +358,6 @@
       "IsHq": true,
       "Housing": 8,
       "Arrivals": { "Unit": "crow_worker", "Seconds": 40 }
-    },
-    {
-      "Id": "wrecked_prow",
-      "Buildable": true,
-      "Cost": { "wood": 50, "ore": 25, "metal": 8, "shinies": 10 },
-      "ConstructionSeconds": 20,
-      "MaxHp": 300,
-      "SightRange": 12,
-      "WidthCells": 4,
-      "DepthCells": 4,
-      "Places": 1,
-      "HeroHome": { "Hero": "jackdaw_finch", "ReviveCost": { "metal": 10, "shinies": 12 } }
     }
   ],
   "Recipes": [

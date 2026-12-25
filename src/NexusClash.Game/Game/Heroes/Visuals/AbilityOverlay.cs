@@ -18,7 +18,7 @@ namespace NexusClash.Heroes.Visuals;
 
 /// <summary>
 /// What a Hero's abilities draw on the ground. While the player aims one: how far it goes, and what a
-/// click would hit. When anyone in sight uses one: a ring that spreads to where it reached, or the line it hit along.
+/// click would hit. When anyone in sight uses one: a ring that spreads to where it reached, or the lines it hit along.
 /// </summary>
 public sealed partial class AbilityOverlay : Node3D
 {
@@ -108,6 +108,13 @@ public sealed partial class AbilityOverlay : Node3D
         float radius = isParry || !cast.Target.IsNone ? (isParry || ability.Targeting is AbilityTargeting.FriendlyUnit or AbilityTargeting.EnemyUnit ? _unitPulseRadius : _buildingPulseRadius) : ability.Targeting == AbilityTargeting.Self ? ability.Effect?.Reach ?? 0f : 0f;
         Color colour = SidePaletteResource.Default.Of(cast.Side).Colour;
         float width = ability.Effect switch { PiercingLineDefinition line => line.Width, BurningLineDefinition line => line.Width, RollingBarrelDefinition barrel => barrel.Radius * 2f, _ => 0f };
+        if (ability.Effect is BladeFanDefinition fan)
+        {
+            _pulses.AddRange(fan.EndsOf(cast.Position.ToGodot(), cast.Point.ToGodot()).Select(end => new Pulse(cast.Position.ToGodot(), end, 0f, fan.Width, colour, 0f)));
+            NexusClashAudio.PlayCue(this, AudioCue.Shoot);
+            return;
+        }
+
         _pulses.Add(new Pulse(cast.Position.ToGodot(), cast.Point.ToGodot(), isLine ? 0f : Mathf.Max(radius, 1f), width, colour, 0f));
         NexusClashAudio.PlayCue(this, isLine || isParry ? AudioCue.Shoot : AudioCue.Build);
     }
@@ -163,6 +170,13 @@ public sealed partial class AbilityOverlay : Node3D
                 break;
             case BurningLineDefinition line:
                 AddBand(from, from + (((point - from) with { Y = 0f }).Normalized() * line.Length), line.Width, new Color(_targetColour, 0.35f));
+                break;
+            case BladeFanDefinition fan:
+                foreach (Vector3 blade in fan.EndsOf(from, point))
+                {
+                    AddBand(from, blade, fan.Width, new Color(_targetColour, 0.35f));
+                }
+
                 break;
             case RollingBarrelDefinition barrel:
                 Vector3 end = from + (((point - from) with { Y = 0f }).Normalized() * barrel.Length);

@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://Game/Match/DepositGrowthDefinition.cs" id="18"]
 [ext_resource type="Script" path="res://Game/Match/HeroRulesDefinition.cs" id="19"]
 [ext_resource type="Script" path="res://Game/Match/PartnersDefinition.cs" id="20"]
+[ext_resource type="Resource" path="res://Game/Match/Modes/short_economy_bots.tres" id="21"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -219,3 +220,4 @@ DepositGrowth = SubResource("deposit_growth")
 CombatOff = true
 Buildings = PackedStringArray("warehouse", "brokers_office", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
 Economy = SubResource("economy")
+BusinessBot = ExtResource("21")

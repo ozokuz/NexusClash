@@ -77,6 +77,13 @@ public sealed record SideBoughtOut(long Tick, SideId Side, Vector3 Position, Sid
 public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, EntityId From, DefinitionId Good, int Amount)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>
+/// The batch of <paramref name="Amount"/> <paramref name="Good"/> that <paramref name="Side"/>'s <paramref name="Building"/> just finished was worth nothing: an enemy had
+/// spoiled it. It is the victim's notice, and the first it hears of it.
+/// </summary>
+public sealed record BatchSpoiled(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
 public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);
@@ -92,7 +99,7 @@ public sealed record HqDamaged(long Tick, SideId Side, Vector3 Position, EntityI
 /// Hero <paramref name="Caster"/> of <paramref name="Side"/>, standing at <paramref name="Position"/>, used
 /// <paramref name="Ability"/>. <paramref name="Point"/> is where its line ends, building <paramref name="Target"/>, or where the Hero stands.
 /// </summary>
-/// <param name="IsSecret">Only its Team learns of it, even if others see the Hero: it laid a trap.</param>
+/// <param name="IsSecret">Only its Team learns of it, even if others see the Hero: it laid a trap, or spoiled what a building makes.</param>
 public sealed record AbilityCast(long Tick, SideId Side, Vector3 Position, EntityId Caster, DefinitionId Ability, Vector3 Point, EntityId Target, bool IsSecret = false)
     : TickEvent(Tick, Side, Position);
 

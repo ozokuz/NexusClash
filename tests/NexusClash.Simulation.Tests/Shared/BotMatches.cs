@@ -26,7 +26,8 @@ internal static class BotMatches
     /// Its recorder keeps a Keyframe every <paramref name="keyframeIntervalTicks"/>. With
     /// <paramref name="ownGround"/> its Map and navmesh are made afresh, for tests that two matches
     /// made apart play alike. It is played in <paramref name="environment"/>, the first one when none is given,
-    /// with the definitions of <paramref name="catalogue"/>, the shipped ones when null.
+    /// with the definitions of <paramref name="catalogue"/>, the shipped ones when null, and in the Match mode
+    /// <paramref name="mode"/>, where the Bots have the <paramref name="characters"/> in Seat order.
     /// </summary>
     public static MatchRunner Create(
         int seed,
@@ -36,35 +37,21 @@ internal static class BotMatches
         bool ownGround = false,
         DefinitionId? environment = null,
         MatchDefinitions? catalogue = null,
+        DefinitionId? mode = null,
+        IReadOnlyList<DefinitionId>? characters = null,
         params IReadOnlyList<DefinitionId> factions)
     {
-        Match match = CreateMatch(seed, format, withAttackers, ownGround, environment, catalogue, factions);
+        Match match = CreateMatch(seed, format, withAttackers, ownGround, environment, catalogue, mode, factions);
         List<IOrderSource> bots = new();
         foreach (SideId side in MatchFormats.Sides(format))
         {
-            bots.Add(new Simulation.Bot.MatchBot(side));
+            bots.Add(new Simulation.Bot.MatchBot(side, character: characters?[(int)side]));
         }
 
         return new MatchRunner(match, bots, keyframeIntervalTicks: keyframeIntervalTicks);
     }
 
-    /// <summary>The match alone, with its opening Workers, with no order sources.</summary>
-    public static Match CreateMatch(int seed, MatchFormat format = MatchFormat.OneVsOne, bool withAttackers = false, bool ownGround = false, DefinitionId? environment = null, MatchDefinitions? catalogue = null, params IReadOnlyList<DefinitionId> factions)
-    {
-        catalogue ??= ShippedDefinitions.Create();
-        EnvironmentRecord world = catalogue.EnvironmentOrDefault(environment);
-        MapGenerationRules rules = world.ApplyTo(TestMapRules.Shipped()) with { Format = format };
-        MapSettings settings = world.Fit(format == MatchFormat.OneVsOne ? TestMapSettings.Default : TestMapSettings.Standard(MapShape.Square, 128, 128));
-        GeneratedMap map = (ownGround ? MapGenerator.Generate(settings, seed, rules) : TestMaps.Generate(settings, seed, rules)).Map
-            ?? throw new InvalidOperationException($"Seed {seed} made no {format} Map.");
-        MatchStartSettings start = new(format, seed)
-        {
-            Environment = environment,
-            Map = map,
-            Factions = factions,
-            SidesKnowingEnemyHqs = MatchFormats.Sides(format),
-        };
-        MatchDefinitions definitions = catalogue.ReachableBy(factions, world.RawResources.Select(raw => raw.Good));
-        return new Match(start, withAttackers ? TestDamage.WithAttackers(definitions) : definitions, ownGround ? new DotRecastPathfinder(map.Terrain) : TestMaps.Pathfinder(map.Terrain));
-    }
+    /// <summary>The match alone, with its opening Workers, with no order sources (<see cref="StandardMatches.Create"/>).</summary>
+    public static Match CreateMatch(int seed, MatchFormat format = MatchFormat.OneVsOne, bool withAttackers = false, bool ownGround = false, DefinitionId? environment = null, MatchDefinitions? catalogue = null, DefinitionId? mode = null, params IReadOnlyList<DefinitionId> factions) =>
+        StandardMatches.Create(seed, format, factions, ownGround, environment, catalogue, mode, withAttackers ? TestDamage.WithAttackers : null);
 }

@@ -251,7 +251,7 @@ public sealed partial class FogOfWar
         MemoryMarshal.AsBytes(cells.AsSpan()).Replace((byte)VisibilityState.Visible, (byte)VisibilityState.Explored);
         StampBuildingSight(team, cells);
         _sources.Clear();
-        AddUnitSources(team.Team, _sources);
+        AddMovingSources(team.Team, _sources);
         foreach (SightSource source in _sources)
         {
             StampCircle(cells, source.Position, source.Range);

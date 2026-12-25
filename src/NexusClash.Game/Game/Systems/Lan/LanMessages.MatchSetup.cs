@@ -12,7 +12,7 @@ public static partial class LanMessages
 {
     /// <summary>
     /// Host → Guest: the Host's current Match settings, sent on join and after every change. They
-    /// carry the Match mode, the Environment, each Seat's Faction, Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
+    /// carry the Match mode, the Environment, each Seat's Faction and Bot character, Hidden map, the preset names, the Map seed and every Map setting, so the Guest shows them
     /// and generates the same Map (ADR 0008).
     /// </summary>
     public const string MatchSettingsUpdate = "NexusClash.MatchSettings";
@@ -96,6 +96,12 @@ public static partial class LanMessages
             writer.Write(faction);
         }
 
+        writer.Write((byte)settings.Characters.Count);
+        foreach (DefinitionId? character in settings.Characters)
+        {
+            writer.WriteOptional(character);
+        }
+
         writer.Write((byte)settings.StartingResources);
         writer.Write((byte)settings.DepositYield);
         writer.Write(settings.HiddenMap);
@@ -147,7 +153,7 @@ public static partial class LanMessages
 
     /// <summary>
     /// Reads settings written by <see cref="WriteMatchSettings"/>; throws on an unknown level. Those
-    /// in an older <paramref name="format"/> are in Short Combat or in the Forest World where they name neither.
+    /// in an older <paramref name="format"/> are in Short Combat or in the Forest World where they name neither, and leave Bot characters to chance.
     /// </summary>
     public static MatchSettings ReadMatchSettings(PacketReader reader, MatchSettingsFormat format = MatchSettingsFormat.Current)
     {
@@ -155,7 +161,7 @@ public static partial class LanMessages
         // Read in wire order before constructing: the Map comes last on the wire but is a constructor
         // argument, and supplying it keeps decoding free of the match rules.
         DefinitionId mode = format >= MatchSettingsFormat.WithMode ? reader.ReadDefinitionId() : MatchSettings.ShortCombat;
-        DefinitionId environment = format >= MatchSettingsFormat.Current ? reader.ReadDefinitionId() : MatchSettings.ForestWorld;
+        DefinitionId environment = format >= MatchSettingsFormat.WithEnvironment ? reader.ReadDefinitionId() : MatchSettings.ForestWorld;
         MatchFormat matchFormat = ReadLevel<MatchFormat>(reader);
         int seatCount = reader.ReadByte();
         if (seatCount != MatchFormats.SideCount(matchFormat))
@@ -181,6 +187,18 @@ public static partial class LanMessages
             factions[i] = reader.ReadDefinitionId();
         }
 
+        int characterCount = format >= MatchSettingsFormat.Current ? reader.ReadByte() : 0;
+        if (characterCount > seatCount)
+        {
+            throw new InvalidDataException($"{characterCount} Bot characters don't fit {seatCount} Seats.");
+        }
+
+        var characters = new DefinitionId?[characterCount];
+        for (int i = 0; i < characterCount; i++)
+        {
+            characters[i] = reader.ReadOptionalDefinitionId();
+        }
+
         StartingResourcesLevel startingResources = ReadLevel<StartingResourcesLevel>(reader);
         DepositYieldLevel depositYield = ReadLevel<DepositYieldLevel>(reader);
         bool hiddenMap = reader.ReadBool();
@@ -195,6 +213,7 @@ public static partial class LanMessages
             Format = matchFormat,
             Seats = MatchSeats.Of(seats),
             Factions = [.. factions],
+            Characters = [.. characters],
             HiddenMap = hiddenMap,
             MapPresetName = mapPresetName,
             MatchPresetName = matchPresetName,

@@ -244,7 +244,7 @@ public sealed class FactionHudTests
 
         AssertThat(nav.Hud!.BuildBar.Cards.Select(card => card.Type).ToArray()).IsEqual(new[]
         {
-            Crows.WoodStation, Crows.OreStation, Crows.CrystalStation, Crows.CrowsNest, Crows.BoardingSchool, Crows.Smithy, Crows.FencesStall, Crows.HookTower, HeroIds.WreckedProw, Crows.Hq,
+            Crows.WoodStation, Crows.OreStation, Crows.CrystalStation, Crows.CrowsNest, Crows.BoardingSchool, Crows.Smithy, Crows.FencesStall, Crows.HookTower, HeroIds.WreckedProw, HeroIds.BackRoom, Crows.Hq,
         });
         AssertThat(nav.Hud.IdleFinder.ShownUnits.Select(unit => unit.DefinitionId).ToArray()).IsEqual(new[] { Crows.Worker, Crows.Pilferer, Crows.Hookblade });
         AssertThat(match.Config.Goods.All.Where(nav.Hud.StockpileBar.IsShown).ToArray())

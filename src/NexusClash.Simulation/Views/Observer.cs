@@ -64,7 +64,7 @@ public static partial class Observer
                 each, match.TeamOf(each),
                 match.FactionOf(each).Id,
                 match.IsDefeated(each),
-                mine ? match.Goods.Available(each, GoodsContext.SideWide) : null,
+                mine || match.KnowsStockpileOf(seat!.Value, each) ? match.Goods.Available(each, GoodsContext.SideWide) : null,
                 mine ? match.UnitCountOf(each) : null,
                 mine ? match.UnitCapOf(each) : match.FactionOf(each).UnitCap,
                 mine ? HeroOf(match, each) : null,
@@ -140,7 +140,7 @@ public static partial class Observer
                     building.IsDeconstructing,
                     building.DeconstructProgress,
                     team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
-                    ConditionsOf(match, building),
+                    ConditionsOf(match, building, side),
                     SwitchOf(building),
                     BiggerOf(building)));
             }
@@ -218,7 +218,7 @@ public static partial class Observer
     /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
     /// target end and the target's Side; a destroyed entity plays only when it was seen, so
     /// leaving sight never looks like a destruction. Combat stops, HQ alerts and produced Units are only
-    /// for the owner's Team, and stolen Goods for the robbed Side alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
+    /// for the owner's Team, and stolen Goods and spoiled batches for the Side that lost them alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
     /// so an ability's blast shows only to its own Team here.
     /// </summary>
     public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
@@ -343,7 +343,7 @@ public static partial class Observer
                     }
 
                     break;
-                case GoodsStolen:
+                case GoodsStolen or BatchSpoiled:
                     // A Stockpile is private, so not even an ally hears of it.
                     if (tickEvent.Side == viewer.Side)
                     {

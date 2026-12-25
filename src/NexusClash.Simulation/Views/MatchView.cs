@@ -1,3 +1,4 @@
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
@@ -85,6 +86,10 @@ public sealed record MatchView(
     /// <summary>True when Unit or building <paramref name="id"/> is seen now (not only remembered).</summary>
     public bool Sees(EntityId id) =>
         TryGetUnit(id, out _) || (TryGetBuilding(id, out BuildingView building) && !building.IsRemembered);
+
+    /// <summary>True while a cast of <paramref name="ability"/> sends what <paramref name="side"/> has out already to another point, whatever the cooldown (<see cref="DamageStorm.MoveSpeed"/>).</summary>
+    public bool CanSendOn(SideId side, AbilityRecord ability) =>
+        ability is { Effect: DamageStorm { MoveSpeed: > 0f } } && Areas.Any(area => area.Side == side && area.Ability == ability.Id);
 
     public SideView? SideOf(SideId side)
     {

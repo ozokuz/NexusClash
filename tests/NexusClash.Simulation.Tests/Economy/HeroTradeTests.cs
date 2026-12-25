@@ -7,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Economy;
@@ -96,6 +97,28 @@ public sealed class HeroTradeTests
         TestHeroes.MustCast(match, hero, AbilitySlot.Support, target: kitchen);
         Assert.Equal(match.Definitions.GetBuilding(TestNeighbourhood.Kitchen).Cost, TestMatches.GoodsOf(match, SideId.Cyan));
         Assert.Equal(0, match.ClaimsInUseOf(SideId.Cyan));
+    }
+
+    /// <summary>A rival's Stockpile and nothing else of it: not its books, nor its name where the Market keeps that back. Who owns the Hero's Side by now is told too.</summary>
+    [Fact]
+    public void AHeroTellsTheSeatItWorksForOfAStockpileAndNoMore()
+    {
+        Match match = TestTradingHero.OnFlatGround(TestTradingHero.Definitions(new KnownStockpiles()), MatchFormat.FreeForAllThree, fogOfWar: true);
+        TestTradingHero.Spawn(match, new Vector3(0f, 0f, 0f));
+        match.AddBuilding(SideId.Orange, TestMatches.OreStation, new Vector3(5f, 0f, 0f));
+        TestMatches.RunTicks(match, 1);
+        TestEconomy.Sell(match, ShippedGoods.Wood, 10, SideId.Orange);
+
+        MatchView seen = TestDeals.Seen(match, SideId.Cyan);
+        SideView rival = seen.SideOf(SideId.Orange)!;
+        Assert.Equal(TestMatches.GoodsOf(match, SideId.Orange), rival.Goods);
+        Assert.Equal((null, null, null), (rival.Books, rival.Broker, rival.MarketLines));
+        Assert.Null(Assert.IsType<GoodTraded>(seen.Market!.Ticker[^1]).Side);
+
+        SideId buyer = MatchFormats.Sides(MatchFormat.FreeForAllThree)[2];
+        Assert.Null(TestDeals.Seen(match, buyer).SideOf(SideId.Orange)!.Goods);
+        TestBuyouts.BuyOut(match, buyer, SideId.Cyan);
+        Assert.Equal(TestMatches.GoodsOf(match, SideId.Orange), TestDeals.Seen(match, buyer).SideOf(SideId.Orange)!.Goods);
     }
 
     [Fact]

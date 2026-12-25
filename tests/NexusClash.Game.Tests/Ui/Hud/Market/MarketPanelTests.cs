@@ -3,13 +3,16 @@ using GdUnit4;
 using Godot;
 using NexusClash.App;
 using NexusClash.Data;
+using NexusClash.Entities.Units;
 using NexusClash.Heroes;
 using NexusClash.Match;
+using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Hud.BuildBar;
@@ -181,6 +184,28 @@ public sealed class MarketPanelTests
         AssertThat(config.GetBuildingCost(card.Type).IsEmpty).IsFalse();
     }
 
+    /// <summary>The match knows the Hero's abilities only by what they are here, and a cast on an enemy may be one without a target.</summary>
+    [TestCase]
+    public void ASelectedHeroShowsAndCastsWhatItsAbilitiesAreHere()
+    {
+        NavSceneRoot nav = Start(_shortEconomy, factions: [ShippedBlackquill.Id, new DefinitionId("clankers")]);
+        MatchController match = nav.MatchController;
+        Unit corvina = match.SpawnUnit(SideId.Cyan, ShippedHeroes.Corvina, match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 8f));
+        Play(nav, 1);
+        HumanPlayerInput input = nav.Arena!.PlayerInput;
+        input.Selection.SelectSingleUnit(corvina);
+        nav.Hud!.SelectionView.Refresh(input.Selection, match.GetSide(SideId.Cyan), match);
+
+        AssertThat(nav.Hud.SelectionView.AbilityButtons.Select(button => button.Slot)).ContainsExactly(AbilitySlot.SupportPassive, AbilitySlot.Support);
+        string? refusal = null;
+        input.OrderRefused += reason => refusal = reason;
+        input.OrderRefusedAtCursor += (reason, _) => refusal = reason;
+        AssertThat(input.UseAbility(AbilitySlot.Support)).IsTrue();
+        AssertThat(input.AimedAbility).IsNull();
+        Play(nav, 2);
+        AssertThat(refusal).IsNotNull(); // It has no contract to put off.
+    }
+
     [TestCase]
     public void ThereIsNoMarketPanelInAnotherMode()
     {
@@ -191,9 +216,10 @@ public sealed class MarketPanelTests
         AssertThat(nav.Hud.BuildBar.CardFor(new DefinitionId("turret"))).IsNotNull();
     }
 
-    private NavSceneRoot Start(DefinitionId? mode, MatchSeats? seats = null)
+    private NavSceneRoot Start(DefinitionId? mode, MatchSeats? seats = null, DefinitionId[]? factions = null)
     {
         MatchSettings settings = MatchSettings.Default with { MapSeed = 4242, Seats = seats ?? MatchSeats.HostVsBot };
+        settings = factions == null ? settings : settings with { Factions = [.. factions] };
         SceneRoutes.UseMatchSettings(mode is DefinitionId named ? PresetLibrary.BuiltIn.ApplyMode(settings, named) : settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;

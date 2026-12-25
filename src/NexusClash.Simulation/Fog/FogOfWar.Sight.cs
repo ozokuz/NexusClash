@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Units;
@@ -73,6 +75,11 @@ public sealed partial class FogOfWar
 
         return AnySourceSees(viewer, center, half, body);
     }
+
+    /// <summary>True when <paramref name="unit"/> itself has <paramref name="building"/> in sight, whoever else sees it, with Fog of war or without.</summary>
+    internal bool IsInSightOf(UnitState unit, BuildingState building) =>
+        WithinRange(new SightSource(unit.Position, 0f), ClampToRect(unit.Position, building.Position, building.Footprint * 0.5f), SightRangeOf(unit))
+        && HasLineOfSight(unit.Position, building.Position);
 
     /// <summary>True when <paramref name="viewer"/>'s Team sees Deposit <paramref name="deposit"/> now (any part of its footprint).</summary>
     public bool IsDepositVisible(SideId viewer, EntityId deposit)
@@ -177,7 +184,7 @@ public sealed partial class FogOfWar
         }
     }
 
-    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team, or of all that is neutral, which has no memory of its own: Units, then buildings.</summary>
+    /// <summary>The live sight sources of <paramref name="viewer"/>'s Team, or of all that is neutral, which has no memory of its own: Units and what its Heroes sent out, then buildings.</summary>
     private List<SightSource> TeamSources(SideId viewer)
     {
         TeamFog? team = viewer == SideId.Neutral ? null : TeamOf(viewer);
@@ -189,7 +196,7 @@ public sealed partial class FogOfWar
         TeamId side = team?.Team ?? TeamId.Neutral;
         _gatheredTeam = _isStill ? team : null;
         _sources.Clear();
-        AddUnitSources(side, _sources);
+        AddMovingSources(side, _sources);
         foreach (BuildingState building in _match.Buildings)
         {
             if (building.IsAlive && _match.TeamOf(building.Side) == side)
@@ -201,16 +208,29 @@ public sealed partial class FogOfWar
         return _sources;
     }
 
-    private void AddUnitSources(TeamId team, List<SightSource> sources)
+    private void AddMovingSources(TeamId team, List<SightSource> sources)
     {
         foreach (UnitState unit in _match.Units)
         {
             if (unit.IsAlive && _match.TeamOf(unit.Side) == team)
             {
-                float range = _match.Definitions.GetUnit(unit.Definition).SightRange;
-                sources.Add(new SightSource(unit.Position, unit.Conditions.SightLimit is float limit ? SimMath.Min(range, limit) : range));
+                sources.Add(new SightSource(unit.Position, SightRangeOf(unit)));
             }
         }
+
+        foreach (AbilityArea area in _match.AbilityAreas)
+        {
+            if (_match.TeamOf(area.Side) == team && _match.Definitions.GetAbility(area.Ability).Effect is DamageStorm { SightRange: > 0f } storm)
+            {
+                sources.Add(new SightSource(area.Position, storm.SightRange));
+            }
+        }
+    }
+
+    private float SightRangeOf(UnitState unit)
+    {
+        float range = _match.Definitions.GetUnit(unit.Definition).SightRange;
+        return unit.Conditions.SightLimit is float limit ? SimMath.Min(range, limit) : range;
     }
 
     private float SightRangeOf(BuildingState building) => building.IsUnderConstruction

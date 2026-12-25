@@ -6,7 +6,7 @@ namespace NexusClash.Simulation.Views;
 
 /// <summary>
 /// One Side as a viewer knows it. Everyone knows a Side's Team now, its Faction and whether it is Defeated; only the
-/// Side itself, a Seat that gives its Orders (or a spectator) knows its Goods, books, lines, Unit count and Hero, and all of its Rule state.
+/// Side itself, a Seat that gives its Orders (or a spectator) knows its Goods, books, lines, Unit count and Hero, and all of its Rule state. A Hero may let its player know another Side's Goods too (<see cref="KnownStockpiles"/>).
 /// </summary>
 /// <param name="Faction">The Faction it plays.</param>
 /// <param name="Goods">Its side-wide Goods; null when hidden.</param>
