@@ -1,8 +1,8 @@
 # Faction and Hero ideas
 
-The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The details of each are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
+The plan is to have all 42 Factions: the Clankers, the Elarans and the 40 below. The Snaggletooths are built; the details of the others are still ideas. Numbers 31 to 40 were added later and deliberately ignore the living baseline.
 
-It builds on [vision.md](../vision.md), [ADR 0017](../adr/0017-living-factions-share-a-baseline.md) and the names decided in #55. All names are placeholders. There are no balance numbers.
+It builds on [vision.md](../vision.md), [ADR 0017](../adr/0017-living-factions-share-a-baseline.md) and the names decided in #55. Except for the built Factions, all names are placeholders. There are no balance numbers: those of a built Faction are in the [spec](../spec.md).
 
 For easier reading, open [site/index.html](site/index.html) in a browser. It shows the same ideas one Faction at a time. After editing this file, run `uv run docs/ideas/site/build.py` to update it.
 
@@ -26,7 +26,7 @@ All 40 Factions, the Clankers and the Elarans have models and ability icons. Eac
 - **Homes:** each is built at the same scale as its Hero. They are 3.3 to 5.7 m wide and 2 to 5 m tall.
 - **Icons:** [concept-art/icons](concept-art/icons/) has one square SVG per ability, with no border or frame. The backdrop runs to the edges and the drawing stays inside a circle 70% as wide as the icon, so the HUD can cut out a circle, hexagon or rounded square and add its own border. The backdrop is a separate group named `background`, in case a transparent icon is needed.
 
-They are concepts for judging shapes and style, and nothing in the game uses them.
+They are concepts for judging shapes and style. The game uses only those of the built Factions, exported by `tools/export_models.py`.
 
 ## Overview
 
@@ -211,6 +211,7 @@ Other people build up. Dwarves have never seen the point.
 
 Nothing is rubbish. Some things just haven't exploded yet.
 
+- **Built:** in the game since the Snaggletooths spec (#89). The Rule, both fighters and both Heroes are as below, with these changes: the HQ and the Stations have no Crank; Scrap pays for homes, training, Heroes and defence, while the Stations and the Scrap Workshop still cost Wood and Ore; and the Scrap Workshop makes Scrap from Wood and Ore, so that a match without wrecks is slow for them but not lost.
 - **Rule:** everything destroyed near a goblin leaves **Scrap**, whoever owned it. Scrap builds most of what they have. Any goblin building can be **Cranked** to work much faster, but it takes damage and explodes if nobody turns it off.
 - **Fighters:** *Stabber*, tiny and cheap, two per Housing space. *Boomer*, a rocket launcher that is powerful and slightly inaccurate.
 - **Goods:** **Scrap** replaces most Wood and Metal. It can also be loaded as ammunition.

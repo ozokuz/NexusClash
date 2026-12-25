@@ -59,15 +59,23 @@ def parse_variants(variants: list[str], shared: list[str]) -> dict[str, list[str
 
 
 def plan_jobs(
-    faction: str, opponents: list[str], seeds: list[int], versions: dict[str, list[str]]
+    faction: str,
+    opponents: list[str],
+    seeds: list[int],
+    versions: dict[str, list[str]],
+    full: bool = False,
 ) -> list[Match]:
     """Every match to play. `self` is the mirror match, `all` the one with both references."""
     line_ups: list[tuple[int, list[str]]] = []
     for opponent in opponents:
         if opponent == "self":
-            line_ups += [(seed, [faction, faction]) for seed in seeds[:MIRROR_SEEDS]]
+            line_ups += [
+                (seed, [faction, faction]) for seed in seeds[: None if full else MIRROR_SEEDS]
+            ]
         elif opponent == "all":
-            line_ups += [(seed, [faction, *REFERENCES]) for seed in seeds[:ALL_SEEDS]]
+            line_ups += [
+                (seed, [faction, *REFERENCES]) for seed in seeds[: None if full else ALL_SEEDS]
+            ]
         else:
             line_ups += [(seed, [faction, opponent]) for seed in seeds]
             line_ups += [(seed, [opponent, faction]) for seed in seeds]
@@ -189,6 +197,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Opponents, comma-separated: Faction ids, `self`, or `all` (an FFA of three).",
     )
     parser.add_argument("--seeds", help="Map seeds, comma-separated (default: the 10 usual ones).")
+    parser.add_argument("--full", action="store_true", help="Play every seed in `self` and `all`.")
     parser.add_argument("--fresh", action="store_true", help="Use 10 other Map seeds.")
     parser.add_argument("--set", action="append", default=[], help="Change a number everywhere.")
     parser.add_argument("--variant", action="append", default=[], help="Add a version to compare.")
@@ -215,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
             args.against.split(","),
             FRESH_SEEDS if args.fresh else seeds,
             parse_variants(args.variant, args.set),
+            args.full,
         )
         code, matches = play(jobs, args.jobs, ROOT / "build" / "balance" / f"{args.name}.jsonl")
     if matches:
