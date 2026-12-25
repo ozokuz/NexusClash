@@ -92,6 +92,7 @@ public sealed class UnitState
         _maxHp = SimMath.Max(1, record.MaxHp);
         Gathering = record.Gathering != null ? new GatheringState() : null;
         Builder = record.CanBuild ? new BuilderState() : null;
+        Stealing = record.Stealing != null ? new StealingState() : null;
         _hasAura = record.Aura != null;
         Escort = _hasAura && record.Weapon == null ? new EscortState() : null;
         Weapon = record.Weapon is WeaponRecord weapon ? new WeaponState(weapon, record.InteractionReach) : null;
@@ -139,6 +140,12 @@ public sealed class UnitState
 
     /// <summary>Its Build Order; null when it can't build.</summary>
     public BuilderState? Builder { get; private set; }
+
+    /// <summary>Its Order to steal; null when it can't.</summary>
+    public StealingState? Stealing { get; private set; }
+
+    /// <summary>What it stole and carries; null when nothing. It keeps it through a change of job.</summary>
+    public StolenGoods? Stolen { get; internal set; }
 
     /// <summary>Its weapon, Magazine and combat Orders; null when it can't attack.</summary>
     public WeaponState? Weapon { get; private set; }
@@ -191,9 +198,9 @@ public sealed class UnitState
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Weapon is { HasMagazine: true };
 
-    /// <summary>True while it gathers, delivers, builds, Retrains or goes to crew a building: its weapon then picks no targets.</summary>
+    /// <summary>True while it gathers, delivers, builds, steals, Retrains or goes to crew a building: its weapon then picks no targets.</summary>
     public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle }
-        || Retraining != null || !Crewing.IsNone;
+        || Stealing is { IsUnderWay: true } || Retraining != null || !Crewing.IsNone;
 
     /// <summary>Seconds until its current Order may look for a path again, whichever part runs it.</summary>
     internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }
@@ -358,5 +365,28 @@ public sealed class UnitState
         Muster?.Walk(walker);
         Conditions.Walk(walker);
         Forced.Walk(walker);
+        WalkStealing(walker);
+    }
+
+    private void WalkStealing(IStateWalker walker)
+    {
+        bool steals = Stealing != null;
+        walker.Walk(ref steals);
+        if (walker.IsReading)
+        {
+            Stealing = steals ? new StealingState() : null;
+        }
+
+        Stealing?.Walk(walker);
+        DefinitionId? good = Stolen?.Good;
+        int amount = Stolen?.Amount ?? 0;
+        int victim = (int)(Stolen?.Victim ?? default);
+        walker.Walk(ref good);
+        walker.Walk(ref amount);
+        walker.Walk(ref victim);
+        if (walker.IsReading)
+        {
+            Stolen = good is DefinitionId stolen ? new StolenGoods(stolen, amount, (SideId)victim) : null;
+        }
     }
 }

@@ -12,6 +12,6 @@ namespace NexusClash.Simulation.Units;
 /// </summary>
 public readonly record struct QueuedOrder(UnitOrderKind Kind, Vector3 Point, EntityId Target, float StoppingDistance, DefinitionId? Definition = null)
 {
-    /// <summary>True for an Order that never ends by itself (Assign to Station, Crew): it can only be a queue's last entry.</summary>
-    public bool IsLooping => Kind is UnitOrderKind.AssignWorker or UnitOrderKind.Crew;
+    /// <summary>True for an Order that never ends by itself (Assign to Station, Crew, Steal): it can only be a queue's last entry.</summary>
+    public bool IsLooping => Kind is UnitOrderKind.AssignWorker or UnitOrderKind.Crew or UnitOrderKind.Steal;
 }

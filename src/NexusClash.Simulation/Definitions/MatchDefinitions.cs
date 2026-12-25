@@ -105,6 +105,7 @@ public sealed partial class MatchDefinitions
         AddGoods(used, faction.OpeningGoods);
         AddGood(used, faction.Wreckage?.Good);
         AddGood(used, faction.Oaths?.Good);
+        AddGood(used, faction.UnusedGoodsBecome);
         foreach (OpeningUnits opening in faction.OpeningUnits)
         {
             AddGood(used, GetUnit(opening.Unit).Weapon?.Magazine?.Good);
@@ -214,6 +215,7 @@ public sealed partial class MatchDefinitions
             ValidateHero(unit);
             ValidateHalfPlaces(unit);
             ValidateAura(unit);
+            ValidateStealing(unit);
             ValidateBlast(unit.Weapon?.Blast, $"Unit \"{unit.Id}\"");
         }
 
@@ -361,6 +363,7 @@ public sealed partial class MatchDefinitions
             ValidateHousing(faction);
             ValidateWreckage(faction);
             ValidateOaths(faction);
+            ValidateStealing(faction);
             ValidateHoard(faction);
             ValidateBotPlan(faction.BotPlan, $"the Bot plan of {owner}");
         }

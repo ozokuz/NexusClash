@@ -58,6 +58,9 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>The id of the Good Workers bring here from Piles; empty when they bring none.</summary>
     [Export] public string DeliveryGood { get; set; } = string.Empty;
 
+    /// <summary>True when Units bring the Goods they stole here; they always bring them to an HQ too.</summary>
+    [Export] public bool TakesStolenGoods { get; set; }
+
     [Export] public bool IsAutomaticFactory { get; set; }
     /// <summary>The ids of the Units this building manufactures, in display order; empty when it is no Production building.</summary>
     [Export] public string[] Produces { get; set; } = [];
@@ -124,6 +127,7 @@ public sealed partial class BuildingDefinition : Resource
         DepthCells = FootprintCells.Y,
         StationGood = StationGoodId,
         DeliveryGood = AuthoredGoods.ToOptionalId(DeliveryGood),
+        TakesStolenGoods = TakesStolenGoods,
         IsAutomaticFactory = IsAutomaticFactory,
         IsHq = IsHq,
         Produces = AuthoredIds.ToIds(Produces),

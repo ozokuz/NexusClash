@@ -59,6 +59,7 @@ public sealed partial class MatchDefinitions
             AddGoods(Goods, faction.OpeningGoods);
             AddGood(Goods, faction.Wreckage?.Good);
             AddGood(Goods, faction.Oaths?.Good);
+            AddGood(Goods, faction.UnusedGoodsBecome);
             foreach (OpeningUnits opening in faction.OpeningUnits)
             {
                 AddUnit(opening.Unit);

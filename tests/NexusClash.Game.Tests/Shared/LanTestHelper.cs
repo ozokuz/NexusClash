@@ -1,5 +1,7 @@
 using NexusClash.Simulation.Buildings;
 using System.Collections.Generic;
+using System.Net.NetworkInformation;
+using System.Linq;
 using System;
 using Godot;
 using NexusClash.App;
@@ -31,7 +33,7 @@ internal static class LanTestHelper
     private const int HandshakeTimeoutMs = 8000;
 
     private static readonly int _portBase = ReadPortBase();
-    private static int _nextLoopbackPort;
+    private static int _nextLoopbackPort = System.Environment.ProcessId * 7 % LoopbackPortCount; // so two runs at once rarely try the same port
     private static readonly List<(LanSession Session, Node3D Host)> _partners = new();
 
     private static int ReadPortBase()
@@ -166,6 +168,25 @@ internal static class LanTestHelper
         }
 
         throw new InvalidOperationException("LAN loopback set-up found no free port for the Host.");
+    }
+
+    /// <summary>
+    /// The next loopback port no process uses now, for a test that hands a port to a screen or a
+    /// session itself. Tests in other shards and worktrees run at the same time, so a fixed port may be taken.
+    /// </summary>
+    public static ushort FreePort()
+    {
+        HashSet<int> used = [.. IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners().Select(l => l.Port)];
+        for (int attempt = 0; attempt < LoopbackPortCount; attempt++)
+        {
+            int port = _portBase + (_nextLoopbackPort++ % LoopbackPortCount);
+            if (!used.Contains(port))
+            {
+                return (ushort)port;
+            }
+        }
+
+        throw new InvalidOperationException("LAN loopback set-up found no free port.");
     }
 
     private static void FreePartners()

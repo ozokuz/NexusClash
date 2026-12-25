@@ -46,6 +46,10 @@ public static class StatusText
             UnitActivityKind.MovingToCrew when activity.Subject is { } home && (config?.Buildings ?? BuildingCatalog.Default).Find(home) is { IsHeroHome: true }
                 => $"Going into {subject} to heal",
             UnitActivityKind.MovingToCrew => subject != null ? $"Moving to crew {subject}" : "Moving to crew",
+            UnitActivityKind.MovingToSteal => subject != null ? $"Moving to steal from {subject}" : "Moving to steal",
+            UnitActivityKind.Stealing => subject != null ? $"Stealing from {subject}" : "Stealing",
+            UnitActivityKind.WaitingToSteal => subject != null ? $"Waiting for its turn at {subject}" : "Waiting for its turn to steal",
+            UnitActivityKind.CarryingStolenGoods => cargo == null ? "Carrying stolen Goods home" : subject != null ? $"Carrying stolen {cargo} to {subject}" : $"Carrying stolen {cargo}: nowhere to bring it",
             UnitActivityKind.Stripping => subject != null ? $"Taking {subject} apart" : "Taking a Construction site apart",
             _ => "Idle",
         };
@@ -111,6 +115,7 @@ public static class StatusText
             (UnitConditionFlags.WorksFaster, "Works faster"),
             (UnitConditionFlags.Wall, "Stands as a wall"),
             (UnitConditionFlags.Drumming, "Drumming"),
+            (UnitConditionFlags.CarriesStolenGoods, "Carries stolen Goods"),
             (UnitConditionFlags.Pulled, "Dragged away"),
             (UnitConditionFlags.Pushed, "Pushed away"),
             (UnitConditionFlags.Leaping, "Leaping"),

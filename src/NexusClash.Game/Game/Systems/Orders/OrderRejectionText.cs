@@ -22,6 +22,7 @@ public static class OrderRejectionText
     public const string CannotBuild = "Needs a Unit that builds";
     public const string CannotAttack = "Needs a Unit with a weapon";
     public const string CannotRearm = "Needs a Unit with a Magazine";
+    public const string CannotSteal = "Needs a Unit that steals";
 
     public const string PileGone = "That pile is gone";
 
@@ -57,6 +58,7 @@ public static class OrderRejectionText
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 _ => "Invalid target",
             },
+            OrderRejection.FriendlyTarget when kind == MatchOrderKind.Steal => "Can't steal from your own Team",
             OrderRejection.FriendlyTarget => "Cannot attack friendly entity",
             OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,
             OrderRejection.TargetNotVisible => "Target not visible",
@@ -67,6 +69,8 @@ public static class OrderRejectionText
             OrderRejection.CannotGather => CannotGather,
             OrderRejection.CannotGatherGood => stationGood != null ? $"Needs a Unit that gathers {stationGood}" : CannotGather,
             OrderRejection.CannotBuild => CannotBuild,
+            OrderRejection.CannotSteal => CannotSteal,
+            OrderRejection.NothingToSteal => "Nothing to steal there",
             OrderRejection.CannotAttack => CannotAttack,
             OrderRejection.CannotRearm => CannotRearm,
             OrderRejection.NotAStation => "Not a Resource Station",
@@ -99,6 +103,7 @@ public static class OrderRejectionText
             OrderRejection.NotInCrew => "Not in its crew",
             OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
                 or MatchOrderKind.SetCranked => "Building not operational",
+            OrderRejection.NotOperational when kind == MatchOrderKind.Steal => "Still under construction",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.CannotCrank => "That building can't be Cranked",
             OrderRejection.InvalidUnitType => "Invalid Unit type",
