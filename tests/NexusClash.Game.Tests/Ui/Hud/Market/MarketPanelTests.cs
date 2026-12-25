@@ -169,7 +169,7 @@ public sealed class MarketPanelTests
     private NavSceneRoot Start(DefinitionId? mode, MatchSeats? seats = null)
     {
         MatchSettings settings = MatchSettings.Default with { MapSeed = 4242, Seats = seats ?? MatchSeats.HostVsBot };
-        SceneRoutes.UseMatchSettings(mode is DefinitionId named ? settings with { Mode = named } : settings);
+        SceneRoutes.UseMatchSettings(mode is DefinitionId named ? settings.InMode(named) : settings);
         NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D created);
         _host = created;
         nav.MatchController.SetBotEnabled(false);

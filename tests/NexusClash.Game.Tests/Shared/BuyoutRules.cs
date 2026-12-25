@@ -28,7 +28,7 @@ internal sealed class BuyoutRules : IDisposable
     }
 
     public static MatchSettings FreeForAll(params SeatOccupant[] seats) =>
-        MatchSettings.Default with { Mode = Mode, MapSeed = 4242, Format = MatchFormat.FreeForAllThree, Seats = MatchSeats.Of(seats) };
+        (MatchSettings.Default with { MapSeed = 4242, Format = MatchFormat.FreeForAllThree, Seats = MatchSeats.Of(seats) }).InMode(Mode);
 
     /// <summary>Has <paramref name="buyer"/> buy the six open Shares of <paramref name="side"/>, which starts the Final Call on it.</summary>
     public static void StartFinalCall(MatchController match, SideId buyer, SideId side)

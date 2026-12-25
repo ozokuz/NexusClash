@@ -22,9 +22,9 @@ size_flags_vertical = 0
 
 [node name="Margin" parent="List" index="0"]
 theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 4
+theme_override_constants/margin_top = 2
 theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 4
+theme_override_constants/margin_bottom = 2
 
 [node name="Content" parent="List/Margin" index="0"]
 theme_override_constants/separation = 1

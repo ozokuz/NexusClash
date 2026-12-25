@@ -119,7 +119,7 @@ public static class ParityUiStaging
 
         if (shotId == ClaimsShot || NeighbourhoodStaging.IsNeighbourhoodShot(shotId))
         {
-            SceneRoutes.UseMatchSettings(MatchSettings.Default with { Mode = new DefinitionId("short_economy") });
+            SceneRoutes.UseMatchSettings(MatchSettings.Default.InMode(new DefinitionId("short_economy")));
         }
 
         NavSceneRoot navRoot = MarketStaging.IsMarketShot(shotId)
@@ -211,19 +211,11 @@ public static class ParityUiStaging
                 StageMinimap(arena);
                 break;
 
-            case MarketStaging.OpenShot:
-            case MarketStaging.StationsShot:
-            case MarketStaging.SpectatorShot:
-            case MarketStaging.WorthShot:
-            case MarketStaging.DealsShot:
-            case MarketStaging.TraderShot:
-            case MarketStaging.IndustryShot:
-            case MarketStaging.HouseholdShot:
+            case var _ when MarketStaging.IsMarketShot(shotId):
                 focus = MarketStaging.Stage(arena, shotId);
                 break;
 
-            case BuyoutStaging.FinalCallShot:
-            case BuyoutStaging.ResultShot:
+            case var _ when BuyoutStaging.IsBuyoutShot(shotId):
                 focus = BuyoutStaging.Stage(arena, shotId);
                 break;
 
@@ -360,14 +352,7 @@ public static class ParityUiStaging
                     break;
                 }
 
-            case MarketStaging.OpenShot:
-            case MarketStaging.StationsShot:
-            case MarketStaging.SpectatorShot:
-            case MarketStaging.WorthShot:
-            case MarketStaging.DealsShot:
-            case MarketStaging.TraderShot:
-            case MarketStaging.IndustryShot:
-            case MarketStaging.HouseholdShot:
+            case var _ when MarketStaging.IsMarketShot(shotId):
                 MarketStaging.Settle(navRoot, shotId);
                 break;
 
