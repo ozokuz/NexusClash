@@ -55,7 +55,7 @@ public sealed partial class Match
     /// What a road of <paramref name="kind"/> along <paramref name="cells"/> would lay on each, as far as <paramref name="side"/> knows, without
     /// changing anything. One that is there at once needs ground its Team sees; Workers may be sent where it has been.
     /// </summary>
-    public List<DraftCell> DraftRoad(SideId side, RoadKind kind, IReadOnlyList<int> cells)
+    private List<DraftCell> DraftRoad(SideId side, RoadKind kind, IReadOnlyList<int> cells)
     {
         RoadNetwork roads = _roads ?? throw new InvalidOperationException("No roads in this Match mode.");
         byte[] codes = Fog.Enabled ? roads.SeenBy(Fog.TeamOf(side).Team.Index).AsSpan().ToArray() : roads.Codes.ToArray();
@@ -69,13 +69,13 @@ public sealed partial class Match
 
         VisibilityState least = LaysAtOnce(side) ? VisibilityState.Visible : VisibilityState.Explored;
         RoadGround ground = new(
-            BuildGrid, Map?.Terrain, KnownSolids(side).Concat(RoadGround.ObstaclesOf(Map)), codes,
+            BuildGrid, roads.Cells, Map?.Terrain, KnownSolids(side).Concat(RoadGround.ObstaclesOf(Map)), codes,
             cell => !Fog.Enabled || Fog.TeamOf(side).Cells[cell] >= least);
         return ground.Draft(kind, cells);
     }
 
     /// <summary>What <paramref name="side"/> has to pay for <paramref name="draft"/>: a price for the road, by its number from 1, and what it and its crossings cost together; 0 when it can pay none of them.</summary>
-    public (int Paid, GoodAmounts Cost) PriceRoad(SideId side, RoadKind kind, IReadOnlyList<DraftCell> draft)
+    private (int Paid, GoodAmounts Cost) PriceRoad(SideId side, RoadKind kind, IReadOnlyList<DraftCell> draft)
     {
         ArgumentNullException.ThrowIfNull(draft);
         return RoadPrices.Choose(_roads!.Rules, FactionOf(side), kind, draft, cell => RoadOrPlanAt(side, cell), cost => Goods.CanAfford(side, GoodsContext.SideWide, cost));
@@ -97,11 +97,9 @@ public sealed partial class Match
 
         List<DraftCell> draft = DraftRoad(side, kind, LineOf(order));
         List<DraftCell> laid = draft.FindAll(cell => cell.Answer == RoadAnswer.Free);
-        if (laid.Count == 0)
+        if (RoadGround.RefusalOf(draft) is var refusal and not OrderRejection.None)
         {
-            return draft.Exists(cell => cell.Answer == RoadAnswer.AlreadyThere) ? OrderRejection.RoadIsThere
-                : draft.Exists(cell => cell.Answer == RoadAnswer.Unknown) ? OrderRejection.RoadOutOfSight
-                : OrderRejection.NoRoomForRoad;
+            return refusal;
         }
 
         if (laid.Exists(cell => cell.Becomes.IsBarrier) && ShutsSomethingIn(side, laid.Where(cell => cell.Becomes.IsBarrier).Select(cell => cell.Cell)))

@@ -5,6 +5,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
@@ -164,6 +165,44 @@ public sealed class RoadTests
             (int cellX, int cellZ) = TestRoads.CellOf(match, new Vector3(x, 0f, z));
             return roads.IndexOf(cellX, cellZ);
         }
+    }
+
+    [Fact]
+    public void RoadsLeadUpRampsButNotUpCliffs()
+    {
+        MapTerrain terrain = TestElevationMaps.TwoLevelMap().Terrain;
+        BuildGrid grid = new(terrain.CellsX, terrain.CellsZ, terrain.Origin);
+        byte[] codes = [.. Enumerable.Repeat(RoadCell.Of(RoadKind.Dirt).Code, grid.CellsX * grid.CellsZ)];
+        RoadCells cells = new(grid, terrain);
+        MapRamp ramp = terrain.Ramps[0];
+
+        Assert.All(Enumerable.Range(ramp.MinX - 1, ramp.SizeX + 1), x => Assert.True(Leads(x, ramp.MinZ + 1, RoadSides.East)));
+        Assert.False(Leads(31, ramp.MinZ - 5, RoadSides.East));
+        Assert.False(Leads(30, ramp.MinZ - 1, RoadSides.South));
+
+        bool Leads(int x, int z, RoadSides side) => (RoadLinks.Of(codes, cells, (z * grid.CellsX) + x) & side) != 0;
+    }
+
+    /// <summary>A LAN Guest has only its view to go by, and the player only the preview.</summary>
+    [Fact]
+    public void ThePreviewSaysWhatTheOrderWillDo()
+    {
+        Match match = TestRoads.BeginAtOnce(fogOfWar: true);
+        TestMatches.RunTicks(match, 2);
+        TestRoads.Lay(match, RoadKind.RailBed, new(-13.5f, 0f, -4.5f), new(-13.5f, 0f, 4.5f));
+        TestMatches.RunTicks(match, 2);
+        Vector3 from = new(-24.5f, 0f, 0.5f); // In the HQ, over the rails and out into the fog.
+        Vector3 to = new(20.5f, 0f, 3.5f);
+        List<int> line = RoadGround.CellsBetween(match.BuildGrid, TestRoads.CellOf(match, from), TestRoads.CellOf(match, to), xFirst: true);
+        GoodAmounts before = TestMatches.GoodsOf(match, SideId.Cyan);
+
+        RoadOffer offer = RoadPreview.Of(Observer.Observe(match, Viewer.Of(SideId.Cyan)), match.Definitions, match.Settings, match.Roads!.Cells, SideId.Cyan, RoadKind.Paved, line);
+        Assert.Equal(OrderRejection.None, offer.Refusal);
+        TestRoads.Lay(match, RoadKind.Paved, from, to);
+
+        Assert.All(offer.Cells, cell => Assert.Equal(cell.Becomes, match.Roads.At(cell.Cell)));
+        Assert.Equal([RoadAnswer.Free, RoadAnswer.Blocked, RoadAnswer.Unknown], offer.Cells.Select(cell => cell.Answer).Distinct().Order());
+        Assert.All(before, had => Assert.Equal(had.Amount - offer.Cost[had.Good], TestMatches.GoodsOf(match, SideId.Cyan)[had.Good]));
     }
 
     private static float LengthOf(IReadOnlyList<Vector3> way) => way.Zip(way.Skip(1), Vector3.Distance).Sum();

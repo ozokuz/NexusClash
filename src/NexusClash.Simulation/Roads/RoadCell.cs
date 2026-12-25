@@ -60,7 +60,7 @@ public readonly record struct RoadCell(byte Code)
     public static RoadCell Crossing(bool railsAlongX) => new((byte)((int)RoadKind.RailBed | CrossingBit | (railsAlongX ? AlongXBit : 0)));
 }
 
-/// <summary>Which way roads lead from cell to cell. Everything here follows from the cells alone, so a view works it out as the match does.</summary>
+/// <summary>Which way roads lead from cell to cell. Everything here follows from the roads and the ground alone, so a view works it out as the match does.</summary>
 public static class RoadLinks
 {
     private static readonly RoadSides[] _sides = [RoadSides.North, RoadSides.East, RoadSides.South, RoadSides.West];
@@ -77,21 +77,11 @@ public static class RoadLinks
         _ => RoadSides.None,
     };
 
-    /// <summary>The cell next to <paramref name="cell"/> on <paramref name="side"/>; -1 past the edge of the grid.</summary>
-    public static int Next(int cell, RoadSides side, int cellsX, int cellCount) => side switch
-    {
-        RoadSides.North => cell >= cellsX ? cell - cellsX : -1,
-        RoadSides.South => cell + cellsX < cellCount ? cell + cellsX : -1,
-        RoadSides.East => cell % cellsX < cellsX - 1 ? cell + 1 : -1,
-        RoadSides.West => cell % cellsX > 0 ? cell - 1 : -1,
-        _ => -1,
-    };
-
     /// <summary>
     /// The sides on which one can drive on from <paramref name="cell"/>. Roads join each other, and so do Rail-beds. A Rail-bed joins a road
     /// only straight ahead of its end. A crossing joins rails one way and roads the other, and nobody turns on it.
     /// </summary>
-    public static RoadSides Of(System.ReadOnlySpan<byte> codes, int cellsX, int cell)
+    public static RoadSides Of(System.ReadOnlySpan<byte> codes, RoadCells cells, int cell)
     {
         RoadSides links = RoadSides.None;
         if (codes[cell] == 0)
@@ -101,8 +91,8 @@ public static class RoadLinks
 
         foreach (RoadSides side in _sides)
         {
-            int next = Next(cell, side, cellsX, codes.Length);
-            if (next >= 0 && codes[next] != 0 && Joins(codes, cellsX, cell, side) && Joins(codes, cellsX, next, Opposite(side)))
+            int next = cells.Next(cell, side);
+            if (next >= 0 && codes[next] != 0 && Joins(codes, cells, cell, side) && Joins(codes, cells, next, Opposite(side)))
             {
                 links |= side;
             }
@@ -112,17 +102,17 @@ public static class RoadLinks
     }
 
     /// <summary>The sides on which more Rail-bed lies that <paramref name="cell"/>'s rails could run on to.</summary>
-    public static RoadSides RailsBeside(System.ReadOnlySpan<byte> codes, int cellsX, int cell) => Beside(codes, cellsX, cell, isRail: true);
+    public static RoadSides RailsBeside(System.ReadOnlySpan<byte> codes, RoadCells cells, int cell) => Beside(codes, cells, cell, isRail: true);
 
     /// <summary>The sides on which a Dirt or Paved road lies, or a crossing whose road leads here.</summary>
-    public static RoadSides RoadsBeside(System.ReadOnlySpan<byte> codes, int cellsX, int cell) => Beside(codes, cellsX, cell, isRail: false);
+    public static RoadSides RoadsBeside(System.ReadOnlySpan<byte> codes, RoadCells cells, int cell) => Beside(codes, cells, cell, isRail: false);
 
-    private static RoadSides Beside(System.ReadOnlySpan<byte> codes, int cellsX, int cell, bool isRail)
+    private static RoadSides Beside(System.ReadOnlySpan<byte> codes, RoadCells cells, int cell, bool isRail)
     {
         RoadSides found = RoadSides.None;
         foreach (RoadSides side in _sides)
         {
-            int next = Next(cell, side, cellsX, codes.Length);
+            int next = cells.Next(cell, side);
             if (next >= 0 && codes[next] != 0 && IsRailTowards(new RoadCell(codes[next]), side) == isRail)
             {
                 found |= side;
@@ -137,10 +127,10 @@ public static class RoadLinks
         cell.IsBarrier || (cell.IsCrossing && cell.RailsAlongX == ((side & RoadSides.AlongX) != 0));
 
     /// <summary>Half of a link: whether <paramref name="cell"/> leads out on <paramref name="side"/> to what lies there.</summary>
-    private static bool Joins(System.ReadOnlySpan<byte> codes, int cellsX, int cell, RoadSides side)
+    private static bool Joins(System.ReadOnlySpan<byte> codes, RoadCells cells, int cell, RoadSides side)
     {
         RoadCell here = new(codes[cell]);
-        RoadCell there = new(codes[Next(cell, side, cellsX, codes.Length)]);
+        RoadCell there = new(codes[cells.Next(cell, side)]);
         bool leavesByRail = IsRailTowards(here, side);
         bool entersByRail = IsRailTowards(there, side);
         if (leavesByRail == entersByRail)
@@ -154,7 +144,7 @@ public static class RoadLinks
             return !leavesByRail;
         }
 
-        RoadSides rails = RailsBeside(codes, cellsX, cell);
+        RoadSides rails = RailsBeside(codes, cells, cell);
         return rails == RoadSides.None || rails == Opposite(side);
     }
 }

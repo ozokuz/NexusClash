@@ -33,9 +33,10 @@ public sealed partial class RoadNetwork
     private readonly List<int> _touched = [];
     private readonly bool[] _isTouched;
 
-    internal RoadNetwork(BuildGrid grid, RoadsRecord rules, int sides, int teams)
+    internal RoadNetwork(BuildGrid grid, MapGeneration.MapTerrain? terrain, RoadsRecord rules, int sides, int teams)
     {
         Grid = grid;
+        Cells = new RoadCells(grid, terrain);
         Rules = rules;
         int cells = grid.CellsX * grid.CellsZ;
         _codes = new byte[cells];
@@ -59,6 +60,9 @@ public sealed partial class RoadNetwork
     }
 
     public BuildGrid Grid { get; }
+
+    /// <summary>Which cell a road leads to from which.</summary>
+    public RoadCells Cells { get; }
 
     public RoadsRecord Rules { get; }
 
@@ -90,8 +94,8 @@ public sealed partial class RoadNetwork
     /// <summary>The sides on which one can go on from <paramref name="cell"/>.</summary>
     public RoadSides LinksOf(int cell) => _links[cell];
 
-    /// <summary>The cell next to <paramref name="cell"/> on <paramref name="side"/>; -1 past the edge of the grid.</summary>
-    public int NextTo(int cell, RoadSides side) => RoadLinks.Next(cell, side, Grid.CellsX, _codes.Length);
+    /// <summary>The cell next to <paramref name="cell"/> on <paramref name="side"/>; -1 past the edge of the grid and across a Cliff.</summary>
+    public int NextTo(int cell, RoadSides side) => Cells.Next(cell, side);
 
     /// <summary>True where three or more ways meet, or rails and a road: one Cart at a time may be on it.</summary>
     public bool IsJunction(int cell) => At(cell).IsCrossing || System.Numerics.BitOperations.PopCount((uint)_links[cell]) >= 3;
@@ -179,7 +183,7 @@ public sealed partial class RoadNetwork
         {
             for (int x = SimMath.Max(0, cellX - 2); x <= SimMath.Min(Grid.CellsX - 1, cellX + 2); x++)
             {
-                _links[IndexOf(x, z)] = RoadLinks.Of(_codes, Grid.CellsX, IndexOf(x, z));
+                _links[IndexOf(x, z)] = RoadLinks.Of(_codes, Cells, IndexOf(x, z));
             }
         }
     }
@@ -277,7 +281,7 @@ public sealed partial class RoadNetwork
         for (int cell = 0; cell < _codes.Length; cell++)
         {
             Count += _codes[cell] != 0 ? 1 : 0;
-            _links[cell] = RoadLinks.Of(_codes, Grid.CellsX, cell);
+            _links[cell] = RoadLinks.Of(_codes, Cells, cell);
             if (_codes[cell] != 0 || Array.Exists(_seen, seen => seen[cell] != 0))
             {
                 Touch(cell);

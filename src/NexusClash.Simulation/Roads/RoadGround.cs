@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Roads;
 
@@ -35,21 +36,22 @@ public readonly record struct DraftCell(int Cell, RoadCell Becomes, RoadAnswer A
 /// </summary>
 public sealed class RoadGround
 {
-    private readonly BuildGrid _grid;
+    private readonly RoadCells _cells;
     private readonly MapTerrain? _terrain;
     private readonly bool[] _covered;
     private readonly byte[] _codes;
     private readonly Func<int, bool> _isKnown;
 
     /// <param name="grid">The Build grid.</param>
+    /// <param name="cells">Which of its cells lie next to each other.</param>
     /// <param name="terrain">The ground of the Map; null for flat ground.</param>
     /// <param name="solids">What stands on it.</param>
     /// <param name="codes">The roads on it by cell, with those the Side has planned over them. Not changed.</param>
     /// <param name="isKnown">Whether the Side knows the ground of a cell.</param>
-    public RoadGround(BuildGrid grid, MapTerrain? terrain, IEnumerable<NavFootprint> solids, byte[] codes, Func<int, bool> isKnown)
+    public RoadGround(BuildGrid grid, RoadCells cells, MapTerrain? terrain, IEnumerable<NavFootprint> solids, byte[] codes, Func<int, bool> isKnown)
     {
         ArgumentNullException.ThrowIfNull(solids);
-        _grid = grid;
+        _cells = cells;
         _terrain = terrain;
         _codes = codes;
         _isKnown = isKnown;
@@ -125,6 +127,16 @@ public sealed class RoadGround
         return draft;
     }
 
+    /// <summary>Why nothing of <paramref name="draft"/> can be laid; none when some of it can.</summary>
+    public static OrderRejection RefusalOf(List<DraftCell> draft)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        return draft.Exists(cell => cell.Answer == RoadAnswer.Free) ? OrderRejection.None
+            : draft.Exists(cell => cell.Answer == RoadAnswer.AlreadyThere) ? OrderRejection.RoadIsThere
+            : draft.Exists(cell => cell.Answer == RoadAnswer.Unknown) ? OrderRejection.RoadOutOfSight
+            : OrderRejection.NoRoomForRoad;
+    }
+
     /// <summary>True when nothing stands on <paramref name="cell"/> and Units can walk there.</summary>
     public bool IsFree(int cell) => !_covered[cell] && (_terrain == null || _terrain.IsWalkable(cell));
 
@@ -172,7 +184,7 @@ public sealed class RoadGround
     /// <summary>A road that meets a Rail-bed, or the other way round: a crossing where the two go straight past each other.</summary>
     private DraftCell Cross(int cell, RoadCell here, bool isRail, RoadSides from, RoadSides to)
     {
-        RoadSides across = isRail ? RoadLinks.RoadsBeside(_codes, _grid.CellsX, cell) : RoadLinks.RailsBeside(_codes, _grid.CellsX, cell);
+        RoadSides across = isRail ? RoadLinks.RoadsBeside(_codes, _cells, cell) : RoadLinks.RailsBeside(_codes, _cells, cell);
         RoadSides way = from | to;
         if (way == RoadSides.None && !isRail)
         {

@@ -45,7 +45,7 @@ public sealed partial class Match
     private float OffRoadSpeedOf(SideId side) => side == SideId.Neutral ? 1f : _offRoadSpeeds[(int)side];
 
     private RoadNetwork? CreateRoads() => Mode.Roads is RoadsRecord rules
-        ? new RoadNetwork(BuildGrid, rules, _sides.Count, Settings.FogOfWar ? _sides.Count : 0)
+        ? new RoadNetwork(BuildGrid, Map?.Terrain, rules, _sides.Count, Settings.FogOfWar ? _sides.Count : 0)
         : null;
 
     /// <summary>The way <paramref name="unit"/> walks: over roads where that is quicker.</summary>
