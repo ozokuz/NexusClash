@@ -135,6 +135,9 @@ public sealed record MatchOrder(
     public static MatchOrder ClearBuyLine(SideId side, DefinitionId good) =>
         new(MatchOrderKind.ClearBuyLine, side, Array.Empty<EntityId>(), Definition: good);
 
+    /// <summary><paramref name="side"/> makes its <paramref name="building"/> Bigger.</summary>
+    public static MatchOrder MakeBigger(SideId side, EntityId building) => ForBuilding(MatchOrderKind.MakeBigger, side, building);
+
     /// <summary>Unit definition <paramref name="unit"/> joins Production building <paramref name="factory"/>'s queue.</summary>
     public static MatchOrder EnqueueUnit(SideId side, EntityId factory, DefinitionId unit) =>
         new(MatchOrderKind.EnqueueUnit, side, Array.Empty<EntityId>(), factory, Definition: unit);

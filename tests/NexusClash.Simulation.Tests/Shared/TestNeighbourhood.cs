@@ -29,6 +29,8 @@ internal static class TestNeighbourhood
 
     public static EconomyRecord Economy { get; } = TestEconomy.Economy with
     {
+        StockpileRoom = 1000,
+        Land = TestLand.Land,
         Neighbourhood = new NeighbourhoodRecord { MostGoodNeighbours = 2, FreeBatchEvery = 5, SmokeSlowsPerMille = 250, TradesOverTheFence = true },
         Bigger = new BiggerRecord { Times = 2, Credits = BiggerCredits, CostPerMille = 500, Seconds = BiggerSeconds },
     };

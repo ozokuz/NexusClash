@@ -67,7 +67,7 @@ public sealed partial class Match
     /// <summary>Takes what the next batch of <paramref name="recipe"/> needs, or notes what is missing and takes nothing.</summary>
     private bool TryPayForBatch(BuildingState building, AutomaticFactoryState cycle, FactoryRecipeRecord recipe)
     {
-        GoodAmounts inputs = recipe.Inputs;
+        GoodAmounts inputs = recipe.Inputs.Times(TimesOf(building));
         ValueList<GoodNeighbour> neighbours = GoodNeighboursOf(building);
         bool isFree = neighbours.Count > 0 && building.Works.Batches + 1 >= NeighbourhoodRules!.FreeBatchEvery;
         if (isFree)
