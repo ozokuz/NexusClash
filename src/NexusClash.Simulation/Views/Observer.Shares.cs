@@ -20,8 +20,11 @@ public static partial class Observer
         return seat;
     }
 
-    private static SideSharesView? SharesViewOf(Match match, SideId side, SideId? viewer) =>
+    private static SideSharesView? SharesViewOf(Match match, SideId side, SideId? viewer, System.Predicate<SideId> mayKnow) =>
         match.SharesOf(side) is SideShares shares && !match.IsBranch(side)
-            ? new SideSharesView([.. shares.Holders], match.SharePricesOf(side, viewer)!.Value, viewer is SideId buyer ? match.ShareWaitOf(buyer, side) : 0)
+            ? new SideSharesView([.. shares.HoldersAs(mayKnow)], match.SharePricesOf(side, viewer)!.Value, viewer is SideId buyer ? match.ShareWaitOf(buyer, side) : 0)
+            {
+                PricePerMille = match.SharePricePerMilleOf(side),
+            }
             : null;
 }

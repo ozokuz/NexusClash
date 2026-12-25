@@ -24,6 +24,15 @@ public readonly record struct CardTarget(EntityId Building = default, SideId? Si
 /// <param name="EndsAt">The first tick in which it no longer does; <see cref="long.MaxValue"/> for one that something has to end.</param>
 public sealed record CardInPlay(EntityId Id, DefinitionId Card, CardTarget Target, long StartsAt, long EndsAt)
 {
+    /// <summary>The first tick in which its aftermath is over too.</summary>
+    public long GoneAt { get; init; } = EndsAt;
+
+    /// <summary>How many pieces its <see cref="MovePrice"/> adds to the Shelf the price goes by now, below 0 for fewer.</summary>
+    public int Imagined { get; init; }
+
+    /// <summary>How often it still does something before that ends it; 0 for a card that doesn't count.</summary>
+    public int UsesLeft { get; init; }
+
     public bool WorksAt(long tick) => StartsAt <= tick && tick < EndsAt;
 
     internal static CardInPlay Walk(IStateWalker walker, CardInPlay? card)
@@ -37,6 +46,12 @@ public sealed record CardInPlay(EntityId Id, DefinitionId Card, CardTarget Targe
         walker.Walk(ref named);
         walker.Walk(ref startsAt);
         walker.Walk(ref endsAt);
-        return card ?? new CardInPlay(new EntityId(id), named, target, startsAt, endsAt);
+        long goneAt = card?.GoneAt ?? 0;
+        int imagined = card?.Imagined ?? 0;
+        int usesLeft = card?.UsesLeft ?? 0;
+        walker.Walk(ref goneAt);
+        walker.Walk(ref imagined);
+        walker.Walk(ref usesLeft);
+        return card ?? new CardInPlay(new EntityId(id), named, target, startsAt, endsAt) { GoneAt = goneAt, Imagined = imagined, UsesLeft = usesLeft };
     }
 }

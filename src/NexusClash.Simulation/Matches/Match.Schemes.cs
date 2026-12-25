@@ -53,6 +53,8 @@ public sealed partial class Match
                 MatchOrderKind.PlayScheme => PlayScheme(market, rules, issuer, order),
                 MatchOrderKind.ExposeScheme => ExposeScheme(issuer, order.Target),
                 MatchOrderKind.BuyOffScheme => BuyOffScheme(rules, issuer, order.Target),
+                MatchOrderKind.LookIntoNews => LookIntoNews(issuer, order.Value),
+                MatchOrderKind.OpenBooks => OpenBooks(rules, issuer),
                 _ => OrderRejection.InvalidOrder,
             };
         return OrderOutcome.Of(tag, order.Kind, rejection);
@@ -131,6 +133,8 @@ public sealed partial class Match
             {
                 books.WalkHeldBack(walker);
             }
+
+            WalkCardEffects(walker);
         }
     }
 }

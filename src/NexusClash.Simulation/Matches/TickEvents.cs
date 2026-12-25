@@ -89,7 +89,7 @@ public sealed record CardStarted(long Tick, SideId Side, Vector3 Position, Entit
     : TickEvent(Tick, Side, Position);
 
 /// <summary>
-/// <paramref name="Sender"/> was exposed: it played <paramref name="Scheme"/> on <paramref name="Side"/> and pays it <paramref name="Paid"/>. Everybody hears it, so it names no place.
+/// <paramref name="Sender"/> was exposed: it played <paramref name="Scheme"/> on <paramref name="Side"/>, or that found out about one that was on nobody more than others, and pays it <paramref name="Paid"/>. Everybody hears it, so it names no place.
 /// </summary>
 /// <param name="WasCaught">True when a guard caught it and it did nothing.</param>
 public sealed record SchemeExposed(long Tick, SideId Side, Vector3 Position, SideId Sender, DefinitionId Scheme, Economy.Credits Paid, bool WasCaught)

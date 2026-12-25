@@ -16,29 +16,63 @@ public static partial class Observer
     private static PocketView? PocketViewOf(Match match, SideId side) =>
         match.BackMarket is BackMarket market && !match.IsBranch(side) ? new PocketView([.. market.PocketOf(side).Select(held => held.Scheme)], match.SchemePricePerMilleOf(side)) : null;
 
-    private static ValueList<CardView> CardsOf(Match match, SideId? side) =>
+    /// <summary>The cards <paramref name="side"/>'s Team or <paramref name="seat"/> may know of. The aftermath of one is only a price.</summary>
+    private static ValueList<CardView> CardsOf(Match match, SideId? side, SideId? seat) =>
     [
-        .. match.CardsInPlay.Where(card => MaySee(match, card, side)).Select(card => new CardView(
-            card.Id, card.Card, card.Target, SecondsUntil(match, card.StartsAt), card.EndsAt == long.MaxValue ? null : SecondsUntil(match, card.EndsAt))),
+        .. match.CardsInPlay.Where(card => match.Tick < card.EndsAt && MaySee(match, card, side, seat)).Select(card => new CardView(
+            card.Id, card.Card, card.Target, SecondsUntil(match, card.StartsAt), card.EndsAt == long.MaxValue ? null : SecondsUntil(match, card.EndsAt))
+        {
+            UsesLeft = card.UsesLeft,
+            Hidden = side == null && card.Target.Good is DefinitionId good ? match.Market!.HiddenOf(good) : 0,
+        }),
     ];
 
     /// <summary>
-    /// Whether <paramref name="side"/>'s Team, null for a Spectator, sees <paramref name="card"/>: it has to see the building it is on, and for a guard of somebody else's it needs to be near.
-    /// The only place that says so.
+    /// Whether <paramref name="side"/>'s Team or <paramref name="seat"/>, null for a Spectator, sees <paramref name="card"/>. One on a building shows to who sees that, and a guard of somebody else's needs somebody near.
+    /// Of any other a Side knows its own, and what is there for everybody to find. A lie in the news is known to nobody else: the card would give it away. The only place that says so.
     /// </summary>
-    private static bool MaySee(Match match, CardInPlay card, SideId? side) =>
-        side is not SideId viewer
-        || (match.TryGetBuilding(card.Target.Building, out BuildingState building)
-            && (match.AreAllies(viewer, building.Side)
-                || (match.Fog.IsVisibleTo(viewer, building.Id)
-                    && (match.CardRecordOf(card.Card).EffectOf<GuardBuilding>() is not GuardBuilding guard || match.HasSomebodyNear(viewer, building, guard.SeenWithin)))));
+    private static bool MaySee(Match match, CardInPlay card, SideId? side, SideId? seat)
+    {
+        if (side is not SideId viewer || seat is not SideId player)
+        {
+            return true;
+        }
 
-    /// <summary>The Tells <paramref name="seat"/> can look into, null for a Spectator, who alone is told the sender. The only place where that name could leave the Host unexposed.</summary>
-    private static ValueList<TellView> TellsOf(Match match, SideId? seat) =>
-    [
-        .. match.SchemeHits.Where(hit => seat is SideId player ? match.HasTell(hit) && match.Control.MayOrder(player, hit.Victim) : hit.TellUntil > match.Tick)
-            .Select(hit => new TellView(hit.Id, hit.Scheme, hit.Victim, hit.Target.Building, SecondsUntil(match, hit.TellUntil), seat == null ? hit.Sender : null)),
-    ];
+        if (match.TryGetBuilding(card.Target.Building, out BuildingState building))
+        {
+            return match.AreAllies(viewer, building.Side)
+                || (match.Fog.IsVisibleTo(viewer, building.Id)
+                    && (match.CardRecordOf(card.Card).EffectOf<GuardBuilding>() is not GuardBuilding guard || match.HasSomebodyNear(viewer, building, guard.SeenWithin)));
+        }
+
+        SchemeHit? hit = null;
+        foreach (SchemeHit each in match.SchemeHits)
+        {
+            hit = each.Id == card.Id ? each : hit;
+        }
+
+        return hit == null || match.Control.MayOrder(player, hit.Sender) || match.TellPlaceOf(hit) switch
+        {
+            TellPlace.Exchange => card.Target.Good != null,
+            TellPlace.Hq => hit.Victim is SideId victim && match.Control.MayOrder(player, victim),
+            _ => false,
+        };
+    }
+
+    /// <summary>The Tells <paramref name="seat"/> can look into, null for a Spectator, who alone is told the sender. The only place where that name could leave the Host unexposed. That there is one in the news stays there.</summary>
+    private static ValueList<TellView> TellsOf(Match match, SideId? seat)
+    {
+        SideId? finder = TraderOf(match, seat);
+        return
+        [
+            .. match.SchemeHits.Where(hit => finder is not SideId player ? hit.TellUntil > match.Tick : match.TellPlaceOf(hit) != TellPlace.News && VictimAmong(hit, player) is SideId victim && match.MayLookInto(victim, hit))
+                .Select(hit => new TellView(
+                    hit.Id, hit.Scheme, finder is SideId player ? VictimAmong(hit, player) : hit.Victim, match.TellPlaceOf(hit), match.TellBuildingOf(hit), SecondsUntil(match, hit.TellUntil), finder == null ? hit.Sender : null)),
+        ];
+
+        SideId? VictimAmong(SchemeHit hit, SideId player) =>
+            (hit.Victim ?? player) is SideId side && match.Control.MayOrder(seat!.Value, side) ? side : null;
+    }
 
     private static float SecondsUntil(Match match, long tick) => SimMath.Max(0L, tick - match.Tick) / (float)TickRate.TicksPerSecond;
 }

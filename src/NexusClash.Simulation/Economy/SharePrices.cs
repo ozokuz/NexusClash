@@ -10,17 +10,17 @@ public readonly record struct SharePrices(Credits Open, Credits Held, Credits Sa
 {
     private const int PerMille = 1000;
 
-    /// <summary>The prices by <paramref name="rules"/>, with a held Share at <paramref name="heldPerMille"/> of the plain price, of a Side that is worth <paramref name="worth"/> to a buyer and <paramref name="toSeller"/> to a seller, with <paramref name="open"/> Shares open.</summary>
-    internal static SharePrices Of(ShareRecord rules, int heldPerMille, Credits worth, Credits toSeller, int open)
+    /// <summary>The prices by <paramref name="rules"/>, with a held Share at <paramref name="heldPerMille"/> of the plain price, of a Side that is worth <paramref name="worth"/> to a buyer and <paramref name="toSeller"/> to a seller, with <paramref name="open"/> Shares open, all of it <paramref name="perMille"/> thousandths of what it would be.</summary>
+    internal static SharePrices Of(ShareRecord rules, int heldPerMille, Credits worth, Credits toSeller, int open, int perMille = PerMille)
     {
-        Credits plain = PlainPrice(rules, worth, open);
-        return new SharePrices(plain, new Credits(plain.Hundredths * heldPerMille / PerMille), PlainPrice(rules, toSeller, open + 1));
+        Credits plain = PlainPrice(rules, worth, open, perMille);
+        return new SharePrices(plain, new Credits(plain.Hundredths * heldPerMille / PerMille), PlainPrice(rules, toSeller, open + 1, perMille));
     }
 
-    private static Credits PlainPrice(ShareRecord rules, Credits worth, int open)
+    private static Credits PlainPrice(ShareRecord rules, Credits worth, int open, int perMille)
     {
         int sold = SimMath.Max(0, SideShares.Total - rules.OpeningOwn - open);
-        long price = worth.Hundredths * rules.WorthPerMille / PerMille * (PerMille + (rules.StepPerMille * sold)) / PerMille;
+        long price = worth.Hundredths * rules.WorthPerMille / PerMille * (PerMille + (rules.StepPerMille * sold)) / PerMille * perMille / PerMille;
         return new Credits(SimMath.Max(Credits.Of(rules.LeastPrice).Hundredths, price));
     }
 }

@@ -21,7 +21,7 @@ public sealed partial class Match
     /// <summary>What a Share of <paramref name="side"/> costs and brings now; null in a mode without Shares. For <paramref name="trader"/> when it is the Side itself or its partner that may differ.</summary>
     public SharePrices? SharePricesOf(SideId side, SideId? trader = null) =>
         SharesOf(side) is SideShares shares
-            ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open)
+            ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open, SharePricePerMilleOf(side))
             : null;
 
     /// <summary>What a Share that somebody holds costs now, as a share of the plain price, in thousandths: less late in the match. 0 in a mode without Shares.</summary>
@@ -70,10 +70,11 @@ public sealed partial class Match
     /// <summary>Nobody trades in the Shares of a Branch, which its owner has all of, or of a Defeated Side: neither is worth anything.</summary>
     private OrderOutcome SubmitShareTrade(SideId issuer, MatchOrder order, OrderTag tag)
     {
+        Credits before = BooksOf(issuer)?.Credits ?? default;
         OrderRejection rejection = SharesOf(order.ShareOf) is not SideShares shares || IsDefeated(shares.Side) ? OrderRejection.InvalidOrder
             : order.Kind == MatchOrderKind.BuyShare ? BuyShare(issuer, shares, order.ShareHolder, order.Price)
             : SellShare(issuer, shares, order.Price);
-        return OrderOutcome.Of(tag, order.Kind, rejection);
+        return OrderOutcome.Of(tag, order.Kind, rejection) with { Sum = SumSince(issuer, before) };
     }
 
     /// <summary>
@@ -87,7 +88,9 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        if (shares.HeldBy(holder) == 0)
+        // The buyer names whom it sees, which may be a gentleman. One it names rightly by a guess is nobody it could know of.
+        bool isFromDisguised = holder == SideId.Neutral;
+        if (holder is SideId named ? (holder = shares.FindHolder(named, buyer)) == null : shares.Open == 0)
         {
             return OrderRejection.ShareNotHeld;
         }
@@ -116,9 +119,15 @@ public sealed partial class Match
             BooksOf(seller)!.Receive(new Credits(price.Hundredths * rules.HolderPerMille / 1000));
         }
 
-        shares.TryPass(holder, buyer);
+        bool isDisguised = HidesTrades(buyer);
+        shares.TryPass(holder, buyer, fromDisguised: isFromDisguised, isDisguised);
         shares.HoldBack(SeatOf(buyer), _tick + (rules.WaitSeconds * TickRate.TicksPerSecond));
-        _ticker!.Add(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true));
+        _ticker!.Add(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true) { IsDisguised = isDisguised, IsFromDisguised = isFromDisguised });
+        if (isDisguised)
+        {
+            CountHiddenTrade(buyer);
+        }
+
         CheckFinalCalls(buyer);
         return OrderRejection.None;
     }
@@ -139,7 +148,12 @@ public sealed partial class Match
 
         BooksOf(seller)!.Receive(price);
         shares.TryPass(seller, null);
-        _ticker!.Add(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false));
+        _ticker!.Add(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false) { IsDisguised = HidesTrades(seller) });
+        if (HidesTrades(seller))
+        {
+            CountHiddenTrade(seller);
+        }
+
         CheckFinalCalls();
         return OrderRejection.None;
     }

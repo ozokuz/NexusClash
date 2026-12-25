@@ -174,6 +174,7 @@ public sealed partial class Match
         SideBooks purse = BooksOf(buyer)!;
         List<SideId> group = GroupOf(side);
         EndDealsOf(group);
+        EndCardsOn(side);
         Credits plain = SharePricesOf(side)!.Value.Open;
         foreach (SideId holder in _sides)
         {
@@ -279,6 +280,7 @@ public sealed partial class Match
             return;
         }
 
+        EndCardsOn(side);
         SideShares own = SharesOf(side)!;
         foreach (SideId holder in _sides)
         {

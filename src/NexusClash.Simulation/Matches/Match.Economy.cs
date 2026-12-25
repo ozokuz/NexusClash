@@ -119,23 +119,41 @@ public sealed partial class Match
     }
 
     /// <summary>Puts a trade on the ticker when it is large enough.</summary>
-    private void Report(SideId side, DefinitionId good, int amount, bool isPurchase)
+    /// <param name="isByHand">Whether a player asked for it, who may have somebody else do it (<see cref="HideTrades"/>).</param>
+    private void Report(SideId side, DefinitionId good, int amount, bool isPurchase, bool isByHand = false)
     {
-        if (amount >= Mode.Economy!.LargeTrade)
+        if (amount < Mode.Economy!.LargeTrade)
         {
-            _ticker!.Add(new GoodTraded(_tick, side, good, amount, isPurchase));
+            return;
+        }
+
+        bool isDisguised = isByHand && HidesTrades(side);
+        _ticker!.Add(new GoodTraded(_tick, side, good, amount, isPurchase) { IsDisguised = isDisguised });
+        if (isDisguised)
+        {
+            CountHiddenTrade(side);
         }
     }
 
     private OrderOutcome SubmitTrade(SideId issuer, MatchOrder order, OrderTag tag)
     {
+        Credits before = BooksOf(issuer)?.Credits ?? default;
         OrderRejection rejection = order.Value < 1 ? OrderRejection.InvalidOrder
             : order.Definition is not DefinitionId good || _market?.Trades(good) != true ? OrderRejection.NotOnMarket
-            : order.Kind == MatchOrderKind.BuyGood ? Buy(issuer, _market, good, order.Value) : Sell(issuer, _market, good, order.Value);
-        return OrderOutcome.Of(tag, order.Kind, rejection);
+            : order.Kind == MatchOrderKind.BuyGood ? BuyByHand(issuer, _market, good, order.Value, order.Price)
+            : _market.EarnedBy(good, order.Value) < order.Price ? OrderRejection.PriceChanged
+            : Sell(issuer, _market, good, order.Value, isByHand: true);
+        return OrderOutcome.Of(tag, order.Kind, rejection) with { Sum = SumSince(issuer, before) };
     }
 
-    private OrderRejection Buy(SideId side, Market market, DefinitionId good, int amount)
+    /// <summary>By how much the Credits of <paramref name="side"/> changed since it had <paramref name="before"/>.</summary>
+    private Credits SumSince(SideId side, Credits before) => BooksOf(side) is not SideBooks books ? default : books.Credits > before ? books.Credits - before : before - books.Credits;
+
+    /// <summary>Buys for no more than <paramref name="most"/> in all, 0 for whatever it costs: who saw another price, true or not, is asked again.</summary>
+    private OrderRejection BuyByHand(SideId side, Market market, DefinitionId good, int amount, Credits most) =>
+        most > default(Credits) && amount <= market.ShelfOf(good) && market.CostOf(good, amount) > most ? OrderRejection.PriceChanged : Buy(side, market, good, amount, isByHand: true);
+
+    private OrderRejection Buy(SideId side, Market market, DefinitionId good, int amount, bool isByHand = false)
     {
         if (amount > market.ShelfOf(good))
         {
@@ -154,12 +172,12 @@ public sealed partial class Match
         }
 
         market.Take(good, amount);
-        Report(side, good, amount, isPurchase: true);
+        Report(side, good, amount, isPurchase: true, isByHand);
         Goods.Deposit(side, GoodsContext.SideWide, good, amount);
         return OrderRejection.None;
     }
 
-    private OrderRejection Sell(SideId side, Market market, DefinitionId good, int amount)
+    private OrderRejection Sell(SideId side, Market market, DefinitionId good, int amount, bool isByHand = false)
     {
         if (!Goods.TryCharge(side, GoodsContext.SideWide, good, amount))
         {
@@ -167,7 +185,7 @@ public sealed partial class Match
         }
 
         BooksOf(side)!.ReceiveForGoods(market.Put(good, amount));
-        Report(side, good, amount, isPurchase: false);
+        Report(side, good, amount, isPurchase: false, isByHand);
         return OrderRejection.None;
     }
 

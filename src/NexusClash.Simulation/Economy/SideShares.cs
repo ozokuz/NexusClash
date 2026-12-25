@@ -16,6 +16,9 @@ public sealed class SideShares
     /// <summary>The holder of each Share, null for an open one.</summary>
     private readonly SideId?[] _holders = new SideId?[Total];
 
+    /// <summary>Whether a gentleman bought each Share, so that only its holder and Spectators know whose it is.</summary>
+    private readonly bool[] _isDisguised = new bool[Total];
+
     /// <summary>For each Side in Seat order, the first tick it may buy another of these in.</summary>
     private readonly long[] _nextPurchase;
 
@@ -47,16 +50,68 @@ public sealed class SideShares
         return count;
     }
 
+    /// <summary>The holder of each Share as everybody else knows it: <see cref="SideId.Neutral"/> for a gentleman.</summary>
+    /// <param name="mayKnow">Whose Shares the viewer knows all the same.</param>
+    internal SideId?[] HoldersAs(Predicate<SideId> mayKnow)
+    {
+        var known = new SideId?[Total];
+        for (int i = 0; i < Total; i++)
+        {
+            known[i] = _isDisguised[i] && _holders[i] is SideId holder && !mayKnow(holder) ? SideId.Neutral : _holders[i];
+        }
+
+        return known;
+    }
+
+    /// <summary>The holder <paramref name="named"/> stands for to <paramref name="buyer"/>, <see cref="SideId.Neutral"/> for a gentleman other than its own; null when there is no Share to be had there as far as the buyer knows.</summary>
+    internal SideId? FindHolder(SideId named, SideId buyer)
+    {
+        for (int i = 0; i < Total; i++)
+        {
+            if (_holders[i] is SideId holder && holder != buyer && (named == SideId.Neutral ? _isDisguised[i] : holder == named && !_isDisguised[i]))
+            {
+                return holder;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Everybody knows again which Shares are <paramref name="holder"/>'s.</summary>
+    internal void Show(SideId holder)
+    {
+        for (int i = 0; i < Total; i++)
+        {
+            _isDisguised[i] &= _holders[i] != holder;
+        }
+    }
+
+    internal void WalkDisguises(IStateWalker walker)
+    {
+        for (int i = 0; i < Total; i++)
+        {
+            walker.Walk(ref _isDisguised[i]);
+        }
+    }
+
     /// <summary>Passes one Share from <paramref name="from"/> to <paramref name="to"/>, null for open; false when <paramref name="from"/> has none.</summary>
-    internal bool TryPass(SideId? from, SideId? to)
+    /// <param name="fromDisguised">Whether it is one a gentleman holds for <paramref name="from"/>; null for whichever comes first.</param>
+    /// <param name="isDisguised">Whether a gentleman takes it for <paramref name="to"/>.</param>
+    internal bool TryPass(SideId? from, SideId? to, bool? fromDisguised = null, bool isDisguised = false)
     {
         int index = Array.IndexOf(_holders, from);
+        while (index >= 0 && fromDisguised != null && _isDisguised[index] != fromDisguised)
+        {
+            index = Array.IndexOf(_holders, from, index + 1);
+        }
+
         if (index < 0)
         {
             return false;
         }
 
         _holders[index] = to;
+        _isDisguised[index] = isDisguised;
         return true;
     }
 
