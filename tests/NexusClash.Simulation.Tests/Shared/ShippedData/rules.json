@@ -742,6 +742,142 @@
       "Modes": ["short_economy", "long_combined"]
     },
     {
+      "Id": "glassworks_coal",
+      "Factory": "glassworks",
+      "Outputs": { "glass": 2 },
+      "Inputs": { "stone": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "glassworks_gas",
+      "Factory": "glassworks",
+      "Outputs": { "glass": 2 },
+      "Inputs": { "stone": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "glassworks_sulphur",
+      "Factory": "glassworks",
+      "Outputs": { "glass": 2 },
+      "Inputs": { "stone": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "instrument_maker",
+      "Factory": "instrument_maker",
+      "Outputs": { "instruments": 1 },
+      "Inputs": { "glass": 1, "crystal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "parts_workshop",
+      "Factory": "parts_workshop",
+      "Outputs": { "parts": 2 },
+      "Inputs": { "metal": 1, "crystal": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "steelworks_coal",
+      "Factory": "steelworks",
+      "Outputs": { "steel": 1, "slag": 1 },
+      "Inputs": { "metal": 2, "coal": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "steelworks_gas",
+      "Factory": "steelworks",
+      "Outputs": { "steel": 1, "slag": 1 },
+      "Inputs": { "metal": 2, "gas": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "steelworks_sulphur",
+      "Factory": "steelworks",
+      "Outputs": { "steel": 1, "slag": 1 },
+      "Inputs": { "metal": 2, "sulphur": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "engine_works",
+      "Factory": "engine_works",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "steel": 1, "parts": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "engine_works_coal_economy",
+      "Factory": "engine_works",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "metal": 2, "coal": 1, "parts": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "engine_works_gas_economy",
+      "Factory": "engine_works",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "metal": 2, "gas": 1, "parts": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "engine_works_sulphur_economy",
+      "Factory": "engine_works",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "metal": 2, "sulphur": 1, "parts": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "core_foundry",
+      "Factory": "core_foundry",
+      "Outputs": { "nexus_cores": 1 },
+      "Inputs": { "engines": 1, "instruments": 1, "mana": 24 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "core_foundry_economy",
+      "Factory": "core_foundry",
+      "Outputs": { "nexus_cores": 1 },
+      "Inputs": { "engines": 1, "instruments": 1, "crystal": 3 },
+      "CycleSeconds": 6,
+      "Modes": ["short_economy"]
+    },
+    {
+      "Id": "ice_melter",
+      "Factory": "ice_melter",
+      "Outputs": { "water": 4 },
+      "Inputs": { "ice": 4, "gas": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "gas_rig",
+      "Factory": "gas_rig",
+      "Outputs": { "gas": 4 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "stone_saw",
+      "Factory": "stone_saw",
+      "Outputs": { "planks": 2 },
+      "Inputs": { "petrified_wood": 3 },
+      "CycleSeconds": 9,
+      "Modes": ["short_economy", "long_combined"]
+    },
+    {
       "Id": "farm",
       "Factory": "farm",
       "Outputs": { "grain": 2 },
@@ -840,38 +976,6 @@
       "Modes": ["short_economy"]
     },
     {
-      "Id": "glassworks_coal",
-      "Factory": "glassworks",
-      "Outputs": { "glass": 2 },
-      "Inputs": { "stone": 2, "coal": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy", "long_combined"]
-    },
-    {
-      "Id": "glassworks_gas",
-      "Factory": "glassworks",
-      "Outputs": { "glass": 2 },
-      "Inputs": { "stone": 2, "gas": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy", "long_combined"]
-    },
-    {
-      "Id": "glassworks_sulphur",
-      "Factory": "glassworks",
-      "Outputs": { "glass": 2 },
-      "Inputs": { "stone": 2, "sulphur": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy", "long_combined"]
-    },
-    {
-      "Id": "instrument_maker",
-      "Factory": "instrument_maker",
-      "Outputs": { "instruments": 1 },
-      "Inputs": { "glass": 1, "crystal": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy", "long_combined"]
-    },
-    {
       "Id": "apothecary",
       "Factory": "apothecary",
       "Outputs": { "medicine": 2 },
@@ -888,94 +992,6 @@
       "Modes": ["short_economy", "long_combined"]
     },
     {
-      "Id": "parts_workshop",
-      "Factory": "parts_workshop",
-      "Outputs": { "parts": 2 },
-      "Inputs": { "metal": 1, "crystal": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy", "long_combined"]
-    },
-    {
-      "Id": "steelworks_coal",
-      "Factory": "steelworks",
-      "Outputs": { "steel": 1, "slag": 1 },
-      "Inputs": { "metal": 2, "coal": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "steelworks_gas",
-      "Factory": "steelworks",
-      "Outputs": { "steel": 1, "slag": 1 },
-      "Inputs": { "metal": 2, "gas": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "steelworks_sulphur",
-      "Factory": "steelworks",
-      "Outputs": { "steel": 1, "slag": 1 },
-      "Inputs": { "metal": 2, "sulphur": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "engine_works",
-      "Factory": "engine_works",
-      "Outputs": { "engines": 1 },
-      "Inputs": { "steel": 1, "parts": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "engine_works_coal_economy",
-      "Factory": "engine_works",
-      "Outputs": { "engines": 1 },
-      "Inputs": { "metal": 2, "coal": 1, "parts": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy"]
-    },
-    {
-      "Id": "engine_works_gas_economy",
-      "Factory": "engine_works",
-      "Outputs": { "engines": 1 },
-      "Inputs": { "metal": 2, "gas": 1, "parts": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy"]
-    },
-    {
-      "Id": "engine_works_sulphur_economy",
-      "Factory": "engine_works",
-      "Outputs": { "engines": 1 },
-      "Inputs": { "metal": 2, "sulphur": 1, "parts": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy"]
-    },
-    {
-      "Id": "core_foundry",
-      "Factory": "core_foundry",
-      "Outputs": { "nexus_cores": 1 },
-      "Inputs": { "engines": 1, "instruments": 1, "mana": 24 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "core_foundry_economy",
-      "Factory": "core_foundry",
-      "Outputs": { "nexus_cores": 1 },
-      "Inputs": { "engines": 1, "instruments": 1, "crystal": 3 },
-      "CycleSeconds": 6,
-      "Modes": ["short_economy"]
-    },
-    {
-      "Id": "ice_melter",
-      "Factory": "ice_melter",
-      "Outputs": { "water": 4 },
-      "Inputs": { "ice": 4, "gas": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
       "Id": "paste_vats",
       "Factory": "paste_vats",
       "Outputs": { "paste": 3 },
@@ -990,22 +1006,6 @@
       "Inputs": { "salt": 1, "ice": 2 },
       "CycleSeconds": 6,
       "Modes": ["short_economy"]
-    },
-    {
-      "Id": "gas_rig",
-      "Factory": "gas_rig",
-      "Outputs": { "gas": 4 },
-      "CycleSeconds": 6,
-      "OnDeposit": "gas",
-      "Modes": ["short_economy", "long_combined"]
-    },
-    {
-      "Id": "stone_saw",
-      "Factory": "stone_saw",
-      "Outputs": { "planks": 2 },
-      "Inputs": { "petrified_wood": 3 },
-      "CycleSeconds": 9,
-      "Modes": ["short_economy", "long_combined"]
     },
     {
       "Id": "hothouse_wood",
