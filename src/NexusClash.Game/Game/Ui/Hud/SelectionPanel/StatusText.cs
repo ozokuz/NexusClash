@@ -35,6 +35,8 @@ public static class StatusText
             UnitActivityKind.DeliveringCargo => subject != null && cargo != null ? $"Delivering {cargo} to {subject}" : "Delivering cargo",
             UnitActivityKind.ReturningCargo => subject != null ? $"Returning to {subject}" : "Returning cargo",
             UnitActivityKind.Unloading => subject != null ? $"Unloading at {subject}" : "Unloading",
+            UnitActivityKind.FetchingGoods => cargo != null && subject != null ? $"Fetching {cargo} from {subject}" : "Fetching Goods",
+            UnitActivityKind.BringingGoods => cargo != null && subject != null ? $"Carrying {cargo} to {subject}" : "Carrying Goods",
             UnitActivityKind.MovingToBuild => subject != null ? $"Moving to build {subject}" : "Moving to build",
             UnitActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
@@ -78,30 +80,30 @@ public static class StatusText
 
     private static MatchGoods GoodsOf(MatchConfig? config) => config?.Goods ?? MatchGoods.Shipped;
 
-    /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile.</summary>
-    public static string Turret(TurretView turret, DefinitionId? weaponGood, MatchConfig? config = null)
+    /// <summary>"Firing at Worker  •  Stockpile Ammo: 12", "Ready  •  …", "No Ammo in Stockpile"; an ally's Turret shows no Stockpile. One that <paramref name="hasTray"/> fires what lies there.</summary>
+    public static string Turret(TurretView turret, DefinitionId? weaponGood, MatchConfig? config = null, bool hasTray = false)
     {
         string good = weaponGood is { } fired ? GoodsOf(config).GetDisplayName(fired) : "Goods";
+        string none = hasTray ? $"No {good} in its tray" : $"No {good} in Stockpile";
         if (turret.ShotsLeft is int shots)
         {
-            string left = $"{shots} {(shots == 1 ? "shot" : "shots")} left";
-            return turret.Target is { } at ? $"Firing at {MatchConfig.DisplayNameOf(at, config)}  •  {left}" : $"Ready  •  {left}";
+            string loaded = $"{shots} {(shots == 1 ? "shot" : "shots")} left";
+            return turret.Target is { } at ? $"Firing at {MatchConfig.DisplayNameOf(at, config)}  •  {loaded}" : $"Ready  •  {loaded}";
         }
 
         if (turret.StockpileAmmo is not int stockpile)
         {
-            return turret.OutOfAmmo ? $"No {good} in Stockpile"
+            return turret.OutOfAmmo ? none
                 : turret.Target is { } aimed ? $"Firing at {MatchConfig.DisplayNameOf(aimed, config)}" : "Ready";
         }
 
         if (stockpile <= 0)
         {
-            return $"No {good} in Stockpile";
+            return none;
         }
 
-        return turret.Target is { } target
-            ? $"Firing at {MatchConfig.DisplayNameOf(target, config)}  •  Stockpile {good}: {stockpile}"
-            : $"Ready  •  Stockpile {good}: {stockpile}";
+        string left = hasTray ? $"{good} here: {stockpile}" : $"Stockpile {good}: {stockpile}";
+        return turret.Target is { } target ? $"Firing at {MatchConfig.DisplayNameOf(target, config)}  •  {left}" : $"Ready  •  {left}";
     }
 
     /// <summary>What is done to a Unit now, one line; empty when nothing is.</summary>

@@ -20,6 +20,20 @@ public sealed partial class Match
     /// <summary>True when a Construction site costs nothing when it is placed and is built from what is brought to it.</summary>
     internal bool HasSiteBills => _stores != null;
 
+    /// <summary>Puts new Goods into one store of <paramref name="building"/>, however full it is: how a test or a screenshot stages a colony.</summary>
+    public void StageGoods(EntityId building, StoreRole role, GoodAmounts goods)
+    {
+        if (_stores?.At(building) is not BuildingStores at || at[role] is not GoodsStore store)
+        {
+            throw new System.ArgumentException($"{building} has no {role}.", nameof(role));
+        }
+
+        foreach (GoodAmount amount in goods)
+        {
+            _stores.Stage(at, store, amount.Good, amount.Amount);
+        }
+    }
+
     /// <summary>What <paramref name="side"/> starts with: its Faction's own opening Goods and those of the Match mode.</summary>
     private GoodAmounts OpeningGoodsOf(FactionRecord faction)
     {

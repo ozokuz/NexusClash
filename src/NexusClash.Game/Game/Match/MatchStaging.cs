@@ -190,6 +190,14 @@ public static class MatchStaging
         return added;
     }
 
+    /// <summary>Stands a Construction site of <paramref name="side"/> on the Build grid nearest <paramref name="position"/>, whatever is allowed there.</summary>
+    public static EntityId AddSite(MatchController match, SideId side, DefinitionId type, Vector3 position)
+    {
+        EntityId added = SimulationOf(match).AddBuilding(side, type, position.ToNumerics(), underConstruction: true);
+        match.RedrawStaged();
+        return added;
+    }
+
     /// <summary>Sets <paramref name="side"/>'s side-wide Goods to <paramref name="amounts"/>.</summary>
     public static void SetGoods(MatchController match, SideId side, GoodAmounts amounts)
     {
@@ -202,6 +210,13 @@ public static class MatchStaging
         ILogistics goods = SimulationOf(match).Goods;
         goods.TryCharge(side, GoodsContext.SideWide, goods.Available(side, GoodsContext.SideWide));
         goods.Deposit(side, GoodsContext.SideWide, amounts);
+        match.RedrawStaged();
+    }
+
+    /// <summary>Puts Goods into one store of <paramref name="building"/>, in a Match mode where they lie in trays and Depots.</summary>
+    public static void AddGoods(MatchController match, EntityId building, StoreRole role, GoodAmounts goods)
+    {
+        SimulationOf(match).StageGoods(building, role, goods);
         match.RedrawStaged();
     }
 

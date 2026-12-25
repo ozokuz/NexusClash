@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/StoreRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_cost_entry.tscn" id="2"]
+
+[node name="StoreRow" type="VBoxContainer" node_paths=PackedStringArray("_title", "_goodsRoot", "_nothing")]
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("1")
+_title = NodePath("Title")
+_goodsRoot = NodePath("Goods")
+_nothing = NodePath("Goods/Nothing")
+_entryScene = ExtResource("2")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+
+[node name="Goods" type="HFlowContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
+
+[node name="Nothing" type="Label" parent="Goods"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CostAmount12Label"
+text = "Empty"

@@ -115,7 +115,7 @@ public sealed partial class Match
         hands.UnloadTimer = 0f;
     }
 
-    /// <summary>The next trip for <paramref name="ask"/>, not reserved yet; null when there is none. Goods are tried in the match's order, so a bill fills up one Good after the other.</summary>
+    /// <summary>The next trip for <paramref name="ask"/>, not reserved yet; null when there is none. Goods are tried in the match's order, so a bill fills up one Good after the other; what goes to a Depot comes from the fullest Out-tray first.</summary>
     private Haul? FindTrip(UnitState unit, CarryAsk ask)
     {
         LocalStores stores = _stores!;
@@ -129,6 +129,11 @@ public sealed partial class Match
         if (!IsOpenForGoods(ask.To))
         {
             return null;
+        }
+
+        if (ask is { From.IsNone: true, Good: null } && stores.At(ask.To)?.Depot != null && FindFullestTray(unit, ask.To) is (EntityId tray, DefinitionId output))
+        {
+            return new Haul(unit.Id, output, Mode.Stores!.HandLoad, tray, default, ask.To, default);
         }
 
         foreach (GoodRecord good in Definitions.Goods)
@@ -146,6 +151,32 @@ public sealed partial class Match
         }
 
         return null;
+    }
+
+    /// <summary>The Good that comes closest to filling an Out-tray of the Side and that <paramref name="depot"/> has room for, with the building it lies at; null when none has any. So whoever just clears up keeps every factory going.</summary>
+    private (EntityId At, DefinitionId Good)? FindFullestTray(UnitState unit, EntityId depot)
+    {
+        LocalStores stores = _stores!;
+        (EntityId, DefinitionId)? fullest = null;
+        float highest = 0f;
+        foreach (BuildingStores at in stores.Buildings)
+        {
+            if (at.Side != unit.Side || at.OutTray is not GoodsStore tray || !IsOpenForGoods(at.Building))
+            {
+                continue;
+            }
+
+            for (int good = 0; good < stores.Goods.Count; good++)
+            {
+                float share = tray.Fetchable(good) / (float)SimMath.Max(1, tray.LimitOf(good));
+                if (share > highest && stores.RoomAt(depot, stores.Goods[good]) > 0)
+                {
+                    (fullest, highest) = ((at.Building, stores.Goods[good]), share);
+                }
+            }
+        }
+
+        return fullest;
     }
 
     private void TickCarrying(UnitState unit)

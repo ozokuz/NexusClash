@@ -130,8 +130,8 @@ public sealed class ColonyTests
         EntityId[] mills = [.. new[] { 10f, -10f }.Select(z => match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, match.GetBuilding(hq).Position + new Vector3(4f, 0f, z)))];
         foreach (EntityId mill in mills)
         {
-            TestColonies.Fill(match, mill, StoreRole.InTray, new GoodAmount(ShippedGoods.Wood, 12));
-            TestColonies.Fill(match, mill, StoreRole.OutTray, new GoodAmount(TestColonies.Planks, 7));
+            match.StageGoods(mill, StoreRole.InTray, [new GoodAmount(ShippedGoods.Wood, 12)]);
+            match.StageGoods(mill, StoreRole.OutTray, [new GoodAmount(TestColonies.Planks, 7)]);
         }
 
         // Somebody is on the way to each of them all the while.
@@ -172,7 +172,7 @@ public sealed class ColonyTests
         Match match = TestColonies.Begin();
         EntityId mill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, match.GetBuilding(TestColonies.HqOf(match)).Position + new Vector3(12f, 0f, 0f));
         TestOrders.For(match, MatchOrderKind.Crew, TestColonies.WorkersOf(match)[..2], mill);
-        TestColonies.Fill(match, mill, StoreRole.InTray, new GoodAmount(ShippedGoods.Wood, 200));
+        match.StageGoods(mill, StoreRole.InTray, [new GoodAmount(ShippedGoods.Wood, 200)]);
         TestMatches.Order(match, SideId.Cyan, MatchOrder.SetTraySize(SideId.Cyan, mill, TraySize.Lean));
 
         TestMatches.RunTicks(match, 60 * TickRate.TicksPerSecond);
@@ -222,7 +222,7 @@ public sealed class ColonyTests
         TestMatches.RunTicks(match, 3 * TickRate.TicksPerSecond);
         Assert.Contains(match.Units, unit => unit.Id == worker); // Waiting outside: nothing it could be paid from is in reach.
         EntityId depot = match.AddBuilding(SideId.Cyan, TestColonies.Depot, far + new Vector3(0f, 0f, 7f));
-        TestColonies.Fill(match, depot, StoreRole.Depot, [.. cost]);
+        match.StageGoods(depot, StoreRole.Depot, cost);
         TestMatches.RunUntil(match, () => match.Units.All(unit => unit.Id != worker), 20f);
 
         Assert.Equal(0, TestColonies.In(match, depot, StoreRole.Depot).Total);
@@ -236,7 +236,7 @@ public sealed class ColonyTests
         Match match = TestColonies.Begin(fogOfWar: true);
         EntityId hq = TestColonies.HqOf(match);
         EntityId mill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, match.GetBuilding(hq).Position + new Vector3(12f, 0f, 0f));
-        TestColonies.Fill(match, mill, StoreRole.OutTray, new GoodAmount(TestColonies.Planks, 7));
+        match.StageGoods(mill, StoreRole.OutTray, [new GoodAmount(TestColonies.Planks, 7)]);
         match.Fog.Refresh();
         Assert.False(Observer.Observe(match, Viewer.Of(SideId.Orange)).TryGetBuilding(mill, out _));
         match.SpawnUnit(SideId.Orange, match.GetUnit(TestColonies.WorkersOf(match)[0]).Definition, match.GetBuilding(mill).Position + new Vector3(5f, 0f, 0f));

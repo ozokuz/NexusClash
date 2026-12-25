@@ -77,16 +77,6 @@ internal static class TestColonies
     public static GoodAmounts In(Match match, EntityId building, StoreRole role) =>
         match.Stores!.At(building)?[role] is GoodsStore store ? match.Stores.HeldIn(store) : [];
 
-    /// <summary>Puts Goods straight into the <paramref name="role"/> store of <paramref name="building"/>, as if they had been brought.</summary>
-    public static void Fill(Match match, EntityId building, StoreRole role, params GoodAmount[] goods)
-    {
-        BuildingStores at = match.Stores!.At(building)!;
-        foreach (GoodAmount amount in goods)
-        {
-            match.Stores.Stage(at, at[role]!, amount.Good, amount.Amount);
-        }
-    }
-
     public static OrderOutcome Carry(Match match, EntityId[] workers, EntityId to, EntityId from = default, DefinitionId? good = null) =>
         TestMatches.Order(match, SideId.Cyan, MatchOrder.Carry(SideId.Cyan, workers, to, from, good));
 

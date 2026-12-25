@@ -308,7 +308,7 @@ public static class ControlBindings
         new ControlsSection("Worker Orders",
             new ControlsEntry("Assign to Station", "RMB"),
             new ControlsEntry("Build / resume a Construction site", "RMB"),
-            new ControlsEntry("Deliver Cargo (once)", "Alt", "RMB")),
+            new ControlsEntry("Deliver Cargo (once), or carry Goods in Long Combined", "Alt", "RMB")),
         new ControlsSection("Hero",
             new ControlsEntry("Select your Hero", KeyLabel(SelectHero)),
             new ControlsEntry("Select it and center camera (double-tap)", KeyLabel(SelectHero)),
