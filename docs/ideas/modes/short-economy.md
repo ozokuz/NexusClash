@@ -340,7 +340,8 @@ Everyone can go below zero Credits. You don't ask. You just keep buying.
 Whoever holds **six** of ten Shares starts a **Final Call**. A bell rings for everybody, and a clock of 60 seconds appears over that HQ.
 
 - **To stop it:** take one Share away from the buyer, at twice the price. You, or anyone else who likes you better than them, or hates them more.
-- **If it stops:** the buyer may take a Share again. Each Final Call on the same Side is half as long as the one before: 60 seconds, 30, 15, and then 10. With two Teams it is 40, 20, 10. A Side worth nothing can be saved for 40 Credits, so without this it could be saved for ever.
+- **If it stops:** the buyer may take a Share again. Each time another Team stops a Final Call, the next one on the same Side is half as long: 60 seconds, 30, 15, and then 10. With two Teams it is 40, 20, 10. Those last 10 seconds are all there is: when a call of 10 seconds stops with 4 left, the next one has 4. A Side worth nothing can be saved for 40 Credits, so without this it could be saved for ever.
+- **No hurrying:** a buyer that sells a Share itself, to buy it back or to let its partner buy it, stops its own clock, and the next one is as long as this one was.
 - **If the clock runs out:** the buyer gets the buildings, the Claims, the Stockpile, the Patents, every Share that Side held in others, **and the Debt**. The buyer pays other holders the plain price for theirs, into Debt if it must, and then holds all ten.
 - **What ends:** the Side's contract is off without a penalty. Its loan is settled at once, and what is missing is bought on the buyer's bill. Its trades over the fence stop, and its Workers leave the queue at a Trader.
 - **Two at once:** Final Calls that run out in the same moment go in the order they started. If two Sides are buying each other, the first one wins, and the other's Final Call is over: whoever is bought buys nobody.

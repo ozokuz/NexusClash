@@ -313,7 +313,7 @@ What each **Share** pays a rival who holds it at every settlement: a part of wha
 _Avoid_: Interest, rent, payout
 
 **Final Call**:
-The time between a rival **Team** holding six **Shares** of a **Side** and the **Buyout**. Everyone sees the clock. It stops when somebody takes a Share away from the buyer, and starts from the top when the buyer has six again.
+The time between a rival **Team** holding six **Shares** of a **Side** and the **Buyout**. Everyone sees the clock. It stops when somebody takes a Share away from the buyer, and another starts when the buyer has six again. Each one that another Team stopped makes the next on that Side shorter, and one that follows a shortest one goes on where that ended.
 _Avoid_: Takeover, countdown, last call
 
 **Buyout**:
