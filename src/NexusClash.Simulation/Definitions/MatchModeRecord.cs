@@ -20,4 +20,7 @@ public sealed record MatchModeRecord
 
     /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
     public float RecipeSwitchSeconds { get; init; }
+
+    /// <summary>How Deposits grow back or give without end, by the kind each Good names; null when every Deposit is <see cref="DepositKind.Finite"/>.</summary>
+    public DepositGrowthRecord? DepositGrowth { get; init; }
 }

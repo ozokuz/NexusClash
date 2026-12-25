@@ -36,6 +36,9 @@ public sealed record EnvironmentRecord
         return 1f;
     }
 
+    /// <summary>True when the Deposits of <paramref name="good"/> are dead matter here and never grow back.</summary>
+    public bool IsLifeless(DefinitionId good) => RawResources.Any(raw => raw.Good == good && raw.IsLifeless);
+
     /// <summary><paramref name="rules"/> for a Map of this Environment.</summary>
     public MapGenerationRules ApplyTo(MapGenerationRules rules)
     {

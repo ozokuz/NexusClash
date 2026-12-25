@@ -54,6 +54,7 @@ public static partial class MatchViewCodec
             writer.Write(deposit.MaxYield);
             writer.Write(deposit.Yield);
             writer.Write(deposit.IsVisible);
+            writer.Write((byte)deposit.Kind);
         }
 
         WriteOutcome(writer, view.Outcome);
@@ -97,7 +98,8 @@ public static partial class MatchViewCodec
                 reader.ReadVector3(),
                 reader.ReadInt32(),
                 reader.ReadInt32(),
-                reader.ReadBool());
+                reader.ReadBool(),
+                (DepositKind)reader.ReadByte());
         }
 
         MatchOutcome outcome = ReadOutcome(reader);
@@ -427,6 +429,7 @@ public static partial class MatchViewCodec
         writer.Write((byte)factory.Block);
         WriteGoods(writer, factory.Missing);
         WriteOptionalDefinition(writer, factory.Recipe);
+        WriteOptional(writer, factory.Tiredness);
     }
 
     private static FactoryView? ReadFactory(PacketReader reader)
@@ -452,7 +455,8 @@ public static partial class MatchViewCodec
             reader.ReadBool(),
             reader.ReadEnum<ProductionBlock>(),
             ReadGoods(reader),
-            ReadOptionalDefinition(reader));
+            ReadOptionalDefinition(reader),
+            ReadOptionalFloat(reader));
     }
 
     private static void WriteGoods(PacketWriter writer, GoodAmounts goods)

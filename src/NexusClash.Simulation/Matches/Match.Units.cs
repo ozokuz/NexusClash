@@ -24,7 +24,8 @@ namespace NexusClash.Simulation.Matches;
 /// <item><see cref="RunMovementPhase"/>: every live Unit in entity-id order picks its path
 /// velocity, <see cref="UnitAvoidance"/> bends them all around each other at once, then every
 /// Unit moves in entity-id order. Then comes the tick's one removal point: dead Units, those
-/// killed inside buildings, then destroyed buildings, leave the match in entity-id order, each with an <see cref="EntityDestroyed"/> event.</item>
+/// killed inside buildings, then destroyed buildings, leave the match in entity-id order, each with an <see cref="EntityDestroyed"/> event.
+/// Deposits grow and come back there too, before the buildings leave.</item>
 /// </list>
 /// </summary>
 public sealed partial class Match
@@ -340,6 +341,7 @@ public sealed partial class Match
 
         ApplyUnitRemovals();
         ApplyInsideRemovals();
+        TickDeposits();
         ApplyBuildingRemovals();
         TickOaths();
     }

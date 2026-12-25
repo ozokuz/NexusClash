@@ -185,8 +185,16 @@ public static class StatusText
             parts.Add("Braced: loses no HP, does no work");
         }
 
+        if (conditions.HasFlag(BuildingConditionFlags.TiredField))
+        {
+            parts.Add("Tired land: small harvests until it has rested");
+        }
+
         return string.Join("  •  ", parts);
     }
+
+    /// <summary>"Land 40% tired" for a field that isn't rested; empty for any other building.</summary>
+    public static string Land(float? tiredness) => tiredness is > 0f and float tired ? $"Land {Mathf.CeilToInt(tired * 100f)}% tired" : string.Empty;
 
     /// <summary>"Leaves in 12 s" for a building that stands only for a while; empty for any other.</summary>
     public static string LeavesIn(float? seconds) => seconds is float left ? $"Leaves in {Mathf.CeilToInt(left)} s" : string.Empty;

@@ -29,11 +29,15 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How long a factory stands still after an order to switch to another of its recipes.</summary>
     [Export] public float RecipeSwitchSeconds { get; set; }
 
+    /// <summary>How living Deposits grow back and steady ones give; null when every Deposit runs out.</summary>
+    [Export] public DepositGrowthDefinition? DepositGrowth { get; set; }
+
     public MatchModeRecord ToRecord() => new()
     {
         Id = new DefinitionId(Id),
         Victory = Victory,
         Logistics = Logistics,
         RecipeSwitchSeconds = RecipeSwitchSeconds,
+        DepositGrowth = DepositGrowth?.ToRecord(),
     };
 }

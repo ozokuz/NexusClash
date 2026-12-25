@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 67;
+    public const int Current = 68;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -65,5 +65,6 @@ public static class SimulationVersion
         "65: a match is played in an Environment, which Match settings over LAN and Replays carry (#138)",
         "66: a match may hold neutral Units and buildings, and has a second RNG for them, seeded from an Event seed the Replay carries (#145)",
         "67: buildings may stand on a Deposit that one of their recipes is for, and an Environment sets how fast its Raw resources are gathered (#142)",
+        "68: Deposits may grow back or give without end where the Match mode lets them, and harvests tire a field (#144)",
     ];
 }

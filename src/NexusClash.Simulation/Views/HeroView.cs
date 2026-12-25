@@ -69,7 +69,7 @@ public enum UnitConditionFlags : uint
     OnHomeGround = 1 << 23,
 }
 
-/// <summary>What Heroes' abilities do to a building now, for everyone who sees it.</summary>
+/// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>
 [System.Flags]
 public enum BuildingConditionFlags : byte
 {
@@ -92,6 +92,9 @@ public enum BuildingConditionFlags : byte
 
     /// <summary>An enemy Hero takes this Construction site apart.</summary>
     Stripped = 32,
+
+    /// <summary>Its field is tired and gives less until it has rested.</summary>
+    TiredField = 64,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>
