@@ -18,7 +18,7 @@
 
 [sub_resource type="Resource" id="greed_effect"]
 script = ExtResource("HoardHealth")
-HpPerLevel = 25
+HpPerLevel = 15
 DrawnAtFirst = 0.79
 DrawnLargerPerLevel = 0.035
 
@@ -34,10 +34,10 @@ Effect = SubResource("greed_effect")
 script = ExtResource("BurningLine")
 Width = 1.5
 Length = 8.0
-Damage = 30
+Damage = 20
 Seconds = 5.0
 PulseSeconds = 1.0
-PulseDamage = 6
+PulseDamage = 4
 
 [sub_resource type="Resource" id="dragonfire"]
 script = ExtResource("ability")
@@ -55,7 +55,7 @@ AreaScene = ExtResource("burning_ground")
 script = ExtResource("FlyToPoint")
 Speed = 14.0
 BlastRadius = 2.5
-Damage = 25
+Damage = 15
 
 [sub_resource type="Resource" id="take_wing"]
 script = ExtResource("ability")
@@ -120,10 +120,10 @@ script = ExtResource("unit")
 Id = "vexarra"
 DisplayName = "Vexarra, the Waking Dream"
 Description = "Hero. A dragon who grows with your Hoard, sets the ground on fire, flies over anything, and smells out what your enemies gather."
-MaxHp = 300
+MaxHp = 250
 Speed = 3.2
 SightRange = 12.0
-WeaponDamage = 18
+WeaponDamage = 15
 AttackInterval = 1.4
 AttackRange = 5.0
 PicksTargets = true
