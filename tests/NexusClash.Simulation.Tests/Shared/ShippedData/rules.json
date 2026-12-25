@@ -1235,7 +1235,7 @@
     {
       "Id": "hothouse_wood_economy",
       "Factory": "hothouse",
-      "Outputs": { "wood": 4 },
+      "Outputs": { "wood": 8 },
       "Inputs": { "ice": 4 },
       "CycleSeconds": 12,
       "Modes": ["short_economy"]

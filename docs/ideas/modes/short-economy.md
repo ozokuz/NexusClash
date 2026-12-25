@@ -140,7 +140,7 @@ The left third of the screen is the Market, and it never closes. The Map is in t
 
 Every Good has a shelf at the Exchange. Buying takes from it, selling puts something on it. An emptier shelf means a higher price. Prices and Credits are counted in hundredths of a Credit, so a small price still moves with every piece. A purchase happens whole or not at all: it is refused when the shelf, your Credits or the room in your Stockpile is too small.
 
-- **You see:** the shelf as a bar with a mark at the normal amount. At the mark, the Good costs its usual price. At a quarter of normal it costs double. At four times normal it costs half.
+- **You see:** the shelf as a bar with a mark at the normal amount. At the mark, the Good costs its usual price. At a quarter of normal it costs double. At four times normal it costs half. Wood has the largest normal amount, 160: every base needs it at the start, and the Mineral Planet has no trees.
 - **You decide:** when to sell, and how much at once. Ten Glass sold together earn less than ten sold one by one, because each piece makes the next one cheaper. The Exchange also keeps 5% of every sale, so buying and selling in a circle loses money.
 - **Goes wrong:** you wait for the top. The shelf drifts back towards normal by a tenth of the gap each minute, because the outside world also trades. High prices don't last.
 
