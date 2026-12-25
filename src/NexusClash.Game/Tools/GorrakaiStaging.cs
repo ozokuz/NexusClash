@@ -39,7 +39,7 @@ internal static class GorrakaiStaging
     private static GoodAmounts Plenty =>
         [new GoodAmount(StagedGoods.Wood, 240), new GoodAmount(StagedGoods.Ore, 160), new GoodAmount(new DefinitionId("metal"), 20), new GoodAmount(new DefinitionId("glory"), 14)];
 
-    public static bool IsGorrakaiShot(string shotId) => shotId is BaseShot or FightShot or FourSidesShot or LargeFourSidesShot || UrshaStaging.IsUrshaShot(shotId);
+    public static bool IsGorrakaiShot(string shotId) => shotId is BaseShot or FightShot or FourSidesShot or LargeFourSidesShot || UrshaStaging.IsUrshaShot(shotId) || SkarnStaging.IsSkarnShot(shotId);
 
     public static float UiScaleOf(string shotId) => shotId == LargeFourSidesShot ? 1.5f : 1f;
 
@@ -62,6 +62,11 @@ internal static class GorrakaiStaging
         if (UrshaStaging.IsUrshaShot(shotId))
         {
             return UrshaStaging.Stage(arena, shotId, hq);
+        }
+
+        if (SkarnStaging.IsSkarnShot(shotId))
+        {
+            return SkarnStaging.Stage(arena, shotId, hq);
         }
 
         switch (shotId)
