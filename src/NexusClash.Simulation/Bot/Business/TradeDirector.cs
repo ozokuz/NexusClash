@@ -150,7 +150,7 @@ internal sealed class TradeDirector
         GoodRecord good = world.Outlook.Market.Goods[index];
         int keep = home.KeepOf(index);
         bool isFull = home.StockOf(index) > keep + ((home.Room - keep) * (world.Rules.SellOffRoomOneIn - 1) / world.Rules.SellOffRoomOneIn);
-        double floor = isFull ? 0d : good.Price * world.Character.PatiencePerMille / 1000d;
+        double floor = isFull ? 0d : SimMath.Max(good.Price * world.Character.PatiencePerMille / 1000d, world.Outlook.FloorOf(index));
         if (lines.Sell == null || IsOff(lines.Sell.Keep, keep) || lines.Sell.Above != BusinessWorld.ToCredits(floor))
         {
             world.Submit(MatchOrder.SetSellLine(home.Side, good.Id, keep, BusinessWorld.ToCredits(floor)));

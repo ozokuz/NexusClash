@@ -13,7 +13,7 @@ internal static class OpenGround
     /// <param name="deposits">The Deposits the Side knows of that aren't empty.</param>
     public static bool Suits(BuildingRecord building, WeatherRecord? weather, MapTerrain? terrain, Vector3 position, MatchDefinitions definitions, IEnumerable<(DefinitionId Good, Vector3 Position)> deposits)
     {
-        if (!building.IsWeatherVane || weather == null || terrain?.LevelAt(position) > 0)
+        if (building.ForecastSeconds == 0 || weather == null || terrain?.LevelAt(position) > 0)
         {
             return true;
         }

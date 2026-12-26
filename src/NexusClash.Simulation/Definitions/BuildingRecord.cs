@@ -95,6 +95,9 @@ public sealed record BuildingRecord
     /// <summary>True for the Broker's Office, which does for its Side what the mode's <see cref="BrokerageRecord"/> says once it is finished.</summary>
     public bool IsBrokersOffice { get; init; }
 
+    /// <summary>How much earlier than everybody its Side gets the forecast of a shock while it is finished and has its crew, in seconds; 0 for all but a Weather Vane.</summary>
+    public int ForecastSeconds { get; init; }
+
     /// <summary>True when it stands on a Claim where the Match mode has those: anything that makes, stores or studies, but no HQ, home or Hero building.</summary>
     public bool NeedsClaim => !IsHq && Housing == 0 && HeroHome == null;
 
@@ -133,9 +136,6 @@ public sealed record BuildingRecord
 
     /// <summary>How it stands in the open; null when nothing out of the sky ever hits it.</summary>
     public ExposureRecord? Exposure { get; init; }
-
-    /// <summary>True for a Weather Vane, which tells its Side of a Storm early while its crew is in it.</summary>
-    public bool IsWeatherVane { get; init; }
 
     /// <summary>True for a Station whose Workers gather at a Deposit of <paramref name="depositGood"/>.</summary>
     public bool GathersAt(DefinitionId depositGood) => StationGood is DefinitionId good && (GathersAroundDeposits || good == depositGood);

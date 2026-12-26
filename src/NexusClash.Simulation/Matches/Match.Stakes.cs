@@ -71,6 +71,7 @@ public sealed partial class Match
         if (rejection == OrderRejection.None)
         {
             rejection = !TryGetStake(order.Target, out StakeState? stake) ? OrderRejection.InvalidTarget
+                : IsHeld(stake.Id) ? OrderRejection.PlaceHeld
                 : !MayPull(issuer, stake) ? OrderRejection.StakeStillHeld
                 : SendToStake(units, new NavFootprint(stake.Position, stake.Footprint), unit => new StakeErrand(unit, default, default, stake.Id));
         }
@@ -126,6 +127,11 @@ public sealed partial class Match
                     return PlacementRejection.Staked;
                 }
 
+                if (IsHeld(stake.Id))
+                {
+                    return PlacementRejection.PlaceHeld;
+                }
+
                 own = true;
             }
         }
@@ -139,9 +145,25 @@ public sealed partial class Match
         return LandRules == null ? PlacementRejection.None : LandPreview.Answer(record, purpose, own, ClaimsInUseOf(side) < ClaimsOf(side));
     }
 
-    /// <summary>Takes out every stake of <paramref name="side"/> that <paramref name="ground"/> covers: a building stands there now.</summary>
-    private void BuildOverStakes(SideId side, NavFootprint ground) =>
-        _stakes.RemoveAll(stake => stake.Side == side && stake.Overlaps(ground.Center, ground.Size.X * 0.5f, ground.Size.Y * 0.5f));
+    /// <summary>Takes out every stake that <paramref name="building"/> of the same Side covers now. A Scheme that hit one hit the building from now on, with its Tell and its rest.</summary>
+    private void BuildOverStakes(BuildingState building)
+    {
+        NavFootprint ground = building.NavFootprint;
+        for (int i = _stakes.Count - 1; i >= 0; i--)
+        {
+            StakeState stake = _stakes[i];
+            if (stake.Side != building.Side || !stake.Overlaps(ground.Center, ground.Size.X * 0.5f, ground.Size.Y * 0.5f))
+            {
+                continue;
+            }
+
+            _stakes.RemoveAt(i);
+            for (int hit = 0; hit < _schemeHits.Count; hit++)
+            {
+                _schemeHits[hit] = _schemeHits[hit].Target.Stake == stake.Id ? _schemeHits[hit] with { Target = new CardTarget(building.Id) } : _schemeHits[hit];
+            }
+        }
+    }
 
     /// <summary>Sends the one of <paramref name="units"/> nearest <paramref name="ground"/> that can build and get there.</summary>
     private OrderRejection SendToStake(List<UnitState> units, NavFootprint ground, System.Func<EntityId, StakeErrand> errand)
@@ -264,7 +286,7 @@ public sealed partial class Match
 
     private void PullStake(SideId side, EntityId id)
     {
-        if (TryGetStake(id, out StakeState? stake) && MayPull(side, stake))
+        if (TryGetStake(id, out StakeState? stake) && MayPull(side, stake) && !IsHeld(id))
         {
             _stakes.Remove(stake);
         }

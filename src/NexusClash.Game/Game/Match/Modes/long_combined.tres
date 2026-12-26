@@ -97,6 +97,11 @@ DepotHaulers = 2
 HaulerLookSeconds = 0.5
 LowTrayShare = 0.5
 UnreachableSeconds = 10.0
+RaidSeconds = 5.0
+RaidersPerTarget = 6
+LoadedSpeed = 0.6
+CrateShare = 0.5
+CrateSeconds = 120.0
 
 [sub_resource type="Resource" id="pay_stone"]
 script = ExtResource("road_price")
@@ -364,7 +369,6 @@ OmenSeconds = 90
 StormSeconds = 150
 HqPlaces = 8
 StrikesShown = 3
-VaneSeconds = 45
 VaneMarkSeconds = 60
 VaneMarkRadius = 25.0
 VaneOpenRadius = 6.0

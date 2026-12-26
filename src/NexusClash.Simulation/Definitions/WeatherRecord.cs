@@ -19,9 +19,6 @@ public sealed record WeatherRecord
     /// <summary>How many of the strikes to come the Omen shows.</summary>
     public int StrikesShown { get; init; }
 
-    /// <summary>How much earlier than the others a Side with a Weather Vane at work gets the Omen, in seconds.</summary>
-    public int VaneSeconds { get; init; }
-
     /// <summary>How long before the Omen its Vane shows the strikes to come near itself, in seconds, and how near, in metres.</summary>
     public int VaneMarkSeconds { get; init; }
     public float VaneMarkRadius { get; init; }

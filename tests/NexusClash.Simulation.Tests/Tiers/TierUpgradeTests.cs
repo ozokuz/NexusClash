@@ -77,17 +77,23 @@ public sealed class TierUpgradeTests
         Assert.False(TestTiers.SideAsSeenBy(match, SideId.Cyan).Tier!.Upgrade!.IsRunning);
     }
 
-    /// <summary>What was on the Bill is lost with the building. The second HQ takes over with an empty Bill of its own.</summary>
+    /// <summary>Half of what was on the Bill lies there as crates like that of any other store, and the rest is lost with the building. The second HQ takes over with an empty Bill of its own.</summary>
     [Fact]
-    public void AnHqLostWhileItsBillIsPaidTakesTheGoodsAndTheUpgradeWithIt()
+    public void AnHqLostWhileItsBillIsPaidLeavesHalfOfItAsCratesAndTakesTheUpgradeWithIt()
     {
-        Match match = TestTiers.Begin([new(new DefinitionId("bricks"), 60)], LongTiers.Settlement);
+        DefinitionId bricks = new("bricks");
+        Match match = TestTiers.Begin([new(bricks, 60)], LongTiers.Settlement);
         EntityId second = TestTiers.SecondHq(match);
         TestTiers.Start(match);
-        Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match).Total >= 12, 60f));
+        Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match).Total >= 12 && !match.Stores!.Hauls.Any(haul => haul.IsPickedUp), 60f));
+        EntityId hq = TestColonies.HqOf(match);
+        int held = TestTiers.Paid(match)[bricks] + TestColonies.In(match, hq, StoreRole.Depot)[bricks];
+        Assert.Equal(60, held);
 
-        TestTiers.Destroy(match, TestColonies.HqOf(match));
+        TestTiers.Destroy(match, hq);
 
+        Assert.Equal(held / 2, match.Piles.Sum(pile => pile.Amount));
+        Assert.Equal(held / 2, match.Stores!.Ledger[GoodsFlow.LostWithBuilding, match.Stores.IndexOf(bricks)]);
         TierUpgradeView upgrade = TestTiers.SideAsSeenBy(match, SideId.Cyan).Tier!.Upgrade!;
         Assert.Equal((second, false), (upgrade.Hq, upgrade.IsRunning));
         Assert.Equal(LongTiers.Outpost, TestTiers.TierOf(match));
@@ -95,15 +101,41 @@ public sealed class TierUpgradeTests
         Assert.Equal(0, TestTiers.Paid(match, second).Total);
     }
 
+    /// <summary>No Order sells an HQ yet. A rule that gives one away finds it open and without a Bill, whose Goods go along, and the old Side falls back as if it had lost it.</summary>
     [Fact]
-    public void AClosedHqThatIsLostNeverReachesTheTier()
+    public void AnHqThatChangesHandsTakesTheGoodsOnItsBillAlongButNotTheTier()
+    {
+        Match match = TestTiers.Begin([new(new DefinitionId("bricks"), 60)], LongTiers.Settlement);
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId second = TestTiers.SecondHq(match);
+        TestTiers.Start(match);
+        Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match).Total >= 12 && !match.Stores!.Hauls.Any(haul => haul.IsPickedUp), 60f));
+
+        SideProgress before = match.ProgressOf(SideId.Orange);
+
+        match.ChangeOwner(match.GetBuilding(hq), SideId.Orange);
+        TestMatches.RunTicks(match, 1);
+
+        Assert.Null(match.Stores!.At(hq)!.Bill);
+        Assert.Equal(60, TestColonies.In(match, hq, StoreRole.Depot).Total);
+        Assert.Equal((LongTiers.Outpost, second), (TestTiers.TierOf(match), match.TierStateOf(SideId.Cyan)!.Hq));
+        Assert.Equal(before, match.ProgressOf(SideId.Orange));
+    }
+
+    /// <summary>Raiders take from what lies in a closed HQ, which its own Side can't get at.</summary>
+    [Fact]
+    public void AClosedHqCanBeRobbedAndNeverReachesTheTierWhenItIsLost()
     {
         Match match = TestTiers.Begin(TestTiers.SettlementGoods);
         EntityId second = TestTiers.SecondHq(match);
         TestTiers.Start(match);
         TestTiers.RunUntilClosed(match);
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId raider = match.SpawnUnit(SideId.Orange, match.Definitions.Units.First(unit => unit.Stealing is { GoesBack: false }).Id, match.GetBuilding(hq).Position + new Vector3(4f, 0f, 0f));
+        Assert.Equal(OrderRejection.None, TestOrders.Submit(match, MatchOrderKind.Steal, SideId.Orange, [raider], hq).Rejection);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(raider).Stolen != null, 20f));
 
-        TestTiers.Destroy(match, TestColonies.HqOf(match));
+        TestTiers.Destroy(match, hq);
         TestMatches.RunTicks(match, 95 * TickRate.TicksPerSecond);
 
         Assert.Equal(LongTiers.Outpost, TestTiers.TierOf(match));

@@ -16,7 +16,7 @@ public sealed class WeatherCycleTests
     private static readonly string[] _short =
     [
         "modes.long_combined.Weather.CalmSeconds=4", "modes.long_combined.Weather.OmenSeconds=2", "modes.long_combined.Weather.StormSeconds=6",
-        "modes.long_combined.Weather.VaneSeconds=1", "modes.long_combined.Weather.VaneMarkSeconds=2",
+        "buildings.weather_vane.ForecastSeconds=1", "modes.long_combined.Weather.VaneMarkSeconds=2",
     ];
 
     [Fact]

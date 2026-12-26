@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://Game/World/MapGeneration/RawResourceDefinition.cs" id="2"]
 [ext_resource type="Resource" path="res://Game/World/Environments/forest_world_look.tres" id="3"]
 [ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="9"]
+[ext_resource type="Resource" path="res://Game/Cards/Shocks/wet_week.tres" id="wet_week"]
 [ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="10"]
 [ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="11"]
 
@@ -190,5 +191,6 @@ Description = "Green ground with Wood and Ore near every HQ, and Crystal further
 RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"), SubResource("raw_crystal")])
 MaxElevationLevels = 3
 Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combined")])
+Shocks = [ExtResource("wet_week")]
 Storm = SubResource("storm")
 Look = ExtResource("3")

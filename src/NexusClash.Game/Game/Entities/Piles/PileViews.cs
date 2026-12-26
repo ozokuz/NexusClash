@@ -13,6 +13,8 @@ public sealed partial class PileViews : Node3D
     [Export] private MatchController? _matchController;
     /// <summary>The heap of a Good without a scene of its own.</summary>
     [Export] private PackedScene _pileScene = null!;
+    /// <summary>A stack of what the Good is carried in, for every Good in a Match mode where Goods lie in stores.</summary>
+    [Export] private PackedScene _crateScene = null!;
 
     private readonly Dictionary<EntityId, Pile> _visuals = [];
 
@@ -47,7 +49,7 @@ public sealed partial class PileViews : Node3D
             }
 
             GoodDefinition? good = _matchController?.Config?.Goods.Find(pile.Good);
-            Pile visual = (good?.PileScene ?? _pileScene).Instantiate<Pile>();
+            Pile visual = (_matchController is { GoodsLieInStores: true } ? _crateScene : good?.PileScene ?? _pileScene).Instantiate<Pile>();
             AddChild(visual);
             visual.Begin(pile, good);
             _visuals.Add(pile.Id, visual);

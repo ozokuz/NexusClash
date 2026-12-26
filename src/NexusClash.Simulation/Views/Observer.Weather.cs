@@ -21,7 +21,8 @@ public static partial class Observer
         WeatherRecord cycle = match.Mode.Weather!;
         WeatherPhase phase = side is SideId viewer ? match.PhaseFor(viewer) : weather.Phase;
         bool isEarly = phase != weather.Phase;
-        bool hasVane = side is SideId own && match.HasWeatherVane(own);
+        int ahead = side is SideId own ? match.ForecastSecondsOf(own) : 0;
+        bool hasVane = ahead > 0;
         bool knows = side == null || phase != WeatherPhase.Calm || hasVane;
         float left = TickRate.SecondsOf(weather.TicksLeft);
         return new WeatherView(
@@ -30,8 +31,8 @@ public static partial class Observer
             isEarly ? match.SecondsToStormOrEnd : left,
             phase switch
             {
-                WeatherPhase.Calm => cycle.CalmSeconds - (hasVane ? cycle.VaneSeconds : 0),
-                WeatherPhase.Omen => cycle.OmenSeconds + (isEarly || hasVane ? cycle.VaneSeconds : 0),
+                WeatherPhase.Calm => cycle.CalmSeconds - ahead,
+                WeatherPhase.Omen => cycle.OmenSeconds + ahead,
                 _ => cycle.StormSeconds,
             })
         {
@@ -127,6 +128,6 @@ public static partial class Observer
             (farthest, longest) = nearest > longest ? (unit.Id, nearest) : (farthest, longest);
         }
 
-        return new SideShelterView(places, free, outside, own.IsBellOn) { Farthest = withoutPlace > free ? farthest : EntityId.None, HasVane = match.HasWeatherVane(side) };
+        return new SideShelterView(places, free, outside, own.IsBellOn) { Farthest = withoutPlace > free ? farthest : EntityId.None, HasVane = match.ForecastSecondsOf(side) > 0 };
     }
 }

@@ -174,6 +174,14 @@ public sealed class BuildingState
         return max - (max - 1f) * (float)SimMath.Pow(rules.ConstructionAdditionalBuilderDecay, activeBuilders - 1);
     }
 
+    /// <summary>Puts it on another place, as it is.</summary>
+    internal void MoveTo(BuildPlacement placement, Vector3 position, Vector2 footprint)
+    {
+        _placement = placement;
+        _position = position;
+        _footprint = footprint;
+    }
+
     internal bool AddBuilder(EntityId unit) => _isUnderConstruction && IsAlive && _builders.Add(unit);
 
     internal bool RemoveBuilder(EntityId unit) => _builders.Remove(unit);

@@ -7,10 +7,10 @@ namespace NexusClash.Simulation.Definitions;
 /// <summary>The checks of what the definitions say about the Weather: the cycle, what a Storm brings, and the buildings that answer it.</summary>
 public sealed partial class MatchDefinitions
 {
-    private static void ValidateWeather(MatchModeRecord mode)
+    private void ValidateWeather(MatchModeRecord mode)
     {
-        if (mode.Weather is not (null or { CalmSeconds: > 0, OmenSeconds: > 0, StormSeconds: > 0, HqPlaces: >= 0, StrikesShown: >= 0, VaneSeconds: >= 0, VaneMarkSeconds: >= 0, VaneMarkRadius: >= 0f, VaneOpenRadius: >= 0f })
-            || mode.Weather is { } weather && (weather.VaneSeconds >= weather.CalmSeconds || weather.VaneMarkSeconds > weather.CalmSeconds))
+        if (mode.Weather is not (null or { CalmSeconds: > 0, OmenSeconds: > 0, StormSeconds: > 0, HqPlaces: >= 0, StrikesShown: >= 0, VaneMarkSeconds: >= 0, VaneMarkRadius: >= 0f, VaneOpenRadius: >= 0f })
+            || mode.Weather is { } weather && (EarliestForecastSeconds >= weather.CalmSeconds || weather.VaneMarkSeconds > weather.CalmSeconds))
         {
             throw new ArgumentException($"Match mode \"{mode.Id}\" has a Weather cycle with a time or a distance that makes no sense.");
         }

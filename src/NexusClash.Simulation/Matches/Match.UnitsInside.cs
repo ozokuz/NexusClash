@@ -213,6 +213,7 @@ public sealed partial class Match
     /// <summary>The hit that destroyed <paramref name="building"/> kills everyone inside; they leave the match at the tick's removal point.</summary>
     private void KillUnitsInside(BuildingState building, SideId? by, EntityId source)
     {
+        NoteShelterBroken(building, by);
         foreach (UnitState unit in UnitsInsideOf(building.Id))
         {
             unit.TakeDamage(unit.Hp);
@@ -234,7 +235,7 @@ public sealed partial class Match
             }
 
             _unitsInside.RemoveAt(i);
-            LoseCargoOf(unit);
+            DropCargoOf(unit);
             ReturnStolen(unit);
             NoteHeroLost(unit);
             NoteLost(unit.Side);

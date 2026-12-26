@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Piles/Pile.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Parcels/parcels.tscn" id="2"]
+
+[sub_resource type="CylinderShape3D" id="hit"]
+height = 1.0
+radius = 0.8
+
+[node name="Pile" type="Node3D" node_paths=PackedStringArray("_heap", "_hitBody", "_tinted", "_stack")]
+script = ExtResource("1")
+_heap = NodePath("Heap")
+_hitBody = NodePath("HitBody")
+_tinted = [NodePath("Heap/Parcel1/Goods"), NodePath("Heap/Parcel2/Goods"), NodePath("Heap/Parcel3/Goods"), NodePath("Heap/Parcel4/Goods")]
+_smallestScale = 0.9
+_largestScale = 1.5
+_parcels = ExtResource("2")
+_stack = [NodePath("Heap/Parcel1"), NodePath("Heap/Parcel2"), NodePath("Heap/Parcel3"), NodePath("Heap/Parcel4")]
+
+[node name="HitBody" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
+shape = SubResource("hit")
+
+[node name="Heap" type="Node3D" parent="."]
+
+[node name="Parcel1" type="Node3D" parent="Heap"]
+position = Vector3(-0.42, 0, -0.3)
+rotation = Vector3(0, 0.2, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Goods" type="MeshInstance3D" parent="Heap/Parcel1"]
+
+[node name="Body" type="MeshInstance3D" parent="Heap/Parcel1"]
+
+[node name="Parcel2" type="Node3D" parent="Heap"]
+position = Vector3(0.4, 0, -0.24)
+rotation = Vector3(0, -0.35, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Goods" type="MeshInstance3D" parent="Heap/Parcel2"]
+
+[node name="Body" type="MeshInstance3D" parent="Heap/Parcel2"]
+
+[node name="Parcel3" type="Node3D" parent="Heap"]
+position = Vector3(0.02, 0, 0.45)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Goods" type="MeshInstance3D" parent="Heap/Parcel3"]
+
+[node name="Body" type="MeshInstance3D" parent="Heap/Parcel3"]
+
+[node name="Parcel4" type="Node3D" parent="Heap"]
+position = Vector3(0.0, 0.42, -0.02)
+rotation = Vector3(0, 0.6, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Goods" type="MeshInstance3D" parent="Heap/Parcel4"]
+
+[node name="Body" type="MeshInstance3D" parent="Heap/Parcel4"]

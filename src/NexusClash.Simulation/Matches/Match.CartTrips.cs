@@ -71,7 +71,7 @@ public sealed partial class Match
 
     private void TickOnRoad(CartFleet fleet, CartState cart)
     {
-        cart.Activity = cart.IsBroken ? CartActivity.Broken : !cart.IsHarnessed ? CartActivity.NeedsPuller
+        cart.Activity = cart.IsBroken ? CartActivity.Broken : cart.IsHeldUp ? CartActivity.HeldUp : !cart.IsHarnessed ? CartActivity.NeedsPuller
             : cart.Waited > CartLookTicks ? CartActivity.InQueue : CartActivity.Driving;
 
         // It rolls on to the last place it holds before it looks where to go from there.

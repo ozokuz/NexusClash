@@ -164,7 +164,7 @@ public sealed class ShelterTests
         EntityId watcher = TestColonies.WorkersOf(match)[0];
         TestOrders.For(match, MatchOrderKind.Crew, [watcher], vane);
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, vane, [watcher]), 20f));
-        match.StageWeather(WeatherPhase.Calm, secondsLeft: match.Mode.Weather!.VaneSeconds - 1);
+        match.StageWeather(WeatherPhase.Calm, secondsLeft: match.Definitions.GetBuilding(TestWeather.Vane).ForecastSeconds - 1);
 
         // The Vane tells its Side alone, which may ring its bell now.
         Assert.Equal((WeatherPhase.Omen, WeatherPhase.Calm), (PhaseSeenBy(SideId.Cyan), PhaseSeenBy(SideId.Orange)));

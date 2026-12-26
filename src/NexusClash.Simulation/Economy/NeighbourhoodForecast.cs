@@ -53,7 +53,7 @@ public static class NeighbourhoodForecast
         System.ArgumentNullException.ThrowIfNull(view);
         System.ArgumentNullException.ThrowIfNull(definitions);
         System.ArgumentNullException.ThrowIfNull(settings);
-        if (definitions.ModeOrDefault(settings.Mode).Economy?.Neighbourhood is not NeighbourhoodRecord rule || !definitions.HasBuilding(definition))
+        if (definitions.ModeOrDefault(settings.Mode).Economy is not { Neighbourhood: NeighbourhoodRecord rule } economy || !definitions.HasBuilding(definition))
         {
             return [];
         }
@@ -61,11 +61,13 @@ public static class NeighbourhoodForecast
         BuildingRecord record = definitions.GetBuilding(definition);
         NavFootprint ground = new(position, BuildGrid.FootprintOf(record, rotation));
         FactoryRecipeRecord? recipe = DepositSites.RecipeAt(view, definitions, settings, definition, position, new BuildPlacement(0, 0, rotation));
+        recipe = recipe != null ? SideCards.RecipeFor(view, economy, side, recipe) : null;
         Plot added = new(EntityId.None, side, record, recipe, ground);
-        List<Plot> all = [.. view.Buildings.Where(building => building.IsDeconstructing != true).Select(building => PlotOf(definitions, building)), added];
+        List<Plot> all = [.. view.Buildings.Where(building => building.IsDeconstructing != true).Select(building => PlotOf(view, definitions, economy, building)), added];
 
         List<NeighbourEffect> effects = [];
-        ValueList<GoodNeighbour> own = GoodNeighboursOf(added, all, rule);
+        ValueList<GoodNeighbour> own = GoodNeighboursOf(added, all, rule, WelcomesRivals(side));
+        bool WelcomesRivals(SideId owner) => SideCards.Has<WelcomeRivalNeighbours>(view, economy, owner);
         foreach (Plot plot in all.Where(added.Touches))
         {
             foreach (GoodNeighbour neighbour in own.Where(neighbour => neighbour.Building == plot.Id))
@@ -73,25 +75,28 @@ public static class NeighbourhoodForecast
                 effects.Add(new NeighbourEffect(plot.Id, NeighbourEffectKind.HelpsNew, neighbour.Good));
             }
 
-            if (plot.Side == side)
+            bool isWelcome = plot.Side == side || (plot.Side != SideId.Neutral && WelcomesRivals(plot.Side));
+            if (isWelcome)
             {
-                foreach (GoodNeighbour neighbour in GoodNeighboursOf(plot, all, rule).Where(neighbour => neighbour.Building.IsNone))
+                foreach (GoodNeighbour neighbour in GoodNeighboursOf(plot, all, rule, WelcomesRivals(plot.Side)).Where(neighbour => neighbour.Building.IsNone))
                 {
                     effects.Add(new NeighbourEffect(plot.Id, NeighbourEffectKind.HelpedByNew, neighbour.Good));
                 }
             }
-            else if (rule.TradesOverTheFence && plot.Side != SideId.Neutral)
+
+            if (plot.Side != side && rule.TradesOverTheFence && plot.Side != SideId.Neutral)
             {
                 AddTrades(effects, definitions, plot, NeighbourEffectKind.CouldSellToNew, plot.Makes, added.Uses);
                 AddTrades(effects, definitions, plot, NeighbourEffectKind.CouldBuyFromNew, added.Makes, plot.Uses);
             }
 
-            if (record.MindsSmoke && plot.Record.HasChimney)
+            bool Bothers(Plot chimney) => chimney.Side == plot.Side || !WelcomesRivals(plot.Side);
+            if (record.MindsSmoke && plot.Record.HasChimney && (plot.Side == side || !WelcomesRivals(side)))
             {
                 effects.Add(new NeighbourEffect(plot.Id, NeighbourEffectKind.SmokesNew));
             }
 
-            if (record.HasChimney && plot.Record.MindsSmoke && !all.Any(other => other != added && other.Record.HasChimney && other.Touches(plot)))
+            if (record.HasChimney && plot.Record.MindsSmoke && Bothers(added) && !all.Any(other => other != added && other.Record.HasChimney && Bothers(other) && other.Touches(plot)))
             {
                 effects.Add(new NeighbourEffect(plot.Id, NeighbourEffectKind.SmokedByNew));
             }
@@ -100,8 +105,8 @@ public static class NeighbourhoodForecast
         return [.. effects];
     }
 
-    private static ValueList<GoodNeighbour> GoodNeighboursOf(Plot user, List<Plot> all, NeighbourhoodRecord rule) => GoodNeighbours.Among(
-        all.Where(plot => plot.Side == user.Side && plot.Touches(user)).Select(plot => (plot.Id, plot.Makes)), user.Uses, rule.MostGoodNeighbours);
+    private static ValueList<GoodNeighbour> GoodNeighboursOf(Plot user, List<Plot> all, NeighbourhoodRecord rule, bool welcomesRivals) => GoodNeighbours.Among(
+        all.Where(plot => (welcomesRivals || plot.Side == user.Side) && plot.Touches(user)).Select(plot => (plot.Id, plot.Makes)), user.Uses, rule.MostGoodNeighbours);
 
     private static void AddTrades(
         List<NeighbourEffect> effects, MatchDefinitions definitions, Plot plot, NeighbourEffectKind kind, GoodAmounts made, GoodAmounts used)
@@ -115,12 +120,13 @@ public static class NeighbourhoodForecast
         }
     }
 
-    private static Plot PlotOf(MatchDefinitions definitions, BuildingView building)
+    private static Plot PlotOf(MatchView view, MatchDefinitions definitions, EconomyRecord economy, BuildingView building)
     {
         ValueList<FactoryRecipeRecord> recipes = definitions.RecipesOf(building.Definition);
         FactoryRecipeRecord? recipe = building.Detail?.AutomaticFactory?.Recipe is DefinitionId id && definitions.TryGetRecipe(id, out FactoryRecipeRecord? known) ? known
             : recipes.Count == 1 ? recipes[0]
             : null;
+        recipe = recipe != null ? SideCards.RecipeFor(view, economy, building.Side, recipe) : null;
         return new Plot(building.Id, building.Side, definitions.GetBuilding(building.Definition), recipe, new NavFootprint(building.Position, building.Footprint));
     }
 

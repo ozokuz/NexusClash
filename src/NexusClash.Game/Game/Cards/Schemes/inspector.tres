@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SchemeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/SchemeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/inspector.svg" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Cards/Props/inspector_prop.tscn" id="4"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/TakeHeldSchemeDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("5")
+NoneCredits = 80
+
+[sub_resource type="Resource" id="card"]
+script = ExtResource("2")
+Id = "inspector"
+DisplayName = "Inspector"
+Description = "{NoticeSeconds} seconds after you send for the Inspector, a rival loses one of the Schemes it holds and everybody hears which; if it holds none, you pay it {Effects.0.NoneCredits} Credits."
+StatusText = "Being searched"
+Icon = ExtResource("3")
+Prop = ExtResource("4")
+Target = 3
+Effects = [SubResource("effect_1")]
+NoticeSeconds = 20
+Seconds = 5
+
+[resource]
+script = ExtResource("1")
+Card = SubResource("card")
+Credits = 80
+Tell = 2
+Answer = "They can use their Schemes before the Inspector gets to their HQ. A click on that very clean hat exposes you."

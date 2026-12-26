@@ -81,7 +81,7 @@ public sealed partial class UnitTile : Button
             _magazineFraction = SetFill(_magazineFill, capacity > 0 ? (detail.Ammo ?? 0) / (float)capacity : 0f, UiStyles.BarFillMagazine);
         }
 
-        bool worker = detail is { Gathering: not null } || (detail != null && definition.CanSteal);
+        bool worker = detail is { Gathering: not null } || (detail != null && (definition.CanSteal || detail.CargoAmount > 0));
         UiKit.SetActive(_cargoTrack, worker);
         if (worker)
         {

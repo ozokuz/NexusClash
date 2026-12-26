@@ -107,6 +107,8 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool IsCartYard { get; set; }
     /// <summary>On for the Broker's Office, which does for its Side what the Match mode says once it is finished.</summary>
     [Export] public bool IsBrokersOffice { get; set; }
+    /// <summary>How much earlier than everybody its Side gets the forecast of a shock while it has its crew, in seconds; 0 for any but a Weather Vane.</summary>
+    [Export] public int ForecastSeconds { get; set; }
     /// <summary>The id of the Unit that arrives here for free every <see cref="ArrivalSeconds"/>; empty when none does.</summary>
     [Export] public string ArrivingUnit { get; set; } = string.Empty;
     [Export] public float ArrivalSeconds { get; set; }
@@ -142,9 +144,6 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public bool IsMetal { get; set; }
     /// <summary>On when Lightning does it no harm. Unused without a <see cref="Height"/>.</summary>
     [Export] public bool IsGrounded { get; set; }
-    /// <summary>On for a Weather Vane, which tells its Side of a Storm early while its crew is in it.</summary>
-    [Export] public bool IsWeatherVane { get; set; }
-
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
 
@@ -203,6 +202,7 @@ public sealed partial class BuildingDefinition : Resource
         HeapRoom = HeapRoom,
         IsCartYard = IsCartYard,
         IsBrokersOffice = IsBrokersOffice,
+        ForecastSeconds = ForecastSeconds,
         Arrivals = ArrivingUnit.Length > 0 ? new ArrivalRecord(new DefinitionId(ArrivingUnit), ArrivalSeconds) { Price = ArrivalPrice?.ToRecord() } : null,
         HeroHome = IsHeroHome ? new HeroHomeRecord(new DefinitionId(Hero), AuthoredGoods.ToAmounts(ReviveCost)) : null,
         RearmGood = AuthoredGoods.ToOptionalId(RearmGood),
@@ -216,6 +216,5 @@ public sealed partial class BuildingDefinition : Resource
         Power = Power?.ToRecord(),
         Shelter = Shelter?.ToRecord(),
         Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
-        IsWeatherVane = IsWeatherVane,
     };
 }

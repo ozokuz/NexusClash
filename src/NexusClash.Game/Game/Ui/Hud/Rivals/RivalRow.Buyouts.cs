@@ -7,6 +7,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Buyouts;
+using NexusClash.Ui.Hud.Schemes;
 using NexusClash.Ui.Kit;
 
 namespace NexusClash.Ui.Hud.Rivals;
@@ -50,7 +51,7 @@ public sealed partial class RivalRow
         UiKit.SetActive(_call, call != null);
         if (call is FinalCall running)
         {
-            UiKit.SetText(_callText, $"{BuyoutText.Clock(running.EndsAt - view.Tick)}  {BuyoutText.Offer(running.Buyer, side.Side, player)}");
+            UiKit.SetText(_callText, $"{BuyoutText.Clock(running.EndsAt - view.Tick)}  {BuyoutText.Offer(running.Buyer, side.Side, player)}{(SchemesText.SharesClosedFor(view, side.Side) > 0 ? " (stands still)" : string.Empty)}");
             UiKit.SetActive(_takeShare, player is SideId taker && view.SideOf(taker)?.Team != view.SideOf(running.Buyer)?.Team);
         }
 

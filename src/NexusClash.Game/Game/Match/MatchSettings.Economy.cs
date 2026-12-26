@@ -10,6 +10,9 @@ public sealed partial record MatchSettings
     private const string OpeningCreditsKey = "opening_credits";
     private const string ClaimsKey = "claims";
     private const string TradersKey = "traders";
+    private const string SchemesKey = "schemes";
+    private const string PatentsKey = "patents";
+    private const string ShocksKey = "shocks";
 
     /// <summary>What the Host picked for a mode with an economy. Another mode leaves it alone, so that going there and back loses nothing.</summary>
     public EconomySettings Economy { get; init; } = new();
@@ -26,6 +29,9 @@ public sealed partial record MatchSettings
         WriteOptional(file, section, OpeningCreditsKey, economy.OpeningCredits);
         file.SetValue(section, ClaimsKey, economy.HasClaims);
         file.SetValue(section, TradersKey, economy.HasTraders);
+        file.SetValue(section, SchemesKey, economy.HasSchemes);
+        file.SetValue(section, PatentsKey, economy.HasPatents);
+        file.SetValue(section, ShocksKey, economy.HasShocks);
     }
 
     /// <summary>Reads what <see cref="WriteEconomy"/> saved; as in the mode where there is nothing, or a number no match can have.</summary>
@@ -37,6 +43,9 @@ public sealed partial record MatchSettings
             OpeningCredits = ReadOptional(file, section, OpeningCreditsKey),
             HasClaims = ReadBool(file, section, ClaimsKey, true),
             HasTraders = ReadBool(file, section, TradersKey, true),
+            HasSchemes = ReadBool(file, section, SchemesKey, true),
+            HasPatents = ReadBool(file, section, PatentsKey, true),
+            HasShocks = ReadBool(file, section, ShocksKey, true),
         };
         return saved.IsSound ? saved : new EconomySettings();
     }

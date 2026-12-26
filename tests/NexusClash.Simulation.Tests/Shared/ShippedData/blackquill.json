@@ -75,7 +75,7 @@
       "MaxHp": 60,
       "Speed": 4.2,
       "SightRange": 12,
-      "Stealing": { "Amount": 8, "Seconds": 3, "ThievesPerBuilding": 3 },
+      "Stealing": { "Amount": 8, "Seconds": 3, "ThievesPerBuilding": 3, "GoesBack": true, "LoadedSpeed": 1 },
       "Weapon": { "Damage": 6, "Interval": 1, "Range": 1.25, "PicksTargets": true },
       "InteractionReach": 1.25
     },

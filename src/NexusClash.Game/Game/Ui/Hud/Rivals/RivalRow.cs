@@ -24,6 +24,7 @@ public sealed partial class RivalRow : VBoxContainer
     [Export] private Label _claims = null!;
     [Export] private Label _buildings = null!;
     [Export] private Label _debtTaken = null!;
+    [Export] private Label _schemes = null!;
     [Export] private Label _share = null!;
     [Export] private ShareLine _shares = null!;
 
@@ -49,6 +50,7 @@ public sealed partial class RivalRow : VBoxContainer
         UiKit.AddTooltip(_head, Tooltip);
         ReadyBuyouts();
         ReadySends();
+        ReadyBooks();
     }
 
     /// <summary>Shows <paramref name="side"/>, played by the Bot <paramref name="character"/> unless that is empty, with the lines of its Worth when they are <paramref name="open"/> and known.</summary>
@@ -82,6 +84,7 @@ public sealed partial class RivalRow : VBoxContainer
             UiKit.SetText(_stockpile, CreditsText.Whole(parts.Stockpile));
             UiKit.SetText(_claims, CreditsText.Whole(parts.Claims));
             UiKit.SetText(_buildings, CreditsText.Whole(parts.Buildings));
+            UiKit.SetText(_schemes, CreditsText.Whole(parts.Schemes));
             UiKit.SetText(_debtTaken, CreditsText.Whole(default(Credits) - parts.DebtTaken));
         }
     }

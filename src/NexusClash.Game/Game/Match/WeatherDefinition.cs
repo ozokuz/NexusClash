@@ -18,9 +18,6 @@ public sealed partial class WeatherDefinition : Resource
     /// <summary>How many of the strikes to come the Omen shows.</summary>
     [Export] public int StrikesShown { get; set; }
 
-    /// <summary>How much earlier a Side with a Weather Vane gets the Omen, in seconds.</summary>
-    [Export] public int VaneSeconds { get; set; }
-
     /// <summary>How long before the Omen its Vane shows strikes to come within <see cref="VaneMarkRadius"/> metres, in seconds.</summary>
     [Export] public int VaneMarkSeconds { get; set; }
     [Export] public float VaneMarkRadius { get; set; }
@@ -35,7 +32,6 @@ public sealed partial class WeatherDefinition : Resource
         StormSeconds = StormSeconds,
         HqPlaces = HqPlaces,
         StrikesShown = StrikesShown,
-        VaneSeconds = VaneSeconds,
         VaneMarkSeconds = VaneMarkSeconds,
         VaneMarkRadius = VaneMarkRadius,
         VaneOpenRadius = VaneOpenRadius,

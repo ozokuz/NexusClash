@@ -50,7 +50,7 @@ public sealed partial class Match
     /// <summary>The phase as <paramref name="side"/> knows it: with a Weather Vane at work its Omen comes earlier.</summary>
     internal WeatherPhase PhaseFor(SideId side) =>
         _weather is not WeatherState weather ? WeatherPhase.Calm
-            : weather.Phase == WeatherPhase.Calm && weather.TicksLeft <= Mode.Weather!.VaneSeconds * TickRate.TicksPerSecond && HasWeatherVane(side) ? WeatherPhase.Omen
+            : weather.Phase == WeatherPhase.Calm && weather.TicksLeft <= TicksOf(ForecastSecondsOf(side)) ? WeatherPhase.Omen
             : weather.Phase;
 
     /// <summary>The seconds from now until the Storm breaks, or while it is on until it is over.</summary>
@@ -60,22 +60,8 @@ public sealed partial class Match
     /// <summary>The seconds until the Storm breaks, 0 while it is on; null where none ever comes.</summary>
     internal float? SecondsToStorm => _weather == null ? null : IsStormOn ? 0f : SecondsToStormOrEnd;
 
-    /// <summary>True while <paramref name="side"/> has a Weather Vane with its crew in it.</summary>
-    internal bool HasWeatherVane(SideId side)
-    {
-        foreach (BuildingState building in _buildings)
-        {
-            if (building.Side == side && IsVaneAtWork(building))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     internal bool IsVaneAtWork(BuildingState building) =>
-        _weather != null && Definitions.GetBuilding(building.Definition).IsWeatherVane && building.IsOperational && CrewSpeedOf(building) > 0f;
+        _weather != null && Definitions.GetBuilding(building.Definition).ForecastSeconds > 0 && building.IsOperational && CrewSpeedOf(building) > 0f;
 
     /// <summary>
     /// Puts the clock <paramref name="secondsLeft"/> before the end of a phase of Storm number <paramref name="number"/>, 0 for all of the phase:
