@@ -1723,6 +1723,7 @@
         "SchemeMemorySeconds": 180,
         "SchemeHurrySeconds": 120,
         "VisitSeconds": 90,
+        "VisitMeters": 8,
         "CoverGainPerMille": 1300,
         "ReadForecastTimes": 3,
         "ShockTradeSeconds": 25,

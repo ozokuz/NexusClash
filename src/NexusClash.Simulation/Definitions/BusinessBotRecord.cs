@@ -258,6 +258,9 @@ public sealed record BusinessBotRecord
     /// <summary>How long after one Worker it sends past a rival's HQ, to see what stands there, a Bot that buys Schemes sends the next, in seconds; 0 when it sends none.</summary>
     public int VisitSeconds { get; init; }
 
+    /// <summary>How far before the HQ that Worker stops, in metres: near enough to see it, and not where the rival could build it in.</summary>
+    public int VisitMeters { get; init; }
+
     /// <summary>What covering a building has to save, in thousandths of what it costs.</summary>
     public int CoverGainPerMille { get; init; }
 

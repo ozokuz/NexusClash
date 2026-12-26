@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
@@ -177,7 +178,7 @@ internal sealed class SchemeDirector
     }
 
     /// <summary>
-    /// Sends somebody past the HQ of a rival, as nobody can do anything to buildings they never found: the one the Bot buys out, or else the one nobody went to for longest.
+    /// Sends somebody to within sight of the HQ of a rival, as nobody can do anything to buildings they never found: the one the Bot buys out, or else the one nobody went to for longest.
     /// </summary>
     private void LookAround(IDesk desk)
     {
@@ -202,7 +203,14 @@ internal sealed class SchemeDirector
         }
 
         _nextVisitAt = desk.Seconds + desk.Rules.VisitSeconds;
-        if (goal != null && desk.SendReader(goal.Position, 0d))
+        if (goal == null)
+        {
+            return;
+        }
+
+        // On the side of the middle of the Map, where most come from.
+        Vector3 before = goal.Position - (Vector3.Normalize(goal.Position) * desk.Rules.VisitMeters);
+        if (desk.SendReader(before, 0d))
         {
             _visited[goal.Side] = desk.Seconds;
         }
@@ -254,8 +262,8 @@ internal sealed class SchemeDirector
     /// <summary>Sends a Worker to a stake of its own that is held up, or to a gate most of whose toll is its own.</summary>
     private static void Read(IDesk desk, SchemeRecord scheme, CardView card, EndWhenRead reading, double left)
     {
-        System.Numerics.Vector3? place = card.Target.Ground;
-        if (scheme.Card.EffectOf<TollFreight>() is TollFreight toll && place is System.Numerics.Vector3 gate)
+        Vector3? place = card.Target.Ground;
+        if (scheme.Card.EffectOf<TollFreight>() is TollFreight toll && place is Vector3 gate)
         {
             (int own, _) = desk.FreightPassing(gate, toll.Width);
             place = own * desk.Rules.TollGain * left / scheme.Card.Seconds > desk.EarningsOfAll / SimMath.Max(1, desk.View.SideOf(desk.Seat)?.UnitCount ?? 1) ? place : null;
@@ -271,7 +279,7 @@ internal sealed class SchemeDirector
             place = site.Position;
         }
 
-        if (place is System.Numerics.Vector3 point)
+        if (place is Vector3 point)
         {
             desk.SendReader(point, reading.WorkerSeconds + ReadingMargin);
         }

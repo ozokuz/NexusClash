@@ -1,4 +1,6 @@
+using System;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
@@ -60,5 +62,21 @@ public sealed class SchemeDirectorTests
         runner.Run(8 * TickRate.TicksPerSecond);
 
         Assert.True(match.HasOpenBooks(SideId.Cyan));
+    }
+
+    /// <summary>Beside the HQ the rival could build it in. It sees the HQ all the same.</summary>
+    [Fact]
+    public void WhoLooksAtARivalsBaseStopsShortOfTheHq()
+    {
+        (Match match, MatchRunner runner) = TestBots.Start(character => character with { SchemesFromSeconds = 0 }, bots: SideId.Cyan);
+        Vector3 hq = match.Buildings.First(building => building.Side == SideId.Orange).Position;
+        float nearest = float.PositiveInfinity;
+        for (int second = 0; second < 60; second++)
+        {
+            runner.Run(TickRate.TicksPerSecond);
+            nearest = MathF.Min(nearest, match.Units.Where(unit => unit.Side == SideId.Cyan).Min(unit => Vector3.Distance(unit.Position, hq)));
+        }
+
+        Assert.InRange(nearest, 5f, match.Definitions.GetUnit(TestMatches.Worker).SightRange);
     }
 }

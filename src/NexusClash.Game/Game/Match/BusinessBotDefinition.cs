@@ -284,6 +284,9 @@ public sealed partial class BusinessBotDefinition : Resource
     /// <summary>How long after one Worker it sends past a rival's HQ, to see what stands there, a Bot that buys Schemes sends the next, in seconds; 0 when it sends none.</summary>
     [Export] public int VisitSeconds { get; set; }
 
+    /// <summary>How far before the HQ that Worker stops, in metres: near enough to see it, and not where the rival could build it in.</summary>
+    [Export] public int VisitMeters { get; set; }
+
     /// <summary>How long a Bot leaves a target alone on which it couldn't play a Scheme, in seconds.</summary>
     [Export] public int RefusedSchemeSeconds { get; set; }
 
@@ -408,6 +411,7 @@ public sealed partial class BusinessBotDefinition : Resource
         EarlyNewsCredits = EarlyNewsCredits,
         SharesTaken = SharesTaken,
         VisitSeconds = VisitSeconds,
+        VisitMeters = VisitMeters,
         RefusedSchemeSeconds = RefusedSchemeSeconds,
         LeastPausePerMille = LeastPausePerMille,
         MostPausePerMille = MostPausePerMille,
