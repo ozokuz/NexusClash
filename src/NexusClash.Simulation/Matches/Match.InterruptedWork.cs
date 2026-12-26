@@ -23,9 +23,10 @@ public sealed partial class Match
         return new InterruptedWork(orders, ServedBy(unit), unit.Builder?.RepairHpPerSecond ?? 0f);
     }
 
-    /// <summary>The Cart <paramref name="unit"/> pulls or the HQ or Depot it hauls for, also when it left that only to charge or for air; none when it does neither.</summary>
+    /// <summary>The Cart <paramref name="unit"/> pulls or the HQ or Depot it hauls for, also when it left that only to charge, for air or for a wheel; none when it does neither.</summary>
     private EntityId ServedBy(UnitState unit) => _fleet?.CartOf(unit.Id) is CartState cart ? cart.Id
         : IsHauler(unit.Id) ? _stores!.DepotOfHauler(unit.Id)
+        : _wheelJobs.Find(job => job.Unit == unit.Id) is { Served.IsNone: false } wheel ? wheel.Served
         : unit.Refuge?.Work.Served ?? unit.Served;
 
     /// <summary>

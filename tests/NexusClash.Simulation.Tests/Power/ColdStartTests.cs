@@ -56,6 +56,28 @@ public sealed class ColdStartTests
         Assert.True(match.IsUnitIdle(one) && match.IsUnitIdle(two));
     }
 
+    /// <summary>The Generator stands far from the HQ, which takes only haulers who are near: without a way back it would lose them with every cold start.</summary>
+    [Fact]
+    public void WhoHauledForAnHqGoesBackToItFromTheWheel()
+    {
+        Match match = TestPower.Begin();
+        EntityId hq = match.StartingHqOf(SideId.Cyan);
+        EntityId generator = TestPower.AddGenerator(match, 14f, 3f);
+        TestMatches.RunTicks(match, 3);
+        TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, generator, 1);
+        TestMatches.RunTicks(match, 2);
+        TestOrders.OnBuilding(match, MatchOrderKind.PauseAutomaticFactory, generator);
+        match.Stores!.At(hq)!.Haulers = 4;
+        Assert.True(TestMatches.RunUntil(match, () => match.Stores.HaulersOf(hq).Count == 4, 5f));
+        EntityId[] haulers = [.. match.Stores.HaulersOf(hq).Take(2)];
+
+        Assert.True(TestOrders.For(match, MatchOrderKind.StartGenerator, haulers, generator).Succeeded);
+        Assert.All(haulers, each => Assert.False(match.IsHauler(each)));
+        Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(generator).Power.IsLit, 90f));
+        TestMatches.RunTicks(match, 2);
+        Assert.All(haulers, each => Assert.Equal(hq, match.Stores.DepotOfHauler(each)));
+    }
+
     /// <summary>Shut down by hand it saves its fuel, and is cold for it. The Order the reason offers starts it again.</summary>
     [Fact]
     public void AGeneratorShutDownByHandIsStartedByTheOrderTheReasonOffers()
