@@ -1,6 +1,6 @@
 namespace NexusClash.Simulation.Definitions;
 
-/// <summary>Offers between Sides, in a Match mode that has them (ADR 0032). They need the Carts of the mode; places in a Shelter also need its Weather cycle.</summary>
+/// <summary>Offers between Sides, in a Match mode that has them (ADR 0034). They need the Carts of the mode; places in a Shelter also need its Weather cycle.</summary>
 public sealed record OffersRecord
 {
     /// <summary>How long an offer waits for its answer, in seconds.</summary>

@@ -11,7 +11,7 @@ using NexusClash.Simulation.Weather;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Offers between two Sides in a Match mode with <see cref="OffersRecord"/> (ADR 0032): this for that, yes or no, and a time limit. A yes
+/// Offers between two Sides in a Match mode with <see cref="OffersRecord"/> (ADR 0034): this for that, yes or no, and a time limit. A yes
 /// begins a deal over Goods (Match.Deals.cs), a lodging (Match.Lodgings.cs), or both. Whatever both have to know is on the offer; no answer
 /// tells more of what the other has than whether it can keep what it promised.
 /// </summary>

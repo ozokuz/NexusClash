@@ -29,16 +29,15 @@ internal static class TradeStaging
     private static readonly DefinitionId _bricks = new("bricks");
     private static readonly DefinitionId _steel = new("steel");
 
-    /// <summary>Two neighbours on open ground with a road between, and Carts of Orange on it. Returns the point to look at.</summary>
-    public static Vector3 Stage(ArenaBuildResult arena, string shotId)
+    /// <summary>
+    /// Two neighbours on open ground with a road between, which both may use: Cyan with a Market Post, 60 Planks and 40 Steel, and beside it a Depot of Orange with 90 Bricks, 90 Steel and
+    /// three Carts. Takes twelve seconds of the match, for the Workers to finish the road.
+    /// </summary>
+    public static (EntityId Post, EntityId Depot) StageNeighbours(MatchController match)
     {
-        MatchController match = arena.MatchController;
-        Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
-        Vector3 At(float x, float z) => hq + (inward * new Vector3(x, 0f, z));
-
+        Vector3 At(float x, float z) => InwardFrom(match.PlayerHq!.GlobalPosition, x, z);
         MatchStaging.SetTier(match, SideId.Cyan, TierStaging.Last);
-        MatchStaging.AddGoods(match, arena.PlayerHq.Id, StoreRole.Depot, [new GoodAmount(_planks, 60), new GoodAmount(_steel, 40)]);
+        MatchStaging.AddGoods(match, match.PlayerHq!.Id, StoreRole.Depot, [new GoodAmount(_planks, 60), new GoodAmount(_steel, 40)]);
         EntityId post = MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId("market_post"), At(9f, 4f));
         EntityId theirs = MatchStaging.AddFinished(match, SideId.Orange, _depot, At(18f, 0f));
         MatchStaging.AddGoods(match, theirs, StoreRole.Depot, [new GoodAmount(_bricks, 90), new GoodAmount(_steel, 90)]);
@@ -51,6 +50,15 @@ internal static class TradeStaging
         }
 
         match.RunTicks(12 * TickRate.TicksPerSecond);
+        return (post, theirs);
+    }
+
+    /// <summary>Stages <paramref name="shotId"/> between two neighbours and returns the point to look at.</summary>
+    public static Vector3 Stage(ArenaBuildResult arena, string shotId)
+    {
+        MatchController match = arena.MatchController;
+        (EntityId post, _) = StageNeighbours(match);
+        Vector3 At(float x, float z) => InwardFrom(arena.PlayerHq.GlobalPosition, x, z);
 
         if (shotId == ShelterShot)
         {
@@ -94,6 +102,9 @@ internal static class TradeStaging
             nav.Hud.Trade.Asks.Choose(_bricks, 20);
         }
     }
+
+    /// <summary>The point <paramref name="x"/> and <paramref name="z"/> away from <paramref name="hq"/>, towards the middle of the Map.</summary>
+    private static Vector3 InwardFrom(Vector3 hq, float x, float z) => hq + new Vector3(hq.X < 0f ? x : -x, 0f, hq.Z < 0f ? z : -z);
 
     private static void Offer(MatchController match, OfferTerms terms, bool isAnswered)
     {
