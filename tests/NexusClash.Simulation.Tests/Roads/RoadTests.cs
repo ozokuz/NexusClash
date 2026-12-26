@@ -101,6 +101,62 @@ public sealed class RoadTests
         Assert.Equal(RoadKind.None, TestRoads.At(match, at + new Vector3(11f, 0f, 0f)).Kind);
     }
 
+    /// <summary>The ring is allowed, as no building is in it; but whoever stands in it, enemies too, must get out.</summary>
+    [Fact]
+    public void RailBedRoundAUnitClosesOnlyOnceItHasLeft()
+    {
+        Match match = TestRoads.BeginAtOnce();
+        Vector3 middle = new(8f, 0f, 4f);
+        Vector3 outside = new(20f, 0f, 4f);
+        EntityId enemy = match.SpawnUnit(SideId.Orange, TestMatches.CombatRobot, middle);
+        TestRoads.Lay(match, RoadKind.RailBed, middle + new Vector3(-4f, 0f, -4f), middle + new Vector3(4f, 0f, 4f));
+        TestRoads.Lay(match, RoadKind.RailBed, middle + new Vector3(3f, 0f, 4f), middle + new Vector3(-4f, 0f, -3f));
+        TestRoads.WaitForRails(match);
+        TestRoads.WaitForRails(match);
+
+        TestOrders.Move(match, SideId.Orange, [enemy], outside);
+        Assert.True(TestMatches.RunUntil(match, () => Vector3.Distance(match.GetUnit(enemy).Position, outside) < 1f, 15f));
+
+        TestRoads.WaitForRails(match);
+        Assert.False(match.Pathfinder.FindPath(outside, middle).IsComplete);
+    }
+
+    [Fact]
+    public void ARestoredMatchForgetsTornUpRailBedWhenTheOldOneDoes()
+    {
+        Match match = TestRoads.BeginAtOnce();
+        Vector3 rail = new(-8.5f, 0f, 0.5f);
+        TestRoads.Lay(match, RoadKind.RailBed, rail, rail);
+        TestRoads.WaitForRails(match);
+        Assert.True(TestRoads.TearUp(match, rail, rail, TestColonies.WorkersOf(match)).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => match.Roads!.Count == 0, 10f));
+
+        Match restored = ScenarioKeyframes.TwinOf(match);
+        TestRoads.WaitForRails(match);
+        TestRoads.WaitForRails(restored);
+
+        Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
+    }
+
+    [Fact]
+    public void ABuildingInTheFogTakesAPlannedRoadAwayOnlyOnceSomebodySeesIt()
+    {
+        Match match = TestColonies.Begin(fogOfWar: true);
+        TestMatches.RunTicks(match, 2);
+        match.Fog.ExploreAll(SideId.Cyan);
+        Vector3 at = new(20f, 0f, 0f);
+        EntityId[] workers = TestColonies.WorkersOf(match);
+        int stone = TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone];
+        Assert.True(TestRoads.Place(match, RoadKind.Paved, at, at, workers).Succeeded);
+
+        match.AddBuilding(SideId.Orange, TestColonies.Sawmill, at);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        Assert.Single(match.Roads!.PlansOf(SideId.Cyan));
+
+        Assert.True(TestMatches.RunUntil(match, () => match.Roads.PlansOf(SideId.Cyan).Count == 0, 30f));
+        Assert.Equal(stone, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
+    }
+
     /// <summary>What a chain has to say about a Clanker building is <see cref="Match.LacksRoad"/>.</summary>
     [Fact]
     public void ClankersCarryOnlyWhereARoadLeads()

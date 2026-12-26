@@ -148,8 +148,7 @@ public sealed class ReachableDefinitionsTests
         MatchDefinitions held = mixed.ReachableBy([TestFactions.Clankers], _raw);
 
         Assert.Equal(Ids(shipped.ReachableBy([TestFactions.Clankers], _raw)), Ids(held));
-        // Short Combat has no roads, so how it treats them goes too.
-        Assert.Equal(shipped.Factions[0] with { Roads = null }, held.Factions[0]);
+        Assert.Equal(shipped.Factions[0], held.Factions[0]);
     }
 
     /// <summary>The state walk and what a LAN Guest is sent don't change when the catalogue gains a Faction nobody plays.</summary>

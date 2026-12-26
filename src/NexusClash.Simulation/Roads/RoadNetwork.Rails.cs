@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Matches;
@@ -26,26 +27,29 @@ public sealed partial class RoadNetwork
 
     /// <summary>
     /// Has the Rail-bed laid since the last time stand in the way, but where one of <paramref name="occupied"/> is, which waits for the next
-    /// time. So does what is over <see cref="MostAtOnce"/> of a very long one. True when anything changed.
+    /// time. So does what is over <see cref="MostAtOnce"/> of a very long one, and what <paramref name="shuttingIn"/> finds among the rest: Rail-bed
+    /// that would shut somebody in. True when anything changed.
     /// </summary>
-    internal bool RaiseWalls(HashSet<int> occupied)
+    internal bool RaiseWalls(HashSet<int> occupied, System.Func<List<int>, HashSet<int>> shuttingIn)
     {
         List<int> behind = [.. _touched];
         behind.RemoveAll(cell => At(cell).IsBarrier == _walls[cell]);
         behind.Sort();
-        int changed = 0;
-        foreach (int cell in behind)
+        List<int> changing = [.. behind.Where(cell => !(At(cell).IsBarrier && occupied.Contains(cell))).Take(MostAtOnce)];
+        List<int> rising = changing.FindAll(cell => At(cell).IsBarrier);
+        if (rising.Count > 0)
         {
-            bool isBarrier = At(cell).IsBarrier;
-            if (changed < MostAtOnce && !(isBarrier && occupied.Contains(cell)))
-            {
-                _walls[cell] = isBarrier;
-                changed++;
-            }
+            HashSet<int> held = shuttingIn(rising);
+            changing.RemoveAll(held.Contains);
         }
 
-        AreWallsBehind = changed < behind.Count;
-        return changed > 0;
+        foreach (int cell in changing)
+        {
+            _walls[cell] = At(cell).IsBarrier;
+        }
+
+        AreWallsBehind = changing.Count < behind.Count;
+        return changing.Count > 0;
     }
 
     /// <summary>

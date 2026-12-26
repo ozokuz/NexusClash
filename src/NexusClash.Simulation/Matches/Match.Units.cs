@@ -417,6 +417,7 @@ public sealed partial class Match
             NoteLost(unit.Side);
             LeaveWreckOf(unit);
             DropCarried(unit);
+            _roads?.EndJob(unit.Id);
             _tickEvents.Add(new EntityDestroyed(_tick, unit.Side, unit.Position, unit.Id));
         }
 

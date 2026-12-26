@@ -77,7 +77,7 @@ internal static class ScenarioKeyframes
     /// A twin of <paramref name="match"/>: a match made from the same settings and definitions with
     /// the keyframe captured now restored into it.
     /// </summary>
-    private static Match TwinOf(Match match)
+    public static Match TwinOf(Match match)
     {
         SimulationKeyframe keyframe = match.CaptureKeyframe();
         DotRecastPathfinder pathfinder = match.Map is { } map

@@ -29,7 +29,7 @@ public sealed partial class RoadNetwork
     /// <summary>The Workers on it, in Unit id order.</summary>
     private readonly List<RoadJob> _jobs = [];
 
-    /// <summary>Every cell that has or had a road, or that a Team believes has one: nothing else needs a look. Its order decides nothing.</summary>
+    /// <summary>Every cell that has or had a road, stands in the way, or that a Team believes has one: nothing else needs a look. Its order decides nothing.</summary>
     private readonly List<int> _touched = [];
     private readonly bool[] _isTouched;
 
@@ -115,9 +115,7 @@ public sealed partial class RoadNetwork
     };
 
     /// <summary>What <paramref name="side"/> has planned, in cell order.</summary>
-    public IReadOnlyDictionary<int, RoadPlan> PlansOf(SideId side) => side == SideId.Neutral ? _none : _plans[(int)side];
-
-    private static readonly Dictionary<int, RoadPlan> _none = [];
+    public IReadOnlyDictionary<int, RoadPlan> PlansOf(SideId side) => side == SideId.Neutral ? System.Collections.Immutable.ImmutableDictionary<int, RoadPlan>.Empty : _plans[(int)side];
 
     internal void SetPlan(SideId side, int cell, RoadPlan plan)
     {
@@ -282,7 +280,7 @@ public sealed partial class RoadNetwork
         {
             Count += _codes[cell] != 0 ? 1 : 0;
             _links[cell] = RoadLinks.Of(_codes, Cells, cell);
-            if (_codes[cell] != 0 || Array.Exists(_seen, seen => seen[cell] != 0))
+            if (_codes[cell] != 0 || _walls[cell] || Array.Exists(_seen, seen => seen[cell] != 0))
             {
                 Touch(cell);
             }
