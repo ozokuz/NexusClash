@@ -238,7 +238,7 @@ public sealed partial class UnitMover
             return _agent;
         }
 
-        if (navigationVersion != _pathNavigationVersion)
+        if (navigationVersion != _pathNavigationVersion && match.IsTurnForNewPath(_owner.Id))
         {
             _pathNavigationVersion = navigationVersion;
             _path = match.FindPath(_owner, position, _destination);
@@ -251,6 +251,7 @@ public sealed partial class UnitMover
             // Pushed off its path (avoidance bent it round other Units), so the next waypoint is behind
             // an obstacle now. Or within reach of a corner with the way beyond it still out of sight, and
             // avoidance may let it no closer. Find the way on from where the Unit stands.
+            _pathNavigationVersion = navigationVersion;
             _path = match.FindPath(_owner, position, _destination);
             _waypointIndex = 0;
             AdvanceWaypoints(match, position);

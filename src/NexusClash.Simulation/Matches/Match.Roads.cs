@@ -44,6 +44,15 @@ public sealed partial class Match
 
     private float OffRoadSpeedOf(SideId side) => side == SideId.Neutral ? 1f : _offRoadSpeeds[(int)side];
 
+    /// <summary>For how many ticks a change of the navmesh sends Units looking for new paths, in a mode with roads.</summary>
+    private const int TicksOfNewPaths = 8;
+
+    /// <summary>
+    /// True when <paramref name="unit"/> may look for a new path this tick because the navmesh changed. In a mode with roads they take turns, as
+    /// everybody looking in one tick is what makes it long; whoever has something in their way looks at once all the same.
+    /// </summary>
+    internal bool IsTurnForNewPath(EntityId unit) => _roads == null || (_tick + unit.Value) % TicksOfNewPaths == 0;
+
     private RoadNetwork? CreateRoads() => Mode.Roads is RoadsRecord rules
         ? new RoadNetwork(BuildGrid, Map?.Terrain, rules, _sides.Count, Settings.FogOfWar ? _sides.Count : 0)
         : null;
@@ -144,10 +153,29 @@ public sealed partial class Match
         }
 
         int batch = SimMath.Max(1, (int)SimMath.Round(roads.Rules.RailBatchSeconds * TickRate.TicksPerSecond));
-        if (roads.AreWallsBehind && _tick % batch == 0 && roads.RaiseWalls(CellsUnderUnits()))
+        if (roads.AreWallsBehind && _tick % batch == 0 && roads.RaiseWalls(CellsUnderUnits(), WallsThatShutIn))
         {
             PushRailWalls(roads);
         }
+    }
+
+    /// <summary>
+    /// Those of <paramref name="rising"/> that would shut in a Unit, a building or a Deposit, whoever's it is and whether or not the Side that
+    /// drew them knew of it. They stay open to walk over until that is no longer so.
+    /// </summary>
+    private HashSet<int> WallsThatShutIn(List<int> rising)
+    {
+        List<NavFootprint> places = [.. _buildings.Where(building => building.IsAlive).Select(building => building.NavFootprint)];
+        places.AddRange(_deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf));
+        foreach (UnitState unit in _units)
+        {
+            if (unit.IsAlive && _roads!.Grid.TryCellAt(unit.Position, out int x, out int z))
+            {
+                places.Add(CellGround(_roads.IndexOf(x, z)));
+            }
+        }
+
+        return new Economy.WalkingGround(GroundCorners, Pathfinder.Footprints.Values).ThoseShuttingIn(rising, places);
     }
 
     private void PushRailWalls(RoadNetwork roads)
@@ -187,13 +215,16 @@ public sealed partial class Match
             return;
         }
 
-        foreach (int cell in RoadGround.CellsUnder(BuildGrid, ground))
+        List<int> cells = [.. RoadGround.CellsUnder(BuildGrid, ground)];
+        foreach (int cell in cells)
         {
             roads.Set(cell, default);
-            foreach (SideId side in _sides)
-            {
-                CancelPlans(side, [cell]);
-            }
+        }
+
+        // Plans in the fog stay, or their loss would tell that somebody built there: a Worker finds out.
+        foreach (SideId side in _sides.Where(side => roads.PlansOf(side).Count > 0))
+        {
+            CancelPlans(side, cells.FindAll(cell => Fog.IsVisible(side, roads.CenterOf(cell))));
         }
     }
 
@@ -239,7 +270,7 @@ public sealed partial class Match
         List<NavFootprint> before = [.. known];
         for (int cell = 0; cell < _roads.Codes.Length; cell++)
         {
-            if (_roads.At(cell).IsBarrier)
+            if (new RoadCell(KnownRoads(side)[cell]).IsBarrier)
             {
                 before.Add(CellGround(cell));
             }
