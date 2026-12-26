@@ -535,7 +535,7 @@ An honest Scheme for honest people who have met the others.
 
 You are insured. It is a strange feeling.
 
-- **Does:** for five minutes, the first time a Scheme or a shock closes one of your buildings, you get 180 Credits. What you close yourself doesn't count, and one that was closed before you paid doesn't either.
+- **Does:** for five minutes, the first time a Scheme or a shock closes one of your buildings, you get 180 Credits. What you close yourself doesn't count, and neither does one that was closed before you paid, or whose Strike had been announced by then.
 - **Costs:** 100, and it is lost if nothing happens.
 - **Tell:** a brass plate on your HQ that everyone can read.
 - **Answer:** leave them alone for five minutes. The policy then did its work by being boring. Two players can also agree on a small accident, and nobody can stop them, but it never pays: the policy and the cheapest Strike cost at least as much together.
@@ -579,7 +579,7 @@ At 5:00, 9:00, 13:00, 17:00 and 21:00 the bell rings. The game doesn't pause.
 - **On Debt:** you may bid Credits you don't have, up to your limit. While you lead you can't spend what you bid on anything else. It is only paid when the lot is sold, so a bid doesn't change your Worth before that. The bid of a Side that is bought meanwhile falls, and the others start again.
 - **Where the money goes:** half leaves the match. The other half is split evenly between the Sides that didn't win. A partner of the winner gets nothing, and a Branch has no share of its own. Driving up the price is therefore a job, and a dangerous one, because sometimes the others stop.
 - **Licences:** the owner of a Patent can offer it to one rival for up to 100 Credits each minute, the first time when it is taken. Only the two know of an offer. Everybody sees a licence. Either can end it at any time, and then it works until the next payment would be due: a paid minute is a minute. The owner can offer it again only after that. It is lovely to earn from a rival, and lovely for them to know when to stop paying.
-- **After a buyout:** Patents go to the buyer. Licences of both end.
+- **After a buyout:** Patents go to the buyer. The licences the bought Side gave or took end. The buyer's others go on.
 
 ### Cold Crucible
 

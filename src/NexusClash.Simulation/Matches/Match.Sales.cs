@@ -156,6 +156,7 @@ public sealed partial class Match
 
         building.PassTo(side);
         Fog.NoteNewOwner(building, before);
+        PassHits(building.Id, side);
         foreach (UnitState unit in people)
         {
             SendHome(unit);

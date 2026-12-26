@@ -433,7 +433,7 @@ A technology that only one **Side** owns, bought at the **Auction House**. It ch
 _Avoid_: Upgrade, research, card (when meaning only these)
 
 **Licence**:
-Leave to use a rival's **Patent**, for **Credits** that are paid when it is taken and again every minute. An owner has one at a time to give, only to a Side of another **Team**, and the offer is known only to the two. When either wants no more of it, it works until the next payment would be due. It also ends when it isn't paid and when either Side is bought.
+Leave to use a rival's **Patent**, for **Credits** that are paid when it is taken and again every minute. An owner has one at a time to give, only to a Side of another **Team**, and the offer is known only to the two. When either wants no more of it, it works until the next payment would be due. It also ends when it isn't paid, and at once when either Side of it is bought.
 _Avoid_: Rent, lease, **Loan** (that is of **Goods**)
 
 **Shock**:

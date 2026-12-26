@@ -92,7 +92,7 @@ public sealed class OfficeSchemeTests
         Assert.Equal(SideId.Cyan, match.OwnerOf(SideId.Orange));
     }
 
-    /// <summary>It pays once, and only for what a rival's card closed after it was taken out. Overtime and its rest are the Side's own doing.</summary>
+    /// <summary>It pays once, and only for what a rival's card was announced for after it was taken out: whoever sees the brazier can't insure against it any more. Overtime and its rest are the Side's own doing.</summary>
     [Fact]
     public void AnInsurancePaysForTheFirstBuildingARivalCloses()
     {
@@ -102,7 +102,7 @@ public sealed class OfficeSchemeTests
         EntityId own = match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, new Vector3(-8f, 0f, 8f));
         TestSchemes.Give(match, SideId.Cyan, TestSchemes.Stop);
         Assert.Equal(OrderRejection.None, TestSchemes.Play(match, SideId.Cyan, TestSchemes.Stop, first));
-        TestLand.RunSeconds(match, TestSchemes.NoticeSeconds + 1);
+        TestLand.RunSeconds(match, 1);
         Assert.Equal(OrderRejection.None, TestLateSchemes.PlayAt(match, SideId.Orange, TestLateSchemes.Overtime, own));
         Assert.Equal(OrderRejection.None, TestLateSchemes.PlayOn(match, SideId.Orange, TestLateSchemes.Policy, SideId.Orange));
         Assert.Equal(OrderRejection.AlreadySet, TestLateSchemes.PlayOn(match, SideId.Orange, TestLateSchemes.Policy, SideId.Orange));
@@ -201,7 +201,7 @@ public sealed class OfficeSchemeTests
         Assert.Equal(seller == SideId.Orange ? usual.Hundredths : usual.Hundredths * 5 / 4, (TestLand.CreditsOf(match, seller) - before).Hundredths);
     }
 
-    /// <summary>A Scheme stays with its building and its time goes on, whatever its owner does with that meanwhile, and one being taken down can't be hit.</summary>
+    /// <summary>A Scheme stays with its building and its time goes on, whatever its owner does with that meanwhile, and one being taken down can't be hit. Whoever has it finds the Tell and is paid for it.</summary>
     [Theory]
     [InlineData("sold")]
     [InlineData("made bigger")]
@@ -219,6 +219,11 @@ public sealed class OfficeSchemeTests
             case "sold":
                 TestMatches.Order(match, SideId.Orange, MatchOrder.OfferBuilding(SideId.Orange, factory, 10));
                 Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Lime, MatchOrder.BuyBuilding(SideId.Lime, factory, 10)).Rejection);
+                Assert.Empty(TestDeals.Seen(match, SideId.Orange).Tells);
+                Assert.Equal(SideId.Lime, Assert.Single(TestDeals.Seen(match, SideId.Lime).Tells).Victim);
+                Credits before = TestLand.CreditsOf(match, SideId.Lime);
+                Assert.Equal(OrderRejection.None, TestMarketSchemes.Expose(match, SideId.Lime));
+                Assert.True(TestLand.CreditsOf(match, SideId.Lime) > before);
                 break;
             case "made bigger":
                 match.GetBuilding(factory).Works.Enlarge(TestSchemes.StopSeconds / 2);

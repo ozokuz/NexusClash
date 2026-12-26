@@ -308,6 +308,15 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>The new owner of <paramref name="building"/> is the victim of what hit it: it bears that, and so the Tell and what it brings are its own.</summary>
+    private void PassHits(EntityId building, SideId owner)
+    {
+        for (int i = 0; i < _schemeHits.Count; i++)
+        {
+            _schemeHits[i] = _schemeHits[i].Target.Building == building ? _schemeHits[i] with { Victim = owner } : _schemeHits[i];
+        }
+    }
+
     /// <summary>What a Side that is out of the match held is lost.</summary>
     private void EmptyPocketsOfTheGone(BackMarket market)
     {
