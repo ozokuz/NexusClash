@@ -50,9 +50,9 @@ public sealed partial class Match
     }
 
     /// <summary>Once a second: enemy fighters at a post with nobody there to defend it get hold of it, and after a while it is theirs.</summary>
-    private void TickPost(BuildingState post)
+    private void TickPost(BuildingState post, ShelfRecord rule)
     {
-        if (ShelfOf(post) is not ShelfRecord rule || _stores == null || !IsThereToTake(post) || (_tick + post.Id.Value) % TickRate.TicksPerSecond != 0)
+        if ((_tick + post.Id.Value) % TickRate.TicksPerSecond != 0 || !IsThereToTake(post))
         {
             return;
         }

@@ -1,5 +1,6 @@
 using System.Linq;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -10,6 +11,27 @@ public sealed partial class Match
 
     /// <summary>True where some building may work in such a way: research opens one, or a Faction has one without it.</summary>
     private bool HasKnowHow => _hasKnowHow ??= Mode.Research != null || Definitions.Buildings.Any(building => building.KnowHow != null || building.Power?.Drive != null || building.Shelf != null || building.Sharing != null);
+
+    /// <summary>One tick of what <paramref name="building"/> does in such a way. Its record is looked up once for all of them, as every building comes by here in every tick.</summary>
+    private void TickKnowHow(BuildingState building)
+    {
+        BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        if (record.KnowHow?.Pit is PitRecord pit)
+        {
+            TickPit(building, pit);
+        }
+
+        if (record.Power?.Drive is DriveRecord drive && building.IsAlive)
+        {
+            TickRunaway(building, drive);
+            TickPressure(building, drive);
+        }
+
+        if (record.Shelf is ShelfRecord shelf)
+        {
+            TickPost(building, shelf);
+        }
+    }
 
     private void WalkKnowHow(IStateWalker walker)
     {
