@@ -5,7 +5,8 @@ What stands in the middle is a picture of docs/ideas/modes/art/glades, whose par
 shrink to K. Nobody stands in them. A cell of the Cover fills 1 by 1 and there are hundreds of them
 in a match, so each is a handful of faces in few materials.
 
-This file holds the edge, the Camp and The Warm Stove; glades_quiet.py the other Quiet Glades.
+This file holds the edge, the Camp and The Warm Stove; glades_quiet.py the other Quiet Glades
+and glades_perilous.py the Perilous ones with their creatures.
 """
 
 import math
@@ -220,4 +221,5 @@ def warm_stove_washing():
         box(m, (x, 0, 1.04 - h / 2), (w, 0.03, h), rot=(0.1, 0, 0), top=0.95)
 
 
+import glades_perilous  # noqa: E402, F401
 import glades_quiet  # noqa: E402, F401

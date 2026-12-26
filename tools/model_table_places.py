@@ -102,6 +102,55 @@ QUIET_GLADES: tuple[Model, ...] = (
     ),
 )
 
+PERILOUS_GLADES: tuple[Model, ...] = (
+    *props(
+        "glades",
+        f"{GLADES}/LampMother",
+        {"lamp_mother": 4.6, "lamp_mother_legs_a": 3, "lamp_mother_legs_b": 3}
+        | {"mother_nest": 2.9, "mother_egg": 1, "mother_track": 1.6},
+    ),
+    *owned("glades", f"{GLADES}/LampMother", {"mother_lamp": 1.6}),
+    *props(
+        "glades",
+        f"{GLADES}/Weaver",
+        {"weaver": 2.8, "weaver_legs_a": 3, "weaver_legs_b": 3}
+        | {"web_trees": 6.4, "web_threads": 4.2, "cocoon": 1},
+    ),
+    *props(
+        "glades",
+        f"{GLADES}/OldFoundry",
+        {"old_foundry": 4, "foundry_plates": 1.5, "foundry_burst": 4},
+    ),
+    *props(
+        "glades",
+        f"{GLADES}/PennedStorm",
+        {"storm_floor": 3.6, "storm_mast": 1.4, "storm_cloud": 2, "storm_bolt": 1}
+        | {"storm_crystals": 2},
+    ),
+    *owned("glades", f"{GLADES}/PennedStorm", {"storm_ground": 1.6}),
+    *props(
+        "glades",
+        f"{GLADES}/RollCall",
+        {"grave": 1.1, "grave_open": 1.1, "roll_frame": 1.5, "roll_bell": 1, "roll_list": 1},
+    ),
+    *people("glades", f"{GLADES}/RollCall", "standing_dead"),
+    *props(
+        "glades",
+        f"{GLADES}/MushroomChoir",
+        {"mushroom_choir": 3.4, "choir_burnt": 3.2, "choir_herbs": 1},
+    ),
+    *people("glades", f"{GLADES}/MushroomChoir", "sleeper"),
+    *props("glades", f"{GLADES}/TollKing", {"toll_gate": 3.4, "toll_bars": 1.5, "toll_throne": 2}),
+    *people("glades", f"{GLADES}/TollKing", "king", "king_subject"),
+    *props("glades", f"{GLADES}/AnsweringWell", {"answering_well": 2.3, "well_lid": 1.5}),
+    *owned("glades", f"{GLADES}/AnsweringWell", {"well_hat": 1}),
+    *props(
+        "glades",
+        f"{GLADES}/CourierShip",
+        {"courier_ship": 6.1, "courier_engine": 1, "courier_cargo": 1},
+    ),
+)
+
 PLACES: tuple[Model, ...] = (
     *props("events", f"{EVENTS}/Ground", {"ground": 8}),
     *props(
@@ -130,4 +179,5 @@ PLACES: tuple[Model, ...] = (
     ),
     *SHORT_EVENTS,
     *QUIET_GLADES,
+    *PERILOUS_GLADES,
 )

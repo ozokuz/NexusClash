@@ -51,6 +51,32 @@ internal static partial class PlacesStaging
         new(Events + "Warehouse/well.tscn", 1.7f, 6f),
     ];
 
+    private static Place[] Perilous =>
+    [
+        new(Glades + "LampMother/lamp_mother.tscn", -9f, -3f, 30f),
+        new(Glades + "LampMother/mother_nest.tscn", -5.5f, -5f),
+        new(Glades + "LampMother/lampling.tscn", -5.5f, -2.5f, -30f),
+        new(Glades + "LampMother/mother_lamp.tscn", -3f, -5f),
+        new(Glades + "LampMother/mother_track.tscn", -7f, -1.2f, 20f),
+        new(Glades + "Weaver/weaver_web.tscn", 1.5f, -5f),
+        new(Glades + "Weaver/weaver.tscn", 2f, -1f, 30f),
+        new(Glades + "OldFoundry/old_foundry.tscn", 7f, -5f),
+        new(Glades + "OldFoundry/old_foundry.tscn", 7f, -.5f, 0f, "Burst", "Model"),
+        new(Glades + "PennedStorm/penned_storm.tscn", -9f, 3f, 0f, "Bolt,Ground"),
+        new(Glades + "PennedStorm/storm_cloud.tscn", -5.5f, 2f),
+        new(Glades + "RollCall/roll_call.tscn", -3.4f, 5f, 0f, "", ""),
+        new(Glades + "RollCall/standing_dead.tscn", -3.8f, 6.6f),
+        new(Glades + "RollCall/standing_dead.tscn", -2.95f, 6.6f),
+        new(Glades + "MushroomChoir/mushroom_choir.tscn", 1.5f, 4f),
+        new(Glades + "MushroomChoir/sleeper.tscn", .9f, 5.5f),
+        new(Glades + "TollKing/toll_gate.tscn", 6f, 5.5f),
+        new(Glades + "TollKing/toll_throne.tscn", 6f, 3.7f),
+        new(Glades + "TollKing/king_subject.tscn", 4.8f, 6.2f),
+        new(Glades + "TollKing/king.tscn", 6.6f, 6.6f),
+        new(Glades + "AnsweringWell/answering_well.tscn", 9.6f, 5.2f, 0f, "Hat1,Hat2,Hat3"),
+        new(Glades + "CourierShip/courier_ship.tscn", 11.5f, 1.5f),
+    ];
+
     /// <summary>Stands the scenes about the middle, a Side's parts in the colours of two Sides by turns, and a Worker for scale.</summary>
     private static void StageRows(ArenaBuildResult arena, Node3D container, Vector3 spot, Place[] places)
     {
