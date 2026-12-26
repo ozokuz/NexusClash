@@ -381,15 +381,12 @@ public sealed partial class Match
             CommonsOf(building)?.Walk(walker);
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                bool isOut = unit.Protest != null;
-                walker.Walk(ref isOut);
-                unit.Protest = isOut ? unit.Protest ?? new ProtestState() : null;
-                unit.Protest?.Walk(walker);
-            }
+            bool isOut = unit.Protest != null;
+            walker.Walk(ref isOut);
+            unit.Protest = isOut ? unit.Protest ?? new ProtestState() : null;
+            unit.Protest?.Walk(walker);
         }
     }
 }

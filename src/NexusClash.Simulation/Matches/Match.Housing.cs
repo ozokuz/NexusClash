@@ -145,12 +145,9 @@ public sealed partial class Match
     private int CountWorkers(SideId side)
     {
         int count = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                count += unit.Side == side && unit is { IsAlive: true, Gathering: not null, Hero: null } ? 1 : 0;
-            }
+            count += unit.Side == side && unit is { IsAlive: true, Gathering: not null, Hero: null } ? 1 : 0;
         }
 
         return count;

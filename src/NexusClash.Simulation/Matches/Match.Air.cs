@@ -428,15 +428,12 @@ public sealed partial class Match
     {
         int all = 0;
         int without = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit.Side == side && unit.IsAlive && unit.Air is AirState air)
             {
-                if (unit.Side == side && unit.IsAlive && unit.Air is AirState air)
-                {
-                    all++;
-                    without += air.Trouble is AirTrouble.NoSource or AirTrouble.NoWay or AirTrouble.TooLate ? 1 : 0;
-                }
+                all++;
+                without += air.Trouble is AirTrouble.NoSource or AirTrouble.NoWay or AirTrouble.TooLate ? 1 : 0;
             }
         }
 
@@ -451,18 +448,15 @@ public sealed partial class Match
             return;
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (walker.IsReading)
             {
-                if (walker.IsReading)
-                {
-                    // Whether it has one follows from whose it is.
-                    unit.Air = NewTankOf(unit);
-                }
-
-                unit.Air?.Walk(walker);
+                // Whether it has one follows from whose it is.
+                unit.Air = NewTankOf(unit);
             }
+
+            unit.Air?.Walk(walker);
         }
 
         foreach (BuildingState building in _buildings)

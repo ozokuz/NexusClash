@@ -42,15 +42,12 @@ public sealed partial class Match
     {
         int all = 0;
         int without = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit.Side == side && unit is { IsAlive: true, Hero: null, HasSeized: false })
             {
-                if (unit.Side == side && unit is { IsAlive: true, Hero: null, HasSeized: false })
-                {
-                    all++;
-                    without += LacksCare(unit, need) ? 1 : 0;
-                }
+                all++;
+                without += LacksCare(unit, need) ? 1 : 0;
             }
         }
 
@@ -90,22 +87,19 @@ public sealed partial class Match
             List<UnitState> due = [];
             int all = 0;
             int away = 0;
-            foreach (List<UnitState> units in new[] { _units, _unitsInside })
+            foreach (UnitState unit in EveryUnit())
             {
-                foreach (UnitState unit in units)
+                if (unit.Side != side || unit is not { IsAlive: true, Hero: null })
                 {
-                    if (unit.Side != side || unit is not { IsAlive: true, Hero: null })
-                    {
-                        continue;
-                    }
+                    continue;
+                }
 
-                    all++;
-                    away += unit.Meal != null ? 1 : 0;
-                    unit.TicksOfCare--;
-                    if (unit.TicksOfCare <= early && unit.Meal == null && !unit.IsFlat && (_tick + unit.Id.Value) % look == 0)
-                    {
-                        due.Add(unit);
-                    }
+                all++;
+                away += unit.Meal != null ? 1 : 0;
+                unit.TicksOfCare--;
+                if (unit.TicksOfCare <= early && unit.Meal == null && !unit.IsFlat && (_tick + unit.Id.Value) % look == 0)
+                {
+                    due.Add(unit);
                 }
             }
 
@@ -217,16 +211,13 @@ public sealed partial class Match
             return;
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                int ticks = unit.TicksOfCare;
-                bool hasSeized = unit.HasSeized;
-                walker.Walk(ref ticks);
-                walker.Walk(ref hasSeized);
-                (unit.TicksOfCare, unit.HasSeized) = (ticks, hasSeized);
-            }
+            int ticks = unit.TicksOfCare;
+            bool hasSeized = unit.HasSeized;
+            walker.Walk(ref ticks);
+            walker.Walk(ref hasSeized);
+            (unit.TicksOfCare, unit.HasSeized) = (ticks, hasSeized);
         }
     }
 }

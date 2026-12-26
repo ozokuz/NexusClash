@@ -37,15 +37,12 @@ public sealed partial class Match
         List<BuildingState> open = _buildings.FindAll(building => building.Side == side && building.IsOperational && CommonsOf(building) != null);
         int all = 0;
         int rested = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit.Side == side && unit.IsAlive && unit.Hero == null)
             {
-                if (unit.Side == side && unit.IsAlive && unit.Hero == null)
-                {
-                    all++;
-                    rested += unit.TicksToRest > 0 || IsOverworked(unit) ? 0 : 1;
-                }
+                all++;
+                rested += unit.TicksToRest > 0 || IsOverworked(unit) ? 0 : 1;
             }
         }
 

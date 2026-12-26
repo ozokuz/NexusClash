@@ -296,18 +296,15 @@ public sealed partial class Match
             return;
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (walker.IsReading)
             {
-                if (walker.IsReading)
-                {
-                    // Whether it has one follows from what it is.
-                    unit.Battery = unit.Side != SideId.Neutral && Definitions.GetUnit(unit.Definition).Battery is BatteryRecord record ? new BatteryState(record) : null;
-                }
-
-                unit.Battery?.Walk(walker);
+                // Whether it has one follows from what it is.
+                unit.Battery = unit.Side != SideId.Neutral && Definitions.GetUnit(unit.Definition).Battery is BatteryRecord record ? new BatteryState(record) : null;
             }
+
+            unit.Battery?.Walk(walker);
         }
 
         WalkList(walker, _robotErrands, errand => RobotErrand.Walk(walker, errand));

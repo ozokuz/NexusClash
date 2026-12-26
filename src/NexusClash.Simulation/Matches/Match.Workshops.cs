@@ -178,14 +178,11 @@ public sealed partial class Match
             building.Works.WalkWorkshop(walker);
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                int ticks = unit.TicksToRest;
-                walker.Walk(ref ticks);
-                unit.TicksToRest = ticks;
-            }
+            int ticks = unit.TicksToRest;
+            walker.Walk(ref ticks);
+            unit.TicksToRest = ticks;
         }
     }
 }

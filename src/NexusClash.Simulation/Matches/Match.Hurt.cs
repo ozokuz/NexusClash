@@ -90,14 +90,11 @@ public sealed partial class Match
 
         // Whoever goes in or comes out changes the lists.
         _hurt.Clear();
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit is { IsAlive: true, Hurt: not null })
             {
-                if (unit is { IsAlive: true, Hurt: not null })
-                {
-                    _hurt.Add(unit);
-                }
+                _hurt.Add(unit);
             }
         }
 
@@ -366,15 +363,12 @@ public sealed partial class Match
             return;
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                bool isHurt = unit.Hurt != null;
-                walker.Walk(ref isHurt);
-                unit.Hurt = isHurt ? unit.Hurt ?? new HurtState() : null;
-                unit.Hurt?.Walk(walker);
-            }
+            bool isHurt = unit.Hurt != null;
+            walker.Walk(ref isHurt);
+            unit.Hurt = isHurt ? unit.Hurt ?? new HurtState() : null;
+            unit.Hurt?.Walk(walker);
         }
 
         foreach (BuildingState building in _buildings)

@@ -39,16 +39,13 @@ public sealed partial class Match
         int eaters = 0;
         int rate = 0;
         int hungry = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit.Side == side && unit.IsAlive)
             {
-                if (unit.Side == side && unit.IsAlive)
-                {
-                    eaters++;
-                    rate += IsOverworked(unit) ? 2 : 1;
-                    hungry += IsHungry(unit) ? 1 : 0;
-                }
+                eaters++;
+                rate += IsOverworked(unit) ? 2 : 1;
+                hungry += IsHungry(unit) ? 1 : 0;
             }
         }
 
@@ -141,22 +138,19 @@ public sealed partial class Match
             List<UnitState> due = [];
             int workers = 0;
             int away = 0;
-            foreach (List<UnitState> units in new[] { _units, _unitsInside })
+            foreach (UnitState unit in EveryUnit())
             {
-                foreach (UnitState unit in units)
+                if (unit.Side != side || !unit.IsAlive)
                 {
-                    if (unit.Side != side || !unit.IsAlive)
-                    {
-                        continue;
-                    }
+                    continue;
+                }
 
-                    workers += unit.Gathering != null ? 1 : 0;
-                    away += unit.Meal != null ? 1 : 0;
-                    bool isDue = IsFed(unit) ? !unit.Inside.IsNone && unit.Pack!.IsHungry : unit.TicksToMeal <= 0;
-                    if (isDue && unit.Meal == null && (_tick + unit.Id.Value) % look == 0)
-                    {
-                        due.Add(unit);
-                    }
+                workers += unit.Gathering != null ? 1 : 0;
+                away += unit.Meal != null ? 1 : 0;
+                bool isDue = IsFed(unit) ? !unit.Inside.IsNone && unit.Pack!.IsHungry : unit.TicksToMeal <= 0;
+                if (isDue && unit.Meal == null && (_tick + unit.Id.Value) % look == 0)
+                {
+                    due.Add(unit);
                 }
             }
 
@@ -443,18 +437,15 @@ public sealed partial class Match
             return;
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                int ticks = unit.TicksToMeal;
-                walker.Walk(ref ticks);
-                unit.TicksToMeal = ticks;
-                bool isAway = unit.Meal != null;
-                walker.Walk(ref isAway);
-                unit.Meal = !isAway ? null : walker.IsReading ? new MealTrip() : unit.Meal;
-                unit.Meal?.Walk(walker);
-            }
+            int ticks = unit.TicksToMeal;
+            walker.Walk(ref ticks);
+            unit.TicksToMeal = ticks;
+            bool isAway = unit.Meal != null;
+            walker.Walk(ref isAway);
+            unit.Meal = !isAway ? null : walker.IsReading ? new MealTrip() : unit.Meal;
+            unit.Meal?.Walk(walker);
         }
 
         foreach (BuildingState building in _buildings)

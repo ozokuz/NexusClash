@@ -186,15 +186,12 @@ public sealed partial class Match
         }
 
         _weather.Walk(walker);
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                bool isCalled = unit.Refuge != null;
-                walker.Walk(ref isCalled);
-                unit.Refuge = isCalled ? unit.Refuge ?? new RefugeState() : null;
-                unit.Refuge?.Walk(walker);
-            }
+            bool isCalled = unit.Refuge != null;
+            walker.Walk(ref isCalled);
+            unit.Refuge = isCalled ? unit.Refuge ?? new RefugeState() : null;
+            unit.Refuge?.Walk(walker);
         }
     }
 }

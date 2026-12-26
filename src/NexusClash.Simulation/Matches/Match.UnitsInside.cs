@@ -27,6 +27,20 @@ public sealed partial class Match
     /// <summary>Every Unit inside a building, in entity-id order; none of them is in <see cref="Units"/>. Dead ones stay until the end of the movement phase.</summary>
     public IReadOnlyList<UnitState> UnitsInside => _unitsInside;
 
+    /// <summary>All Units of the match: those outside first, then those inside, each in entity-id order. None may come, go in or go out while it is walked.</summary>
+    internal IEnumerable<UnitState> EveryUnit()
+    {
+        foreach (UnitState unit in _units)
+        {
+            yield return unit;
+        }
+
+        foreach (UnitState unit in _unitsInside)
+        {
+            yield return unit;
+        }
+    }
+
     /// <summary>True when <paramref name="building"/> takes one more Unit in now: it is finished, open and has a free place.</summary>
     private bool HasFreePlace(BuildingState building) =>
         building.IsOperational && !building.IsClosedToUnits
