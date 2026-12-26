@@ -25,7 +25,7 @@ public sealed partial class Match
 
     /// <summary>For how many stations at most a Unit looks for a way at once, and how many Units do that in one tick.</summary>
     private const int StationsTried = 3;
-    private const int ChargeLooksPerTick = 2;
+    private const int ChargeLooksPerTick = 1;
 
     /// <summary>How often those who wait look whether a pad is free.</summary>
     private const int WaitingLookTicks = 5;
@@ -94,7 +94,7 @@ public sealed partial class Match
         {
             battery.Trouble = ChargeTrouble.None;
             battery.HasWarned = false;
-            battery.GoesOn &= !IsUnitIdle(unit.Id);
+            battery.GoesOn = battery.GoesOn && !IsUnitIdle(unit.Id);
             return;
         }
 
