@@ -33,4 +33,12 @@ public static class ShockSources
         ArgumentNullException.ThrowIfNull(shock);
         return building?.IsUnderConstruction == false && GoodOf(building, definitions) is DefinitionId good && shock.MaySlow(good);
     }
+
+    /// <summary>True when <paramref name="shock"/> slows <paramref name="building"/> unless it is Covered, now that everybody sees how strong it is.</summary>
+    public static bool IsHit(ShockRecord shock, bool isHard, BuildingView building, MatchDefinitions definitions)
+    {
+        ArgumentNullException.ThrowIfNull(shock);
+        return building?.IsUnderConstruction == false && GoodOf(building, definitions) is DefinitionId good
+            && shock.CardsOf(isHard).Any(each => each.Card.EffectOf<SlowSources>()?.Goods.Contains(good) == true);
+    }
 }
