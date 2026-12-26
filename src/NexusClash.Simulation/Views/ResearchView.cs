@@ -1,0 +1,35 @@
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>
+/// What a viewer knows of a Side's research. Everybody knows how many technologies it has of each branch and Tier, and hears of some by name; only the Side itself, whoever gives its
+/// Orders and a Spectator know the rest. Technologies go by their numbers in the <see cref="ResearchTree"/> of the Side's Faction.
+/// </summary>
+/// <param name="Totals">How many it knows, Tier by Tier for the first branch, then for the next.</param>
+/// <param name="Heard">Those everybody has heard by name that it studies or knows (<see cref="ResearchTree.Announced"/>).</param>
+public sealed record ResearchView(ValueList<int> Totals, TechnologySet Heard)
+{
+    /// <summary>What only the Side knows; null when hidden.</summary>
+    public ResearchNotesView? Notes { get; init; }
+
+    /// <summary>How many technologies of <paramref name="tier"/> it knows in <paramref name="branch"/>.</summary>
+    public int TotalOf(ResearchBranch branch, int tier) => Totals[((int)branch * (Totals.Count / Branches)) + tier];
+
+    internal static int Branches { get; } = System.Enum.GetValues<ResearchBranch>().Length;
+}
+
+/// <summary>A Side's research as it knows it itself.</summary>
+/// <param name="Shown">The technologies it has to do with in this match; one that could do nothing for it here is not among them.</param>
+/// <param name="Known">Those it knows.</param>
+/// <param name="Queue">What it studies next, first to last.</param>
+/// <param name="Studies">What it has begun.</param>
+public sealed record ResearchNotesView(TechnologySet Shown, TechnologySet Known, ValueList<int> Queue, ValueList<StudyView> Studies);
+
+/// <summary>A technology a Side has begun.</summary>
+/// <param name="Knowledge">What it has of it.</param>
+/// <param name="Building">Where it was last studied, and what it is lost with; none when it lies nowhere.</param>
+/// <param name="IsOpen">True while it is what that building studies.</param>
+/// <param name="PerMinute">The Knowledge it gets in a minute at the speed of its crew now; 0 while it stands still.</param>
+public sealed record StudyView(int Technology, float Knowledge, EntityId Building, bool IsOpen, float PerMinute);

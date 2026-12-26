@@ -143,6 +143,9 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>It makes air to breathe and has nothing left to make it of.</summary>
     NoAir = 1 << 19,
+
+    /// <summary>Somebody learns something in there: its lamps are lit.</summary>
+    Studies = 1 << 20,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

@@ -186,7 +186,7 @@ public sealed partial class Match
         }
 
         PowerUseRecord use = building.Turret != null ? power.Turrets
-            : record.HasMachines ? power.Machines
+            : record.HasMachines || (record.Study != null && CrewOf(building) == null) ? power.Machines
             : _usesNoPower;
         if (ActiveRecipeOf(building) is { NeedsPower: true } && use.Amount == 0)
         {
@@ -232,7 +232,7 @@ public sealed partial class Match
     {
         { AutomaticFactory: AutomaticFactoryState cycle } => cycle is { IsPaused: false, IsSwitching: false } && (cycle.IsProducing || IsReady(cycle.Block)) && ActiveRecipeOf(building) != null,
         { ProductionBuilding: ProductionBuildingState queue } => !queue.IsPaused && (queue.HasActiveBuild || (queue.Waiting.Count > 0 && IsReady(queue.Block))),
-        _ => true,
+        _ => !IsStudyBuilding(building) || StudyAt(building) != null,
     };
 
     private static bool IsReady(ProductionBlock block) => block is ProductionBlock.None or ProductionBlock.NoPower;

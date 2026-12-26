@@ -1,0 +1,124 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Research;
+
+/// <summary>What one Side has learned, what it studies, and what it means to study next.</summary>
+internal sealed class SideResearch(ResearchTree tree)
+{
+    private ulong _known;
+    private ulong _heard;
+
+    public ResearchTree Tree => tree;
+
+    /// <summary>The technologies it knows, for good.</summary>
+    public TechnologySet Known => new(_known);
+
+    /// <summary>What everybody has heard by name that it studies or knows (<see cref="ResearchTree.Announced"/>).</summary>
+    public TechnologySet Heard { get => new(_heard); set => _heard = value.Bits; }
+
+    /// <summary>What it studies next, in this order, wherever a crew has nothing to study. Each is neither known nor open.</summary>
+    public List<int> Queue { get; } = [];
+
+    /// <summary>What it has begun, in the order it did.</summary>
+    public List<Study> Studies { get; } = [];
+
+    /// <summary>All that its technologies do, in the order of the tree. Filled when one is finished, as rules ask for them all the time.</summary>
+    public CardEffect[] Effects { get; private set; } = [];
+
+    /// <summary>What was last worked out of what the match shows it, and from which facts. No part of the state: it follows from the match.</summary>
+    public (int Facts, TechnologySet Shown)? Shown { get; set; }
+
+    public void Learn(int technology)
+    {
+        _known = Known.With(technology).Bits;
+        Queue.Remove(technology);
+        Studies.RemoveAll(study => study.Technology == technology);
+        CollectEffects();
+    }
+
+    public Study? StudyOf(int technology) => Studies.Find(study => study.Technology == technology);
+
+    /// <summary>What the crew of <paramref name="building"/> studies; null for nothing.</summary>
+    public Study? OpenAt(EntityId building)
+    {
+        foreach (Study study in Studies)
+        {
+            if (study.IsOpen && study.Building == building)
+            {
+                return study;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>What it will know one day without another Order: what it knows, studies or has in its queue.</summary>
+    public TechnologySet Expected
+    {
+        get
+        {
+            TechnologySet expected = Known;
+            foreach (Study study in Studies)
+            {
+                expected = study.IsOpen ? expected.With(study.Technology) : expected;
+            }
+
+            foreach (int technology in Queue)
+            {
+                expected = expected.With(technology);
+            }
+
+            return expected;
+        }
+    }
+
+    public void Walk(IStateWalker walker)
+    {
+        walker.Walk(ref _known);
+        walker.Walk(ref _heard);
+        int queued = Queue.Count;
+        walker.Walk(ref queued);
+        int begun = Studies.Count;
+        walker.Walk(ref begun);
+        if (walker.IsReading)
+        {
+            Queue.Clear();
+            Queue.AddRange(new int[queued]);
+            Studies.Clear();
+            for (int i = 0; i < begun; i++)
+            {
+                Studies.Add(new Study());
+            }
+        }
+
+        for (int i = 0; i < queued; i++)
+        {
+            int technology = Queue[i];
+            walker.Walk(ref technology);
+            Queue[i] = technology;
+        }
+
+        foreach (Study study in Studies)
+        {
+            study.Walk(walker);
+        }
+
+        if (walker.IsReading)
+        {
+            CollectEffects();
+        }
+    }
+
+    private void CollectEffects()
+    {
+        List<CardEffect> effects = [];
+        for (int number = 0; number < tree.Technologies.Count; number++)
+        {
+            effects.AddRange(Known.Contains(number) ? tree[number].Effects : []);
+        }
+
+        Effects = [.. effects];
+    }
+}

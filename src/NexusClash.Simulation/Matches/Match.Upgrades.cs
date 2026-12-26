@@ -40,9 +40,9 @@ public sealed partial class Match
         }
 
         ShelterRecord? shelter = Definitions.GetBuilding(building.Definition).Shelter;
-        if (shelter == null && !MayMake(building.Side, BuildRights.IdOf(upgrade)).IsAllowed)
+        if (shelter == null && MayMake(building.Side, BuildRights.IdOf(upgrade), place: building.Position) is { IsAllowed: false } locked)
         {
-            return OrderRejection.NeedsTier;
+            return OrderRejections.Of(locked);
         }
 
         if (!building.IsOperational || building.Works.IsClosed)

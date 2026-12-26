@@ -173,6 +173,9 @@ public sealed record BuildingRecord
     /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null when it has none.</summary>
     public CareRecord? Care { get; init; }
 
+    /// <summary>What its crew learns there, in a Match mode with research; null for a building nobody studies in.</summary>
+    public StudyRecord? Study { get; init; }
+
     /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
     public WatchRecord? Watch { get; init; }
 

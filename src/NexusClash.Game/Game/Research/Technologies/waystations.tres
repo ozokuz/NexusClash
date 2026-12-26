@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/waystations.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("waystation")
+
+[resource]
+script = ExtResource("1")
+Id = "waystations"
+DisplayName = "Waystations"
+Description = "You can build Waystations: small roadside posts where haulers put loads down, others carry them on, and anyone nearby can take from them."
+Icon = ExtResource("2")
+Branch = 1
+Knowledge = 20
+Goods = Dictionary[String, int]({"planks": 2})
+Effects = [SubResource("effect_1")]

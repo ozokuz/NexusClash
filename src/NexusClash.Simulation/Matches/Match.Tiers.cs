@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -24,12 +25,16 @@ public sealed partial class Match
     /// <summary>What a Side of <paramref name="side"/>'s Faction may build and make at which Tier, and what each Tier is for it.</summary>
     public BuildRights RightsOf(SideId side) => Definitions.RightsOf(FactionOf(side).Id, Mode.Id);
 
-    /// <summary>How far <paramref name="side"/> has come.</summary>
-    public SideProgress ProgressOf(SideId side) => new(TierStateOf(side)?.Tier ?? 0);
+    /// <summary>How far <paramref name="side"/> has come at <paramref name="place"/>: everywhere the same, until something counts for more only where it stands.</summary>
+    public SideProgress ProgressOf(SideId side, Vector3? place = null)
+    {
+        _ = place;
+        return new(TierStateOf(side)?.Tier ?? 0, ResearchOf(side)?.Known ?? default);
+    }
 
-    /// <summary>Whether <paramref name="side"/> may build or make <paramref name="id"/> now, and what it lacks when not (<see cref="BuildRights.Of"/>).</summary>
-    public Permission MayMake(SideId side, DefinitionId id, bool isBuilding = false) =>
-        side == SideId.Neutral ? new Permission(LockReason.None) : RightsOf(side).Of(id, ProgressOf(side), isBuilding);
+    /// <summary>Whether <paramref name="side"/> may build or make <paramref name="id"/> at <paramref name="place"/> now, and what it lacks when not (<see cref="BuildRights.Of"/>).</summary>
+    public Permission MayMake(SideId side, DefinitionId id, bool isBuilding = false, Vector3? place = null) =>
+        side == SideId.Neutral ? new Permission(LockReason.None) : RightsOf(side).Of(id, ProgressOf(side, place), isBuilding);
 
     /// <summary>The Tier of <paramref name="side"/> with what it is for its Faction; null in a mode without Tiers.</summary>
     internal TierRecord? TierOf(SideId side) => TierStateOf(side) is SideTier state ? RightsOf(side).Tiers[state.Tier] : null;

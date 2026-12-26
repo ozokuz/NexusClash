@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/waystation.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Waystation/waystation.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
+
+[resource]
+script = ExtResource("1")
+Id = "waystation"
+DisplayName = "Waystation"
+Description = "A roof and a shelf by the road for {DepotRoom} Goods. Haulers put loads down here, and others carry them on."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 6})
+ConstructionSeconds = 6.0
+MaxHp = 120
+SightRange = 6.0
+FootprintCells = Vector2i(2, 2)
+DepotRoom = 40
+BuildGroup = 5
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+Covers = [ExtResource("air")]

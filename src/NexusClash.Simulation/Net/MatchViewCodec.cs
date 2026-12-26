@@ -213,6 +213,7 @@ public static partial class MatchViewCodec
         WritePocket(writer, side.Pocket);
         WriteTotals(writer, side.Power);
         WriteTier(writer, side.Tier);
+        WriteResearch(writer, side.Research);
         WriteFood(writer, side.Food);
         WriteMood(writer, side.Mood);
         WriteShelter(writer, side.Shelter);
@@ -240,6 +241,7 @@ public static partial class MatchViewCodec
             Pocket = ReadPocket(reader),
             Power = ReadTotals(reader),
             Tier = ReadTier(reader),
+            Research = ReadResearch(reader),
             Food = ReadFood(reader),
             Mood = ReadMood(reader),
             Shelter = ReadShelter(reader),

@@ -58,4 +58,7 @@ public enum PlacementRejection
 
     /// <summary>A Weather Vane needs High ground, or no trees close by. The number is that of <see cref="Orders.OrderRejection.NeedsOpenGround"/>.</summary>
     NeedsOpenGround = 623,
+
+    /// <summary>A technology the Side doesn't know opens it. The number is that of <see cref="Orders.OrderRejection.NeedsTechnology"/>.</summary>
+    NeedsTechnology = 705,
 }
