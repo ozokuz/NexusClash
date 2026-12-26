@@ -26,7 +26,7 @@ public sealed partial class Match
     /// <summary>What <paramref name="unit"/> carries home from an event or goes there for; null when it does something else.</summary>
     internal FetchErrand? FetchOf(EntityId unit)
     {
-        int index = _fetchErrands.Count == 0 ? -1 : _fetchErrands.FindIndex(errand => errand.Unit == unit);
+        int index = _fetchErrands.IndexOf(unit);
         return index < 0 ? null : _fetchErrands[index];
     }
 
@@ -147,7 +147,7 @@ public sealed partial class Match
         return nearest;
     }
 
-    private void SetFetch(FetchErrand errand) => _fetchErrands[_fetchErrands.FindIndex(each => each.Unit == errand.Unit)] = errand;
+    private void SetFetch(FetchErrand errand) => _fetchErrands[_fetchErrands.IndexOf(errand.Unit)] = errand;
 
     /// <summary>Ends what <paramref name="unit"/> fetches, as it does something else from now on. What it carries stays on the ground for anybody.</summary>
     private void DropFetch(EntityId unit)

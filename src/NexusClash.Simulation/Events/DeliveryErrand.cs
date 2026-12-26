@@ -7,7 +7,7 @@ namespace NexusClash.Simulation.Events;
 /// A Worker that brings <paramref name="Good"/> to Map event <paramref name="Event"/>, trip after trip: it fetches a load at <paramref name="Source"/>, a building of its Side, and carries it to the ground. It ends with the Order,
 /// and a <paramref name="Load"/> that didn't get there is back in the Stockpile.
 /// </summary>
-internal readonly record struct DeliveryErrand(EntityId Unit, SideId Side, DefinitionId Good, EntityId Source, int Load, EntityId Event)
+internal readonly record struct DeliveryErrand(EntityId Unit, SideId Side, DefinitionId Good, EntityId Source, int Load, EntityId Event) : IEventErrand
 {
     public static DeliveryErrand Walk(IStateWalker walker, DeliveryErrand errand)
     {

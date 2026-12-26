@@ -62,9 +62,14 @@ SHORT_EVENTS: tuple[Model, ...] = (
     *props(
         "events",
         f"{EVENTS}/PackTrain",
-        {"pack_beast": 2.4, "pack_beast_legs_a": 1.4, "pack_beast_legs_b": 1.4}
-        | {"pack_beast_load": 1.6, "feed_bowl": 1},
+        {
+            "pack_beast_legs_a": 0.7,
+            "pack_beast_legs_b": 0.7,
+            "pack_beast_load": 0.9,
+            "feed_bowl": 1,
+        },
     ),
+    *people("events", f"{EVENTS}/PackTrain", "pack_beast"),
     *props("events", f"{EVENTS}/Exhibition", {"exhibition_stage": 5, "medal": 1}),
     *owned("events", f"{EVENTS}/Exhibition", {"exhibition_table": 1, "exhibition_cloth": 1}),
     *props(

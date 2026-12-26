@@ -90,8 +90,17 @@ public sealed partial class Match
 
     /// <summary>Forgets what <paramref name="side"/> used up of <paramref name="good"/> since the last trade. Comes before anything that reads or adds to its bought Goods.</summary>
     /// <param name="building">What it was used for, if that was a building.</param>
-    private void NoteUsed(SideId side, DefinitionId good, EntityId building = default) =>
-        _sales?.Of(good)?.UseDownTo(side, Goods.Available(side, GoodsContext.SideWide, good), building);
+    private void NoteUsed(SideId side, DefinitionId good, EntityId building = default)
+    {
+        if (_sales?.Of(good) is not BoughtGoods bought)
+        {
+            return;
+        }
+
+        // What is at a Map event or on the way there may come back, and must not come back as its own.
+        int stock = Goods.Available(side, GoodsContext.SideWide, good);
+        bought.UseDownTo(side, bought.CountOf(side) > stock ? stock + AtEventOf(side, good) : stock, building);
+    }
 
     /// <summary>Notes that <paramref name="amount"/> of <paramref name="good"/> that <paramref name="side"/> didn't make come to it, before they do.</summary>
     /// <param name="cost">What they cost it.</param>

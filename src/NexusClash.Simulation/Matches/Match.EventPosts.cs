@@ -25,7 +25,7 @@ public sealed partial class Match
     /// <summary>The spot of the open event that <paramref name="unit"/> was sent to; null when it does something else.</summary>
     internal EventPost? PostOf(EntityId unit)
     {
-        int index = _eventPosts.FindIndex(post => post.Unit == unit);
+        int index = _eventPosts.IndexOf(unit);
         return index < 0 ? null : _eventPosts[index];
     }
 
@@ -148,7 +148,7 @@ public sealed partial class Match
         }
     }
 
-    private void SetPost(EventPost post) => _eventPosts[_eventPosts.FindIndex(each => each.Unit == post.Unit)] = post;
+    private void SetPost(EventPost post) => _eventPosts[_eventPosts.IndexOf(post.Unit)] = post;
 
     /// <summary>Ends the stay of <paramref name="unit"/>, as it does something else from now on.</summary>
     private void DropPost(EntityId unit)
