@@ -30,9 +30,7 @@ internal static class PerilStaging
         ShotPrefix + "answering_well",
         ShotPrefix + "courier_ship",
         EndPrefix + "lamp_mother",
-        EndPrefix + "weaver",
         EndPrefix + "penned_storm",
-        EndPrefix + "roll_call",
     ];
 
     public static void ChooseMatch(string shotId)
@@ -57,6 +55,7 @@ internal static class PerilStaging
         }
 
         GladeStaging.RunUntil(match, () => GladeStaging.Find(match, glade).Content?.HasClockRun == true, 1800);
+        GladeStaging.RunUntil(match, () => match.GetUnits(SideId.Neutral).Any(unit => unit.Visible), 300);
         match.RunTicks(20 * TickRate.TicksPerSecond);
         if (match.GetUnits(SideId.Neutral).FirstOrDefault(unit => unit.Visible) is not { } creature)
         {

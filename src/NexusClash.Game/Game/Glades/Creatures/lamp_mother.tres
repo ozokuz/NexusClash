@@ -7,7 +7,7 @@
 script = ExtResource("1")
 Id = "lamp_mother"
 DisplayName = "Lamp Mother"
-Description = "Comes home to her Glade when its clock runs out, and goes after whoever took something out of her nest. Whoever warms her lamp instead has a friend."
+Description = "Comes home to her Glade when its clock runs out, and goes after whoever took something out of her nest. Whoever keeps her eggs warm instead has a friend."
 MaxHp = 900
 Speed = 2.0
 SightRange = 14.0

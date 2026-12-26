@@ -41,7 +41,7 @@ public enum GladePoint
     /// <summary>The open space of the Glade.</summary>
     Inside = 0,
 
-    /// <summary>The lane that was cut last.</summary>
+    /// <summary>The inner end of the lane that was cut last.</summary>
     Lane = 1,
 
     /// <summary>The edge of the Map, as far off as one can walk within the clock.</summary>

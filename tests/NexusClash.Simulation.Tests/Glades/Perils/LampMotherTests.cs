@@ -31,11 +31,13 @@ public sealed class LampMotherTests
 
         TestPerils.WaitForClock(match);
         Assert.InRange(Vector3.Distance(mother.Position, TestGlades.Middle), 0f, 6.9f);
+        TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
+        Assert.InRange(match.Glades[0].Cuts.Min(cut => Vector3.Distance(mother.Position, match.Glades[0].Screen.CenterOf(cut))), 0f, 2f);
         Assert.True(TestGlades.Seen(match).ShutSeconds > 60f);
         Assert.False(CanWalkIn(match, late));
 
         match.StageHurt(mother.Id, 1);
-        Attack(match, match.SpawnUnit(Cyan, TestPerils.Guard, mother.Position + new Vector3(-2f, 0f, 0f)), mother.Id);
+        Attack(match, match.SpawnUnit(Cyan, TestPerils.Guard, TestGlades.Middle + new Vector3(0f, 0f, 2f)), mother.Id);
         Assert.True(TestMatches.RunUntil(match, () => !match.TryGetUnit(mother.Id, out _), 20f));
         TestMatches.RunTicks(match, 2);
         Assert.True(CanWalkIn(match, late));

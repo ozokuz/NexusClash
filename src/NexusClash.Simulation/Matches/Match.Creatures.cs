@@ -151,6 +151,23 @@ public sealed partial class Match
         return TrySampleNavMesh(glade.Position, reach, out Vector3 sampled) ? sampled : glade.Position;
     }
 
+    /// <summary>The open ground at the inner end of the lane, where one is in everybody's way even while its cells are shut. Of several lanes it is the last.</summary>
+    private static Vector3 EndOfLane(GladeState glade)
+    {
+        Vector3 end = glade.Position;
+        float nearest = float.MaxValue;
+        foreach (int cut in glade.Cuts)
+        {
+            Vector3 cell = glade.Screen.CenterOf(cut);
+            if (UnitMover.FlatDistance(cell, glade.Position) is float away && away <= nearest + 0.01f)
+            {
+                (end, nearest) = (cell, away);
+            }
+        }
+
+        return Vector3.Lerp(end, glade.Position, SimMath.Min(1f, BuildGrid.CellSize / SimMath.Max(BuildGrid.CellSize, nearest)));
+    }
+
     private Vector3 BesideOthers(Vector3 middle, int number)
     {
         float away = 0.7f * SimMath.Sqrt(number);
@@ -164,7 +181,7 @@ public sealed partial class Match
         switch (point)
         {
             case GladePoint.Lane:
-                return glade.Cuts.Count == 0 ? null : glade.Screen.CenterOf(glade.Cuts[^1]);
+                return glade.Cuts.Count == 0 ? null : EndOfLane(glade);
             case GladePoint.MapEdge:
                 return EdgeOfMapFrom(glade, creature);
             case GladePoint.Base:
