@@ -165,11 +165,7 @@ public sealed partial class Match
                 GrowWithHoard(side);
             }
 
-            foreach (EntityId id in UnitIdsOf(side))
-            {
-                TickUnit(id, matchEnded);
-            }
-
+            TickUnitsOf(side, matchEnded);
             if (!matchEnded)
             {
                 HeroOf(side).Tick(TickRate.TickSeconds);
@@ -187,11 +183,7 @@ public sealed partial class Match
             }
         }
 
-        foreach (EntityId id in UnitIdsOf(SideId.Neutral))
-        {
-            TickUnit(id, matchEnded);
-        }
-
+        TickUnitsOf(SideId.Neutral, matchEnded);
         TickBuildingsOf(SideId.Neutral, matchEnded);
         HandOutTakings();
         if (!matchEnded)
@@ -203,6 +195,7 @@ public sealed partial class Match
         ResolveExplosions();
         if (!matchEnded)
         {
+            _profiler?.BeginSection(SimulationProfileSection.WeatherAndNeeds);
             TickWeather();
             TickHurt();
             TickWatches();
@@ -211,14 +204,31 @@ public sealed partial class Match
             TickCare();
             TickAirSupplies();
             TickMood();
+            _profiler?.EndSection(SimulationProfileSection.WeatherAndNeeds);
+            _profiler?.BeginSection(SimulationProfileSection.Research);
             TickStudies();
+            _profiler?.EndSection(SimulationProfileSection.Research);
+            _profiler?.BeginSection(SimulationProfileSection.Dealings);
             TickSharedCrews();
             TickLinks();
             TickOffers();
             TickEconomy();
+            _profiler?.EndSection(SimulationProfileSection.Dealings);
         }
 
         EvaluateVictory();
+    }
+
+    /// <summary>Runs one tick of each Unit of <paramref name="side"/>, in entity-id order.</summary>
+    private void TickUnitsOf(SideId side, bool matchEnded)
+    {
+        _profiler?.BeginSection(SimulationProfileSection.UnitSteps);
+        foreach (EntityId id in UnitIdsOf(side))
+        {
+            TickUnit(id, matchEnded);
+        }
+
+        _profiler?.EndSection(SimulationProfileSection.UnitSteps);
     }
 
     /// <summary>
