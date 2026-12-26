@@ -336,6 +336,7 @@ public sealed class BuildingState
     {
         _side = side;
         _builders.Clear();
+        Power.Use = null; // Its new Side's Faction may use another amount, or none.
         ShownReason = null; // It named the people of the Side that had it.
     }
 

@@ -34,7 +34,7 @@ public sealed class PowerState
     /// <summary>How long Workers have turned the wheel of a cold one without a break, in ticks.</summary>
     public int WheelTicks { get => _wheelTicks; internal set => _wheelTicks = value; }
 
-    /// <summary>What it uses, looked up once: neither its record nor its Side's Faction changes in a mode with power. No part of the state.</summary>
+    /// <summary>What it uses, looked up once, and again when it gets another Side. No part of the state.</summary>
     internal PowerUseRecord? Use { get; set; }
 
     /// <summary>Notes whether the fire burnt this tick. One that stops burning leaves the Generator cold.</summary>
