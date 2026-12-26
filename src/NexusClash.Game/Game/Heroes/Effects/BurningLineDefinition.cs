@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -9,12 +10,12 @@ public sealed partial class BurningLineDefinition : AbilityEffectDefinition
 {
     [Export] public float Width { get; set; }
     [Export] public float Length { get; set; }
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
     /// <summary>How long the ground burns.</summary>
     [Export] public float Seconds { get; set; }
     /// <summary>The time between two hits of the burning ground.</summary>
     [Export] public float PulseSeconds { get; set; }
-    [Export] public int PulseDamage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int PulseDamage { get; set; }
 
     public override AbilityEffect ToRecord() => new BurningLine(Width, Length, Damage, Seconds, PulseSeconds, PulseDamage);
 }

@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -8,7 +9,7 @@ namespace NexusClash.Heroes.Effects;
 public sealed partial class SwarmUnitDefinition : AbilityEffectDefinition
 {
     [Export] public float Seconds { get; set; }
-    [Export] public int DamagePerSecond { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int DamagePerSecond { get; set; }
     /// <summary>How far the Unit still sees, in metres.</summary>
     [Export] public float SightRange { get; set; }
 

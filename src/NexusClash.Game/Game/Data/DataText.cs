@@ -16,13 +16,15 @@ public static partial class DataText
     /// <summary>The <paramref name="text"/> with its numbers; a name that <paramref name="source"/> doesn't have stays as written.</summary>
     /// <param name="text">The authored text.</param>
     /// <param name="source">The Resource it describes.</param>
-    /// <param name="asPlayed">What a number, by the last part of its name, comes to in the match on screen; null for the numbers as authored. Shares and factors stay as they are.</param>
-    public static string Fill(string text, GodotObject source, Func<string, double, double>? asPlayed = null) => Placeholder().Replace(text, match =>
+    /// <param name="asPlayed">What a number, by the Resource that has it and its name there, comes to in the match on screen; null for the numbers as authored. Shares and factors stay as they are.</param>
+    public static string Fill(string text, GodotObject source, Func<GodotObject, string, double, double>? asPlayed = null) => Placeholder().Replace(text, match =>
     {
         Variant value = source;
+        GodotObject owner = source;
         string[] steps = match.Groups["path"].Value.Split('.');
         foreach (string step in steps)
         {
+            owner = value.VariantType == Variant.Type.Object && value.AsGodotObject() is { } inside ? inside : owner;
             value = Step(value, step);
         }
 
@@ -38,7 +40,7 @@ public static partial class DataText
             "share" => Percent(number),
             "permille" => Percent(number / 1000.0),
             "change" => Percent(Mathf.Abs((number / 1000.0) - 1.0)),
-            _ => (asPlayed?.Invoke(steps[^1], number) ?? number).ToString("0.##", CultureInfo.InvariantCulture),
+            _ => (asPlayed?.Invoke(owner, steps[^1], number) ?? number).ToString("0.##", CultureInfo.InvariantCulture),
         };
     });
 

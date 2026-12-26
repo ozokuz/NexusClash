@@ -9,7 +9,7 @@ namespace NexusClash.Heroes.Effects;
 public sealed partial class SalvageAuraDefinition : AbilityEffectDefinition
 {
     [Export] public float Radius { get; set; }
-    [Export] public int Hp { get; set; }
+    [Export, Paced(PacedBy.Healing)] public int Hp { get; set; }
     /// <summary>The ids of the Units it works on.</summary>
     [Export] public string[] Units { get; set; } = [];
 

@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -9,10 +10,10 @@ public sealed partial class StickyBombDefinition : AbilityEffectDefinition
 {
     [Export] public float Seconds { get; set; }
     /// <summary>What it does to the Unit it sticks to.</summary>
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
     [Export] public float BlastRadius { get; set; }
     /// <summary>What it does to other enemies within <see cref="BlastRadius"/>.</summary>
-    [Export] public int NearDamage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int NearDamage { get; set; }
 
     public override float Reach => BlastRadius;
 
