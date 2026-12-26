@@ -50,6 +50,11 @@ public sealed partial class Match
     private void WalkOut(UnitState unit)
     {
         List<QueuedOrder> orders = [];
+        if (unit.Meal is { Crew.IsNone: false } trip)
+        {
+            EndMealTrip(unit, trip); // It is out of its crew only to eat.
+        }
+
         if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
         {
             orders.Add(new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f)));
