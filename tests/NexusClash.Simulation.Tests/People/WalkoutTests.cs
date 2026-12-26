@@ -120,14 +120,20 @@ public sealed class WalkoutTests
         Assert.Null(match.FindGoodsError());
     }
 
-    /// <summary>Two of three Workers would go, as one in five is counted from everybody: but somebody has to bring what they ask for.</summary>
+    /// <summary>All would go, but somebody has to bring what they ask for, and one who is hurt can't.</summary>
     [Fact]
-    public void TheLastWorkerNeverWalksOut()
+    public void TheLastWorkerWhoCanWorkNeverWalksOut()
     {
         (Match match, _) = TestMoods.Begin(LongTiers.Capital, people: 0, changes: "factions.elarans.Mood.Steps.0.WalkoutPercent=100");
+        foreach (EntityId hurt in TestColonies.WorkersOf(match).Take(3))
+        {
+            TestInfirmaries.Wound(match, hurt);
+        }
+
         TestMoods.RunCycle(match);
 
-        UnitState atWork = Assert.Single(match.Units, unit => unit is { Side: SideId.Cyan, Gathering: not null, Protest: null });
+        UnitState atWork = Assert.Single(match.Units.Concat(match.UnitsInside), unit => unit is { Side: SideId.Cyan, Gathering: not null, Protest: null });
+        Assert.Null(atWork.Hurt);
         Assert.Equal(MoodStep.Worst, match.MoodStepIs());
         Assert.True(TestOrders.Move(match, [atWork.Id], Vector3.Zero).Succeeded);
     }
@@ -157,13 +163,13 @@ public sealed class WalkoutTests
 
         TestMoods.RunCycle(match);
         Assert.NotEmpty(TestMoods.WhoWalkedOut(match));
+        Assert.Equal(canBeHad, match.WishOf(SideId.Cyan)!.Value.Good is var wish && (wish == TestMoods.Bread || wish == TestMoods.Brandy));
 
         match.MoodOf(SideId.Cyan)!.WishTicks = 1;
         match.Step();
         TestMoods.RunCycle(match);
 
         Assert.Empty(TestMoods.WhoWalkedOut(match));
-        Assert.Equal(canBeHad, match.WishOf(SideId.Cyan)!.Value.Good is var wish && (wish == TestMoods.Bread || wish == TestMoods.Brandy));
         Assert.Equal(MoodStep.Low, match.MoodStepIs());
         Assert.Single(match.MoodCausesOf(SideId.Cyan), cause => cause.Kind == MoodCauseKind.HabitMissing);
     }

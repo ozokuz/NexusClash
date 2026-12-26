@@ -23,15 +23,15 @@ public sealed partial class Match
             .. EveryUnit().Where(unit => unit.Side == side && unit.IsAlive
                 && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null } && !IsAwayForItself(unit)),
         ];
-        // The last one who can work stays: somebody has to bring what the others ask for.
-        int most = SimMath.Min(workers.Count, CountWorkers(side) - 1);
-        if (percent == 0 || most <= 0)
+        if (percent == 0 || workers.Count < 2)
         {
             return;
         }
 
+        // The last one who can work now stays: somebody has to bring what the others ask for.
         EventRandom.Shuffle(workers);
-        int count = SimMath.Clamp(UnitCountOf(side) * percent / 100, 1, most);
+        workers.RemoveAt(SimMath.Max(0, workers.FindLastIndex(unit => unit is { Hurt: null, CanWork: true })));
+        int count = SimMath.Clamp(UnitCountOf(side) * percent / 100, 1, workers.Count);
         foreach (UnitState unit in workers.Take(count))
         {
             WalkOut(unit);
