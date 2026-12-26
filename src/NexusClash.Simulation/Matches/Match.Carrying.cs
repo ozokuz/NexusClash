@@ -451,9 +451,13 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>True for a building that stands and isn't being taken down or closed for a new Tier: Goods can be brought there and fetched.</summary>
+    /// <summary>
+    /// True for a building that stands and isn't being taken down or closed for a new Tier: Goods can be brought there and fetched. A broken one works
+    /// with none of them, but without what is brought it would never mend; a broken Depot has that in store and stays closed.
+    /// </summary>
     private bool IsOpenForGoods(EntityId building) =>
-        _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.IsShut && !state.Conditions.IsBroken;
+        _buildingsById.TryGetValue(building, out BuildingState? state) && state.IsAlive && !state.IsDeconstructing && !state.IsShut
+        && (!state.Conditions.IsBroken || _stores?.At(building)?.Depot == null);
 
     /// <summary>The place nearest to <paramref name="unit"/> among those of its Side with room for <paramref name="good"/>; the first of equally near ones, none without any. What was gathered for the Station <paramref name="from"/> goes only where a road leads from there, if its Faction needs one, and leaves a Depot the room it keeps for other Goods. A hauler passes over those that haulers found no way to.</summary>
     private EntityId NearestTakerOf(LocalStores stores, UnitState unit, DefinitionId good, EntityId from = default)
