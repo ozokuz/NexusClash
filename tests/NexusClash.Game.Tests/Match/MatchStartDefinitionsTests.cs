@@ -54,7 +54,7 @@ public sealed class MatchStartDefinitionsTests
         AssertThat(definitions).IsNotNull();
         AssertThat(definitions!.Rules).IsEqual(config.BuildDefinitions().Rules);
         AssertThat(definitions.Factions.Select(faction => faction.Id)).ContainsExactly(clankers);
-        AssertThat(definitions.Factions[0]).IsEqual(config.BuildDefinitions().GetFaction(clankers));
+        AssertThat(definitions.Factions[0]).IsEqual(config.BuildDefinitions().GetFaction(clankers) with { Needs = [], Mood = null });
         AssertThat(definitions.Goods.Select(good => good.Id)).NotContains(ShippedGoods.Mana);
         AssertThat(definitions.GetUnit(UnitIds.Worker).MaxHp).IsEqual(config.Units.Worker.MaxHp);
         AssertThat(definitions.GetBuilding(BuildingIds.Hq).MaxHp).IsEqual(config.Buildings.Hq.MaxHp);

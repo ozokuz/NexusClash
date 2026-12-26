@@ -192,18 +192,19 @@ public sealed class NeedTests
         Assert.Null(match.FoodOf(SideId.Cyan));
     }
 
-    /// <summary>It has the Goods but no building for the kits, no road and no kits. The factory that makes them makes Ammo, for itself, until then.</summary>
+    /// <summary>It has the Goods but no building for the kits, no road and no kits. The factory that makes them makes Ammo, for itself, until then, and may not fill the HQ with it.</summary>
     [Fact]
     public void ABotGivesItsRobotsKitsBeforeTheyStop()
     {
         StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
             .WithFactions(TestFactions.Clankers, TestFactions.Clankers).AtTier(SideId.Cyan, LongTiers.Settlement)
-            .WithBuilding(SideId.Cyan, TestMatches.MunitionsFactory)
+            .WithBuilding(SideId.Cyan, TestMatches.MunitionsFactory).WithUnits(SideId.Cyan, TestMatches.Worker, 8)
             .WithGoods(SideId.Cyan, [new(ShippedGoods.Metal, 100), new(ShippedGoods.Crystal, 40), new(ShippedGoods.Ore, 40), new(TestColonies.Planks, 60), new(TestColonies.Stone, 40), new(new DefinitionId("tools"), 20)])
             .WithBot(SideId.Cyan).Build();
 
         Assert.True(stage.RunUntil(() => Used(stage.Match) >= 3, 700f), $"{Causes(stage.Match)}; {TestMatches.GoodsOf(stage.Match, SideId.Cyan)}; {string.Join(", ", stage.Match.Buildings.Where(building => building.Side == SideId.Cyan).Select(building => building.Definition))}");
-        Assert.All(stage.Match.Units, unit => Assert.False(unit.HasSeized));
+        stage.RunFor(1300f);
+        Assert.DoesNotContain(stage.Match.MoodCausesOf(SideId.Cyan), cause => cause is { Wants: NeedKind.Care, Steps: < 0 });
     }
 
     private static Match Begin(int robots = 4, int haulers = 0)

@@ -46,13 +46,16 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
-        if (w.Buildings.FirstOrDefault(building => IsReady(building) && w.Match.Definitions.GetBuilding(building.Definition).CareBatch > 0) is BuildingState place)
+        BuildingState? place = w.Buildings.FirstOrDefault(building => IsReady(building) && w.Match.Definitions.GetBuilding(building.Definition).CareBatch > 0);
+        if (place != null)
         {
             JoinByRoad(w, hq, place);
         }
 
-        // It keeps on until there is some for everybody, and then makes again what it made before.
+        // It keeps on until there is some for everybody, and then makes again what it made before. That stops at a share of its HQ:
+        // an HQ full of Ammo takes nothing else in, and its Metal would be gone.
         int units = w.Match.UnitCountOf(w.Side);
+        int most = (w.Match.Stores?.At(hq.Id)?.Depot?.Room ?? int.MaxValue) / 4;
         int have = need.Choices.Sum(choice => w.Stockpile[choice.Good] / choice.Amount);
         foreach (BuildingState factory in w.Buildings)
         {
@@ -63,11 +66,23 @@ internal sealed partial class BotEconomyDirector
             }
 
             JoinByRoad(w, hq, factory);
+            if (place != null)
+            {
+                // Straight there as well: a full HQ takes nothing in to hand on.
+                JoinByRoad(w, factory, place);
+            }
+
             FactoryRecipeRecord usual = w.Match.Definitions.RecipesOf(factory.Definition).First();
             DefinitionId next = have * 2 < units ? wanted.Id : have >= units ? usual.Id : runs;
             if (next != runs)
             {
                 w.Submit(MatchOrder.SwitchRecipe(w.Side, factory.Id, next));
+            }
+
+            bool isEnough = next == usual.Id && w.Stockpile[usual.MainGood] >= most;
+            if (factory.AutomaticFactory.IsPaused != isEnough)
+            {
+                w.Submit(MatchOrder.ForBuilding(MatchOrderKind.PauseAutomaticFactory, w.Side, factory.Id, isEnough ? 1 : 0));
             }
 
             return;
@@ -76,23 +91,23 @@ internal sealed partial class BotEconomyDirector
 
     private static bool IsReady(BuildingState building) => building is { IsAlive: true, IsUnderConstruction: false, IsDeconstructing: false };
 
-    /// <summary>Lays a Dirt road from <paramref name="hq"/> to <paramref name="other"/> when Goods can't be carried there without one: straight, or round one corner.</summary>
-    private static void JoinByRoad(BotWorld w, BuildingState hq, BuildingState other)
+    /// <summary>Lays a Dirt road from <paramref name="one"/> to <paramref name="other"/> when Goods can't be carried there without one: straight, or round one corner.</summary>
+    private static void JoinByRoad(BotWorld w, BuildingState one, BuildingState other)
     {
         // Now and then is enough where there is no way, or no Ore.
-        if (w.Match.Tick / TickRate.TicksPerSecond % 5 != 0 || !w.Match.LacksRoad(w.Side, hq.Id, other.Id))
+        if (w.Match.Tick / TickRate.TicksPerSecond % 5 != 0 || !w.Match.LacksRoad(w.Side, one.Id, other.Id))
         {
             return;
         }
 
         List<(int X, int Z)> ends = CellsBeside(w, other);
-        foreach ((int X, int Z) from in CellsBeside(w, hq))
+        foreach ((int X, int Z) from in CellsBeside(w, one))
         {
             foreach ((int X, int Z) to in ends)
             {
                 foreach (bool alongXFirst in (bool[])[true, false])
                 {
-                    if (w.Submit(MatchOrder.PlaceRoad(w.Side, RoadKind.Dirt, from, to, alongXFirst)).Applied && !w.Match.LacksRoad(w.Side, hq.Id, other.Id))
+                    if (w.Submit(MatchOrder.PlaceRoad(w.Side, RoadKind.Dirt, from, to, alongXFirst)).Applied && !w.Match.LacksRoad(w.Side, one.Id, other.Id))
                     {
                         return;
                     }

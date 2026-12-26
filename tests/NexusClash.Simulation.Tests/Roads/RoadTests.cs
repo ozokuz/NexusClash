@@ -23,11 +23,11 @@ public sealed class RoadTests
     private static readonly Vector3 _west = new(-12f, 0f, 10f);
     private static readonly Vector3 _east = new(14f, 0f, 10f);
 
-    /// <summary>The road lies aside of the straight line, so whoever uses it has gone there for it.</summary>
+    /// <summary>The road lies aside of the straight line, so whoever uses it has gone there for it. The enemy has no HQ to charge at, which slows nobody here.</summary>
     [Fact]
     public void EveryoneTakesARoadThatIsQuicker()
     {
-        Match match = TestRoads.BeginAtOnce();
+        Match match = TestRoads.BeginAtOnce(changes: ["factions.clankers.Mood.Steps.1.WorkSpeed=1"]);
         TestRoads.Lay(match, RoadKind.Paved, new(-12f, 0f, 12.5f), new(14f, 0f, 12.5f));
         DefinitionId fighter = TestMatches.CombatRobot;
         EntityId friend = match.SpawnUnit(SideId.Cyan, fighter, _west);
