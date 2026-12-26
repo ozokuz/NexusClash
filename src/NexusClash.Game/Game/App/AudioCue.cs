@@ -41,5 +41,7 @@ public enum AudioCue
     /// <summary>The Storm breaks.</summary>
     StormBreaks = 21,
     /// <summary>Lightning strikes where the player sees it.</summary>
-    Thunder = 22
+    Thunder = 22,
+    /// <summary>One of the player's Units that lacks care goes by, close to the camera.</summary>
+    Squeak = 23
 }

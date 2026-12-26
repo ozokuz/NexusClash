@@ -21,6 +21,15 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP.</summary>
     [Export] public int HarmPerMinute { get; set; }
 
+    [ExportGroup("Wet")]
+    /// <summary>What it does to somebody who wants a dry place; shown only to those who do.</summary>
+    [Export(PropertyHint.MultilineText)] public string WetDescription { get; set; } = string.Empty;
+    /// <summary>What a minute takes off, on top of that, somebody who wants a dry place.</summary>
+    [Export] public int WetHarmPerMinute { get; set; }
+    /// <summary>For how long at a time such a one stands still, and how often, in seconds; 0 for never.</summary>
+    [Export] public int ShortSeconds { get; set; }
+    [Export] public int ShortEverySeconds { get; set; }
+
     /// <summary>How far a Watchtower without a lit lamp still sees in it, in percent.</summary>
     [Export(PropertyHint.Range, "0,100,1")] public int WatchPercent { get; set; } = 100;
 
@@ -49,6 +58,9 @@ public sealed partial class HazardDefinition : Resource
         Id = new DefinitionId(Id),
         CoveredBy = CoveredBy.Length > 0 ? new DefinitionId(CoveredBy) : null,
         HarmPerMinute = HarmPerMinute,
+        WetHarmPerMinute = WetHarmPerMinute,
+        ShortSeconds = ShortSeconds,
+        ShortEverySeconds = ShortEverySeconds,
         WatchPercent = WatchPercent,
         Mud = MudRoad != RoadKind.None ? new MudRecord(MudRoad, MudCartSpeed, MudDrySeconds) : null,
         Strikes = StrikeEverySeconds > 0f

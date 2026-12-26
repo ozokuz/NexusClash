@@ -213,6 +213,14 @@ public sealed record PeopleLeft(long Tick, SideId Side, Vector3 Position, int Co
 public sealed record PeopleJoined(long Tick, SideId Side, Vector3 Position, SideId From, int Count)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Count"/> Units of a Side stopped where they stood, as it was at the lowest step for a whole cycle.</summary>
+public sealed record UnitsSeized(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>The Side is off the lowest step, and <paramref name="Count"/> Units that had seized go on.</summary>
+public sealed record UnitsGoOn(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary><paramref name="From"/> made offer <paramref name="Offer"/> to this Side. An event that makes one names nobody.</summary>
 public sealed record OfferMade(long Tick, SideId Side, Vector3 Position, EntityId Offer, SideId? From)
     : TickEvent(Tick, Side, Position);

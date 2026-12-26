@@ -58,7 +58,10 @@ public sealed record FactionRecord
     /// <summary>What power means for it in a Match mode that has it; null when its buildings only work faster for it.</summary>
     public FactionPowerRecord? Power { get; init; }
 
-    /// <summary>What each of its Units wants in a match of a mode with people (<see cref="PeopleRecord"/>), the most urgent first; worked out for each match, and empty when they want nothing.</summary>
+    /// <summary>
+    /// What each of its Units wants in a match of a mode with people (<see cref="PeopleRecord"/>), the most urgent first; empty when they want nothing. Meals are never authored here:
+    /// in a match they come from its <see cref="Food"/>, and what nothing there gives is left out.
+    /// </summary>
     public ValueList<NeedRecord> Needs { get; init; } = [];
 
     /// <summary>The mood its Sides have in a Match mode with people; null for the one living people share (<see cref="PeopleRecord.Mood"/>) if its Units eat, and in a match for a Faction without any.</summary>

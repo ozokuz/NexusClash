@@ -20,7 +20,7 @@ public sealed partial class Match
     /// <summary>One for each Seat, null for one whose Faction has no mood; null in a mode without people.</summary>
     private readonly SideMood?[]? _moods;
 
-    private SideMood?[]? CreateMoods() => Mode.People == null ? null : [.. _sides.Select(side => FactionOf(side).Mood is MoodRecord mood ? new SideMood(mood.Comforts.Count) : null)];
+    private SideMood?[]? CreateMoods() => Mode.People == null ? null : [.. _sides.Select(side => FactionOf(side).Mood is MoodRecord mood ? new SideMood(mood.Comforts.Count, FactionOf(side).Needs.Count) : null)];
 
     internal SideMood? MoodOf(SideId side) => side == SideId.Neutral ? null : _moods?[(int)side];
 
@@ -81,7 +81,17 @@ public sealed partial class Match
         mood.Samples++;
         mood.LowSamples += level <= (int)MoodStep.Worst ? 1 : 0;
         mood.HungrySamples += IsHungry(side) ? 1 : 0;
-        mood.Step = mood.IsWalkout ? MoodStep.Worst : (MoodStep)SimMath.Clamp(level, (int)MoodStep.Low, (int)MoodStep.Best);
+        NoteNeeds(side, mood);
+        if (mood.HasSeized && level > (int)MoodStep.Worst)
+        {
+            EndSeizing(side, mood);
+        }
+        else if (mood.HasSeized)
+        {
+            EaseSeizing(side, FactionOf(side).Mood!);
+        }
+
+        mood.Step = mood.IsWalkout || mood.HasSeized ? MoodStep.Worst : (MoodStep)SimMath.Clamp(level, (int)MoodStep.Low, (int)MoodStep.Best);
     }
 
     /// <summary>What the mood of <paramref name="side"/> would be if it followed at once, and why. The lowest step takes a whole cycle to come.</summary>
@@ -112,6 +122,7 @@ public sealed partial class Match
             causes.Add(new MoodCause(MoodCauseKind.Hungry, IsHungry(side) ? -1 - mood.HungryCycles : 0, null, food.Hungry, food.Eaters));
         }
 
+        bool hasAll = JudgeNeeds(side, mood, causes) && rules.Comforts.Count == 0;
         bool hasMore = JudgeComforts(side, mood, rules, expected, causes);
         int losses = SimMath.Max(mood.LostBefore, mood.Lost + CountCaught(side));
         if (losses > 0 && rules.LossesPerStep > 0)
@@ -125,7 +136,12 @@ public sealed partial class Match
         }
 
         int missing = -causes.Where(cause => cause.Kind != MoodCauseKind.Losses).Sum(cause => SimMath.Min(0, cause.Steps));
-        bool isBest = hasMore && missing == 0 && mood.LeftOutside == 0;
+        bool isBest = (hasMore || hasAll) && missing == 0 && mood.LeftOutside == 0;
+        if (isBest && !hasMore)
+        {
+            causes.Add(new MoodCause(MoodCauseKind.AllCaredFor, 1));
+        }
+
         causes.Sort((a, b) => a.Steps != b.Steps ? a.Steps.CompareTo(b.Steps) : a.Kind.CompareTo(b.Kind));
         int lost = rules.LossesPerStep > 0 ? losses / rules.LossesPerStep : 0;
         return ((int)(isBest ? MoodStep.Best : MoodStep.Normal) - missing - lost, causes);
@@ -284,8 +300,9 @@ public sealed partial class Match
         mood.SoleLuxury = hadLuxury ? only : mood.SoleLuxury;
         mood.IsDull = mood.DullMeals > 0 && mood.OtherMeals == 0 && !hadLuxury;
         mood.HungryCycles = IsWhole(mood.HungrySamples) ? mood.HungryCycles + 1 : 0;
+        mood.EndCycleOfNeeds(IsWhole);
         mood.HasEndedWell = mood.Step >= MoodStep.Normal;
-        bool walksOut = !mood.IsWalkout && IsWhole(mood.LowSamples);
+        bool walksOut = !mood.IsWalkout && !mood.HasSeized && IsWhole(mood.LowSamples);
         mood.LostBefore = mood.Lost + CountCaught(side);
         mood.LeftOutside = caught;
         (mood.Samples, mood.LowSamples, mood.HungrySamples, mood.Lost, mood.DullMeals, mood.OtherMeals) = (0, 0, 0, 0, 0, 0);
@@ -293,6 +310,7 @@ public sealed partial class Match
         if (walksOut && UnitCountOf(side) > 0)
         {
             BeginWalkout(side, mood, rules);
+            BeginSeizing(side, mood, rules);
         }
     }
 

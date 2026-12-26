@@ -11,6 +11,7 @@ public sealed class MealTrip
     private Vector3 _from;
     private bool _goesBack;
     private int _ticksEaten;
+    private bool _isForCare;
 
     internal MealTrip()
     {
@@ -34,6 +35,9 @@ public sealed class MealTrip
         init => (_goesBack, _from) = (value != null, value ?? default);
     }
 
+    /// <summary>True when it doesn't eat there but has something used on it (<see cref="Definitions.NeedKind.Care"/>).</summary>
+    public bool IsForCare { get => _isForCare; internal init => _isForCare = value; }
+
     /// <summary>True once it is there and eats.</summary>
     public bool IsEating => _ticksEaten > 0;
 
@@ -51,5 +55,6 @@ public sealed class MealTrip
         walker.Walk(ref _from);
         walker.Walk(ref _goesBack);
         walker.Walk(ref _ticksEaten);
+        walker.Walk(ref _isForCare);
     }
 }

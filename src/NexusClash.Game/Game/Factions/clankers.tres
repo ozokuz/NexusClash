@@ -17,6 +17,35 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_3.tscn" id="look_version_3"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/version_4.tscn" id="look_version_4"]
 
+[ext_resource type="Script" path="res://Game/Factions/NeedDefinition.cs" id="need"]
+[ext_resource type="Resource" path="res://Game/Match/Modes/robot_mood.tres" id="mood"]
+
+[sub_resource type="Resource" id="need_charge"]
+script = ExtResource("need")
+Kind = 2
+MissingText = "Your pads with power keep only {Have} of {Want} Robots going"
+TierText = "pads with power for every Robot"
+MissingPercent = 10
+
+[sub_resource type="Resource" id="need_dry"]
+script = ExtResource("need")
+Kind = 3
+MissingText = "Dry places for only {Have} of {Want} Robots"
+TierText = "a dry place for every Robot"
+MissingPercent = 20
+
+[sub_resource type="Resource" id="need_care"]
+script = ExtResource("need")
+Kind = 4
+MissingText = "{Missing} of {Want} Robots had no Maintenance Kit in time"
+TierText = "a Maintenance Kit for {Amount}% of the Robots in every cycle"
+Choices = Dictionary[String, int]({"maintenance_kits": 1})
+FromTier = "settlement"
+Seconds = 600
+GraceSeconds = 120
+MissingPercent = 10
+AddsUp = true
+
 [sub_resource type="Resource" id="power"]
 script = ExtResource("power")
 StandsStillWithout = true
@@ -112,23 +141,19 @@ script = ExtResource("tier_need")
 Kind = 3
 Amount = 1
 
-[sub_resource type="Resource" id="settlement_need_maintenance"]
-script = ExtResource("tier_need")
-Kind = 9
-Amount = 100
-
 [sub_resource type="Resource" id="tier_settlement"]
 script = ExtResource("faction_tier")
 Tier = "settlement"
 DisplayName = "Version 2.0"
 Look = ExtResource("look_version_2")
 UnitCap = 30
-Needs = Array[Resource]([SubResource("settlement_need_storms"), SubResource("settlement_need_maintenance")])
+Needs = Array[Resource]([SubResource("settlement_need_storms")])
+Opens = PackedStringArray("maintenance_kits")
 
 [sub_resource type="Resource" id="town_need_maintenance"]
 script = ExtResource("tier_need")
 Kind = 9
-Amount = 100
+Amount = 90
 
 [sub_resource type="Resource" id="tier_town"]
 script = ExtResource("faction_tier")
@@ -141,7 +166,7 @@ Needs = Array[Resource]([SubResource("town_need_maintenance")])
 [sub_resource type="Resource" id="capital_need_maintenance"]
 script = ExtResource("tier_need")
 Kind = 9
-Amount = 100
+Amount = 90
 
 [sub_resource type="Resource" id="capital_need_nogrumbling"]
 script = ExtResource("tier_need")
@@ -173,5 +198,7 @@ UnitsPerUpkeepGood = 2
 UpkeepIsFood = false
 Roads = SubResource("roads")
 Power = SubResource("power")
+Needs = Array[Resource]([SubResource("need_charge"), SubResource("need_dry"), SubResource("need_care")])
+Mood = ExtResource("mood")
 Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])
 BotPlan = SubResource("bot_plan")

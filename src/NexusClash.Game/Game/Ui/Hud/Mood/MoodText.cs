@@ -27,9 +27,12 @@ public static class MoodText
             MoodCauseKind.HabitMissing => $"No {good}, which people are used to",
             MoodCauseKind.EmptyRow => $"The shelf ran out of {good}",
             MoodCauseKind.Hungry => cause.Amount == 1 ? $"1 of {cause.OutOf} is hungry" : $"{cause.Amount} of {cause.OutOf} are hungry",
-            MoodCauseKind.NeedNotMet => Need(cause),
+            MoodCauseKind.NeedNotMet => Need(cause, config, side),
             MoodCauseKind.Losses => $"{cause.Amount} died or were left outside in this cycle or the last. Every {cause.OutOf} cost a step",
-            MoodCauseKind.LeftOutside => cause.Amount == 1 ? "The last Storm caught somebody outside" : $"The last Storm caught {cause.Amount} people outside",
+            MoodCauseKind.LeftOutside => cause.Amount == 1 ? "The last Storm caught somebody outside" : $"The last Storm caught {cause.Amount} {(config.MoodOf(side) is { Comforts.Length: 0 } ? config.PeopleOf(side) : "people")} outside",
+            MoodCauseKind.NeedMissing when config.NeedOf(side, cause.Wants) is { MissingText.Length: > 0 } need => Filled(need.MissingText, cause.Amount, cause.OutOf),
+            MoodCauseKind.NeedMissing => $"{(good.Length > 0 ? good : cause.Wants)} for only {cause.Amount} of {cause.OutOf}",
+            MoodCauseKind.AllCaredFor => $"{config.PeopleOf(side)} have all they need",
             MoodCauseKind.UpperFloors => "Upper floors: with so many of them, people expect one comfort more",
             MoodCauseKind.Stoves => "Stoves: with so many of them, they count as a comfort",
             MoodCauseKind.OldLuxury => $"{good} is the only luxury for more than a cycle, and counts half",
@@ -75,18 +78,24 @@ public static class MoodText
         WishGranted => "They got what they asked for, and go back to work",
         PeopleLeft { Joined: > 0 } gone => $"{People(gone.Count)} left you for good: {(gone.Joined == gone.Count ? "all" : gone.Joined)} of them for a rival with happier people",
         PeopleLeft gone => $"{People(gone.Count)} left you for good",
+        UnitsSeized seized when config.MoodOf(seized.Side) is MoodDefinition rules => $"{seized.Count} of your {config.PeopleOf(seized.Side)} stopped on the spot: they are {rules.Steps[(int)MoodStep.Worst].DisplayName}. See in the mood panel what they lack",
+        UnitsGoOn on => $"Your {config.PeopleOf(on.Side)} that had stopped go on",
         PeopleJoined joined => $"{People(joined.Count)} left {SideNames.Of(joined.From)} and came to live with you",
         _ => string.Empty,
     };
+
+    /// <summary>The text of a need with its numbers.</summary>
+    private static string Filled(string text, int have, int want) =>
+        text.Replace("{Have}", $"{have}").Replace("{Want}", $"{want}").Replace("{Missing}", $"{want - have}");
 
     public static string People(int count) => count == 1 ? "1 person" : $"{count} people";
 
     private static string Comforts(int count) => count == 1 ? "1 comfort" : $"{count} comforts";
 
-    private static string Need(MoodCause cause) => cause.Need switch
+    private static string Need(MoodCause cause, MatchConfig config, SideId side) => cause.Need switch
     {
         TierNeedKind.Beds => $"Beds for only {cause.Amount} of {cause.OutOf}",
         TierNeedKind.UpgradedHouses => $"Upgraded Houses: {cause.Amount}%, and your Tier needs {cause.OutOf}%",
-        _ => $"Your Tier wants more: {SelectionPanel.TierText.Of(new TierNeedView(cause.Need, cause.OutOf, cause.Amount, false))}",
+        _ => $"Your Tier wants more: {SelectionPanel.TierText.Of(new TierNeedView(cause.Need, cause.OutOf, cause.Amount, false), config, side)}",
     };
 }

@@ -104,7 +104,7 @@ public sealed partial class TierNotice : Node
 
         if (news is not StormPassed)
         {
-            NexusClashAudio.PlayCue(this, news is TierTakenOver or ShelterBroken or PeopleWalkedOut or PeopleLeft or DealEnded { End: not Simulation.Offers.DealEnd.Kept } ? AudioCue.Alert : AudioCue.Bell);
+            NexusClashAudio.PlayCue(this, news is TierTakenOver or ShelterBroken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } ? AudioCue.Alert : AudioCue.Bell);
         }
 
         _at = at.ToGodot();

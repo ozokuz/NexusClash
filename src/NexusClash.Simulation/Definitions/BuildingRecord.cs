@@ -101,6 +101,9 @@ public sealed record BuildingRecord
     /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
     public int ShelfBatch { get; init; }
 
+    /// <summary>How many of what is used on its Side's Units (<see cref="NeedKind.Care"/>) it keeps for each batch its In-tray is sized for; 0 for all but such as a Charging Station.</summary>
+    public int CareBatch { get; init; }
+
     /// <summary>True for a Market Post, where a Side trades Goods with others where the Match mode has offers (<see cref="OffersRecord"/>).</summary>
     public bool IsMarketPost { get; init; }
 

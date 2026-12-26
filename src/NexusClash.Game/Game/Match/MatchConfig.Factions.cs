@@ -141,6 +141,12 @@ public sealed partial class MatchConfig
     /// <summary>The mood of <paramref name="side"/> as it is worded: its Faction's own, or that of living people in the Match mode played. Null in a mode without people.</summary>
     public MoodDefinition? MoodOf(SideId side) => FindMode(PlayedMode)?.People is not PeopleDefinition people ? null : GetFactionDefinition(FactionOf(side).Id)?.Mood ?? people.Mood;
 
+    /// <summary>What <paramref name="side"/>'s Units want of <paramref name="kind"/> as it is worded; null for what they don't want, and for meals.</summary>
+    public NeedDefinition? NeedOf(SideId side, NeedKind kind) => System.Array.Find(GetFactionDefinition(FactionOf(side).Id)?.Needs ?? [], need => need.Kind == kind);
+
+    /// <summary>"Robots": who the Units of <paramref name="side"/> are.</summary>
+    public string PeopleOf(SideId side) => GetFactionDefinition(FactionOf(side).Id)?.People is { Length: > 0 } people ? people : "people";
+
     /// <summary>How the rule <paramref name="rule"/> of <paramref name="side"/>'s Faction is worded; null when it authors none.</summary>
     public RuleDefinition? GetRule(SideId side, DefinitionId rule)
     {

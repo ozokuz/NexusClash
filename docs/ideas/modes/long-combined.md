@@ -110,7 +110,7 @@ When the last crate arrives, the HQ closes for 90 seconds. It stores nothing, he
 A second HQ can be built from Settlement on. It works as a large Depot and keeps you in the match if the first one falls, but it has no Tier of its own. If the main HQ is lost, the second one takes over one Tier lower. Buildings you already have keep working.
 
 - **As built:** haulers bring the bill before anything else, and Carts can bring it too. You may change what a line is paid with until the last crate arrives. What was brought and is no longer asked for goes back into the HQ, and so does everything when you take the bill back. If the HQ is destroyed, half of what lay on its bill falls as crates, like that of any other store, and the rest is lost. If you dismantle it, all of it lies there as crates. Raiders can rob the HQ's own store, also while it is closed, but not the bill.
-- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. Beds, meals, upgraded Houses, safe Storms, comforts and the mood after the last Storm are counted. What only the Clankers need (charge, a dry place and Maintenance) isn't yet, and counts as met. The panel lists all of them.
+- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. Beds, meals, upgraded Houses, safe Storms, comforts and the mood after the last Storm are counted. So are the charge, dry places and Maintenance of the Clankers. The panel lists all of them.
 - **As built:** what a Tier opens is asked only when something starts. After a fall to a lower Tier your buildings go on working and finish what they began, but you can't place more of them. The oldest finished HQ takes over, and an upgrade that was going on is lost. The small dynamo of the Clanker HQ runs on while it is closed.
 - **As built:** a building your Tier doesn't open shows the name of its Tier on its card. A Faction can have its own names, caps, bills and needs. Five have their own bills besides the Clankers: Snaggletooths, Gorrakai, Blackquill, Cinderhoard and Combhold. All living Factions share the four halls below, and the Clankers have four of their own.
 
@@ -363,6 +363,9 @@ More than a dozen Factions have nobody who eats. They don't get a free match. Th
 - **You see:** for the Clankers, the four steps are **Tuned**, **Fair**, **Worn** and **Seized**. Worn Robots squeak, and you can hear it with the camera close.
 - **You decide:** whether to repair at all. A Worn Robot works at three quarters of its speed. Kits for forty Robots are forty Kits that could have been Engines.
 - **Goes wrong:** Robots don't walk out. One in five simply stops, in the middle of the road.
+- **As built:** a Kit lasts a Robot ten minutes, and two more are left to fetch the next. Too few pads or dry places cost a step each. Missing Kits cost one step, and one more for each whole cycle without them. After a cycle at the lowest step one in five stops, those without a Kit first. They stand until the Side is off that step and then go on by themselves. The last one who can work never stops, and if others are lost some go on sooner, so it stays at one in five. You can't order them, but the rain does them no more harm.
+- **As built:** a Munitions Factory makes Kits, two from 2 Metal and 1 Crystal. Parts would come one Tier too late for a need that starts at Settlement.
+- **As built:** Tuned Robots work and drive a tenth faster, and after the bell they work on until the last ten seconds. Robots don't grieve: losses cost them nothing.
 
 A Clanker Side doesn't have to feed anyone, so it can sell all its Bread. It should. The people who eat it are the ones with an army.
 

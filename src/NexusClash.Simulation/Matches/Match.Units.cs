@@ -70,6 +70,7 @@ public sealed partial class Match
         }
 
         unit.TicksToMeal = FirstMealOf(unit);
+        unit.TicksOfCare = FirstCareOf(unit);
         unit.Mover.ResetPriority(this);
         _units.Add(unit);
         _unitsById.Add(unit.Id, unit);
@@ -218,6 +219,7 @@ public sealed partial class Match
             TickWatches();
             TickShifts();
             TickMeals();
+            TickCare();
             TickMood();
             TickOffers();
             TickEconomy();

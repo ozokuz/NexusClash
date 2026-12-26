@@ -209,7 +209,7 @@ public sealed partial class MatchController
             case TierUpgradeBegan or TierReached or TierTakenOver:
                 TierNews?.Invoke(tickEvent);
                 break;
-            case PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined:
+            case PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn:
                 PeopleNews?.Invoke(tickEvent);
                 break;
             case OfferMade or OfferEnded or DealEnded:

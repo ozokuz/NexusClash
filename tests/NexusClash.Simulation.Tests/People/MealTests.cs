@@ -78,7 +78,7 @@ public sealed class MealTests
         match.AddBuilding(SideId.Cyan, new DefinitionId("house"), new Vector3(-20f, 0f, 12f));
         UnitState worker = match.GetUnit(TestColonies.WorkersOf(match)[0]);
         int people = match.UnitCountOf(SideId.Cyan);
-        Assert.Equal(1f, match.WorkerSpeedOf(worker));
+        Assert.Equal(match.MoodStepOf(SideId.Cyan)!.WorkSpeed, match.WorkerSpeedOf(worker));
 
         TestMatches.RunTicks(match, TickRate.TicksPerSecond * MealSeconds * 4);
 
@@ -88,7 +88,7 @@ public sealed class MealTests
 
         TestMatches.SetGoods(match, SideId.Cyan, Rations(60));
         Assert.True(TestMatches.RunUntil(match, () => Hungry(match) == 0 && match.UnitCountOf(SideId.Cyan) > people, 120f));
-        Assert.Equal(1f, match.WorkerSpeedOf(worker));
+        Assert.Equal(match.MoodStepOf(SideId.Cyan)!.WorkSpeed, match.WorkerSpeedOf(worker));
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public sealed class MealTests
 
         Assert.Null(match.FoodOf(SideId.Cyan));
         Assert.All(match.Units, unit => Assert.Null(unit.Meal));
-        Assert.All(TestColonies.WorkersOf(match), id => Assert.Equal(1f, match.WorkerSpeedOf(match.GetUnit(id))));
+        Assert.All(TestColonies.WorkersOf(match), id => Assert.Equal(match.MoodStepOf(SideId.Cyan)!.WorkSpeed, match.WorkerSpeedOf(match.GetUnit(id))));
         Assert.False(match.FactionOf(SideId.Cyan).CanPlace(new DefinitionId("granary")));
         Assert.True(TestColonies.Begin().FactionOf(SideId.Cyan).CanPlace(new DefinitionId("granary")));
     }

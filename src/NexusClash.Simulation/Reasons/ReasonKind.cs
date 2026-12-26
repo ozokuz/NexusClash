@@ -179,4 +179,7 @@ public enum ReasonKind : ushort
 
     /// <summary>The mood is low, so the crew starts late after the Storm: in <see cref="ReasonStep.Amount"/> seconds.</summary>
     CrewStartsLate = 94,
+
+    /// <summary><see cref="ReasonStep.Amount"/> of <see cref="ReasonStep.OutOf"/> Units went without the Good that is used on them for too long. <see cref="ReasonStep.Other"/> is where they get it, none when no building does that.</summary>
+    NoCare = 95,
 }

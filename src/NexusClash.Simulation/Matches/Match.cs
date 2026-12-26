@@ -324,6 +324,7 @@ public sealed partial class Match
             WalkSupply(walker);
             WalkWeather(walker);
             WalkMood(walker);
+            WalkCare(walker);
             WalkYouth(walker);
             WalkOffers(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
@@ -359,6 +360,7 @@ public sealed partial class Match
         WalkSupply(walker);
         WalkWeather(walker);
         WalkMood(walker);
+        WalkCare(walker);
         WalkYouth(walker);
         WalkOffers(walker);
         Fog.Walk(walker);

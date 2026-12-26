@@ -26,6 +26,7 @@ public static partial class MatchViewCodec
             writer.Write(cause.Amount);
             writer.Write(cause.OutOf);
             writer.Write((byte)cause.Need);
+            writer.Write((byte)cause.Wants);
         }
 
         writer.WriteCount(mood.Comforts.Count);
@@ -60,7 +61,7 @@ public static partial class MatchViewCodec
         List<MoodCause> causes = [];
         for (int i = reader.ReadCount(); i > 0; i--)
         {
-            causes.Add(new MoodCause(reader.ReadEnum<MoodCauseKind>(), reader.ReadInt32(), ReadOptionalDefinition(reader), reader.ReadInt32(), reader.ReadInt32(), reader.ReadEnum<TierNeedKind>()));
+            causes.Add(new MoodCause(reader.ReadEnum<MoodCauseKind>(), reader.ReadInt32(), ReadOptionalDefinition(reader), reader.ReadInt32(), reader.ReadInt32(), reader.ReadEnum<TierNeedKind>()) { Wants = reader.ReadEnum<NeedKind>() });
         }
 
         List<ComfortView> comforts = [];

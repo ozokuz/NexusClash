@@ -35,7 +35,8 @@
     { "Id": "manure", "IsWaste": true },
     { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 20 },
     { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 20 },
-    { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 }
+    { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 },
+    { "Id": "maintenance_kits", "HoardWeight": 4 }
   ],
   "Buildings": [
     {
@@ -888,7 +889,9 @@
       "SightRange": 8,
       "WidthCells": 4,
       "DepthCells": 3,
+      "CareBatch": 5,
       "Power": { "Uses": { "Amount": 10, "Circuit": "Vital" } },
+      "Shelter": { "Places": 4 },
       "Charging": { "Pads": 2, "Seconds": 30, "PadSpacing": 2.4 }
     },
     {
@@ -1428,6 +1431,14 @@
       "Inputs": { "wood": 3 },
       "CycleSeconds": 60,
       "SmokesFar": true,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "maintenance_kits",
+      "Factory": "munitions_factory",
+      "Outputs": { "maintenance_kits": 2 },
+      "Inputs": { "metal": 2, "crystal": 1 },
+      "CycleSeconds": 20,
       "Modes": ["long_combined"]
     },
     {
@@ -2906,7 +2917,15 @@
         "StepPercent": 10,
         "MostPercent": 150,
         "Hazards": [
-          { "Id": "rain", "CoveredBy": "lee", "HarmPerMinute": 40, "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 } },
+          {
+            "Id": "rain",
+            "CoveredBy": "lee",
+            "HarmPerMinute": 40,
+            "WetHarmPerMinute": 20,
+            "ShortSeconds": 3,
+            "ShortEverySeconds": 15,
+            "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 }
+          },
           {
             "Id": "lightning",
             "CoveredBy": "lee",

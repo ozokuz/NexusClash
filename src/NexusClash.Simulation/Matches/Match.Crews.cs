@@ -56,7 +56,7 @@ public sealed partial class Match
         {
             if (unit.Inside == building.Id && IsOfCrew(unit) && !IsRestingIn(building, unit) && !StartsLate(unit))
             {
-                speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) / CrewTimesOf(building);
+                speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) * MoodSpeedOf(unit) / CrewTimesOf(building);
             }
         }
 
@@ -172,7 +172,7 @@ public sealed partial class Match
         {
             if (unit.Meal is MealTrip trip && trip.Crew == building.Id && (order.Units.Count == 0 || named.Remove(unit.Id)))
             {
-                unit.Meal = new MealTrip(trip.At);
+                unit.Meal = new MealTrip(trip.At) { IsForCare = trip.IsForCare };
                 tally.Accept();
             }
         }

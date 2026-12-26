@@ -3,16 +3,17 @@ using System.Linq;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.People;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Construction;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
-/// <summary>The words for the Tiers of an HQ. A new kind of need adds its line to <see cref="Of(TierNeedView)"/>.</summary>
+/// <summary>The words for the Tiers of an HQ. A new kind of need adds its line to <see cref="Of(TierNeedView, MatchConfig, SideId)"/>.</summary>
 public static class TierText
 {
-    /// <summary>"A bed for everyone who sleeps (12 of 20)"; the count only for one that is missing, and where the match keeps one.</summary>
-    public static string Of(TierNeedView need)
+    /// <summary>"A bed for everyone who sleeps (12 of 20)"; the count only for one that is missing, and where the match keeps one. What a Faction wants besides meals it says in its own words.</summary>
+    public static string Of(TierNeedView need, MatchConfig config, SideId side)
     {
         string text = need.Kind switch
         {
@@ -21,13 +22,15 @@ public static class TierText
             TierNeedKind.StormsWithNobodyOutside => need.Amount == 1 ? "a Storm with nobody outside" : $"{need.Amount} Storms with nobody outside",
             TierNeedKind.Comforts => "Comforts for a whole Weather cycle",
             TierNeedKind.UpgradedHouses => $"{need.Amount}% of the Houses upgraded",
-            TierNeedKind.NoGrumbling => "nobody Grumbling after the last Storm",
-            TierNeedKind.Charge => "charge for everyone who runs on it",
-            TierNeedKind.DryPlaces => "a dry place for everyone who rusts",
-            TierNeedKind.Maintenance => $"{need.Amount}% of the Units maintained",
+            TierNeedKind.NoGrumbling => $"nobody {config.MoodOf(side)?.Steps[(int)MoodStep.Low].DisplayName ?? "unhappy"} after the last Storm",
+            TierNeedKind.Charge => OwnWords(NeedKind.Charge),
+            TierNeedKind.DryPlaces => OwnWords(NeedKind.DryPlace),
+            TierNeedKind.Maintenance => OwnWords(NeedKind.Care),
             _ => need.Kind.ToString(),
         };
         return !need.IsMet && need.Provided is int provided && need.Amount > 0 ? $"{text} ({provided} of {need.Amount})" : text;
+
+        string OwnWords(NeedKind kind) => config.NeedOf(side, kind)?.TierText.Replace("{Amount}", $"{need.Amount}") ?? need.Kind.ToString();
     }
 
     /// <summary>Where the way to the next Tier is held up or how long it still takes; empty while nothing is under way.</summary>

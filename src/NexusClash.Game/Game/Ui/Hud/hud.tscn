@@ -37,10 +37,11 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Mood/mood_panel.tscn" id="mood_panel"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/trade_panel.tscn" id="trade_panel"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/offer_card.tscn" id="offer_card"]
+[ext_resource type="Script" path="res://Game/Ui/Hud/Mood/SqueakSounds.cs" id="squeaks"]
 [ext_resource type="Script" path="res://Game/Ui/World/FinalCallClocks.cs" id="22"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/final_call_clock.tscn" id="23"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_tierNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_trade", "_offerCard", "_tradeButton")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_tierNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -76,6 +77,7 @@ _theftNotice = NodePath("ArenaHUD/TheftNotice/TheftNoticeLogic")
 _tierNotice = NodePath("ArenaHUD/TierNotice/TierNoticeLogic")
 _weather = NodePath("Weather")
 _mood = NodePath("ArenaHUD/MoodPanel")
+_squeaks = NodePath("SqueakSounds")
 _trade = NodePath("ArenaHUD/TradePanel")
 _offerCard = NodePath("ArenaHUD/OfferCard")
 _tradeButton = NodePath("ArenaHUD/TopLeftButtons/HudTradeButton")
@@ -340,6 +342,9 @@ visible = false
 layout_mode = 0
 mouse_filter = 2
 theme_type_variation = &"SelectionBox"
+
+[node name="SqueakSounds" type="Node" parent="."]
+script = ExtResource("squeaks")
 
 [connection signal="pressed" from="ArenaHUD/TopLeftButtons/HudPauseButton" to="." method="OnHudPauseClicked"]
 [connection signal="pressed" from="ArenaHUD/TopLeftButtons/HudControlsButton" to="." method="OnHudControlsClicked"]

@@ -33,7 +33,11 @@ public sealed partial class MatchDefinitions
     /// <summary><paramref name="faction"/> with what its Units want where the mode has <paramref name="people"/>, as far as the match has <paramref name="goods"/> for it.</summary>
     private static FactionRecord WithNeeds(FactionRecord faction, PeopleRecord? people, HashSet<DefinitionId> goods) => faction with
     {
-        Needs = people == null || faction.Food is not UpkeepRecord food ? [] : [new NeedRecord(NeedKind.Food, [.. MealsAtHome(people, food).Where(choice => goods.Contains(choice.Good))])],
+        Needs = people == null ? [] :
+        [
+            .. faction.Food is not UpkeepRecord food ? Array.Empty<NeedRecord>() : [new NeedRecord(NeedKind.Food) { Choices = [.. MealsAtHome(people, food).Where(choice => goods.Contains(choice.Good))] }],
+            .. faction.Needs.Select(need => need with { Choices = [.. need.Choices.Where(choice => goods.Contains(choice.Good))] }).Where(need => need.Kind != NeedKind.Care || need.Choices.Count > 0),
+        ],
         Mood = people == null || (faction.Mood ?? (faction.Food != null ? people.Mood : null)) is not MoodRecord mood ? null : mood with
         {
             Comforts = [.. mood.Comforts.Where(comfort => goods.Contains(comfort.Good))],
@@ -62,6 +66,7 @@ public sealed partial class MatchDefinitions
         foreach (FactionRecord faction in Factions)
         {
             ValidateMood(faction.Mood, mode, $"Faction \"{faction.Id}\"");
+            ValidateNeeds(faction, mode);
         }
 
         RequireGoods([.. people.OpeningFood, .. people.FreshFood, .. people.RawFood], owner);
@@ -76,6 +81,21 @@ public sealed partial class MatchDefinitions
         }
     }
 
+    private void ValidateNeeds(FactionRecord faction, MatchModeRecord mode)
+    {
+        foreach (NeedRecord need in faction.Needs)
+        {
+            string owner = $"Need \"{need.Kind}\" of Faction \"{faction.Id}\"";
+            RequireGoods([.. need.Choices], owner);
+            if (faction.NeedFor(need.Kind) != need || need.Kind == NeedKind.None || !Enum.IsDefined(need.Kind) || need is not { Seconds: >= 0, GraceSeconds: >= 0, MissingPercent: >= 0 and <= 100 }
+                || need.Choices.Any(choice => choice.Amount <= 0) || (need.Kind == NeedKind.Care && (need.Choices.Count == 0 || need.Seconds == 0))
+                || (need.FromTier is DefinitionId tier && mode.Tiers?.Steps.Any(step => step.Id == tier) == false))
+            {
+                throw new ArgumentException($"{owner} is there twice, counts from no Tier, or has numbers that make no sense.");
+            }
+        }
+    }
+
     private void ValidateMood(MoodRecord? mood, MatchModeRecord mode, string owner)
     {
         if (mood == null)
@@ -84,9 +104,10 @@ public sealed partial class MatchDefinitions
         }
 
         if (mode.Weather == null || mood.Steps.Count != (int)MoodStep.Best + 1 || mood is not
-            { LossesPerStep: >= 0, HabitCycles: >= 0, WholePercent: > 0 and <= 100, CommonsReach: >= 0f, WishSeconds: > 0, AtHqSeconds: >= 0 }
+            { LossesPerStep: >= 0, HabitCycles: >= 0, WholePercent: > 0 and <= 100, CommonsReach: >= 0f, WishSeconds: >= 0, AtHqSeconds: >= 0 }
             || new[] { mood.HungryPercent, mood.ReachedPercent, mood.HomesPercent }.Any(percent => percent is < 0 or > 100)
-            || mood.Steps.Any(step => step is not { ArrivalSpeed: >= 0f, LateStartSeconds: >= 0, LastCallSeconds: >= 0, WalkoutPercent: >= 0 and <= 100 })
+            || mood.Steps.Any(step => step is not { ArrivalSpeed: >= 0f, LateStartSeconds: >= 0, LastCallSeconds: >= 0, WalkoutPercent: >= 0 and <= 100, WorkSpeed: > 0f, SeizePercent: >= 0 and <= 100 })
+            || (mood.WishSeconds == 0 && mood.Steps.Any(step => step.WalkoutPercent > 0))
             || mood.Comforts.Any(comfort => comfort.PeoplePerGood <= 0 || mood.Comforts.Count(other => other.Good == comfort.Good) > 1))
         {
             throw new ArgumentException($"The mood of {owner} needs four steps, a mode that knows how long a Weather cycle is, each comfort once, and numbers that make sense.");
