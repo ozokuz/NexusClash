@@ -71,7 +71,7 @@ internal static partial class RunningColony
         }
     }
 
-    /// <summary>Whoever leads a colony: rings the bell a minute before a Storm, and has the HQ grow into the next Tier as soon as that has what it needs.</summary>
+    /// <summary>Whoever leads a colony: rings the bell a minute before a Storm, switches the power off while a Flare is on, and has the HQ grow into the next Tier as soon as that has what it needs.</summary>
     private sealed class Elder : IOrderSource
     {
         public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
@@ -86,6 +86,12 @@ internal static partial class RunningColony
                 if (match.SecondsToStorm is > 0f and <= 60f && match.PhaseFor(hq.Side) != WeatherPhase.Calm && !match.IsBellOn(hq.Side))
                 {
                     sink.Submit(hq.Side, MatchOrder.Bell(hq.Side, rings: true));
+                }
+
+                // A Flare burns out whatever network runs.
+                if (match.HasSurges && match.IsOverloading != match.IsSwitchedOff(hq.Side))
+                {
+                    sink.Submit(hq.Side, MatchOrder.SwitchPower(hq.Side, match.IsSwitchedOff(hq.Side)));
                 }
 
                 if (match.PhaseFor(hq.Side) == WeatherPhase.Calm && match.Tick % (30 * TickRate.TicksPerSecond) == 0)

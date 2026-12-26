@@ -56,8 +56,8 @@ public sealed partial class Match
     private bool IsAboutToCharge(UnitState unit) => Mode.Batteries is BatteriesRecord rules && unit.Battery is { AutoCharge: true, GoesOn: false, Trouble: ChargeTrouble.None or ChargeTrouble.TooFar } battery
         && battery.Charge <= LowOf(unit, battery, rules);
 
-    /// <summary>How little charge sends <paramref name="unit"/> to a station: one that is slow, as it is hurt or its Side in a bad mood, goes sooner.</summary>
-    private int LowOf(UnitState unit, BatteryState battery, BatteriesRecord rules) => (int)(ShareOf(battery, rules.LowPerMille) / WalkShareOf(unit));
+    /// <summary>How little charge sends <paramref name="unit"/> to a station: one that is hurt walks slowly and goes sooner. A bad mood doesn't count: when all of a Side go at once nobody works, and the mood gets worse.</summary>
+    private int LowOf(UnitState unit, BatteryState battery, BatteriesRecord rules) => (int)(ShareOf(battery, rules.LowPerMille) / HurtPaceOf(unit));
 
     private static int ShareOf(BatteryState battery, int perMille) => (int)((long)battery.Full * perMille / 1000);
 
