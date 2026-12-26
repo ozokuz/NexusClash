@@ -8,6 +8,7 @@ from __future__ import annotations
 from model_fit import UNIT_WIDTH, Model, building, prop
 
 EVENTS = "World/Events"
+PEOPLES = "World/Peoples"
 GLADES = "World/Glades"
 
 
@@ -253,6 +254,71 @@ LONG_EVENTS: tuple[Model, ...] = (
     ),
 )
 
+NEUTRAL_PEOPLES: tuple[Model, ...] = (
+    *owned("peoples", f"{PEOPLES}/Flags", {"flag_pole": 1.1}),
+    *props(
+        "peoples",
+        f"{PEOPLES}/Flags",
+        {
+            f"emblem_{name}": 1
+            for name in (
+                *("long_wicks", "moth_abbey", "dry_ferry"),
+                *("slow_court", "retired_regiment", "unpacked_circus"),
+            )
+        },
+    ),
+    *props("peoples", f"{PEOPLES}/LongWicks", {"long_wick": 1.3, "wick_hut": 3.3}),
+    *owned("peoples", f"{PEOPLES}/LongWicks", {"wick_lamp": 1}),
+    *props("peoples", f"{PEOPLES}/MothAbbey", {"moth_monk": 1.5, "moth_abbey": 5}),
+    *props(
+        "peoples",
+        f"{PEOPLES}/DryFerry",
+        {"ferry_boat": 4.5, "ferry_lighter": 2.8, "ferry_goods": 1.4, "ferry_landing": 3.1}
+        | {"river_bed_a": 1.1, "river_bed_b": 1.1, "river_water": 1},
+    ),
+    *props(
+        "peoples",
+        f"{PEOPLES}/SlowCourt",
+        {"judge": 2.2, "judge_head_wig": 1, "judge_head": 1, "judge_hammer": 1, "court_bird": 1},
+    ),
+    *props(
+        "peoples",
+        f"{PEOPLES}/RetiredRegiment",
+        {"old_colonel": 1.4, "bean_swords": 1.2, "regiment_yard": 2, "regiment_house": 3},
+    ),
+    *props(
+        "peoples",
+        f"{PEOPLES}/UnpackedCircus",
+        {"circus_stage": 4, "circus_ball": 1, "circus_wagon": 4.7, "circus_star": 1},
+    ),
+    *people("peoples", f"{PEOPLES}/DryFerry", "ferryman"),
+    *people("peoples", f"{PEOPLES}/RetiredRegiment", "veteran"),
+    *people("peoples", f"{PEOPLES}/UnpackedCircus", "ringmaster", "acrobat"),
+)
+
+EVENT_CHAINS: tuple[Model, ...] = (
+    *props(
+        "peoples",
+        f"{EVENTS}/TheEgg",
+        {"egg": 2.6, "egg_ropes": 4.2, "egg_crater": 5.4, "egg_shell": 4, "mother_scale": 1.6}
+        | {"egg_child": 3.6, "egg_child_legs_a": 1.6, "egg_child_legs_b": 1.6}
+        | {"egg_mother": 13, "egg_mother_legs_a": 5, "egg_mother_legs_b": 5},
+    ),
+    *people("peoples", f"{EVENTS}/TheHeir", "old_nurse", "envoy"),
+    *props(
+        "peoples",
+        f"{EVENTS}/TheHeir",
+        {"heir": 1.8, "heir_suitcase": 1, "heir_hen": 1, "title_shop": 2, "paper_crown": 1},
+    ),
+    *people("peoples", f"{EVENTS}/TheCompany", "company_agent"),
+    *props(
+        "peoples",
+        f"{EVENTS}/TheCompany",
+        {"company_table": 1.6, "company_shop": 2, "company_workshop": 4}
+        | {"plot_corner": 1.6, "plot_sign": 1},
+    ),
+)
+
 PLACES: tuple[Model, ...] = (
     *props("events", f"{EVENTS}/Ground", {"ground": 8}),
     *props(
@@ -284,4 +350,6 @@ PLACES: tuple[Model, ...] = (
     *PERILOUS_GLADES,
     *FORBIDDEN_GLADES,
     *LONG_EVENTS,
+    *NEUTRAL_PEOPLES,
+    *EVENT_CHAINS,
 )

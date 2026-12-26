@@ -9,7 +9,7 @@ events_people.py who and what walks. A thing that no Side owns has no "side_colo
 import math
 import random
 
-from build_models import PI, box, cone, limb, path
+from build_models import PI, box, cone, limb
 from events_parts import P, events
 from pictures import at, ball, pinned, ring, surface
 

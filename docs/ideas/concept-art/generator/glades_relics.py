@@ -3,7 +3,7 @@
 import math
 import random
 
-from build_models import COLORS, PI, box, cone, limb, path
+from build_models import COLORS, PI, box, cone, limb
 from glades_parts import NOBODY, K, P, glades
 from pictures import at, ball, dyed, picture, pinned, ring, surface, without
 

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/unit.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_child.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_child_legs_a.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_child_legs_b.glb" id="4"]
+
+[sub_resource type="CapsuleShape3D" id="hit"]
+radius = 0.6
+height = 1.5
+
+[node name="EggChild" instance=ExtResource("1")]
+
+[node name="MoveToTarget" parent="." index="0"]
+_radius = 0.55
+_height = 1.5
+
+[node name="HitBody" parent="." index="1"]
+position = Vector3(0, 0.75, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="SelectionRing" parent="Visuals" index="0"]
+scale = Vector3(1.6, 0.02, 1.6)
+
+[node name="WillMoveRing" parent="Visuals" index="1"]
+scale = Vector3(2, 0.015, 2)
+
+[node name="HealthBarAnchor" parent="Visuals" index="2"]
+position = Vector3(0, 2.2, 0)
+
+[node name="Model" parent="Visuals" instance=ExtResource("2")]
+
+[node name="LegsA" type="Node3D" parent="Visuals"]
+position = Vector3(0, 0.8, 0)
+
+[node name="Model" parent="Visuals/LegsA" instance=ExtResource("3")]
+position = Vector3(0, -0.8, 0)
+
+[node name="LegsB" type="Node3D" parent="Visuals"]
+position = Vector3(0, 0.8, 0)
+
+[node name="Model" parent="Visuals/LegsB" instance=ExtResource("4")]
+position = Vector3(0, -0.8, 0)

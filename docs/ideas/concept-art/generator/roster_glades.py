@@ -14,7 +14,7 @@ import random
 
 import bpy
 import build_models
-from build_models import PI, box, cone, limb, mat, path
+from build_models import PI, box, cone, limb, path
 from glades_parts import NOBODY, P, glades
 from pictures import at, ball, dyed, picture, pinned, surface, without
 
