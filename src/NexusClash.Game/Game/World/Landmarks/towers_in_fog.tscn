@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Landmarks/TowersInFog.cs" id="1"]
+[ext_resource type="Shader" path="res://Game/World/Landmarks/tower_in_fog.gdshader" id="2"]
+
+[node name="TowersInFog" type="Node3D"]
+script = ExtResource("1")
+_shader = ExtResource("2")

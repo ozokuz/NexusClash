@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/shock_weather.tscn" id="shocks"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/road_views.tscn" id="roads"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/broken_beams.tscn" id="broken_beams"]
+[ext_resource type="PackedScene" path="res://Game/World/Landmarks/towers_in_fog.tscn" id="towers_in_fog"]
 [ext_resource type="PackedScene" path="res://Game/World/Carts/cart_views.tscn" id="carts"]
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
@@ -120,6 +121,9 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="ShockWeather" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("shocks")]
+_matchController = NodePath("../MatchController")
+
+[node name="TowersInFog" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("towers_in_fog")]
 _matchController = NodePath("../MatchController")
 
 [node name="StormWeather" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("storm")]

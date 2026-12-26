@@ -125,6 +125,7 @@ public static partial class ParityShotStaging
         TierStaging.NeedsShot,
         TierStaging.RivalShot,
         TierStaging.LooksShot,
+        TierStaging.FogShot,
         PeopleStaging.GranaryShot,
         PeopleStaging.HouseShot,
         PeopleStaging.HungryShot,

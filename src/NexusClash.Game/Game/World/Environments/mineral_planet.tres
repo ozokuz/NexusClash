@@ -190,7 +190,7 @@ script = ExtResource("look")
 SunColor = Color(1, 0.86, 0.62, 1)
 SunShare = 1.35
 AmbientShare = 1.1
-ShadeColor = Color(0.25, 0.42, 1, 0.6)
+ShadeColor = Color(0.5, 0.62, 0.95, 0.35)
 HasSharpShade = true
 
 [sub_resource type="Resource" id="flare_look"]
@@ -198,7 +198,7 @@ script = ExtResource("look")
 SunColor = Color(1, 0.78, 0.48, 1)
 SunShare = 2.0
 AmbientShare = 1.35
-ShadeColor = Color(0.25, 0.42, 1, 0.6)
+ShadeColor = Color(0.5, 0.62, 0.95, 0.35)
 HasSharpShade = true
 Weather = ExtResource("flare_dust")
 
