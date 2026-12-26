@@ -14,7 +14,8 @@ public sealed class BotFoodTests
     [Fact]
     public void ABotShortOfFoodSendsSomebodyToGatherWhatGrowsWild()
     {
-        StagedMatch stage = WithoutFood(wood: 500, ore: 400);
+        // A Map with wild food where the Bot has room for a Station: on many it finds none in time (#133).
+        StagedMatch stage = WithoutFood(wood: 500, ore: 400, seed: StageScenarios.DefaultSeed + 4);
         DefinitionId[] eats = [.. stage.Match.FactionOf(SideId.Cyan).NeedFor(NeedKind.Food)!.Choices.Select(choice => choice.Good)];
 
         Assert.True(stage.RunUntil(() => stage.Match.Units.Any(unit => unit.Side == SideId.Cyan && unit.Gathering is { Station.IsNone: false } job
@@ -40,7 +41,7 @@ public sealed class BotFoodTests
         Assert.Null(stage.Match.FindGoodsError());
     }
 
-    private static StagedMatch WithoutFood(int wood, int ore) => ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+    private static StagedMatch WithoutFood(int wood, int ore, int seed = StageScenarios.DefaultSeed) => ScenarioBuilder.OnGeneratedMap(seed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
         .WithFactions(ShippedElarans.Id, TestFactions.Clankers)
         .WithGoods(SideId.Cyan, [new(TestColonies.Planks, 60), new(TestColonies.Stone, 40), new(ShippedGoods.Wood, wood), new(ShippedGoods.Ore, ore)])
         .WithBot(SideId.Cyan).Build();

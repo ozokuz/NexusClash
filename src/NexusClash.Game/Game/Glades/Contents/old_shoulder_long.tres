@@ -47,6 +47,8 @@ Amount = 60
 script = ExtResource("GladePrice")
 Good = "salt"
 Amount = 20
+OtherwiseGood = "coal"
+OtherwiseAmount = 30
 
 [sub_resource type="Resource" id="choices_1_effects_0"]
 script = ExtResource("SendGiant")
@@ -73,6 +75,8 @@ Amount = 60
 script = ExtResource("GladePrice")
 Good = "salt"
 Amount = 20
+OtherwiseGood = "coal"
+OtherwiseAmount = 30
 
 [sub_resource type="Resource" id="choices_2_price_2"]
 script = ExtResource("GladePrice")

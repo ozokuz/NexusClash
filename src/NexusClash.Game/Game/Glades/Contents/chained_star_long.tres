@@ -65,6 +65,8 @@ Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1"
 script = ExtResource("GladePrice")
 Good = "instruments"
 Amount = 1
+OtherwiseGood = "glass"
+OtherwiseAmount = 4
 
 [sub_resource type="Resource" id="choices_2_effects_0"]
 script = ExtResource("ClearMiddle")

@@ -3763,7 +3763,7 @@
             "Choices": [
               {
                 "Id": "take",
-                "Price": [{ "Good": "water", "Amount": 15 }],
+                "Price": [{ "Good": "planks", "Amount": 15 }],
                 "Effects": [
                   {
                     "$type": "PassStarOn",
@@ -3787,7 +3787,7 @@
               },
               {
                 "Id": "put_out",
-                "Price": [{ "Good": "ice", "Amount": 15, "Otherwise": { "Good": "water", "Amount": 15 } }],
+                "Price": [{ "Good": "ice", "Amount": 15, "Otherwise": { "Good": "stone", "Amount": 15 } }],
                 "Effects": [{ "$type": "ClearMiddle" }, { "$type": "GiveGoods", "Amounts": { "parts": 6 } }]
               }
             ]
@@ -5903,7 +5903,7 @@
                 "Id": "stop",
                 "Crew": 4,
                 "Seconds": 180,
-                "Price": [{ "Good": "instruments", "Amount": 5 }],
+                "Price": [{ "Good": "instruments", "Amount": 5, "Otherwise": { "Good": "glass", "Amount": 20 } }],
                 "Effects": [
                   { "$type": "EndRepeats" },
                   {
@@ -5971,7 +5971,7 @@
                 "Id": "salt",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "salt", "Amount": 30 }],
+                "Price": [{ "Good": "salt", "Amount": 30, "Otherwise": { "Good": "coal", "Amount": 45 } }],
                 "Effects": [{ "$type": "EndRepeats" }, { "$type": "ClearMiddle" }, { "$type": "ThinCovers", "Cells": 0, "Within": 40 }]
               },
               {
@@ -6042,7 +6042,7 @@
                 "Id": "winter",
                 "Crew": 2,
                 "Seconds": 20,
-                "Price": [{ "Good": "instruments", "Amount": 1 }],
+                "Price": [{ "Good": "instruments", "Amount": 1, "Otherwise": { "Good": "glass", "Amount": 4 } }],
                 "StormSeconds": 600,
                 "Effects": [{ "$type": "ClearMiddle" }, { "$type": "EndStorm" }]
               },
@@ -6067,7 +6067,7 @@
                 "Id": "knock",
                 "Crew": 1,
                 "Seconds": 180,
-                "Price": [{ "Good": "instruments", "Amount": 3 }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 } }],
                 "Effects": [
                   {
                     "$type": "SendCreature",
@@ -6092,7 +6092,7 @@
                 "Id": "blow",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "ammo", "Amount": 40 }],
+                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 } }],
                 "Effects": [
                   {
                     "$type": "SendCreature",
@@ -6155,7 +6155,7 @@
                 "Id": "knock",
                 "Crew": 1,
                 "Seconds": 180,
-                "Price": [{ "Good": "instruments", "Amount": 3 }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 } }],
                 "Effects": [
                   {
                     "$type": "SendCreature",
@@ -6180,7 +6180,7 @@
                 "Id": "blow",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "ammo", "Amount": 40 }],
+                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 } }],
                 "Effects": [
                   {
                     "$type": "SendCreature",
@@ -6243,7 +6243,7 @@
                 "Id": "knock",
                 "Crew": 1,
                 "Seconds": 180,
-                "Price": [{ "Good": "instruments", "Amount": 3 }],
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "glass", "Amount": 12 } }],
                 "Effects": [
                   { "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
                   { "$type": "TellOfRelics", "Whose": "Winner" }
@@ -6253,7 +6253,7 @@
                 "Id": "blow",
                 "Crew": 2,
                 "Seconds": 60,
-                "Price": [{ "Good": "ammo", "Amount": 40 }],
+                "Price": [{ "Good": "ammo", "Amount": 40, "Otherwise": { "Good": "coal", "Amount": 40 } }],
                 "Effects": [
                   { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": true, "UntilStorm": false },
                   { "$type": "TellOfRelics", "Whose": "All" }
@@ -6303,14 +6303,21 @@
                 "Id": "wash",
                 "Crew": 6,
                 "Seconds": 180,
-                "Price": [{ "Good": "water", "Amount": 60 }, { "Good": "salt", "Amount": 20 }],
+                "Price": [
+                  { "Good": "water", "Amount": 60 },
+                  { "Good": "salt", "Amount": 20, "Otherwise": { "Good": "coal", "Amount": 30 } }
+                ],
                 "Effects": [{ "$type": "SendGiant", "IsTurned": false, "Damage": 120, "WarnSeconds": 60 }]
               },
               {
                 "Id": "turn",
                 "Crew": 6,
                 "Seconds": 300,
-                "Price": [{ "Good": "water", "Amount": 60 }, { "Good": "salt", "Amount": 20 }, { "Good": "clothes", "Amount": 20 }],
+                "Price": [
+                  { "Good": "water", "Amount": 60 },
+                  { "Good": "salt", "Amount": 20, "Otherwise": { "Good": "coal", "Amount": 30 } },
+                  { "Good": "clothes", "Amount": 20 }
+                ],
                 "Effects": [{ "$type": "SendGiant", "IsTurned": true, "Damage": 120, "WarnSeconds": 60 }]
               },
               {
@@ -6359,21 +6366,21 @@
                 "Id": "steel",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "tools", "Amount": 5 }],
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "mould_steel" }]
               },
               {
                 "Id": "clothes",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "tools", "Amount": 5 }],
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "mould_clothes" }]
               },
               {
                 "Id": "engines",
                 "Crew": 4,
                 "Seconds": 120,
-                "Price": [{ "Good": "tools", "Amount": 5 }],
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 15 } }],
                 "Effects": [{ "$type": "SettleInGlade", "Building": "mould_engines" }]
               }
             ]

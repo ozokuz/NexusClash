@@ -11,6 +11,8 @@
 script = ExtResource("GladePrice")
 Good = "tools"
 Amount = 5
+OtherwiseGood = "planks"
+OtherwiseAmount = 15
 
 [sub_resource type="Resource" id="choices_0_effects_0"]
 script = ExtResource("SettleInGlade")
@@ -30,6 +32,8 @@ Effects = [SubResource("choices_0_effects_0")]
 script = ExtResource("GladePrice")
 Good = "tools"
 Amount = 5
+OtherwiseGood = "planks"
+OtherwiseAmount = 15
 
 [sub_resource type="Resource" id="choices_1_effects_0"]
 script = ExtResource("SettleInGlade")
@@ -49,6 +53,8 @@ Effects = [SubResource("choices_1_effects_0")]
 script = ExtResource("GladePrice")
 Good = "tools"
 Amount = 5
+OtherwiseGood = "planks"
+OtherwiseAmount = 15
 
 [sub_resource type="Resource" id="choices_2_effects_0"]
 script = ExtResource("SettleInGlade")

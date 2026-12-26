@@ -15,7 +15,7 @@
 
 [sub_resource type="Resource" id="choices_0_price_0"]
 script = ExtResource("GladePrice")
-Good = "water"
+Good = "planks"
 Amount = 15
 
 [sub_resource type="Resource" id="choices_0_effects_0_card_effects_0"]
@@ -65,7 +65,7 @@ Effects = [SubResource("choices_0_effects_0")]
 script = ExtResource("GladePrice")
 Good = "ice"
 Amount = 15
-OtherwiseGood = "water"
+OtherwiseGood = "stone"
 OtherwiseAmount = 15
 
 [sub_resource type="Resource" id="choices_1_effects_0"]

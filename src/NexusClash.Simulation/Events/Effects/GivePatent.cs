@@ -10,5 +10,7 @@ public sealed record GivePatent : EventEffect
 
     internal override void Apply(IEventHost host, ContestResult result) => host.GiveFreePatent(result);
 
+    internal override bool Suits(EconomyRecord economy) => economy.Patents != null;
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Economy?.Patents != null, owner);
 }

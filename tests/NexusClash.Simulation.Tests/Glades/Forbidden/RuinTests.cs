@@ -20,7 +20,7 @@ public sealed class RuinTests
 {
     private const SideId Cyan = SideId.Cyan;
     private const SideId Orange = SideId.Orange;
-    private static readonly DefinitionId _salt = new("salt");
+    private static readonly DefinitionId _stone = new("stone");
 
     /// <summary>No Storm comes near the Nail, for whoever stands there, but every Storm is longer; and when it falls, all of them hit those who stand there.</summary>
     [Fact]
@@ -82,10 +82,10 @@ public sealed class RuinTests
         Assert.Equal(0, TestColonies.In(match, far, StoreRole.InTray)[ShippedGoods.Wood]);
         Assert.Equal(0, TestColonies.In(match, theirs, StoreRole.OutTray).Total);
 
-        match.StageGoods(cellar, StoreRole.Depot, [new GoodAmount(_salt, 50)]);
+        match.StageGoods(cellar, StoreRole.Depot, [new GoodAmount(_stone, 50)]);
         match.StageWeather(WeatherPhase.Storm, 1f);
         Assert.True(TestMatches.RunUntil(match, () => !match.IsStormOn, 5f));
-        Assert.Equal(45, TestColonies.In(match, cellar, StoreRole.Depot)[_salt]);
+        Assert.Equal(45, TestColonies.In(match, cellar, StoreRole.Depot)[_stone]);
         Assert.Null(match.FindGoodsError());
     }
 

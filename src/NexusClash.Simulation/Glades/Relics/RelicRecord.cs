@@ -51,6 +51,9 @@ public abstract record RelicPower
     /// <summary>The card it plays, so that the match knows it; null for none.</summary>
     internal virtual CardRecord? Plays => null;
 
+    /// <summary>False when it is about something that a match with <paramref name="economy"/> doesn't have, such as Schemes.</summary>
+    internal virtual bool Suits(EconomyRecord economy) => true;
+
     internal abstract void RequireSane(string owner, MatchModeRecord mode);
 
     private protected static void Require(bool isSane, string owner)
@@ -74,5 +77,7 @@ public sealed record RingForRivals(int Cells, int EverySeconds) : RelicPower
 /// <summary>Whoever plays a Scheme on its owner is named at once. A Scheme of the owner's own is named to everybody as well.</summary>
 public sealed record NameSchemers : RelicPower
 {
+    internal override bool Suits(EconomyRecord economy) => economy.Schemes != null;
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Economy?.Schemes != null, owner);
 }

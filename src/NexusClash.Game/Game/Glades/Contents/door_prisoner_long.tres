@@ -14,6 +14,8 @@
 script = ExtResource("GladePrice")
 Good = "instruments"
 Amount = 3
+OtherwiseGood = "glass"
+OtherwiseAmount = 12
 
 [sub_resource type="Resource" id="choices_0_effects_0"]
 script = ExtResource("GivePeople")
@@ -38,6 +40,8 @@ Effects = [SubResource("choices_0_effects_0"), SubResource("choices_0_effects_1"
 script = ExtResource("GladePrice")
 Good = "ammo"
 Amount = 40
+OtherwiseGood = "coal"
+OtherwiseAmount = 40
 
 [sub_resource type="Resource" id="choices_1_effects_0"]
 script = ExtResource("GivePeople")

@@ -10,5 +10,8 @@ public sealed record SettleCase(int WithinSeconds, int PerMille) : EventEffect
 
     internal override void Apply(IEventHost host, ContestResult result) => host.SettleCase(result, WithinSeconds, PerMille);
 
+    /// <summary>Without combat only Schemes do harm.</summary>
+    internal override bool Suits(EconomyRecord economy) => economy.Schemes != null;
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(mode.Glades != null && WithinSeconds >= 1 && PerMille >= 1, owner);
 }

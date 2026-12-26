@@ -328,7 +328,7 @@ A star, a very small one, on four chains. One chain has let go. All trees lean a
 - **Inside:** more heat than anyone needs. **When it opens:** the area becomes warm and bright for every Side, and the last three chains break after twelve minutes.
 - **Choices:** *New chains:* 15 Steel and 6 crew for three minutes for more power than your whole colony has, visible to everybody, and from now on you have something to defend; *Put it out:* 100 Water or Ice, and the cold heart that is left is worth one Nexus Core, and a spark of it is the Pocket Star; *Cut the rest:* fighters break the three anchors, and it rises and drifts slowly toward the tallest building on the Map, whoever owns that, and burns what is below; *Let it burn a hole in winter:* 2 crew and one Instrument during a Storm, and that Storm ends at once for everybody, and the star is used up.
 - **If ignored:** twelve minutes, and the third Choice happens by itself. Count your floors.
-- **In Short Economy:** whoever takes it runs everything without fuel for three minutes. Then the rival with most Credits must buy it, and so on, each time for less. The last one pays for the damage in Credits. Or somebody brings Ice and puts it out.
+- **In Short Economy:** whoever takes it, for 15 Planks, runs everything without fuel for three minutes. Then the rival with most Credits must buy it, and so on, each time for less. The last one pays for the damage in Credits. Or somebody brings Ice or Stone and puts it out.
 
 ### The Door That Knocks
 
