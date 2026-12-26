@@ -216,6 +216,12 @@ public sealed partial class Match
             causes.Add(new MoodCause(MoodCauseKind.Baths, 0, null, places, bathers));
         }
 
+        if (_peoples.Count > 0 && JoyOf(side) != null)
+        {
+            had += HalvesPerComfort;
+            causes.Add(new MoodCause(MoodCauseKind.Show, 0));
+        }
+
         if (mood.IsDull)
         {
             had -= rules.DullFoodCost * HalvesPerComfort;

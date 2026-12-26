@@ -119,6 +119,11 @@ public sealed partial class MatchDefinitions
             {
                 AddGoods(reach.Goods, each.Crates);
                 reach.AddBuilding(each.Settlement);
+                foreach (DefinitionId building in each.Wishes.SelectMany(wish => wish.Buildings))
+                {
+                    reach.AddBuilding(building);
+                }
+
                 foreach (DefinitionId unit in each.UnitsNeeded)
                 {
                     reach.AddUnit(unit);

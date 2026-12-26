@@ -4,6 +4,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Peoples.Gifts;
 using NexusClash.Simulation.Peoples.Wishes;
 
 namespace NexusClash.Simulation.Peoples;
@@ -16,6 +17,7 @@ internal sealed class PeopleTie
     private int _brought;
     private int _broughtInAll;
     private int _attackedIn;
+    private bool _wasServed;
 
     /// <summary>From 0 to <see cref="PeoplesRecord.MostLiking"/>.</summary>
     public int Liking { get => _liking; set => _liking = value; }
@@ -32,6 +34,9 @@ internal sealed class PeopleTie
     /// <summary>The last cycle in which it attacked them; 0 when it never did.</summary>
     public int AttackedIn { get => _attackedIn; set => _attackedIn = value; }
 
+    /// <summary>True when it brought all that was asked for in the cycle before this one.</summary>
+    public bool WasServed { get => _wasServed; set => _wasServed = value; }
+
     /// <summary>The last changes of <see cref="Liking"/>, the newest at the end.</summary>
     public List<PeopleNote> Notes { get; } = [];
 
@@ -42,6 +47,7 @@ internal sealed class PeopleTie
         walker.Walk(ref _brought);
         walker.Walk(ref _broughtInAll);
         walker.Walk(ref _attackedIn);
+        walker.Walk(ref _wasServed);
         Match.WalkList<PeopleNote>(walker, Notes, note =>
         {
             (int cycle, LikingReason reason, int liking, int wish) = note;
@@ -66,6 +72,8 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
     private bool _isRobbed;
     private int _riverCycle;
     private int _riverCameIn;
+    private DefinitionId? _foreseen;
+    private int _foreseenAs;
     private readonly PeopleTie[] _ties;
 
     /// <param name="record">What kind of people it is; a Keyframe says so again.</param>
@@ -75,6 +83,7 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
         _people = record.Id;
         _ground = ground;
         Record = record;
+        Equip(home: default);
         _ties = new PeopleTie[sides];
         for (int i = 0; i < sides; i++)
         {
@@ -83,6 +92,24 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
     }
 
     public NeutralPeopleRecord Record { get; private set; }
+
+    /// <summary>What it heard and remembers; null for a people that hears no complaints.</summary>
+    public Court? Court { get; private set; }
+
+    /// <summary>What it knows of fights and does about them; null for a people that neither minds them nor stands between.</summary>
+    public Valley? Valley { get; private set; }
+
+    /// <summary>Where it plays; null for a people that stays at home.</summary>
+    public Stage? Stage { get; private set; }
+
+    /// <summary>Gives it what its wishes and gifts keep, all of it empty.</summary>
+    /// <param name="home">Where it lives.</param>
+    public void Equip(Vector3 home)
+    {
+        Court = Record.WishOf<BringCase>() is BringCase hears ? new Court(hears) : null;
+        Valley = Record.WishOf<KeepQuiet>() != null || Gift<StandBetween>() != null ? new Valley() : null;
+        Stage = Record.WishOf<FillHouse>() != null ? new Stage(home) : null;
+    }
 
     public override EntityId Id => new(_id);
     public override DefinitionId Event => _people;
@@ -109,6 +136,12 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
 
     /// <summary>True once its crates fell out.</summary>
     public bool IsRobbed { get => _isRobbed; set => _isRobbed = value; }
+
+    /// <summary>The Map event it sees coming after the one that is on or next: a secret of the Side with its flag. Null for a people that sees nothing.</summary>
+    public DefinitionId? Foreseen { get => _foreseen; set => _foreseen = value; }
+
+    /// <summary>After how many events that one comes.</summary>
+    public int ForeseenAs { get => _foreseenAs; set => _foreseenAs = value; }
 
     /// <summary>The Weather cycle in whose Storm its river comes back: a secret. 0 without a river, and once it was there.</summary>
     public int RiverCycle { get => _riverCycle; set => _riverCycle = value; }
@@ -143,21 +176,10 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
     public PeopleTie Of(SideId side) => _ties[(int)side];
 
     /// <summary>The Goods it asks for in each cycle; null when it asks for none.</summary>
-    public BringGoods? Asked
-    {
-        get
-        {
-            foreach (PeopleWish wish in Record.Wishes)
-            {
-                if (wish is BringGoods goods)
-                {
-                    return goods;
-                }
-            }
+    public BringGoods? Asked => Record.WishOf<BringGoods>();
 
-            return null;
-        }
-    }
+    /// <summary>True when <paramref name="side"/> brought all that is asked for in this cycle already.</summary>
+    public bool IsServedNow(SideId side) => Asked is BringGoods asked && Of(side).Brought >= asked.Amount;
 
     public int PerTrip => Asked!.PerTrip;
 
@@ -181,9 +203,12 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
         walker.Walk(ref _building);
         walker.Walk(ref _flag);
         walker.Walk(ref _isRobbed);
+        walker.Walk(ref _foreseen);
+        walker.Walk(ref _foreseenAs);
         if (walker.IsReading)
         {
             Record = rules.Get(_people);
+            Equip(home: default);
         }
 
         Match.WalkList<EntityId>(walker, Folk, each =>
@@ -196,6 +221,9 @@ internal sealed class PeopleState : EventSite, ITakesDeliveries
             tie.Walk(walker);
         }
 
+        Court?.Walk(walker);
+        Valley?.Walk(walker);
+        Stage?.Walk(walker);
         Match.WalkList<Lighter>(walker, Lighters, lighter => Lighter.Walk(walker, lighter));
         if (Record.River != null)
         {

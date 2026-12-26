@@ -29,7 +29,9 @@ public sealed partial class Match
 
     /// <summary>Whether <paramref name="side"/> may build or make <paramref name="id"/> now, and what it lacks when not (<see cref="BuildRights.Of"/>).</summary>
     public Permission MayMake(SideId side, DefinitionId id, bool isBuilding = false) =>
-        side == SideId.Neutral ? new Permission(LockReason.None) : RightsOf(side).Of(id, ProgressOf(side), isBuilding);
+        side == SideId.Neutral ? new Permission(LockReason.None)
+        : isBuilding && Mode.Events?.Peoples?.IsForNobody(id, _peoples.ConvertAll(people => people.Event)) == true ? new Permission(LockReason.NeedsPeople)
+        : RightsOf(side).Of(id, ProgressOf(side), isBuilding);
 
     /// <summary>The Tier of <paramref name="side"/> with what it is for its Faction; null in a mode without Tiers.</summary>
     internal TierRecord? TierOf(SideId side) => TierStateOf(side) is SideTier state ? RightsOf(side).Tiers[state.Tier] : null;

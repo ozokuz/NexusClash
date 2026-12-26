@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -15,6 +16,7 @@ public sealed partial class MatchController
     /// <param name="isBuilding">True for a building to be placed.</param>
     public Permission MayMake(SideId side, DefinitionId id, bool isBuilding = false) =>
         side == SideId.Neutral || Config == null || Definitions == null || LastView?.SideOf(side) is not { } state ? new Permission(LockReason.None)
+        : isBuilding && Definitions.ModeOrDefault(Config.Mode).Events?.Peoples?.IsForNobody(id, LastView.Peoples.Select(people => people.People)) == true ? new Permission(LockReason.NeedsPeople)
         : Definitions.RightsOf(Config.FactionOf(side).Id, Config.Mode).Of(id, state.Progress, isBuilding);
 
     /// <summary>The most Units <paramref name="side"/> may have, however much Housing it builds: its Faction's cap, or that of its Tier.</summary>
@@ -26,6 +28,7 @@ public sealed partial class MatchController
     public string? LockTextOf(SideId side, DefinitionId id, bool isBuilding = false) => MayMake(side, id, isBuilding) switch
     {
         { Lock: LockReason.NeedsTier, Tier: int tier } => $"Needs {Config.TierNameOf(side, tier)}",
+        { Lock: LockReason.NeedsPeople } => "Nobody here wants one",
         { Lock: LockReason.NotInFaction } => "Your Faction cannot build that",
         _ => null,
     };

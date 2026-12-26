@@ -50,12 +50,17 @@ public sealed partial class FogOfWar
                 return true;
             }
 
+            if (_match.IsSeenInLight(viewer, unit.Position))
+            {
+                return true;
+            }
+
             center = unit.Position;
             body = unit;
         }
         else if (_match.Fleet?.Find(target) is Carts.CartState cart)
         {
-            return !Enabled || AreAllies(cart.Side, viewer) || IsVisible(viewer, cart.Position);
+            return !Enabled || AreAllies(cart.Side, viewer) || _match.IsSeenInLight(viewer, cart.Position) || IsVisible(viewer, cart.Position);
         }
         else if (_match.TryGetBuilding(target, out BuildingState building) && building.IsAlive)
         {
@@ -162,6 +167,11 @@ public sealed partial class FogOfWar
     /// <summary>True when <paramref name="viewer"/>'s Team sees the edge of <paramref name="body"/>, or without one of the rectangle <paramref name="half"/> to each side of <paramref name="center"/>.</summary>
     private bool AnySourceSees(SideId viewer, Vector3 center, Vector2 half, UnitState? body = null)
     {
+        if (_match.IsSeenByGuests(viewer, center))
+        {
+            return true;
+        }
+
         List<SightSource> sources = TeamSources(viewer);
         foreach (SightSource source in sources)
         {

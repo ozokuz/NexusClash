@@ -60,6 +60,11 @@ public static class PlacementPreview
             return new PlacementCheck(RejectionOf(locked), position, placement);
         }
 
+        if (record.Buildable && definitions.ModeOrDefault(settings.Mode).Events?.Peoples?.IsForNobody(definition, view.Peoples.Select(people => people.People)) == true)
+        {
+            return new PlacementCheck(PlacementRejection.NeedsPeople, position, placement);
+        }
+
         List<EntityId> moving = new();
         PlacementRejection rejection = Reject(view, definitions, settings, side, record, grid, placement, position, moving, purpose);
         return new PlacementCheck(rejection, position, placement)
@@ -73,6 +78,7 @@ public static class PlacementPreview
     {
         LockReason.None => PlacementRejection.None,
         LockReason.NeedsTier => PlacementRejection.NeedsTier,
+        LockReason.NeedsPeople => PlacementRejection.NeedsPeople,
         _ => PlacementRejection.NotInFaction,
     };
 

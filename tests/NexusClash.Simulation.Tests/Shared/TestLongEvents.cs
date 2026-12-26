@@ -28,6 +28,9 @@ internal static class TestLongEvents
     /// <summary>A neutral fighter.</summary>
     public static readonly DefinitionId Hired = new("hired");
 
+    /// <summary>Takes up to 6 of a Good from a building, once.</summary>
+    public static readonly DefinitionId Thief = new("thief");
+
     public static readonly Vector3 Middle = new(4f, 0f, 0f);
 
     /// <summary>A work that takes Stone and Planks: any contest will do where only the clock or the way of the Goods matters.</summary>
@@ -50,9 +53,13 @@ internal static class TestLongEvents
         UnitRecord person = all.GetUnit(new("auditor"));
         all = all.With(
             units: [.. all.Units, person with { Id = Rover, Speed = 3f, MaxHp = 60 }, all.GetUnit(Guard) with { Id = Hired }],
-            buildings: [.. all.Buildings, new BuildingRecord { Id = TestPeoples.Hut, MaxHp = 200, SightRange = 0f, WidthCells = 3, DepthCells = 3 }],
+            buildings: [.. all.Buildings, TestPeoples.HutRecord, TestPeoples.LampRecord],
             modes: [.. all.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Events = events, Glades = null } : mode)]);
         SideId[] sides = [.. MatchFormats.Sides(format)];
+        MatchDefinitions reachable = all.ReachableBy([faction], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, played);
+        reachable = reachable.With(
+            units: [.. reachable.Units, person with { Id = Thief, Speed = 4f, Stealing = new StealingRecord(6, 1f, 1) }],
+            buildings: [.. reachable.Buildings.Where(building => building.Id != TestPeoples.Lamp), TestPeoples.LampRecord]);
         Match match = new(
             new MatchStartSettings(format, 7)
             {
@@ -63,7 +70,7 @@ internal static class TestLongEvents
                 MapSize = new Vector2(96f, 96f),
                 EventSeed = eventSeed,
             },
-            TestDamage.WithAttackers(all.ReachableBy([faction], played.RawResources.Select(raw => raw.Good), TestColonies.Mode, played)),
+            TestDamage.WithAttackers(reachable),
             TestMaps.FlatPathfinder(96, 96));
         for (int i = 0; i < sides.Length; i++)
         {

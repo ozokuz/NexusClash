@@ -368,9 +368,13 @@ public static partial class Observer
                     }
 
                     break;
-                case PeopleTurned:
-                    // What peoples think of whom is public.
-                    visible.Add(tickEvent);
+                case PeopleTurned people:
+                    // What peoples think of whom is public. A complaint is between two Sides.
+                    if (people.News is not (PeopleNews.Accused or PeopleNews.CaseWon or PeopleNews.CaseLost or PeopleNews.Settled or PeopleNews.Withdrawn) || isTeam(people.Side))
+                    {
+                        visible.Add(tickEvent);
+                    }
+
                     break;
                 case MapEventTurned:
                     // The Call and the Close are for everybody. A Rumour is no event: who may hear it is up to MapEventsOf.

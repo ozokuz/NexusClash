@@ -20,6 +20,9 @@ internal static class TestPeoples
     public const SideId Cyan = SideId.Cyan;
     public const SideId Orange = SideId.Orange;
     public static readonly DefinitionId Hut = new("test_hut");
+    public static readonly DefinitionId Lamp = new("test_lamp");
+    public static readonly BuildingRecord HutRecord = new() { Id = Hut, MaxHp = 200, SightRange = 0f, WidthCells = 3, DepthCells = 3 };
+    public static readonly BuildingRecord LampRecord = HutRecord with { Id = Lamp, WidthCells = 1, DepthCells = 1 };
     public static readonly Vector3 Home = new(1.5f, 0f, 0.5f);
 
     /// <summary>They want 5 Planks and nothing else, and give nothing.</summary>
@@ -34,29 +37,30 @@ internal static class TestPeoples
     };
 
     /// <summary>A match with <paramref name="peoples"/> to be staged: none lives anywhere yet.</summary>
-    public static Match Begin(bool fogOfWar = false, params NeutralPeopleRecord[] peoples) => TestLongEvents.Begin(
-        TestLongEvents.With(TestLongEvents.Barge) with
+    public static Match Begin(bool fogOfWar = false, params NeutralPeopleRecord[] peoples) => TestLongEvents.Begin(Events(peoples), fogOfWar, grounds: [new Vector3(4f, 0f, 40f)]);
+
+    public static MapEventsRecord Events(params NeutralPeopleRecord[] peoples) => TestLongEvents.With(TestLongEvents.Barge) with
+    {
+        Peoples = new PeoplesRecord
         {
-            Peoples = new PeoplesRecord
-            {
-                Places = new PlaceSetRules { Use = new("people"), Sharing = PlaceSharing.Everyone, Sets = 3, Cells = 10, UnfairPerMille = 100, LeastWayPerMille = 200, MostWayPerMille = 900, LeastSpacing = 20 },
-                Count = 3,
-                MostLiking = 5,
-                FlagLiking = 3,
-                FlagRenown = 3,
-                GrudgeCycles = 3,
-                AttackRenown = 1,
-                NotesKept = 4,
-                Catalogue = [.. peoples],
-            },
+            Places = new PlaceSetRules { Use = new("people"), Sharing = PlaceSharing.Everyone, Sets = 3, Cells = 10, UnfairPerMille = 100, LeastWayPerMille = 200, MostWayPerMille = 900, LeastSpacing = 20 },
+            Count = 3,
+            MostLiking = 5,
+            FlagLiking = 3,
+            FlagRenown = 3,
+            GrudgeCycles = 3,
+            AttackRenown = 1,
+            NotesKept = 4,
+            Catalogue = [.. peoples],
         },
-        fogOfWar,
-        grounds: [new Vector3(4f, 0f, 40f)]);
+    };
 
     /// <summary>The same with the first of <paramref name="peoples"/> in the middle.</summary>
-    public static (Match Match, EntityId People) Settle(params NeutralPeopleRecord[] peoples)
+    public static (Match Match, EntityId People) Settle(params NeutralPeopleRecord[] peoples) => Settle(false, peoples);
+
+    public static (Match Match, EntityId People) Settle(bool fogOfWar, params NeutralPeopleRecord[] peoples)
     {
-        Match match = Begin(false, peoples);
+        Match match = Begin(fogOfWar, peoples);
         EntityId people = match.StagePeople(peoples[0].Id, Home);
         Assert.False(people.IsNone, "It can't live there.");
         return (match, people);

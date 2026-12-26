@@ -814,6 +814,30 @@ public enum OrderRejection : ushort
     /// <summary>Another Side has that to say at the Map event.</summary>
     NotYoursToSay = 817,
 
+    /// <summary>That building is for a neutral people, and none of that kind lives on this Map.</summary>
+    NeedsPeople = 830,
+
+    /// <summary>That people listens only to a Side that brought all it asks for in this cycle.</summary>
+    PeopleWantGoodsFirst = 831,
+
+    /// <summary>That people bears the Side a grudge and doesn't listen to it.</summary>
+    PeopleAreAngry = 832,
+
+    /// <summary>That people heard the Side once in this cycle already.</summary>
+    PeopleHeardYou = 833,
+
+    /// <summary>That people stood up for this flag once already.</summary>
+    PeopleStoodUp = 834,
+
+    /// <summary>That people is in somebody's town.</summary>
+    PeopleHaveHost = 835,
+
+    /// <summary>That people has only just left the Side's town, and others may invite it first.</summary>
+    PeopleJustLeft = 836,
+
+    /// <summary>That is too far from the Side's buildings to be in its town.</summary>
+    TooFarFromTown = 837,
+
     /// <summary>That answer comes through a second lane, and there is only one.</summary>
     NeedsSecondLane = 777,
 }

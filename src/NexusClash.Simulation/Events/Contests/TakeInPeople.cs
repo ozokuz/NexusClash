@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Peoples;
 
 namespace NexusClash.Simulation.Events.Contests;
 
@@ -101,6 +102,11 @@ internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, IT
             int missing = side.Said - arrive;
             Set(side with { Score = arrive });
             Honour(host, side.Side, (arrive / rules.PeoplePerRenown) - (rules.BrokenTimes * ((missing + rules.PeoplePerRenown - 1) / rules.PeoplePerRenown)));
+            if (missing > 0)
+            {
+                host.NoteDeed(side.Side, DeedKind.BrokePromise);
+            }
+
             if (arrive > 0)
             {
                 host.HurryArrivals(side.Side);

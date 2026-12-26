@@ -250,6 +250,7 @@ public sealed partial class Match
             ForfeitPassage(source, unit.Side);
             NoteAttacker(unit, source, attacker);
             NoteHitOnPeople(target, attacker);
+            NoteFight(attacker, unit.Side, unit.Position);
             Carts.CartState? pulled = _fleet?.CartOf(target);
             if (DamageUnit(target, toHp))
             {
@@ -273,6 +274,7 @@ public sealed partial class Match
             NoteHurt(attacker, building.Side, amount);
             ForfeitPassage(source, building.Side);
             NoteHitOnPeople(target, attacker);
+            NoteFight(attacker, building.Side, building.Position);
             amount = SpareSettlement(building, amount);
             DamageBuilding(target, amount, by: attacker, source: source);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));

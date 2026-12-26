@@ -34,6 +34,9 @@ public abstract record PeopleWish
     /// <summary>False when it asks for something that nobody has in a match with these <paramref name="goods"/>: then the people doesn't live there.</summary>
     internal virtual bool CanBeMet(IReadOnlySet<DefinitionId> goods) => true;
 
+    /// <summary>The buildings a Side needs for it, which nobody can place where no such people lives.</summary>
+    internal virtual IEnumerable<DefinitionId> Buildings => [];
+
     internal abstract void RequireSane(string owner, MatchModeRecord mode, NeutralPeopleRecord people);
 
     private protected static void Require(bool isSane, string owner)

@@ -162,7 +162,7 @@ public sealed partial class Match
             }
 
             // Whoever is on the way to a crew or to a bed has a place there.
-            if (unit.Side == side && unit.IsAlive && unit.Crewing.IsNone && !IsOnWayToBed(unit) && MindsStorm(unit))
+            if (unit.Side == side && unit.IsAlive && unit.Crewing.IsNone && !IsOnWayToBed(unit) && MindsStorm(unit) && !IsInOwnLight(unit.Position, side))
             {
                 called.Add(unit);
             }

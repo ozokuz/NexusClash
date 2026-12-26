@@ -269,7 +269,7 @@ public sealed partial class Match
     private MapEventRun? PlanEvent(MapEventsRecord rules)
     {
         var random = MatchRandom.ForMapEvent(Settings.EventSeed, _playedEvents.Count + 1);
-        foreach (MapEventRecord record in _deck.OrderByDescending(IsBack))
+        foreach (MapEventRecord record in _deck.OrderByDescending(TurnOf).ThenByDescending(IsBack))
         {
             if (MayCome(record) && record.Contest.CanOpen(this) && CallAtOf(rules, record) is long callAt && ChooseGrounds(record, random) is List<int> grounds)
             {

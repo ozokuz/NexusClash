@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Events;
@@ -133,6 +134,7 @@ internal abstract class FieldContest : Contest
             if (side is { Said: WillHelp, Score: 0 } && !host.IsOut(side.Side))
             {
                 Honour(host, side.Side, -cost);
+                host.NoteDeed(side.Side, DeedKind.BrokePromise);
                 Set(Of(side.Side) with { Said = BrokeWord });
             }
         }

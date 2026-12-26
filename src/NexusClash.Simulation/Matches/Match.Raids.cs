@@ -7,6 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Peoples;
 using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
@@ -305,6 +306,7 @@ public sealed partial class Match
         if (taken is GoodAmount armful)
         {
             ForfeitPassage(unit.Id, victim);
+            NoteDeed(DeedKind.Robbed, unit.Side, victim, armful);
             unit.Stolen = new StolenGoods(armful.Good, armful.Amount, victim);
             theft.Building = record.GoesBack ? target : EntityId.None;
             CarryHome(unit, theft);

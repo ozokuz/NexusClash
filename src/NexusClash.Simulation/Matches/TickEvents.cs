@@ -294,6 +294,33 @@ public enum PeopleNews
 
     /// <summary>Its river came back.</summary>
     RiverBack = 4,
+
+    /// <summary>Somebody complained of the Side: only that Side hears of it, as with all that follows about complaints.</summary>
+    Accused = 5,
+
+    /// <summary>The Side was right to complain, and will be paid.</summary>
+    CaseWon = 6,
+
+    /// <summary>The Side has to pay for what it did.</summary>
+    CaseLost = 7,
+
+    /// <summary>Whoever the Side complained of has paid before the verdict.</summary>
+    Settled = 8,
+
+    /// <summary>Whoever complained of the Side took it back.</summary>
+    Withdrawn = 9,
+
+    /// <summary>The Side attacked first in a fight near a people that wants quiet.</summary>
+    Disturbed = 10,
+
+    /// <summary>It sets out for the place, to sit down between two armies there for the Side.</summary>
+    StoodUp = 11,
+
+    /// <summary>It moved into the Side's town.</summary>
+    MovedIn = 12,
+
+    /// <summary>It left the Side's town.</summary>
+    MovedOut = 13,
 }
 
 /// <summary>Something happened between neutral people <paramref name="People"/> and a Side, or to that people alone.</summary>

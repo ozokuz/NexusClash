@@ -119,6 +119,7 @@ public sealed partial class Match : IPeopleHost
         _eventGrounds.Add(new ReservedPlace(default, _eventGrounds.Count == 0 ? 0 : _eventGrounds.Max(ground => ground.Set) + 1, PlaceSharing.Everyone, [.. _sides], center, size));
         people.Building = CreateBuilding(SideId.Neutral, settlement, placement, underConstruction: false).Id;
         people.RiverCycle = record.River == null ? 0 : EventRandom.Next(record.River.FirstCycle, record.River.LastCycle + 1);
+        people.Equip(PlaceOf(people));
         _peoples.Add(people);
         return true;
     }
@@ -154,18 +155,23 @@ public sealed partial class Match : IPeopleHost
         }
 
         people.Folk.RemoveAll(each => !_unitsById.ContainsKey(each));
-        ReservedPlace ground = _eventGrounds[people.Ground];
-        float reach = (ground.Size.X * 0.5f) + FolkReach;
         for (int i = people.Folk.Count; i < people.Record.FolkCount; i++)
         {
-            Vector3 spot = ground.Position + (Direction(i * 2 * SimMath.Pi / people.Record.FolkCount) * reach);
-            if (TrySampleNavMesh(spot, WalkerSampleDistance, out Vector3 place))
+            if (FolkSpot(people, i) is Vector3 place)
             {
                 people.Folk.Add(SpawnNeutral(folk, place, NeutralGoal.Wander(FolkReach, FolkPauseSeconds, place)));
             }
         }
 
         people.Folk.Sort((a, b) => a.Value.CompareTo(b.Value));
+    }
+
+    /// <summary>Where the one with number <paramref name="index"/> of its people walks about; null where nobody can stand.</summary>
+    private Vector3? FolkSpot(PeopleState people, int index)
+    {
+        ReservedPlace ground = _eventGrounds[people.Ground];
+        Vector3 spot = ground.Position + (Direction(index * 2 * SimMath.Pi / SimMath.Max(1, people.Record.FolkCount)) * ((ground.Size.X * 0.5f) + FolkReach));
+        return TrySampleNavMesh(spot, WalkerSampleDistance, out Vector3 place) ? place : null;
     }
 
     /// <summary>How far from their settlement its people walk about, in metres.</summary>
@@ -190,12 +196,20 @@ public sealed partial class Match : IPeopleHost
                     Judge(rules, people, side);
                 }
 
+                people.Of(side).WasServed = people.IsServedNow(side);
                 people.Of(side).Brought = 0;
             }
         }
 
         foreach (PeopleState people in _peoples)
         {
+            people.Court?.EndCycle(this, people);
+            EndShows(people);
+            if (people.Valley is Valley valley)
+            {
+                valley.StruckFirst = null;
+            }
+
             RaiseFlag(rules, people);
             ServeFlag(people, isNewSide: false);
             SendOutFolk(people);
@@ -300,6 +314,11 @@ public sealed partial class Match : IPeopleHost
         if (flag is SideId holder)
         {
             people.Flag = holder;
+            if (people.Valley is Valley valley)
+            {
+                valley.HasStood = false;
+            }
+
             AddRenown(holder, rules.FlagRenown);
             _tickEvents.Add(new PeopleTurned(_tick, holder, PlaceOf(people), people.Event, PeopleNews.FlagRaised));
         }
@@ -333,6 +352,10 @@ public sealed partial class Match : IPeopleHost
             }
 
             RaiseFlag(rules, people);
+            if (people.Stage?.Host is SideId host && IsOutOfPlay(host))
+            {
+                LeaveTown(people, friend: null);
+            }
         }
     }
 
@@ -352,6 +375,7 @@ public sealed partial class Match : IPeopleHost
         }
 
         attacked.Of(side).AttackedIn = WeatherCycle;
+        NoteDeed(DeedKind.AttackedPeople, side, SideId.Neutral);
         AddRenown(side, -rules.AttackRenown);
         _tickEvents.Add(new PeopleTurned(_tick, side, PlaceOf(attacked), attacked.Event, PeopleNews.Attacked));
         foreach (PeopleState people in _peoples)
@@ -412,6 +436,31 @@ public sealed partial class Match : IPeopleHost
         foreach (PeopleState people in _peoples)
         {
             people.Walk(walker, rules);
+            WalkGround(walker, people);
+        }
+    }
+
+    /// <summary>Its place follows from no Map: it was drawn, and one that moves has another by now.</summary>
+    private void WalkGround(IStateWalker walker, PeopleState people)
+    {
+        ReservedPlace? ground = people.Ground < _eventGrounds.Count ? _eventGrounds[people.Ground] : null;
+        Vector3 position = ground?.Position ?? default;
+        float size = ground?.Size.X ?? 0f;
+        walker.Walk(ref position);
+        walker.Walk(ref size);
+        if (!walker.IsReading)
+        {
+            return;
+        }
+
+        ReservedPlace read = new(default, ground?.Set ?? (_eventGrounds.Count == 0 ? 0 : _eventGrounds.Max(each => each.Set) + 1), PlaceSharing.Everyone, [.. _sides], position, new Vector2(size));
+        if (ground != null)
+        {
+            _eventGrounds[people.Ground] = read;
+        }
+        else
+        {
+            _eventGrounds.Add(read);
         }
     }
 }

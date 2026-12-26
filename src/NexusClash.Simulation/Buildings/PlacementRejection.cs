@@ -64,4 +64,7 @@ public enum PlacementRejection
 
     /// <summary>A Camp stands inside an open Glade with something left to choose. The number is that of <see cref="Orders.OrderRejection.NeedsOpenGlade"/>.</summary>
     NeedsOpenGlade = 756,
+
+    /// <summary>It is for a neutral people that doesn't live here. The number is that of <see cref="Orders.OrderRejection.NeedsPeople"/>.</summary>
+    NeedsPeople = 830,
 }

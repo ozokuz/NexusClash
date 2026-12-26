@@ -42,6 +42,25 @@ public sealed record PeoplesRecord
     /// <summary>The people <paramref name="id"/>. Throws when the mode has none.</summary>
     public NeutralPeopleRecord Get(DefinitionId id) => Catalogue.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no people \"{id}\".", nameof(id));
 
+    /// <summary>True when <paramref name="building"/> is only there for a people (<see cref="PeopleWish.Buildings"/>), and none of <paramref name="living"/> is it: nobody can place it then.</summary>
+    public bool IsForNobody(DefinitionId building, IEnumerable<DefinitionId> living)
+    {
+        bool isForPeople = false;
+        foreach (NeutralPeopleRecord each in Catalogue)
+        {
+            if (each.Wishes.Any(wish => wish.Buildings.Contains(building)))
+            {
+                isForPeople = true;
+                if (living.Contains(each.Id))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return isForPeople;
+    }
+
     internal bool IsSane => Places.IsSound && Count >= 1 && MostLiking >= 1 && FlagLiking >= 1 && FlagLiking <= MostLiking && FlagRenown >= 0 && GrudgeCycles >= 0 && AttackRenown >= 0 && NotesKept >= 1;
 }
 
@@ -79,6 +98,21 @@ public sealed record NeutralPeopleRecord
 
     /// <summary>The worlds it lives in; empty for all.</summary>
     public ValueList<DefinitionId> Environments { get; init; } = [];
+
+    /// <summary>Its wish of the kind <typeparamref name="T"/>; null without one.</summary>
+    internal T? WishOf<T>()
+        where T : PeopleWish
+    {
+        foreach (PeopleWish wish in Wishes)
+        {
+            if (wish is T found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Every Unit it sends out.</summary>
     internal IEnumerable<DefinitionId> UnitsNeeded => (Folk is DefinitionId folk ? new[] { folk } : []).Concat(Gifts.SelectMany(gift => gift.Units));

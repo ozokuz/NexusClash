@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/slow_court.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/SlowCourt/slow_court_seats.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "slow_court_seats"
+DisplayName = "The Slow Court"
+Description = "Three judges of stone. Always right, and always late. Nobody can destroy it, but everybody will hear who tried."
+MaxHp = 1200
+FootprintCells = Vector2i(6, 3)
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

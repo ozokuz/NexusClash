@@ -39,6 +39,54 @@ public static partial class MatchViewCodec
             });
         });
         writer.Write(people.IsRobbed);
+        writer.WriteOptional(people.Foreseen);
+        writer.Write(people.Court != null);
+        if (people.Court is CourtView court)
+        {
+            WriteAll(writer, court.Deeds, deed => WriteDeed(writer, deed));
+            WriteAll(writer, court.Cases, each =>
+            {
+                writer.Write(each.Case.Id);
+                writer.Write(each.Case.By);
+                WriteDeed(writer, each.Case.Deed);
+                writer.Write(each.Case.Cycle);
+                writer.Write(each.Cycles);
+            });
+            WriteAll(writer, court.Debts, debt =>
+            {
+                writer.Write(debt.From);
+                writer.Write(debt.To);
+                writer.Write(debt.Good);
+                writer.Write(debt.Amount);
+            });
+        }
+
+        writer.Write(people.Truce != null);
+        if (people.Truce is TruceView truce)
+        {
+            writer.Write(truce.IsReady);
+            writer.Write(truce.Place != null);
+            if (truce.Place is System.Numerics.Vector3 place)
+            {
+                writer.Write(place);
+            }
+
+            writer.Write(truce.ComesIn);
+            writer.Write(truce.LeavesIn);
+        }
+
+        writer.Write(people.Stage != null);
+        if (people.Stage is StageView stage)
+        {
+            writer.Write(stage.Host);
+            writer.Write(stage.Last);
+            writer.Write(stage.Crowd);
+            writer.Write(stage.Wanted);
+            writer.Write(stage.IsShow);
+            writer.Write(stage.WasFull);
+            writer.Write(stage.CyclesLeft);
+        }
+
         writer.Write(people.River != null);
         if (people.River is RiverView river)
         {
@@ -65,6 +113,29 @@ public static partial class MatchViewCodec
             ReadAll(reader, () => new WishProgress(reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool())))),
         reader.ReadBool())
     {
+        Foreseen = reader.ReadOptionalDefinitionId(),
+        Court = reader.ReadBool()
+            ? new CourtView(
+                ReadAll(reader, () => ReadDeed(reader)),
+                ReadAll(reader, () => new CaseView(new CourtCase(reader.ReadEntityId(), reader.ReadSide(), ReadDeed(reader), reader.ReadInt32()), reader.ReadInt32())),
+                ReadAll(reader, () => new CourtDebt(reader.ReadSide(), reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadInt32())))
+            : null,
+        Truce = reader.ReadBool() ? new TruceView(reader.ReadBool(), reader.ReadBool() ? reader.ReadVector3() : null, reader.ReadSingle(), reader.ReadSingle()) : null,
+        Stage = reader.ReadBool()
+            ? new StageView(reader.ReadOptionalSide(), reader.ReadOptionalSide(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32())
+            : null,
         River = reader.ReadBool() ? new RiverView(reader.ReadVector3(), reader.ReadVector3(), reader.ReadSingle(), reader.ReadBool(), reader.ReadInt32(), reader.ReadInt32()) : null,
     });
+
+    private static void WriteDeed(PacketWriter writer, Deed deed)
+    {
+        writer.Write((int)deed.Kind);
+        writer.Write(deed.By);
+        writer.Write(deed.Against);
+        writer.Write(deed.Good);
+        writer.Write(deed.Amount);
+        writer.Write(deed.Cycle);
+    }
+
+    private static Deed ReadDeed(PacketReader reader) => new((DeedKind)reader.ReadInt32(), reader.ReadSide(), reader.ReadOwner(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt32());
 }

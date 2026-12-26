@@ -69,4 +69,7 @@ public enum MoodCauseKind : byte
 
     /// <summary>There are baths for <see cref="MoodCause.Amount"/> of the <see cref="MoodCause.OutOf"/> people, which is a comfort.</summary>
     Baths = 18,
+
+    /// <summary>There was a show in town that everybody saw: it counts as a comfort.</summary>
+    Show = 20,
 }

@@ -14,6 +14,18 @@ namespace NexusClash.Simulation.Views;
 /// <param name="IsRobbed">True once its crates fell out: there is nothing more to rob.</param>
 public sealed record PeopleView(EntityId Id, DefinitionId People, int Ground, EntityId Building, SideId? Flag, ValueList<LikingView> Likings, bool IsRobbed)
 {
+    /// <summary>The Map event that comes after the one that is on or next, for the Side with the flag of a people that sees ahead; null for everybody else, Spectators too.</summary>
+    public DefinitionId? Foreseen { get; init; }
+
+    /// <summary>What the viewer knows of the complaints it hears; null for a people that hears none.</summary>
+    public CourtView? Court { get; init; }
+
+    /// <summary>Whether it is ready to stand between two armies, and where it does; null for a people that never does.</summary>
+    public TruceView? Truce { get; init; }
+
+    /// <summary>Where it plays and who watches; null for a people that stays at home.</summary>
+    public StageView? Stage { get; init; }
+
     /// <summary>Its dry river; null for a people without one.</summary>
     public RiverView? River { get; init; }
 }
@@ -29,3 +41,25 @@ public sealed record LikingView(SideId Side, int Liking, int GrudgeCycles, Value
 /// <param name="CameIn">The Weather cycle in whose Storm it was there; 0 before.</param>
 /// <param name="ComesIn">The Weather cycle in whose Storm it will be, for whoever has been told; 0 for everybody else.</param>
 public sealed record RiverView(Vector3 From, Vector3 To, float Width, bool IsBack, int CameIn, int ComesIn);
+
+/// <summary>A court as a viewer knows it: its own complaints and those of it, and for a Spectator all.</summary>
+/// <param name="Deeds">What the viewer could complain of, the oldest first.</param>
+/// <param name="Debts">What has to be paid after verdicts.</param>
+public sealed record CourtView(ValueList<Deed> Deeds, ValueList<CaseView> Cases, ValueList<CourtDebt> Debts);
+
+/// <param name="Cycles">In how many Weather cycles the verdict comes.</param>
+public sealed record CaseView(CourtCase Case, int Cycles);
+
+/// <summary>For everybody, so that nobody dares to try.</summary>
+/// <param name="IsReady">True while the Side with the flag can still send them.</param>
+/// <param name="Place">Where they go or sit; null while they are at home.</param>
+/// <param name="ComesIn">In how many seconds they sit down there; 0 once they do.</param>
+/// <param name="LeavesIn">In how many seconds they leave again.</param>
+public sealed record TruceView(bool IsReady, Vector3? Place, float ComesIn, float LeavesIn);
+
+/// <summary>For everybody but <paramref name="Crowd"/> and <paramref name="Wanted"/>, which tell how many Workers the host has: 0 for others.</summary>
+/// <param name="Host">In whose town it is; null for nobody's.</param>
+/// <param name="Last">Who can't invite it before the next cycle.</param>
+/// <param name="IsShow">True while it plays, and guests see the town.</param>
+/// <param name="CyclesLeft">After how many Weather cycles it leaves as a friend.</param>
+public sealed record StageView(SideId? Host, SideId? Last, int Crowd, int Wanted, bool IsShow, bool WasFull, int CyclesLeft);

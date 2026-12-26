@@ -24,7 +24,16 @@ public sealed partial class Match
 
     private void TickPeoples()
     {
+        if (_peoples.Count == 0)
+        {
+            return;
+        }
+
         TickRivers();
+        Foresee();
+        TickCourts();
+        TickTruces();
+        TickShows();
         foreach (PeopleState people in _peoples)
         {
             for (int i = 0; i < people.Lighters.Count; i++)

@@ -299,6 +299,7 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsTier => "Your HQ needs a higher Tier for that",
         PlacementRejection.NeedsOpenGround => "Needs High ground, or no trees close by",
         PlacementRejection.InGlade => "A Glade is there: only a Camp stands in one",
+        PlacementRejection.NeedsPeople => "Nobody here wants one",
         PlacementRejection.NeedsOpenGlade => "Only inside an open Glade with something left to choose",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
