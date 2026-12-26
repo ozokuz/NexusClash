@@ -159,6 +159,7 @@ public static partial class ParityShotStaging
         SettlementStaging.StormShot,
         SettlementStaging.BorderShot,
         SettlementStaging.LevyShot,
+        SurvivalStaging.EngineShot,
         TradeStaging.OfferShot,
         TradeStaging.PostShot,
         TradeStaging.ShelterShot,

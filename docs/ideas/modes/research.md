@@ -532,8 +532,8 @@ It is not a weapon. It only does what the sky was going to do, later, and over t
 - **Tier:** IV
 - **Needs:** Storm Catchers, Storm Harvest
 - **Instead of:** None
-- **Does:** adds a machine with three levers, to be pulled once per Weather cycle: bring the Storm **now**, hold it **back** for two minutes, or make it **worse** in one half of the Map. The change is for everyone, and everyone gets the new Omen.
-- **Breakthrough:** empty five Storm Catchers in a single Storm.
+- **Does:** adds a machine with three levers. A Side has one and pulls one lever for each Storm, before it breaks: bring its Omen **now**, hold it **back** for two minutes, or make it half as strong again, **worse**, in one half of the Map. The change is for everyone, and a Storm always has a whole Omen: one that is held back in its Omen goes back to Calm, everybody comes out, and the Omen begins anew. A Storm can be held back once, whoever does it. The machine needs a lot of power all the time, and everybody hears who pulled what and sees on the Minimap where it stands and which half is worse.
+- **Breakthrough:** empty five different Storm Catchers in a single Storm.
 - **The choice:** you live under the same sky. It is worth a lot to those who eat Storms and nothing to those who fear them. The whole Map will also have a reason to visit you, and soon.
 
 ## Exploration

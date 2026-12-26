@@ -64,7 +64,7 @@ public static class OrderRejectionText
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
-                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp
+                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp or MatchOrderKind.PullLever
                     or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools
                     or MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
@@ -324,7 +324,12 @@ public static class OrderRejectionText
             OrderRejection.AlreadyRushed when kind == MatchOrderKind.CallLevy => "They have fought once already: ring again after the next Storm",
             OrderRejection.AlreadyRushed => "You have had your Rush Order: ring again after the next Storm",
             OrderRejection.NeedsTechnology => "You need to study something first for that",
+            OrderRejection.OnlyInTheCalm when kind == MatchOrderKind.PullLever => "The Omen is on already",
             OrderRejection.OnlyInTheCalm => "That can only be changed in the Calm",
+            OrderRejection.LeverPulled => "One lever for each Storm: again after this one",
+            OrderRejection.HeldBackAlready => "Somebody has held this Storm back already",
+            OrderRejection.StormIsOn => "The Storm is on: too late to change it",
+            OrderRejection.LacksPower => "It needs all its power for that",
             OrderRejection.HatchShut => "The hatch stays shut until the Storm is over: nobody gets out",
             OrderRejection.CannotHaveCellar => "Nobody goes in there, so nobody digs a cellar",
             OrderRejection.NothingBuried => "The crew hears nothing there any more",
@@ -354,7 +359,7 @@ public static class OrderRejectionText
             or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine
             or MatchOrderKind.SetTreatFirst or MatchOrderKind.LightLamp or MatchOrderKind.HoldGate or MatchOrderKind.Study or MatchOrderKind.StopStudy or MatchOrderKind.ShareCrew
             or MatchOrderKind.LockDrive or MatchOrderKind.SetPressure or MatchOrderKind.StockShelf
-            or MatchOrderKind.Rush or MatchOrderKind.DigCellar or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp => "Cannot control an enemy building",
+            or MatchOrderKind.Rush or MatchOrderKind.DigCellar or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp or MatchOrderKind.PullLever => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",
         MatchOrderKind.GiveCharge => "Only a friend gets charge",

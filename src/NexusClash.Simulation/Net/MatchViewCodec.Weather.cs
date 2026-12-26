@@ -19,6 +19,9 @@ public static partial class MatchViewCodec
         writer.Write(weather.SecondsLeft);
         writer.Write(weather.PhaseSeconds);
         writer.Write(weather.Strength);
+        writer.Write((byte)weather.WorseHalves);
+        writer.Write((byte)weather.WorsePercent);
+        writer.Write(weather.IsHeldBack);
         WriteOptional(writer, weather.WindYaw);
         writer.Write(weather.IsMuddy);
         writer.Write((byte)weather.SightPercent);
@@ -41,6 +44,9 @@ public static partial class MatchViewCodec
         WeatherView weather = new(reader.ReadEnum<WeatherPhase>(), reader.ReadInt32(), reader.ReadSingle(), reader.ReadSingle())
         {
             Strength = reader.ReadInt32(),
+            WorseHalves = (MapHalves)reader.ReadByte(),
+            WorsePercent = reader.ReadByte(),
+            IsHeldBack = reader.ReadBool(),
             WindYaw = ReadOptionalFloat(reader),
             IsMuddy = reader.ReadBool(),
             SightPercent = reader.ReadByte(),

@@ -735,6 +735,11 @@ MODELS: tuple[Model, ...] = (
         prop(f"research_lever_{lever}", f"Entities/Buildings/WeatherEngine/lever_{lever}")
         for lever in ("now", "back", "worse")
     ),
+    prop(
+        "research_weather_engine_cloud",
+        "Entities/Buildings/WeatherEngine/weather_engine_cloud",
+        widest=2.9,
+    ),
     building("research_free_port", "Entities/Buildings/MarketPost/free_port", 4),
     prop("research_port_marker", "Entities/Buildings/MarketPost/port_marker", widest=1),
     building("research_assembly_table", "Entities/Buildings/Assembly/assembly_table", 5),

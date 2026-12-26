@@ -44,6 +44,7 @@ public static partial class Observer
         view = match.CaughtPercentOf(building) is int full ? view with { CaughtPercent = full, Caught = building.KnowHow.Caught } : view;
         view = match.PromisedAt(building.Id) is var (good, _) ? view with { Promised = good } : view;
         view = match.SecondsOfLevy(building.Side) is int levy && match.IsHq(building) ? view with { LevySeconds = levy } : view;
+        view = match.Definitions.GetBuilding(building.Definition).KnowHow?.Engine != null ? view with { Engine = new EngineView(match.CanPullAt(building), match.LeverOf(building.Side)) } : view;
         view = building.KnowHow.Posted > 0 ? view with { Posted = building.KnowHow.Posted } : view;
         return team && match.Definitions.GetBuilding(building.Definition).KnowHow?.Border != null && match.IsBorderCrossed(building.Side) ? view with { IsAlarmed = true } : view;
     }

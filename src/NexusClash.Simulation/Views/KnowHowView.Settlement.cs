@@ -39,9 +39,17 @@ public sealed partial record KnowHowView
     /// <summary>How many fighters have a post there.</summary>
     public int Posted { get; init; }
 
+    /// <summary>What a machine that meddles with the Weather can do; null for any other building.</summary>
+    public EngineView? Engine { get; init; }
+
     /// <summary>True when any of this stands on a sign before the building.</summary>
     public bool HasSign => Rations != null || Promised != null || LevySeconds != null || Posted > 0;
 }
+
+/// <summary>A machine that meddles with the Weather (<see cref="WeatherEngineRecord"/>).</summary>
+/// <param name="HasPower">True while it has all the power it needs.</param>
+/// <param name="Pulled">The lever its Side has pulled for the Storm that is on or comes next; null before.</param>
+public sealed record EngineView(bool HasPower, Weather.WeatherLever? Pulled);
 
 /// <summary>A crew that strikes the ground and listens (<see cref="SounderRecord"/>).</summary>
 /// <param name="Strikes">How often it has struck here.</param>

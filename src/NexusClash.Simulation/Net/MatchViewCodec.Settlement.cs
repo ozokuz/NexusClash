@@ -1,6 +1,7 @@
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Net;
 
@@ -16,10 +17,11 @@ public static partial class MatchViewCodec
     private const ushort IsAlarmed = 64;
     private const ushort HasLevy = 128;
     private const ushort HasPosts = 256;
+    private const ushort IsAnEngine = 512;
 
     private static ushort SettlementFlagsOf(KnowHowView view) => (ushort)((view.Rations != null ? HasRations : 0) | (view.CellarPlaces > 0 ? HasCellar : 0) | (view.IsHatchShut ? HatchShut : 0)
         | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0) | (view.Promised != null ? HasPromise : 0) | (view.IsAlarmed ? IsAlarmed : 0)
-        | (view.LevySeconds != null ? HasLevy : 0) | (view.Posted > 0 ? HasPosts : 0));
+        | (view.LevySeconds != null ? HasLevy : 0) | (view.Posted > 0 ? HasPosts : 0) | (view.Engine != null ? IsAnEngine : 0));
 
     private static void WriteSettlement(PacketWriter writer, KnowHowView view)
     {
@@ -56,6 +58,12 @@ public static partial class MatchViewCodec
             writer.Write((byte)view.Posted);
         }
 
+        if (view.Engine is EngineView engine)
+        {
+            writer.Write(engine.HasPower);
+            writer.Write((byte)(engine.Pulled is WeatherLever pulled ? (int)pulled + 1 : 0));
+        }
+
         if (view.Sounding is SoundingView sounding)
         {
             writer.Write((byte)sounding.Strikes);
@@ -81,6 +89,7 @@ public static partial class MatchViewCodec
         view = (flags & HasPromise) != 0 ? view with { Promised = reader.ReadDefinitionId() } : view;
         view = (flags & HasLevy) != 0 ? view with { LevySeconds = reader.ReadUInt16() } : view;
         view = (flags & HasPosts) != 0 ? view with { Posted = reader.ReadByte() } : view;
+        view = (flags & IsAnEngine) != 0 ? view with { Engine = new EngineView(reader.ReadBool(), reader.ReadByte() is > 0 and byte lever ? (WeatherLever)(lever - 1) : null) } : view;
         return (flags & Listens) != 0 ? view with { Sounding = ReadSounding(reader) } : view;
     }
 

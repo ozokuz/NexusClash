@@ -6,15 +6,18 @@ using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Buildings.BorderStone;
 using NexusClash.Entities.Buildings.SoundingLine;
 using NexusClash.Entities.Buildings.StormCatchers;
+using NexusClash.Entities.Buildings.WeatherEngine;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.Minimap;
 using NexusClash.Ui.Hud.SelectionPanel;
 using NexusClash.World;
 using NexusClash.World.Borders;
@@ -162,6 +165,30 @@ public sealed class SettlementHudTests
         Select(gate).ButtonOf(1).InvokeClick();
         _match.RunTicks(1);
         AssertThat(gate.WorkSigns.IsPostShown).IsFalse();
+    }
+
+    [TestCase]
+    public void ALeverOfTheWeatherEngineStaysDownUnderItsCloudAndTheMinimapShadesTheWorseHalf()
+    {
+        Begin("weather_engine");
+        Building engine = Add("weather_engine");
+        WeatherEngineVisuals visuals = engine.GetNode<WeatherEngineVisuals>("WeatherEngineVisuals");
+        AssertThat(Select(engine).Actions.All(action => action.Warning != null)).IsTrue();
+        Add("pylon", 9f, 5f);
+        MatchStaging.AddGoods(_match, Add("generator_large", 9f, 10f).Id, StoreRole.InTray, [new GoodAmount(new DefinitionId("coal"), 10)]);
+        _match.RunTicks(3 * TickRate.TicksPerSecond);
+
+        SettlementBar bar = Select(engine);
+        AssertThat(bar.Actions.Select(action => action.Text)).ContainsExactly("Storm now", "Hold back", "Worse: upper", "Worse: lower", "Worse: left", "Worse: right");
+        AssertThat(visuals.HasCloud).IsFalse();
+        bar.ButtonOf(2).InvokeClick();
+        _match.RunTicks(1);
+
+        AssertThat(visuals.HasCloud && visuals.IsDown(WeatherLever.WorseNorth) && !visuals.IsDown(WeatherLever.Now)).IsTrue();
+        AssertThat(Select(engine).StatusText).Contains("upper half");
+        _nav.Hud!.Minimap.RefreshNow(_match);
+        Rect2 part = MinimapHalves.PartOf(_match.LastView!.Weather!.WorseHalves, _nav.Hud.Minimap.UpHeadingDegrees);
+        AssertThat(part).IsEqual(new Rect2(0f, 0.5f, 1f, 0.5f));
     }
 
     private Building Add(string building, float x = 9f, float z = 0f)

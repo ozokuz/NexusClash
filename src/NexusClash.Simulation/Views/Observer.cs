@@ -339,6 +339,9 @@ public static partial class Observer
                 case GroundStruck struck:
                     visible.Add(isTeam(struck.Side) ? struck : FromAfar(struck));
                     break;
+                case LeverPulled pulled:
+                    visible.Add(isTeam(pulled.Side) || Saw(pulled.Engine) ? pulled : pulled with { Engine = EntityId.None });
+                    break;
                 case PitFellIn fell:
                     if (isTeam(fell.Side) || Saw(fell.Pit))
                     {

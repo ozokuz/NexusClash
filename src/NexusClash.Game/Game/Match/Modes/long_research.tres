@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://Game/Research/Technologies/read_the_edge.tres" id="read_the_edge"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/careful_hands.tres" id="careful_hands"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/crowbars.tres" id="crowbars"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/weather_engine.tres" id="weather_engine"]
 [ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
 
 [sub_resource type="Resource" id="hearsay_1"]
@@ -34,7 +35,7 @@ Sides = 2
 
 [resource]
 script = ExtResource("1")
-Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("ration_cards"), ExtResource("common_store"), ExtResource("rush_order"), ExtResource("storm_cellars"), ExtResource("storm_catchers"), ExtResource("lee_walls"), ExtResource("field_camps"), ExtResource("sounding_line"), ExtResource("standing_contracts"), ExtResource("border_stones"), ExtResource("standing_army"), ExtResource("citizen_levy"), ExtResource("read_the_edge"), ExtResource("careful_hands"), ExtResource("crowbars")]
+Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("ration_cards"), ExtResource("common_store"), ExtResource("rush_order"), ExtResource("storm_cellars"), ExtResource("storm_catchers"), ExtResource("lee_walls"), ExtResource("field_camps"), ExtResource("sounding_line"), ExtResource("standing_contracts"), ExtResource("border_stones"), ExtResource("standing_army"), ExtResource("citizen_levy"), ExtResource("read_the_edge"), ExtResource("careful_hands"), ExtResource("crowbars"), ExtResource("weather_engine")]
 AnnouncedFromTier = 3
 BreakthroughPerMille = 500
 Hearsay = SubResource("hearsay_1")

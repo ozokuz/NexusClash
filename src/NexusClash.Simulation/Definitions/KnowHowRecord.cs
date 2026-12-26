@@ -10,6 +10,7 @@ public sealed record KnowHowRecord
     public CatcherRecord? Catcher { get; init; }
     public SounderRecord? Sounder { get; init; }
     public BorderRecord? Border { get; init; }
+    public WeatherEngineRecord? Engine { get; init; }
 
     /// <summary>How many fighters can have a post there (<see cref="PostFighters"/>); 0 for any other building.</summary>
     public int PostPlaces { get; init; }
@@ -33,6 +34,13 @@ public sealed record PitRecord(DefinitionId Props, int FallsInAfterSeconds);
 /// <param name="Reach">How far apart two of them can stand with a line between them, in metres.</param>
 /// <param name="QuietSeconds">For how long after a warning the same rival causes no other.</param>
 public sealed record BorderRecord(float Reach, int QuietSeconds);
+
+/// <summary>
+/// A machine that meddles with the next Storm, for everybody (<see cref="Weather.WeatherLever"/>). A Side pulls one lever for each Storm, before it breaks, and the machine needs all its power for that.
+/// </summary>
+/// <param name="DelaySeconds">How much later a Storm comes that is held back.</param>
+/// <param name="WorsePercent">How much stronger it is in the half of the Map that somebody chose.</param>
+public sealed record WeatherEngineRecord(int DelaySeconds, int WorsePercent);
 
 /// <summary>
 /// A catcher keeps some of what a Storm brings: the power of Lightning and Flares, or a Good out of rain. It keeps no more than fits, and only as long as the Storm lasts. Before that somebody

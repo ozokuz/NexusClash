@@ -427,6 +427,7 @@ Minimap/colors/unexplored = Color(0.03529412, 0.05882353, 0.09019608, 1)
 Minimap/colors/visible_ground = Color(0.1882353, 0.25490198, 0.3019608, 1)
 Minimap/colors/visible_obstacle = Color(0.3764706, 0.44705883, 0.49019608, 1)
 Minimap/colors/visible_road = Color(0.6, 0.53, 0.4, 1)
+Minimap/colors/worse_storm = Color(0.56, 0.36, 0.78, 0.3)
 NoticePanel/base_type = &"PanelContainer"
 NoticePanel/styles/panel = ExtResource("80_jxjne")
 ListRow/base_type = &"PanelContainer"

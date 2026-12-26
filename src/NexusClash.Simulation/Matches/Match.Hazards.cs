@@ -97,10 +97,11 @@ public sealed partial class Match
     {
         long harm = 0;
         bool mindsRain = MindsRain(unit);
+        int strength = StormStrengthAt(unit.Position);
         foreach (HazardRecord hazard in StormNow.Hazards)
         {
             int each = hazard.HarmPerMinute + (mindsRain ? hazard.WetHarmPerMinute : 0) + (unit.Air != null ? hazard.LivingHarmPerMinute : 0);
-            harm += each > 0 && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side) ? (long)each * StormStrength : 0;
+            harm += each > 0 && !IsCovered(hazard.CoveredBy, unit.Position, unit.Side) ? (long)each * strength : 0;
         }
 
         return harm;
@@ -254,11 +255,11 @@ public sealed partial class Match
         _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
         if (building != null && HasRoomToCatch(building))
         {
-            Catch(building, CatcherOf(building)!.PerStrike * StormStrength / 100);
+            Catch(building, CatcherOf(building)!.PerStrike * StormStrengthAt(place) / 100);
         }
         else if (building != null && !isGrounded)
         {
-            HarmByStorm(building, (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L));
+            HarmByStorm(building, (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrengthAt(place) / 10_000L));
             if (building.IsAlive)
             {
                 building.Conditions.Break();
@@ -266,7 +267,7 @@ public sealed partial class Match
         }
         else if (_depositsById.TryGetValue(target, out DepositState? deposit))
         {
-            Extract(deposit, (int)((long)deposit.MaxYield * strikes.DepositHarm * StormStrength / 10_000L));
+            Extract(deposit, (int)((long)deposit.MaxYield * strikes.DepositHarm * StormStrengthAt(place) / 10_000L));
         }
     }
 }

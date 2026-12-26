@@ -1816,6 +1816,14 @@ def weather_engine_fan():
         box("steel", (0.62 * math.cos(a), 0.62 * math.sin(a), 0.1), (0.95, 0.34, 0.04), (0.45, 0, a))
 
 
+@research
+@grounded
+def weather_engine_cloud():
+    """What the horn has blown up into the sky. Its origin is under its middle."""
+    for x, y, z, r in ((0, 0, 0.55, 0.62), (-0.7, 0.1, 0.45, 0.45), (0.72, -0.05, 0.42, 0.48), (0.25, 0.45, 0.4, 0.42), (-0.25, -0.42, 0.38, 0.42), (1.15, 0.1, 0.34, 0.28), (-1.12, 0, 0.36, 0.27)):
+        ball("stonedark" if z < 0.4 else "concrete", (x, y, z), (r, r, r * 0.72), sub=2)
+
+
 def _lever(knob):
     limb("steel", (0, 0, 0), (0, 0, 0.62), 0.035, n=6)
     ball(knob, (0, 0, 0.68), 0.11, sub=1)

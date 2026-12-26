@@ -1387,6 +1387,10 @@ _Avoid_: Diet, allowance
 Places for a **Storm** under a building that stands already. Whoever is in it gets meals from the stores of the Side, but nobody comes out before the Storm is over: the hatch is shut.
 _Avoid_: Basement, bunker, **Shelter** (that is a building of its own)
 
+**Weather Engine**:
+A building with which a **Side** changes the next **Storm** for everybody: it brings the **Omen** on, holds the Storm back or makes it worse in one half of the **Map**.
+_Avoid_: Storm machine, weather control
+
 **Catcher**:
 A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost.
 _Avoid_: Collector, harvester, trap

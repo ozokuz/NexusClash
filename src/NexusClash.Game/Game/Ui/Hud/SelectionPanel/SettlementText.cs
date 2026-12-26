@@ -4,6 +4,8 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Weather;
 
 namespace NexusClash.Ui.Hud.SelectionPanel;
 
@@ -44,6 +46,11 @@ public static class SettlementText
             {
                 lines.Add(sounding.Heard.Count == 0 ? "Nothing buried so far" : $"{sounding.Heard.Count} buried {(sounding.Heard.Count == 1 ? "Deposit" : "Deposits")} heard");
             }
+        }
+
+        if (now.Engine is EngineView engine)
+        {
+            lines.Add(engine.Pulled is WeatherLever lever ? $"It {WeatherText.Pulled(lever, match)}" : engine.HasPower ? "Ready: one lever for this Storm" : "It stands still: it needs all its power");
         }
 
         if (now.LevySeconds is int levy)

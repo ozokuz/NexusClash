@@ -380,6 +380,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Fighters have no post any more: those named, or else the last one that got one at building Target.</summary>
     LeavePost = 421,
+
+    /// <summary>Machine Target does to the next Storm what lever Value says (<see cref="Weather.WeatherLever"/>).</summary>
+    PullLever = 434,
 }
 
 /// <summary>

@@ -72,6 +72,7 @@ public sealed partial class MatchDefinitions
             || (GetBuilding(id).Plants is PlantingRecord plants && !reach.MapGoods.Contains(plants.Good))
             || (GetBuilding(id).Care != null && chosen.Hurt == null)
             || (GetBuilding(id).Study != null && chosen.Research == null)
+            || (GetBuilding(id).KnowHow?.Engine != null && (chosen.Weather == null || chosen.Power == null))
             || IsUselessIn(world, GetBuilding(id), someoneBreathes)
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };

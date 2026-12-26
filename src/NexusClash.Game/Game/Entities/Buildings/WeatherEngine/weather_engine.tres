@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/weather_engine.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/WeatherEngine/weather_engine.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/WeatherEngineDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="6"]
+
+[sub_resource type="Resource" id="engine"]
+script = ExtResource("5")
+DelaySeconds = 120
+WorsePercent = 50
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+Engine = SubResource("engine")
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("6")
+OwnUse = 100
+
+[resource]
+script = ExtResource("1")
+Id = "weather_engine"
+DisplayName = "Weather Engine"
+Description = "Three levers, and you pull one for each Storm: begin its Omen at once, hold it back {KnowHow.Engine.DelaySeconds} seconds, or make it {KnowHow.Engine.WorsePercent}% stronger in one half of the Map. It does that to everybody, you too, and everybody hears who it was. It needs {Power.OwnUse} power all the time."
+Buildable = true
+MaxPerSide = 1
+Cost = Dictionary[String, int]({"steel": 20, "parts": 10, "instruments": 4})
+ConstructionSeconds = 60.0
+MaxHp = 500
+SightRange = 6.0
+FootprintCells = Vector2i(5, 5)
+BuildGroup = 6
+Height = 4.2
+IsMetal = true
+Power = SubResource("power")
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

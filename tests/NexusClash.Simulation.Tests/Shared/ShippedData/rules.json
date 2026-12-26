@@ -1251,6 +1251,20 @@
       "WidthCells": 1,
       "DepthCells": 1,
       "KnowHow": { "Border": { "Reach": 40, "QuietSeconds": 20 } }
+    },
+    {
+      "Id": "weather_engine",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "steel": 20, "parts": 10, "instruments": 4 },
+      "ConstructionSeconds": 60,
+      "MaxHp": 500,
+      "SightRange": 6,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "Power": { "Uses": { "Amount": 100 } },
+      "Exposure": { "Height": 4.2, "IsMetal": true, "IsGrounded": false },
+      "KnowHow": { "Engine": { "DelaySeconds": 120, "WorsePercent": 50 } }
     }
   ],
   "Recipes": [
@@ -3514,6 +3528,27 @@
               }
             ],
             "Effects": [{ "$type": "AddGladeWay", "TimePercent": 5, "Choices": 1, "RewardPercent": 50, "IsFree": true, "Wakes": true }]
+          },
+          {
+            "Id": "weather_engine",
+            "Branch": "Survival",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["storm_catchers"],
+            "Breakthrough": [
+              {
+                "Kind": "EmptyCatcher",
+                "Amount": 5,
+                "Tally": "Different",
+                "Span": "Storm",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["weather_engine"] }]
           }
         ],
         "AnnouncedFromTier": 3,
@@ -3725,7 +3760,8 @@
         "lee_wall",
         "field_camp",
         "sounding_line",
-        "border_stone"
+        "border_stone",
+        "weather_engine"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

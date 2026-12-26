@@ -99,7 +99,7 @@ public sealed partial class Match
         if (HasRoomToCatch(building))
         {
             const int full = 100 * 60 * TickRate.TicksPerSecond;
-            now.CaughtRest += PerMinuteOf(catcher) * StormStrength;
+            now.CaughtRest += PerMinuteOf(catcher) * StormStrengthAt(building.Position);
             Catch(building, now.CaughtRest / full);
             now.CaughtRest %= full;
         }

@@ -790,4 +790,16 @@ public enum OrderRejection : ushort
 
     /// <summary>The Side has broken more deals with the other than it kept, so that one pays nothing in advance.</summary>
     WordIsBroken = 725,
+
+    /// <summary>The Side has pulled a lever for this Storm.</summary>
+    LeverPulled = 737,
+
+    /// <summary>Somebody has held this Storm back, which works once.</summary>
+    HeldBackAlready = 738,
+
+    /// <summary>The Storm is on, and nobody can change it any more.</summary>
+    StormIsOn = 739,
+
+    /// <summary>The building needs all its power for that and doesn't get it.</summary>
+    LacksPower = 740,
 }
