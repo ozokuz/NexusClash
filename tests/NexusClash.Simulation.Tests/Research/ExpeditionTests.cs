@@ -4,10 +4,12 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Net;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Research;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Views;
 using Xunit;
 using static NexusClash.Simulation.Tests.Shared.TestResearch;
 
@@ -74,6 +76,43 @@ public sealed class ExpeditionTests
         Assert.InRange(Vector3.Distance(LaboratoryIn(match)!.Position, at), 0f, 8f);
         Assert.Equal(0, Samples(match, LaboratoryIn(match)!.Id));
         Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>A place is on the Map of who has seen it, and it stays there as good as new until they see that somebody has been.</summary>
+    [Fact]
+    public void ASideSeesOnlyTheStrangePlacesItFoundAndWhoCarriesALaboratoryPastIt()
+    {
+        Match match = Begin(Three(), fogOfWar: true);
+        UseUpDeposit(match, new Vector3(-8f, 0f, 12f));
+        EntityId laboratory = AddLaboratory(match, new Vector3(-8f, 0f, 9f));
+        EntityId[] crew = TestColonies.Crew(match, laboratory);
+        EntityId scout = match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), new Vector3(-12f, 0f, 12f));
+        Run(match, 2);
+        TestMatches.Order(match, SideId.Orange, MatchOrder.DebugDestroy(SideId.Orange, scout));
+        Run(match, 7);
+
+        Assert.True(Seen(match, SideId.Cyan).StrangePlaces.Single().IsTaken);
+        Assert.False(Seen(match, SideId.Orange).StrangePlaces.Single().IsTaken);
+
+        Give(match, MatchOrder.DebugExploreMap(SideId.Cyan));
+        Assert.Equal(OrderRejection.None, Give(match, MatchOrder.MoveLaboratory(SideId.Cyan, laboratory, new BuildPlacement(24, 6))));
+        Run(match, 3);
+        Assert.Empty(Seen(match, SideId.Orange).CarriedBuildings);
+        match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), match.GetUnit(crew[0]).Position + new Vector3(0f, 0f, 4f));
+        Run(match, 1);
+
+        CarriedBuildingView own = Seen(match, SideId.Cyan).CarriedBuildings.Single();
+        CarriedBuildingView rival = Seen(match, SideId.Orange).CarriedBuildings.Single();
+        Assert.Equal((new BuildPlacement(24, 6), (BuildPlacement?)null), (own.To, rival.To));
+        Assert.Contains(rival.First, crew);
+    }
+
+    private static MatchView Seen(Match match, SideId side)
+    {
+        MatchView view = Observer.Observe(match, Viewer.Of(side));
+        MatchView sent = MatchSnapshot.Decode(MatchSnapshot.Encode(view, [])).View;
+        Assert.Equal(view.StrangePlaces, sent.StrangePlaces);
+        return sent;
     }
 
     private static EntityId AddLaboratory(Match match, Vector3 at) => match.AddBuilding(SideId.Cyan, Laboratory, at);

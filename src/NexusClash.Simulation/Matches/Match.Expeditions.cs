@@ -26,6 +26,8 @@ public sealed partial class Match
     /// <summary>In the order they were packed.</summary>
     private readonly List<LaboratoryOnTheWay> _laboratoriesOnTheWay = [];
 
+    internal IReadOnlyList<LaboratoryOnTheWay> LaboratoriesOnTheWay => _laboratoriesOnTheWay;
+
     private bool LooksAtPlace(BuildingState building) => Definitions.GetBuilding(building.Definition).Expedition is ExpeditionRecord expedition
         && (building.Learning.IsPacking || StrangePlaceNear(building, expedition) != null);
 

@@ -100,7 +100,7 @@ public sealed partial class Match
         }
     }
 
-    private int TicksOf(WeatherPhase phase) => TickRate.TicksPerSecond * phase switch
+    internal int TicksOf(WeatherPhase phase) => TickRate.TicksPerSecond * phase switch
     {
         WeatherPhase.Calm => Mode.Weather!.CalmSeconds,
         WeatherPhase.Omen => Mode.Weather!.OmenSeconds,

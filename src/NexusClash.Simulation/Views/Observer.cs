@@ -85,7 +85,7 @@ public static partial class Observer
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
-                Research = ResearchViewOf(match, each, mine),
+                Research = ResearchViewOf(match, each, mine, side),
                 Food = mine ? match.FoodOf(each) : null,
                 Mood = mine ? MoodViewOf(match, each) : null,
                 Shelter = mine ? ShelterViewOf(match, each) : null,
@@ -165,6 +165,7 @@ public static partial class Observer
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
                     KnowHow = KnowHowOf(match, building),
+                    Learning = LearningOf(match, building),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -231,6 +232,8 @@ public static partial class Observer
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
             BrokenBeams = BrokenBeamsFor(match, side),
             Weather = WeatherViewOf(match, side),
+            StrangePlaces = StrangePlacesFor(match, side),
+            CarriedBuildings = CarriedBuildingsFor(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -451,25 +454,11 @@ public static partial class Observer
             Known(unit.Weapon?.RearmStation ?? EntityId.None));
     }
 
-    /// <summary><paramref name="id"/> when the viewer sees that Deposit or its Team found it; otherwise none.</summary>
-    private static EntityId KnownDeposit(Match match, EntityId id, SideId? viewer)
-    {
-        if (id.IsNone || !match.TryGetDeposit(id, out _))
-        {
-            return EntityId.None;
-        }
-
-        FogOfWar fog = match.Fog;
-        return viewer is not SideId side || !fog.Enabled || fog.IsDepositVisible(side, id) || fog.TeamOf(side).HasDiscoveredDeposit(id)
-            ? id
-            : EntityId.None;
-    }
-
     /// <summary>What <paramref name="unit"/> is doing and on what, naming only what the viewer may know.</summary>
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if ((BatteryActivityOf(match, unit) ?? AirActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
+        if ((BatteryActivityOf(match, unit) ?? AirActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit) ?? LaboratoryActivityOf(match, unit)) is UnitActivity atPost)
         {
             return atPost;
         }
@@ -587,15 +576,5 @@ public static partial class Observer
         }
 
         return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : unit.TicksToRest > 0 ? UnitActivityKind.Resting : UnitActivityKind.Idle);
-    }
-
-    private static DefinitionId? DefinitionOf(Match match, EntityId id)
-    {
-        if (match.TryGetUnit(id, out UnitState unit))
-        {
-            return unit.Definition;
-        }
-
-        return match.TryGetBuilding(id, out BuildingState building) ? building.Definition : null;
     }
 }

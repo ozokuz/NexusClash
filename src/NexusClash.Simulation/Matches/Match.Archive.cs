@@ -26,9 +26,12 @@ public sealed partial class Match
         return null;
     }
 
+    /// <summary>The most Knowledge the Archive Vault of <paramref name="side"/> keeps; 0 without one.</summary>
+    internal int BankOf(SideId side) => ArchiveOf(side) is { IsStanding: true } vault ? Definitions.GetBuilding(vault.Definition).Archive!.Knowledge : 0;
+
     /// <summary>How much more Knowledge the Archive Vault of <paramref name="side"/> takes; 0 without one.</summary>
     private float RoomInBank(SideId side, SideResearch research) =>
-        ArchiveOf(side) is { IsStanding: true } vault ? SimMath.Max(0f, Definitions.GetBuilding(vault.Definition).Archive!.Knowledge - research.Banked) : 0f;
+        SimMath.Max(0f, BankOf(side) - research.Banked);
 
     private void Bank(SideId side, SideResearch research, float knowledge)
     {

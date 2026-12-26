@@ -97,6 +97,7 @@ public static partial class Observer
             Charging = ChargingOf(match, building),
             Care = CareOf(match, building),
             PostSwitch = PostSwitchOf(match, building),
+            Learning = LearningDetailOf(match, building),
             Standstill = StandstillOf(match, building, ownGoods),
         };
     }

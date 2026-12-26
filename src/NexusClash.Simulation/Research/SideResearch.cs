@@ -10,6 +10,9 @@ internal sealed partial class SideResearch(ResearchTree tree)
     private ulong _known;
     private ulong _heard;
 
+    /// <summary>Seat by Seat.</summary>
+    private readonly ulong[] _seen = new ulong[SideIds.All.Count];
+
     public ResearchTree Tree => tree;
 
     /// <summary>The technologies it knows, for good.</summary>
@@ -17,6 +20,11 @@ internal sealed partial class SideResearch(ResearchTree tree)
 
     /// <summary>What everybody has heard by name that it studies or knows (<see cref="ResearchTree.Announced"/>).</summary>
     public TechnologySet Heard { get => new(_heard); set => _heard = value.Bits; }
+
+    /// <summary>What it has seen that <paramref name="other"/> uses, and so knows of it by name.</summary>
+    public TechnologySet SeenOf(SideId other) => new(_seen[(int)other]);
+
+    public void See(SideId other, TechnologySet used) => _seen[(int)other] |= used.Bits;
 
     /// <summary>What it studies next, in this order, wherever a crew has nothing to study. Each is neither known nor open.</summary>
     public List<int> Queue { get; } = [];
@@ -83,6 +91,11 @@ internal sealed partial class SideResearch(ResearchTree tree)
     {
         walker.Walk(ref _known);
         walker.Walk(ref _heard);
+        for (int seat = 0; seat < _seen.Length; seat++)
+        {
+            walker.Walk(ref _seen[seat]);
+        }
+
         int queued = Queue.Count;
         walker.Walk(ref queued);
         int begun = Studies.Count;

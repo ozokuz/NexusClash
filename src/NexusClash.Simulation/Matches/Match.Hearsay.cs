@@ -34,15 +34,13 @@ public sealed partial class Match
         return open;
     }
 
-    /// <summary>Once a second <paramref name="viewer"/> looks at what others have. What it no longer sees starts anew.</summary>
+    /// <summary>
+    /// Once a second <paramref name="viewer"/> looks at what others have. One glance tells it by name what they know; to learn anything it has to watch, and what it no longer sees starts anew.
+    /// </summary>
     private void TickHearsay(SideId viewer, SideResearch research)
     {
-        if (Mode.Research!.Hearsay is not HearsayRecord rules || OpenToHearsay(viewer, research, rules) is not { IsEmpty: false } open)
-        {
-            research.Clocks.Clear();
-            return;
-        }
-
+        HearsayRecord? rules = Mode.Research!.Hearsay;
+        TechnologySet open = rules == null ? default : OpenToHearsay(viewer, research, rules);
         List<HearsayClock> watched = [];
         using (FogOfWar.StillScope still = Fog.WhileNothingMoves())
         {
@@ -66,7 +64,7 @@ public sealed partial class Match
         research.Clocks.Clear();
         foreach (HearsayClock clock in watched)
         {
-            if (clock.Seconds < rules.Seconds)
+            if (clock.Seconds < rules!.Seconds)
             {
                 research.Clocks.Add(clock);
             }
@@ -80,6 +78,12 @@ public sealed partial class Match
         // Everybody's technologies have the same numbers in every tree of the match.
         void Watch(EntityId entity, SideId from, TechnologySet shown)
         {
+            TechnologySet unseen = from == viewer ? default : shown.Except(research.SeenOf(from));
+            if (!unseen.IsEmpty && Fog.IsVisibleTo(viewer, entity))
+            {
+                research.See(from, unseen);
+            }
+
             shown = from == viewer ? default : shown.And(open);
             for (int number = 0; !shown.IsEmpty; number++)
             {

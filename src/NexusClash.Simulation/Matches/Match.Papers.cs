@@ -58,7 +58,7 @@ public sealed partial class Match
     }
 
     /// <summary>The technologies <paramref name="side"/> would learn something of from a paper: those it could have Hearsay of. It learns from one paper on each, and from none it may have written itself.</summary>
-    private TechnologySet ReadableBy(SideId side, SideResearch research)
+    internal TechnologySet ReadableBy(SideId side, SideResearch research)
     {
         if (!HasPapers)
         {

@@ -80,6 +80,12 @@ public sealed record MatchView(
     /// <summary>The beams of broken gates that lie on the ground the viewer's Team sees now.</summary>
     public ValueList<BrokenBeamView> BrokenBeams { get; init; } = [];
 
+    /// <summary>The strange places the viewer's Side has seen, in the order they came to be.</summary>
+    public ValueList<StrangePlaceView> StrangePlaces { get; init; } = [];
+
+    /// <summary>The packed laboratories the viewer sees people carry.</summary>
+    public ValueList<CarriedBuildingView> CarriedBuildings { get; init; } = [];
+
     /// <summary>The Weather; null in a Match mode without a cycle, and in a world without Storms.</summary>
     public WeatherView? Weather { get; init; }
 
