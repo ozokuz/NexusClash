@@ -41,7 +41,7 @@ public sealed class FlareAndDustTests
     {
         Match match = TestColonies.Begin(world: TestColonies.MineralPlanet);
         match.AddBuilding(SideId.Cyan, TestColonies.Depot, _place);
-        Vector3 away = Vector3.Transform(Vector3.UnitZ, Quaternion.CreateFromYawPitchRoll(match.Environment.Covers.Single(kind => kind.Id == new DefinitionId("shade")).Yaw, 0f, 0f));
+        var away = Vector3.Transform(Vector3.UnitZ, Quaternion.CreateFromYawPitchRoll(match.Environment.Covers.Single(kind => kind.Id == new DefinitionId("shade")).Yaw, 0f, 0f));
         EntityId behind = match.SpawnUnit(SideId.Cyan, TestWatches.FighterOf(match), _place + (away * 4f));
         EntityId before = match.SpawnUnit(SideId.Cyan, TestWatches.FighterOf(match), _place - (away * 4f));
 

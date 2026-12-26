@@ -4,6 +4,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -29,7 +30,7 @@ public sealed class LivingLongMatchTests(ITestOutputHelper output)
                 return;
             }
 
-            foreach (var unit in match.Units.Concat(match.UnitsInside))
+            foreach (UnitState unit in match.Units.Concat(match.UnitsInside))
             {
                 cured += unit.Hurt == null && wereHurt.Remove(unit.Id) ? 1 : 0;
                 if (unit.Hurt != null)

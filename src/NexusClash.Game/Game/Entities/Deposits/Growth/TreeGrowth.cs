@@ -1,6 +1,6 @@
 using Godot;
 
-namespace NexusClash.Entities.Deposits;
+namespace NexusClash.Entities.Deposits.Growth;
 
 /// <summary>What a tree looks like while it grows; <see cref="Grown"/> is the prop of the Deposit itself.</summary>
 public enum TreeStep
@@ -13,7 +13,7 @@ public enum TreeStep
 }
 
 /// <summary>The looks of a young tree, one node for each step, for a <see cref="Deposit"/> to take one from.</summary>
-public partial class TreeGrowth : Node3D
+public sealed partial class TreeGrowth : Node3D
 {
     [Export] private Node3D _sapling = null!;
     [Export] private Node3D _saplingPlanted = null!;

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using NexusClash.Data;
+using NexusClash.Entities.Deposits.Growth;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Fog;
@@ -314,7 +315,7 @@ public sealed partial class Deposit : Node3D
 
         if (isYoung)
         {
-            var library = _growth!.Instantiate<TreeGrowth>();
+            TreeGrowth library = _growth!.Instantiate<TreeGrowth>();
             _youngLook = library.Take(step);
             library.Free();
             _youngLook.Transform = Transform3D.Identity;
