@@ -41,9 +41,9 @@ internal sealed class TestOffers
     public CartState CartState => TestCarts.CartOf(Match, Cart);
 
     /// <param name="haulers">How many Workers of Orange haul between its Depot and its Market Post.</param>
-    public static TestOffers Begin(int haulers = 0, bool fogOfWar = false, params string[] changes)
+    public static TestOffers Begin(int haulers = 0, params string[] changes)
     {
-        Match match = TestRoads.BeginAtOnce(fogOfWar, changes);
+        Match match = TestRoads.BeginAtOnce(changes: changes);
         match.AddBuilding(Orange, match.FactionOf(Orange).Hq, new Vector3(22f, 0f, -14f));
         EntityId store = AddDepot(match, Cyan, new Vector3(-10f, 0f, 14f), TestCarts.Wood);
         EntityId post = match.AddBuilding(Orange, MarketPost, new Vector3(8f, 0f, 14f));

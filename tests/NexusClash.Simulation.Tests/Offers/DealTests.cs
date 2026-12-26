@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
@@ -27,6 +28,35 @@ public sealed class DealTests
         Assert.Equal((wood - 60, theirWood + 60), (trade.Has(SideId.Cyan, TestCarts.Wood), trade.Has(SideId.Orange, TestCarts.Wood)));
         Assert.Equal((ore - 50, ourOre + 50), (trade.Has(SideId.Orange, TestCarts.Ore), trade.Has(SideId.Cyan, TestCarts.Ore)));
         Assert.Equal(1, trade.OffersOf(SideId.Orange).Partners.Single().Kept);
+    }
+
+    /// <summary>Carts of both Sides meet on the one road between them and in each other's yards, three each way, and none locks the others.</summary>
+    [Fact]
+    public void CartsOfBothSidesPassEachOther()
+    {
+        TestOffers trade = TestOffers.Begin();
+        Match match = trade.Match;
+        for (int i = 0; i < 2; i++)
+        {
+            match.AddCart(SideId.Cyan, trade.Store);
+            TestColonies.WorkerBeside(match, trade.Store, new Vector3(i, 0f, 4f));
+        }
+
+        for (int i = 0; i < 3; i++)
+        {
+            match.AddCart(SideId.Orange, trade.TheirStore);
+            match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), new Vector3(12f, 0f, 6f + i));
+        }
+
+        int ore = trade.Has(SideId.Cyan, TestCarts.Ore);
+        trade.Agree(TestOffers.WoodForOre(80, 20));
+        OrderOutcome gift = trade.Make(new OfferTerms(SideId.Cyan, [OfferItem.Of(TestCarts.Ore, 60)], [], 1, OfferRisk.Sender), by: SideId.Orange);
+        Assert.True(trade.Answer(gift.Created, by: SideId.Cyan).Succeeded);
+
+        trade.RunUntil(() => trade.OffersOf(SideId.Cyan).Deals.Count == 0, 300f);
+
+        Assert.Equal(2, trade.OffersOf(SideId.Cyan).Partners.Single().Kept);
+        Assert.Equal(ore + 80, trade.Has(SideId.Cyan, TestCarts.Ore));
     }
 
     public enum Trouble
