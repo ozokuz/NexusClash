@@ -63,17 +63,23 @@ size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Divider"
 
-[node name="UnitCap" type="PanelContainer" parent="Margin/Content"]
+[node name="People" type="VBoxContainer" parent="Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="UnitCap" type="PanelContainer" parent="Margin/Content/People"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"StockpileEntry"
 
-[node name="Row" type="HBoxContainer" parent="Margin/Content/UnitCap"]
+[node name="Row" type="HBoxContainer" parent="Margin/Content/People/UnitCap"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 7
 
-[node name="Icon_Unit" type="TextureRect" parent="Margin/Content/UnitCap/Row"]
+[node name="Icon_Unit" type="TextureRect" parent="Margin/Content/People/UnitCap/Row"]
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_vertical = 4
@@ -82,37 +88,37 @@ texture = ExtResource("4")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Numbers" type="HBoxContainer" parent="Margin/Content/UnitCap/Row"]
+[node name="Numbers" type="HBoxContainer" parent="Margin/Content/People/UnitCap/Row"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Used" type="Label" parent="Margin/Content/UnitCap/Row/Numbers"]
+[node name="Used" type="Label" parent="Margin/Content/People/UnitCap/Row/Numbers"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"StockpileAmountLabel"
 text = "0"
 vertical_alignment = 1
 
-[node name="Cap" type="Label" parent="Margin/Content/UnitCap/Row/Numbers"]
+[node name="Cap" type="Label" parent="Margin/Content/People/UnitCap/Row/Numbers"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"StockpileCapLabel"
 text = "/24"
 vertical_alignment = 1
 
-[node name="Food" type="PanelContainer" parent="Margin/Content"]
+[node name="Food" type="PanelContainer" parent="Margin/Content/People"]
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"StockpileEntry"
 
-[node name="Row" type="HBoxContainer" parent="Margin/Content/Food"]
+[node name="Row" type="HBoxContainer" parent="Margin/Content/People/Food"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 7
 
-[node name="Icon" type="TextureRect" parent="Margin/Content/Food/Row"]
+[node name="Icon" type="TextureRect" parent="Margin/Content/People/Food/Row"]
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_vertical = 4
@@ -121,7 +127,7 @@ texture = ExtResource("6")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Lasts" type="Label" parent="Margin/Content/Food/Row"]
+[node name="Lasts" type="Label" parent="Margin/Content/People/Food/Row"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"StockpileAmountLabel"
@@ -141,12 +147,12 @@ _groupScene = ExtResource("5")
 _unshown = NodePath("../Margin/Content/Unshown")
 _groupsRoot = NodePath("../Margin/Content/Goods")
 _panel = NodePath("..")
-_unitCapEntry = NodePath("../Margin/Content/UnitCap")
-_unitCapUsed = NodePath("../Margin/Content/UnitCap/Row/Numbers/Used")
-_unitCapMax = NodePath("../Margin/Content/UnitCap/Row/Numbers/Cap")
+_unitCapEntry = NodePath("../Margin/Content/People/UnitCap")
+_unitCapUsed = NodePath("../Margin/Content/People/UnitCap/Row/Numbers/Used")
+_unitCapMax = NodePath("../Margin/Content/People/UnitCap/Row/Numbers/Cap")
 _claims = NodePath("../Margin/Content/Claims")
-_foodEntry = NodePath("../Margin/Content/Food")
-_food = NodePath("../Margin/Content/Food/Row/Lasts")
+_foodEntry = NodePath("../Margin/Content/People/Food")
+_food = NodePath("../Margin/Content/People/Food/Row/Lasts")
 _booksEntry = NodePath("../Margin/Content/Books")
 _credits = NodePath("../Margin/Content/Books/Row/Credits")
 _upkeep = NodePath("../Margin/Content/Books/Row/Upkeep")
