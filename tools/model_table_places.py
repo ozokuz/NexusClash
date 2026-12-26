@@ -279,13 +279,13 @@ NEUTRAL_PEOPLES: tuple[Model, ...] = (
             )
         },
     ),
-    *props("peoples", f"{PEOPLES}/LongWicks", {"long_wick": 1.3, "wick_hut": 3.3}),
+    *props("peoples", f"{PEOPLES}/LongWicks", {"wick_hut": 3.3}),
     *owned("peoples", f"{PEOPLES}/LongWicks", {"wick_lamp": 1}),
-    *props("peoples", f"{PEOPLES}/MothAbbey", {"moth_monk": 1.5, "moth_abbey": 5}),
+    *props("peoples", f"{PEOPLES}/MothAbbey", {"moth_abbey": 5}),
     *props(
         "peoples",
         f"{PEOPLES}/DryFerry",
-        {"ferry_boat": 4.5, "ferry_lighter": 2.8, "ferry_goods": 1.4, "ferry_landing": 3.1}
+        {"ferry_boat": 4.5, "ferry_goods": 1.4, "ferry_landing": 3.1}
         | {"river_bed_a": 1.1, "river_bed_b": 1.1, "river_water": 1},
     ),
     *props(
@@ -303,7 +303,9 @@ NEUTRAL_PEOPLES: tuple[Model, ...] = (
         f"{PEOPLES}/UnpackedCircus",
         {"circus_stage": 4, "circus_ball": 1, "circus_wagon": 4.7, "circus_star": 1},
     ),
-    *people("peoples", f"{PEOPLES}/DryFerry", "ferryman"),
+    *people("peoples", f"{PEOPLES}/DryFerry", "ferryman", "ferry_lighter"),
+    *people("peoples", f"{PEOPLES}/LongWicks", "long_wick"),
+    *people("peoples", f"{PEOPLES}/MothAbbey", "moth_monk"),
     *people("peoples", f"{PEOPLES}/RetiredRegiment", "veteran"),
     *people("peoples", f"{PEOPLES}/UnpackedCircus", "ringmaster", "acrobat"),
 )
