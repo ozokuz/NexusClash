@@ -17,6 +17,8 @@ public sealed record AssemblyView(MotionView? Open, MotionView? Law, ValueList<D
 /// <param name="SecondsLeft">How long the vote is open, or the law holds; null for one that holds until the Storm.</param>
 public sealed record MotionView(DefinitionId Law, SideId By, SideId? Named, float? SecondsLeft);
 
+/// <summary>What one Side has said to the law that is voted on.</summary>
 public sealed record VoteView(SideId Side, bool IsYes);
 
+/// <summary>How often one Side has broken the law in force.</summary>
 public sealed record BreachView(SideId Side, int Times);

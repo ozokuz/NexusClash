@@ -43,7 +43,7 @@ public static class RoadPreview
             .Concat(view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => new NavFootprint(deposit.Position, settings.DepositFootprint)))
             .Concat(RoadGround.ObstaclesOf(settings.Map));
         VisibilityState least = faction.Roads is { LaysAtOnce: true } ? VisibilityState.Visible : VisibilityState.Explored;
-        BuildGrid grid = BuildGrid.For(settings);
+        var grid = BuildGrid.For(settings);
         RoadGround ground = new(grid, cells, settings.Map?.Terrain, solids, codes, cell => view.Fog is not TeamFog fog || fog.Cells[cell] >= least);
         List<DraftCell> draft = ground.Draft(kind, line);
         OrderRejection refusal = RoadGround.RefusalOf(draft);
