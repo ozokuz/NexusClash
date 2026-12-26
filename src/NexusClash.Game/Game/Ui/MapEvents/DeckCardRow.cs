@@ -51,7 +51,7 @@ public sealed partial class DeckCardRow : PanelContainer
         _icon.Texture = each.Icon;
         _name.Text = each.DisplayName;
         _over.Visible = isOver;
-        _task.Text = each.Fill(each.TaskText);
+        _task.Text = $"{each.Fill(each.TaskText)} {each.NeedsText}".TrimEnd();
         _prize.Text = each.Fill(each.PrizeText);
         _nobody.Text = MapEventText.IfNobody(each);
         Modulate = isOver ? _overTint : Colors.White;

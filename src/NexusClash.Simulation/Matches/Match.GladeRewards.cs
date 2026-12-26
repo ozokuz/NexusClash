@@ -69,8 +69,6 @@ public sealed partial class Match
         }
     }
 
-    void IEventHost.GiveClaims(SideId side, int claims) => LandOf(side)?.AddClaims(claims);
-
     /// <summary>A guest moves into the first home its host finishes.</summary>
     private void HouseGuest(BuildingState building)
     {

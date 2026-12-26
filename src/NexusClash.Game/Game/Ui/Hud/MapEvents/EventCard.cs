@@ -42,6 +42,7 @@ public sealed partial class EventCard : PanelContainer
     private EntityId _shownEvent;
     private bool _isFolded;
     private bool _hasRoom = true;
+    private bool _isLeftOpen;
     private int _nextPlace;
 
     /// <summary>Raised once for each event when the viewer first hears of it before its Call.</summary>
@@ -66,7 +67,7 @@ public sealed partial class EventCard : PanelContainer
         set
         {
             _hasRoom = value;
-            _lines.Visible = _hasRoom && !_isFolded;
+            Fold();
         }
     }
 
@@ -106,7 +107,11 @@ public sealed partial class EventCard : PanelContainer
         }
         else if (events.Last is MapEventEnd last && TickRate.SecondsOf(_shown.Tick - last.ClosedAt) < _endSeconds)
         {
-            ShowEnd(last);
+            ShowEnd(match, last);
+        }
+        else if (events.LeftOpen is MapEventView left)
+        {
+            ShowEvent(match, left);
         }
         else
         {
@@ -118,8 +123,10 @@ public sealed partial class EventCard : PanelContainer
     {
         if (current.Id != _shownEvent)
         {
-            (_shownEvent, _isFolded, _nextPlace) = (current.Id, false, 0);
-            _lines.Visible = _hasRoom;
+            // What is over but goes on is out of the way until somebody asks for it.
+            _isLeftOpen = _shown!.Events!.LeftOpen?.Id == current.Id;
+            (_shownEvent, _isFolded, _nextPlace) = (current.Id, _isLeftOpen, 0);
+            Fold();
             Begin(current.Event);
             if (!current.IsOpen)
             {
@@ -148,7 +155,7 @@ public sealed partial class EventCard : PanelContainer
         Visible = true;
     }
 
-    private void ShowEnd(MapEventEnd last)
+    private void ShowEnd(MatchController match, MapEventEnd last)
     {
         if (_definition?.Id != last.Event.Value || _board != null)
         {
@@ -157,11 +164,12 @@ public sealed partial class EventCard : PanelContainer
 
         _shownEvent = default;
         _lines.Visible = true;
+        _boardRoot.Visible = true;
         UiKit.SetText(_clock, "over");
         _clock.ThemeTypeVariation = UiTextStyle.SmallMuted.Variation;
         UiKit.SetActive(_showButton, false);
-        Say(_task, MapEventText.End(last));
-        Say(_prize, string.Empty);
+        Say(_task, MapEventText.End(last, _definition));
+        Say(_prize, last.Contest == null ? string.Empty : _definition?.Contest?.EndText(last.Contest, match.Config) ?? string.Empty);
         Say(_nobody, last.Sides.Count == 0 && _definition != null ? _definition.Fill(_definition.NobodyText) : string.Empty);
         Visible = true;
     }
@@ -176,6 +184,12 @@ public sealed partial class EventCard : PanelContainer
         UiKit.SetText(_title, MatchConfig.GetMapEventDisplayName(id));
     }
 
+    private void Fold()
+    {
+        _lines.Visible = _hasRoom && !_isFolded;
+        _boardRoot.Visible = !(_isLeftOpen && _isFolded);
+    }
+
     private static void Say(Label line, string text)
     {
         UiKit.SetText(line, text);
@@ -186,13 +200,13 @@ public sealed partial class EventCard : PanelContainer
     {
         NexusClashAudio.PlayCue(this, AudioCue.UiClick);
         _isFolded = !_isFolded;
-        _lines.Visible = _hasRoom && !_isFolded;
+        Fold();
     }
 
     /// <summary>Shows one place after the other, where it has several.</summary>
     private void OnShowPressed()
     {
-        if (_shown?.Events is { Current: { Grounds.Count: > 0 } current } events)
+        if (_shown?.Events is MapEventsView events && (events.Current ?? events.LeftOpen) is { Grounds.Count: > 0 } current)
         {
             NexusClashAudio.PlayCue(this, AudioCue.UiClick);
             LookAsked?.Invoke(events.Grounds[current.Grounds[_nextPlace % current.Grounds.Count]].Position.ToGodot());

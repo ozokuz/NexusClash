@@ -488,9 +488,9 @@ public static partial class Observer
             return new UnitActivity(race.HasArrived ? UnitActivityKind.WaitingInLine : UnitActivityKind.Racing);
         }
 
-        if (match.DeliveryOf(unit.Id) is Events.DeliveryErrand delivery)
+        if (EventActivityOf(match, unit) is UnitActivity atEvent)
         {
-            return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
+            return atEvent;
         }
 
         if (GladeActivityOf(match, unit) is UnitActivity atGlade)

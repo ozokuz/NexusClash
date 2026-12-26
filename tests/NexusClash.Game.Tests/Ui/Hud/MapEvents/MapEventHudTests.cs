@@ -39,10 +39,13 @@ public sealed class MapEventHudTests
     private MapEventsView Events => _match.LastView!.Events!;
 
     [BeforeTest]
-    public void SetUp()
+    public void SetUp() => Begin("long_barge");
+
+    /// <summary>A match with <paramref name="mapEvent"/> as its first Map event.</summary>
+    private void Begin(string mapEvent)
     {
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot }, new DefinitionId("short_economy")));
-        _nav = UiTestHelper.CreateMatchScene(out Node3D created, eventSeed: 2);
+        _nav = UiTestHelper.CreateMatchScene(out Node3D created, eventSeed: MapEventStaging.SeedFor(mapEvent));
         _host = created;
         _match = _nav.MatchController;
         _match.SetBotEnabled(false);
@@ -128,13 +131,30 @@ public sealed class MapEventHudTests
         AssertThat(HoldsNow().Skip(1).SkipLast(1).All(hold => hold.Count == 0)).IsTrue();
     }
 
+    /// <summary>A right-click on one of several places sends there, not to the first.</summary>
+    [TestCase]
+    public void ARightClickSendsWorkersToTheStakeOfThatPlace()
+    {
+        TearDown();
+        Begin("surveyor");
+        PlayUntil(events => events.Current is { IsOpen: true });
+        EventPlace third = UiTestHelper.FindAllOfType<EventPlaces>(_nav).Single().Places[Events.Current!.Grounds[2]];
+        _nav.PlayerInput.Selection.SelectSingleUnit(SpawnWorker(third.GlobalPosition + new Vector3(5f, 0f, 0f)));
+        AssertThat(_nav.PlayerInput.EventHintFor(third, third.GlobalPosition)).IsNotEmpty();
+        _nav.PlayerInput.HandleRightClickTarget(third.GetNode("HitBody"), third.GlobalPosition, false);
+
+        PlayUntil(events => ((PlantStakesView)events.Current!.Contest!).Stakes[2].IsPlanted);
+        AssertThat(((PlantStakesView)Events.Current!.Contest!).Stakes.Select(stake => stake.Holders.Count)).ContainsExactly(0, 0, 1, 0, 0);
+        AssertThat(((PlantStakesBoard)Card.Board!).Rows[2].Text).IsEqual(SideNames.Of(_match.LocalSide));
+    }
+
     [TestCase]
     public void TheEventSeedIsReadOnceTheMatchIsOver()
     {
         Play(1);
         AssertThat(_match.EventSeedOfEnded).IsNull();
         _match.Surrender(SideId.Orange);
-        AssertThat(UiTestHelper.FindAllOfType<MatchResultScreen>(_nav).Any(screen => screen.SummaryText.Text.EndsWith("Event seed: 2", System.StringComparison.Ordinal))).IsTrue();
+        AssertThat(UiTestHelper.FindAllOfType<MatchResultScreen>(_nav).Any(screen => screen.SummaryText.Text.EndsWith($"Event seed: {MapEventStaging.SeedFor("long_barge")}", System.StringComparison.Ordinal))).IsTrue();
     }
 
     private Unit SpawnWorker(Vector3 position)

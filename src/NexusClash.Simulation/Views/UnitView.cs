@@ -276,6 +276,12 @@ public enum UnitActivityKind
 
     /// <summary>The Survey party of its Side, at the Glade.</summary>
     WaitingAtGlade = 234,
+
+    /// <summary>On its way to a spot of a Map event, or with a Good on its way home from one.</summary>
+    MovingToEvent = 242,
+
+    /// <summary>Staying at a spot of a Map event.</summary>
+    AttendingEvent = 243,
 }
 
 /// <summary>

@@ -110,7 +110,7 @@ public sealed record MatchModeRecord
 
         reserved.AddRange(Events?.Grounds ?? []);
         reserved.AddRange((Glades?.Sets ?? []).Select(set => set.Places));
-        return rules with { Reserved = [.. reserved] };
+        return rules with { Reserved = [.. reserved], ClosedRamp = Events?.ClosedRamp };
     }
 
     /// <summary>

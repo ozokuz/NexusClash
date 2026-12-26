@@ -19,7 +19,7 @@ internal static class ShippedDefinitions
         ShippedData.Rules.Rules,
         ShippedData.Rules.BotTuning,
         [.. ShippedData.Factions.SelectMany(faction => faction.Goods), .. ShippedData.Rules.Goods],
-        [.. ShippedData.Factions.SelectMany(faction => faction.Units)],
+        [.. ShippedData.Factions.SelectMany(faction => faction.Units), .. ShippedData.Rules.Units],
         [.. Buildings()],
         [.. ShippedData.Factions.SelectMany(faction => faction.Recipes), .. ShippedData.Rules.Recipes],
         [.. ShippedData.Factions.Select(faction => faction.Faction)],

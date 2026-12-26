@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NexusClash.MapEvents;
 using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Views;
 using NexusClash.Ui.Hud.Market;
 
@@ -47,15 +49,40 @@ public static class MapEventText
     {
         ArgumentNullException.ThrowIfNull(current);
         int seconds = (int)MathF.Ceiling(current.SecondsLeft);
+        if (current.IsOpen && seconds <= 0 && MatchConfig.FindMapEvent(current.Event) is { StaysOpen: true })
+        {
+            return "stays open";
+        }
+
         return $"{(current.IsOpen ? "closes" : "begins")} in {seconds / 60}:{seconds % 60:00}";
     }
 
-    /// <summary>How an event ended: a line for each Side that took part, best first.</summary>
-    public static string End(MapEventEnd end)
+    /// <summary>How an event ended: a line for each Side that took part, best first, with what that brought it.</summary>
+    public static string End(MapEventEnd end, MapEventDefinition? each)
     {
         ArgumentNullException.ThrowIfNull(end);
-        return end.Sides.Count == 0 ? "Nobody came."
-            : string.Join("\n", end.Sides.Select(share => $"{share.Rank}. {SideNames.Of(share.Side)}: {share.Score}{(share.Paid.Hundredths > 0 ? $", paid {CreditsText.Whole(share.Paid)} Credits" : string.Empty)}"));
+        return end.Sides.Count == 0 ? each?.NobodyCameText ?? "Nobody came." : string.Join("\n", end.Sides.Select(share => EndOf(share, each?.ScoreText ?? string.Empty)));
+    }
+
+    private static string EndOf(MapEventShare share, string scoreText)
+    {
+        List<string> parts = scoreText.Length == 0 ? [] : [$"{share.Score} {(share.Score == 1 ? scoreText.TrimEnd('s') : scoreText)}"];
+        if (share.Paid.Hundredths != 0)
+        {
+            parts.Add(share.Paid.Hundredths > 0 ? $"paid {CreditsText.Whole(share.Paid)} Credits" : $"pays {CreditsText.Whole(new Credits(-share.Paid.Hundredths))} Credits");
+        }
+
+        if (share.Goods != 0)
+        {
+            parts.Add(share.Goods > 0 ? $"gets {share.Goods} Goods" : $"loses {-share.Goods} Goods");
+        }
+
+        if (share.Claims != 0)
+        {
+            parts.Add(share.Claims == 1 ? "gets a Claim" : $"gets {share.Claims} Claims");
+        }
+
+        return parts.Count == 0 ? $"{share.Rank}. {SideNames.Of(share.Side)}" : $"{share.Rank}. {SideNames.Of(share.Side)}: {string.Join(", ", parts)}";
     }
 
     private static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..];

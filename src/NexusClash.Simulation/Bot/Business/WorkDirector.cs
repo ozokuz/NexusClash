@@ -166,7 +166,7 @@ internal sealed class WorkDirector
 
     /// <summary>True while <paramref name="worker"/> does something it should finish: a stake, a site, a race, something to read or a look around.</summary>
     public bool IsOnErrand(BusinessWorld world, UnitState worker) =>
-        worker.Id == _scout || !worker.Builder!.ConstructionSite.IsNone || world.Match.StakeErrandOf(worker.Id) != null || world.Match.RaceOf(worker.Id) != null || world.Match.DeliveryOf(worker.Id) != null || world.Match.IsAtGlade(worker.Id)
+        worker.Id == _scout || !worker.Builder!.ConstructionSite.IsNone || world.Match.StakeErrandOf(worker.Id) != null || world.Match.RaceOf(worker.Id) != null || world.Match.IsAtMapEvent(worker.Id) || world.Match.IsAtGlade(worker.Id)
         || (_readsUntil.TryGetValue(worker.Id, out double until) && world.Seconds < until);
 
     private bool IsFree(BusinessWorld world, UnitState worker) => PlaceOf(worker).IsNone && !IsOnErrand(world, worker);

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/LeadBeastsDefinition.cs" id="2"]
+[ext_resource type="Resource" path="res://Game/World/Events/PackTrain/pack_beast.tres" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/lead_beasts_board.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/pack_train_prop.tscn" id="6"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/pack_train.svg" id="icon"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Beast = ExtResource("3")
+Count = 12
+SpreadRadius = 14.0
+Foods = PackedStringArray("rations", "paste", "berries", "grain")
+Meal = 2
+MealSeconds = 40
+Load = 8
+LeastPrice = 8
+MostPrice = 30
+HomeReach = 8.0
+Board = ExtResource("5")
+
+[resource]
+script = ExtResource("1")
+Id = "pack_train"
+DisplayName = "The Runaway Pack Train"
+Icon = ExtResource("icon")
+Prop = ExtResource("6")
+RumourText = "{Contest.Count} pack beasts lost their driver. Each carries {Contest.Load} of some Good, and follows whoever feeds it."
+TaskText = "Send Workers to feed them: a meal is {Contest.Meal} food, and lasts {Contest.MealSeconds} seconds of walking to your HQ. The Worker goes along and feeds it again. A rival with better food can call it away."
+PrizeText = "Its load, once it is at your HQ. You see what it is when the crate is opened."
+NobodyText = "They find their own way off the Map."
+ScoreText = "beasts home"
+NobodyCameText = "Nobody led one home."
+Kind = 0
+RumourSeconds = 45
+StaySeconds = 240
+Places = Array[int]([0, 1])
+Contest = SubResource("contest")
+RoughWorth = 700
+RoughWorkers = 5
+RoughCost = 150

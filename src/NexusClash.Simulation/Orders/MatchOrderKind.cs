@@ -327,6 +327,18 @@ public enum MatchOrderKind : ushort
     /// <summary>The Units bring the Good in Definition to the open Map event in Target, trip after trip.</summary>
     DeliverToEvent = 450,
 
+    /// <summary>The Units go to spot Value of the open Map event in Target and stay there.</summary>
+    AttendEvent = 500,
+
+    /// <summary>The Side buys one of the Claims that a Map event left on sale.</summary>
+    BuyClaim = 501,
+
+    /// <summary>The Side offers the Price at the open Map event in Target: what it would pay, or what it would do the job for. 0 takes its offer back where that is allowed.</summary>
+    BidAtEvent = 502,
+
+    /// <summary>The Units carry home what there is at spot Value of the open Map event in Target, trip after trip.</summary>
+    FetchFromEvent = 503,
+
     /// <summary>The Workers open the Glade in Target from its edge nearest Point, by the way in Definition, with a lane as many cells wide as Value.</summary>
     OpenGlade = 455,
 
@@ -356,7 +368,7 @@ public static class MatchOrderKinds
     /// <summary>True for an Order that names a price, which only then is saved, sent and hashed with it.</summary>
     public static bool HasPrice(this MatchOrderKind kind) => kind is MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine
         or MatchOrderKind.BuyGood or MatchOrderKind.SellGood or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.SendCredits
-        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence;
+        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.BidAtEvent;
 
     /// <summary>True for an Order with <see cref="MatchOrder.Offer"/>, which only then is saved, sent and hashed with it.</summary>
     public static bool HasOffer(this MatchOrderKind kind) => kind is MatchOrderKind.MakeOffer;

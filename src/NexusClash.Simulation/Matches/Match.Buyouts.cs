@@ -217,6 +217,7 @@ public sealed partial class Match
             Control.PassTo(branch, buyer);
         }
 
+        LeaveMapEvent(group);
         MoveInWithPartner(side);
         foreach (BuildingState building in _buildings)
         {
@@ -269,15 +270,6 @@ public sealed partial class Match
             if (_unitsById.TryGetValue(entry.Unit, out UnitState? unit) && group.Contains(unit.Side))
             {
                 LeaveRace(entry.Unit);
-                unit.Mover.Stop(this);
-            }
-        }
-
-        foreach (DeliveryErrand errand in _deliveryErrands.ToArray())
-        {
-            if (group.Contains(errand.Side) && _unitsById.TryGetValue(errand.Unit, out UnitState? unit))
-            {
-                DropDelivery(errand.Unit);
                 unit.Mover.Stop(this);
             }
         }

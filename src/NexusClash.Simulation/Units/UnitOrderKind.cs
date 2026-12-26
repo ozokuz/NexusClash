@@ -27,4 +27,10 @@ public enum UnitOrderKind : byte
 
     /// <summary>Listens at the Glade, or names what is inside with the Good. Nobody queues it: a Unit that is called away remembers it.</summary>
     ListenAtGlade = 232,
+
+    /// <summary>Goes back to its spot at the Map event, remembered in the same way.</summary>
+    AttendEvent = 242,
+
+    /// <summary>Goes on carrying things home from the Map event, remembered in the same way.</summary>
+    FetchFromEvent = 243,
 }

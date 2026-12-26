@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Events;
 
 namespace NexusClash.Simulation.Definitions;
@@ -32,7 +33,7 @@ public sealed partial class MatchDefinitions
         foreach (MapEventRecord each in events.Catalogue)
         {
             string name = $"Map event \"{each.Id}\"";
-            if (!named.Add(each.Id) || each.RumourSeconds < 0 || each.StaySeconds < 1 || !Enum.IsDefined(each.Kind) || each.RoughWorth < 0 || each.RoughWorkers < 0 || each.RoughCost < 0)
+            if (!named.Add(each.Id) || each.RumourSeconds < 0 || each.MostPlaces < each.LeastPlaces || each.LeastPlaces < 0 || each.StaySeconds < 1 || !Enum.IsDefined(each.Kind) || each.RoughWorth < 0 || each.RoughWorkers < 0 || each.RoughCost < 0)
             {
                 throw new ArgumentException($"{name} of Match mode \"{mode.Id}\" is there twice or has a number that makes no sense.");
             }
@@ -40,6 +41,14 @@ public sealed partial class MatchDefinitions
             foreach (DefinitionId environment in each.Environments)
             {
                 EnvironmentOrDefault(environment);
+            }
+
+            foreach (DefinitionId walker in each.Contest.Walkers)
+            {
+                if (!Units.Any(unit => unit.Id == walker && unit.Hero == null))
+                {
+                    throw new ArgumentException($"{name} sends out \"{walker}\", which is no Unit.");
+                }
             }
 
             each.Contest.RequireSane(name, mode);

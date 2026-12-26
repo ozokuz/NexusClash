@@ -97,6 +97,14 @@ public sealed partial class MatchDefinitions
             reach.AddBuilding(building);
         }
 
+        foreach (MapEventRecord each in chosen.Events?.Catalogue ?? [])
+        {
+            foreach (DefinitionId walker in each.Contest.Walkers)
+            {
+                reach.AddUnit(walker);
+            }
+        }
+
         foreach (CharterRecord charter in chosen.Economy?.Land?.Charters ?? [])
         {
             AddGoods(reach.Goods, charter.Goods);
@@ -185,6 +193,7 @@ public sealed partial class MatchDefinitions
         Batteries = null,
         Hurt = null,
         Supply = null,
+        Events = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
         Glades = null,
     };
@@ -273,7 +282,7 @@ public sealed partial class MatchDefinitions
         /// <summary>False for a factory none of whose recipes can run in the match.</summary>
         public bool HasWork(DefinitionId building) => all.RecipesOf(building) is not { Count: > 0 } recipes || recipes.Any(CanRun);
 
-        private void AddUnit(DefinitionId id)
+        public void AddUnit(DefinitionId id)
         {
             if (!Units.Add(id))
             {

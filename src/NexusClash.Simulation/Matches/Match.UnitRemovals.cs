@@ -18,6 +18,9 @@ public sealed partial class Match
                 continue;
             }
 
+            DropDelivery(unit.Id);
+            DropPost(unit.Id);
+            DropFetch(unit.Id);
             DropGladeErrand(unit.Id);
             DropSurvey(unit.Id);
             _unitsById.Remove(unit.Id);

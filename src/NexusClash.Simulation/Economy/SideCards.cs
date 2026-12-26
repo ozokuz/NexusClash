@@ -54,7 +54,8 @@ public static class SideCards
     /// What <paramref name="side"/> gets for selling <paramref name="amount"/> of <paramref name="good"/> with <paramref name="pricedShelf"/> of them on the Shelf, after the fee and what rivals with a brand take.
     /// It sells first what it didn't make itself, which brings no more than it cost once a card had to do with the price; a card that delays its sales has the others bring more.
     /// </summary>
-    public static Credits EarnedBy(MatchView view, EconomyRecord economy, SideId side, GoodRecord good, int pricedShelf, int amount)
+    /// <param name="events">The Map events of the mode, which can give a Side a medal for a Good.</param>
+    public static Credits EarnedBy(MatchView view, EconomyRecord economy, SideId side, GoodRecord good, int pricedShelf, int amount, MapEventsRecord? events = null)
     {
         System.ArgumentNullException.ThrowIfNull(good);
         System.ArgumentNullException.ThrowIfNull(economy);
@@ -64,8 +65,24 @@ public static class SideCards
             : bought!.Brings.Count > 0 ? bought.Brings[first - 1]
             : MarketPrices.EarnedBy(good, pricedShelf, first, economy.SaleFeePerMille);
         int late = Has<DelaySales>(view, economy, side) ? amount - first : 0;
-        earned += MarketPrices.EarnedLateBy(good, pricedShelf + first, amount - first - late, late, economy.SaleFeePerMille);
+        earned += MedalGood.Raise(MarketPrices.EarnedLateBy(good, pricedShelf + first, amount - first - late, late, economy.SaleFeePerMille), MedalPerMilleOf(view, events, side, good.Id));
         return earned - BrandShareOf(view, economy, side, good.Id, earned);
+    }
+
+    /// <summary>What <paramref name="side"/> gets for a <paramref name="good"/> it made, in thousandths of the price: more than all with a medal for it.</summary>
+    public static int MedalPerMilleOf(MatchView view, MapEventsRecord? events, SideId side, DefinitionId good)
+    {
+        System.ArgumentNullException.ThrowIfNull(view);
+        int best = 1000;
+        foreach (CardView card in view.Cards)
+        {
+            if (card.Named == good && card.IsWorking && card.Target.Side is SideId target && view.OwnerOf(target) == view.OwnerOf(side) && events?.FindCard(card.Card)?.EffectOf<MedalGood>() is MedalGood medal)
+            {
+                best = SimMath.Max(best, medal.PerMille);
+            }
+        }
+
+        return best;
     }
 
     /// <summary>What rivals with a brand get of the <paramref name="earned"/> that <paramref name="seller"/> gets for <paramref name="good"/> on the Market.</summary>

@@ -301,6 +301,11 @@ public sealed partial class Match
             obstacles.AddRange(roads.WallFootprints(GroundHeightAt));
         }
 
+        if (RampBarrier is { } barrier)
+        {
+            obstacles.Add(barrier);
+        }
+
         for (int i = 0; i < _glades.Count; i++)
         {
             obstacles.AddRange(CoverFootprints(i));

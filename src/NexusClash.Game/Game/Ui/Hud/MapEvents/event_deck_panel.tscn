@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/MapEvents/EventDeckPanel.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/event_row.tscn" id="3"]
 
-[node name="EventDeckPanel" type="PanelContainer" node_paths=PackedStringArray("_note", "_list")]
+[node name="EventDeckPanel" type="PanelContainer" node_paths=PackedStringArray("_note", "_list", "_claims")]
 visible = false
 custom_minimum_size = Vector2(620, 380)
 anchors_preset = 8
@@ -21,6 +22,7 @@ theme_type_variation = &"OpaqueCardPanel"
 script = ExtResource("1")
 _note = NodePath("Margin/Lines/Note")
 _list = NodePath("Margin/Lines/Scroll/List")
+_claims = NodePath("Margin/Lines/Claims")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
@@ -64,6 +66,10 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"BodyMutedLabel"
 autowrap_mode = 3
+
+[node name="Claims" parent="Margin/Lines" instance=ExtResource("3")]
+visible = false
+layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/Lines"]
 layout_mode = 2

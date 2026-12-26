@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/MapEvents/SealedBidBoard.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/event_row.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/bid_row.tscn" id="3"]
+
+[node name="SealedBidBoard" type="VBoxContainer" node_paths=PackedStringArray("_bid", "_list")]
+mouse_filter = 2
+theme_override_constants/separation = 0
+script = ExtResource("1")
+_bid = NodePath("Bid")
+_rowScene = ExtResource("2")
+_list = NodePath("List")
+
+[node name="List" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Bid" parent="." instance=ExtResource("3")]
+layout_mode = 2
