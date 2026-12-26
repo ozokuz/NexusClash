@@ -202,9 +202,9 @@ public sealed partial class FieldGuide : CanvasLayer
             + "Or call a Citizen Levy at the HQ, once between two Storms: all Workers at home fight for two minutes. Their weapons are empty at first, so keep shots in your stores.",
             "LongStatecraft"),
         new("Long Combined: rivals and neighbours",
-            "Paid Ears lets you pay for an ear in a rival’s building that you see. It tells you what lies there and what is made or studied. A building can be searched for ears, and whoever finds one decides what you hear.\n\n"
+            "Paid Ears lets you pay for an ear in a rival’s building that you see. It tells you what lies there and what is made or studied, until somebody finds it.\n\n"
             + "With Letters of Marque your fighters drive an enemy Cart home with all that is on it. Its owner sees where it goes.\n\n"
-            + "A Free Port opens a Market Post to all. Any two others can trade there, a part of it stays with you, and nobody can do harm in its circle, not even you.\n\n"
+            + "A Free Port opens a Market Post to all. Any two others can trade there, a part of it stays with you, and nobody can do harm in its circle.\n\n"
             + "At an Assembly Table you call all Sides to a vote on one law. It holds until the next Storm. Nobody is kept from breaking it, but everybody hears who did.\n\n"
             + "Daughter Colony makes your second HQ a colony. It begins at the first Tier with needs of its own, and one closed way of a fork can be open there.",
             "LongNeighbours"),
