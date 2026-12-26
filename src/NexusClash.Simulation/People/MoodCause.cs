@@ -62,5 +62,5 @@ public enum MoodCauseKind : byte
     AllCaredFor = 14,
 
     /// <summary>The Side gives its people less or more than usual (<see cref="SetRations"/>).</summary>
-    Rations = 15,
+    Rations = 16,
 }

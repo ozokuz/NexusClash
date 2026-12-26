@@ -17,6 +17,9 @@ public sealed partial class MatchController
     public ResearchTree? TreeOf(SideId side) =>
         side == SideId.Neutral || Config == null ? null : Definitions?.RightsOf(Config.FactionOf(side).Id, Config.Mode).Research;
 
+    /// <summary>How many pieces are made in <paramref name="building"/> of what others make one of.</summary>
+    public int MasterTimesAt(BuildingView building) => building.KnowHow is { HasMaster: true } ? EffectOf<MasterWorks>(building.Side)?.Times ?? 1 : 1;
+
     /// <summary>What a technology of this kind does for <paramref name="side"/>, as far as the viewer may know it; null while the Side has learned none.</summary>
     public T? EffectOf<T>(SideId side)
         where T : CardEffect

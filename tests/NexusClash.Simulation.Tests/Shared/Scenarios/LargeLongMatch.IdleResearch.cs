@@ -25,13 +25,19 @@ internal static partial class LargeLongMatch
         List<UnitState> units = [.. atWork.Units.Where(unit => unit.Side == side).Skip(match.Units.Count(unit => unit.Side == side))];
         foreach (BuildingState building in buildings)
         {
+            // A hoist brings its foot along.
+            if (match.Buildings.Any(here => here.Definition == building.Definition && here.Placement == building.Placement))
+            {
+                continue;
+            }
+
             if (building.Definition == _pit)
             {
                 DepositState under = match.Deposits.MinBy(deposit => Vector3.DistanceSquared(deposit.Position, building.Position))!;
                 match.ExtractFromDeposit(under.Id, under.RemainingYield);
             }
 
-            EntityId added = match.AddBuilding(side, building.Definition, building.Position, underConstruction: building.IsUnderConstruction);
+            EntityId added = match.AddBuilding(side, building.Definition, building.Placement, building.IsUnderConstruction);
             if (building.Definition == new DefinitionId("generator"))
             {
                 match.StageGoods(added, StoreRole.InTray, match.ActiveRecipeOf(match.GetBuilding(added))!.Inputs.Times(50));

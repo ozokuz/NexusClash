@@ -57,15 +57,18 @@ public sealed partial class Match
         float interval = SimMath.Max(0.05f, record.ShotInterval);
 
         UnitState? target = NearestVisibleEnemyUnit(turret.Side, turret.Position, range, fightersOnly: false);
-        weapon.Target = target?.Id ?? EntityId.None;
+        // A balloon over its head is better than nothing.
+        Links.GoodsLink? balloon = target == null && _links.Count > 0 ? NearestEnemyBalloon(turret.Side, turret.Position, range) : null;
+        weapon.Target = target?.Id ?? balloon?.Id ?? EntityId.None;
+        Vector3 aim = target != null ? target.Position + _turretAim : balloon != null ? PlaceOf(balloon) : default;
         GoodsContext at = new(turret.Id, turret.Position) { Reach = GoodsReach.InTray };
         if (record.Magazine > 0)
         {
-            if (target != null && weapon.ShotCooldown <= 0f && speed > 0f)
+            if (!weapon.Target.IsNone && weapon.ShotCooldown <= 0f && speed > 0f)
             {
                 weapon.ShotsLeft--;
                 weapon.ShotCooldown = interval;
-                ResolveShot(TurretShot(turret, target, record, damage));
+                ResolveShot(TurretShot(turret, weapon.Target, aim, record, damage));
                 if (weapon.ShotsLeft <= 0)
                 {
                     Remove(turret);
@@ -82,7 +85,7 @@ public sealed partial class Match
 
         bool needsGoods = turret.Side != SideId.Neutral;
         weapon.OutOfAmmo = needsGoods && Goods.Available(turret.Side, at, good) <= 0;
-        if (target == null || weapon.OutOfAmmo || weapon.ShotCooldown > 0f || speed <= 0f)
+        if (weapon.Target.IsNone || weapon.OutOfAmmo || weapon.ShotCooldown > 0f || speed <= 0f)
         {
             return;
         }
@@ -95,17 +98,17 @@ public sealed partial class Match
 
         weapon.ShotCooldown = interval;
         weapon.OutOfAmmo = needsGoods && Goods.Available(turret.Side, at, good) <= 0;
-        ResolveShot(TurretShot(turret, target, record, damage));
+        ResolveShot(TurretShot(turret, weapon.Target, aim, record, damage));
     }
 
-    private static Shot TurretShot(BuildingState turret, UnitState target, BuildingRecord record, int damage) => new()
+    private static Shot TurretShot(BuildingState turret, EntityId target, Vector3 aim, BuildingRecord record, int damage) => new()
     {
         Shooter = turret.Id,
         Side = turret.Side,
         From = turret.Position,
         Muzzle = turret.Position + _turretMuzzle,
-        Target = target.Id,
-        Aim = target.Position + _turretAim,
+        Target = target,
+        Aim = aim,
         Damage = damage,
         Blast = record.WeaponBlast,
     };
@@ -279,6 +282,7 @@ public sealed partial class Match
             NoteHurt(attacker, building.Side, amount);
             ForfeitPassage(source, building.Side);
             DamageBuilding(target, amount, by: attacker, source: source);
+            NoteDeedBy(attacker, building.Side, DeedKind.HaveBuildingDamaged, amount > 0 ? 1 : 0, of: attacker is SideId one ? (int)one + 1 : 0, what: target.Value);
             _tickEvents.Add(new EntityDamaged(_tick, building.Side, building.Position, target, source, amount, building.Hp));
             StealWithHit(source, target, building.Side, building.Position);
             if (IsHq(building) && !building.IsUnderConstruction && amount > 0)
@@ -286,9 +290,9 @@ public sealed partial class Match
                 _tickEvents.Add(new HqDamaged(_tick, building.Side, building.Position, target, amount));
             }
         }
-        else
+        else if (!DamageCart(target, amount, source))
         {
-            DamageCart(target, amount, source);
+            DamageBalloon(target, amount, source);
         }
 
         return true;
@@ -324,7 +328,7 @@ public sealed partial class Match
 
     private SideId? SideOf(EntityId source) =>
         _unitsById.TryGetValue(source, out UnitState? unit) ? unit.Side
-            : _buildingsById.TryGetValue(source, out BuildingState? building) ? building.Side : _fleet?.Find(source)?.Side;
+            : _buildingsById.TryGetValue(source, out BuildingState? building) ? building.Side : _fleet?.Find(source)?.Side ?? FlyingBalloon(source)?.Side;
 
     /// <summary>One shot: who fires it, from where they stand and where it leaves the weapon, and what at.</summary>
     private readonly record struct Shot

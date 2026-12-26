@@ -28,9 +28,24 @@ public static class KnowHowText
             lines.Add(now.RestsForPartner ? $"Its crew works at the {name} now" : $"Shares its crew with the {name}");
         }
 
+        if (!now.FaultAt.IsNone)
+        {
+            lines.Add(now.FaultAt == building.Id ? "Badly damaged: every building of its pattern stands still" : "Stands still: another of its pattern is badly damaged");
+        }
+        else if (now.IsCopy)
+        {
+            lines.Add(building.IsUnderConstruction == true ? "Comes as a kit: one Worker is enough" : "Built after a pattern: a fault in one of its type stops all");
+        }
+
+        if (now.MasterPercent is int skill)
+        {
+            lines.Add(now.HasMaster ? "The Master's: slow, and twice the pieces" : skill >= 100 ? "The Master's: waits for its master" : $"The Master's: somebody learns, {skill}%");
+        }
+
         if (now.SecondsToFallIn is int left)
         {
-            lines.Add($"Nothing holds it up: it falls in in {Clock(left)}");
+            bool isFurnace = match?.Definitions?.GetBuilding(building.Definition).KnowHow?.Furnace != null;
+            lines.Add(isFurnace ? $"No fuel: it cracks in {Clock(left)}" : $"Nothing holds it up: it falls in in {Clock(left)}");
         }
 
         if (now.DrivenPercent > 0)

@@ -136,7 +136,13 @@ public sealed partial class Building
 
         if (stores.Count > 0 || GoodsPallets != null)
         {
-            GoodsPallets ??= GoodsPallets.Create(this);
+            if (GoodsPallets == null)
+            {
+                GoodsPallets = GoodsPallets.Create(this);
+                // Before the front of a crane there is only air.
+                GoodsPallets.RotationDegrees = Definition?.KnowHow?.Link is { Foot.Length: > 0 } ? new Vector3(0f, 180f, 0f) : Vector3.Zero;
+            }
+
             if (!GoodsPallets.IsShowing(stores))
             {
                 GoodsPallets.Show(stores, _footprintSize, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
@@ -158,10 +164,10 @@ public sealed partial class Building
 
     private void ShowSigns(KnowHowView? shown)
     {
-        if (WorkSigns != null || shown is { IsTied: true } or { RushSeconds: not null } or { HasSign: true })
+        if (WorkSigns != null || shown is { IsTied: true } or { RushSeconds: not null } or { HasSign: true } or { MasterPercent: not null } || (shown is { IsCopy: true } && _isUnderConstruction))
         {
             WorkSigns ??= WorkSigns.Create(this, _footprintSize);
-            WorkSigns.Show(shown, shown?.Promised == null ? null : MatchController.FindFor(this)?.Config.Goods);
+            WorkSigns.Show(shown, shown?.Promised == null ? null : MatchController.FindFor(this)?.Config.Goods, _isUnderConstruction, (_sidePalette ?? SidePaletteResource.Default).Of(Side).BuildingMaterial);
         }
 
         if (Cellar != null || shown is { CellarPlaces: > 0 })

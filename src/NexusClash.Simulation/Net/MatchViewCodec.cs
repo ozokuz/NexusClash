@@ -77,6 +77,13 @@ public static partial class MatchViewCodec
         WriteBorders(writer, view.Borders);
         WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
+        writer.WriteCount(view.GoneRocks.Count);
+        foreach (int rock in view.GoneRocks)
+        {
+            writer.Write(rock);
+        }
+
+        WriteLinks(writer, view.Links);
         WriteStrangePlaces(writer, view);
     }
 
@@ -142,8 +149,21 @@ public static partial class MatchViewCodec
             Borders = ReadBorders(reader),
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
+            GoneRocks = ReadGoneRocks(reader),
+            Links = ReadLinks(reader),
         };
         return ReadStrangePlaces(reader, view);
+    }
+
+    private static ValueList<int> ReadGoneRocks(PacketReader reader)
+    {
+        int[] gone = new int[reader.ReadCount()];
+        for (int i = 0; i < gone.Length; i++)
+        {
+            gone[i] = reader.ReadInt32();
+        }
+
+        return [.. gone];
     }
 
     public static void WriteOutcome(PacketWriter writer, MatchOutcome outcome)
@@ -530,62 +550,5 @@ public static partial class MatchViewCodec
             KnowHow = knowHow,
             Learning = learning,
         };
-    }
-
-    private static void WriteFactory(PacketWriter writer, FactoryView? factory)
-    {
-        writer.Write(factory != null);
-        if (factory == null)
-        {
-            return;
-        }
-
-        writer.WriteCount(factory.Waiting.Count);
-        foreach (DefinitionId waiting in factory.Waiting)
-        {
-            writer.Write(waiting);
-        }
-
-        writer.Write(factory.Active.HasValue);
-        if (factory.Active is DefinitionId active)
-        {
-            writer.Write(active);
-        }
-
-        writer.Write(factory.IsProducing);
-        writer.Write(factory.Progress);
-        writer.Write(factory.RemainingSeconds);
-        writer.Write(factory.IsPaused);
-        writer.Write((byte)factory.Block);
-        WriteGoods(writer, factory.Missing);
-        WriteOptionalDefinition(writer, factory.Recipe);
-        WriteOptional(writer, factory.Tiredness);
-    }
-
-    private static FactoryView? ReadFactory(PacketReader reader)
-    {
-        if (!reader.ReadBool())
-        {
-            return null;
-        }
-
-        var waiting = new DefinitionId[reader.ReadCount()];
-        for (int i = 0; i < waiting.Length; i++)
-        {
-            waiting[i] = reader.ReadDefinitionId();
-        }
-
-        DefinitionId? active = reader.ReadBool() ? reader.ReadDefinitionId() : null;
-        return new FactoryView(
-            [.. waiting],
-            active,
-            reader.ReadBool(),
-            reader.ReadSingle(),
-            reader.ReadSingle(),
-            reader.ReadBool(),
-            reader.ReadEnum<ProductionBlock>(),
-            ReadGoods(reader),
-            ReadOptionalDefinition(reader),
-            ReadOptionalFloat(reader));
     }
 }

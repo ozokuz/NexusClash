@@ -207,6 +207,7 @@ public sealed partial class Match
             MatchOrderKind.CopyPaper or MatchOrderKind.SetDome or MatchOrderKind.SetTest or MatchOrderKind.MoveLaboratory => OrderOutcome.Of(tag, order.Kind, SubmitLearningOrder(issuer, order)),
             MatchOrderKind.ShareCrew => OrderOutcome.Of(tag, order.Kind, ShareCrew(issuer, order)),
             MatchOrderKind.LockDrive or MatchOrderKind.SetPressure => OrderOutcome.Of(tag, order.Kind, SetDrive(issuer, order)),
+            MatchOrderKind.NameMaster => OrderOutcome.Of(tag, order.Kind, NameMaster(issuer, order)),
             MatchOrderKind.Rush => OrderOutcome.Of(tag, order.Kind, StartRush(issuer, order)),
             MatchOrderKind.EmptyCatcher => SubmitEmptyCatcher(issuer, order, tag),
             MatchOrderKind.CallLevy => OrderOutcome.Of(tag, order.Kind, CallLevy(issuer)),

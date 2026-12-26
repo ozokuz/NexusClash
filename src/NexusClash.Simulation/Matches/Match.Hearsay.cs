@@ -22,6 +22,8 @@ public sealed partial class Match
     {
         TechnologySet shown = tree.OpenersOf(building.Definition).Or(CustomsShownBy(building, tree));
         shown = building.KnowHow.PartnerOrNull != null ? shown.Or(tree.With<ShareCrews>()) : shown;
+        shown = building.KnowHow.IsCopy ? shown.Or(tree.With<StandardPatterns>()) : shown;
+        shown = building.KnowHow.IsMasters ? shown.Or(tree.With<MasterWorks>()) : shown;
         return SecondsOfRush(building) != null ? shown.Or(tree.With<RushOrders>()) : shown;
     }
 

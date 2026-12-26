@@ -23,6 +23,7 @@ internal static class TestColonies
     public static readonly DefinitionId Sawmill = new("sawmill");
     public static readonly DefinitionId Planks = new("planks");
     public static readonly DefinitionId Stone = new("stone");
+    public static readonly DefinitionId Mana = new("mana");
 
     /// <summary>
     /// A match on 64 m of flat ground between two of <paramref name="faction"/> (the Elarans by default), without Deposits. Cyan has its HQ
@@ -61,6 +62,17 @@ internal static class TestColonies
         GeneratedMap map = TestMaps.Generate(played.Fit(TestMapSettings.Default, Mode), 4242, rules).Map!;
         Match match = new(SettingsOf(played, faction) with { Map = map, DepositYieldMultiplier = depositYield }, DefinitionsOf(played.PlayedIn(Mode), faction), TestMaps.Pathfinder(map.Terrain));
         StageTier(match, tier);
+        return match;
+    }
+
+    /// <summary><see cref="Begin"/> on <paramref name="map"/>, whose HQs and opening Units are there from the start.</summary>
+    public static Match BeginOn(GeneratedMap map, DefinitionId? faction = null)
+    {
+        DefinitionId seat = faction ?? ShippedElarans.Id;
+        EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(ForestWorld).PlayedIn(Mode);
+        Match match = new(SettingsOf(played, seat) with { Map = map }, DefinitionsOf(played, seat), TestMaps.Pathfinder(map.Terrain));
+        StageTier(match, LongTiers.Capital);
+        match.Stores!.At(HqOf(match))!.Haulers = 0;
         return match;
     }
 

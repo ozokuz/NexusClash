@@ -41,12 +41,13 @@ public sealed class KnowHowBarTests
         Refresh();
         AssertThat(bar.Visible).IsFalse();
 
-        match.Simulation!.StageTechnologies(SideId.Cyan, new DefinitionId("swing_crews"), new DefinitionId("rush_order"));
+        match.Simulation!.StageTechnologies(SideId.Cyan, new DefinitionId("swing_crews"), new DefinitionId("rush_order"), new DefinitionId("master_works"));
         match.RunTicks(1);
         Refresh();
         AssertThat(bar.Partners.Contains(other)).IsTrue();
         bar.OnPartnerSelected(bar.Partners.ToList().IndexOf(other) + 1);
         bar.RushButton.InvokeClick();
+        bar.MasterButton.InvokeClick();
         match.RunTicks(1);
         Refresh();
 
@@ -54,6 +55,8 @@ public sealed class KnowHowBarTests
         AssertThat(shown.KnowHow!.Partner).IsEqual(other);
         AssertThat(shown.KnowHow.RushSeconds).IsNotNull();
         AssertThat(bar.RushButton.Visible).IsFalse();
+        AssertThat(shown.KnowHow.MasterPercent).IsNotNull();
+        AssertThat(match.GetBuildings(SideId.Cyan).First(building => building.Id == mill).WorkSigns!.IsMasterShown).IsTrue();
         AssertThat(bar.StatusText).IsNotEmpty();
 
         void Refresh() => nav.Hud!.SelectionView.Refresh(nav.PlayerInput.Selection, match.GetSide(SideId.Cyan), match);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using DotRecast.Recast;
 using NexusClash.Simulation.Matches;
@@ -102,6 +103,11 @@ public sealed partial class DotRecastPathfinder
         profiler?.BeginSection(SimulationProfileSection.NavmeshRebuild);
         try
         {
+            if (!_opened.SequenceEqual(_bakedOpened))
+            {
+                BakeOpened();
+            }
+
             SyncConvexVolumes();
             _lastRebuiltTiles.Clear();
             BuildTiles([.. _dirtyTiles]);
@@ -118,6 +124,7 @@ public sealed partial class DotRecastPathfinder
     /// <summary>Marks the tiles of every footprint that was added, removed or moved since the tiles were built.</summary>
     private void MarkDirtyAgainstBaked()
     {
+        MarkChanged(_bakedOpened, _opened);
         foreach (KeyValuePair<EntityId, NavFootprint> entry in _baked)
         {
             if (!_footprints.TryGetValue(entry.Key, out NavFootprint now) || now != entry.Value)

@@ -1358,6 +1358,93 @@
       "DepthCells": 3,
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
       "Archive": { "Knowledge": 100 }
+    },
+    {
+      "Id": "powder_charge",
+      "Buildable": true,
+      "ConstructionSeconds": 60,
+      "MaxHp": 60,
+      "SightRange": 4,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "KnowHow": {
+        "RockCharge": {
+          "Reach": 0.5,
+          "LargestRock": 4,
+          "Powders": { "sulphur": 6, "ammo": 12, "mana": 12, "embers": 12, "scrap": 12, "coal": 20 },
+          "Leaves": { "Good": "stone", "Amount": 30 }
+        }
+      }
+    },
+    {
+      "Id": "everburning_furnace",
+      "Buildable": true,
+      "Cost": { "planks": 60, "stone": 120, "metal": 60, "glass": 10 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 460,
+      "SightRange": 10,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Places": 4,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "KnowHow": { "Furnace": { "CracksAfterSeconds": 60 } }
+    },
+    {
+      "Id": "cliff_hoist",
+      "Buildable": true,
+      "Cost": { "planks": 30, "stone": 10, "tools": 2 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 220,
+      "SightRange": 8,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16, "IsForItsLevel": true },
+      "KnowHow": { "Link": { "Kind": "Hoist", "Load": 8, "TripSeconds": 5, "Foot": "hoist_foot" } }
+    },
+    {
+      "Id": "hoist_foot",
+      "MaxHp": 160,
+      "SightRange": 5,
+      "WidthCells": 2,
+      "DepthCells": 1,
+      "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16, "IsForItsLevel": true },
+      "KnowHow": { "Link": { "Kind": "Hoist", "Load": 8, "TripSeconds": 5 } }
+    },
+    {
+      "Id": "balloon_mast",
+      "Buildable": true,
+      "Cost": { "planks": 12, "tools": 1 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 150,
+      "SightRange": 8,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16 },
+      "KnowHow": { "Link": { "Kind": "Balloon", "Load": 6, "TripSeconds": 4, "Speed": 4, "Longest": 70, "MaxHp": 40, "RefitSeconds": 60 } }
+    },
+    {
+      "Id": "pipe_end",
+      "Buildable": true,
+      "Cost": { "stone": 20, "parts": 3 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 180,
+      "SightRange": 5,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "KnowHow": {
+        "Link": { "Kind": "Pipe", "Load": 2, "Longest": 70, "DigSecondsPerMetre": 4, "Goods": ["water", "gas", "mana", "grain"] }
+      }
     }
   ],
   "Recipes": [
@@ -2426,6 +2513,42 @@
       "BlastRadius": 4.5,
       "BlastDamage": 160,
       "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_coal",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_gas",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_sulphur",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "everburning_furnace_wood",
+      "Factory": "everburning_furnace",
+      "Outputs": { "metal": 2, "glass": 2, "steel": 1, "slag": 2 },
+      "Inputs": { "ore": 4, "stone": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
     }
   ],
   "Modes": [
@@ -3174,6 +3297,26 @@
             "Effects": [{ "$type": "OpenContent", "Content": ["deep_pit"] }]
           },
           {
+            "Id": "blasting_powder",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["second_seam"],
+            "Breakthrough": [
+              {
+                "Kind": "HaveBuildingDamaged",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Within",
+                "Seconds": 30,
+                "IsOfOne": true,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["powder_charge"] }]
+          },
+          {
             "Id": "wind_and_water",
             "Tier": 1,
             "Knowledge": 45,
@@ -3234,6 +3377,35 @@
             "Effects": [{ "$type": "OpenContent", "Content": ["waystation"] }]
           },
           {
+            "Id": "standard_patterns",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["swing_crews", "waystations"],
+            "ForkPartner": "master_works",
+            "Breakthrough": [
+              {
+                "Kind": "OwnOfOneType",
+                "Amount": 4,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [
+              {
+                "$type": "StandardPatterns",
+                "Materials": ["planks", "bricks", "stone"],
+                "Copies": 2,
+                "KitBuilders": 3,
+                "FaultPerMille": 330
+              }
+            ]
+          },
+          {
             "Id": "rough_tracks",
             "Branch": "Logistics",
             "Knowledge": 20,
@@ -3250,6 +3422,71 @@
               }
             ],
             "Effects": [{ "$type": "OpenContent", "Content": ["road_track"] }]
+          },
+          {
+            "Id": "cliff_hoists",
+            "Branch": "Logistics",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["rough_tracks"],
+            "Breakthrough": [
+              {
+                "Kind": "JoinLevels",
+                "Amount": 2,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["cliff_hoist"] }]
+          },
+          {
+            "Id": "cargo_balloons",
+            "Branch": "Logistics",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["cliff_hoists"],
+            "ForkPartner": "buried_pipes",
+            "Breakthrough": [
+              {
+                "Kind": "SupplyWithoutRoad",
+                "Amount": 40,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["balloon_mast"] }]
+          },
+          {
+            "Id": "buried_pipes",
+            "Branch": "Logistics",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["blasting_powder"],
+            "ForkPartner": "cargo_balloons",
+            "Breakthrough": [
+              {
+                "Kind": "UseWhatWasCarried",
+                "Amount": 30,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": true,
+                "SecondsApart": 0,
+                "Goods": ["water", "gas", "mana", "grain"]
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["pipe_end"] }]
           },
           {
             "Id": "convoys",
@@ -3354,6 +3591,26 @@
               }
             ],
             "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
+          },
+          {
+            "Id": "everburning_furnace",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["blasting_powder", "common_store"],
+            "Breakthrough": [
+              {
+                "Kind": "KeepWorking",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 600,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["everburning_furnace"] }]
           },
           {
             "Id": "rush_order",
@@ -3497,6 +3754,37 @@
               }
             ],
             "Effects": [{ "$type": "PromiseGoods", "AdvancePercent": 50 }]
+          },
+          {
+            "Id": "master_works",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["swing_crews", "standing_contracts"],
+            "ForkPartner": "standard_patterns",
+            "Breakthrough": [
+              {
+                "Kind": "KeepCrew",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 600,
+                "IsOfOne": true,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "KeepWorking",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 600,
+                "IsOfOne": true,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "MasterWorks", "SpeedPerMille": 500, "Times": 2, "LearnSeconds": 120, "AwaySeconds": 60 }]
           },
           {
             "Id": "border_stones",
@@ -3842,7 +4130,13 @@
         "observatory",
         "field_laboratory",
         "testing_range",
-        "archive_vault"
+        "archive_vault",
+        "powder_charge",
+        "everburning_furnace",
+        "cliff_hoist",
+        "hoist_foot",
+        "balloon_mast",
+        "pipe_end"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

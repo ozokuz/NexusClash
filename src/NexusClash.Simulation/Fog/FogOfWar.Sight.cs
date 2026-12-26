@@ -48,6 +48,10 @@ public sealed partial class FogOfWar
         {
             return !Enabled || AreAllies(cart.Side, viewer) || IsVisible(viewer, cart.Position);
         }
+        else if (_match.FlyingBalloon(target) is Links.GoodsLink balloon)
+        {
+            return !Enabled || AreAllies(balloon.Side, viewer) || IsVisible(viewer, _match.PlaceOf(balloon));
+        }
         else if (_match.TryGetBuilding(target, out BuildingState building) && building.IsAlive)
         {
             if (!Enabled || AreAllies(building.Side, viewer))

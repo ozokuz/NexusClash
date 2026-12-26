@@ -9,8 +9,7 @@ namespace NexusClash.Simulation.Bot;
 /// <summary>
 /// How far the Bot's Workers walk from its HQ: the generated Map's ground path
 /// (<see cref="GroundDistanceField"/>), which follows Ramps, never crosses a Cliff and goes around
-/// Obstacles. The field is worked out once per HQ, as the ground doesn't change during a match, and
-/// kept by the Bot that asked. Without a generated Map the straight line stands in.
+/// Obstacles. The field is worked out once per HQ and kept by the Bot that asked, until a rock is blown up and the ground is another. Without a generated Map the straight line stands in.
 /// </summary>
 internal sealed class BotGroundPaths
 {
@@ -51,8 +50,16 @@ internal sealed class BotGroundPaths
     /// <summary>Forgets every field (a match restored to a keyframe may hold other HQs).</summary>
     public void Clear() => _fields.Clear();
 
+    private MapTerrain? _ground;
+
     private GroundDistanceField FieldFor(MapTerrain terrain, BuildingState hq)
     {
+        if (_ground != terrain)
+        {
+            _ground = terrain;
+            _fields.Clear();
+        }
+
         if (!_fields.TryGetValue(hq.Id, out GroundDistanceField? field))
         {
             terrain.TryWorldToCell(hq.Position, out int x, out int z);
