@@ -292,6 +292,7 @@ public sealed partial class Match
         NoteHqStands(building);
         BuildOverRoads(building.NavFootprint);
         Pathfinder.SetFootprint(building.Id, building.NavFootprint);
+        OpenFootOf(building);
         return building;
     }
 

@@ -309,6 +309,7 @@ public static class OrderRejectionText
             OrderRejection.OtherWayQueued => "The other way at that fork is in your queue",
             OrderRejection.NotAStudyBuilding => "Nobody can study there",
             OrderRejection.QueueUnchanged => "That changes nothing in the queue",
+            OrderRejection.CannotJoin => "Nothing can go between those two: they are too far apart, or a pipe lies there already",
             OrderRejection.NoMastersPlace => "Only a workshop that makes Goods of other Goods can be the Master's",
             OrderRejection.CannotShareCrew => "One crew can't serve both: they must stand close together and make things, both with people or both without",
             OrderRejection.NothingToSet => "That building has nothing to lock and no pressure to set",

@@ -294,7 +294,7 @@ public sealed partial class Match
         stores.PutDown(haul.Carrier);
         hands.CargoAmount -= haul.Amount;
         LeaveScent(haul.To, haul.Good, haul.Amount);
-        NoteLoadBrought(carrier);
+        NoteLoadBrought(carrier, haul);
     }
 
     /// <summary>Counts the time it takes to load or unload; true once that is over.</summary>

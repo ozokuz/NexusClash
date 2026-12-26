@@ -81,6 +81,8 @@ public static partial class MatchViewCodec
         {
             writer.Write(rock);
         }
+
+        WriteLinks(writer, view.Links);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -145,6 +147,7 @@ public static partial class MatchViewCodec
             BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
             GoneRocks = ReadGoneRocks(reader),
+            Links = ReadLinks(reader),
         };
     }
 

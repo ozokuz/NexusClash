@@ -29,7 +29,8 @@ public sealed record OpenContent(ValueList<DefinitionId> Content) : CardEffect
         : !definitions.HasUnit(id) || definitions.Buildings.Any(building => (faction.CanPlace(building.Id) || faction.Hq == building.Id)
             && (building.Produces.Contains(id) || building.Retrains.Any(change => change.To == id)));
 
-    private static bool HasPlaceFor(KnowHowRecord? building, GeneratedMap? map) => building?.RockCharge is not RockChargeRecord charge || Rocks.HasAny(charge, map);
+    private static bool HasPlaceFor(KnowHowRecord? building, GeneratedMap? map) =>
+        (building?.RockCharge is not RockChargeRecord charge || Rocks.HasAny(charge, map)) && (building?.Link?.Foot == null || HoistSites.HasAny(map?.Terrain));
 }
 
 /// <summary>The Side's Workers take a load along on any walk that leads them past it (Match.CarryAlong.cs). Heavy Goods stay (<see cref="GoodRecord.IsHeavy"/>).</summary>

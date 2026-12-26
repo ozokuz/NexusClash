@@ -772,4 +772,10 @@ public enum OrderRejection : ushort
 
     /// <summary>A master makes Goods of other Goods: nothing else can be named the Master's.</summary>
     NoMastersPlace = 734,
+
+    /// <summary>A hoist goes only where its front is at the edge of a Cliff, over free level ground for its foot.</summary>
+    NeedsCliff = 735,
+
+    /// <summary>Nothing could go between the two: they are too far apart or no ends of one kind. The end of a pipe goes only right beside a building that holds Goods.</summary>
+    CannotJoin = 736,
 }

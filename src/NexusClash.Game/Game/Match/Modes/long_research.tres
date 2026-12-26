@@ -15,6 +15,9 @@
 [ext_resource type="Resource" path="res://Game/Research/Technologies/standard_patterns.tres" id="standard_patterns"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/master_works.tres" id="master_works"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/everburning_furnace.tres" id="everburning_furnace"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/cliff_hoists.tres" id="cliff_hoists"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/cargo_balloons.tres" id="cargo_balloons"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/buried_pipes.tres" id="buried_pipes"]
 [ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
 
 [sub_resource type="Resource" id="hearsay_1"]
@@ -25,7 +28,7 @@ Sides = 2
 
 [resource]
 script = ExtResource("1")
-Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("blasting_powder"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("standard_patterns"), ExtResource("master_works"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("common_store"), ExtResource("everburning_furnace"), ExtResource("rush_order")]
+Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("blasting_powder"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("standard_patterns"), ExtResource("master_works"), ExtResource("rough_tracks"), ExtResource("cliff_hoists"), ExtResource("cargo_balloons"), ExtResource("buried_pipes"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("common_store"), ExtResource("everburning_furnace"), ExtResource("rush_order")]
 AnnouncedFromTier = 3
 BreakthroughPerMille = 500
 Hearsay = SubResource("hearsay_1")

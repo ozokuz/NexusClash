@@ -301,6 +301,8 @@ public static class PlacementRejectionText
         PlacementRejection.NeedsOpenGround => "Needs High ground, or no trees close by",
         PlacementRejection.NeedsUsedUpDeposit => "Needs a used-up Deposit under all of it, where no pit has fallen in",
         PlacementRejection.NeedsDriveSpot => "Nothing turns it here: put it beside Water or Gas, or at the top of a Cliff",
+        PlacementRejection.NeedsCliff => "Turn its front to the edge of a Cliff, over level ground",
+        PlacementRejection.NeedsHost => "Needs a building of yours with Goods right beside it",
         PlacementRejection.NeedsRock => "Needs a rock right beside it: Cliffs and long ridges are too big to blow up",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,

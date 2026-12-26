@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/cliff_hoist.png" id="picture"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CliffHoist/cliff_hoist.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/LinkDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ShelfDefinition.cs" id="shelf_script"]
+
+[sub_resource type="Resource" id="shelf"]
+script = ExtResource("shelf_script")
+Goods = 3
+RoomPerGood = 16
+Reach = 7.0
+LinkReach = 16.0
+TakenAfterSeconds = 0
+IsForItsLevel = true
+
+[sub_resource type="Resource" id="link"]
+script = ExtResource("5")
+Load = 8
+TripSeconds = 5.0
+Foot = "hoist_foot"
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+Link = SubResource("link")
+
+[resource]
+script = ExtResource("1")
+Id = "cliff_hoist"
+DisplayName = "Cliff Hoist"
+Description = "A crane at the edge of a Cliff, with a landing below it. It lifts and lowers {KnowHow.Link.Load} Goods at a time between two shelves: you choose which, up to {Shelf.Goods}. Haulers above serve the upper one, haulers below the lower."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 30, "stone": 10, "tools": 2})
+ConstructionSeconds = 15.0
+MaxHp = 220
+SightRange = 8.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 7
+Shelf = SubResource("shelf")
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("picture")
+Scene = ExtResource("3")

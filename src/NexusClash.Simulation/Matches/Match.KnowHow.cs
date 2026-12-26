@@ -42,6 +42,11 @@ public sealed partial class Match
             TickPost(building, shelf);
         }
 
+        if (record.KnowHow?.Link is LinkRecord link)
+        {
+            TickLinkEnd(building, link);
+        }
+
         if (record.KnowHow?.RockCharge is RockChargeRecord charge && building.IsStanding)
         {
             BlowUpRock(building, charge);
@@ -61,6 +66,7 @@ public sealed partial class Match
         }
 
         WalkGoneRocks(walker);
+        WalkLinks(walker);
         foreach (RushState rush in _rushes)
         {
             rush.Walk(walker);
@@ -73,5 +79,6 @@ public sealed partial class Match
         Untie(building);
         building.KnowHow.FaultAt = EntityId.None;
         DropMaster(building);
+        DropLink(LinkAt(building.Id));
     }
 }

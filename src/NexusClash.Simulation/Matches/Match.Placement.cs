@@ -153,6 +153,11 @@ public sealed partial class Match
             }
         }
 
+        if (record.KnowHow?.Link?.Foot is DefinitionId foot && CheckFoot(side, Definitions.GetBuilding(foot), placement, position, footprint, purpose) is not PlacementRejection.None and var below)
+        {
+            return below;
+        }
+
         // Sight before anything that could reveal what the fog hides.
         if (!Fog.IsFootprintVisible(side, position, halfX, halfZ))
         {
@@ -204,6 +209,11 @@ public sealed partial class Match
         if (charge != null && Rocks.At(charge, Settings.Map, _goneRocks, position, footprint) == null)
         {
             return PlacementRejection.NeedsRock;
+        }
+
+        if (record.KnowHow?.Link?.Kind == LinkKind.Pipe && HostBeside(side, position, footprint) == null)
+        {
+            return PlacementRejection.NeedsHost;
         }
 
         if (!OpenGround.Suits(
@@ -298,6 +308,20 @@ public sealed partial class Match
     /// Side doesn't know of stands on the footprint itself and the ground under it is on the navmesh.
     /// Something hidden there is answered as fog, the one reason that names no blocker.
     /// </summary>
+    /// <summary>Whether there is room below the Cliff for the <paramref name="foot"/> of a hoist at <paramref name="position"/>. Units there don't step off for it.</summary>
+    private PlacementRejection CheckFoot(SideId side, BuildingRecord foot, BuildPlacement placement, Vector3 position, Vector2 footprint, PlacementPurpose purpose)
+    {
+        if (HoistSites.FootOf(foot, position, footprint, placement.Rotation, Map?.Terrain, BuildGrid) is not BuildPlacement place)
+        {
+            return PlacementRejection.NeedsCliff;
+        }
+
+        PlacementRejection rejection = Reject(side, foot with { Buildable = true }, place, GroundCenterOf(foot, place), purpose);
+        bool isInTheWay = rejection == PlacementRejection.None && _stepOffs.Count > 0;
+        _stepOffs.Clear();
+        return isInTheWay ? PlacementRejection.BlockedByUnit : rejection;
+    }
+
     private PlacementRejection CheckPhysicalRoom(BuildingRecord record, BuildPlacement placement, Vector3 position)
     {
         Vector2 footprint = BuildGrid.FootprintOf(record, placement.Rotation);

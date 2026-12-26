@@ -1,4 +1,5 @@
 using System.Linq;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Research;
 
@@ -43,6 +44,10 @@ public sealed partial class Match
     {
         DeedKind.StandWithoutGoods or DeedKind.LoseUnit => true,
         DeedKind.CarryFar => _stores != null,
+        DeedKind.JoinLevels => _roads != null && HoistSites.HasAny(Map?.Terrain),
+        DeedKind.UseWhatWasCarried => _stores != null && Definitions.Buildings.Any(building => FactionOf(side).CanPlace(building.Id)
+            && Definitions.RecipesOf(building.Id).Any(recipe => deed.Goods.Any(good => recipe.Inputs[good] > 0))),
+        DeedKind.SupplyWithoutRoad => _stores != null && _roads != null,
         DeedKind.EmptyDeposit => Environment.RawResources.Any(raw => DepositKindOf(raw.Good) == DepositKind.Finite && (deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good))),
         DeedKind.WorkWithoutGenerators => Mode.Power != null && CanPlaceAny(side, building => building.Power is { Uses.Amount: > 0 }),
         DeedKind.KeepCrew => CanPlaceAny(side, building => building.IsAutomaticFactory && Definitions.CrewOf(FactionOf(side), building.Id) != null),

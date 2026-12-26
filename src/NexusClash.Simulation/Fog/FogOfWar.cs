@@ -438,6 +438,12 @@ public sealed partial class FogOfWar
             return true;
         }
 
+        if (_match.FlyingBalloon(id) is Links.GoodsLink balloon)
+        {
+            side = balloon.Side;
+            return true;
+        }
+
         side = default;
         return false;
     }

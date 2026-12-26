@@ -177,6 +177,12 @@ public static partial class Observer
             return viewer == null || match.Fog.IsVisibleTo(viewer.Value, id);
         }
 
+        if (match.FlyingBalloon(id) is Links.GoodsLink balloon)
+        {
+            position = match.PlaceOf(balloon);
+            return viewer == null || match.Fog.IsVisibleTo(viewer.Value, id);
+        }
+
         return false;
     }
 }

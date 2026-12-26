@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Research;
@@ -103,6 +104,12 @@ public sealed partial class Match
             {
                 NoteDeed(side, DeedKind.HoldGoods, _stores?.KindsHeldBy(side) ?? 0);
             }
+
+            if (research.Wants(DeedKind.JoinLevels))
+            {
+                NoteDeed(side, DeedKind.JoinLevels, LevelsJoinedBy(side));
+            }
+
             for (int number = 0; number < research.Deeds.Length; number++)
             {
                 research.CounterOf(number)?.EndSecond(_tick);
@@ -110,6 +117,36 @@ public sealed partial class Match
 
             TickHearsay(side, research);
         }
+    }
+
+    /// <summary>On how many levels of the ground <paramref name="side"/> has buildings that one road leads to. Only the lowest and highest of a kind are worth a look at the roads.</summary>
+    private int LevelsJoinedBy(SideId side)
+    {
+        List<(int Level, BuildingState Building)> own = [];
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && building.IsStanding && _roads!.DoorsOf(building.NavFootprint).Count > 0)
+            {
+                own.Add((Map!.Terrain.LevelAt(building.Position), building));
+            }
+        }
+
+        int most = 0;
+        for (int i = 0; i < own.Count && own.Exists(other => other.Level != own[0].Level); i++)
+        {
+            HashSet<int> levels = [own[i].Level];
+            foreach ((int level, BuildingState other) in own)
+            {
+                if (!levels.Contains(level) && _roads!.Joins(own[i].Building.NavFootprint, other.NavFootprint))
+                {
+                    levels.Add(level);
+                }
+            }
+
+            most = SimMath.Max(most, levels.Count);
+        }
+
+        return most;
     }
 
     /// <summary>What buildings of <paramref name="side"/> do now. Everything about them that is counted every second belongs in this one walk.</summary>
@@ -218,8 +255,9 @@ public sealed partial class Match
         }
     }
 
-    private void NoteLoadBrought(UnitState carrier)
+    private void NoteLoadBrought(UnitState carrier, Haul haul)
     {
+        NoteSupplied(carrier.Side, haul.To, haul.Good, haul.Amount);
         NoteDeed(carrier.Side, DeedKind.BringLoad, what: carrier.Id.Value);
         if (_loadedAt.Remove(carrier.Id, out Vector3 from))
         {
@@ -227,6 +265,42 @@ public sealed partial class Match
             NoteDeed(carrier.Side, DeedKind.CarryFar, (int)(UnitMover.FlatDistance(from, carrier.Position) * 100f / SimMath.Max(size.X, size.Y)));
         }
     }
+
+    /// <summary>Goods came to <paramref name="to"/>, by hand or through the air: that is a deed when it is a place that keeps them, other than an HQ, and no road leads there.</summary>
+    private void NoteSupplied(SideId side, EntityId to, DefinitionId good, int amount)
+    {
+        if (WantsDeed(side, DeedKind.SupplyWithoutRoad) && _stores?.At(to) is BuildingStores { Site: null } at && (at.Depot ?? at.Larder ?? at.OnShelf) != null
+            && _buildingsById.TryGetValue(to, out BuildingState? place) && !IsHq(place) && _roads!.DoorsOf(place.NavFootprint).Count == 0)
+        {
+            NoteDeed(side, DeedKind.SupplyWithoutRoad, amount, of: to.Value, good: good);
+        }
+    }
+
+    /// <summary><paramref name="building"/> uses <paramref name="goods"/> up, which haulers brought it.</summary>
+    private void NoteUsedUp(BuildingState building, GoodAmounts goods)
+    {
+        if (building.Side == SideId.Neutral || !WantsDeed(building.Side, DeedKind.UseWhatWasCarried))
+        {
+            return;
+        }
+
+        foreach (GoodAmount used in goods)
+        {
+            NoteDeed(building.Side, DeedKind.UseWhatWasCarried, used.Amount, of: UseOf(building.Id, used.Good), good: used.Good);
+        }
+    }
+
+    /// <summary>A Cart or a pipe brought <paramref name="good"/> to <paramref name="to"/>: what that used of it before counts no more.</summary>
+    private void NoteBroughtOtherwise(SideId side, EntityId to, DefinitionId good)
+    {
+        if (WantsDeed(side, DeedKind.UseWhatWasCarried))
+        {
+            ResearchOf(side)!.ForgetDeedOf(DeedKind.UseWhatWasCarried, UseOf(to, good));
+        }
+    }
+
+    /// <summary>One number for a building and a Good it uses.</summary>
+    private int UseOf(EntityId building, DefinitionId good) => (building.Value * _stores!.Goods.Count) + _stores.IndexOf(good);
 
     /// <summary>Whoever is gone or has empty hands takes its next load anew.</summary>
     private void ForgetLoads()

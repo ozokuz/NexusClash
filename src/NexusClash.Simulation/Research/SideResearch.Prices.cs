@@ -35,6 +35,18 @@ internal sealed partial class SideResearch
 
     public DeedRecord? DeedOf(int technology) => Deeds[technology] is int deed ? tree[technology].Breakthrough[deed] : null;
 
+    /// <summary>What was counted of <paramref name="of"/> for a deed of <paramref name="kind"/> is worth nothing any more.</summary>
+    public void ForgetDeedOf(DeedKind kind, int of)
+    {
+        for (int number = 0; number < Deeds.Length; number++)
+        {
+            if (CounterOf(number) is DeedCounter counter && counter.Deed.Kind == kind)
+            {
+                counter.Forget(of);
+            }
+        }
+    }
+
     public DeedCounter? CounterOf(int technology) => _counters[technology];
 
     public bool Wants(DeedKind kind) => (_wanted >> (int)kind & 1) != 0;

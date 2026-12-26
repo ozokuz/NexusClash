@@ -1194,6 +1194,52 @@
         ]
       },
       "KnowHow": { "Furnace": { "CracksAfterSeconds": 60 } }
+    },
+    {
+      "Id": "cliff_hoist",
+      "Buildable": true,
+      "Cost": { "planks": 30, "stone": 10, "tools": 2 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 220,
+      "SightRange": 8,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16, "IsForItsLevel": true },
+      "KnowHow": { "Link": { "Kind": "Hoist", "Load": 8, "TripSeconds": 5, "Foot": "hoist_foot" } }
+    },
+    {
+      "Id": "hoist_foot",
+      "MaxHp": 160,
+      "SightRange": 5,
+      "WidthCells": 2,
+      "DepthCells": 1,
+      "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16, "IsForItsLevel": true },
+      "KnowHow": { "Link": { "Kind": "Hoist", "Load": 8, "TripSeconds": 5 } }
+    },
+    {
+      "Id": "balloon_mast",
+      "Buildable": true,
+      "Cost": { "planks": 12, "tools": 1 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 150,
+      "SightRange": 8,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16 },
+      "KnowHow": { "Link": { "Kind": "Balloon", "Load": 6, "TripSeconds": 4, "Speed": 4, "Longest": 70, "MaxHp": 40, "RefitSeconds": 60 } }
+    },
+    {
+      "Id": "pipe_end",
+      "Buildable": true,
+      "Cost": { "stone": 20, "parts": 3 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 180,
+      "SightRange": 5,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "KnowHow": {
+        "Link": { "Kind": "Pipe", "Load": 2, "Longest": 70, "DigSecondsPerMetre": 4, "Goods": ["water", "gas", "mana", "grain"] }
+      }
     }
   ],
   "Recipes": [
@@ -3200,6 +3246,71 @@
             "Effects": [{ "$type": "OpenContent", "Content": ["road_track"] }]
           },
           {
+            "Id": "cliff_hoists",
+            "Branch": "Logistics",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["rough_tracks"],
+            "Breakthrough": [
+              {
+                "Kind": "JoinLevels",
+                "Amount": 2,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["cliff_hoist"] }]
+          },
+          {
+            "Id": "cargo_balloons",
+            "Branch": "Logistics",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["cliff_hoists"],
+            "ForkPartner": "buried_pipes",
+            "Breakthrough": [
+              {
+                "Kind": "SupplyWithoutRoad",
+                "Amount": 40,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["balloon_mast"] }]
+          },
+          {
+            "Id": "buried_pipes",
+            "Branch": "Logistics",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["blasting_powder"],
+            "ForkPartner": "cargo_balloons",
+            "Breakthrough": [
+              {
+                "Kind": "UseWhatWasCarried",
+                "Amount": 30,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": true,
+                "SecondsApart": 0,
+                "Goods": ["water", "gas", "mana", "grain"]
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["pipe_end"] }]
+          },
+          {
             "Id": "convoys",
             "Branch": "Logistics",
             "Tier": 1,
@@ -3511,7 +3622,11 @@
         "great_wheel",
         "deep_pit",
         "powder_charge",
-        "everburning_furnace"
+        "everburning_furnace",
+        "cliff_hoist",
+        "hoist_foot",
+        "balloon_mast",
+        "pipe_end"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

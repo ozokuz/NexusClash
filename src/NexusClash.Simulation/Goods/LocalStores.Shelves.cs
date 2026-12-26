@@ -39,9 +39,15 @@ public sealed partial class LocalStores
             Queue<BuildingStores> ends = new([circle.Depot]);
             while (ends.TryDequeue(out BuildingStores? end))
             {
+                // What comes over a link is carried on from there, but not where another HQ or Depot does that.
+                if (!end.JoinedTo.IsNone && At(end.JoinedTo) is BuildingStores { OnShelf: not null } far && far.Side == circle.Depot.Side && !circles.Exists(each => each.Depot.Side == far.Side && IsHungOn(far, each.Depot)) && hung.Add(far))
+                {
+                    ends.Enqueue(far);
+                }
+
                 foreach (BuildingStores post in posts)
                 {
-                    if (post != end && post.Side == circle.Depot.Side && FlatDistanceSquared(post.Position, end.Position) <= post.Shelf!.LinkReach * post.Shelf.LinkReach)
+                    if (post != end && post.JoinedTo != end.Building && post.Side == circle.Depot.Side && IsHungOn(post, end))
                     {
                         // Two posts beside each other find this leg from both ends.
                         if (!circle.Legs.Contains(new Leg(post, end)))
@@ -70,7 +76,7 @@ public sealed partial class LocalStores
             foreach (BuildingStores post in posts)
             {
                 float distance = FlatDistanceSquared(each.Position, post.Position);
-                if (post.Side == each.Side && distance < closest && distance <= post.Shelf!.Reach * post.Shelf.Reach)
+                if (post.Side == each.Side && IsOnItsLevel(post, each) && distance < closest && distance <= post.Shelf!.Reach * post.Shelf.Reach)
                 {
                     (nearest, closest) = (post, distance);
                 }
@@ -89,6 +95,12 @@ public sealed partial class LocalStores
             }
         }
     }
+
+    /// <summary>Whether <paramref name="post"/> is filled from <paramref name="end"/>, an HQ, a Depot or another post.</summary>
+    private static bool IsHungOn(BuildingStores post, BuildingStores end) =>
+        FlatDistanceSquared(post.Position, end.Position) <= post.Shelf!.LinkReach * post.Shelf.LinkReach && IsOnItsLevel(post, end) && (end.Shelf == null || IsOnItsLevel(end, post));
+
+    private static bool IsOnItsLevel(BuildingStores post, BuildingStores other) => !post.Shelf!.IsForItsLevel || SimMath.Abs(post.Position.Y - other.Position.Y) < 1f;
 
     /// <summary>The post that <paramref name="taker"/> is served from, when it has some of <paramref name="good"/>.</summary>
     private BuildingStores? PostWith(BuildingStores taker, int good, JobConditions now) =>

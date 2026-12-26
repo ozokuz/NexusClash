@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hoist_foot.png" id="picture"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/CliffHoist/hoist_foot.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/LinkDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ShelfDefinition.cs" id="shelf_script"]
+
+[sub_resource type="Resource" id="shelf"]
+script = ExtResource("shelf_script")
+Goods = 3
+RoomPerGood = 16
+Reach = 7.0
+LinkReach = 16.0
+TakenAfterSeconds = 0
+IsForItsLevel = true
+
+[sub_resource type="Resource" id="link"]
+script = ExtResource("5")
+Load = 8
+TripSeconds = 5.0
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+Link = SubResource("link")
+
+[resource]
+script = ExtResource("1")
+Id = "hoist_foot"
+DisplayName = "Hoist Landing"
+Description = "Where a Cliff Hoist puts down what it brings from above, and takes what goes up. It stands and falls with its crane."
+Buildable = false
+Cost = Dictionary[String, int]({})
+ConstructionSeconds = 0.0
+MaxHp = 160
+SightRange = 5.0
+FootprintCells = Vector2i(2, 1)
+BuildGroup = 7
+Shelf = SubResource("shelf")
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("picture")
+Scene = ExtResource("3")

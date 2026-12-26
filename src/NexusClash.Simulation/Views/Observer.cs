@@ -228,6 +228,7 @@ public static partial class Observer
             Piles = PilesFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
+            Links = LinksFor(match, side),
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
             BrokenBeams = BrokenBeamsFor(match, side),
             GoneRocks = match.GoneRocks,

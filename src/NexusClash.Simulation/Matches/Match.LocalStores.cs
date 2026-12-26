@@ -123,6 +123,7 @@ public sealed partial class Match
             stores.Note(GoodsFlow.Used, stores.Close(building.Id));
             OpenStores(building);
             NoteHqStands(building);
+            FinishLinkEnd(building);
             if (stores.At(building.Id)?.InTray == null)
             {
                 DropFirstCall(building);
@@ -369,6 +370,14 @@ public sealed partial class Match
         foreach (Carts.CartState cart in _fleet?.Carts ?? [])
         {
             if (cart.Load is GoodAmount load)
+            {
+                found[stores.IndexOf(load.Good)] += load.Amount;
+            }
+        }
+
+        foreach (Links.GoodsLink link in _links)
+        {
+            if (link.Load is GoodAmount load)
             {
                 found[stores.IndexOf(load.Good)] += load.Amount;
             }

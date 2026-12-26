@@ -186,6 +186,11 @@ public static class PlacementPreview
             }
         }
 
+        if (record.KnowHow?.Link?.Foot is DefinitionId foot && CheckFoot(view, definitions, settings, side, definitions.GetBuilding(foot), grid, placement, position, footprint, purpose) is not PlacementRejection.None and var below)
+        {
+            return below;
+        }
+
         if (!IsFootprintVisible(view, settings, position, halfX, halfZ))
         {
             return PlacementRejection.InFogOfWar;
@@ -271,6 +276,12 @@ public static class PlacementPreview
             return PlacementRejection.NeedsRock;
         }
 
+        if (record.KnowHow?.Link?.Kind == LinkKind.Pipe && !view.Buildings.Any(host => host.Side == side && host.IsUnderConstruction != true && host.Stores.Count > 0
+            && definitions.GetBuilding(host.Definition).KnowHow?.Link == null && PipeSites.AreFlush(position, footprint, host.Position, host.Footprint)))
+        {
+            return PlacementRejection.NeedsHost;
+        }
+
         if (!OpenGround.Suits(
             record, definitions.ModeOrDefault(settings.Mode).Weather, terrain, position, definitions,
             view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (deposit.Good, deposit.Position))))
@@ -294,6 +305,21 @@ public static class PlacementPreview
         return isPaidAtOnce && !goods.Covers(BuildBill.AsSeen(view, definitions, settings.Mode, side, record)) ? PlacementRejection.InsufficientResources
             : record.Credits > 0 && !(view.SideOf(side)?.Books is SideBooksView books && Credits.Of(record.Credits) <= books.Credits + books.DebtLimit) ? PlacementRejection.NotEnoughCredits
             : PlacementRejection.None;
+    }
+
+    /// <summary>As the match answers: free level ground below the Cliff for the <paramref name="foot"/> of a hoist.</summary>
+    private static PlacementRejection CheckFoot(
+        MatchView view, MatchDefinitions definitions, MatchStartSettings settings, SideId side, BuildingRecord foot, BuildGrid grid, BuildPlacement placement, Vector3 position, Vector2 footprint, PlacementPurpose purpose)
+    {
+        MapTerrain? terrain = settings.Map?.Terrain;
+        if (HoistSites.FootOf(foot, position, footprint, placement.Rotation, terrain, grid) is not BuildPlacement place)
+        {
+            return PlacementRejection.NeedsCliff;
+        }
+
+        List<EntityId> inTheWay = [];
+        PlacementRejection rejection = Reject(view, definitions, settings, side, foot with { Buildable = true }, grid, place, terrain!.OnGround(grid.CenterOf(foot, place)), inTheWay, purpose);
+        return rejection == PlacementRejection.None && inTheWay.Count > 0 ? PlacementRejection.BlockedByUnit : rejection;
     }
 
     /// <summary>As the match answers: one Hero building per Side, and only the living Hero's, once the Match mode has them.</summary>

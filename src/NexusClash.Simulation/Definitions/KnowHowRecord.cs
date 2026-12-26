@@ -13,6 +13,8 @@ public sealed record KnowHowRecord
     public FurnaceRecord? Furnace { get; init; }
 
     public RockChargeRecord? RockCharge { get; init; }
+
+    public LinkRecord? Link { get; init; }
 }
 
 /// <summary>
