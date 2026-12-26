@@ -369,13 +369,13 @@ public sealed partial class LocalStores : ILogistics
         }
     }
 
-    /// <summary>How many different Goods <paramref name="side"/> has anywhere but on its Construction sites.</summary>
+    /// <summary>How many different Goods <paramref name="side"/> has anywhere but on its Construction sites. Papers don't count: a Side writes as many kinds as it knows technologies.</summary>
     internal int KindsHeldBy(SideId side)
     {
         int kinds = 0;
-        foreach (int amount in _usable[IndexOf(side)])
+        for (int good = 0; good < _firstPaper; good++)
         {
-            kinds += amount > 0 ? 1 : 0;
+            kinds += _usable[IndexOf(side)][good] > 0 ? 1 : 0;
         }
 
         return kinds;
