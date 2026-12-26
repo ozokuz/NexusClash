@@ -164,33 +164,27 @@ public sealed partial class Match
 
     private List<Tall> TallThingsNear(Vector3 place, float radius)
     {
+        // The distance first: every view of an Omen looks through all of them, and few are near.
         List<Tall> found = [];
         foreach (BuildingState building in _buildings)
         {
-            if (building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure)
+            float distance = UnitMover.FlatDistance(building.Position, place);
+            if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure)
             {
-                Add(building.Id, building.Position, exposure.Height, exposure.IsMetal);
+                found.Add(new Tall(building.Id, building.Position, exposure.Height, exposure.IsMetal, distance));
             }
         }
 
         foreach (DepositState deposit in _deposits)
         {
-            if (!deposit.IsDepleted && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height)
+            float distance = UnitMover.FlatDistance(deposit.Position, place);
+            if (distance <= radius && !deposit.IsDepleted && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height)
             {
-                Add(deposit.Id, deposit.Position, height, isMetal: false);
+                found.Add(new Tall(deposit.Id, deposit.Position, height, IsMetal: false, distance));
             }
         }
 
         return found;
-
-        void Add(EntityId id, Vector3 at, float height, bool isMetal)
-        {
-            float distance = UnitMover.FlatDistance(at, place);
-            if (distance <= radius)
-            {
-                found.Add(new Tall(id, at, height, isMetal, distance));
-            }
-        }
     }
 
     private void Strike(StrikesRecord strikes, int index)
