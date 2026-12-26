@@ -528,9 +528,9 @@ Weather is now something that happens to other people.
 - **Tier:** IV
 - **Needs:** Lee Walls, Stretcher Teams
 - **Instead of:** None
-- **Does:** lets you raise one glass dome over a piece of your colony about ten cells wide. Under it there is never a Storm. People live and work there as in Calm, need no Shelter, and hardly remember what an Omen is.
-- **Breakthrough:** get through a Storm with no losses and no damage.
-- **The choice:** it eats power all the time and a mountain of Glass once. Roads through it need gates, and gates can be forced. If the glass breaks in a Storm, everyone inside is standing outside. Built for Prosperity, and hard to defend with a straight face.
+- **Does:** lets you raise one glass dome, eleven cells wide, over a piece of your colony. It stands on posts: put it over what you have, or build under it later. Roads and people go through as before, yours and everybody else's. Under it there is never a Storm. People live and work there as in Calm, need no Shelter, and hardly remember what an Omen is.
+- **Breakthrough:** get through a Storm with nobody caught outside and none of your buildings damaged.
+- **The choice:** it eats power all the time and a mountain of Glass once, and a Pylon outside the dome can still be struck. The gates shut out the rain and nobody else. Below half its health the glass is broken, and then everyone inside is standing outside until you mend it. Built for Prosperity, and hard to defend with a straight face.
 
 ### Weather Engine
 

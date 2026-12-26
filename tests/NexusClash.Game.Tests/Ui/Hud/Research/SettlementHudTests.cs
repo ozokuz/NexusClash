@@ -4,6 +4,7 @@ using Godot;
 using NexusClash.App;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Buildings.BorderStone;
+using NexusClash.Entities.Buildings.GreatDome;
 using NexusClash.Entities.Buildings.SoundingLine;
 using NexusClash.Entities.Buildings.StormCatchers;
 using NexusClash.Entities.Buildings.WeatherEngine;
@@ -189,6 +190,36 @@ public sealed class SettlementHudTests
         _nav.Hud!.Minimap.RefreshNow(_match);
         Rect2 part = MinimapHalves.PartOf(_match.LastView!.Weather!.WorseHalves, _nav.Hud.Minimap.UpHeadingDegrees);
         AssertThat(part).IsEqual(new Rect2(0f, 0.5f, 1f, 0.5f));
+    }
+
+    /// <summary>What is done under the dome can be seen: near the camera most of it is gone.</summary>
+    [TestCase]
+    public void TheDomeShutsItsGatesForAStormShowsItsBrokenGlassAndHidesNobodyUnderIt()
+    {
+        Begin("great_dome");
+        Building dome = Add("great_dome", 12f, 0f);
+        GreatDomeVisuals visuals = dome.GetNode<GreatDomeVisuals>("GreatDomeVisuals");
+        Add("pylon", 9f, 5f);
+        MatchStaging.AddGoods(_match, Add("generator_large", 9f, 10f).Id, StoreRole.InTray, [new GoodAmount(new DefinitionId("coal"), 10)]);
+        _match.RunTicks(3 * TickRate.TicksPerSecond);
+        AssertThat(visuals.AreGatesShut).IsFalse();
+        MatchStaging.SetWeather(_match, WeatherPhase.Storm, 60f);
+        _match.RunTicks(1);
+        AssertThat(visuals.IsWhole && visuals.AreGatesShut).IsTrue();
+        AssertThat(Select(dome).StatusText).IsEqual("No Storm gets in here");
+
+        MatchStaging.Damage(_match, dome.Id, 304);
+        _match.RunTicks(1);
+        AssertThat(!visuals.IsWhole && !visuals.AreGatesShut).IsTrue();
+
+        NearCameraFade fade = dome.GetNode<NearCameraFade>("NearCameraFade");
+        Camera3D camera = dome.GetViewport().GetCamera3D();
+        camera.GlobalPosition = dome.GlobalPosition + new Vector3(0f, 40f, 0f);
+        fade._Process(0d);
+        AssertThat(fade.Faded).IsEqual(0f);
+        camera.GlobalPosition = dome.GlobalPosition + new Vector3(0f, 14f, 0f);
+        fade._Process(0d);
+        AssertThat(fade.Faded).IsGreater(0.5f);
     }
 
     private Building Add(string building, float x = 9f, float z = 0f)

@@ -162,7 +162,7 @@ public sealed partial class Match
             }
 
             NoteDeed(side, DeedKind.StayInTheOpen, EveryUnit().Count(unit => unit.IsAlive && own.Caught.Contains(unit.Id)));
-            EndStormOfDeeds(side);
+            EndStormOfDeeds(side, own.Caught.Count);
             SoundAllClear(side, own, isStormOver: true);
             EndMoodCycle(side, own.Caught.Count);
             own.Caught.Clear();

@@ -11,6 +11,7 @@ public sealed record KnowHowRecord
     public SounderRecord? Sounder { get; init; }
     public BorderRecord? Border { get; init; }
     public WeatherEngineRecord? Engine { get; init; }
+    public RoofRecord? Roof { get; init; }
 
     /// <summary>How many fighters can have a post there (<see cref="PostFighters"/>); 0 for any other building.</summary>
     public int PostPlaces { get; init; }
@@ -41,6 +42,13 @@ public sealed record BorderRecord(float Reach, int QuietSeconds);
 /// <param name="DelaySeconds">How much later a Storm comes that is held back.</param>
 /// <param name="WorsePercent">How much stronger it is in the half of the Map that somebody chose.</param>
 public sealed record WeatherEngineRecord(int DelaySeconds, int WorsePercent);
+
+/// <summary>
+/// A roof of glass on posts: it stands over whatever is there, so people, roads and other buildings have the ground under it, and no other roof does. What it covers is its
+/// <see cref="BuildingRecord.Covers"/>; that takes work, so it lasts while the building has all its power and its glass is whole.
+/// </summary>
+/// <param name="WholeFromPercent">How many of its HP it needs for whole glass, in percent. Below that it covers nothing until somebody mends it.</param>
+public sealed record RoofRecord(int WholeFromPercent);
 
 /// <summary>
 /// A catcher keeps some of what a Storm brings: the power of Lightning and Flares, or a Good out of rain. It keeps no more than fits, and only as long as the Storm lasts. Before that somebody

@@ -82,7 +82,7 @@ public enum DeedKind
     /// <summary>It gathered Goods outside its colony: how many.</summary>
     GatherOutside = 24,
 
-    /// <summary>A Storm ended in which it lost nobody and nothing was damaged.</summary>
+    /// <summary>A Storm ended that found none of its people in the open and damaged none of its buildings.</summary>
     PassStormUnharmed = 25,
 
     /// <summary>It emptied something that catches what a Storm brings.</summary>

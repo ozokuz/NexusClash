@@ -37,6 +37,11 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"{owner} does nothing to the Weather, or needs no power for it.");
             }
 
+            if (building.KnowHow?.Roof is not (null or { WholeFromPercent: > 0 and <= 100 }))
+            {
+                throw new ArgumentException($"{owner} is a roof whose glass is never whole or never breaks.");
+            }
+
             if (building.KnowHow?.Sounder is not (null or { Strikes: > 0, StrikeSeconds: > 0, ReachPerStrike: > 0f, DigSeconds: > 0, CellMetres: > 0, ChancePercent: > 0 and <= 100, YieldShare: > 0f, HeardWithin: > 0f }))
             {
                 throw new ArgumentException($"{owner} strikes the ground and hears nothing.");

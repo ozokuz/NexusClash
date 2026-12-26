@@ -165,6 +165,7 @@ public static partial class ParityShotStaging
         LearningStaging.LaboratoryShot,
         LearningStaging.CarriedShot,
         SurvivalStaging.EngineShot,
+        SurvivalStaging.DomeShot,
         TradeStaging.OfferShot,
         TradeStaging.PostShot,
         TradeStaging.ShelterShot,

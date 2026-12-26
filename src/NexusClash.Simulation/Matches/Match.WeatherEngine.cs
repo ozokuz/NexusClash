@@ -19,7 +19,7 @@ public sealed partial class Match
         _weather is WeatherState weather && CustomsOf(side) is CustomsState customs && customs.LeverCycle == weather.Number ? customs.Lever : null;
 
     /// <summary>True for a machine with all the power it needs.</summary>
-    internal bool CanPullAt(BuildingState building) => building.IsOperational && building.Power.Share == PowerState.Full;
+    internal bool CanPullAt(BuildingState building) => HasFullPower(building);
 
     private OrderRejection PullLever(SideId issuer, MatchOrder order)
     {

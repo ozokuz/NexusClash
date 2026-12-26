@@ -1358,6 +1358,37 @@
       "DepthCells": 3,
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
       "Archive": { "Knowledge": 100 }
+    },
+    {
+      "Id": "weather_engine",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "steel": 20, "parts": 10, "instruments": 4 },
+      "ConstructionSeconds": 60,
+      "MaxHp": 500,
+      "SightRange": 6,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "Power": { "Uses": { "Amount": 100 } },
+      "Exposure": { "Height": 4.2, "IsMetal": true, "IsGrounded": false },
+      "KnowHow": { "Engine": { "DelaySeconds": 120, "WorsePercent": 50 } }
+    },
+    {
+      "Id": "great_dome",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "glass": 60, "steel": 10, "stone": 20 },
+      "ConstructionSeconds": 90,
+      "MaxHp": 600,
+      "SightRange": 6,
+      "WidthCells": 11,
+      "DepthCells": 11,
+      "Power": { "Uses": { "Amount": 60 } },
+      "Covers": [
+        { "Kind": "lee", "Shape": "Around", "Share": 100, "NeedsWork": true },
+        { "Kind": "shade", "Shape": "Around", "Share": 100, "NeedsWork": true }
+      ],
+      "KnowHow": { "Roof": { "WholeFromPercent": 50 } }
     }
   ],
   "Recipes": [
@@ -3625,6 +3656,48 @@
               }
             ],
             "Effects": [{ "$type": "AddGladeWay", "TimePercent": 5, "Choices": 1, "RewardPercent": 50, "IsFree": true, "Wakes": true }]
+          },
+          {
+            "Id": "weather_engine",
+            "Branch": "Survival",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["storm_catchers"],
+            "Breakthrough": [
+              {
+                "Kind": "EmptyCatcher",
+                "Amount": 5,
+                "Tally": "Different",
+                "Span": "Storm",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["weather_engine"] }]
+          },
+          {
+            "Id": "great_dome",
+            "Branch": "Survival",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["lee_walls"],
+            "Breakthrough": [
+              {
+                "Kind": "PassStormUnharmed",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["great_dome"] }]
           }
         ],
         "AnnouncedFromTier": 3,
@@ -3842,7 +3915,9 @@
         "observatory",
         "field_laboratory",
         "testing_range",
-        "archive_vault"
+        "archive_vault",
+        "weather_engine",
+        "great_dome"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

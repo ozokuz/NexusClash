@@ -1391,6 +1391,10 @@ _Avoid_: Basement, bunker, **Shelter** (that is a building of its own)
 A building with which a **Side** changes the next **Storm** for everybody: it brings the **Omen** on, holds the Storm back or makes it worse in one half of the **Map**.
 _Avoid_: Storm machine, weather control
 
+**Great Dome**:
+A roof of glass on posts over a piece of a colony. **Units**, roads and other buildings have the ground under it, and no **Storm** gets in while it has **Power** and its glass is whole.
+_Avoid_: Shield, bubble, **Shelter** (nobody goes into a dome)
+
 **Catcher**:
 A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost.
 _Avoid_: Collector, harvester, trap

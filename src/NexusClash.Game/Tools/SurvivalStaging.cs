@@ -16,6 +16,7 @@ internal static class SurvivalStaging
 {
     public const string ShotPrefix = "hud_long_survival";
     public const string EngineShot = "hud_long_survival_engine";
+    public const string DomeShot = "hud_long_survival_dome";
 
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
     {
@@ -26,6 +27,26 @@ internal static class SurvivalStaging
         EntityId Add(string id, float x, float z) => MatchStaging.AddFinished(match, SideId.Cyan, new DefinitionId(id), At(x, z));
         MatchStaging.SetTier(match, SideId.Cyan, 3);
         MatchStaging.SetWeather(match, WeatherPhase.Calm, 200f);
+        if (shotId == DomeShot)
+        {
+            Learn("great_dome");
+            AddPower();
+            Add("pylon", 17f, 4f);
+            Add("commons", 14f, 8f);
+            Add("shelter", 20f, 8f);
+            EntityId dome = Add("great_dome", 17f, 6f);
+            foreach (Vector3 place in new[] { At(15f, 4f), At(19f, 4f), At(18f, 3f), At(21f, 5f) })
+            {
+                MatchStaging.SpawnUnit(match, SideId.Cyan, new DefinitionId("human_worker"), place);
+            }
+
+            match.RunTicks(2 * TickRate.TicksPerSecond);
+            MatchStaging.SetWeather(match, WeatherPhase.Storm, 60f);
+            match.RunTicks(4 * TickRate.TicksPerSecond);
+            Select(dome);
+            return At(17f, 4f);
+        }
+
         Learn("storm_catchers", "weather_engine");
         AddPower();
         EntityId engine = Add("weather_engine", 14f, 4f);

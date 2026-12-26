@@ -212,14 +212,20 @@ public sealed partial class Match
     /// <summary>Something that reaches up: a building with an <see cref="ExposureRecord"/>, or a Deposit of a Good with a height.</summary>
     private readonly record struct Tall(EntityId Id, Vector3 Place, float Height, bool IsMetal, float Distance);
 
-    /// <summary>What a strike could hit there. A building under cover isn't among it, unless it is there to be hit; a young Deposit isn't tall yet.</summary>
+    /// <summary>What a strike could hit there. A building under cover isn't among it, unless it is there to be hit, nor a Deposit under a roof; a young one isn't tall yet.</summary>
     private List<Tall> TallThingsNear(Vector3 place, float radius)
     {
         // The distance first: every view of an Omen looks through all of them, and few are near.
         List<Tall> found = [];
+        List<BuildingState>? roofs = null;
         DefinitionId? coveredBy = StrikingHazardOf(StormNow)?.CoveredBy;
         foreach (BuildingState building in _buildings)
         {
+            if (!building.IsSolid && GivesCoverByWork(building))
+            {
+                (roofs ??= []).Add(building);
+            }
+
             float distance = UnitMover.FlatDistance(building.Position, place);
             if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure
                 && !(IsCatcher(building.Id) && !HasRoomToCatch(building))
@@ -232,7 +238,8 @@ public sealed partial class Match
         foreach (DepositState deposit in _deposits)
         {
             float distance = UnitMover.FlatDistance(deposit.Position, place);
-            if (distance <= radius && !deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height)
+            if (distance <= radius && !deposit.IsDepleted && !deposit.IsYoung && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height
+                && roofs?.Exists(roof => PlacementPreview.FootprintsOverlap(deposit.Position, 0f, 0f, roof.Position, roof.Footprint)) != true)
             {
                 found.Add(new Tall(deposit.Id, deposit.Position, height, IsMetal: false, distance));
             }

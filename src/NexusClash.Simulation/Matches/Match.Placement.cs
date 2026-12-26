@@ -156,26 +156,28 @@ public sealed partial class Match
             return PlacementRejection.InFogOfWar;
         }
 
+        bool isRoof = IsRoof(partOf is DefinitionId whole ? Definitions.GetBuilding(whole) : record);
+
         // Only what the Side sees or knows of blocks by name: the clearance rings reach past the
         // footprint, and naming a hidden blocker there would reveal it.
         SiteArea area = new(position, halfX, halfZ, rules.PlacementUnitClearancePadding);
-        if (purpose != PlacementPurpose.Stake && !isMove && !SortUnitsOnSite(side, area))
+        if (purpose != PlacementPurpose.Stake && !isMove && !isRoof && !SortUnitsOnSite(side, area))
         {
             return PlacementRejection.BlockedByUnit;
         }
 
-        if (OverlapsBuilding(position, halfX, halfZ, id => Fog.HasDiscovered(side, id))
-            || OverlapsRememberedBuilding(side, position, halfX, halfZ))
+        if (OverlapsBuilding(position, halfX, halfZ, id => Fog.HasDiscovered(side, id), isRoof)
+            || OverlapsRememberedBuilding(side, position, halfX, halfZ, isRoof))
         {
             return PlacementRejection.BlockedByBuilding;
         }
 
-        if (OverlapsRailBed(position, halfX, halfZ))
+        if (!isRoof && OverlapsRailBed(position, halfX, halfZ))
         {
             return PlacementRejection.OnRailBed;
         }
 
-        PlacementRejection onDeposit = CheckDeposits(record.Id, partOf, position, footprint, rules.PlacementDepositClearancePadding, id => KnowsDeposit(side, id));
+        PlacementRejection onDeposit = isRoof ? PlacementRejection.None : CheckDeposits(record.Id, partOf, position, footprint, rules.PlacementDepositClearancePadding, id => KnowsDeposit(side, id));
         if (onDeposit != PlacementRejection.None)
         {
             return onDeposit;
@@ -216,7 +218,7 @@ public sealed partial class Match
             return land;
         }
 
-        if (purpose == PlacementPurpose.Site && !TryFindStepOffPlaces(side, area))
+        if (purpose == PlacementPurpose.Site && !isRoof && !TryFindStepOffPlaces(side, area))
         {
             return PlacementRejection.BlockedByUnit;
         }
@@ -249,7 +251,11 @@ public sealed partial class Match
     private bool OverlapsPlace(Vector3 center, float halfX, float halfZ) =>
         _exchange?.Overlaps(center, halfX, halfZ) == true || _landings.Exists(landing => landing.Overlaps(center, halfX, halfZ));
 
-    private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, System.Func<EntityId, bool> counts)
+    /// <summary>True for a building on posts, which shares its ground with everything but another roof.</summary>
+    internal static bool IsRoof(BuildingRecord record) => record.KnowHow?.Roof != null;
+
+    /// <summary>True when something that <paramref name="counts"/> is in the way of a footprint: other buildings, or for a roof other roofs.</summary>
+    private bool OverlapsBuilding(Vector3 center, float halfX, float halfZ, System.Func<EntityId, bool> counts, bool isRoof = false)
     {
         if (OverlapsPlace(center, halfX, halfZ))
         {
@@ -258,7 +264,7 @@ public sealed partial class Match
 
         foreach (BuildingState building in _buildings)
         {
-            if (building.IsAlive && counts(building.Id)
+            if (building.IsAlive && building.IsSolid != isRoof && counts(building.Id)
                 && PlacementPreview.FootprintsOverlap(center, halfX, halfZ, building.Position, building.Footprint))
             {
                 return true;
@@ -269,7 +275,7 @@ public sealed partial class Match
     }
 
     /// <summary>True when a building <paramref name="side"/>'s Team remembers but that is gone from the match overlaps the footprint.</summary>
-    private bool OverlapsRememberedBuilding(SideId side, Vector3 center, float halfX, float halfZ)
+    private bool OverlapsRememberedBuilding(SideId side, Vector3 center, float halfX, float halfZ, bool isRoof)
     {
         if (!Fog.Enabled)
         {
@@ -280,7 +286,7 @@ public sealed partial class Match
         foreach (EntityId id in team.DiscoveredBuildings)
         {
             if ((!_buildingsById.TryGetValue(id, out BuildingState? live) || !live.IsAlive)
-                && team.TryGetRememberedBuilding(id, out RememberedBuilding memory)
+                && team.TryGetRememberedBuilding(id, out RememberedBuilding memory) && IsRoof(Definitions.GetBuilding(memory.Definition)) == isRoof
                 && PlacementPreview.FootprintsOverlap(center, halfX, halfZ, memory.Position, memory.Footprint))
             {
                 return true;
@@ -300,6 +306,11 @@ public sealed partial class Match
         Vector2 footprint = BuildGrid.FootprintOf(record, placement.Rotation);
         float halfX = footprint.X * 0.5f;
         float halfZ = footprint.Y * 0.5f;
+        if (IsRoof(record))
+        {
+            return OverlapsBuilding(position, halfX, halfZ, _ => true, isRoof: true) ? PlacementRejection.InFogOfWar : PlacementRejection.None;
+        }
+
         if (OverlapsBuilding(position, halfX, halfZ, _ => true)
             || CheckDeposits(record.Id, null, position, footprint, 0f, _ => true) != PlacementRejection.None)
         {

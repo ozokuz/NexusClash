@@ -6,10 +6,10 @@ using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 
-/// <summary>What the same Capitals use of Survival, Exploration and Statecraft: a border, posts, cellars, rations, catchers or Lee Walls, a camp and a Sounding Line. Nobody calls a levy: with all Workers in arms no work would be left to measure.</summary>
+/// <summary>What the same Capitals use of Survival, Exploration and Statecraft: a border, posts, cellars, rations, catchers or Lee Walls, a dome, a camp and a Sounding Line. Nobody calls a levy: with all Workers in arms no work would be left to measure.</summary>
 internal static partial class LargeLongMatch
 {
-    private static readonly string[] _settled = ["ration_cards", "storm_cellars", "field_camps", "sounding_line", "standing_contracts", "border_stones"];
+    private static readonly string[] _settled = ["ration_cards", "storm_cellars", "field_camps", "sounding_line", "standing_contracts", "border_stones", "great_dome"];
 
     private static void AddSettlement(Match match, SideId side, bool isEven)
     {
@@ -22,6 +22,7 @@ internal static partial class LargeLongMatch
             ScenarioStaging.AddNearHq(match, side, new("border_stone"), finished: true, Reach, from: 30f);
         }
 
+        ScenarioStaging.AddNearHq(match, side, new("great_dome"), finished: true, Reach);
         EntityId line = ScenarioStaging.AddNearHq(match, side, new("sounding_line"), finished: true, Reach);
         EntityId[] crew = [.. Enumerable.Range(0, 2).Select(i => match.SpawnUnit(side, WorkerOf(match, side), match.GetBuilding(line).Position + new Vector3(3f, 0f, i)))];
         match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.Crew, side, crew, line));

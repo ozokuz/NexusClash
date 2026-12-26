@@ -49,7 +49,7 @@ public sealed partial class Match
         DeedKind.WorkWithoutGenerators => Mode.Power != null && CanPlaceAny(side, building => building.Power is { Uses.Amount: > 0 }),
         DeedKind.LoseToFire => CanPlaceAny(side, building => building.Crank != null) || Mode.Workshops?.BurningWaste != null || Mode.Power != null,
         DeedKind.HaveBuildingHitByStorm or DeedKind.LoseBuildingToStorm => _weather != null && (StrikesOf(Environment.Storm!) != null || (Mode.Power != null && SurgeOf(Environment.Storm!) != null)),
-        DeedKind.StayInTheOpen => _weather != null && CanStormHarm(side),
+        DeedKind.StayInTheOpen or DeedKind.PassStormUnharmed => _weather != null && CanStormHarm(side),
         DeedKind.FindFarDeposit => Fog.Enabled && Environment.RawResources.Count > 0 && _sides.Any(other => !AreAllies(side, other)),
         DeedKind.TradeGood => _offers != null && _sides.Count > 1,
         DeedKind.HoldFarPlace => HasEnemies(side) && _stores != null,

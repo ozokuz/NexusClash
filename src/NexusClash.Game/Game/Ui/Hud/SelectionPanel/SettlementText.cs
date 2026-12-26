@@ -53,6 +53,11 @@ public static class SettlementText
             lines.Add(engine.Pulled is WeatherLever lever ? $"It {WeatherText.Pulled(lever, match)}" : engine.HasPower ? "Ready: one lever for this Storm" : "It stands still: it needs all its power");
         }
 
+        if (now.Roof is RoofView roof)
+        {
+            lines.Add(!roof.IsWhole ? "The glass is broken: whoever is under it stands outside. Mend it" : roof.HasPower ? "No Storm gets in here" : "It keeps no Storm off: it needs all its power");
+        }
+
         if (now.LevySeconds is int levy)
         {
             lines.Add($"The Workers fight for another {KnowHowText.Clock(levy)}");

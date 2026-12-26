@@ -22,6 +22,9 @@ public sealed partial class KnowHowDefinition : Resource
     /// <summary>What a machine does to the next Storm; null for any other building.</summary>
     [Export] public WeatherEngineDefinition? Engine { get; set; }
 
+    /// <summary>For a roof of glass on posts, how many of its HP it needs for whole glass, in percent; 0 for any other building.</summary>
+    [Export] public int GlassWholeFromPercent { get; set; }
+
     /// <summary>For a stone that marks a border, how far apart two can stand with a line between them, in metres, and for how long after a warning the same rival causes no other; 0 for any other building.</summary>
     [Export] public float BorderReach { get; set; }
     [Export] public int BorderQuietSeconds { get; set; }
@@ -39,6 +42,7 @@ public sealed partial class KnowHowDefinition : Resource
         Sounder = Sounder?.ToRecord(),
         Border = BorderReach > 0f ? new BorderRecord(BorderReach, BorderQuietSeconds) : null,
         Engine = Engine?.ToRecord(),
+        Roof = GlassWholeFromPercent > 0 ? new RoofRecord(GlassWholeFromPercent) : null,
         PostPlaces = PostPlaces,
         PacksUp = PacksUp,
     };

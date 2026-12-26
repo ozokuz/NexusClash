@@ -24,4 +24,7 @@ public enum BuildGroup
 
     /// <summary>What a Side studies in, and what the technologies it learns let it build.</summary>
     Research,
+
+    /// <summary>What keeps a Storm off, catches it or changes it.</summary>
+    Weather,
 }
