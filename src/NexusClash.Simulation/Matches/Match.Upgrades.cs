@@ -65,11 +65,12 @@ public sealed partial class Match
     {
         if (building.Works.IsClosed && building.IsOperational)
         {
+            bool usedNone = PowerUseOf(building).Amount == 0;
             building.Works.Tick();
             if (!building.Works.IsClosed)
             {
                 building.AutomaticFactory?.SetBlock(Production.ProductionBlock.None, default);
-                ForgetPowerUse(building);
+                ForgetPowerUse(building, usedNone);
                 SizeTrays(building);
             }
         }
