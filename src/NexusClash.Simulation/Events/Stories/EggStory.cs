@@ -27,7 +27,7 @@ public sealed record EggStoryRules(
 
     internal override Story Create() => new EggStory(this);
 
-    private protected override bool AreNumbersSane => Meal.Amount >= 1 && FollowSeconds >= 1 && MostHungry >= 0;
+    private protected override bool IsSaneIn(MatchModeRecord mode) => mode.Events?.Open != null && Meal.Amount >= 1 && FollowSeconds >= 1 && MostHungry >= 0;
 }
 
 /// <summary>One card for each thing that can have been done with the Egg.</summary>

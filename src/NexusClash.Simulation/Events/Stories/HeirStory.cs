@@ -28,7 +28,7 @@ public sealed record HeirStoryRules(
 
     internal override Story Create() => new HeirStory(this);
 
-    private protected override bool AreNumbersSane => TaxEvery >= 2 && Food.Count > 0 && Meals >= 1 && ProudCycles >= 0;
+    private protected override bool IsSaneIn(MatchModeRecord mode) => mode.Events?.Open != null && TaxEvery >= 2 && Food.Count > 0 && Meals >= 1 && ProudCycles >= 0;
 }
 
 /// <summary>One card for each thing that can have become of the Heir.</summary>
@@ -312,7 +312,7 @@ internal sealed class HeirStory(HeirStoryRules rules) : Story, IForesees
         }
 
         int left = rules.Meals;
-        foreach (DefinitionId food in rules.Food.OrderByDescending(food => host.AmountOf(owner, food)).ToArray())
+        foreach (DefinitionId food in rules.Food.Where(host.HasGood).OrderByDescending(food => host.AmountOf(owner, food)).ToArray())
         {
             int eaten = host.TakeGoods(owner, food, left);
             left -= eaten;

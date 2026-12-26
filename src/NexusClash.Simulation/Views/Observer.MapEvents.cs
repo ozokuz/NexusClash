@@ -56,9 +56,15 @@ public static partial class Observer
         }
 
         StoryView view = new(chain.Id, story.Step, [chain.First, .. chain.Later.Distinct()], [.. story.Notes], story.Owner, story.Seen.Unit, story.Seen.Hungry);
-        return story is not HeirStory heir ? view : view with
+        System.Collections.Generic.IReadOnlyList<SideId> sides = MatchFormats.Sides(match.Settings.Format);
+        return story is CompanyStory company ? view with
         {
-            Sides = [.. MatchFormats.Sides(match.Settings.Format).Select(side => new StorySideView(heir.TitlesOf(side), heir.TaxPaidBy(side), heir.TaxGotBy(side)))],
+            Sides = [.. sides.Select(side => new StorySideView(Hired: company.Hands.Count(hand => hand.Side == side), Rent: company.RentOf(side)))],
+            Plots = [.. company.Plots.Select(plot => new StoryPlotView(plot.Land, plot.Center, plot.Holder, company.PlotCells))],
+        }
+        : story is not HeirStory heir ? view : view with
+        {
+            Sides = [.. sides.Select(side => new StorySideView(heir.TitlesOf(side), heir.TaxPaidBy(side), heir.TaxGotBy(side)))],
             HasCrowns = heir.HasCrowns,
             Foreseen = heir.Owner is SideId host && seat is SideId player && match.Control.MayOrder(player, host) ? heir.Foreseen : null,
         };

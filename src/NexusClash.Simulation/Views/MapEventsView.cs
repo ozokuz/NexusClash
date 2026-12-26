@@ -52,13 +52,28 @@ public sealed record StoryView(DefinitionId Id, int Step, ValueList<DefinitionId
 
     /// <summary>The event that comes after the next one, as a guest told their host: a secret of that Side. Null for everybody else.</summary>
     public DefinitionId? Foreseen { get; init; }
+
+    /// <summary>The ground beside HQs that was sold, where nobody builds now.</summary>
+    public ValueList<StoryPlotView> Plots { get; init; } = [];
+}
+
+/// <summary>A plot that a Side sold.</summary>
+/// <param name="Land">Beside whose HQ it is.</param>
+/// <param name="Holder">Who has it now; null while it is the first buyer's.</param>
+/// <param name="Cells">How many cells it is wide and deep.</param>
+public readonly record struct StoryPlotView(SideId Land, Vector3 Center, SideId? Holder, int Cells)
+{
+    /// <summary>X by Z, in metres.</summary>
+    public Vector2 Size => new(Cells * Buildings.BuildGrid.CellSize);
 }
 
 /// <summary>What a Side has of a chain of events, for everybody.</summary>
 /// <param name="Titles">How many titles it was given or bought.</param>
 /// <param name="TaxPaid">How many crates its Carts gave to the ruler of the roads.</param>
 /// <param name="TaxGot">How many of those it got.</param>
-public readonly record struct StorySideView(int Titles, int TaxPaid, int TaxGot);
+/// <param name="Hired">How many of its Workers work for somebody else.</param>
+/// <param name="Rent">What it got for land beside an HQ, in Credits or in Goods where there are none.</param>
+public readonly record struct StorySideView(int Titles = 0, int TaxPaid = 0, int TaxGot = 0, int Hired = 0, int Rent = 0);
 
 /// <summary>Rings, Renown and Carts of Map events in open country.</summary>
 /// <param name="Rings">For everybody.</param>

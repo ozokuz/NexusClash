@@ -52,6 +52,11 @@ public sealed partial class Match
 
     private IEnumerable<int> HalfPlacesOf(SideId side)
     {
+        foreach (int halves in HalfPlacesOfHands(side))
+        {
+            yield return halves;
+        }
+
         foreach (UnitState unit in _units)
         {
             if (unit.Side == side && unit.IsAlive && unit.Hero == null)

@@ -48,11 +48,11 @@ internal static class TestLongEvents
     };
 
     /// <summary>The start of such a match: the first Calm has only just begun.</summary>
-    public static Match Begin(MapEventsRecord events, bool fogOfWar = false, DefinitionId? world = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, params Vector3[] grounds)
+    public static Match Begin(MapEventsRecord events, bool fogOfWar = false, DefinitionId? world = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, System.Func<MatchDefinitions, MatchDefinitions>? with = null, params Vector3[] grounds)
     {
         DefinitionId faction = ShippedElarans.Id;
         EnvironmentRecord played = ShippedDefinitions.Create().EnvironmentOrDefault(world ?? TestColonies.ForestWorld).PlayedIn(TestColonies.Mode);
-        MatchDefinitions all = ShippedDefinitions.Create();
+        MatchDefinitions all = (with ?? (same => same))(ShippedDefinitions.Create());
         UnitRecord person = all.GetUnit(new("auditor"));
         all = all.With(
             units: [.. all.Units, person with { Id = Rover, Speed = 3f, MaxHp = 60 }, all.GetUnit(Guard) with { Id = Hired }],
@@ -101,7 +101,7 @@ internal static class TestLongEvents
     /// <summary>The same with the event open.</summary>
     public static Match Open(MapEventRecord what, bool fogOfWar = false, DefinitionId? world = null, MatchFormat format = MatchFormat.OneVsOne, params Vector3[] grounds)
     {
-        Match match = Begin(With(what), fogOfWar, world, format, 5, grounds);
+        Match match = Begin(With(what), fogOfWar, world, format, grounds: grounds);
         Call(match);
         return match;
     }

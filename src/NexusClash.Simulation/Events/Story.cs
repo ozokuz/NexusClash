@@ -43,6 +43,26 @@ public enum StoryDeed
 
     /// <summary>Whoever stood by the Heir is out of the match.</summary>
     HeirOnTheirOwn = 27,
+
+    PlotSold = 28,
+    NobodySoldPlot = 29,
+    CompanyTownOpened = 30,
+    ShopsOpened = 31,
+    CompanyBankrupt = 32,
+
+    /// <summary>A workshop went to whoever bid most.</summary>
+    WorkshopSold = 33,
+
+    /// <summary>The landowner paid double to have it back.</summary>
+    PlotBoughtBack = 34,
+
+    /// <summary>Somebody else bought a plot, with the shop on it.</summary>
+    PlotSoldOn = 35,
+    ShopGivenUp = 36,
+    CompanyLeft = 37,
+
+    /// <summary>All who signed are out of the match.</summary>
+    SignersGone = 38,
 }
 
 /// <summary>One line of the history that the next card repeats.</summary>

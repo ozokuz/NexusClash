@@ -56,9 +56,10 @@ internal static class TestMapEvents
     /// <summary><see cref="Events"/> with only <paramref name="only"/>.</summary>
     public static MapEventsRecord With(MapEventRecord only) => Events with { Catalogue = [only] };
 
-    public static Match OnFlatGround(MapEventsRecord? events = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, System.Func<EconomyRecord, EconomyRecord>? edit = null, GladesRecord? glades = null)
+    public static Match OnFlatGround(MapEventsRecord? events = null, MatchFormat format = MatchFormat.OneVsOne, int eventSeed = 5, System.Func<EconomyRecord, EconomyRecord>? edit = null, GladesRecord? glades = null, System.Func<MatchDefinitions, MatchDefinitions>? with = null)
     {
         MatchDefinitions from = TestDeals.Definitions(economy => economy with { Contracts = null, SettlementSeconds = 1000, ShelfDriftPerMille = 0 });
+        from = (with ?? (same => same))(from);
         from = from.With(modes:
         [
             .. from.Modes.Select(mode => mode.Economy is not EconomyRecord economy ? mode

@@ -90,6 +90,12 @@ public sealed record MapEventsRecord
     /// <summary>The chains of events: a match has one of them at most.</summary>
     public ValueList<StoryRules> Stories { get; init; } = [];
 
+    /// <summary>In how many of a thousand matches one of them comes.</summary>
+    public int StoryPerMille { get; init; } = 1000;
+
+    /// <summary>After how many other events a story begins at the latest. It is never the very first.</summary>
+    public int LatestStoryStart { get; init; } = 3;
+
     /// <summary>Every event there is in this mode, whatever world or Format it needs.</summary>
     public ValueList<MapEventRecord> Catalogue { get; init; } = [];
 
@@ -101,7 +107,7 @@ public sealed record MapEventsRecord
         var random = MatchRandom.ForMapEvent(eventSeed, 0);
         random.Shuffle(deck);
         StoryRules[] stories = [.. Stories.Where(story => story.Later.Append(story.First).All(step => Catalogue.Any(each => each.Id == step && each.Fits(environment, format))))];
-        if (stories.Length == 0)
+        if (stories.Length == 0 || random.Next(0, 1000) >= StoryPerMille)
         {
             return [.. deck.Take(DeckSize)];
         }
@@ -112,9 +118,6 @@ public sealed record MapEventsRecord
         cards.Insert(SimMath.Min(random.Next(1, LatestStoryStart + 1), cards.Count), Get(chosen.First));
         return [.. cards];
     }
-
-    /// <summary>After how many other events a story begins at the latest.</summary>
-    private const int LatestStoryStart = 3;
 
     /// <summary>The same without the events that make no sense in <paramref name="economy"/>.</summary>
     internal MapEventsRecord For(EconomyRecord economy) =>

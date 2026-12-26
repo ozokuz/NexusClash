@@ -159,6 +159,15 @@ public static partial class MatchViewCodec
             writer.Write(side.Titles);
             writer.Write(side.TaxPaid);
             writer.Write(side.TaxGot);
+            writer.Write(side.Hired);
+            writer.Write(side.Rent);
+        });
+        WriteAll(writer, story.Plots, plot =>
+        {
+            writer.Write(plot.Land);
+            writer.Write(plot.Center);
+            writer.Write(plot.Holder ?? SideId.Neutral);
+            writer.Write(plot.Cells);
         });
         writer.Write(story.HasCrowns);
         writer.WriteOptional(story.Foreseen);
@@ -173,7 +182,8 @@ public static partial class MatchViewCodec
         reader.ReadEntityId(),
         reader.ReadInt32())
     {
-        Sides = ReadAll(reader, () => new StorySideView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32())),
+        Sides = ReadAll(reader, () => new StorySideView(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32())),
+        Plots = ReadAll(reader, () => new StoryPlotView(reader.ReadSide(), reader.ReadVector3(), SideOrNobody(reader.ReadOwner()), reader.ReadInt32())),
         HasCrowns = reader.ReadBool(),
         Foreseen = reader.ReadOptionalDefinitionId(),
     };
