@@ -137,6 +137,6 @@ public static class SimulationVersion
         "137: seven technologies of Industry and Logistics: charges that blow up rocks, buildings after patterns whose faults stop the whole type, a Master's workshop, a furnace that may never go cold, and hoists, balloons and pipes that carry Goods without a road (#192)",
         "138: taken by the rest of Survival (#192)",
         "139: taken by the rest of Exploration and Statecraft (#193)",
-        "140: fighters with a post at one building each have a spot of their own round it (#194)",
+        "140: fighters with a post at one building each have a spot of their own round it, whoever is a fighter for a while takes its shots from a store and leaves the rest there, papers count as one traded Good, and what a Storm Pole draws leaves nothing to study (#194)",
     ];
 }

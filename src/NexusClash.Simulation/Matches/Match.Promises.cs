@@ -75,13 +75,14 @@ public sealed partial class Match
         return null;
     }
 
-    /// <summary><paramref name="side"/> gave <paramref name="good"/> to another for something.</summary>
+    /// <summary><paramref name="side"/> gave <paramref name="good"/> to another for something. Whatever they are on, <b>Papers</b> count as one Good.</summary>
     private void NoteTraded(SideId side, DefinitionId good)
     {
         if (WantsDeed(side, DeedKind.TradeGood))
         {
+            bool isPaper = Definitions.GetGood(good).IsPaper;
             int number = 0;
-            while (Definitions.Goods[number].Id != good)
+            while (Definitions.Goods[number].Id != good && !(isPaper && Definitions.Goods[number].IsPaper))
             {
                 number++;
             }
