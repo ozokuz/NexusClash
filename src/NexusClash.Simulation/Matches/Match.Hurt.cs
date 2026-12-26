@@ -96,6 +96,7 @@ public sealed partial class Match
     /// <summary>True when <paramref name="building"/> takes <paramref name="unit"/> in to rest. While a Storm is on, a home and an HQ take in no more than are safe there, or being hurt would be a way to a place.</summary>
     private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits
         && (Definitions.GetBuilding(building.Definition).Care is not CareRecord care || care.ForRobots == (unit.Battery != null))
+        && BedsIn(building) > 0
         && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building, unit.Side) : BedsIn(building)) > BedsTakenIn(building.Id);
 
     private void TickHurt()
@@ -173,8 +174,10 @@ public sealed partial class Match
             return;
         }
 
-        if (hurt.IsNew && !IsBusyWithBattery(unit) && !IsBusyWithLoad(unit) && JobOf(unit) is not { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove })
+        QueuedOrder? job = JobOf(unit);
+        if ((hurt.IsNew || job != null) && !IsBusyWithBattery(unit) && !IsBusyWithLoad(unit) && job is not { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove })
         {
+            // Work may come back to it later too: after a Walkout, or a while as a fighter.
             // It still gets to where it was sent, and drops the work it was to do there. A Cart it pulls it doesn't leave on the road, nor before the load is where it belongs.
             hurt.IsNew = false;
             if (unit is { Gathering: not null, Muster: null })
@@ -222,7 +225,11 @@ public sealed partial class Match
             EndMealTrip(unit, trip);
         }
 
-        hurt.Work ??= RememberWork(unit);
+        if (hurt.Work is null or { Orders.Count: 0 })
+        {
+            hurt.Work = RememberWork(unit);
+        }
+
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Mover.Stop(this);

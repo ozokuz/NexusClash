@@ -50,6 +50,35 @@ public sealed class WalkoutTests
         Assert.Equal(OrderRejection.NobodyWishes, TestTiers.Give(match, MatchOrder.AnswerWish(SideId.Cyan, isGranted: true)));
     }
 
+    /// <summary>The nurse lies in the bed of her own Infirmary when all walk out, and is still hurt when they go back: she keeps her work, but goes to bed first.</summary>
+    [Fact]
+    public void TheHurtWhoWalkOutKeepTheirWorkAndRestBeforeTheyGoBackToIt()
+    {
+        (Match match, _) = TestMoods.Begin(LongTiers.Capital, people: 20, haulers: 2, changes: ["modes.long_combined.Hurt.RestSeconds=600", "factions.elarans.Mood.Steps.0.WalkoutPercent=100"]);
+        TestMatches.SetGoods(match, SideId.Cyan, [new GoodAmount(TestMoods.Rations, 300), new GoodAmount(TestMoods.Bread, 200)]);
+        EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(-4f, 0f, 14f));
+        EntityId hurt = TestColonies.WorkerBeside(match, sawmill, new Vector3(4f, 0f, 0f));
+        Assert.True(TestOrders.For(match, MatchOrderKind.Crew, [hurt], sawmill).Succeeded);
+        TestInfirmaries.Wound(match, hurt);
+        EntityId hq = TestColonies.HqOf(match);
+        Assert.True(TestMatches.RunUntil(match, () => TestInfirmaries.LiesIn(match, hq, hurt), 30f));
+        TestMoods.RunCycle(match);
+
+        UnitState unit = TestInfirmaries.Anywhere(match, hurt);
+        Assert.Equal((true, EntityId.None), (unit.Hurt != null, unit.Inside));
+        Assert.Equal(sawmill, Assert.Single(unit.Protest!.Orders).Target);
+
+        for (int i = 0; i < 3; i++)
+        {
+            TestColonies.WorkerBeside(match, hq, new Vector3(7f, 0f, i)); // They bring the wish.
+        }
+
+        Assert.Equal(OrderRejection.None, TestTiers.Give(match, MatchOrder.AnswerWish(SideId.Cyan, isGranted: true)));
+        Assert.True(TestMatches.RunUntil(match, () => unit.Protest == null, 90f), $"Only {TestTiers.Paid(match)} was brought.");
+        Assert.True(TestMatches.RunUntil(match, () => TestInfirmaries.LiesIn(match, hq, hurt), 60f), "It went to work.");
+        Assert.Equal(sawmill, Assert.Single(unit.Hurt!.Work!.Orders).Target);
+    }
+
     [Theory]
     [InlineData(MoodStep.Best)]
     [InlineData(MoodStep.Normal)]

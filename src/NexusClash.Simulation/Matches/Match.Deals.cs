@@ -72,6 +72,8 @@ public sealed partial class Match
                 {
                     cart.Line = EntityId.None;
                 }
+
+                StopCartsAtGates();
             }
         }
     }
@@ -228,6 +230,11 @@ public sealed partial class Match
         deal.Close(end, by);
         deal.Patience = PatienceTicks;
         SizeCounter(book, deal.Place);
+        if (end == DealEnd.Robbed)
+        {
+            StopCartsAtGates(); // The gates of the other are shut for them from now on.
+        }
+
         foreach (SideId side in new[] { deal.Driver, deal.Host })
         {
             SideId other = deal.OtherThan(side);
