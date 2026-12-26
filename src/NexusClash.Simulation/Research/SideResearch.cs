@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Research;
 
 /// <summary>What one Side has learned, what it studies, and what it means to study next.</summary>
-internal sealed class SideResearch(ResearchTree tree)
+internal sealed partial class SideResearch(ResearchTree tree)
 {
     private ulong _known;
     private ulong _heard;
@@ -27,6 +28,9 @@ internal sealed class SideResearch(ResearchTree tree)
     /// <summary>All that its technologies do, in the order of the tree. Filled when one is finished, as rules ask for them all the time.</summary>
     public CardEffect[] Effects { get; private set; } = [];
 
+    /// <summary>The fastest work at an empty Deposit among them, in thousandths; each Worker at one asks for it in every tick.</summary>
+    public int EmptyDepositPerMille { get; private set; }
+
     /// <summary>What was last worked out of what the match shows it, and from which facts. No part of the state: it follows from the match.</summary>
     public (int Facts, TechnologySet Shown)? Shown { get; set; }
 
@@ -35,7 +39,9 @@ internal sealed class SideResearch(ResearchTree tree)
         _known = Known.With(technology).Bits;
         Queue.Remove(technology);
         Studies.RemoveAll(study => study.Technology == technology);
+        Clocks.RemoveAll(clock => clock.Technology == technology);
         CollectEffects();
+        KeepCounters();
     }
 
     public Study? StudyOf(int technology) => Studies.Find(study => study.Technology == technology);
@@ -105,6 +111,7 @@ internal sealed class SideResearch(ResearchTree tree)
             study.Walk(walker);
         }
 
+        WalkPrices(walker);
         if (walker.IsReading)
         {
             CollectEffects();
@@ -120,5 +127,6 @@ internal sealed class SideResearch(ResearchTree tree)
         }
 
         Effects = [.. effects];
+        EmptyDepositPerMille = effects.OfType<DigEmptyDeposits>().Select(dig => dig.SpeedPerMille).DefaultIfEmpty().Max();
     }
 }

@@ -77,7 +77,7 @@ public sealed partial class Match
         bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || IsStudyBuilding(building) || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
         bool isMarketPost = record.IsMarketPost && _offers != null;
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null || isMarketPost);
-        if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
+        if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && record.Shelf == null && !hasInTray && !hasOutTray)
         {
             return;
         }
@@ -97,6 +97,7 @@ public sealed partial class Match
             stores.LimitFood(at.Larder, building.Side);
         }
 
+        at.OnShelf = record.Shelf != null ? stores.NewStore(StoreRole.Shelf) : null;
         at.Counter = isMarketPost ? stores.NewStore(StoreRole.Counter) : null;
         at.Guests = isMarketPost ? stores.NewStore(StoreRole.Guests) : null;
         at.IsStation = record.StationGood != null;
@@ -108,7 +109,7 @@ public sealed partial class Match
             at.Depot.Room = depotRoom;
             stores.LimitWaste(at.Depot, (int)(depotRoom * rules.WasteShare));
             at.IsFront = record.IsFrontDepot && Mode.Supply != null;
-            at.Haulers = record.IsHq ? rules.HqHaulers : rules.DepotHaulers;
+            at.Haulers = record.IsHq ? rules.HqHaulers : record.Sharing != null ? 0 : rules.DepotHaulers;
         }
 
         SizeTrays(building);
@@ -138,6 +139,7 @@ public sealed partial class Match
         }
 
         LeaveStudies(building, isTaken: false);
+        LeaveKnowHow(building);
         DropFirstCall(building);
         TakeCartsFrom(building.Id);
         ForgetGuestGoodsAt(building.Id);
@@ -155,7 +157,7 @@ public sealed partial class Match
             held = [.. held.Where(amount => amount.Good != fuel)];
         }
 
-        Spill(held, building.Position, building.IsDestroyed ? stores.Rules.CrateShare : 1f, GoodsFlow.LostWithBuilding);
+        Spill(held, building.Position, building.IsDestroyed ? Definitions.GetBuilding(building.Definition).Sharing?.CrateShare ?? stores.Rules.CrateShare : 1f, GoodsFlow.LostWithBuilding);
     }
 
     /// <summary>Works out how much fits in the trays of <paramref name="building"/> now. Called whenever its recipe, its queue or its size changes.</summary>

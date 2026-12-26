@@ -76,7 +76,7 @@ public sealed partial class ResearchScreen : PanelContainer
 
     public void Bind(MatchController? match)
     {
-        (_match, _shown, _side, _picked, _hall) = (match, null, null, null, EntityId.None);
+        (_match, _shown, _side, _picked, _hall, _question) = (match, null, null, null, EntityId.None, null);
         Close();
     }
 
@@ -119,6 +119,7 @@ public sealed partial class ResearchScreen : PanelContainer
     public void Close()
     {
         _isOpen = false;
+        _question = null;
         HoldKeyboard(false);
         UiKit.SetActive(this, false);
     }
@@ -127,7 +128,17 @@ public sealed partial class ResearchScreen : PanelContainer
     public void ShowSide(SideId side)
     {
         _side = side;
+        _question = null;
         Refresh();
+    }
+
+    /// <summary>Picks <paramref name="technology"/>, if the tree on screen has it.</summary>
+    public void PickTechnology(DefinitionId technology)
+    {
+        if (_side is SideId side && _match?.TreeOf(side)?.NumberOf(technology) is int number)
+        {
+            Pick(number);
+        }
     }
 
     /// <summary>Shows what the last view says.</summary>
@@ -154,7 +165,7 @@ public sealed partial class ResearchScreen : PanelContainer
         UiKit.SetActive(_details, picked != null);
         if (picked is int number)
         {
-            _details.ShowTechnology(_match.Config, tree, side, number, hall, isPlayer);
+            _details.ShowTechnology(_match.Config, tree, side, number, hall, isPlayer, AskedAbout(tree, side.Research.Notes, number));
         }
 
         UiKit.SetActive(_hallButton, halls.Length > 1);
@@ -178,8 +189,25 @@ public sealed partial class ResearchScreen : PanelContainer
         }
     }
 
-    /// <summary>Connected in research_screen.tscn: studies the picked technology in the hall that is chosen, or stops with it.</summary>
+    /// <summary>Connected in research_screen.tscn: studies the picked technology in the hall that is chosen, or stops with it. While the screen asks, it is the yes.</summary>
     public void OnStudyPressed()
+    {
+        if (!SayYes())
+        {
+            StudyPick();
+        }
+    }
+
+    /// <summary>Connected in research_screen.tscn: puts the picked technology last in the queue, after all it still needs, or takes it out. While the screen asks, it is the no.</summary>
+    public void OnQueuePressed()
+    {
+        if (!SayNo())
+        {
+            QueuePick();
+        }
+    }
+
+    private void StudyPick()
     {
         if (PlayerPick() is not (SideId side, int number, ResearchTree tree, ResearchNotesView notes) || !_details.StudyButton.Interactable)
         {
@@ -191,16 +219,16 @@ public sealed partial class ResearchScreen : PanelContainer
         {
             Give(MatchOrder.StopStudy(side, status.Building));
         }
-        else if (HallFor(number, notes, Halls) is BuildingView hall)
+        else if (HallFor(number, notes, Halls) is BuildingView hall && MayClose([number], number, isForQueue: false, tree, notes))
         {
             Give(MatchOrder.Study(side, hall.Id, tree[number].Id));
         }
     }
 
-    /// <summary>Connected in research_screen.tscn: puts the picked technology last in the queue, after all it still needs, or takes it out.</summary>
-    public void OnQueuePressed()
+    private void QueuePick()
     {
-        if (PlayerPick() is not (SideId side, int number, ResearchTree tree, ResearchNotesView notes) || !_details.QueueButton.Interactable)
+        // The answer to the question comes while the buttons stand for yes and no.
+        if (PlayerPick() is not (SideId side, int number, ResearchTree tree, ResearchNotesView notes) || !(IsAsking || _details.QueueButton.Interactable))
         {
             return;
         }
@@ -211,9 +239,10 @@ public sealed partial class ResearchScreen : PanelContainer
             return;
         }
 
-        foreach (int each in WithNeeds(tree, notes, number))
+        List<int> order = WithNeeds(tree, notes, number);
+        if (MayClose(order, number, isForQueue: true, tree, notes))
         {
-            Give(MatchOrder.QueueStudy(side, tree[each].Id));
+            order.ForEach(each => Give(MatchOrder.QueueStudy(side, tree[each].Id)));
         }
     }
 
@@ -277,6 +306,7 @@ public sealed partial class ResearchScreen : PanelContainer
         if (_side is SideId side && _match?.TreeOf(side) is ResearchTree tree)
         {
             _picked = tree[number].Id;
+            _question = null;
             Refresh();
         }
     }
@@ -313,7 +343,7 @@ public sealed partial class ResearchScreen : PanelContainer
             return $"You hear how much {SideNames.Of(_side!.Value)} learns, and of some things what";
         }
 
-        string[] now = [.. notes.Studies.Where(study => study.IsOpen).Select(study => ResearchText.OfHall(study, tree, _match!.Config))];
+        string[] now = [.. notes.Studies.Where(study => study.IsOpen).Select(study => ResearchText.OfHall(study, tree, notes, _match!.Config))];
         string queue = notes.Queue.Count == 0 ? string.Empty : $". Next: {string.Join(", ", notes.Queue.Select(each => _match!.Config.TechnologyNameOf(tree[each].Id)))}";
         return (now.Length == 0 ? "Nothing is being studied" : string.Join("; ", now)) + queue;
     }

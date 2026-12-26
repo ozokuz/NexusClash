@@ -10,11 +10,11 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>What <paramref name="unit"/> does now, for <see cref="TakeUp"/>. To haul for a Depot and to pull a Cart are no Orders, so that is remembered apart.</summary>
+    /// <summary>What <paramref name="unit"/> does now, for <see cref="TakeUp"/>. To haul for a Depot, to pull a Cart and to walk along with a convoy are no Orders, so that is remembered apart.</summary>
     private InterruptedWork RememberWork(UnitState unit)
     {
         List<QueuedOrder> orders = [];
-        if (CurrentOrderOf(unit) is QueuedOrder current)
+        if (ConvoyOf(unit).IsNone && CurrentOrderOf(unit) is QueuedOrder current)
         {
             orders.Add(current);
         }
@@ -23,18 +23,33 @@ public sealed partial class Match
         return new InterruptedWork(orders, ServedBy(unit), unit.Builder?.RepairHpPerSecond ?? 0f);
     }
 
-    /// <summary>The Cart <paramref name="unit"/> pulls or the HQ or Depot it hauls for, also when it left that only to charge or for air; none when it does neither.</summary>
+    /// <summary>The Line whose convoy <paramref name="unit"/> walks along with; none for any other. Its way to the Carts is no Order of its player's.</summary>
+    private EntityId ConvoyOf(UnitState unit) => _fleet?.Escorts.GetValueOrDefault(unit.Id) ?? EntityId.None;
+
+    /// <summary>The Cart <paramref name="unit"/> pulls, the convoy it walks along with or the HQ or Depot it hauls for, also when it left that only to charge or for air; none when it does neither.</summary>
     private EntityId ServedBy(UnitState unit) => _fleet?.CartOf(unit.Id) is CartState cart ? cart.Id
+        : ConvoyOf(unit) is { IsNone: false } convoy ? convoy
         : IsHauler(unit.Id) ? _stores!.DepotOfHauler(unit.Id)
         : unit.Refuge?.Work.Served ?? unit.Served;
 
     /// <summary>
-    /// <paramref name="unit"/> pulls the Cart or hauls for the Depot <paramref name="served"/> again, unless others do by now. Both look for people of
+    /// <paramref name="unit"/> pulls the Cart, walks along with the convoy or hauls for the Depot <paramref name="served"/> again, unless others do by now. Both look for people of
     /// their own as well, but a Depot only close by, and a Cart takes whoever is nearest: a Shelter or a Charging Station far off would leave an HQ without haulers.
     /// </summary>
     private void Serve(UnitState unit, EntityId served)
     {
-        if (!IsUnitIdle(unit.Id) || !CanPull(unit))
+        if (!IsUnitIdle(unit.Id))
+        {
+            return;
+        }
+
+        if (_fleet?.LineOf(served) is CartLine { IsConvoy: true } line && line.Side == unit.Side)
+        {
+            _fleet.SetEscort(unit.Id, line.Id);
+            return;
+        }
+
+        if (!CanPull(unit))
         {
             return;
         }

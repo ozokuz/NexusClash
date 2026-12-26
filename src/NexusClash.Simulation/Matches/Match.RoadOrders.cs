@@ -72,7 +72,7 @@ public sealed partial class Match
             }
         }
 
-        VisibilityState least = LaysAtOnce(side) ? VisibilityState.Visible : VisibilityState.Explored;
+        VisibilityState least = LaysAtOnce(side, kind) ? VisibilityState.Visible : VisibilityState.Explored;
         RoadGround ground = new(
             BuildGrid, roads.Cells, Map?.Terrain, KnownSolids(side).Concat(RoadGround.ObstaclesOf(Map)), codes,
             cell => !Fog.Enabled || Fog.TeamOf(side).Cells[cell] >= least);
@@ -90,7 +90,7 @@ public sealed partial class Match
     private OrderRejection PlaceRoad(RoadNetwork roads, SideId side, MatchOrder order)
     {
         RoadKind kind = order.Road;
-        if (kind == RoadKind.None)
+        if (kind == RoadKind.None || kind > RoadKind.Track || (kind == RoadKind.Track && roads.Rules.Track == null))
         {
             return OrderRejection.InvalidOrder;
         }
@@ -120,7 +120,7 @@ public sealed partial class Match
 
         // A road over Rail-bed that lies there or is planned only adds the crossing to it.
         List<int> bought = [.. laid.Where(cell => RoadOrPlanAt(roads, side, cell.Cell).Kind != cell.Becomes.Kind).Select(cell => cell.Cell)];
-        bool atOnce = LaysAtOnce(side);
+        bool atOnce = LaysAtOnce(side, kind);
         if (!TryPayRoad(roads, side, kind, laid, bought.Count, atOnce, out int payment, out int crossingPayment, out OrderRejection unpaid))
         {
             return unpaid;
@@ -242,6 +242,11 @@ public sealed partial class Match
             return;
         }
 
+        if (plan.IsTearUp)
+        {
+            NoteRoadCut(roads, job.Cell, unit.Side);
+        }
+
         roads.FinishPlan(unit.Side, job.Cell, plan);
         roads.Set(job.Cell, plan.Becomes);
         GoOnWithRoads(roads, unit, job.Cell);
@@ -251,6 +256,11 @@ public sealed partial class Match
     private bool IsStillWanted(RoadNetwork roads, int cell, RoadPlan plan)
     {
         RoadCell now = roads.At(cell);
+        if (!plan.IsTearUp && now.Kind == RoadKind.Track)
+        {
+            return IsRoadGroundFree(roads, cell) && !plan.Becomes.IsCrossing;
+        }
+
         return plan.IsTearUp ? now.Kind != RoadKind.None
             : IsRoadGroundFree(roads, cell) && now != plan.Becomes && !now.IsCrossing
             && (plan.Payment > 0 || now.Kind == plan.Becomes.Kind) // A crossing alone was paid for: the Rail-bed under it is gone.

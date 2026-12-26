@@ -51,9 +51,9 @@ public sealed partial class StudyBar : VBoxContainer
             study = each.IsOpen && each.Building == building.Id ? each : study;
         }
 
-        UiKit.SetText(_title, study == null && !controls ? "Nothing is being studied" : ResearchText.OfHall(study, tree, match.Config));
+        UiKit.SetText(_title, study == null && !controls ? "Nothing is being studied" : ResearchText.OfHall(study, tree, notes, match.Config));
         UiKit.SetActive(_progress, study != null);
-        _progressFill.AnchorRight = study == null ? 0f : Mathf.Clamp(study.Knowledge / Mathf.Max(1, tree[study.Technology].Knowledge), 0f, 1f);
+        _progressFill.AnchorRight = study == null ? 0f : Mathf.Clamp(study.Knowledge / Mathf.Max(1, notes.Of(tree, study.Technology).Price), 0f, 1f);
         UiKit.SetActive(_button, controls);
         UiKit.SetActive(this, true);
     }

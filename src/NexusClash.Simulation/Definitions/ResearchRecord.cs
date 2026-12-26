@@ -35,7 +35,25 @@ public sealed record ResearchRecord
 
     /// <summary>The number of the first Tier whose technologies everybody hears of by name, as soon as a Side begins to study one.</summary>
     public int AnnouncedFromTier { get; init; }
+
+    /// <summary>What a Side still pays of what is left of a technology once it has its Breakthrough, in thousandths.</summary>
+    public int BreakthroughPerMille { get; init; }
+
+    /// <summary>What a Side learns from others by looking; null where nobody does.</summary>
+    public HearsayRecord? Hearsay { get; init; }
+
+    /// <summary>How many Tiers a Side has to be above a technology to study it at <see cref="OldSpeedPerMille"/>, as everybody knows of it by then; 0 for never.</summary>
+    public int OldAfterTiers { get; init; }
+
+    /// <summary>How fast a Side studies what is old to it, in thousandths of the usual.</summary>
+    public int OldSpeedPerMille { get; init; }
 }
+
+/// <summary>Hearsay: a Side that has had something new of another in Current sight for a while pays less for the technology behind it.</summary>
+/// <param name="Seconds">How long, without a break.</param>
+/// <param name="PerMille">What each Side that showed it takes off the price, in thousandths of all of it.</param>
+/// <param name="Sides">From how many Sides it learns.</param>
+public sealed record HearsayRecord(int Seconds, int PerMille, int Sides);
 
 /// <summary>
 /// Something a Side can learn once. All it does is in its <see cref="Effects"/>, which are kinds that any technology and any card may use, with their numbers: no rule of the match ever
@@ -61,6 +79,12 @@ public sealed record TechnologyRecord
 
     /// <summary>The other way at a fork: a Side can only ever have one of the two. Both name each other; null for one that isn't at a fork.</summary>
     public DefinitionId? ForkPartner { get; init; }
+
+    /// <summary>
+    /// The deeds of which one brings a Side its Breakthrough: the first of them that can be done in this world, on this Map and by its Faction. The others are
+    /// for where the first can't be. When none can, it has no Breakthrough there.
+    /// </summary>
+    public ValueList<DeedRecord> Breakthrough { get; init; } = [];
 
     /// <summary>What it does for a Side that knows it, for good.</summary>
     public ValueList<CardEffect> Effects { get; init; } = [];

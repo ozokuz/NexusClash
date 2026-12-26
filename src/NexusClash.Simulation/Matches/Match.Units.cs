@@ -195,7 +195,9 @@ public sealed partial class Match
             TickBuildingsOf(side, matchEnded);
             if (!matchEnded)
             {
+                TickRush(side);
                 TickHaulers(side);
+                TickCommonStores(side);
                 TickTier(side);
             }
         }
@@ -225,6 +227,7 @@ public sealed partial class Match
             TickAirSupplies();
             TickMood();
             TickStudies();
+            TickSharedCrews();
             TickOffers();
             TickEconomy();
         }

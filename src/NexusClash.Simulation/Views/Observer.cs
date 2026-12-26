@@ -164,6 +164,7 @@ public static partial class Observer
                     Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
+                    KnowHow = KnowHowOf(match, building),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -299,8 +300,8 @@ public static partial class Observer
                     }
 
                     break;
-                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded:
-                    // A Stockpile is private and so is what a Side agrees with another, so not even an ally hears of it.
+                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained:
+                    // A Stockpile is private and so is what a Side agrees with another or learns, so not even an ally hears of it.
                     if (tickEvent.Side == viewer.Side)
                     {
                         visible.Add(tickEvent);
@@ -317,6 +318,27 @@ public static partial class Observer
                     if (isTeam(exploded.Side) || Saw(exploded.Building))
                     {
                         visible.Add(exploded);
+                    }
+
+                    break;
+                case PostTaken taken:
+                    if (isTeam(taken.Side) || isTeam(taken.By) || Saw(taken.Post))
+                    {
+                        visible.Add(taken);
+                    }
+
+                    break;
+                case DriveInDanger danger:
+                    if (isTeam(danger.Side) || Saw(danger.Building))
+                    {
+                        visible.Add(danger);
+                    }
+
+                    break;
+                case PitFellIn fell:
+                    if (isTeam(fell.Side) || Saw(fell.Pit))
+                    {
+                        visible.Add(fell);
                     }
 
                     break;
@@ -373,18 +395,6 @@ public static partial class Observer
         }
 
         return visible;
-    }
-
-    /// <summary>
-    /// A seen shooter's shot at something the viewer doesn't see: no target, and only a flash this
-    /// long from the muzzle the way it fired, so neither the id nor the distance leaks.
-    /// </summary>
-    private static ShotFired IntoTheFog(ShotFired shot)
-    {
-        Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
-        float length = SimMath.Length(flat);
-        Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
-        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit, BlastRadius = 0f };
     }
 
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
@@ -458,6 +468,11 @@ public static partial class Observer
         if ((BatteryActivityOf(match, unit) ?? AirActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
         {
             return atPost;
+        }
+
+        if (match.CarriesAlong(unit))
+        {
+            return new UnitActivity(UnitActivityKind.CarryingAlong, Subject(match.EndOfHaul(unit.Id)), match.GoodHauledBy(unit.Id));
         }
 
         if (unit.NeedTrip is NeedTrip trip)
@@ -542,6 +557,11 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.Stripping, Subject(hero.StrippedSite));
         }
 
+        if (match.Fleet?.Escorts.ContainsKey(unit.Id) == true && unit.Weapon is not { Target.IsLive: true })
+        {
+            return new UnitActivity(UnitActivityKind.Escorting);
+        }
+
         if (unit.Weapon is { Order: not CombatOrder.Idle } combat)
         {
             return combat.Order switch
@@ -568,15 +588,5 @@ public static partial class Observer
         }
 
         return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : unit.TicksToRest > 0 ? UnitActivityKind.Resting : UnitActivityKind.Idle);
-    }
-
-    private static DefinitionId? DefinitionOf(Match match, EntityId id)
-    {
-        if (match.TryGetUnit(id, out UnitState unit))
-        {
-            return unit.Definition;
-        }
-
-        return match.TryGetBuilding(id, out BuildingState building) ? building.Definition : null;
     }
 }

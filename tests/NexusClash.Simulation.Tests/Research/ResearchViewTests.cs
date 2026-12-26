@@ -45,6 +45,24 @@ public sealed class ResearchViewTests
         Assert.Equal(NotesOf(match).Studies, OverLan(match, Viewer.Spectator).Notes!.Studies);
     }
 
+    /// <summary>Drives, pits, shared crews, convoys and a rush, as the largest stage has them all at once.</summary>
+    [Fact]
+    public void AGuestSeesHowEveryBuildingAndCartWorks()
+    {
+        StagedMatch staged = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, new LargeLongMatchSize { HasPower = true, HasResearch = true }).Build();
+        staged.RunFor(2f);
+        MatchView host = Observer.Observe(staged.Match, Viewer.Spectator);
+        MatchView guest = OverLan(staged.Match, Viewer.Spectator, []).View;
+
+        Assert.Equal(host.Buildings.Select(building => building.KnowHow), guest.Buildings.Select(building => building.KnowHow));
+        Assert.Equal(host.Carts!.Carts.Select(cart => cart.IsInConvoy), guest.Carts!.Carts.Select(cart => cart.IsInConvoy));
+        Assert.Contains(guest.Carts.Carts, cart => cart.IsInConvoy);
+        Assert.Contains(guest.Buildings, building => building.KnowHow is { RushSeconds: not null });
+        Assert.Contains(guest.Buildings, building => building.KnowHow is { Pressure: not null });
+        Assert.Contains(guest.Buildings, building => building.KnowHow is { Partner.IsNone: false });
+        Assert.True(guest.SideOf(SideId.Cyan)!.Research!.Notes!.HasRushed);
+    }
+
     private static ResearchView OverLan(Match match, Viewer viewer) => OverLan(match, viewer, []).View.SideOf(SideId.Cyan)!.Research!;
 
     private static MatchSnapshot OverLan(Match match, Viewer viewer, IReadOnlyList<TickEvent> events)

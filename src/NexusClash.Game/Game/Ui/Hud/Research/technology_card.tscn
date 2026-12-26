@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/Ui/Hud/Research/TechnologyCard.cs" id="1"]
 
-[node name="TechnologyCard" type="Button" node_paths=PackedStringArray("_icon", "_name", "_mark", "_strip", "_progress", "_progressFill", "_needed")]
+[node name="TechnologyCard" type="Button" node_paths=PackedStringArray("_icon", "_name", "_mark", "_strip", "_progress", "_progressFill", "_deed", "_deedFill", "_needed")]
 custom_minimum_size = Vector2(80, 30)
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -15,6 +15,8 @@ _mark = NodePath("Mark")
 _strip = NodePath("Strip")
 _progress = NodePath("Progress")
 _progressFill = NodePath("Progress/Fill")
+_deed = NodePath("Deed")
+_deedFill = NodePath("Deed/Fill")
 _needed = NodePath("Needed")
 
 [node name="Strip" type="Panel" parent="."]
@@ -99,6 +101,27 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 theme_type_variation = &"BarFillProgress"
+
+[node name="Deed" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 2.0
+offset_right = -6.0
+offset_bottom = 4.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"BarFillPaused"
+
+[node name="Fill" type="Panel" parent="Deed"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"BarFillGood"
 
 [node name="Needed" type="ReferenceRect" parent="."]
 visible = false

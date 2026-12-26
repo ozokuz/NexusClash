@@ -21,6 +21,9 @@ public readonly record struct TechnologySet(ulong Bits)
     /// <summary>Those in both.</summary>
     public TechnologySet And(TechnologySet other) => new(Bits & other.Bits);
 
+    /// <summary>Those in either.</summary>
+    public TechnologySet Or(TechnologySet other) => new(Bits | other.Bits);
+
     /// <summary>Those here that aren't in <paramref name="other"/>.</summary>
     public TechnologySet Except(TechnologySet other) => new(Bits & ~other.Bits);
 }

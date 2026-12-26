@@ -14,9 +14,24 @@ public sealed partial class ResearchDefinition : Resource
     /// <summary>The number of the first Tier whose technologies everybody hears of by name as soon as a Side begins with one.</summary>
     [Export] public int AnnouncedFromTier { get; set; }
 
+    /// <summary>What a Side still pays of what is left of a technology once it has its Breakthrough, in thousandths.</summary>
+    [Export] public int BreakthroughPerMille { get; set; }
+
+    [Export] public HearsayDefinition? Hearsay { get; set; }
+
+    /// <summary>How many Tiers below a Side a technology has to be for it to be studied faster; 0 for never.</summary>
+    [Export] public int OldAfterTiers { get; set; }
+
+    /// <summary>How fast a Side studies such a one, in thousandths of the usual.</summary>
+    [Export] public int OldSpeedPerMille { get; set; }
+
     public ResearchRecord ToRecord() => new()
     {
         Technologies = [.. Array.ConvertAll(Technologies, technology => technology.ToRecord())],
         AnnouncedFromTier = AnnouncedFromTier,
+        BreakthroughPerMille = BreakthroughPerMille,
+        Hearsay = Hearsay?.ToRecord(),
+        OldAfterTiers = OldAfterTiers,
+        OldSpeedPerMille = OldSpeedPerMille,
     };
 }

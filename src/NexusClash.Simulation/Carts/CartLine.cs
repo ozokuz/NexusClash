@@ -17,6 +17,7 @@ internal sealed class CartLine
     private int _returned;
     private int _lastDelivered;
     private int _lastReturned;
+    private int _departEvery;
 
     internal CartLine()
     {
@@ -43,6 +44,11 @@ internal sealed class CartLine
 
     /// <summary>How many Carts its Side wants on it.</summary>
     public int Wanted { get => _wanted; set => _wanted = value; }
+
+    /// <summary>How often its Carts leave together as a convoy, in seconds; 0 when each leaves as soon as it can.</summary>
+    public int DepartEvery { get => _departEvery; set => _departEvery = value; }
+
+    public bool IsConvoy => _departEvery > 0;
 
     /// <summary>What it delivered in this cycle so far, there and back.</summary>
     public (int There, int Back) Delivered => (_delivered, _returned);
@@ -75,7 +81,7 @@ internal sealed class CartLine
         (_delivered, _returned) = (0, 0);
     }
 
-    public void Walk(IStateWalker walker)
+    public void Walk(IStateWalker walker, bool hasConvoys)
     {
         _id = CartState.WalkId(walker, _id);
         int side = (int)_side;
@@ -90,5 +96,9 @@ internal sealed class CartLine
         walker.Walk(ref _returned);
         walker.Walk(ref _lastDelivered);
         walker.Walk(ref _lastReturned);
+        if (hasConvoys)
+        {
+            walker.Walk(ref _departEvery);
+        }
     }
 }

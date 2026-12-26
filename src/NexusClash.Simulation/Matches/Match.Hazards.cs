@@ -37,8 +37,8 @@ public sealed partial class Match
     private int MudTicksOf(WeatherState weather) =>
         MudOf(StormNow) is MudRecord mud ? weather.TicksLeft + (mud.DrySeconds * TickRate.TicksPerSecond) : 0;
 
-    /// <summary>True for a Cart that has to stand still while a Storm is on: one that isn't under cover from all of it. Mud is mud there too.</summary>
-    internal bool WaitsOutStorm(CartState cart) => !IsSafeFromStorm(cart.Position, cart.Side);
+    /// <summary>True for a Cart that has to stand still: one that isn't under cover from all of a Storm that is on, or is stuck on a Track. Mud is mud there too.</summary>
+    internal bool WaitsOutStorm(CartState cart) => IsBogged(cart) || (IsStormOn && !IsSafeFromStorm(cart.Position, cart.Side));
 
     private void TickHazards(WeatherState weather)
     {
@@ -241,8 +241,7 @@ public sealed partial class Match
         _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
         if (building != null && !isGrounded)
         {
-            int harm = (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L);
-            DealDamage(target, SimMath.Max(1, harm), EntityId.None);
+            HarmByStorm(building, (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L));
             if (building.IsAlive)
             {
                 building.Conditions.Break();

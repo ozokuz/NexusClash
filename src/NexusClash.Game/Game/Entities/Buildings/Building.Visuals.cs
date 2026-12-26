@@ -31,6 +31,9 @@ public sealed partial class Building
     /// <summary>The flags, the counter and the lamp of a Market Post; null for every other building.</summary>
     [Export] private MarketPost.MarketPostVisuals? _marketPost;
 
+    /// <summary>What lies on the shelves of a Waystation; null for every other building.</summary>
+    [Export] private Waystation.WaystationVisuals? _waystation;
+
     /// <summary>What it was made as a home; null for one that shows no such upgrade.</summary>
     [Export] private House.HomeVisuals? _home;
 
@@ -45,6 +48,9 @@ public sealed partial class Building
 
     /// <summary>The Goods that lie here; null where Goods lie in a Stockpile.</summary>
     public GoodsPallets? GoodsPallets { get; private set; }
+
+    /// <summary>The signs before it; null while it never had any.</summary>
+    public WorkSigns? WorkSigns { get; private set; }
 
     /// <summary>Its lamps, its smoke and its shade; null where it has no part in a network.</summary>
     public BuildingPowerVisuals? PowerVisuals { get; private set; }
@@ -106,6 +112,13 @@ public sealed partial class Building
             return;
         }
 
+        if (_waystation != null && view.IsUnderConstruction != true)
+        {
+            _waystation.Show(stores, MatchController.FindFor(this)?.Config?.Goods ?? MatchGoods.Shipped);
+            GoodsPallets?.Show([], _footprintSize, MatchGoods.Shipped);
+            return;
+        }
+
         if (_granary != null)
         {
             _granary.Show(stores, Definition?.FoodRoom ?? 0);
@@ -140,6 +153,15 @@ public sealed partial class Building
         _shownAt = (view.Position, view.Yaw);
     }
 
+    private void ShowSigns(KnowHowView? shown)
+    {
+        if (WorkSigns != null || shown is { Partner.IsNone: false } or { RushSeconds: not null })
+        {
+            WorkSigns ??= WorkSigns.Create(this, _footprintSize);
+            WorkSigns.Show(shown);
+        }
+    }
+
     /// <summary>Shows lamps, fire and jars once it has a part in a network; a Match mode without power never makes any.</summary>
     private void ShowPower(BuildingPowerView? power)
     {
@@ -151,6 +173,13 @@ public sealed partial class Building
 
         PowerVisuals ??= BuildingPowerVisuals.Create(_operationalVisuals, _footprintSize, _powerLamp, _wirePoint, _smokePoint);
         BuildingPowerDefinition? own = Definition?.Power;
+        if (own?.Drive != null)
+        {
+            // It is part of no network: neither a wire nor its shade says anything about it.
+            PowerVisuals.Show(power, stores: false, standsStill: false, isWired: false);
+            return;
+        }
+
         bool standsStill = own != null || power.Detail?.NeedsPower == true || (power.Detail == null && Config?.FactionOf(Side).Power?.StandsStillWithout == true);
         PowerVisuals.Show(power, own is { Stores: > 0 }, standsStill, isWired: standsStill || power.Look != PowerLook.Dark || power.Detail?.Island != null);
     }

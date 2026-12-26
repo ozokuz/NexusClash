@@ -19,6 +19,8 @@ public sealed partial class LocalStores : ILogistics
     private readonly bool[] _isWaste;
     private readonly bool _hasFronts;
     private readonly bool _hasOffers;
+    private readonly bool _hasShelves;
+    private readonly Func<EntityId, BuildingRecord?> _recordOf;
     private readonly List<BuildingStores> _buildings = [];
     private readonly Dictionary<EntityId, BuildingStores> _buildingsById = [];
 
@@ -29,7 +31,7 @@ public sealed partial class LocalStores : ILogistics
     /// <summary>The stores the charge at hand may take from, in turn.</summary>
     private readonly List<(BuildingStores At, GoodsStore Store)> _sources = [];
 
-    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers)
+    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers, bool hasShelves, Func<EntityId, BuildingRecord?> recordOf)
     {
         _sides = [.. sides];
         _goods = new DefinitionId[goods.Count];
@@ -43,6 +45,8 @@ public sealed partial class LocalStores : ILogistics
         Rules = rules;
         _hasFronts = hasFronts;
         _hasOffers = hasOffers;
+        _hasShelves = hasShelves;
+        _recordOf = recordOf;
         _usable = new int[_sides.Length][];
         for (int i = 0; i < _usable.Length; i++)
         {
@@ -310,7 +314,7 @@ public sealed partial class LocalStores : ILogistics
 
         foreach (BuildingStores stores in _buildings)
         {
-            stores.Walk(walker, _goods.Length, _hasFronts, _hasOffers);
+            stores.Walk(walker, _goods.Length, _hasFronts, _hasOffers, _hasShelves);
         }
 
         WalkHauls(walker);
@@ -357,6 +361,18 @@ public sealed partial class LocalStores : ILogistics
         }
     }
 
+    /// <summary>How many different Goods <paramref name="side"/> has anywhere but on its Construction sites.</summary>
+    internal int KindsHeldBy(SideId side)
+    {
+        int kinds = 0;
+        foreach (int amount in _usable[IndexOf(side)])
+        {
+            kinds += amount > 0 ? 1 : 0;
+        }
+
+        return kinds;
+    }
+
     /// <summary>The one way the amounts in a store change.</summary>
     private void Change(BuildingStores at, GoodsStore store, int good, int held = 0, int leaving = 0, int coming = 0)
     {
@@ -398,6 +414,7 @@ public sealed partial class LocalStores : ILogistics
             AddSources(side, StoreRole.OutTray);
             AddSources(side, StoreRole.Heap);
             AddSources(side, StoreRole.Larder);
+            AddSources(side, StoreRole.Shelf);
             AddSources(side, StoreRole.InTray);
             return;
         }

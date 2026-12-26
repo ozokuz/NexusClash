@@ -1,0 +1,99 @@
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Power;
+
+namespace NexusClash.Simulation.Buildings;
+
+/// <summary>What a building keeps for the ways of working that research opens. The match walks it in a mode with research.</summary>
+public sealed class KnowHowState
+{
+    private int _partner;
+    private bool _restsForPartner;
+    private int _ticksIdle;
+    private bool _hadProps;
+    private int _ticksWithoutProps;
+    private int _drivenPercent;
+    private bool _isLocked;
+    private int _ticksWild;
+    private bool _wantsRed;
+    private int _pressureTicks;
+    private int _ticksInRed;
+    private int _ticksToBurst;
+    private int _ticksTaken;
+    private int _takenBy;
+    private long _placedAt;
+
+    /// <summary>The building it shares one crew with; none when it has its own.</summary>
+    public EntityId Partner => new(_partner);
+
+    internal EntityId? PartnerOrNull => _partner == 0 ? null : Partner;
+
+    /// <summary>True while that crew is with its partner, so that it stands still.</summary>
+    public bool RestsForPartner { get => _restsForPartner; internal set => _restsForPartner = value; }
+
+    /// <summary>For how long the crew has had nothing to work on here, in ticks.</summary>
+    internal int TicksIdle { get => _ticksIdle; set => _ticksIdle = value; }
+
+    /// <summary>True for a pit that has had something to hold its roof up, which it needs from then on.</summary>
+    internal bool HadProps { get => _hadProps; set => _hadProps = value; }
+
+    /// <summary>For how long nothing has held the roof of a pit up, in ticks.</summary>
+    internal int TicksWithoutProps { get => _ticksWithoutProps; set => _ticksWithoutProps = value; }
+
+    /// <summary>How fast the drive beside it makes it go, in percent; 0 while none drives it.</summary>
+    internal int DrivenPercent { get => _drivenPercent; set => _drivenPercent = value; }
+
+    /// <summary>True for a drive that its player has locked: it drives nothing and no Storm turns it.</summary>
+    internal bool IsLocked { get => _isLocked; set => _isLocked = value; }
+
+    /// <summary>For how long a drive has run wild, in ticks.</summary>
+    internal int TicksWild { get => _ticksWild; set => _ticksWild = value; }
+
+    /// <summary>True when its player wants the pressure in the red.</summary>
+    internal bool WantsRed { get => _wantsRed; set => _wantsRed = value; }
+
+    /// <summary>The pressure, as the ticks it takes to rise there.</summary>
+    internal int PressureTicks { get => _pressureTicks; set => _pressureTicks = value; }
+
+    /// <summary>For how long it has been in the red since the last time that could have cracked it, in ticks.</summary>
+    internal int TicksInRed { get => _ticksInRed; set => _ticksInRed = value; }
+
+    /// <summary>How long a cracked one still holds, in ticks; 0 for one without a crack.</summary>
+    internal int TicksToBurst { get => _ticksToBurst; set => _ticksToBurst = value; }
+
+    /// <summary>For how long <see cref="TakenBy"/> has stood at a post that nobody defends, in ticks.</summary>
+    internal int TicksTaken { get => _ticksTaken; set => _ticksTaken = value; }
+
+    internal SideId TakenBy { get => (SideId)_takenBy; set => _takenBy = (int)value; }
+
+    /// <summary>The tick it was placed at.</summary>
+    internal long PlacedAt { get => _placedAt; set => _placedAt = value; }
+
+    /// <summary>What turns a drive, looked up once. No part of the state.</summary>
+    internal DriveSpot? Spot { get; set; }
+
+    internal void Tie(EntityId partner, bool rests)
+    {
+        _partner = partner.Value;
+        _restsForPartner = rests;
+        _ticksIdle = 0;
+    }
+
+    internal void Walk(IStateWalker walker)
+    {
+        walker.Walk(ref _partner);
+        walker.Walk(ref _restsForPartner);
+        walker.Walk(ref _ticksIdle);
+        walker.Walk(ref _hadProps);
+        walker.Walk(ref _ticksWithoutProps);
+        walker.Walk(ref _drivenPercent);
+        walker.Walk(ref _isLocked);
+        walker.Walk(ref _ticksWild);
+        walker.Walk(ref _wantsRed);
+        walker.Walk(ref _pressureTicks);
+        walker.Walk(ref _ticksInRed);
+        walker.Walk(ref _ticksToBurst);
+        walker.Walk(ref _ticksTaken);
+        walker.Walk(ref _takenBy);
+        walker.Walk(ref _placedAt);
+    }
+}

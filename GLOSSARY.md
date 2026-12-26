@@ -1339,6 +1339,50 @@ _Avoid_: Branch, field, discipline, category
 The first building to study in. It holds one **Technology** at a time. A Side has one queue for all its halls, and a hall that is done takes the first of it. Changing what a hall studies keeps the **Knowledge**. If the hall is destroyed or taken, all that lies there is lost.
 _Avoid_: Laboratory, university, school, library
 
+**Breakthrough**:
+What a **Side** gains by a deed that goes with a **Technology**, such as losing two Units in one **Storm**: it pays half of what is left to pay for it. Each Side can have one for each technology. The deed counts from the start of the match, long before the technology can be studied. Where this world, Map or Faction can't do it, another deed takes its place, or none is shown. What a Side does to itself or its **Team** never counts.
+_Avoid_: Eureka, achievement, quest, **Oath** (that is a promise to the public)
+
+**Shared crew**:
+One crew that serves two buildings close to each other, once a **Side** knows Swing Crews. One of them works and the other rests; the crew goes over when it has nothing left to work on. Buildings that need no crew share their power in the same way.
+_Avoid_: Shift, swing shift, tied buildings
+
+**Deep Pit**:
+A building over a used-up **Deposit** that goes on giving a little of its **Good** for ever, as long as Planks hold its roof up. When they stop coming it falls in, and nobody can dig there again.
+_Avoid_: Mine, second Deposit
+
+**Drive**:
+A building that makes others close to it work without wires: the **Great Wheel**, which water, wind or steam turns, and the **Boiler House**, which burns something. A building on a drive takes nothing from its network.
+_Avoid_: Generator (that feeds a network), engine, belt
+
+**Waystation**:
+A small post that holds a little of up to three **Goods** on open **shelves**. It has no **Haulers** of its own: those of the **Depots** and posts close to it put loads down there and carry them on. Whoever stands there alone long enough takes it.
+_Avoid_: Depot, outpost, relay
+
+**Track**:
+A way for **Carts** over open ground that costs nothing and is there at once. It is the slowest kind of **Road**, grows over when nobody uses it, and holds every Cart on it fast from a **Storm** until the ground is dry.
+_Avoid_: Dirt road, path, trail
+
+**Convoy**:
+A **Line** whose **Carts** wait for the clock, leave together and come back together. Fighters can be ordered to walk along.
+_Avoid_: Caravan, group, escort (those are the fighters)
+
+**Common Store**:
+A **Depot** without **Haulers** that shares its **Goods** with every building close around it, so that nobody carries anything between them. A **Side** can have one.
+_Avoid_: Stockpile (that serves a whole Side), warehouse
+
+**Rush Order**:
+Once in each **Weather cycle**, a **Side** has all its **Haulers**, **Carts** and idle **Workers** serve one building alone for two minutes.
+_Avoid_: Priority, boost, **First call**
+
+**Fork**:
+Two **Technologies** of which a **Side** can have only one. To begin with one closes the other for the rest of the match, with everything that needs it, even if the notes on the first are lost. A queue closes nothing until its turn comes. Everybody hears which way a Side has learned.
+_Avoid_: Branch, choice, exclusive technology
+
+**Hearsay**:
+What a **Side** learns by keeping something that another Side got from a **Technology** in **Current sight** for a full minute: the technology costs it a quarter less. Two Sides are worth as much each, a third nothing. Allies count, and what a Faction has for itself doesn't.
+_Avoid_: Spying, leak, tech stealing
+
 ## Trade between Sides
 
 Terms of Long Combined. What Short Economy trades is under **Market**.

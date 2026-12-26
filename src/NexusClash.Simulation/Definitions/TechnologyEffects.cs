@@ -2,6 +2,14 @@ using System.Linq;
 
 namespace NexusClash.Simulation.Definitions;
 
+/// <summary>The Side may tie two buildings that make things together with one crew, which works wherever there are Goods to work on (Match.SharedCrews.cs).</summary>
+/// <param name="ReachCells">How far apart the two may stand, edge to edge, in cells.</param>
+/// <param name="WaitSeconds">How long the crew has nothing to do before it walks over.</param>
+public sealed record ShareCrews(int ReachCells, int WaitSeconds) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && ReachCells > 0 && WaitSeconds > 0, owner);
+}
+
 /// <summary>
 /// The Side may build or make each of <paramref name="Content"/>: buildings, Units, recipes, kinds of road and ways to improve a building, as a Tier names them (<see cref="TierRecord.Opens"/>).
 /// Where the mode has research nobody may without it, whatever the Tiers say (<see cref="BuildRights"/>).
@@ -18,4 +26,26 @@ public sealed record OpenContent(ValueList<DefinitionId> Content) : CardEffect
         : definitions.TryGetRecipe(id, out FactoryRecipeRecord? recipe) ? faction.CanPlace(recipe.Factory)
         : !definitions.HasUnit(id) || definitions.Buildings.Any(building => (faction.CanPlace(building.Id) || faction.Hq == building.Id)
             && (building.Produces.Contains(id) || building.Retrains.Any(change => change.To == id)));
+}
+
+/// <summary>The Side's Workers take a load along on any walk that leads them past it (Match.CarryAlong.cs). Heavy Goods stay (<see cref="GoodRecord.IsHeavy"/>).</summary>
+/// <param name="Load">How much one takes at most.</param>
+/// <param name="DetourMetres">How much longer its way may get.</param>
+public sealed record CarryAlong(int Load, float DetourMetres) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Load > 0 && DetourMetres > 0f, owner);
+}
+
+/// <summary>No more than <paramref name="Most"/> Carts of the Side may be on the road at once: the others wait in their yards.</summary>
+public sealed record LimitCarts(int Most) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Most > 0, owner);
+}
+
+/// <summary>Once in each Weather cycle the Side may have everybody who carries, pulls or has nothing to do serve one building alone (Match.Rush.cs).</summary>
+/// <param name="Seconds">For how long.</param>
+/// <param name="CycleSeconds">How long a cycle counts where there is no Weather.</param>
+public sealed record RushOrders(int Seconds, int CycleSeconds) : CardEffect
+{
+    internal override void RequireSane(string owner, CardTargetKind target) => Require(target == CardTargetKind.OwnSide && Seconds > 0 && CycleSeconds >= Seconds, owner);
 }

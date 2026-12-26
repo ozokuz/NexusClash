@@ -55,6 +55,9 @@ public sealed record BuildingView(
     /// <summary>The work of a building with beds, a watch or a gate; null for any other, while it is built, and for a remembered one.</summary>
     public PostView? Post { get; init; }
 
+    /// <summary>How it works in a way that research opened; null for none of them, for one that is only remembered, and in a mode without research.</summary>
+    public KnowHowView? KnowHow { get; init; }
+
     /// <summary>Its store for <paramref name="role"/>; null when it has none.</summary>
     public StoreView? StoreFor(StoreRole role)
     {

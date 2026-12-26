@@ -736,4 +736,34 @@ public enum OrderRejection : ushort
 
     /// <summary>A technology the Side doesn't know opens it.</summary>
     NeedsTechnology = 705,
+
+    /// <summary>The Side has begun with the other way at the fork, or with one that closed what this needs. It never can.</summary>
+    OtherWayTaken = 706,
+
+    /// <summary>The Side means to go the other way at the fork: that one is in its queue.</summary>
+    OtherWayQueued = 707,
+
+    /// <summary>One crew can't serve both buildings: they are too far apart, one makes nothing, or only one takes people.</summary>
+    CannotShareCrew = 710,
+
+    /// <summary>Only a convoy can be escorted.</summary>
+    NotAConvoy = 711,
+
+    /// <summary>That building has no wheel to lock, or no pressure to set.</summary>
+    NothingToSet = 712,
+
+    /// <summary>The shelf holds as many Goods as it can.</summary>
+    ShelfFull = 713,
+
+    /// <summary>So many Carts can't drive as one convoy.</summary>
+    ConvoyTooLong = 714,
+
+    /// <summary>The Side has had its Rush Order in this Weather cycle.</summary>
+    AlreadyRushed = 715,
+
+    /// <summary>A pit goes only over a used-up Deposit of a Good it digs for, all of it under itself.</summary>
+    NeedsUsedUpDeposit = 716,
+
+    /// <summary>Nothing there would turn it: it goes beside certain Deposits or above a Cliff.</summary>
+    NeedsDriveSpot = 717,
 }

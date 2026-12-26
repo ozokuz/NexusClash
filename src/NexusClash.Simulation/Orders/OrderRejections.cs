@@ -96,6 +96,8 @@ public static class OrderRejections
         PlacementRejection.HeapsLieEmpty => OrderRejection.HeapsLieEmpty,
         PlacementRejection.NeedsTier => OrderRejection.NeedsTier,
         PlacementRejection.NeedsTechnology => OrderRejection.NeedsTechnology,
+        PlacementRejection.NeedsUsedUpDeposit => OrderRejection.NeedsUsedUpDeposit,
+        PlacementRejection.NeedsDriveSpot => OrderRejection.NeedsDriveSpot,
         PlacementRejection.NeedsOpenGround => OrderRejection.NeedsOpenGround,
         _ => (OrderRejection)(70 + (int)rejection),
     };
@@ -112,6 +114,8 @@ public static class OrderRejections
         OrderRejection.HeapsLieEmpty => PlacementRejection.HeapsLieEmpty,
         OrderRejection.NeedsTier => PlacementRejection.NeedsTier,
         OrderRejection.NeedsTechnology => PlacementRejection.NeedsTechnology,
+        OrderRejection.NeedsUsedUpDeposit => PlacementRejection.NeedsUsedUpDeposit,
+        OrderRejection.NeedsDriveSpot => PlacementRejection.NeedsDriveSpot,
         OrderRejection.NeedsOpenGround => PlacementRejection.NeedsOpenGround,
         OrderRejection.BuildingNotInFaction => PlacementRejection.NotInFaction,
         OrderRejection.OtherHeroAlive => PlacementRejection.OtherHeroAlive,

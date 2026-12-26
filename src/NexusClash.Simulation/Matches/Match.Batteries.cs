@@ -101,7 +101,7 @@ public sealed partial class Match
     {
         EntityId served = ServedBy(unit);
         List<QueuedOrder> orders = [];
-        if (unit.Battery is not { IsCharging: true } && unit.Air is not { IsAway: true } && unit.Refuge == null && JobOf(unit) is QueuedOrder job)
+        if (unit.Battery is not { IsCharging: true } && unit.Air is not { IsAway: true } && unit.Refuge == null && ConvoyOf(unit).IsNone && JobOf(unit) is QueuedOrder job)
         {
             orders.Add(job);
         }
@@ -113,7 +113,7 @@ public sealed partial class Match
             own.WithoutPlace.Add(unit.Id);
         }
 
-        if (comesBack && orders.Count == 0 && unit.Hurt == null && !IsHauler(unit.Id) && !IsPuller(unit.Id))
+        if (comesBack && orders.Count == 0 && unit.Hurt == null && served.IsNone)
         {
             orders.Add(new QueuedOrder(UnitOrderKind.Move, unit.Position, EntityId.None, Definitions.Rules.MoveStoppingDistance));
         }

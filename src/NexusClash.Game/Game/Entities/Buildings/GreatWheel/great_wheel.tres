@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/great_wheel.png" id="picture"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/GreatWheel/great_wheel.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/DriveDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="drive"]
+script = ExtResource("5")
+MaxDriven = 3
+WaterFrom = "water"
+SteamFrom = "gas"
+TurnsInWind = true
+SpotReachCells = 2
+WildEverySeconds = 5
+WildDamage = 15
+WildRadius = 1.0
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("4")
+Makes = 1
+Drive = SubResource("drive")
+
+[resource]
+script = ExtResource("1")
+Id = "great_wheel"
+DisplayName = "Great Wheel"
+Description = "Beside Water or Gas, or at the top of a Cliff, it drives up to {Power.Drive.MaxDriven} buildings that touch it, without fuel or Pylons. Lock it before a Storm, or it breaks itself and its neighbours."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 20, "stone": 10})
+ConstructionSeconds = 25.0
+MaxHp = 260
+SightRange = 6.0
+FootprintCells = Vector2i(3, 3)
+BuildGroup = 7
+Power = SubResource("power")
+PreviewIcon = ExtResource("picture")
+Scene = ExtResource("3")

@@ -84,11 +84,11 @@ public sealed class ResearchHudTests
         {
         }
 
+        AssertThat(Screen.Details.NameText).IsEqual("Swing Crews");
+        Press(Key.Down);
         AssertThat(Screen.Details.NameText).IsEqual("Second Seam");
         Press(Key.Enter);
         AssertThat(Screen.NowText).StartsWith("Second Seam");
-        Press(Key.Down);
-        AssertThat(Screen.Details.NameText).IsEqual("Swing Crews");
         Press(Key.Right);
         AssertThat(Screen.Details.NameText).IsEqual("Boiler Houses");
 
@@ -98,6 +98,7 @@ public sealed class ResearchHudTests
         _match.RunTicks(1);
         Screen.Refresh();
         Press(Key.Space);
+        Press(Key.Enter);
         AssertThat(QueueText).IsEqual("Swing Crews, Boiler Houses");
         Press(Key.Down);
         Press(Key.Left);
@@ -121,6 +122,74 @@ public sealed class ResearchHudTests
             Screen.HandleKey(key);
             return Screen.Picked != before;
         }
+    }
+
+    /// <summary>Nobody closes a way by a slip of the hand: the first press only says what is lost, for the queue too.</summary>
+    [TestCase]
+    public void AForkAsksBeforeItClosesTheOtherWay()
+    {
+        _staged = new StagedTechnologies();
+        Begin();
+        AddHall();
+        MatchStaging.SetTier(_match, SideId.Cyan, 2);
+        _match.RunTicks(1);
+        Screen.Open();
+        Screen.PickTechnology(new DefinitionId("cargo_balloons"));
+        AssertThat(Screen.Details.NeedsText).Contains("this or Buried Pipes, never both");
+        Press(Key.Space);
+        AssertThat(Screen.Details.StateText).IsEqual("This closes Buried Pipes to you for good");
+        AssertThat(Screen.NowText).IsEqual("Nothing is being studied");
+        Press(Key.Escape);
+        AssertThat(Screen.IsOpen).IsTrue();
+        AssertThat(Screen.IsAsking).IsFalse();
+
+        // What it needs has no fork, and then the hall takes the first of them.
+        Press(Key.Space);
+        Press(Key.Enter);
+        AssertThat(QueueText).IsEqual("Cliff Hoists, Cargo Balloons");
+        AssertThat(Screen.Board.Cards.First(card => card.NameText == "Buried Pipes").MarkText).IsNotEqual("✕");
+
+        _match.Simulation!.StageTechnologies(SideId.Cyan, new DefinitionId("swing_crews"));
+        _match.RunTicks(1);
+        Screen.PickTechnology(new DefinitionId("wind_and_water"));
+        Press(Key.Enter);
+        Press(Key.Enter);
+        AssertThat(Screen.Board.Cards.First(card => card.NameText == "Boiler Houses").MarkText).IsEqual("✕");
+        Screen.PickTechnology(new DefinitionId("boiler_houses"));
+        AssertThat(Screen.Details.StateText).IsEqual("Closed for good: you went for Wind and Water");
+        AssertThat(Screen.Details.StudyButton.Interactable || Screen.Details.QueueButton.Interactable).IsFalse();
+    }
+
+    [TestCase]
+    public void TheTreeShowsHowFarABreakthroughIsAndWhatItSaves()
+    {
+        _staged = new StagedTechnologies();
+        Begin();
+        Lose(2);
+        Screen.Open();
+        Screen.PickTechnology(new DefinitionId("ration_cards"));
+        TechnologyCard card = Screen.Board.Cards.First(card => card.NameText == "Ration Cards");
+        AssertThat(card.DeedShare).IsEqual(0.5f);
+        AssertThat(Screen.Details.CheaperText).EndsWith("(2 of 4)");
+
+        int before = int.Parse(card.MarkText);
+        Lose(2);
+        Screen.Refresh();
+        AssertThat(int.Parse(card.MarkText)).IsLess(before);
+        AssertThat(card.DeedShare).IsEqual(0f);
+        AssertThat(Screen.Details.CheaperText).IsEqual("You have its Breakthrough");
+        AssertThat(_nav.Hud!.NewsNotice.Button.Text).StartsWith("A Breakthrough: ");
+    }
+
+    private void Lose(int count)
+    {
+        DefinitionId worker = _match.Config!.UnitsOf(SideId.Cyan).First(unit => unit.CanGather).DefinitionId;
+        for (int i = 0; i < count; i++)
+        {
+            Give(MatchOrder.DebugDestroy(SideId.Cyan, MatchStaging.SpawnUnit(_match, SideId.Cyan, worker, _match.PlayerHq!.GlobalPosition + new Vector3(0f, 0f, 9f))));
+        }
+
+        _match.RunTicks(1);
     }
 
     [TestCase]

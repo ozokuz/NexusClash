@@ -22,6 +22,7 @@ public static class ProductionStatusText
         ProductionBlock.OutTrayFull => "Out-tray is full",
         ProductionBlock.NoPower => "No power",
         ProductionBlock.CrewResting => "The crew rests after a long shift",
+        ProductionBlock.CrewNextDoor => "Its crew works next door",
         ProductionBlock.FireOut => "Workers have to turn its wheel",
         _ => string.Empty,
     };
