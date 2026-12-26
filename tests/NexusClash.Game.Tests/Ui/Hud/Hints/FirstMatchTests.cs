@@ -135,8 +135,8 @@ public sealed class FirstMatchTests
         AssertThat(heard).Contains(AudioCue.Buyout);
     }
 
-    /// <summary>A Robot doesn't eat or breathe, and its first minutes look the same otherwise: no hint speaks of what it doesn't need.</summary>
-    [TestCase("elarans", "mineral_planet", "The first Omen, Your first Settlement, The first who is out of air, The first Breakthrough, The first who is hungry")]
+    /// <summary>A Robot doesn't eat or breathe, and its first minutes look the same otherwise: no hint speaks of what it doesn't need. A Breakthrough may come by chance, by what the Map shows, and isn't told of here.</summary>
+    [TestCase("elarans", "mineral_planet", "The first Omen, Your first Settlement, The first who is out of air, The first who is hungry")]
     [TestCase("clankers", "mineral_planet", "The first Omen, Your first Version 2.0")]
     public void AColonyIsToldOnlyOfWhatItsPeopleNeed(string faction, string world, string expected)
     {
@@ -166,7 +166,11 @@ public sealed class FirstMatchTests
             if (hints.IsVisible)
             {
                 AssertThat(hints.Text).NotContains("{");
-                told.Add(hints.Title);
+                if (hints.Title != "The first Breakthrough")
+                {
+                    told.Add(hints.Title);
+                }
+
                 hints.CloseButton.InvokeClick();
             }
         }
