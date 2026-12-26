@@ -45,12 +45,14 @@ internal static partial class RunningColony
     public static ScenarioBuilder Small(DefinitionId world) => Begin(world, Elarans, Clankers)
         .WithStep(match => Settle(match, SideId.Cyan, world, isTown: false))
         .WithStep(match => AddHq(match, SideId.Orange))
-        .WithDriver(() => new Household());
+        .WithDriver(() => new Household())
+        .WithDriver(() => new Elder());
 
     /// <summary>A town of the Clankers and one of the Elarans, both with power, a Cart Yard and Rail-bed to the outer Depots.</summary>
     public static ScenarioBuilder Town(DefinitionId world) => Begin(world, Clankers, Elarans)
-        .ForEachSide((builder, side) => builder.WithStep(match => Settle(match, side, world, isTown: true)))
-        .WithDriver(() => new Household());
+        .ForEachSide((builder, side) => builder.AtTier(side, LongTiers.Town).WithStep(match => Settle(match, side, world, isTown: true)))
+        .WithDriver(() => new Household())
+        .WithDriver(() => new Elder());
 
     private static ScenarioBuilder Begin(DefinitionId world, params DefinitionId[] factions) =>
         ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).OnFlatGround(192, 64)
@@ -108,8 +110,8 @@ internal static partial class RunningColony
             ground.AddPower(trade.Fuel);
         }
 
-        ground.Gather(near, -Out, trade.Near);
-        ground.Gather(far, Out, trade.Far);
+        ground.Gather(-Out, trade.Near);
+        ground.Gather(Out, trade.Far);
         ground.LayRoads(isTown);
         if (isTown || isRaided)
         {
@@ -120,11 +122,11 @@ internal static partial class RunningColony
         {
             foreach (string good in goods)
             {
-                match.AddLine(side, depot, hq, new DefinitionId(good), back: null, 1);
-                match.AddCart(side, depot);
-                ground.Spawn(depot, 1);
+                ground.AddLine(depot, hq, good);
             }
         }
+
+        ground.AddLiving(near, far, trade, isLiving, hasPower: isTown && !isLiving);
 
         foreach ((EntityId depot, int haulers) in new[] { (hq, isTown ? 6 : 4), (near, 2), (far, 2) })
         {
@@ -134,7 +136,7 @@ internal static partial class RunningColony
     }
 
     /// <summary>The ground of one Side, with the HQ in its middle and the other Side to the right of it.</summary>
-    private sealed class Ground(Match match, SideId side, Vector3 hq)
+    private sealed partial class Ground(Match match, SideId side, Vector3 hq)
     {
         private readonly float _right = hq.X < 0f ? 1f : -1f;
 
@@ -175,17 +177,30 @@ internal static partial class RunningColony
             }
         }
 
-        /// <summary>A Station with three Workers for each of <paramref name="goods"/> in the circle of <paramref name="depot"/>, each beside its Deposit.</summary>
-        public void Gather(EntityId depot, float x, string[] goods)
+        /// <summary>A Station with three Workers for each of <paramref name="goods"/> around the Depot at <paramref name="x"/>, each beside its Deposit.</summary>
+        public void Gather(float x, string[] goods)
         {
             for (int i = 0; i < goods.Length; i++)
             {
-                DefinitionId good = new(goods[i]);
-                float at = x + ((i - 1) * 6f);
-                match.AddDeposit(good, At(at, 12f), Endless);
-                EntityId station = match.AddBuilding(side, match.Definitions.Buildings.First(building => building.StationGood == good).Id, At(at, 6.5f));
-                match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.AssignWorker, side, Spawn(station, 3), station));
+                AddStation(goods[i], x + ((i - 1) * 6f));
             }
+        }
+
+        /// <param name="isBehind">On the side of the Depot that faces away from the street.</param>
+        public void AddStation(string gathered, float x, bool isBehind = false)
+        {
+            DefinitionId good = new(gathered);
+            match.AddDeposit(good, At(x, isBehind ? -12f : 12f), Endless);
+            EntityId station = match.AddBuilding(side, match.Definitions.Buildings.First(building => building.StationGood == good).Id, At(x, isBehind ? -6.5f : 6.5f));
+            match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.AssignWorker, side, Spawn(station, 3), station));
+        }
+
+        /// <summary>A line with a Cart and somebody to pull it.</summary>
+        public void AddLine(EntityId from, EntityId to, string good)
+        {
+            match.AddLine(side, from, to, new DefinitionId(good), back: null, 1);
+            match.AddCart(side, from);
+            Spawn(from, 1);
         }
 
         /// <summary>The streets, and the ways to the outer Depots: Rail-bed in a town, with a road across it on either side.</summary>
@@ -238,6 +253,9 @@ internal static partial class RunningColony
     {
         private const int Stock = 20;
 
+        /// <summary>What they eat and what mends them is used up without that.</summary>
+        private static readonly string[] LivedBy = ["rations", "paste", "water", "maintenance_kits"];
+
         public void Produce(Match match, MatchOrderPhase phase, IOrderSink sink)
         {
             if (phase != MatchOrderPhase.BetweenTicks || match.Tick % (30 * TickRate.TicksPerSecond) != 0)
@@ -270,7 +288,7 @@ internal static partial class RunningColony
                 foreach (GoodAmount held in match.Stores!.HeldIn(match.Stores.At(hq.Id)!.Depot!))
                 {
                     GoodRecord good = match.Definitions.GetGood(held.Good);
-                    if (good is { DepositYield: 0, IsWaste: false } && held.Amount > Stock)
+                    if (good is { DepositYield: 0, IsWaste: false } && !LivedBy.Contains(held.Good.Value) && held.Amount > Stock)
                     {
                         match.Stores.Note(GoodsFlow.Used, [held with { Amount = match.Stores.TakeSupply(hq.Id, held.Good, held.Amount - Stock) }]);
                     }
