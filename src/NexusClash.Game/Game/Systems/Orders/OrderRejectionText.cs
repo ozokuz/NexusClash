@@ -315,6 +315,17 @@ public static class OrderRejectionText
             OrderRejection.NobodyThere => "A Worker of yours has to stand there first",
             OrderRejection.NoBidsNow => "No offers are taken now",
             OrderRejection.BidOutOfRange => "That offer doesn't count",
+            OrderRejection.CannotWorkAtGlade => "Only Workers can do that at a Glade",
+            OrderRejection.NoCoverThere => "The way is open there already",
+            OrderRejection.KnownAlready => "You know that already",
+            OrderRejection.ChoiceGone => "Nobody can choose that any more",
+            OrderRejection.TheyWontTalk => "They don't talk to you any more",
+            OrderRejection.NotYourTurn => "Your Survey party can't choose now",
+            OrderRejection.NotOnCart => "Your cart can't pay that",
+            OrderRejection.SurveySent => "Your Survey party for that Glade is chosen already",
+            OrderRejection.NotCalled => "That Glade isn't called now",
+            OrderRejection.NeedsBothCamps => "Both of you need a finished Camp in that Glade",
+            OrderRejection.CannotBeShared => "That can't be shared",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 

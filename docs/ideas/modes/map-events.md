@@ -84,7 +84,7 @@ If **Renown** is a Victory condition, peoples can't be turned off. Match setup s
 
 Bots play events by the same rules. Every card carries a rough worth, a walking distance and a list of what it costs. A Bot compares these with what its Workers are doing now, and sometimes it should be wrong in the way a person is.
 
-Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0041](../../adr/0041-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now.
+Built so far: the machine, all of these rows except *Kinds*, and all ten Short Economy events ([ADR 0040](../../adr/0040-a-map-event-is-data-made-of-a-contest-and-effects.md), [ADR 0042](../../adr/0042-people-and-secrets-at-map-events.md)). What is written about those ten below is how they work now.
 
 ## Short Economy events
 

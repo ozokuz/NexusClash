@@ -3,6 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
@@ -140,6 +141,27 @@ internal sealed record ContestResult(IReadOnlyList<ContestStanding> Standings)
 
     /// <summary>What was bid for.</summary>
     public GoodAmount? Lot { get; init; }
+
+    /// <summary>The Glade that was answered; null for a Map event.</summary>
+    public GladeState? Glade { get; init; }
+
+    /// <summary>How much of a reward each winner gets, in thousandths: half of it when two share.</summary>
+    public int PerMille { get; init; } = 1000;
+
+    /// <summary>The Sides that came first, in the order of the standings.</summary>
+    public IEnumerable<SideId> Winners
+    {
+        get
+        {
+            foreach (ContestStanding standing in Standings)
+            {
+                if (standing.Rank == 1)
+                {
+                    yield return standing.Side;
+                }
+            }
+        }
+    }
 
     /// <summary>Standings for <paramref name="scores"/> above 0, where partners add theirs up.</summary>
     public static List<ContestStanding> Rank(IEventHost host, IReadOnlyDictionary<SideId, int> scores)

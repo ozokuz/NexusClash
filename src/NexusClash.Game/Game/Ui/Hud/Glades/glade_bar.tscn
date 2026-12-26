@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/Glades/GladeBar.cs" id="1"]
+
+[node name="GladeBar" type="VBoxContainer" node_paths=PackedStringArray("_text", "_bar")]
+mouse_filter = 2
+theme_override_constants/separation = 1
+script = ExtResource("1")
+_text = NodePath("Text")
+_bar = NodePath("Bar")
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+autowrap_mode = 3
+
+[node name="Bar" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1000.0
+show_percentage = false

@@ -2,6 +2,7 @@ using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
@@ -35,5 +36,21 @@ public static partial class Observer
             SpareClaims = match.SpareClaims.Count,
             SpareClaimPrice = match.SpareClaims.Price,
         };
+    }
+
+    /// <summary>What <paramref name="unit"/> does at a Map event; null for nothing.</summary>
+    private static UnitActivity? EventActivityOf(Match match, UnitState unit)
+    {
+        if (match.DeliveryOf(unit.Id) is DeliveryErrand delivery)
+        {
+            return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
+        }
+
+        if (match.FetchOf(unit.Id) is FetchErrand fetch)
+        {
+            return new UnitActivity(UnitActivityKind.MovingToEvent, null, fetch.Load?.Good);
+        }
+
+        return match.PostOf(unit.Id) is EventPost post ? new UnitActivity(post.IsThere ? UnitActivityKind.AttendingEvent : UnitActivityKind.MovingToEvent) : null;
     }
 }

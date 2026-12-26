@@ -17,7 +17,7 @@ public sealed partial class Match : IEventHost
 
     long IEventHost.Tick => _tick;
 
-    MatchRandom IEventHost.Random => _event!.Random;
+    MatchRandom IEventHost.Random => _event?.Random ?? EventRandom;
 
     IReadOnlyList<SideId> IEventHost.Sides => _sides;
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Events;
@@ -105,4 +106,19 @@ internal interface IEventHost
 
     /// <summary>Puts <paramref name="claims"/> up for sale to anybody, for <paramref name="price"/> each.</summary>
     void OfferClaims(int claims, Credits price);
+
+    /// <summary>Gives every winner of <paramref name="result"/> its part of <paramref name="goods"/>: at its Camp or where the Glade is, and in a mode with Stockpiles into those.</summary>
+    void GiveGoods(ContestResult result, GoodAmounts goods);
+
+    /// <summary>Tells <paramref name="side"/> exactly what is inside <paramref name="count"/> closed Glades: the nearest to the one of <paramref name="result"/>, or where they are called the next.</summary>
+    void TellOfGlades(ContestResult result, SideId side, int count, bool waitsForCalm);
+
+    /// <summary>What stands in the middle of the Glade of <paramref name="result"/> becomes a <paramref name="building"/> of <paramref name="side"/>.</summary>
+    void SettleInGlade(ContestResult result, SideId side, DefinitionId building);
+
+    /// <summary><paramref name="guest"/> lives on the steps of <paramref name="side"/>'s HQ and lowers its mood until it finishes a home.</summary>
+    void LeaveGuest(SideId side, DefinitionId guest, int moodSteps);
+
+    /// <summary><paramref name="people"/> never talk to <paramref name="side"/> again.</summary>
+    void TurnAway(SideId side, DefinitionId people);
 }

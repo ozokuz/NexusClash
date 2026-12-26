@@ -240,6 +240,7 @@ public static partial class Observer
             AuctionHouse = AuctionHouseOf(match, seat),
             Shocks = ShocksOf(match, seat),
             Events = MapEventsOf(match, seat),
+            Glades = GladesOf(match, side),
         };
     }
 
@@ -356,6 +357,13 @@ public static partial class Observer
                         visible.Add(isTeam(cast.Side) || cast.Target.IsNone || Saw(cast.Target)
                             ? cast
                             : cast with { Target = EntityId.None, Point = cast.Position });
+                    }
+
+                    break;
+                case GladeOpened or GladeAnswered:
+                    if (tickEvent is GladeOpened { IsLoud: true } or GladeAnswered { IsLoud: true } || isTeam(tickEvent.Side) || seesPlace(tickEvent.Position))
+                    {
+                        visible.Add(tickEvent);
                     }
 
                     break;
@@ -480,19 +488,14 @@ public static partial class Observer
             return new UnitActivity(race.HasArrived ? UnitActivityKind.WaitingInLine : UnitActivityKind.Racing);
         }
 
-        if (match.DeliveryOf(unit.Id) is Events.DeliveryErrand delivery)
+        if (EventActivityOf(match, unit) is UnitActivity atEvent)
         {
-            return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
+            return atEvent;
         }
 
-        if (match.FetchOf(unit.Id) is Events.FetchErrand fetch)
+        if (GladeActivityOf(match, unit) is UnitActivity atGlade)
         {
-            return new UnitActivity(UnitActivityKind.MovingToEvent, null, fetch.Load?.Good);
-        }
-
-        if (match.PostOf(unit.Id) is Events.EventPost post)
-        {
-            return new UnitActivity(post.IsThere ? UnitActivityKind.AttendingEvent : UnitActivityKind.MovingToEvent);
+            return atGlade;
         }
 
         if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)

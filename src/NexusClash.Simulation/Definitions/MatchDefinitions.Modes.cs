@@ -80,6 +80,7 @@ public sealed partial class MatchDefinitions
             ValidatePatents(mode);
             ValidateShockRules(mode);
             ValidateMapEvents(mode);
+            ValidateGlades(mode);
             RequireCardNamesApart(mode);
             ValidateBusinessBot(mode);
         }

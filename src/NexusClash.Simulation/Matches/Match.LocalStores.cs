@@ -74,9 +74,9 @@ public sealed partial class Match
 
         LocalStoresRecord rules = stores.Rules;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
-        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty || IsCamp(record.Id));
         bool isMarketPost = record.IsMarketPost && _offers != null;
-        bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null || isMarketPost);
+        bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null || isMarketPost || IsCamp(record.Id));
         if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
         {
             return;
@@ -122,6 +122,7 @@ public sealed partial class Match
             stores.Note(GoodsFlow.Used, stores.Close(building.Id));
             OpenStores(building);
             NoteHqStands(building);
+            HouseGuest(building);
             if (stores.At(building.Id)?.InTray == null)
             {
                 DropFirstCall(building);
@@ -184,6 +185,7 @@ public sealed partial class Match
             limits.AddRange(CartYardNeeds(building.Id, batches));
             limits.AddRange(ShelfNeedsOf(building, batches));
             limits.AddRange(CareKeptAt(building, batches));
+            limits.AddRange(CampNeedsOf(building));
             if (record.AirSupply is AirSupplyRecord air && Environment.Air != null)
             {
                 limits.Add(new GoodAmount(air.Good, air.Batch * batches));
@@ -368,6 +370,11 @@ public sealed partial class Match
             {
                 found[stores.IndexOf(load.Good)] += load.Amount;
             }
+        }
+
+        foreach (GoodAmount carried in GoodsInHand())
+        {
+            found[stores.IndexOf(carried.Good)] += carried.Amount;
         }
 
         foreach (GroundPile pile in _piles)

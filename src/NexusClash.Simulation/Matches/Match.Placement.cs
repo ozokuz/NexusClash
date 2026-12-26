@@ -163,6 +163,12 @@ public sealed partial class Match
             return PlacementRejection.BlockedByUnit;
         }
 
+        PlacementRejection glade = CheckGlades(side, partOf ?? record.Id, position, halfX, halfZ);
+        if (glade != PlacementRejection.None)
+        {
+            return glade;
+        }
+
         if (OverlapsBuilding(position, halfX, halfZ, id => Fog.HasDiscovered(side, id))
             || OverlapsRememberedBuilding(side, position, halfX, halfZ))
         {

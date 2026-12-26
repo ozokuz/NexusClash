@@ -182,6 +182,10 @@ public sealed partial class Match
             MatchOrderKind.BidAtEvent => OrderOutcome.Of(tag, order.Kind, BidAtEvent(issuer, order.Target, order.Price)),
             MatchOrderKind.BuyClaim => OrderOutcome.Of(tag, order.Kind, BuyClaim(issuer)),
             MatchOrderKind.DeliverToEvent => SubmitDeliver(issuer, order, tag),
+            MatchOrderKind.OpenGlade => SubmitOpenGlade(issuer, order, tag),
+            MatchOrderKind.ListenAtGlade => SubmitListen(issuer, order, tag),
+            MatchOrderKind.ChooseInGlade => SubmitGladeChoice(issuer, order, tag),
+            MatchOrderKind.SendSurvey => SubmitSurvey(issuer, order, tag),
             MatchOrderKind.SignContract or MatchOrderKind.DeliverContract => SubmitContractOrder(issuer, order, tag),
             MatchOrderKind.SetSellLine or MatchOrderKind.SetBuyLine or MatchOrderKind.ClearSellLine
                 or MatchOrderKind.ClearBuyLine => SubmitLine(issuer, order, tag),

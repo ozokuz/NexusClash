@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="GladesDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladesDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeSetDefinition.cs" id="set"]
+[ext_resource type="Script" path="res://Game/MapEvents/PlaceSetDefinition.cs" id="places"]
+[ext_resource type="Script" path="res://Game/Glades/GladeCampDefinition.cs" id="answer"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/thicket.tres" id="thicket"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/rockfall.tres" id="rockfall"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/warm_stove_long.tres" id="warm_stove_long"]
+
+[sub_resource type="Resource" id="places_0"]
+script = ExtResource("places")
+Use = "quiet_glade_near"
+Sharing = 1
+Sets = 2
+LeastSets = 1
+Cells = 14
+ClearCells = 2
+UnfairPerMille = 150
+LeastWayPerMille = 300
+MostWayPerMille = 600
+LeastSpacing = 20
+IsClosed = true
+
+[sub_resource type="Resource" id="set_0"]
+script = ExtResource("set")
+Danger = 1
+Places = SubResource("places_0")
+Ring = 3
+Few = 1
+Many = 3
+
+[sub_resource type="Resource" id="places_1"]
+script = ExtResource("places")
+Use = "quiet_glade_between"
+Sharing = 0
+Sets = 2
+LeastSets = 0
+Cells = 14
+ClearCells = 2
+UnfairPerMille = 200
+LeastWayPerMille = 300
+MostWayPerMille = 900
+LeastSpacing = 20
+IsClosed = true
+
+[sub_resource type="Resource" id="set_1"]
+script = ExtResource("set")
+Danger = 1
+Places = SubResource("places_1")
+Ring = 3
+Few = 1
+Many = 3
+
+[sub_resource type="Resource" id="answer"]
+script = ExtResource("answer")
+Building = "camp"
+MostAtWork = 4
+StandsSeconds = 60
+
+[resource]
+script = ExtResource("1")
+Sets = [SubResource("set_0"), SubResource("set_1")]
+Covers = [ExtResource("thicket"), ExtResource("rockfall")]
+Catalogue = [ExtResource("warm_stove_long")]
+ListenSeconds = 30
+NameGood = "instruments"
+NameAmount = 5
+MostAtLane = 3
+Camp = SubResource("answer")

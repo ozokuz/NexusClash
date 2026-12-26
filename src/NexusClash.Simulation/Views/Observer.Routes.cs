@@ -88,6 +88,16 @@ public static partial class Observer
             return new RoutePoint(MatchOrderKind.AttendEvent, post.Place);
         }
 
+        if (match.GladeErrandOf(unit.Id) is Glades.GladeErrand errand && match.FindGlade(errand.Glade) is Glades.GladeState edge)
+        {
+            return new RoutePoint(errand.Kind == Glades.GladeErrandKind.Open ? MatchOrderKind.OpenGlade : MatchOrderKind.ListenAtGlade, edge.Position);
+        }
+
+        if (match.SurveyOf(unit.Id) is Glades.SurveyParty party && match.FindGlade(party.Glade) is Glades.GladeState called)
+        {
+            return new RoutePoint(MatchOrderKind.SendSurvey, called.Position);
+        }
+
         if (unit.Weapon is WeaponState combat)
         {
             switch (combat.Order)

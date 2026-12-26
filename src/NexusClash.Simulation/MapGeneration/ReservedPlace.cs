@@ -53,9 +53,15 @@ public sealed record PlaceSetRules
     /// <summary>The least distance from the middle of one place to the middle of another, in metres.</summary>
     public int LeastSpacing { get; init; }
 
+    /// <summary>True when something will stand on them that nobody can walk through. The Map then keeps <see cref="ClearCells"/> free of everything for good, so that there is always a way round.</summary>
+    public bool IsClosed { get; init; }
+
     /// <summary>True when a Map can be made with these numbers.</summary>
     public bool IsSound => System.Enum.IsDefined(Sharing) && Sets >= 1 && LeastSets >= 0 && LeastSets <= Sets && Cells >= 1 && ClearCells >= 0 && UnfairPerMille is >= 0 and < 1000
-        && LeastWayPerMille >= 0 && MostWayPerMille > LeastWayPerMille && LeastSpacing >= 0;
+        && LeastWayPerMille >= 0 && MostWayPerMille > LeastWayPerMille && LeastSpacing >= 0 && (!IsClosed || ClearCells >= LeastRoundClosed);
+
+    /// <summary>How many cells wide a way has to be for everybody to walk it.</summary>
+    private const int LeastRoundClosed = 2;
 }
 
 /// <summary>A place the Map keeps free.</summary>
@@ -64,7 +70,8 @@ public sealed record PlaceSetRules
 /// <param name="For">The Sides it is fair for, in Seat order.</param>
 /// <param name="Position">The middle of it on the ground.</param>
 /// <param name="Size">X by Z, in metres.</param>
-public sealed record ReservedPlace(DefinitionId Use, int Set, PlaceSharing Sharing, ValueList<SideId> For, Vector3 Position, Vector2 Size)
+/// <param name="WayRound">How wide a way is kept free all round it, in metres, as nobody can walk through it; 0 for open ground.</param>
+public sealed record ReservedPlace(DefinitionId Use, int Set, PlaceSharing Sharing, ValueList<SideId> For, Vector3 Position, Vector2 Size, float WayRound = 0f)
 {
     internal NavFootprint Footprint => new(Position, Size);
 
@@ -72,10 +79,11 @@ public sealed record ReservedPlace(DefinitionId Use, int Set, PlaceSharing Shari
     internal bool Overlaps(Vector3 center, float halfX, float halfZ) => PlacementPreview.FootprintsOverlap(center, halfX, halfZ, Position, Size);
 }
 
-/// <summary>How far a Map falls short of the places it should keep free: not at all, by some, or by all there should be for one use.</summary>
+/// <summary>How far a Map falls short of the places it should keep free: not at all, by closed ones only, by some others, or by all there should be for one use.</summary>
 public enum PlaceShortage
 {
     None,
+    Closed,
     Some,
     All,
 }

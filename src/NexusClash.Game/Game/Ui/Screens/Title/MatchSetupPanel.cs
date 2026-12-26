@@ -44,6 +44,7 @@ public sealed partial class MatchSetupPanel : Panel
     [Export] private MatchDropdownRow _orangeSeatRow = null!;
     [Export] private MatchDropdownRow _startingResourcesRow = null!;
     [Export] private MatchDropdownRow _depositYieldRow = null!;
+    [Export] private MatchDropdownRow _gladesRow = null!;
     [Export] private EconomyRowsView _economyRows = null!;
     [Export] private MatchToggleRow _hiddenMapRow = null!;
     [Export] private MapSettingsControls _mapControls = null!;
@@ -95,6 +96,7 @@ public sealed partial class MatchSetupPanel : Panel
     public MatchDropdownRow FormatRow => _formatRow;
     public MatchDropdownRow StartingResourcesRow => _startingResourcesRow;
     public MatchDropdownRow DepositYieldRow => _depositYieldRow;
+    public MatchDropdownRow GladesRow => _gladesRow;
     public EconomyRowsView EconomyRows => _economyRows;
     public MatchToggleRow HiddenMapRow => _hiddenMapRow;
     public MapSettingsControls MapControls => _mapControls;
@@ -116,6 +118,7 @@ public sealed partial class MatchSetupPanel : Panel
 
     public override void _Ready()
     {
+        _gladesRow.SetDescriptions(index => MatchSettingsDescriptions.Glades(MatchSettingsDescriptions.GladeAmounts[index]));
         _economyRows.SettingsChosen += economy => Choose(Settings with { Economy = economy });
         _mapControls.Changed += map => Choose(Settings with { Map = map }, click: false);
         _seedField.Edited += OnSeedEdited;
@@ -366,6 +369,8 @@ public sealed partial class MatchSetupPanel : Panel
         }
     }
 
+    private void OnGladesChosen(int index) => Choose(Settings with { Glades = MatchSettingsDescriptions.GladeAmounts[index] });
+
     private void OnStartingResourcesChosen(int level) => Choose(Settings with { StartingResources = (StartingResourcesLevel)level });
     private void OnDepositYieldChosen(int level) => Choose(Settings with { DepositYield = (DepositYieldLevel)level });
     private void OnHiddenMapChosen(bool on) => Choose(Settings with { HiddenMap = on });
@@ -433,6 +438,8 @@ public sealed partial class MatchSetupPanel : Panel
         _startingResourcesRow.Visible = mode is not { HidesStartingResources: true };
         _economyRows.Refresh(mode, Settings.Economy);
         RefreshMapEvents(mode);
+        _gladesRow.Visible = mode?.Glades != null;
+        _gladesRow.Select(MatchSettingsDescriptions.GladeAmounts.IndexOf(Settings.Glades));
         _hiddenMapRow.Display(Settings.HiddenMap);
         _mapControls.Display(Settings.Map);
         // Leave what the Host is typing alone unless it names a different seed (a re-roll).
@@ -449,7 +456,7 @@ public sealed partial class MatchSetupPanel : Panel
     private void SetControlsReadOnly(bool readOnly)
     {
         foreach (MatchDropdownRow row in new[] { _modeRow, _environmentRow, _formatRow, _cyanSeatRow, _orangeSeatRow, _limeSeatRow, _magentaSeatRow,
-            _startingResourcesRow, _depositYieldRow })
+            _startingResourcesRow, _depositYieldRow, _gladesRow })
         {
             row.SetReadOnly(readOnly);
             row.ClearHighlight();

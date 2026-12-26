@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/thicket.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/BurnDownDefinition.cs" id="BurnDown"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/CutLaneDefinition.cs" id="CutLane"]
+
+[sub_resource type="Resource" id="fell"]
+script = ExtResource("CutLane")
+Id = "fell"
+DisplayName = "Fell"
+Description = "Each cell takes one Worker {SecondsPerCell} seconds and gives {YieldAmount} Wood."
+SecondsPerCell = 15
+YieldGood = "wood"
+YieldAmount = 2
+
+[sub_resource type="Resource" id="burn"]
+script = ExtResource("BurnDown")
+Id = "burn"
+DisplayName = "Burn"
+Description = "All of it is gone in {BurnSeconds} seconds. Every Choice inside gives {LeavesPerMille:permille} afterwards."
+LightSeconds = 10
+BurnSeconds = 60
+LeavesPerMille = 500
+
+[resource]
+script = ExtResource("1")
+Id = "thicket"
+DisplayName = "Thicket"
+Environments = PackedStringArray("forest_world")
+Openings = [SubResource("fell"), SubResource("burn")]
+Look = ExtResource("2")
+MapColor = Color(0.1, 0.27, 0.13, 1)

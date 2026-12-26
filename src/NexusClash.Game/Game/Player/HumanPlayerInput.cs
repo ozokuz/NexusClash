@@ -383,7 +383,7 @@ public sealed partial class HumanPlayerInput : Node
 
         if (PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
         {
-            if (ctrlHeld || shiftHeld || !TryRightClickRoad(groundPoint))
+            if (ctrlHeld || shiftHeld || !(TryRightClickGlade(groundPoint) || TryRightClickRoad(groundPoint)))
             {
                 IssueRightClickOrder(ctrlHeld ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, groundPoint, shiftHeld, screenPos);
             }
@@ -522,7 +522,7 @@ public sealed partial class HumanPlayerInput : Node
             }
         }
 
-        if (hitEntity == null && !shiftHeld && TryRightClickRoad(hitPoint))
+        if (hitEntity == null && !shiftHeld && (TryRightClickGlade(hitPoint) || TryRightClickRoad(hitPoint)))
         {
             return;
         }
@@ -549,6 +549,11 @@ public sealed partial class HumanPlayerInput : Node
     public void PerformClickSelection(Vector2 screenPos, bool shiftHeld)
     {
         if (_mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? clicked, out _) && TryClickTell(clicked))
+        {
+            return;
+        }
+
+        if (!shiftHeld && TryClickGladeAt(screenPos))
         {
             return;
         }

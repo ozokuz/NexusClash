@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using Godot;
+using NexusClash.Match;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.World.Glades;
+
+/// <summary>Draws the Glades of the Map as the viewer knows them: where they are is no secret. Guests from them sit at the HQ they came to.</summary>
+public sealed partial class GladePlaces : Node3D
+{
+    [Export] private MatchController? _matchController;
+    [Export] private PackedScene _placeScene = null!;
+
+    /// <summary>Where a guest sits, from the middle of its HQ.</summary>
+    [Export] private Vector3 _guestSeat = new(2.2f, 0f, 3.6f);
+
+    private readonly Dictionary<EntityId, GladePlace> _places = [];
+    private readonly List<Node3D> _guests = [];
+    private ValueList<GladeGuestView> _shownGuests = [];
+
+    public IReadOnlyDictionary<EntityId, GladePlace> Places => _places;
+
+    /// <summary>Who sits at an HQ now.</summary>
+    public IReadOnlyList<Node3D> Guests => _guests;
+
+    public override void _EnterTree()
+    {
+        if (_matchController != null)
+        {
+            _matchController.ViewUpdated += Draw;
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        if (_matchController != null)
+        {
+            _matchController.ViewUpdated -= Draw;
+        }
+    }
+
+    private void Draw(MatchView view)
+    {
+        if (view.Glades is not GladesView glades)
+        {
+            return;
+        }
+
+        foreach (GladeView glade in glades.All)
+        {
+            if (!_places.TryGetValue(glade.Id, out GladePlace? place))
+            {
+                place = _placeScene.Instantiate<GladePlace>();
+                AddChild(place);
+                place.Begin(glade, _matchController!);
+                _places.Add(glade.Id, place);
+            }
+
+            place.Show(glade, _matchController!);
+        }
+
+        if (!glades.Guests.Equals(_shownGuests))
+        {
+            ShowGuests(glades.Guests);
+        }
+    }
+
+    private void ShowGuests(ValueList<GladeGuestView> guests)
+    {
+        _guests.ForEach(guest => guest.QueueFree());
+        _guests.Clear();
+        _shownGuests = guests;
+        foreach (GladeGuestView guest in guests)
+        {
+            if (_matchController!.Config.FindGuest(guest.Guest)?.Look is PackedScene look && _matchController.GetHq(guest.Side) is Node3D hq)
+            {
+                Node3D sitting = look.Instantiate<Node3D>();
+                AddChild(sitting);
+                sitting.GlobalPosition = hq.GlobalPosition + _guestSeat;
+                _guests.Add(sitting);
+            }
+        }
+    }
+}

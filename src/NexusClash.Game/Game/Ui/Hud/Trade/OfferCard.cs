@@ -10,6 +10,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Glades;
 using NexusClash.Ui.Hud.Shocks;
 using NexusClash.Ui.Kit;
 
@@ -87,7 +88,8 @@ public sealed partial class OfferCard : PanelContainer
         string other = card.From is SideId from ? SideNames.Of(from) : string.Empty;
         UiKit.SetText(_title, card.From == null ? "An offer" : card.Terms.Gives.Count == 0 ? $"{other} asks you for something" : card.Terms.Asks.Count == 0 ? $"{other} wants to give you something" : $"{other} offers you a trade");
         UiKit.SetText(_clock, ShockText.Clock(card.SecondsLeft));
-        UiKit.SetText(_gets, OffersText.Of(card.Terms.Gives, goods, card.Terms.Times));
+        UiKit.SetText(_gets, card.Terms.SharedChoice is (DefinitionId choice, EntityId at) && _match.LastView?.Glades?.Find(at) is GladeView glade
+            ? GladeText.Shared(choice, glade, _match.Config) : OffersText.Of(card.Terms.Gives, goods, card.Terms.Times));
         GoodAmount? due = OfferTerms.GoodOf(card.Terms.Asks);
         int have = due is GoodAmount asked ? _match.LastView!.SideOf(side)?.Goods?[asked.Good] ?? 0 : 0;
         UiKit.SetText(_gives, OffersText.Of(card.Terms.Asks, goods, card.Terms.Times) + (due == null ? string.Empty : $". You have {have}"));

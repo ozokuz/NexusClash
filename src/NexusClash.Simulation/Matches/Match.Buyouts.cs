@@ -273,6 +273,8 @@ public sealed partial class Match
                 unit.Mover.Stop(this);
             }
         }
+
+        LeaveGlades(group);
     }
 
     /// <summary>

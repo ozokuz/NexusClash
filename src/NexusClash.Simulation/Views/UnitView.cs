@@ -265,6 +265,18 @@ public enum UnitActivityKind
     /// <summary>Bringing Goods to a Map event, or on its way back for more.</summary>
     DeliveringToEvent = 230,
 
+    /// <summary>Opening the Cover of a Glade, or on its way there.</summary>
+    OpeningGlade = 231,
+
+    /// <summary>Finding out at the edge of a Glade what is inside, or on its way there.</summary>
+    ListeningAtGlade = 232,
+
+    /// <summary>The Survey party of its Side, waiting for the call or on its way.</summary>
+    Surveying = 233,
+
+    /// <summary>The Survey party of its Side, at the Glade.</summary>
+    WaitingAtGlade = 234,
+
     /// <summary>On its way to a spot of a Map event, or with a Good on its way home from one.</summary>
     MovingToEvent = 242,
 

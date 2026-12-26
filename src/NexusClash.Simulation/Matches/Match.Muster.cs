@@ -119,6 +119,11 @@ public sealed partial class Match
             return new QueuedOrder(UnitOrderKind.AttendEvent, unit.Position, attended.Id, stopping) { Spot = post.Spot };
         }
 
+        if (_gladeErrands.Count > 0 && GladeErrandOf(unit.Id) is Glades.GladeErrand glade)
+        {
+            return OrderOf(glade, unit.Position, stopping);
+        }
+
         if (_stores?.AskOf(unit.Id) is CarryAsk ask)
         {
             return new QueuedOrder(UnitOrderKind.Carry, unit.Position, ask.To, stopping, ask.Good) { From = ask.From };

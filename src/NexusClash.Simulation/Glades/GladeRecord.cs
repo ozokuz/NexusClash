@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Goods;
+
+namespace NexusClash.Simulation.Glades;
+
+/// <summary>
+/// What is inside a Glade: how dangerous it is, the second sign one can hear outside, the Choices, and what happens when nobody answers. It is put together from parts, so a new one is data wherever its parts exist;
+/// nothing compares its <see cref="Id"/>.
+/// </summary>
+public sealed record GladeRecord
+{
+    public required DefinitionId Id { get; init; }
+
+    /// <summary>How many white stones stand at its edge. It is only put where a set of that danger is.</summary>
+    public GladeDanger Danger { get; init; } = GladeDanger.Quiet;
+
+    /// <summary>The second sign. Several Glades can have the same one.</summary>
+    public DefinitionId Sign { get; init; }
+
+    /// <summary>How many cells what stands in its middle covers along x and along z; 0 when nothing is in the way.</summary>
+    public int WidthCells { get; init; }
+
+    /// <summary>See <see cref="WidthCells"/>.</summary>
+    public int DepthCells { get; init; }
+
+    public ValueList<GladeChoiceRecord> Choices { get; init; } = [];
+
+    /// <summary>What happens some time after it was opened, unless somebody answers before; null for one that waits for ever.</summary>
+    public GladeClockRecord? Clock { get; init; }
+
+    /// <summary>The worlds it is in; empty for all.</summary>
+    public ValueList<DefinitionId> Environments { get; init; } = [];
+
+    /// <summary>The Formats it is in; empty for all.</summary>
+    public ValueList<MatchFormat> Formats { get; init; } = [];
+
+    public bool Fits(DefinitionId environment, MatchFormat format) => (Environments.Count == 0 || Environments.Contains(environment)) && (Formats.Count == 0 || Formats.Contains(format));
+
+    public GladeChoiceRecord? Find(DefinitionId? choice) => Choices.FirstOrDefault(each => each.Id == choice);
+
+    internal IEnumerable<EventEffect> AllEffects => Choices.SelectMany(choice => choice.Effects).Concat(Clock?.AtEnd ?? []);
+}
+
+/// <summary>One answer to a Glade. Only one can be given, or as many as the mode lets parties give.</summary>
+public sealed record GladeChoiceRecord
+{
+    public required DefinitionId Id { get; init; }
+
+    /// <summary>How many it takes at the Camp. A Survey party is always enough.</summary>
+    public int Crew { get; init; }
+
+    /// <summary>How long that many take, in seconds.</summary>
+    public int Seconds { get; init; }
+
+    public ValueList<GladePriceRecord> Price { get; init; } = [];
+
+    /// <summary>True when two Sides can give it together: each pays half and gets half.</summary>
+    public bool CanShare { get; init; }
+
+    /// <summary>The kind of people one deals with here. A Side those don't talk to can't choose it. Null when nobody is asked.</summary>
+    public DefinitionId? TalksTo { get; init; }
+
+    /// <summary>What it brings, each a type of its own (<see cref="EventEffect"/>).</summary>
+    public ValueList<EventEffect> Effects { get; init; } = [];
+}
+
+/// <summary>What a Choice costs: a Good, and a certain second one for a Map on which not every Side can make the first.</summary>
+public sealed record GladePriceRecord(DefinitionId Good, int Amount)
+{
+    public GoodAmount? Otherwise { get; init; }
+}
+
+/// <summary>What happens to an open Glade that nobody answers.</summary>
+public sealed record GladeClockRecord
+{
+    /// <summary>How long after it was opened, in seconds.</summary>
+    public int Seconds { get; init; }
+
+    /// <summary>The same in whole Weather cycles, for a mode that has them.</summary>
+    public int WeatherCycles { get; init; }
+
+    public ValueList<EventEffect> AtEnd { get; init; } = [];
+
+    /// <summary>The Choices that are left then; none when it is over.</summary>
+    public ValueList<DefinitionId> Leaves { get; init; } = [];
+}

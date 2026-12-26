@@ -352,6 +352,8 @@ public sealed partial class Match
                 return _event?.Id == order.Target && _event.Contest is IHasSpots spots && spots.MayGoTo(this, unit.Side, order.Spot) == OrderRejection.None && SendToSpot(unit, spots, order.Spot) == OrderRejection.None;
             case UnitOrderKind.FetchFromEvent:
                 return _event?.Id == order.Target && _event.Contest is IHandsOut hands && hands.MayFetch(this, unit.Side, order.Spot) == OrderRejection.None && SendToFetch(unit, order.Spot) == OrderRejection.None;
+            case UnitOrderKind.OpenGlade or UnitOrderKind.ListenAtGlade:
+                return GoOnAtGlade(unit, order);
             case UnitOrderKind.AttackMove:
                 if (TryValidateDestination(id, order.Point, out Vector3 attackPoint, out Vector3[]? attackPath, waitsAtGates: true))
                 {

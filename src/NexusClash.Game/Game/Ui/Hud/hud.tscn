@@ -38,12 +38,13 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/trade_panel.tscn" id="trade_panel"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Trade/offer_card.tscn" id="offer_card"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/event_card.tscn" id="event_card"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Glades/glade_card.tscn" id="glade_card"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/event_deck_panel.tscn" id="event_deck"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Mood/SqueakSounds.cs" id="squeaks"]
 [ext_resource type="Script" path="res://Game/Ui/World/FinalCallClocks.cs" id="22"]
 [ext_resource type="PackedScene" path="res://Game/Ui/World/final_call_clock.tscn" id="23"]
 
-[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_newsNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton", "_eventCard", "_eventDeck", "_eventsButton")]
+[node name="ArenaHudController" type="CanvasLayer" node_paths=PackedStringArray("_hudRoot", "_stockpileBar", "_topLeftButtons", "_matchTimer", "_matchTimerText", "_buildBar", "_placementHint", "_selectionView", "_minimapView", "_cursorMessage", "_cursorHint", "_notice", "_hqAlertPanel", "_hqAlertText", "_hudPauseButton", "_hudControlsButton", "_matchResultPanel", "_matchResultText", "_selectionBox", "_spectatorPanel", "_playbackBar", "_idleFinder", "_ruleStates", "_ruleStatesRoot", "_ruleStatesSpots", "_market", "_ticker", "_idleFinderRoot", "_theftNotice", "_newsNotice", "_rivals", "_deals", "_effects", "_buyoutNotice", "_finalCallClocks", "_hints", "_economySounds", "_signs", "_alarms", "_power", "_flow", "_weather", "_mood", "_squeaks", "_trade", "_offerCard", "_tradeButton", "_eventCard", "_gladeCard", "_eventDeck", "_eventsButton")]
 process_mode = 3
 layer = 10
 script = ExtResource("1")
@@ -84,6 +85,7 @@ _trade = NodePath("ArenaHUD/TradePanel")
 _offerCard = NodePath("ArenaHUD/OfferCard")
 _tradeButton = NodePath("ArenaHUD/TopLeftButtons/HudTradeButton")
 _eventCard = NodePath("ArenaHUD/EventCard")
+_gladeCard = NodePath("ArenaHUD/GladeCard")
 _eventDeck = NodePath("ArenaHUD/EventDeckPanel")
 _eventsButton = NodePath("ArenaHUD/TopLeftButtons/HudEventsButton")
 _rivals = NodePath("ArenaHUD/RivalsPanel/RivalsLogic")
@@ -298,6 +300,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="EventCard" parent="ArenaHUD" instance=ExtResource("event_card")]
+layout_mode = 0
+
+[node name="GladeCard" parent="ArenaHUD" instance=ExtResource("glade_card")]
 layout_mode = 0
 
 [node name="EventDeckPanel" parent="ArenaHUD" instance=ExtResource("event_deck")]

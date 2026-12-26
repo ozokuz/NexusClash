@@ -442,10 +442,26 @@ public sealed record MatchOrder(
     /// <summary><paramref name="units"/> go to <paramref name="spot"/> of the open Map event <paramref name="mapEvent"/> and stay there.</summary>
     public static MatchOrder AttendEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, int spot) => new(MatchOrderKind.AttendEvent, side, units, mapEvent, Value: spot);
 
-    /// <summary><paramref name="side"/> buys a Claim that a Map event left on sale.</summary>
+    /// <summary><paramref name="side"/> offers <paramref name="price"/> at the open Map event <paramref name="mapEvent"/>.</summary>
     public static MatchOrder BidAtEvent(SideId side, EntityId mapEvent, Credits price) => new(MatchOrderKind.BidAtEvent, side, Array.Empty<EntityId>(), mapEvent) { Price = price };
 
+    /// <summary><paramref name="side"/> buys a Claim that a Map event left on sale.</summary>
     public static MatchOrder BuyClaim(SideId side) => new(MatchOrderKind.BuyClaim, side, Array.Empty<EntityId>());
+
+    /// <summary>Opens <paramref name="glade"/> from its edge nearest <paramref name="point"/>.</summary>
+    /// <param name="opening">By which way; null for the plain one.</param>
+    /// <param name="width">1 or 3 cells.</param>
+    public static MatchOrder OpenGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, Vector3 point, DefinitionId? opening = null, int width = 1) =>
+        new(MatchOrderKind.OpenGlade, side, units, glade, point, Value: width, Definition: opening);
+
+    /// <summary>Listens for the second sign of <paramref name="glade"/>, or names what is inside with what the mode asks for that.</summary>
+    public static MatchOrder ListenAtGlade(SideId side, IReadOnlyList<EntityId> units, EntityId glade, bool names = false) =>
+        new(MatchOrderKind.ListenAtGlade, side, units, glade, Value: names ? 1 : 0);
+
+    /// <param name="at">The Camp, or the Glade a Survey party is at.</param>
+    public static MatchOrder ChooseInGlade(SideId side, EntityId at, DefinitionId choice) => new(MatchOrderKind.ChooseInGlade, side, [], at, Definition: choice);
+
+    public static MatchOrder SendSurvey(SideId side, EntityId unit, EntityId glade, DefinitionId good, int amount) => new(MatchOrderKind.SendSurvey, side, [unit], glade, Value: amount, Definition: good);
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 

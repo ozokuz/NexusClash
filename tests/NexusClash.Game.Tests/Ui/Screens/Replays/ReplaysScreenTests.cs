@@ -150,13 +150,14 @@ public sealed class ReplaysScreenTests
         AssertThat(SceneRoutes.CurrentReplay!.Header.MatchSettings().MapSeed).IsEqual(5);
     }
 
-    [TestCase(56, false, false, false, false, false)]
-    [TestCase(58, true, false, false, false, false)]
-    [TestCase(92, true, true, false, false, false)]
-    [TestCase(93, true, true, true, false, false)]
-    [TestCase(105, true, true, true, true, false)]
-    [TestCase(131, true, true, true, true, true)]
-    public void AReplayFromBeforeMatchModesEnvironmentsBotCharactersEconomySettingsOrMapEventsIsStillListed(int version, bool hasMode, bool hasEnvironment, bool hasCharacters, bool hasEconomy, bool hasCardSwitches)
+    [TestCase(56, false, false, false, false, false, false)]
+    [TestCase(58, true, false, false, false, false, false)]
+    [TestCase(92, true, true, false, false, false, false)]
+    [TestCase(93, true, true, true, false, false, false)]
+    [TestCase(105, true, true, true, true, false, false)]
+    [TestCase(131, true, true, true, true, true, false)]
+    [TestCase(132, true, true, true, true, true, true)]
+    public void AReplayFromBeforeMatchModesEnvironmentsBotCharactersEconomySettingsMapEventsOrGladesIsStillListed(int version, bool hasMode, bool hasEnvironment, bool hasCharacters, bool hasEconomy, bool hasCardSwitches, bool hasEvents)
     {
         Replay old = Sample(new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc), MatchFormat.TwoVsTwo, MatchSeats.DefaultFor(MatchFormat.TwoVsTwo), 3, 900, SideId.Lime);
         byte[] now = old.Header.Settings;
@@ -167,9 +168,9 @@ public sealed class ReplaysScreenTests
         int environmentEnd = start.ToArray().Length;
         // The Format, the count of Seats, four Seats and the count of Factions, none of them named, come before the count of characters.
         int factionsEnd = environmentEnd + 7;
-        // Without anything set, what the Host changed about the economy is ten bytes, three for Schemes, Patents and shocks and the last three for Map events, before the count of Sides that know the enemy HQs.
-        int economyStart = now.Length - 14;
-        byte[] settings = [.. hasMode ? now[..modeEnd] : [], .. hasEnvironment ? now[modeEnd..environmentEnd] : [], .. now[environmentEnd..factionsEnd], .. now[(hasCharacters ? factionsEnd : factionsEnd + 1)..economyStart], .. hasEconomy ? now[economyStart..(economyStart + 4)] : [], .. hasCardSwitches ? now[(economyStart + 4)..(economyStart + 7)] : [], .. now[(economyStart + 10)..]];
+        // Without anything set, what the Host changed about the economy is ten bytes, three for Schemes, Patents and shocks and the last three for Map events, and how many Glades there are is one, before the count of Sides that know the enemy HQs.
+        int economyStart = now.Length - 15;
+        byte[] settings = [.. hasMode ? now[..modeEnd] : [], .. hasEnvironment ? now[modeEnd..environmentEnd] : [], .. now[environmentEnd..factionsEnd], .. now[(hasCharacters ? factionsEnd : factionsEnd + 1)..economyStart], .. hasEconomy ? now[economyStart..(economyStart + 4)] : [], .. hasCardSwitches ? now[(economyStart + 4)..(economyStart + 7)] : [], .. hasEvents ? now[(economyStart + 7)..(economyStart + 10)] : [], .. now[(economyStart + 11)..]];
         Library.Save(old.WithHeader(old.Header with { SimulationVersion = version, Mode = hasMode ? old.Header.Mode : null, Environment = hasEnvironment ? old.Header.Environment : null, Settings = settings }));
 
         ReplayRow row = OpenReplays().Replays.Rows.Single();
