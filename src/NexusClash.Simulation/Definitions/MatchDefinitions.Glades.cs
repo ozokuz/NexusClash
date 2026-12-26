@@ -117,6 +117,13 @@ public sealed partial class MatchDefinitions
         .. glades.Catalogue.SelectMany(glade => glade.Choices).SelectMany(choice => choice.Price).Select(price => price.Otherwise ?? new GoodAmount(price.Good, price.Amount)),
     ];
 
+    /// <summary>What stands in Glades, whether anybody may build it elsewhere or not.</summary>
+    private static IEnumerable<DefinitionId> BuildingsOfGlades(GladesRecord? glades) => glades == null ? [] :
+    [
+        .. glades.Camp is GladeCampRecord camp ? [camp.Building] : Array.Empty<DefinitionId>(),
+        .. glades.Catalogue.SelectMany(glade => glade.AllEffects).OfType<Events.Effects.SettleInGlade>().Select(settle => settle.Building),
+    ];
+
     /// <summary><paramref name="glades"/> asking only for <paramref name="goods"/>.</summary>
     private static GladesRecord? GladesWith(GladesRecord? glades, HashSet<DefinitionId> goods) => glades == null ? null : glades with
     {

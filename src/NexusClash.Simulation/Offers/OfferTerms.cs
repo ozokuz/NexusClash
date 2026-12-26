@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using NexusClash.Simulation.Definitions;
@@ -63,6 +64,19 @@ public sealed record OfferTerms(SideId To, ValueList<OfferItem> Gives, ValueList
 
         return null;
     }
+
+    /// <summary>
+    /// Whose Carts drive for these terms from <paramref name="from"/>; null for terms without Goods, and when they take a Market Post and neither has one. Whoever
+    /// has the Market Post waits there for the other; when both do, the one who made the offer drives. A gift is brought by whoever gives it.
+    /// </summary>
+    /// <param name="hasPost">Whether a Side has a Market Post that is open.</param>
+    public SideId? DriverFrom(SideId from, Func<SideId, bool> hasPost) => (GoodOf(Gives) != null, GoodOf(Asks) != null) switch
+    {
+        (true, true) => hasPost(To) ? from : hasPost(from) ? To : null,
+        (true, false) => from,
+        (false, true) => To,
+        _ => null,
+    };
 
     /// <summary>How many places in a Shelter are among <paramref name="items"/>.</summary>
     public static int PlacesIn(ValueList<OfferItem> items)

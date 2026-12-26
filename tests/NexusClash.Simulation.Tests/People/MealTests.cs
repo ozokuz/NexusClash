@@ -44,11 +44,11 @@ public sealed class MealTests
         int away = 0;
 
         // The first meal comes within one and a half meal times, and each later one a meal time after the one before.
-        TestMatches.RunUntil(match, () => { away += match.GetUnit(far).Meal != null ? 1 : 0; return false; }, MealSeconds * 5f);
+        TestMatches.RunUntil(match, () => { away += match.GetUnit(far).NeedTrip != null ? 1 : 0; return false; }, MealSeconds * 5f);
 
         Assert.InRange(100 - RationsLeft(match), 5 * 4, 5 * 5);
         Assert.True(away > 0);
-        Assert.InRange(Vector3.Distance(match.GetUnit(far).Position, stood), 0f, match.GetUnit(far).Meal == null ? 3f : 30f);
+        Assert.InRange(Vector3.Distance(match.GetUnit(far).Position, stood), 0f, match.GetUnit(far).NeedTrip == null ? 3f : 30f);
         Assert.Equal(0, Hungry(match));
         Assert.Null(match.FindGoodsError());
     }
@@ -67,7 +67,7 @@ public sealed class MealTests
 
         TestMatches.SetGoods(match, SideId.Cyan, Rations(60));
         int most = 0;
-        Assert.True(TestMatches.RunUntil(match, () => { most = System.Math.Max(most, match.Units.Count(unit => unit.Meal != null)); return Hungry(match) == 0; }, 120f));
+        Assert.True(TestMatches.RunUntil(match, () => { most = System.Math.Max(most, match.Units.Count(unit => unit.NeedTrip != null)); return Hungry(match) == 0; }, 120f));
         Assert.InRange(most, 1, 5);
     }
 
@@ -89,6 +89,20 @@ public sealed class MealTests
         TestMatches.SetGoods(match, SideId.Cyan, Rations(60));
         Assert.True(TestMatches.RunUntil(match, () => Hungry(match) == 0 && match.UnitCountOf(SideId.Cyan) > people, 120f));
         Assert.Equal(match.MoodStepOf(SideId.Cyan)!.WorkSpeed, match.WorkerSpeedOf(worker));
+    }
+
+    [Fact]
+    public void ASideWithoutWorkersGetsOneBackWithoutAMealInStore()
+    {
+        Match match = Begin([], changes: "modes.long_combined.People.WorkersWithoutMeal=1");
+        foreach (EntityId worker in TestColonies.WorkersOf(match))
+        {
+            match.GetUnit(worker).TakeDamage(10000);
+        }
+
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond * 240);
+
+        Assert.Single(TestColonies.WorkersOf(match));
     }
 
     [Fact]
@@ -133,7 +147,7 @@ public sealed class MealTests
         EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(14f, 0f, 0f));
         EntityId[] crew = TestColonies.Crew(match, sawmill);
         match.StageWeather(WeatherPhase.Omen);
-        Assert.True(TestMatches.RunUntil(match, () => crew.Any(id => match.Units.Any(unit => unit.Id == id && unit.Meal != null)), MealSeconds * 2f));
+        Assert.True(TestMatches.RunUntil(match, () => crew.Any(id => match.Units.Any(unit => unit.Id == id && unit.NeedTrip != null)), MealSeconds * 2f));
 
         Assert.True(TestWeather.Ring(match).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, sawmill, crew), 60f));
@@ -201,15 +215,53 @@ public sealed class MealTests
         EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(14f, 0f, 0f));
         EntityId[] crew = TestColonies.Crew(match, sawmill);
         EntityId away = default;
-        Assert.True(TestMatches.RunUntil(match, () => (away = match.Units.FirstOrDefault(unit => crew.Contains(unit.Id) && unit.Meal != null)?.Id ?? default) != default, MealSeconds * 2f));
+        Assert.True(TestMatches.RunUntil(match, () => (away = match.Units.FirstOrDefault(unit => crew.Contains(unit.Id) && unit.NeedTrip != null)?.Id ?? default) != default, MealSeconds * 2f));
 
         Assert.True(TestOrders.For(match, MatchOrderKind.Crew, [away], sawmill).Succeeded);
-        Assert.True(TestMatches.RunUntil(match, () => match.Units.Any(unit => crew.Contains(unit.Id) && unit.Meal != null), MealSeconds * 2f));
+        Assert.True(TestMatches.RunUntil(match, () => match.Units.Any(unit => crew.Contains(unit.Id) && unit.NeedTrip != null), MealSeconds * 2f));
         Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.ReleaseCrew(SideId.Cyan, sawmill, [])).Succeeded);
         TestMatches.RunTicks(match, 30 * TickRate.TicksPerSecond);
 
         Assert.Empty(match.UnitsInsideOf(sawmill));
         Assert.All(crew, id => Assert.True(match.GetUnit(id).Crewing.IsNone));
+    }
+
+    /// <summary>A post with one place would be empty at each meal, so its keeper counts for a while, but only as long as it means to come back.</summary>
+    [Fact]
+    public void APostWithOnePlaceIsKeptWhileItsKeeperIsOutForAMeal()
+    {
+        Match match = Begin(Rations(100), changes: "modes.long_combined.People.KeeperAwaySeconds=40");
+        EntityId tower = match.AddBuilding(SideId.Cyan, TestWatches.Watchtower, new Vector3(20f, 0f, 0f));
+        Assert.Null(match.WatchRangeOf(match.GetBuilding(tower)));
+        EntityId keeper = TestWatches.Man(match, tower);
+        float? range = match.WatchRangeOf(match.GetBuilding(tower));
+        bool IsOut() => match.Units.Any(unit => unit.Id == keeper);
+        bool IsKept() => match.WatchRangeOf(match.GetBuilding(tower)) != null;
+        Assert.True(TestMatches.RunUntil(match, IsOut, MealSeconds * 2f));
+        while (IsOut())
+        {
+            Assert.Equal(range, match.WatchRangeOf(match.GetBuilding(tower)));
+            TestMatches.RunTicks(match, 1);
+        }
+
+        Assert.True(TestMatches.RunUntil(match, IsOut, MealSeconds * 2f));
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [keeper], new Vector3(18f, 0f, 9f)).Succeeded);
+        TestMatches.RunTicks(match, 1);
+        Assert.False(IsKept());
+
+        // One that can't get back in time leaves it empty in the end.
+        TestOrders.For(match, MatchOrderKind.Crew, [keeper], tower);
+        Assert.True(TestMatches.RunUntil(match, () => !IsOut(), 20f));
+        Assert.True(TestMatches.RunUntil(match, IsOut, MealSeconds * 2f));
+        Vector3 onTheWay = match.GetUnit(keeper).Position;
+        int ticks = 0;
+        while (IsKept() && ticks++ < 60 * TickRate.TicksPerSecond)
+        {
+            match.GetUnit(keeper).Position = onTheWay;
+            TestMatches.RunTicks(match, 1);
+        }
+
+        Assert.InRange(TickRate.SecondsOf(ticks), 38f, 41f);
     }
 
     [Fact]
@@ -244,7 +296,7 @@ public sealed class MealTests
         TestMatches.RunTicks(match, TickRate.TicksPerSecond * MealSeconds * 3);
 
         Assert.Null(match.FoodOf(SideId.Cyan));
-        Assert.All(match.Units, unit => Assert.Null(unit.Meal));
+        Assert.All(match.Units, unit => Assert.Null(unit.NeedTrip));
         Assert.All(TestColonies.WorkersOf(match), id => Assert.Equal(match.MoodStepOf(SideId.Cyan)!.WorkSpeed, match.WorkerSpeedOf(match.GetUnit(id))));
         Assert.False(match.FactionOf(SideId.Cyan).CanPlace(new DefinitionId("granary")));
         Assert.True(TestColonies.Begin().FactionOf(SideId.Cyan).CanPlace(new DefinitionId("granary")));

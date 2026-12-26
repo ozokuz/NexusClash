@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
-using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Units;
@@ -39,16 +39,13 @@ public sealed partial class Match
         int eaters = 0;
         int rate = 0;
         int hungry = 0;
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
+            if (unit.Side == side && unit.IsAlive)
             {
-                if (unit.Side == side && unit.IsAlive)
-                {
-                    eaters++;
-                    rate += IsOverworked(unit) ? 2 : 1;
-                    hungry += IsHungry(unit) ? 1 : 0;
-                }
+                eaters++;
+                rate += IsOverworked(unit) ? 2 : 1;
+                hungry += IsHungry(unit) ? 1 : 0;
             }
         }
 
@@ -96,22 +93,14 @@ public sealed partial class Match
 
     private static int TicksIn(float seconds) => (int)(seconds * TickRate.TicksPerSecond);
 
-    /// <summary>When a new Unit eats first: it comes fed for half a meal at least, and no two in a row want theirs together.</summary>
-    private int FirstMealOf(UnitState unit)
-    {
-        int meal = TicksIn(Mode.People?.MealSeconds ?? 0);
-        return (meal / 2) + (int)(((ulong)unchecked((uint)unit.Id.Value * 2654435769u) * (ulong)meal) >> 32);
-    }
-
     /// <summary>Counts everybody down to the next meal, and lets those look for one whose turn it is. A long shift that got on takes two ticks at once.</summary>
     private void TickMeals()
     {
-        if (Mode.People is not PeopleRecord rules)
+        if (Mode.People == null)
         {
             return;
         }
 
-        int look = SimMath.Max(1, TicksIn(rules.LookSeconds));
         foreach (UnitState unit in _unitsInside)
         {
             int ticks = IsOverworked(unit) && _buildingsById[unit.Inside].Works.HasWorked ? 2 : 1;
@@ -137,34 +126,7 @@ public sealed partial class Match
                 continue;
             }
 
-            // Whoever sets off changes the lists.
-            List<UnitState> due = [];
-            int workers = 0;
-            int away = 0;
-            foreach (List<UnitState> units in new[] { _units, _unitsInside })
-            {
-                foreach (UnitState unit in units)
-                {
-                    if (unit.Side != side || !unit.IsAlive)
-                    {
-                        continue;
-                    }
-
-                    workers += unit.Gathering != null ? 1 : 0;
-                    away += unit.Meal != null ? 1 : 0;
-                    bool isDue = IsFed(unit) ? !unit.Inside.IsNone && unit.Pack!.IsHungry : unit.TicksToMeal <= 0;
-                    if (isDue && unit.Meal == null && (_tick + unit.Id.Value) % look == 0)
-                    {
-                        due.Add(unit);
-                    }
-                }
-            }
-
-            int most = SimMath.Max(1, (int)(workers * rules.AtTableShare));
-            foreach (UnitState unit in due)
-            {
-                away += LookForMeal(unit, mayLeave: away < most) ? 1 : 0;
-            }
+            SendThoseDue(side, static unit => unit.Gathering != null, unit => IsFed(unit) ? !unit.Inside.IsNone && unit.Pack!.IsHungry : unit.TicksToMeal <= 0, LookForMeal);
         }
     }
 
@@ -188,13 +150,13 @@ public sealed partial class Match
 
         if (isInside)
         {
-            return table != null && LeaveCrewFor(unit, _buildingsById[table.Building], isForCare: false);
+            return table != null && LeaveCrewFor(unit, _buildingsById[table.Building], NeedKind.Food);
         }
 
         EntityId at = table?.Building ?? (IsHungry(unit) ? NearestForage(unit) : EntityId.None);
-        if (!at.IsNone && _fleet is Carts.CartFleet fleet && fleet.CartOf(unit.Id) is CartState cart)
+        if (!at.IsNone)
         {
-            ReleasePuller(fleet, cart);
+            LeaveCart(unit);
         }
 
         Vector3 point;
@@ -208,150 +170,14 @@ public sealed partial class Match
                 return false;
             }
         }
-        else if (at.IsNone || !TryPlanWalkToMeal(unit, at, out point, out path))
+        else if (at.IsNone || !TryPlanWalkForNeed(unit, at, out point, out path))
         {
             return false;
         }
 
-        bool hasWork = unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id);
-        PutWorkDown(unit);
-        unit.Meal = new MealTrip(at) { Back = hasWork ? null : unit.Position };
-        WalkPlanned(unit, point, path);
+        SetOffFor(unit, NeedKind.Food, at, point, path);
         return true;
     }
-
-    /// <summary>One of a crew that no meal is brought to, or that is due for care, goes to <paramref name="table"/> for its own, while the others work on.</summary>
-    private bool LeaveCrewFor(UnitState unit, BuildingState table, bool isForCare)
-    {
-        BuildingState building = _buildingsById[unit.Inside];
-        LeaveBuilding(unit, building);
-        if (!TryPlanWalkTo(unit, table, out Vector3 point, out Vector3[]? path))
-        {
-            StartCrew(unit, building.Id);
-            return false;
-        }
-
-        unit.Meal = new MealTrip(table.Id) { Crew = building.Id, IsForCare = isForCare };
-        WalkPlanned(unit, point, path);
-        return true;
-    }
-
-    private bool CanLeaveCrew(UnitState unit)
-    {
-        if ((unit.Gathering == null && !IsFed(unit)) || unit.Retraining != null || !IsOfCrew(unit) || !_buildingsById.TryGetValue(unit.Inside, out BuildingState? building) || CrewMemberOf(building, unit.Definition) == null)
-        {
-            return false;
-        }
-
-        foreach (UnitState other in _units)
-        {
-            if (other.Meal?.Crew == building.Id || other.Crewing == building.Id)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>True for a Worker outside that can take a break: it stands idle or does a job it can go back to. One that was sent somewhere gets there first.</summary>
-    private bool CanLeaveWork(UnitState unit) =>
-        unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Refuge: null, Hurt: null or { Bed.IsNone: true }, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
-        && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsAwayForItself(unit) && !IsRacing(unit.Id) && !IsDelivering(unit.Id) && !IsAtGlade(unit.Id) && WheelOf(unit.Id).IsNone
-        && (!unit.Mover.IsMoving || unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id));
-
-    /// <summary>True for one that pulls a Cart which stands and waits: somebody else takes it on.</summary>
-    private bool WaitsWithCart(UnitState unit) =>
-        _fleet?.CartOf(unit.Id)?.Activity is CartActivity.WaitsForGoods or CartActivity.WaitsForKeep or CartActivity.WaitsForRoom or CartActivity.NoRoad or CartActivity.WaitsOutStorm;
-
-    /// <summary>What it does counts as not begun at its place, so that it walks back there before it goes on.</summary>
-    private static void PutWorkDown(UnitState unit)
-    {
-        if (unit.Gathering is { Phase: GatheringPhase.Gathering } gathering)
-        {
-            gathering.Phase = GatheringPhase.MovingToDeposit;
-        }
-
-        if (unit.Builder is { Phase: BuilderPhase.Building } builder)
-        {
-            builder.Phase = BuilderPhase.MovingToConstructionSite;
-        }
-    }
-
-    /// <summary>One tick of a Worker on its break: the walk, the meal, and back.</summary>
-    private void TickMealTrip(UnitState unit, MealTrip trip)
-    {
-        bool isForage = _depositsById.TryGetValue(trip.At, out DepositState? deposit);
-        BuildingStores? table = isForage ? null : _stores!.At(trip.At);
-        NeedRecord? care = trip.IsForCare ? CareOf(unit.Side) : null;
-        if (trip.IsForCare ? care == null || !_buildingsById.TryGetValue(trip.At, out BuildingState? keeper) || !keeper.IsOperational || !HasCareFor(keeper, care)
-            : isForage ? !IsGatherable(deposit!) || HasFood(unit.Side, isOpen: true) : table == null || !FeedsPeople(table) || !_stores!.HasMeal(table))
-        {
-            EndMealTrip(unit, trip);
-            return;
-        }
-
-        bool isThere = isForage
-            ? IsWithinReach(unit, ClosestEdgePoint(deposit!.Position, Settings.DepositFootprint, unit.Position), InteractionReachOf(unit))
-            : IsAtBuilding(unit, _buildingsById[trip.At]);
-        if (!isThere)
-        {
-            if (!unit.Mover.IsMoving && unit.RepathCooldown <= 0f)
-            {
-                unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-                if (!TryPlanWalkToMeal(unit, trip.At, out Vector3 point, out Vector3[]? path))
-                {
-                    EndMealTrip(unit, trip);
-                    return;
-                }
-
-                WalkPlanned(unit, point, path);
-            }
-
-            return;
-        }
-
-        unit.Mover.Stop(this);
-        if (trip.Chew() < TicksIn(Mode.People!.EatSeconds))
-        {
-            return;
-        }
-
-        if (care != null)
-        {
-            UseCareOn(unit, _buildingsById[trip.At], care);
-        }
-        else if (isForage)
-        {
-            EatAt(unit, deposit!);
-        }
-        else
-        {
-            EatFrom(unit, table!);
-        }
-
-        EndMealTrip(unit, trip);
-    }
-
-    /// <summary>Back to work, inside or out, or to where it stood.</summary>
-    private void EndMealTrip(UnitState unit, MealTrip trip)
-    {
-        unit.Meal = null;
-        unit.RepathCooldown = 0f;
-        unit.Mover.Stop(this);
-        if (!trip.Crew.IsNone)
-        {
-            StartCrew(unit, trip.Crew);
-        }
-        else if (trip.Back is Vector3 place)
-        {
-            unit.Mover.TryMoveTo(this, place, ResolveMoveStoppingDistance(-1f), 1f);
-        }
-    }
-
-    private bool TryPlanWalkToMeal(UnitState unit, EntityId at, out Vector3 point, out Vector3[]? path) => _depositsById.TryGetValue(at, out DepositState? deposit)
-        ? TryFindInteractionPoint(unit, deposit.Position, Settings.DepositFootprint, InteractionReachOf(unit), out point, out path)
-        : TryPlanWalkTo(unit, _buildingsById[at], out point, out path);
 
     /// <summary>
     /// <paramref name="unit"/> has a meal from <paramref name="table"/>. One that ate late is due again a little sooner, so that it eats as often as anybody.
@@ -359,7 +185,7 @@ public sealed partial class Match
     /// </summary>
     private void EatFrom(UnitState unit, BuildingStores table)
     {
-        if (IsFed(unit) && unit.Weapon is Combat.WeaponState weapon && unit.Meal != null)
+        if (IsFed(unit) && unit.Weapon is Combat.WeaponState weapon && unit.NeedTrip != null)
         {
             FillPack(_stores!, unit, weapon, table.Building);
             if (!unit.Pack!.IsHungry)
@@ -397,41 +223,19 @@ public sealed partial class Match
     }
 
     /// <summary>The place of its Side nearest to <paramref name="unit"/> that has a meal; the first of equally near ones, null when none has.</summary>
-    private BuildingStores? NearestTable(UnitState unit)
-    {
-        BuildingStores? nearest = null;
-        float closest = float.PositiveInfinity;
-        foreach (BuildingStores at in _stores!.Buildings)
-        {
-            if (at.Side == unit.Side && _stores.HasMeal(at) && FeedsPeople(at) && FlatDistanceSquared(at.Position, unit.Position) is float distance && distance < closest)
-            {
-                (nearest, closest) = (at, distance);
-            }
-        }
-
-        return nearest;
-    }
+    private BuildingStores? NearestTable(UnitState unit) => NearestOf(_stores!.Buildings, at =>
+        at.Side == unit.Side && _stores.HasMeal(at) && FeedsPeople(at) ? FlatDistanceSquared(at.Position, unit.Position) : null);
 
     /// <summary>The nearest Deposit its Team found, not too far away, with something <paramref name="unit"/> eats; none without one.</summary>
     private EntityId NearestForage(UnitState unit)
     {
         GatheringRecord hands = Definitions.GetUnit(unit.Definition).Gathering!;
         Fog.TeamFog? fog = Fog.Enabled ? Fog.TeamOf(unit.Side) : null;
-        EntityId nearest = EntityId.None;
-        float closest = Mode.People!.ForageReach * Mode.People.ForageReach;
-        foreach (GoodAmount choice in FactionOf(unit.Side).NeedFor(NeedKind.Food)!.Choices)
-        {
-            foreach (DepositState deposit in _deposits)
-            {
-                if (deposit.Good == choice.Good && hands.Gathers(deposit.Good) && IsGatherable(deposit) && fog?.HasDiscoveredDeposit(deposit.Id) != false
-                    && FlatDistanceSquared(deposit.Position, unit.Position) is float distance && distance < closest)
-                {
-                    (nearest, closest) = (deposit.Id, distance);
-                }
-            }
-        }
-
-        return nearest;
+        ValueList<GoodAmount> eats = FactionOf(unit.Side).NeedFor(NeedKind.Food)!.Choices;
+        float reach = Mode.People!.ForageReach * Mode.People.ForageReach;
+        return NearestOf(_deposits, deposit =>
+            eats.Any(choice => choice.Good == deposit.Good) && hands.Gathers(deposit.Good) && IsGatherable(deposit) && fog?.HasDiscoveredDeposit(deposit.Id) != false
+                && FlatDistanceSquared(deposit.Position, unit.Position) is float distance && distance < reach ? distance : null)?.Id ?? EntityId.None;
     }
 
     /// <summary>When each Unit eats next, and who is on its way to a meal, in entity-id order. Nothing at all in a mode without people.</summary>
@@ -442,18 +246,20 @@ public sealed partial class Match
             return;
         }
 
-        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        foreach (UnitState unit in EveryUnit())
         {
-            foreach (UnitState unit in units)
-            {
-                int ticks = unit.TicksToMeal;
-                walker.Walk(ref ticks);
-                unit.TicksToMeal = ticks;
-                bool isAway = unit.Meal != null;
-                walker.Walk(ref isAway);
-                unit.Meal = !isAway ? null : walker.IsReading ? new MealTrip() : unit.Meal;
-                unit.Meal?.Walk(walker);
-            }
+            int ticks = unit.TicksToMeal;
+            walker.Walk(ref ticks);
+            unit.TicksToMeal = ticks;
+            bool isAway = unit.NeedTrip != null;
+            walker.Walk(ref isAway);
+            unit.NeedTrip = !isAway ? null : walker.IsReading ? new NeedTrip() : unit.NeedTrip;
+            unit.NeedTrip?.Walk(walker);
+        }
+
+        foreach (BuildingState building in _buildings)
+        {
+            building.Post.WalkKeeper(walker);
         }
     }
 }

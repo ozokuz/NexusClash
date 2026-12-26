@@ -45,6 +45,25 @@ internal static class ScenarioStaging
         return match.AddBuilding(side, building, spot, underConstruction: !finished);
     }
 
+    /// <summary>Stands a finished <paramref name="building"/> as near as there is room to one of <paramref name="side"/>'s HQs and Depots, where that one's haulers serve it.</summary>
+    public static EntityId AddNearDepot(Match match, SideId side, DefinitionId building)
+    {
+        float reach = match.Mode.Stores!.DepotReach;
+        for (float within = reach * 0.5f; within <= reach; within += 2f)
+        {
+            foreach (BuildingState depot in match.Buildings.Where(at => at.Side == side && match.Stores!.At(at.Id)?.Depot != null))
+            {
+                float start = (Math.Max(depot.Footprint.X, depot.Footprint.Y) * 0.5f) + BuildingGap + 1f;
+                if (FindSpot(match, side, building, depot.Position, start, within, depot.Position.Y, TowardCentre(depot.Position)) is Vector3 spot)
+                {
+                    return match.AddBuilding(side, building, spot);
+                }
+            }
+        }
+
+        throw new InvalidOperationException($"No room for {side}'s {building} beside a Depot.");
+    }
+
     public static EntityId AddStation(Match match, SideId side, DefinitionId good, int workers)
     {
         BuildingState hq = HqOf(match, side);

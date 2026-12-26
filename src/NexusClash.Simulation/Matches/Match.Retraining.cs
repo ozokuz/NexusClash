@@ -170,6 +170,11 @@ public sealed partial class Match
     /// <summary>One tick of the training inside <paramref name="building"/>, in entity-id order; whoever is done comes out.</summary>
     private void TickRetraining(BuildingState building)
     {
+        if (Definitions.GetBuilding(building.Definition).Retrains.Count == 0)
+        {
+            return;
+        }
+
         float seconds = TickRate.TickSeconds * RetrainSpeedOf(building.Side) * WorkSpeedOf(building);
         for (int i = 0; i < _unitsInside.Count;)
         {

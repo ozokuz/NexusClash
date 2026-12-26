@@ -51,6 +51,8 @@ MostCarts = 3
 WayHomeSeconds = 90
 GrudgeSeconds = 1800
 BotGainPerMille = 1100
+BotMissedFactor = 2
+BotWishFactor = 3
 
 [sub_resource type="Resource" id="pace"]
 script = ExtResource("pace")
@@ -112,6 +114,7 @@ Description = "Room for {Housing} more people on the same ground."
 Cost = Dictionary[String, int]({"planks": 20})
 Seconds = 30
 Housing = 4
+ComfortsExpected = 1
 
 [sub_resource type="Resource" id="stove"]
 script = ExtResource("home_upgrade")
@@ -121,17 +124,20 @@ Description = "Warm in every Storm: {ShelterPlaces} people can stay at home then
 Cost = Dictionary[String, int]({"stone": 10, "metal": 5})
 Seconds = 30
 ShelterPlaces = 4
+ComfortsGiven = 1
 
 [sub_resource type="Resource" id="people"]
 script = ExtResource("people")
 MealSeconds = 300
 HungryAfterSeconds = 60
+KeeperAwaySeconds = 90
 HungrySpeed = 0.5
 LookSeconds = 5.0
 EatSeconds = 3.0
 AtTableShare = 0.25
 ForageReach = 40.0
 LowFoodSeconds = 180
+WorkersWithoutMeal = 1
 FreshFood = Dictionary[String, int]({"bread": 1})
 RawFood = Dictionary[String, int]({"berries": 2, "meat": 2})
 OpeningFood = Dictionary[String, int]({"rations": 40})
@@ -204,6 +210,7 @@ TurretBatch = 4
 HqRoom = 400
 WasteShare = 0.5
 RoomPerGood = 40
+ToLiveByPercent = 50
 DepotReach = 12.0
 HandLoad = 4
 MaxHaulers = 6

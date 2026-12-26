@@ -47,7 +47,7 @@ public sealed partial class Match
         foreach (BuildingState building in _buildings)
         {
             if (building.IsAlive && building.IsOperational && building.Side != SideId.Neutral && OwnerOf(building.Side) == OwnerOf(side)
-                && Definitions.GetBuilding(building.Definition).ForecastSeconds is > 0 and int seconds && seconds > most && CrewSpeedOf(building) > 0f)
+                && Definitions.GetBuilding(building.Definition).ForecastSeconds is > 0 and int seconds && seconds > most && IsManned(building))
             {
                 most = seconds;
             }

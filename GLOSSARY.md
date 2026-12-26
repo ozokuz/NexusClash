@@ -1302,7 +1302,7 @@ One thing a **Storm** does to what isn't covered from it, such as Rain or Lightn
 _Avoid_: Effect, danger, disaster
 
 **Covered ground**:
-Ground that something keeps a danger off: the **Lee** in a **Storm**, the shade in a **Flare**, and the air around buildings where a world has none. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
+Ground that something keeps a danger off: the **Lee** in a **Storm**, the shade in a **Flare**, which falls behind whatever gives a **Lee** elsewhere, and the air around buildings where a world has none. Trees, buildings and **High ground** each give a share, and a place is covered once the shares are enough. A building is covered when half of it is.
 _Avoid_: **Cover** (that is bought against a **Shock**), protection, aura, zone
 
 **Lee**:
@@ -1338,7 +1338,7 @@ A **Storm** of the **Mineral Planet**. Its light burns whoever is in the open, t
 _Avoid_: solar storm, sunburst, *Flare warning* (that is a **Shock**)
 
 **Dust**:
-Every third **Storm** of the **Mineral Planet**. Nobody sees far in it and **Carts** are slow on Dirt roads, but it harms nobody. A **Watchtower** sees through it while its lamp is lit.
+Every third **Storm** of the **Mineral Planet**. Nobody sees far in it and it harms nobody. **Carts** wait it out as in every **Storm**, and are slow on Dirt roads for a while after it. A **Watchtower** sees through it while its lamp is lit.
 _Avoid_: sandstorm, fog, smoke
 
 **Main switch**:
@@ -1362,7 +1362,7 @@ The building of Long Combined where two **Sides** give **Goods** for Goods. The 
 _Avoid_: Market (that is Short Economy's), shop, trading post
 
 **Lodging**:
-Places in a **Shelter** or **HQ** that a **Side** keeps for people of another until the **Storm** is over. The game calls those people guests: nobody can attack them inside, nor for a while on their way home, and their own **Side** can call them out.
+Places in a **Shelter** or **HQ** that a **Side** keeps for people of another until the **Storm** is over. The game calls those people guests: nobody can attack them inside, nor for a while on their way home, nor when the building can't keep them any longer, and their own **Side** can call them out.
 _Avoid_: **Guest** (that is a player who joined a **Host**), asylum, garrison
 
 ## Simulation

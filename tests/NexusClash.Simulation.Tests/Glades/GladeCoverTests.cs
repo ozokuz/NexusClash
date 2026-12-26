@@ -7,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Glades;
@@ -67,5 +68,21 @@ public sealed class GladeCoverTests
         Assert.Contains(Observer.FilterEvents(heard, null, match, Viewer.Of(SideId.Orange)), each => each is GladeBlasted);
         Assert.Equal(0, TestColonies.In(match, TestColonies.HqOf(match), StoreRole.Depot)[ShippedGoods.Ammo]);
         Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>The bell calls it into the Shelter in the middle of a cell, and after the all-clear it cuts the same lane to its end.</summary>
+    [Fact]
+    public void AWorkerThatIsCalledAwayGoesOnWithItsLaneAfterwards()
+    {
+        Match match = TestGlades.Begin();
+        EntityId shelter = TestWeather.AddShelter(match, TestGlades.Edge(SideId.Cyan) + new Vector3(-6f, 0f, 0f));
+        EntityId[] workers = TestGlades.Workers(match, SideId.Cyan, 1);
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, workers));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Lanes[0].Done == 1, 40f));
+        match.StageWeather(WeatherPhase.Omen, secondsLeft: 60);
+        Assert.True(TestWeather.Ring(match).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, shelter, workers), 20f));
+        Assert.True(TestWeather.AllClear(match).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).IsOpen, 60f));
     }
 }

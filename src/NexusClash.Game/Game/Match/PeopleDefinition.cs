@@ -24,6 +24,9 @@ public sealed partial class PeopleDefinition : Resource
     /// <summary>How long it stands and eats, in seconds.</summary>
     [Export] public float EatSeconds { get; set; }
 
+    /// <summary>For how long a post with one place still counts as manned while its keeper is out for a meal or for care, in seconds.</summary>
+    [Export] public int KeeperAwaySeconds { get; set; }
+
     /// <summary>The share of a Side's Workers that may leave their work for a meal at the same time.</summary>
     [Export(PropertyHint.Range, "0,1,0.01")] public float AtTableShare { get; set; }
 
@@ -32,6 +35,9 @@ public sealed partial class PeopleDefinition : Resource
 
     /// <summary>For how long the meals in store have to last before the Side is told to do something, in seconds.</summary>
     [Export] public int LowFoodSeconds { get; set; }
+
+    /// <summary>With fewer Workers than this a Side gets newcomers also when it has no meal in store.</summary>
+    [Export] public int WorkersWithoutMeal { get; set; }
 
     /// <summary>What makes a meal at home beside what a Faction's fighters carry, by Good id. It is eaten first.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> FreshFood { get; set; } = new();
@@ -55,9 +61,11 @@ public sealed partial class PeopleDefinition : Resource
         HungrySpeed = HungrySpeed,
         LookSeconds = LookSeconds,
         EatSeconds = EatSeconds,
+        KeeperAwaySeconds = KeeperAwaySeconds,
         AtTableShare = AtTableShare,
         ForageReach = ForageReach,
         LowFoodSeconds = LowFoodSeconds,
+        WorkersWithoutMeal = WorkersWithoutMeal,
         FreshFood = AuthoredGoods.ToAmounts(FreshFood),
         RawFood = AuthoredGoods.ToAmounts(RawFood),
         OpeningFood = AuthoredGoods.ToAmounts(OpeningFood),

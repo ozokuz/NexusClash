@@ -35,6 +35,38 @@ public sealed class FlareAndDustTests
         }
     }
 
+    /// <summary>The shade needs no Cliff: whoever stands behind a building of the player's own is safe, and whoever stands on its sunny side isn't.</summary>
+    [Fact]
+    public void ABuildingGivesShadeInAFlare()
+    {
+        Match match = TestColonies.Begin(world: TestColonies.MineralPlanet);
+        match.AddBuilding(SideId.Cyan, TestColonies.Depot, _place);
+        var away = Vector3.Transform(Vector3.UnitZ, Quaternion.CreateFromYawPitchRoll(match.Environment.Covers.Single(kind => kind.Id == new DefinitionId("shade")).Yaw, 0f, 0f));
+        EntityId behind = match.SpawnUnit(SideId.Cyan, TestWatches.FighterOf(match), _place + (away * 4f));
+        EntityId before = match.SpawnUnit(SideId.Cyan, TestWatches.FighterOf(match), _place - (away * 4f));
+
+        match.StageWeather(WeatherPhase.Storm, number: Flare);
+        TestMatches.RunTicks(match, 10 * TickRate.TicksPerSecond);
+
+        Assert.False(match.GetUnit(behind).IsDamaged);
+        Assert.True(match.GetUnit(before).IsDamaged);
+    }
+
+    /// <summary>A Settlement wants a Storm that somebody could have been left out in. Dust says nothing about that, whoever stands in it.</summary>
+    [Theory]
+    [InlineData(Flare, 1)]
+    [InlineData(Dust, 0)]
+    public void OnlyAStormThatCouldHurtSomebodyCountsAsSafe(int storm, int safe)
+    {
+        Match match = TestColonies.Begin(world: TestColonies.MineralPlanet);
+        match.StageWeather(WeatherPhase.Omen, number: storm);
+        TestWeather.RingAndWait(match);
+        match.StageWeather(WeatherPhase.Storm, secondsLeft: 2f, number: storm);
+        Assert.True(TestMatches.RunUntil(match, () => !match.IsStormOn, 5f));
+
+        Assert.Equal(safe, match.ProvidedFor(SideId.Cyan, new TierNeedRecord(TierNeedKind.StormsWithNobodyOutside, 1)));
+    }
+
     /// <summary>A Flare burns out the weakest part of a network that runs. A Side that switches its power off has none meanwhile, and all of it after the Flare.</summary>
     [Theory]
     [InlineData(false)]

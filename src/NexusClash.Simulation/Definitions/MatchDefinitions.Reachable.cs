@@ -109,6 +109,11 @@ public sealed partial class MatchDefinitions
 
         chosen = chosen with { Glades = GladesIn(chosen.Glades, world) };
         AddGoods(reach.Goods, [.. GoodsOfGlades(chosen.Glades)]);
+        foreach (DefinitionId building in BuildingsOfGlades(chosen.Glades))
+        {
+            reach.AddBuilding(building);
+        }
+
 
         // What is paid there instead, even where the Map has no Deposit of it: a Side starts with some.
         foreach (CostSwap swap in world?.CostSwaps ?? [])

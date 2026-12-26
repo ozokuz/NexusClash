@@ -12,7 +12,6 @@ public sealed class AirState
     private float _wayBack;
     private Vector3 _from;
     private int _near;
-    private int _served;
     private int _phase;
     private int _source;
     private bool _goesOn;
@@ -48,9 +47,6 @@ public sealed class AirState
 
     /// <summary>The building <see cref="WayBack"/> leads to the air of; none while it breathes, or when it knows of none.</summary>
     internal EntityId Near { get => new(_near); set => _near = value.Value; }
-
-    /// <summary>The Cart it pulled or the HQ or Depot it hauled for when it left for air, which it goes back to; none for one that did neither.</summary>
-    internal EntityId Served { get => new(_served); set => _served = value.Value; }
 
     /// <summary>Where it stood a tick ago.</summary>
     internal Vector3 From { get => _from; set => _from = value; }
@@ -97,7 +93,6 @@ public sealed class AirState
         walker.Walk(ref _wayBack);
         walker.Walk(ref _from);
         walker.Walk(ref _near);
-        walker.Walk(ref _served);
         walker.Walk(ref _phase);
         walker.Walk(ref _source);
         walker.Walk(ref _goesOn);

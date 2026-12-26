@@ -128,7 +128,7 @@ public sealed partial class Match
         int crew = 0;
         foreach (UnitState unit in _unitsInside)
         {
-            crew += unit.Inside == building.Id && unit.IsAlive && IsOfCrew(unit) && !IsRestingIn(building, unit) && !StartsLate(unit) ? 1 : 0;
+            crew += unit.Inside == building.Id && unit.IsAlive && unit.IsOfCrew && !IsRestingIn(building, unit) && !StartsLate(unit) ? 1 : 0;
         }
 
         return crew;

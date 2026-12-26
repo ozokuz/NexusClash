@@ -295,6 +295,35 @@ public sealed partial class Match
         return false;
     }
 
+    /// <summary>What a Worker that is called away from <paramref name="errand"/> remembers of it.</summary>
+    private QueuedOrder OrderOf(GladeErrand errand, Vector3 from, float stopping)
+    {
+        GladeState glade = FindGlade(errand.Glade)!;
+        return errand.Kind != GladeErrandKind.Open
+            ? new QueuedOrder(UnitOrderKind.ListenAtGlade, from, glade.Id, stopping, errand.Kind == GladeErrandKind.Name ? GladeRules!.NamePrice!.Value.Good : null)
+            : new QueuedOrder(UnitOrderKind.OpenGlade, glade.Lanes[errand.Lane].Front is int front ? glade.Screen.CenterOf(front) : from, glade.Id, stopping, glade.Lanes[errand.Lane].Opening);
+    }
+
+    /// <summary>Sends <paramref name="unit"/> back to what it was called away from; false when that is done by now, or known.</summary>
+    private bool GoOnAtGlade(UnitState unit, QueuedOrder order)
+    {
+        if (FindGlade(order.Target) is not GladeState glade)
+        {
+            return false;
+        }
+
+        if (order.Kind == UnitOrderKind.ListenAtGlade)
+        {
+            GladeErrandKind kind = order.Definition == null ? GladeErrandKind.Listen : GladeErrandKind.Name;
+            return !KnowsContent(unit.Side, glade) && (kind == GladeErrandKind.Name || !KnowsSign(unit.Side, glade))
+                && SendToGlade(unit, new GladeErrand(unit.Id, unit.Side, glade.Id, kind, -1, 0, 0), GroundOf(glade)) == OrderRejection.None;
+        }
+
+        int lane = Enumerable.Range(0, glade.Lanes.Count).Where(i => glade.Lanes[i].Side == unit.Side && glade.Lanes[i].Opening == order.Definition && glade.Lanes[i] is { Front: not null, GoesOnAlone: false })
+            .OrderBy(i => SimMath.DistanceSquared(glade.Screen.CenterOf(glade.Lanes[i].Front!.Value), order.Point)).ThenBy(i => i).FirstOrDefault(-1);
+        return lane >= 0 && SendToGlade(unit, new GladeErrand(unit.Id, unit.Side, glade.Id, GladeErrandKind.Open, lane, 0, 0), GroundOf(glade, glade.Lanes[lane].Front!.Value)) == OrderRejection.None;
+    }
+
     private void SetGladeErrand(GladeErrand errand) => _gladeErrands[_gladeErrands.FindIndex(each => each.Unit == errand.Unit)] = errand;
 
     /// <summary>Ends what <paramref name="unit"/> does at a Glade, as it does something else from now on. What it carries lies where it stands, or is back in the Stockpile.</summary>

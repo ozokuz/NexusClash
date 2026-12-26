@@ -300,6 +300,13 @@ public sealed partial class MatchDefinitions
         }
     }
 
+    /// <summary>True for the Camp of a mode, and for anything where no mode has one: a set of modes without the one a Camp is for is no mistake.</summary>
+    private bool IsCampOfSomeMode(DefinitionId building)
+    {
+        GladeCampRecord[] camps = [.. Modes.Select(mode => mode.Glades?.Camp).OfType<GladeCampRecord>()];
+        return camps.Length == 0 || camps.Any(camp => camp.Building == building);
+    }
+
     private void ValidateCrew(BuildingRecord building)
     {
         if (building.Crew is not CrewRecord crew)
@@ -318,7 +325,7 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"{owner} both Retrains Units and takes a crew, which would share its places.");
         }
 
-        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null } && !Modes.Any(mode => mode.Glades?.Camp?.Building == building.Id))
+        if (building is { IsAutomaticFactory: false, WeaponDamage: <= 0, ForecastSeconds: <= 0, Care: null, Watch: null, Gate: null } && !IsCampOfSomeMode(building.Id))
         {
             throw new ArgumentException($"{owner} takes a crew but has no cycle or weapon, and no forecast, bed, watch, gate or Glade, that needs one.");
         }

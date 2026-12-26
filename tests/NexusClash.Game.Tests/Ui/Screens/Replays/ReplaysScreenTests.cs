@@ -155,7 +155,7 @@ public sealed class ReplaysScreenTests
     [TestCase(92, true, true, false, false, false)]
     [TestCase(93, true, true, true, false, false)]
     [TestCase(105, true, true, true, true, false)]
-    [TestCase(130, true, true, true, true, true)]
+    [TestCase(131, true, true, true, true, true)]
     public void AReplayFromBeforeMatchModesEnvironmentsBotCharactersEconomySettingsOrMapEventsIsStillListed(int version, bool hasMode, bool hasEnvironment, bool hasCharacters, bool hasEconomy, bool hasCardSwitches)
     {
         Replay old = Sample(new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc), MatchFormat.TwoVsTwo, MatchSeats.DefaultFor(MatchFormat.TwoVsTwo), 3, 900, SideId.Lime);

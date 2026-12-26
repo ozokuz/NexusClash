@@ -22,6 +22,12 @@ internal sealed record LargeLongMatchSize
     /// <summary>The Carts of each Side, each with a Worker on top of its Units. They have roads of their own.</summary>
     public int Carts { get; init; } = 15;
 
+    /// <summary>What every Side plays; Clankers without one.</summary>
+    public DefinitionId? Faction { get; init; }
+
+    /// <summary>How many of each Side's Units work in its machines instead of fighting, for a Faction whose machines need a crew.</summary>
+    public int Crews { get; init; }
+
     /// <summary>True when Dirt and Paved roads with a Rail-bed among them run through every Capital, about a thousand cells each.</summary>
     public bool HasRoads { get; init; }
 
@@ -43,7 +49,6 @@ internal static class LargeLongMatch
     public static readonly DefinitionId Forest = new("forest_world");
     public static readonly DefinitionId MineralPlanet = new("mineral_planet");
 
-    private static readonly DefinitionId _worker = new("worker");
     private static readonly DefinitionId _depot = new("depot");
     private const int Gatherers = 14;
 
@@ -68,17 +73,29 @@ internal static class LargeLongMatch
     public static ScenarioBuilder Declare(MatchFormat format, int seed, LargeLongMatchSize size, DefinitionId? world = null)
     {
         var builder = ScenarioBuilder.OnGeneratedMap(seed, format);
+        if (size.Faction is DefinitionId faction)
+        {
+            builder.WithFactions([.. builder.Sides.Select(_ => faction)]);
+        }
+
         return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
                 .AtTier(side, LongTiers.Capital)
                 .WithStep(match => BuildCapital(match, side, size.Units / 2))
                 .WithStep(match => AddPower(match, side, size.HasPower))
-                .WithUnits(side, StageScenarios.CombatRobot, (size.Units / 2) - Gatherers)
+                .WithStep(match => ScenarioStaging.SpawnNearHq(match, side, FighterOf(match, side), (size.Units / 2) - Gatherers - size.Crews, loaded: true, side))
                 .WithStep(match => AddWorkers(match, side, Gatherers + size.Carts))
                 .WithStep(match => AddHaulers(match, side, size.Units / 2))
+                .WithStep(match => AddCrews(match, side, size.Crews))
                 .WithStep(match => AddCarts(match, side, size.Carts)))
             .WithDriver(() => new Traffic(size));
     }
+
+    /// <summary>Whoever a Side's match begins with: they gather, haul and pull.</summary>
+    public static DefinitionId WorkerOf(Match match, SideId side) => match.FactionOf(side).OpeningUnits[0].Unit;
+
+    private static DefinitionId FighterOf(Match match, SideId side) =>
+        match.Definitions.Units.Any(unit => unit.Id == StageScenarios.CombatRobot) && match.FactionOf(side).Power != null ? StageScenarios.CombatRobot : new DefinitionId("guard");
 
     /// <summary>What the Map generator makes of <paramref name="settings"/> for such a match, past every cache.</summary>
     public static MapGenerationResult GenerateMap(MapSettings settings, MatchFormat format, int seed, DefinitionId world)
@@ -139,8 +156,23 @@ internal static class LargeLongMatch
         {
             CartColony.Stock(match, at.Building);
             at.Haulers = Math.Min(count, match.Mode.Stores!.MaxHaulers);
-            ScenarioStaging.SpawnNear(match, side, _worker, at.Haulers, at.Position, 2.5f);
+            ScenarioStaging.SpawnNear(match, side, WorkerOf(match, side), at.Haulers, at.Position, 2.5f);
             count -= at.Haulers;
+        }
+    }
+
+    /// <summary>Sends <paramref name="count"/> Workers into the machines whose crews are full first.</summary>
+    private static void AddCrews(Match match, SideId side, int count)
+    {
+        foreach (BuildingState machine in match.Buildings.Where(building => building.Side == side && match.Definitions.GetBuilding(building.Definition).IsAutomaticFactory).ToArray())
+        {
+            int hands = Math.Min(count, match.Definitions.GetBuilding(machine.Definition).Places);
+            if (hands > 0)
+            {
+                IReadOnlyList<EntityId> crew = ScenarioStaging.SpawnNear(match, side, WorkerOf(match, side), hands, machine.Position, 3.5f);
+                match.Submit(side, MatchOrder.ForUnits(MatchOrderKind.Crew, side, crew, machine.Id));
+                count -= hands;
+            }
         }
     }
 
@@ -172,7 +204,7 @@ internal static class LargeLongMatch
     private static void AddWorkers(Match match, SideId side, int count)
     {
         int have = match.Units.Count(unit => unit.Side == side && unit.Gathering != null);
-        ScenarioStaging.SpawnNearHq(match, side, _worker, count - have, loaded: false, side);
+        ScenarioStaging.SpawnNearHq(match, side, WorkerOf(match, side), count - have, loaded: false, side);
         EntityId[] workers = [.. match.Units.Where(unit => unit.Side == side && unit.Gathering != null).Take(Gatherers).Select(unit => unit.Id)];
         BuildingState[] stations = [.. match.Buildings.Where(building => building.Side == side && match.Definitions.GetBuilding(building.Definition).StationGood != null)];
         for (int i = 0; i < stations.Length; i++)
@@ -234,6 +266,6 @@ internal static class LargeLongMatch
         }
 
         private void Plan(Match match, SideId side) =>
-            _armies.Add((side, [.. match.Units.Where(unit => unit.Side == side && unit.Definition == StageScenarios.CombatRobot).Select(unit => unit.Id)]));
+            _armies.Add((side, [.. match.Units.Where(unit => unit.Side == side && unit.Definition == FighterOf(match, side)).Select(unit => unit.Id)]));
     }
 }

@@ -13,6 +13,15 @@ public sealed partial class MoodStepDefinition : Resource
     /// <summary>What it does, for the player; its numbers in braces are filled in.</summary>
     [Export(PropertyHint.MultilineText)] public string Description { get; set; } = string.Empty;
 
+    /// <summary>On for one that comes only when it was due for a whole Weather cycle; until then the Side is at the step above.</summary>
+    [Export] public bool AfterWholeCycle { get; set; }
+
+    /// <summary>On when a cycle that ends at it counts as one in which nobody grumbled.</summary>
+    [Export] public bool IsContent { get; set; }
+
+    /// <summary>On when those who leave another Side for good come to one at this step.</summary>
+    [Export] public bool TakesLeavers { get; set; }
+
     /// <summary>How fast newcomers arrive; 0 when nobody comes.</summary>
     [Export] public float ArrivalSpeed { get; set; } = 1f;
 
@@ -39,6 +48,9 @@ public sealed partial class MoodStepDefinition : Resource
 
     public MoodStepRecord ToRecord() => new()
     {
+        AfterWholeCycle = AfterWholeCycle,
+        IsContent = IsContent,
+        TakesLeavers = TakesLeavers,
         ArrivalSpeed = ArrivalSpeed,
         LateStartSeconds = LateStartSeconds,
         LastCallSeconds = LastCallSeconds,
