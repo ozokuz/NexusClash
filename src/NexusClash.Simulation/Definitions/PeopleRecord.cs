@@ -24,6 +24,9 @@ public sealed record PeopleRecord
     /// <summary>How long it stands and eats, in seconds.</summary>
     public float EatSeconds { get; init; }
 
+    /// <summary>For how long a post with one place still counts as manned while its keeper is out for a meal or for care, in seconds.</summary>
+    public int KeeperAwaySeconds { get; init; }
+
     /// <summary>The share of a Side's Workers that may leave their work for a meal at the same time.</summary>
     public float AtTableShare { get; init; }
 

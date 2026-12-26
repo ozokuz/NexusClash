@@ -232,6 +232,7 @@ public sealed partial class Match
         }
 
         unit.Meal = new MealTrip(table.Id) { Crew = building.Id, IsForCare = isForCare };
+        NoteKeeperOut(building, unit);
         WalkPlanned(unit, point, path);
         return true;
     }
@@ -454,6 +455,11 @@ public sealed partial class Match
                 unit.Meal = !isAway ? null : walker.IsReading ? new MealTrip() : unit.Meal;
                 unit.Meal?.Walk(walker);
             }
+        }
+
+        foreach (BuildingState building in _buildings)
+        {
+            building.Post.WalkKeeper(walker);
         }
     }
 }

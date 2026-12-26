@@ -81,8 +81,11 @@ public sealed class MoodTests
         TestMatches.RunTicks(match, TickRate.TicksPerSecond * 60);
         Assert.Equal(people, match.UnitCountOf(SideId.Cyan));
         Assert.True(match.WorkSpeedOf(match.GetBuilding(sawmill)) > 0f);
+        EntityId tower = match.AddBuilding(SideId.Cyan, TestWatches.Watchtower, new Vector3(4f, 0f, 14f));
+        TestWatches.Man(match, tower);
 
         TestMoods.EndCycle(match);
+        Assert.True(match.IsManned(match.GetBuilding(tower))); // Its keeper needs no hands to look out.
         Assert.Equal(0f, match.WorkSpeedOf(match.GetBuilding(sawmill)));
         TestMatches.RunTicks(match, TickRate.TicksPerSecond * match.MoodStepOf(SideId.Cyan)!.LateStartSeconds);
         Assert.True(match.WorkSpeedOf(match.GetBuilding(sawmill)) > 0f);

@@ -2734,6 +2734,7 @@
         "HungrySpeed": 0.5,
         "LookSeconds": 5,
         "EatSeconds": 3,
+        "KeeperAwaySeconds": 90,
         "AtTableShare": 0.25,
         "ForageReach": 40,
         "LowFoodSeconds": 180,

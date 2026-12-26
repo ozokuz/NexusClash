@@ -24,6 +24,9 @@ public sealed partial class PeopleDefinition : Resource
     /// <summary>How long it stands and eats, in seconds.</summary>
     [Export] public float EatSeconds { get; set; }
 
+    /// <summary>For how long a post with one place still counts as manned while its keeper is out for a meal or for care, in seconds.</summary>
+    [Export] public int KeeperAwaySeconds { get; set; }
+
     /// <summary>The share of a Side's Workers that may leave their work for a meal at the same time.</summary>
     [Export(PropertyHint.Range, "0,1,0.01")] public float AtTableShare { get; set; }
 
@@ -55,6 +58,7 @@ public sealed partial class PeopleDefinition : Resource
         HungrySpeed = HungrySpeed,
         LookSeconds = LookSeconds,
         EatSeconds = EatSeconds,
+        KeeperAwaySeconds = KeeperAwaySeconds,
         AtTableShare = AtTableShare,
         ForageReach = ForageReach,
         LowFoodSeconds = LowFoodSeconds,

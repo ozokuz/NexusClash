@@ -57,7 +57,7 @@ public sealed partial class MatchDefinitions
 
         string owner = $"The people of Match mode \"{mode.Id}\"";
         if (mode.Stores == null || (mode.Workshops == null && people.HomeUpgrades.Count > 0)
-            || people is not { MealSeconds: > 0, HungryAfterSeconds: >= 0, HungrySpeed: > 0f and <= 1f, LookSeconds: > 0f, EatSeconds: >= 0f, AtTableShare: > 0f and <= 1f, ForageReach: >= 0f, LowFoodSeconds: >= 0 })
+            || people is not { MealSeconds: > 0, HungryAfterSeconds: >= 0, HungrySpeed: > 0f and <= 1f, LookSeconds: > 0f, EatSeconds: >= 0f, KeeperAwaySeconds: >= 0, AtTableShare: > 0f and <= 1f, ForageReach: >= 0f, LowFoodSeconds: >= 0 })
         {
             throw new ArgumentException($"{owner} need stores to eat from, workshops to upgrade homes, and a meal, hunger and a table with numbers that make sense.");
         }

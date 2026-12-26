@@ -212,6 +212,44 @@ public sealed class MealTests
         Assert.All(crew, id => Assert.True(match.GetUnit(id).Crewing.IsNone));
     }
 
+    /// <summary>A post with one place would be empty at each meal, so its keeper counts for a while, but only as long as it means to come back.</summary>
+    [Fact]
+    public void APostWithOnePlaceIsKeptWhileItsKeeperIsOutForAMeal()
+    {
+        Match match = Begin(Rations(100), changes: "modes.long_combined.People.KeeperAwaySeconds=40");
+        EntityId tower = match.AddBuilding(SideId.Cyan, TestWatches.Watchtower, new Vector3(20f, 0f, 0f));
+        Assert.Null(match.WatchRangeOf(match.GetBuilding(tower)));
+        EntityId keeper = TestWatches.Man(match, tower);
+        float? range = match.WatchRangeOf(match.GetBuilding(tower));
+        bool IsOut() => match.Units.Any(unit => unit.Id == keeper);
+        bool IsKept() => match.WatchRangeOf(match.GetBuilding(tower)) != null;
+        Assert.True(TestMatches.RunUntil(match, IsOut, MealSeconds * 2f));
+        while (IsOut())
+        {
+            Assert.Equal(range, match.WatchRangeOf(match.GetBuilding(tower)));
+            TestMatches.RunTicks(match, 1);
+        }
+
+        Assert.True(TestMatches.RunUntil(match, IsOut, MealSeconds * 2f));
+        Assert.True(TestOrders.Move(match, SideId.Cyan, [keeper], new Vector3(18f, 0f, 9f)).Succeeded);
+        TestMatches.RunTicks(match, 1);
+        Assert.False(IsKept());
+
+        // One that can't get back in time leaves it empty in the end.
+        TestOrders.For(match, MatchOrderKind.Crew, [keeper], tower);
+        Assert.True(TestMatches.RunUntil(match, () => !IsOut(), 20f));
+        Assert.True(TestMatches.RunUntil(match, IsOut, MealSeconds * 2f));
+        Vector3 onTheWay = match.GetUnit(keeper).Position;
+        int ticks = 0;
+        while (IsKept() && ticks++ < 60 * TickRate.TicksPerSecond)
+        {
+            match.GetUnit(keeper).Position = onTheWay;
+            TestMatches.RunTicks(match, 1);
+        }
+
+        Assert.InRange(TickRate.SecondsOf(ticks), 38f, 41f);
+    }
+
     [Fact]
     public void TheHungryPickBerriesWhenNoStoreHasAMeal()
     {

@@ -76,7 +76,7 @@ public sealed partial class Match
     internal float? SecondsToStorm => _weather == null ? null : IsStormOn ? 0f : SecondsToStormOrEnd;
 
     internal bool IsVaneAtWork(BuildingState building) =>
-        _weather != null && Definitions.GetBuilding(building.Definition).ForecastSeconds > 0 && building.IsOperational && CrewSpeedOf(building) > 0f;
+        _weather != null && Definitions.GetBuilding(building.Definition).ForecastSeconds > 0 && IsManned(building);
 
     /// <summary>
     /// Puts the clock <paramref name="secondsLeft"/> before the end of a phase of Storm number <paramref name="number"/>, 0 for all of the phase:

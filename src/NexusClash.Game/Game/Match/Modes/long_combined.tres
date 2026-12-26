@@ -125,6 +125,7 @@ ShelterPlaces = 4
 script = ExtResource("people")
 MealSeconds = 300
 HungryAfterSeconds = 60
+KeeperAwaySeconds = 90
 HungrySpeed = 0.5
 LookSeconds = 5.0
 EatSeconds = 3.0
