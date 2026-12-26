@@ -562,8 +562,8 @@ There is a trick to sleeping in a Storm. It is to be very tired.
 - **Tier:** I
 - **Needs:** None
 - **Instead of:** None
-- **Does:** a crew can pitch its Camp anywhere outside, not only in a Glade. The Camp now also shelters eight Units through a Storm and holds a little food, so a trip can last longer than one Calm.
-- **Breakthrough:** have a Unit spend a whole Storm in the open and live.
+- **Does:** a crew can pitch its Camp anywhere outside, not only in a Glade. The Camp shelters eight Units through a Storm and holds a little food, which people carry there, so a trip can last longer than one Calm. Packed up, it gives back all it cost. Factions that eat nothing have it for its tent alone.
+- **Breakthrough:** have three Units caught in the open by one Storm and alive at its end. (Whoever a Storm catches is Hurt and walks home, so nobody stays out for all of it.)
 - **The choice:** eight Workers in a tent for ten minutes are eight Workers not at home. If you plan to stay behind your walls, this is a very heavy bag.
 
 ### Careful Hands

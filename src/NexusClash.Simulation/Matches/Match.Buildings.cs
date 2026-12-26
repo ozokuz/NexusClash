@@ -295,7 +295,7 @@ public sealed partial class Match
     private void CompleteDeconstruct(BuildingState building)
     {
         Remove(building); // Before the refund, which would else go into stores that are about to close.
-        Refund(building, Definitions.Rules.DeconstructRefundFraction);
+        Refund(building, Definitions.GetBuilding(building.Definition).KnowHow is { PacksUp: true } ? 1f : Definitions.Rules.DeconstructRefundFraction);
     }
 
     private void Remove(BuildingState building)

@@ -1188,6 +1188,20 @@
       "WidthCells": 4,
       "DepthCells": 1,
       "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 16 }, { "Kind": "shade", "Share": 100, "Reach": 16 }]
+    },
+    {
+      "Id": "field_camp",
+      "Buildable": true,
+      "Cost": { "planks": 8 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 120,
+      "SightRange": 7,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "FoodRoom": 24,
+      "Shelter": { "Places": 8 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "KnowHow": { "PacksUp": true }
     }
   ],
   "Recipes": [
@@ -3263,6 +3277,25 @@
               }
             ],
             "Effects": [{ "$type": "OpenContent", "Content": ["lee_wall"] }]
+          },
+          {
+            "Id": "field_camps",
+            "Branch": "Exploration",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "StayInTheOpen",
+                "Amount": 3,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["field_camp"] }]
           }
         ],
         "AnnouncedFromTier": 3,
@@ -3471,7 +3504,8 @@
         "deep_pit",
         "storm_pole",
         "storm_basin",
-        "lee_wall"
+        "lee_wall",
+        "field_camp"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
