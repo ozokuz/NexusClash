@@ -9,6 +9,7 @@ using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Tests.Glades.Perils;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -86,6 +87,36 @@ public sealed class RuinTests
         Assert.True(TestMatches.RunUntil(match, () => !match.IsStormOn, 5f));
         Assert.Equal(45, TestColonies.In(match, cellar, StoreRole.Depot)[_salt]);
         Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>Between two lamps that burn a rival walks three times as fast as beside them; once one of them is out, no faster.</summary>
+    [Fact]
+    public void BurningLampsHurryEverybodyAlong()
+    {
+        Match match = TestPerils.Closed("lamp_road");
+        EntityId[] lamps = [.. new[] { -20f, -11f, -2f }.Select(x => match.AddBuilding(Cyan, new("road_lamp"), new Vector3(x, 0f, 24f)))];
+        foreach (EntityId lamp in lamps)
+        {
+            TestGlades.Bring(match, lamp, TestPerils.Coal, lamp == lamps[2] ? 0 : 1);
+        }
+
+        TestMatches.RunTicks(match, 3);
+        Assert.Equal(new LitWayView(match.GetBuilding(lamps[0]).Position, match.GetBuilding(lamps[1]).Position), Assert.Single(TestDeals.Seen(match, Orange).Glades!.LitWays));
+        Assert.Equal(3f, match.PaceOf(Worker(match, new Vector3(-15f, 0f, 24f))) / match.PaceOf(Worker(match, new Vector3(-15f, 0f, 20f))), 2);
+
+        TestMatches.RunTicks(match, 62 * TickRate.TicksPerSecond);
+        Assert.Empty(match.LitWays);
+    }
+
+    /// <summary>The whole row stands at once, in line with the HQ of whoever raised it.</summary>
+    [Fact]
+    public void ARowOfLampsIsRaisedAcrossTheMap()
+    {
+        Match match = TestPerils.Closed("lamp_road");
+        TestGlades.Answer(match, new("raise"));
+        float[] at = [.. match.Buildings.Where(building => building.Definition == new DefinitionId("road_lamp")).Select(building => building.Position.X).Order()];
+        Assert.True(at.Length >= 4, "Only few lamps stand.");
+        Assert.All(at.Zip(at.Skip(1)), pair => Assert.InRange(pair.Second - pair.First, 1f, 13f));
     }
 
     private static UnitState Worker(Match match, Vector3 at, SideId side = Orange) => match.GetUnit(match.SpawnUnit(side, TestColonies.WorkerOf(match), at));

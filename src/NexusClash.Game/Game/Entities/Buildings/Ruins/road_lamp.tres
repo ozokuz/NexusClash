@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Ruins/road_lamp.tscn" id="scene"]
+[ext_resource type="Script" path="res://Game/Glades/Ruins/LightWayDefinition.cs" id="ruin"]
+
+[sub_resource type="Resource" id="ruin"]
+script = ExtResource("ruin")
+Cells = 13
+Pace = 3.0
+
+[resource]
+script = ExtResource("1")
+Id = "road_lamp"
+DisplayName = "Road Lamp"
+FootprintCells = Vector2i(1, 1)
+BuildGroup = 0
+Scene = ExtResource("scene")
+Description = "Burns 1 Coal a minute, and somebody has to bring it. Between two lamps that burn everybody walks {Ruin.Pace} times as fast, rivals as well."
+Ruin = SubResource("ruin")
+MaxHp = 150
+SightRange = 8.0
+IsAutomaticFactory = true

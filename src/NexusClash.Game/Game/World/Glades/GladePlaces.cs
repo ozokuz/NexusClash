@@ -38,6 +38,12 @@ public sealed partial class GladePlaces : Node3D
 
     private readonly List<(StarKind Kind, Node3D Node)> _stars = [];
 
+    /// <summary>The light on the ground between two lamps, 1 m long.</summary>
+    [Export] private PackedScene _litWayScene = null!;
+
+    private readonly List<Node3D> _litWays = [];
+    private ValueList<LitWayView> _shownWays = [];
+
     /// <summary>A giant that is up, and the line it walks along.</summary>
     [Export] private PackedScene _giantScene = null!;
 
@@ -100,6 +106,11 @@ public sealed partial class GladePlaces : Node3D
         if (glades.Stars.Count > 0 || _stars.Count > 0)
         {
             ShowStars([.. glades.Stars.Where(star => star.Kind is StarKind.Adrift or StarKind.Fire)]);
+        }
+
+        if (!glades.LitWays.Equals(_shownWays))
+        {
+            ShowLitWays(glades.LitWays);
         }
 
         GiantView[] giants = [.. glades.Giants.Where(giant => giant.Seconds != null)];
@@ -196,6 +207,24 @@ public sealed partial class GladePlaces : Node3D
         {
             _stars[^1].Node.QueueFree();
             _stars.RemoveAt(_stars.Count - 1);
+        }
+    }
+
+    private void ShowLitWays(ValueList<LitWayView> ways)
+    {
+        _litWays.ForEach(way => way.QueueFree());
+        _litWays.Clear();
+        _shownWays = ways;
+        foreach (LitWayView way in ways)
+        {
+            Vector3 from = way.From.ToGodot();
+            Vector3 along = way.To.ToGodot() - from;
+            Node3D light = _litWayScene.Instantiate<Node3D>();
+            AddChild(light);
+            light.GlobalPosition = from;
+            light.Rotation = new Vector3(0f, Mathf.Atan2(along.X, along.Z), 0f);
+            light.Scale = new Vector3(1f, 1f, along.Length());
+            _litWays.Add(light);
         }
     }
 

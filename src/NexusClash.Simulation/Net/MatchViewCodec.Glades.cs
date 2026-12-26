@@ -57,6 +57,11 @@ public static partial class MatchViewCodec
             writer.Write(star.Position);
             writer.Write((byte)star.Kind);
         });
+        WriteAll(writer, glades.LitWays, way =>
+        {
+            writer.Write(way.From);
+            writer.Write(way.To);
+        });
         WriteAll(writer, glades.Giants, giant =>
         {
             writer.Write(giant.Position);
@@ -81,6 +86,7 @@ public static partial class MatchViewCodec
             TruceSeconds = reader.ReadSingle(),
             StoppedTimes = ReadAll(reader, () => new StoppedTimeView(reader.ReadVector3(), reader.ReadSingle(), reader.ReadSingle())),
             Stars = ReadAll(reader, () => new StarView(reader.ReadVector3(), reader.ReadEnum<StarKind>())),
+            LitWays = ReadAll(reader, () => new LitWayView(reader.ReadVector3(), reader.ReadVector3())),
             Giants = ReadAll(reader, () => new GiantView(reader.ReadVector3(), reader.ReadVector3(), Known(reader.ReadSingle()))),
         }
         : null;

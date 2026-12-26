@@ -260,9 +260,9 @@ public sealed partial class Match
     }
 
     /// <summary>Free ground for <paramref name="building"/> as near as can be to <paramref name="spot"/>; null without any.</summary>
-    private BuildPlacement? FindRoomNear(Vector3 spot, BuildingRecord building, int nearest = 3)
+    private BuildPlacement? FindRoomNear(Vector3 spot, BuildingRecord building, int nearest = 3, int farthest = 14)
     {
-        for (int ring = nearest; ring <= 14; ring++)
+        for (int ring = nearest; ring <= farthest; ring++)
         {
             for (int i = 0; i < SimMath.Max(1, ring * 4); i++)
             {

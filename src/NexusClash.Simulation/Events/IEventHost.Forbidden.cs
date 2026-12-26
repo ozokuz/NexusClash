@@ -1,3 +1,5 @@
+using NexusClash.Simulation.Definitions;
+
 namespace NexusClash.Simulation.Events;
 
 /// <summary>What the Forbidden Glades ask for (Match.Forbidden.cs). Each effect says what it means.</summary>
@@ -46,6 +48,8 @@ internal partial interface IEventHost
     void StirSleeper(ContestResult result, Effects.StirSleeper stir);
 
     void SendGiant(ContestResult result, bool isTurned, int damage, int warnSeconds);
+
+    void RaiseRow(ContestResult result, DefinitionId building, int count, int spacing);
 
     void HandOutRelic(ContestResult result, Definitions.ValueList<Glades.BurdenRecord> relics);
 }

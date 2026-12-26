@@ -31,6 +31,9 @@ public sealed record GladesView(ValueList<GladeView> All, ValueList<GladeGuestVi
     /// <summary>Every star, bound, loose or in a lantern; everybody sees those.</summary>
     public ValueList<StarView> Stars { get; init; } = [];
 
+    /// <summary>The stretches between two lamps that burn, where everybody walks faster. Light is seen from far away.</summary>
+    public ValueList<LitWayView> LitWays { get; init; } = [];
+
     /// <summary>Every giant that is up, and in open Glades those that sleep; everybody sees where they look.</summary>
     public ValueList<GiantView> Giants { get; init; } = [];
 
@@ -174,6 +177,9 @@ public readonly record struct CourtCaseView(SideId By, int Amount);
 
 /// <summary>A star, or a spark of one.</summary>
 public readonly record struct StarView(Vector3 Position, StarKind Kind);
+
+/// <summary>The straight way between two lamps that burn.</summary>
+public readonly record struct LitWayView(Vector3 From, Vector3 To);
 
 /// <summary>A giant at <paramref name="Position"/> that walks, or would walk, straight to <paramref name="End"/>, where the Map ends.</summary>
 /// <param name="Seconds">Until it sets off; 0 while it walks and null while it sleeps.</param>

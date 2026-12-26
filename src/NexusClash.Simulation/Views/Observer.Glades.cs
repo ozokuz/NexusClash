@@ -31,6 +31,7 @@ public static partial class Observer
             ChairSeconds = side is SideId sitter ? match.ChairRestOf(sitter) : null,
             TruceSeconds = match.TruceSeconds,
             StoppedTimes = [.. match.StoppedTimes.Select(stopped => new StoppedTimeView(stopped.Position, stopped.Radius, SecondsUntil(match, stopped.Until)))],
+            LitWays = [.. match.LitWays.Select(way => new LitWayView(way.From, way.To))],
             Giants = [.. match.Giants.Select(giant => new GiantView(giant.Position, match.EndOfWay(giant.Position, giant.Way), SimMath.Max(0f, SecondsUntil(match, giant.SetsOffAt)))),
                 .. match.Glades.Where(glade => glade.IsOpen && match.UnrestIn(glade) != null).Select(glade => new GiantView(glade.Position, match.EndOfWay(glade.Position, Match.LookOf(glade)), null))],
             Stars = [.. match.StarsInSight().Select(star => new StarView(star.Position, star.Kind))],

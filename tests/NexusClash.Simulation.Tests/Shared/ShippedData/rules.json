@@ -1253,6 +1253,15 @@
       "DepthCells": 3,
       "DepotRoom": 150,
       "Ruin": { "$type": "ShareGoods", "Cells": 15, "EverySeconds": 3, "GonePerMille": 100 }
+    },
+    {
+      "Id": "road_lamp",
+      "MaxHp": 150,
+      "SightRange": 8,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "LightWay", "Cells": 13, "PacePerMille": 3000 }
     }
   ],
   "Recipes": [
@@ -1701,6 +1710,7 @@
       "CycleSeconds": 6,
       "Modes": ["long_combined"]
     },
+    { "Id": "road_lamp", "Factory": "road_lamp", "Inputs": { "coal": 1 }, "CycleSeconds": 60, "Modes": ["long_combined"] },
     {
       "Id": "smelter_vent",
       "Factory": "smelter",
@@ -4423,7 +4433,8 @@
         "mould_steel",
         "mould_clothes",
         "mould_engines",
-        "deep_cellar"
+        "deep_cellar",
+        "road_lamp"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -6379,6 +6390,31 @@
                 "Crew": 4,
                 "Seconds": 60,
                 "Effects": [{ "$type": "GiveGoods", "Amounts": { "brandy": 20, "rations": 40 } }, { "$type": "ClearMiddle" }]
+              }
+            ]
+          },
+          {
+            "Id": "lamp_road",
+            "Danger": "Forbidden",
+            "Sign": "lights_go_out",
+            "WidthCells": 1,
+            "DepthCells": 1,
+            "Choices": [
+              {
+                "Id": "raise",
+                "Crew": 6,
+                "Seconds": 180,
+                "Price": [
+                  { "Good": "stone", "Amount": 40 },
+                  { "Good": "glass", "Amount": 10, "Otherwise": { "Good": "metal", "Amount": 10 } }
+                ],
+                "Effects": [{ "$type": "RaiseRow", "Building": "road_lamp", "Count": 9, "Spacing": 9 }]
+              },
+              {
+                "Id": "sell",
+                "Crew": 2,
+                "Seconds": 60,
+                "Effects": [{ "$type": "ClearMiddle" }, { "$type": "GiveGoods", "Amounts": { "stone": 60, "glass": 20 } }]
               }
             ]
           }

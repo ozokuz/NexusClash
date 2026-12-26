@@ -104,7 +104,7 @@ public sealed partial class MatchDefinitions
                 }
             }
 
-            if (recipe.Outputs.IsEmpty && (recipe.Inputs.IsEmpty || !IsGenerator(recipe.Factory)))
+            if (recipe.Outputs.IsEmpty && (recipe.Inputs.IsEmpty || (!IsGenerator(recipe.Factory) && GetBuilding(recipe.Factory).Ruin is not Glades.LightWay)))
             {
                 throw new ArgumentException($"{owner} makes nothing.");
             }

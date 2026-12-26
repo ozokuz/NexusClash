@@ -34,6 +34,8 @@ public sealed partial class Match
                 _ruins.Add((building, rule));
             }
         }
+
+        RefreshLitWays();
     }
 
     /// <summary>True where a Ruin turns every Storm away, for whoever is there.</summary>

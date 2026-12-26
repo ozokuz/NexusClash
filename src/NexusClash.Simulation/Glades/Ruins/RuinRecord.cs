@@ -40,3 +40,9 @@ public sealed record ShareGoods(int Cells, int EverySeconds, int GonePerMille) :
 {
     internal override bool IsSane => Cells >= 1 && EverySeconds >= 1 && GonePerMille is >= 0 and <= 1000;
 }
+
+/// <summary>One lamp of a row. Between two that burn and stand within <paramref name="Cells"/> cells of each other everybody walks at <paramref name="PacePerMille"/> thousandths of their pace, whoever feeds them.</summary>
+public sealed record LightWay(int Cells, int PacePerMille) : RuinRecord
+{
+    internal override bool IsSane => Cells >= 1 && PacePerMille >= 1000;
+}

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="Glade"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/lights_go_out.tres" id="lights_go_out"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Ruins/road_lamp_prop.tscn" id="road_lamp_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="GladeChoice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="GladePrice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RaiseRowDefinition.cs" id="RaiseRow"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="choices_0_price_0"]
+script = ExtResource("GladePrice")
+Good = "stone"
+Amount = 40
+
+[sub_resource type="Resource" id="choices_0_price_1"]
+script = ExtResource("GladePrice")
+Good = "glass"
+Amount = 10
+OtherwiseGood = "metal"
+OtherwiseAmount = 10
+
+[sub_resource type="Resource" id="choices_0_effects_0"]
+script = ExtResource("RaiseRow")
+Building = "road_lamp"
+Count = 9
+Spacing = 9
+
+[sub_resource type="Resource" id="choices_0"]
+script = ExtResource("GladeChoice")
+Id = "raise"
+DisplayName = "Raise the row"
+Description = "Up to {Effects.0.Count} lamps stand again, in line with your HQ. Each burns 1 Coal a minute, and between two that burn everybody walks three times as fast, rivals as well."
+Crew = 6
+Seconds = 180
+Price = [SubResource("choices_0_price_0"), SubResource("choices_0_price_1")]
+Effects = [SubResource("choices_0_effects_0")]
+
+[sub_resource type="Resource" id="choices_1_effects_0"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="choices_1_effects_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"stone": 60, "glass": 20})
+
+[sub_resource type="Resource" id="choices_1"]
+script = ExtResource("GladeChoice")
+Id = "sell"
+DisplayName = "Break it up"
+Description = "{Effects.1.Goods.stone} Stone and {Effects.1.Goods.glass} Glass. Nobody will ever see it burn."
+Crew = 2
+Seconds = 60
+Effects = [SubResource("choices_1_effects_0"), SubResource("choices_1_effects_1")]
+
+[resource]
+script = ExtResource("Glade")
+Id = "lamp_road"
+DisplayName = "The Lamp Road"
+Description = "One old stone lamp, and the holes of many more in a straight row across half the Map. They light up two by two, if somebody feeds them."
+Danger = 3
+Sign = ExtResource("lights_go_out")
+FootprintCells = Vector2i(1, 1)
+Prop = ExtResource("road_lamp_prop")
+Choices = [SubResource("choices_0"), SubResource("choices_1")]
