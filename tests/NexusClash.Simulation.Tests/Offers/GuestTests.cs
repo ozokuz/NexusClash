@@ -191,6 +191,26 @@ public sealed class GuestTests
         Assert.Equal(OrderRejection.NotInCrew, TestMatches.Order(match, Cyan, MatchOrder.ReleaseCrew(Cyan, shelter, [])).Rejection);
     }
 
+    /// <summary>A hurt guest whose Side sounds the all-clear early rests at home, and takes no bed of its rival.</summary>
+    [Fact]
+    public void AHurtGuestGoesHomeAtAnEarlyAllClear()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers);
+        EntityId theirs = match.AddBuilding(Orange, match.FactionOf(Orange).Hq, new Vector3(6f, 0f, 0f));
+        match.StageWeather(WeatherPhase.Omen);
+        Agree(match, 2);
+        EntityId guest = TestColonies.WorkersOf(match)[0];
+        Assert.True(TestMatches.Order(match, Cyan, MatchOrder.TakeShelter(Cyan, [guest], theirs)).Succeeded);
+        TestInfirmaries.Wound(match, guest);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, theirs, [guest]), 40f), "It never came.");
+        TestMatches.Order(match, Cyan, MatchOrder.Bell(Cyan, rings: true));
+
+        TestWeather.AllClear(match);
+
+        Assert.Empty(match.UnitsInsideOf(theirs));
+        Assert.True(TestMatches.RunUntil(match, () => TestInfirmaries.LiesIn(match, TestColonies.HqOf(match), guest), 60f), "It never got to a bed of its own.");
+    }
+
     /// <summary>An offer of places is for the Omen: when the Storm breaks, it is gone.</summary>
     [Fact]
     public void TheStormEndsAnOfferOfPlaces()

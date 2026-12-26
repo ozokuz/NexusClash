@@ -93,8 +93,8 @@ public sealed partial class Match
         return taken;
     }
 
-    /// <summary>True when <paramref name="building"/> takes <paramref name="unit"/> in to rest. While a Storm is on, a home and an HQ take in no more than are safe there, or being hurt would be a way to a place.</summary>
-    private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits
+    /// <summary>True when <paramref name="building"/> takes <paramref name="unit"/> in to rest: one of its own Side or of an ally. While a Storm is on, a home and an HQ take in no more than are safe there, or being hurt would be a way to a place.</summary>
+    private bool HasBedFor(UnitState unit, BuildingState building) => building.IsOperational && !building.IsClosedToUnits && AreAllies(building.Side, unit.Side)
         && (Definitions.GetBuilding(building.Definition).Care is not CareRecord care || care.ForRobots == (unit.Battery != null))
         && BedsIn(building) > 0
         && (IsStormOn && Definitions.GetBuilding(building.Definition).Care == null ? FreeShelterIn(building, unit.Side) : BedsIn(building)) > BedsTakenIn(building.Id);
