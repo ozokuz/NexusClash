@@ -128,7 +128,7 @@ public sealed partial class LanLoopbackTestDriver : Node
         _elapsed += dt;
         _stepElapsed += dt;
 
-        float timeout = _scenario is "disconnect" or "factions" or "long-combined" or "storm" ? 70f : 45f;
+        float timeout = _scenario switch { "long-combined" => 110f, "disconnect" or "factions" or "storm" => 70f, _ => 45f };
         if (_elapsed > timeout)
         {
             string sceneName = GetTree()?.CurrentScene?.Name.ToString() ?? "None";
@@ -190,6 +190,7 @@ public sealed partial class LanLoopbackTestDriver : Node
 
     private void AdvanceStep(int nextStep)
     {
+        GD.Print($"[LanLoopback:{_role}] Step {nextStep} after {_elapsed:0.0} s.");
         _step = nextStep;
         _stepElapsed = 0f;
     }

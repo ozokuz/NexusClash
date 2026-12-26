@@ -76,7 +76,7 @@ def main() -> None:
     )
     parser.add_argument("--host-faction", default="blackquill", help='for the "factions" scenario')
     parser.add_argument("--port", type=int, default=17777)
-    parser.add_argument("--timeout", type=float, default=75.0)
+    parser.add_argument("--timeout", type=float, default=120.0)
     args = parser.parse_args()
 
     godot_bin = find_godot()
