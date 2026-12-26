@@ -91,6 +91,15 @@ GODOT_POLL_SECONDS = 5.0
 # In the command line of the Godot that runs the tests, and of no other Godot gdUnit4 starts.
 GODOT_RUNNER = "GdUnit4TestRunnerScene"
 
+# Hexadecimal bytes (128 MB), to make a crash in Godot rarer; it can still happen. GodotSharp 4.7.2
+# hands Godot the address of an object the garbage collector may be moving, and a collection in that
+# moment corrupts memory (godotengine/godot#125385). With this a shard collects 7 to 9 times less.
+# A project that provokes the crash with ordinary collections crashed in 9 of 10 runs by default, in
+# 8 of 10 with 64 MB and in none of 10 with 128 MB. In real shards the crash is too rare to tell:
+# 1 of 101 runs by default. It costs about 110 MB per shard at its peak, and no time worth noting.
+# Remove it once Godot has fixed the bug.
+GODOT_GEN0_SIZE = "0x8000000"
+
 
 def shard_filter(shard: Shard) -> str:
     """The shard's namespaces, less any taken by a later shard; the last shard takes the rest."""
@@ -262,7 +271,8 @@ def run_godot_shards(extra: list[str], log_lines: int, no_build: bool = False) -
         data_home.mkdir(parents=True)
         port_base = str(SHARD_PORT_BASE + index * SHARD_PORT_STRIDE)
         env = (
-            os.environ
+            {"DOTNET_GCgen0size": GODOT_GEN0_SIZE}
+            | os.environ
             | (godot_data_env(data_home) or {})
             | {"NEXUSCLASH_TEST_PORT_BASE": port_base}
         )
