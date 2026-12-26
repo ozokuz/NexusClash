@@ -77,6 +77,26 @@ public static partial class MatchViewCodec
         }
     }
 
+    private static void WriteGuests(PacketWriter writer, ValueList<SideId> guests)
+    {
+        writer.Write((byte)guests.Count);
+        foreach (SideId guest in guests)
+        {
+            writer.Write(guest);
+        }
+    }
+
+    private static ValueList<SideId> ReadGuests(PacketReader reader)
+    {
+        SideId[] guests = new SideId[reader.ReadByte()];
+        for (int i = 0; i < guests.Length; i++)
+        {
+            guests[i] = reader.ReadSide();
+        }
+
+        return [.. guests];
+    }
+
     private static OffersView? ReadOffers(PacketReader reader)
     {
         if (!reader.ReadBool())

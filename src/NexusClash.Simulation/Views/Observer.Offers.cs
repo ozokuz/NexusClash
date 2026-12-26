@@ -65,6 +65,20 @@ public static partial class Observer
         return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]);
     }
 
+    private static ValueList<SideId> GuestsAt(Match match, BuildingState building)
+    {
+        SortedSet<SideId> guests = [];
+        foreach (DealState deal in match.Dealings?.Deals ?? [])
+        {
+            if (deal.Place == building.Id && deal.Fetches != null)
+            {
+                guests.Add(deal.Driver);
+            }
+        }
+
+        return guests.Count == 0 ? [] : [.. guests];
+    }
+
     private static DealView DealViewOf(Match match, DealState deal, SideId side)
     {
         Vector3 place = match.TryGetBuilding(deal.Place, out BuildingState building) ? building.Position : default;

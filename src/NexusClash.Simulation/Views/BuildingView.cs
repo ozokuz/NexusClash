@@ -46,6 +46,9 @@ public sealed record BuildingView(
     /// <summary>Its shelf when it is a Commons; null for any other, for one that is being built or is only remembered, and in a mode without people.</summary>
     public CommonsView? Commons { get; init; }
 
+    /// <summary>For a Market Post, the Sides whose Carts come to it now: their flags hang there for everyone who sees it. What the deals are about doesn't show. Empty for any other building.</summary>
+    public ValueList<SideId> Guests { get; init; } = [];
+
     /// <summary>The number of the Tier it looks like, 0 for the first: that of its Side for a main HQ, the first for any other. Null for anything but an HQ and in a mode without Tiers.</summary>
     public int? Tier { get; init; }
 

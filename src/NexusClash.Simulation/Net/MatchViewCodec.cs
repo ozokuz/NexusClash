@@ -424,6 +424,7 @@ public static partial class MatchViewCodec
         WriteStores(writer, building.Stores);
         WritePower(writer, building.Power);
         WriteCommons(writer, building.Commons);
+        WriteGuests(writer, building.Guests);
         writer.Write((byte)(building.Tier is int tier ? tier + 1 : 0));
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
@@ -478,6 +479,7 @@ public static partial class MatchViewCodec
         ValueList<StoreView> stores = ReadStores(reader);
         BuildingPowerView? power = ReadPower(reader);
         CommonsView? commons = ReadCommons(reader);
+        ValueList<SideId> guests = ReadGuests(reader);
         int tier = reader.ReadByte() - 1;
         BuildingDetail? detail = null;
         if (reader.ReadBool())
@@ -502,6 +504,7 @@ public static partial class MatchViewCodec
             Stores = stores,
             Power = power,
             Commons = commons,
+            Guests = guests,
             Tier = tier < 0 ? null : tier,
         };
     }

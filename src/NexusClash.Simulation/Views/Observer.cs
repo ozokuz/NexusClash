@@ -159,6 +159,7 @@ public static partial class Observer
                     Stores = StoresOf(match, building, team),
                     Power = PowerOf(match, building, team),
                     Commons = CommonsViewOf(match, building, team),
+                    Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                 });
             }
