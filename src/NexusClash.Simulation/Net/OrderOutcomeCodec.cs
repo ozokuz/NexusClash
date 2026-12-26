@@ -9,7 +9,7 @@ public static class OrderOutcomeCodec
     {
         System.ArgumentNullException.ThrowIfNull(writer);
         writer.Write(outcome.Tag.Value);
-        writer.Write((byte)outcome.Kind);
+        writer.Write((ushort)outcome.Kind);
         writer.Write((ushort)outcome.Rejection);
         writer.Write(outcome.Created);
         writer.Write(outcome.Accepted);
@@ -21,7 +21,7 @@ public static class OrderOutcomeCodec
         System.ArgumentNullException.ThrowIfNull(reader);
         return new OrderOutcome(
             new OrderTag(reader.ReadUInt32()),
-            reader.ReadEnum<MatchOrderKind>(),
+            reader.ReadWideEnum<MatchOrderKind>(),
             reader.ReadWideEnum<OrderRejection>(),
             reader.ReadEntityId(),
             reader.ReadInt32(),

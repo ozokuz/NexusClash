@@ -1,7 +1,7 @@
 namespace NexusClash.Simulation.Orders;
 
-/// <summary>What a <see cref="MatchOrder"/> tells its Side's Units or buildings to do. Stored in Replays and sent over LAN: append only.</summary>
-public enum MatchOrderKind : byte
+/// <summary>What a <see cref="MatchOrder"/> tells its Side's Units or buildings to do. Stored in Replays and sent over LAN, in two bytes: append only.</summary>
+public enum MatchOrderKind : ushort
 {
     Move = 1,
     AssignWorker = 2,

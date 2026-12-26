@@ -290,7 +290,7 @@ public static partial class MatchViewCodec
             writer.WriteCount(route.Queued.Count);
             foreach (RoutePoint point in route.Queued)
             {
-                writer.Write((byte)point.Kind);
+                writer.Write((ushort)point.Kind);
                 writer.Write(point.Point);
             }
         }
@@ -353,7 +353,7 @@ public static partial class MatchViewCodec
                 var queuedPoints = new RoutePoint[reader.ReadCount()];
                 for (int i = 0; i < queuedPoints.Length; i++)
                 {
-                    queuedPoints[i] = new RoutePoint(reader.ReadEnum<MatchOrderKind>(), reader.ReadVector3());
+                    queuedPoints[i] = new RoutePoint(reader.ReadWideEnum<MatchOrderKind>(), reader.ReadVector3());
                 }
 
                 route = new RouteView(current, destination, [.. path], [.. queuedPoints]);
@@ -558,11 +558,11 @@ public static partial class MatchViewCodec
         writer.Write(point.HasValue);
         if (point is RoutePoint value)
         {
-            writer.Write((byte)value.Kind);
+            writer.Write((ushort)value.Kind);
             writer.Write(value.Point);
         }
     }
 
     private static RoutePoint? ReadOptionalPoint(PacketReader reader) =>
-        reader.ReadBool() ? new RoutePoint(reader.ReadEnum<MatchOrderKind>(), reader.ReadVector3()) : null;
+        reader.ReadBool() ? new RoutePoint(reader.ReadWideEnum<MatchOrderKind>(), reader.ReadVector3()) : null;
 }
