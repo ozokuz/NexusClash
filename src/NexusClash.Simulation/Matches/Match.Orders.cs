@@ -196,7 +196,8 @@ public sealed partial class Match
             MatchOrderKind.SetCircuit => SubmitSetCircuit(issuer, order, tag),
             MatchOrderKind.StartGenerator => SubmitStartGenerator(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
-            >= MatchOrderKind.DrawLine and <= MatchOrderKind.SetLineGood => SubmitCartOrder(issuer, order, tag),
+            MatchOrderKind.DrawLine or MatchOrderKind.SetLineCarts or MatchOrderKind.SetLineReturn or MatchOrderKind.SetLineGood or MatchOrderKind.RemoveLine
+                or MatchOrderKind.SetKeep or MatchOrderKind.SetRightOfWay or MatchOrderKind.SetCartQueue or MatchOrderKind.PullCart => SubmitCartOrder(issuer, order, tag),
             MatchOrderKind.SetAutoCharge or MatchOrderKind.GoCharge or MatchOrderKind.GoOn => SubmitBatteryOrder(issuer, order, tag),
             MatchOrderKind.GiveCharge or MatchOrderKind.PushAside or MatchOrderKind.CarryOff => SubmitRobotErrand(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
