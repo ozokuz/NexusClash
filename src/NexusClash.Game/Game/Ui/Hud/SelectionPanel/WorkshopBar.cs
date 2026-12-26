@@ -1,6 +1,7 @@
 using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Research;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
@@ -48,8 +49,9 @@ public sealed partial class WorkshopBar : VBoxContainer
         });
         UiKit.AddTooltip(_biggerButton, () => new TooltipContent
         {
-            Title = "Make Bigger",
-            Body = Shelter is ShelterRecord shelter ? $"{shelter.BiggerPlaces} places in a Storm instead of {shelter.Places}. It stays open meanwhile. Can't be undone.\n{CostText(UpgradeKind.Bigger)}"
+            Title = Greater?.DisplayName ?? "Make Bigger",
+            Body = Greater is GreatStudyDefinition greater ? $"{greater.Describe()} Nobody studies there meanwhile. Can't be undone.\n{CostText(UpgradeKind.Bigger)}"
+                : Shelter is ShelterRecord shelter ? $"{shelter.BiggerPlaces} places in a Storm instead of {shelter.Places}. It stays open meanwhile. Can't be undone.\n{CostText(UpgradeKind.Bigger)}"
                 : $"×{_rules?.Bigger?.Times} in and out, ×{_rules?.Bigger?.CrewTimes} places for a crew. It doesn't run without power any more. Can't be undone, and rules out Cleaner.\n{CostText(UpgradeKind.Bigger)}",
             Warning = LockTextOf(UpgradeKind.Bigger),
         });
@@ -80,6 +82,7 @@ public sealed partial class WorkshopBar : VBoxContainer
         UiKit.SetActive(_status, status.Length > 0);
         UiKit.SetText(_status, status);
         ShowUpgrade(_biggerButton, UpgradeKind.Bigger, building.Upgrade == null && definitions.CanBeBigger(building.Definition, mode));
+        _biggerButton.Text = Greater?.DisplayName ?? "Make Bigger";
         ShowUpgrade(_cleanerButton, UpgradeKind.Cleaner, building.Upgrade == null && definitions.CanBeCleaner(building.Definition, mode));
         UiKit.SetActive(this, now != null || _biggerButton.Visible || _cleanerButton.Visible);
     }
@@ -137,8 +140,11 @@ public sealed partial class WorkshopBar : VBoxContainer
     /// <summary>What the building has for people in a Storm when that is what grows; null for a workshop.</summary>
     private ShelterRecord? Shelter => _building is BuildingView building ? _match?.Definitions?.GetBuilding(building.Definition).Shelter : null;
 
+    /// <summary>What it becomes when it is a place to study in; null for any other.</summary>
+    private GreatStudyDefinition? Greater => _building is BuildingView building ? _match?.Config.Buildings.Find(building.Definition)?.GreatStudy : null;
+
     /// <summary>"Needs Town"; null once the Side may do it.</summary>
-    private string? LockTextOf(UpgradeKind upgrade) => Shelter == null && _building is BuildingView building ? _match?.LockTextOf(building.Side, BuildRights.IdOf(upgrade)) : null;
+    private string? LockTextOf(UpgradeKind upgrade) => Shelter == null && _building is BuildingView building ? _match?.LockTextOf(building.Side, Greater != null ? BuildRights.GreatStudyHall : BuildRights.IdOf(upgrade)) : null;
 
     private GoodAmounts CostOf(UpgradeKind upgrade)
     {
@@ -152,11 +158,17 @@ public sealed partial class WorkshopBar : VBoxContainer
             return shelter.BiggerCost;
         }
 
+        if (record.Study?.Greater is GreatStudyRecord greater)
+        {
+            return greater.Cost;
+        }
+
         return (upgrade == UpgradeKind.Cleaner ? _rules?.Cleaner?.GoodsFor(record) : _rules?.Bigger?.GoodsFor(record)) ?? [];
     }
 
     /// <summary>"Costs 60 Wood + 40 Ore from its Depot, closed for 60s".</summary>
-    private string CostText(UpgradeKind upgrade) => Shelter is ShelterRecord shelter ? $"Costs {_match?.Config.Goods.FormatMissing(shelter.BiggerCost, default)}. Takes {shelter.BiggerSeconds}s."
+    private string CostText(UpgradeKind upgrade) => Greater is GreatStudyDefinition greater ? $"Costs {_match?.Config.Goods.FormatMissing(CostOf(upgrade), default)}. Takes {greater.Seconds}s."
+        : Shelter is ShelterRecord shelter ? $"Costs {_match?.Config.Goods.FormatMissing(shelter.BiggerCost, default)}. Takes {shelter.BiggerSeconds}s."
         : $"Costs {_match?.Config.Goods.FormatMissing(CostOf(upgrade), default)}. Closed for {(upgrade == UpgradeKind.Cleaner ? _rules?.Cleaner?.Seconds : _rules?.Bigger?.Seconds)}s.";
 
     private static int Percent(float? factor) => Mathf.RoundToInt(((factor ?? 1f) - 1f) * 100f);

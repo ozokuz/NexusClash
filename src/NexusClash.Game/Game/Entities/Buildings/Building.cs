@@ -344,6 +344,7 @@ public sealed partial class Building : SideEntity
         ShowPlace(view);
         ShowUpgrade(view.Upgrade, view.Folding != null);
         ShowTier(view);
+        ShowSigns(view.KnowHow);
         if (_smoke != null)
         {
             _smoke.Emitting = view.Conditions.HasFlag(BuildingConditionFlags.Smokes);

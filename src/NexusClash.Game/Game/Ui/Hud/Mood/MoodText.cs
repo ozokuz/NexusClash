@@ -38,6 +38,8 @@ public static class MoodText
             MoodCauseKind.Stoves => Homes(config, upgrade => upgrade.ComfortsGiven, "they count as {0}"),
             MoodCauseKind.OldLuxury => $"{good} is the only luxury for more than a cycle, and counts {config.MoodOf(side)?.OldLuxuryHalves * 50}%",
             MoodCauseKind.DullFood => $"Nothing to eat but {good} for a whole cycle: {Comforts(config.MoodOf(side)?.DullFoodCost ?? 0)} less",
+            MoodCauseKind.Rations when cause.Steps < 0 => "Short rations for everybody",
+            MoodCauseKind.Rations => "A feast, until the next Omen",
             _ => cause.Kind.ToString(),
         };
     }

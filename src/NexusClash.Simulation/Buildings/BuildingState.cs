@@ -156,6 +156,12 @@ public sealed class BuildingState
     /// <summary>What it keeps for the rules of a mode with power.</summary>
     public PowerState Power { get; } = new();
 
+    /// <summary>What it keeps for the ways of working that research opens.</summary>
+    public KnowHowState KnowHow { get; } = new();
+
+    /// <summary>What it keeps for how people learn there.</summary>
+    public LearningState Learning { get; } = new();
+
     /// <summary>What Heroes' abilities do to it for now.</summary>
     public BuildingConditions Conditions { get; } = new();
 

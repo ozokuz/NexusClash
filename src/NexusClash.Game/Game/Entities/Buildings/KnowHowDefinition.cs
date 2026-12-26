@@ -1,0 +1,41 @@
+using Godot;
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.Entities.Buildings;
+
+/// <summary>Editor-authored form of what makes a building work in a way of its own; <see cref="KnowHowRecord"/> has the rules in full.</summary>
+[GlobalClass]
+public sealed partial class KnowHowDefinition : Resource
+{
+    /// <summary>For a pit, the id of the Good that holds its roof up; empty for any other building.</summary>
+    [Export] public string PitProps { get; set; } = string.Empty;
+
+    /// <summary>How long a pit stands without any.</summary>
+    [Export] public int FallsInAfterSeconds { get; set; }
+
+    /// <summary>What a catcher keeps of a Storm; null for any other building.</summary>
+    [Export] public CatcherDefinition? Catcher { get; set; }
+
+    /// <summary>How its crew hears what lies under the ground; null for any other building.</summary>
+    [Export] public SounderDefinition? Sounder { get; set; }
+
+    /// <summary>For a stone that marks a border, how far apart two can stand with a line between them, in metres, and for how long after a warning the same rival causes no other; 0 for any other building.</summary>
+    [Export] public float BorderReach { get; set; }
+    [Export] public int BorderQuietSeconds { get; set; }
+
+    /// <summary>How many fighters can have a post there; 0 for any other building.</summary>
+    [Export] public int PostPlaces { get; set; }
+
+    /// <summary>On for what gives back all it cost when it is taken apart.</summary>
+    [Export] public bool PacksUp { get; set; }
+
+    public KnowHowRecord ToRecord() => new()
+    {
+        Pit = PitProps.Length > 0 ? new PitRecord(new DefinitionId(PitProps), FallsInAfterSeconds) : null,
+        Catcher = Catcher?.ToRecord(),
+        Sounder = Sounder?.ToRecord(),
+        Border = BorderReach > 0f ? new BorderRecord(BorderReach, BorderQuietSeconds) : null,
+        PostPlaces = PostPlaces,
+        PacksUp = PacksUp,
+    };
+}

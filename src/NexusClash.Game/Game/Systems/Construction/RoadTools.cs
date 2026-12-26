@@ -16,6 +16,7 @@ public static class RoadTools
     public static readonly DefinitionId Dirt = BuildRights.DirtRoad;
     public static readonly DefinitionId Paved = BuildRights.PavedRoad;
     public static readonly DefinitionId RailBed = BuildRights.RailBed;
+    public static readonly DefinitionId Track = BuildRights.Track;
     public static readonly DefinitionId TearUp = new("road_tear_up");
 
     /// <summary>Draws a line for Carts from one Depot to another.</summary>
@@ -25,7 +26,7 @@ public static class RoadTools
     public static readonly DefinitionId Sign = new("right_of_way");
 
     /// <summary>All of them, in the order the build menu shows them.</summary>
-    public static IReadOnlyList<DefinitionId> All { get; } = [Dirt, Paved, RailBed, TearUp, Line, Sign];
+    public static IReadOnlyList<DefinitionId> All { get; } = [Dirt, Paved, RailBed, Track, TearUp, Line, Sign];
 
     public static bool IsTool(DefinitionId id) => All.Contains(id);
 
@@ -34,10 +35,10 @@ public static class RoadTools
 
     /// <summary>The tools of the Match mode of <paramref name="config"/>; none in one without roads.</summary>
     public static IReadOnlyList<DefinitionId> Of(MatchConfig config) =>
-        config?.Roads == null ? [] : config.Carts == null ? [.. All.Where(tool => !IsForCarts(tool))] : All;
+        config?.Roads == null ? [] : [.. All.Where(tool => (config.Carts != null || !IsForCarts(tool)) && (config.Roads.Track != null || tool != Track))];
 
     /// <summary>The road that <paramref name="tool"/> lays; none for any other tool.</summary>
-    public static RoadKind KindOf(DefinitionId tool) => tool == Dirt ? RoadKind.Dirt : tool == Paved ? RoadKind.Paved : tool == RailBed ? RoadKind.RailBed : RoadKind.None;
+    public static RoadKind KindOf(DefinitionId tool) => tool == Dirt ? RoadKind.Dirt : tool == Paved ? RoadKind.Paved : tool == RailBed ? RoadKind.RailBed : tool == Track ? RoadKind.Track : RoadKind.None;
 
     /// <summary>What to show of <paramref name="tool"/> in the build menu.</summary>
     public static RoadToolDefinition? ShownAs(DefinitionId tool, MatchConfig? config) => tool == Line ? config?.Carts?.LineTool

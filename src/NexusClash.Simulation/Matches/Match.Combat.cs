@@ -414,7 +414,7 @@ public sealed partial class Match
 
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.IsAlive && IsHostile(candidate, unit.Side))
+            if (candidate.IsAlive && IsHostile(candidate, unit.Side) && !IsThereToTake(candidate))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), DistanceToEdge(candidate, unit.Position));
             }

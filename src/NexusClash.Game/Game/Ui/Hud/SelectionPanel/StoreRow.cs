@@ -36,7 +36,7 @@ public sealed partial class StoreRow : VBoxContainer
     public void Show(StoreView store, MatchGoods goods, bool isShut = false)
     {
         UiKit.SetText(_title, isShut ? "Locked in here until it opens" : TitleOf(store));
-        DefinitionId[] shown = [.. goods.All.Where(good => store.Held[good] > 0 || (store.Limits[good] > 0 && !IsShared(store)))];
+        DefinitionId[] shown = [.. goods.ButPapers.Where(good => store.Held[good] > 0 || (store.Limits[good] > 0 && !IsShared(store))).Concat(MatchGoods.PapersIn(store.Held))];
         while (_entries.Count < shown.Length)
         {
             UiCostEntry added = _entryScene.Instantiate<UiCostEntry>();
@@ -80,6 +80,7 @@ public sealed partial class StoreRow : VBoxContainer
         StoreRole.Counter => "On the counter for guests",
         StoreRole.Guests => "Here for guests to fetch",
         StoreRole.Larder => $"Food here {store.Held.Total}/{store.Room}",
+        StoreRole.Shelf => store.Limits.IsEmpty ? "Holds nothing until you pick Goods for it" : "On the shelf",
         StoreRole.Heap => $"Waste here {store.Held.Total}/{store.Room}",
         _ when WasteIn(store) is > 0 and int waste => $"Goods here {store.Held.Total}/{store.Room}, waste {waste}/{store.Limits.Max(limit => limit.Amount)}",
         _ => store.Room > 0 ? $"Goods here {store.Held.Total}/{store.Room}" : "Goods here",

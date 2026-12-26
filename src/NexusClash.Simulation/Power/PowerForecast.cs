@@ -33,6 +33,12 @@ public sealed class PowerForecast
             }
 
             BuildingPowerRecord? power = definitions.GetBuilding(building.Definition).Power;
+            if (power?.Drive != null || building.KnowHow is { DrivenPercent: > 0 })
+            {
+                // A drive and what it drives hang on no wires.
+                continue;
+            }
+
             if (power is not { HasWires: true })
             {
                 _others.Add(building);

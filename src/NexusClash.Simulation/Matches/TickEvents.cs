@@ -133,6 +133,92 @@ public sealed record GladeCalled(long Tick, SideId Side, Vector3 Position, Entit
 public sealed record AuctionClosed(long Tick, SideId Side, Vector3 Position, LotKind Lot, DefinitionId? Patent, Economy.Credits Paid, Economy.Credits Share)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Side"/> has learned a technology of <paramref name="Branch"/> and <paramref name="Tier"/>. Everybody hears that; only the Side hears where and which, unless everybody is to know.</summary>
+/// <param name="Technology">Which; null for whoever isn't told.</param>
+/// <param name="IsAnnounced">True for one that everybody hears of by name (<see cref="ResearchTree.Announced"/>).</param>
+public sealed record TechnologyFinished(long Tick, SideId Side, Vector3 Position, DefinitionId? Technology, ResearchBranch Branch, int Tier, bool IsAnnounced)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> begins to study <paramref name="Technology"/>, one that everybody hears of. Only the Side hears where.</summary>
+public sealed record StudyBegan(long Tick, SideId Side, Vector3 Position, DefinitionId Technology)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> lost a building, and with it all the Knowledge it had there of <paramref name="Count"/> technologies it hasn't finished. Only its own Team is told.</summary>
+public sealed record StudiesLost(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> has its Breakthrough for <paramref name="Technology"/>, which costs it less from now on. Nobody but the Side is told.</summary>
+public sealed record BreakthroughMade(long Tick, SideId Side, Vector3 Position, DefinitionId Technology)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> has watched <paramref name="From"/> use <paramref name="Technology"/> for long enough to pay less for it. Nobody but the Side is told.</summary>
+public sealed record HearsayGained(long Tick, SideId Side, Vector3 Position, DefinitionId Technology, SideId From)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> has something new to learn from, or has learned from it. Nobody but the Side is told.</summary>
+/// <param name="Source">What it was.</param>
+/// <param name="Technology">What that is about; null for what is about none.</param>
+/// <param name="Amount">How many, or how much Knowledge it gave.</param>
+public sealed record KnowledgeGained(long Tick, SideId Side, Vector3 Position, KnowledgeSource Source, DefinitionId? Technology, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> tests something so loudly that everybody hears where.</summary>
+/// <param name="Good">What it tests, which only who sees it is told.</param>
+public sealed record TestHeard(long Tick, SideId Side, Vector3 Position, EntityId Range, DefinitionId? Good)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>What a <see cref="KnowledgeGained"/> tells of. On the wire: append only.</summary>
+public enum KnowledgeSource : byte
+{
+    /// <summary>A copy of a paper is finished and lies in the Out-tray.</summary>
+    PaperCopied = 0,
+
+    /// <summary>A paper of somebody else was read, which is worth as much as Hearsay from one Side.</summary>
+    PaperRead = 1,
+
+    /// <summary>An expedition has found samples. They lie where it stands.</summary>
+    SamplesFound = 2,
+
+    /// <summary>An Observatory has watched an Omen.</summary>
+    Omen = 3,
+
+    /// <summary>An Observatory has watched a Storm.</summary>
+    Storm = 4,
+
+    /// <summary>A building where people studied is lost, and what was begun there goes on from the copies in the Archive Vault.</summary>
+    SavedByCopy = 5,
+}
+
+/// <summary><paramref name="Side"/>'s <paramref name="Pit"/> had nothing to hold its roof up and fell in. Its own Team is told, and who sees it.</summary>
+public sealed record PitFellIn(long Tick, SideId Side, Vector3 Position, EntityId Pit)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// The crew of <paramref name="Side"/>'s <paramref name="Building"/> struck the ground for the time number <paramref name="Strike"/>. Everybody hears it, but only its own Team hears whose it is and
+/// exactly where: for others the place is good to <paramref name="Within"/> metres.
+/// </summary>
+public sealed record GroundStruck(long Tick, SideId Side, Vector3 Position, EntityId Building, int Strike, float Within)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> called <paramref name="Count"/> of its Workers to arms. Everybody hears that bell.</summary>
+public sealed record LevyCalled(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>
+/// <paramref name="Side"/> saw somebody of <paramref name="By"/> cross its border. With <paramref name="IsFirst"/> those were fighters, and the first of either to cross a border of the other.
+/// Only its own Team is told.
+/// </summary>
+public sealed record BorderCrossed(long Tick, SideId Side, Vector3 Position, SideId By, bool IsArmed, bool IsFirst)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/>'s <paramref name="Building"/>, which drives others, runs wild in a Storm or has cracked and is about to blow up. Its own Team is told, and who sees it.</summary>
+public sealed record DriveInDanger(long Tick, SideId Side, Vector3 Position, EntityId Building, bool HasCracked)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>Fighters of <paramref name="By"/> took <paramref name="Side"/>'s <paramref name="Post"/> by the road, with all that lies in it. Both Teams are told, and who sees it.</summary>
+public sealed record PostTaken(long Tick, SideId Side, Vector3 Position, EntityId Post, SideId By)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>The Bill on <paramref name="Side"/>'s main HQ <paramref name="Hq"/> is paid: it is closed until tick <paramref name="EndsAt"/> and has Tier number <paramref name="Tier"/> then. Everybody hears it and sees where.</summary>
 public sealed record TierUpgradeBegan(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Tier, long EndsAt)
     : TickEvent(Tick, Side, Position);

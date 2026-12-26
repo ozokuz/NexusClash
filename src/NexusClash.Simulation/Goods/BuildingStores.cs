@@ -68,8 +68,15 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     public GoodsStore? Counter { get; set; }
     public GoodsStore? Guests { get; set; }
 
+    /// <summary>What lies on the shelf of a post, and what that post is like.</summary>
+    public GoodsStore? OnShelf { get; set; }
+    public Definitions.ShelfRecord? Shelf { get; set; }
+
+    /// <summary>How it shares what its <see cref="Depot"/> holds; null for all but a Common Store. Read off its record when the circles are drawn, so not walked.</summary>
+    public Definitions.SharingRecord? Sharing { get; set; }
+
     /// <summary>Where people eat; null for one that doesn't feed anybody.</summary>
-    public GoodsStore? Table => Depot ?? Larder;
+    public GoodsStore? Table => Depot ?? Larder ?? OnShelf;
 
     /// <summary>Where it lacks something that haulers bring; null when nothing is ever brought to it but to keep.</summary>
     public GoodsStore? Taker => Bill ?? Site ?? Counter ?? InTray;
@@ -82,7 +89,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     {
         get
         {
-            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Heap, Bill, Larder, Counter, Guests })
+            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Heap, Bill, Larder, Counter, Guests, OnShelf })
             {
                 if (store != null)
                 {
@@ -102,14 +109,17 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         StoreRole.Larder => Larder,
         StoreRole.Counter => Counter,
         StoreRole.Guests => Guests,
+        StoreRole.Shelf => OnShelf,
         _ => Site,
     };
 
     /// <param name="walker">Reads or writes it.</param>
     /// <param name="goodCount">How many Goods the match has.</param>
+    /// <param name="firstPaper">Which of them is the first paper.</param>
     /// <param name="hasFronts">Whether a Depot can be at the front in this Match mode; in any other that is no part of the state.</param>
     /// <param name="hasOffers">The same for Market Posts.</param>
-    public void Walk(IStateWalker walker, int goodCount, bool hasFronts, bool hasOffers)
+    /// <param name="hasShelves">And for posts with a shelf.</param>
+    public void Walk(IStateWalker walker, int goodCount, int firstPaper, bool hasFronts, bool hasOffers, bool hasShelves)
     {
         int id = _building.Value;
         walker.Walk(ref id);
@@ -133,18 +143,23 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         }
 
         WalkUnreachableCrates(walker);
-        InTray = Walk(walker, InTray, StoreRole.InTray, goodCount);
-        OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount);
-        Depot = Walk(walker, Depot, StoreRole.Depot, goodCount);
-        Site = Walk(walker, Site, StoreRole.Site, goodCount);
-        Bill = Walk(walker, Bill, StoreRole.Bill, goodCount);
+        InTray = Walk(walker, InTray, StoreRole.InTray, goodCount, firstPaper);
+        OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount, firstPaper);
+        Depot = Walk(walker, Depot, StoreRole.Depot, goodCount, firstPaper);
+        Site = Walk(walker, Site, StoreRole.Site, goodCount, firstPaper);
+        Bill = Walk(walker, Bill, StoreRole.Bill, goodCount, firstPaper);
         walker.Walk(ref _isShut);
-        Heap = Walk(walker, Heap, StoreRole.Heap, goodCount);
-        Larder = Walk(walker, Larder, StoreRole.Larder, goodCount);
+        Heap = Walk(walker, Heap, StoreRole.Heap, goodCount, firstPaper);
+        Larder = Walk(walker, Larder, StoreRole.Larder, goodCount, firstPaper);
         if (hasOffers)
         {
-            Counter = Walk(walker, Counter, StoreRole.Counter, goodCount);
-            Guests = Walk(walker, Guests, StoreRole.Guests, goodCount);
+            Counter = Walk(walker, Counter, StoreRole.Counter, goodCount, firstPaper);
+            Guests = Walk(walker, Guests, StoreRole.Guests, goodCount, firstPaper);
+        }
+
+        if (hasShelves)
+        {
+            OnShelf = Walk(walker, OnShelf, StoreRole.Shelf, goodCount, firstPaper);
         }
     }
 
@@ -185,11 +200,11 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         }
     }
 
-    private static GoodsStore? Walk(IStateWalker walker, GoodsStore? store, StoreRole role, int goodCount)
+    private static GoodsStore? Walk(IStateWalker walker, GoodsStore? store, StoreRole role, int goodCount, int firstPaper)
     {
         bool exists = store != null;
         walker.Walk(ref exists);
-        store = walker.IsReading ? (exists ? new GoodsStore(role, goodCount) : null) : store;
+        store = walker.IsReading ? (exists ? new GoodsStore(role, goodCount, firstPaper) : null) : store;
         store?.Walk(walker);
         return store;
     }

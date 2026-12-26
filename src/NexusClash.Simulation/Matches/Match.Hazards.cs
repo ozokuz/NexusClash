@@ -37,13 +37,14 @@ public sealed partial class Match
     private int MudTicksOf(WeatherState weather) =>
         MudOf(StormNow) is MudRecord mud ? weather.TicksLeft + (mud.DrySeconds * TickRate.TicksPerSecond) : 0;
 
-    /// <summary>True for a Cart that has to stand still while a Storm is on: one that isn't under cover from all of it. Mud is mud there too.</summary>
-    internal bool WaitsOutStorm(CartState cart) => !IsSafeFromStorm(cart.Position, cart.Side);
+    /// <summary>True for a Cart that has to stand still: one that isn't under cover from all of a Storm that is on, or is stuck on a Track. Mud is mud there too.</summary>
+    internal bool WaitsOutStorm(CartState cart) => IsBogged(cart) || (IsStormOn && !IsSafeFromStorm(cart.Position, cart.Side));
 
     private void TickHazards(WeatherState weather)
     {
         if (weather.Phase != WeatherPhase.Storm)
         {
+            _sentOut.Clear();
             return;
         }
 
@@ -76,7 +77,7 @@ public sealed partial class Match
             }
 
             SideWeather side = weather.Sides[(int)unit.Side];
-            if (!side.Caught.Contains(unit.Id))
+            if (!side.Caught.Contains(unit.Id) && !_sentOut.Contains(unit.Id))
             {
                 side.Caught.Add(unit.Id);
                 Hurt(unit, HurtCause.Storm);
@@ -176,6 +177,17 @@ public sealed partial class Match
             return (EntityId.None, down);
         }
 
+        // One with room takes it. A full one still draws it, and it hits what else stands there.
+        if (CatcherDrawing(down) is BuildingState catcher)
+        {
+            if (HasRoomToCatch(catcher))
+            {
+                return (catcher.Id, catcher.Position);
+            }
+
+            down = catcher.Position;
+        }
+
         List<Tall> near = TallThingsNear(down, strikes.Reach);
         near.Sort((a, b) => a.IsMetal != b.IsMetal ? b.IsMetal.CompareTo(a.IsMetal)
             : a.Height != b.Height ? b.Height.CompareTo(a.Height)
@@ -209,6 +221,7 @@ public sealed partial class Match
         {
             float distance = UnitMover.FlatDistance(building.Position, place);
             if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure
+                && !(IsCatcher(building.Id) && !HasRoomToCatch(building))
                 && (exposure.IsGrounded || !IsCovered(coveredBy, building)))
             {
                 found.Add(new Tall(building.Id, building.Position, exposure.Height, exposure.IsMetal, distance));
@@ -239,10 +252,18 @@ public sealed partial class Match
         }
 
         _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
-        if (building != null && !isGrounded)
+        if (!isGrounded)
         {
-            int harm = (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L);
-            DealDamage(target, SimMath.Max(1, harm), EntityId.None);
+            AddStrangePlace(StrangePlaceKind.LightningScar, place);
+        }
+
+        if (building != null && HasRoomToCatch(building))
+        {
+            Catch(building, CatcherOf(building)!.PerStrike * StormStrength / 100);
+        }
+        else if (building != null && !isGrounded)
+        {
+            HarmByStorm(building, (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L));
             if (building.IsAlive)
             {
                 building.Conditions.Break();

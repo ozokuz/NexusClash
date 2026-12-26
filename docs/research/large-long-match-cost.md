@@ -403,3 +403,25 @@ buildings, 140 more buildings in all (284 instead of 144):
 
 The budget is 0.05. A tick of `long_4_power` takes 2.5 where one of `long_4` takes 2.0. Nearly all of that is the Fog and the views of the
 140 more buildings, not the power.
+
+## Research
+
+Measured with #190 on titan, the two scenarios in turns, four runs each (the best of them, as other work ran beside it). `long_4_research` is
+`long_4_power` with every Side studying and using all that Industry and Logistics teach: a drive with what it turns, a Deep Pit, shared crews,
+four Waystations, a Common Store, convoys or Workers who carry along, and one Rush Order. That takes 47 more buildings (331 instead of 284):
+
+| Part of a tick | `long_4_power` | `long_4_research` |
+| --- | --- | --- |
+| All of it | 2.09 | 2.34 |
+| Fog of war | 0.86 | 0.97 |
+| Movement and paths | 0.54 | 0.59 |
+| Buildings and production | 0.13 | 0.16 |
+| Workers and gathering | 0.05 | 0.07 |
+| Hauling, Carts and power | 0.08 | 0.10 |
+
+So it costs 0.25 of its budget of 0.3, and less than half of that is the rules: the rest is that more buildings see and are walked around. The
+view of the match, which isn't part of a tick, takes 0.91 instead of 0.74.
+
+The rest of #190, Survival, Exploration and Statecraft, adds 38 more buildings (cellars, catchers, walls, camps, Sounding Lines and Border
+Stones) and fighters at posts to `long_4_research`; it isn't measured on the laptop yet. The scenario leaves the Citizen Levy out: while it lasts,
+two minutes a Weather cycle, all Workers at home are fighters.

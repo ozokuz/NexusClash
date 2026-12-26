@@ -71,6 +71,9 @@ public sealed record MatchView(
     /// <summary>The stakes and the buildings for sale; null in a Match mode without Claims.</summary>
     public LandView? Land { get; init; }
 
+    /// <summary>The border of each Side that has marked one, in Seat order.</summary>
+    public ValueList<BorderView> Borders { get; init; } = [];
+
     /// <summary>The roads the viewer's Team has seen, and what it has planned; null in a Match mode without roads.</summary>
     public RoadsView? Roads { get; init; }
 
@@ -85,6 +88,12 @@ public sealed record MatchView(
 
     /// <summary>The beams of broken gates that lie on the ground the viewer's Team sees now.</summary>
     public ValueList<BrokenBeamView> BrokenBeams { get; init; } = [];
+
+    /// <summary>The strange places the viewer's Side has seen, in the order they came to be.</summary>
+    public ValueList<StrangePlaceView> StrangePlaces { get; init; } = [];
+
+    /// <summary>The packed laboratories the viewer sees people carry.</summary>
+    public ValueList<CarriedBuildingView> CarriedBuildings { get; init; } = [];
 
     /// <summary>The Weather; null in a Match mode without a cycle, and in a world without Storms.</summary>
     public WeatherView? Weather { get; init; }

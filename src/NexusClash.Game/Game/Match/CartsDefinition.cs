@@ -47,6 +47,9 @@ public sealed partial class CartsDefinition : Resource
     [Export] public float NewestWaitShare { get; set; }
     [Export] public float JamSeconds { get; set; }
 
+    /// <summary>Empty in a mode without convoys.</summary>
+    [Export] public ConvoyDefinition? Convoy { get; set; }
+
     [ExportGroup("Tools")]
     /// <summary>How the build bar shows the tool that draws lines.</summary>
     [Export] public RoadToolDefinition? LineTool { get; set; }
@@ -85,5 +88,6 @@ public sealed partial class CartsDefinition : Resource
         GiveWayHalfCells = GiveWayHalfCells,
         NewestWaitShare = NewestWaitShare,
         JamSeconds = JamSeconds,
+        Convoy = Convoy?.ToRecord(),
     };
 }

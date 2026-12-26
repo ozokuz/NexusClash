@@ -10,6 +10,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
@@ -54,7 +55,7 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        if (record.Buildable && purpose != PlacementPurpose.Move && view.SideOf(side) is SideView own
+        if (record.Buildable && purpose is not (PlacementPurpose.Move or PlacementPurpose.Carry) && view.SideOf(side) is SideView own
             && definitions.RightsOf(own.Faction, settings.Mode).Of(definition, own.Progress, isBuilding: true) is { IsAllowed: false } locked)
         {
             return new PlacementCheck(RejectionOf(locked), position, placement);
@@ -73,6 +74,7 @@ public static class PlacementPreview
     {
         LockReason.None => PlacementRejection.None,
         LockReason.NeedsTier => PlacementRejection.NeedsTier,
+        LockReason.NeedsTechnology => PlacementRejection.NeedsTechnology,
         _ => PlacementRejection.NotInFaction,
     };
 
@@ -163,7 +165,7 @@ public static class PlacementPreview
             return PlacementRejection.InvalidBuildingType;
         }
 
-        bool isMove = purpose == PlacementPurpose.Move;
+        bool isMove = purpose is PlacementPurpose.Move or PlacementPurpose.Carry;
         if (!isMove && record.MaxPerSide > 0 && CountOwn(view, side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
@@ -208,7 +210,7 @@ public static class PlacementPreview
             }
         }
 
-        if (!IsFootprintVisible(view, settings, position, halfX, halfZ))
+        if (purpose == PlacementPurpose.Carry ? !IsExplored(view, settings, position) : !IsFootprintVisible(view, settings, position, halfX, halfZ))
         {
             return PlacementRejection.InFogOfWar;
         }
@@ -271,6 +273,23 @@ public static class PlacementPreview
             {
                 return onDeposit;
             }
+        }
+
+        if (record.KnowHow?.Pit != null && DepositSites.RecipeAt(view, definitions, settings, record.Id, position, placement) == null)
+        {
+            return PlacementRejection.NeedsUsedUpDeposit;
+        }
+
+        if (record.Power?.Drive is { Spots.Count: > 0 } drive && DriveSpots.At(
+            drive, terrain, new NavFootprint(position, footprint),
+            view.Deposits.Where(deposit => !deposit.IsDepleted).Select(deposit => (deposit.Good, deposit.Position)), settings.DepositFootprint) == DriveSpot.None)
+        {
+            return PlacementRejection.NeedsDriveSpot;
+        }
+
+        if (record.NeedsHighGround && terrain is { MaxLevel: > 0 } && terrain.LevelAt(position) == 0)
+        {
+            return PlacementRejection.NeedsHighGround;
         }
 
         if (settings.Map != null)
@@ -367,11 +386,19 @@ public static class PlacementPreview
             && IsVisible(fog, width, height, origin, center + new Vector3(-insetX, 0f, -insetZ));
     }
 
-    private static bool IsVisible(TeamFog fog, int width, int height, Vector2 origin, Vector3 point)
+    private static bool IsExplored(MatchView view, MatchStartSettings settings, Vector3 point)
+    {
+        (int width, int height, Vector2 origin) = FogOfWar.GridFor(settings.Map?.Size ?? settings.MapSize);
+        return view.Fog is not TeamFog fog || StateAt(fog, width, height, origin, point) != VisibilityState.Unexplored;
+    }
+
+    private static bool IsVisible(TeamFog fog, int width, int height, Vector2 origin, Vector3 point) => StateAt(fog, width, height, origin, point) == VisibilityState.Visible;
+
+    private static VisibilityState StateAt(TeamFog fog, int width, int height, Vector2 origin, Vector3 point)
     {
         int x = (int)SimMath.Floor((point.X - origin.X) / FogOfWar.CellSize);
         int z = (int)SimMath.Floor((point.Z - origin.Y) / FogOfWar.CellSize);
-        return x >= 0 && x < width && z >= 0 && z < height && fog.Cells[(z * width) + x] == VisibilityState.Visible;
+        return x >= 0 && x < width && z >= 0 && z < height ? fog.Cells[(z * width) + x] : VisibilityState.Unexplored;
     }
 
     internal static bool Overlaps(NavFootprint obstacle, Vector3 center, float reachX, float reachZ)

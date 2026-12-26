@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/WorkSigns.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/swing_sign.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/rush_sign.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/ration_sign.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/contract_sign.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/post_sign.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Signs/levy_pitchfork.tscn" id="7"]
+
+[node name="WorkSigns" type="Node3D" node_paths=PackedStringArray("_swing", "_rush", "_rations", "_promise", "_post", "_levy", "_rationSteps")]
+script = ExtResource("1")
+_swing = NodePath("Swing")
+_rush = NodePath("Rush")
+_rations = NodePath("Rations")
+_promise = NodePath("Promise")
+_post = NodePath("Post")
+_levy = NodePath("Levy")
+_rationSteps = [NodePath("Rations/Short"), NodePath("Rations/Normal"), NodePath("Rations/Feast")]
+
+[node name="Swing" parent="." instance=ExtResource("2")]
+visible = false
+
+[node name="Rush" parent="." instance=ExtResource("3")]
+visible = false
+
+[node name="Rations" parent="." instance=ExtResource("4")]
+visible = false
+
+[node name="Promise" parent="." instance=ExtResource("5")]
+visible = false
+
+[node name="Post" parent="." instance=ExtResource("6")]
+visible = false
+
+[node name="Levy" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+visible = false

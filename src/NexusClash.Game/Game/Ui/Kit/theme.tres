@@ -415,6 +415,7 @@ LeadLabel/font_sizes/font_size = 16
 LeadMutedLabel/base_type = &"LeadLabel"
 LeadMutedLabel/colors/font_color = Color(0.6745098, 0.7411765, 0.78039217, 1)
 Minimap/colors/camera_outline = Color(1, 1, 1, 0.7)
+Minimap/colors/strange_place = Color(0.62, 0.86, 0.8, 1)
 Minimap/colors/closed_hq = Color(0.9490196, 0.7019608, 0.23921569, 1)
 Minimap/colors/event = Color(1, 0.85, 0.35, 1)
 Minimap/colors/event_ground = Color(0.85, 0.82, 0.7, 0.55)

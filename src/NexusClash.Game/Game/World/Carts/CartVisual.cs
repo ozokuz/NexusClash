@@ -22,6 +22,9 @@ public sealed partial class CartVisual : Node3D
     [Export] private Node3D _whole = null!;
     [Export] private Node3D _broken = null!;
     [Export] private Node3D _brokenSign = null!;
+
+    /// <summary>Flies on a Cart of a line that sends convoys.</summary>
+    [Export] private Node3D _pennant = null!;
     [Export] private StandardMaterial3D _tint = null!;
     [Export] private Material _darkLamp = null!;
 
@@ -64,6 +67,7 @@ public sealed partial class CartVisual : Node3D
         _whole.Visible = !cart.IsBroken;
         _broken.Visible = cart.IsBroken;
         _brokenSign.Visible = cart.IsBroken;
+        _pennant.Visible = cart.IsInConvoy && !cart.IsBroken;
         if (isNew)
         {
             Material? colour = SidePaletteResource.Default.Of(cart.Side).BuildingMaterial;
@@ -113,7 +117,7 @@ public sealed partial class CartVisual : Node3D
         string shown = kind switch
         {
             null => string.Empty,
-            ParcelKind.Crate => "Crates",
+            ParcelKind.Crate or ParcelKind.Paper or ParcelKind.Sample => "Crates",
             ParcelKind.Sack => "Sacks",
             ParcelKind.Barrel => "Barrels",
             _ => kind.Value.ToString(),

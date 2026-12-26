@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using NexusClash.Data;
 using NexusClash.Match;
+using NexusClash.Research;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
@@ -55,6 +56,10 @@ public sealed partial class SelectionPanelView
                 _commonsBar.Clear();
                 _postBar.Clear();
                 _marketPostBar.Clear();
+                _studyBar.Clear();
+                _knowHowBar.Clear();
+                _settlementBar.Clear();
+                _learningBar.Clear();
                 _reasonBar.Clear();
                 Hide();
                 return;
@@ -76,7 +81,7 @@ public sealed partial class SelectionPanelView
                 AddDetailsLine(BatteryText.Of(building.Detail?.Charging));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));
-                AddDetailsLine(NeighbourhoodText.Upgrade(building.Upgrade, ModeRules));
+                AddDetailsLine(GreatStudyOf(building) is { } great ? LearningText.Upgrade(building.Upgrade, great.DisplayName) : NeighbourhoodText.Upgrade(building.Upgrade, ModeRules));
                 AddDetailsLine(HomeText.Of(building.Upgrade, _match?.Config));
                 AddDetailsLine(NeighbourhoodText.Status(building.Detail?.Neighbourhood, ModeRules?.Economy?.Neighbourhood, Goods));
                 AddDetailsLine(StockpileText(view, building.Side));
@@ -103,6 +108,10 @@ public sealed partial class SelectionPanelView
             _commonsBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _postBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _marketPostBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _studyBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
+            _knowHowBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
+            _settlementBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
+            _learningBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _reasonBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -130,6 +139,10 @@ public sealed partial class SelectionPanelView
         _commonsBar.Clear();
         _postBar.Clear();
         _marketPostBar.Clear();
+        _studyBar.Clear();
+        _knowHowBar.Clear();
+        _settlementBar.Clear();
+        _learningBar.Clear();
         _reasonBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)
@@ -167,9 +180,12 @@ public sealed partial class SelectionPanelView
         RefitAndAnchor();
     }
 
+    /// <summary>What <paramref name="building"/> can be made in place to study in, or was.</summary>
+    private GreatStudyDefinition? GreatStudyOf(BuildingView building) => _match?.Config?.Buildings.Find(building.Definition)?.GreatStudy;
+
     private void ShowBuilding(BuildingView building, MatchView view)
     {
-        string name = MatchConfig.DisplayNameOf(building.Definition, _match?.Config);
+        string name = building.Upgrade is { IsClosed: false } && GreatStudyOf(building) is { } great ? great.DisplayName : MatchConfig.DisplayNameOf(building.Definition, _match?.Config);
         BuildingDefinition? definition = (_match?.Config?.Buildings ?? BuildingCatalog.Default).Find(building.Definition);
         if (building.IsRemembered)
         {

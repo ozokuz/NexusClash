@@ -48,7 +48,7 @@ public sealed class HotkeysTests
             }
         }
 
-        AssertThat(string.Join("|", titles)).IsEqual("Camera|Orders|Worker Orders|Hero|Command Groups|Building|Production building|Market|Other");
+        AssertThat(string.Join("|", titles)).IsEqual("Camera|Orders|Worker Orders|Hero|Command Groups|Building|Production building|Market|Research|Other");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.QueueWorker)).IsEqual("Z");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.QueueCombatUnit)).IsEqual("X");
         AssertThat(ControlBindings.KeyLabel(ControlBindings.ToggleProductionPause)).IsEqual("P");

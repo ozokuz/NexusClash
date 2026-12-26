@@ -69,7 +69,7 @@ public sealed record MatchOrder(
     public bool RoadGoesAlongXFirst => ((Value >> (2 * RoadCellBits)) & 1) != 0;
 
     /// <summary>The kind of road a PlaceRoad order lays.</summary>
-    public RoadKind Road => (RoadKind)((Value >> ((2 * RoadCellBits) + 1)) & 3);
+    public RoadKind Road => (RoadKind)((Value >> ((2 * RoadCellBits) + 1)) & 7);
 
     /// <summary>The way that goes first over the crossing of a SetRightOfWay order; none takes the sign down.</summary>
     public RoadSides RightOfWay => Value switch
@@ -450,6 +450,78 @@ public sealed record MatchOrder(
     public static MatchOrder ChooseInGlade(SideId side, EntityId at, DefinitionId choice) => new(MatchOrderKind.ChooseInGlade, side, [], at, Definition: choice);
 
     public static MatchOrder SendSurvey(SideId side, EntityId unit, EntityId glade, DefinitionId good, int amount) => new(MatchOrderKind.SendSurvey, side, [unit], glade, Value: amount, Definition: good);
+
+    /// <summary><paramref name="building"/> studies <paramref name="technology"/> from now on.</summary>
+    public static MatchOrder Study(SideId side, EntityId building, DefinitionId technology) =>
+        new(MatchOrderKind.Study, side, Array.Empty<EntityId>(), building, Definition: technology);
+
+    /// <summary><paramref name="technology"/> comes last in the queue of <paramref name="side"/>.</summary>
+    public static MatchOrder QueueStudy(SideId side, DefinitionId technology) => new(MatchOrderKind.QueueStudy, side, Array.Empty<EntityId>(), Definition: technology);
+
+    /// <summary><paramref name="technology"/> leaves the queue of <paramref name="side"/>.</summary>
+    public static MatchOrder UnqueueStudy(SideId side, DefinitionId technology) => new(MatchOrderKind.UnqueueStudy, side, Array.Empty<EntityId>(), Definition: technology);
+
+    /// <summary><paramref name="technology"/> goes to <paramref name="place"/> in the queue of <paramref name="side"/>, 0 for the front.</summary>
+    public static MatchOrder MoveStudy(SideId side, DefinitionId technology, int place) =>
+        new(MatchOrderKind.MoveStudy, side, Array.Empty<EntityId>(), Value: place, Definition: technology);
+
+    /// <summary><paramref name="building"/> stops with what it studies.</summary>
+    public static MatchOrder StopStudy(SideId side, EntityId building) => ForBuilding(MatchOrderKind.StopStudy, side, building);
+
+    /// <summary>Those who study in <paramref name="building"/> copy the paper on <paramref name="technology"/>, or with null stop copying.</summary>
+    public static MatchOrder CopyPaper(SideId side, EntityId building, DefinitionId? technology) =>
+        new(MatchOrderKind.CopyPaper, side, Array.Empty<EntityId>(), building, Definition: technology);
+
+    /// <summary>The dome of <paramref name="building"/> opens, or shuts.</summary>
+    public static MatchOrder SetDome(SideId side, EntityId building, bool isOpen) => ForBuilding(MatchOrderKind.SetDome, side, building, isOpen ? 1 : 0);
+
+    /// <summary><paramref name="building"/> tests <paramref name="good"/> from now on.</summary>
+    public static MatchOrder SetTest(SideId side, EntityId building, DefinitionId good) =>
+        new(MatchOrderKind.SetTest, side, Array.Empty<EntityId>(), building, Definition: good);
+
+    /// <summary>The crew of <paramref name="building"/> takes it to <paramref name="placement"/>.</summary>
+    public static MatchOrder MoveLaboratory(SideId side, EntityId building, BuildPlacement placement) =>
+        new(MatchOrderKind.MoveLaboratory, side, Array.Empty<EntityId>(), building, Placement: placement);
+
+    /// <summary><paramref name="building"/> stops with <paramref name="technology"/>, and goes on with whatever else it studies.</summary>
+    public static MatchOrder StopStudy(SideId side, EntityId building, DefinitionId technology) =>
+        new(MatchOrderKind.StopStudy, side, Array.Empty<EntityId>(), building, Definition: technology);
+
+    /// <summary><paramref name="building"/> shares one crew with <paramref name="partner"/>, or with none has its own again.</summary>
+    public static MatchOrder ShareCrew(SideId side, EntityId building, EntityId partner) => ForBuilding(MatchOrderKind.ShareCrew, side, building, partner.Value);
+
+    /// <summary>Locks the wheel <paramref name="building"/>, or lets it turn.</summary>
+    public static MatchOrder LockDrive(SideId side, EntityId building, bool isLocked) => ForBuilding(MatchOrderKind.LockDrive, side, building, isLocked ? 1 : 0);
+
+    /// <summary>Sets the pressure of <paramref name="building"/> to the red, or back to the green.</summary>
+    public static MatchOrder SetPressure(SideId side, EntityId building, bool isRed) => ForBuilding(MatchOrderKind.SetPressure, side, building, isRed ? 1 : 0);
+
+    /// <summary>Puts <paramref name="good"/> on the list of what lies on the shelf of <paramref name="building"/>, or takes it off.</summary>
+    public static MatchOrder StockShelf(SideId side, EntityId building, DefinitionId good, bool isOn) =>
+        ForBuilding(MatchOrderKind.StockShelf, side, building, isOn ? 1 : 0) with { Definition = good };
+
+    /// <summary>The Carts of <paramref name="line"/> leave together every <paramref name="seconds"/>, or with 0 each as soon as it can.</summary>
+    public static MatchOrder SetConvoy(SideId side, EntityId line, int seconds) => ForBuilding(MatchOrderKind.SetConvoy, side, line, seconds);
+
+    /// <summary><paramref name="units"/> walk along with the convoy of <paramref name="lineOrCart"/> and fight whoever comes near.</summary>
+    public static MatchOrder EscortConvoy(SideId side, IReadOnlyList<EntityId> units, EntityId lineOrCart) => new(MatchOrderKind.EscortConvoy, side, units, lineOrCart);
+
+    /// <summary>Everybody who carries, pulls or has nothing to do serves <paramref name="building"/> alone for a while.</summary>
+    public static MatchOrder Rush(SideId side, EntityId building) => ForBuilding(MatchOrderKind.Rush, side, building);
+
+    /// <summary><paramref name="side"/> gives its people the rations of <paramref name="step"/> (<see cref="SetRations.Steps"/>).</summary>
+    public static MatchOrder ChooseRations(SideId side, int step) => new(MatchOrderKind.ChooseRations, side, Array.Empty<EntityId>(), Value: step);
+
+    /// <summary>People of <paramref name="side"/> dig a cellar under <paramref name="building"/>.</summary>
+    public static MatchOrder DigCellar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.DigCellar, side, building);
+
+    /// <summary>Sends the nearest Worker with nothing to do to empty a catcher.</summary>
+    public static MatchOrder EmptyCatcher(SideId side, EntityId catcher) => ForBuilding(MatchOrderKind.EmptyCatcher, side, catcher);
+
+    /// <summary>The crew of <paramref name="building"/> digs open what it heard in square <paramref name="cell"/>.</summary>
+    public static MatchOrder CallLevy(SideId side) => new(MatchOrderKind.CallLevy, side, Array.Empty<EntityId>());
+
+    public static MatchOrder DigUp(SideId side, EntityId building, int cell) => ForBuilding(MatchOrderKind.DigUp, side, building, cell);
 
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 

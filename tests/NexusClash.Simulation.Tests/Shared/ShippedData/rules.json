@@ -1,7 +1,7 @@
 {
   "Factions": ["clankers", "elarans", "snaggletooths", "gorrakai", "cinderhoard", "blackquill", "combhold"],
   "Goods": [
-    { "Id": "stone", "DepositYield": 200, "Price": 10, "NormalShelf": 40 },
+    { "Id": "stone", "DepositYield": 200, "IsHeavy": true, "Price": 10, "NormalShelf": 40 },
     { "Id": "clay", "DepositYield": 200 },
     { "Id": "coal", "DepositYield": 200, "Price": 8, "NormalShelf": 50 },
     { "Id": "berries", "DepositYield": 150, "DepositKind": "Renewable", "Price": 9, "NormalShelf": 40 },
@@ -25,18 +25,20 @@
     { "Id": "bread", "HoardWeight": 3 },
     { "Id": "medicine", "HoardWeight": 4, "Price": 52, "NormalShelf": 20 },
     { "Id": "parts", "HoardWeight": 4, "Price": 42, "NormalShelf": 24 },
-    { "Id": "steel", "HoardWeight": 8 },
+    { "Id": "steel", "IsHeavy": true, "HoardWeight": 8 },
     { "Id": "instruments", "HoardWeight": 8, "Price": 80, "NormalShelf": 16 },
     { "Id": "clothes", "HoardWeight": 6, "Price": 60, "NormalShelf": 16 },
-    { "Id": "engines", "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
-    { "Id": "nexus_cores", "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
+    { "Id": "engines", "IsHeavy": true, "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
+    { "Id": "nexus_cores", "IsHeavy": true, "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
     { "Id": "slag", "IsWaste": true },
     { "Id": "sawdust", "IsWaste": true },
     { "Id": "manure", "IsWaste": true },
     { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 20 },
     { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 20 },
     { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 },
-    { "Id": "maintenance_kits", "HoardWeight": 4 }
+    { "Id": "maintenance_kits", "HoardWeight": 4 },
+    { "Id": "paper", "IsPaper": true },
+    { "Id": "sample" }
   ],
   "Buildings": [
     {
@@ -850,7 +852,8 @@
       "DepthCells": 2,
       "DepotRoom": 80,
       "IsFrontDepot": true,
-      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "KnowHow": { "PostPlaces": 6 }
     },
     {
       "Id": "shelter",
@@ -1018,6 +1021,7 @@
           { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       },
+      "KnowHow": { "PostPlaces": 4 },
       "Gate": { "PassWidth": 1.5, "CartSeconds": 3, "ClearRoom": 0.5 }
     },
     {
@@ -1075,6 +1079,318 @@
       "Housing": 4,
       "FoodRoom": 20,
       "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
+    },
+    {
+      "Id": "study_hall",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Study": {
+        "KnowledgePerMinute": 2,
+        "Greater": {
+          "Cost": { "stone": 40, "metal": 10, "glass": 6 },
+          "Seconds": 40,
+          "KnowledgePerMinute": 5,
+          "Places": 5,
+          "Desks": 2,
+          "ComfortSeconds": 120,
+          "DullPerMille": 400
+        },
+        "Tests": []
+      }
+    },
+    {
+      "Id": "waystation",
+      "Buildable": true,
+      "Cost": { "planks": 6 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 120,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Shelf": { "Goods": 3, "RoomPerGood": 16, "Reach": 7, "LinkReach": 16, "TakenAfterSeconds": 8 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "KnowHow": { "PostPlaces": 4 }
+    },
+    {
+      "Id": "deep_pit",
+      "Buildable": true,
+      "Cost": { "planks": 12, "stone": 6 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 220,
+      "SightRange": 6,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "KnowHow": { "Pit": { "Props": "planks", "FallsInAfterSeconds": 60 } }
+    },
+    {
+      "Id": "great_wheel",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 260,
+      "SightRange": 6,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Power": {
+        "Makes": 1,
+        "Drive": {
+          "MaxDriven": 3,
+          "Spots": [{ "Kind": "Water", "Beside": "water" }, { "Kind": "Steam", "Beside": "gas" }, { "Kind": "Wind" }],
+          "SpotReachCells": 2,
+          "Runaway": { "EverySeconds": 5, "Damage": 15, "Radius": 1 }
+        }
+      }
+    },
+    {
+      "Id": "boiler_house",
+      "Buildable": true,
+      "Cost": { "stone": 20, "metal": 15 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 300,
+      "SightRange": 6,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Power": {
+        "Makes": 1,
+        "Drive": {
+          "ReachCells": 4,
+          "Pressure": { "RiseSeconds": 40, "RedPercent": 75, "SpeedPercent": 200, "CracksPerMille": 120, "CrackSeconds": 8 }
+        }
+      }
+    },
+    {
+      "Id": "common_store",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "planks": 40, "stone": 40 },
+      "ConstructionSeconds": 45,
+      "MaxHp": 500,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "DepotRoom": 400,
+      "Sharing": { "Reach": 12 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }]
+    },
+    {
+      "Id": "storm_pole",
+      "Buildable": true,
+      "Cost": { "metal": 8, "planks": 4 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 160,
+      "SightRange": 4,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "Stores": 9000 },
+      "Exposure": { "Height": 5.5, "IsMetal": true, "IsGrounded": true },
+      "KnowHow": { "Catcher": { "Room": 3000, "PerStrike": 1500, "PerSurgeMinute": 3000, "DrawsFrom": 24, "EmptySeconds": 5 } }
+    },
+    {
+      "Id": "storm_basin",
+      "Buildable": true,
+      "Cost": { "stone": 6, "planks": 4 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 160,
+      "SightRange": 4,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "KnowHow": { "Catcher": { "Good": "water", "Room": 20, "PerRainMinute": 40, "EmptySeconds": 5 } }
+    },
+    {
+      "Id": "lee_wall",
+      "Buildable": true,
+      "Cost": { "stone": 24 },
+      "ConstructionSeconds": 16,
+      "MaxHp": 350,
+      "SightRange": 3,
+      "WidthCells": 4,
+      "DepthCells": 1,
+      "Covers": [{ "Kind": "lee", "Share": 100, "Reach": 16 }, { "Kind": "shade", "Share": 100, "Reach": 16 }]
+    },
+    {
+      "Id": "field_camp",
+      "Buildable": true,
+      "Cost": { "planks": 8 },
+      "ConstructionSeconds": 8,
+      "MaxHp": 120,
+      "SightRange": 7,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "FoodRoom": 24,
+      "Shelter": { "Places": 8 },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "KnowHow": { "PacksUp": true }
+    },
+    {
+      "Id": "sounding_line",
+      "Buildable": true,
+      "Cost": { "planks": 6, "metal": 4 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 120,
+      "SightRange": 7,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "KnowHow": {
+        "Sounder": {
+          "Strikes": 3,
+          "StrikeSeconds": 20,
+          "ReachPerStrike": 12,
+          "DigSeconds": 45,
+          "CellMetres": 16,
+          "ChancePercent": 25,
+          "YieldShare": 1,
+          "HeardWithin": 16
+        },
+        "PacksUp": true
+      }
+    },
+    {
+      "Id": "border_stone",
+      "Buildable": true,
+      "MaxPerSide": 6,
+      "Cost": { "stone": 3 },
+      "ConstructionSeconds": 6,
+      "MaxHp": 150,
+      "SightRange": 6,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "KnowHow": { "Border": { "Reach": 40, "QuietSeconds": 20 } }
+    },
+    {
+      "Id": "observatory",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "stone": 30, "metal": 10, "glass": 6 },
+      "ConstructionSeconds": 35,
+      "MaxHp": 350,
+      "SightRange": 10,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Sky": { "OmenKnowledge": 10, "StormKnowledge": 25, "HitPerMille": 350, "HitHarm": 40 },
+      "NeedsHighGround": true
+    },
+    {
+      "Id": "field_laboratory",
+      "Buildable": true,
+      "Cost": { "planks": 15 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 120,
+      "SightRange": 9,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 },
+          { "Unit": "worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Expedition": { "Reach": 5, "Seconds": 120, "PackSeconds": 10, "CarrySpeed": 0.6 }
+    },
+    {
+      "Id": "testing_range",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "stone": 40, "steel": 4, "bricks": 20 },
+      "ConstructionSeconds": 45,
+      "MaxHp": 500,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 4,
+      "Places": 2,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Study": {
+        "KnowledgePerMinute": 0,
+        "Tests": [
+          { "Good": "ammo", "Amount": 10, "Seconds": 40, "Knowledge": 4 },
+          { "Good": "mana", "Amount": 10, "Seconds": 40, "Knowledge": 4 },
+          { "Good": "engines", "Amount": 1, "Seconds": 60, "Knowledge": 10 }
+        ]
+      }
+    },
+    {
+      "Id": "archive_vault",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "stone": 40, "steel": 10 },
+      "ConstructionSeconds": 45,
+      "MaxHp": 900,
+      "SightRange": 6,
+      "WidthCells": 4,
+      "DepthCells": 3,
+      "Covers": [{ "Kind": "air", "Shape": "Around", "Share": 100, "Reach": 8, "IsForTeam": true }],
+      "Archive": { "Knowledge": 100 }
     }
   ],
   "Recipes": [
@@ -2035,6 +2351,114 @@
       "Inputs": { "brandy": 1, "herbs": 1 },
       "CycleSeconds": 6,
       "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_ore",
+      "Factory": "deep_pit",
+      "Outputs": { "ore": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "ore",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_stone",
+      "Factory": "deep_pit",
+      "Outputs": { "stone": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "stone",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_coal",
+      "Factory": "deep_pit",
+      "Outputs": { "coal": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_clay",
+      "Factory": "deep_pit",
+      "Outputs": { "clay": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "clay",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_salt",
+      "Factory": "deep_pit",
+      "Outputs": { "salt": 4 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "salt",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "deep_pit_crystal",
+      "Factory": "deep_pit",
+      "Outputs": { "crystal": 2 },
+      "Inputs": { "planks": 1 },
+      "CycleSeconds": 20,
+      "OnDeposit": "crystal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_coal",
+      "Factory": "boiler_house",
+      "Inputs": { "coal": 1 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_gas",
+      "Factory": "boiler_house",
+      "Inputs": { "gas": 1 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_sulphur",
+      "Factory": "boiler_house",
+      "Inputs": { "sulphur": 1 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_wood",
+      "Factory": "boiler_house",
+      "Inputs": { "wood": 2 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_sawdust",
+      "Factory": "boiler_house",
+      "Inputs": { "sawdust": 3 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "boiler_manure",
+      "Factory": "boiler_house",
+      "Inputs": { "manure": 4 },
+      "CycleSeconds": 30,
+      "BlastRadius": 4.5,
+      "BlastDamage": 160,
+      "Modes": ["long_combined"]
     }
   ],
   "Modes": [
@@ -2794,6 +3218,7 @@
           "CartSpeed": 1.5
         },
         "RailBed": { "Prices": [{ "Goods": { "steel": 1, "planks": 1 }, "Cells": 4 }], "DigSeconds": 3, "CartSpeed": 3 },
+        "Track": { "LastsSeconds": 120, "CartSpeed": 0.5 },
         "Crossing": { "Goods": { "planks": 1 } },
         "TearUpSeconds": 1,
         "DoorReach": 1.5,
@@ -2830,7 +3255,8 @@
         "Price": { "planks": 8, "tools": 1 },
         "BuildSeconds": 20,
         "RepairPrice": { "planks": 2 },
-        "RepairSeconds": 10
+        "RepairSeconds": 10,
+        "Convoy": { "MaxCarts": 6, "Departures": [60, 120, 180], "RoadSpeed": 1.5, "EscortReach": 4 }
       },
       "Power": {
         "Machines": { "Amount": 10 },
@@ -2875,7 +3301,9 @@
               "stove",
               "infirmary",
               "service_bay",
-              "market_post"
+              "market_post",
+              "great_study_hall",
+              "observatory"
             ],
             "OpensHqs": true,
             "OpensHeroHomes": true
@@ -2902,7 +3330,9 @@
               "weaver_clothes",
               "jeweller",
               "hothouse_fibre",
-              "hothouse_herbs"
+              "hothouse_herbs",
+              "testing_range",
+              "archive_vault"
             ],
             "IsSeenThroughFog": true
           },
@@ -2920,6 +3350,504 @@
           }
         ],
         "UpgradeSeconds": 90
+      },
+      "Research": {
+        "Technologies": [
+          {
+            "Id": "swing_crews",
+            "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "StandWithoutGoods",
+                "Amount": 3,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "ShareCrews", "ReachCells": 8, "WaitSeconds": 3 }]
+          },
+          {
+            "Id": "second_seam",
+            "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "EmptyDeposit",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["deep_pit"] }]
+          },
+          {
+            "Id": "wind_and_water",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["swing_crews"],
+            "ForkPartner": "boiler_houses",
+            "Breakthrough": [
+              {
+                "Kind": "WorkWithoutGenerators",
+                "Amount": 3,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 300,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["great_wheel"] }]
+          },
+          {
+            "Id": "boiler_houses",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["swing_crews"],
+            "ForkPartner": "wind_and_water",
+            "Breakthrough": [
+              {
+                "Kind": "LoseToFire",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["boiler_house"] }]
+          },
+          {
+            "Id": "waystations",
+            "Branch": "Logistics",
+            "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "CarryFar",
+                "Amount": 50,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["waystation"] }]
+          },
+          {
+            "Id": "rough_tracks",
+            "Branch": "Logistics",
+            "Knowledge": 20,
+            "Breakthrough": [
+              {
+                "Kind": "LoseLoadedCart",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["road_track"] }]
+          },
+          {
+            "Id": "convoys",
+            "Branch": "Logistics",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["waystations"],
+            "ForkPartner": "every_hand_carries",
+            "Breakthrough": [
+              {
+                "Kind": "LoseLoadToRobbers",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["convoy"] }]
+          },
+          {
+            "Id": "every_hand_carries",
+            "Branch": "Logistics",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["waystations"],
+            "ForkPartner": "convoys",
+            "Breakthrough": [
+              {
+                "Kind": "BringLoad",
+                "Amount": 10,
+                "Tally": "Different",
+                "Span": "Within",
+                "Seconds": 60,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "CarryAlong", "Load": 4, "DetourMetres": 6 }, { "$type": "LimitCarts", "Most": 3 }]
+          },
+          {
+            "Id": "ration_cards",
+            "Branch": "Survival",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "RunOutOfFood",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "RunOutOfPower",
+                "Amount": 3,
+                "Tally": "Different",
+                "Span": "Within",
+                "Seconds": 120,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [
+              {
+                "$type": "SetRations",
+                "Steps": [
+                  { "UsePerMille": 500, "FullPerMille": 500, "Mood": -1 },
+                  {},
+                  { "UsePerMille": 2000, "ChargePerMille": 2000, "Mood": 1 }
+                ],
+                "Usual": 1
+              }
+            ]
+          },
+          {
+            "Id": "common_store",
+            "Branch": "Logistics",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["waystations", "ration_cards"],
+            "Breakthrough": [
+              {
+                "Kind": "HoldGoods",
+                "Amount": 10,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
+          },
+          {
+            "Id": "rush_order",
+            "Branch": "Logistics",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["common_store"],
+            "Breakthrough": [
+              {
+                "Kind": "BuildQuickly",
+                "Amount": 4,
+                "Tally": "Most",
+                "Span": "Within",
+                "Seconds": 180,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "RushOrders", "Seconds": 120, "CycleSeconds": 600 }]
+          },
+          {
+            "Id": "storm_cellars",
+            "Branch": "Survival",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "LoseUnit",
+                "Amount": 2,
+                "Tally": "Sum",
+                "Span": "Storm",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "DigCellars", "Places": 4, "Cost": { "stone": 12 }, "Seconds": 30 }]
+          },
+          {
+            "Id": "storm_catchers",
+            "Branch": "Survival",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["storm_cellars"],
+            "ForkPartner": "lee_walls",
+            "Breakthrough": [
+              {
+                "Kind": "HaveBuildingHitByStorm",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "StormSurvived",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["storm_pole", "storm_basin"] }]
+          },
+          {
+            "Id": "lee_walls",
+            "Branch": "Survival",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["storm_cellars"],
+            "ForkPartner": "storm_catchers",
+            "Breakthrough": [
+              {
+                "Kind": "LoseBuildingToStorm",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["lee_wall"] }]
+          },
+          {
+            "Id": "field_camps",
+            "Branch": "Exploration",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "StayInTheOpen",
+                "Amount": 3,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["field_camp"] }]
+          },
+          {
+            "Id": "sounding_line",
+            "Branch": "Exploration",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["field_camps"],
+            "Breakthrough": [
+              {
+                "Kind": "FindFarDeposit",
+                "Amount": 6,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["sounding_line"] }]
+          },
+          {
+            "Id": "standing_contracts",
+            "Branch": "Statecraft",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "TradeGood",
+                "Amount": 3,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "PromiseGoods", "AdvancePercent": 50 }]
+          },
+          {
+            "Id": "border_stones",
+            "Branch": "Statecraft",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "SeeEnemyFromHq",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["border_stone"] }]
+          },
+          {
+            "Id": "standing_army",
+            "Branch": "Statecraft",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["border_stones"],
+            "ForkPartner": "citizen_levy",
+            "Breakthrough": [
+              {
+                "Kind": "HoldFarPlace",
+                "Amount": 2,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": true,
+                "SecondsApart": 60,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "PostFighters", "EatsPercent": 200, "Reach": 3 }]
+          },
+          {
+            "Id": "citizen_levy",
+            "Branch": "Statecraft",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["border_stones"],
+            "ForkPartner": "standing_army",
+            "Breakthrough": [
+              {
+                "Kind": "LoseBuildingToEnemy",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "ArmWorkers", "Seconds": 120, "CycleSeconds": 600 }]
+          },
+          {
+            "Id": "read_the_edge",
+            "Branch": "Exploration",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "OpenGlade",
+                "Amount": 2,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "ReadClosedGlades" }]
+          },
+          {
+            "Id": "careful_hands",
+            "Branch": "Exploration",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["read_the_edge"],
+            "ForkPartner": "crowbars",
+            "Breakthrough": [
+              {
+                "Kind": "AnswerGladeUnharmed",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [
+              { "$type": "AddGladeWay", "TimePercent": 200, "Choices": 2, "RewardPercent": 100, "IsFree": false, "Wakes": false }
+            ]
+          },
+          {
+            "Id": "crowbars",
+            "Branch": "Exploration",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["read_the_edge"],
+            "ForkPartner": "careful_hands",
+            "Breakthrough": [
+              {
+                "Kind": "CarryFromRivalsGlade",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "AddGladeWay", "TimePercent": 5, "Choices": 1, "RewardPercent": 50, "IsFree": true, "Wakes": true }]
+          }
+        ],
+        "AnnouncedFromTier": 3,
+        "BreakthroughPerMille": 500,
+        "Hearsay": { "Seconds": 60, "PerMille": 250, "Sides": 2 },
+        "OldAfterTiers": 2,
+        "OldSpeedPerMille": 2000,
+        "CopySeconds": 30,
+        "Samples": { "Good": "sample", "Knowledge": 5, "Room": 2 }
       },
       "Weather": {
         "CalmSeconds": 360,
@@ -3114,7 +4042,23 @@
         "air_post",
         "market_post",
         "camp",
-        "trapper_house"
+        "trapper_house",
+        "study_hall",
+        "waystation",
+        "common_store",
+        "boiler_house",
+        "great_wheel",
+        "deep_pit",
+        "storm_pole",
+        "storm_basin",
+        "lee_wall",
+        "field_camp",
+        "sounding_line",
+        "border_stone",
+        "observatory",
+        "field_laboratory",
+        "testing_range",
+        "archive_vault"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -3308,6 +4252,12 @@
           }
         ]
       },
+      "StrangePlaces": [
+        { "Kind": "LightningScar", "Samples": 4, "Most": 2, "Spacing": 12 },
+        { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
+        { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 }
+      ],
       "Covers": [{ "Id": "lee", "Direction": "StormWind", "GroundReach": 6 }],
       "MaxElevationLevels": 3,
       "Shocks": [
@@ -3482,6 +4432,12 @@
         ],
         "Round": 3
       },
+      "StrangePlaces": [
+        { "Kind": "BurntNetwork", "Samples": 4, "Most": 2, "Spacing": 12 },
+        { "Kind": "EmptyDeposit", "Samples": 2, "Most": 3, "Spacing": 15 },
+        { "Kind": "HighGround", "Samples": 3, "Most": 2, "Spacing": 30 },
+        { "Kind": "FarDeposit", "Samples": 3, "Most": 2, "Spacing": 30 }
+      ],
       "Covers": [{ "Id": "shade", "Yaw": 0.61086524, "GroundReach": 8 }],
       "MaxElevationLevels": 3,
       "Shocks": [

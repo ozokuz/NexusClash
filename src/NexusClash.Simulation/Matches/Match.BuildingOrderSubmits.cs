@@ -70,9 +70,9 @@ public sealed partial class Match
                     return OrderRejection.UnitNotProducedHere;
                 }
 
-                if (!MayMake(building.Side, unit).IsAllowed)
+                if (MayMake(building.Side, unit, place: building.Position) is { IsAllowed: false } locked)
                 {
-                    return OrderRejection.NeedsTier;
+                    return OrderRejections.Of(locked);
                 }
 
                 if (building.ProductionBuilding!.Waiting.Count >= Definitions.Rules.MaxWaitingUnits)
@@ -103,6 +103,11 @@ public sealed partial class Match
         if (rejection != OrderRejection.None)
         {
             return rejection;
+        }
+
+        if (kind != MatchOrderKind.CancelDeconstruct && IsHatchShut(state!) && CountInside(building) > 0)
+        {
+            return OrderRejection.HatchShut;
         }
 
         return kind switch

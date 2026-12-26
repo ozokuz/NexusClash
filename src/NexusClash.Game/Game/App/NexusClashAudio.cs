@@ -176,7 +176,7 @@ public sealed partial class NexusClashAudio : Node
             AudioCue.Scheme => 0.5f,
             AudioCue.Outbid => 0.5f,
             AudioCue.Thunder => 0.8f,
-            AudioCue.StormBell or AudioCue.AllClear or AudioCue.RivalTier or AudioCue.EventCall or AudioCue.EventOver => 1f,
+            AudioCue.StormBell or AudioCue.AllClear or AudioCue.RivalTier or AudioCue.EventCall or AudioCue.EventOver or AudioCue.GroundStrike or AudioCue.TestBang => 1f,
             _ => 0f
         };
     }

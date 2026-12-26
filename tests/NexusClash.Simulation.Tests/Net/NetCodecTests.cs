@@ -72,6 +72,15 @@ public sealed class NetCodecTests
             new OfferEnded(13, SideId.Orange, Vector3.UnitZ, new EntityId(17), SideId.Cyan, OfferEnd.Lapsed),
             new DealEnded(14, SideId.Orange, Vector3.UnitZ, new EntityId(18), SideId.Cyan, DealEnd.Robbed, SideId.Lime),
             new MapEventTurned(15, SideId.Neutral, Vector3.UnitZ, new DefinitionId("long_barge"), true),
+            new TechnologyFinished(15, SideId.Orange, default, null, ResearchBranch.Survival, 2, false),
+            new StudyBegan(15, SideId.Orange, default, new DefinitionId("great_dome")),
+            new StudiesLost(16, SideId.Orange, Vector3.UnitZ, 2),
+            new PitFellIn(16, SideId.Orange, Vector3.UnitZ, new EntityId(19)),
+            new LevyCalled(18, SideId.Orange, Vector3.UnitZ, 7),
+            new BorderCrossed(17, SideId.Orange, Vector3.UnitX, SideId.Cyan, true, false),
+            new GroundStruck(16, SideId.Orange, Vector3.UnitZ, new EntityId(19), 2, 16f),
+            new DriveInDanger(16, SideId.Orange, Vector3.UnitZ, new EntityId(20), HasCracked: true),
+            new PostTaken(16, SideId.Orange, Vector3.UnitZ, new EntityId(21), SideId.Cyan),
         ];
 
         using PacketWriter writer = new();
@@ -105,6 +114,8 @@ public sealed class NetCodecTests
             MatchOrder.UpgradeHome(SideId.Cyan, new EntityId(9), UpgradeKind.Stove),
             MatchOrder.MakeOffer(SideId.Cyan, new OfferTerms(SideId.Lime, [OfferItem.Of(new DefinitionId("coal"), 30), OfferItem.Places(4)], [OfferItem.Of(new DefinitionId("bread"), 40)], 5, OfferRisk.Receiver)),
             MatchOrder.MuteOffers(SideId.Cyan, SideId.Lime, true),
+            MatchOrder.Study(SideId.Cyan, new EntityId(9), new DefinitionId("waystations")),
+            MatchOrder.MoveStudy(SideId.Cyan, new DefinitionId("waystations"), 3),
         ];
 
         uint tag = 40;

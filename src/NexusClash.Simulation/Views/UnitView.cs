@@ -220,6 +220,9 @@ public enum UnitActivityKind
     /// <summary>Turning the wheel of a Generator that is cold, or on its way to it.</summary>
     StartingGenerator = 180,
 
+    /// <summary>Emptying a catcher in a Storm, or on its way to it.</summary>
+    EmptyingCatcher = 223,
+
     /// <summary>Stands about after a long shift, as long as that was.</summary>
     Resting = 170,
 
@@ -276,6 +279,15 @@ public enum UnitActivityKind
 
     /// <summary>The Survey party of its Side, at the Glade.</summary>
     WaitingAtGlade = 234,
+
+    /// <summary>It walks along with a convoy.</summary>
+    Escorting = 221,
+
+    /// <summary>It carries something along on its way to its work, or fetches it.</summary>
+    CarryingAlong = 222,
+
+    /// <summary>It carries a packed Field Laboratory with another.</summary>
+    CarryingLaboratory = 225,
 }
 
 /// <summary>

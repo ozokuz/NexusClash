@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
@@ -44,7 +45,7 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(definition);
         Vector3 position = GroundCenterOf(record, placement);
-        if (record.Buildable && purpose != PlacementPurpose.Move && MayMake(side, definition, isBuilding: true) is { IsAllowed: false } locked)
+        if (record.Buildable && purpose is not (PlacementPurpose.Move or PlacementPurpose.Carry) && MayMake(side, definition, isBuilding: true, position) is { IsAllowed: false } locked)
         {
             return new PlacementCheck(PlacementPreview.RejectionOf(locked), position, placement);
         }
@@ -103,7 +104,7 @@ public sealed partial class Match
             return PlacementRejection.InvalidBuildingType;
         }
 
-        bool isMove = purpose == PlacementPurpose.Move;
+        bool isMove = purpose is PlacementPurpose.Move or PlacementPurpose.Carry;
         if (!isMove && record.MaxPerSide > 0 && CountLive(side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
@@ -150,7 +151,7 @@ public sealed partial class Match
         }
 
         // Sight before anything that could reveal what the fog hides.
-        if (!Fog.IsFootprintVisible(side, position, halfX, halfZ))
+        if (purpose == PlacementPurpose.Carry ? !IsExplored(side, position) : !Fog.IsFootprintVisible(side, position, halfX, halfZ))
         {
             return PlacementRejection.InFogOfWar;
         }
@@ -184,6 +185,23 @@ public sealed partial class Match
         if (onDeposit != PlacementRejection.None)
         {
             return onDeposit;
+        }
+
+        if (record.KnowHow?.Pit != null && !StandsOnUsedUp(side, record.Id, position, footprint))
+        {
+            return PlacementRejection.NeedsUsedUpDeposit;
+        }
+
+        if (record.Power?.Drive is { Spots.Count: > 0 } drive && DriveSpots.At(
+            drive, terrain, new NavFootprint(position, footprint),
+            _deposits.Where(deposit => !deposit.IsDepleted && KnowsDeposit(side, deposit.Id)).Select(deposit => (deposit.Good, deposit.Position)), Settings.DepositFootprint) == DriveSpot.None)
+        {
+            return PlacementRejection.NeedsDriveSpot;
+        }
+
+        if (record.NeedsHighGround && terrain is { MaxLevel: > 0 } && terrain.LevelAt(position) == 0)
+        {
+            return PlacementRejection.NeedsHighGround;
         }
 
         if (OverlapsStaticObstacle(position, halfX + rules.PlacementObstacleClearancePadding, halfZ + rules.PlacementObstacleClearancePadding))
@@ -305,6 +323,10 @@ public sealed partial class Match
     /// <summary>True when <paramref name="side"/> sees Deposit <paramref name="deposit"/> or remembers it standing. One it saw empty may have come back since, which it doesn't know.</summary>
     private bool KnowsDeposit(SideId side, EntityId deposit) =>
         !Fog.Enabled || (Fog.TeamOf(side).TryGetLastSeenYield(deposit, out int yield) && yield > 0) || Fog.IsDepositVisible(side, deposit);
+
+    /// <summary>Whether <paramref name="side"/> has seen that a <paramref name="deposit"/> is used up.</summary>
+    private bool KnowsUsedUp(SideId side, EntityId deposit) =>
+        !Fog.Enabled || (Fog.TeamOf(side).TryGetLastSeenYield(deposit, out int yield) && yield <= 0) || Fog.IsDepositVisible(side, deposit);
 
     /// <summary>What the Deposits that <paramref name="counts"/> say to a footprint of <paramref name="building"/>, or to one cell of a <paramref name="partOf"/>.</summary>
     private PlacementRejection CheckDeposits(

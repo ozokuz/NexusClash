@@ -52,13 +52,19 @@ public static class OrderRejectionText
             OrderRejection.MatchEnded => "Match has ended",
             OrderRejection.SideDefeated => "You have been Defeated",
             OrderRejection.NotOwned => NotOwned(kind),
+            OrderRejection.NoUnits when kind == MatchOrderKind.EmptyCatcher => "No Worker is free to empty it",
+            OrderRejection.NoUnits when kind == MatchOrderKind.CallLevy => "No Worker at home is free to fight",
+            OrderRejection.NoUnits when kind == MatchOrderKind.TakePost => "No fighter without a post has nothing to do",
+            OrderRejection.NoUnits when kind == MatchOrderKind.LeavePost => "Nobody has a post there",
+            OrderRejection.CrewFull when kind == MatchOrderKind.TakePost => "All posts there are taken",
+            OrderRejection.CannotAttack when kind == MatchOrderKind.TakePost => "Only fighters can have a post, and no Heroes",
             OrderRejection.NoUnits when kind == MatchOrderKind.SetStake => CannotBuild,
             OrderRejection.NoUnits => "No valid Units selected",
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
-                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator
+                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp
                     or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools
                     or MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
@@ -288,6 +294,7 @@ public static class OrderRejectionText
             OrderRejection.NeedsNoLamp => "It has no lamp to light",
             OrderRejection.NothingSurges => "No Storm harms power networks in this world",
             OrderRejection.IsNoGate => "That is no gate",
+            OrderRejection.NothingCaught => "There is nothing in it to take out",
             OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             OrderRejection.OfferIsGone => "That offer is over",
             OrderRejection.TakesNoOffers => "It takes no offers from you",
@@ -295,6 +302,7 @@ public static class OrderRejectionText
             OrderRejection.TooManyDeals => "You have as many deals running as you can",
             OrderRejection.NeedsMarketPost => "Goods for Goods needs a Market Post of one of you",
             OrderRejection.CannotBeKept => "The other can't keep that offer any more",
+            OrderRejection.WordIsBroken => "It pays you nothing in advance: you broke more deals with it than you kept",
             OrderRejection.LacksOffered => "You don't have that much to give",
             OrderRejection.NoRoadBetween => "No road leads there from an HQ or Depot of yours",
             OrderRejection.HasNoCart => "You have no Cart to bring it with",
@@ -302,6 +310,32 @@ public static class OrderRejectionText
             OrderRejection.TooFewPlaces => "You haven't that many free places",
             OrderRejection.HoldsGuestGoods => "Goods of guests lie there. Their Carts have to fetch them first",
             OrderRejection.HasGuests => "It has places for guests until the Storm is over",
+            OrderRejection.UnknownTechnology => "There is nothing like that to learn here",
+            OrderRejection.TechnologyKnown => "You know that already",
+            OrderRejection.NeedsOtherTechnology => "It needs another technology first",
+            OrderRejection.OtherWayTaken => "You went the other way at that fork",
+            OrderRejection.OtherWayQueued => "The other way at that fork is in your queue",
+            OrderRejection.NotAStudyBuilding => "Nobody can study there",
+            OrderRejection.QueueUnchanged => "That changes nothing in the queue",
+            OrderRejection.CannotShareCrew => "One crew can't serve both: they must stand close together and make things, both with people or both without",
+            OrderRejection.NothingToSet => "That building has nothing to lock and no pressure to set",
+            OrderRejection.NothingToCopy => "You neither know that nor have notes on it there",
+            OrderRejection.HasNoDome => "That building has no dome",
+            OrderRejection.NotTestedThere => "Nobody can test that there",
+            OrderRejection.NotALaboratory => "That building can't be carried",
+            OrderRejection.NeedsWholeCrew => "It takes both of its crew to carry it: wait until they are inside",
+            OrderRejection.NotAConvoy => "Only a convoy can be escorted: have the Carts of its line leave together first",
+            OrderRejection.ConvoyTooLong => "That many Carts can't go as one convoy: take some off the line first",
+            OrderRejection.AlreadyRushed when kind == MatchOrderKind.CallLevy => "They have fought once already: ring again after the next Storm",
+            OrderRejection.AlreadyRushed => "You have had your Rush Order: ring again after the next Storm",
+            OrderRejection.NeedsTechnology => "You need to study something first for that",
+            OrderRejection.OnlyInTheCalm => "That can only be changed in the Calm",
+            OrderRejection.HatchShut => "The hatch stays shut until the Storm is over: nobody gets out",
+            OrderRejection.CannotHaveCellar => "Nobody goes in there, so nobody digs a cellar",
+            OrderRejection.NothingBuried => "The crew hears nothing there any more",
+            OrderRejection.BuiltOver => "A building stands on it",
+            OrderRejection.HasCellar => "There is a cellar under it already",
+            OrderRejection.ShelfFull => "The shelf holds as many Goods as it can: take one off first",
             OrderRejection.DealIsOver => "That deal is over",
             OrderRejection.PaysForPlaces => "It is binding: the places are kept until the Storm is over, and the Goods for them are owed",
             OrderRejection.EventNotOpen => "That Map event is over",
@@ -338,7 +372,10 @@ public static class OrderRejectionText
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
             or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
             or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine
-            or MatchOrderKind.SetTreatFirst or MatchOrderKind.LightLamp or MatchOrderKind.HoldGate => "Cannot control an enemy building",
+            or MatchOrderKind.SetTreatFirst or MatchOrderKind.LightLamp or MatchOrderKind.HoldGate or MatchOrderKind.Study or MatchOrderKind.StopStudy or MatchOrderKind.ShareCrew
+            or MatchOrderKind.LockDrive or MatchOrderKind.SetPressure or MatchOrderKind.StockShelf
+            or MatchOrderKind.CopyPaper or MatchOrderKind.SetDome or MatchOrderKind.SetTest or MatchOrderKind.MoveLaboratory
+            or MatchOrderKind.Rush or MatchOrderKind.DigCellar or MatchOrderKind.EmptyCatcher or MatchOrderKind.DigUp => "Cannot control an enemy building",
         MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         MatchOrderKind.GoCharge => "Cannot charge at a building of another Side",
         MatchOrderKind.GiveCharge => "Only a friend gets charge",

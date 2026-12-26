@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/storm_pole.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/StormCatchers/storm_pole.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CatcherDefinition.cs" id="5"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="6"]
+
+[sub_resource type="Resource" id="catcher"]
+script = ExtResource("5")
+Room = 3000
+PerStrike = 1500
+PerSurgeMinute = 3000
+DrawsFrom = 24.0
+EmptySeconds = 5
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+Catcher = SubResource("catcher")
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("6")
+Stores = 9000
+
+[resource]
+script = ExtResource("1")
+Id = "storm_pole"
+DisplayName = "Storm Pole"
+Description = "Draws Lightning from all around, or the Flares of the Mineral Planet, and keeps their power until a Worker empties it into its jars. Full, it still draws them, and they hit what stands beside it. What is left in it when the Storm ends is lost."
+Buildable = true
+Cost = Dictionary[String, int]({"metal": 8, "planks": 4})
+ConstructionSeconds = 12.0
+MaxHp = 160
+SightRange = 4.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 6
+Height = 5.5
+IsMetal = true
+IsGrounded = true
+Power = SubResource("power")
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

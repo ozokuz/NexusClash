@@ -35,6 +35,9 @@ public sealed record MatchModeRecord
     /// <summary>The Tiers an HQ grows through and what each opens; null in a mode where everything is open from the start.</summary>
     public TiersRecord? Tiers { get; init; }
 
+    /// <summary>What Sides can learn; null in a mode without research, where nothing is locked by it.</summary>
+    public ResearchRecord? Research { get; init; }
+
     /// <summary>The Weather cycle; null in a mode without one, where no Storm ever comes.</summary>
     public WeatherRecord? Weather { get; init; }
 

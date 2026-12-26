@@ -224,7 +224,7 @@ public sealed partial class MatchConfig : Resource
 
         BotTuning = rules.BotTuning != null ? rules.BotTuning.ToValues() : new BotTuningValues();
 
-        Goods = new MatchGoods(rules.GoodCatalog);
+        Goods = new MatchGoods(rules.GoodCatalog, TechnologyNameOf);
         Buildings = BuildingCatalog.For(rules.BuildingCatalog);
         Units = UnitCatalog.For(rules.UnitCatalog);
         Factions = (rules.FactionCatalog ?? LoadDefaultRules().FactionCatalog)?.Factions is { Length: > 0 } factions

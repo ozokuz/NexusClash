@@ -204,8 +204,10 @@ public sealed partial class Match
         DropStakeErrand(unit.Id);
         _roads?.EndJob(unit.Id);
         LetCartGo(unit);
+        _fleet?.EndEscort(unit.Id);
         DropWheelJob(unit.Id);
         DropRobotErrand(unit);
+        DropLaboratory(unit);
         StopCharging(unit);
         StopGettingAir(unit);
         LeaveRace(unit.Id);

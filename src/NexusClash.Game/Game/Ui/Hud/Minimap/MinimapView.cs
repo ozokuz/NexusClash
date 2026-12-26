@@ -447,10 +447,12 @@ public sealed partial class MinimapView : Control
     /// </summary>
     private void DrawView(Vector2 size, MatchView view)
     {
+        DrawBorders(size, view);
         DrawScents(size, view);
         DrawClosedHqs(size, view);
         DrawMapEvents(size, view);
         DrawGlades(size, view);
+        DrawStrangePlaces(size, view);
         DrawPing(size);
         bool watchesOneFogView = WatchesOneFogView(view);
         foreach (DepositView deposit in view.Deposits)

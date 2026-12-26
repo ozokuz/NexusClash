@@ -771,4 +771,96 @@ public enum OrderRejection : ushort
 
     /// <summary>One Side alone can give that answer.</summary>
     CannotBeShared = 767,
+
+    // Research.
+
+    /// <summary>The Side's tree has no such technology in this match.</summary>
+    UnknownTechnology = 700,
+
+    /// <summary>The Side knows it already.</summary>
+    TechnologyKnown = 701,
+
+    /// <summary>The Side needs to know another technology first.</summary>
+    NeedsOtherTechnology = 702,
+
+    /// <summary>Nobody can study in that building.</summary>
+    NotAStudyBuilding = 703,
+
+    /// <summary>It is in the queue already or being studied, isn't in it, or is at that place.</summary>
+    QueueUnchanged = 704,
+
+    /// <summary>A technology the Side doesn't know opens it.</summary>
+    NeedsTechnology = 705,
+
+    /// <summary>The Side has begun with the other way at the fork, or with one that closed what this needs. It never can.</summary>
+    OtherWayTaken = 706,
+
+    /// <summary>The Side means to go the other way at the fork: that one is in its queue.</summary>
+    OtherWayQueued = 707,
+
+    /// <summary>One crew can't serve both buildings: they are too far apart, one makes nothing, or only one takes people.</summary>
+    CannotShareCrew = 710,
+
+    /// <summary>Only a convoy can be escorted.</summary>
+    NotAConvoy = 711,
+
+    /// <summary>That building has no wheel to lock, or no pressure to set.</summary>
+    NothingToSet = 712,
+
+    /// <summary>The shelf holds as many Goods as it can.</summary>
+    ShelfFull = 713,
+
+    /// <summary>So many Carts can't drive as one convoy.</summary>
+    ConvoyTooLong = 714,
+
+    /// <summary>The Side has had its Rush Order in this Weather cycle.</summary>
+    AlreadyRushed = 715,
+
+    /// <summary>A pit goes only over a used-up Deposit of a Good it digs for, all of it under itself.</summary>
+    NeedsUsedUpDeposit = 716,
+
+    /// <summary>Nothing there would turn it: it goes beside certain Deposits or above a Cliff.</summary>
+    NeedsDriveSpot = 717,
+
+    /// <summary>It can be changed only in the Calm.</summary>
+    OnlyInTheCalm = 718,
+
+    /// <summary>Nobody gets out of a building with a cellar before the Storm is over.</summary>
+    HatchShut = 719,
+
+    /// <summary>Nobody digs under a building that people neither go into nor keep things in.</summary>
+    CannotHaveCellar = 720,
+
+    /// <summary>There is a cellar under it already, or people dig one.</summary>
+    HasCellar = 721,
+
+    /// <summary>Nothing has been caught there that anybody could take out.</summary>
+    NothingCaught = 722,
+
+    /// <summary>The crew hasn't heard anything there, or it is dug open already.</summary>
+    NothingBuried = 723,
+
+    /// <summary>A building stands on it.</summary>
+    BuiltOver = 724,
+
+    /// <summary>The Side has broken more deals with the other than it kept, so that one pays nothing in advance.</summary>
+    WordIsBroken = 725,
+
+    /// <summary>The Side neither knows that technology nor has notes on it in that building.</summary>
+    NothingToCopy = 726,
+
+    /// <summary>It goes only on High ground, on a Map that has some.</summary>
+    NeedsHighGround = 727,
+
+    /// <summary>That building has no dome.</summary>
+    HasNoDome = 728,
+
+    /// <summary>Nothing of that is tested there.</summary>
+    NotTestedThere = 729,
+
+    /// <summary>That building can't be packed and carried.</summary>
+    NotALaboratory = 730,
+
+    /// <summary>A Field Laboratory is carried by two, and they aren't in it.</summary>
+    NeedsWholeCrew = 731,
 }

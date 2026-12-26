@@ -191,4 +191,16 @@ public enum ReasonKind : ushort
 
     /// <summary>The player has switched off the power of all buildings, for a Storm that overloads what runs.</summary>
     SwitchedOff = 98,
+
+    /// <summary>People could study there, but its player hasn't chosen a technology.</summary>
+    NothingToStudy = 100,
+
+    /// <summary>The crew it shares with <see cref="ReasonStep.Other"/> works there.</summary>
+    CrewNextDoor = 102,
+
+    /// <summary>Nothing holds its roof up: without <see cref="ReasonStep.Good"/> it falls in in <see cref="ReasonStep.Amount"/> seconds.</summary>
+    FallsIn = 103,
+
+    /// <summary>People could look for samples there, but no strange place is near that nobody has been to.</summary>
+    NoStrangePlace = 106,
 }

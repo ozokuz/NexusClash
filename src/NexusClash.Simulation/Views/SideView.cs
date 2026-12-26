@@ -52,6 +52,9 @@ public sealed record SideView(
     /// <summary>How far it has grown; null in a Match mode without Tiers.</summary>
     public SideTierView? Tier { get; init; }
 
+    /// <summary>What it has learned; null in a Match mode without research.</summary>
+    public ResearchView? Research { get; init; }
+
     /// <summary>What its people have to eat; null when hidden, and for a Side whose people don't eat.</summary>
     public FoodState? Food { get; init; }
 
@@ -65,5 +68,5 @@ public sealed record SideView(
     public OffersView? Offers { get; init; }
 
     /// <summary>How far it has come, for the question what it may build and make (<see cref="BuildRights.Of"/>).</summary>
-    public SideProgress Progress => new(Tier?.Tier ?? 0);
+    public SideProgress Progress => new(Tier?.Tier ?? 0, Research?.Notes?.Known ?? default);
 }

@@ -47,6 +47,7 @@ public static class StatusText
             UnitActivityKind.PullingCart => "Pulling a Cart",
             UnitActivityKind.MovingToCart => "Moving to a Cart",
             UnitActivityKind.WorkingOnRoad => "Working on the road",
+            UnitActivityKind.EmptyingCatcher => subject != null ? $"Emptying the {subject}" : "Emptying a catcher",
             UnitActivityKind.StartingGenerator => subject != null ? $"Starting the {subject} by its wheel" : "Starting a Generator",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
@@ -88,6 +89,9 @@ public static class StatusText
             UnitActivityKind.Seized => "Stopped here for lack of care: goes on by itself once its Side does better",
             UnitActivityKind.MovingToBed => subject != null ? $"Hurt, on the way to a bed in the {subject}" : "Hurt, on the way to a bed",
             UnitActivityKind.RestingHurt => "Hurt, and rests here: no bed to go to",
+            UnitActivityKind.CarryingLaboratory => "Carries the Field Laboratory with another",
+            UnitActivityKind.Escorting => "Walking along with a convoy",
+            UnitActivityKind.CarryingAlong => subject != null ? $"Taking a load along to the {subject}" : "Taking a load along",
             UnitActivityKind.MovingToAir => subject != null ? $"Going back to the {subject} for air" : "Going back for air",
             UnitActivityKind.FillingTank => "Filling its tank with air",
             _ => "Idle",
@@ -179,6 +183,7 @@ public static class StatusText
             (UnitConditionFlags.Leaping, "Leaping"),
             (UnitConditionFlags.Flat, "Flat battery"),
             (UnitConditionFlags.Seized, "Seized: standing still"),
+            (UnitConditionFlags.Posted, "Has a post: eats for two and can't Retrain"),
             (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;
@@ -342,6 +347,11 @@ public static class StatusText
         if (factory.Block == ProductionBlock.CrewResting)
         {
             return factory.IsProducing ? $"The crew rests ({pct}%)" : "The crew rests";
+        }
+
+        if (factory.Block == ProductionBlock.CrewNextDoor)
+        {
+            return factory.IsProducing ? $"The crew is next door ({pct}%)" : "The crew is next door";
         }
 
         if (factory.Block is ProductionBlock.NoPower or ProductionBlock.FireOut)

@@ -17,6 +17,9 @@ public sealed partial class RoadLayer : Node3D
 {
     private const int FloatsPerPiece = 12;
 
+    /// <summary>How much of the ground shows through a Track, which is only trodden, not dug.</summary>
+    private const float TrackTransparency = 0.55f;
+
     /// <summary>How far from the middle of a cell the ground's height is taken for its slope: just inside, as the ground may jump at the edge.</summary>
     private const float SlopeReach = 0.49f;
 
@@ -186,7 +189,7 @@ public sealed partial class RoadLayer : Node3D
 
     private Batch MakeBatch(RoadKind kind, string piece)
     {
-        Node library = (kind switch { RoadKind.Dirt => _dirt, RoadKind.Paved => _paved, _ => _railBed }).Instantiate();
+        Node library = (kind switch { RoadKind.Dirt or RoadKind.Track => _dirt, RoadKind.Paved => _paved, _ => _railBed }).Instantiate();
         List<MultiMeshInstance3D> meshes = [];
         foreach (MeshInstance3D part in library.GetNode(piece).FindChildren("*", nameof(MeshInstance3D), owned: false).Cast<MeshInstance3D>())
         {
@@ -198,6 +201,7 @@ public sealed partial class RoadLayer : Node3D
                 MaterialOverride = _look,
                 MaterialOverlay = CoverOf(kind),
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Transparency = kind == RoadKind.Track && _look == null ? TrackTransparency : 0f,
             };
             AddChild(drawn);
             meshes.Add(drawn);

@@ -26,6 +26,9 @@ public sealed partial class LocalStores
     /// <summary>How much of <paramref name="good"/> somebody could be sent to fetch at <paramref name="building"/>.</summary>
     internal int FetchableAt(EntityId building, DefinitionId good) => FetchStore(building, IndexOf(good)) is GoodsStore store ? store.Fetchable(IndexOf(good)) : 0;
 
+    /// <summary>The same with what lies in an In-tray for its building to use.</summary>
+    internal int UsableIn(EntityId building, DefinitionId good) => FetchStore(building, IndexOf(good)) is { IsSpokenFor: false } store ? store.Usable(IndexOf(good)) : 0;
+
     /// <summary>How much more of <paramref name="good"/> <paramref name="building"/> takes. Only a Worker from a Deposit puts something into the Out-tray of a Station (<paramref name="gathered"/>).</summary>
     internal int RoomAt(EntityId building, DefinitionId good, bool gathered = false) =>
         ReceivingStore(building, IndexOf(good), gathered) is GoodsStore store ? store.RoomFor(IndexOf(good)) : 0;
@@ -35,9 +38,10 @@ public sealed partial class LocalStores
     /// <paramref name="to"/>, in place of what it had reserved; returns how much, 0 when one of the two has none. From none it has the Goods in hand already.
     /// <paramref name="fromGround"/> says that <paramref name="from"/> is a crate, of which the caller knows how much there is (<see cref="PromisedOf"/>).
     /// <paramref name="outOf"/> and <paramref name="into"/> name one store there, for the Goods of a deal, which nobody else may touch.
+    /// <paramref name="evenNeeded"/> takes from an In-tray what its building wants to use itself.
     /// </summary>
     internal int Reserve(EntityId carrier, DefinitionId good, EntityId from, EntityId to, int most, bool gathered = false, bool fromGround = false,
-        StoreRole? outOf = null, StoreRole? into = null)
+        StoreRole? outOf = null, StoreRole? into = null, bool evenNeeded = false)
     {
         Cancel(carrier);
         int index = IndexOf(good);
@@ -49,7 +53,7 @@ public sealed partial class LocalStores
         BuildingStores? giver = from.IsNone || fromGround ? null : At(from);
         GoodsStore? source = giver == null ? null : outOf is StoreRole shelf ? giver[shelf] : FetchStore(from, index);
         int amount = SimMath.Min(most, receiver.RoomFor(index));
-        amount = from.IsNone || fromGround ? amount : SimMath.Min(amount, source?.Fetchable(index) ?? 0);
+        amount = from.IsNone || fromGround ? amount : SimMath.Min(amount, (evenNeeded ? source?.Usable(index) : source?.Fetchable(index)) ?? 0);
         if (amount <= 0)
         {
             return 0;

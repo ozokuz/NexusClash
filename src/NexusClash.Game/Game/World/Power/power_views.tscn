@@ -20,9 +20,16 @@ transform_format = 1
 use_colors = true
 mesh = SubResource("piece")
 
-[node name="Power" type="Node3D" node_paths=PackedStringArray("_wires", "_reach")]
+[sub_resource type="MultiMesh" id="belt_pieces"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+mesh = SubResource("piece")
+
+[node name="Power" type="Node3D" node_paths=PackedStringArray("_wires", "_belts", "_reach")]
 script = ExtResource("1")
 _wires = NodePath("Wires")
+_belts = NodePath("Belts")
 _reach = NodePath("Reach")
 _smokeScene = ExtResource("4")
 
@@ -30,5 +37,14 @@ _smokeScene = ExtResource("4")
 cast_shadow = 0
 multimesh = SubResource("pieces")
 script = ExtResource("2")
+
+[node name="Belts" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+multimesh = SubResource("belt_pieces")
+script = ExtResource("2")
+_pieces = 2
+_thickness = 0.12
+_sag = 0.01
+_live = Color(0.33, 0.2, 0.11, 1)
 
 [node name="Reach" parent="." instance=ExtResource("3")]

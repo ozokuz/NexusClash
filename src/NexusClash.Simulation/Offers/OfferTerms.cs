@@ -48,6 +48,14 @@ public readonly record struct OfferItem(OfferItemKind Kind, DefinitionId? Good, 
 /// <param name="Asks">What that one asks for each time.</param>
 public sealed record OfferTerms(SideId To, ValueList<OfferItem> Gives, ValueList<OfferItem> Asks, int Times = 1, OfferRisk Risk = OfferRisk.Sender)
 {
+    /// <summary>In what an offer keeps of its risk, the bit of a promise.</summary>
+    private const int PromiseBit = 16;
+
+    /// <summary>
+    /// True when whoever makes it promises what it gives before the next Storm breaks, and gets part of what it asks for at once (<see cref="PromiseGoods"/>).
+    /// </summary>
+    public bool IsPromise { get; init; }
+
     /// <summary>The most things on one side of an offer that anybody reads from the wire or a file.</summary>
     private const int MostItems = 8;
 
@@ -115,13 +123,13 @@ public sealed record OfferTerms(SideId To, ValueList<OfferItem> Gives, ValueList
     {
         int to = (int)(terms?.To ?? default);
         int times = terms?.Times ?? 0;
-        int risk = (int)(terms?.Risk ?? default);
+        int risk = (int)(terms?.Risk ?? default) | (terms is { IsPromise: true } ? PromiseBit : 0);
         walker.Walk(ref to);
         ValueList<OfferItem> gives = Walk(walker, terms?.Gives ?? []);
         ValueList<OfferItem> asks = Walk(walker, terms?.Asks ?? []);
         walker.Walk(ref times);
         walker.Walk(ref risk);
-        return walker.IsReading ? new OfferTerms((SideId)to, gives, asks, times, (OfferRisk)risk) : terms!;
+        return walker.IsReading ? new OfferTerms((SideId)to, gives, asks, times, (OfferRisk)(risk & ~PromiseBit)) { IsPromise = (risk & PromiseBit) != 0 } : terms!;
     }
 
     private static ValueList<OfferItem> Walk(IStateWalker walker, ValueList<OfferItem> items)

@@ -46,9 +46,9 @@ public static class RoadPreview
         List<DraftCell> draft = ground.Draft(kind, line);
         OrderRejection refusal = RoadGround.RefusalOf(draft);
         (int paid, GoodAmounts cost) = RoadPrices.Choose(rules, faction, kind, draft, cell => new RoadCell(codes[cell]), GoodsToPay(view, side).Covers);
-        if (!definitions.RightsOf(own.Faction, settings.Mode).Of(BuildRights.IdOf(kind), own.Progress).IsAllowed)
+        if (definitions.RightsOf(own.Faction, settings.Mode).Of(BuildRights.IdOf(kind), own.Progress) is { IsAllowed: false } locked)
         {
-            return new RoadOffer(draft, cost, OrderRejection.NeedsTier);
+            return new RoadOffer(draft, cost, OrderRejections.Of(locked));
         }
 
         return new RoadOffer(draft, cost, refusal != OrderRejection.None ? refusal : paid == 0 ? OrderRejection.NotAffordable : OrderRejection.None);

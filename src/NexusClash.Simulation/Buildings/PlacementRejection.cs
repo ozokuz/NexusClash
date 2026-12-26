@@ -64,4 +64,16 @@ public enum PlacementRejection
 
     /// <summary>A Camp stands inside an open Glade with something left to choose. The number is that of <see cref="Orders.OrderRejection.NeedsOpenGlade"/>.</summary>
     NeedsOpenGlade = 756,
+
+    /// <summary>A technology the Side doesn't know opens it. The number is that of <see cref="Orders.OrderRejection.NeedsTechnology"/>.</summary>
+    NeedsTechnology = 705,
+
+    /// <summary>A pit goes only over a used-up Deposit of a Good it digs for, all of it under itself. The number is that of <see cref="Orders.OrderRejection.NeedsUsedUpDeposit"/>.</summary>
+    NeedsUsedUpDeposit = 716,
+
+    /// <summary>Nothing there would turn it (<see cref="Definitions.DriveRecord.Spots"/>). The number is that of <see cref="Orders.OrderRejection.NeedsDriveSpot"/>.</summary>
+    NeedsDriveSpot = 717,
+
+    /// <summary>An Observatory goes only on High ground, on a Map that has some. The number is that of <see cref="Orders.OrderRejection.NeedsHighGround"/>.</summary>
+    NeedsHighGround = 727,
 }

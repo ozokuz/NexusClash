@@ -7,6 +7,9 @@ public enum RoadKind : byte
     Dirt = 1,
     Paved = 2,
     RailBed = 3,
+
+    /// <summary>What wheels leave on open ground: worse than any road, and gone when nobody uses it.</summary>
+    Track = 4,
 }
 
 /// <summary>The four sides of a cell that a road can lead to.</summary>
@@ -32,16 +35,17 @@ public enum RoadSides : byte
 }
 
 /// <summary>The road on one cell of the Build grid, in one byte.</summary>
-/// <param name="Code">Its kind in the two lowest bits, then whether it is a crossing, then which way its rails run.</param>
+/// <param name="Code">Its kind in the two lowest bits, then whether it is a crossing, then which way its rails run. A Track has a bit of its own and none of these.</param>
 public readonly record struct RoadCell(byte Code)
 {
     private const int CrossingBit = 4;
     private const int AlongXBit = 8;
+    private const int TrackBit = 16;
 
     /// <summary>How many values <see cref="Code"/> can have.</summary>
-    public const int Codes = 16;
+    public const int Codes = TrackBit + 1;
 
-    public RoadKind Kind => (RoadKind)(Code & 3);
+    public RoadKind Kind => Code == TrackBit ? RoadKind.Track : (RoadKind)(Code & 3);
 
     /// <summary>True for Rail-bed that a road goes across: anybody can cross there.</summary>
     public bool IsCrossing => (Code & CrossingBit) != 0;
@@ -52,10 +56,13 @@ public readonly record struct RoadCell(byte Code)
     /// <summary>True for what stands in everybody's way: Rail-bed without a crossing.</summary>
     public bool IsBarrier => Kind == RoadKind.RailBed && !IsCrossing;
 
-    /// <summary>True where people walk: Dirt, Paved and crossings.</summary>
+    /// <summary>True where people walk: Tracks, Dirt, Paved and crossings.</summary>
     public bool IsForFeet => Code != 0 && !IsBarrier;
 
-    public static RoadCell Of(RoadKind kind) => new((byte)kind);
+    public static RoadCell Of(RoadKind kind) => new(kind == RoadKind.Track ? (byte)TrackBit : (byte)kind);
+
+    /// <summary>True when a road of <paramref name="kind"/> is better than this one and may take its place. Neither is Rail-bed.</summary>
+    public bool IsWorseThan(RoadKind kind) => kind != RoadKind.Track && (Kind == RoadKind.Track || kind > Kind);
 
     public static RoadCell Crossing(bool railsAlongX) => new((byte)((int)RoadKind.RailBed | CrossingBit | (railsAlongX ? AlongXBit : 0)));
 }

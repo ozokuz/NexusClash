@@ -191,7 +191,7 @@ public sealed partial class Match
     private void EvacuateIfBadlyDamaged(BuildingState building, SideId? by)
     {
         if ((Definitions.GetBuilding(building.Definition).Places > 0 || ShelterPlacesOf(building) > 0 || BedsIn(building) > 0)
-            && building.Hp < Definitions.Rules.EvacuateBelowHpShare * (double)building.MaxHp)
+            && building.Hp < Definitions.Rules.EvacuateBelowHpShare * (double)building.MaxHp && !IsHatchShut(building))
         {
             NoteShelterBroken(building, by);
             Evacuate(building);

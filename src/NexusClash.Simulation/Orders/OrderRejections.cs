@@ -1,5 +1,6 @@
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Units;
 
@@ -74,6 +75,15 @@ public static class OrderRejections
         _ => OrderRejection.NotQueueable,
     };
 
+    /// <summary>What an Order that <paramref name="permission"/> doesn't allow is refused with.</summary>
+    public static OrderRejection Of(Permission permission) => permission.Lock switch
+    {
+        LockReason.None => OrderRejection.None,
+        LockReason.NeedsTier => OrderRejection.NeedsTier,
+        LockReason.NeedsTechnology => OrderRejection.NeedsTechnology,
+        _ => OrderRejection.BuildingNotInFaction,
+    };
+
     public static OrderRejection From(PlacementRejection rejection) => rejection switch
     {
         PlacementRejection.None => OrderRejection.None,
@@ -85,6 +95,10 @@ public static class OrderRejections
         PlacementRejection.OnRailBed => OrderRejection.OnRailBed,
         PlacementRejection.HeapsLieEmpty => OrderRejection.HeapsLieEmpty,
         PlacementRejection.NeedsTier => OrderRejection.NeedsTier,
+        PlacementRejection.NeedsTechnology => OrderRejection.NeedsTechnology,
+        PlacementRejection.NeedsUsedUpDeposit => OrderRejection.NeedsUsedUpDeposit,
+        PlacementRejection.NeedsDriveSpot => OrderRejection.NeedsDriveSpot,
+        PlacementRejection.NeedsHighGround => OrderRejection.NeedsHighGround,
         PlacementRejection.NeedsOpenGround => OrderRejection.NeedsOpenGround,
         _ => (OrderRejection)(70 + (int)rejection),
     };
@@ -100,6 +114,10 @@ public static class OrderRejections
         OrderRejection.OnRailBed => PlacementRejection.OnRailBed,
         OrderRejection.HeapsLieEmpty => PlacementRejection.HeapsLieEmpty,
         OrderRejection.NeedsTier => PlacementRejection.NeedsTier,
+        OrderRejection.NeedsTechnology => PlacementRejection.NeedsTechnology,
+        OrderRejection.NeedsUsedUpDeposit => PlacementRejection.NeedsUsedUpDeposit,
+        OrderRejection.NeedsDriveSpot => PlacementRejection.NeedsDriveSpot,
+        OrderRejection.NeedsHighGround => PlacementRejection.NeedsHighGround,
         OrderRejection.NeedsOpenGround => PlacementRejection.NeedsOpenGround,
         OrderRejection.BuildingNotInFaction => PlacementRejection.NotInFaction,
         OrderRejection.OtherHeroAlive => PlacementRejection.OtherHeroAlive,

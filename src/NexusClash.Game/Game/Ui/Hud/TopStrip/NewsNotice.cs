@@ -6,6 +6,7 @@ using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Matches;
 using NexusClash.Ui.Hud.Mood;
+using NexusClash.Ui.Hud.Research;
 using NexusClash.Ui.Hud.Trade;
 using NexusClash.Ui.Hud.Weather;
 using NexusClash.Ui.Kit;
@@ -14,7 +15,7 @@ using NexusClash.World;
 namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
-/// Tells everybody, each with a sound of its own, when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, when they walk out and what became of its offers and deals, and everybody who drove people out of a
+/// Tells everybody, each with a sound of its own, when an HQ closes for its next Tier or opens with it, tells a Side whose other HQ took over and how a Storm went for its people, when they walk out and what became of its offers and deals, what everybody learns, and everybody who drove people out of a
 /// Shelter. Authored in news_notice.tscn. A click takes the camera there; the newest news replaces the one before.
 /// </summary>
 public sealed partial class NewsNotice : Node
@@ -27,6 +28,7 @@ public sealed partial class NewsNotice : Node
 
     private MatchController? _match;
     private Vector3 _at;
+    private bool _hasPlace;
     private float _top;
     private float _remainingSeconds;
 
@@ -49,6 +51,7 @@ public sealed partial class NewsNotice : Node
             _match.WeatherNews -= Tell;
             _match.PeopleNews -= Tell;
             _match.OfferNews -= Tell;
+            _match.ResearchNews -= Tell;
             _match.EffectsCleared -= Hide;
         }
 
@@ -60,6 +63,7 @@ public sealed partial class NewsNotice : Node
             _match.WeatherNews += Tell;
             _match.PeopleNews += Tell;
             _match.OfferNews += Tell;
+            _match.ResearchNews += Tell;
             _match.EffectsCleared += Hide;
         }
     }
@@ -94,6 +98,7 @@ public sealed partial class NewsNotice : Node
             StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed)),
             ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
             OfferMade or OfferEnded or DealEnded => (news.Side, news.Position, IsMine(news.Side) ? OffersText.News(news) : string.Empty),
+            TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),
             _ when IsMine(news.Side) => (news.Side, news.Position, MoodText.News(news, config)),
             _ => (SideId.Neutral, default, string.Empty),
         };
@@ -107,6 +112,8 @@ public sealed partial class NewsNotice : Node
             NexusClashAudio.PlayCue(this, CueOf(news, IsMine(side)));
         }
 
+        // Of a rival's news only that it happened is known.
+        _hasPlace = at != default;
         _at = at.ToGodot();
         _remainingSeconds = DurationSeconds;
         _button.Text = text;
@@ -120,7 +127,10 @@ public sealed partial class NewsNotice : Node
     {
         TierUpgradeBegan or TierReached when !isMine => AudioCue.RivalTier,
         TierReached => AudioCue.TierGrown,
-        TierTakenOver or ShelterBroken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } => AudioCue.Alert,
+        TestHeard => AudioCue.TestBang,
+        TierTakenOver or ShelterBroken or StudiesLost or PitFellIn or DriveInDanger or PostTaken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } => AudioCue.Alert,
+        GroundStruck => AudioCue.GroundStrike,
+        BorderCrossed { IsArmed: true } => AudioCue.Alert,
         _ => AudioCue.Bell,
     };
 
@@ -132,7 +142,7 @@ public sealed partial class NewsNotice : Node
 
     private void GoThere()
     {
-        if (GetViewport()?.GetCamera3D() is RtsCameraController camera)
+        if (_hasPlace && GetViewport()?.GetCamera3D() is RtsCameraController camera)
         {
             camera.CenterOn(_at);
         }

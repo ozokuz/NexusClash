@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/waystation.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Waystation/waystation.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ShelfDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="know"]
+
+[sub_resource type="Resource" id="shelf"]
+script = ExtResource("4")
+Goods = 3
+RoomPerGood = 16
+Reach = 7.0
+LinkReach = 16.0
+TakenAfterSeconds = 8
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("know")
+PostPlaces = 4
+
+[resource]
+script = ExtResource("1")
+Id = "waystation"
+DisplayName = "Waystation"
+Description = "A shelf by the road for {Shelf.RoomPerGood} each of up to {Shelf.Goods} Goods you choose. Haulers put loads down here and carry them on to the next one, and whoever is near takes from it. Enemies too."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 6})
+ConstructionSeconds = 6.0
+MaxHp = 120
+SightRange = 6.0
+FootprintCells = Vector2i(2, 2)
+Shelf = SubResource("shelf")
+BuildGroup = 7
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+Covers = [ExtResource("air")]

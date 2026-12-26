@@ -255,7 +255,7 @@ public static class BuildingPlacementService
         }
 
         GoodsContext at = GoodsContexts.At(position);
-        string message = (rejection == PlacementRejection.NeedsTier ? controller.LockTextOf(side, type) : null) ?? PlacementRejectionText.Format(
+        string message = (rejection is PlacementRejection.NeedsTier or PlacementRejection.NeedsTechnology ? controller.LockTextOf(side, type) : null) ?? PlacementRejectionText.Format(
             rejection, type, controller.Config!, controller.GoodsAt(side, at));
         return new PlacementValidationResult(false, rejection, message, position, placement, unitsToMove);
     }
@@ -297,9 +297,13 @@ public static class PlacementRejectionText
         PlacementRejection.NotEnoughCredits => "Not enough Credits",
         PlacementRejection.PlaceHeld => "This Claim is in dispute: have a Worker stand at it and read the stake",
         PlacementRejection.NeedsTier => "Your HQ needs a higher Tier for that",
+        PlacementRejection.NeedsTechnology => "You need to study something first for that",
         PlacementRejection.NeedsOpenGround => "Needs High ground, or no trees close by",
         PlacementRejection.InGlade => "A Glade is there: only a Camp stands in one",
         PlacementRejection.NeedsOpenGlade => "Only inside an open Glade with something left to choose",
+        PlacementRejection.NeedsUsedUpDeposit => "Needs a used-up Deposit under all of it, where no pit has fallen in",
+        PlacementRejection.NeedsHighGround => "Needs High ground",
+        PlacementRejection.NeedsDriveSpot => "Nothing turns it here: put it beside Water or Gas, or at the top of a Cliff",
         PlacementRejection.ClosesLastWay => "Would close the last way between the HQs",
         _ => null,
     };

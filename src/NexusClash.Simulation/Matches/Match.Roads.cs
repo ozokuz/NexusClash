@@ -161,6 +161,7 @@ public sealed partial class Match
             return;
         }
 
+        TickTracks(roads);
         if (Fog.Enabled)
         {
             // One Team a tick: what somebody saw of a road isn't out of date after a few of them.

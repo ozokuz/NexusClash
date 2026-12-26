@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -100,7 +101,7 @@ public sealed partial class Match
         }
     }
 
-    private int TicksOf(WeatherPhase phase) => TickRate.TicksPerSecond * phase switch
+    internal int TicksOf(WeatherPhase phase) => TickRate.TicksPerSecond * phase switch
     {
         WeatherPhase.Calm => Mode.Weather!.CalmSeconds,
         WeatherPhase.Omen => Mode.Weather!.OmenSeconds,
@@ -156,7 +157,9 @@ public sealed partial class Match
                 _tickEvents.Add(new StormPassed(_tick, side, HqPlaceOf(side), weather.Number, own.Caught.Count, couldHarm));
             }
 
-            SoundAllClear(side, own);
+            NoteDeed(side, DeedKind.StayInTheOpen, EveryUnit().Count(unit => unit.IsAlive && own.Caught.Contains(unit.Id)));
+            EndStormOfDeeds(side);
+            SoundAllClear(side, own, isStormOver: true);
             EndMoodCycle(side, own.Caught.Count);
             own.Caught.Clear();
         }

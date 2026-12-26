@@ -75,7 +75,7 @@ public sealed partial class Match
 
         if (FactionOf(unit.Side).Food is UpkeepRecord food)
         {
-            pack.Digest();
+            pack.Digest(UsedAtPost(unit, 1));
             EatWhenHungry(stores, pack, food);
         }
 
@@ -219,13 +219,13 @@ public sealed partial class Match
             return false;
         }
 
-        if (unit.Weapon is { IsMagazineFull: false } weapon && !(onlyUrgent && weapon.IsLoaded) && WeaponGoodOf(unit) is DefinitionId shot && stores.SupplyAt(building.Id, shot) > 0)
+        if (unit.Weapon is { IsMagazineFull: false } weapon && !(onlyUrgent && weapon.IsLoaded) && WeaponGoodOf(unit) is DefinitionId shot && SupplyIn(stores, building, shot) > 0)
         {
             return true;
         }
 
         return FedBy(unit) is (PackState { RoomForMeals: > 0 } pack, UpkeepRecord food) && !(onlyUrgent && !pack.IsHungry)
-            && (stores.SupplyAt(building.Id, food.Good) > 0 || (food.OtherGood is DefinitionId other && stores.SupplyAt(building.Id, other) > 0));
+            && (SupplyIn(stores, building, food.Good) > 0 || (food.OtherGood is DefinitionId other && SupplyIn(stores, building, other) > 0));
     }
 
     /// <summary>True for a building where a <paramref name="job"/> may be sent to fill its Magazine and Pack: any Depot, and what makes or offers something for it.</summary>
@@ -238,7 +238,7 @@ public sealed partial class Match
 
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
         UpkeepRecord? food = FactionOf(side).Food;
-        return at.Depot != null || (at.Larder != null && food != null) || Fits(record.RearmGood) || (at.OutTray != null && _stores.LimitsOf(at.OutTray).Any(limit => Fits(limit.Good)));
+        return at.Depot != null || ServesPosts(record) || at.OnShelf != null || (at.Larder != null && food != null) || Fits(record.RearmGood) || (at.OutTray != null && _stores.LimitsOf(at.OutTray).Any(limit => Fits(limit.Good)));
 
         bool Fits(DefinitionId? good) => good != null && (good == job.Weapon?.Magazine?.Good || good == food?.Good || good == food?.OtherGood);
     }
@@ -248,7 +248,7 @@ public sealed partial class Match
     {
         if (WeaponGoodOf(unit) is DefinitionId shot)
         {
-            int loaded = stores.TakeSupply(place, shot, combat.MagazineCapacity - combat.Ammo);
+            int loaded = TakeSupplyFrom(stores, place, shot, combat.MagazineCapacity - combat.Ammo);
             combat.Ammo += loaded;
             stores.Note(GoodsFlow.Used, [new GoodAmount(shot, loaded)]);
             combat.Stop = combat.IsLoaded ? CombatStop.None : combat.Stop;
@@ -256,8 +256,8 @@ public sealed partial class Match
 
         if (FedBy(unit) is (PackState pack, UpkeepRecord food))
         {
-            pack.Meals += stores.TakeSupply(place, food.Good, pack.RoomForMeals);
-            pack.OtherMeals += food.OtherGood is DefinitionId other ? stores.TakeSupply(place, other, pack.RoomForMeals) : 0;
+            pack.Meals += TakeSupplyFrom(stores, place, food.Good, pack.RoomForMeals);
+            pack.OtherMeals += food.OtherGood is DefinitionId other ? TakeSupplyFrom(stores, place, other, pack.RoomForMeals) : 0;
             EatWhenHungry(stores, pack, food);
         }
     }

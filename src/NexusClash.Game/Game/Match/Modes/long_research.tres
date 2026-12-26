@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="ResearchDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/ResearchDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/swing_crews.tres" id="swing_crews"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/second_seam.tres" id="second_seam"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/wind_and_water.tres" id="wind_and_water"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/boiler_houses.tres" id="boiler_houses"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/waystations.tres" id="waystations"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/rough_tracks.tres" id="rough_tracks"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/convoys.tres" id="convoys"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/every_hand_carries.tres" id="every_hand_carries"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/common_store.tres" id="common_store"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/rush_order.tres" id="rush_order"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/ration_cards.tres" id="ration_cards"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/storm_cellars.tres" id="storm_cellars"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/storm_catchers.tres" id="storm_catchers"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/lee_walls.tres" id="lee_walls"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/field_camps.tres" id="field_camps"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/sounding_line.tres" id="sounding_line"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/standing_contracts.tres" id="standing_contracts"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/border_stones.tres" id="border_stones"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/standing_army.tres" id="standing_army"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/citizen_levy.tres" id="citizen_levy"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/read_the_edge.tres" id="read_the_edge"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/careful_hands.tres" id="careful_hands"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/crowbars.tres" id="crowbars"]
+[ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
+[ext_resource type="Script" path="res://Game/Research/SampleDefinition.cs" id="sample"]
+
+[sub_resource type="Resource" id="hearsay_1"]
+script = ExtResource("hearsay")
+Seconds = 60
+PerMille = 250
+Sides = 2
+
+[sub_resource type="Resource" id="samples"]
+script = ExtResource("sample")
+Good = "sample"
+Knowledge = 5
+Room = 2
+
+[resource]
+script = ExtResource("1")
+Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("ration_cards"), ExtResource("common_store"), ExtResource("rush_order"), ExtResource("storm_cellars"), ExtResource("storm_catchers"), ExtResource("lee_walls"), ExtResource("field_camps"), ExtResource("sounding_line"), ExtResource("standing_contracts"), ExtResource("border_stones"), ExtResource("standing_army"), ExtResource("citizen_levy"), ExtResource("read_the_edge"), ExtResource("careful_hands"), ExtResource("crowbars")]
+AnnouncedFromTier = 3
+BreakthroughPerMille = 500
+Hearsay = SubResource("hearsay_1")
+OldAfterTiers = 2
+OldSpeedPerMille = 2000
+CopySeconds = 30
+Samples = SubResource("samples")
