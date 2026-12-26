@@ -32,6 +32,10 @@
 [ext_resource type="AudioStream" path="res://Game/App/Audio/storm_breaks.wav" id="storm_breaks"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/thunder.wav" id="thunder"]
 [ext_resource type="AudioStream" path="res://Game/App/Audio/squeak.wav" id="squeak"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/flare_breaks.wav" id="flare_breaks"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/dust_breaks.wav" id="dust_breaks"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/tier_grown.wav" id="tier_grown"]
+[ext_resource type="AudioStream" path="res://Game/App/Audio/rival_tier.wav" id="rival_tier"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_shoot"]
 random_pitch = 1.0
@@ -82,3 +86,7 @@ Omen = ExtResource("omen")
 StormBreaks = ExtResource("storm_breaks")
 Thunder = ExtResource("thunder")
 Squeak = ExtResource("squeak")
+FlareBreaks = ExtResource("flare_breaks")
+DustBreaks = ExtResource("dust_breaks")
+TierGrown = ExtResource("tier_grown")
+RivalTier = ExtResource("rival_tier")

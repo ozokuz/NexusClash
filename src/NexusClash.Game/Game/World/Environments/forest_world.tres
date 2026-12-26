@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Game/World/Environments/ShockLook.cs" id="look"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/omen_wind.tscn" id="wind"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/storm_rain.tscn" id="rain"]
+[ext_resource type="Material" path="res://Game/World/Roads/omen_puddles.tres" id="puddles"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -182,6 +183,7 @@ ShortSeconds = 3
 ShortEverySeconds = 15
 MudRoad = 1
 MudCartSpeed = 0.5
+MudOmenLook = ExtResource("puddles")
 MudDrySeconds = 60
 MudText = "Dirt roads are muddy."
 Sound = 1

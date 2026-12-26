@@ -23,6 +23,7 @@ An **Environment** is data ([ADR 0022](adr/0022-an-environment-is-data.md)). A n
    - **SunColor**, **SunEnergy** and **SunRotationDegrees** set the sun.
    - **Ground** covers the ground and the Cliffs. The mesh has no texture coordinates, so a texture needs triplanar mapping.
    - **Obstacles** is the material of the boxes. **ObstacleScenes** can replace a box by a scene for each Obstacle size in `match_rules.tres`. The ground has a hole under every Obstacle, so give the scene a piece of ground as well. The Mineral Planet's are made by `docs/ideas/concept-art/generator/roster_mineral.py` and listed in `tools/model_table.py`.
+   - **BuildingPreviews** is for buildings that look different here: the building's id and the picture for its card on the build bar. `Tools/render_build_previews.gd` draws them.
 5. Add the definition to `src/NexusClash.Game/Game/Data/environment_catalog.tres`. The first one there is played when a match names none, so keep the Forest World first.
 6. Run `uv run tools/update_shipped_definitions.py` and commit the JSON it writes.
 7. Start a match in it from Match setup, and re-roll the Map seed with each built-in Map preset and Format. If Maps often fail, lower the Cluster radius or the number of Clusters.

@@ -12,11 +12,12 @@ using NexusClash.World;
 
 namespace NexusClash.Tools;
 
-/// <summary>Stages moods of Long Combined for the parity screenshot set: a proud Town with a stocked Commons, and a Capital where people walked out.</summary>
+/// <summary>Stages moods of Long Combined for the parity screenshot set: a proud Town with a stocked Commons, and a Capital where people grumble or walked out.</summary>
 internal static class MoodStaging
 {
     public const string ShotPrefix = "hud_long_mood";
     public const string ProudShot = "hud_long_mood_proud";
+    public const string GrumblingShot = "hud_long_mood_grumbling";
     public const string WalkoutShot = "hud_long_mood_walkout";
 
     private static readonly DefinitionId _bread = new("bread");
@@ -48,16 +49,21 @@ internal static class MoodStaging
             MatchStaging.AddGoods(match, commons, StoreRole.InTray, [new GoodAmount(_bread, 12), new GoodAmount(_clothes, 9), new GoodAmount(_brandy, 4)]);
         }
 
-        for (int cycle = 0; cycle < (isProud ? 2 : 1); cycle++)
+        for (int cycle = 0; cycle < (isProud ? 2 : shotId == WalkoutShot ? 1 : 0); cycle++)
         {
             RunCycle(match);
         }
 
-        if (!isProud)
+        if (shotId == WalkoutShot)
         {
             match.RunTicks(12 * TickRate.TicksPerSecond);
             Give(match, MatchOrder.AnswerWish(SideId.Cyan, isGranted: true));
             match.RunTicks(TickRate.TicksPerSecond);
+        }
+
+        if (shotId == GrumblingShot)
+        {
+            match.RunTicks(12 * TickRate.TicksPerSecond);
         }
 
         if (isProud && match.TryGetBuilding(commons, out Building? selected))

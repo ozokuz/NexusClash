@@ -35,15 +35,18 @@ public sealed partial class HumanPlayerInput
             : UnitCommandService.IssueCrewOrder(units, building, queued, ActiveMatch);
     }
 
-    /// <summary>Lets <paramref name="units"/> out of the own <paramref name="building"/>, or its whole crew when none are named; false when the player can't order that now.</summary>
+    /// <summary>
+    /// Lets <paramref name="units"/> out of the own <paramref name="building"/>, or its whole crew when none are named; of another Side's Shelter only people of the player come out.
+    /// False when the player can't order that now.
+    /// </summary>
     public bool ReleaseCrewForLocalPlayer(Building building, IReadOnlyList<EntityId> units)
     {
-        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || building.Side != LocalSide)
+        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match)
         {
             return false;
         }
 
-        UnitCommandService.ReleaseCrew(building, units, match);
+        UnitCommandService.ReleaseCrew(LocalSide, building, units, match);
         return true;
     }
 

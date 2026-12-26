@@ -57,17 +57,23 @@ public sealed partial class LanLoopbackTestDriver
     private MatchController? RunningLongCombined() =>
         (GetTree()?.CurrentScene as NavSceneRoot)?.Arena?.MatchController is { IsInitialized: true, LastView: not null, OrangeHq: not null } match && LanSession.From(this) is { IsGameplayReady: true } ? match : null;
 
+    /// <summary>Host: opens Match setup for a LAN match of Long Combined, on open ground so that no Deposit stands where something is to go.</summary>
+    private void HostLongCombined(TitleScreenController title)
+    {
+        title.EnsureTitleUi();
+        OpenLanMatchSetup(title);
+
+        // Match setup doesn't offer Long Combined yet.
+        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(title.MatchSetup.Settings, _longCombined);
+        title.MatchSetup.PlayUnlisted(settings with { Map = settings.Fit(settings.Map) with { Clusters = [], StarterClustersPerSide = 0, ObstacleDensity = 0 } });
+    }
+
     private void TickLongCombinedHost()
     {
         TitleScreenController? title = FindInCurrentScene<TitleScreenController>();
         if (_step == 0 && title != null)
         {
-            title.EnsureTitleUi();
-            OpenLanMatchSetup(title);
-
-            // Match setup doesn't offer Long Combined yet. Open ground, so that no Deposit stands where a road is to go.
-            MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(title.MatchSetup.Settings, _longCombined);
-            title.MatchSetup.PlayUnlisted(settings with { Map = settings.Fit(settings.Map) with { Clusters = [], StarterClustersPerSide = 0, ObstacleDensity = 0 } });
+            HostLongCombined(title);
             AdvanceStep(1);
         }
         else if (_step == 1 && !TryStartFromMatchSetup() && RunningLongCombined() is { } match)

@@ -9,6 +9,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Shocks;
 
 namespace NexusClash.Ui.Hud.Trade;
 
@@ -57,11 +58,26 @@ public static class OffersText
         ? "Goods lost on the way: whoever sent them sends them again"
         : "Goods lost on the way: whoever was to get them goes without";
 
-    /// <summary>How far a deal is, with what it waits for.</summary>
-    public static string State(DealView deal, MatchGoods goods)
+    /// <summary>What a deal waits for that the reader has to see to, and how long it still does; empty when it waits for the other, or for nothing.</summary>
+    public static string WaitsForUs(DealView deal, MatchGoods goods)
     {
-        string host = deal.IsDriver ? $"{SideNames.Of(deal.Other)} sets" : "You set";
-        string carts = deal.IsDriver ? "Your Carts" : $"{SideNames.Of(deal.Other)}'s Carts";
+        string what = deal switch
+        {
+            { End: not null } => string.Empty,
+            { IsDriver: false, Owed: > 0, Fetches: GoodAmount again } => $"set out {deal.Owed} {goods.GetDisplayName(again.Good)} again",
+            { IsDriver: false, Stage: DealStage.SetsOut, Fetches: GoodAmount part } => $"set out {part.Amount} {goods.GetDisplayName(part.Good)}",
+            { IsDriver: true, Stage: DealStage.Brings, OnCarts: 0 } => $"bring {deal.Brings.Amount - deal.Brought} {goods.GetDisplayName(deal.Brings.Good)}",
+            _ => string.Empty,
+        };
+        return what.Length == 0 ? string.Empty : $"The deal with {SideNames.Of(deal.Other)} waits for you to {what}, {ShockText.Clock(deal.SecondsLeft)} left";
+    }
+
+    /// <summary>How far a deal is, with what it waits for.</summary>
+    /// <param name="watched">For a Spectator: the Side whose deal it is, which is named then.</param>
+    public static string State(DealView deal, MatchGoods goods, SideId? watched = null)
+    {
+        string host = deal.IsDriver ? $"{SideNames.Of(deal.Other)} sets" : watched is SideId own ? $"{SideNames.Of(own)} sets" : "You set";
+        string carts = !deal.IsDriver ? $"{SideNames.Of(deal.Other)}'s Carts" : watched is SideId driver ? $"{SideNames.Of(driver)}'s Carts" : "Your Carts";
         string owed = deal.Owed > 0 && deal.Fetches is GoodAmount again ? $"{host} out {deal.Owed} {goods.GetDisplayName(again.Good)} again" : string.Empty;
         string state = deal.Stage switch
         {
@@ -89,8 +105,10 @@ public static class OffersText
         _ => "called off",
     };
 
-    public static string Of(LodgingView lodging) => lodging.IsHost
+    /// <param name="watched">For a Spectator: the Side it is read from.</param>
+    public static string Of(LodgingView lodging, SideId? watched = null) => lodging.IsHost
         ? $"{Places(lodging.Places)} kept for people of {SideNames.Of(lodging.Other)}, {lodging.Used} taken"
+        : watched is SideId guest ? $"{Places(lodging.Places)} for people of {SideNames.Of(guest)}, {lodging.Used} taken"
         : $"{Places(lodging.Places)} for your people with {SideNames.Of(lodging.Other)}, {lodging.Used} taken. Ring your bell and the nearest go there";
 
     private static string Places(int places) => places == 1 ? "1 place" : $"{places} places";

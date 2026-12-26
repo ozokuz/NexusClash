@@ -83,7 +83,8 @@ public sealed partial class SelectionPanelView
             }
 
             bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
-            RefreshCrew(isWorking ? building.Detail?.Interior : null, _match?.ControlledSide == building.Side, hasSpeed: building.Post == null);
+            InteriorView? lodgers = isWorking ? LodgersIn(building) : null;
+            RefreshCrew(lodgers ?? (isWorking ? building.Detail?.Interior : null), lodgers != null || _match?.ControlledSide == building.Side, hasSpeed: building.Post == null);
             RefreshHeroHome(isWorking ? building : null);
             _recipeList.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side, StockpileAmounts(), Goods);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);

@@ -137,6 +137,11 @@ public sealed partial class Match
     /// <summary>Lets the Units <paramref name="order"/> names out of its building, or everyone when it names none.</summary>
     private OrderOutcome SubmitReleaseCrew(SideId issuer, MatchOrder order, OrderTag tag)
     {
+        if (RoomsFor(issuer, order.Target) > 0)
+        {
+            return CallGuestsOut(issuer, order, tag);
+        }
+
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
         if (building != null && rejection == OrderRejection.None && Definitions.GetBuilding(building.Definition) is { Crew: null, HeroHome: null } && ShelterPlacesOf(building) == 0)
         {

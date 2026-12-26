@@ -25,6 +25,8 @@ public sealed partial class StormWeather : Node3D
     [Export] private MatchController? _matchController;
     [Export] private AudioStreamPlayer _wind = null!;
     [Export] private AudioStreamPlayer _rain = null!;
+    [Export] private AudioStreamPlayer _clicks = null!;
+    [Export] private AudioStreamPlayer _hum = null!;
     [Export] private PackedScene _markScene = null!;
     [Export] private PackedScene _boltScene = null!;
 
@@ -40,6 +42,9 @@ public sealed partial class StormWeather : Node3D
     /// <summary>How loud the wind and the rain are at their loudest, in dB.</summary>
     [Export] private float _loudestDb = -15f;
 
+    /// <summary>How fast the clicks of an Omen follow each other when it begins and when it ends, as a share of how they were recorded.</summary>
+    [Export] private Vector2 _clickSpeed = new(0.7f, 2.2f);
+
     private readonly List<StrikeMark> _marks = [];
     private readonly List<(Node3D Air, GpuParticles3D[] Particles, float Share)> _airs = [];
     private DirectionalLight3D? _sun;
@@ -47,6 +52,9 @@ public sealed partial class StormWeather : Node3D
     private Color _sunColor;
     private float _sunEnergy;
     private float _ambientEnergy;
+    private Color _shade = Colors.Transparent;
+    private float _softBlur;
+    private bool _isSharp;
     private (Color Color, float Sun, float Ambient) _light;
     private (Color Color, float Sun, float Ambient) _clear;
     private WeatherPhase _phase;
@@ -61,6 +69,9 @@ public sealed partial class StormWeather : Node3D
 
     /// <summary>What flies or falls through the air now; null while nothing does.</summary>
     public Node3D? Air => _airs.Count > 0 && _look?.Weather != null ? _airs[^1].Air : null;
+
+    /// <summary>True while a Flare that comes can be heard.</summary>
+    public bool IsClicking => _clicks.Playing;
 
     public int MarkCount => _marks.Count(mark => mark.Visible);
 
@@ -111,12 +122,20 @@ public sealed partial class StormWeather : Node3D
         (Color Color, float Sun, float Ambient) goal = _look is ShockLook look
             ? (_sunColor.Lerp(look.SunColor, strength), Mathf.Lerp(1f, look.SunShare, strength), Mathf.Lerp(1f, look.AmbientShare, strength))
             : _clear;
+        _shade = Toward(_shade, _look?.ShadeColor ?? Colors.Transparent, step);
         _light = (Toward(_light.Color, goal.Color, step), Mathf.MoveToward(_light.Sun, goal.Sun, step), Mathf.MoveToward(_light.Ambient, goal.Ambient, step));
         _flashLeft = Mathf.Max(0f, _flashLeft - seconds);
         ApplyLight();
         BlowAir(step, strength);
-        Sound(_wind, _phase switch { WeatherPhase.Omen => _sounds.Any(sound => sound != StormSound.None), WeatherPhase.Storm => _sounds.Contains(StormSound.Wind), _ => false }, step);
+        Sound(_wind, _phase switch { WeatherPhase.Omen => _sounds.Any(sound => sound is StormSound.Rain or StormSound.Wind), WeatherPhase.Storm => _sounds.Contains(StormSound.Wind), _ => false }, step);
         Sound(_rain, _phase == WeatherPhase.Storm && _sounds.Contains(StormSound.Rain), step);
+        bool isFlare = _sounds.Contains(StormSound.Flare);
+        Sound(_clicks, isFlare && _phase == WeatherPhase.Omen, step);
+        Sound(_hum, isFlare && _phase == WeatherPhase.Storm, step);
+        if (_clicks.Playing && _matchController?.LastView?.Weather is { Phase: WeatherPhase.Omen } omen)
+        {
+            _clicks.PitchScale = Mathf.Lerp(_clickSpeed.Y, _clickSpeed.X, Mathf.Clamp(omen.SecondsLeft / Mathf.Max(1f, omen.PhaseSeconds), 0f, 1f));
+        }
     }
 
     private void Follow(MatchView view)
@@ -136,7 +155,7 @@ public sealed partial class StormWeather : Node3D
             Wear(storm?.LookOf(_phase, weather.Number));
             if (isNews && _phase != WeatherPhase.Calm)
             {
-                NexusClashAudio.PlayCue(this, _phase == WeatherPhase.Omen ? AudioCue.Omen : AudioCue.StormBreaks);
+                NexusClashAudio.PlayCue(this, _phase == WeatherPhase.Omen ? AudioCue.Omen : BreaksAs(_sounds));
             }
         }
 
@@ -208,7 +227,26 @@ public sealed partial class StormWeather : Node3D
         _sun.LightColor = _light.Color.Lerp(Colors.White, Mathf.Min(flash, 1f));
         _sun.LightEnergy = _sunEnergy * (_light.Sun + flash);
         _sky.AmbientLightEnergy = _ambientEnergy * _light.Ambient;
+        _sky.AmbientLightColor = new Color(_shade, 1f);
+        _sky.AmbientLightSkyContribution = 1f - _shade.A;
+        Sharpen(_look?.HasSharpShade == true);
     }
+
+    /// <summary>Hard edges for the shadows, and later what they had before: how soft that is depends on the graphics quality.</summary>
+    private void Sharpen(bool isSharp)
+    {
+        if (isSharp == _isSharp || _sun == null)
+        {
+            return;
+        }
+
+        _softBlur = isSharp ? _sun.ShadowBlur : _softBlur;
+        _sun.ShadowBlur = isSharp ? 0f : _softBlur;
+        _isSharp = isSharp;
+    }
+
+    private static AudioCue BreaksAs(StormSound[] sounds) =>
+        sounds.Contains(StormSound.Flare) ? AudioCue.FlareBreaks : sounds.Contains(StormSound.Rain) ? AudioCue.StormBreaks : AudioCue.DustBreaks;
 
     private void Sound(AudioStreamPlayer player, bool isOn, float step)
     {
@@ -270,11 +308,14 @@ public sealed partial class StormWeather : Node3D
 
         _airs.Clear();
         _light = _clear;
+        _shade = Colors.Transparent;
         ApplyLight();
-        _wind.Stop();
-        _rain.Stop();
+        foreach (AudioStreamPlayer player in new[] { _wind, _rain, _clicks, _hum })
+        {
+            player.Stop();
+        }
     }
 
     private static Color Toward(Color from, Color to, float step) =>
-        new(Mathf.MoveToward(from.R, to.R, step), Mathf.MoveToward(from.G, to.G, step), Mathf.MoveToward(from.B, to.B, step));
+        new(Mathf.MoveToward(from.R, to.R, step), Mathf.MoveToward(from.G, to.G, step), Mathf.MoveToward(from.B, to.B, step), Mathf.MoveToward(from.A, to.A, step));
 }

@@ -8,6 +8,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(4, 1.6, 4)
 
+[sub_resource type="StandardMaterial3D" id="clear_glass"]
+transparency = 1
+albedo_color = Color(0.75, 0.9, 0.95, 0.12)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="clean_sheets"]
+albedo_color = Color(0.93, 0.92, 0.86, 1)
+roughness = 0.9
+
 [node name="Infirmary" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
 _footprintSize = Vector2(4, 4)
 _sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
@@ -22,6 +31,10 @@ shape = SubResource("BoxShape3D_hit")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 
 [node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
+
+[node name="Body" parent="OperationalVisuals/Model" index="0"]
+surface_material_override/11 = SubResource("clean_sheets")
+surface_material_override/12 = SubResource("clear_glass")
 
 [node name="Bed1" type="Marker3D" parent="OperationalVisuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.47, 0.5)
@@ -60,3 +73,5 @@ transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.5, 2.2, 0.06, 0)
 
 [node name="West" parent="SelectionOutline" index="3"]
 transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 4.5, -2.2, 0.06, 0)
+
+[editable path="OperationalVisuals/Model"]

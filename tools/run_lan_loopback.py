@@ -10,7 +10,9 @@ says otherwise) and the Guest the Gorrakai, until the Guest destroys the Host's 
 Gas Vent; the "short-economy" scenario plays that Match mode with a short match length from Match
 setup to the Closing Bell and back to Match setup; in the "long-combined" scenario the Guest has a
 line served, cuts a road of the Host's and robs its Depot, and the Host then measures what it sends
-a Guest that has a town, against the budget of 1 MiB a second. Every scenario but "version" also
+a Guest that has a town, against the budget of 1 MiB a second; in the "storm" scenario the
+Guest rings the bell with too few places, some of its people are outside in the Storm, and Host and
+Guest must agree on every tick of it that both wrote down. Every scenario but "version" also
 checks that Host and Guest generated the same Map.
 """
 
@@ -28,6 +30,9 @@ from setup_worktree import ensure_imported
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Fewer would say little: a Guest on a slow machine still gets several snapshots a second.
+MIN_SHARED_TICKS = 50
+
 
 def read_result(path: Path) -> dict[str, object] | None:
     if not path.is_file():
@@ -36,6 +41,20 @@ def read_result(path: Path) -> dict[str, object] | None:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
+
+
+def compare_accounts(host: dict[str, str], guest: dict[str, str]) -> int:
+    """How many ticks both wrote down, once it is sure that they agree on every one of them."""
+    shared = sorted(host.keys() & guest.keys(), key=int)
+    if len(shared) < MIN_SHARED_TICKS:
+        raise SystemExit(f"[LanLoopback] FAILED: only {len(shared)} ticks to compare.")
+    for tick in shared:
+        if host[tick] != guest[tick]:
+            raise SystemExit(
+                f"[LanLoopback] FAILED: Host and Guest disagree on tick {tick}:\n"
+                f"  Host:  {host[tick]}\n  Guest: {guest[tick]}"
+            )
+    return len(shared)
 
 
 def main() -> None:
@@ -52,11 +71,12 @@ def main() -> None:
             "mineral-planet",
             "short-economy",
             "long-combined",
+            "storm",
         ],
     )
     parser.add_argument("--host-faction", default="blackquill", help='for the "factions" scenario')
     parser.add_argument("--port", type=int, default=17777)
-    parser.add_argument("--timeout", type=float, default=75.0)
+    parser.add_argument("--timeout", type=float, default=120.0)
     args = parser.parse_args()
 
     godot_bin = find_godot()
@@ -186,6 +206,9 @@ def main() -> None:
             )
 
         print(f"[LanLoopback] Host and Guest generated the same Map ({host_map}).")
+        if args.scenario == "storm":
+            shared = compare_accounts(host_result["accounts"], guest_result["accounts"])
+            print(f"[LanLoopback] Host and Guest agree on all {shared} ticks both wrote down.")
         print(f"[LanLoopback] HOST PASS: {host_result.get('message')}")
         print(f"[LanLoopback] GUEST PASS: {guest_result.get('message')}")
 
