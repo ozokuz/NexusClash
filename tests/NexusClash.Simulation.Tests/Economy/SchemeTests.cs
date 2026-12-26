@@ -319,28 +319,15 @@ public sealed class SchemeTests
     [Fact]
     public void AKeyframeKeepsTheStallThePocketsAndWhatIsInPlay()
     {
-        Match match = Staged();
-        SimulationKeyframe keyframe = match.CaptureKeyframe();
-        TestLand.RunSeconds(match, TestSchemes.RefillSeconds);
-        ulong expected = match.ComputeStateHash();
+        Match match = TestSchemes.OnFlatGround();
+        EntityId factory = TestSchemes.Factory(match, SideId.Orange, _spot);
+        TestSchemes.Buy(match, SideId.Lime);
+        Hit(match, SideId.Cyan, factory);
+        Expose(match, SideId.Orange);
 
-        Match restored = TestSchemes.OnFlatGround();
-        restored.RestoreKeyframe(keyframe);
-        Assert.Equal(keyframe.StateHash, restored.ComputeStateHash());
-        TestLand.RunSeconds(restored, TestSchemes.RefillSeconds);
+        Match restored = TestKeyframes.AssertPlaysOn(match, () => TestSchemes.OnFlatGround(), each => TestLand.RunSeconds(each, TestSchemes.RefillSeconds));
 
-        Assert.Equal(expected, restored.ComputeStateHash());
         Assert.Contains(restored.SchemeHits, hit => hit.IsExposed);
-
-        static Match Staged()
-        {
-            Match match = TestSchemes.OnFlatGround();
-            EntityId factory = TestSchemes.Factory(match, SideId.Orange, _spot);
-            TestSchemes.Buy(match, SideId.Lime);
-            Hit(match, SideId.Cyan, factory);
-            Expose(match, SideId.Orange);
-            return match;
-        }
     }
 
     private static void Hit(Match match, SideId sender, EntityId building)

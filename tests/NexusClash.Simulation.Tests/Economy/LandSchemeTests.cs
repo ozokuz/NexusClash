@@ -228,18 +228,10 @@ public sealed class LandSchemeTests
         TestLateSchemes.PlayOn(match, SideId.Cyan, TestLateSchemes.Gate, new Vector3(-8f, 0f, 2f));
         TestLand.WorkerAt(match, SideId.Orange, _spot);
         TestLand.RunSeconds(match, TestLateSchemes.WorkerSeconds / 2);
-        SimulationKeyframe keyframe = match.CaptureKeyframe();
-        byte[] seen = MatchSnapshot.Encode(Observer.Observe(match, Viewer.Spectator), []);
 
-        Match restored = TestLateSchemes.OnFlatGround();
-        restored.RestoreKeyframe(keyframe);
-        Assert.Equal(keyframe.StateHash, restored.ComputeStateHash());
-        Assert.Equal(TestDeals.Seen(match: restored, null) with { Epoch = 0 }, MatchSnapshot.Decode(seen).View with { Epoch = 0 });
-        TestLand.RunSeconds(match, TestLateSchemes.WorkerSeconds - 1);
-        TestLand.RunSeconds(restored, TestLateSchemes.WorkerSeconds - 1);
+        Match restored = TestKeyframes.AssertPlaysOn(match, () => TestLateSchemes.OnFlatGround(), each => TestLand.RunSeconds(each, TestLateSchemes.WorkerSeconds - 1));
 
         Assert.Equal(TestLateSchemes.Gate, Assert.Single(restored.CardsInPlay).Card);
-        Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
     }
 
     private static StakeState StakeOf(Match match, SideId side, Vector3 at)

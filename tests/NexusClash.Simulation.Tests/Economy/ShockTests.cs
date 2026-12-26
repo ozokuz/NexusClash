@@ -246,15 +246,8 @@ public sealed class ShockTests
         TestShocks.Read(match, SideId.Lime);
         TestShocks.Cover(match, SideId.Orange, factory);
         TestShocks.RunTo(match, second);
-        SimulationKeyframe keyframe = match.CaptureKeyframe();
-        TestShocks.RunTo(match, OverAt + TestShocks.Every);
 
-        Match restored = TestShocks.OnFlatGround();
-        restored.RestoreKeyframe(keyframe);
-        Assert.Equal(keyframe.StateHash, restored.ComputeStateHash());
-        TestShocks.RunTo(restored, OverAt + TestShocks.Every);
-
-        Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
+        TestKeyframes.AssertPlaysOn(match, () => TestShocks.OnFlatGround(), each => TestShocks.RunTo(each, OverAt + TestShocks.Every));
     }
 
     /// <summary>What a Worker gathers in the middle of a shock as a share of what it gathers just before it.</summary>

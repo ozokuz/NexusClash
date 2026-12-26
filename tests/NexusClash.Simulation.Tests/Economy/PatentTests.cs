@@ -257,16 +257,9 @@ public sealed class PatentTests
         Licensed(match, SideId.Cyan, SideId.Orange);
         TestPatents.RunToAuction(match);
         TestPatents.Bid(match, SideId.Lime);
-        SimulationKeyframe keyframe = match.CaptureKeyframe();
-        TestLand.RunSeconds(match, 20);
-        ulong expected = match.ComputeStateHash();
 
-        Match restored = TestPatents.OnFlatGround();
-        restored.RestoreKeyframe(keyframe);
-        Assert.Equal(keyframe.StateHash, restored.ComputeStateHash());
-        TestLand.RunSeconds(restored, 20);
+        Match restored = TestKeyframes.AssertPlaysOn(match, () => TestPatents.OnFlatGround(), each => TestLand.RunSeconds(each, 20));
 
-        Assert.Equal(expected, restored.ComputeStateHash());
         Assert.Equal([SideId.Cyan, SideId.Lime], restored.AuctionHouse!.Patents.Select(held => held.Owner));
     }
 

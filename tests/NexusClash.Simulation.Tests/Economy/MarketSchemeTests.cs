@@ -159,17 +159,8 @@ public sealed class MarketSchemeTests
         TestMarketSchemes.PlayOn(match, SideId.Cyan, TestMarketSchemes.Rumour, SideId.Orange);
         TestMarketSchemes.PlayOn(match, SideId.Lime, TestMarketSchemes.Gentleman, SideId.Lime);
         TestShares.Buy(match, SideId.Lime, SideId.Orange);
-        SimulationKeyframe keyframe = match.CaptureKeyframe();
-        byte[] seen = MatchSnapshot.Encode(Observer.Observe(match, Viewer.Spectator), []);
-        TestLand.RunSeconds(match, TestMarketSchemes.Seconds + 1);
 
-        Match restored = TestMarketSchemes.OnFlatGround();
-        restored.RestoreKeyframe(keyframe);
-        Assert.Equal(keyframe.StateHash, restored.ComputeStateHash());
-        Assert.Equal(TestDeals.Seen(match: restored, null) with { Epoch = 0 }, MatchSnapshot.Decode(seen).View with { Epoch = 0 });
-        TestLand.RunSeconds(restored, TestMarketSchemes.Seconds + 1);
-
-        Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
+        TestKeyframes.AssertPlaysOn(match, () => TestMarketSchemes.OnFlatGround(), each => TestLand.RunSeconds(each, TestMarketSchemes.Seconds + 1));
     }
 
     private static OrderRejection LookInto(Match match, SideId side, long tick) => TestMatches.Order(match, side, MatchOrder.LookIntoNews(side, tick)).Rejection;
