@@ -9,6 +9,9 @@ namespace NexusClash.Simulation.Views;
 /// <summary>Hoists, balloons and pipes as a viewer knows them (<see cref="LinkView"/>).</summary>
 public static partial class Observer
 {
+    /// <summary>How far apart the places are at which a rival's trench is looked for, in metres.</summary>
+    private const float TrenchStep = 2f;
+
     private static ValueList<LinkView> LinksFor(Match match, SideId? viewer)
     {
         if (match.Links.Count == 0)
@@ -21,13 +24,25 @@ public static partial class Observer
         {
             bool isTeam = IsTeam(match, viewer, link.Side);
             LinkTrouble? trouble = match.WhyIdle(link);
-            if (!isTeam && viewer is SideId eyes && !Sees(match, eyes, link, trouble))
-            {
-                continue;
-            }
-
             Vector3 from = match.GetBuilding(link.A).Position;
             Vector3 to = match.GetBuilding(link.B).Position;
+            if (!isTeam && viewer is SideId eyes)
+            {
+                if (link.Kind == LinkKind.Pipe)
+                {
+                    if (trouble != LinkTrouble.BeingDug || TrenchSeen(match, eyes, from, to) is not var (first, last))
+                    {
+                        continue;
+                    }
+
+                    (from, to) = (first, last);
+                }
+                else if (!Sees(match, eyes, link))
+                {
+                    continue;
+                }
+            }
+
             bool flies = link is { Kind: LinkKind.Balloon, IsMoving: true };
             Vector3? inAir = flies ? match.PlaceOf(link) : null;
             // Of a rival's balloon only the heading shows, not where it comes from.
@@ -66,32 +81,23 @@ public static partial class Observer
         _ => 0,
     };
 
-    /// <summary>A balloon in the air is seen where it is, what stands at an end where that is seen, and a trench along all of it while it is open.</summary>
-    private static bool Sees(Match match, SideId viewer, GoodsLink link, LinkTrouble? trouble)
+    /// <summary>A balloon in the air is seen where it is, and what stands at an end where both ends are seen.</summary>
+    private static bool Sees(Match match, SideId viewer, GoodsLink link) => link is { Kind: LinkKind.Balloon, IsMoving: true }
+        ? match.Fog.IsVisibleTo(viewer, link.Id)
+        : match.Fog.IsVisibleTo(viewer, link.A) && match.Fog.IsVisibleTo(viewer, link.B);
+
+    /// <summary>The part of an open trench from the first to the last place that <paramref name="viewer"/> sees of it, so that nobody learns where it leads; null when it sees none.</summary>
+    private static (Vector3 First, Vector3 Last)? TrenchSeen(Match match, SideId viewer, Vector3 from, Vector3 to)
     {
-        if (link is { Kind: LinkKind.Balloon, IsMoving: true })
+        (Vector3 First, Vector3 Last)? seen = null;
+        foreach (Vector3 place in PipeCourse.Places(from, to, TrenchStep))
         {
-            return match.Fog.IsVisibleTo(viewer, link.Id);
-        }
-
-        if (link.Kind != LinkKind.Pipe)
-        {
-            return match.Fog.IsVisibleTo(viewer, link.A) && match.Fog.IsVisibleTo(viewer, link.B);
-        }
-
-        if (trouble != LinkTrouble.BeingDug)
-        {
-            return false;
-        }
-
-        foreach (Vector3 corner in PipeCourse.Corners(match.GetBuilding(link.A).Position, match.GetBuilding(link.B).Position))
-        {
-            if (match.Fog.IsVisible(viewer, corner))
+            if (match.Fog.IsVisible(viewer, place))
             {
-                return true;
+                seen = (seen?.First ?? place, place);
             }
         }
 
-        return false;
+        return seen;
     }
 }

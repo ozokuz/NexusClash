@@ -427,7 +427,7 @@ public sealed partial class Match
 
         foreach (Links.GoodsLink link in _links)
         {
-            if (unit.Weapon!.IsRanged && link is { Kind: LinkKind.Balloon, IsMoving: true } && !AreAllies(link.Side, unit.Side))
+            if (unit.Weapon!.IsRanged && link is { Kind: LinkKind.Balloon, IsMoving: true } && IsHostile(link, unit.Side))
             {
                 Vector3 at = PlaceOf(link);
                 Consider(link.Id, at, 2, Movement.UnitMover.FlatDistance(at, unit.Position));

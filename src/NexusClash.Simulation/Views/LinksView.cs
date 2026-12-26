@@ -5,8 +5,8 @@ using NexusClash.Simulation.Matches;
 
 namespace NexusClash.Simulation.Views;
 
-/// <summary>What moves Goods between two ends without a road, as a viewer knows it: its Team's with all about it, a rival's hoist or balloon where it sees that, and a rival's pipe only while its trench is open.</summary>
-/// <param name="From">Where the older end is: the crane of a hoist.</param>
+/// <summary>What moves Goods between two ends without a road, as a viewer knows it: its Team's with all about it, a rival's hoist or balloon where it sees that, and a rival's pipe only while its trench is open, as far as it sees that.</summary>
+/// <param name="From">Where the older end is: the crane of a hoist. Of a rival's trench, From and To are where the part begins and ends that the viewer sees.</param>
 /// <param name="Share">How far over what carries is, from 0 at <paramref name="From"/> to 1 at <paramref name="To"/>.</param>
 /// <param name="Load">What is on its way; null for nothing, and always for a pipe.</param>
 /// <param name="Trouble">What keeps it from moving anything; null when nothing does. A viewer of another Team learns only what it can see.</param>

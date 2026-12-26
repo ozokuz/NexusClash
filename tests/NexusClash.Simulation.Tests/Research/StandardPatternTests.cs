@@ -49,7 +49,7 @@ public sealed class StandardPatternTests
         Assert.DoesNotContain(match.Piles, pile => pile.Good == new DefinitionId("metal"));
     }
 
-    /// <summary>One that is badly damaged stops all of its type and no others, says which it is, and lets them go on when it is whole enough again. Types without a copy share no faults.</summary>
+    /// <summary>One that is badly damaged stops all of its type and no others, says which it is, and lets them go on when it is whole enough again or the last copy is gone. Types without a copy share no faults.</summary>
     [Fact]
     public void AFaultInOneStopsAllOfItsType()
     {
@@ -75,6 +75,13 @@ public sealed class StandardPatternTests
         Assert.Contains(match.WhyStopped(match.GetBuilding(first))!.Steps, step => step.Kind == ReasonKind.FaultyPattern && step.Other == second);
 
         match.GetBuilding(second).Repair(match.GetBuilding(second).MaxHp);
+        TestResearch.Run(match, 2);
+        Assert.True(match.WorkSpeedOf(match.GetBuilding(first)) > 0f);
+
+        match.GetBuilding(second).TakeDamage(match.GetBuilding(second).MaxHp * 3 / 4, 1f);
+        TestResearch.Run(match, 2);
+        Assert.Equal(0f, match.WorkSpeedOf(match.GetBuilding(first)));
+        TestResearch.Give(match, MatchOrder.DebugDestroy(SideId.Cyan, copy));
         TestResearch.Run(match, 2);
         Assert.True(match.WorkSpeedOf(match.GetBuilding(first)) > 0f);
     }

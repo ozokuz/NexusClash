@@ -150,6 +150,9 @@ public sealed partial class Match
         return place with { Y = GroundHeightAt(place) };
     }
 
+    /// <summary>As <see cref="IsHostile(UnitState, SideId)"/>, for a balloon: it hurts nobody, so what is neutral leaves it alone.</summary>
+    private bool IsHostile(GoodsLink link, SideId side) => !AreAllies(link.Side, side) && link.Side != SideId.Neutral && side != SideId.Neutral;
+
     /// <summary>The nearest balloon of an enemy of <paramref name="side"/> that flies within <paramref name="range"/> and is seen; null without one.</summary>
     private GoodsLink? NearestEnemyBalloon(SideId side, Vector3 from, float range)
     {
@@ -157,7 +160,7 @@ public sealed partial class Match
         float closest = range + BalloonRadius;
         foreach (GoodsLink link in _links)
         {
-            if (link is { Kind: LinkKind.Balloon, IsMoving: true } && link.Side != side && !AreAllies(link.Side, side)
+            if (link is { Kind: LinkKind.Balloon, IsMoving: true } && IsHostile(link, side)
                 && Movement.UnitMover.FlatDistance(PlaceOf(link), from) is float distance && distance <= closest && IsVisibleTo(side, link.Id))
             {
                 (nearest, closest) = (link, distance);
@@ -176,6 +179,7 @@ public sealed partial class Match
 
         Vector3 at = PlaceOf(link);
         link.Hp = SimMath.Max(0, link.Hp - amount);
+        ForfeitPassage(source, link.Side);
         _tickEvents.Add(new EntityDamaged(_tick, link.Side, at, id, source, amount, link.Hp));
         if (link.Hp == 0)
         {

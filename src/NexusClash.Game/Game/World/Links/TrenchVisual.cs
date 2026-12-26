@@ -14,11 +14,25 @@ public sealed partial class TrenchVisual : Node3D
     [Export] private PackedScene _turn = null!;
     [Export] private PackedScene _end = null!;
 
-    /// <summary>Lays the pieces from one end of <paramref name="link"/> to the other. They stay until the trench is filled in.</summary>
+    private (System.Numerics.Vector3 From, System.Numerics.Vector3 To)? _laid;
+
+    /// <summary>Lays the pieces from one end of <paramref name="link"/> to the other, and anew when more or less of a rival's trench is seen.</summary>
     public void Lay(LinkView link, MatchController match)
     {
         System.ArgumentNullException.ThrowIfNull(link);
         System.ArgumentNullException.ThrowIfNull(match);
+        if (_laid == (link.From, link.To))
+        {
+            return;
+        }
+
+        _laid = (link.From, link.To);
+        foreach (Node piece in GetChildren())
+        {
+            RemoveChild(piece);
+            piece.QueueFree();
+        }
+
         List<Vector3> places = CellsOf([.. PipeCourse.Corners(link.From, link.To).Select(corner => corner.ToGodot())]);
         for (int i = 1; i < places.Count - 1; i++)
         {

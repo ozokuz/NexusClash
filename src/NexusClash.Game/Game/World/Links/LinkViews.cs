@@ -69,12 +69,16 @@ public sealed partial class LinkViews : Node3D
 
                 _balloons[link.Id].ShowView(link, match.Config.Goods, seconds);
             }
-            else if (link is { Kind: LinkKind.Pipe, Trouble: LinkTrouble.BeingDug } && !_gone.Remove(link.Id))
+            else if (link is { Kind: LinkKind.Pipe, Trouble: LinkTrouble.BeingDug })
             {
-                TrenchVisual dug = _trenchScene.Instantiate<TrenchVisual>();
-                AddChild(dug);
-                dug.Lay(link, match);
-                _trenches.Add(link.Id, dug);
+                if (!_gone.Remove(link.Id))
+                {
+                    TrenchVisual dug = _trenchScene.Instantiate<TrenchVisual>();
+                    AddChild(dug);
+                    _trenches.Add(link.Id, dug);
+                }
+
+                _trenches[link.Id].Lay(link, match);
             }
         }
 

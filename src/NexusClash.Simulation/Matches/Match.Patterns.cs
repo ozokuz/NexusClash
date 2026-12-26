@@ -34,11 +34,6 @@ public sealed partial class Match
             }
         }
 
-        if (faults.Count == 0)
-        {
-            return;
-        }
-
         foreach (BuildingState building in _buildings)
         {
             if (building.Side == side && building.IsStanding && building.Hp * 1000L < (long)building.MaxHp * patterns.FaultPerMille && faults.TryGetValue(building.Definition, out EntityId known) && known.IsNone)

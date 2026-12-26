@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -55,6 +56,24 @@ public sealed class BuriedPipeTests
         Assert.Empty(match.Links);
         Assert.False(match.TryGetBuilding(first, out _));
         Assert.False(match.TryGetBuilding(second, out _));
+    }
+
+    /// <summary>A rival who sees only the middle of a trench isn't told where it begins and where it leads.</summary>
+    [Fact]
+    public void ARivalSeesOnlyThePartOfATrenchInItsSight()
+    {
+        Match match = TestColonies.Begin(fogOfWar: true);
+        EntityId first = EndBeside(match, TestColonies.HqOf(match));
+        EntityId second = EndBeside(match, match.AddBuilding(SideId.Cyan, TestColonies.Depot, new Vector3(26f, 0f, 0f)));
+        (float west, float east) = (match.GetBuilding(first).Position.X, match.GetBuilding(second).Position.X);
+        TestResearch.Run(match, 1);
+        Assert.Empty(Seen(match).Links);
+
+        match.SpawnUnit(SideId.Orange, match.Definitions.Units.First(unit => unit.Gathering != null).Id, new Vector3((west + east) * 0.5f, 0f, 6f));
+        TestResearch.Run(match, 1);
+        LinkView part = Assert.Single(Seen(match).Links);
+        Assert.InRange(part.From.X, west + 2f, part.To.X);
+        Assert.InRange(part.To.X, part.From.X + 2f, east - 2f);
     }
 
     private static PlacementRejection Checked(Match match, Vector3 at)

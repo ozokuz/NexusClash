@@ -308,11 +308,6 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>
-    /// What the place-building order checks after <see cref="CheckPlacement"/> accepts: nothing the
-    /// Side doesn't know of stands on the footprint itself and the ground under it is on the navmesh.
-    /// Something hidden there is answered as fog, the one reason that names no blocker.
-    /// </summary>
     /// <summary>Whether there is room below the Cliff for the <paramref name="foot"/> of a hoist at <paramref name="position"/>. Units there don't step off for it.</summary>
     private PlacementRejection CheckFoot(SideId side, BuildingRecord foot, BuildPlacement placement, Vector3 position, Vector2 footprint, PlacementPurpose purpose)
     {
@@ -327,6 +322,11 @@ public sealed partial class Match
         return isInTheWay ? PlacementRejection.BlockedByUnit : rejection;
     }
 
+    /// <summary>
+    /// What the place-building order checks after <see cref="CheckPlacement"/> accepts: nothing the
+    /// Side doesn't know of stands on the footprint itself and the ground under it is on the navmesh.
+    /// Something hidden there is answered as fog, the one reason that names no blocker.
+    /// </summary>
     private PlacementRejection CheckPhysicalRoom(BuildingRecord record, BuildPlacement placement, Vector3 position)
     {
         Vector2 footprint = BuildGrid.FootprintOf(record, placement.Rotation);
