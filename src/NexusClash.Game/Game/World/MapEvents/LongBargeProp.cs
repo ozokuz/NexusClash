@@ -49,7 +49,7 @@ public sealed partial class LongBargeProp : MapEventProp
         int nearest = -1;
         for (int i = 0; i < Math.Min(_holds.Length, _shown.Count); i++)
         {
-            if (nearest < 0 || Mathf.Abs(_holds[i].GlobalPosition.X - point.X) < Mathf.Abs(_holds[nearest].GlobalPosition.X - point.X))
+            if (_shown[i].Count < _shown[i].Room && (nearest < 0 || Mathf.Abs(_holds[i].GlobalPosition.X - point.X) < Mathf.Abs(_holds[nearest].GlobalPosition.X - point.X)))
             {
                 nearest = i;
             }

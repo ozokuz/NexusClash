@@ -5,7 +5,6 @@ using NexusClash.Entities.Units;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
-using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
@@ -20,7 +19,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>What a right-click at <paramref name="point"/> of <paramref name="place"/> does; empty without a selected Worker or an event that takes Goods.</summary>
     public string EventHintFor(EventPlace place, Vector3 point)
     {
-        if (ActiveMatch is not { HasMatchEnded: false } match || WantedAt(match, place, point) is not DefinitionId good || SelectedCarriers(match).Count is not (> 0 and int workers))
+        if (ActiveMatch is not { HasMatchEnded: false } match || place.GoodAt(point) is not DefinitionId good || SelectedCarriers(match).Count is not (> 0 and int workers))
         {
             return string.Empty;
         }
@@ -61,7 +60,7 @@ public sealed partial class HumanPlayerInput
     /// <summary>Takes a right-click at <paramref name="point"/> of <paramref name="place"/> as an Order to bring what is wanted there; false when nothing is or nobody selected can, so the click means the ground.</summary>
     private bool TryRightClickEvent(EventPlace place, Vector3 point)
     {
-        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || WantedAt(match, place, point) is not DefinitionId good || SelectedCarriers(match).Count == 0)
+        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || place.GoodAt(point) is not DefinitionId good || SelectedCarriers(match).Count == 0)
         {
             return false;
         }
@@ -69,10 +68,6 @@ public sealed partial class HumanPlayerInput
         SendToEvent(good);
         return true;
     }
-
-    /// <summary>The Good for a click at <paramref name="point"/>: what is wanted right there while there is room for it.</summary>
-    private static DefinitionId? WantedAt(MatchController match, EventPlace place, Vector3 point) =>
-        place.Shown?.Contest is FillHoldsView view && place.GoodAt(point) is DefinitionId good && view.Holds.Any(hold => hold.Good == good && hold.Count < hold.Room) ? good : null;
 
     private List<Unit> SelectedCarriers(MatchController match) => match.Definitions is not MatchDefinitions definitions ? []
         : [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView { Detail.Hero: null } shown && definitions.GetUnit(shown.Definition).Gathering != null)];

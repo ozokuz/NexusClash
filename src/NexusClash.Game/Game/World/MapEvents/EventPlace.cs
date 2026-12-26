@@ -61,6 +61,6 @@ public sealed partial class EventPlace : Node3D
         }
     }
 
-    /// <summary>The Good wanted at <paramref name="point"/> on it; null for none in particular.</summary>
+    /// <summary>What a click at <paramref name="point"/> on it has Workers bring; null for nothing.</summary>
     public DefinitionId? GoodAt(Vector3 point) => _prop?.GoodAt(point);
 }
