@@ -134,6 +134,7 @@ public sealed partial class Match
         }
 
         WithdrawOffer(building.Id);
+        LeaveTier(building);
         List<UnitState> people = UnitsInsideOf(building.Id);
         Evacuate(building);
         foreach (UnitState unit in _units)
@@ -158,6 +159,7 @@ public sealed partial class Match
         TakeCartsFrom(building.Id);
         building.PassTo(side);
         _stores?.PassTo(building.Id, side);
+        NoteHqStands(building);
         ForgetBuildingIndex(); // It hangs in the network of its new Side now.
         OpenPower(building);
         Fog.NoteNewOwner(building, before);
