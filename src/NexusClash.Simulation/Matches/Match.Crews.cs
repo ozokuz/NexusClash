@@ -18,7 +18,7 @@ public sealed partial class Match
     /// <summary>How fast <paramref name="building"/> works now, as a share of its own rate: what its crew and its power give times what cards, Heroes' abilities, its Crank, its neighbours and their smoke, a long shift, Tools and time in a Glade do; not at all while a card stops it.</summary>
     internal float WorkSpeedOf(BuildingState building)
     {
-        if (StopOn(building) != null || IsHeldUp(building))
+        if (StopOn(building) != null || IsHeldUp(building) || (_ruins.Count > 0 && IsMadeInMould(building)))
         {
             return 0f;
         }

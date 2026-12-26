@@ -44,4 +44,7 @@ public enum ProductionBlock
 
     /// <summary>Something out of a Glade stands in its door or keeps its crew. It keeps its progress.</summary>
     HeldUp = 113,
+
+    /// <summary>A Ruin of its Side makes the same Good, and nobody else may while it stands.</summary>
+    MadeInMould = 114,
 }

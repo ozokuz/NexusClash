@@ -25,3 +25,9 @@ public sealed record TurnStorms(int Cells, int LongerSeconds, int BurstPercent) 
 {
     internal override bool IsSane => Cells >= 1 && LongerSeconds >= 0 && BurstPercent is >= 0 and <= 100;
 }
+
+/// <summary>While it stands, no other building of its Side makes the Good it makes. Its recipe goes from Raw resources to that Good in one step.</summary>
+public sealed record MakeAlone : RuinRecord
+{
+    internal override bool IsSane => true;
+}

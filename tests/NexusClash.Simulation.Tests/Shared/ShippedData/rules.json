@@ -1217,6 +1217,33 @@
       "WidthCells": 2,
       "DepthCells": 2,
       "Ruin": { "$type": "TurnStorms", "Cells": 15, "LongerSeconds": 60, "BurstPercent": 40 }
+    },
+    {
+      "Id": "mould_steel",
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "MakeAlone" }
+    },
+    {
+      "Id": "mould_clothes",
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "MakeAlone" }
+    },
+    {
+      "Id": "mould_engines",
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 3,
+      "IsAutomaticFactory": true,
+      "Ruin": { "$type": "MakeAlone" }
     }
   ],
   "Recipes": [
@@ -1639,6 +1666,30 @@
       "Outputs": { "maintenance_kits": 2 },
       "Inputs": { "metal": 2, "crystal": 1 },
       "CycleSeconds": 20,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "mould_steel",
+      "Factory": "mould_steel",
+      "Outputs": { "steel": 1 },
+      "Inputs": { "ore": 4, "coal": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "mould_clothes",
+      "Factory": "mould_clothes",
+      "Outputs": { "clothes": 1 },
+      "Inputs": { "fibre": 3, "herbs": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "mould_engines",
+      "Factory": "mould_engines",
+      "Outputs": { "engines": 1 },
+      "Inputs": { "ore": 6, "coal": 3, "crystal": 1 },
+      "CycleSeconds": 6,
       "Modes": ["long_combined"]
     },
     {
@@ -4359,7 +4410,10 @@
         "spring_bathhouse",
         "bound_star",
         "giant_shelter",
-        "nail"
+        "nail",
+        "mould_steel",
+        "mould_clothes",
+        "mould_engines"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -6263,6 +6317,36 @@
                   { "$type": "BringWeather", "PerMille": 1000 },
                   { "$type": "GiveGoods", "Amounts": { "steel": 40 } }
                 ]
+              }
+            ]
+          },
+          {
+            "Id": "mould",
+            "Danger": "Forbidden",
+            "Sign": "warm_ground",
+            "WidthCells": 3,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "steel",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "tools", "Amount": 5 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_steel" }]
+              },
+              {
+                "Id": "clothes",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "tools", "Amount": 5 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_clothes" }]
+              },
+              {
+                "Id": "engines",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "tools", "Amount": 5 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "mould_engines" }]
               }
             ]
           }

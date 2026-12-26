@@ -268,6 +268,7 @@ public sealed partial class Match
     private ProductionBlock StandstillOf(BuildingState building) =>
         IsClosedByCard(building) ? ProductionBlock.Stopped
             : IsHeldUp(building) ? ProductionBlock.HeldUp
+            : IsMadeInMould(building) ? ProductionBlock.MadeInMould
             : building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : StandsWithoutPower(building) ? ProductionBlock.NoPower
             : IsCrewResting(building) ? ProductionBlock.CrewResting : ProductionBlock.NoCrew;
 

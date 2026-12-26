@@ -1,11 +1,9 @@
 [gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
 
-[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="1"]
-[ext_resource type="PackedScene" path="res://Game/World/Glades/KettleSpring/warm_ground_sign.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="GladeSign"]
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("GladeSign")
 Id = "warm_ground"
-DisplayName = "Warm ground"
-Meaning = "Heat from below. Nothing there needs a fire."
-Look = ExtResource("2")
+DisplayName = "No birds, and warm ground"
+Meaning = "No bird sings here. The ground is warm, as if something had just been poured."
