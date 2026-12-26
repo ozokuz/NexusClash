@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Peoples/Icons/dry_ferry.svg" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Peoples/DryFerry/dry_ferry_settlement.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "dry_ferry_settlement"
+DisplayName = "The Dry Ferry"
+Description = "Forty people who live in boats on dry land. Nobody can destroy it, but everybody will hear who tried."
+MaxHp = 900
+FootprintCells = Vector2i(10, 8)
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

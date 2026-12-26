@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PeoplesDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Peoples/PeoplesDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/PlaceSetDefinition.cs" id="2"]
+[ext_resource type="Resource" path="res://Game/Peoples/dry_ferry.tres" id="dry_ferry"]
+
+[sub_resource type="Resource" id="places"]
+script = ExtResource("2")
+Use = "people"
+Sharing = 0
+Sets = 3
+LeastSets = 0
+Cells = 10
+ClearCells = 2
+UnfairPerMille = 250
+LeastWayPerMille = 250
+MostWayPerMille = 950
+LeastSpacing = 24
+IsClosed = true
+
+[resource]
+script = ExtResource("1")
+Places = SubResource("places")
+Count = 3
+MostLiking = 5
+FlagLiking = 3
+FlagRenown = 3
+GrudgeCycles = 3
+AttackRenown = 2
+NotesKept = 6
+Catalogue = [ExtResource("dry_ferry")]

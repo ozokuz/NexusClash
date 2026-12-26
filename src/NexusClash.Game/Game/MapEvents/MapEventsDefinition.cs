@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NexusClash.Peoples;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.MapEvents;
@@ -55,6 +56,9 @@ public sealed partial class MapEventsDefinition : Resource
     /// <summary>What events need where Goods lie somewhere and people fight; null in a mode with Stockpiles.</summary>
     [Export] public OpenCountryDefinition? Open { get; set; }
 
+    /// <summary>The neutral peoples who live on the Map; null in a mode without any.</summary>
+    [Export] public PeoplesDefinition? Peoples { get; set; }
+
     /// <summary>The most cards in the deck of a match.</summary>
     [Export] public int DeckSize { get; set; } = 20;
 
@@ -81,6 +85,7 @@ public sealed partial class MapEventsDefinition : Resource
         RareTimes = new CallTimesRecord(RareFirstSeconds, RareEverySeconds, RareFirstCycle, RareEveryCycles),
         RestlessTimes = new CallTimesRecord(RestlessFirstSeconds, RestlessEverySeconds, RestlessFirstCycle, RestlessEveryCycles),
         Open = Open?.ToRecord(),
+        Peoples = Peoples?.ToRecord(),
         DeckSize = DeckSize,
         QuietSeconds = QuietSeconds,
         ClearBeforeBellSeconds = ClearBeforeBellSeconds,

@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/walking_oak.tres" id="walking_oak"]
 [ext_resource type="Resource" path="res://Game/MapEvents/boar_year.tres" id="boar_year"]
 [ext_resource type="Resource" path="res://Game/MapEvents/singing_seam.tres" id="singing_seam"]
+[ext_resource type="Resource" path="res://Game/Peoples/long_combined_peoples.tres" id="peoples"]
 
 [sub_resource type="Resource" id="open"]
 script = ExtResource("open_country")
@@ -81,6 +82,7 @@ LeastSpacing = 16
 script = ExtResource("1")
 Grounds = [SubResource("for_everyone"), SubResource("one_per_pair"), SubResource("for_colossus"), SubResource("for_dam")]
 Open = SubResource("open")
+Peoples = ExtResource("peoples")
 FirstSeconds = 960
 EverySeconds = 600
 RareFirstSeconds = 960
