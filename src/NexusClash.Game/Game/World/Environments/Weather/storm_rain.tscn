@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[sub_resource type="ParticleProcessMaterial" id="fall"]
+emission_shape = 3
+emission_box_extents = Vector3(26, 1, 26)
+direction = Vector3(0, -1, 0.15)
+spread = 1.5
+initial_velocity_min = 24.0
+initial_velocity_max = 29.0
+gravity = Vector3(0, -4, 0)
+scale_min = 0.7
+scale_max = 1.2
+color = Color(0.72, 0.82, 0.9, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="drop_material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 2
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="drop"]
+material = SubResource("drop_material")
+size = Vector2(0.035, 1.1)
+
+[node name="StormRain" type="Node3D"]
+
+[node name="Drops" type="GPUParticles3D" parent="."]
+position = Vector3(0, 17, 0)
+cast_shadow = 0
+amount = 1600
+lifetime = 0.8
+preprocess = 0.8
+visibility_aabb = AABB(-36, -24, -36, 72, 30, 72)
+process_material = SubResource("fall")
+draw_pass_1 = SubResource("drop")

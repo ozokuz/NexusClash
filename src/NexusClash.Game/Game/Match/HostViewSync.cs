@@ -393,6 +393,7 @@ internal sealed class HostViewSync
             ResyncDeposits();
         }
 
+        SpawnPlanted(view);
         foreach (Deposit deposit in _nodes.Deposits)
         {
             if (!deposit.IsBound || !GodotObject.IsInstanceValid(deposit))
@@ -411,6 +412,26 @@ internal sealed class HostViewSync
         }
     }
 
+    /// <summary>Makes the nodes of those that were planted during play, once the local viewer knows of them.</summary>
+    private void SpawnPlanted(MatchView? view)
+    {
+        if (view == null || _nodes.DepositsContainer == null || _simulation.Deposits.Count == _nodes.Deposits.Count)
+        {
+            return;
+        }
+
+        foreach (DepositView shown in view.Deposits)
+        {
+            if (!_nodes.Entities.TryGetDeposit(shown.Id, out _) && _simulation.TryGetDeposit(shown.Id, out DepositState state))
+            {
+                _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _nodes.DepositsContainer));
+            }
+        }
+    }
+
+    /// <summary>One that was planted goes and comes back with the next view, as who watches may not know of it.</summary>
+    private static bool IsPlanted(DepositState state) => state.Youth is DepositYouth.Planted or DepositYouth.PlantedAndGrown;
+
     private void ResyncDeposits()
     {
         HashSet<EntityId> drawn = new();
@@ -423,7 +444,7 @@ internal sealed class HostViewSync
                 continue;
             }
 
-            if (_simulation.TryGetDeposit(deposit.Id, out _) && GodotObject.IsInstanceValid(deposit))
+            if (_simulation.TryGetDeposit(deposit.Id, out DepositState state) && !IsPlanted(state) && GodotObject.IsInstanceValid(deposit))
             {
                 drawn.Add(deposit.Id);
                 continue;
@@ -444,7 +465,7 @@ internal sealed class HostViewSync
 
         foreach (DepositState state in _simulation.Deposits)
         {
-            if (!drawn.Contains(state.Id))
+            if (!drawn.Contains(state.Id) && !IsPlanted(state))
             {
                 _match.RegisterDeposit(DepositSpawner.SpawnView(_simulation, state, _match.Config, _nodes.DepositsContainer));
             }

@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Cover/LeeOverlay.cs" id="1"]
+[ext_resource type="Script" path="res://Game/World/Cover/CoverGround.cs" id="2"]
+[ext_resource type="Shader" path="res://Game/World/Cover/lee.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="covered"]
+render_priority = 1
+shader = ExtResource("3")
+shader_parameter/tint = Color(0.5, 0.88, 0.82, 1)
+
+[sub_resource type="ShaderMaterial" id="gained"]
+render_priority = 2
+shader = ExtResource("3")
+shader_parameter/tint = Color(0.62, 0.95, 0.5, 1)
+shader_parameter/fill = 0.3
+shader_parameter/edge = 0.9
+
+[sub_resource type="ShaderMaterial" id="shared"]
+render_priority = 2
+shader = ExtResource("3")
+shader_parameter/tint = Color(0.62, 0.95, 0.5, 1)
+shader_parameter/fill = 0.08
+shader_parameter/streak = 0.1
+shader_parameter/edge = 0.4
+
+[sub_resource type="StandardMaterial3D" id="outline"]
+transparency = 1
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.72, 1, 0.94, 0.75)
+grow = true
+grow_amount = 0.07
+
+[node name="LeeOverlay" type="Node3D" node_paths=PackedStringArray("_ground", "_gained", "_shared")]
+script = ExtResource("1")
+_ground = NodePath("Ground")
+_gained = NodePath("Gained")
+_shared = NodePath("Shared")
+_outline = SubResource("outline")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("covered")
+cast_shadow = 0
+script = ExtResource("2")
+
+[node name="Gained" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("gained")
+cast_shadow = 0
+script = ExtResource("2")
+_lift = 0.08
+
+[node name="Shared" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("shared")
+cast_shadow = 0
+script = ExtResource("2")
+_lift = 0.08

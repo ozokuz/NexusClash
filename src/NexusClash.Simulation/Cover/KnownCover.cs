@@ -3,6 +3,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Cover;
@@ -68,9 +69,9 @@ public sealed class KnownCover
 
         foreach (DepositView deposit in view.Deposits)
         {
-            if (!deposit.IsDepleted && !deposit.IsYoung && _definitions.GetGood(deposit.Good).Covers is { Count: > 0 } covers)
+            if (GivesCover(deposit))
             {
-                Map.Put(deposit.Id, covers, deposit.Position, _depositSize, TeamId.Neutral);
+                Map.Put(deposit.Id, _definitions.GetGood(deposit.Good).Covers, deposit.Position, _depositSize, TeamId.Neutral);
             }
         }
 
@@ -111,17 +112,65 @@ public sealed class KnownCover
         return spared;
     }
 
-    /// <summary>The cells a building of <paramref name="record"/>, or what it plants once that is grown, would give cover to at <paramref name="placement"/>, whole or in part.</summary>
-    public IReadOnlyCollection<int> CellsBehind(BuildingRecord record, Vector3 position, BuildPlacement placement)
+    /// <summary>
+    /// The Deposits that keep the coming Storm off a building of the viewer's own Team, or off one it means to place at <paramref name="planned"/>, also those it
+    /// could do without.
+    /// </summary>
+    public IReadOnlySet<EntityId> Guards(MatchView view, NavFootprint? planned = null)
+    {
+        System.ArgumentNullException.ThrowIfNull(view);
+        List<NavFootprint> spared = [];
+        if (planned is NavFootprint place && IsCovered(place.Center, place.Size))
+        {
+            spared.Add(place);
+        }
+
+        foreach (BuildingView building in view.Buildings)
+        {
+            if (view.SideOf(building.Side)?.Team == _team && IsCovered(building.Position, building.Footprint))
+            {
+                spared.Add(new NavFootprint(building.Position, building.Footprint));
+            }
+        }
+
+        HashSet<EntityId> guards = [];
+        foreach (DepositView deposit in view.Deposits)
+        {
+            if (spared.Count > 0 && GivesCover(deposit)
+                && spared.Exists(each => _kinds.Exists(kind => Map.Helps(deposit.Id, kind, each.Center, each.Size, _team))))
+            {
+                guards.Add(deposit.Id);
+            }
+        }
+
+        return guards;
+    }
+
+    /// <summary>
+    /// The cells a building of <paramref name="record"/>, or what it plants once that is grown, would give cover to at <paramref name="placement"/>, each with true where
+    /// that makes it enough together with what stands now.
+    /// </summary>
+    public IReadOnlyDictionary<int, bool> CellsBehind(BuildingRecord record, Vector3 position, BuildPlacement placement)
     {
         System.ArgumentNullException.ThrowIfNull(record);
         ValueList<CoverRecord> covers = record.Plants is PlantingRecord plants ? _definitions.GetGood(plants.Good).Covers : record.Covers;
-        HashSet<int> cells = [];
+        Dictionary<int, bool> cells = [];
         foreach (DefinitionId kind in _kinds)
         {
-            cells.UnionWith(Map.CellsOf(kind, covers, position, BuildGrid.FootprintOf(record, placement.Rotation)));
+            int share = 0;
+            foreach (CoverRecord cover in covers)
+            {
+                share += cover.Kind == kind ? cover.Share : 0;
+            }
+
+            foreach (int cell in Map.CellsOf(kind, covers, position, BuildGrid.FootprintOf(record, placement.Rotation)))
+            {
+                cells[cell] = cells.GetValueOrDefault(cell, true) && Map.ShareAt(kind, cell, _team) + share >= CoverMap.Full;
+            }
         }
 
         return cells;
     }
+
+    private bool GivesCover(DepositView deposit) => !deposit.IsDepleted && !deposit.IsYoung && _definitions.GetGood(deposit.Good).Covers.Count > 0;
 }

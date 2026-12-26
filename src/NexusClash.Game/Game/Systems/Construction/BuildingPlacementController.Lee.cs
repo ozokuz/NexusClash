@@ -1,0 +1,43 @@
+using NexusClash.Match;
+using NexusClash.Simulation.Cover;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Navigation;
+using NexusClash.World;
+
+namespace NexusClash.Systems.Construction;
+
+/// <summary>For the placing hint: whether the building would stand in the lee of the coming Storm. What it would cover itself is drawn on the ground.</summary>
+public sealed partial class BuildingPlacementController
+{
+    /// <summary>"In the lee: this Storm spares it"; empty while nobody knows the wind of the next Storm.</summary>
+    public string LeeText { get; private set; } = string.Empty;
+
+    /// <summary>The ground the ghost stands on.</summary>
+    public NavFootprint PlannedFootprint
+    {
+        get
+        {
+            BuildingRecord? record = ActiveMatch?.Definitions?.GetBuilding(_activeBuildingType);
+            return record == null ? default : new NavFootprint(_lastValidation.PlacementPosition.ToNumerics(), Simulation.Buildings.BuildGrid.FootprintOf(record, _lastValidation.Placement.Rotation));
+        }
+    }
+
+    private void ShowLee(MatchController? match)
+    {
+        LeeText = string.Empty;
+        if (_previewState == Entities.Buildings.PlacementPreviewState.Invalid || match is not { Cover: KnownCover cover, Definitions: MatchDefinitions definitions })
+        {
+            return;
+        }
+
+        if (definitions.GetBuilding(_activeBuildingType).Plants != null)
+        {
+            LeeText = cover.IsKnown ? "Once grown, covers the marked ground in a wind like this one" : "The Omen of a Storm shows which way its wind blows";
+        }
+        else if (cover.IsKnown)
+        {
+            NavFootprint place = PlannedFootprint;
+            LeeText = cover.IsCovered(place.Center, place.Size) ? "In the lee: this Storm spares it" : "Not in the lee of this Storm";
+        }
+    }
+}

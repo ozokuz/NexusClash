@@ -7,4 +7,4 @@ script = ExtResource("1")
 Kind = "lee"
 Share = 34
 Reach = 10.0
-Spread = 2.5
+Spread = 3.5

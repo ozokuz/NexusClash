@@ -130,6 +130,24 @@ public sealed class CoverMap
     public bool DependsOn(EntityId source, DefinitionId kind, Vector3 center, Vector2 size, TeamId team) =>
         IsCovered(kind, center, size, team) && !IsCovered(kind, center, size, team, source);
 
+    /// <summary>True when <paramref name="source"/> gives any of the cover of <paramref name="kind"/> that footprint has, needed or not.</summary>
+    public bool Helps(EntityId source, DefinitionId kind, Vector3 center, Vector2 size, TeamId team)
+    {
+        (int fromX, int fromZ, int toX, int toZ) = CellsUnder(center, size);
+        for (int z = SimMath.Max(0, fromZ); z <= SimMath.Min(CellsZ - 1, toZ); z++)
+        {
+            for (int x = SimMath.Max(0, fromX); x <= SimMath.Min(CellsX - 1, toX); x++)
+            {
+                if (GivenBy(source, kind, _grid.Index(x, z), team) > 0)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>How much cover of <paramref name="kind"/> cell number <paramref name="cell"/> has for <paramref name="team"/>, in percent of what it needs. Cells are counted along X, then Z.</summary>
     public int ShareAt(DefinitionId kind, int cell, TeamId team)
     {
@@ -163,8 +181,7 @@ public sealed class CoverMap
             return false;
         }
 
-        (int fromX, int fromZ) = _grid.CellAt(center - new Vector3((size.X * 0.5f) - 0.5f, 0f, (size.Y * 0.5f) - 0.5f));
-        (int toX, int toZ) = _grid.CellAt(center + new Vector3((size.X * 0.5f) - 0.5f, 0f, (size.Y * 0.5f) - 0.5f));
+        (int fromX, int fromZ, int toX, int toZ) = CellsUnder(center, size);
         int covered = 0;
         int all = 0;
         for (int z = fromZ; z <= toZ; z++)
@@ -178,6 +195,14 @@ public sealed class CoverMap
         }
 
         return covered * 2 >= all;
+    }
+
+    private (int FromX, int FromZ, int ToX, int ToZ) CellsUnder(Vector3 center, Vector2 size)
+    {
+        Vector3 reach = new((size.X * 0.5f) - 0.5f, 0f, (size.Y * 0.5f) - 0.5f);
+        (int fromX, int fromZ) = _grid.CellAt(center - reach);
+        (int toX, int toZ) = _grid.CellAt(center + reach);
+        return (fromX, fromZ, toX, toZ);
     }
 
     private int GivenBy(EntityId source, DefinitionId kind, int cell, TeamId team)

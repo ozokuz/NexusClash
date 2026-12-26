@@ -137,6 +137,7 @@ public sealed class LeeTests
         known.Update(view, SideId.Cyan);
         Assert.True(known.IsKnown && known.IsCovered(_place));
         Assert.Equal(hut, Assert.Single(known.SparedBy(trees[0], view)).Id);
+        Assert.Equal(trees, known.Guards(view).Order());
 
         TestOrders.Move(match, [scout], new Vector3(-20f, 0f, -20f));
         TestMatches.RunTicks(match, 15 * TickRate.TicksPerSecond);

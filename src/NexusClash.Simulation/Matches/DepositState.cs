@@ -49,7 +49,7 @@ public sealed class DepositState
     public DepositKind Kind => _kind;
 
     /// <summary>Whether it still has to grow up. The match walks it, only where Deposits do.</summary>
-    internal DepositYouth Youth { get => _youth; set => _youth = value; }
+    public DepositYouth Youth { get => _youth; internal set => _youth = value; }
 
     /// <summary>True for one that is not grown yet: it gives no cover.</summary>
     public bool IsYoung => _youth is DepositYouth.Regrown or DepositYouth.Planted;
