@@ -15,8 +15,8 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>Covers that aren't only in the way: those people walk over, and those with a gate that anybody can shut again.</summary>
 public sealed partial class Match
 {
-    /// <summary>How near to its place a Worker has to be to shut the gate, in metres.</summary>
-    private const float ShutReach = 0.6f;
+    /// <summary>How far from the gate a Worker can shut it, in metres.</summary>
+    private const float ShutReach = 0.8f;
 
     private ValueList<int> GateIn(DefinitionId cover, CoverScreen screen) =>
         GladeRules!.GetCover(cover).HasGate ? new GladeWay(screen.Position, screen.Cells).GateCells(screen.Ring) : [];
@@ -56,19 +56,35 @@ public sealed partial class Match
     {
         if (glade.Gate.Count > 0 && glade.Screen[glade.Gate[0]] && !glade.IsGateBroken && glade.Gate.Any(cell => known[cell] && Fog.CellAt(side, glade.Screen.CenterOf(cell)) == VisibilityState.Visible))
         {
-            ForgetOpenGate(glade, known);
+            NoteGate(glade, known, isOpen: false);
         }
     }
 
-    private static void ForgetOpenGate(GladeState glade, bool[] known)
+    private static void NoteGate(GladeState glade, bool[] known, bool isOpen)
     {
         foreach (int cell in glade.Gate)
         {
-            known[cell] = false;
+            known[cell] = isOpen;
         }
     }
 
-    void IGladeHost.OpenGate(GladeState glade) => OpenGateOf(glade);
+    void IGladeHost.OpenGate(GladeState glade, SideId side)
+    {
+        OpenGateOf(glade);
+        TellOfGate(glade, side, isOpen: true);
+    }
+
+    /// <summary>The Team of <paramref name="by"/> did it, so it knows without looking.</summary>
+    private void TellOfGate(GladeState glade, SideId by, bool isOpen)
+    {
+        foreach (SideId side in _sides)
+        {
+            if (AreAllies(side, by))
+            {
+                NoteGate(glade, glade.KnownCuts[(int)side] ??= new bool[glade.Screen.Count], isOpen);
+            }
+        }
+    }
 
     private static void OpenGateOf(GladeState glade)
     {
@@ -130,14 +146,12 @@ public sealed partial class Match
     /// <summary>One tick of a Worker that shuts a gate. It waits while anybody is in the way.</summary>
     private void TickShutting(UnitState unit, GladeErrand errand, GladeState glade)
     {
-        Vector3 spot = ShutSpot(glade, errand.Lane == 1);
-        float apart = SimMath.Length(new Vector2(unit.Position.X - spot.X, unit.Position.Z - spot.Z));
-        if (apart > ShutReach)
+        if (!glade.Gate.Any(cell => Overlaps(GroundOf(glade, cell), unit.Position, ShutReach, ShutReach)))
         {
             if (!unit.Mover.IsMoving && unit.RepathCooldown <= 0f)
             {
                 unit.RepathCooldown = Definitions.Rules.WorkerRepathSeconds;
-                if (!TryValidateDestination(unit.Id, spot, out Vector3 point, out Vector3[]? path) || path == null)
+                if (!TryValidateDestination(unit.Id, ShutSpot(glade, errand.Lane == 1), out Vector3 point, out Vector3[]? path) || path == null)
                 {
                     FinishGladeErrand(unit);
                     return;
@@ -149,13 +163,15 @@ public sealed partial class Match
             return;
         }
 
-        unit.Mover.Stop(this);
+        // One that is still in it walks on.
         if (!glade.IsGateOpen)
         {
+            unit.Mover.Stop(this);
             FinishGladeErrand(unit);
         }
         else if (!IsSomebodyInGate(glade))
         {
+            unit.Mover.Stop(this);
             ShutGateOf(glade, unit.Side);
             FinishGladeErrand(unit);
         }
@@ -189,14 +205,7 @@ public sealed partial class Match
             }
         }
 
-        foreach (SideId side in _sides)
-        {
-            if (AreAllies(side, by) && glade.KnownCuts[(int)side] is bool[] known)
-            {
-                ForgetOpenGate(glade, known);
-            }
-        }
-
+        TellOfGate(glade, by, isOpen: false);
         PushCover(_glades.IndexOf(glade));
     }
 }

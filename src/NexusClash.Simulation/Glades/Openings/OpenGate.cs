@@ -11,7 +11,7 @@ public sealed record OpenGate(int Seconds) : GladeOpening
         if (lane.Work >= Seconds * TickRate.TicksPerSecond)
         {
             lane.Next = lane.Cells.Count;
-            host.OpenGate(glade);
+            host.OpenGate(glade, lane.Side);
         }
     }
 

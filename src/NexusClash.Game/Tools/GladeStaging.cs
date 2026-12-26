@@ -118,15 +118,21 @@ internal static class GladeStaging
         return glade.Position.ToGodot();
     }
 
-    /// <summary>The Glade nearest to Cyan with <paramref name="content"/> and <paramref name="cover"/> in place of its own.</summary>
-    private static Vector3 StageContent(ArenaBuildResult arena, DefinitionId content, DefinitionId cover, bool hasCamp, string? choice)
+    /// <summary>One more Glade, between the HQ of Cyan and the middle of the Map.</summary>
+    public static GladeView AddNearCyan(MatchController match, DefinitionId content, DefinitionId cover)
     {
-        MatchController match = arena.MatchController;
         Vector3 hq = match.GetHq(SideId.Cyan)!.GlobalPosition;
         Vector3 spot = hq + ((-hq with { Y = 0f }).Normalized() * 27f);
         EntityId id = match.Simulation!.AddGlade(new System.Numerics.Vector3(Mathf.Round(spot.X), hq.Y, Mathf.Round(spot.Z)), content, cover);
         match.RunTicks(1);
-        GladeView glade = match.LastView!.Glades!.Find(id)!;
+        return match.LastView!.Glades!.Find(id)!;
+    }
+
+    /// <summary>Opens such a Glade as its Cover asks for, and puts Workers or a Camp of Cyan there.</summary>
+    private static Vector3 StageContent(ArenaBuildResult arena, DefinitionId content, DefinitionId cover, bool hasCamp, string? choice)
+    {
+        MatchController match = arena.MatchController;
+        GladeView glade = AddNearCyan(match, content, cover);
         EntityId[] workers = SpawnAtEdge(match, SideId.Cyan, glade, 4);
         GladeCoverDefinition look = match.Config.FindGladeCover(cover)!;
         if (look.CarriesPeople)

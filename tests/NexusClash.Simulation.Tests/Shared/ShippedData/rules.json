@@ -42,7 +42,7 @@
     { "Id": "auditor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
     { "Id": "surveyor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
     { "Id": "pack_beast", "MaxHp": 100, "Speed": 1.1, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.9 },
-    { "Id": "mosshorn", "MaxHp": 300, "Speed": 0.8, "SightRange": 6, "InteractionReach": 1.25, "Radius": 0.35, "Height": 1.9 }
+    { "Id": "mosshorn", "MaxHp": 300, "Speed": 0.8, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.9 }
   ],
   "Buildings": [
     {

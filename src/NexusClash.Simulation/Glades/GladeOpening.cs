@@ -46,8 +46,8 @@ internal interface IGladeHost
     /// <summary>Takes the Cover off <paramref name="cell"/>: one walks and sees through from the end of the tick on.</summary>
     void Clear(GladeState glade, int cell);
 
-    /// <summary>Opens the gate in the Cover: that isn't taking it down.</summary>
-    void OpenGate(GladeState glade);
+    /// <summary>Opens the gate in the Cover for <paramref name="side"/>, which knows of it at once: that isn't taking it down.</summary>
+    void OpenGate(GladeState glade, SideId side);
 
     /// <summary>Gives <paramref name="side"/> what came out of the Cover: it lies there, or where Goods have no place goes into the Stockpile.</summary>
     void GiveFromCover(SideId side, GoodAmount goods, Vector3 at);

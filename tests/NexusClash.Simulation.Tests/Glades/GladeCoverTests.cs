@@ -123,6 +123,11 @@ public sealed class GladeCoverTests
         Assert.Equal(OrderRejection.GateIsShut, Shut(match, SideId.Cyan, cyan));
         Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, cyan, gate));
         Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Open, 60f));
+        Assert.Equal(OrderRejection.None, Shut(match, SideId.Cyan, cyan));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Shut, 10f), $"{match.Units.First(unit => unit.Id == cyan[0]).Position}");
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(_tools, 1)]);
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, cyan, gate));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Open, 60f));
         Send(match, inside, TestGlades.Middle + new Vector3(2f, 0f, 0f));
         Send(match, cyan[0], new Vector3(-28f, 0f, 0f));
         TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);

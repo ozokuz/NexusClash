@@ -129,12 +129,33 @@ public sealed partial class Match
             return OrderRejection.DestinationUnreachable;
         }
 
+        // What it needs lies elsewhere: it gets that first.
+        if (NeedOf(errand) is GoodAmount need && SourceWith(unit.Side, need, unit.Position) is BuildingState source
+            && !TryFindInteractionPoint(unit, source.NavFootprint.Center, source.NavFootprint.Size, InteractionReachOf(unit), out point, out path))
+        {
+            return OrderRejection.DestinationUnreachable;
+        }
+
         ClearOrders(unit);
         unit.Queue.Clear();
         _gladeErrands.Add(errand);
         _gladeErrands.Sort((a, b) => a.Unit.CompareTo(b.Unit));
         WalkPlanned(unit, point, path);
         return OrderRejection.None;
+    }
+
+    /// <summary>What the Worker of a new <paramref name="errand"/> has to bring; null when it can start with its hands, or somebody else brings it.</summary>
+    private GoodAmount? NeedOf(GladeErrand errand)
+    {
+        if (errand.Kind != GladeErrandKind.Open)
+        {
+            return errand.Kind == GladeErrandKind.Name ? GladeRules!.NamePrice : null;
+        }
+
+        GladeState glade = FindGlade(errand.Glade)!;
+        GladeLane lane = glade.Lanes[errand.Lane];
+        return lane.IsPaid || _gladeErrands.Exists(each => each.Glade == glade.Id && each.Kind == GladeErrandKind.Open && each.Lane == errand.Lane)
+            ? null : GladeRules!.GetCover(glade.Cover).Find(lane.Opening)!.Price;
     }
 
     /// <summary>One tick of a Worker that is sent to a Glade: it fetches what is needed, walks on, and listens. Who works at a lane is counted there (<see cref="TickLanes"/>).</summary>
