@@ -88,6 +88,21 @@ public sealed class LampMotherTests
         Assert.True(TestMatches.RunUntil(restored, () => restored.GetBuilding(hq).Hp < before, 120f));
     }
 
+    /// <summary>Whoever tries to have an egg carried to a building out there learns nothing about whether it exists.</summary>
+    [Fact]
+    public void AnEggGoesToNoBuildingNobodyHasSeen()
+    {
+        Match match = TestPerils.Opened(Mother, fogOfWar: true, changes: Slow);
+        EntityId hidden = match.AddBuilding(Orange, match.FactionOf(Orange).Hq, new Vector3(26f, 0f, 26f));
+        (_, EntityId[] crew) = TestPerils.Begin(match, "take_eggs", 3);
+        TestPerils.WaitForAnswer(match, "take_eggs", 60f);
+        Assert.False(match.Fog.HasDiscovered(Cyan, hidden));
+        EntityId egg = TestPerils.Burdens(match)[0].Id;
+        Assert.Equal(OrderRejection.InvalidOrder, TestMatches.Order(match, Cyan, MatchOrder.CarryBurden(Cyan, [crew[0]], egg, new EntityId(987654))).Rejection);
+        Assert.Equal(OrderRejection.InvalidOrder, TestMatches.Order(match, Cyan, MatchOrder.CarryBurden(Cyan, [crew[0]], egg, hidden)).Rejection);
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, Cyan, MatchOrder.CarryBurden(Cyan, [crew[0]], egg)).Rejection);
+    }
+
     /// <summary>An egg at a rival's gate is that rival's trouble: she strikes there until she has it back.</summary>
     [Fact]
     public void AnEggAtARivalsGateBringsHerThere()

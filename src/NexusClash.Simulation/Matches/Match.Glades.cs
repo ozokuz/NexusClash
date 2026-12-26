@@ -275,6 +275,7 @@ public sealed partial class Match
     {
         glade.IsOver = true;
         glade.ClockEndsAt = null;
+        glade.Forces.Clear();
         CloseCamps(glade);
         EndSurveyOf(glade);
     }
