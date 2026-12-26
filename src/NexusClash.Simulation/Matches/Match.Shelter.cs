@@ -30,7 +30,7 @@ public sealed partial class Match
 
     /// <summary>
     /// How many more people of <paramref name="side"/> could go into <paramref name="building"/> now: nobody into one that is closed, burning down or not
-    /// finished. Places kept for guests are free for those alone, and a guest finds no others.
+    /// finished. Places kept for guests are free for those alone, and a guest finds no others. Whoever has a bed there takes a place too, but none of those promised to guests.
     /// </summary>
     internal int FreeShelterIn(BuildingState building, SideId side)
     {
@@ -51,7 +51,7 @@ public sealed partial class Match
         }
 
         places -= _places.ShelteredIn(building.Id);
-        return SimMath.Max(0, isGuest ? SimMath.Min(places, kept) : places - kept);
+        return SimMath.Max(0, isGuest ? SimMath.Min(places, kept) : places - kept - BedsTakenIn(building.Id));
     }
 
     internal int CountShelteredIn(EntityId building, SideId side) => _places.ShelteredIn(building, side);
