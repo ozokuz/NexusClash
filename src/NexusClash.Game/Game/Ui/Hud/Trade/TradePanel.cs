@@ -301,13 +301,13 @@ public sealed partial class TradePanel : PanelContainer
         {
             RowAt(count++).ShowRow(
                 ColourOf(deal.Other), $"{SideNames.Of(deal.Other)}: {(deal.IsDriver || deal.Fetches == null ? OffersText.Short(deal.Brings, deal.Fetches, deal.Times, goods) : OffersText.Short(deal.Fetches.Value, deal.Brings, deal.Times, goods))}",
-                OffersText.State(deal, goods, watched), Action(deal.End == null ? "Call off" : string.Empty), () => Give(MatchOrder.EndDeal(side, deal.Id)));
+                OffersText.State(deal, goods, watched), Action(deal.CanCallOff ? "Call off" : string.Empty), () => Give(MatchOrder.EndDeal(side, deal.Id)));
         }
 
         foreach (LodgingView lodging in offers.Lodgings)
         {
             RowAt(count++).ShowRow(
-                ColourOf(lodging.Other), $"{(lodging.IsHost ? "Guests" : "Shelter")}: {SideNames.Of(lodging.Other)}", OffersText.Of(lodging, watched), Action("Call off"), () => Give(MatchOrder.EndDeal(side, lodging.Id)));
+                ColourOf(lodging.Other), $"{(lodging.IsHost ? "Guests" : "Shelter")}: {SideNames.Of(lodging.Other)}", OffersText.Of(lodging, watched), Action(lodging.CanCallOff ? "Call off" : string.Empty), () => Give(MatchOrder.EndDeal(side, lodging.Id)));
         }
 
         for (int i = 0; i < _rows.Count; i++)

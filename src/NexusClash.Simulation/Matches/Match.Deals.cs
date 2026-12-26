@@ -17,7 +17,7 @@ public sealed partial class Match
 {
     private int PatienceTicks => Mode.Offers!.PatienceSeconds * TickRate.TicksPerSecond;
 
-    private void BeginDeal(OfferBook book, OffersRecord rules, SideId from, OfferTerms terms)
+    private void BeginDeal(OfferBook book, OffersRecord rules, SideId from, OfferTerms terms, EntityId lodging)
     {
         GoodAmount? gives = OfferTerms.GoodOf(terms.Gives);
         GoodAmount? asks = OfferTerms.GoodOf(terms.Asks);
@@ -28,7 +28,7 @@ public sealed partial class Match
 
         (GoodAmount? brings, GoodAmount? fetches) = driver == from ? (gives, asks) : (asks, gives);
         SideId host = driver == from ? terms.To : from;
-        book.Deals.Add(new DealState(AllocateId(), driver, host, place, brings!.Value, fetches, terms.Times, terms.Risk, rules.PatienceSeconds * TickRate.TicksPerSecond));
+        book.Deals.Add(new DealState(AllocateId(), driver, host, place, brings!.Value, fetches, terms.Times, terms.Risk, rules.PatienceSeconds * TickRate.TicksPerSecond) { Lodging = lodging });
         SizeCounter(book, place);
     }
 
@@ -179,16 +179,59 @@ public sealed partial class Match
         CallOff(book, deal, hostLacks || driverLacks ? DealEnd.GoodsMissing : DealEnd.NoCartCame, hostLacks ? deal.Host : deal.Driver);
     }
 
+    /// <summary>Calls off deal or lodging <paramref name="id"/>. Goods and the places they pay for are one deal, so either names both.</summary>
     private OrderRejection EndDeal(OfferBook book, SideId side, EntityId id)
     {
-        if (book.DealOf(id) is { End: null } deal && deal.Has(side))
+        OrderRejection rejection = CanCallOff(side, id);
+        if (rejection != OrderRejection.None)
         {
-            CallOff(book, deal, DealEnd.CalledOff, side);
-            return OrderRejection.None;
+            return rejection;
         }
 
-        return book.Lodgings.Find(lodging => lodging.Id == id && !lodging.IsOver) is LodgingState lodging ? GiveUpLodging(book, side, lodging) : OrderRejection.DealIsOver;
+        LodgingState? lodging = book.LodgingOf(id);
+        if ((lodging != null ? PaymentFor(book, lodging) : book.DealOf(id)) is { End: null } deal)
+        {
+            CallOff(book, deal, DealEnd.CalledOff, side);
+        }
+        else if (lodging != null)
+        {
+            EndLodging(lodging, DealEnd.CalledOff, side);
+            book.Of(lodging.OtherThan(side), side).Broken += side == lodging.Host ? 1 : 0;
+        }
+
+        return OrderRejection.None;
     }
+
+    /// <summary>
+    /// Why <paramref name="side"/> can't call off deal or lodging <paramref name="id"/>; none when it can. A host can't take places back once the Storm began, nor any it was paid for.
+    /// What was promised for places that were kept into the Storm is owed.
+    /// </summary>
+    internal OrderRejection CanCallOff(SideId side, EntityId id)
+    {
+        OfferBook book = _offers!;
+        LodgingState? lodging = book.LodgingOf(id);
+        DealState? deal = lodging != null ? PaymentFor(book, lodging) : book.DealOf(id);
+        if (deal is not { End: null } && lodging == null)
+        {
+            return OrderRejection.DealIsOver;
+        }
+
+        lodging ??= book.LodgingOf(deal!.Lodging);
+        if (deal is { End: null } ? !deal.Has(side) : side != lodging!.Host && side != lodging.Guest)
+        {
+            return OrderRejection.DealIsOver;
+        }
+
+        bool isHost = side == lodging?.Host;
+        bool isPaid = lodging?.IsPaid == true || (deal != null && (deal.Rounds > 0 || (deal.Fetches == null && deal.Brought > 0)));
+        return deal is { End: null, Lodging.IsNone: false } && (IsStormOn || lodging == null) ? OrderRejection.PaysForPlaces
+            : isHost && isPaid ? OrderRejection.PaysForPlaces
+            : isHost && IsStormOn ? OrderRejection.HasGuests
+            : OrderRejection.None;
+    }
+
+    /// <summary>The deal over the Goods that <paramref name="lodging"/> is paid with while that runs; null for places given for nothing.</summary>
+    private static DealState? PaymentFor(OfferBook book, LodgingState lodging) => book.Deals.Find(deal => deal.Lodging == lodging.Id && deal.End == null);
 
     /// <summary>
     /// <paramref name="deal"/> ends before all of it was done. The part of the Host goes back into its stores, Carts on their way there turn
@@ -203,6 +246,11 @@ public sealed partial class Match
         deal.IsSetOut = false;
         deal.Owed = 0;
         EndDeal(book, deal, end, by);
+        if (!IsStormOn && book.LodgingOf(deal.Lodging) is LodgingState lodging)
+        {
+            EndLodging(lodging, end, by, isTold: true);
+        }
+
         foreach (CartState cart in CartsOn(deal))
         {
             // One that fetches something from there carries on.
@@ -228,6 +276,11 @@ public sealed partial class Match
     private void EndDeal(OfferBook book, DealState deal, DealEnd end, SideId? by)
     {
         deal.Close(end, by);
+        if (end == DealEnd.Kept && book.LodgingOf(deal.Lodging) is LodgingState lodging)
+        {
+            lodging.IsPaid = true;
+        }
+
         deal.Patience = PatienceTicks;
         SizeCounter(book, deal.Place);
         if (end == DealEnd.Robbed)

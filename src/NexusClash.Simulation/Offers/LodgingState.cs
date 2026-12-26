@@ -14,6 +14,7 @@ internal sealed class LodgingState
     private SideId _host;
     private SideId _guest;
     private long _until;
+    private bool _isPaid;
     private readonly List<(EntityId Building, int Places)> _rooms = [];
     private readonly List<EntityId> _leaving = [];
 
@@ -39,6 +40,9 @@ internal sealed class LodgingState
 
     /// <summary>The tick until which those are left in peace; 0 while it lasts, and they are for all of that.</summary>
     public long Until { get => _until; set => _until = value; }
+
+    /// <summary>True once all Goods it was given for have been brought.</summary>
+    public bool IsPaid { get => _isPaid; set => _isPaid = value; }
 
     public bool IsOver => _until > 0;
 
@@ -75,6 +79,7 @@ internal sealed class LodgingState
         _host = DealState.WalkSide(walker, _host);
         _guest = DealState.WalkSide(walker, _guest);
         walker.Walk(ref _until);
+        walker.Walk(ref _isPaid);
         Match.WalkList(walker, _rooms, room =>
         {
             EntityId building = CartState.WalkId(walker, room.Building);

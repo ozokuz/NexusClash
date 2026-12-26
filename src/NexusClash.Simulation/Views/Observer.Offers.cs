@@ -58,7 +58,7 @@ public static partial class Observer
                     }
                 }
 
-                lodgings.Add(new LodgingView(lodging.Id, lodging.OtherThan(side), lodging.Host == side, lodging.Places, used, [.. rooms]) { Lodgers = [.. lodgers] });
+                lodgings.Add(new LodgingView(lodging.Id, lodging.OtherThan(side), lodging.Host == side, lodging.Places, used, [.. rooms]) { Lodgers = [.. lodgers], CanCallOff = match.CanCallOff(side, lodging.Id) == Orders.OrderRejection.None });
             }
         }
 
@@ -105,6 +105,7 @@ public static partial class Observer
         {
             OnCarts = onCarts,
             HoldsGoods = match.HoldsGuestGoods(deal),
+            CanCallOff = match.CanCallOff(side, deal.Id) == Orders.OrderRejection.None,
         };
     }
 

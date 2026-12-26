@@ -128,8 +128,7 @@ public sealed partial class Match
             return OrderRejection.CannotBeKept;
         }
 
-        BeginLodging(book, from, card.Terms);
-        BeginDeal(book, rules, from, card.Terms);
+        BeginDeal(book, rules, from, card.Terms, BeginLodging(book, from, card.Terms));
         EndOffer(book, card, OfferEnd.Accepted);
         return OrderRejection.None;
     }

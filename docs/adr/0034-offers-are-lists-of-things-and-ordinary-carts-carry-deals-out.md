@@ -16,7 +16,9 @@ In Long Combined one **Side** can offer another something for something: Goods, 
 
 **The offer says who bears a loss, before the yes.** With `Sender` whoever owes the Goods sends them again. With `Receiver` they count as delivered. A partner that robs or destroys a Cart of the deal, kills its puller or robs the Post ends the deal as the robber. When somebody else robs the Post, its deals end too, and both Sides remember who did it.
 
-**Places in a Shelter are a lodging, and people in it are under its roof.** They are kept from the yes on and can't be taken back once the Storm began. Guests come in at their own bell, count against the places of the building, can't be attacked inside, and are left in peace for a while on the way home. They leave at the all-clear or when their host loses the building.
+**Places in a Shelter are a lodging, and people in it are under its roof.** They are kept from the yes on and can't be taken back once the Storm began. Guests come in at their own bell, count against the places of the building, can't be attacked inside, and are left in peace for a while on the way home. They leave at the all-clear or when their host loses the building, and one that is driven out by damage is left in peace too.
+
+**Places for Goods are one deal in two parts.** `DealState.Lodging` names the lodging its Goods are for. Until the Storm, whatever ends one part ends the other, and it counts as one broken deal. `Match.CanCallOff` says who can: a host that was paid can't, and from the Storm on nobody can, so the Goods are still owed afterwards.
 
 We looked at sharing the offers of Short Economy (races, **Contracts**, **Licences**, buyouts). Those are listed on a market for everybody, are paid in Credits, and are settled at once. A card between two Sides has none of that in common, so only the way the HUD gives Orders is shared, and that mode is unchanged.
 

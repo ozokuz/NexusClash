@@ -77,6 +77,9 @@ public sealed record DealView(
 
     /// <summary>True while Goods of the guest lie there, which keeps the Market Post standing.</summary>
     public bool HoldsGoods { get; init; }
+
+    /// <summary>True while the viewer can call it off.</summary>
+    public bool CanCallOff { get; init; }
 }
 
 /// <summary>Places in a Shelter one Side keeps for another.</summary>
@@ -86,6 +89,9 @@ public sealed record LodgingView(EntityId Id, SideId Other, bool IsHost, int Pla
 {
     /// <summary>Who is inside, for the guest: it doesn't see into the building, and may call its people out. Empty for the Host, who sees them there.</summary>
     public ValueList<LodgerView> Lodgers { get; init; } = [];
+
+    /// <summary>True while the viewer can call it off, with the Goods for it if there are any.</summary>
+    public bool CanCallOff { get; init; }
 }
 
 /// <summary>One of the viewer's people inside another Side's <paramref name="Building"/>.</summary>

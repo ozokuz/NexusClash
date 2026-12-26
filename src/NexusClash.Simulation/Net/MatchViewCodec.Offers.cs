@@ -48,6 +48,7 @@ public static partial class MatchViewCodec
             WriteOptionalByte(writer, (byte?)deal.End);
             writer.Write(deal.OnCarts);
             writer.Write(deal.HoldsGoods);
+            writer.Write(deal.CanCallOff);
         }
 
         writer.WriteCount(offers.Lodgings.Count);
@@ -70,6 +71,8 @@ public static partial class MatchViewCodec
                 writer.Write(lodger.Building);
                 WriteInside(writer, lodger.Unit);
             }
+
+            writer.Write(lodging.CanCallOff);
         }
 
         writer.WriteCount(offers.Partners.Count);
@@ -128,6 +131,7 @@ public static partial class MatchViewCodec
             {
                 OnCarts = reader.ReadInt32(),
                 HoldsGoods = reader.ReadBool(),
+                CanCallOff = reader.ReadBool(),
             };
         }
 
@@ -147,7 +151,7 @@ public static partial class MatchViewCodec
                 lodgers[lodger] = new LodgerView(reader.ReadEntityId(), ReadInside(reader));
             }
 
-            lodgings[i] = new LodgingView(id, other, isHost, places, used, [.. rooms]) { Lodgers = [.. lodgers] };
+            lodgings[i] = new LodgingView(id, other, isHost, places, used, [.. rooms]) { Lodgers = [.. lodgers], CanCallOff = reader.ReadBool() };
         }
 
         var partners = new PartnerView[reader.ReadCount()];
