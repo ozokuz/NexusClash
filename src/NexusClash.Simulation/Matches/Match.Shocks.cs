@@ -40,8 +40,8 @@ public sealed partial class Match
     /// <summary>True when a Side that the Seat of <paramref name="seat"/> gives Orders for paid to read how strong the coming shock is. The only place that says who may know.</summary>
     internal bool KnowsStrength(SideId seat) => _forecast is Forecast forecast && forecast.Readers.Any(reader => Control.MayOrder(seat, reader));
 
-    /// <summary>How much earlier than everybody <paramref name="side"/> gets a forecast, in seconds: with the best building of its owner and Branches, and the head start its cards give it on all news on top of that.</summary>
-    private int ForecastSecondsOf(SideId side)
+    /// <summary>How much earlier than everybody <paramref name="side"/> gets a forecast of a shock or a Storm, in seconds: with the best building of its owner and Branches, and the head start its cards give it on all news on top of that.</summary>
+    internal int ForecastSecondsOf(SideId side)
     {
         int most = 0;
         foreach (BuildingState building in _buildings)

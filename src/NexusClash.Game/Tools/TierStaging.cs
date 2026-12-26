@@ -74,6 +74,7 @@ internal static class TierStaging
         ValueList<BillLineRecord> bill = rights.Tiers[tier + 1].Bill;
         if (shotId == ClosedShot)
         {
+            match.Simulation!.StageSafeStorms(SideId.Cyan, storms: 1);
             MatchStaging.AddGoods(match, hq.Id, StoreRole.Bill, [.. bill.Select(line => line.Choices[0])]);
             match.RunTicks(20 * TickRate.TicksPerSecond);
         }

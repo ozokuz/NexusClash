@@ -168,11 +168,11 @@ public sealed partial class Match
         }
     }
 
-    /// <summary><paramref name="unit"/> wants a meal: it eats where it is, or sets off for one; true when it did that.</summary>
+    /// <summary><paramref name="unit"/> wants a meal: it eats where it is, or sets off for one; true when it did that. Nobody sets off while the bell is on, and no crew goes out into a Storm.</summary>
     private bool LookForMeal(UnitState unit, bool mayLeave)
     {
         bool isInside = !unit.Inside.IsNone;
-        bool canLeave = isInside ? CanLeaveCrew(unit) : CanLeaveWork(unit);
+        bool canLeave = !IsBellOn(unit.Side) && (isInside ? !IsStormOn && CanLeaveCrew(unit) : CanLeaveWork(unit));
         BuildingStores? table = NearestTable(unit);
         bool isServed = table != null && Movement.UnitMover.FlatDistance(table.Position, unit.Position) <= Mode.Stores!.DepotReach;
         if (table != null && ((isServed && (isInside || !canLeave)) || (!isInside && IsAtBuilding(unit, _buildingsById[table.Building]))))
@@ -227,7 +227,7 @@ public sealed partial class Match
 
     private bool CanLeaveCrew(UnitState unit)
     {
-        if ((unit.Gathering == null && !IsFed(unit)) || unit.Retraining != null || !_buildingsById.TryGetValue(unit.Inside, out BuildingState? building) || CrewMemberOf(building, unit.Definition) == null)
+        if ((unit.Gathering == null && !IsFed(unit)) || unit.Retraining != null || unit.Refuge != null || !_buildingsById.TryGetValue(unit.Inside, out BuildingState? building) || CrewMemberOf(building, unit.Definition) == null)
         {
             return false;
         }
@@ -245,13 +245,13 @@ public sealed partial class Match
 
     /// <summary>True for a Worker outside that can take a break: it stands idle or does a job it can go back to. One that was sent somewhere gets there first.</summary>
     private bool CanLeaveWork(UnitState unit) =>
-        unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
+        unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Refuge: null, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
         && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsRacing(unit.Id) && WheelOf(unit.Id).IsNone
         && (!unit.Mover.IsMoving || unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id));
 
     /// <summary>True for one that pulls a Cart which stands and waits: somebody else takes it on.</summary>
     private bool WaitsWithCart(UnitState unit) =>
-        _fleet?.CartOf(unit.Id)?.Activity is CartActivity.WaitsForGoods or CartActivity.WaitsForKeep or CartActivity.WaitsForRoom or CartActivity.NoRoad;
+        _fleet?.CartOf(unit.Id)?.Activity is CartActivity.WaitsForGoods or CartActivity.WaitsForKeep or CartActivity.WaitsForRoom or CartActivity.NoRoad or CartActivity.WaitsOutStorm;
 
     /// <summary>What it does counts as not begun at its place, so that it walks back there before it goes on.</summary>
     private static void PutWorkDown(UnitState unit)

@@ -142,7 +142,7 @@ public sealed partial class Match
 
         if (!building.TakeDamage(amount, isAttack ? Definitions.Rules.RemovalUnderAttackSeconds : 0f))
         {
-            EvacuateIfBadlyDamaged(building);
+            EvacuateIfBadlyDamaged(building, by);
             return false;
         }
 

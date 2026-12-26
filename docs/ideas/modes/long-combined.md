@@ -110,7 +110,7 @@ When the last crate arrives, the HQ closes for 90 seconds. It stores nothing, he
 A second HQ can be built from Settlement on. It works as a large Depot and keeps you in the match if the first one falls, but it has no Tier of its own. If the main HQ is lost, the second one takes over one Tier lower. Buildings you already have keep working.
 
 - **As built:** haulers bring the bill before anything else, and Carts can bring it too. You may change what a line is paid with until the last crate arrives. What was brought and is no longer asked for goes back into the HQ, and so does everything when you take the bill back. If the HQ is destroyed, half of what lay on its bill falls as crates, like that of any other store, and the rest is lost. If you dismantle it, all of it lies there as crates. Raiders can rob the HQ's own store, also while it is closed, but not the bill.
-- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. Beds, meals and upgraded Houses are counted. A need that the match doesn't count yet is met: Storms, comforts and the rest come with their own tickets. The panel already lists them.
+- **As built:** the HQ closes once the bill is paid and all needs are met, those of the Tiers before included. Beds, meals, upgraded Houses and safe Storms are counted. A need that the match doesn't count yet is met: comforts and the rest come with their own tickets. The panel already lists them.
 - **As built:** what a Tier opens is asked only when something starts. After a fall to a lower Tier your buildings go on working and finish what they began, but you can't place more of them. The oldest finished HQ takes over, and an upgrade that was going on is lost. The small dynamo of the Clanker HQ runs on while it is closed.
 - **As built:** a building your Tier doesn't open shows the name of its Tier on its card. A Faction can have its own names, caps, bills and needs. Five have their own bills besides the Clankers: Snaggletooths, Gorrakai, Blackquill, Cinderhoard and Combhold. All living Factions share the four halls below, and the Clankers have four of their own.
 
@@ -300,7 +300,7 @@ One meal per person every five minutes. One Rations or one Paste is one meal, an
 - **Goes wrong:** at zero nobody dies. People work at half speed and look for food themselves, in the Berries, in the Omen. Nobody arrives. Morale falls a step every cycle.
 
 - **As built:** food counts once it lies at an HQ, a Depot or a Granary. The number is shown on the bar with your Goods, and is red at zero. Below three minutes you get an alarm, which says what is behind it: no kitchen, a kitchen without Grain, food that nobody hauls.
-- **As built:** everybody has their own clock, so meals are spread over the five minutes, and at most a quarter of your Workers is away for one at the same time. A Worker walks to the nearest food and then goes on with what it did. A crew near an HQ, a Depot or a Granary gets its meals brought. Elsewhere one of them goes, and the others work on.
+- **As built:** everybody has their own clock, so meals are spread over the five minutes, and at most a quarter of your Workers is away for one at the same time. A Worker walks to the nearest food and then goes on with what it did. A crew near an HQ, a Depot or a Granary gets its meals brought. Elsewhere one of them goes, and the others work on. In a Storm no crew goes, and while the bell is on nobody does: they'd rather be hungry.
 - **As built:** a Worker is hungry a minute after its meal was due. Bread is eaten first, so that Rations are left for the Packs, then Rations and Paste, and raw food last. When no store has a meal, the hungry pick Berries at a Deposit you have found.
 - **As built:** an HQ that is closed for its next Tier feeds nobody, like one that burns. Its food still counts, and people wait or go elsewhere.
 
@@ -313,7 +313,7 @@ People arrive for free while there is Housing, as in Short Combat. A plain House
 - **You see:** a second floor, or a chimney with smoke. You can read a rival's plan from their roofs.
 - **You decide:** *Upper floor:* sleeps eight. More hands for the same ground, and these people need one comfort more than others to be content; *Stove:* still four. It counts as a comfort, and the family stays at home in a Storm, so it needs no place in a Shelter.
 - **As built:** the Goods are a bill that haulers bring to the House: 20 Planks for the upper floor, 10 Stone and 5 Metal for the stove. Then it takes 30 seconds. People live on in it meanwhile, and you can call it off and get the Goods back. Every living Faction can upgrade its own homes, but only the Elaran House shows it on its roof so far. The panel says it for all of them.
-- **As built:** the comforts of both and the Storm of the stove come with their own tickets.
+- **As built:** a House with a stove has four places in a Storm for whoever is near, not only for its own family. The comforts of both upgrades come with their own ticket.
 - **Goes wrong:** a colony of upper floors looks wonderful for twenty minutes. Then comes the Capital, which expects two comforts, and yours expects three.
 
 ### Comforts and habits
@@ -364,6 +364,7 @@ The Storm asks one question: **where is everyone?** What it does to those outsid
 
 - **You see:** two numbers in the Omen, big and in the middle: *places inside* and *people outside*. They are the only thing on the screen that matters for ninety seconds.
 - **You decide:** when to ring the bell. Everyone not in a crew then walks to the nearest free place: a Shelter, a House with a stove, or the HQ. A crew may stay in its building, safe, with its hands in its lap. Ring at the start of the Omen, and you lose a minute of work. Ring at the end, and the woodcutters are still in the woods.
+- **As built:** the board at the top of the screen shows the free places inside and the people outside, both in big numbers, and who is farthest away when places are too few. Those nearest to a free place get it. A place is kept for whoever is on the way. An Order goes before the bell: somebody inside who gets one comes out and does it. A right-click on a Shelter or the HQ sends the picked people in without the bell. The HQ has eight places at every Tier, besides anyone who retrains there.
 - **Goes wrong:** forty people and thirty places. The game doesn't choose for you. It shows who is farthest away, and you can call a rival's Shelter with one Order: *may ten of mine come in?* They have the rest of the Omen to say yes, no, or how much. Many alliances start at such a door.
 
 In the Storm, all Carts without cover stand still. Buildings go on until their trays are empty. So a Storm is also an exam about what you put in the trays, and it is the best time to look at the flow view and repair your plan.
@@ -443,6 +444,7 @@ A stone vault under grass, with benches. It smells of wet coats. It is the most 
 - **Costs:** 30 Stone, 10 Planks. Later 20 Bricks make it bigger, for twenty.
 - **Choice:** *Where people live:* the whole Town arrives in time; *Where people work:* the miners stay out twenty seconds longer each cycle, and that is a lot of Ore. If there is a Glade far out, a Shelter beside it is worth more than a road.
 - **Raided:** people inside Evacuate, into the Storm if it is still on. For most Factions this is a crime, and everyone's Minimap shows who did it. It still happens. In Calm, a lost Shelter is only twelve missing places, and seven minutes to do something about it.
+- **As built:** a Shelter costs 30 Stone and 10 Planks. For 20 Bricks it is Bigger, with 20 places, and it stays open while it is built up; this needs no Tier. Everybody hears who drove people out, and the Minimap marks the place for a while.
 
 ### Commons
 

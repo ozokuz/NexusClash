@@ -379,6 +379,12 @@ public sealed record MatchOrder(
     public static MatchOrder ChooseBillLine(SideId side, EntityId hq, int line, DefinitionId good) =>
         new(MatchOrderKind.ChooseBillLine, side, Array.Empty<EntityId>(), hq, Definition: good, Value: line);
 
+    /// <summary><paramref name="side"/> rings its bell, or sounds the all-clear.</summary>
+    public static MatchOrder Bell(SideId side, bool rings) => new(rings ? MatchOrderKind.RingBell : MatchOrderKind.SoundAllClear, side, Array.Empty<EntityId>());
+
+    /// <summary><paramref name="units"/> go into <paramref name="building"/> until the Storm is over.</summary>
+    public static MatchOrder TakeShelter(SideId side, IReadOnlyList<EntityId> units, EntityId building) => new(MatchOrderKind.TakeShelter, side, units, building);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

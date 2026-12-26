@@ -498,18 +498,18 @@ _Avoid_: Rent, lease, **Loan** (that is of **Goods**)
 
 **Shock**:
 Weather of an **Environment** that hits the whole Market for a short time: some **Goods** come in slower or not at all, and prices move. Everyone gets a **Forecast** of it. It is **mild** or **hard**, and nobody is told which before it hits, except a **Side** that paid to read the Forecast. Two are never on at once, and none comes near the **Closing Bell**.
-_Avoid_: Event, disaster, Storm, hazard
+_Avoid_: Event, disaster, **Storm**, **Hazard** (those are of a **Match mode** with a **Weather cycle**)
 
 **Forecast**:
 The news of the next **Shock**: which one, and when it hits, but not how strong it is. A **Side** can pay **Credits** to read the strength. Everyone sees that it paid, not what it read.
-_Avoid_: Omen, warning, prediction
+_Avoid_: **Omen** (that comes before a **Storm**), warning, prediction
 
 **Cover**:
 What a **Side** pays a few **Goods** for to have one of its buildings work through the current or the next **Shock**. Everyone who sees the building sees it. It is gone when that Shock ends.
 _Avoid_: Shield, shelter, protection
 
 **Weather Vane**:
-A building with one **Worker** inside that gives its **Side** and its **Branches** each **Forecast** earlier than the others get it. Nobody else is told that they have it.
+A building with one **Worker** inside that gives its **Side** and its **Branches** each **Forecast** earlier than the others get it. In a **Match mode** with a **Weather cycle** it gives them the **Omen** earlier, and tells how strong the next **Storm** is. Nobody else is told that they have it.
 _Avoid_: Weather station, radar, tower
 
 **Contract**:
@@ -1189,6 +1189,40 @@ The terrain and **Deposits** a **Team** has discovered during the match. They re
 
 **Current sight**:
 The area presently in sight of a **Team**'s **Units** and buildings. During normal play, the player sees enemy **Units** and buildings only in **Current sight**.
+
+## Weather
+
+**Weather cycle**:
+The clock of a **Match mode** that has Storms, the same for everybody: **Calm**, **Omen**, **Storm**, and Calm again. The **Map seed** decides every Storm of a match.
+_Avoid_: Season, day, round
+
+**Calm**:
+The longest part of the **Weather cycle**, in which nothing threatens. A ring on the screen fills until the **Omen**.
+_Avoid_: Peace, clear weather, pause
+
+**Omen**:
+The part of the **Weather cycle** before each **Storm**. It names the Storm and marks what its first strikes will hit. A **Side** can ring its bell from here on.
+_Avoid_: Warning, **Forecast** (that is of a **Shock**), alarm phase
+
+**Storm**:
+The part of the **Weather cycle** in which the **Hazards** of the **Environment** run. Each is stronger than the one before, up to a limit. People in the open come to harm, and **Carts** wait where they are.
+_Avoid_: Disaster, wave, **Shock**
+
+**Hazard**:
+One thing a **Storm** does to what isn't covered from it, such as Rain or Lightning, with what helps against it. An **Environment** lists those of its Storms, and each works the same in every world.
+_Avoid_: Effect, danger, disaster
+
+**Shelter**:
+A building with places for people to wait out a **Storm** in. An **HQ** has a few such places too. Whoever waits there is no crew and does no work.
+_Avoid_: Bunker, garrison, Housing
+
+**Storm bell**:
+What calls everybody of a **Side** who isn't in a crew to the nearest free place inside. The **all-clear** sends them back to what they did: the player gives it, or it sounds by itself after the **Storm**. An **Order** goes before the bell.
+_Avoid_: Alarm, siren, **Closing Bell** (that ends a Short Economy match)
+
+**Lightning Rod**:
+A bare pole that takes the strikes of Lightning meant for lower things around it, and takes no harm.
+_Avoid_: Pylon, antenna, conductor
 
 ## Simulation
 

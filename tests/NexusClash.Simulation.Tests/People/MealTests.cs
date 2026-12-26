@@ -8,6 +8,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.People;
@@ -121,6 +122,31 @@ public class MealTests
 
         Assert.Equal(goesOut ? [1, 2] : [2], inside.Order());
         Assert.Equal(0, Hungry(match));
+    }
+
+    /// <summary>A crew far from any food sends nobody out into a Storm, and whoever was out for a meal when the bell rang goes back in.</summary>
+    [Fact]
+    public void ACrewGoesHungryRatherThanOutIntoAStorm()
+    {
+        Match match = Begin(Rations(100));
+        EntityId sawmill = match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(14f, 0f, 0f));
+        EntityId[] crew = TestColonies.Crew(match, sawmill);
+        match.StageWeather(WeatherPhase.Omen);
+        Assert.True(TestMatches.RunUntil(match, () => crew.Any(id => match.Units.Any(unit => unit.Id == id && unit.Meal != null)), MealSeconds * 2f));
+
+        Assert.True(TestWeather.Ring(match).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, sawmill, crew), 60f));
+        match.StageWeather(WeatherPhase.Storm);
+        int hungry = 0;
+        while (match.IsStormOn)
+        {
+            TestMatches.RunTicks(match, 1);
+            Assert.True(TestColonies.AreInside(match, sawmill, crew) || !match.IsStormOn);
+            hungry = System.Math.Max(hungry, match.UnitsInsideOf(sawmill).Count(match.IsHungry));
+        }
+
+        Assert.True(hungry > 0);
+        Assert.True(TestMatches.RunUntil(match, () => Hungry(match) == 0, MealSeconds * 3f));
     }
 
     /// <summary>A fighter lives by its Pack: it fills that by itself outside, and as the crew of a tower it eats what is brought or goes for it. Never both.</summary>

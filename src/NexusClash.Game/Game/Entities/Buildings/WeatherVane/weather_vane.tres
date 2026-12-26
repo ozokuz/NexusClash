@@ -9,7 +9,7 @@
 script = ExtResource("1")
 Id = "weather_vane"
 DisplayName = "Weather Vane"
-Description = "Shows you the next shock {ForecastSeconds} seconds before anybody else, with the buildings it will hit, so you can read it and Cover them first. Needs one Worker inside."
+Description = "Shows you what comes {ForecastSeconds} seconds before anybody else: a Storm, or a shock with the buildings it will hit, so you can read it and Cover them first. Needs one Worker inside."
 Buildable = true
 Cost = Dictionary[String, int]({"wood": 25, "ore": 15})
 ConstructionSeconds = 12.0

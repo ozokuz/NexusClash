@@ -34,6 +34,11 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
+        if (IsStormClose(w) && ShelterDue(w) is BuildingRecord refuge && _placement.TryPlaceNearHq(w, refuge.Id, w.Hq))
+        {
+            return;
+        }
+
         if (TryPlaceFoodStation(w))
         {
             return;
@@ -67,6 +72,11 @@ internal sealed partial class BotEconomyDirector
 
         // Save up for Housing too, unless it has no spot: nobody else arrives without it.
         if (HousingDue(w) is BuildingRecord home && (_placement.TryPlaceNearHq(w, home.Id, w.Hq) || !w.CanAfford(home.Cost)))
+        {
+            return;
+        }
+
+        if (ShelterDue(w) is BuildingRecord shelter && _placement.TryPlaceNearHq(w, shelter.Id, w.Hq))
         {
             return;
         }

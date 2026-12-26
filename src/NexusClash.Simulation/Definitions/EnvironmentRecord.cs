@@ -25,6 +25,9 @@ public sealed record EnvironmentRecord
     /// <summary>What is different in some Match modes; the others are played as this record says.</summary>
     public ValueList<EnvironmentModeRecord> Modes { get; init; } = [];
 
+    /// <summary>What its Storms do in a Match mode with a Weather cycle (<see cref="WeatherRecord"/>); null when it has none.</summary>
+    public StormRecord? Storm { get; init; }
+
     /// <summary>The most Elevation levels its Maps may have above the base; 0 allows only Flat ones.</summary>
     public int MaxElevationLevels { get; init; }
 

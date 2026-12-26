@@ -209,6 +209,7 @@ public sealed partial class Match
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
         unit.Meal = null;
+        unit.Refuge = null;
         unit.Escort?.End();
         unit.Stealing?.End();
         if (unit.Gathering is not GatheringState job)

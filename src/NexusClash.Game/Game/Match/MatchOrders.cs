@@ -51,6 +51,9 @@ public static class MatchOrders
         return queued ? order with { Value = MatchOrder.QueuedFlag } : order;
     }
 
+    /// <summary>The Order for <paramref name="units"/> to wait in <paramref name="building"/> until the Storm is over.</summary>
+    public static MatchOrder TakeShelter(IReadOnlyList<Unit> units, Building building) => ForUnits(MatchOrderKind.TakeShelter, units, building);
+
     /// <summary>The Order for <paramref name="units"/> to carry off Pile <paramref name="pile"/>.</summary>
     public static MatchOrder GatherPile(IReadOnlyList<Unit> units, EntityId pile, bool queued)
     {

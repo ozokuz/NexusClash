@@ -1,0 +1,395 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// Getting out of a Storm. The bell sends everyone who isn't in a crew to the nearest free place in a building with a
+/// <see cref="ShelterRecord"/>, or in the HQ; a crew is safe where it works. Whoever is inside for it is one of the <see cref="UnitsInside"/> with a
+/// <see cref="RefugeState"/>. An Order to one of them calls it out, and once it is done with that it comes back in while the bell is on. After
+/// the all-clear everyone takes up again what they did.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>How often the bell looks for places for those it found none for, in ticks.</summary>
+    private const int ShelterLookTicks = 15;
+
+    /// <summary>How many people <paramref name="building"/> keeps safe in a Storm besides its crew; 0 where there is no Weather cycle.</summary>
+    internal int ShelterPlacesOf(BuildingState building) =>
+        _weather == null || building.Side == SideId.Neutral ? 0
+            : Definitions.GetBuilding(building.Definition) is { Shelter: ShelterRecord shelter } ? (building.Works.IsBigger ? SimMath.Max(shelter.Places, shelter.BiggerPlaces) : shelter.Places)
+            : HomeUpgradeOf(building) is { ShelterPlaces: > 0 } home ? home.ShelterPlaces
+            : IsHq(building) ? Mode.Weather!.HqPlaces
+            : 0;
+
+    /// <summary>How many more people could go into <paramref name="building"/> now: nobody into one that is closed, burning down or not finished.</summary>
+    internal int FreeShelterIn(BuildingState building)
+    {
+        int places = ShelterPlacesOf(building);
+        if (places == 0 || !building.IsOperational || building.IsClosedToUnits)
+        {
+            return 0;
+        }
+
+        foreach (List<UnitState> units in new[] { _units, _unitsInside })
+        {
+            foreach (UnitState unit in units)
+            {
+                places -= unit.IsAlive && unit.Refuge is RefugeState refuge && refuge.Building == building.Id ? 1 : 0;
+            }
+        }
+
+        return SimMath.Max(0, places);
+    }
+
+    /// <summary>The buildings the people of <paramref name="side"/> may shelter in, in entity-id order: its own. Another Side's that lets them in joins here (#185).</summary>
+    internal IEnumerable<BuildingState> SheltersFor(SideId side)
+    {
+        foreach (BuildingState building in _buildings)
+        {
+            if (building.Side == side && building.IsAlive && ShelterPlacesOf(building) > 0)
+            {
+                yield return building;
+            }
+        }
+    }
+
+    /// <summary>True for somebody the bell sent inside, there already or on the way.</summary>
+    internal bool IsSheltering(EntityId unit) =>
+        (_unitsById.TryGetValue(unit, out UnitState? outside) ? outside : _unitsInside.Find(inside => inside.Id == unit)) is { Refuge: not null };
+
+    /// <summary>How many of <paramref name="side"/>'s people are in a building because of the bell.</summary>
+    internal int CountSheltered(SideId side)
+    {
+        int count = 0;
+        foreach (UnitState unit in _unitsInside)
+        {
+            count += unit.Side == side && unit.IsAlive && unit.Refuge != null ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    internal bool IsBellOn(SideId side) => WeatherOf(side) is { IsBellOn: true };
+
+    private OrderOutcome SubmitBell(SideId side, MatchOrder order, OrderTag tag)
+    {
+        SideWeather? own = WeatherOf(side);
+        bool rings = order.Kind == MatchOrderKind.RingBell;
+        OrderRejection rejection = own == null || (rings && PhaseFor(side) == WeatherPhase.Calm) ? OrderRejection.NoStormComes
+            : own.IsBellOn == rings ? (rings ? OrderRejection.BellIsOn : OrderRejection.BellIsOff)
+            : OrderRejection.None;
+        if (rejection != OrderRejection.None)
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, rejection);
+        }
+
+        if (rings)
+        {
+            RingBell(side, own!);
+        }
+        else
+        {
+            SoundAllClear(side, own!);
+        }
+
+        return new OrderOutcome(tag, order.Kind, OrderRejection.None, Accepted: 1);
+    }
+
+    private OrderOutcome SubmitTakeShelter(SideId side, MatchOrder order, OrderTag tag)
+    {
+        OrderRejection rejection = ResolveOwnUnits(side, order, out List<UnitState> units);
+        BuildingState? building = null;
+        if (rejection == OrderRejection.None)
+        {
+            rejection = ValidateOwnBuilding(side, order.Target, out building);
+        }
+
+        if (rejection == OrderRejection.None)
+        {
+            rejection = PhaseFor(side) == WeatherPhase.Calm ? OrderRejection.NoStormComes
+                : ShelterPlacesOf(building!) == 0 ? OrderRejection.NoShelter
+                : OrderRejection.None;
+        }
+
+        if (rejection != OrderRejection.None)
+        {
+            return OrderOutcome.Refuse(tag, order.Kind, rejection, order.Units.Count);
+        }
+
+        SortByDistance(units, building!);
+        int free = FreeShelterIn(building!);
+        UnitTally tally = new(tag, order.Kind);
+        RefuseWalls(units, tally);
+        foreach (UnitState unit in units)
+        {
+            bool hasPlace = unit.Refuge?.Building == building!.Id;
+            OrderRejection result = !hasPlace && free <= 0 ? OrderRejection.ShelterFull
+                : TrySendInside(unit, building) ? OrderRejection.None
+                : OrderRejection.TargetUnreachable;
+            free -= result == OrderRejection.None && !hasPlace ? 1 : 0;
+            tally.Add(result);
+        }
+
+        return tally.Outcome();
+    }
+
+    private void RingBell(SideId side, SideWeather own)
+    {
+        own.IsBellOn = true;
+        List<UnitState> called = [];
+        foreach (UnitState unit in _units)
+        {
+            if (unit.Side == side && unit.Meal is { Crew.IsNone: false } trip)
+            {
+                EndMealTrip(unit, trip);
+            }
+
+            // Whoever is on the way to a crew has a place there.
+            if (unit.Side == side && unit.IsAlive && unit.Crewing.IsNone && MindsStorm(unit))
+            {
+                called.Add(unit);
+            }
+        }
+
+        SendInside(side, called, own);
+        _tickEvents.Add(new BellRung(_tick, side, HqPlaceOf(side)));
+    }
+
+    /// <summary>Gives <paramref name="units"/> the free places, the shortest way first, and notes who gets none.</summary>
+    private void SendInside(SideId side, List<UnitState> units, SideWeather own)
+    {
+        List<(BuildingState Building, int Free)> shelters = [];
+        foreach (BuildingState building in SheltersFor(side))
+        {
+            if (FreeShelterIn(building) is > 0 and int free)
+            {
+                shelters.Add((building, free));
+            }
+        }
+
+        List<(float Distance, UnitState Unit, int Shelter)> ways = [];
+        foreach (UnitState unit in units)
+        {
+            for (int i = 0; i < shelters.Count; i++)
+            {
+                ways.Add((DistanceToEdge(shelters[i].Building, unit.Position), unit, i));
+            }
+        }
+
+        ways.Sort((a, b) => a.Distance != b.Distance ? a.Distance.CompareTo(b.Distance)
+            : a.Unit != b.Unit ? a.Unit.Id.CompareTo(b.Unit.Id)
+            : a.Shelter.CompareTo(b.Shelter));
+        HashSet<EntityId> sent = [];
+        foreach ((_, UnitState unit, int shelter) in ways)
+        {
+            if (shelters[shelter].Free > 0 && !sent.Contains(unit.Id) && TrySendInside(unit, shelters[shelter].Building))
+            {
+                shelters[shelter] = shelters[shelter] with { Free = shelters[shelter].Free - 1 };
+                sent.Add(unit.Id);
+            }
+        }
+
+        foreach (UnitState unit in units)
+        {
+            own.WithoutPlace.Remove(unit.Id);
+            if (!sent.Contains(unit.Id) && unit.Refuge == null)
+            {
+                own.WithoutPlace.Add(unit.Id);
+            }
+        }
+    }
+
+    private bool TrySendInside(UnitState unit, BuildingState building)
+    {
+        if (!TryPlanWalkTo(unit, building, out Vector3 point, out Vector3[]? path))
+        {
+            return false;
+        }
+
+        RefugeState refuge = unit.Refuge ?? RememberWork(unit);
+        ClearOrders(unit);
+        unit.Queue.Clear();
+        refuge.Building = building.Id;
+        unit.Refuge = refuge;
+        WalkPlanned(unit, point, path);
+        return true;
+    }
+
+    /// <summary>What <paramref name="unit"/> does now, for <see cref="GoBackToWork"/>. One who hauls or pulls a Cart is taken again by whoever needs one.</summary>
+    private RefugeState RememberWork(UnitState unit)
+    {
+        List<QueuedOrder> orders = [];
+        if (CurrentOrderOf(unit) is QueuedOrder current)
+        {
+            orders.Add(current);
+        }
+
+        orders.AddRange(unit.Queue.Entries);
+        return new RefugeState(orders, unit.Builder?.RepairHpPerSecond ?? 0f);
+    }
+
+    /// <summary>One tick of a Unit the bell called that isn't inside yet.</summary>
+    private void TickRefuge(UnitState unit, RefugeState refuge)
+    {
+        if (refuge.Building.IsNone)
+        {
+            return;
+        }
+
+        if (!_buildingsById.TryGetValue(refuge.Building, out BuildingState? building) || !building.IsOperational || building.IsClosedToUnits
+            || (!IsAtBuilding(unit, building) && !TryKeepWalkingTo(unit, building)))
+        {
+            // Its place is gone: the bell finds it another one.
+            refuge.Building = EntityId.None;
+            unit.Mover.Stop(this);
+            return;
+        }
+
+        if (IsAtBuilding(unit, building))
+        {
+            EnterBuilding(unit, building);
+        }
+    }
+
+    /// <summary>Now and then, lets those out whose building can't shelter them any more, and finds places for them, and while the bell is on for whoever else has none.</summary>
+    private void TickShelters(WeatherState weather)
+    {
+        if (_tick % ShelterLookTicks != 0)
+        {
+            return;
+        }
+
+        foreach (UnitState unit in new List<UnitState>(_unitsInside))
+        {
+            if (unit is { IsAlive: true, Refuge: RefugeState refuge } && _buildingsById.TryGetValue(unit.Inside, out BuildingState? building) && !building.IsOperational)
+            {
+                refuge.Building = EntityId.None;
+                LeaveBuilding(unit, building);
+            }
+        }
+
+        foreach (SideId side in _sides)
+        {
+            // Whoever was sent in without the bell and lost its place gets another one too.
+            SideWeather own = weather.Sides[(int)side];
+            List<UnitState> waiting = [];
+            foreach (UnitState unit in _units)
+            {
+                if (unit.Side == side && unit.IsAlive && MindsStorm(unit)
+                    && (unit.Refuge is { Building.IsNone: true } || (own.IsBellOn && (own.WithoutPlace.Contains(unit.Id) || IsUnitIdle(unit.Id)))))
+                {
+                    waiting.Add(unit);
+                }
+            }
+
+            if (waiting.Count > 0)
+            {
+                SendInside(side, waiting, own);
+            }
+        }
+    }
+
+    /// <summary>The bell is off: everyone comes out and goes back to what they did. Where hurt people rest first (#184), they stay behind here.</summary>
+    private void SoundAllClear(SideId side, SideWeather own)
+    {
+        own.IsBellOn = false;
+        own.WithoutPlace.Clear();
+        foreach (UnitState unit in new List<UnitState>(_unitsInside))
+        {
+            if (unit.Side == side && unit.IsAlive && unit.Refuge != null)
+            {
+                LeaveBuilding(unit, _buildingsById[unit.Inside]);
+            }
+        }
+
+        foreach (UnitState unit in _units)
+        {
+            if (unit.Side == side)
+            {
+                GoBackToWork(unit);
+            }
+        }
+    }
+
+    /// <summary>Its Order queue starts what <paramref name="unit"/> did before the bell, and skips what no longer applies.</summary>
+    private void GoBackToWork(UnitState unit)
+    {
+        if (unit.Refuge is not RefugeState refuge)
+        {
+            return;
+        }
+
+        List<QueuedOrder> orders = [.. refuge.Orders];
+        ClearOrders(unit);
+        unit.Mover.Stop(this);
+        if (refuge.RepairHpPerSecond > 0f && orders.Count > 0)
+        {
+            Build(unit.Id, orders[0].Target, refuge.RepairHpPerSecond);
+            orders.RemoveAt(0);
+        }
+
+        unit.Queue.Restore(orders);
+    }
+
+    /// <summary>
+    /// Applies <paramref name="order"/> after calling out those it names who went in from the Storm: a player may send them anywhere. Whoever has
+    /// nothing to do by it goes straight back in.
+    /// </summary>
+    private OrderOutcome ApplyToThoseInside(SideId side, MatchOrder order, OrderTag tag)
+    {
+        if (WeatherOf(side) is not SideWeather own || order.Units.Count == 0 || order.Kind == MatchOrderKind.ReleaseCrew)
+        {
+            return ValidateAndApply(side, order, tag);
+        }
+
+        List<(UnitState Unit, RefugeState Refuge)> called = [];
+        foreach (EntityId id in order.Units)
+        {
+            if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true, Refuge: RefugeState refuge } inside && inside.Side == side)
+            {
+                called.Add((inside, refuge));
+                LeaveBuilding(inside, _buildingsById[inside.Inside]);
+                inside.Refuge = null;
+            }
+        }
+
+        OrderOutcome outcome = ValidateAndApply(side, order, tag);
+        if (outcome.Applied)
+        {
+            own.WithoutPlace.RemoveAll(id => order.Units.Contains(id));
+        }
+
+        foreach ((UnitState unit, RefugeState refuge) in called)
+        {
+            if (unit.IsAlive && unit.Queue.Count == 0 && !HasCurrentOrder(unit) && _buildingsById.TryGetValue(refuge.Building, out BuildingState? building))
+            {
+                EnterBuilding(unit, building);
+                unit.Refuge = refuge;
+            }
+            else if (unit.Refuge is RefugeState next)
+            {
+                // It only changes places, and still knows what it did before the first one.
+                refuge.Building = next.Building;
+                unit.Refuge = refuge;
+            }
+        }
+
+        return outcome;
+    }
+
+    /// <summary><paramref name="building"/> can't keep the people in it any longer because of a hit: in a Storm or its Omen everyone hears of that, and who did it.</summary>
+    private void NoteShelterBroken(BuildingState building, SideId? by)
+    {
+        if (by is SideId breaker && _weather is { Phase: not WeatherPhase.Calm } && UnitsInsideOf(building.Id).Exists(unit => unit.Refuge != null))
+        {
+            _tickEvents.Add(new ShelterBroken(_tick, building.Side, building.Position, building.Id, breaker));
+        }
+    }
+}

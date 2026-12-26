@@ -38,6 +38,7 @@ public sealed partial class RoadLayer : Node3D
     [Export] private float _lift;
 
     private readonly Dictionary<(RoadKind Kind, string Piece), Batch> _batches = [];
+    private readonly Dictionary<RoadKind, Material?> _covers = [];
 
     /// <summary>How many cells are drawn now, by piece.</summary>
     public IReadOnlyDictionary<(RoadKind Kind, string Piece), int> Shown => _batches.Where(batch => batch.Value.Count > 0).ToDictionary(batch => batch.Key, batch => batch.Value.Count);
@@ -60,6 +61,24 @@ public sealed partial class RoadLayer : Node3D
             }
         }
     }
+
+    /// <summary>Draws <paramref name="cover"/> over every road of <paramref name="kind"/> here, as mud over Dirt; null takes it off again.</summary>
+    public void Cover(RoadKind kind, Material? cover)
+    {
+        if (_covers.GetValueOrDefault(kind) == cover)
+        {
+            return;
+        }
+
+        _covers[kind] = cover;
+        foreach (MultiMeshInstance3D mesh in _batches.Where(batch => batch.Key.Kind == kind).SelectMany(batch => batch.Value.Meshes))
+        {
+            mesh.MaterialOverlay = cover;
+        }
+    }
+
+    /// <summary>What lies over the roads of <paramref name="kind"/> now.</summary>
+    public Material? CoverOf(RoadKind kind) => _covers.GetValueOrDefault(kind);
 
     /// <summary>The piece for a road that leads out on <paramref name="links"/>, and the quarter turns that bring it there.</summary>
     public static (string Piece, int Turns) PieceFor(RoadCell cell, RoadSides links)
@@ -177,6 +196,7 @@ public sealed partial class RoadLayer : Node3D
                 Name = $"{kind}{piece}{meshes.Count}",
                 Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = part.Mesh },
                 MaterialOverride = _look,
+                MaterialOverlay = CoverOf(kind),
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             };
             AddChild(drawn);

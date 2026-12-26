@@ -4,6 +4,7 @@ using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -51,6 +52,10 @@ public sealed partial class Match
         else if (!unit.Crewing.IsNone)
         {
             TickCrewOrder(unit);
+        }
+        else if (unit.Refuge is RefugeState refuge)
+        {
+            TickRefuge(unit, refuge);
         }
     }
 

@@ -18,10 +18,14 @@ internal static class TestTiers
     public static readonly GoodAmounts SettlementGoods =
         [new(TestColonies.Planks, 40), new(TestColonies.Stone, 40), new(Tools, 10), new(ShippedGoods.Metal, 20)];
 
-    /// <summary>A colony at <paramref name="tier"/> with exactly <paramref name="goods"/> in its HQ, meals for everybody in a Granary aside unless it isn't <paramref name="fed"/>, and two who haul for it.</summary>
+    /// <summary>
+    /// A colony at <paramref name="tier"/> with exactly <paramref name="goods"/> in its HQ, meals for everybody in a Granary aside unless it isn't
+    /// <paramref name="fed"/>, and two who haul for it. It has come through a Storm safely, which a Settlement wants.
+    /// </summary>
     public static Match Begin(GoodAmounts goods, int tier = LongTiers.Outpost, bool fogOfWar = false, bool fed = true)
     {
         Match match = TestColonies.Begin(fogOfWar: fogOfWar, haulers: 2, tier: tier);
+        match.StageSafeStorms(SideId.Cyan, 1);
         TestMatches.SetGoods(match, SideId.Cyan, goods);
         if (fed)
         {

@@ -9,6 +9,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.People;
@@ -57,6 +58,22 @@ public class HomeTests
 
         Assert.True(TestMatches.RunUntil(match, () => match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, TestColonies.Stone) == 40, 60f));
         Assert.Equal(OrderRejection.None, TestTiers.Give(match, MatchOrder.UpgradeHome(SideId.Cyan, house, UpgradeKind.UpperFloor)));
+    }
+
+    [Fact]
+    public void AStoveKeepsFourPeopleSafeAtHomeInAStorm()
+    {
+        (Match match, EntityId house) = Begin(_goods);
+        match.StageWeather(WeatherPhase.Calm);
+        TestTiers.Give(match, MatchOrder.UpgradeHome(SideId.Cyan, house, UpgradeKind.Stove));
+        Assert.Equal(0, match.ShelterPlacesOf(match.GetBuilding(house)));
+        Assert.True(TestMatches.RunUntil(match, () => match.ShelterPlacesOf(match.GetBuilding(house)) == 4, 120f));
+        TestColonies.WorkerBeside(match, house, new Vector3(3f, 0f, 3f));
+
+        match.StageWeather(WeatherPhase.Omen);
+        TestWeather.RingAndWait(match);
+
+        Assert.InRange(match.UnitsInsideOf(house).Count, 1, 4);
     }
 
     [Fact]

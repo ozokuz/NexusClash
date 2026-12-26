@@ -63,6 +63,7 @@ public sealed class StandstillTests
     public void AnHqWithABillSaysWhatThatLacksAndWhy()
     {
         Match match = TestColonies.Begin(haulers: 0, tier: LongTiers.Outpost);
+        match.StageSafeStorms(SideId.Cyan, 1);
         EntityId hq = TestColonies.HqOf(match);
         TestMatches.SetGoods(match, SideId.Cyan, TestTiers.SettlementGoods);
         TestTiers.Feed(match);

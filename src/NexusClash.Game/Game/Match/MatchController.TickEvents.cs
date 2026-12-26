@@ -62,6 +62,9 @@ public sealed partial class MatchController
     /// <summary>An auction began, or somebody won one.</summary>
     public event Action<TickEvent>? AuctionNews;
 
+    /// <summary>Raised when the local viewer sees Lightning strike, hears its bell or how a Storm went for its people, and when somebody breaks a Shelter open, which everybody hears.</summary>
+    public event Action<TickEvent>? WeatherNews;
+
     /// <summary>Raised when every running effect has to go.</summary>
     public event Action? EffectsCleared;
 
@@ -190,6 +193,9 @@ public sealed partial class MatchController
                 break;
             case TierUpgradeBegan or TierReached or TierTakenOver:
                 TierNews?.Invoke(tickEvent);
+                break;
+            case LightningStruck or BellRung or ShelterBroken or StormPassed:
+                WeatherNews?.Invoke(tickEvent);
                 break;
             case CombatStopped stopped:
                 if (_nodes.Entities.TryGetUnit(stopped.Unit, out Unit? unit) && unit.Combat != null)

@@ -14,7 +14,7 @@
     { "Id": "salt", "DepositYield": 150, "Price": 10, "NormalShelf": 30 },
     { "Id": "sulphur", "DepositYield": 100, "Price": 12, "NormalShelf": 30 },
     { "Id": "gas", "DepositYield": 150, "DepositKind": "Steady", "Price": 12, "NormalShelf": 40 },
-    { "Id": "petrified_wood", "DepositYield": 200, "Price": 8, "NormalShelf": 40 },
+    { "Id": "petrified_wood", "DepositYield": 200, "DepositHeight": 2, "Price": 8, "NormalShelf": 40 },
     { "Id": "planks", "HoardWeight": 2, "Price": 15, "NormalShelf": 40 },
     { "Id": "bricks", "HoardWeight": 2 },
     { "Id": "cloth", "HoardWeight": 2 },
@@ -736,7 +736,8 @@
       "DepthCells": 2,
       "IsAutomaticFactory": true,
       "HasChimney": true,
-      "Power": { "Makes": 50 }
+      "Power": { "Makes": 50 },
+      "Exposure": { "Height": 2.5, "IsMetal": true, "IsGrounded": false }
     },
     {
       "Id": "generator_large",
@@ -749,7 +750,8 @@
       "DepthCells": 4,
       "IsAutomaticFactory": true,
       "HasChimney": true,
-      "Power": { "Makes": 250 }
+      "Power": { "Makes": 250 },
+      "Exposure": { "Height": 4.5, "IsMetal": true, "IsGrounded": false }
     },
     {
       "Id": "pylon",
@@ -760,7 +762,8 @@
       "SightRange": 5,
       "WidthCells": 1,
       "DepthCells": 1,
-      "Power": { "WireReach": 8, "FeedReach": 4 }
+      "Power": { "WireReach": 8, "FeedReach": 4 },
+      "Exposure": { "Height": 3.2, "IsMetal": true, "IsGrounded": false }
     },
     {
       "Id": "pylon_high",
@@ -771,7 +774,8 @@
       "SightRange": 6,
       "WidthCells": 2,
       "DepthCells": 2,
-      "Power": { "WireReach": 16, "FeedReach": 8, "StandsOnCliffs": true }
+      "Power": { "WireReach": 16, "FeedReach": 8, "StandsOnCliffs": true },
+      "Exposure": { "Height": 5.7, "IsMetal": true, "IsGrounded": false }
     },
     {
       "Id": "accumulator",
@@ -839,6 +843,28 @@
       "DepthCells": 2,
       "DepotRoom": 80,
       "IsFrontDepot": true
+    },
+    {
+      "Id": "shelter",
+      "Buildable": true,
+      "Cost": { "stone": 30, "planks": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 400,
+      "SightRange": 6,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Shelter": { "Places": 12, "BiggerPlaces": 20, "BiggerCost": { "bricks": 20 }, "BiggerSeconds": 30 }
+    },
+    {
+      "Id": "lightning_rod",
+      "Buildable": true,
+      "Cost": { "planks": 2, "metal": 1 },
+      "ConstructionSeconds": 5,
+      "MaxHp": 80,
+      "SightRange": 3,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "Exposure": { "Height": 6.5, "IsMetal": true, "IsGrounded": true }
     },
     {
       "Id": "granary",
@@ -2486,6 +2512,16 @@
         ],
         "UpgradeSeconds": 90
       },
+      "Weather": {
+        "CalmSeconds": 360,
+        "OmenSeconds": 90,
+        "StormSeconds": 150,
+        "HqPlaces": 8,
+        "StrikesShown": 3,
+        "VaneMarkSeconds": 60,
+        "VaneMarkRadius": 25,
+        "VaneOpenRadius": 6
+      },
       "OpeningWorkers": 8,
       "Workshops": {
         "LongShiftSpeed": 1.5,
@@ -2580,7 +2616,10 @@
         "cart_yard",
         "charcoal_clamp",
         "waste_heap",
-        "granary"
+        "granary",
+        "shelter",
+        "weather_vane",
+        "lightning_rod"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -2654,6 +2693,15 @@
           "ClusterSpacing": 9
         }
       ],
+      "Storm": {
+        "FirstPercent": 50,
+        "StepPercent": 10,
+        "MostPercent": 150,
+        "Hazards": [
+          { "Id": "rain", "HarmPerMinute": 40, "Mud": { "Road": "Dirt", "CartSpeed": 0.5, "DrySeconds": 60 } },
+          { "Id": "lightning", "Strikes": { "EverySeconds": 4, "Reach": 12, "LoneRadius": 8, "BuildingHarm": 60, "DepositHarm": 50 } }
+        ]
+      },
       "MaxElevationLevels": 3,
       "Shocks": [
         {

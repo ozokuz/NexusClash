@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/shelter.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Shelter/shelter.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/ShelterDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="shelter"]
+script = ExtResource("4")
+Places = 12
+BiggerPlaces = 20
+BiggerCost = Dictionary[String, int]({"bricks": 20})
+BiggerSeconds = 30
+
+[resource]
+script = ExtResource("1")
+Id = "shelter"
+DisplayName = "Shelter"
+Description = "Keeps {Shelter.Places} people safe in a Storm. Ring the bell and everyone without a crew goes to the nearest free place. Made Bigger, it holds {Shelter.BiggerPlaces}."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 30, "planks": 10})
+ConstructionSeconds = 20.0
+MaxHp = 400
+SightRange = 6.0
+FootprintCells = Vector2i(4, 4)
+BuildGroup = 0
+Shelter = SubResource("shelter")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

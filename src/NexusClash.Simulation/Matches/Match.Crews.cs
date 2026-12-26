@@ -54,7 +54,7 @@ public sealed partial class Match
         float speed = crew.EmptySpeed;
         foreach (UnitState unit in _unitsInside)
         {
-            if (unit.Inside == building.Id && !IsRestingIn(building, unit))
+            if (unit.Inside == building.Id && unit.Refuge == null && !IsRestingIn(building, unit))
             {
                 speed += (CrewMemberOf(building, unit.Definition)?.Speed ?? 0f) * HungerFactorOf(unit) / CrewTimesOf(building);
             }
@@ -88,7 +88,7 @@ public sealed partial class Match
 
         BuildingState building = GetBuilding(order.Target);
         int places = PlacesOf(building);
-        int freeNow = places - CountInside(building.Id) - CountGoingToCrew(building.Id);
+        int freeNow = places - CountCrewIn(building.Id) - CountGoingToCrew(building.Id);
         SortByDistance(units, building);
         UnitTally tally = new(tag, order.Kind);
         RefuseWalls(units, tally);
@@ -138,7 +138,7 @@ public sealed partial class Match
     private OrderOutcome SubmitReleaseCrew(SideId issuer, MatchOrder order, OrderTag tag)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
-        if (building != null && rejection == OrderRejection.None && Definitions.GetBuilding(building.Definition) is { Crew: null, HeroHome: null })
+        if (building != null && rejection == OrderRejection.None && Definitions.GetBuilding(building.Definition) is { Crew: null, HeroHome: null } && ShelterPlacesOf(building) == 0)
         {
             rejection = OrderRejection.TakesNoCrew;
         }
@@ -160,6 +160,7 @@ public sealed partial class Match
             if (order.Units.Count == 0 || named.Remove(unit.Id))
             {
                 LeaveBuilding(unit, building);
+                GoBackToWork(unit);
                 tally.Accept();
             }
         }

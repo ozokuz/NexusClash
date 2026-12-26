@@ -139,6 +139,15 @@ public sealed partial class BuildingDefinition : Resource
     /// <summary>Its part in a power network, where the Match mode has those; null when it only uses power, if that.</summary>
     [Export] public BuildingPowerDefinition? Power { get; set; }
 
+    /// <summary>The places it has for people in a Storm, in a Match mode with a Weather cycle; null for none. An HQ has those the mode says.</summary>
+    [Export] public ShelterDefinition? Shelter { get; set; }
+
+    /// <summary>How high it reaches over the ground, in metres, for Lightning; 0 for a building that is never struck.</summary>
+    [Export] public float Height { get; set; }
+    /// <summary>On when Lightning hits it before what isn't metal. Unused without a <see cref="Height"/>.</summary>
+    [Export] public bool IsMetal { get; set; }
+    /// <summary>On when Lightning does it no harm. Unused without a <see cref="Height"/>.</summary>
+    [Export] public bool IsGrounded { get; set; }
     /// <summary>True when the building has a weapon.</summary>
     public bool IsTurret => WeaponDamage > 0;
 
@@ -211,5 +220,7 @@ public sealed partial class BuildingDefinition : Resource
         WeaponGood = AuthoredGoods.ToOptionalId(WeaponGood),
         Magazine = Magazine,
         Power = Power?.ToRecord(),
+        Shelter = Shelter?.ToRecord(),
+        Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
     };
 }

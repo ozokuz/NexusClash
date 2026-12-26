@@ -1,0 +1,216 @@
+using System.Collections.Generic;
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Movement;
+using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
+
+namespace NexusClash.Simulation.Matches;
+
+/// <summary>
+/// What a Storm does (<see cref="HazardRecord"/>): it harms who is in the open, turns a kind of road to mud, stops Carts and strikes what
+/// stands tall and alone. Each part of a Hazard has its rule here, so a world with other Hazards needs data, and a new effect one more rule.
+/// </summary>
+public sealed partial class Match
+{
+    /// <summary>How often a Storm harms those in the open, in seconds.</summary>
+    private const int HarmSeconds = 3;
+
+    /// <summary>The mud on the roads now; null while they are dry.</summary>
+    internal MudRecord? MudNow => _weather is { MudTicks: > 0 } ? MudOf(Environment.Storm!) : null;
+
+    private static MudRecord? MudOf(StormRecord storm)
+    {
+        foreach (HazardRecord hazard in storm.Hazards)
+        {
+            if (hazard.Mud != null)
+            {
+                return hazard.Mud;
+            }
+        }
+
+        return null;
+    }
+
+    private int MudTicksOf(WeatherState weather) =>
+        MudOf(Environment.Storm!) is MudRecord mud ? weather.TicksLeft + (mud.DrySeconds * TickRate.TicksPerSecond) : 0;
+
+    /// <summary>
+    /// True where something keeps this Storm off open ground, so that who stands there comes to no harm and Carts go on. Nothing does yet: cover
+    /// by area (#181) answers here, for people and Carts alike.
+    /// </summary>
+#pragma warning disable CA1822, S2325 // Cover will ask the match.
+    private bool IsCovered(Vector3 place) => false;
+#pragma warning restore CA1822, S2325
+
+    internal bool WaitsOutStorm(CartState cart) => !IsCovered(cart.Position);
+
+    private void TickHazards(WeatherState weather)
+    {
+        if (weather.Phase != WeatherPhase.Storm)
+        {
+            return;
+        }
+
+        int elapsed = TicksOf(WeatherPhase.Storm) - weather.TicksLeft;
+        const int step = HarmSeconds * TickRate.TicksPerSecond;
+        if (elapsed > 0 && elapsed % step == 0)
+        {
+            HarmThoseOutside(weather, elapsed / step);
+        }
+
+        if (StrikesOf(Environment.Storm!) is StrikesRecord strikes)
+        {
+            int due = StrikesDue(weather);
+            while (weather.Strikes < due)
+            {
+                Strike(strikes, weather.Strikes++);
+            }
+        }
+    }
+
+    /// <summary>What <paramref name="step"/> number so many takes off everyone a Storm finds in the open: whole HP, so that a full Storm adds up to what the Hazards say.</summary>
+    private void HarmThoseOutside(WeatherState weather, int step)
+    {
+        long perMinute = 0;
+        foreach (HazardRecord hazard in Environment.Storm!.Hazards)
+        {
+            perMinute += (long)hazard.HarmPerMinute * StormStrength;
+        }
+
+        if (perMinute == 0)
+        {
+            return;
+        }
+
+        foreach (UnitState unit in new List<UnitState>(_units))
+        {
+            if (unit.Side == SideId.Neutral || !unit.IsAlive || !MindsStorm(unit) || IsCovered(unit.Position))
+            {
+                continue;
+            }
+
+            SideWeather side = weather.Sides[(int)unit.Side];
+            if (!side.Caught.Contains(unit.Id))
+            {
+                // Whoever makes people hurt (#184) begins here: this one was caught in the open.
+                side.Caught.Add(unit.Id);
+            }
+
+            long HarmBy(int steps) => unit.MaxHp * perMinute * steps * HarmSeconds / (100L * 100L * 60L);
+            int harm = (int)(HarmBy(step) - HarmBy(step - 1));
+            if (harm > 0)
+            {
+                DealDamage(unit.Id, harm, EntityId.None);
+            }
+        }
+    }
+
+    /// <summary>True for whoever can go inside, and so should: not a Hero that stands as a wall.</summary>
+    private static bool MindsStorm(UnitState unit) => unit.Hero is not { IsWall: true };
+
+    private static StrikesRecord? StrikesOf(StormRecord storm)
+    {
+        foreach (HazardRecord hazard in storm.Hazards)
+        {
+            if (hazard.Strikes != null)
+            {
+                return hazard.Strikes;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>How many strikes of the Storm that is on have come down by now.</summary>
+    private int StrikesDue(WeatherState weather) =>
+        weather.Phase == WeatherPhase.Storm && StrikesOf(Environment.Storm!) is StrikesRecord strikes
+            ? (int)(TickRate.SecondsOf(TicksOf(WeatherPhase.Storm) - weather.TicksLeft) / strikes.EverySeconds)
+            : 0;
+
+    /// <summary>What strike number <paramref name="index"/> of the coming Storm would hit as things stand, and where; no target when nothing stands tall near where it comes down.</summary>
+    internal (EntityId Target, Vector3 Place) StrikeTarget(int index)
+    {
+        Vector3 down = ComingStorm.StrikeAt(index);
+        if (StrikesOf(Environment.Storm!) is not StrikesRecord strikes)
+        {
+            return (EntityId.None, down);
+        }
+
+        List<Tall> near = TallThingsNear(down, strikes.Reach);
+        near.Sort((a, b) => a.IsMetal != b.IsMetal ? b.IsMetal.CompareTo(a.IsMetal)
+            : a.Height != b.Height ? b.Height.CompareTo(a.Height)
+            : a.Distance != b.Distance ? a.Distance.CompareTo(b.Distance)
+            : a.Id.CompareTo(b.Id));
+        if (near.Count == 0)
+        {
+            return (EntityId.None, down with { Y = GroundHeightAt(down) });
+        }
+
+        // Something taller beside it takes the strike in its place, also from out of reach.
+        Tall hit = near[0];
+        foreach (Tall other in TallThingsNear(hit.Place, strikes.LoneRadius))
+        {
+            hit = other.Height > hit.Height ? other : hit;
+        }
+
+        return (hit.Id, hit.Place);
+    }
+
+    /// <summary>Something that reaches up: a building with an <see cref="ExposureRecord"/>, or a Deposit of a Good with a height.</summary>
+    private readonly record struct Tall(EntityId Id, Vector3 Place, float Height, bool IsMetal, float Distance);
+
+    private List<Tall> TallThingsNear(Vector3 place, float radius)
+    {
+        // The distance first: every view of an Omen looks through all of them, and few are near.
+        List<Tall> found = [];
+        foreach (BuildingState building in _buildings)
+        {
+            float distance = UnitMover.FlatDistance(building.Position, place);
+            if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure)
+            {
+                found.Add(new Tall(building.Id, building.Position, exposure.Height, exposure.IsMetal, distance));
+            }
+        }
+
+        foreach (DepositState deposit in _deposits)
+        {
+            float distance = UnitMover.FlatDistance(deposit.Position, place);
+            if (distance <= radius && !deposit.IsDepleted && Definitions.GetGood(deposit.Good).DepositHeight is > 0f and float height)
+            {
+                found.Add(new Tall(deposit.Id, deposit.Position, height, IsMetal: false, distance));
+            }
+        }
+
+        return found;
+    }
+
+    private void Strike(StrikesRecord strikes, int index)
+    {
+        (EntityId target, Vector3 place) = StrikeTarget(index);
+        SideId side = SideId.Neutral;
+        bool isGrounded = false;
+        if (_buildingsById.TryGetValue(target, out BuildingState? building))
+        {
+            side = building.Side;
+            isGrounded = Definitions.GetBuilding(building.Definition).Exposure is { IsGrounded: true };
+        }
+
+        _tickEvents.Add(new LightningStruck(_tick, side, place, target, isGrounded));
+        if (building != null && !isGrounded)
+        {
+            int harm = (int)((long)building.MaxHp * strikes.BuildingHarm * StormStrength / 10_000L);
+            DealDamage(target, SimMath.Max(1, harm), EntityId.None);
+            if (building.IsAlive)
+            {
+                building.Conditions.Break();
+            }
+        }
+        else if (_depositsById.TryGetValue(target, out DepositState? deposit))
+        {
+            Extract(deposit, (int)((long)deposit.MaxYield * strikes.DepositHarm * StormStrength / 10_000L));
+        }
+    }
+}

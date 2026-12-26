@@ -212,6 +212,7 @@ public sealed partial class Match
         ResolveExplosions();
         if (!matchEnded)
         {
+            TickWeather();
             TickShifts();
             TickMeals();
             TickEconomy();
@@ -496,7 +497,7 @@ public sealed partial class Match
             return false;
         }
 
-        return !(unit.IsDamaged && !IsOutOfMeals(unit) && IsWithinHealRange(unit));
+        return !(unit.IsDamaged && !IsStormOn && !IsOutOfMeals(unit) && IsWithinHealRange(unit));
     }
 
     /// <summary>
