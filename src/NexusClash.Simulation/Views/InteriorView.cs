@@ -20,9 +20,9 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
     {
         BuildingRecord record = match.Definitions.GetBuilding(building.Definition);
         CrewRecord? crew = match.CrewOf(building);
-        int places = match.PlacesOf(building);
+        int places = record.Crew != null && crew == null ? 0 : match.PlacesOf(building);
         int shelter = match.ShelterPlacesOf(building);
-        if ((places <= 0 && shelter <= 0) || (record.Crew != null && crew == null))
+        if (match.BedsIn(building) == 0 && ((places <= 0 && shelter <= 0) || (record.Crew != null && crew == null)))
         {
             return null;
         }
@@ -33,7 +33,7 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
             inside.Add(new InsideUnitView(
                 unit.Id, unit.Definition, unit.Hp, unit.MaxHp,
                 unit.Retraining?.To, unit.Retraining?.Progress ?? 0f, unit.Retraining?.RemainingSeconds ?? 0f,
-                TickRate.SecondsOf(unit.TicksToRest), match.IsHungry(unit), unit.Refuge != null));
+                TickRate.SecondsOf(unit.TicksToRest), match.IsHungry(unit), unit.Refuge != null, Match.IsPatient(unit) ? match.SecondsInBedOf(unit) : null));
         }
 
         return new InteriorView(places, building.IsClosedToUnits, [.. inside], crew != null ? match.WorkSpeedOf(building) : null) { ShelterPlaces = shelter };
@@ -43,6 +43,6 @@ public sealed record InteriorView(int Places, bool IsClosed, ValueList<InsideUni
 /// <summary>
 /// A Unit inside a building, which no <see cref="MatchView.Units"/> lists: what it is, its HP, and while it
 /// Retrains the <see cref="Job"/> it takes, how far it is (0 to 1) and the seconds left. After a long shift it owes <see cref="RestSeconds"/> of rest; a hungry one works slower.
-/// One that is only <see cref="IsSheltering"/> from a Storm takes none of the places of the crew.
+/// One that is only <see cref="IsSheltering"/> from a Storm takes none of the places of the crew, and neither does one that lies there hurt, for <see cref="HurtSeconds"/> more.
 /// </summary>
-public sealed record InsideUnitView(EntityId Id, DefinitionId Definition, int Hp, int MaxHp, DefinitionId? Job, float Progress, float RemainingSeconds, float RestSeconds = 0f, bool IsHungry = false, bool IsSheltering = false);
+public sealed record InsideUnitView(EntityId Id, DefinitionId Definition, int Hp, int MaxHp, DefinitionId? Job, float Progress, float RemainingSeconds, float RestSeconds = 0f, bool IsHungry = false, bool IsSheltering = false, float? HurtSeconds = null);

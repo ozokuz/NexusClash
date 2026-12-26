@@ -77,8 +77,8 @@ public sealed partial class Match
             SideWeather side = weather.Sides[(int)unit.Side];
             if (!side.Caught.Contains(unit.Id))
             {
-                // Whoever makes people hurt (#184) begins here: this one was caught in the open.
                 side.Caught.Add(unit.Id);
+                Hurt(unit, HurtCause.Storm);
             }
 
             long HarmBy(int steps) => unit.MaxHp * perMinute * steps * HarmSeconds / (100L * 100L * 60L);

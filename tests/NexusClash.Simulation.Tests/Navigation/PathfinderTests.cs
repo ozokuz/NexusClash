@@ -102,6 +102,34 @@ public sealed class PathfinderTests
         }
     }
 
+    /// <summary>A wall across the Map with a gate in it. Whoever it is shut for can't get through, ends before it, and can't stand in it; for everybody else it is as if it were open.</summary>
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public void AShutWayIsClosedOnlyToThoseItIsShutFor(int keeper, bool isOpenToAll)
+    {
+        DotRecastPathfinder pathfinder = new(MapTerrain.CreateFlat(48, 16));
+        pathfinder.SetFootprint(new EntityId(1), new NavFootprint(new Vector3(0f, 0f, -5f), new Vector2(1f, 7f)));
+        pathfinder.SetFootprint(new EntityId(2), new NavFootprint(new Vector3(0f, 0f, 0f), new Vector2(1f, 3f), PassWidth: 1.5f, Keeper: keeper));
+        pathfinder.SetFootprint(new EntityId(3), new NavFootprint(new Vector3(0f, 0f, 5f), new Vector2(1f, 7f)));
+        pathfinder.ApplyChanges();
+        Vector3 from = new(-15f, 0f, 3f);
+        Vector3 to = new(15f, 0f, -3f);
+        const ushort enemy = 1 << 1;
+        const ushort friend = 1 << 2;
+
+        Assert.True(pathfinder.FindPath(from, to).IsComplete);
+        Assert.True(pathfinder.FindPath(from, to, friend).IsComplete);
+        Assert.Equal(pathfinder.IslandAt(from, friend), pathfinder.IslandAt(to, friend));
+
+        NavPath kept = pathfinder.FindPath(from, to, enemy);
+        Assert.Equal(isOpenToAll, kept.IsComplete);
+        Assert.Equal(isOpenToAll, pathfinder.IslandAt(from, enemy) == pathfinder.IslandAt(to, enemy));
+        Assert.Equal(isOpenToAll, pathfinder.IsStraightWalkable(new Vector3(-3f, 0f, 0f), new Vector3(3f, 0f, 0f), enemy));
+        Assert.True(pathfinder.TryFindNearestPoint(Vector3.Zero, out Vector3 nearest, closed: enemy));
+        Assert.Equal(isOpenToAll, System.MathF.Abs(nearest.X) < 0.4f);
+    }
+
     [Fact]
     public void ARotatedObstacleBlocksItsTurnedFootprint()
     {

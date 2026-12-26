@@ -248,6 +248,10 @@ public sealed partial class Match
                 NoteDefeated(attacker, unit);
                 RewardDefeat(source, unit);
             }
+            else if (!source.IsNone && toHp > 0)
+            {
+                HurtInFight(unit);
+            }
 
             _tickEvents.Add(new EntityDamaged(_tick, unit.Side, unit.Position, target, source, amount, unit.Hp));
             StealWithHit(source, target, unit.Side, unit.Position);

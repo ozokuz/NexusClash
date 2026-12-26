@@ -644,4 +644,18 @@ public enum OrderRejection : ushort
 
     /// <summary>The Unit has seized: it takes no Orders until its Side is better off.</summary>
     HasSeized = 650,
+
+    // The hurt, the roads and the gates.
+
+    /// <summary>It is hurt and does no work until it is well.</summary>
+    IsHurt = 660,
+
+    /// <summary>The building has no beds for the hurt.</summary>
+    TreatsNobody = 661,
+
+    /// <summary>The building has no lamp, or nothing in this world makes one worth lighting.</summary>
+    NeedsNoLamp = 662,
+
+    /// <summary>The building has no gate.</summary>
+    IsNoGate = 663,
 }

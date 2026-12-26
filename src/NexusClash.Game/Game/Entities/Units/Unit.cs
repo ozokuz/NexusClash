@@ -105,6 +105,19 @@ public sealed partial class Unit : SideEntity
         return unit;
     }
 
+    /// <summary>The look of a <paramref name="definition"/> in the colour of <paramref name="side"/> and nothing else of it, for somebody shown inside a building.</summary>
+    public static Node3D MakeFigure(UnitDefinition definition, SideId side)
+    {
+        Unit unit = definition.Scene!.Instantiate<Unit>();
+        unit.ApplySideMaterial(side);
+        unit._healthBarAnchor.Free();
+        Node3D figure = unit._visuals!;
+        figure.GetParent().RemoveChild(figure);
+        figure.Owner = null;
+        unit.Free();
+        return figure;
+    }
+
     public override void _Ready()
     {
         if (_selectionRing != null)
@@ -149,7 +162,7 @@ public sealed partial class Unit : SideEntity
         }
 
         ShowHealth(view.Hp, view.MaxHp);
-        ShowConditions(view);
+        ShowConditions(view.Conditions);
         ShowSizeAndFlight(view);
         ShowLoad(view.Load?.Good);
         if (view.Detail is UnitDetail detail && detail.MagazineCapacity > 0)
@@ -161,11 +174,10 @@ public sealed partial class Unit : SideEntity
     }
 
     /// <summary>Shows what is done to the Unit now: the ring round it, the icons over it, its size, the wall a Hero stands as and the sack a thief carries.</summary>
-    private void ShowConditions(UnitView view)
+    private void ShowConditions(UnitConditionFlags conditions)
     {
-        UnitConditionFlags conditions = view.Conditions;
         _conditionRing?.Show(conditions);
-        _conditionIcons?.Show(conditions, view.Detail?.Activity.Kind == UnitActivityKind.Seized);
+        _conditionIcons?.Show(conditions);
         if (_visuals != null)
         {
             _visuals.Scale = Vector3.One * (conditions.HasFlag(UnitConditionFlags.Enlarged) ? _enlargedScale : 1f);

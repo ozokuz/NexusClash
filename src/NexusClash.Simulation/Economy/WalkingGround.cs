@@ -31,7 +31,10 @@ internal sealed class WalkingGround
         _covered = new bool[_grid.CellsX * _grid.CellsZ];
         foreach (NavFootprint solid in solids)
         {
-            SetCovered(CoveredBy(solid), true);
+            foreach (NavFootprint part in solid.Parts())
+            {
+                SetCovered(CoveredBy(part), true);
+            }
         }
     }
 

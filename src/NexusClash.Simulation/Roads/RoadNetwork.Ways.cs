@@ -55,24 +55,24 @@ public sealed partial class RoadNetwork
 
     /// <summary>
     /// The quickest way for a Cart over roads and Rail-beds from any of <paramref name="from"/> to any of <paramref name="to"/>, cell by cell
-    /// into <paramref name="route"/>; false when there is none. It goes straight on over crossings.
+    /// into <paramref name="route"/>; false when there is none. It goes straight on over crossings, and through none of the cells <paramref name="shut"/>.
     /// </summary>
-    public bool TryFindRoute(IReadOnlyList<int> from, IReadOnlyList<int> to, List<int> route, int avoid = -1)
+    public bool TryFindRoute(IReadOnlyList<int> from, IReadOnlyList<int> to, List<int> route, int avoid = -1, IReadOnlySet<int>? shut = null)
     {
         ArgumentNullException.ThrowIfNull(from);
         ArgumentNullException.ThrowIfNull(to);
         ArgumentNullException.ThrowIfNull(route);
         route.Clear();
-        return Count > 0 && _search.TryFindCartRoute(from, to, route, avoid);
+        return Count > 0 && _search.TryFindCartRoute(from, to, route, avoid, shut);
     }
 
     /// <summary>
     /// The part of a walk from <paramref name="from"/> to <paramref name="to"/> that goes over roads, when that takes less than
     /// <paramref name="direct"/>: where it gets on, turns and gets off. Times count as metres at full speed on open ground; off the
-    /// road the way is taken to be straight. Empty when no road helps.
+    /// road the way is taken to be straight. Empty when no road helps. It keeps off the cells <paramref name="shut"/>.
     /// </summary>
-    internal IReadOnlyList<int> WalkOver(Vector3 from, Vector3 to, float direct, float offRoadSpeed) =>
-        Count > 0 ? _search.FindWalk(from, to, direct, offRoadSpeed) : [];
+    internal IReadOnlyList<int> WalkOver(Vector3 from, Vector3 to, float direct, float offRoadSpeed, IReadOnlySet<int>? shut = null) =>
+        Count > 0 ? _search.FindWalk(from, to, direct, offRoadSpeed, shut) : [];
 
     private int[] LabelsAt(NavFootprint footprint)
     {

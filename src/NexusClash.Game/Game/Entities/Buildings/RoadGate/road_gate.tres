@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/road_gate.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/RoadGate/road_gate.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/GateDefinition.cs" id="gatedefinition"]
+
+[sub_resource type="Resource" id="gate"]
+script = ExtResource("gatedefinition")
+PassWidth = 1.5
+CartSeconds = 3.0
+
+[resource]
+script = ExtResource("1")
+Id = "road_gate"
+DisplayName = "Road Gate"
+Description = "Build it over a road. With somebody in it, it stays shut for enemies. Your own Carts wait {Gate.CartSeconds} seconds for the beam."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 10, "stone": 5})
+ConstructionSeconds = 12.0
+MaxHp = 300
+SightRange = 6.0
+FootprintCells = Vector2i(3, 1)
+BuildGroup = 5
+Places = 1
+SharedCrew = ExtResource("crew")
+Gate = SubResource("gate")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

@@ -66,7 +66,7 @@ public sealed partial class Match
 
         LocalStoresRecord rules = Mode.Stores!;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
-        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building));
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || !RemediesKeptAt(record).IsEmpty);
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null);
         if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
         {
@@ -158,7 +158,7 @@ public sealed partial class Match
         FactoryRecipeRecord? recipe = ActiveRecipeOf(building);
         if (at.InTray is GoodsStore inTray)
         {
-            List<GoodAmount> limits = [.. (recipe?.Inputs ?? []).Times(batches * TimesOf(building)), .. ToolsKeptAt(building), .. MendingNeedsOf(building)];
+            List<GoodAmount> limits = [.. (recipe?.Inputs ?? []).Times(batches * TimesOf(building)), .. ToolsKeptAt(building), .. MendingNeedsOf(building), .. RemediesKeptAt(record)];
             if (record.WeaponGood is DefinitionId shot)
             {
                 limits.Add(new GoodAmount(shot, Mode.Stores.TurretBatch * batches));

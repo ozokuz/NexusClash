@@ -21,5 +21,5 @@ We rejected a class per need with rules of its own. All that differs between kin
 ## Consequences
 
 - A step may slow all Units (`WorkSpeed`) and stop a share of them (`SeizePercent`). Those are fields of a step like any other, open to every Faction's Morale.
-- Units that **seize** are not **Flat**, though rivals see the same sign on them: the flags that rivals get have no bit left. They go on by themselves once their Side is off the lowest step, so no Side is stuck for good.
+- Units that **seize** stand like **Flat** ones, but everybody sees another sign on them. They go on by themselves once their Side is off the lowest step, so no Side is stuck for good.
 - A need nobody can meet in a mode is taken out of the Faction for that mode (`MatchDefinitions.Reachable`).

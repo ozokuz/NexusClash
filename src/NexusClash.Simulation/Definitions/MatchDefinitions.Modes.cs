@@ -70,6 +70,7 @@ public sealed partial class MatchDefinitions
             ValidatePeople(mode);
             ValidateBatteries(mode);
             ValidateSupply(mode);
+            ValidateHurt(mode);
             ValidateEconomy(mode);
             ValidateBuyouts(mode);
             ValidateLand(mode);

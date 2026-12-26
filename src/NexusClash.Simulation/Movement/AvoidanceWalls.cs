@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using NexusClash.Simulation.Navigation;
@@ -87,7 +88,7 @@ internal sealed class AvoidanceWalls
         _footprints.Clear();
         _footprints.AddRange(_newFootprints);
         List<OrcaWall> walls = new(_footprints.Count * 4);
-        foreach (NavFootprint footprint in _footprints)
+        foreach (NavFootprint footprint in _footprints.SelectMany(footprint => footprint.Parts()))
         {
             Vector2[] corners = footprint.Corners();
             float doubleArea = 0f;

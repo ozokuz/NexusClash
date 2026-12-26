@@ -318,12 +318,15 @@ public sealed partial class Match
             WalkWorkshops(walker);
             WalkMeals(walker);
             WalkBatteries(walker);
+            WalkHurt(walker);
+            WalkPosts(walker);
             WalkSupply(walker);
             WalkWeather(walker);
             WalkMood(walker);
             WalkCare(walker);
             WalkYouth(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
+            FindShutGates();
             Fog.Walk(walker);
             WalkOutcome(walker);
             WalkPendingOrders(walker);
@@ -350,6 +353,8 @@ public sealed partial class Match
         WalkWorkshops(walker);
         WalkMeals(walker);
         WalkBatteries(walker);
+        WalkHurt(walker);
+        WalkPosts(walker);
         WalkSupply(walker);
         WalkWeather(walker);
         WalkMood(walker);

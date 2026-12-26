@@ -246,6 +246,12 @@ public enum UnitActivityKind
 
     /// <summary>It has seized, and stands where it is until its Side is better off.</summary>
     Seized = 204,
+
+    /// <summary>Hurt, and on its way to a bed.</summary>
+    MovingToBed = 205,
+
+    /// <summary>Hurt, and without a bed: it rests where it stands.</summary>
+    RestingHurt = 206,
 }
 
 /// <summary>

@@ -82,7 +82,7 @@ public sealed class ViewFogTests
         AssertSameFog(match, guest, SideId.Cyan);
     }
 
-    private static ViewFog ForGuest(Match match, SideId side) =>
+    internal static ViewFog ForGuest(Match match, SideId side) =>
         new(match.Settings.Format, side, match.Map?.Size ?? match.Settings.MapSize, match.Map?.Terrain, match.Definitions);
 
     /// <summary>The view as the wire carries it: without the Host's fog.</summary>
@@ -94,7 +94,7 @@ public sealed class ViewFogTests
         return fog.Cells[guest.CellIndex(x, z)];
     }
 
-    private static void AssertSameFog(Match match, ViewFog guest, SideId side)
+    internal static void AssertSameFog(Match match, ViewFog guest, SideId side)
     {
         MatchView view = Observer.Observe(match, Viewer.Of(side));
         TeamFog fog = guest.Update(Unfogged(view));

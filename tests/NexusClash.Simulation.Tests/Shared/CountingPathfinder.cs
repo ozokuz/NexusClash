@@ -19,18 +19,18 @@ internal sealed class CountingPathfinder(IPathfinder inner) : IPathfinder
 
     public IReadOnlyList<NavWall> TerrainWalls => inner.TerrainWalls;
 
-    public NavPath FindPath(Vector3 from, Vector3 to)
+    public NavPath FindPath(Vector3 from, Vector3 to, ushort closed = 0)
     {
         Searches++;
-        return inner.FindPath(from, to);
+        return inner.FindPath(from, to, closed);
     }
 
-    public int IslandAt(Vector3 point) => inner.IslandAt(point);
+    public int IslandAt(Vector3 point, ushort closed = 0) => inner.IslandAt(point, closed);
 
-    public bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null) =>
-        inner.TryFindNearestPoint(point, out nearest, halfExtents);
+    public bool TryFindNearestPoint(Vector3 point, out Vector3 nearest, Vector3? halfExtents = null, ushort closed = 0) =>
+        inner.TryFindNearestPoint(point, out nearest, halfExtents, closed);
 
-    public bool IsStraightWalkable(Vector3 from, Vector3 to) => inner.IsStraightWalkable(from, to);
+    public bool IsStraightWalkable(Vector3 from, Vector3 to, ushort closed = 0) => inner.IsStraightWalkable(from, to, closed);
 
     public void SetFootprint(EntityId entityId, NavFootprint footprint) => inner.SetFootprint(entityId, footprint);
 

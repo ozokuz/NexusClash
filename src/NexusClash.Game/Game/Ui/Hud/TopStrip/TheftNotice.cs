@@ -17,8 +17,8 @@ namespace NexusClash.Ui.Hud.TopStrip;
 
 /// <summary>
 /// Tells the player what was stolen from their Stockpile and at which building or Unit, or which building made a batch that was worth
-/// nothing, that somebody is robbing them right now, or which Robot goes flat, authored in theft_notice.tscn. A click takes the camera there.
-/// More of the same from the same one adds up while the notice shows; anything else replaces it, but no Robot a theft.
+/// nothing, that somebody is robbing them right now, which Robot goes flat, or that a Watchtower sees enemies come, authored in theft_notice.tscn. A click takes the camera there.
+/// More of the same from the same one adds up while the notice shows; anything else replaces it, but no Robot anything else, and no warning a theft.
 /// </summary>
 public sealed partial class TheftNotice : Node
 {
@@ -48,6 +48,7 @@ public sealed partial class TheftNotice : Node
             _match.RobberyStartedSeen -= ShowRobbery;
             _match.BatchSpoiledSeen -= ShowSpoiled;
             _match.BatteryNews -= ShowBattery;
+            _match.EnemySightedSeen -= ShowSighting;
             _match.EffectsCleared -= Hide;
         }
 
@@ -59,6 +60,7 @@ public sealed partial class TheftNotice : Node
             _match.RobberyStartedSeen += ShowRobbery;
             _match.BatchSpoiledSeen += ShowSpoiled;
             _match.BatteryNews += ShowBattery;
+            _match.EnemySightedSeen += ShowSighting;
             _match.EffectsCleared += Hide;
         }
     }
@@ -115,6 +117,15 @@ public sealed partial class TheftNotice : Node
         }
     }
 
+    /// <summary>Those who are at it already count for more than those who come.</summary>
+    private void ShowSighting(EnemySighted sighted)
+    {
+        if (!IsVisible || _shown is { Kind: LossKind.Sighted } or { IsBattery: true })
+        {
+            Show(new Loss(sighted.Side, sighted.Position, sighted.Watchtower, default, sighted.Count, LossKind.Sighted));
+        }
+    }
+
     private void Show(Loss loss)
     {
         // A Spectator hears of every loss, but none is theirs.
@@ -123,7 +134,7 @@ public sealed partial class TheftNotice : Node
             return;
         }
 
-        if (!IsVisible || (loss.Kind == LossKind.Underway && _shown?.From != loss.From))
+        if (!IsVisible || (loss.Kind is LossKind.Underway or LossKind.Sighted && _shown?.From != loss.From))
         {
             NexusClashAudio.PlayCue(this, AudioCue.Alert);
         }
@@ -138,10 +149,11 @@ public sealed partial class TheftNotice : Node
             : _match.TryGetUnit(loss.From, out Unit? unit) ? unit.DisplayName
             : _match.LastView?.TryGetCart(loss.From, out _) == true ? "Cart"
             : "Stockpile";
-        string goods = loss.Kind == LossKind.Underway || loss.IsBattery ? string.Empty : $"{loss.Amount} {_match.Config.Goods.GetDisplayName(loss.Good)}";
+        string goods = loss.Kind is LossKind.Underway or LossKind.Sighted || loss.IsBattery ? string.Empty : $"{loss.Amount} {_match.Config.Goods.GetDisplayName(loss.Good)}";
         _button.Text = loss.Kind switch
         {
             LossKind.Underway => $"Your {robbed} is being robbed",
+            LossKind.Sighted => $"Your {robbed} sees {(loss.Amount == 1 ? "an enemy" : $"{loss.Amount} enemies")} coming",
             LossKind.LowBattery when loss.Amount > 1 => $"{loss.Amount} of your Robots go flat: {BatteryText.Why(loss.Trouble)}",
             LossKind.LowBattery => $"Your {robbed} goes flat: {BatteryText.Why(loss.Trouble)}",
             LossKind.Flat when loss.Amount > 1 => $"{loss.Amount} of your Robots are flat: others can give them some charge",
@@ -169,7 +181,7 @@ public sealed partial class TheftNotice : Node
         }
     }
 
-    /// <summary>Goods the player lost or never got and the building or Unit they were at, or the Robot that is of no use.</summary>
+    /// <summary>Goods the player lost or never got and the building or Unit they were at, the Robot that is of no use, or the enemies a Watchtower saw.</summary>
     private readonly record struct Loss(SideId Side, System.Numerics.Vector3 Position, EntityId From, DefinitionId Good, int Amount, LossKind Kind)
     {
         public ChargeTrouble Trouble { get; init; }
@@ -184,5 +196,6 @@ public sealed partial class TheftNotice : Node
         Underway,
         LowBattery,
         Flat,
+        Sighted,
     }
 }

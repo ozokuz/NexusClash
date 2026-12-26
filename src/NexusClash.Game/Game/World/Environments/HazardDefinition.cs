@@ -28,6 +28,9 @@ public sealed partial class HazardDefinition : Resource
     [Export] public int ShortSeconds { get; set; }
     [Export] public int ShortEverySeconds { get; set; }
 
+    /// <summary>How far a Watchtower without a lit lamp still sees in it, in percent.</summary>
+    [Export(PropertyHint.Range, "0,100,1")] public int WatchPercent { get; set; } = 100;
+
     [ExportGroup("Mud")]
     /// <summary>The kind of road that turns to mud; None for no mud.</summary>
     [Export] public RoadKind MudRoad { get; set; }
@@ -56,6 +59,7 @@ public sealed partial class HazardDefinition : Resource
         WetHarmPerMinute = WetHarmPerMinute,
         ShortSeconds = ShortSeconds,
         ShortEverySeconds = ShortEverySeconds,
+        WatchPercent = WatchPercent,
         Mud = MudRoad != RoadKind.None ? new MudRecord(MudRoad, MudCartSpeed, MudDrySeconds) : null,
         Strikes = StrikeEverySeconds > 0f
             ? new StrikesRecord { EverySeconds = StrikeEverySeconds, Reach = StrikeReach, LoneRadius = StrikeLoneRadius, BuildingHarm = StrikeBuildingHarm, DepositHarm = StrikeDepositHarm }

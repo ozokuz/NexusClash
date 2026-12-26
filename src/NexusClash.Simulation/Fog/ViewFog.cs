@@ -78,8 +78,9 @@ public sealed class ViewFog
             {
                 float range = building.IsUnderConstruction == true
                     ? _definitions.Rules.ConstructionSiteSightRange
+                    : building.Post is { WatchRange: > 0f and float watch } ? watch
                     : _definitions.GetBuilding(building.Definition).SightRange;
-                Stamp(cells, building.Position, range);
+                Stamp(cells, building.Position, range, building.Post is { WatchRange: > 0f } ? _definitions.GetBuilding(building.Definition).Watch!.LevelsUp : 0);
             }
         }
 
@@ -121,8 +122,8 @@ public sealed class ViewFog
         return _fog;
     }
 
-    private void Stamp(VisibilityState[] cells, Vector3 center, float range) =>
-        SightStamp.StampCircle(cells, Width, Height, Origin, _terrain, center, range);
+    private void Stamp(VisibilityState[] cells, Vector3 center, float range, int levelsUp = 0) =>
+        SightStamp.StampCircle(cells, Width, Height, Origin, _terrain, center, range, levelsUp);
 
     /// <summary>Whether <paramref name="side"/> is on the Team now. One the view doesn't list is on the Team it started on.</summary>
     private bool IsOnTeam(MatchView view, SideId side) => view.SideOf(side) is SideView listed ? listed.Team == _fog.Team : _fog.Sides.Contains(side);

@@ -56,6 +56,9 @@ public sealed class WorksState
     /// <summary>True when a batch or a Unit got on in this tick. Set and read within a tick, so it is no part of the state.</summary>
     internal bool HasWorked { get; set; }
 
+    /// <summary>True when Workers get its remedy before fighters. The match walks it only for a building with beds in a mode where people get hurt.</summary>
+    public bool TreatsWorkersFirst { get; internal set; }
+
     /// <summary>How many batches a Cleaner building started since the last one that saved fuel.</summary>
     internal int BatchesSinceSaving { get => _batchesSinceSaving; set => _batchesSinceSaving = value; }
 

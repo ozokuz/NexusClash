@@ -32,7 +32,7 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> named = [];
         foreach (HazardRecord hazard in storm.Hazards)
         {
-            if (!named.Add(hazard.Id) || hazard.HarmPerMinute < 0
+            if (!named.Add(hazard.Id) || hazard.HarmPerMinute < 0 || hazard.WatchPercent is < 0 or > 100
                 || hazard.Mud is not (null or { Road: not RoadKind.None, CartSpeed: > 0f and <= 1f, DrySeconds: >= 0 })
                 || hazard.Strikes is not (null or { EverySeconds: > 0f, Reach: > 0f, LoneRadius: >= 0f, BuildingHarm: >= 0, DepositHarm: >= 0 }))
             {

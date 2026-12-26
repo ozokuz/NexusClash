@@ -139,7 +139,8 @@ public sealed partial class UnitMover
     /// <summary>How far from the navmesh the Unit may stand and still find a way from there, for a destination that may lie <paramref name="sampleRadius"/> off it.</summary>
     internal float StartSampleRadius(float sampleRadius) => SimMath.Max(sampleRadius, 3f);
 
-    internal bool TryValidateDestination(Match match, Vector3 target, out Vector3 sampled, [NotNullWhen(true)] out Vector3[]? path, float maxSampleDistance = -1f)
+    /// <param name="waitsAtGates">True to go for a place that only shut gates keep it from: it walks as far as it can and waits there.</param>
+    internal bool TryValidateDestination(Match match, Vector3 target, out Vector3 sampled, [NotNullWhen(true)] out Vector3[]? path, float maxSampleDistance = -1f, bool waitsAtGates = false)
     {
         sampled = target;
         path = null;
@@ -151,9 +152,10 @@ public sealed partial class UnitMover
         // A destination picked on (or given at) the wrong height would snap to whatever level's
         // navmesh lies closest in 3D; put it on the ground first.
         target.Y = match.GroundHeightAt(target);
+        ushort closed = match.ClosedTo(_owner.Side);
         float sampleRadius = maxSampleDistance > 0f ? maxSampleDistance : SampleRadius;
-        if (!match.TrySampleNavMesh(target, sampleRadius, out Vector3 snappedTarget)
-            || !match.TrySampleNavMesh(_owner.Position, StartSampleRadius(sampleRadius), out Vector3 snappedStart))
+        if (!match.TrySampleNavMesh(target, sampleRadius, out Vector3 snappedTarget, closed)
+            || !match.TrySampleNavMesh(_owner.Position, StartSampleRadius(sampleRadius), out Vector3 snappedStart, closed))
         {
             return false;
         }
@@ -165,7 +167,8 @@ public sealed partial class UnitMover
         }
 
         Vector3 end = found[^1];
-        if (FlatDistance(end, snappedTarget) > match.Definitions.Rules.PathEndpointTolerance)
+        if (FlatDistance(end, snappedTarget) > match.Definitions.Rules.PathEndpointTolerance
+            && !(waitsAtGates && closed != 0 && match.Pathfinder.FindPath(snappedStart, snappedTarget).IsComplete))
         {
             return false;
         }
@@ -241,6 +244,11 @@ public sealed partial class UnitMover
             return _agent;
         }
 
+        if (IsHeldAtGate(match, position, navigationVersion))
+        {
+            return _agent;
+        }
+
         if (navigationVersion != _pathNavigationVersion && match.IsTurnForNewPath(_owner.Id))
         {
             _pathNavigationVersion = navigationVersion;
@@ -249,7 +257,7 @@ public sealed partial class UnitMover
         }
 
         AdvanceWaypoints(match, position);
-        if (IsWithinReachOfWaypoint(match, position) || !match.Pathfinder.IsStraightWalkable(position, NextTarget()))
+        if (IsWithinReachOfWaypoint(match, position) || !match.Pathfinder.IsStraightWalkable(position, NextTarget(), match.ClosedTo(_owner.Side)))
         {
             // Pushed off its path (avoidance bent it round other Units), so the next waypoint is behind
             // an obstacle now. Or within reach of a corner with the way beyond it still out of sight, and
@@ -269,6 +277,12 @@ public sealed partial class UnitMover
         return _agent;
     }
 
+    /// <summary>True for one at the end of a path that leads only as far as a shut gate. It looks for a way again when the navmesh changes, as it does when the gate opens.</summary>
+    private bool IsHeldAtGate(Match match, Vector3 position, int navigationVersion) =>
+        navigationVersion == _pathNavigationVersion && match.ClosedTo(_owner.Side) != 0 && _path.Length > 0
+        && FlatDistance(_path[^1], position) <= WaypointReach(match)
+        && FlatDistance(_path[^1], _destination) > SimMath.Max(WaypointReach(match), match.Definitions.Rules.PathEndpointTolerance);
+
     /// <summary>
     /// Ticks off the waypoints the Unit has reached. A waypoint is a corner round an obstacle, so it
     /// counts as reached once the Unit is within reach of it or past it, and only if the way on to the
@@ -285,7 +299,7 @@ public sealed partial class UnitMover
             Vector3 after = TargetAfter(_waypointIndex);
             float distance = FlatDistance(corner, position);
             bool reached = distance <= StandingOnWaypoint
-                || ((distance <= reach || IsPast(position, corner, after)) && match.Pathfinder.IsStraightWalkable(position, after));
+                || ((distance <= reach || IsPast(position, corner, after)) && match.Pathfinder.IsStraightWalkable(position, after, match.ClosedTo(_owner.Side)));
             if (!reached)
             {
                 break;
@@ -444,9 +458,9 @@ public sealed partial class UnitMover
         }
     }
 
-    private static Vector3 ClampToNavMesh(Match match, Vector3 position)
+    private Vector3 ClampToNavMesh(Match match, Vector3 position)
     {
-        return match.Pathfinder.TryFindNearestPoint(position, out Vector3 closest)
+        return match.Pathfinder.TryFindNearestPoint(position, out Vector3 closest, closed: match.ClosedTo(_owner.Side))
             ? new Vector3(closest.X, position.Y, closest.Z)
             : position;
     }

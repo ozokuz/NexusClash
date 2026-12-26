@@ -24,21 +24,21 @@ namespace NexusClash.Tests.Data;
 [RequireGodotRuntime]
 public sealed class BuildingCatalogTests
 {
-    private static readonly DefinitionId _watchtower = new("watchtower");
+    private static readonly DefinitionId _signalMast = new("signal_mast");
 
     [TestCase]
     public void ABuildingAddedToTheCatalogueShowsInTheBuildBarAndCanBePlaced()
     {
-        BuildingDefinition watchtower = TestCatalogs.CopyBuilding(BuildingIds.Turret, b =>
+        BuildingDefinition signalMast = TestCatalogs.CopyBuilding(BuildingIds.Turret, b =>
         {
-            b.Id = "watchtower";
-            b.DisplayName = "Watchtower";
+            b.Id = "signal_mast";
+            b.DisplayName = "Signal Mast";
             b.Cost = new() { ["wood"] = 7 };
             b.MaxHp = 77;
             b.WeaponDamage = 0;
             b.WeaponGood = string.Empty;
         });
-        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host, TestCatalogs.RulesWithAdded(watchtower));
+        NavSceneRoot nav = UiTestHelper.CreateMatchScene(out Node3D host, TestCatalogs.RulesWithAdded(signalMast));
         try
         {
             MatchController match = nav.Arena!.MatchController;
@@ -48,26 +48,26 @@ public sealed class BuildingCatalogTests
             BuildBarView bar = nav.Hud.BuildBar;
             AssertThat(bar.Cards.Count).IsEqual(11);
             BuildCard card = bar.Cards[10];
-            AssertThat(card.Type).IsEqual(_watchtower);
-            AssertThat(card.Preview.Texture).IsSame(watchtower.PreviewIcon);
-            AssertThat(card.Tooltip.GetContent()!.Title).IsEqual("Watchtower");
+            AssertThat(card.Type).IsEqual(_signalMast);
+            AssertThat(card.Preview.Texture).IsSame(signalMast.PreviewIcon);
+            AssertThat(card.Tooltip.GetContent()!.Title).IsEqual("Signal Mast");
             AssertThat(card.Tooltip.GetContent()!.Cost!.Value.Wood).IsEqual(7);
 
             card.Button.InvokeClick();
-            AssertThat(nav.Arena.PlacementController.ActiveBuildingType).IsEqual(_watchtower);
-            AssertThat(nav.Hud.PlacementHint.BuildingName).IsEqual("Watchtower");
-            Vector3 spot = UiTestHelper.FindSpot(match, _watchtower, Vector3.Zero);
+            AssertThat(nav.Arena.PlacementController.ActiveBuildingType).IsEqual(_signalMast);
+            AssertThat(nav.Hud.PlacementHint.BuildingName).IsEqual("Signal Mast");
+            Vector3 spot = UiTestHelper.FindSpot(match, _signalMast, Vector3.Zero);
             AssertThat(nav.Arena.PlacementController.TryConfirmPlacementAt(spot, new Vector2(500f, 300f))).IsTrue();
             match.RunTicks(1);
 
             Building? placed = null;
             foreach (Building building in match.GetBuildings(SideId.Cyan))
             {
-                placed = building.Type == _watchtower ? building : placed;
+                placed = building.Type == _signalMast ? building : placed;
             }
 
             AssertThat(placed).IsNotNull();
-            AssertThat(placed!.DisplayName).IsEqual("Watchtower");
+            AssertThat(placed!.DisplayName).IsEqual("Signal Mast");
             AssertThat(placed.MaxHp).IsEqual(77);
             AssertThat(placed.IsUnderConstruction).IsTrue();
             AssertThat(match.LastView!.TryGetBuilding(placed.Id, out _)).IsTrue();

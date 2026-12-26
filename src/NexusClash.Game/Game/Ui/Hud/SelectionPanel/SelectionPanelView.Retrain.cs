@@ -127,13 +127,13 @@ public sealed partial class SelectionPanelView
             return null;
         }
 
-        StringBuilder text = new($"Inside {interior.Units.Count(unit => !unit.IsSheltering)}/{interior.Places}");
+        StringBuilder text = new($"Inside {interior.Units.Count(unit => unit is { IsSheltering: false, HurtSeconds: null })}/{interior.Places}");
         if (interior.IsClosed)
         {
             text.Append($"\n{ClosedText()}");
         }
 
-        foreach (InsideUnitView unit in interior.Units.Where(unit => !unit.IsSheltering))
+        foreach (InsideUnitView unit in interior.Units.Where(unit => unit is { IsSheltering: false, HurtSeconds: null }))
         {
             text.Append($"\n{NameOf(unit.Definition)}");
             if (unit.Job is DefinitionId job)

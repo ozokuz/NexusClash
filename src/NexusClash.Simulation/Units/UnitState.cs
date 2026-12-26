@@ -232,6 +232,9 @@ public sealed class UnitState
     /// <summary>What the bell called it away from, and where to; null for everyone else. The match walks it only in a mode with a Weather cycle.</summary>
     internal RefugeState? Refuge { get; set; }
 
+    /// <summary>How it is hurt; null while it is well. The match walks it only in a mode where Units get hurt.</summary>
+    public HurtState? Hurt { get; internal set; }
+
     /// <summary>How long it still has to rest after long shifts, in ticks: as long as it overworked. The match walks it only in a mode with long shifts.</summary>
     public int TicksToRest { get; internal set; }
 
@@ -265,9 +268,9 @@ public sealed class UnitState
     /// <summary>True when it has a Magazine to Rearm.</summary>
     public bool HasMagazine => Weapon is { HasMagazine: true };
 
-    /// <summary>True while it gathers, delivers, builds, steals, Retrains, goes to crew a building or to shelter in one, takes a break for a meal or has walked out: its weapon then picks no targets.</summary>
+    /// <summary>True while it gathers, delivers, builds, steals, Retrains, goes to crew a building, to shelter or to a bed in one, takes a break for a meal or has walked out: its weapon then picks no targets.</summary>
     public bool IsWorking => Gathering is { Phase: not GatheringPhase.Idle } || Builder is { Phase: not BuilderPhase.Idle }
-        || Stealing is { IsUnderWay: true } || Retraining != null || !Crewing.IsNone || Refuge != null || Meal != null || Protest != null;
+        || Stealing is { IsUnderWay: true } || Retraining != null || !Crewing.IsNone || Refuge != null || Meal != null || Protest != null || Hurt is { Bed.IsNone: false };
 
     /// <summary>Seconds until its current Order may look for a path again, whichever part runs it.</summary>
     internal float RepathCooldown { get => _repathCooldown; set => _repathCooldown = value; }

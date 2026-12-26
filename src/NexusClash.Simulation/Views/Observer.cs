@@ -159,6 +159,7 @@ public static partial class Observer
                     Power = PowerOf(match, building, team),
                     Commons = CommonsViewOf(match, building, team),
                     Tier = match.TierShownAt(building),
+                    Post = PostOf(match, building),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -223,6 +224,7 @@ public static partial class Observer
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
+            BrokenBeams = BrokenBeamsFor(match, side),
             Weather = WeatherViewOf(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
@@ -286,7 +288,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -391,7 +393,7 @@ public static partial class Observer
             withRoute ? RouteOf(match, unit, viewer) : null,
             ActivityOf(match, unit, viewer),
             TargetsOf(match, unit, viewer),
-            match.IsUnitIdle(unit.Id) && !match.IsHauler(unit.Id),
+            match.IsUnitIdle(unit.Id) && !match.IsHauler(unit.Id) && unit.Hurt == null,
             match.EndsWithLoopingOrder(unit.Id),
             gathering?.IsOneTimeDelivery ?? false,
             builder != null && match.IsActivelyBuilding(unit.Id, builder.ConstructionSite),
@@ -435,7 +437,7 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if ((BatteryActivityOf(match, unit) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
+        if ((BatteryActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
         {
             return atPost;
         }

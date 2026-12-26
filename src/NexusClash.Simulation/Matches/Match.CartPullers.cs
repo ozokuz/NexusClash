@@ -102,7 +102,7 @@ public sealed partial class Match
         }
     }
 
-    private bool CanPull(UnitState unit) => unit is { Gathering: not null, Hero: null, Muster: null, CanWork: true } && !IsAboutToCharge(unit);
+    private bool CanPull(UnitState unit) => unit is { Gathering: not null, Hero: null, Muster: null, Hurt: null, CanWork: true } && !IsAboutToCharge(unit);
 
     /// <summary><paramref name="unit"/> goes to <paramref name="cart"/> and pulls it from then on, in place of whoever did.</summary>
     private void Harness(CartFleet fleet, CartState cart, UnitState unit)

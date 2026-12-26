@@ -82,9 +82,9 @@ public sealed class ShelterTests
 
         Assert.True(TestOrders.Move(match, SideId.Cyan, [called], new Vector3(-5f, 0f, 0f)).Succeeded);
         Assert.True(match.TryGetUnit(called, out UnitState unit));
-        Assert.True(TestMatches.RunUntil(match, () => Vector3.Distance(unit.Position, new Vector3(-5f, 0f, 0f)) < 1.5f, 20f), "It never went where it was sent.");
+        Assert.True(TestMatches.RunUntil(match, () => Vector3.Distance(unit.Position, new Vector3(-5f, 0f, 0f)) < 1.5f, 40f), "It never went where it was sent.");
         unit.TakeDamage(1); // Nobody recovers at the HQ in a Storm, so that doesn't keep it outside.
-        Assert.True(TestMatches.RunUntil(match, () => unit.Inside == hq, 20f), "It stayed out.");
+        Assert.True(TestMatches.RunUntil(match, () => unit.Inside == hq, 40f), "It stayed out.");
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class ShelterTests
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, hq, [builder]), 30f), "It found no other place.");
 
         match.StageWeather(WeatherPhase.Storm, secondsLeft: 1f);
-        Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 60f), "The Builder forgot its site.");
+        Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 150f), "The Builder forgot its site."); // The Storm hurt it on its way, so it rests first.
 
         void SendInto(EntityId building)
         {

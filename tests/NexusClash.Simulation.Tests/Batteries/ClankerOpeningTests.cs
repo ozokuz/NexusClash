@@ -7,6 +7,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Weather;
 using Xunit;
 
 namespace NexusClash.Simulation.Tests.Batteries;
@@ -26,6 +27,11 @@ public sealed class ClankerOpeningTests
     public void TheHqKeepsTheFirstRobotsGoingAndTakesTheirSlag(string world, string gathered)
     {
         Match match = TestColonies.BeginOnMap(new DefinitionId(world), TestFactions.Clankers, depositYield: 5f);
+        if (match.Weather != null)
+        {
+            match.StageWeather(WeatherPhase.Calm, secondsLeft: 3600f); // A Storm would hurt those outside, and nobody rings the bell here.
+        }
+
         EntityId hq = TestColonies.HqOf(match);
         EntityId factory = ScenarioStaging.AddNearHq(match, SideId.Cyan, TestMatches.MetalFactory, finished: true, reach: 9f);
         CartColony.Join(match, hq, factory);

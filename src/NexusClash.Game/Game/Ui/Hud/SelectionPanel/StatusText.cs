@@ -81,6 +81,8 @@ public static class StatusText
             UnitActivityKind.MovingToCare => subject != null ? $"Going to be looked after at the {subject}" : "Going to be looked after",
             UnitActivityKind.GettingCare => "Being looked after",
             UnitActivityKind.Seized => "Stopped here for lack of care: goes on by itself once its Side does better",
+            UnitActivityKind.MovingToBed => subject != null ? $"Hurt, on the way to a bed in the {subject}" : "Hurt, on the way to a bed",
+            UnitActivityKind.RestingHurt => "Hurt, and rests here: no bed to go to",
             _ => "Idle",
         };
     }
@@ -168,7 +170,9 @@ public static class StatusText
             (UnitConditionFlags.Pulled, "Dragged away"),
             (UnitConditionFlags.Pushed, "Pushed away"),
             (UnitConditionFlags.Leaping, "Leaping"),
-            (UnitConditionFlags.Flat, unit.Detail?.Activity.Kind == UnitActivityKind.Seized ? "Seized: standing still" : "Flat battery"),
+            (UnitConditionFlags.Flat, "Flat battery"),
+            (UnitConditionFlags.Seized, "Seized: standing still"),
+            (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;
         List<string> parts = [];

@@ -62,6 +62,9 @@ public sealed record HazardRecord
     public int ShortSeconds { get; init; }
     public int ShortEverySeconds { get; init; }
 
+    /// <summary>How far a building that keeps watch without a lit lamp still sees in it (<see cref="WatchRecord"/>), in percent.</summary>
+    public int WatchPercent { get; init; } = 100;
+
     /// <summary>What it does to roads; null for nothing.</summary>
     public MudRecord? Mud { get; init; }
 

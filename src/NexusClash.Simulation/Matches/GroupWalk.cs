@@ -33,7 +33,7 @@ internal sealed class GroupWalk(Match match)
             return true;
         }
 
-        return unit.Mover.TryValidateDestination(match, target, out point, out _);
+        return unit.Mover.TryValidateDestination(match, target, out point, out _, waitsAtGates: true);
     }
 
     /// <summary>The way of <paramref name="unit"/> to a <paramref name="point"/> that <see cref="CanReach"/> gave.</summary>
@@ -44,7 +44,7 @@ internal sealed class GroupWalk(Match match)
         float radius = unit.Mover.SampleRadius;
         if (!_places.TryGetValue((target, radius), out Place? place))
         {
-            place = Sample(target with { Y = match.GroundHeightAt(target) }, radius);
+            place = Sample(target with { Y = match.GroundHeightAt(target) }, radius, unit.Side);
             _places.Add((target, radius), place);
         }
 
@@ -55,15 +55,18 @@ internal sealed class GroupWalk(Match match)
     {
         if (!_starts.TryGetValue(unit.Id, out Place? start))
         {
-            start = Sample(unit.Position, unit.Mover.StartSampleRadius(unit.Mover.SampleRadius));
+            start = Sample(unit.Position, unit.Mover.StartSampleRadius(unit.Mover.SampleRadius), unit.Side);
             _starts.Add(unit.Id, start);
         }
 
         return start;
     }
 
-    private Place? Sample(Vector3 point, float radius) =>
-        match.TrySampleNavMesh(point, radius, out Vector3 sampled) ? new Place(sampled, match.Pathfinder.IslandAt(sampled)) : null;
+    private Place? Sample(Vector3 point, float radius, SideId side)
+    {
+        ushort closed = match.ClosedTo(side);
+        return match.TrySampleNavMesh(point, radius, out Vector3 sampled, closed) ? new Place(sampled, match.Pathfinder.IslandAt(sampled, closed)) : null;
+    }
 
     private readonly record struct Place(Vector3 Point, int Island);
 }

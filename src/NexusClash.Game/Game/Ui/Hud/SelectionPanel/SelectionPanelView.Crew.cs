@@ -38,7 +38,8 @@ public sealed partial class SelectionPanelView
     public UiButton ReleaseAllButton => _releaseAllButton;
 
     /// <summary>Shows the crew inside <paramref name="interior"/>; nothing for a building without one, or Units.</summary>
-    private void RefreshCrew(InteriorView? interior, bool isMine)
+    /// <param name="hasSpeed">False for one where all that counts is that somebody is there.</param>
+    private void RefreshCrew(InteriorView? interior, bool isMine, bool hasSpeed = true)
     {
         bool isShown = interior is { CrewSpeed: not null } or { ShelterPlaces: > 0 };
         UiKit.SetActive(_crewRoot, isShown);
@@ -48,7 +49,8 @@ public sealed partial class SelectionPanelView
         }
 
         int sheltering = interior!.Units.Count(unit => unit.IsSheltering);
-        string crewLine = interior.CrewSpeed is float speed ? $"Crew {interior.Units.Count - sheltering}/{interior.Places}, speed {Mathf.RoundToInt(speed * 100f)}%" : string.Empty;
+        int working = interior.Units.Count(unit => unit is { IsSheltering: false, HurtSeconds: null });
+        string crewLine = interior.CrewSpeed is float speed ? $"Crew {working}/{interior.Places}{(hasSpeed ? $", speed {Mathf.RoundToInt(speed * 100f)}%" : string.Empty)}" : string.Empty;
         string text = interior.ShelterPlaces > 0 ? $"{crewLine}{(crewLine.Length > 0 ? "\n" : string.Empty)}Sheltering {sheltering}/{interior.ShelterPlaces}" : crewLine;
         int hungry = interior.Units.Count(unit => unit.IsHungry);
         text = hungry > 0 ? $"{text}\n{hungry} hungry, {(hungry == 1 ? "who works" : "who work")} slower" : text;
@@ -63,7 +65,8 @@ public sealed partial class SelectionPanelView
         for (int i = 0; i < _crewRowButtons.Count; i++)
         {
             _crewRowButtons[i].Interactable = isMine;
-            _crewRowButtons[i].Text = WorkshopText.Release(NameOf(interior.Units[i].Definition), interior.Units[i].RestSeconds);
+            string name = NameOf(interior.Units[i].Definition);
+            _crewRowButtons[i].Text = interior.Units[i].HurtSeconds is float hurt ? PostText.Release(name, hurt) : WorkshopText.Release(name, interior.Units[i].RestSeconds);
         }
 
         UiKit.SetActive(_releaseAllButton, isMine && inside.Length > 0);
