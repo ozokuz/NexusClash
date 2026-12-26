@@ -162,6 +162,15 @@ public enum MatchOrderKind : byte
     /// <summary>The Side ends a licence it gave or has, takes its offer back, or turns one down.</summary>
     EndLicence = 133,
 
+    /// <summary>The Side folds one of its buildings and moves it to another place, which a card has to let it do.</summary>
+    MoveBuilding = 140,
+
+    /// <summary>The Side names a Good for a card of its own that asks for one.</summary>
+    NameGood = 141,
+
+    /// <summary>The Side chooses one of its buildings for a card of its own that asks for some, or takes the choice back.</summary>
+    ChooseBuilding = 142,
+
     /// <summary>The Side pays to read in the forecast how strong the coming shock will be.</summary>
     ReadForecast = 150,
 

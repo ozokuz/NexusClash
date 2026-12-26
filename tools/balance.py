@@ -24,6 +24,10 @@ matches took and how they ended, who won by character, Seat and Faction, and whi
 traded. A change to such a mode starts with modes.<id>, such as
 modes.short_economy.BusinessBot.Characters.shark.AttackFromSeconds=600.
 
+`--patents ID,...` plays each of those matches again for each Patent and Seat, with that Side given
+the Patent when the first auction would be, and says how much more it was worth with it
+(patent_matches.py). Bots make no use of a Patent that asks its owner to choose something.
+
 Every match is written to build/balance/<name>.jsonl. `--report FILE...` prints such files again, so
 matches played in parts, or on two machines, make one table.
 """
@@ -41,6 +45,7 @@ from statistics import mean
 from typing import Any
 
 from business_matches import FORMATS, format_business_report, plan_business_jobs
+from patent_matches import format_patent_report, plan_patent_jobs
 from profile_sim import PROFILER_PROJECT, ROOT, build_profiler, render_table
 
 SEEDS = [4242, 7, 31, 12, 101, 202, 303, 404, 505, 606]
@@ -188,16 +193,14 @@ def play(jobs: list[Match], parallel: int, out: Path) -> tuple[int, list[Match]]
                 matches.append(json.loads(line))
                 print(f"\r{len(matches)}/{len(jobs)} matches", end="", file=sys.stderr, flush=True)
         print(file=sys.stderr)
-    order = {
-        (j["variant"], j["seed"], j.get("teams", False), *j["factions"]): i
-        for i, j in enumerate(jobs)
-    }
-    matches.sort(
-        key=lambda m: order[
-            m["variant"], m["seed"], m.get("teams", False), *(s["faction"] for s in m["sides"])
-        ]
-    )
+    order = {_order_key(job, job["factions"]): i for i, job in enumerate(jobs)}
+    matches.sort(key=lambda m: order[_order_key(m, [side["faction"] for side in m["sides"]])])
     return process.returncode, matches
+
+
+def _order_key(match: Match, factions: list[str]) -> tuple[Any, ...]:
+    given = (match.get("patent"), match.get("patentSeat") or 0)
+    return (match["variant"], match["seed"], match.get("teams", False), given, *factions)
 
 
 def parse_seeds(text: str) -> list[int]:
@@ -225,6 +228,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--formats", default=",".join(FORMATS), help="With --mode: the Formats, comma-separated."
+    )
+    parser.add_argument(
+        "--patents", help="With --mode: compare with one Side given each of these, comma-separated."
+    )
+    parser.add_argument(
+        "--price",
+        type=int,
+        default=200,
+        help="With --patents: what one is taken to cost, in Credits (default: 200).",
     )
     parser.add_argument(
         "--against",
@@ -267,12 +279,15 @@ def main(argv: list[str] | None = None) -> int:
         versions = parse_variants(args.variant, args.set)
         if args.mode:
             jobs = plan_business_jobs(args.mode, args.formats.split(","), seeds, versions)
+            jobs = plan_patent_jobs(jobs, args.patents.split(",")) if args.patents else jobs
         else:
             jobs = plan_jobs(args.faction, args.against.split(","), seeds, versions, args.full)
         if args.environment:
             jobs = [job | {"environment": args.environment} for job in jobs]
         code, matches = play(jobs, args.jobs, ROOT / "build" / "balance" / f"{args.name}.jsonl")
-    if matches and args.mode:
+    if matches and args.patents:
+        print(format_patent_report(matches, args.price))
+    elif matches and args.mode:
         print(format_business_report(matches))
     elif matches:
         print(format_report(matches, args.faction))

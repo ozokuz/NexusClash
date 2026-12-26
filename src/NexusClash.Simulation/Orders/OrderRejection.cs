@@ -396,6 +396,29 @@ public enum OrderRejection : ushort
     /// <summary>There is no such licence or offer, or no longer.</summary>
     LicenceGone = 337,
 
+    // What single Patents let a Side do.
+
+    /// <summary>The Side has no card that lets it do that.</summary>
+    NoSuchPatent = 340,
+
+    /// <summary>The Good named for the card stays for good.</summary>
+    AlreadyNamed = 341,
+
+    /// <summary>The Side named a Good for the card too short a time ago.</summary>
+    NamingWait = 342,
+
+    /// <summary>Only a Raw resource can be named.</summary>
+    NotARawResource = 343,
+
+    /// <summary>The card runs as many buildings as it can.</summary>
+    NoMoreBuildings = 344,
+
+    /// <summary>The building needs nobody to run it, so nothing stops its people.</summary>
+    RunsByItself = 345,
+
+    /// <summary>The building can't be folded: it uses no Claim.</summary>
+    CannotFold = 346,
+
     // Shocks.
 
     /// <summary>The Side has no forecast of a shock. It isn't told whether somebody else has.</summary>

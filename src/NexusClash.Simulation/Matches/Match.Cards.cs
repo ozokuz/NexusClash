@@ -86,12 +86,12 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Ends what works on <paramref name="side"/> as a whole: it changes hands, and what it had written down is somebody else's now.</summary>
+    /// <summary>Ends what works on <paramref name="side"/> as a whole: it changes hands, and what it had written down is somebody else's now. Its Patents have a new owner instead (Match.Patents.cs).</summary>
     private void EndCardsOn(SideId side)
     {
         for (int i = _cards.Count - 1; i >= 0; i--)
         {
-            if (_cards[i].Target.Side == side)
+            if (_cards[i].Target.Side == side && !IsPatent(_cards[i].Card))
             {
                 RemoveCard(i);
             }
@@ -129,6 +129,7 @@ public sealed partial class Match
         PayInsurances();
         for (int i = _cards.Count - 1; i >= 0; i--)
         {
+            _cards[i] = WithoutLostBuildings(_cards[i]);
             CardInPlay card = _cards[i];
             bool isThere = IsThere(card.Target);
             if (isThere && card.StartsAt == _tick)

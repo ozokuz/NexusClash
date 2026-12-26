@@ -38,6 +38,15 @@
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/planted_rumour.tres" id="planted_rumour"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/leaked_books.tres" id="leaked_books"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/straw_buyer.tres" id="straw_buyer"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/pneumatic_post.tres" id="pneumatic_post"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/folding_walls.tres" id="folding_walls"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/fast_telegraph.tres" id="fast_telegraph"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/good_enough.tres" id="good_enough"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/delayed_ledger.tres" id="delayed_ledger"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/party_wall.tres" id="party_wall"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/makers_mark.tres" id="makers_mark"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/golden_clause.tres" id="golden_clause"]
+[ext_resource type="Resource" path="res://Game/Cards/Patents/self_winding_engine.tres" id="self_winding_engine"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/forged_claim.tres" id="forged_claim"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/toll_gate.tres" id="toll_gate"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/inspector.tres" id="inspector"]
@@ -236,7 +245,7 @@ AtSeconds = 1260
 
 [sub_resource type="Resource" id="patents"]
 script = ExtResource("26")
-Catalogue = Array[Resource]([ExtResource("28"), ExtResource("29"), ExtResource("30")])
+Catalogue = Array[Resource]([ExtResource("28"), ExtResource("29"), ExtResource("30"), ExtResource("pneumatic_post"), ExtResource("folding_walls"), ExtResource("fast_telegraph"), ExtResource("good_enough"), ExtResource("delayed_ledger"), ExtResource("party_wall"), ExtResource("makers_mark"), ExtResource("golden_clause"), ExtResource("self_winding_engine")])
 Lots = Array[Resource]([SubResource("lot_1"), SubResource("lot_2"), SubResource("lot_3"), SubResource("lot_4"), SubResource("lot_5"), SubResource("lot_6"), SubResource("lot_7")])
 OpenSeconds = 20
 BidSeconds = 8

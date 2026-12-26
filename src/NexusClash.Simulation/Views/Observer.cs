@@ -145,7 +145,8 @@ public static partial class Observer
                     team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
                     ConditionsOf(match, building, side),
                     SwitchOf(building),
-                    BiggerOf(building))
+                    BiggerOf(match, building),
+                    FoldingOf(match, building, team))
                 {
                     Stores = StoresOf(match, building, team),
                 });

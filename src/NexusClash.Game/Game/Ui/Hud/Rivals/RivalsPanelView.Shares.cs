@@ -32,7 +32,7 @@ public sealed partial class RivalsPanelView
             return;
         }
 
-        Credits seen = holder == null ? shares.Prices.Open : shares.Prices.Held;
+        Credits seen = SideCards.SharePriceFrom(_match.LastView!, EconomyOf(_match), shares.Prices, holder);
         Give(MatchOrder.BuyShare(player, side.Side, holder, seen + RoomOf(seen)));
     }
 

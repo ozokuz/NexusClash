@@ -16,6 +16,9 @@ public sealed record MarketView(ValueList<MarketGoodView> Goods, float SecondsTo
     /// <summary>The contracts on the board, open and signed; empty while there are none.</summary>
     public ValueList<Contract> Contracts { get; init; } = [];
 
+    /// <summary>The contracts that will be on the board next, for a viewer that hears of them before everybody does.</summary>
+    public ValueList<ComingContract> ComingContracts { get; init; } = [];
+
     /// <summary>Where Traders can land.</summary>
     public ValueList<Landing> Landings { get; init; } = [];
 
@@ -52,6 +55,9 @@ public sealed record SideBooksView(Credits Credits, GoodAmounts Upkeep, Credits 
 {
     /// <summary>What it bid for the lot it leads, which is spoken for until the lot is sold or somebody bids more.</summary>
     public Credits Bid { get; init; }
+
+    /// <summary>What of its Goods it didn't make itself, which a card that delays its sales does nothing for. Empty while it has no such card.</summary>
+    public GoodAmounts Bought { get; init; } = [];
 
     /// <summary>The most it can pay for something now, on Debt if need be.</summary>
     public Credits SpendingRoom => Credits - Bid + DebtLimit;

@@ -37,6 +37,7 @@ public static partial class MatchViewCodec
 
         WriteTicker(writer, market.Ticker);
         WriteContracts(writer, market.Contracts);
+        WriteComingContracts(writer, market.ComingContracts);
         WriteTraders(writer, market);
         WriteRace(writer, market.SentToTrader);
     }
@@ -59,7 +60,7 @@ public static partial class MatchViewCodec
         Exchange? exchange = reader.ReadBool()
             ? new Exchange(reader.ReadEntityId(), reader.ReadVector3(), new Vector2(reader.ReadSingle(), reader.ReadSingle()))
             : null;
-        return new MarketView([.. goods], seconds, exchange) { Ticker = ReadTicker(reader), Contracts = ReadContracts(reader), Landings = ReadLandings(reader), Trader = ReadTrader(reader), SentToTrader = ReadRace(reader) };
+        return new MarketView([.. goods], seconds, exchange) { Ticker = ReadTicker(reader), Contracts = ReadContracts(reader), ComingContracts = ReadComingContracts(reader), Landings = ReadLandings(reader), Trader = ReadTrader(reader), SentToTrader = ReadRace(reader) };
     }
 
     private static void WriteBooks(PacketWriter writer, SideBooksView? books)
@@ -71,9 +72,10 @@ public static partial class MatchViewCodec
             WriteGoods(writer, books.Upkeep);
             writer.Write(books.DebtLimit.Hundredths);
             writer.Write(books.Bid.Hundredths);
+            WriteGoods(writer, books.Bought);
         }
     }
 
     private static SideBooksView? ReadBooks(PacketReader reader) =>
-        reader.ReadBool() ? new SideBooksView(ReadCredits(reader), ReadGoods(reader), ReadCredits(reader)) { Bid = ReadCredits(reader) } : null;
+        reader.ReadBool() ? new SideBooksView(ReadCredits(reader), ReadGoods(reader), ReadCredits(reader)) { Bid = ReadCredits(reader), Bought = ReadGoods(reader) } : null;
 }

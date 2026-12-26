@@ -62,7 +62,7 @@ public sealed partial class LicenceRow : HBoxContainer
         SideId? reader = match.HasMatchEnded ? null : match.ControlledSeat;
         _rivals = reader is SideId player ? [.. view.Sides.Where(side => IsRival(match, side, player)).Select(side => side.Side)] : [];
         _rival = _rival is SideId picked && _rivals.Contains(picked) ? picked : _rivals.Length > 0 ? _rivals[0] : null;
-        UiKit.SetText(_text, $"{MatchConfig.GetCardDisplayName(patent.Patent)}: {AuctionText.Licence(patent, match.ControlledSeat, rules.LicenceSeconds)}");
+        UiKit.SetText(_text, $"{MatchConfig.GetCardDisplayName(patent.Patent)}: {AuctionText.Licence(patent, match.ControlledSeat, rules.LicenceSeconds)}{AuctionText.Named(patent, view, match.ControlledSeat, match.Config.Goods)}");
 
         bool isOwner = reader == patent.Owner;
         bool canOffer = isOwner && patent.Licensee == null && _rival != null;

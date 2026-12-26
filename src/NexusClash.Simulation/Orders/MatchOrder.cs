@@ -13,8 +13,8 @@ namespace NexusClash.Simulation.Orders;
 /// One order a Side gives, by entity ids so it can be applied again to the same match played anew
 /// (a Replay, ADR 0009). <see cref="Target"/> is the station, site, factory or attack target
 /// (<see cref="EntityId.None"/> for none); <see cref="Definition"/> is the building or Unit
-/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade, a Carry or a DebugAddGoods order is about, by its stable id; <see cref="Placement"/>
-/// is the Build grid cells and quarter turn a PlaceBuilding or SetStake order names; <see cref="Value"/> is
+/// definition a PlaceBuilding, SetStake, EnqueueUnit or Retrain order names, what a Choose order takes, the recipe a SwitchRecipe order names, or the Good a trade, a NameGood, a Carry or a DebugAddGoods order is about, the card a ChooseBuilding order is for, by its stable id; <see cref="Placement"/>
+/// is the Build grid cells and quarter turn a PlaceBuilding, SetStake or MoveBuilding order names; <see cref="Value"/> is
 /// the waiting index, the on/off flag, the amount traded, the price of a building, the Side and the holder of a Share, who gets how much, the building a Carry order fetches from, the size of trays, or the ability slot and choice, by <see cref="Kind"/>. An order for Units given with Shift
 /// carries <see cref="QueuedFlag"/> in <see cref="Value"/>: it joins each Unit's Order queue instead
 /// of replacing its current Order.
@@ -233,6 +233,18 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> ends the licence for <paramref name="patent"/> it gave or has, or the offer of one.</summary>
     public static MatchOrder EndLicence(SideId side, DefinitionId patent) =>
         new(MatchOrderKind.EndLicence, side, Array.Empty<EntityId>(), Definition: patent);
+
+    /// <summary><paramref name="side"/> folds its <paramref name="building"/> and moves it to <paramref name="placement"/>.</summary>
+    public static MatchOrder MoveBuilding(SideId side, EntityId building, BuildPlacement placement) =>
+        new(MatchOrderKind.MoveBuilding, side, Array.Empty<EntityId>(), building, Placement: placement);
+
+    /// <summary><paramref name="side"/> names <paramref name="good"/> for its card <paramref name="card"/>.</summary>
+    public static MatchOrder NameGood(SideId side, EntityId card, DefinitionId good) =>
+        new(MatchOrderKind.NameGood, side, Array.Empty<EntityId>(), card, Definition: good);
+
+    /// <summary><paramref name="side"/> has the building <paramref name="building"/> run by <paramref name="card"/>, or no longer.</summary>
+    public static MatchOrder ChooseBuilding(SideId side, DefinitionId card, EntityId building, bool isChosen) =>
+        new(MatchOrderKind.ChooseBuilding, side, Array.Empty<EntityId>(), building, Value: isChosen ? 1 : 0, Definition: card);
 
     public static MatchOrder ClearSellLine(SideId side, DefinitionId good) =>
         new(MatchOrderKind.ClearSellLine, side, Array.Empty<EntityId>(), Definition: good);

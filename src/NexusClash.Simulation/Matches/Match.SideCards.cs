@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -12,7 +13,11 @@ namespace NexusClash.Simulation.Matches;
 /// <list type="bullet">
 /// <item>Thousandths of a cost, of Heroes and cards alike, are multiplied: two that halve it leave a quarter (<see cref="CostPerMilleOf"/>).</item>
 /// <item>Goods that aren't needed add up (<see cref="InputsOf"/>).</item>
-/// <item>Of several that let a Side do something, such as to go on at an empty Deposit, the best one counts (<see cref="EmptyDepositSpeedOf"/>).</item>
+/// <item>Of several that let a Side do something, such as to go on at an empty Deposit, the best one counts: the fastest work at an empty Deposit (<see cref="EmptyDepositSpeedOf"/>), the shortest folding, the longest head start, the longest delay of a sale.</item>
+/// <item>What the holder of a Share gets for it is raised by each card in turn, as costs are (<see cref="SharePriceOf"/>).</item>
+/// <item>Brands on the same Good each take their part of the sale, together no more than all of it (<see cref="BrandShareOf"/>).</item>
+/// <item>Of several named Raw resources that could stand in, that of the card played first goes first.</item>
+/// <item>Rival neighbours either count or don't, and each card that runs factories without a crew has places of its own.</item>
 /// </list>
 /// A card counts once however often a Side has it, for as an owner it gives up any licence.
 /// </summary>
@@ -21,6 +26,31 @@ public sealed partial class Match
     /// <summary>True when <paramref name="card"/> works for <paramref name="side"/> now: it is on that Side, its owner or another Branch of that one.</summary>
     private bool WorksFor(CardInPlay card, SideId side) =>
         card.Target.Side is SideId target && OwnerOf(target) == OwnerOf(side) && card.WorksAt(_tick);
+
+    /// <summary>True while a card with an effect of type <typeparamref name="T"/> works for <paramref name="side"/>, however many of them.</summary>
+    private bool HasEffect<T>(SideId side)
+        where T : CardEffect
+    {
+        foreach (T _ in EffectsFor<T>(side))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Every effect of type <typeparamref name="T"/> of the cards that work for <paramref name="side"/> now, in the order they were played.</summary>
+    private IEnumerable<T> EffectsFor<T>(SideId side)
+        where T : CardEffect
+    {
+        foreach (CardInPlay card in _cards)
+        {
+            if (WorksFor(card, side) && CardRecordOf(card.Card).EffectOf<T>() is T effect)
+            {
+                yield return effect;
+            }
+        }
+    }
 
     /// <summary>What <paramref name="side"/> pays of <paramref name="cost"/>, at <paramref name="building"/> when it is paid there, in thousandths of the usual: all of them unless its own Hero or a card lowers it.</summary>
     private int CostPerMilleOf(SideId side, LoweredCost cost, BuildingState? building = null)
@@ -82,11 +112,19 @@ public sealed partial class Match
                 {
                     LoweredCost.Interest => Mode.Economy?.Debt != null,
                     LoweredCost.DebtInWorth => Mode.Economy is { Debt: not null, Worth: not null },
-                    LoweredCost.Freight => Mode.Economy?.Freight != null,
+                    LoweredCost.Freight => Mode is { Logistics: LogisticsKind.FreightedStockpile, Economy.Freight: not null },
                     LoweredCost.ContractPenalty => ContractRules != null,
                     LoweredCost.Smoke => NeighbourhoodRules != null,
                     _ => true,
                 },
+                WelcomeRivalNeighbours => NeighbourhoodRules != null,
+                DelaySales or BrandGood => _market != null,
+                ReplaceRawGoods => Definitions.Recipes.Any(recipe => ReplaceRawGoods.IsOfUse(recipe, Definitions)),
+                HearNewsEarly => HasShocks || ContractRules != null || (TraderRules != null && _landings.Count > 0),
+                RunWithoutCrew => MatchFormats.Sides(Settings.Format).Any(side => FactionOf(side) is FactionRecord faction
+                    && faction.Buildings.Any(id => Definitions.GetBuilding(id) is { } building && RunWithoutCrew.MayRun(building) && Definitions.CrewOf(faction, id) != null)),
+                FoldBuildings => LandRules != null,
+                RaiseHeldSharePrice => Mode.Economy?.Shares != null,
                 _ => false,
             };
             if (isOfUse)

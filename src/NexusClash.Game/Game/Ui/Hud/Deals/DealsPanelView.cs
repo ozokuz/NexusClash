@@ -48,7 +48,7 @@ public sealed partial class DealsPanelView : Node
     /// <summary>The Trader's line and those of the loans the viewer may see.</summary>
     public IReadOnlyList<DealRow> UrgentRows => [.. _urgentRows.Where(row => row.Visible)];
 
-    /// <summary>The contracts on the board, the player's own first.</summary>
+    /// <summary>The contracts on the board, the player's own first, and after them those the player hears of before they come.</summary>
     public IReadOnlyList<DealRow> ContractRows => [.. _contractRows.Where(row => row.Visible)];
 
     public override void _Ready()
@@ -98,7 +98,7 @@ public sealed partial class DealsPanelView : Node
         bool hasBoard = match.Definitions?.ModeOrDefault(match.Config.Mode).Economy?.Contracts != null;
         UiKit.SetActive(_head, hasBoard);
         UiKit.SetActive(_urgent, urgent > 0);
-        UiKit.SetActive(_board, hasBoard && !_isFolded && market.Contracts.Count > 0);
+        UiKit.SetActive(_board, hasBoard && !_isFolded && market.Contracts.Count + market.ComingContracts.Count > 0);
         ShowContracts(match, view, market, reader);
         _backMarket.Refresh(match, view);
         _auctionBar.Refresh(match, view);
@@ -169,7 +169,14 @@ public sealed partial class DealsPanelView : Node
                 asked);
         }
 
-        Keep(_contractRows, _board, contracts.Length);
+        for (int i = 0; i < market.ComingContracts.Count; i++)
+        {
+            ComingContract coming = market.ComingContracts[i];
+            RowAt(_contractRows, _board, contracts.Length + i).ShowDeal(
+                "Soon", Colors.White, IconOf(match, coming.Good), DealsText.Coming(coming, view.Tick, match.Config.Goods), DealsText.Pay(coming), string.Empty, null);
+        }
+
+        Keep(_contractRows, _board, contracts.Length + market.ComingContracts.Count);
         int open = contracts.Count(contract => contract.Side == null);
         UiKit.SetText(_headText, $"Contracts: {(open == 0 ? "none" : open)} open {(_isFolded ? "+" : "-")}");
     }

@@ -3,8 +3,11 @@ using Godot;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
 using NexusClash.Simulation;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
+using NexusClash.Ui.Hud.Auctions;
 using NexusClash.World;
 
 namespace NexusClash.Tools;
@@ -48,6 +51,51 @@ internal static class AuctionStaging
         {
             nav.Hud.Deals.AuctionBar.PatentButtons[0].OnPressed();
         }
+    }
+
+    /// <summary>Gives the player every Patent but a rival's three, folds a building of its up and chooses another to run without a crew. One of the two is selected.</summary>
+    public static Vector3 StageEveryPatent(ArenaBuildResult arena, SideId[] sides, bool looksAtFolded)
+    {
+        MatchController match = arena.MatchController;
+        CardRecord[] patents = [.. match.Definitions!.ModeOrDefault(match.Config.Mode).Economy!.Patents!.Catalogue];
+        for (int i = 0; i < patents.Length; i++)
+        {
+            match.Simulation!.GivePatent(patents[i].Id, i % 4 == 2 ? sides[1] : sides[0]);
+        }
+
+        Vector3 hq = arena.PlayerHq.GlobalPosition;
+        Building? folded = Finish(new DefinitionId("warehouse"), new Vector3(7f, 0f, 4f));
+        Building? run = Finish(BuildingIds.MetalFactory, new Vector3(1f, 0f, 7f));
+        match.RunTicks(1);
+        if (folded != null && run != null)
+        {
+            match.Submit(MatchOrder.MoveBuilding(sides[0], folded.Id, match.Simulation!.BuildGrid.Near(match.Definitions.GetBuilding(folded.Type), (hq + new Vector3(12f, 0f, 9f)).ToNumerics(), BuildRotation.Deg0)));
+            match.Submit(MatchOrder.ChooseBuilding(sides[0], new DefinitionId("self_winding_engine"), run.Id, true));
+            arena.PlayerInput.Selection.SelectSingleBuilding(looksAtFolded ? folded : run);
+        }
+
+        match.RunTicks(TickRate.TicksPerSecond);
+        return (looksAtFolded && folded != null ? folded : arena.PlayerHq).GlobalPosition;
+
+        Building? Finish(DefinitionId type, Vector3 from)
+        {
+            MatchStaging.SetGoods(match, sides[0], match.Config.GetBuildingCost(type));
+            return ParityUiStaging.PlaceCompleted(match, type, hq + from);
+        }
+    }
+
+    /// <summary>Opens the Patent that asks for a Good, with one picked, when <paramref name="isOpen"/>.</summary>
+    public static void SettleEveryPatent(NavSceneRoot nav, bool isOpen)
+    {
+        nav.Hud!.Deals.Refresh();
+        if (!isOpen)
+        {
+            return;
+        }
+
+        AuctionBar bar = nav.Hud.Deals.AuctionBar;
+        bar.PatentButtons.First(button => button.Patent!.Patent == new DefinitionId("makers_mark")).OnPressed();
+        bar.Naming.Pick(4);
     }
 
     private static void RunToAuction(MatchController match)

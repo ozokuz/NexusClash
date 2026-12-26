@@ -10,6 +10,9 @@ public readonly record struct SharePrices(Credits Open, Credits Held, Credits Sa
 {
     private const int PerMille = 1000;
 
+    /// <summary>What one costs whose holder has it at <paramref name="perMille"/> thousandths of <see cref="Held"/>.</summary>
+    public Credits HeldAt(int perMille) => new(Held.Hundredths * perMille / PerMille);
+
     /// <summary>The prices by <paramref name="rules"/>, with a held Share at <paramref name="heldPerMille"/> of the plain price, of a Side that is worth <paramref name="worth"/> to a buyer and <paramref name="toSeller"/> to a seller, with <paramref name="open"/> Shares open, all of it <paramref name="perMille"/> thousandths of what it would be.</summary>
     internal static SharePrices Of(ShareRecord rules, int heldPerMille, Credits worth, Credits toSeller, int open, int perMille = PerMille)
     {

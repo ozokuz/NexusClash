@@ -8,9 +8,15 @@ namespace NexusClash.Simulation.Views;
 /// <summary>The economy as a viewer knows it: everyone the Market, only the Side itself and Spectators its books, its lines and its name on the ticker.</summary>
 public static partial class Observer
 {
-    private static MarketView? MarketOf(Match match, SideId? viewer) => match.Market is not Market market
-        ? null
-        : new MarketView(
+    private static MarketView? MarketOf(Match match, SideId? viewer)
+    {
+        if (match.Market is not Market market)
+        {
+            return null;
+        }
+
+        TraderVisit? trader = match.TraderKnownToSeat(viewer);
+        return new MarketView(
             [.. market.Goods.Select(good => new MarketGoodView(good.Id, market.PriceOf(good.Id), market.ShelfOf(good.Id)) { Lent = market.PricedShelfOf(good.Id) - market.ShelfOf(good.Id), History = match.PriceHistory!.Of(good.Id) })],
             match.SecondsToSettlement,
             match.Exchange)
@@ -18,11 +24,13 @@ public static partial class Observer
             Ticker = [.. match.Ticker!.Entries.Select(entry => AsKnown(match, entry, viewer))],
             Contracts = [.. match.Contracts],
             Landings = [.. match.Landings],
-            Trader = match.Trader,
-            SentToTrader = match.Trader is { Id: EntityId place }
+            ComingContracts = match.ContractsComingFor(viewer),
+            Trader = trader,
+            SentToTrader = trader is { Id: EntityId place }
                 ? [.. MatchFormats.Sides(match.Settings.Format).Select(side => new RaceCount(side, match.SentTo(place, side))).Where(race => race.Sent > 0)]
                 : [],
         };
+    }
 
     /// <summary>
     /// <paramref name="entry"/> as <paramref name="viewer"/>, null for a Spectator, gets it: without the names it may not know, and with what false news says in place of the truth. A Spectator reads that it is false,
@@ -66,5 +74,5 @@ public static partial class Observer
         match.DeskOf(side) is BrokerDesk desk && !match.IsBranch(side) ? new BrokerView(match.HasBrokersOffice(side), desk.Watched, desk.Next, desk.ChangesAt, desk.Loan) : null;
 
     private static SideBooksView? BooksViewOf(Match match, SideId side) =>
-        match.BooksOf(side) is SideBooks books ? new SideBooksView(books.Credits, match.UpkeepOf(side), match.DebtLimitToShow(side)) { Bid = match.BidOf(side) } : null;
+        match.BooksOf(side) is SideBooks books ? new SideBooksView(books.Credits, match.UpkeepOf(side), match.DebtLimitToShow(side)) { Bid = match.BidOf(side), Bought = match.BoughtToShow(side) } : null;
 }

@@ -1,3 +1,4 @@
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Views;
@@ -76,4 +77,24 @@ public static partial class MatchViewCodec
 
         return new AuctionHouseView(current, [.. upcoming], [.. patents]);
     }
+
+    private static void WriteFolding(PacketWriter writer, FoldingView? folding)
+    {
+        WriteOptional(writer, folding?.SecondsLeft);
+        if (folding != null)
+        {
+            writer.Write(folding.To != null);
+            if (folding.To is BuildPlacement to)
+            {
+                writer.Write(to.GridX);
+                writer.Write(to.GridZ);
+                writer.Write((byte)to.Rotation);
+            }
+        }
+    }
+
+    private static FoldingView? ReadFolding(PacketReader reader) =>
+        ReadOptionalFloat(reader) is float left
+            ? new FoldingView(left, reader.ReadBool() ? new BuildPlacement(reader.ReadInt32(), reader.ReadInt32(), reader.ReadEnum<BuildRotation>()) : null)
+            : null;
 }

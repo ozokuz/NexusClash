@@ -49,6 +49,11 @@ public sealed partial class Match
     /// <summary>Puts <paramref name="goods"/> into <paramref name="side"/>'s and charges <paramref name="each"/> a piece for their way.</summary>
     private void Deliver(SideId side, GoodsContext at, GoodAmounts goods, Credits each)
     {
+        foreach (GoodAmount amount in goods)
+        {
+            NoteArrival(side, amount.Good, amount.Amount, made: true);
+        }
+
         Goods.Deposit(side, at, goods);
         if (BooksOf(side) is SideBooks books)
         {

@@ -30,7 +30,7 @@ public abstract record CardEffect
     }
 }
 
-/// <summary>The building does no work and its crew can't leave it. What it was making keeps its progress.</summary>
+/// <summary>The people of the building do no work and can't leave it. What it was making keeps its progress. A building that runs without people (<see cref="RunWithoutCrew"/>) is safe from it; a card that closes a building in another way needs an effect of its own.</summary>
 public sealed record StopWork : CardEffect
 {
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding, owner);

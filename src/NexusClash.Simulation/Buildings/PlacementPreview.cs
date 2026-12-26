@@ -50,7 +50,7 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        if (record.Buildable && view.SideOf(side) is SideView own && !definitions.GetFaction(own.Faction).CanPlace(definition))
+        if (record.Buildable && purpose != PlacementPurpose.Move && view.SideOf(side) is SideView own && !definitions.GetFaction(own.Faction).CanPlace(definition))
         {
             return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
         }
@@ -122,12 +122,13 @@ public static class PlacementPreview
             return PlacementRejection.InvalidBuildingType;
         }
 
-        if (record.MaxPerSide > 0 && CountOwn(view, side, record.Id) >= record.MaxPerSide)
+        bool isMove = purpose == PlacementPurpose.Move;
+        if (!isMove && record.MaxPerSide > 0 && CountOwn(view, side, record.Id) >= record.MaxPerSide)
         {
             return PlacementRejection.BuildingLimitReached;
         }
 
-        if (CheckHeroBuilding(view, definitions, settings, side, record) is var hero and not PlacementRejection.None)
+        if (!isMove && CheckHeroBuilding(view, definitions, settings, side, record) is var hero and not PlacementRejection.None)
         {
             return hero;
         }
@@ -166,7 +167,7 @@ public static class PlacementPreview
             return PlacementRejection.InFogOfWar;
         }
 
-        foreach (UnitView unit in purpose == PlacementPurpose.Stake ? [] : view.Units)
+        foreach (UnitView unit in purpose == PlacementPurpose.Stake || isMove ? [] : view.Units)
         {
             float r = definitions.GetUnit(unit.Definition).Radius + rules.PlacementUnitClearancePadding;
             float dx = unit.Position.X - SimMath.Clamp(unit.Position.X, position.X - halfX, position.X + halfX);
@@ -230,7 +231,7 @@ public static class PlacementPreview
         }
 
         GoodAmounts goods = view.SideOf(side)?.Goods ?? default;
-        if (purpose == PlacementPurpose.Stake)
+        if (purpose == PlacementPurpose.Stake || isMove)
         {
             return PlacementRejection.None;
         }

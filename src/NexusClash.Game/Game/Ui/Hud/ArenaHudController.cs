@@ -115,6 +115,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _buildBar.BuildingPicked += OnBuildButtonClicked;
         _selectionView.BuildBar = _buildBar;
         _selectionView.RemovalBar.RefusedAtCursor += RefuseAtCursor;
+        _selectionView.CardBar.MoveAsked += building => _placementController?.BeginMove(building);
 
         UiKit.AddTooltip(_hudPauseButton, new TooltipContent
         {
@@ -432,7 +433,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MatchController? match = _boundMatch ?? MatchController.FindFor(this);
         MatchConfig? config = match?.Config;
         bool isPlacing = _placementController != null && _placementController.IsPlacing;
-        DefinitionId? activeType = isPlacing ? _placementController!.ActiveBuildingType : null;
+        DefinitionId? activeType = isPlacing && !_placementController!.IsMoving ? _placementController!.ActiveBuildingType : null;
 
         _buildBar?.Refresh(PlayerStockpileAmounts(), config, activeType, _playerSide?.Side ?? SideId.Cyan);
 
@@ -441,9 +442,9 @@ public sealed partial class ArenaHudController : CanvasLayer
             if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
                     _shownSpot = PlacementSpotText(),
-                    _placementController!.SetsStake, _placementController!.FreightText);
+                    _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
             }
             else
             {

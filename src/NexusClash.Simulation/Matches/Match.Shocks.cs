@@ -40,7 +40,7 @@ public sealed partial class Match
     /// <summary>True when a Side that the Seat of <paramref name="seat"/> gives Orders for paid to read how strong the coming shock is. The only place that says who may know.</summary>
     internal bool KnowsStrength(SideId seat) => _forecast is Forecast forecast && forecast.Readers.Any(reader => Control.MayOrder(seat, reader));
 
-    /// <summary>How much earlier than everybody <paramref name="side"/> gets a forecast, with the buildings of its owner and Branches, in seconds.</summary>
+    /// <summary>How much earlier than everybody <paramref name="side"/> gets a forecast, in seconds: with the best building of its owner and Branches, and the head start its cards give it on all news on top of that.</summary>
     private int ForecastSecondsOf(SideId side)
     {
         int most = 0;
@@ -53,7 +53,7 @@ public sealed partial class Match
             }
         }
 
-        return most;
+        return most + HeadStartSecondsOf(side);
     }
 
     private void OpenShocks()
@@ -88,7 +88,7 @@ public sealed partial class Match
             Hit(due);
         }
 
-        if (_forecast == null && _tick >= rules.Times.AnnouncedAt(_shockRound) - TicksOf(Definitions.EarliestForecastSeconds))
+        if (_forecast == null && _tick >= rules.Times.AnnouncedAt(_shockRound) - TicksOf(Definitions.EarliestForecastSeconds) - LongestHeadStart())
         {
             _forecast = DrawForecast(rules, _shockRound);
             _shockRound++;

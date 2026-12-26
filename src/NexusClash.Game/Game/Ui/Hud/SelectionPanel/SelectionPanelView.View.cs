@@ -59,6 +59,7 @@ public sealed partial class SelectionPanelView
             {
                 AddDetailsLine(StatusText.Switching(building.Switching, _match?.Definitions, Goods));
                 AddDetailsLine(StatusText.Conditions(building.Conditions));
+                AddDetailsLine(StatusText.Folded(building.Folding));
                 AddDetailsLine(StatusText.Land(building.Detail?.AutomaticFactory?.Tiredness));
                 AddDetailsLine(StatusText.LeavesIn(building.Detail?.SecondsLeft));
                 AddDetailsLine(NeighbourText.Bonus(building.Detail?.Neighbours, ModeRules?.IsCombatOff == true));

@@ -33,10 +33,12 @@ internal static class BalanceMatches
 
     /// <summary>
     /// A match to play: its Map seed, the Faction in each Seat, and the numbers to change for it (<see cref="DefinitionOverrides"/>). In a
-    /// <paramref name="Mode"/> that is won on the Market it is played by <see cref="BusinessMatches"/>, with the Bots' <paramref name="Characters"/> in Seat order.
+    /// <paramref name="Mode"/> that is won on the Market it is played by <see cref="BusinessMatches"/>, with the Bots' <paramref name="Characters"/> in Seat order,
+    /// and the Side in <paramref name="PatentSeat"/> may be given a <paramref name="Patent"/>.
     /// </summary>
     internal sealed record Job(
-        string Variant, int Seed, string[] Factions, string[] Set, string? Mode = null, string? Environment = null, bool Teams = false, string[]? Characters = null, bool Trace = false)
+        string Variant, int Seed, string[] Factions, string[] Set, string? Mode = null, string? Environment = null, bool Teams = false, string[]? Characters = null, bool Trace = false,
+        string? Patent = null, int PatentSeat = 0)
     {
         public MatchFormat Format => Factions.Length switch
         {

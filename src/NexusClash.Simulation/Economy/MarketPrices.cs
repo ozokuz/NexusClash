@@ -47,6 +47,10 @@ public static class MarketPrices
         return earned;
     }
 
+    /// <summary>What <paramref name="atOnce"/> of <paramref name="good"/> bring as <see cref="EarnedBy"/> says, and <paramref name="late"/> more, each of which brings what the first of them does.</summary>
+    public static Credits EarnedLateBy(GoodRecord good, int shelf, int atOnce, int late, int feePerMille) =>
+        EarnedBy(good, shelf, atOnce, feePerMille) + new Credits(EarnedBy(good, shelf + atOnce, 1, feePerMille).Hundredths * late);
+
     /// <summary>The normal price times the root of how often this Shelf fits into the normal one: double at a quarter, half at four times.</summary>
     private static Credits PieceAt(GoodRecord good, int piece)
     {

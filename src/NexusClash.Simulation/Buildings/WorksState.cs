@@ -18,7 +18,7 @@ public sealed class WorksState
     /// <summary>True from the moment making it Bigger was paid for; it can't be done again.</summary>
     public bool IsEnlarged => _isEnlarged;
 
-    /// <summary>True while it is being made Bigger: it makes, takes in and puts out nothing.</summary>
+    /// <summary>True while it is being made Bigger or is folded up: it makes, takes in and puts out nothing.</summary>
     public bool IsClosed => _ticksClosed > 0;
 
     /// <summary>True once it works as a Bigger one.</summary>
@@ -29,8 +29,13 @@ public sealed class WorksState
     internal void Enlarge(int seconds)
     {
         _isEnlarged = true;
-        _ticksClosed = seconds * TickRate.TicksPerSecond;
+        Close(seconds * TickRate.TicksPerSecond);
     }
+
+    internal void Close(int ticks) => _ticksClosed = ticks;
+
+    /// <summary>True in the last tick before it opens.</summary>
+    internal bool IsAboutToOpen => _ticksClosed == 1;
 
     /// <summary>Takes <paramref name="seconds"/> off the time it is still closed, up to the last tick, which opens it.</summary>
     internal void HurryUp(float seconds) => _ticksClosed = SimMath.Max(1, _ticksClosed - (int)(seconds * TickRate.TicksPerSecond));

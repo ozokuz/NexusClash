@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/good_enough.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ReplaceRawGoodsDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+EverySeconds = 60
+
+[resource]
+script = ExtResource("1")
+Id = "good_enough"
+DisplayName = "Good Enough"
+Description = "Every {Effects.0.EverySeconds} seconds you may name a Raw resource. Your batches take it instead of any other Raw resource that you lack."
+StatusText = "Good Enough: one Raw resource stands in for others"
+Icon = ExtResource("2")
+Target = 4
+Effects = [SubResource("effect_1")]
