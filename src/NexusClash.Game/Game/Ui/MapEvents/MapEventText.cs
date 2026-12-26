@@ -61,7 +61,7 @@ public static class MapEventText
 
     private static string EndOf(MapEventShare share, string scoreText)
     {
-        List<string> parts = scoreText.Length == 0 ? [] : [$"{share.Score} {scoreText}"];
+        List<string> parts = scoreText.Length == 0 ? [] : [$"{share.Score} {(share.Score == 1 ? scoreText.TrimEnd('s') : scoreText)}"];
         if (share.Paid.Hundredths != 0)
         {
             parts.Add(share.Paid.Hundredths > 0 ? $"paid {CreditsText.Whole(share.Paid)} Credits" : $"pays {CreditsText.Whole(new Credits(-share.Paid.Hundredths))} Credits");

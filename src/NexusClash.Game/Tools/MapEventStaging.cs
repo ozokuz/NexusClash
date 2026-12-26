@@ -17,7 +17,7 @@ using NexusClash.World;
 namespace NexusClash.Tools;
 
 /// <summary>Stages a Map event of Short Economy for the parity screenshot set (see <see cref="ParityShotStaging"/>): its Rumour, with its holds half full, with a Good open above it, over, and the deck.</summary>
-internal static class MapEventStaging
+internal static partial class MapEventStaging
 {
     public const string ShotPrefix = "hud_event";
     public const string RumourShot = "hud_event_rumour";
@@ -30,14 +30,23 @@ internal static class MapEventStaging
     public const string ResultShot = "hud_event_result";
 
     private const int Workers = 4;
-    private const int StagedSeed = 5;
+    private const string Barge = "long_barge";
 
-    public static readonly string[] Shots = [RumourShot, OpenShot, OpenWithGoodShot, OverShot, DeckShot, ResultShot];
+    private static readonly DefinitionId _mode = new("short_economy");
+
+    public static string[] Shots => [RumourShot, OpenShot, OpenWithGoodShot, OverShot, DeckShot, ResultShot, .. _open.Keys.Select(id => OpenPrefix + id)];
+
+    /// <summary>An Event seed with which <paramref name="mapEvent"/> is the first card of a match of two in <paramref name="environment"/>.</summary>
+    public static int SeedFor(string mapEvent, DefinitionId? environment = null)
+    {
+        MapEventsRecord events = MatchConfig.FindMode(_mode)!.Events!.ToRecord();
+        return Enumerable.Range(1, 5000).First(seed => events.Shuffled(environment ?? MatchSettings.Default.Environment, MatchFormat.OneVsOne, seed)[0].Id.Value == mapEvent);
+    }
 
     public static void ChooseMatch(string shotId)
     {
-        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("short_economy")));
-        SceneRoutes.EventSeed = StagedSeed;
+        SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, _mode));
+        SceneRoutes.EventSeed = SeedFor(shotId.StartsWith(OpenPrefix, StringComparison.Ordinal) ? shotId[OpenPrefix.Length..] : Barge);
     }
 
     public static Vector3 Stage(ArenaBuildResult arena, string shotId)
@@ -53,6 +62,18 @@ internal static class MapEventStaging
         {
             match.Surrender(sides[1]);
             return arena.PlayerHq.GlobalPosition;
+        }
+
+        if (shotId.StartsWith(OpenPrefix, StringComparison.Ordinal))
+        {
+            foreach (SideId side in sides)
+            {
+                Vector3 home = (side == sides[0] ? arena.PlayerHq : arena.OrangeHq).GlobalPosition;
+                MatchStaging.AddFinished(match, side, new DefinitionId("sawmill"), home + (home.DirectionTo(Vector3.Zero) * 8f));
+            }
+
+            PlayUntil(match, events => events.Current is { IsOpen: true });
+            return _open[shotId[OpenPrefix.Length..]](match, sides) + new Vector3(0f, 0f, -5f);
         }
 
         PlayUntil(match, events => events.Current != null);

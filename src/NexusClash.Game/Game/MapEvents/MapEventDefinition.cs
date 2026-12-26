@@ -53,6 +53,12 @@ public sealed partial class MapEventDefinition : Resource
     /// <summary>For whom its places are fair: the first of these the Map has. Empty for an event without a place.</summary>
     [Export] public Godot.Collections.Array<PlaceSharing> Places { get; set; } = [];
 
+    /// <summary>How many places it goes through at most, one after the other; 0 for an event that stays where it is.</summary>
+    [Export] public int MostPlaces { get; set; }
+
+    /// <summary>With how few places such an event can still be held.</summary>
+    [Export] public int LeastPlaces { get; set; }
+
     [Export] public ContestDefinition? Contest { get; set; }
     [Export] public EventEffectDefinition[] Rewards { get; set; } = [];
     [Export] public EventEffectDefinition[] Unanswered { get; set; } = [];
@@ -72,6 +78,9 @@ public sealed partial class MapEventDefinition : Resource
     /// <summary>What an answer costs besides, in Credits and roughly: for Bots.</summary>
     [Export] public int RoughCost { get; set; }
 
+    /// <summary>True when the order of its places matters, so that they are numbered.</summary>
+    public bool IsRoute => MostPlaces > 0;
+
     /// <summary>The cards its effects play.</summary>
     public IEnumerable<CardDefinition> Cards => Rewards.Concat(Unanswered).SelectMany(effect => effect.Cards);
 
@@ -85,6 +94,8 @@ public sealed partial class MapEventDefinition : Resource
         RumourSeconds = RumourSeconds,
         StaySeconds = StaySeconds,
         Places = [.. Places],
+        MostPlaces = MostPlaces,
+        LeastPlaces = LeastPlaces,
         Contest = Contest?.ToRecord() ?? throw new InvalidOperationException($"Map event \"{Id}\" has no Contest."),
         Rewards = [.. Array.ConvertAll(Rewards, effect => effect.ToRecord())],
         Unanswered = [.. Array.ConvertAll(Unanswered, effect => effect.ToRecord())],

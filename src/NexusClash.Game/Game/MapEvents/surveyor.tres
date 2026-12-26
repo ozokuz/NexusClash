@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/PlantStakesDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/StakesToClaimsDefinition.cs" id="3"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/surveyor.svg" id="4"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/plant_stakes_board.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/surveyor_prop.tscn" id="6"]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Claims = PackedInt32Array(1, 1, 1, 2, 3)
+LeadSeconds = 25
+WaitSeconds = 10
+LongestLegSeconds = 40
+Walker = "surveyor"
+Board = ExtResource("5")
+
+[sub_resource type="Resource" id="claims"]
+script = ExtResource("3")
+ClaimCredits = 100
+SalePrice = 120
+
+[resource]
+script = ExtResource("1")
+Id = "surveyor"
+DisplayName = "The Surveyor"
+Icon = ExtResource("4")
+Prop = ExtResource("6")
+RumourText = "A Surveyor will plant a stake at each numbered place. Have a Worker there and the land is yours: {Contest.Claims.0} Claim at the first, {Contest.Claims.4} at the last."
+TaskText = "Be at a stake with a Worker when she plants it, and stay until she is done with the last."
+PrizeText = "Whoever holds a stake gets its Claims. Several Sides share them."
+NobodyText = "The Claims are for sale at {Rewards.0.SalePrice} Credits each."
+ScoreText = "stakes"
+Kind = 0
+RumourSeconds = 45
+StaySeconds = 250
+Places = Array[int]([0, 1, 2])
+MostPlaces = 5
+LeastPlaces = 3
+Contest = SubResource("contest")
+Rewards = [SubResource("claims")]
+Unanswered = [SubResource("claims")]
+RoughWorth = 400
+RoughWorkers = 3
+RoughCost = 100

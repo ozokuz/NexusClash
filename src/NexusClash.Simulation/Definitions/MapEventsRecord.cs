@@ -61,6 +61,20 @@ public sealed record MapEventsRecord
     /// <summary>Every event there is in this mode, whatever world or Format it needs.</summary>
     public ValueList<MapEventRecord> Catalogue { get; init; } = [];
 
+    /// <summary>The cards of a match from the top, as <paramref name="eventSeed"/> shuffles them. It would tell a player what comes: only for the Host, tools and tests.</summary>
+    public ValueList<MapEventRecord> Shuffled(DefinitionId environment, MatchFormat format, int eventSeed)
+    {
+        MapEventRecord[] deck = [.. Catalogue.Where(each => each.Fits(environment, format))];
+        var random = MatchRandom.ForMapEvent(eventSeed, 0);
+        for (int i = deck.Length - 1; i > 0; i--)
+        {
+            int other = random.Next(0, i + 1);
+            (deck[i], deck[other]) = (deck[other], deck[i]);
+        }
+
+        return [.. deck.Take(DeckSize)];
+    }
+
     /// <summary>The event <paramref name="id"/>. Throws when the mode has none.</summary>
     public MapEventRecord Get(DefinitionId id) => Catalogue.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Map event \"{id}\".", nameof(id));
 }

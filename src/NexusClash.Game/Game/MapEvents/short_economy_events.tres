@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://Game/MapEvents/PlaceSetDefinition.cs" id="2"]
 [ext_resource type="Resource" path="res://Game/MapEvents/long_barge.tres" id="long_barge"]
 [ext_resource type="Resource" path="res://Game/MapEvents/auditor.tres" id="auditor"]
+[ext_resource type="Resource" path="res://Game/MapEvents/surveyor.tres" id="surveyor"]
 
 [sub_resource type="Resource" id="landing"]
 script = ExtResource("2")
@@ -72,4 +73,4 @@ QuietSeconds = 10
 ClearBeforeBellSeconds = 60
 SmallPrizePerMille = 500
 LargePrizePerMille = 1500
-Catalogue = [ExtResource("long_barge"), ExtResource("auditor")]
+Catalogue = [ExtResource("long_barge"), ExtResource("auditor"), ExtResource("surveyor")]

@@ -51,7 +51,7 @@ public sealed partial class ArenaHudController
         }
 
         _eventsOf = match;
-        _eventDeck.Bind(match);
+        _eventDeck.Bind(match, _boundInput);
         _eventCard.Bind(match, _boundInput);
         if (match != null)
         {

@@ -40,6 +40,20 @@ public readonly record struct EventGroundView(Vector3 Position, int Cells)
 public sealed record MapEventView(EntityId Id, DefinitionId Event, ValueList<int> Grounds, float SecondsLeft, ContestView? Contest)
 {
     public bool IsOpen => Contest != null;
+
+    /// <summary>Which of its places the one with <paramref name="ground"/> as its number in <see cref="MapEventsView.Grounds"/> is, from 0; negative when it is elsewhere.</summary>
+    public int NumberOf(int ground)
+    {
+        for (int i = 0; i < Grounds.Count; i++)
+        {
+            if (Grounds[i] == ground)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
 }
 
 /// <summary>What everybody hears when an event closes.</summary>

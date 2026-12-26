@@ -307,6 +307,9 @@ public static class OrderRejectionText
             OrderRejection.NotWantedThere => "Nobody wants that Good there",
             OrderRejection.EventHasEnough => "There is no room for more of it there",
             OrderRejection.CannotDeliver => "Only Workers can bring Goods there",
+            OrderRejection.OnlyWorkersThere => "Only Workers can go there",
+            OrderRejection.TooLateThere => "It is too late for that one",
+            OrderRejection.NoClaimForSale => "No Claim is for sale",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 

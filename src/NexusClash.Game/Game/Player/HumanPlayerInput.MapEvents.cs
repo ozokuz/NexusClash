@@ -1,10 +1,13 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using NexusClash.Entities.Units;
+using NexusClash.MapEvents;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Orders;
@@ -13,22 +16,22 @@ using NexusClash.World.MapEvents;
 
 namespace NexusClash.Player;
 
-/// <summary>Goods for a Map event from the local player: a right-click on what wants them, or a button on its card, sends every selected Worker there with them.</summary>
+/// <summary>Map events from the local player: a right-click on what stands at one, or a button on its card, sends every selected Worker there.</summary>
 public sealed partial class HumanPlayerInput
 {
-    /// <summary>What a right-click at <paramref name="point"/> of <paramref name="place"/> does; empty without a selected Worker or an event that takes Goods.</summary>
+    /// <summary>What a right-click at <paramref name="point"/> of <paramref name="place"/> does; empty without a selected Worker or anything to do there.</summary>
     public string EventHintFor(EventPlace place, Vector3 point)
     {
-        if (ActiveMatch is not { HasMatchEnded: false } match || place.GoodAt(point) is not DefinitionId good || SelectedCarriers(match).Count is not (> 0 and int workers))
+        if (ActiveMatch is not { HasMatchEnded: false } match || place.WorkAt(point) is not EventWork work || SelectedWorkers(match).Count is not (> 0 and int workers))
         {
             return string.Empty;
         }
 
-        return $"Right-click to have {(workers == 1 ? "it" : $"all {workers}")} bring {match.Config.Goods.GetDisplayName(good)}";
+        return $"Right-click to have {(workers == 1 ? "it" : $"all {workers}")} {NameOf(work, match)}";
     }
 
-    /// <summary>Sends the selected Workers to the open event with <paramref name="good"/>, or says why not.</summary>
-    public void SendToEvent(DefinitionId good)
+    /// <summary>Sends the selected Workers to do <paramref name="work"/> at the open event, or says why not.</summary>
+    public void DoAtEvent(EventWork work)
     {
         if (ActiveMatch is not MatchController match || match.LastView?.Events is not { Current: { IsOpen: true } current } events)
         {
@@ -41,34 +44,67 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        List<Unit> workers = SelectedCarriers(match);
-        if (workers.Count == 0)
+        EntityId[] workers = [.. SelectedWorkers(match).Select(unit => unit.Id)];
+        if (workers.Length == 0)
         {
             match.ReportRefusal("Select the Workers to send first");
             return;
         }
 
         SetRetrainJob(null);
+        MatchOrder order = work switch
+        {
+            BringWork bring => MatchOrder.DeliverToEvent(LocalSide, workers, current.Id, bring.Good),
+            AttendWork attend => MatchOrder.AttendEvent(LocalSide, workers, current.Id, attend.Spot),
+            _ => throw new ArgumentException($"No Order for {work}.", nameof(work)),
+        };
         if (current.Grounds.Count > 0)
         {
-            PingOrder(MatchOrderKind.DeliverToEvent, null, events.Grounds[current.Grounds[0]].Position.ToGodot());
+            int place = work is AttendWork { Spot: int spot } && spot < current.Grounds.Count ? spot : 0;
+            PingOrder(order.Kind, null, events.Grounds[current.Grounds[place]].Position.ToGodot());
         }
 
-        match.Submit(MatchOrder.DeliverToEvent(LocalSide, [.. workers.Select(unit => unit.Id)], current.Id, good), outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
+        SubmitForEvent(match, order);
     }
 
-    /// <summary>Takes a right-click at <paramref name="point"/> of <paramref name="place"/> as an Order to bring what is wanted there; false when nothing is or nobody selected can, so the click means the ground.</summary>
+    /// <summary>Buys one of the Claims a Map event left for sale.</summary>
+    public void BuySpareClaim()
+    {
+        if (ActiveMatch is not MatchController match)
+        {
+            return;
+        }
+
+        if (RefusalToGiveOrders() is string refusal)
+        {
+            match.ReportRefusal(refusal);
+            return;
+        }
+
+        SubmitForEvent(match, MatchOrder.BuyClaim(LocalSide));
+    }
+
+    private static void SubmitForEvent(MatchController match, MatchOrder order) => match.Submit(order, outcome => match.ReportRefusal(OrderRejectionText.Format(outcome)));
+
+    private static string NameOf(EventWork work, MatchController match) => work switch
+    {
+        BringWork bring => $"bring {match.Config.Goods.GetDisplayName(bring.Good)}",
+        AttendWork attend => attend.Does,
+        _ => string.Empty,
+    };
+
+    /// <summary>Takes a right-click at <paramref name="point"/> of <paramref name="place"/> as an Order to do what there is to do; false when nothing is or nobody selected can, so the click means the ground.</summary>
     private bool TryRightClickEvent(EventPlace place, Vector3 point)
     {
-        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || place.GoodAt(point) is not DefinitionId good || SelectedCarriers(match).Count == 0)
+        if (RefusalToGiveOrders() != null || ActiveMatch is not MatchController match || place.WorkAt(point) is not EventWork work || SelectedWorkers(match).Count == 0)
         {
             return false;
         }
 
-        SendToEvent(good);
+        DoAtEvent(work);
         return true;
     }
 
-    private List<Unit> SelectedCarriers(MatchController match) => match.Definitions is not MatchDefinitions definitions ? []
+    private List<Unit> SelectedWorkers(MatchController match) => match.Definitions is not MatchDefinitions definitions ? []
         : [.. _selection.SelectedUnits.Where(unit => unit.Shown is UnitView { Detail.Hero: null } shown && definitions.GetUnit(shown.Definition).Gathering != null)];
 }

@@ -1,0 +1,70 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events.Contests;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
+using NexusClash.World;
+
+namespace NexusClash.Tools;
+
+/// <summary>A shot of each of the other events in the middle of what one does there.</summary>
+internal static partial class MapEventStaging
+{
+    /// <summary>What the id of the event follows in a shot of it while it is open.</summary>
+    public const string OpenPrefix = "hud_event_at_";
+
+    /// <summary>Plays each event on from its Call, and returns where to look.</summary>
+    private static readonly SortedDictionary<string, Func<MatchController, SideId[], Vector3>> _open = new(StringComparer.Ordinal)
+    {
+        ["auditor"] = PlayAuditor,
+        ["surveyor"] = PlaySurveyor,
+    };
+
+    private static Vector3 PlayAuditor(MatchController match, SideId[] sides)
+    {
+        match.RunTicks(TickRate.TicksPerSecond);
+        DefinitionId good = ((HoldLeastView)Contest(match)).Good!.Value;
+        MatchStaging.SetGoods(match, sides[0], [new GoodAmount(good, 34)]);
+        MatchStaging.SetGoods(match, sides[1], [new GoodAmount(good, 12)]);
+        match.RunTicks(TickRate.TicksPerSecond);
+        return match.LastView!.Units.First(unit => unit.Definition.Value == "auditor").Position.ToGodot();
+    }
+
+    private static Vector3 PlaySurveyor(MatchController match, SideId[] sides)
+    {
+        Vector3[] places = PlacesOf(match);
+        for (int spot = 0; spot < places.Length; spot++)
+        {
+            SendTo(match, sides[spot % 2], spot, places[spot], 1);
+        }
+
+        SendTo(match, sides[1], 0, places[0], 1);
+        PlayUntilContest(match, contest => ((PlantStakesView)contest).Stakes[1].IsPlanted);
+        return places[1];
+    }
+
+    private static ContestView Contest(MatchController match) => match.LastView!.Events!.Current!.Contest!;
+
+    private static Vector3[] PlacesOf(MatchController match) => [.. match.LastView!.Events!.Current!.Grounds.Select(ground => match.LastView!.Events!.Grounds[ground].Position.ToGodot())];
+
+    /// <summary>Puts <paramref name="count"/> Workers of <paramref name="side"/> down near <paramref name="place"/>, each Side on its own edge.</summary>
+    private static EntityId[] WorkersAt(MatchController match, SideId side, Vector3 place, int count) =>
+        [.. Enumerable.Range(0, count).Select(n => MatchStaging.SpawnUnit(match, side, new DefinitionId("worker"), place + new Vector3(((int)side * 3f) - 4f, 0f, n + 3f)))];
+
+    private static void SendTo(MatchController match, SideId side, int spot, Vector3 place, int count) =>
+        match.Submit(MatchOrder.AttendEvent(side, WorkersAt(match, side, place, count), match.LastView!.Events!.Current!.Id, spot));
+
+    private static void PlayUntilContest(MatchController match, Func<ContestView, bool> isThere)
+    {
+        for (int second = 0; second < 300 && match.LastView!.Events!.Current is not null && !isThere(Contest(match)); second++)
+        {
+            match.RunTicks(TickRate.TicksPerSecond);
+        }
+    }
+}

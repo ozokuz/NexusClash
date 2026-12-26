@@ -26,7 +26,7 @@ public sealed partial class Match
     private readonly List<SideId> _lastEventWinners = [];
 
     /// <summary>The cards of the match from the top. It follows from the settings, so it is no state.</summary>
-    private List<MapEventRecord> _deck = [];
+    private ValueList<MapEventRecord> _deck = [];
 
     private MapEventRun? _event;
     private MapEventEnd? _lastEvent;
@@ -77,15 +77,7 @@ public sealed partial class Match
             _eventGrounds.AddRange(map.Reserved.Where(place => rules.Grounds.Any(grounds => grounds.Use == place.Use)));
         }
 
-        _deck = [.. rules.Catalogue.Where(each => each.Fits(Environment.Id, Settings.Format))];
-        var random = MatchRandom.ForMapEvent(Settings.EventSeed, 0);
-        for (int i = _deck.Count - 1; i > 0; i--)
-        {
-            int other = random.Next(0, i + 1);
-            (_deck[i], _deck[other]) = (_deck[other], _deck[i]);
-        }
-
-        _deck.RemoveRange(SimMath.Min(rules.DeckSize, _deck.Count), SimMath.Max(0, _deck.Count - rules.DeckSize));
+        _deck = rules.Shuffled(Environment.Id, Settings.Format, Settings.EventSeed);
         foreach (CardRecord card in _deck.SelectMany(each => each.Contest.Cards.Concat(each.Rewards.Concat(each.Unanswered).SelectMany(effect => effect.Cards))))
         {
             _eventCards.Add(card.Id, card);

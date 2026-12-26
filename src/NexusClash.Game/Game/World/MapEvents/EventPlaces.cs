@@ -49,7 +49,8 @@ public sealed partial class EventPlaces : Node3D
                 _places.Add(place);
             }
 
-            _places[i].ShowEvent(events.Current is MapEventView current && current.Grounds.Contains(i) ? current : null, _matchController!);
+            int number = events.Current?.NumberOf(i) ?? -1;
+            _places[i].ShowEvent(number >= 0 ? events.Current : null, number, _matchController!);
         }
     }
 }
