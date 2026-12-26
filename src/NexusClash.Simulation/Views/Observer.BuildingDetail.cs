@@ -134,7 +134,7 @@ public static partial class Observer
 
     private static HaulersView? HaulersOf(Match match, EntityId building)
     {
-        if (match.Stores?.At(building) is not { Depot: not null } depot)
+        if (match.Stores?.At(building) is not { Depot: not null } depot || match.Definitions.GetBuilding(match.GetBuilding(building).Definition).Sharing != null)
         {
             return null;
         }

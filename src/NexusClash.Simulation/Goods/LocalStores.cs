@@ -20,7 +20,7 @@ public sealed partial class LocalStores : ILogistics
     private readonly bool _hasFronts;
     private readonly bool _hasOffers;
     private readonly bool _hasShelves;
-    private readonly Func<EntityId, ShelfRecord?> _shelfOf;
+    private readonly Func<EntityId, BuildingRecord?> _recordOf;
     private readonly List<BuildingStores> _buildings = [];
     private readonly Dictionary<EntityId, BuildingStores> _buildingsById = [];
 
@@ -31,7 +31,7 @@ public sealed partial class LocalStores : ILogistics
     /// <summary>The stores the charge at hand may take from, in turn.</summary>
     private readonly List<(BuildingStores At, GoodsStore Store)> _sources = [];
 
-    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers, bool hasShelves, Func<EntityId, ShelfRecord?> shelfOf)
+    internal LocalStores(IReadOnlyList<SideId> sides, IReadOnlyList<GoodRecord> goods, LocalStoresRecord rules, bool hasFronts, bool hasOffers, bool hasShelves, Func<EntityId, BuildingRecord?> recordOf)
     {
         _sides = [.. sides];
         _goods = new DefinitionId[goods.Count];
@@ -46,7 +46,7 @@ public sealed partial class LocalStores : ILogistics
         _hasFronts = hasFronts;
         _hasOffers = hasOffers;
         _hasShelves = hasShelves;
-        _shelfOf = shelfOf;
+        _recordOf = recordOf;
         _usable = new int[_sides.Length][];
         for (int i = 0; i < _usable.Length; i++)
         {

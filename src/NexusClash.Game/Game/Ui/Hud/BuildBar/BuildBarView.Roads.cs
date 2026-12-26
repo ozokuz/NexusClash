@@ -27,7 +27,7 @@ public sealed partial class BuildBarView
         }
 
         IReadOnlyList<RoadPriceRecord> prices = PricesOf(tool, match, match.LocalSide);
-        bool isAtOnce = match.Config.PlayedFactionOf(match.LocalSide).Roads is { LaysAtOnce: true };
+        bool isAtOnce = match.Config.PlayedFactionOf(match.LocalSide).Roads is { LaysAtOnce: true } || tool == RoadTools.Track;
         List<string> body = [shown.Describe()];
         body.AddRange(prices.Select(price => $"{(price.Cells == 1 ? "Each cell" : $"Every {price.Cells} cells")}: {string.Join(" and ", price.Goods.Select(cost => $"{cost.Amount} {match.Config.Goods.GetDisplayName(cost.Good)}"))}."));
         if (RoadTools.KindOf(tool) != Simulation.Roads.RoadKind.None)

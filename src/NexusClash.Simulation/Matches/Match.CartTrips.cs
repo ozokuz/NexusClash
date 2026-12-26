@@ -124,7 +124,7 @@ public sealed partial class Match
             return;
         }
 
-        if (WaitsForConvoy(fleet, cart))
+        if (RushedOf(cart.Side) == null && WaitsForConvoy(fleet, cart))
         {
             cart.Goal = EntityId.None;
             cart.NeedsRoute = false;
@@ -147,6 +147,20 @@ public sealed partial class Match
         if (IsAbroad(cart))
         {
             return false;
+        }
+
+        if (RushedOf(cart.Side) is BuildingState rushed)
+        {
+            if (TryHandleForRush(fleet, cart, rushed))
+            {
+                return true;
+            }
+
+            // On to where it is wanted, not back down here.
+            if (cart.Load == null || BringsToRush(fleet, cart, rushed))
+            {
+                return false;
+            }
         }
 
         LocalStores stores = fleet.Stores;
@@ -252,6 +266,11 @@ public sealed partial class Match
         if (_offers?.DealOf(cart.Line) is DealState deal)
         {
             return NextGoalFor(fleet, cart, deal);
+        }
+
+        if (RushedOf(cart.Side) is BuildingState rushed && (cart.Load == null || BringsToRush(fleet, cart, rushed)))
+        {
+            return NextGoalFor(fleet, cart, rushed);
         }
 
         CartLine? line = fleet.LineOf(cart.Line);

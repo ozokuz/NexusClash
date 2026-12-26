@@ -39,6 +39,9 @@ public sealed partial class Deposit : Node3D
     /// <summary>From how much of its Yield on a young one looks like the second and the third step, not like a sapling.</summary>
     [Export] private Vector2 _growthSteps = new(0.17f, 0.25f);
 
+    /// <summary>What stays where a Deep Pit fell in on it.</summary>
+    [Export] private PackedScene? _fallenIn;
+
     // What the view last drew (or, unbound, was configured with or shown from a LAN Guest's match view); the match holds the real Yield.
     private DefinitionId _good;
     private int _maxYield;
@@ -54,6 +57,7 @@ public sealed partial class Deposit : Node3D
     private float _appearanceScale = 1f;
     private DepositYouth _youth;
     private Node3D? _youngLook;
+    private Node3D? _fallenLook;
     private Material? _outline;
 
     public event Action<Deposit>? Changed;
@@ -233,6 +237,7 @@ public sealed partial class Deposit : Node3D
         bool wasDepleted = _remainingYield <= 0;
         (_remainingYield, _youth) = (remaining, youth);
         ShowGrowth();
+        ShowFallenIn();
         UpdateVisualScale();
         bool depleted = _remainingYield <= 0;
         if (wasDepleted && !depleted)
@@ -323,6 +328,23 @@ public sealed partial class Deposit : Node3D
         }
 
         ShowOutline();
+    }
+
+    /// <summary>Leaves a hole where a pit fell in. It hangs beside the Deposit, which is out of sight as nothing is left of it.</summary>
+    private void ShowFallenIn()
+    {
+        bool hasFallen = _youth == DepositYouth.FallenIn;
+        if (hasFallen && _fallenLook == null && _fallenIn != null && GetParent() is Node parent)
+        {
+            _fallenLook = _fallenIn.Instantiate<Node3D>();
+            _fallenLook.Position = Position;
+            parent.AddChild(_fallenLook);
+        }
+
+        if (_fallenLook != null)
+        {
+            _fallenLook.Visible = hasFallen;
+        }
     }
 
     private void ShowOutline()

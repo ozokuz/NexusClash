@@ -20,6 +20,7 @@ Content = PackedStringArray("great_wheel")
 [resource]
 script = ExtResource("1")
 Id = "wind_and_water"
+ForkPartner = "boiler_houses"
 DisplayName = "Wind and Water"
 Description = "You can build the Great Wheel beside Water or Gas, or at the top of a Cliff: it drives three buildings for nothing, and has to be locked in a Storm."
 Icon = ExtResource("2")

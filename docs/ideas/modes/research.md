@@ -359,9 +359,9 @@ You are going that way anyway.
 - **Tier:** II
 - **Needs:** Waystations
 - **Instead of:** Convoys
-- **Does:** every Worker takes a load along on any walk: to work, to the shelter, to a building site. You need no haulers for small Goods, and there is nothing to rob except pockets.
+- **Does:** a Worker with empty hands takes a load along on the way to its crew, a Deposit, a building site, a meal, or a shelter while the Storm isn't there yet, when that load lies on its way and is wanted there too. It goes six metres out of its way for it at most. You need fewer haulers for small Goods, and there is nothing to rob except pockets.
 - **Breakthrough:** have ten different Workers deliver a load in the same minute.
-- **The choice:** heavy Goods don't fit in pockets, and you pay with your Carts: only three may be on the road at once. Steel, Engines and Nexus Cores wait in line. A colony with few people gets very little from it.
+- **The choice:** heavy Goods don't fit in pockets, and you pay with your Carts: only three may be on the road at once. Steel, Metal, Stone, Engines and Nexus Cores wait in line. A colony with few people gets very little from it.
 
 ### Cliff Hoists
 
@@ -411,7 +411,7 @@ One roof for everything. The fire brigade has asked us to reconsider.
 - **Tier:** III
 - **Needs:** Waystations, Ration Cards
 - **Instead of:** None
-- **Does:** adds one great store. It is a Depot without haulers: all buildings close around it share its inventory as if they were one Stockpile, so nothing is hauled between them. You may own only one.
+- **Does:** adds one great store. It is a Depot without haulers: all buildings and Construction sites close around it share its inventory as if they were one Stockpile, so nothing is hauled between them. An HQ, Depot or Granary that close shares too. Farther away, only Carts and Waystations bring its Goods. You may own only one.
 - **Breakthrough:** hold ten different Goods in your colony at once.
 - **The choice:** it saves half your haulers and puts all you own under one roof. If it burns, all of it burns. If it is full of Berries, nobody gets Steel. Players with a spread-out colony should keep their roads.
 
@@ -424,7 +424,7 @@ Drop everything. No, not that.
 - **Tier:** IV
 - **Needs:** Common Store
 - **Instead of:** None
-- **Does:** once per Weather cycle, point at one building or Construction site and ring the bell. For two minutes, every hauler, Cart and idle Worker serves only that. They may even take Goods out of your other buildings.
+- **Does:** once per Weather cycle, point at one building or Construction site and ring the bell. For two minutes, every hauler, Cart and idle Worker serves only that. They may even take Goods out of your other buildings, once those lie nowhere else. A Cart that is on the road already brings its load home first, and whoever has an Order from you keeps it. Idle Workers also build when nothing is left to carry.
 - **Breakthrough:** finish a building that needs four different Goods within three minutes of placing it.
 - **The choice:** everything else goes hungry, and it takes a long time to put things back. It finishes a Wonder, or a wall, one step ahead of the enemy. Used badly, it is the most expensive way to build a House.
 

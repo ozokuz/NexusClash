@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/rush_order.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/RushOrdersDefinition.cs" id="3"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Seconds = 120
+CycleSeconds = 600
+
+[resource]
+script = ExtResource("1")
+Id = "rush_order"
+DisplayName = "Rush Order"
+Description = "Once per Storm cycle, choose one building or Construction site: for two minutes all haulers, Carts and idle Workers serve only that, and take what it needs even from your other buildings."
+Icon = ExtResource("2")
+Branch = 1
+Tier = 3
+Knowledge = 200
+Goods = Dictionary[String, int]({"instruments": 4})
+Needs = PackedStringArray("common_store")
+Effects = [SubResource("effect_1")]

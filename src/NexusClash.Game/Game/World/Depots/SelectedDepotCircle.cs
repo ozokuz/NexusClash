@@ -71,7 +71,7 @@ public sealed partial class SelectedDepotCircle : Node3D
             return;
         }
 
-        EntityId depot = SelectedOwn(view) is { Detail.Haulers: not null } selected ? selected.Id : EntityId.None;
+        EntityId depot = SelectedOwn(view) is { Detail: not null } selected && selected.StoreFor(StoreRole.Depot) != null ? selected.Id : EntityId.None;
         if (depot.IsNone || _matchController!.StoreRules is not { } rules)
         {
             _drawn = EntityId.None;
@@ -93,8 +93,9 @@ public sealed partial class SelectedDepotCircle : Node3D
 
         (_drawn, _buildings) = (depot, buildings);
         view.TryGetBuilding(depot, out BuildingView at);
-        DepotForecast forecast = new(view, at.Side, rules.DepotReach);
-        _circle.Show(at.Position.ToGodot(), rules.DepotReach, [.. forecast.ServedBy(depot).Select(each => each.Position.ToGodot())], _matchController.Map?.Terrain);
+        DepotForecast forecast = new(view, at.Side, rules.DepotReach, _matchController.Definitions!.SharesWithin);
+        float shares = _matchController.Definitions!.SharesWithin(at.Definition);
+        _circle.Show(at.Position.ToGodot(), shares > 0f ? shares : rules.DepotReach, [.. forecast.ServedBy(depot).Select(each => each.Position.ToGodot())], _matchController.Map?.Terrain);
     }
 
     private BuildingView? SelectedOwn(MatchView view) =>

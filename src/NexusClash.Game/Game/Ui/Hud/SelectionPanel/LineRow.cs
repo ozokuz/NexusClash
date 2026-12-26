@@ -26,8 +26,12 @@ public sealed partial class LineRow : VBoxContainer
     [Export] private OptionButton _return = null!;
     [Export] private Label _thereLabel = null!;
     [Export] private Label _backLabel = null!;
+    [Export] private Control _convoyRow = null!;
+    [Export] private OptionButton _convoy = null!;
+    [Export] private Label _convoyLabel = null!;
 
     private readonly List<DefinitionId> _goods = [];
+    private readonly List<int> _departures = [];
     private MatchController? _match;
 
     public LineView? Line { get; private set; }
@@ -36,6 +40,10 @@ public sealed partial class LineRow : VBoxContainer
     public string CartsText => _cartsLabel.Text;
     public OptionButton Good => _good;
     public OptionButton Return => _return;
+
+    /// <summary>When its Carts leave: each when it is full, or together so often.</summary>
+    public OptionButton Convoy => _convoy;
+    public string ConvoyText => _convoyRow.Visible ? _convoyLabel.Text : string.Empty;
     public UiButton MoreButton => _moreButton;
     public UiButton RemoveButton => _removeButton;
 
@@ -43,6 +51,11 @@ public sealed partial class LineRow : VBoxContainer
     {
         UiKit.AddTooltip(_good, () => new TooltipContent { Title = "What they bring", Body = "Carts wait until they are full, but no longer than a while." });
         UiKit.AddTooltip(_return, () => new TooltipContent { Title = "What they bring back", Body = "Without it they come back empty." });
+        UiKit.AddTooltip(_convoy, () => new TooltipContent
+        {
+            Title = "When they leave",
+            Body = $"Together they go as a convoy: up to {_match?.Definitions?.ModeOrDefault(_match.Config.Mode).Carts?.Convoy?.MaxCarts} Carts, at full speed on any road. Right-click the convoy with fighters to have them walk along.",
+        });
         UiKit.AddTooltip(_removeButton, () => new TooltipContent { Title = "Delete this line", Body = "Its Carts unload at the nearest Depot and wait for another line." });
     }
 
@@ -64,10 +77,37 @@ public sealed partial class LineRow : VBoxContainer
         Choose(_return, line.ReturnGood is DefinitionId back ? _goods.IndexOf(back) + 1 : 0);
         UiKit.SetText(_thereLabel, FlowText.Rate(line, FlowText.There(line, view.Tick, cycleSeconds), view.Tick, cycleSeconds));
         UiKit.SetText(_backLabel, line.ReturnGood == null ? string.Empty : FlowText.Rate(line, FlowText.Back(line, view.Tick, cycleSeconds), view.Tick, cycleSeconds));
+        ShowConvoy(line, match);
+    }
+
+    private void ShowConvoy(LineView line, MatchController match)
+    {
+        ConvoyRecord? rules = match.Definitions?.ModeOrDefault(match.Config.Mode).Carts?.Convoy;
+        UiKit.SetActive(_convoyRow, rules != null && match.LockTextOf(line.Side, BuildRights.Convoy) == null);
+        if (rules == null || !_convoyRow.Visible)
+        {
+            return;
+        }
+
+        if (!_departures.SequenceEqual(rules.Departures))
+        {
+            _departures.Clear();
+            _departures.AddRange(rules.Departures);
+            _convoy.Clear();
+            _convoy.AddItem("Each when it is full");
+            foreach (int seconds in _departures)
+            {
+                _convoy.AddItem($"Together every {KnowHowText.Clock(seconds)}");
+            }
+        }
+
+        Choose(_convoy, _departures.IndexOf(line.DepartEvery) + 1);
+        UiKit.SetText(_convoyLabel, line.DepartEvery == 0 ? string.Empty
+            : $"In {KnowHowText.Clock(line.LeavesIn)}, {(line.Escorts == 0 ? "no fighters" : line.Escorts == 1 ? "1 fighter" : $"{line.Escorts} fighters")}");
     }
 
     /// <summary>"24 m NE": tells two Depots apart.</summary>
-    private static string Whereabouts(BuildingView from, BuildingView to)
+    internal static string Whereabouts(BuildingView from, BuildingView to)
     {
         var way = new Vector2(to.Position.X - from.Position.X, to.Position.Z - from.Position.Z);
         string[] names = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"];
@@ -113,6 +153,8 @@ public sealed partial class LineRow : VBoxContainer
     public void OnGoodSelected(int index) => Give(line => MatchOrder.SetLineGood(line.Side, line.Id, _goods[index]));
 
     public void OnReturnSelected(int index) => Give(line => MatchOrder.SetLineReturn(line.Side, line.Id, index == 0 ? null : _goods[index - 1]));
+
+    public void OnConvoySelected(int index) => Give(line => MatchOrder.SetConvoy(line.Side, line.Id, index == 0 ? 0 : _departures[index - 1]));
 
     private void Give(System.Func<LineView, MatchOrder> orderFor)
     {

@@ -12,6 +12,7 @@ public static partial class MatchViewCodec
     private const byte Driven = 8;
     private const byte Turns = 16;
     private const byte HasPressure = 32;
+    private const byte Rushed = 64;
 
     private const byte HasSettlement = 128;
 
@@ -28,7 +29,7 @@ public static partial class MatchViewCodec
         }
 
         writer.Write((byte)((view.Partner.IsNone ? 0 : Tied) | (view.RestsForPartner ? RestsForPartner : 0) | (view.SecondsToFallIn != null ? Shakes : 0)
-            | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0) | (SettlementFlagsOf(view) != 0 ? HasSettlement : 0)));
+            | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0) | (view.RushSeconds != null ? Rushed : 0) | (SettlementFlagsOf(view) != 0 ? HasSettlement : 0)));
         if (!view.Partner.IsNone)
         {
             writer.Write(view.Partner);
@@ -47,6 +48,11 @@ public static partial class MatchViewCodec
         if (IsWheel(view))
         {
             writer.Write((byte)((int)view.Spot | (view.IsLocked ? IsLocked : 0) | (view.RunsWild ? RunsWild : 0)));
+        }
+
+        if (view.RushSeconds is int rush)
+        {
+            writer.Write((ushort)rush);
         }
 
         if (view.Pressure is PressureView pressure)
@@ -84,6 +90,7 @@ public static partial class MatchViewCodec
             view = view with { Spot = (DriveSpot)(wheel & ~(IsLocked | RunsWild)), IsLocked = (wheel & IsLocked) != 0, RunsWild = (wheel & RunsWild) != 0 };
         }
 
+        view = (flags & Rushed) != 0 ? view with { RushSeconds = reader.ReadUInt16() } : view;
         if ((flags & HasPressure) != 0)
         {
             int percent = reader.ReadByte();

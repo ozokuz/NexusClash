@@ -98,6 +98,7 @@ public sealed partial class Match
         fleet.Traffic.Mud = MudNow;
         fleet.Traffic.Gates = GateSpeeds();
         TickConvoys(fleet);
+        TickCartLimits(fleet);
         HoldUpCarts(fleet);
         TickDealCarts(fleet);
         TickLines(fleet);

@@ -48,8 +48,10 @@ public sealed partial class PowerBar : VBoxContainer
         }
 
         (_building, _match) = (building, match);
+        bool isDrive = match?.Definitions?.GetBuilding(building.Definition).Power?.Drive != null;
         string coldStart = PowerText.OfColdStart(detail.ColdStart);
-        UiKit.SetText(_status, coldStart.Length > 0 ? coldStart : PowerText.Of(power, detail));
+        UiKit.SetText(_status, coldStart.Length > 0 ? coldStart : PowerText.Of(power, detail, isDrive));
+        UiKit.SetActive(_network, !isDrive);
         UiKit.SetText(_network, PowerText.OfNetwork(detail.Island));
         UiKit.SetActive(_circuits, detail.Uses > 0);
         for (int i = 0; i < _circuitButtons.Length; i++)

@@ -101,6 +101,9 @@ public sealed record BuildingRecord
     /// <summary>The shelf of a post by the road; null for all but one.</summary>
     public ShelfRecord? Shelf { get; init; }
 
+    /// <summary>How a Depot shares what it holds with all that stands close around it; null for all but a Common Store.</summary>
+    public SharingRecord? Sharing { get; init; }
+
     /// <summary>How many kinds of comfort have a row on its shelf at once; 0 for all but a Commons. It counts only where the Match mode has people (<see cref="PeopleRecord"/>).</summary>
     public int ShelfRows { get; init; }
 

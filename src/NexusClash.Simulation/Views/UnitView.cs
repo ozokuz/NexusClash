@@ -264,6 +264,9 @@ public enum UnitActivityKind
 
     /// <summary>It walks along with a convoy.</summary>
     Escorting = 221,
+
+    /// <summary>It carries something along on its way to its work, or fetches it.</summary>
+    CarryingAlong = 222,
 }
 
 /// <summary>

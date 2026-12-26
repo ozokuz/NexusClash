@@ -469,6 +469,11 @@ public static partial class Observer
             return atPost;
         }
 
+        if (match.CarriesAlong(unit))
+        {
+            return new UnitActivity(UnitActivityKind.CarryingAlong, Subject(match.EndOfHaul(unit.Id)), match.GoodHauledBy(unit.Id));
+        }
+
         if (unit.Meal is MealTrip meal)
         {
             return meal.IsForCare

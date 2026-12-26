@@ -26,6 +26,7 @@ public static partial class MatchViewCodec
 
         writer.Write(notes.Shown.Bits);
         writer.Write(notes.Known.Bits);
+        writer.Write(notes.HasRushed);
         WriteNumbers(writer, notes.Queue);
         writer.WriteCount(notes.Studies.Count);
         foreach (StudyView study in notes.Studies)
@@ -67,6 +68,7 @@ public static partial class MatchViewCodec
 
         var shown = new TechnologySet(reader.ReadUInt64());
         var known = new TechnologySet(reader.ReadUInt64());
+        bool hasRushed = reader.ReadBool();
         ValueList<int> queue = ReadNumbers(reader);
         var studies = new StudyView[reader.ReadCount()];
         for (int i = 0; i < studies.Length; i++)
@@ -83,7 +85,7 @@ public static partial class MatchViewCodec
             notes[i] = new TechnologyNoteView(reader.ReadByte(), reader.ReadUInt16(), reader.ReadByte() is not NoDeed and byte deed ? deed : null, reader.ReadUInt16(), reader.ReadByte(), reader.ReadByte());
         }
 
-        return research with { Notes = new ResearchNotesView(shown, known, queue, [.. studies]) { Broken = broken, OutOfReach = outOfReach, Rations = rations, Notes = [.. notes] } };
+        return research with { Notes = new ResearchNotesView(shown, known, queue, [.. studies]) { HasRushed = hasRushed, Broken = broken, OutOfReach = outOfReach, Rations = rations, Notes = [.. notes] } };
     }
 
     private static void WriteNumbers(PacketWriter writer, ValueList<int> numbers)

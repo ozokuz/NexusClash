@@ -109,7 +109,7 @@ public sealed partial class Match
             at.Depot.Room = depotRoom;
             stores.LimitWaste(at.Depot, (int)(depotRoom * rules.WasteShare));
             at.IsFront = record.IsFrontDepot && Mode.Supply != null;
-            at.Haulers = record.IsHq ? rules.HqHaulers : rules.DepotHaulers;
+            at.Haulers = record.IsHq ? rules.HqHaulers : record.Sharing != null ? 0 : rules.DepotHaulers;
         }
 
         SizeTrays(building);
@@ -157,7 +157,7 @@ public sealed partial class Match
             held = [.. held.Where(amount => amount.Good != fuel)];
         }
 
-        Spill(held, building.Position, building.IsDestroyed ? stores.Rules.CrateShare : 1f, GoodsFlow.LostWithBuilding);
+        Spill(held, building.Position, building.IsDestroyed ? Definitions.GetBuilding(building.Definition).Sharing?.CrateShare ?? stores.Rules.CrateShare : 1f, GoodsFlow.LostWithBuilding);
     }
 
     /// <summary>Works out how much fits in the trays of <paramref name="building"/> now. Called whenever its recipe, its queue or its size changes.</summary>

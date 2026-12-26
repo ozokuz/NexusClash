@@ -11,6 +11,7 @@ Content = PackedStringArray("convoy")
 [resource]
 script = ExtResource("1")
 Id = "convoys"
+ForkPartner = "every_hand_carries"
 DisplayName = "Convoys"
 Description = "The Carts of a line can leave together when the clock strikes, up to six, at full speed on any road, and your fighters can walk along."
 Icon = ExtResource("2")

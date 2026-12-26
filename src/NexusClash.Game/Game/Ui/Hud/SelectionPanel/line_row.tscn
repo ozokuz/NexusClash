@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/LineRow.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
 
-[node name="LineRow" type="VBoxContainer" node_paths=PackedStringArray("_endLabel", "_cartsLabel", "_fewerButton", "_moreButton", "_removeButton", "_good", "_return", "_thereLabel", "_backLabel")]
+[node name="LineRow" type="VBoxContainer" node_paths=PackedStringArray("_endLabel", "_cartsLabel", "_fewerButton", "_moreButton", "_removeButton", "_good", "_return", "_thereLabel", "_backLabel", "_convoyRow", "_convoy", "_convoyLabel")]
 mouse_filter = 2
 theme_override_constants/separation = 4
 script = ExtResource("1")
@@ -16,6 +16,9 @@ _good = NodePath("There/Good")
 _return = NodePath("Back/Good")
 _thereLabel = NodePath("There/Amount")
 _backLabel = NodePath("Back/Amount")
+_convoyRow = NodePath("Leave")
+_convoy = NodePath("Leave/When")
+_convoyLabel = NodePath("Leave/Next")
 
 [node name="Head" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -128,11 +131,43 @@ theme_type_variation = &"SmallMutedLabel"
 size_flags_horizontal = 3
 vertical_alignment = 1
 
+[node name="Leave" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Leave"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+custom_minimum_size = Vector2(36, 0)
+vertical_alignment = 1
+text = "Leave"
+
+[node name="When" type="OptionButton" parent="Leave"]
+custom_minimum_size = Vector2(176, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SettingsDropdown"
+theme_override_font_sizes/font_size = 13
+theme_override_constants/icon_max_width = 18
+fit_to_longest_item = false
+clip_text = true
+
+[node name="Next" type="Label" parent="Leave"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallMutedLabel"
+size_flags_horizontal = 3
+vertical_alignment = 1
+
 [connection signal="pressed" from="Head/FewerButton" to="." method="OnCartsPressed" binds= [-1]]
 [connection signal="pressed" from="Head/MoreButton" to="." method="OnCartsPressed" binds= [1]]
 [connection signal="pressed" from="Head/RemoveButton" to="." method="OnRemovePressed"]
 [connection signal="item_selected" from="There/Good" to="." method="OnGoodSelected"]
 [connection signal="item_selected" from="Back/Good" to="." method="OnReturnSelected"]
+[connection signal="item_selected" from="Leave/When" to="." method="OnConvoySelected"]
 
 [editable path="Head/FewerButton"]
 [editable path="Head/MoreButton"]

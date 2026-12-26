@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://Game/Research/Technologies/waystations.tres" id="waystations"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/rough_tracks.tres" id="rough_tracks"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/convoys.tres" id="convoys"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/every_hand_carries.tres" id="every_hand_carries"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/common_store.tres" id="common_store"]
+[ext_resource type="Resource" path="res://Game/Research/Technologies/rush_order.tres" id="rush_order"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/ration_cards.tres" id="ration_cards"]
 [ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
 
@@ -19,7 +22,7 @@ Sides = 2
 
 [resource]
 script = ExtResource("1")
-Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("ration_cards")]
+Technologies = [ExtResource("swing_crews"), ExtResource("second_seam"), ExtResource("wind_and_water"), ExtResource("boiler_houses"), ExtResource("waystations"), ExtResource("rough_tracks"), ExtResource("convoys"), ExtResource("every_hand_carries"), ExtResource("common_store"), ExtResource("rush_order"), ExtResource("ration_cards")]
 AnnouncedFromTier = 3
 BreakthroughPerMille = 500
 Hearsay = SubResource("hearsay_1")

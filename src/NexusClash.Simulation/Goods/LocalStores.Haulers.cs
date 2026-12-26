@@ -33,6 +33,9 @@ public sealed partial class LocalStores
 
         /// <summary>What stands in no circle but near one of those posts, which is all it gets anything from.</summary>
         internal List<BuildingStores> Beside { get; } = [];
+
+        /// <summary>The HQ and Depots so close to a Common Store that it shares with them too.</summary>
+        internal List<BuildingStores> Neighbours { get; } = [];
     }
 
     /// <summary>What the match knows of the moment a job is looked for (<see cref="NextJob"/>).</summary>
@@ -126,16 +129,18 @@ public sealed partial class LocalStores
     {
         List<BuildingStores> depots = [];
         List<Vector3> places = [];
+        List<float> sharing = [];
         foreach (Circle circle in Circles)
         {
             if (circle.Depot.Side == side)
             {
                 depots.Add(circle.Depot);
                 places.Add(circle.Depot.Position);
+                sharing.Add(circle.Depot.Sharing?.Reach ?? 0f);
             }
         }
 
-        int serving = DepotCircles.Serving(places, position, Rules.DepotReach);
+        int serving = DepotCircles.Serving(places, position, Rules.DepotReach, sharing);
         return serving < 0 ? null : depots[serving];
     }
 
@@ -367,6 +372,7 @@ public sealed partial class LocalStores
         {
             if (each.Depot is GoodsStore hub)
             {
+                each.Sharing ??= _recordOf(each.Building)?.Sharing;
                 circles.Add(new Circle(each, hub, []));
             }
         }
@@ -389,6 +395,15 @@ public sealed partial class LocalStores
                 int byDistance = FlatDistanceSquared(a.Position, circle.Depot.Position).CompareTo(FlatDistanceSquared(b.Position, circle.Depot.Position));
                 return byDistance != 0 ? byDistance : a.Building.CompareTo(b.Building);
             });
+        }
+
+        foreach (Circle circle in circles)
+        {
+            if (circle.Depot.Sharing is { Reach: float shared })
+            {
+                circle.Neighbours.AddRange(_buildings.FindAll(each => each.Depot != null && each != circle.Depot && each.Side == circle.Depot.Side && each.Sharing == null
+                    && FlatDistanceSquared(each.Position, circle.Depot.Position) <= shared * shared));
+            }
         }
 
         HangPosts(circles);
