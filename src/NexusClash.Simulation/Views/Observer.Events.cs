@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Units;
@@ -83,5 +85,17 @@ public static partial class Observer
         }
 
         return match.TryGetBuilding(id, out BuildingState building) ? building.Side : match.Fleet?.Find(id)?.Side;
+    }
+
+    /// <summary>
+    /// A seen shooter's shot at something the viewer doesn't see: no target, and only a flash this
+    /// long from the muzzle the way it fired, so neither the id nor the distance leaks.
+    /// </summary>
+    private static ShotFired IntoTheFog(ShotFired shot)
+    {
+        Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
+        float length = SimMath.Length(flat);
+        Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
+        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit, BlastRadius = 0f };
     }
 }

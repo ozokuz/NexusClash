@@ -396,18 +396,6 @@ public static partial class Observer
         return visible;
     }
 
-    /// <summary>
-    /// A seen shooter's shot at something the viewer doesn't see: no target, and only a flash this
-    /// long from the muzzle the way it fired, so neither the id nor the distance leaks.
-    /// </summary>
-    private static ShotFired IntoTheFog(ShotFired shot)
-    {
-        Vector3 flat = new(shot.TargetPoint.X - shot.Position.X, 0f, shot.TargetPoint.Z - shot.Position.Z);
-        float length = SimMath.Length(flat);
-        Vector3 end = length > 1e-4f ? shot.Position + (flat / length * ShotIntoFogLength) : shot.Position;
-        return shot with { Target = EntityId.None, TargetPoint = end, Result = ShotResult.Hit, BlastRadius = 0f };
-    }
-
     private static BuildingView Remembered(EntityId id, RememberedBuilding memory) =>
         new(id, memory.Side, memory.Definition, memory.Position, memory.Yaw, memory.Footprint, true, null, memory.MaxHp, null, null, null, null, null) { Tier = memory.Tier };
 

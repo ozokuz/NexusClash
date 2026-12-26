@@ -14,6 +14,7 @@ Id = "convoys"
 DisplayName = "Convoys"
 Description = "The Carts of a line can leave together when the clock strikes, up to six, at full speed on any road, and your fighters can walk along."
 Icon = ExtResource("2")
+Branch = 1
 Tier = 1
 Knowledge = 45
 Goods = Dictionary[String, int]({"tools": 4})
