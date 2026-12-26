@@ -34,7 +34,26 @@ public sealed record HoldView(DefinitionId Good, Credits Price, int Room, ValueL
 }
 
 /// <summary>The holds of a <see cref="FillHolds"/>.</summary>
-public sealed record FillHoldsView(ValueList<HoldView> Holds) : ContestView;
+public sealed record FillHoldsView(ValueList<HoldView> Holds) : ContestView
+{
+    internal static FillHoldsView Walk(IStateWalker walker, FillHoldsView? view) => new(walker.WalkAll(view?.Holds, hold =>
+    {
+        DefinitionId good = hold?.Good ?? default;
+        Credits price = hold?.Price ?? default;
+        int room = hold?.Room ?? 0;
+        walker.Walk(ref good);
+        walker.Walk(ref price);
+        walker.Walk(ref room);
+        return new HoldView(good, price, room, walker.WalkAll(hold?.Crates, crates =>
+        {
+            SideId side = crates.Side;
+            int count = crates.Count;
+            walker.Walk(ref side);
+            walker.Walk(ref count);
+            return new CratesOf(side, count);
+        }));
+    }));
+}
 
 /// <summary>Plays a <see cref="FillHolds"/>.</summary>
 internal sealed class FillHoldsContest(FillHolds rules) : Contest, ITakesDeliveries
@@ -65,9 +84,9 @@ internal sealed class FillHoldsContest(FillHolds rules) : Contest, ITakesDeliver
         }
     }
 
-    public bool Wants(DefinitionId good) => Of(good) != null;
+    public bool Wants(IEventHost host, DefinitionId good) => Of(good) != null;
 
-    public int RoomFor(SideId side, DefinitionId good) => Of(good) is Hold hold ? rules.Room - hold.Count : 0;
+    public int RoomFor(IEventHost host, SideId side, DefinitionId good) => Of(good) is Hold hold ? rules.Room - hold.Count : 0;
 
     public void Take(SideId side, DefinitionId good, int amount)
     {
@@ -81,6 +100,8 @@ internal sealed class FillHoldsContest(FillHolds rules) : Contest, ITakesDeliver
             crates.Add(new CratesOf(side, amount));
         }
     }
+
+    public override int HeldOf(SideId side, DefinitionId good) => Of(good)?.Crates.Where(crates => crates.Side == side).Sum(crates => crates.Count) ?? 0;
 
     public override ContestResult Result(IEventHost host)
     {
@@ -102,7 +123,7 @@ internal sealed class FillHoldsContest(FillHolds rules) : Contest, ITakesDeliver
     }
 
     /// <summary>Everybody sees all of it.</summary>
-    public override ContestView View(SideId? seat) => new FillHoldsView([.. _holds.Select(hold => new HoldView(hold.Good, hold.Price, rules.Room, [.. hold.Crates]))]);
+    public override ContestView View(IEventHost host, SideId? seat) => new FillHoldsView([.. _holds.Select(hold => new HoldView(hold.Good, hold.Price, rules.Room, [.. hold.Crates]))]);
 
     public override void Walk(IStateWalker walker) => Match.WalkList<Hold>(walker, _holds, hold =>
     {

@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/KeepSilentDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PayEverybodyDefinition.cs" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/keep_silent_board.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/pact_prop.tscn" id="6"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/pact_of_silence.svg" id="icon"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card_script"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/MovePriceDefinition.cs" id="effect_script"]
+
+[sub_resource type="Resource" id="step_effect"]
+script = ExtResource("effect_script")
+PerMille = 1100
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("card_script")
+Id = "pact_silence_1"
+DisplayName = "Nobody sells"
+Description = "While all keep the Pact of Silence, this Good costs {Effects.0.PerMille:change} more."
+StatusText = "Nobody sells"
+Icon = ExtResource("icon")
+Target = 2
+Effects = [SubResource("step_effect")]
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("card_script")
+Id = "pact_silence_2"
+DisplayName = "Nobody sells"
+Description = "While all keep the Pact of Silence, this Good costs {Effects.0.PerMille:change} more."
+StatusText = "Nobody sells"
+Icon = ExtResource("icon")
+Target = 2
+Effects = [SubResource("step_effect")]
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("card_script")
+Id = "pact_silence_3"
+DisplayName = "Nobody sells"
+Description = "While all keep the Pact of Silence, this Good costs {Effects.0.PerMille:change} more."
+StatusText = "Nobody sells"
+Icon = ExtResource("icon")
+Target = 2
+Effects = [SubResource("step_effect")]
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("card_script")
+Id = "pact_silence_4"
+DisplayName = "Nobody sells"
+Description = "While all keep the Pact of Silence, this Good costs {Effects.0.PerMille:change} more."
+StatusText = "Nobody sells"
+Icon = ExtResource("icon")
+Target = 2
+Effects = [SubResource("step_effect")]
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+LatelySeconds = 180
+GraceSeconds = 15
+StepSeconds = 45
+Steps = [SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4")]
+Board = ExtResource("5")
+
+[sub_resource type="Resource" id="thanks"]
+script = ExtResource("3")
+Amount = 150
+
+[resource]
+script = ExtResource("1")
+Id = "pact_of_silence"
+DisplayName = "The Pact of Silence"
+Icon = ExtResource("icon")
+Prop = ExtResource("6")
+RumourText = "A guild will ask everybody to sell none of one Good for three minutes. It will be a Good that several of you sell."
+TaskText = "Sell none of it, by hand or by a sell line, and leave room in your Stockpile. After {Contest.GraceSeconds} seconds the first sale rings the bell and ends it for all. Every {Contest.StepSeconds} seconds the price rises by {Contest.Steps.0.Effects.0.PerMille:change}."
+PrizeText = "{Rewards.0.Amount} Credits for every Side, if all keep quiet to the end. The first who sells has the high price alone."
+NobodyText = "Everybody is paid, as silence is an answer."
+NobodyCameText = "The pact was broken."
+Kind = 3
+RumourSeconds = 45
+StaySeconds = 195
+Places = Array[int]([0, 1])
+Contest = SubResource("contest")
+Rewards = [SubResource("thanks")]
+RoughWorth = 150
+RoughWorkers = 0
+RoughCost = 0

@@ -344,6 +344,13 @@ public static class OrderRejectionText
             OrderRejection.NotWantedThere => "Nobody wants that Good there",
             OrderRejection.EventHasEnough => "There is no room for more of it there",
             OrderRejection.CannotDeliver => "Only Workers can bring Goods there",
+            OrderRejection.OnlyWorkersThere => "Only Workers can go there",
+            OrderRejection.TooLateThere => "It is too late for that one",
+            OrderRejection.NoClaimForSale => "No Claim is for sale",
+            OrderRejection.NothingLeftThere => "Nothing is left there",
+            OrderRejection.NobodyThere => "A Worker of yours has to stand there first",
+            OrderRejection.NoBidsNow => "No offers are taken now",
+            OrderRejection.BidOutOfRange => "That offer doesn't count",
             OrderRejection.CannotWorkAtGlade => "Only Workers can do that at a Glade",
             OrderRejection.NoCoverThere => "The way is open there already",
             OrderRejection.KnownAlready => "You know that already",
@@ -355,6 +362,9 @@ public static class OrderRejectionText
             OrderRejection.NotCalled => "That Glade isn't called now",
             OrderRejection.NeedsBothCamps => "Both of you need a finished Camp in that Glade",
             OrderRejection.CannotBeShared => "That can't be shared",
+            OrderRejection.BurdenTaken => "Somebody else has it",
+            OrderRejection.NeedsSecondLane => "Cut a second lane into the Glade first",
+            OrderRejection.NeedsFighters => "Select fighters to send first",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 

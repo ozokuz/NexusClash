@@ -121,7 +121,11 @@ public sealed record GladeOpened(long Tick, SideId Side, Vector3 Position, Entit
 public sealed record GladeAnswered(long Tick, SideId Side, Vector3 Position, EntityId Glade, DefinitionId Choice, bool IsLoud)
     : TickEvent(Tick, Side, Position);
 
-/// <summary><paramref name="Side"/> blew a lane into the Cover of a Glade. Everybody hears where.</summary>
+/// <summary>Somebody in <paramref name="Glade"/> asked <paramref name="Side"/> for Goods, and <paramref name="IsPaid"/> or not. Only its Team hears it.</summary>
+public sealed record GladeAsked(long Tick, SideId Side, Vector3 Position, EntityId Glade, DefinitionId Good, int Amount, bool IsPaid)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> blew a lane into the Cover of a Glade, or something burst in one by itself, for Neutral. Everybody hears where.</summary>
 public sealed record GladeBlasted(long Tick, SideId Side, Vector3 Position)
     : TickEvent(Tick, Side, Position);
 

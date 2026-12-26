@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.MapGeneration;
@@ -31,6 +32,9 @@ public sealed record MapEventsRecord
     /// <summary>The place a Map keeps free for the first landing of Traders, before the <see cref="Grounds"/>, so that these don't take the last ground that is fair for everyone; null where none come.</summary>
     public PlaceSetRules? LandingRoom { get; init; }
 
+    /// <summary>The Ramp that begins the match closed, for an event that opens it; null where none does.</summary>
+    public ClosedRampRules? ClosedRamp { get; init; }
+
     /// <summary>When Calls come usually, and in a match as it is played.</summary>
     public required CallTimesRecord Times { get; init; }
 
@@ -61,8 +65,23 @@ public sealed record MapEventsRecord
     /// <summary>Every event there is in this mode, whatever world or Format it needs.</summary>
     public ValueList<MapEventRecord> Catalogue { get; init; } = [];
 
+    /// <summary>The cards of a match from the top, as <paramref name="eventSeed"/> shuffles them. It would tell a player what comes: only for the Host, tools and tests.</summary>
+    public ValueList<MapEventRecord> Shuffled(DefinitionId environment, MatchFormat format, int eventSeed)
+    {
+        MapEventRecord[] deck = [.. Catalogue.Where(each => each.Fits(environment, format))];
+        MatchRandom.ForMapEvent(eventSeed, 0).Shuffle(deck);
+        return [.. deck.Take(DeckSize)];
+    }
+
+    /// <summary>The same without the events that make no sense in <paramref name="economy"/>.</summary>
+    internal MapEventsRecord For(EconomyRecord economy) =>
+        this with { Catalogue = [.. Catalogue.Where(each => each.Contest.Suits(economy) && each.Rewards.Concat(each.Unanswered).All(effect => effect.Suits(economy)))] };
+
     /// <summary>The event <paramref name="id"/>. Throws when the mode has none.</summary>
     public MapEventRecord Get(DefinitionId id) => Catalogue.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Map event \"{id}\".", nameof(id));
+
+    /// <summary>The card <paramref name="id"/> that one of its events can play; null when none does.</summary>
+    public CardRecord? FindCard(DefinitionId id) => Catalogue.SelectMany(each => each.Cards).FirstOrDefault(card => card.Id == id);
 }
 
 /// <summary>
@@ -83,6 +102,21 @@ public sealed record MapEventRecord
 
     /// <summary>For whom its places are fair: the first of these a Map has is used. None for an event that is nowhere in particular.</summary>
     public ValueList<PlaceSharing> Places { get; init; } = [];
+
+    /// <summary>What the Map must keep its place free for (<see cref="PlaceSetRules.Use"/>, <see cref="ClosedRampRules.Use"/>), for an event that needs a place of its own; null for one that is held on any of the common ones.</summary>
+    public DefinitionId? Use { get; init; }
+
+    /// <summary>True when a contest that isn't decided at the Close goes on for the rest of the match, beside the events that follow.</summary>
+    public bool StaysOpen { get; init; }
+
+    /// <summary>
+    /// For an event that goes from place to place: how many it has at most. It then takes whole sets of any kind in <see cref="Places"/>, in the order of a way from one to the next that ends at a place for everyone.
+    /// 0 for one that uses a single set.
+    /// </summary>
+    public int MostPlaces { get; init; }
+
+    /// <summary>With how many places such an event can still be held.</summary>
+    public int LeastPlaces { get; init; }
 
     /// <summary>What one does there, and who comes first.</summary>
     public required ContestRules Contest { get; init; }
@@ -107,6 +141,9 @@ public sealed record MapEventRecord
 
     /// <summary>What an answer costs besides, in Credits and very roughly: for Bots.</summary>
     public int RoughCost { get; init; }
+
+    /// <summary>Every card it can play.</summary>
+    internal IEnumerable<CardRecord> Cards => Contest.Cards.Concat(Rewards.Concat(Unanswered).SelectMany(effect => effect.Cards));
 
     /// <summary>True when it can happen in <paramref name="environment"/> and <paramref name="format"/>.</summary>
     public bool Fits(DefinitionId environment, MatchFormat format) => (Environments.Count == 0 || Environments.Contains(environment)) && (Formats.Count == 0 || Formats.Contains(format));

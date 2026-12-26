@@ -125,7 +125,7 @@ public sealed partial class Match
             return;
         }
 
-        if (queue.Block is ProductionBlock.Resting or ProductionBlock.Stopped or ProductionBlock.NoPower or ProductionBlock.CrewResting or ProductionBlock.CrewNextDoor or ProductionBlock.FaultyPattern)
+        if (queue.Block is ProductionBlock.Resting or ProductionBlock.Stopped or ProductionBlock.HeldUp or ProductionBlock.NoPower or ProductionBlock.CrewResting or ProductionBlock.CrewNextDoor or ProductionBlock.FaultyPattern)
         {
             queue.SetBlock(ProductionBlock.None, default);
         }
@@ -267,6 +267,7 @@ public sealed partial class Match
     /// <summary>Why <paramref name="building"/> works at no speed at all.</summary>
     private ProductionBlock StandstillOf(BuildingState building) =>
         IsClosedByCard(building) ? ProductionBlock.Stopped
+            : IsHeldUp(building) ? ProductionBlock.HeldUp
             : !building.KnowHow.FaultAt.IsNone ? ProductionBlock.FaultyPattern
             : building.KnowHow.RestsForPartner ? ProductionBlock.CrewNextDoor
             : building.Conditions.WorkFactor <= 0f ? ProductionBlock.Resting : StandsWithoutPower(building) ? ProductionBlock.NoPower

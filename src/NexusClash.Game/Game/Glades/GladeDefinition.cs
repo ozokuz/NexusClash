@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using NexusClash.Cards;
 using NexusClash.Data;
+using NexusClash.MapEvents.Effects;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
@@ -36,6 +37,9 @@ public sealed partial class GladeDefinition : Resource
     [Export] public GladeChoiceDefinition[] Choices { get; set; } = [];
     [Export] public GladeClockDefinition? Clock { get; set; }
 
+    /// <summary>What happens as soon as it is open.</summary>
+    [Export] public EventEffectDefinition[] AtOpen { get; set; } = [];
+
     /// <summary>The ids of the Environments it is in; empty for all.</summary>
     [Export] public string[] Environments { get; set; } = [];
 
@@ -43,7 +47,10 @@ public sealed partial class GladeDefinition : Resource
     [Export] public Godot.Collections.Array<MatchFormat> Formats { get; set; } = [];
 
     /// <summary>The cards its effects play.</summary>
-    public IEnumerable<CardDefinition> Cards => Choices.SelectMany(choice => choice.Effects).Concat(Clock?.AtEnd ?? []).SelectMany(effect => effect.Cards);
+    public IEnumerable<CardDefinition> Cards => Effects.SelectMany(effect => effect.Cards);
+
+    /// <summary>All it does, whenever that is.</summary>
+    public IEnumerable<EventEffectDefinition> Effects => AtOpen.Concat(Choices.SelectMany(choice => choice.Effects)).Concat(Clock?.AtEnd ?? []).SelectMany(effect => effect.WithParts());
 
     /// <summary>The <see cref="ClockText"/> with its numbers.</summary>
     public string DescribeClock() => DataText.Fill(ClockText, this);
@@ -59,6 +66,7 @@ public sealed partial class GladeDefinition : Resource
         DepthCells = FootprintCells.Y,
         Choices = [.. Array.ConvertAll(Choices, choice => choice.ToRecord())],
         Clock = Clock?.ToRecord(),
+        AtOpen = [.. Array.ConvertAll(AtOpen, effect => effect.ToRecord())],
         Environments = AuthoredIds.ToIds(Environments),
         Formats = [.. Formats],
     };

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/mother_track.tscn" id="mother_track"]
+
+[resource]
+script = ExtResource("1")
+Id = "tracks"
+DisplayName = "Tracks"
+Meaning = "Somebody large went out, and will come back."
+Look = ExtResource("mother_track")

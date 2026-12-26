@@ -47,4 +47,7 @@ public enum ProductionBlock
 
     /// <summary>One of its type is badly damaged, and all of them were built after the same pattern. It keeps its progress.</summary>
     FaultyPattern = 107,
+
+    /// <summary>Something out of a Glade stands in its door or keeps its crew. It keeps its progress.</summary>
+    HeldUp = 113,
 }

@@ -23,11 +23,19 @@ public static partial class Observer
         foreach (QueuedOrder order in unit.Queue.Entries)
         {
             Vector3 point = TryLocate(match, order.Target, viewer, out Vector3 at) ? at : order.Point;
-            queued.Add(new RoutePoint((MatchOrderKind)order.Kind, point));
+            queued.Add(new RoutePoint(KindOf(order.Kind), point));
         }
 
         return new RouteView(CurrentOf(match, unit, destination, viewer), destination, [.. unit.Mover.RemainingPath], [.. queued]);
     }
+
+    private static MatchOrderKind KindOf(UnitOrderKind kind) => kind switch
+    {
+        UnitOrderKind.DeliverToEvent => MatchOrderKind.DeliverToEvent,
+        UnitOrderKind.AttendEvent => MatchOrderKind.AttendEvent,
+        UnitOrderKind.FetchFromEvent => MatchOrderKind.FetchFromEvent,
+        _ => (MatchOrderKind)kind,
+    };
 
     /// <summary>The current Order's kind and point: its target, its Attack-move point, or where it walks.</summary>
     private static RoutePoint? CurrentOf(Match match, UnitState unit, Vector3? destination, SideId? viewer)
@@ -67,12 +75,33 @@ public static partial class Observer
         if (match.DeliveryOf(unit.Id) is Events.DeliveryErrand delivery)
         {
             return delivery.Load == 0 && match.TryGetBuilding(delivery.Source, out BuildingState source) ? new RoutePoint(MatchOrderKind.DeliverToEvent, source.Position)
-                : match.GroundOfEventFor(unit.Side, unit.Position) is MapGeneration.ReservedPlace ground ? new RoutePoint(MatchOrderKind.DeliverToEvent, ground.Position) : null;
+                : match.GroundOfDeliveryBy(unit) is MapGeneration.ReservedPlace ground ? new RoutePoint(MatchOrderKind.DeliverToEvent, ground.Position) : null;
+        }
+
+        if (match.FetchOf(unit.Id) is Events.FetchErrand fetch)
+        {
+            return new RoutePoint(MatchOrderKind.FetchFromEvent, fetch.Load != null && match.TryGetBuilding(fetch.Home, out BuildingState home) ? home.Position : fetch.At.Center);
+        }
+
+        if (match.PostOf(unit.Id) is Events.EventPost post)
+        {
+            return new RoutePoint(MatchOrderKind.AttendEvent, post.Place);
         }
 
         if (match.GladeErrandOf(unit.Id) is Glades.GladeErrand errand && match.FindGlade(errand.Glade) is Glades.GladeState edge)
         {
-            return new RoutePoint(errand.Kind == Glades.GladeErrandKind.Open ? MatchOrderKind.OpenGlade : MatchOrderKind.ListenAtGlade, edge.Position);
+            return new RoutePoint(errand.Kind switch
+            {
+                Glades.GladeErrandKind.Open => MatchOrderKind.OpenGlade,
+                Glades.GladeErrandKind.Force => MatchOrderKind.ForceGlade,
+                Glades.GladeErrandKind.Called => MatchOrderKind.Move,
+                _ => MatchOrderKind.ListenAtGlade,
+            }, edge.Position);
+        }
+
+        if (match.Burdens.Count > 0 && match.BurdenOf(unit.Id) is Glades.GladeBurden burden)
+        {
+            return burden.IsHeld && match.TryGetBuilding(burden.To, out BuildingState home) ? new RoutePoint(MatchOrderKind.CarryBurden, home.Position) : new RoutePoint(MatchOrderKind.CarryBurden, burden.Position);
         }
 
         if (match.SurveyOf(unit.Id) is Glades.SurveyParty party && match.FindGlade(party.Glade) is Glades.GladeState called)

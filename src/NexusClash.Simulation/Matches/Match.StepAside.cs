@@ -154,9 +154,9 @@ public sealed partial class Match
         return !(unit.IsDamaged && IsWithinHealRange(unit));
     }
 
-    /// <summary>True when <paramref name="other"/> is a live, moving Unit on <paramref name="unit"/>'s Team.</summary>
+    /// <summary>True when <paramref name="other"/> is a live, moving Unit on <paramref name="unit"/>'s Team. Everybody makes way for a creature out of a Glade too.</summary>
     private bool IsMovingTeammate(UnitState unit, UnitState other) =>
-        other != unit && other.IsAlive && other.Mover.IsMoving && AreAllies(unit.Side, other.Side);
+        other != unit && other.IsAlive && other.Mover.IsMoving && (AreAllies(unit.Side, other.Side) || IsCreature(other));
 
     /// <summary>
     /// True when a held-up moving teammate touches <paramref name="unit"/>, or presses towards it

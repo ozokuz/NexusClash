@@ -2,6 +2,7 @@ using System.Linq;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Views;
 
@@ -20,16 +21,36 @@ public static partial class Observer
         }
 
         MapEventView? current = match.CurrentEvent is MapEventRun run && match.SeatKnowsEvent(seat)
-            ? new MapEventView(run.Id, run.Event, [.. run.Grounds], SecondsUntil(match, run.Contest == null ? run.CallAt : run.CloseAt), run.Contest?.View(seat))
+            ? new MapEventView(run.Id, run.Event, [.. run.Grounds], SecondsUntil(match, run.Contest == null ? run.CallAt : run.CloseAt), run.Contest?.View(match, seat))
             : null;
         return new MapEventsView(
             [.. rules.Catalogue.Select(each => each.Id).Where(id => match.EventDeck.Any(card => card.Id == id))],
-            [.. match.GroundsForEvents.Select(ground => new EventGroundView(ground.Position, (int)(ground.Size.X / Buildings.BuildGrid.CellSize)))],
+            [.. match.GroundsForEvents.Select(ground => new EventGroundView(ground.Position, (int)(ground.Size.X / Buildings.BuildGrid.CellSize), (int)(ground.Size.Y / Buildings.BuildGrid.CellSize)))],
             [.. match.PlayedEvents],
             current,
             match.LastEvent)
         {
+            LeftOpen = match.LeftOpenEvent is MapEventRun left ? new MapEventView(left.Id, left.Event, [.. left.Grounds], 0f, left.Contest!.View(match, seat)) : null,
+            Ramp = match.ClosedRamp,
             EventSeed = match.Outcome.IsOver ? match.Settings.EventSeed : null,
+            SpareClaims = match.SpareClaims.Count,
+            SpareClaimPrice = match.SpareClaims.Price,
         };
+    }
+
+    /// <summary>What <paramref name="unit"/> does at a Map event; null for nothing.</summary>
+    private static UnitActivity? EventActivityOf(Match match, UnitState unit)
+    {
+        if (match.DeliveryOf(unit.Id) is DeliveryErrand delivery)
+        {
+            return new UnitActivity(UnitActivityKind.DeliveringToEvent, null, delivery.Good);
+        }
+
+        if (match.FetchOf(unit.Id) is FetchErrand fetch)
+        {
+            return new UnitActivity(UnitActivityKind.MovingToEvent, null, fetch.Load?.Good);
+        }
+
+        return match.PostOf(unit.Id) is EventPost post ? new UnitActivity(post.IsThere ? UnitActivityKind.AttendingEvent : UnitActivityKind.MovingToEvent) : null;
     }
 }

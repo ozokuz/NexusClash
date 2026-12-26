@@ -106,11 +106,12 @@ public sealed partial class Match
     }
 
     /// <summary>True for what a Branch can't do: it gets no new building, no Claims, no Shares, no contract, no loan, no Schemes, no Patents and no forecast of its own, and only its owner can give up.</summary>
-    private static bool IsNotForABranch(MatchOrderKind kind) => kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.SetStake or MatchOrderKind.RaiseCharter
+    private static bool IsNotForABranch(MatchOrderKind kind) => kind is MatchOrderKind.PlaceBuilding or MatchOrderKind.SetStake or MatchOrderKind.RaiseCharter or MatchOrderKind.BuyClaim
         or MatchOrderKind.BuyBuilding or MatchOrderKind.BuyShare or MatchOrderKind.SellShare or MatchOrderKind.Surrender
         or MatchOrderKind.SignContract or MatchOrderKind.BorrowGood or MatchOrderKind.WatchRival or MatchOrderKind.SendGoods or MatchOrderKind.SendCredits
         or MatchOrderKind.BuyScheme or MatchOrderKind.PlayScheme or MatchOrderKind.OpenBooks
-        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence or MatchOrderKind.ReadForecast;
+        or MatchOrderKind.Bid or MatchOrderKind.OfferLicence or MatchOrderKind.TakeLicence or MatchOrderKind.EndLicence or MatchOrderKind.ReadForecast
+        or MatchOrderKind.BidAtEvent;
 
     /// <summary>
     /// False when <paramref name="order"/> carries a number no input could give (not finite, a point off the map,
@@ -176,9 +177,16 @@ public sealed partial class Match
             MatchOrderKind.SetTools => SubmitBuildingSwitch(issuer, order, tag, SetTools),
             MatchOrderKind.BorrowGood or MatchOrderKind.ReturnLoan or MatchOrderKind.WatchRival => SubmitBrokerOrder(issuer, order, tag),
             MatchOrderKind.JoinRace => SubmitJoinRace(issuer, order, tag),
+            MatchOrderKind.AttendEvent => SubmitAttend(issuer, order, tag),
+            MatchOrderKind.FetchFromEvent => SubmitFetch(issuer, order, tag),
+            MatchOrderKind.BidAtEvent => OrderOutcome.Of(tag, order.Kind, BidAtEvent(issuer, order.Target, order.Price)),
+            MatchOrderKind.BuyClaim => OrderOutcome.Of(tag, order.Kind, BuyClaim(issuer)),
             MatchOrderKind.DeliverToEvent => SubmitDeliver(issuer, order, tag),
             MatchOrderKind.OpenGlade => SubmitOpenGlade(issuer, order, tag),
             MatchOrderKind.ListenAtGlade => SubmitListen(issuer, order, tag),
+            MatchOrderKind.CarryBurden => SubmitCarryBurden(issuer, order, tag),
+            MatchOrderKind.UseBurden => SubmitUseBurden(issuer, order, tag),
+            MatchOrderKind.ForceGlade => SubmitForceGlade(issuer, order, tag),
             MatchOrderKind.ChooseInGlade => SubmitGladeChoice(issuer, order, tag),
             MatchOrderKind.SendSurvey => SubmitSurvey(issuer, order, tag),
             MatchOrderKind.SignContract or MatchOrderKind.DeliverContract => SubmitContractOrder(issuer, order, tag),

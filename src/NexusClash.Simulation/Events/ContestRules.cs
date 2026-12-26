@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Simulation.Events;
@@ -13,6 +14,15 @@ public abstract record ContestRules
 
     /// <summary>True when it could be held now. Asked when an event is planned, long before its Call.</summary>
     internal virtual bool CanOpen(IEventHost host) => true;
+
+    /// <summary>The cards it plays while it is open, so that the match knows them.</summary>
+    internal virtual IEnumerable<CardRecord> Cards => [];
+
+    /// <summary>The neutral Units it sends out, so that the match has them.</summary>
+    internal virtual IEnumerable<DefinitionId> Walkers => [];
+
+    /// <summary>False when it is about something that a match with <paramref name="economy"/> doesn't have, such as Claims: then the event isn't in its deck.</summary>
+    internal virtual bool Suits(EconomyRecord economy) => true;
 
     internal abstract void RequireSane(string owner, MatchModeRecord mode);
 

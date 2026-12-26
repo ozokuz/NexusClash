@@ -1202,6 +1202,26 @@ _Avoid_: Arena, objective point, capture point
 The **Map events** that can come in a match. Everyone can read it, before the match and during it, but not in which order they come.
 _Avoid_: Event list, pool
 
+**Contest**:
+What a **Map event** asks of the **Sides** and how it is decided: deliver, hold least, be there first, bid, choose in secret, keep quiet, lead animals, carry out, or give a share. Partners are ranked together.
+_Avoid_: Minigame, challenge, task
+
+**Surveyor's stake**:
+What the Surveyor plants at a **Map event**. The **Side** whose **Worker** was there and stays gets **Claims** for it. A plain **Stake** is one a **Side** plants on ground of its own.
+_Avoid_: Flag, marker
+
+**Medal**:
+What the Exhibition gives: for the rest of the match, what its owner makes of one **Good** sells for more. It ends when the **Side** is bought.
+_Avoid_: Buff, trophy
+
+**Closed Ramp**:
+A **Ramp** to **High ground** without an HQ that nobody can use until Half a Bridge is finished. Another way up is always open.
+_Avoid_: Gate, door, bridge (that is only the name of the event)
+
+**Toll**:
+What every finished building above an opened **Closed Ramp** pays at each settlement, to those who gave for it in proportion. A **Toll Gate** is a **Scheme** and something else.
+_Avoid_: Tax, rent
+
 **Glade**:
 A hidden place on the **Map** that asks a question. A **Cover** stands around it, and inside is something with two to four **Choices**, of which a **Side** gets one. The **Map** places them so that every Side has as many as the others at about the same distance. It is **Quiet**, **Perilous** or **Forbidden**.
 _Avoid_: Clearing, dungeon, treasure, chest
@@ -1225,6 +1245,18 @@ _Avoid_: Option, reward
 **Survey party**:
 The one Worker with a loaded cart that a **Side** sends to a called **Glade** in **Short Economy**. It can't be attacked. The first to arrive opens the Glade, and they choose in the order they came, with what is on the cart.
 _Avoid_: Expedition, scout
+
+**Clock**:
+How long an open **Perilous** **Glade** waits for an answer, and what happens then. The card says both from the start. It is about whoever lives nearest, no matter who opened the Glade.
+_Avoid_: Timer, countdown, trap
+
+**Creature**:
+A **Neutral** **Unit** that belongs to a **Glade**, such as the Lamp Mother. It does one thing at a time, which its tooltip tells in two sentences, and walks, is seen and is hit like any other Unit.
+_Avoid_: Monster, boss, mob
+
+**Burden**:
+One large thing out of a **Glade** that a single **Unit** carries home slowly, such as an egg or an engine. It is no **Good** until it is home. When its carrier falls or is sent elsewhere it lies there, and anybody may pick it up.
+_Avoid_: Loot, treasure, item
 
 **Elevation level**:
 One of the flat heights the ground of a **Map** sits at. Neighbouring levels are separated by **Cliffs** and joined by **Ramps**.

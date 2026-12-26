@@ -1,8 +1,11 @@
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Events;
@@ -19,14 +22,27 @@ internal abstract class Contest
     {
     }
 
+    /// <summary>Hears that <paramref name="side"/> just sold some <paramref name="good"/> on the Market, by hand or not.</summary>
+    public virtual void Sold(IEventHost host, SideId side, DefinitionId good)
+    {
+    }
+
     /// <summary>True once nothing can change it any more, so that the event closes early.</summary>
     public virtual bool IsDecided => false;
 
     /// <summary>How it stands: what the event brings once it closes.</summary>
     public abstract ContestResult Result(IEventHost host);
 
-    /// <summary>What <paramref name="seat"/> may know of it, everything for a Spectator (null). The only place where a secret of it could leave the Host.</summary>
-    public abstract ContestView View(SideId? seat);
+    /// <summary>What <paramref name="seat"/> may know of it, everything for a Spectator (null) and for everybody once it is over. The only place where a secret of it could leave the Host.</summary>
+    public abstract ContestView View(IEventHost host, SideId? seat);
+
+    /// <summary><paramref name="side"/> was bought out or is out of the match: from now on it is on the Team of <see cref="IEventHost.TeamOf"/>, or on none.</summary>
+    public virtual void Leave(IEventHost host, SideId side)
+    {
+    }
+
+    /// <summary>How much of <paramref name="good"/> it holds of <paramref name="side"/>'s: that counts towards the Side's Worth until the event is over, so that nobody is cheaper to buy out meanwhile.</summary>
+    public virtual int HeldOf(SideId side, DefinitionId good) => 0;
 
     public abstract void Walk(IStateWalker walker);
 }
@@ -37,13 +53,52 @@ internal interface ITakesDeliveries
     /// <summary>The most a Worker carries each time.</summary>
     int PerTrip { get; }
 
-    bool Wants(DefinitionId good);
+    /// <summary>The least it takes at once: a Worker doesn't set out with less.</summary>
+    int LeastPerTrip => 1;
+
+    bool Wants(IEventHost host, DefinitionId good);
 
     /// <summary>How many more of <paramref name="good"/> it takes from <paramref name="side"/>.</summary>
-    int RoomFor(SideId side, DefinitionId good);
+    int RoomFor(IEventHost host, SideId side, DefinitionId good);
 
     /// <summary>Takes <paramref name="amount"/>, which is no more than <see cref="RoomFor"/>.</summary>
     void Take(SideId side, DefinitionId good, int amount);
+}
+
+/// <summary>A contest Workers carry something home from (Match.EventFetches.cs).</summary>
+internal interface IHandsOut
+{
+    /// <summary>Whether <paramref name="side"/> may fetch something at <paramref name="spot"/> now, or why not.</summary>
+    OrderRejection MayFetch(IEventHost host, SideId side, int spot);
+
+    /// <summary>What a Worker of <paramref name="side"/> that is there for <paramref name="spot"/> takes with it; null when nothing is left.</summary>
+    GoodAmount? HandOut(IEventHost host, SideId side, int spot);
+}
+
+/// <summary>A contest that has spots where Workers are sent to stay (Match.EventPosts.cs).</summary>
+internal interface IHasSpots
+{
+    /// <summary>Whether <paramref name="side"/> may send somebody to <paramref name="spot"/> now, or why not.</summary>
+    OrderRejection MayGoTo(IEventHost host, SideId side, int spot);
+
+    /// <summary>Where the Worker of <paramref name="post"/> has to be now, which may move; null when it has nothing to do there any more.</summary>
+    Vector3? PlaceFor(IEventHost host, EventPost post);
+}
+
+/// <summary>A contest that Sides bid at (Match.EventBids.cs).</summary>
+internal interface ITakesBids
+{
+    /// <summary>True when a bid is what one pays, so that one has to have it; false when it is what one asks for.</summary>
+    bool IsPaidByBidder { get; }
+
+    /// <summary>What the standing bid of <paramref name="side"/> may cost it.</summary>
+    Credits PromisedBy(SideId side);
+
+    /// <summary>Whether <paramref name="side"/> may bid <paramref name="price"/> now, or why not.</summary>
+    OrderRejection MayBid(IEventHost host, SideId side, Credits price);
+
+    /// <summary>Takes the bid, which it said yes to, in place of an earlier one.</summary>
+    void Bid(IEventHost host, SideId side, Credits price);
 }
 
 /// <summary>How a Side did. Partners share their <paramref name="Rank"/>, as a Team comes first together.</summary>
@@ -56,14 +111,36 @@ public readonly record struct ContestStanding(SideId Side, int Score, int Rank);
 /// <param name="IsWhole">True when everything that was wanted of the Good came.</param>
 internal readonly record struct CratesBrought(SideId Side, DefinitionId Good, Credits Price, int Before, int Count, bool IsWhole);
 
+/// <summary>What a stake is worth, and who held it to the end: nobody, a Side or several.</summary>
+internal readonly record struct HeldStake(ValueList<SideId> Holders, int Claims);
+
+/// <summary>What a Side bid. Of partners only the higher one <paramref name="Counts"/>.</summary>
+internal readonly record struct FinalBid(SideId Side, Credits Price, bool Counts, bool IsWinner);
+
+/// <summary>How much of a work one Side did, in thousandths.</summary>
+public readonly record struct WorkShare(SideId Side, int PerMille);
+
 /// <summary>How a contest ended, for the rewards to go by. A kind of contest fills in what it knows, a reward uses what it needs.</summary>
 /// <param name="Standings">Everybody who took part, best first.</param>
 internal sealed record ContestResult(IReadOnlyList<ContestStanding> Standings)
 {
+    /// <summary>True when somebody took it on and failed: then what happens without an answer happens too.</summary>
+    public bool IsFailed { get; init; }
+
+    /// <summary>Who did how much of a work that is done; empty for one that isn't.</summary>
+    public IReadOnlyList<WorkShare> Shares { get; init; } = [];
+
     /// <summary>The Goods it was about.</summary>
     public IReadOnlyList<DefinitionId> Goods { get; init; } = [];
 
     public IReadOnlyList<CratesBrought> Crates { get; init; } = [];
+
+    public IReadOnlyList<HeldStake> Stakes { get; init; } = [];
+
+    public IReadOnlyList<FinalBid> Bids { get; init; } = [];
+
+    /// <summary>What was bid for.</summary>
+    public GoodAmount? Lot { get; init; }
 
     /// <summary>The Glade that was answered; null for a Map event.</summary>
     public GladeState? Glade { get; init; }

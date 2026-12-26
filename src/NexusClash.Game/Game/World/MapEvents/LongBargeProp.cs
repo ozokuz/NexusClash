@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using NexusClash.MapEvents;
 using NexusClash.Match;
 using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Definitions;
@@ -49,7 +50,7 @@ public sealed partial class LongBargeProp : MapEventProp
         }
     }
 
-    public override DefinitionId? GoodAt(Vector3 point)
+    public override EventWork? WorkAt(Vector3 point)
     {
         int nearest = -1;
         for (int i = 0; i < Math.Min(_holds.Length, _shown.Count); i++)
@@ -60,7 +61,7 @@ public sealed partial class LongBargeProp : MapEventProp
             }
         }
 
-        return nearest < 0 ? null : _shown[nearest].Good;
+        return nearest < 0 ? null : new BringWork(_shown[nearest].Good);
     }
 
     public override void Leave()

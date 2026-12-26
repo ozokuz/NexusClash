@@ -212,8 +212,11 @@ public sealed partial class Match
         StopGettingAir(unit);
         LeaveRace(unit.Id);
         DropDelivery(unit.Id);
+        DropPost(unit.Id);
+        DropFetch(unit.Id);
         DropGladeErrand(unit.Id);
         DropSurvey(unit.Id);
+        DropBurden(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
         unit.NeedTrip = null;

@@ -67,7 +67,7 @@ public sealed class EventGroundTests
             foreach (IGrouping<int, ReservedPlace> set in match.GroundsForEvents.GroupBy(ground => ground.Set))
             {
                 float share = ShareOf(match, format, set, name);
-                Assert.True(share >= LeastShare, $"{worldId}, {format}, {name}: the shortest way to a ground for {set.First().Sharing} is {share:P0} of the longest.");
+                Assert.True(share >= LeastShare, $"{worldId}, {format}, {name}: the shortest way to {set.First().Use} for {set.First().Sharing} is {share:P0} of the longest.");
                 least = Math.Min(least, share);
                 sets++;
             }
@@ -87,11 +87,19 @@ public sealed class EventGroundTests
         {
             foreach (IGrouping<TeamId, BuildingState> team in hqs.Where(hq => ground.For.Contains(hq.Side)).GroupBy(hq => MatchFormats.TeamOf(format, hq.Side)))
             {
-                ways.Add(team.Min(hq => LengthOf(match, hq.Position, ground.Position, name)));
+                ways.Add(team.Min(hq => EndsOf(match, ground).Min(end => LengthOf(match, hq.Position, end, name))));
             }
         }
 
         return ways.Min() / ways.Max();
+    }
+
+    /// <summary>Where one stands at <paramref name="ground"/>: its middle, or before each end of a Ramp that is closed, as nobody gets into that.</summary>
+    private static Vector3[] EndsOf(Match match, ReservedPlace ground)
+    {
+        MapTerrain terrain = match.Settings.Map!.Terrain;
+        terrain.TryWorldToCell(ground.Position, out int x, out int z);
+        return terrain.Ramps.FirstOrDefault(each => each.Contains(x, z)) is MapRamp ramp ? [ramp.TopLanding(terrain), ramp.BottomLanding(terrain)] : [ground.Position];
     }
 
     private static float LengthOf(Match match, Vector3 from, Vector3 to, string name)

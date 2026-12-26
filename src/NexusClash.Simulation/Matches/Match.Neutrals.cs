@@ -66,11 +66,12 @@ public sealed partial class Match
         !id.IsNone && SideOf(id) is SideId owner && AreAllies(owner, side);
 
     /// <summary>Remembers who just hurt a neutral Unit, for its goal to answer.</summary>
-    private static void NoteAttacker(UnitState unit, EntityId source, SideId? attacker)
+    private void NoteAttacker(UnitState unit, EntityId source, SideId? attacker)
     {
         if (unit.Neutral != null && attacker is not (null or SideId.Neutral))
         {
             unit.Neutral.Attacker = source;
+            NoteHitOnCreature(unit.Id, attacker.Value);
         }
     }
 
@@ -104,6 +105,7 @@ public sealed partial class Match
                 TickWander(unit, state);
                 break;
             case NeutralGoalKind.Guard:
+            case NeutralGoalKind.GuardFor:
             case NeutralGoalKind.Retaliate:
                 if (!TickFight(unit, state))
                 {
@@ -120,6 +122,15 @@ public sealed partial class Match
                     DropCarried(unit);
                 }
 
+                break;
+            case NeutralGoalKind.Return:
+                TickReturn(unit, state);
+                break;
+            case NeutralGoalKind.Follow:
+                TickFollow(unit, state);
+                break;
+            case NeutralGoalKind.Visit:
+                TickVisit(unit, state);
                 break;
         }
     }
@@ -184,9 +195,9 @@ public sealed partial class Match
         state.ScanCooldown = AttackRepathSecondsOf(weapon);
         EntityId foe = state.Attacker;
         state.Attacker = EntityId.None;
-        if ((foe.IsNone || !IsInReachOfPost(state, foe)) && state.Goal.Kind == NeutralGoalKind.Guard)
+        if ((foe.IsNone || !IsInReachOfPost(state, foe)) && state.Goal.Kind is NeutralGoalKind.Guard or NeutralGoalKind.GuardFor)
         {
-            foe = NearestIntruder(state.Post, state.Goal.Radius, unit)?.Id ?? EntityId.None;
+            foe = NearestIntruder(state.Post, state.Goal.Radius, unit, state.Goal.Spares)?.Id ?? EntityId.None;
         }
 
         return !foe.IsNone && IsInReachOfPost(state, foe) && Attack(unit, weapon, foe, matchEnded: false) == CombatOrderRejection.None;
@@ -196,13 +207,13 @@ public sealed partial class Match
         TryGetTarget(foe, out TargetShape shape) && shape.DistanceToEdge(state.Post) <= state.Goal.Reach;
 
     /// <summary>The nearest Unit of a Side within <paramref name="radius"/> of <paramref name="center"/> that neutral things see and <paramref name="unit"/> may attack.</summary>
-    private UnitState? NearestIntruder(Vector3 center, float radius, UnitState unit)
+    private UnitState? NearestIntruder(Vector3 center, float radius, UnitState unit, SideId spares = SideId.Neutral)
     {
         UnitState? nearest = null;
         float best = float.MaxValue;
         foreach (UnitState candidate in _units)
         {
-            if (!candidate.CanBeHit || candidate.Side == SideId.Neutral)
+            if (!candidate.CanBeHit || candidate.Side == SideId.Neutral || AreAllies(candidate.Side, spares))
             {
                 continue;
             }

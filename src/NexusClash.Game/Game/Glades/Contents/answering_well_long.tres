@@ -1,0 +1,156 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/voice.tres" id="voice"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/AnsweringWell/answering_well_prop.tscn" id="answering_well_prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/CallWorkerDefinition.cs" id="CallWorker"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/EndRepeatsDefinition.cs" id="EndRepeats"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
+
+[sub_resource type="Resource" id="open_0_part_0"]
+script = ExtResource("CallWorker")
+Whose = 1
+
+[sub_resource type="Resource" id="open_0"]
+script = ExtResource("Repeat")
+EverySeconds = 60
+Parts = [SubResource("open_0_part_0")]
+
+[sub_resource type="Resource" id="send_planks_price_0"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 10
+
+[sub_resource type="Resource" id="send_planks_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"wood": 30})
+
+[sub_resource type="Resource" id="send_planks"]
+script = ExtResource("choice")
+Id = "send_planks"
+DisplayName = "Send Planks down"
+Description = "{Effects.0.Goods.wood} Wood come up."
+Crew = 1
+Seconds = 10
+Price = [SubResource("send_planks_price_0")]
+LeavesOthers = true
+Effects = [SubResource("send_planks_effect_0")]
+
+[sub_resource type="Resource" id="send_metal_price_0"]
+script = ExtResource("price")
+Good = "metal"
+Amount = 10
+
+[sub_resource type="Resource" id="send_metal_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"ore": 30})
+
+[sub_resource type="Resource" id="send_metal"]
+script = ExtResource("choice")
+Id = "send_metal"
+DisplayName = "Send Metal down"
+Description = "{Effects.0.Goods.ore} Ore come up."
+Crew = 1
+Seconds = 10
+Price = [SubResource("send_metal_price_0")]
+LeavesOthers = true
+Effects = [SubResource("send_metal_effect_0")]
+
+[sub_resource type="Resource" id="send_bricks_price_0"]
+script = ExtResource("price")
+Good = "bricks"
+Amount = 10
+
+[sub_resource type="Resource" id="send_bricks_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"clay": 30})
+
+[sub_resource type="Resource" id="send_bricks"]
+script = ExtResource("choice")
+Id = "send_bricks"
+DisplayName = "Send Bricks down"
+Description = "{Effects.0.Goods.clay} Clay come up."
+Crew = 1
+Seconds = 10
+Price = [SubResource("send_bricks_price_0")]
+LeavesOthers = true
+Effects = [SubResource("send_bricks_effect_0")]
+
+[sub_resource type="Resource" id="climb_price_0"]
+script = ExtResource("price")
+Good = "cloth"
+Amount = 5
+
+[sub_resource type="Resource" id="climb_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="climb_effect_1"]
+script = ExtResource("GivePeople")
+Count = 3
+
+[sub_resource type="Resource" id="climb"]
+script = ExtResource("choice")
+Id = "climb"
+DisplayName = "Climb down"
+Description = "All it called come up and go home, and {Effects.1.Count} more who were never yours. It calls nobody after that."
+Crew = 1
+Seconds = 120
+Price = [SubResource("climb_price_0")]
+Effects = [SubResource("climb_effect_0"), SubResource("climb_effect_1")]
+
+[sub_resource type="Resource" id="close_price_0"]
+script = ExtResource("price")
+Good = "stone"
+Amount = 10
+
+[sub_resource type="Resource" id="close_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="close"]
+script = ExtResource("choice")
+Id = "close"
+DisplayName = "Close it"
+Description = "Silence. Those it called go home."
+Crew = 3
+Seconds = 45
+Price = [SubResource("close_price_0")]
+Effects = [SubResource("close_effect_0")]
+
+[sub_resource type="Resource" id="lie_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="lie_effect_1_part_0"]
+script = ExtResource("CallWorker")
+Whose = 3
+
+[sub_resource type="Resource" id="lie_effect_1"]
+script = ExtResource("Repeat")
+EverySeconds = 30
+Times = 4
+Parts = [SubResource("lie_effect_1_part_0")]
+
+[sub_resource type="Resource" id="lie"]
+script = ExtResource("choice")
+Id = "lie"
+DisplayName = "Tell it a lie"
+Description = "For {Effects.1.Times} times {Effects.1.EverySeconds} seconds it calls Workers of the rival nearest to it instead, and then nobody."
+Crew = 1
+Seconds = 20
+Effects = [SubResource("lie_effect_0"), SubResource("lie_effect_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "answering_well"
+DisplayName = "The Answering Well"
+FootprintCells = Vector2i(2, 2)
+Danger = 2
+Description = "If you shout into it, it answers in your own voice. There is a row of hats next to it."
+Sign = ExtResource("voice")
+Prop = ExtResource("answering_well_prop")
+ClockText = "Every {AtOpen.0.EverySeconds} seconds it calls one Worker out of the nearest base, who walks there, takes off their hat and listens. Order them home, and they come."
+AtOpen = [SubResource("open_0")]
+Choices = [SubResource("send_planks"), SubResource("send_metal"), SubResource("send_bricks"), SubResource("climb"), SubResource("close"), SubResource("lie")]

@@ -1,6 +1,7 @@
 using System;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Views;
 
 namespace NexusClash.Simulation.Net;
@@ -20,21 +21,23 @@ public static partial class MatchViewCodec
         WriteAll(writer, events.Grounds, ground =>
         {
             writer.Write(ground.Position);
-            writer.Write(ground.Cells);
+            writer.Write(ground.CellsX);
+            writer.Write(ground.CellsZ);
         });
         WriteAll(writer, events.Played, writer.Write);
-        writer.Write(events.Current != null);
-        if (events.Current is MapEventView current)
+        WriteMapEvent(writer, events.Current);
+        WriteMapEvent(writer, events.LeftOpen);
+        writer.Write(events.Ramp != null);
+        if (events.Ramp is ClosedRampView ramp)
         {
-            writer.Write(current.Id);
-            writer.Write(current.Event);
-            WriteAll(writer, current.Grounds, writer.Write);
-            writer.Write(current.SecondsLeft);
-            writer.Write(current.Contest != null);
-            if (current.Contest is ContestView contest)
+            writer.Write(ramp.Ground);
+            writer.Write(ramp.IsOpen);
+            writer.Write(ramp.Toll.Hundredths);
+            WriteAll(writer, ramp.Shares, share =>
             {
-                ContestViewCodec.Write(writer, contest);
-            }
+                writer.Write(share.Side);
+                writer.Write(share.PerMille);
+            });
         }
 
         writer.Write(events.Last != null);
@@ -48,9 +51,18 @@ public static partial class MatchViewCodec
                 writer.Write(share.Score);
                 writer.Write(share.Rank);
                 writer.Write(share.Paid.Hundredths);
+                writer.Write(share.Goods);
+                writer.Write(share.Claims);
             });
+            writer.Write(last.Contest != null);
+            if (last.Contest is ContestView ended)
+            {
+                ContestViewCodec.Write(writer, ended);
+            }
         }
 
+        writer.Write(events.SpareClaims);
+        writer.Write(events.SpareClaimPrice.Hundredths);
         writer.Write(events.EventSeed != null);
         if (events.EventSeed is int seed)
         {
@@ -66,16 +78,52 @@ public static partial class MatchViewCodec
         }
 
         ValueList<DefinitionId> deck = ReadAll(reader, reader.ReadDefinitionId);
-        ValueList<EventGroundView> grounds = ReadAll(reader, () => new EventGroundView(reader.ReadVector3(), reader.ReadInt32()));
+        ValueList<EventGroundView> grounds = ReadAll(reader, () => new EventGroundView(reader.ReadVector3(), reader.ReadInt32(), reader.ReadInt32()));
         ValueList<DefinitionId> played = ReadAll(reader, reader.ReadDefinitionId);
-        MapEventView? current = reader.ReadBool()
-            ? new MapEventView(reader.ReadEntityId(), reader.ReadDefinitionId(), ReadAll(reader, reader.ReadInt32), reader.ReadSingle(), reader.ReadBool() ? ContestViewCodec.Read(reader) : null)
+        MapEventView? current = ReadMapEvent(reader);
+        MapEventView? leftOpen = ReadMapEvent(reader);
+        ClosedRampView? ramp = reader.ReadBool()
+            ? new ClosedRampView(reader.ReadInt32(), reader.ReadBool(), new Credits(reader.ReadInt64()), ReadAll(reader, () => new WorkShare(reader.ReadSide(), reader.ReadInt32())))
             : null;
         MapEventEnd? last = reader.ReadBool()
-            ? new MapEventEnd(reader.ReadDefinitionId(), reader.ReadInt64(), ReadAll(reader, () => new MapEventShare(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32(), new Credits(reader.ReadInt64()))))
+            ? new MapEventEnd(
+                reader.ReadDefinitionId(),
+                reader.ReadInt64(),
+                ReadAll(reader, () => new MapEventShare(reader.ReadSide(), reader.ReadInt32(), reader.ReadInt32(), new Credits(reader.ReadInt64()), reader.ReadInt32(), reader.ReadInt32())),
+                reader.ReadBool() ? ContestViewCodec.Read(reader) : null)
             : null;
-        return new MapEventsView(deck, grounds, played, current, last) { EventSeed = reader.ReadBool() ? reader.ReadInt32() : null };
+        return new MapEventsView(deck, grounds, played, current, last)
+        {
+            LeftOpen = leftOpen,
+            Ramp = ramp,
+            SpareClaims = reader.ReadInt32(),
+            SpareClaimPrice = new Credits(reader.ReadInt64()),
+            EventSeed = reader.ReadBool() ? reader.ReadInt32() : null,
+        };
     }
+
+    private static void WriteMapEvent(PacketWriter writer, MapEventView? mapEvent)
+    {
+        writer.Write(mapEvent != null);
+        if (mapEvent == null)
+        {
+            return;
+        }
+
+        writer.Write(mapEvent.Id);
+        writer.Write(mapEvent.Event);
+        WriteAll(writer, mapEvent.Grounds, writer.Write);
+        writer.Write(mapEvent.SecondsLeft);
+        writer.Write(mapEvent.Contest != null);
+        if (mapEvent.Contest is ContestView contest)
+        {
+            ContestViewCodec.Write(writer, contest);
+        }
+    }
+
+    private static MapEventView? ReadMapEvent(PacketReader reader) => reader.ReadBool()
+        ? new MapEventView(reader.ReadEntityId(), reader.ReadDefinitionId(), ReadAll(reader, reader.ReadInt32), reader.ReadSingle(), reader.ReadBool() ? ContestViewCodec.Read(reader) : null)
+        : null;
 
     private static void WriteAll<T>(PacketWriter writer, ValueList<T> all, Action<T> write)
     {

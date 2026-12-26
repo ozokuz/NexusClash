@@ -1,0 +1,173 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/tune.tres" id="tune"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/MushroomChoir/mushroom_choir_prop.tscn" id="mushroom_choir_prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="task"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SingDefinition.cs" id="Sing"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/EndRepeatsDefinition.cs" id="EndRepeats"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+
+[sub_resource type="Resource" id="open_0_task"]
+script = ExtResource("task")
+Kind = 0
+
+[sub_resource type="Resource" id="open_0"]
+script = ExtResource("SendCreature")
+Unit = "sleeper"
+Count = 4
+Task = SubResource("open_0_task")
+
+[sub_resource type="Resource" id="open_1_part_0"]
+script = ExtResource("Sing")
+Seconds = 20
+Grows = 1
+Most = 20
+
+[sub_resource type="Resource" id="open_1"]
+script = ExtResource("Repeat")
+EverySeconds = 60
+Parts = [SubResource("open_1_part_0")]
+
+[sub_resource type="Resource" id="ears_price_0"]
+script = ExtResource("price")
+Good = "cloth"
+Amount = 6
+
+[sub_resource type="Resource" id="ears_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="ears_effect_1_part_0"]
+script = ExtResource("Sing")
+Seconds = 20
+
+[sub_resource type="Resource" id="ears_effect_1"]
+script = ExtResource("Repeat")
+EverySeconds = 60
+Parts = [SubResource("ears_effect_1_part_0")]
+
+[sub_resource type="Resource" id="ears_effect_2"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"herbs": 60})
+
+[sub_resource type="Resource" id="ears"]
+script = ExtResource("choice")
+Id = "ears"
+DisplayName = "Stuff your ears"
+Description = "{Effects.2.Goods.herbs} Herbs. The choir sings on, but the song stays in the Glade."
+Crew = 3
+Seconds = 60
+Price = [SubResource("ears_price_0")]
+Effects = [SubResource("ears_effect_0"), SubResource("ears_effect_1"), SubResource("ears_effect_2")]
+
+[sub_resource type="Resource" id="rain_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="rain_effect_1_part_0"]
+script = ExtResource("Sing")
+Seconds = 20
+
+[sub_resource type="Resource" id="rain_effect_1"]
+script = ExtResource("Repeat")
+EverySeconds = 60
+Parts = [SubResource("rain_effect_1_part_0")]
+
+[sub_resource type="Resource" id="rain_effect_2"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"herbs": 60})
+
+[sub_resource type="Resource" id="rain"]
+script = ExtResource("choice")
+Id = "rain"
+DisplayName = "Wait for rain"
+Description = "{Effects.2.Goods.herbs} Herbs for nothing. The bar fills only in the first {StormSeconds} seconds of a Storm, while the mushrooms close their mouths. The song stays in the Glade then."
+Crew = 2
+Seconds = 30
+StormSeconds = 60
+Effects = [SubResource("rain_effect_0"), SubResource("rain_effect_1"), SubResource("rain_effect_2")]
+
+[sub_resource type="Resource" id="burn_price_0"]
+script = ExtResource("price")
+Good = "coal"
+Amount = 10
+OtherwiseGood = "wood"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="burn_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="burn_effect_1"]
+script = ExtResource("Sing")
+Seconds = 30
+Cells = 8
+
+[sub_resource type="Resource" id="burn_effect_2"]
+script = ExtResource("GivePeople")
+Count = 2
+
+[sub_resource type="Resource" id="burn_effect_3_task"]
+script = ExtResource("task")
+Kind = 8
+
+[sub_resource type="Resource" id="burn_effect_3"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("burn_effect_3_task")
+
+[sub_resource type="Resource" id="burn"]
+script = ExtResource("choice")
+Id = "burn"
+DisplayName = "Burn it"
+Description = "It never sings again, and {Effects.2.Count} of the sleepers stay with you. The smoke makes everybody within {Effects.1.Cells} cells of the Glade sleep once more, for {Effects.1.Seconds} seconds."
+Crew = 2
+Seconds = 40
+Price = [SubResource("burn_price_0")]
+Effects = [SubResource("burn_effect_0"), SubResource("burn_effect_1"), SubResource("burn_effect_2"), SubResource("burn_effect_3")]
+
+[sub_resource type="Resource" id="teach_price_0"]
+script = ExtResource("price")
+Good = "instruments"
+Amount = 3
+
+[sub_resource type="Resource" id="teach_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="teach_effect_1_part_0"]
+script = ExtResource("Sing")
+Seconds = 20
+Grows = 1
+Most = 20
+SparesWinner = true
+
+[sub_resource type="Resource" id="teach_effect_1"]
+script = ExtResource("Repeat")
+EverySeconds = 60
+Parts = [SubResource("teach_effect_1_part_0")]
+
+[sub_resource type="Resource" id="teach"]
+script = ExtResource("choice")
+Id = "teach"
+DisplayName = "Teach them a new song"
+Description = "They sing on, up to {Effects.1.Parts.0.Most} cells far, but nobody of your Team sleeps."
+Crew = 1
+Seconds = 120
+Price = [SubResource("teach_price_0")]
+Effects = [SubResource("teach_effect_0"), SubResource("teach_effect_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "mushroom_choir"
+DisplayName = "The Mushroom Choir"
+FootprintCells = Vector2i(4, 3)
+Danger = 2
+Description = "A ring of tall mushrooms that sing in four voices. Everybody who hears the second verse falls asleep."
+Sign = ExtResource("tune")
+Prop = ExtResource("mushroom_choir_prop")
+ClockText = "Every {AtOpen.1.EverySeconds} seconds everybody in the Glade sleeps for {AtOpen.1.Parts.0.Seconds} seconds, and each time the song reaches a cell further, up to {AtOpen.1.Parts.0.Most}. Buildings it reaches stand still meanwhile. In a Camp, and with a battery, one hears nothing."
+AtOpen = [SubResource("open_0"), SubResource("open_1")]
+Choices = [SubResource("ears"), SubResource("rain"), SubResource("burn"), SubResource("teach")]

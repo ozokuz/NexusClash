@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/tracks.tres" id="tracks"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/LampMother/mother_nest_prop.tscn" id="mother_nest_prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="task"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveClaimsDefinition.cs" id="GiveClaims"]
+
+[sub_resource type="Resource" id="open_0_task"]
+script = ExtResource("task")
+Kind = 1
+
+[sub_resource type="Resource" id="open_0"]
+script = ExtResource("SendCreature")
+Unit = "lamp_mother"
+From = 2
+Task = SubResource("open_0_task")
+
+[sub_resource type="Resource" id="take_eggs_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"rations": 20})
+
+[sub_resource type="Resource" id="take_eggs_effect_1_task"]
+script = ExtResource("task")
+Kind = 5
+At = 3
+Whose = 0
+Radius = 1.5
+Seconds = 60
+ComesBack = true
+
+[sub_resource type="Resource" id="take_eggs_effect_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("take_eggs_effect_1_task")
+
+[sub_resource type="Resource" id="take_eggs"]
+script = ExtResource("choice")
+Id = "take_eggs"
+DisplayName = "Take two eggs"
+Description = "{Effects.0.Goods.rations} Rations. She follows whoever took eggs last, and one of their buildings stands still for {Effects.1.Task.Seconds} seconds while she looks through the windows."
+Crew = 0
+Times = 2
+Effects = [SubResource("take_eggs_effect_0"), SubResource("take_eggs_effect_1")]
+
+[sub_resource type="Resource" id="warm_price_0"]
+script = ExtResource("price")
+Good = "coal"
+Amount = 10
+OtherwiseGood = "planks"
+OtherwiseAmount = 8
+
+[sub_resource type="Resource" id="warm_effect_0"]
+script = ExtResource("GiveClaims")
+Claims = 1
+
+[sub_resource type="Resource" id="warm_effect_1_task"]
+script = ExtResource("task")
+Kind = 0
+
+[sub_resource type="Resource" id="warm_effect_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("warm_effect_1_task")
+
+[sub_resource type="Resource" id="warm"]
+script = ExtResource("choice")
+Id = "warm"
+DisplayName = "Keep the eggs warm"
+Description = "She lets everybody be, and her light in the woods is worth {Effects.0.Claims} Claim."
+Crew = 0
+Price = [SubResource("warm_price_0")]
+Effects = [SubResource("warm_effect_0"), SubResource("warm_effect_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "lamp_mother"
+DisplayName = "The Lamp Mother"
+FootprintCells = Vector2i(4, 4)
+Danger = 2
+Description = "A nest of whole trees with five warm eggs. She is out looking for food, and on her way back."
+Sign = ExtResource("tracks")
+Prop = ExtResource("mother_nest_prop")
+AtOpen = [SubResource("open_0")]
+Choices = [SubResource("take_eggs"), SubResource("warm")]

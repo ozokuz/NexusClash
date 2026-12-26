@@ -446,6 +446,11 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
+        if (PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit { Side: SideId.Neutral } beast && TryRightClickBeast(beast))
+        {
+            return;
+        }
+
         if (!shiftHeld && PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit unit && TryRightClickRobot(unit, altHeld))
         {
             return;

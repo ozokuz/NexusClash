@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 139;
+    public const int Current = 141;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -137,5 +137,7 @@ public static class SimulationVersion
         "137: ten technologies of Survival, Exploration and Statecraft: rations, cellars, catchers and Lee Walls for the Storm, camps, buried Deposits, contracts between Sides, a border, fighters with a post, and a levy of Workers (#190)",
         "138: papers and samples are Goods that teach: a Great Study Hall, an Observatory, a Field Laboratory that two carry to strange places, a Testing Range and an Archive Vault, papers that are copied, traded and stolen, and rivals who know a technology by name once they saw it used (#191)",
         "139: seven technologies of Industry and Logistics: charges that blow up rocks, buildings after patterns whose faults stop the whole type, a Master's workshop, a furnace that may never go cold, and hoists, balloons and pipes that carry Goods without a road (#192)",
+        "140: a Map event may send out neutral people whom everybody sees, and keeps how its contest ended; an event counts one Good and has whoever holds most pay whoever holds least, gives Claims to Workers who stand where stakes are planted, takes hidden bids, falling offers and Goods shown in secret, pays for selling none of a Good, sends out beasts that follow food, lets Workers carry crates out of a fire, and may keep a Ramp closed until everybody has given enough, who then share its toll (#211)",
+        "141: a Glade may be perilous: opening one starts a clock that ends by itself, creatures come out of it that follow one goal each, crews carry things out of it, and it may be answered by force, shut its lanes, sing, call Workers, give people, bring a Storm or open Deposits; whatever way in, it takes two minutes (#208)",
     ];
 }

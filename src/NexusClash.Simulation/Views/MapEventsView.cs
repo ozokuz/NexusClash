@@ -14,17 +14,34 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Last">How the last one ended; null before the first did.</param>
 public sealed record MapEventsView(ValueList<DefinitionId> Deck, ValueList<EventGroundView> Grounds, ValueList<DefinitionId> Played, MapEventView? Current, MapEventEnd? Last)
 {
+    /// <summary>The event that is over but still takes Goods, for everybody; null when there is none.</summary>
+    public MapEventView? LeftOpen { get; init; }
+
+    /// <summary>The Ramp that begins the match closed; null on a Map without one.</summary>
+    public ClosedRampView? Ramp { get; init; }
+
     /// <summary>The Event seed once the match is over; null before, for everybody.</summary>
     public int? EventSeed { get; init; }
+
+    /// <summary>How many Claims a Map event left on sale, for anybody.</summary>
+    public int SpareClaims { get; init; }
+
+    /// <summary>What one of the <see cref="SpareClaims"/> costs.</summary>
+    public Credits SpareClaimPrice { get; init; }
 }
 
-/// <summary>A place kept free for events.</summary>
-/// <param name="Cells">How many Build grid cells it covers along x and along z.</param>
-public readonly record struct EventGroundView(Vector3 Position, int Cells)
+/// <summary>A place kept free for events, in Build grid cells along x and along z.</summary>
+public readonly record struct EventGroundView(Vector3 Position, int CellsX, int CellsZ)
 {
     /// <summary>X by Z, in metres.</summary>
-    public Vector2 Size => new(Cells * Buildings.BuildGrid.CellSize);
+    public Vector2 Size => new Vector2(CellsX, CellsZ) * Buildings.BuildGrid.CellSize;
 }
+
+/// <summary>The Ramp that is closed until a Map event opens it.</summary>
+/// <param name="Ground">Its number in <see cref="MapEventsView.Grounds"/>.</param>
+/// <param name="Toll">What each building behind it pays with every settlement once it is open.</param>
+/// <param name="Shares">Who gets how much of that.</param>
+public sealed record ClosedRampView(int Ground, bool IsOpen, Credits Toll, ValueList<WorkShare> Shares);
 
 /// <summary>A Map event the viewer has heard of.</summary>
 /// <param name="Id">What an Order names.</param>
@@ -34,15 +51,33 @@ public readonly record struct EventGroundView(Vector3 Position, int Cells)
 public sealed record MapEventView(EntityId Id, DefinitionId Event, ValueList<int> Grounds, float SecondsLeft, ContestView? Contest)
 {
     public bool IsOpen => Contest != null;
+
+    /// <summary>Which of its places the one with <paramref name="ground"/> as its number in <see cref="MapEventsView.Grounds"/> is, from 0; negative when it is elsewhere.</summary>
+    public int NumberOf(int ground)
+    {
+        for (int i = 0; i < Grounds.Count; i++)
+        {
+            if (Grounds[i] == ground)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
 }
 
 /// <summary>What everybody hears when an event closes.</summary>
 /// <param name="ClosedAt">The tick in which it did.</param>
 /// <param name="Sides">Everybody who took part, best first; empty when nobody did.</param>
-public sealed record MapEventEnd(DefinitionId Event, long ClosedAt, ValueList<MapEventShare> Sides);
+/// <param name="Contest">How the contest stood at the end, with nothing hidden any more.</param>
+public sealed record MapEventEnd(DefinitionId Event, long ClosedAt, ValueList<MapEventShare> Sides, ContestView? Contest = null);
 
-/// <summary>How a Side did and what it was paid.</summary>
-public readonly record struct MapEventShare(SideId Side, int Score, int Rank, Credits Paid);
+/// <summary>How a Side did and what that brought it.</summary>
+/// <param name="Paid">The Credits it got, below zero for what it had to pay.</param>
+/// <param name="Goods">How many Goods it got, below zero for what it lost.</param>
+/// <param name="Claims">How many Claims it got.</param>
+public readonly record struct MapEventShare(SideId Side, int Score, int Rank, Credits Paid, int Goods = 0, int Claims = 0);
 
 /// <summary>What a viewer may know of an open contest. Each kind has its own, beside its rules in Events/Contests, and a line in <see cref="Net.ContestViewCodec"/>.</summary>
 public abstract record ContestView;

@@ -40,6 +40,58 @@
     { "Id": "paper", "IsPaper": true },
     { "Id": "sample" }
   ],
+  "Units": [
+    {
+      "Id": "lamp_mother",
+      "MaxHp": 900,
+      "Speed": 2,
+      "SightRange": 14,
+      "Weapon": { "Damage": 40, "Interval": 2, "Range": 2 },
+      "InteractionReach": 1.25,
+      "Height": 4.8
+    },
+    {
+      "Id": "lampling",
+      "MaxHp": 160,
+      "Speed": 3.2,
+      "SightRange": 16,
+      "Weapon": { "Damage": 14, "Interval": 1.2, "Range": 1.2, "PicksTargets": true, "Charge": { "EngageRange": 5, "Leash": 10 } },
+      "InteractionReach": 1.25
+    },
+    {
+      "Id": "weaver",
+      "MaxHp": 600,
+      "Speed": 2.6,
+      "SightRange": 12,
+      "Weapon": { "Damage": 28, "Interval": 1.4, "Range": 1.6 },
+      "InteractionReach": 1.25,
+      "Height": 1.9
+    },
+    { "Id": "storm_cloud", "MaxHp": 300, "Speed": 2.4, "SightRange": 8, "InteractionReach": 1.25, "Height": 1 },
+    {
+      "Id": "standing_dead",
+      "MaxHp": 90,
+      "Speed": 2,
+      "SightRange": 8,
+      "Weapon": { "Damage": 8, "Interval": 1.2, "Range": 1 },
+      "InteractionReach": 1.25,
+      "Height": 1.1
+    },
+    { "Id": "sleeper", "MaxHp": 80, "Speed": 2.8, "SightRange": 4, "InteractionReach": 1.25, "Height": 0.8 },
+    { "Id": "king", "MaxHp": 150, "Speed": 1.8, "SightRange": 10, "InteractionReach": 1.25, "Height": 1.2 },
+    {
+      "Id": "king_subject",
+      "MaxHp": 80,
+      "Speed": 2.8,
+      "SightRange": 8,
+      "Weapon": { "Damage": 7, "Interval": 1.1, "Range": 1 },
+      "InteractionReach": 1.25,
+      "Height": 1.1
+    },
+    { "Id": "auditor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
+    { "Id": "surveyor", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.3 },
+    { "Id": "pack_beast", "MaxHp": 100, "Speed": 1.1, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.9 }
+  ],
   "Buildings": [
     {
       "Id": "stone_station",
@@ -1478,7 +1530,10 @@
       "KnowHow": {
         "Link": { "Kind": "Pipe", "Load": 2, "Longest": 70, "DigSecondsPerMetre": 4, "Goods": ["water", "gas", "mana", "grain"] }
       }
-    }
+    },
+    { "Id": "mother_lamp", "MaxHp": 200, "SightRange": 26, "WidthCells": 1, "DepthCells": 1 },
+    { "Id": "storm_ground", "MaxHp": 200, "SightRange": 6, "WidthCells": 1, "DepthCells": 1, "Power": { "Makes": 60 } },
+    { "Id": "courier_engine", "MaxHp": 200, "SightRange": 6, "WidthCells": 1, "DepthCells": 1, "Power": { "Makes": 80 } }
   ],
   "Recipes": [
     {
@@ -2956,6 +3011,13 @@
           "MostWayPerMille": 4000,
           "LeastSpacing": 14
         },
+        "ClosedRamp": {
+          "Use": "half_a_bridge",
+          "UnfairPerMille": 350,
+          "LeastCells": 150,
+          "LeastGainPerMille": 100,
+          "MostDetourPerMille": 50
+        },
         "Times": { "FirstSeconds": 240, "EverySeconds": 240 },
         "RareTimes": { "FirstSeconds": 360, "EverySeconds": 480 },
         "RestlessTimes": { "FirstSeconds": 150, "EverySeconds": 180 },
@@ -2992,11 +3054,248 @@
             "RoughWorth": 900,
             "RoughWorkers": 4,
             "RoughCost": 300
+          },
+          {
+            "Id": "auditor",
+            "Kind": "Shared",
+            "RumourSeconds": 45,
+            "StaySeconds": 120,
+            "Contest": { "$type": "HoldLeast", "LeastPrice": 8, "MostPrice": 60, "Walker": "auditor" },
+            "Rewards": [{ "$type": "LevyGoods", "PerMille": 250 }],
+            "RoughWorth": 200,
+            "RoughCost": 100
+          },
+          {
+            "Id": "surveyor",
+            "RumourSeconds": 45,
+            "StaySeconds": 250,
+            "Places": ["Everyone", "OnePerSide", "OnePerPair"],
+            "MostPlaces": 5,
+            "LeastPlaces": 3,
+            "Contest": {
+              "$type": "PlantStakes",
+              "Claims": [1, 1, 1, 2, 3],
+              "LeadSeconds": 25,
+              "WaitSeconds": 10,
+              "LongestLegSeconds": 40,
+              "Walker": "surveyor"
+            },
+            "Rewards": [{ "$type": "StakesToClaims", "ClaimCredits": 100, "SalePrice": 120 }],
+            "Unanswered": [{ "$type": "StakesToClaims", "ClaimCredits": 100, "SalePrice": 120 }],
+            "RoughWorth": 400,
+            "RoughWorkers": 3,
+            "RoughCost": 100
+          },
+          {
+            "Id": "locked_crate",
+            "RumourSeconds": 45,
+            "StaySeconds": 130,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "SealedBid",
+              "Contents": [
+                { "Good": "rations", "Amount": 20, "Signs": 5 },
+                { "Good": "engines", "Amount": 10, "Signs": 6 },
+                { "Good": "medicine", "Amount": 14, "Signs": 3 },
+                { "Good": "glass", "Amount": 28, "Signs": 4 },
+                { "Good": "clothes", "Amount": 14, "Signs": 1 },
+                { "Good": "instruments", "Amount": 14, "Signs": 2 }
+              ],
+              "Tests": 3,
+              "TestSeconds": 40,
+              "LeastBid": 20
+            },
+            "Rewards": [{ "$type": "SellLot", "LosersPerMille": 500 }],
+            "Unanswered": [{ "$type": "LotToMarket" }],
+            "RoughWorth": 500,
+            "RoughWorkers": 1,
+            "RoughCost": 400
+          },
+          {
+            "Id": "tender",
+            "Kind": "Goods",
+            "RumourSeconds": 45,
+            "StaySeconds": 335,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "LowestOffer",
+              "Wants": [{ "Good": "rations", "Amount": 20 }, { "Good": "clothes", "Amount": 10 }, { "Good": "instruments", "Amount": 5 }],
+              "MostPerMille": 1500,
+              "StepPerMille": 30,
+              "OfferSeconds": 60,
+              "LateSeconds": 10,
+              "MostLateSeconds": 30,
+              "DeliverSeconds": 240,
+              "PerTrip": 5
+            },
+            "Rewards": [{ "$type": "PayTender", "FinePerMille": 500 }],
+            "Unanswered": [
+              {
+                "$type": "PlayCardOnGoods",
+                "Card": {
+                  "Id": "tender_price",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                  "Seconds": 180
+                }
+              }
+            ],
+            "RoughWorth": 1600,
+            "RoughWorkers": 3,
+            "RoughCost": 1400
+          },
+          {
+            "Id": "exhibition",
+            "Kind": "Goods",
+            "RumourSeconds": 60,
+            "StaySeconds": 120,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "ShowInSecret", "Amount": 5 },
+            "Rewards": [
+              {
+                "$type": "GiveMedal",
+                "Card": { "Id": "exhibition_medal", "Target": "OwnSide", "Effects": [{ "$type": "MedalGood", "PerMille": 1200 }] }
+              }
+            ],
+            "RoughWorth": 450,
+            "RoughWorkers": 1,
+            "RoughCost": 250
+          },
+          {
+            "Id": "pact_of_silence",
+            "Kind": "Shared",
+            "RumourSeconds": 45,
+            "StaySeconds": 195,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "KeepSilent",
+              "LatelySeconds": 180,
+              "GraceSeconds": 15,
+              "StepSeconds": 45,
+              "Steps": [
+                {
+                  "Id": "pact_silence_1",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1100, "AfterPerMille": 1000 }]
+                },
+                {
+                  "Id": "pact_silence_2",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1100, "AfterPerMille": 1000 }]
+                },
+                {
+                  "Id": "pact_silence_3",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1100, "AfterPerMille": 1000 }]
+                },
+                {
+                  "Id": "pact_silence_4",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1100, "AfterPerMille": 1000 }]
+                }
+              ]
+            },
+            "Rewards": [{ "$type": "PayEverybody", "Amount": 150 }],
+            "RoughWorth": 150
+          },
+          {
+            "Id": "pack_train",
+            "RumourSeconds": 45,
+            "StaySeconds": 240,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "LeadBeasts",
+              "Beast": "pack_beast",
+              "Count": 12,
+              "SpreadRadius": 14,
+              "Foods": ["rations", "paste", "berries", "grain"],
+              "Meal": 2,
+              "MealSeconds": 40,
+              "Load": 8,
+              "LeastPrice": 8,
+              "MostPrice": 30,
+              "HomeReach": 8
+            },
+            "RoughWorth": 700,
+            "RoughWorkers": 5,
+            "RoughCost": 150
+          },
+          {
+            "Id": "burning_warehouse",
+            "Kind": "Shared",
+            "StaySeconds": 240,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": {
+              "$type": "EmptyRows",
+              "Rows": [
+                { "LeastPrice": 40, "MostPrice": 100, "Amount": 1 },
+                { "LeastPrice": 25, "MostPrice": 60, "Amount": 2 },
+                { "LeastPrice": 20, "MostPrice": 35, "Amount": 3 },
+                { "LeastPrice": 14, "MostPrice": 18, "Amount": 3 },
+                { "LeastPrice": 10, "MostPrice": 12, "Amount": 3 },
+                { "LeastPrice": 8, "MostPrice": 9, "Amount": 3 }
+              ],
+              "CratesPerRow": 10,
+              "RowSeconds": 20,
+              "Buckets": ["ice", "stone"],
+              "BucketAmount": 5,
+              "BucketSeconds": 15
+            },
+            "Unanswered": [
+              {
+                "$type": "PlayCardOnGoods",
+                "Card": {
+                  "Id": "burning_warehouse_price",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1150, "AfterPerMille": 1000 }],
+                  "Seconds": 180
+                }
+              }
+            ],
+            "RoughWorth": 900,
+            "RoughWorkers": 5
+          },
+          {
+            "Id": "half_a_bridge",
+            "Kind": "Shared",
+            "RumourSeconds": 45,
+            "StaySeconds": 150,
+            "Places": ["Everyone"],
+            "Use": "half_a_bridge",
+            "StaysOpen": true,
+            "Contest": {
+              "$type": "ShareWork",
+              "Needs": [{ "Good": "metal", "Amount": 20 }, { "Good": "planks", "Amount": 40 }],
+              "PerTrip": 4
+            },
+            "Rewards": [{ "$type": "OpenRamp", "Toll": 20 }],
+            "RoughWorth": 700,
+            "RoughWorkers": 4,
+            "RoughCost": 600
           }
         ]
       },
       "Glades": {
         "Sets": [
+          {
+            "Danger": "Perilous",
+            "Places": {
+              "Use": "perilous_glade_near",
+              "Sharing": "OnePerSide",
+              "Sets": 1,
+              "LeastSets": 1,
+              "Cells": 10,
+              "ClearCells": 2,
+              "UnfairPerMille": 150,
+              "LeastWayPerMille": 250,
+              "MostWayPerMille": 800,
+              "LeastSpacing": 14,
+              "IsClosed": true
+            },
+            "Ring": 2,
+            "Few": 1,
+            "Many": 2
+          },
           {
             "Places": {
               "Use": "quiet_glade_near",
@@ -3075,6 +3374,372 @@
                   { "$type": "TurnAwayPeople", "People": "trappers" }
                 ]
               }
+            ]
+          },
+          {
+            "Id": "lamp_mother",
+            "Danger": "Perilous",
+            "Sign": "tracks",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "take_eggs",
+                "Times": 2,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "rations": 20 } },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Visit",
+                      "At": "Base",
+                      "Whose": "Winner",
+                      "Radius": 1.5,
+                      "Reach": 0,
+                      "Seconds": 60,
+                      "ComesBack": true,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "warm",
+                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "planks", "Amount": 8 } }],
+                "Effects": [
+                  { "$type": "GiveClaims", "Claims": 1 },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Stay",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              }
+            ],
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "lamp_mother",
+                "Count": 1,
+                "From": "MapEdge",
+                "Task": {
+                  "Kind": "ComeHome",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
+          },
+          {
+            "Id": "weaver",
+            "Danger": "Perilous",
+            "Sign": "still_air",
+            "WidthCells": 6,
+            "DepthCells": 3,
+            "Choices": [
+              { "Id": "cut", "Effects": [{ "$type": "GiveClaims", "Claims": 1 }, { "$type": "PayWinner", "Credits": 60 }] },
+              {
+                "Id": "feed",
+                "Price": [{ "Good": "rations", "Amount": 10 }],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "medicine": 12 } }]
+              },
+              {
+                "Id": "grab",
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "cloth": 20, "tools": 6 } },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Visit",
+                      "At": "Base",
+                      "Whose": "Winner",
+                      "Radius": 1.5,
+                      "Reach": 0,
+                      "Seconds": 60,
+                      "ComesBack": true,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              }
+            ],
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "weaver",
+                "Count": 1,
+                "From": "Inside",
+                "Task": {
+                  "Kind": "Stay",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
+          },
+          {
+            "Id": "old_foundry",
+            "Danger": "Perilous",
+            "Sign": "hum",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "feed",
+                "Price": [{ "Good": "coal", "Amount": 15, "Otherwise": { "Good": "wood", "Amount": 20 } }],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "metal": 60 } }]
+              },
+              {
+                "Id": "valves",
+                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "foundry_hands",
+                      "Target": "OwnBuilding",
+                      "Effects": [{ "$type": "ChangeSpeed", "PerMille": 1500, "AfterPerMille": 1000 }],
+                      "Seconds": 240
+                    },
+                    "Whose": "Winner"
+                  }
+                ]
+              },
+              { "Id": "door", "Effects": [{ "$type": "GiveGoods", "Amounts": { "metal": 20 } }] }
+            ],
+            "Clock": {
+              "AtEnd": [
+                {
+                  "$type": "PlayCardFor",
+                  "Card": {
+                    "Id": "foundry_blast",
+                    "Target": "Good",
+                    "Effects": [{ "$type": "MovePrice", "PerMille": 1600, "AfterPerMille": 1000 }],
+                    "Seconds": 120
+                  },
+                  "Whose": "Winner",
+                  "Good": "metal"
+                }
+              ]
+            }
+          },
+          {
+            "Id": "penned_storm",
+            "Danger": "Perilous",
+            "Sign": "rumble",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              { "Id": "let_out", "Effects": [{ "$type": "BringWeather", "PerMille": 1000 }] },
+              {
+                "Id": "ground",
+                "Price": [{ "Good": "metal", "Amount": 10, "Otherwise": { "Good": "stone", "Amount": 14 } }],
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "grounded_storm",
+                      "Target": "OwnBuilding",
+                      "Effects": [{ "$type": "ChangeSpeed", "PerMille": 1500, "AfterPerMille": 1000 }],
+                      "Seconds": 240
+                    },
+                    "Whose": "Winner"
+                  }
+                ]
+              },
+              { "Id": "run", "Times": 2, "Effects": [{ "$type": "GiveGoods", "Amounts": { "crystal": 12 } }] }
+            ]
+          },
+          {
+            "Id": "roll_call",
+            "Danger": "Perilous",
+            "Sign": "bell",
+            "WidthCells": 4,
+            "DepthCells": 5,
+            "Choices": [
+              {
+                "Id": "work",
+                "Price": [{ "Good": "tools", "Amount": 5, "Otherwise": { "Good": "planks", "Amount": 12 } }],
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "night_shift",
+                      "Target": "OwnBuilding",
+                      "Effects": [{ "$type": "ChangeSpeed", "PerMille": 1600, "AfterPerMille": 1000 }],
+                      "Seconds": 240
+                    },
+                    "Whose": "Winner"
+                  }
+                ]
+              },
+              {
+                "Id": "names",
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "good_name",
+                      "Target": "OwnSide",
+                      "Effects": [{ "$type": "MoveSharePrice", "PerMille": 1100 }],
+                      "Seconds": 180
+                    },
+                    "Whose": "Winner"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Id": "mushroom_choir",
+            "Danger": "Perilous",
+            "Sign": "tune",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "herbs",
+                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 } }],
+                "Times": 2,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "herbs": 30 } }]
+              },
+              {
+                "Id": "teach",
+                "Price": [{ "Good": "instruments", "Amount": 3, "Otherwise": { "Good": "planks", "Amount": 10 } }],
+                "Effects": [{ "$type": "HoldUpBuildings", "Whose": "WinnersRival", "Count": 1, "Seconds": 90 }]
+              },
+              {
+                "Id": "burn",
+                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 } }],
+                "Effects": [{ "$type": "PayWinner", "Credits": 150 }]
+              }
+            ]
+          },
+          {
+            "Id": "toll_king",
+            "Danger": "Perilous",
+            "Sign": "trumpet",
+            "WidthCells": 2,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "recognise",
+                "Price": [{ "Good": "clothes", "Amount": 3, "Otherwise": { "Good": "fibre", "Amount": 10 } }],
+                "Times": 2,
+                "Effects": [{ "$type": "GiveClaims", "Claims": 1 }]
+              },
+              {
+                "Id": "feed",
+                "Price": [{ "Good": "rations", "Amount": 15, "Otherwise": { "Good": "berries", "Amount": 20 } }],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "planks": 20, "cloth": 15 } }]
+              }
+            ],
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "king",
+                "Count": 1,
+                "From": "Inside",
+                "Task": {
+                  "Kind": "Stay",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              },
+              {
+                "$type": "SendCreature",
+                "Unit": "king_subject",
+                "Count": 6,
+                "From": "Inside",
+                "Task": {
+                  "Kind": "Stay",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
+          },
+          {
+            "Id": "answering_well",
+            "Danger": "Perilous",
+            "Sign": "voice",
+            "WidthCells": 2,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "send_planks",
+                "Price": [{ "Good": "planks", "Amount": 10 }],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "wood": 30 } }]
+              },
+              {
+                "Id": "send_metal",
+                "Price": [{ "Good": "metal", "Amount": 10 }],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "ore": 30 } }]
+              },
+              {
+                "Id": "send_rations",
+                "Price": [{ "Good": "rations", "Amount": 10 }],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "grain": 30 } }]
+              },
+              { "Id": "lie", "Effects": [{ "$type": "HoldUpBuildings", "Whose": "WinnersRival", "Count": 1, "Seconds": 60 }] }
+            ]
+          },
+          {
+            "Id": "courier_ship",
+            "Danger": "Perilous",
+            "Sign": "trench",
+            "WidthCells": 6,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "people",
+                "Price": [{ "Good": "tools", "Amount": 3, "Otherwise": { "Good": "planks", "Amount": 10 } }],
+                "Effects": [{ "$type": "GiveClaims", "Claims": 1 }, { "$type": "PayWinner", "Credits": 60 }]
+              },
+              {
+                "Id": "engine",
+                "Effects": [
+                  {
+                    "$type": "PlayCardFor",
+                    "Card": {
+                      "Id": "ship_engine",
+                      "Target": "OwnBuilding",
+                      "Effects": [{ "$type": "ChangeSpeed", "PerMille": 1400, "AfterPerMille": 1000 }],
+                      "Seconds": 180
+                    },
+                    "Whose": "Winner"
+                  }
+                ]
+              },
+              { "Id": "cargo", "Effects": [{ "$type": "GiveGoods", "Amounts": { "parts": 8, "medicine": 8 } }] }
             ]
           }
         ],
@@ -4366,6 +5031,26 @@
       "Glades": {
         "Sets": [
           {
+            "Danger": "Perilous",
+            "Places": {
+              "Use": "perilous_glade_near",
+              "Sharing": "OnePerSide",
+              "Sets": 1,
+              "LeastSets": 1,
+              "Cells": 14,
+              "ClearCells": 2,
+              "UnfairPerMille": 150,
+              "LeastWayPerMille": 300,
+              "MostWayPerMille": 700,
+              "LeastSpacing": 20,
+              "IsClosed": true
+            },
+            "Ring": 3,
+            "Few": 1,
+            "Many": 2,
+            "LeastOpenSeconds": 120
+          },
+          {
             "Places": {
               "Use": "quiet_glade_near",
               "Sharing": "OnePerSide",
@@ -4454,6 +5139,966 @@
               }
             ],
             "Clock": { "WeatherCycles": 1, "Leaves": ["strip"] }
+          },
+          {
+            "Id": "lamp_mother",
+            "Danger": "Perilous",
+            "Sign": "tracks",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "warm",
+                "Crew": 2,
+                "Seconds": 10,
+                "Price": [{ "Good": "coal", "Amount": 10 }],
+                "HoldsToClock": true,
+                "Effects": [
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 9,
+                      "Reach": 16,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": true
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "take_eggs",
+                "Crew": 3,
+                "Seconds": 20,
+                "Effects": [
+                  {
+                    "$type": "HandOut",
+                    "Burden": { "Id": "mother_egg", "PacePerMille": 500, "Gives": { "meat": 40 }, "Hatches": "lampling", "HatchCycles": 1 },
+                    "Count": 5,
+                    "To": "Winner"
+                  },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Follow",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 20,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "leave_one",
+                "Crew": 1,
+                "Seconds": 15,
+                "Effects": [
+                  {
+                    "$type": "HandOut",
+                    "Burden": { "Id": "mother_egg", "PacePerMille": 500, "Gives": { "meat": 40 }, "Hatches": "lampling", "HatchCycles": 1 },
+                    "Count": 1,
+                    "To": "WinnersRival"
+                  },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Follow",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 20,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "face",
+                "BeatsCreatures": true,
+                "Effects": [
+                  { "$type": "GiveGoods", "Amounts": { "meat": 120, "crystal": 20 } },
+                  { "$type": "SettleInGlade", "Building": "mother_lamp" }
+                ]
+              }
+            ],
+            "Clock": {
+              "Seconds": 210,
+              "AtEnd": [
+                {
+                  "$type": "DirectCreatures",
+                  "Task": {
+                    "Kind": "Stay",
+                    "At": "Lane",
+                    "Whose": "Nearest",
+                    "Radius": 0,
+                    "Reach": 0,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                },
+                { "$type": "ShutLanes", "Seconds": 0, "WeatherCycles": 1, "NeedsCreature": true }
+              ],
+              "Leaves": ["face"]
+            },
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "lamp_mother",
+                "Count": 1,
+                "From": "MapEdge",
+                "Task": {
+                  "Kind": "ComeHome",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
+          },
+          {
+            "Id": "weaver",
+            "Danger": "Perilous",
+            "Sign": "still_air",
+            "WidthCells": 6,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "cut",
+                "Crew": 1,
+                "Seconds": 120,
+                "KeepsCrew": true,
+                "NeedsStillness": true,
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "GiveGoods", "Amounts": { "medicine": 10, "cloth": 15 } }
+                ]
+              },
+              {
+                "Id": "feed",
+                "Crew": 1,
+                "Seconds": 15,
+                "Price": [{ "Good": "meat", "Amount": 15, "Otherwise": { "Good": "rations", "Amount": 15 } }],
+                "Times": 3,
+                "Effects": [{ "$type": "GivePeople", "Count": 1, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }]
+              },
+              {
+                "Id": "smoke",
+                "Crew": 2,
+                "Seconds": 40,
+                "Price": [{ "Good": "coal", "Amount": 8, "Otherwise": { "Good": "wood", "Amount": 12 } }],
+                "Effects": [
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Leave",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }
+                ]
+              },
+              {
+                "Id": "fight",
+                "BeatsCreatures": true,
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  { "$type": "GiveGoods", "Amounts": { "cloth": 30 } }
+                ]
+              }
+            ],
+            "Clock": {
+              "Seconds": 300,
+              "AtEnd": [
+                {
+                  "$type": "DirectCreatures",
+                  "Task": {
+                    "Kind": "Guard",
+                    "At": "Inside",
+                    "Whose": "Nearest",
+                    "Radius": 8,
+                    "Reach": 14,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                },
+                { "$type": "ShutLanes", "Seconds": 0, "WeatherCycles": 1, "NeedsCreature": true },
+                {
+                  "$type": "Repeat",
+                  "On": "StormStart",
+                  "EverySeconds": 0,
+                  "Times": 1,
+                  "Parts": [
+                    {
+                      "$type": "DirectCreatures",
+                      "Task": {
+                        "Kind": "Guard",
+                        "At": "BusyRoad",
+                        "Whose": "Nearest",
+                        "Radius": 7,
+                        "Reach": 12,
+                        "Seconds": 0,
+                        "ComesBack": false,
+                        "SparesWinner": false
+                      }
+                    }
+                  ]
+                }
+              ],
+              "Leaves": ["fight"]
+            },
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "weaver",
+                "Count": 1,
+                "From": "Inside",
+                "Task": {
+                  "Kind": "Retaliate",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 14,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
+          },
+          {
+            "Id": "old_foundry",
+            "Danger": "Perilous",
+            "Sign": "hum",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "valves",
+                "Crew": 4,
+                "Seconds": 90,
+                "Price": [{ "Good": "tools", "Amount": 4, "Otherwise": { "Good": "metal", "Amount": 12 } }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "smelter" }]
+              },
+              {
+                "Id": "feed",
+                "Crew": 2,
+                "Seconds": 60,
+                "Price": [
+                  { "Good": "coal", "Amount": 20, "Otherwise": { "Good": "wood", "Amount": 30 } },
+                  { "Good": "water", "Amount": 20, "Otherwise": { "Good": "ice", "Amount": 20 } }
+                ],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "metal": 160 } }]
+              },
+              { "Id": "door", "Seconds": 60, "Fighters": 1, "Effects": [{ "$type": "GiveGoods", "Amounts": { "metal": 60 } }] },
+              {
+                "Id": "burst",
+                "Crew": 1,
+                "Seconds": 20,
+                "Price": [{ "Good": "ammo", "Amount": 10, "Otherwise": { "Good": "sulphur", "Amount": 8 } }],
+                "Effects": [
+                  { "$type": "HurtCrew" },
+                  { "$type": "Blast", "Cells": 4, "Damage": 40, "BurnsCover": false },
+                  { "$type": "OpenDeposit", "Good": "ore", "Yield": 400, "Count": 1, "TakesCentre": true }
+                ]
+              }
+            ],
+            "Clock": {
+              "Seconds": 240,
+              "AtEnd": [
+                { "$type": "Blast", "Cells": 6, "Damage": 120, "BurnsCover": true },
+                { "$type": "OpenDeposit", "Good": "ore", "Yield": 400, "Count": 1, "TakesCentre": true }
+              ]
+            }
+          },
+          {
+            "Id": "penned_storm",
+            "Danger": "Perilous",
+            "Sign": "rumble",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "ground",
+                "Crew": 3,
+                "Seconds": 90,
+                "Price": [{ "Good": "metal", "Amount": 12 }],
+                "Effects": [{ "$type": "SettleInGlade", "Building": "storm_ground" }]
+              },
+              {
+                "Id": "run",
+                "Crew": 1,
+                "Seconds": 10,
+                "MostCrew": 1,
+                "Times": 4,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "crystal": 15 } }]
+              },
+              { "Id": "let_out", "Crew": 1, "Seconds": 20, "Effects": [{ "$type": "BringWeather", "PerMille": 500 }] },
+              {
+                "Id": "masts",
+                "Seconds": 20,
+                "Fighters": 1,
+                "FightersReach": 6,
+                "Effects": [
+                  { "$type": "Blast", "Cells": 4, "Damage": 60, "BurnsCover": false },
+                  { "$type": "GiveGoods", "Amounts": { "crystal": 60 } }
+                ]
+              }
+            ],
+            "Clock": {
+              "Seconds": 300,
+              "AtEnd": [
+                {
+                  "$type": "SendCreature",
+                  "Unit": "storm_cloud",
+                  "Count": 1,
+                  "From": "Inside",
+                  "Task": {
+                    "Kind": "Visit",
+                    "At": "TallBuilding",
+                    "Whose": "Nearest",
+                    "Radius": 2,
+                    "Reach": 0,
+                    "Seconds": 60,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Id": "roll_call",
+            "Danger": "Perilous",
+            "Sign": "bell",
+            "WidthCells": 4,
+            "DepthCells": 5,
+            "Choices": [
+              {
+                "Id": "names",
+                "Crew": 1,
+                "Seconds": 180,
+                "KeepsCrew": true,
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "LieDown",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "instruments": 4, "jewels": 4 } }
+                ]
+              },
+              {
+                "Id": "work",
+                "Crew": 1,
+                "Seconds": 10,
+                "Price": [{ "Good": "tools", "Amount": 12 }],
+                "Effects": [{ "$type": "GivePeople", "Count": 6, "Whose": "Winner", "AreHurt": false, "UntilStorm": true }]
+              },
+              {
+                "Id": "bury",
+                "Crew": 4,
+                "Seconds": 90,
+                "Price": [{ "Good": "stone", "Amount": 15 }],
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "LieDown",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "LiftMood", "Steps": 1, "WeatherCycles": 3 }
+                ]
+              },
+              {
+                "Id": "bell",
+                "Seconds": 30,
+                "Fighters": 1,
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "LieDown",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "metal": 30 } },
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "standing_dead",
+                    "Count": 6,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 8,
+                      "Reach": 14,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              }
+            ],
+            "Clock": {
+              "Seconds": 120,
+              "AtStorm": true,
+              "AtEnd": [
+                {
+                  "$type": "SendCreature",
+                  "Unit": "standing_dead",
+                  "Count": 6,
+                  "From": "Inside",
+                  "Task": {
+                    "Kind": "Stay",
+                    "At": "Inside",
+                    "Whose": "Nearest",
+                    "Radius": 0,
+                    "Reach": 0,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                },
+                {
+                  "$type": "Repeat",
+                  "On": "StormEnd",
+                  "EverySeconds": 0,
+                  "Times": 0,
+                  "Parts": [
+                    {
+                      "$type": "DirectCreatures",
+                      "Task": {
+                        "Kind": "Visit",
+                        "At": "Base",
+                        "Whose": "Nearest",
+                        "Radius": 3,
+                        "Reach": 0,
+                        "Seconds": 60,
+                        "ComesBack": true,
+                        "SparesWinner": false
+                      }
+                    }
+                  ]
+                }
+              ],
+              "Leaves": ["names", "bury", "bell"]
+            }
+          },
+          {
+            "Id": "mushroom_choir",
+            "Danger": "Perilous",
+            "Sign": "tune",
+            "WidthCells": 4,
+            "DepthCells": 3,
+            "Choices": [
+              {
+                "Id": "ears",
+                "Crew": 3,
+                "Seconds": 60,
+                "Price": [{ "Good": "cloth", "Amount": 6 }],
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "Repeat",
+                    "On": "Seconds",
+                    "EverySeconds": 60,
+                    "Times": 0,
+                    "Parts": [{ "$type": "Sing", "Seconds": 20, "Cells": 0, "Grows": 0, "Most": 0, "SparesWinner": false }]
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "herbs": 60 } }
+                ]
+              },
+              {
+                "Id": "rain",
+                "Crew": 2,
+                "Seconds": 30,
+                "StormSeconds": 60,
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "Repeat",
+                    "On": "Seconds",
+                    "EverySeconds": 60,
+                    "Times": 0,
+                    "Parts": [{ "$type": "Sing", "Seconds": 20, "Cells": 0, "Grows": 0, "Most": 0, "SparesWinner": false }]
+                  },
+                  { "$type": "GiveGoods", "Amounts": { "herbs": 60 } }
+                ]
+              },
+              {
+                "Id": "burn",
+                "Crew": 2,
+                "Seconds": 40,
+                "Price": [{ "Good": "coal", "Amount": 10, "Otherwise": { "Good": "wood", "Amount": 15 } }],
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  { "$type": "Sing", "Seconds": 30, "Cells": 8, "Grows": 0, "Most": 0, "SparesWinner": false },
+                  { "$type": "GivePeople", "Count": 2, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "LieDown",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "teach",
+                "Crew": 1,
+                "Seconds": 120,
+                "Price": [{ "Good": "instruments", "Amount": 3 }],
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "Repeat",
+                    "On": "Seconds",
+                    "EverySeconds": 60,
+                    "Times": 0,
+                    "Parts": [{ "$type": "Sing", "Seconds": 20, "Cells": 0, "Grows": 1, "Most": 20, "SparesWinner": true }]
+                  }
+                ]
+              }
+            ],
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "sleeper",
+                "Count": 4,
+                "From": "Inside",
+                "Task": {
+                  "Kind": "Stay",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              },
+              {
+                "$type": "Repeat",
+                "On": "Seconds",
+                "EverySeconds": 60,
+                "Times": 0,
+                "Parts": [{ "$type": "Sing", "Seconds": 20, "Cells": 0, "Grows": 1, "Most": 20, "SparesWinner": false }]
+              }
+            ]
+          },
+          {
+            "Id": "toll_king",
+            "Danger": "Perilous",
+            "Sign": "trumpet",
+            "WidthCells": 2,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "recognise",
+                "Crew": 1,
+                "Seconds": 20,
+                "Price": [{ "Good": "clothes", "Amount": 5, "Otherwise": { "Good": "cloth", "Amount": 10 } }],
+                "Effects": [
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Guard",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 8,
+                      "Reach": 14,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": true
+                    }
+                  },
+                  {
+                    "$type": "Repeat",
+                    "On": "StormEnd",
+                    "EverySeconds": 0,
+                    "Times": 0,
+                    "Parts": [
+                      {
+                        "$type": "AskGoods",
+                        "Amount": 5,
+                        "Otherwise": [
+                          { "$type": "EndRepeats" },
+                          {
+                            "$type": "DirectCreatures",
+                            "Task": {
+                              "Kind": "Guard",
+                              "At": "Inside",
+                              "Whose": "Nearest",
+                              "Radius": 8,
+                              "Reach": 14,
+                              "Seconds": 0,
+                              "ComesBack": false,
+                              "SparesWinner": false
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Id": "feed",
+                "Crew": 2,
+                "Seconds": 40,
+                "Price": [{ "Good": "rations", "Amount": 15, "Otherwise": { "Good": "meat", "Amount": 20 } }],
+                "NeedsSecondLane": true,
+                "Effects": [
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "LieDown",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "GivePeople", "Count": 12, "Whose": "Winner", "AreHurt": false, "UntilStorm": false },
+                  {
+                    "$type": "SendCreature",
+                    "Unit": "king",
+                    "Count": 1,
+                    "From": "Inside",
+                    "Task": {
+                      "Kind": "Stay",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  }
+                ]
+              },
+              {
+                "Id": "toll",
+                "Crew": 1,
+                "Seconds": 15,
+                "Effects": [
+                  { "$type": "OpenDeposit", "Good": "crystal", "Yield": 150, "Count": 2, "TakesCentre": false },
+                  {
+                    "$type": "Repeat",
+                    "On": "StormEnd",
+                    "EverySeconds": 0,
+                    "Times": 0,
+                    "Parts": [
+                      {
+                        "$type": "AskGoods",
+                        "Amount": 20,
+                        "Otherwise": [
+                          { "$type": "EndRepeats" },
+                          {
+                            "$type": "DirectCreatures",
+                            "Task": {
+                              "Kind": "Guard",
+                              "At": "Inside",
+                              "Whose": "Nearest",
+                              "Radius": 8,
+                              "Reach": 14,
+                              "Seconds": 0,
+                              "ComesBack": false,
+                              "SparesWinner": false
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Id": "gate",
+                "Seconds": 40,
+                "Fighters": 6,
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  { "$type": "GiveGoods", "Amounts": { "cloth": 15, "planks": 15, "rations": 15, "medicine": 10, "tools": 5 } },
+                  {
+                    "$type": "DirectCreatures",
+                    "Task": {
+                      "Kind": "Leave",
+                      "At": "Inside",
+                      "Whose": "Nearest",
+                      "Radius": 0,
+                      "Reach": 0,
+                      "Seconds": 0,
+                      "ComesBack": false,
+                      "SparesWinner": false
+                    }
+                  },
+                  { "$type": "TurnAwayPeople", "People": "settlements" }
+                ]
+              }
+            ],
+            "Clock": {
+              "Seconds": 240,
+              "AtEnd": [
+                {
+                  "$type": "DirectCreatures",
+                  "Task": {
+                    "Kind": "Guard",
+                    "At": "Inside",
+                    "Whose": "Nearest",
+                    "Radius": 8,
+                    "Reach": 14,
+                    "Seconds": 0,
+                    "ComesBack": false,
+                    "SparesWinner": false
+                  }
+                },
+                { "$type": "ShutLanes", "Seconds": 0, "WeatherCycles": 1, "NeedsCreature": true },
+                {
+                  "$type": "Repeat",
+                  "On": "StormEnd",
+                  "EverySeconds": 0,
+                  "Times": 3,
+                  "Parts": [
+                    {
+                      "$type": "SendCreature",
+                      "Unit": "king_subject",
+                      "Count": 2,
+                      "From": "Inside",
+                      "Task": {
+                        "Kind": "Guard",
+                        "At": "Inside",
+                        "Whose": "Nearest",
+                        "Radius": 8,
+                        "Reach": 14,
+                        "Seconds": 0,
+                        "ComesBack": false,
+                        "SparesWinner": false
+                      }
+                    }
+                  ]
+                }
+              ],
+              "Leaves": ["gate"]
+            },
+            "AtOpen": [
+              {
+                "$type": "SendCreature",
+                "Unit": "king",
+                "Count": 1,
+                "From": "Inside",
+                "Task": {
+                  "Kind": "Stay",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 0,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              },
+              {
+                "$type": "SendCreature",
+                "Unit": "king_subject",
+                "Count": 12,
+                "From": "Inside",
+                "Task": {
+                  "Kind": "Retaliate",
+                  "At": "Inside",
+                  "Whose": "Nearest",
+                  "Radius": 0,
+                  "Reach": 12,
+                  "Seconds": 0,
+                  "ComesBack": false,
+                  "SparesWinner": false
+                }
+              }
+            ]
+          },
+          {
+            "Id": "answering_well",
+            "Danger": "Perilous",
+            "Sign": "voice",
+            "WidthCells": 2,
+            "DepthCells": 2,
+            "Choices": [
+              {
+                "Id": "send_planks",
+                "Crew": 1,
+                "Seconds": 10,
+                "Price": [{ "Good": "planks", "Amount": 10 }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "wood": 30 } }]
+              },
+              {
+                "Id": "send_metal",
+                "Crew": 1,
+                "Seconds": 10,
+                "Price": [{ "Good": "metal", "Amount": 10 }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "ore": 30 } }]
+              },
+              {
+                "Id": "send_bricks",
+                "Crew": 1,
+                "Seconds": 10,
+                "Price": [{ "Good": "bricks", "Amount": 10 }],
+                "LeavesOthers": true,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "clay": 30 } }]
+              },
+              {
+                "Id": "climb",
+                "Crew": 1,
+                "Seconds": 120,
+                "Price": [{ "Good": "cloth", "Amount": 5 }],
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  { "$type": "GivePeople", "Count": 3, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }
+                ]
+              },
+              {
+                "Id": "close",
+                "Crew": 3,
+                "Seconds": 45,
+                "Price": [{ "Good": "stone", "Amount": 10 }],
+                "Effects": [{ "$type": "EndRepeats" }]
+              },
+              {
+                "Id": "lie",
+                "Crew": 1,
+                "Seconds": 20,
+                "Effects": [
+                  { "$type": "EndRepeats" },
+                  {
+                    "$type": "Repeat",
+                    "On": "Seconds",
+                    "EverySeconds": 30,
+                    "Times": 4,
+                    "Parts": [{ "$type": "CallWorker", "Whose": "WinnersRival" }]
+                  }
+                ]
+              }
+            ],
+            "AtOpen": [
+              {
+                "$type": "Repeat",
+                "On": "Seconds",
+                "EverySeconds": 60,
+                "Times": 0,
+                "Parts": [{ "$type": "CallWorker", "Whose": "Nearest" }]
+              }
+            ]
+          },
+          {
+            "Id": "courier_ship",
+            "Danger": "Perilous",
+            "Sign": "trench",
+            "WidthCells": 6,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "people",
+                "Crew": 3,
+                "Seconds": 90,
+                "Price": [{ "Good": "tools", "Amount": 3 }],
+                "Effects": [{ "$type": "GivePeople", "Count": 5, "Whose": "Winner", "AreHurt": false, "UntilStorm": false }]
+              },
+              {
+                "Id": "cool",
+                "Crew": 4,
+                "Seconds": 60,
+                "Price": [{ "Good": "water", "Amount": 25, "Otherwise": { "Good": "ice", "Amount": 25 } }],
+                "Effects": [
+                  { "$type": "GivePeople", "Count": 5, "Whose": "Winner", "AreHurt": true, "UntilStorm": false },
+                  { "$type": "GiveGoods", "Amounts": { "tools": 10, "parts": 10, "medicine": 5 } }
+                ]
+              },
+              {
+                "Id": "engine",
+                "Crew": 2,
+                "Seconds": 40,
+                "Effects": [
+                  {
+                    "$type": "HandOut",
+                    "Burden": { "Id": "ship_engine", "PacePerMille": 400, "Gives": {}, "HatchCycles": 1, "Becomes": "courier_engine" },
+                    "Count": 1,
+                    "To": "Winner"
+                  },
+                  { "$type": "GivePeople", "Count": 5, "Whose": "WinnersRival", "AreHurt": false, "UntilStorm": false }
+                ]
+              },
+              {
+                "Id": "push",
+                "Crew": 6,
+                "Seconds": 30,
+                "Effects": [{ "$type": "OpenDeposit", "Good": "crystal", "Yield": 225, "Count": 1, "TakesCentre": true }]
+              }
+            ],
+            "Clock": {
+              "Seconds": 180,
+              "AtEnd": [
+                { "$type": "Blast", "Cells": 5, "Damage": 100, "BurnsCover": false },
+                { "$type": "GivePeople", "Count": 5, "Whose": "OpenersRival", "AreHurt": false, "UntilStorm": false }
+              ]
+            }
           }
         ],
         "ListenSeconds": 30,

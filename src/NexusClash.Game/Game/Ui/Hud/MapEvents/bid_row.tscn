@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/MapEvents/BidRow.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
+
+[node name="BidRow" type="HBoxContainer" node_paths=PackedStringArray("_title", "_value", "_steps", "_send")]
+custom_minimum_size = Vector2(0, 24)
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("1")
+_title = NodePath("Title")
+_value = NodePath("Value")
+_steps = [NodePath("Down2"), NodePath("Down1"), NodePath("Up1"), NodePath("Up2")]
+_stepCredits = PackedInt32Array(-50, -10, 10, 50)
+_send = NodePath("Send")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SmallBoldLabel"
+
+[node name="Down2" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(38, 20)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Down2/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[node name="Down1" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(38, 20)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Down1/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[node name="Value" type="Label" parent="."]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SmallBoldAmberLabel"
+horizontal_alignment = 1
+
+[node name="Up1" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(38, 20)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Up1/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[node name="Up2" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(38, 20)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Up2/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[node name="Send" parent="." instance=ExtResource("2")]
+custom_minimum_size = Vector2(62, 20)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Send/Content" index="1"]
+offset_left = 0.0
+offset_right = 0.0
+theme_type_variation = &"ButtonLabelSmall"
+
+[connection signal="pressed" from="Send" to="." method="OnSendPressed"]
+
+[editable path="Down2"]
+[editable path="Down1"]
+[editable path="Up1"]
+[editable path="Up2"]
+[editable path="Send"]

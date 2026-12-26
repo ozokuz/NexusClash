@@ -76,6 +76,7 @@ public sealed partial class Match
         Control = new SideControl(_sides);
         OpenEconomy();
         OpenMapEvents();
+        HoldGladeCards();
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.

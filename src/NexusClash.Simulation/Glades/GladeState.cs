@@ -27,6 +27,10 @@ internal sealed class GladeState
     private bool _isOver;
     private int _surveyWork;
     private bool _hasCentre = true;
+    private int _shutCuts;
+    private long _shutUntil;
+    private bool _needsCreature;
+    private int _verses;
 
     public GladeState(EntityId id, CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int sides)
     {
@@ -101,6 +105,28 @@ internal sealed class GladeState
     /// <summary>True while what stands in its middle stands there.</summary>
     public bool HasCentre { get => _hasCentre; set => _hasCentre = value; }
 
+    /// <summary>How far fighters are with an answer by force, in the order they began.</summary>
+    public List<GladeForce> Forces { get; } = [];
+
+    /// <summary>What goes on in it again and again, in the order it began.</summary>
+    public List<GladeBeat> Beats { get; } = [];
+
+    /// <summary>How many verses of a song that grows were sung.</summary>
+    public int Verses { get => _verses; set => _verses = value; }
+
+    /// <summary>How many of the first <see cref="Cuts"/> nobody gets through now, as something stands in the lane. One sees through, and another lane helps.</summary>
+    public int ShutCuts => _shutCuts;
+
+    /// <summary>Until when that is.</summary>
+    public long ShutUntil => _shutUntil;
+
+    /// <summary>True when the lanes are open again as soon as no creature of the Glade is left.</summary>
+    public bool ShutNeedsCreature => _needsCreature;
+
+    public void ShutLanes(long until, bool needsCreature) => (_shutCuts, _shutUntil, _needsCreature) = (Cuts.Count, until, needsCreature);
+
+    public void OpenLanes() => (_shutCuts, _shutUntil, _needsCreature) = (0, 0, false);
+
     public void Open(long tick, SideId by)
     {
         _openedAt = tick;
@@ -153,6 +179,12 @@ internal sealed class GladeState
         walker.Walk(ref _isOver);
         walker.Walk(ref _surveyWork);
         walker.Walk(ref _hasCentre);
+        walker.Walk(ref _shutCuts);
+        walker.Walk(ref _shutUntil);
+        walker.Walk(ref _needsCreature);
+        walker.Walk(ref _verses);
+        Match.WalkList<GladeBeat>(walker, Beats, beat => GladeBeat.Walk(walker, beat));
+        Match.WalkList<GladeForce>(walker, Forces, force => GladeForce.Walk(walker, force));
         Match.WalkList(walker, Cuts, cell =>
         {
             walker.Walk(ref cell);

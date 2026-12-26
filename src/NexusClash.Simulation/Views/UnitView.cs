@@ -288,6 +288,21 @@ public enum UnitActivityKind
 
     /// <summary>It carries a packed Field Laboratory with another.</summary>
     CarryingLaboratory = 225,
+
+    /// <summary>Giving an answer by force in a Glade, or on its way there.</summary>
+    ForcingGlade = 236,
+
+    /// <summary>Carrying something out of a Glade in both arms, or on its way to pick it up.</summary>
+    CarryingBurden = 237,
+
+    /// <summary>Listening to something in a Glade that called it, or on its way there.</summary>
+    Called = 238,
+
+    /// <summary>On its way to a spot of a Map event, or with a Good on its way home from one.</summary>
+    MovingToEvent = 242,
+
+    /// <summary>Staying at a spot of a Map event.</summary>
+    AttendingEvent = 243,
 }
 
 /// <summary>

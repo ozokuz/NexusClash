@@ -23,10 +23,25 @@ public static partial class MatchViewCodec
             writer.Write(guest.Guest);
         });
         WriteAll(writer, glades.Grudges, writer.Write);
+        WriteAll(writer, glades.Burdens, burden =>
+        {
+            writer.Write(burden.Id);
+            writer.Write(burden.Kind);
+            writer.Write(burden.Glade);
+            writer.Write(burden.Side);
+            writer.Write(burden.Carrier);
+            writer.Write(burden.Position);
+            writer.Write(burden.At);
+            writer.Write(burden.HatchSeconds ?? -1f);
+        });
     }
 
     private static GladesView? ReadGlades(PacketReader reader) => reader.ReadBool()
         ? new GladesView(ReadAll(reader, () => ReadGlade(reader)), ReadAll(reader, () => new GladeGuestView(reader.ReadSide(), reader.ReadDefinitionId())), ReadAll(reader, reader.ReadDefinitionId))
+        {
+            Burdens = ReadAll(reader, () => new GladeBurdenView(
+                reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadEntityId(), reader.ReadSide(), reader.ReadEntityId(), reader.ReadVector3(), reader.ReadEntityId(), Known(reader.ReadSingle()))),
+        }
         : null;
 
     private static void WriteGlade(PacketWriter writer, GladeView glade)
@@ -81,6 +96,14 @@ public static partial class MatchViewCodec
             WriteAmounts(writer, camp.Needs);
             writer.Write(camp.Partner);
         });
+        writer.Write(glade.ShutSeconds);
+        WriteAll(writer, glade.Forces, force =>
+        {
+            writer.Write(force.Side);
+            writer.Write(force.Choice);
+            writer.Write(force.FilledPerMille);
+            writer.Write(force.Fighters);
+        });
         writer.Write(glade.Call != null);
         if (glade.Call is GladeCallView call)
         {
@@ -117,6 +140,8 @@ public static partial class MatchViewCodec
             Lanes = ReadAll(reader, () => new GladeLaneView(reader.ReadSide(), reader.ReadDefinitionId(), ReadAll(reader, reader.ReadInt32), reader.ReadInt32(), reader.ReadBool())),
             Camps = ReadAll(reader, () => new GladeCampView(
                 reader.ReadEntityId(), reader.ReadSide(), reader.ReadOptionalDefinitionId(), reader.ReadInt32(), reader.ReadInt32(), ReadAmounts(reader), reader.ReadOptionalSide())),
+            ShutSeconds = reader.ReadSingle(),
+            Forces = ReadAll(reader, () => new GladeForceView(reader.ReadSide(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadInt32())),
             Call = reader.ReadBool()
                 ? new GladeCallView(reader.ReadSingle(), reader.ReadSingle(), reader.ReadInt32(), ReadAll(reader, () => new SurveyPartyView(
                     reader.ReadSide(), reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32(), reader.ReadBool(), Known(reader.ReadSingle()))))

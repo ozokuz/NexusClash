@@ -13,5 +13,7 @@ public sealed record GiveClaims(int Claims) : EventEffect
         }
     }
 
+    internal override bool Suits(EconomyRecord economy) => economy.Land != null;
+
     internal override void RequireSane(string owner, MatchModeRecord mode) => Require(Claims >= 1 && mode.Economy != null, owner);
 }

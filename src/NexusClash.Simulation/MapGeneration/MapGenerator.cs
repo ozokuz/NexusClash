@@ -36,7 +36,8 @@ public static class MapGenerator
         PlaceReservation.TryPlace,
         ObstaclePlacement.TryPlace,
         ClusterPlacement.TryPlace,
-        PlaceReservation.TryKeep
+        PlaceReservation.TryKeep,
+        ClosedRamp.TryClose
     ];
 
     /// <summary>How many tries a Map gets to have enough closed places, when nothing else is wrong with it.</summary>

@@ -33,6 +33,8 @@ public sealed partial class GladeChoiceRow : VBoxContainer
     private GladeView _glade = null!;
     private DefinitionId _choice;
     private SideId? _partner;
+    private bool _isByForce;
+    private Action<EntityId, DefinitionId>? _sendFighters;
 
     public string ChoiceName => _name.Text;
     public string TakesText => _takes.Text;
@@ -43,12 +45,13 @@ public sealed partial class GladeChoiceRow : VBoxContainer
     public IEnumerable<GladeBar> Bars => _shownBars.Where(bar => bar.Visible);
 
     /// <summary>Shows <paramref name="choice"/> of <paramref name="glade"/> for the player's Side; without buttons for a Spectator, and with what it gives only on the buttons where there is no room.</summary>
-    public void Show(GladeView glade, GladeChoiceView choice, GladeChoiceDefinition definition, MatchController match, bool hasRoom)
+    public void Show(GladeView glade, GladeChoiceView choice, GladeChoiceDefinition definition, MatchController match, bool hasRoom, Action<EntityId, DefinitionId>? sendFighters = null)
     {
         ArgumentNullException.ThrowIfNull(glade);
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(match);
         (_match, _glade, _choice) = (match, glade, choice.Id);
+        (_isByForce, _sendFighters) = (definition.Fighters > 0, sendFighters);
         SideId? side = match.ControlledSeat;
         GladeCampView[] camps = [.. glade.Camps];
         GladeCampView? own = camps.Where(camp => camp.Side == side).Select(camp => (GladeCampView?)camp).FirstOrDefault();
@@ -59,17 +62,22 @@ public sealed partial class GladeChoiceRow : VBoxContainer
         UiKit.SetActive(_gives, hasRoom);
         UiKit.AddTooltip(_choose, new TooltipContent { Title = definition.DisplayName, Body = definition.Describe() });
 
-        GladeAnswer? answer = glade.Content!.Answers.Where(each => each.Choice == choice.Id).Select(each => (GladeAnswer?)each).FirstOrDefault();
-        string note = answer is GladeAnswer given ? $"Chosen by {(given.Side == side ? "you" : SideNames.Of(given.Side))}" : GladeText.Blocked(choice.Blocked, definition);
+        GladeAnswer[] answers = [.. glade.Content!.Answers.Where(each => each.Choice == choice.Id)];
+        bool isLeft = answers.Length < definition.Times && choice.Blocked == OrderRejection.None && !glade.Content.IsOver;
+        string chosen = answers.Length == 0 ? GladeText.Blocked(choice.Blocked, definition)
+            : $"Chosen by {string.Join(", ", answers.Select(given => given.Side).Distinct().Select(given => given == side ? "you" : SideNames.Of(given)))}{(definition.Times > 1 ? $" ({answers.Length} of {definition.Times})" : string.Empty)}";
+        string note = isLeft ? string.Empty : chosen;
         if (note.Length == 0 && turn is SurveyPartyView at && !CanPay(at, choice))
         {
             note = "Your cart can't pay that";
         }
 
+        bool isFree = note.Length == 0 && !glade.Content.IsOver;
+        note = isFree ? chosen : note;
         UiKit.SetActive(_note, note.Length > 0);
         UiKit.SetText(_note, note);
-        bool isFree = note.Length == 0 && !glade.Content.IsOver;
-        UiKit.SetActive(_choose, isFree && side != null && ((own != null && own.Value.Choice != choice.Id) || turn != null));
+        UiKit.SetActive(_choose, isFree && side != null && !definition.BeatsCreatures && (_isByForce ? sendFighters != null : (own != null && own.Value.Choice != choice.Id) || turn != null));
+        _choose.Text = _isByForce ? "Send" : "Choose";
         _partner = isFree && definition.CanShare && own is { Partner: null } ? camps.Where(camp => camp.Side != side && camp.Partner == null).Select(camp => (SideId?)camp.Side).FirstOrDefault() : null;
         UiKit.SetActive(_share, _partner != null);
         if (_partner is SideId with)
@@ -77,7 +85,7 @@ public sealed partial class GladeChoiceRow : VBoxContainer
             UiKit.AddTooltip(_share, new TooltipContent { Title = $"Share with {SideNames.Of(with)}", Body = "Offers them half of it for half its price. If they agree, both crews fill one bar." });
         }
 
-        ShowBars([.. camps.Where(camp => camp.Choice == choice.Id && !IsShownByPartner(camp, side))], side);
+        ShowBars([.. camps.Where(camp => camp.Choice == choice.Id && !IsShownByPartner(camp, side))], [.. glade.Forces.Where(force => force.Choice == choice.Id)], side);
     }
 
     /// <summary>Two Camps that share a Choice fill one bar: the player's own shows it, or that of the first Side.</summary>
@@ -85,9 +93,10 @@ public sealed partial class GladeChoiceRow : VBoxContainer
 
     private static bool CanPay(SurveyPartyView party, GladeChoiceView choice) => choice.Price.All(price => price.Good == party.Good && price.Amount <= party.Load);
 
-    private void ShowBars(GladeCampView[] camps, SideId? side)
+    private void ShowBars(GladeCampView[] camps, GladeForceView[] forces, SideId? side)
     {
-        for (int i = 0; i < Math.Max(camps.Length, _shownBars.Count); i++)
+        int count = camps.Length + forces.Length;
+        for (int i = 0; i < Math.Max(count, _shownBars.Count); i++)
         {
             if (i == _shownBars.Count)
             {
@@ -96,10 +105,14 @@ public sealed partial class GladeChoiceRow : VBoxContainer
                 _shownBars.Add(bar);
             }
 
-            UiKit.SetActive(_shownBars[i], i < camps.Length);
+            UiKit.SetActive(_shownBars[i], i < count);
             if (i < camps.Length)
             {
                 _shownBars[i].Show(camps[i], side, _match.Config);
+            }
+            else if (i < count)
+            {
+                _shownBars[i].Show(forces[i - camps.Length], side);
             }
         }
     }
@@ -107,7 +120,11 @@ public sealed partial class GladeChoiceRow : VBoxContainer
     /// <summary>Connected in glade_choice_row.tscn: the Camp works for it from now on, or the Survey party takes it.</summary>
     public void OnChoosePressed()
     {
-        if (_match.ControlledSeat is SideId side)
+        if (_isByForce)
+        {
+            _sendFighters?.Invoke(_glade.Id, _choice);
+        }
+        else if (_match.ControlledSeat is SideId side)
         {
             EntityId at = _glade.Camps.Where(camp => camp.Side == side).Select(camp => camp.Building).FirstOrDefault(_glade.Id);
             HudOrders.Give(this, _match, MatchOrder.ChooseInGlade(side, at, _choice));

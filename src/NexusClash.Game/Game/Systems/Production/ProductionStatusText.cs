@@ -21,6 +21,7 @@ public static class ProductionStatusText
         ProductionBlock.Stopped => "Work has stopped",
         ProductionBlock.OutTrayFull => "Out-tray is full",
         ProductionBlock.NoPower => "No power",
+        ProductionBlock.HeldUp => "Something out of a Glade keeps it from working",
         ProductionBlock.CrewResting => "The crew rests after a long shift",
         ProductionBlock.FaultyPattern => "One of its type is badly damaged",
         ProductionBlock.CrewNextDoor => "Its crew works next door",

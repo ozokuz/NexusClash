@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NexusClash.MapEvents;
 using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation.Events.Effects;
@@ -54,5 +55,5 @@ public sealed partial class HoldRow : HBoxContainer
         _send.Interactable = !isFull;
     }
 
-    private void OnSendPressed() => _input?.SendToEvent(_wanted);
+    private void OnSendPressed() => _input?.DoAtEvent(new BringWork(_wanted));
 }

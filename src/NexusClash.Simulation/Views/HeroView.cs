@@ -149,6 +149,9 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>Somebody learns something in there: its lamps are lit.</summary>
     Studies = 1 << 20,
+
+    /// <summary>Something out of a Glade keeps it from working for a while.</summary>
+    HeldUp = 1 << 24,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

@@ -66,4 +66,7 @@ public enum MoodCauseKind : byte
 
     /// <summary>The Side gives its people less or more than usual (<see cref="SetRations"/>).</summary>
     Rations = 16,
+
+    /// <summary>People are glad of what was done in a Glade.</summary>
+    Thanks = 17,
 }
