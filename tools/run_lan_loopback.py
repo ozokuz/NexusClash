@@ -14,8 +14,8 @@ a Guest that has a town, against the budget of 1 MiB a second; in the "storm" sc
 Guest rings the bell with too few places, some of its people are outside in the Storm, and Host and
 Guest must agree on every tick of it that both wrote down; in the "research" scenario the Guest
 studies, hears of its Breakthrough, goes one way at a fork and is refused the other, and Host and
-Guest must agree in the same way on all that it knows of both Sides' research. Every scenario but "version" also
-checks that Host and Guest generated the same Map.
+Guest must agree in the same way on all that it knows of both Sides' research. Every
+scenario but "version" also checks that Host and Guest generated the same Map.
 """
 
 from __future__ import annotations
