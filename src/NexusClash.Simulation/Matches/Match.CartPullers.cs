@@ -179,7 +179,7 @@ public sealed partial class Match
     }
 
     /// <summary>The nearest finished Cart Yard of its Side with the Goods to mend <paramref name="cart"/>; null without one.</summary>
-    private BuildingState? YardToMendAt(CartState cart)
+    internal BuildingState? YardToMendAt(CartState cart)
     {
         BuildingState? nearest = null;
         float closest = float.PositiveInfinity;

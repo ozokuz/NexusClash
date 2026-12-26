@@ -98,4 +98,31 @@ public enum ReasonKind : ushort
 
     /// <summary>No road joins it with <see cref="ReasonStep.Other"/>, and its Side carries on roads only.</summary>
     NoRoad = 40,
+
+    /// <summary>Carts stand and wait at the crossing at <see cref="ReasonStep.Place"/>, by <see cref="ReasonStep.Other"/>.</summary>
+    CrossingJammed = 50,
+
+    /// <summary>The line from it to <see cref="ReasonStep.Other"/> has no Cart.</summary>
+    LineWithoutCarts = 51,
+
+    /// <summary>Nobody pulls the Cart at <see cref="ReasonStep.Place"/>.</summary>
+    CartWithoutPuller = 52,
+
+    /// <summary>The Cart at <see cref="ReasonStep.Place"/> is broken.</summary>
+    CartBroken = 53,
+
+    /// <summary>A Cart that can't drive on blocks the road at <see cref="ReasonStep.Place"/>.</summary>
+    CartInTheWay = 54,
+
+    /// <summary>The Depot keeps its last <see cref="ReasonStep.Amount"/> of the Good, so the line to <see cref="ReasonStep.Other"/> gets none.</summary>
+    KeepReached = 55,
+
+    /// <summary>A Cart is about to bring it.</summary>
+    CartComes = 56,
+
+    /// <summary>The Good goes by the line from this Depot to <see cref="ReasonStep.Other"/>, but it isn't at the Depot yet.</summary>
+    GoesByLine = 57,
+
+    /// <summary>The Cart at <see cref="ReasonStep.Place"/> finds no road to where it has to go.</summary>
+    CartFindsNoRoad = 58,
 }
