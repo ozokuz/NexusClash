@@ -512,6 +512,17 @@ public enum OrderRejection : ushort
     /// <summary>The building is no Generator, or its fire didn't go out.</summary>
     NeedsNoColdStart = 461,
 
+    // Supply.
+
+    /// <summary>Nothing more fits into the Magazines and Packs of the Units.</summary>
+    PackFull = 480,
+
+    /// <summary>No building the Unit can reach has what it lacks.</summary>
+    NoSupplyInReach = 481,
+
+    /// <summary>The building has nothing the Unit lacks.</summary>
+    NoSupplyThere = 482,
+
     // Long shifts, Tools, waste and upgrades.
 
     /// <summary>Nobody works in the building whose shift could be longer.</summary>

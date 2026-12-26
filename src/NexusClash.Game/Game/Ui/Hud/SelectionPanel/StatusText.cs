@@ -46,6 +46,7 @@ public static class StatusText
             UnitActivityKind.StartingGenerator => subject != null ? $"Starting the {subject} by its wheel" : "Starting a Generator",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
+            UnitActivityKind.FetchingSupply => subject != null ? $"Fills its Pack at the {subject}" : "Goes to fill its Pack",
             UnitActivityKind.WaitingForAmmo => CombatUnitLogic.FormatWaiting(weaponGood, config?.Goods),
             UnitActivityKind.MovingToRetrain => job != null ? $"Moving to Retrain as {job}" : "Moving to Retrain",
             UnitActivityKind.WaitingToRetrain => job != null ? $"Waiting to Retrain as {job}" : "Waiting to Retrain",

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/front_depot.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/FrontDepot/front_depot.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+Id = "front_depot"
+DisplayName = "Front Depot"
+Description = "Small and quickly built, for {DepotRoom} Goods. Its haulers bring Ammo or Mana first, then food, then everything else. Fighters fill their Packs at it."
+Buildable = true
+Cost = Dictionary[String, int]({"planks": 10})
+ConstructionSeconds = 8.0
+MaxHp = 200
+SightRange = 8.0
+FootprintCells = Vector2i(2, 2)
+DepotRoom = 80
+FrontDepot = true
+BuildGroup = 5
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

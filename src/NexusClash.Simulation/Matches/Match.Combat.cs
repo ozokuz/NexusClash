@@ -27,10 +27,10 @@ public sealed partial class Match
         return Attack(unit, unit.Weapon, target, matchEnded);
     }
 
-    /// <summary>Turns Unit <paramref name="id"/>'s Auto-rearm on or off; false for one without a Magazine.</summary>
+    /// <summary>Turns Unit <paramref name="id"/>'s Auto-rearm on or off; false for one without a Magazine or a Pack to fill.</summary>
     private bool SetAutoRearm(EntityId id, bool enabled)
     {
-        if (!_unitsById.TryGetValue(id, out UnitState? unit) || unit.Weapon is not { HasMagazine: true } weapon)
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || unit.Weapon is not WeaponState weapon || !CanRearm(unit))
         {
             return false;
         }
@@ -90,7 +90,7 @@ public sealed partial class Match
 
     private bool IsAutoFiring(UnitState unit, WeaponState combat)
     {
-        return unit.IsAlive && MayPickTarget(unit, combat) && combat.IsLoaded
+        return unit.IsAlive && MayPickTarget(unit, combat) && combat.CanStrike
             && NearestVisibleEnemyUnit(unit.Side, unit.Position, combat.WeaponRange, fightersOnly: true, OpponentOf(unit)) != null;
     }
 
@@ -142,16 +142,15 @@ public sealed partial class Match
             return CombatOrderRejection.TargetUnreachable;
         }
 
-        if (!combat.IsLoaded && !combat.AutoRearm)
+        if (!combat.CanStrike && !combat.AutoRearm)
         {
             return CombatOrderRejection.MagazineEmpty;
         }
 
         // A valid Attack Order replaces any earlier Order, a Rearm trip or work included.
         ClearOrders(unit);
-        if (!combat.IsLoaded)
+        if (RanDry(unit, combat) && (unit.Pack == null ? BeginRearming(unit, combat, target) || !combat.CanStrike : TryBeginSupplyTrip(unit, combat, target)))
         {
-            BeginRearming(unit, combat, target);
             return CombatOrderRejection.None;
         }
 
@@ -205,6 +204,7 @@ public sealed partial class Match
     {
         if (!MayPickTarget(unit, combat))
         {
+            FightBackOnRaid(unit, combat);
             return;
         }
 
@@ -220,9 +220,13 @@ public sealed partial class Match
             return;
         }
 
-        if (!combat.IsLoaded)
+        if (RanDry(unit, combat))
         {
-            if (combat.AutoRearm)
+            if (unit.Pack != null)
+            {
+                GoOnWithoutShots(unit, combat, EntityId.None, resumeAttackMove: false);
+            }
+            else if (combat.AutoRearm)
             {
                 BeginRearming(unit, combat, EntityId.None);
             }
@@ -269,7 +273,7 @@ public sealed partial class Match
             return;
         }
 
-        if (!combat.IsLoaded)
+        if (RanDry(unit, combat))
         {
             combat.Target = CombatTarget.None;
             HandleEmptyMagazine(unit, combat, target, resumeAttackMove: false);
@@ -355,7 +359,7 @@ public sealed partial class Match
 
     private void EngageOnAttackMove(UnitState unit, WeaponState combat, EntityId target, Vector3 targetCenter)
     {
-        if (!combat.IsLoaded)
+        if (RanDry(unit, combat))
         {
             StopAttackMoveWithEmptyMagazine(unit, combat);
             return;
@@ -453,11 +457,17 @@ public sealed partial class Match
     /// <summary>
     /// The Magazine just ran empty. With Auto-rearm on the unit goes to Rearm, keeping
     /// <paramref name="targetToResume"/> or (with <paramref name="resumeAttackMove"/>) its Attack-move
-    /// as the next thing to do; with it off, or with no Munitions Factory, it stops and drops its queue.
+    /// as the next thing to do; with it off, or with no Munitions Factory, it stops and drops its queue. One with a Pack goes on instead (<see cref="GoOnWithoutShots"/>).
     /// </summary>
     private void HandleEmptyMagazine(UnitState unit, WeaponState combat, EntityId targetToResume, bool resumeAttackMove)
     {
         combat.DropCharge();
+        if (unit.Pack != null)
+        {
+            GoOnWithoutShots(unit, combat, targetToResume, resumeAttackMove);
+            return;
+        }
+
         if (!combat.AutoRearm)
         {
             unit.Queue.Clear();
@@ -479,7 +489,7 @@ public sealed partial class Match
     /// <summary>One shot, or one strike in melee: a strike needs no Good, never misses and gives no shot to see.</summary>
     private void FireShot(UnitState unit, WeaponState combat, EntityId target)
     {
-        if (!combat.IsLoaded || !TryGetTarget(target, out TargetShape shape))
+        if (!combat.CanStrike || !TryGetTarget(target, out TargetShape shape))
         {
             return;
         }

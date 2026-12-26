@@ -6,7 +6,7 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Matches;
 
-/// <summary>Units that stand still at an HQ recover.</summary>
+/// <summary>Units that stand still at an HQ recover, unless they are hungry.</summary>
 public sealed partial class Match
 {
     /// <summary>True when Unit <paramref name="unit"/> stands within heal range of a finished HQ of its Side, or for a Hero of its own Hero building.</summary>
@@ -55,7 +55,7 @@ public sealed partial class Match
         MatchRulesRecord rules = Definitions.Rules;
         float eligible = unit.AdvanceRecoveryTimer(seconds, rules.RecoveryDelaySeconds);
         bool idle = IsStandingIdle(unit);
-        bool inRange = idle && IsWithinHealRange(unit);
+        bool inRange = idle && !IsHungry(unit) && IsWithinHealRange(unit);
         if (!unit.IsDamaged || eligible <= 0f || rules.UnitHqHealPerSecond <= 0f || !idle || !inRange)
         {
             if (!unit.IsDamaged || !idle || !inRange)

@@ -287,6 +287,7 @@ public static partial class MatchViewCodec
         writer.Write(detail.IsOneTimeDelivery);
         writer.Write(detail.IsBuildingInReach);
         writer.Write(detail.HaulsFor);
+        WriteSupply(writer, detail);
         WriteOptionalDefinition(writer, detail.JobAfterOrders);
         WriteHeroPart(writer, detail.Hero);
         writer.Write(detail.Route != null);
@@ -355,6 +356,7 @@ public static partial class MatchViewCodec
             bool oneTimeDelivery = reader.ReadBool();
             bool buildingInReach = reader.ReadBool();
             EntityId haulsFor = reader.ReadEntityId();
+            (bool canRearm, SupplyView? supply) = ReadSupply(reader);
             DefinitionId? jobAfterOrders = ReadOptionalDefinition(reader);
             HeroUnitView? hero = ReadHeroPart(reader);
             RouteView? route = null;
@@ -381,6 +383,8 @@ public static partial class MatchViewCodec
                 targets, isIdle, endsWithLoopingOrder, oneTimeDelivery, buildingInReach, jobAfterOrders, hero)
             {
                 HaulsFor = haulsFor,
+                CanRearm = canRearm,
+                Supply = supply,
             };
         }
 

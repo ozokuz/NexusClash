@@ -114,7 +114,8 @@ public static class SimulationVersion
         "114: a Match mode may have Carts that Workers pull on roads along lines between HQs and Depots, Cart Yards that make them, and signs at crossings (#171)",
         "115: a Match mode may have long shifts and the rest after them, Tools that wear out, heaps for waste, which burn, and factories made Bigger or Cleaner (#176)",
         "116: where Goods lie in stores every fighter can take an armful from an enemy's tray, Depot or Cart, and what a dead carrier or a lost building or Cart held lies on the ground as crates (#172)",
-        "117: a Match mode may have Tiers: an HQ grows through them when its Bill is hauled to it, they say what a Side may build and make and its Unit cap, and another HQ takes over one Tier lower (#178)",
-        "118: a Match mode may have a Weather cycle, whose Storms do what the world says: they harm who is outside, turn Dirt roads to mud, stop Carts and strike what stands tall, and a bell sends people into Shelters and HQs (#180)",
+        "117: a Match mode may slow its fights down, give fighters Packs with meals and a stick when their Magazine is empty, which they fill at Out-trays and Depots, let buildings mend only with Goods from their own trays, and fill Depots at the front with what fighters need first (#173)",
+        "118: a Match mode may have Tiers: an HQ grows through them when its Bill is hauled to it, they say what a Side may build and make and its Unit cap, and another HQ takes over one Tier lower (#178)",
+        "119: a Match mode may have a Weather cycle, whose Storms do what the world says: they harm who is outside, turn Dirt roads to mud, stop Carts and strike what stands tall, and a bell sends people into Shelters and HQs (#180)",
     ];
 }

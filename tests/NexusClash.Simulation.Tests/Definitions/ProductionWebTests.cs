@@ -69,6 +69,12 @@ public sealed class ProductionWebTests
         Assert.True(unpaid.Length == 0, string.Join('\n', unpaid));
     }
 
+    /// <summary>Where fighters eat out of their Packs, some kitchen for what their Faction eats must stand on every world.</summary>
+    [Fact]
+    public void EveryShippedFactionCanCookForItsFightersOnEveryWorld() =>
+        Assert.Empty(ForEveryMatch((faction, world, mode) => mode.Supply == null || faction.Food is not UpkeepRecord food
+            || WebWithoutMarket(faction, world, mode, [.. BoughtBy(faction.Id.Value).Select(good => new DefinitionId(good))]).Goods.Any(good => good == food.Good || good == food.OtherGood) ? [] : ["nothing to eat"]));
+
     private static string[] ForEveryMatch(Func<FactionRecord, EnvironmentRecord, MatchModeRecord, IEnumerable<string>> problems) =>
     [
         .. from world in _shipped.Environments

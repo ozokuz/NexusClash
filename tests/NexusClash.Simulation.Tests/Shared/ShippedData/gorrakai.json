@@ -32,7 +32,7 @@
       "BrokenDamageFactor": 0.8,
       "BrokenSeconds": 30
     },
-    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste" },
+    "Upkeep": { "Good": "rations", "UnitsPerGood": 2, "OtherGood": "paste", "IsFood": true },
     "Tiers": [
       { "Tier": "outpost" },
       { "Tier": "settlement" },
