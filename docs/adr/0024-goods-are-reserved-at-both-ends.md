@@ -10,7 +10,7 @@ In Long Combined there is no **Stockpile**: every **Good** lies in one building,
 
 **A trip is reserved before the first step.** A `Haul` says who carries how much of which Good, from where, to where. Making one reserves the Goods where they lie (`Leaving`) and the room where they go (`Coming`) in the same call, and takes no more than both ends have. So two carriers never walk for the same plank, and nobody arrives at a full tray. A Haul ends in exactly one of three ways: it is put down, it is cancelled, or its carrier dies.
 
-**Nothing is lost except by a rule with a name.** `GoodsLedger` counts what came into the match (`Gathered`, `Deposited`) and what left it (`Used`, `LostWithBuilding`, `LostWithCarrier`, `LostWithoutStore`). `Match.FindGoodsError()` counts everything that lies in stores and in hands and compares it with the ledger, and compares every reservation with the Hauls. The scenario helpers of the simulation tests ask it after every tick.
+**Nothing is lost except by a rule with a name.** `GoodsLedger` counts what came into the match (`Gathered`, `Deposited`) and what left it (`Used`, `LostWithBuilding`, `LostWithCart`, `LostOnGround`, `LostWithoutStore`). `Match.FindGoodsError()` counts everything that lies in stores, in hands, on Carts and on the ground and compares it with the ledger, and compares every reservation with the Hauls. The scenario helpers of the simulation tests ask it after every tick.
 
 ## Considered Options
 
@@ -27,6 +27,8 @@ In Long Combined there is no **Stockpile**: every **Good** lies in one building,
 - Goods on a Construction site are no longer their Side's to spend: the totals leave them out, nobody can fetch them, and a site gives back a share of what was *brought*, not of its price. Placing one is free, and work goes only as far as the share of its bill that is there.
 - Whoever plans trips asks `FetchableAt`, `RoomAt` and `Reserve`, and keeps no counts of its own. The **Carry** Order was the first to do so and **Haulers** are the second. **Carts** come next: a carrier is only an entity id, and it needn't be a Unit.
 - What a Hauler does next is chosen in `LocalStores.NextJob` and nowhere else. A setting of a Depot that changes it belongs there. Which Depot serves a place is `DepotCircles.Serving`, for the match and for every picture of it. Why nobody hauls for a building is `Match.HaulingAt`, worked out from the state and not stored.
-- Whatever else comes to hold Goods between two stores (Carts, crates on the ground) must be added to `FindGoodsError()` in the same change, and each new way to lose Goods needs a name in `GoodsFlow`.
+- A promise binds only the Side that made it. A raider takes what nobody was promised first and then breaks the promises for the rest, the carrier with the highest entity id first (`LocalStores.Raids.cs`). A carrier must live with finding less than its Haul said, or no Haul at all.
+- Crates are Piles, and a Haul may begin at one (`StoreRole.Ground`). A Pile isn't a store: nothing is reserved in it, and `PromisedOf` counts what a Side's own Hauls want of it. Who takes the same crate in one tick is settled by `Match.HandOutTakings`: haulers in their Side's turn, and everybody with an Order after all Sides, by entity id.
+- Whatever else comes to hold Goods between two stores must be added to `FindGoodsError()` in the same change, and each new way to lose Goods needs a name in `GoodsFlow`.
 - The stores, Hauls, Carry Orders and the ledger are in Keyframes and in the hash, only in this kind of mode.
 - Everyone who sees a building sees what lies in it, as it is on pallets in front of it. How much fits, the tray size and all totals are only for its own Team.

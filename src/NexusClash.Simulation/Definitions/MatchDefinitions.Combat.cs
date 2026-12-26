@@ -11,12 +11,12 @@ public sealed partial class MatchDefinitions
     /// The definitions as a match in <paramref name="mode"/> plays them: these ones, with the mode's own buildings for every
     /// Faction. When its combat is off, no Unit or building has a weapon, nobody steals or becomes a Combat unit, and no Faction
     /// has a Hoard or may place a building that is only for fighting. That includes a factory whose Goods were only fired: nobody
-    /// opens with those either, unless the mode has a Market that takes them.
+    /// opens with those either, unless the mode has a Market that takes them. Where Goods lie in stores, every fighter can take some from an enemy.
     /// </summary>
     public MatchDefinitions PlayedIn(MatchModeRecord mode)
     {
         ArgumentNullException.ThrowIfNull(mode);
-        return mode.IsCombatOff ? WithBuildingsOf(mode).WithoutCombat(mode) : WithBuildingsOf(mode);
+        return mode.IsCombatOff ? WithBuildingsOf(mode).WithoutCombat(mode) : WithBuildingsOf(mode).WithRaidersOf(mode);
     }
 
     /// <summary>
@@ -41,6 +41,32 @@ public sealed partial class MatchDefinitions
             Modes,
             Environments);
     }
+
+    /// <summary>
+    /// These definitions with every fighter able to steal where Goods lie in stores: one armful, once an Order. Units that steal anyway keep
+    /// their own way of it, and Heroes and Workers don't raid.
+    /// </summary>
+    private MatchDefinitions WithRaidersOf(MatchModeRecord mode)
+    {
+        if (mode.Stores is not LocalStoresRecord stores || !Units.Any(IsRaider))
+        {
+            return this;
+        }
+
+        StealingRecord raid = new(stores.HandLoad, stores.RaidSeconds, stores.RaidersPerTarget) { GoesBack = false, LoadedSpeed = stores.LoadedSpeed };
+        return new MatchDefinitions(
+            Rules,
+            BotTuning,
+            Goods,
+            [.. Units.Select(unit => IsRaider(unit) ? unit with { Stealing = raid } : unit)],
+            Buildings,
+            Recipes,
+            Factions,
+            Modes,
+            Environments);
+    }
+
+    private static bool IsRaider(UnitRecord unit) => unit is { Weapon.PicksTargets: true, Gathering: null, Stealing: null, Hero: null };
 
     private bool HasItsOwnFor(FactionRecord faction, DefinitionId shared, MatchModeRecord mode)
     {

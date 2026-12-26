@@ -100,7 +100,7 @@ public static partial class Observer
         else if (unit.Stealing is { IsUnderWay: true } theft)
         {
             target = theft.Phase == StealingPhase.CarryingHome ? theft.Home : theft.Building;
-            kind = theft.Building.IsNone ? MatchOrderKind.DeliverCargo : MatchOrderKind.Steal;
+            kind = theft.Building.IsNone ? MatchOrderKind.DeliverCargo : match.TryGetPile(theft.Building, out _) ? MatchOrderKind.GatherPile : MatchOrderKind.Steal;
         }
         else if (unit.Retraining is RetrainState retraining)
         {
@@ -140,6 +140,18 @@ public static partial class Observer
         {
             position = building.Position;
             return viewer == null || match.Fog.HasDiscovered(viewer.Value, id);
+        }
+
+        if (match.TryGetPile(id, out GroundPile? pile))
+        {
+            position = pile.Position;
+            return viewer == null || match.Fog.IsVisible(viewer.Value, position);
+        }
+
+        if (match.Fleet?.Find(id) is Carts.CartState cart)
+        {
+            position = cart.Position;
+            return viewer == null || match.Fog.IsVisibleTo(viewer.Value, id);
         }
 
         return false;

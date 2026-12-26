@@ -2062,7 +2062,12 @@
         "DepotHaulers": 2,
         "HaulerLookSeconds": 0.5,
         "LowTrayShare": 0.5,
-        "UnreachableSeconds": 10
+        "UnreachableSeconds": 10,
+        "RaidSeconds": 5,
+        "RaidersPerTarget": 6,
+        "LoadedSpeed": 0.6,
+        "CrateShare": 0.5,
+        "CrateSeconds": 120
       },
       "Roads": {
         "Dirt": { "DigSeconds": 1, "FootSpeed": 1.25 },
