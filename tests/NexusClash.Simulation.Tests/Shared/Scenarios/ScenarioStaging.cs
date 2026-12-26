@@ -208,7 +208,7 @@ internal static class ScenarioStaging
         }
     }
 
-    private static bool KeepsClear(Match match, BuildingRecord record, Vector3 at)
+    internal static bool KeepsClear(Match match, BuildingRecord record, Vector3 at)
     {
         foreach (BuildingState other in match.Buildings)
         {
@@ -232,7 +232,7 @@ internal static class ScenarioStaging
     /// No Unit, Deposit or Obstacle within the footprint and the placement padding: what
     /// <see cref="Match.CheckPlacement"/> checks past the fog, here for everything, seen or not.
     /// </summary>
-    private static bool HasRoom(Match match, BuildingRecord record, Vector3 at)
+    internal static bool HasRoom(Match match, BuildingRecord record, Vector3 at)
     {
         MatchRulesRecord rules = match.Definitions.Rules;
         float halfX = record.WidthCells * 0.5f;
