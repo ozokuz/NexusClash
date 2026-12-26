@@ -1642,6 +1642,7 @@
         "FillSeconds": 30,
         "PatienceSeconds": 60,
         "PushSeconds": 10,
+        "GiveWaySeconds": 10,
         "PullerReach": 60,
         "BreakMetres": 2000,
         "CycleSeconds": 60,

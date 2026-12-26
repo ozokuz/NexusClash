@@ -16,6 +16,7 @@ public sealed partial class CartsDefinition : Resource
     [Export] public float FillSeconds { get; set; }
     [Export] public float PatienceSeconds { get; set; }
     [Export] public float PushSeconds { get; set; }
+    [Export] public float GiveWaySeconds { get; set; }
     [Export] public float PullerReach { get; set; }
 
     [ExportGroup("How many")]
@@ -43,6 +44,7 @@ public sealed partial class CartsDefinition : Resource
         FillSeconds = FillSeconds,
         PatienceSeconds = PatienceSeconds,
         PushSeconds = PushSeconds,
+        GiveWaySeconds = GiveWaySeconds,
         PullerReach = PullerReach,
         StartingCarts = StartingCarts,
         MaxPerSide = MaxPerSide,

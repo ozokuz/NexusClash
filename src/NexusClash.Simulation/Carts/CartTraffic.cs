@@ -241,8 +241,11 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
     private bool HasRightOfWay(CartState cart)
     {
         int next = (cart.Reserved + 1) / 2;
-        return HasRightOfWay(cart, next);
+        return HasGivenWay(cart) || HasRightOfWay(cart, next);
     }
+
+    /// <summary>True when a Cart stood at a crossing for so long that no sign holds it back any more: one direction alone would keep the other out for good.</summary>
+    private bool HasGivenWay(CartState cart) => cart.Waited >= rules.GiveWaySeconds * TickRate.TicksPerSecond;
 
     /// <summary>True when the sign at the cell that is number <paramref name="next"/> on its route lets <paramref name="cart"/> go first.</summary>
     private bool HasRightOfWay(CartState cart, int next) => (_priorities[cart.Route[next]] & HeadingAt(cart, next)) != 0;

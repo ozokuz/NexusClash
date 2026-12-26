@@ -116,6 +116,7 @@ LoadSeconds = 3.0
 FillSeconds = 30.0
 PatienceSeconds = 60.0
 PushSeconds = 10.0
+GiveWaySeconds = 10.0
 PullerReach = 60.0
 StartingCarts = 1
 MaxPerSide = 60

@@ -34,6 +34,9 @@ public sealed record CartsRecord
     /// <summary>How long it takes one Worker to push a broken or abandoned Cart off the road.</summary>
     public float PushSeconds { get; init; }
 
+    /// <summary>How long a right-of-way sign keeps a Cart waiting that has to give way, before it takes its turn like everybody else, in seconds.</summary>
+    public float GiveWaySeconds { get; init; }
+
     /// <summary>How far, in metres, from a Cart the idle Workers stand who go and pull it.</summary>
     public float PullerReach { get; init; }
 

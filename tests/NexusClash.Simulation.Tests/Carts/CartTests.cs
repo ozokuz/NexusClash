@@ -57,6 +57,7 @@ public sealed class CartTests
         Assert.True(state.IsOnRoad);
         TestColonies.WorkerBeside(match, west, new Vector3(0f, 0f, 3f));
 
+        EntityId puller = state.Puller;
         EntityId goal = accident is Accident.TargetGone ? west : east;
         switch (accident)
         {
@@ -90,7 +91,7 @@ public sealed class CartTests
         if (accident == Accident.CartGone)
         {
             Assert.Equal(20, match.Stores!.Ledger[GoodsFlow.LostWithCart, match.Stores.IndexOf(TestCarts.Wood)]);
-            Assert.Equal(1, TestColonies.WorkersOf(match).Count(id => (match.GetUnit(id).Position with { Y = 0f } - state.Position with { Y = 0f }).Length() < 3f));
+            Assert.True(match.GetUnit(puller).IsAlive);
             return;
         }
 

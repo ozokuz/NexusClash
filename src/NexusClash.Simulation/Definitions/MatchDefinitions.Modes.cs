@@ -134,7 +134,7 @@ public sealed partial class MatchDefinitions
 
         RequireGoods(carts.Price, owner);
         RequireGoods(carts.RepairPrice, owner);
-        if (carts is not { Capacity: > 0, Speed: > 0f, MaxHp: > 0, StartingCarts: >= 0, MaxLines: > 0, LoadSeconds: >= 0f, FillSeconds: >= 0f, PushSeconds: > 0f }
+        if (carts is not { Capacity: > 0, Speed: > 0f, MaxHp: > 0, StartingCarts: >= 0, MaxLines: > 0, LoadSeconds: >= 0f, FillSeconds: >= 0f, GiveWaySeconds: >= 0f, PushSeconds: > 0f }
             || carts is not { PatienceSeconds: > 0f, PullerReach: > 0f, BreakMetres: > 0f, CycleSeconds: > 0f, CrossingMemorySeconds: > 0f, BuildSeconds: > 0f, RepairSeconds: > 0f }
             || carts.MaxPerSide < carts.StartingCarts)
         {
