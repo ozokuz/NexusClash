@@ -411,7 +411,7 @@ public sealed partial class Match
         Vector3 bestCenter = Vector3.Zero;
         foreach (UnitState candidate in _units)
         {
-            if (candidate.CanBeHit && IsHostile(candidate, unit.Side))
+            if (!IsFarBeyond(range + candidate.CollisionRadius, candidate.Position, unit.Position) && candidate.CanBeHit && IsHostile(candidate, unit.Side))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), UnitEdgeDistance(candidate, unit.Position));
             }
@@ -419,7 +419,7 @@ public sealed partial class Match
 
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.IsAlive && IsHostile(candidate, unit.Side) && !IsThereToTake(candidate))
+            if (!IsFarBeyond(range + ((candidate.Footprint.X + candidate.Footprint.Y) / 2f), candidate.Position, unit.Position) && candidate.IsAlive && IsHostile(candidate, unit.Side) && !IsThereToTake(candidate))
             {
                 Consider(candidate.Id, candidate.Position, AttackMovePriorityOf(candidate), DistanceToEdge(candidate, unit.Position));
             }

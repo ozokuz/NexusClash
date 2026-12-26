@@ -108,13 +108,14 @@ public sealed record ScenarioReport(
                 slow.SectionMs.Select((ms, section) => ((SimulationProfileSection)section, ms)).ToDictionary(pair => pair.Item1.ToString(), pair => pair.ms),
                 slow.AllocatedBytes,
                 slow.Collections,
-                slow.CollectionPauseMs))],
+                slow.CollectionPauseMs,
+                slow.CompileMs))],
         };
     }
 }
 
 /// <summary>JSON metrics for one of the longest ticks.</summary>
-public sealed record SlowTickReport(long Tick, double Ms, IReadOnlyDictionary<string, double> SectionMs, long AllocatedBytes, int Collections, double CollectionPauseMs);
+public sealed record SlowTickReport(long Tick, double Ms, IReadOnlyDictionary<string, double> SectionMs, long AllocatedBytes, int Collections, double CollectionPauseMs, double CompileMs);
 
 /// <summary>
 /// What the match as it stands costs to put into a Keyframe (its state hash included), to compress for a file and to restore, and what a

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.MapGeneration;
@@ -5,6 +7,7 @@ using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Views;
 using Xunit;
 
@@ -284,6 +287,35 @@ public sealed class FogOfWarTests
 
         Assert.Equal(uninterrupted, match.ComputeStateHash());
         Assert.Equal(cells, cyan.Cells);
+    }
+
+    [Fact]
+    public void WhileNothingMovesATeamSeesTheSameAsWhenEverySourceIsAsked()
+    {
+        Match match = LargeLongMatch.Declare(MatchFormat.FreeForAllFour, StageScenarios.DefaultSeed, new LargeLongMatchSize()).Build().Match;
+        TestMatches.RunTicks(match, 2);
+        EntityId[] targets = [.. match.Units.Select(unit => unit.Id), .. match.Buildings.Select(building => building.Id)];
+
+        List<bool> asked = [];
+        List<bool> looked = [];
+        foreach (SideId side in match.Units.Select(unit => unit.Side).Distinct())
+        {
+            asked.AddRange(SeenBy(side));
+            using FogOfWar.StillScope still = match.Fog.WhileNothingMoves();
+            looked.AddRange(SeenBy(side));
+        }
+
+        Assert.Contains(true, asked);
+        Assert.Contains(false, asked);
+        Assert.Equal(asked, looked);
+
+        // Places up to a little beyond the Map, too, whose tiles are those at its edge.
+        IEnumerable<bool> SeenBy(SideId side) =>
+        [
+            .. targets.Select(id => match.Fog.IsVisibleTo(side, id)),
+            .. match.Deposits.Select(deposit => match.Fog.IsDepositVisible(side, deposit.Id)),
+            .. from x in Enumerable.Range(-26, 53) from z in Enumerable.Range(-26, 53) select match.Fog.IsVisible(side, new Vector3(x * 5f, 0f, z * 5f)),
+        ];
     }
 
     /// <summary>A 1v1 match on 32 m of ground whose east half (x ≥ 0) is one Level up.</summary>
