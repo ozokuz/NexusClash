@@ -1,11 +1,13 @@
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Bot;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Reasons;
+using NexusClash.Simulation.Runner;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
 
@@ -111,6 +113,23 @@ public sealed class WasteTests
             Assert.Equal(match.Definitions.GetBuilding(TestColonies.Sawmill).MaxHp, match.GetBuilding(far).Hp);
             return match.GetBuilding(near).Hp < match.GetBuilding(far).Hp;
         }
+    }
+
+    [Fact]
+    public void ABotMarksAHeapBeforeItsHqTakesNoMoreWaste()
+    {
+        Match match = TestColonies.Begin(haulers: 2);
+        EntityId hq = TestColonies.HqOf(match);
+        MatchRunner runner = new(match, [new MatchBot(SideId.Cyan)], record: false);
+        runner.Run(10 * TickRate.TicksPerSecond);
+        Assert.DoesNotContain(match.Buildings, building => building.Definition == _heap);
+
+        match.StageGoods(hq, StoreRole.Depot, [new GoodAmount(_slag, WasteShareOf(match, hq) - 10)]);
+        runner.Run(90 * TickRate.TicksPerSecond);
+
+        // Whether anybody hauls it there is for the Bot's use of its Workers (#133).
+        Assert.Single(match.Buildings, building => building.Definition == _heap);
+        Assert.True(match.Stores!.HasHeapFor(hq, match.Stores.IndexOf(_slag)));
     }
 
     private static int WasteShareOf(Match match, EntityId depot)
