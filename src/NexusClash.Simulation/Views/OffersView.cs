@@ -12,6 +12,13 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Partners">Every other Side of the match, in Seat order.</param>
 public sealed record OffersView(ValueList<OfferCardView> Open, ValueList<DealView> Deals, ValueList<LodgingView> Lodgings, ValueList<PartnerView> Partners)
 {
+    /// <summary>True while its Side has a Market Post that is open.</summary>
+    public bool HasMarketPost { get; init; }
+
+    /// <summary>Whose Carts would drive if <paramref name="side"/>, which this is the view of, made an offer on <paramref name="terms"/>; null when nobody's would. The match asks the same rule.</summary>
+    public SideId? DriverOf(SideId side, OfferTerms terms) =>
+        terms.DriverFrom(side, who => who == side ? HasMarketPost : System.Linq.Enumerable.Any(Partners, partner => partner.Side == who && partner.HasMarketPost));
+
     /// <summary>Why <paramref name="building"/> has to stand until guests are done with it; the match asks the same of its own state.</summary>
     public Orders.OrderRejection KeptForGuests(EntityId building)
     {

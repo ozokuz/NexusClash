@@ -85,6 +85,8 @@ public static partial class MatchViewCodec
             writer.Write(partner.Broken);
             writer.Write(partner.HasRobbed);
         }
+
+        writer.Write(offers.HasMarketPost);
     }
 
     private static void WriteGuests(PacketWriter writer, ValueList<SideId> guests)
@@ -160,6 +162,6 @@ public static partial class MatchViewCodec
             partners[i] = new PartnerView(reader.ReadSide(), reader.ReadBool(), reader.ReadBool(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadBool());
         }
 
-        return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]);
+        return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]) { HasMarketPost = reader.ReadBool() };
     }
 }

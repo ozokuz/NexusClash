@@ -72,7 +72,7 @@ public static partial class Observer
             }
         }
 
-        return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]);
+        return new OffersView([.. open], [.. deals], [.. lodgings], [.. partners]) { HasMarketPost = match.HasMarketPost(side) };
     }
 
     private static ValueList<SideId> GuestsAt(Match match, BuildingState building)

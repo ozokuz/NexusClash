@@ -21,7 +21,7 @@ public sealed partial class Match
     {
         GoodAmount? gives = OfferTerms.GoodOf(terms.Gives);
         GoodAmount? asks = OfferTerms.GoodOf(terms.Asks);
-        if (RoutePlanOf(from, terms.To, gives, asks) is not (SideId driver, EntityId place) || (gives ?? asks) == null)
+        if (RoutePlanOf(from, terms) is not (SideId driver, EntityId place) || (gives ?? asks) == null)
         {
             return;
         }

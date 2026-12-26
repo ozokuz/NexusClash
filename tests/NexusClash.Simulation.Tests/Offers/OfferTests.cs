@@ -25,6 +25,13 @@ public sealed class OfferTests
     {
         var trade = TestOffers.Begin();
         Match match = trade.Match;
+        OfferTerms both = TestOffers.WoodForOre(10, 10);
+        Assert.Equal((Cyan, true), (trade.OffersOf(Cyan).DriverOf(Cyan, both), trade.OffersOf(Orange).HasMarketPost));
+
+        // One that is being taken down is of no more use than none, and the panel says so before anybody asks.
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, trade.Post).Succeeded);
+        Assert.Equal(((SideId?)null, false), (trade.OffersOf(Cyan).DriverOf(Cyan, both), trade.OffersOf(Orange).HasMarketPost));
+        Assert.Equal(OrderRejection.NeedsMarketPost, trade.Make(both).Rejection);
         Assert.True(TestMatches.Order(match, Orange, MatchOrder.DebugDestroy(Orange, trade.Post)).Succeeded);
         int wood = trade.Has(Cyan, TestCarts.Wood);
 
