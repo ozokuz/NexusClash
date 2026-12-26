@@ -53,6 +53,7 @@ public sealed partial class SelectionPanelView
                 _tierBar.Clear();
                 _homeBar.Clear();
                 _commonsBar.Clear();
+                _postBar.Clear();
                 _reasonBar.Clear();
                 Hide();
                 return;
@@ -80,7 +81,7 @@ public sealed partial class SelectionPanelView
             }
 
             bool isWorking = !building.IsRemembered && building.IsUnderConstruction != true;
-            RefreshCrew(isWorking ? building.Detail?.Interior : null, _match?.ControlledSide == building.Side);
+            RefreshCrew(isWorking ? building.Detail?.Interior : null, _match?.ControlledSide == building.Side, hasSpeed: building.Post == null);
             RefreshHeroHome(isWorking ? building : null);
             _recipeList.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side, StockpileAmounts(), Goods);
             _crankBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
@@ -97,6 +98,7 @@ public sealed partial class SelectionPanelView
             _tierBar.Refresh(building, _match, _side != null && !building.IsRemembered && _match?.ControlledSide == building.Side);
             _homeBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _commonsBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _postBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _reasonBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -122,6 +124,7 @@ public sealed partial class SelectionPanelView
         _tierBar.Clear();
         _homeBar.Clear();
         _commonsBar.Clear();
+        _postBar.Clear();
         _reasonBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)

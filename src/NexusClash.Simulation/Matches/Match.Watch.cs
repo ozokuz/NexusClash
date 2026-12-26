@@ -87,7 +87,7 @@ public sealed partial class Match
         if (first != null && post.QuietTicks == 0)
         {
             post.QuietTicks = (int)(watch.WarnSeconds * TickRate.TicksPerSecond);
-            _tickEvents.Add(new EnemySighted(_tick, building.Side, first.Position, building.Id, count));
+            _tickEvents.Add(new EnemySighted(_tick, building.Side, first.Position, building.Id, count, first.Yaw));
         }
     }
 

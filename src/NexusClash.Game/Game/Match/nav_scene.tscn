@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://Game/Cards/Props/card_props.tscn" id="cards"]
 [ext_resource type="PackedScene" path="res://Game/World/shock_weather.tscn" id="shocks"]
 [ext_resource type="PackedScene" path="res://Game/World/Roads/road_views.tscn" id="roads"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/broken_beams.tscn" id="broken_beams"]
 [ext_resource type="PackedScene" path="res://Game/World/Carts/cart_views.tscn" id="carts"]
 [ext_resource type="PackedScene" path="res://Game/World/Depots/selected_depot_circle.tscn" id="depot_circle"]
 [ext_resource type="PackedScene" path="res://Game/World/Power/power_views.tscn" id="power"]
@@ -91,6 +92,10 @@ _matchController = NodePath("../MatchController")
 _matchController = NodePath("../MatchController")
 
 [node name="Roads" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("roads")]
+unique_name_in_owner = true
+_matchController = NodePath("../MatchController")
+
+[node name="BrokenBeams" parent="MatchSystems" node_paths=PackedStringArray("_matchController") instance=ExtResource("broken_beams")]
 unique_name_in_owner = true
 _matchController = NodePath("../MatchController")
 

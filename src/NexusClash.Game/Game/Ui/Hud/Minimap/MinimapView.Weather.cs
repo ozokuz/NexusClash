@@ -12,16 +12,19 @@ public sealed partial class MinimapView
 
     private const float PingRadius = 11f;
 
+    private const float PingArrow = 20f;
+
     private Vector3 _pingAt;
+    private Vector3? _pingHeading;
     private ulong _pingUntil;
 
     /// <summary>Where the ping is now; null for none.</summary>
     public Vector3? PingAt => Time.GetTicksMsec() < _pingUntil ? _pingAt : null;
 
-    /// <summary>Rings <paramref name="at"/> for <see cref="PingSeconds"/>.</summary>
-    public void Ping(Vector3 at)
+    /// <summary>Rings <paramref name="at"/> for <see cref="PingSeconds"/>, with an arrow for something that goes <paramref name="heading"/>.</summary>
+    public void Ping(Vector3 at, Vector3? heading = null)
     {
-        _pingAt = at;
+        (_pingAt, _pingHeading) = (at, heading);
         _pingUntil = Time.GetTicksMsec() + (ulong)(PingSeconds * 1000f);
         QueueRedraw();
     }
@@ -32,8 +35,23 @@ public sealed partial class MinimapView
         {
             Vector2 place = NormToLocal(WorldToNormalizedMapPoint(at), size);
             DrawArc(place, PingRadius, 0f, Mathf.Tau, 24, MapColor("closed_hq"), 3f, true);
+            if (_pingHeading is Vector3 heading)
+            {
+                DrawHeading(place, (NormToLocal(WorldToNormalizedMapPoint(at + heading), size) - place).Normalized());
+                return;
+            }
+
             DrawLine(place - new Vector2(4f, 4f), place + new Vector2(4f, 4f), MapColor("closed_hq"), 2.5f, true);
             DrawLine(place - new Vector2(4f, -4f), place + new Vector2(4f, -4f), MapColor("closed_hq"), 2.5f, true);
         }
+    }
+
+    private void DrawHeading(Vector2 place, Vector2 way)
+    {
+        Vector2 tip = place + (way * PingArrow);
+        Vector2 across = way.Orthogonal() * 5f;
+        DrawLine(place, tip, MapColor("closed_hq"), 3f, true);
+        DrawLine(tip, tip - (way * 7f) + across, MapColor("closed_hq"), 3f, true);
+        DrawLine(tip, tip - (way * 7f) - across, MapColor("closed_hq"), 3f, true);
     }
 }

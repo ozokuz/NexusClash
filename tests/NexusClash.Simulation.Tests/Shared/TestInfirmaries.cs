@@ -19,9 +19,7 @@ internal static class TestInfirmaries
     /// <summary>Leaves <paramref name="unit"/> 10 HP and hurt, as a hit in a fight does.</summary>
     public static void Wound(Match match, EntityId unit)
     {
-        UnitState hit = match.GetUnit(unit);
-        hit.TakeDamage(hit.Hp - 10);
-        match.Hurt(hit, HurtCause.Fight);
+        match.StageHurt(unit, 10);
         Assert.NotNull(match.GetUnit(unit).Hurt);
     }
 

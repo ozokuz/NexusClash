@@ -32,6 +32,14 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Leaves <paramref name="id"/> hurt with <paramref name="hp"/> HP, as a fight does: how a test or a screenshot stages it.</summary>
+    public void StageHurt(EntityId id, int hp)
+    {
+        UnitState unit = GetUnit(id);
+        unit.TakeDamage(unit.Hp - hp);
+        Hurt(unit, HurtCause.Fight);
+    }
+
     /// <summary>A hit of a fight hurts <paramref name="unit"/> once it has lost enough HP.</summary>
     private void HurtInFight(UnitState unit)
     {
