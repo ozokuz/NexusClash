@@ -87,7 +87,9 @@ public sealed class LearningHudTests
         Give(MatchOrder.Study(SideId.Cyan, hall.Id, new DefinitionId("swing_crews")));
         Run(1);
 
-        AssertThat(Select(hall).StudyBar.TitleText.Split('\n').Length).IsEqual(2);
+        SelectionPanelView panel = Select(hall);
+        AssertThat(panel.TitleLabel.Text).IsEqual("Great Study Hall");
+        AssertThat(panel.StudyBar.TitleText.Split('\n').Length).IsEqual(2);
     }
 
     [TestCase]

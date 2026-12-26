@@ -12,17 +12,17 @@ Knowledge makes technologies. It comes from buildings, places and deeds, and nob
 
 Knowledge isn't a pile you save up. It goes straight into the one technology you are working on.
 
-- **How it works:** a study building with a crew gives a slow, steady flow. A Field Laboratory next to something strange gives one large lump, once per place. A Breakthrough gives no Knowledge, but halves what is left to pay.
+- **How it works:** a study building with a crew gives a slow, steady flow. A Field Laboratory next to something strange finds **samples**, once per place, and each is worth a lump to whoever brings it to a desk. A **paper** from somebody else makes a technology cheaper. A Breakthrough gives no Knowledge, but halves what is left to pay.
 - **You decide:** how many Workers sit and read while the Ore waits. A full Study Hall early is two people fewer in the woods.
 - **A rival's answer:** attack the places, not the books. A Field Laboratory is a tent far from home.
 
 ### Choosing what to study
 
-Each Study Hall holds one **paper**: the technology it is working on. You can swap papers at any time, and a half-finished paper keeps its progress and comes next in the queue. A Side has one queue for all its halls.
+Each Study Hall works on one technology. You can swap it at any time, and a half-finished one keeps its progress and comes next in the queue. A Side has one queue for all its halls.
 
-- **How it works:** a technology has a Tier, and your HQ must have reached it. A finished paper also needs a **sample**: a small crate of Goods, carried to the study building and used up at the end. Tier I asks for Planks, Tier II for Tools, Tier III for Glass and Parts, Tier IV for Instruments.
+- **How it works:** a technology has a Tier, and your HQ must have reached it. At the end it also needs a small crate of **Goods**, carried to the study building and used up there. Tier I asks for Planks, Tier II for Tools, Tier III for Glass and Parts, Tier IV for Instruments.
 - **You decide:** the order. You also decide whether to start now at full price or wait for the Breakthrough. A Breakthrough only halves what you haven't paid yet, so the deed is worth most before you start.
-- **A rival's answer:** the paper lies in the building. If the Study Hall is destroyed or taken, all progress on the unfinished papers in it is lost, also on those put aside there. If you take it down yourself, you keep them. Finished technologies are never lost.
+- **A rival's answer:** the notes lie in the building. If the Study Hall is destroyed or taken, all progress on the unfinished technologies in it is lost, also on those put aside there. If you take it down yourself, you keep them. Finished technologies are never lost.
 
 ### Breakthroughs
 
@@ -48,9 +48,17 @@ Research is half public. You always know that someone is getting smarter, but no
 
 You can learn from what you have watched. This is called **Hearsay**, and it is worth less than a Breakthrough.
 
-- **How it works:** keep a rival's new building, Cart or trick in Current sight for a full minute without a break. The technology now costs a quarter of its first price less for you, and a second Side that shows it to you takes off as much again. Allies count, so a Team learns quicker when it splits the branches.
+- **How it works:** keep a rival's new building, Cart or trick in Current sight for a full minute without a break. The technology now costs a quarter of its first price less for you, and a second Side that shows it to you takes off as much again. Allies count, so a Team learns quicker when it splits the branches. A paper on a technology is worth as much as one Side that shows it to you.
 - **You decide:** whether to be first, or to let someone else pay for being first. Being first is dearer and gives you the surprise.
 - **A rival's answer:** build it out of sight, or on High ground. You can't stop allies from talking.
+
+### Papers
+
+What somebody knows can be written down. A **paper** is about one technology, and it is a thing: a roll in a crate that is carried, kept, sold and stolen like Planks.
+
+- **How it works:** the crew of any study building copies a paper in half a minute, and studies nothing meanwhile. It can write about all your Side knows, and from the notes in the building about what it has only begun. Whoever has a paper brought to its own desks reads it once, uses it up and pays a quarter of the first price less. It counts as one Side of Hearsay, so a paper and one Side to watch are the most you can get. You learn nothing from a paper on something you have written about yourself, nor from one on what a Faction keeps for itself.
+- **You decide:** what a paper is worth. Put it on an offer, give it to an ally who studies the next branch, or don't write it at all: what isn't on paper can't be stolen.
+- **A rival's answer:** a raid. A robber takes a paper out of a tray, a Depot or a Cart, but learns nothing from it until it is home at a desk.
 
 ### Catching up
 
@@ -64,7 +72,7 @@ There is no hidden help for the last Side. There are three open ways back.
 
 The tree is the same in every world, so players only learn it once. The world changes what is easy.
 
-- **How it works:** no technology you see is useless: one that could do nothing for you in this world isn't shown, and whatever needs it doesn't ask for it. If it names something the world doesn't have, it has a second line for it. On the Mineral Planet, a wheel in the wind stands on a steam vent instead of a river. A Storm deed counts for whatever that world calls a Storm. Samples follow the substitutes, so nobody needs a tree to study carts.
+- **How it works:** no technology you see is useless: one that could do nothing for you in this world isn't shown, and whatever needs it doesn't ask for it. If it names something the world doesn't have, it has a second line for it. On the Mineral Planet, a wheel in the wind stands on a steam vent instead of a river. A Storm deed counts for whatever that world calls a Storm. What a technology costs in Goods follows the substitutes, so nobody needs a tree to study carts. Every world also has its own list of strange places.
 - **You decide:** which Breakthroughs this Map gives away. A Map with many Cliffs almost pays for Cliff Hoists. A flat one doesn't.
 - **A rival's answer:** they read the same Map. Expect both of you at the same Cliff.
 
@@ -78,7 +86,7 @@ Two things say no: time and **forks**.
 
 The table shows proportions, not balance.
 
-| Tier | Opens with | Technologies | Cost in Knowledge | Sample |
+| Tier | Opens with | Technologies | Cost in Knowledge | Goods |
 | --- | --- | ---: | ---: | --- |
 | I | Outpost | 10 | 20 | 2 Planks |
 | II | Settlement | 15 | 45 | 4 Tools |
@@ -100,9 +108,9 @@ Five kinds, and none is only a box that fills a bar. Each asks for a place, a ri
 The first study building. A few desks, one stove and a lamp that somebody keeps lit.
 
 - **Opens at:** Outpost.
-- **Knowledge:** slow and steady, with one paper at a time and a crew of two.
+- **Knowledge:** slow and steady, with one technology at a time and a crew of two.
 - **What it asks:** Workers you don't have yet. It works anywhere, which makes it the only safe one.
-- **What a rival does:** nothing, early on. Later, burn it while a big paper is half finished.
+- **What a rival does:** nothing, early on. Later, burn it while a big technology is half finished.
 
 ### Great Study Hall
 
@@ -111,19 +119,19 @@ The first study building. A few desks, one stove and a lamp that somebody keeps 
 A Study Hall upgraded in place. While the builders are inside, it makes no Knowledge at all.
 
 - **Opens at:** Settlement.
-- **Knowledge:** much faster, with two papers at a time and a crew of five.
-- **What it asks:** power, and comforts for the crew. If the comforts run out, they go back to reading old newspapers and the second paper stops.
+- **Knowledge:** much faster, with two technologies at a time and a crew of five. The two share what the crew learns.
+- **What it asks:** power, and comforts for the crew: any that its Faction likes. If they run out, everybody goes back to reading old newspapers. They learn at less than half speed, and the second technology stops. Machines read no newspapers.
 - **What a rival does:** cut the Pylon line. A dark hall is a slow hall.
 
 ### Observatory
 
 ![A round tower with a split dome and a long telescope](art/research/observatory.webp)
 
-It studies the sky, and the sky is only interesting when it is about to hurt someone.
+It studies the sky, and the sky is only interesting when it is about to hurt someone. A Side has one.
 
 - **Opens at:** Settlement.
-- **Knowledge:** nothing in Calm. A good lump for each Omen, and a bigger one if the crew keeps the dome *open* through the Storm.
-- **What it asks:** High ground, and nerve. An open dome can be hit, and a hit hurts everyone inside. You set the dome open or shut each time.
+- **Knowledge:** nothing in Calm. A good lump for each Omen, and a bigger one if the crew keeps the dome *open* through the Storm. It comes when that is over, for the part that was watched, and goes to whatever you are studying.
+- **What it asks:** High ground, and nerve. On a Map without High ground it may stand anywhere. Halfway through a Storm it is decided whether an open dome is hit, and a hit hurts everyone inside. Shut it before that, and you are safe and have seen half.
 - **What a rival does:** attack just after a Storm, when the tower is damaged and the crew is tired.
 
 ### Field Laboratory
@@ -133,9 +141,10 @@ It studies the sky, and the sky is only interesting when it is about to hurt som
 A tent, a bench and somebody brave. Two Workers carry it, set it up beside something strange, and pack it again.
 
 - **Opens at:** Outpost.
-- **Knowledge:** one large lump per strange place: a Glade, a crater, the spot where a Storm did its worst. It takes about two minutes. When it is done, you choose which of three papers gets it.
-- **What it asks:** a trip away from home. Each place pays only the *first* Side that studies it.
-- **What a rival does:** arrive first, or arrive during the second minute.
+- **Knowledge:** two to four **samples** per strange place. It takes about two minutes. The samples are Goods: they lie in the tent until somebody carries them off, and whichever study building they are brought to gets the Knowledge. So you choose what they are for by where you send them.
+- **Where:** the scar of a lightning strike, or on the Mineral Planet a network that a Storm burnt out. A used-up Deposit, the High ground furthest from every HQ, and the Deposits nobody lives near. Glades join the list when they are in the game.
+- **What it asks:** a trip away from home, and one back. Each place pays only the *first* Side that studies it. When its crew packs up, the first of the two takes the samples along.
+- **What a rival does:** arrive first, arrive during the second minute, or wait on the way home. Two people with a tent between them are slow and have no hand free.
 
 ### Testing Range
 
@@ -144,20 +153,20 @@ A tent, a bench and somebody brave. Two Workers carry it, set it up beside somet
 The place where good Goods are destroyed with care and a clipboard.
 
 - **Opens at:** Town.
-- **Knowledge:** fast, for as long as you feed it. It eats Ammo or Mana, and Engines for the best results.
-- **What it asks:** the same Goods your fighters and your Wonder want. It is also loud. Every test shows on every Minimap.
+- **Knowledge:** fast, for as long as you feed it. It eats Ammo or Mana, and Engines for the best results. Its crew learns only from tests.
+- **What it asks:** the same Goods your fighters and your Wonder want. It is also loud. Every test shows on every Minimap. A Side has one.
 - **What a rival does:** count the bangs. While you test, you aren't arming.
 
 ### Archive Vault
 
 ![A low stone vault with a round steel door, half buried in earth](art/research/archive_vault.webp)
 
-It makes no Knowledge. It keeps a copy of everything, behind a door that is heavier than it needs to be.
+It makes no Knowledge. It keeps a copy of everything, behind a door that is heavier than it needs to be. A Side has one.
 
 - **Opens at:** Town.
-- **Knowledge:** none. If a study building is lost, its papers go on from the copy. It also keeps Knowledge when no paper is chosen, up to the price of one Tier III technology.
-- **What it asks:** Steel, and one trip: a Worker must carry each copy from the Study Hall to the Vault. Whoever stops that Worker reads the paper, and gets Hearsay for it.
-- **What a rival does:** wait on the road between the two.
+- **Knowledge:** none. If a study building is lost, its notes go on from the paper that lies here, as far as they had come when it was written. A later copy takes the place of an earlier one. The vault also keeps Knowledge when nothing is chosen, up to the price of one Tier III technology.
+- **What it asks:** Steel, the time of those who copy, and one trip: each paper must be carried from the Study Hall to the Vault. Whoever robs it on the way and brings it home reads it.
+- **What a rival does:** wait on the road between the two, or break in. A copy that was carried off keeps nothing.
 
 ## How Factions change the tree
 
@@ -850,7 +859,7 @@ You own the port, the peace and the gossip. Your walls are low, and it would be 
 
 ## Open questions
 
-- **Is one paper per Study Hall enough to do?** I think so, because the deeds are the real work. If research feels slow, add a second paper earlier rather than more Knowledge.
+- **Is one technology per Study Hall enough to do?** I think so, because the deeds are the real work. If research feels slow, add a second one earlier rather than more Knowledge.
 - **Should the names of finished technologies be hidden?** My suggestion is yes, with forks and Tier IV public. It gives scouting and Paid Ears a purpose. If new players find it confusing, make it a Match setting.
 - **Are 42 shared technologies too many next to six private ones per Faction?** Build about 20 first: all of Tier I, one fork per branch and one Tier IV. That is enough to test whether Breakthroughs are fun.
 - **Can players cheat Breakthroughs that are disasters?** Yes, by leaving something old where the Storm or a rival will break it. I would allow that, as the loss is real. Demolish should never count, and neither should damage from your own Team.

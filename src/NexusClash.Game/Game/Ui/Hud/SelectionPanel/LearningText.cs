@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -13,6 +14,9 @@ namespace NexusClash.Ui.Hud.SelectionPanel;
 /// <summary>What the HUD says about the work in a building to learn in: to its own Team all of it, to others what they see from outside.</summary>
 public static class LearningText
 {
+    /// <summary>"Closed: becomes a Great Study Hall (32s left)"; empty once it is one, as its title says so.</summary>
+    public static string Upgrade(UpgradeView? upgrade, string great) => upgrade is { IsClosed: true } ? $"Closed: becomes a {great} ({Mathf.CeilToInt(upgrade.SecondsLeft)}s left)" : string.Empty;
+
     /// <summary>One line for each thing there is to say about <paramref name="building"/>; empty for any other building.</summary>
     public static string Of(BuildingView building, MatchController match)
     {
@@ -29,7 +33,7 @@ public static class LearningText
             lines.Add($"Copies a paper on {match.Config.TechnologyNameOf(tree[copied].Id)}: {own.CopyPercent}%");
         }
 
-        if (own is { HasComforts: false })
+        if (own is { HasComforts: false, Copying: null })
         {
             lines.Add("Without comforts they learn slower, and only one technology");
         }
