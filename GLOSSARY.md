@@ -1266,6 +1266,10 @@ _Avoid_: Legendary Glade, boss room
 One of a kind among the things that a **Unit** carries out of a **Glade**, such as the Honest Bell. In a building of a **Side** it changes a rule for that Side, and has a price that everybody knows. Of several, only the one put down last works. In **Long Combined** a rival's Worker can take it out of the building, and it lies where its carrier fell, for anybody. In **Short Economy** nobody can steal it, but its owner can sell it.
 _Avoid_: Artifact, legendary item
 
+**Ruin**:
+A building that a **Glade** leaves to the **Side** that answered it, such as the Nail or the Deep Cellar. It stays where it is, needs neither crew nor power, and can't be built again. What it does mostly holds for everybody near it, rivals as well.
+_Avoid_: Wonder, monument, landmark
+
 **Harm**:
 What one **Side** took from another or destroyed, as the Empty Court remembers it: Goods stolen, what a destroyed building was made of, or what a Scheme cost. The court can make a Side pay it back.
 _Avoid_: Crime, offence

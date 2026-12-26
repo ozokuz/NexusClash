@@ -14,7 +14,7 @@ Three rules hold everywhere:
 
 What a player sees, clicks and risks, from the first glimpse to the last crate. The numbers are in `long_combined_glades.tres` and `short_economy_glades.tres`.
 
-Built so far: how a Glade works in both modes, the Covers Thicket, Rockfall, Salt crust and Old wall, all seven Quiet Glades ([ADR 0041](../../adr/0041-a-glade-is-data-in-five-parts.md)), and all nine Perilous Glades with their creatures and clocks ([ADR 0043](../../adr/0043-a-creature-has-one-goal-and-a-clock-ends-in-effects.md)).
+Built so far: how a Glade works in both modes, the Covers Thicket, Rockfall, Salt crust and Old wall, all seven Quiet Glades ([ADR 0041](../../adr/0041-a-glade-is-data-in-five-parts.md)), and all nine Perilous Glades with their creatures and clocks ([ADR 0043](../../adr/0043-a-creature-has-one-goal-and-a-clock-ends-in-effects.md)), and all eight Forbidden Glades with the four Ruins and four Relics ([ADR 0044](../../adr/0044-a-relic-and-a-ruin-are-data-made-of-powers.md)).
 
 ### The Cover
 
@@ -302,7 +302,7 @@ A crashed courier ship, with its cargo and five of its crew still inside. The en
 
 ## Forbidden Glades
 
-Three standing stones. There are at most two or three on a Map, always between Sides, and everyone knows when one opens. Each changes the match. You should want to open one, and also want somebody else to do it first.
+Three standing stones. There are one or two on a Map, always between Sides, and everyone knows when one opens, and what is inside. In a Long match the four Ruins are Forbidden Glades of their own. Each changes the match. You should want to open one, and also want somebody else to do it first.
 
 ### The Old Shoulder
 
@@ -312,11 +312,11 @@ The hill has a face. It is lying on its side, asleep, with a forest on its back 
 
 - **You see first:** no birds. The ground goes up and down, very slowly.
 - **Inside:** a giant the size of a base. **When it opens:** a sleep bar appears that every Side can see.
-- **Choices:** *Mine it asleep:* up to 4 crew, for a great deal of Crystal, and each load wakes it a little, and quiet minutes let it sleep again; *Wash it and wake it:* 60 Water, 20 Salt and 6 crew for three minutes, and it gets up, stretches, and walks **straight ahead** to the edge of the Map, through everything; *Turn its head first:* the same plus 10 more crew and 20 Cloth for ropes, and "straight ahead" is where you point it, and the line is drawn on everybody's Map for one minute; *Chain it down:* 20 Steel and 6 crew for four minutes, and the space under its ribs is the best shelter on the Map, for 40 people.
+- **Choices:** *Mine it asleep:* one Worker for each load of Crystal, as often as you like, and each load wakes it a little, and quiet minutes let it sleep again; *Wash it and wake it:* 60 Water, 20 Salt and 6 crew for three minutes, and it gets up, stretches, and walks **straight ahead** to the edge of the Map, through everything; *Turn its head first:* the same Goods plus 20 Clothes for ropes, five minutes in place of three, and "straight ahead" is at the nearest rival. Either way the line is drawn on everybody's Map for one minute before it goes; *Chain it down:* 20 Steel and 6 crew for four minutes, and the space under its ribs is the best shelter on the Map, for 40 people.
 - **If ignored:** somebody will mine it, badly, and wake it by accident. Then it walks where it already looks. Check where it looks.
 - **In Short Economy:** each Side may mine at any time. The one whose load wakes it pays for it: its walk closes one of that Side's Claims for two minutes. A game of nerves with a public bar.
 
-**Cost to build:** medium. The giant is a large building that turns into one scripted straight walk and removes what it crosses. No pathfinding for giants is needed.
+It removes everything it crosses except HQs, and no pathfinding is needed. A Camp has room for six people, so turning its head takes longer and not more of them.
 
 ### The Chained Star
 
@@ -325,10 +325,10 @@ The hill has a face. It is lying on its side, asleep, with a forest on its back 
 A star, a very small one, on four chains. One chain has let go. All trees lean away from it.
 
 - **You see first:** no birds, no snow, and light under the Cover at night.
-- **Inside:** more heat than anyone needs. **When it opens:** the area becomes warm and bright for every Side, and one more chain breaks every four minutes.
-- **Choices:** *New chains:* 15 Steel and 6 crew for three minutes for more power than your whole colony has, visible to everybody, and from now on you have something to defend; *Put it out:* 100 Water or Ice, and the cold heart that is left counts as one Nexus Core; *Cut the rest:* fighters break the three anchors, and it rises and drifts slowly toward the tallest building on the Map, whoever owns that, and burns what is below; *Let it burn a hole in winter:* 2 crew and one Instrument during a Storm, and that Storm ends at once for everybody, and the star is used up.
-- **If ignored:** twelve minutes, three chains, and the third Choice happens by itself. Count your floors.
-- **In Short Economy:** it is auctioned as it stands. The winner runs everything without fuel for three minutes and then must sell or pass it on, each time for less. Whoever holds it when the last chain breaks pays for the damage in Credits.
+- **Inside:** more heat than anyone needs. **When it opens:** the area becomes warm and bright for every Side, and the last three chains break after twelve minutes.
+- **Choices:** *New chains:* 15 Steel and 6 crew for three minutes for more power than your whole colony has, visible to everybody, and from now on you have something to defend; *Put it out:* 100 Water or Ice, and the cold heart that is left is worth one Nexus Core, and a spark of it is the Pocket Star; *Cut the rest:* fighters break the three anchors, and it rises and drifts slowly toward the tallest building on the Map, whoever owns that, and burns what is below; *Let it burn a hole in winter:* 2 crew and one Instrument during a Storm, and that Storm ends at once for everybody, and the star is used up.
+- **If ignored:** twelve minutes, and the third Choice happens by itself. Count your floors.
+- **In Short Economy:** whoever takes it runs everything without fuel for three minutes. Then the rival with most Credits must buy it, and so on, each time for less. The last one pays for the damage in Credits. Or somebody brings Ice and puts it out.
 
 ### The Door That Knocks
 
@@ -338,9 +338,9 @@ A steel door in the rock, as wide as a road, with three locks. The dents in it c
 
 - **You see first:** no birds, and a knock that you feel in your feet.
 - **Inside:** you don't know, and for once the panel says so. It is always one of three things, and the knock tells you which, if you have learned it. **When it opens:** all Sides hear the knocking until somebody answers.
-- **Choices:** *Knock back:* 3 Instruments and one crew for three minutes, copying the rhythm, and the door opens politely; *Blow the locks:* 40 Ammo and one minute, and the door opens rudely, with twice the contents and an angry host; *Weld it shut:* 12 Steel and 4 crew for two minutes for a large amount of Knowledge and silence; *Go away and let it get out:* free, after ten minutes the door opens by itself, and whatever comes out follows the nearest lane, so it matters whose lane is nearest.
+- **Choices:** *Knock back:* 3 Instruments and one crew for three minutes, copying the rhythm, and the door opens politely; *Blow the locks:* 40 Ammo and one minute, and the door opens rudely, with twice the contents and an angry host; *Weld it shut:* 12 Steel and 4 crew for two minutes, and silence, so your people sleep well again and are content for a while; *Go away and let it get out:* free, after ten minutes the door opens by itself, and whatever comes out follows the nearest lane, so it matters whose lane is nearest.
 - **If ignored:** see the fourth Choice. You will wish you had cut your lane on the other side.
-- **In Short Economy:** each of the three locks is one Side's bid. Three locks open with Goods worth the same at today's price. Each Side that opened a lock gets a part, and the last lock gets first pick. So nobody wants to be first, and nobody wants to miss it.
+- **In Short Economy:** each of the three locks costs Planks, and any Side may open any of them. When all are open, each lock before the last one brings some Metal, and the last one brings a Claim and Parts. So nobody wants to be first, and nobody wants to miss it.
 
 Three quick knocks mean a **Warden**, a machine that thanks you and guards one building for good. Three slow knocks mean **Husks**, ten hungry things that attack whoever is closest. An uneven knock means a **prisoner**, who knows where all Relics on this Map are.
 
@@ -351,9 +351,9 @@ Three quick knocks mean a **Warden**, a machine that thanks you and guards one b
 A stone clock you can walk through. On the left, the tree is in leaf. On the right, the same tree is dead. A Worker walked in this morning, and has just come out with a beard.
 
 - **You see first:** no birds, and footprints that are older than they should be.
-- **Inside:** time runs four times as fast. **When it opens:** all Deposits in the Glade begin to run down by themselves.
-- **Choices:** *Build in it:* any building placed inside works at three times its speed, and its crew is old after one Weather cycle and must be replaced; *Send the scholars:* 4 crew and 30 Rations, and in 30 seconds they do years of study for a technology of your current Tier, finished, and they retire; *Stop the clock:* 5 Instruments and 4 crew for three minutes, and the Glade is normal, and you own the Relic called the Slow Hour; *Dump it here:* bring any danger from another Glade, such as an egg, the Penned Storm's masts or a ticking engine, and it is over in seconds, on a crew that ran fast enough.
-- **If ignored:** at some point its Deposits are empty, and only the clock is left. It never harms anyone who stays outside.
+- **Inside:** time runs four times as fast. **When it opens:** nothing, at first.
+- **Choices:** *Settle in it:* 20 Planks and 2 crew, and any building placed inside works at three times its speed, and its crew is old after one Weather cycle and must be replaced; *Send the scholars:* 4 crew and 30 Rations, and in 30 seconds they do the work of a lifetime, which is Instruments and Medicine, and they retire; *Stop the clock:* 5 Instruments and 4 crew for three minutes, and the Glade is normal, and you own the Relic called the Slow Hour; *Dump a danger here:* the clock of the nearest other open Glade is over in a moment, and nothing comes of it.
+- **If ignored:** nothing happens. It never harms anyone who stays outside.
 - **In Short Economy:** one building in it makes three times as much for four minutes, and is then worn out until somebody repairs it. The market gets the Goods all at once, so choose something nobody else makes. Second pick: *Send the scholars* for one Patent.
 
 **Cost to build:** medium. Speed is set per building and per Choice. Units inside don't walk faster.
@@ -364,9 +364,9 @@ A base, abandoned long ago. It has your Faction's buildings and your colours, fa
 
 - **You see first:** no birds. Lights, at night, in rows that you know.
 - **Inside:** a small ruined base of the Faction that opened the Glade, and the reason it failed. **When it opens:** the next Storm is one step harder for everybody, because this has happened before.
-- **Choices:** *Read the diary:* 2 crew for two minutes, and you learn which hazard and which shortage ended it, and one technology against it costs half; *Move back in:* 40 Planks, 20 Bricks and 6 crew for four minutes for a complete second base at a third of the price, but it wants 60 of the very Good you are shortest of; *Bury what is left:* 20 Stone and 4 crew for two minutes, and your people are at peace, with content that lasts for two Storms; *Strip it:* 4 crew for 90 seconds for a large pile of your own Faction's Goods, and everyone at home hears where they came from.
+- **Choices:** *Read the diary:* 2 crew for two minutes, and you learn what ended it: you know the next Storms from now on, and you find Medicine that came too late; *Move back in:* 40 Planks, 20 Bricks, 60 Bread and 6 crew for four minutes for a second HQ with homes beside it; *Bury what is left:* 20 Stone and 4 crew for two minutes, and your people are at peace, with content that lasts for two Storms; *Strip it:* 4 crew for 90 seconds for a large pile of your own Faction's Goods, and everyone at home hears where they came from.
 - **If ignored:** its lights go on after every Storm, and one Worker per Storm goes there to start the shift. They think they are at home.
-- **In Short Economy:** you find your own old books. *Read* shows you the next forecast shock and one Side's Debt. *Strip* is a full warehouse of Goods you can make anyway, which is only useful if you have been buying them.
+- **In Short Economy:** you find your own old books. *Read* lets you hear all news before the others for six minutes. *Strip* is a full warehouse of Goods you can make anyway, which is only useful if you have been buying them.
 
 For the Clankers, the last Robot is still standing at the lever. The shift report says "no change" four thousand times.
 
@@ -377,10 +377,10 @@ For the Clankers, the last Robot is still standing at the lever. The shift repor
 This is where the Thicket comes from. A heart as big as a House beats in a cage of roots, and with every beat something grows somewhere.
 
 - **You see first:** no birds, and the lane you cut yesterday is narrower today.
-- **Inside:** the thing that hides all other Glades. **When it opens:** the Cover of every closed Glade grows by one cell a minute, and roads near the forest get roots in them.
-- **Choices:** *Give it a garden:* 5 Herbs and 5 Water after every Storm, and the Thicket grows only where you say, as living walls; *Salt the ground:* 30 Salt and 4 crew for two minutes, and it dies, and nothing grows in a wide circle for the rest of the match; *Move the stream:* 20 Stone and 6 crew for three minutes, and it sleeps, and all Thicket on the Map thins to one cell, for every Side; *Cut it out:* many fighters, thorns that hit back, and you carry home 200 Wood and a seed worth one Tier III technology.
+- **Inside:** the thing that hides all other Glades. **When it opens:** the lanes into every other Glade grow narrower by one cell a minute, but the last way in stays open, and no Cover grows where none stood before.
+- **Choices:** *Give it a garden:* 5 Herbs and 5 Water after every Storm, and it grows for you, which is Wood each time, until it gets none; *Salt the ground:* 30 Salt and 4 crew for two minutes, and it dies, and so does the Cover of every Glade in a wide circle; *Move the stream:* 20 Stone and 6 crew for three minutes, and it sleeps, and all Thicket on the Map thins to one cell, for every Side; *Cut it out:* many fighters, and you carry home Wood and the Herbs that grow on it.
 - **If ignored:** the forest slowly takes the Map. Wood is cheap, roads need care, and late in the match the way to the enemy is a tunnel of leaves.
-- **In Short Economy:** while it beats, Wood gets cheaper and every other Claim costs a little more. Sides pay into *Move the stream* together. It works when enough is paid, and everyone waits for the others.
+- **In Short Economy:** while it beats, Wood gets cheaper for everybody. *Move the stream* gives a Claim for Stone, *Give it a garden* much Wood for Rations, and whoever comes last takes a branch.
 
 In worlds without trees, the Heart is made of ice, sand or salt. It behaves the same way, and it is no friendlier.
 
@@ -392,15 +392,13 @@ Seven stone jurors and one empty chair. The chair is new. When a Unit steps in f
 
 - **You see first:** no birds. Your Workers speak quietly and don't know why.
 - **Inside:** a court that has been in session for a long time and judges **Sides**. It remembers everything that happened in this match. **When it opens:** nothing at first, except that it starts writing things down.
-- **Choices:** *Bring a case:* 10 Fine Goods and one crew for one minute, against a Side that did you harm in the last ten minutes, and it pays you back exactly what you lost; *Sit in the chair:* one crew forever, and once per Weather cycle you may forbid all attacks on the Map for one minute; *Confess:* one crew for 30 seconds, and the court lists your worst deed in public and then forgives it, so nobody can bring a case for it; *Break the bench:* very many fighters, seven hard targets, one Relic, and from then on nobody in this match can be sued for anything.
-- **If ignored:** a rival will remember what you did in minute 20, and has all the time to find ten Fine Goods.
-- **In Short Economy:** this is where Schemes come home. Sue the Side that used a Scheme on you, and it pays the damage in Credits, plus half. After the Court opens, Schemes get noticeably more polite.
-
-**Cost to build:** low. The simulation already sees every attack and theft. The Court needs a short list of them per Side.
+- **Choices:** *Bring a case:* 10 Clothes and one crew for one minute, against the Side that did you most harm in the last ten minutes, and it pays you back exactly what you lost, as far as it has it; *Sit in the chair:* one crew forever, and once per Weather cycle you may forbid all attacks on the Map for one minute; *Confess:* one crew for 30 seconds, and the court lists your worst deed in public and then forgives it, so nobody can bring a case for it; *Break the bench:* many fighters, and one Relic below it, the Honest Bell or the Empty Coat, and from then on nobody in this match can be sued for anything.
+- **If ignored:** a rival will remember what you did in minute 20, and has all the time to find ten Clothes.
+- **In Short Economy:** this is where Schemes come home. Sue the Side that used Schemes on you, and it pays what they cost, plus half. Or take the bell down for five Tools. After the Court opens, Schemes get noticeably more polite.
 
 ## Ruins and Relics
 
-Some Glades leave something behind that changes how a Side plays. A **Ruin** stays where it is, so you defend it. A **Relic** is one object that a Unit carries, so it can be stolen on the way or later. A Side may own any number of Ruins, but only **one Relic works at a time**. In Short Economy a Relic can be sold, and nobody can steal it.
+Some Glades leave something behind that changes how a Side plays. A **Ruin** stays where it is, so you defend it. A **Relic** is one object that a Unit carries, so it can be stolen on the way or later. A Side may own any number of Ruins, but only **one Relic works at a time**. It is the one put down last. In Short Economy a Relic can be sold, and nobody can steal it, and there are no Ruins. A Ruin needs no crew and no power.
 
 ### The Nail
 
@@ -410,7 +408,7 @@ A Ruin. An iron nail, as high as a tower, driven into the ground by somebody wit
 
 - **Does:** no Storm comes within 15 cells. No shelter, no damage, no closed roads. The best place on the Map for a second base.
 - **Price:** the Storm that doesn't fall there falls elsewhere. Every Storm lasts one minute longer for everyone, and for your first base as well.
-- **Rivals can:** pull it out. 10 crew for two minutes, and all the Storms it kept away arrive at once, on whoever stands there.
+- **Rivals can:** bring it down, like any building, and all the Storms it kept away arrive at once, on whoever stands there. Whoever finds it first may also pull it out in place of claiming it: a lot of Steel, and the next Storm begins now.
 
 ### The Deep Cellar
 
@@ -419,14 +417,14 @@ A Ruin. An iron nail, as high as a tower, driven into the ground by somebody wit
 A Ruin. A warm cellar that goes down further than anyone has counted. Goods put in one door come out of another.
 
 - **Does:** all your buildings within 15 cells share one inventory with it. No hauling inside that circle. In a Long match this is one small piece of Short Combat, and it feels like cheating.
-- **Price:** one in ten Goods is gone in the morning. Nobody has seen who takes it. There are small bones on the steps, and no complaints about quality.
+- **Price:** one in ten Goods is gone after each Storm. Nobody has seen who takes it. There are small bones on the steps, and no complaints about quality.
 - **Rivals can:** build next to it. The Cellar doesn't know about Sides, and shares with everybody in the circle.
 
 ### The Mould
 
 A Ruin. A casting mould as big as a House, with a shape you set yourself.
 
-- **Does:** choose **one** Good, once. The Mould makes it straight from its Raw resources, and skips every step between. Steel from Ore and Coal. Clothes from Fibre and Herbs. Nexus Cores don't fit in it, because somebody tried.
+- **Does:** choose **one** of three Goods, once. The Mould makes it straight from its Raw resources, and skips every step between. Steel from Ore and Coal. Clothes from Fibre and Herbs. Engines from Ore, Coal and Crystal. Nexus Cores don't fit in it, because somebody tried.
 - **Price:** the choice is for good, and your other buildings that make this Good stop. Your whole supply now stands in one place.
 - **Rivals can:** see from outside what you chose. Now they know which road to cut, or which Good to buy up.
 
@@ -434,9 +432,9 @@ A Ruin. A casting mould as big as a House, with a shape you set yourself.
 
 A Ruin. A row of stone lamps across half the Map. They light up two by two, if somebody feeds them.
 
-- **Does:** a Unit that touches one burning lamp may walk to the next at three times its speed. It needs no road. An army crosses the Map before its Bread is stale.
+- **Does:** whoever finds the last lamp raises up to nine, in line with their HQ, for Stone and Glass. Between two lamps that burn, everybody walks at three times their speed. It needs no road. An army crosses the Map before its Bread is stale.
 - **Price:** one Coal per lamp per minute, and each lamp needs its own delivery. Let one go out and the row has a hole.
-- **Rivals can:** use every lamp that burns. They can also put one out, and wait in the dark for the people who thought it was on.
+- **Rivals can:** use every lamp that burns. They can also knock one down, and wait in the dark for the people who thought it was on.
 
 ### The Honest Bell
 
@@ -446,13 +444,13 @@ A Relic. A cracked bell that can't stand secrets. Put it on any of your building
 
 - **Does:** it rings when a rival's Unit comes within 25 cells, through every disguise, tunnel and fog. In Short Economy it names whoever used a Scheme on you.
 - **Price:** it is honest in all directions. When **your** fighters leave the base, every rival hears it. When you use a Scheme, everyone knows.
-- **Rivals can:** wrap it in 5 Cloth. It takes one quiet Unit 20 seconds, and you only notice when you miss the ringing.
+- **Rivals can:** carry it off. It takes one Unit 20 seconds beside the building, and the bell rings while they come.
 
 ### The Empty Coat
 
 ![A long coat with hat, scarf and hammer stands up by itself, with nobody inside](art/glades/empty_coat.webp)
 
-A Relic. A long coat that gets up in the morning and goes to work. There is nobody in it. It is the best colleague you ever had.
+A Relic. A long coat that gets up in the morning and goes to work. There is nobody in it. It is the best colleague you ever had. It hangs under the bench of the Empty Court, in Long matches only.
 
 - **Does:** it fills a whole crew in any one building, day and night, in every Storm, and needs neither food nor bed.
 - **Price:** you don't decide where. After each Storm it walks to the building on the Map with the **most empty crew places**, and works for whoever owns it.
@@ -462,7 +460,7 @@ A Relic. A long coat that gets up in the morning and goes to work. There is nobo
 
 A Relic. An hourglass, and the sand falls when it feels like it. It comes from Where It Is Later, if you stop the clock.
 
-- **Does:** once per Weather cycle, stop everything in a small circle for one minute: a clock in a Glade, a fire, a siege, a Storm above one House. In Short Economy, freeze the price of one Good for 30 seconds.
+- **Does:** once per Weather cycle, stop everything in a small circle for one minute: a clock in a Glade, a fire, a siege, a Storm above one House. In Short Economy, freeze the price of one Good for 30 seconds, every four minutes.
 - **Price:** the minute has to come from somewhere. Your HQ stands still for the same time, and everybody sees it.
 - **Rivals can:** use that minute. A stopped HQ can't answer, and people who saw the sand fall know where you are looking.
 
@@ -470,7 +468,7 @@ A Relic. An hourglass, and the sand falls when it feels like it. It comes from W
 
 A Relic. A spark from the Chained Star, in a lantern. It comes from the Glade if you put the star out and look carefully.
 
-- **Does:** it is a Generator, a hearth and a light in one, and one Unit can carry it. A base that has just lost its power is running again in a minute. An army that carries it ignores cold and dark.
+- **Does:** in a building it is a Generator and a Pylon in one, and one Unit can carry it. A base that has just lost its power is running again in a minute. Wherever it is, no Storm harms anybody beside it, so an army that carries it ignores the weather.
 - **Price:** everyone sees it, always, through every fog. It is a dot on all Minimaps.
 - **Rivals can:** hit the carrier. The lantern breaks, it burns in a circle, and whoever picks up the spark next has the same problem.
 
@@ -556,4 +554,4 @@ The generator is allowed to surprise, not to be stupid. The checks are simple ta
 - **Do Glades belong in Short Combat too?** Suggested: not in the first version. Later, two or three Quiet Glades with a single Choice could work, but Map objectives do that job already.
 - **How much text is too much?** Suggested: one sentence of story and three lines of Choices on the panel, never more, and the match doesn't pause. The jokes must fit in the first sentence.
 - **Should the Door That Knocks be allowed to keep its secret?** Suggested: yes, as the only exception, because the knock tells players who have learned it. If it feels unfair, the panel shows the meaning after a player has heard each knock once.
-- **Can the creatures (the Lamp Mother, the Weaver, the Old Shoulder) share one simple system?** Answered: yes ([ADR 0043](../../adr/0043-a-creature-has-one-goal-and-a-clock-ends-in-effects.md)). They are neutral Units with one goal at a time from a short list: stand, wander, guard, hit back, come home, follow what was taken, visit a building, leave. If a creature needs more than two sentences, it is too complicated. The walk in a straight line of the Old Shoulder isn't built yet.
+- **Can the creatures (the Lamp Mother, the Weaver, the Old Shoulder) share one simple system?** Answered: yes ([ADR 0043](../../adr/0043-a-creature-has-one-goal-and-a-clock-ends-in-effects.md)). They are neutral Units with one goal at a time from a short list: stand, wander, guard, hit back, come home, follow what was taken, visit a building, leave. If a creature needs more than two sentences, it is too complicated. The Old Shoulder is no Unit: it is a straight line that removes what it crosses ([ADR 0044](../../adr/0044-a-relic-and-a-ruin-are-data-made-of-powers.md)).

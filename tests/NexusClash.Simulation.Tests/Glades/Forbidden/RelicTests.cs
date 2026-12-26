@@ -3,6 +3,9 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Events.Effects;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Glades.Perils;
@@ -56,6 +59,26 @@ public sealed class RelicTests
         Assert.Equal(Orange, Assert.Single(events.OfType<RelicStolen>()).By);
         Assert.True(TestMatches.RunUntil(match, () => TheRelic(match) is { IsAtWork: true, Side: Orange }, 120f), "It never works for the thief.");
     }
+
+    /// <summary>Of two at home only the one that came last works, and the other does again as soon as somebody lifts that one.</summary>
+    [Fact]
+    public void OnlyTheLastOneWorks()
+    {
+        Match match = AtHome();
+        EntityId bell = TheRelic(match).Id;
+        BurdenRecord coat = match.Mode.Glades!.Catalogue.SelectMany(glade => glade.AllEffects).OfType<HandOutRelic>().SelectMany(effect => effect.Relics).First(relic => relic.Id == new DefinitionId("empty_coat"));
+        ((IEventHost)match).HandOutRelic(new ContestResult([new ContestStanding(Cyan, 1, 1)]) { Glade = match.Glades[0] }, [coat]);
+        EntityId second = TestPerils.Burdens(match).Single(relic => relic.Id != bell).Id;
+        EntityId carrier = TestGlades.Workers(match, Cyan, 1)[0];
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, Cyan, MatchOrder.CarryBurden(Cyan, [carrier], second)).Rejection);
+        Assert.True(TestMatches.RunUntil(match, () => AtWork(match) == second, 120f), "The second never worked.");
+
+        EntityId thief = match.SpawnUnit(Orange, TestColonies.WorkerOf(match), TestPerils.Burdens(match).Single(relic => relic.Id == second).Position + new Vector3(-2f, 0f, 0f));
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, Orange, MatchOrder.CarryBurden(Orange, [thief], second)).Rejection);
+        Assert.True(TestMatches.RunUntil(match, () => AtWork(match) == bell, 60f), "The first never worked again.");
+    }
+
+    private static EntityId AtWork(Match match) => Assert.Single(TestPerils.Burdens(match), relic => relic.IsAtWork).Id;
 
     /// <summary>The bell tells its owner of a rival in the Fog, and every rival of its owner's fighters when they leave.</summary>
     [Fact]
