@@ -32,7 +32,7 @@ public sealed class ResearchPaceTests(ITestOutputHelper output)
     [Fact]
     public void NobodyFinishesTheTreeHoweverMuchTheyStudy()
     {
-        StagedMatch staged = ScenarioBuilder.OnGeneratedMap(1).WithChangedDefinitions(shipped => ResearchPlay.Changed(WithoutPower(shipped)))
+        StagedMatch staged = ScenarioBuilder.OnGeneratedMap(1).WithMapSettings(TestMapSettings.Default with { ElevationLevels = 1, ElevationCoverage = 25, ObstacleDensity = 15 }).WithChangedDefinitions(shipped => ResearchPlay.Changed(WithoutPower(shipped)))
             .InMode(LargeLongMatch.Mode).InWorld(new("forest_world")).WithFactions(TestFactions.Clankers, TestFactions.Clankers).WithoutFogOfWar().Build();
         Match match = staged.Match;
         SideResearch research = match.ResearchOf(SideId.Cyan)!;
@@ -98,7 +98,7 @@ public sealed class ResearchPaceTests(ITestOutputHelper output)
             int most = record.MaxPerSide > 0 ? record.MaxPerSide : 6;
             if (match.MayMake(SideId.Cyan, record.Id, isBuilding: true).IsAllowed && Own(match, id).Count() < most)
             {
-                ScenarioStaging.AddNearHq(match, SideId.Cyan, record.Id, finished: true, reach: 40f);
+                Stand(match, record.Id);
             }
         }
 
@@ -125,6 +125,14 @@ public sealed class ResearchPaceTests(ITestOutputHelper output)
         {
             match.Submit(SideId.Cyan, MatchOrder.SetDome(SideId.Cyan, observatory.Id, isOpen: true));
         }
+    }
+
+    /// <summary>Finished as near to the HQ as it goes, for an observatory on High ground.</summary>
+    private static void Stand(Match match, DefinitionId building)
+    {
+        Vector3 hq = match.GetBuilding(match.StartingHqOf(SideId.Cyan)).Position;
+        Vector3 spot = Enumerable.Range(0, 121 * 121).Select(i => hq + new Vector3((i % 121) - 60, 0f, (i / 121) - 60)).OrderBy(at => Vector3.Distance(at, hq)).First(at => match.CheckPlacement(SideId.Cyan, building, at).IsValid);
+        match.AddBuilding(SideId.Cyan, building, spot);
     }
 
     private static IEnumerable<int> Numbers(SideResearch research) => Enumerable.Range(0, research.Tree.Technologies.Count);

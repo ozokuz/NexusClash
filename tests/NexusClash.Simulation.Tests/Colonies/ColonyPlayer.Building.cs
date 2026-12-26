@@ -164,9 +164,16 @@ internal sealed partial class ColonyPlayer
             return null;
         }
 
-        // Every Pylon that hangs together with the HQ.
-        List<BuildingState> net = [Hq];
-        List<BuildingState> loose = [.. Standing("pylon")];
+        // An HQ without power feeds nothing: there the first Pylon stands by the first Generator.
+        BuildingState? root = _match.Definitions.GetBuilding(Hq.Definition).Power is { WireReach: > 0 } ? Hq : Standing("pylon").MinBy(each => each.Id);
+        if (root == null)
+        {
+            return Standing("generator").FirstOrDefault() is BuildingState first ? (first.Position, at => Distance(at, first.Position) < 3.8f) : null;
+        }
+
+        // Every Pylon that hangs together with it.
+        List<BuildingState> net = [root];
+        List<BuildingState> loose = [.. Standing("pylon").Where(each => each != root)];
         for (int i = 0; i < net.Count; i++)
         {
             net.AddRange(loose.Where(each => Distance(each.Position, net[i].Position) <= wire));

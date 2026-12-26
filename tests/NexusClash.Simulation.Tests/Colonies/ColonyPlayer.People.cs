@@ -101,7 +101,8 @@ internal sealed partial class ColonyPlayer
             foreach (EntityId at in PlacesOf(job))
             {
                 Post post = new(job.Place, at);
-                int more = Math.Min(left, job.People - wanted.GetValueOrDefault(post));
+                int places = !at.IsNone && _match.CrewOf(_match.GetBuilding(at)) != null ? _match.PlacesOf(_match.GetBuilding(at)) : int.MaxValue;
+                int more = Math.Min(left, Math.Min(places, job.People) - wanted.GetValueOrDefault(post));
                 if (more > 0)
                 {
                     wanted[post] = wanted.GetValueOrDefault(post) + more;

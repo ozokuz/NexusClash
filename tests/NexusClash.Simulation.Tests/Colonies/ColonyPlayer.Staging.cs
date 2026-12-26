@@ -40,6 +40,11 @@ internal sealed partial class ColonyPlayer
             home.Works.Begin(UpgradeKind.Stove, 0);
         }
 
+        // By then it has its wires too, one Pylon after the other.
+        for (int poles = 0; poles < 30 && LacksPylon() is var (near, suits) && Place(match.Definitions.GetBuilding(new DefinitionId("pylon")), near, suits); poles++)
+        {
+        }
+
         UnitsAndGoods(tier);
         match.StageWeather(WeatherPhase.Calm, 240f, number: tier == 1 ? 3 : 6);
         _isStaging = false;

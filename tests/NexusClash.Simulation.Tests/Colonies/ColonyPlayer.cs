@@ -50,6 +50,7 @@ internal sealed partial class ColonyPlayer(SideId side, ColonyPlan plan) : IOrde
         (_match, _sink) = (match, sink);
         NoteTier();
         MindWeather();
+        MindResearch();
         SendPeople();
         if (match.Weather!.Phase != WeatherPhase.Storm && !match.IsBellOn(side))
         {
