@@ -34,7 +34,7 @@ public sealed class OfficeSchemeTests
         TestLand.RunSeconds(match, 1.1f);
 
         Assert.Empty(match.BackMarket!.PocketOf(SideId.Orange));
-        var news = Assert.IsType<PocketSearched>(TestDeals.Seen(match, SideId.Lime).Market!.Ticker[^1]);
+        PocketSearched news = Assert.IsType<PocketSearched>(TestDeals.Seen(match, SideId.Lime).Market!.Ticker[^1]);
         Assert.Equal((SideId.Orange, TestSchemes.Stop), (news.Side!.Value, news.Found!.Value));
         Assert.Equal(OrderRejection.None, TestMarketSchemes.Expose(match, SideId.Orange));
     }

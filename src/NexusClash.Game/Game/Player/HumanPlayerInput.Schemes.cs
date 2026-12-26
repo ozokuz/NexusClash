@@ -133,7 +133,7 @@ public sealed partial class HumanPlayerInput
             return;
         }
 
-        Building? building = PlayerWorldPicking.FindAncestor<SideEntity>(hit) as Building;
+        var building = PlayerWorldPicking.FindAncestor<SideEntity>(hit) as Building;
         Play(match, MatchConfig.FindCard(scheme)?.Target switch
         {
             CardTargetKind.RivalSide or CardTargetKind.AnySide => MatchOrder.PlaySchemeOnSide(player, scheme, match.OwnerOf(building!.Side)),
