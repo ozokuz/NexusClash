@@ -58,6 +58,42 @@ public sealed class LandSchemeTests
         Assert.True(match.GetBuilding(site).ConstructionElapsed > before + 0.5f);
     }
 
+    /// <summary>The site is a building of its Side already. A stake is none.</summary>
+    [Fact]
+    public void AGuardAlsoCatchesOneOnAConstructionSiteThatTouchesItsBuilding()
+    {
+        Match match = TestLateSchemes.OnFlatGround();
+        EntityId guarded = match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, _spot);
+        EntityId site = match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, _spot + new Vector3(match.GetBuilding(guarded).Footprint.X, 0f, 0f), underConstruction: true);
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayAt(match, SideId.Orange, TestSchemes.Guard, guarded));
+
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayAt(match, SideId.Cyan, TestLateSchemes.Forgery, site));
+
+        Assert.Empty(match.CardsInPlay);
+        Assert.IsType<SenderExposed>(TestDeals.Seen(match, SideId.Lime).Market!.Ticker[^1]);
+    }
+
+    /// <summary>To build at once is the best answer to it, and must not cost the victim the name. The site rests from the next one as the stake would have.</summary>
+    [Fact]
+    public void ItsTellGoesOnAtTheSiteThatTakesThePlaceOfTheStake()
+    {
+        Match match = TestLateSchemes.OnFlatGround();
+        StakeState stake = StakeOf(match, SideId.Orange, _spot);
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayAt(match, SideId.Cyan, TestLateSchemes.Forgery, stake.Id));
+        EntityId reader = TestLand.WorkerAt(match, SideId.Orange, _spot);
+        TestLand.RunSeconds(match, TestLateSchemes.WorkerSeconds + 1);
+        Leave(match, reader);
+        TestMatches.SetGoods(match, SideId.Orange, ShippedGoods.Of(wood: 90, ore: 90));
+
+        Assert.Equal(OrderRejection.None, Build(match, SideId.Orange, _spot));
+
+        Assert.Empty(match.Stakes);
+        EntityId site = Assert.Single(match.Buildings, building => building.Side == SideId.Orange && building.IsUnderConstruction).Id;
+        Assert.Equal(site, Assert.Single(TestDeals.Seen(match, SideId.Orange).Tells).Building);
+        Assert.Equal(OrderRejection.BuildingHitLately, TestLateSchemes.PlayAt(match, SideId.Lime, TestLateSchemes.Forgery, site));
+        Assert.Equal(OrderRejection.None, TestMarketSchemes.Expose(match, SideId.Orange));
+    }
+
     /// <summary>A Hero needs less time than a Worker, somebody else's people don't count, and neither does one that leaves again.</summary>
     [Theory]
     [InlineData(false, TestLateSchemes.WorkerSeconds)]

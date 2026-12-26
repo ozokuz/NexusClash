@@ -447,7 +447,7 @@ A rumour says that a ship full of one Good is about to land.
 
 A second stake appears next to a rival's stake, with a very convincing seal.
 
-- **Does:** no work can start or go on there for 60 seconds. It works only on a stake or a Construction site, not on a finished building. Nobody can pull the real stake out meanwhile, and its own time stands still.
+- **Does:** no work can start or go on there for 60 seconds. It works only on a stake or a Construction site, not on a finished building. Nobody can pull the real stake out meanwhile, and its own time stands still. Once somebody builds there, the Tell stays with the site.
 - **Costs:** 90.
 - **Tell:** the seal is the wrong way round.
 - **Answer:** let one of your Workers stand at the stake for ten seconds, or a Hero for five, and read it aloud. The forged one falls over. More of them are no faster. Workers who are already near save you the whole minute.
@@ -524,7 +524,7 @@ A gentleman made mostly of straw buys things for you.
 
 An honest Scheme for honest people who have met the others.
 
-- **Does:** guards one building and everything that touches it, until it has worked once. The next Scheme against them fails, and the sender is exposed.
+- **Does:** guards one building and everything that touches it, until it has worked once. A Construction site counts, a stake doesn't: it is a stick in the ground, and nobody pays a Watchman for that. The next Scheme against them fails, and the sender is exposed.
 - **Costs:** 90.
 - **Tell:** a lantern by the door. Rivals see it only if they have a Unit or a building near.
 - **Answer:** look before you strike, or send something cheap first to use the Watchman up.

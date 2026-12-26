@@ -135,7 +135,7 @@ public sealed partial class Match
         building.MoveTo(placement, GroundCenterOf(record, placement), BuildGrid.FootprintOf(record, placement.Rotation));
         ForgetBuildingIndex();
         Fog.ForgetWhere(building);
-        BuildOverStakes(building.Side, building.NavFootprint);
+        BuildOverStakes(building);
         Pathfinder.SetFootprint(building.Id, building.NavFootprint);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();

@@ -110,7 +110,7 @@ public sealed partial class Match
                 target = new CardTarget(Good: _market.Goods[order.Value].Id);
                 return OrderRejection.None;
             case CardTargetKind.RivalPlace:
-                return FindRivalPlace(side, order.Target, out target, out victim);
+                return FindRivalPlace(side, order.Target, out target, out victim, out building);
             case CardTargetKind.Ground:
                 return FindGround(side, rules, card, order.Point, out target);
             case CardTargetKind.RivalSide or CardTargetKind.OwnSide or CardTargetKind.AnySide:

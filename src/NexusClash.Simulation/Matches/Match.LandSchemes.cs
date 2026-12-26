@@ -20,9 +20,10 @@ public sealed partial class Match
     /// <summary>True while a card holds up all work at stake or Construction site <paramref name="place"/>.</summary>
     internal bool IsHeld(EntityId place) => WorkingCard<HoldPlace>(target => !place.IsNone && (target.Building == place || target.Stake == place)) != null;
 
-    /// <summary>What <paramref name="order"/> names of the stakes and Construction sites of rivals, and whose it is.</summary>
-    private OrderRejection FindRivalPlace(SideId side, EntityId id, out CardTarget target, out SideId? victim)
+    /// <summary>What <paramref name="order"/> names of the stakes and Construction sites of rivals, and whose it is. A site is a <paramref name="building"/> too, which a guard may stand by.</summary>
+    private OrderRejection FindRivalPlace(SideId side, EntityId id, out CardTarget target, out SideId? victim, out BuildingState? building)
     {
+        building = null;
         target = default;
         victim = null;
         if (TryGetStake(id, out StakeState? stake))
@@ -34,6 +35,7 @@ public sealed partial class Match
         {
             target = new CardTarget(id);
             victim = site.Side;
+            building = site;
             if (!site.IsUnderConstruction || site.IsDeconstructing)
             {
                 return OrderRejection.NothingToAffect;

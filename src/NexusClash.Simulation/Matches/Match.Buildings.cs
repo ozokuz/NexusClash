@@ -94,7 +94,7 @@ public sealed partial class Match
         Pay(side, Economy.Credits.Of(record.Credits));
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
-        BuildOverStakes(side, site.NavFootprint);
+        BuildOverStakes(site);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
         created = site.Id;

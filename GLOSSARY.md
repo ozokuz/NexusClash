@@ -373,7 +373,7 @@ A **Scheme** that stops one building of a rival that makes something. Its **Crew
 _Avoid_: Attack, sabotage
 
 **Watchman**:
-A **Scheme** that guards one's own building and those of the same **Team** touching it, until it has stopped one Scheme and had its sender **Exposed**. Rivals see its lantern only from near.
+A **Scheme** that guards one's own building and those of the same **Team** touching it, **Construction sites** too, until it has stopped one Scheme and had its sender **Exposed**. Rivals see its lantern only from near.
 _Avoid_: Guard, shield
 
 **False Shortage**:

@@ -104,6 +104,6 @@ public static class SimulationVersion
         "104: a Patent may welcome rival neighbours, make held Shares dearer, sell late at the top price, brand a Good, let a Raw resource stand in for others, run factories without a crew, tell of Traders, contracts and shocks early, or fold up buildings to move them (#162)",
         "105: Bots play and answer Schemes, look for Tells, doubt prices, prepare for shocks, and bid on Patents and use them, each with random delays of its own (#164)",
         "106: the Host may play Short Economy without Schemes, Patents or shocks, which Match settings over LAN and Replays carry (#165)",
-        "107: what was bought or is sold while a card moves its price brings no more than it cost, and Bots no longer buy for that; a licence that is ended works for the time it was paid for; tolls and an empty Inspector show in Worth from the next settlement on; a Share bought during a rumour sells for that part of its price (#129)",
+        "107: what was bought or is sold while a card moves its price brings no more than it cost, and Bots no longer buy for that; a licence that is ended works for the time it was paid for; tolls and an empty Inspector show in Worth from the next settlement on; a Share bought during a rumour sells for that part of its price; a Watchman catches a Forged Claim on a site it touches, and a site keeps the Tell of its stake (#129)",
     ];
 }
