@@ -36,6 +36,14 @@ internal static partial class RunningColony
             {
                 DefinitionId kits = new("maintenance_kits");
                 match.Submit(side, MatchOrder.SwitchRecipe(side, Add("munitions_factory", -7f, -7f), kits));
+                if (hasPower)
+                {
+                    // One makes as many kits as 48 Robots use up, but not in a Storm.
+                    match.Submit(side, MatchOrder.SwitchRecipe(side, Add("munitions_factory", 0f, 11.5f), kits));
+                    Add("pylon", 3.5f, 6.5f);
+                    Add("pylon", 3.5f, 9.5f);
+                }
+
                 AddLine(hq, near, kits.Value);
                 AddLine(hq, far, kits.Value);
 
