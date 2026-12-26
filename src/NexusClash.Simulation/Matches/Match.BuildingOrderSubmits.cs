@@ -99,7 +99,7 @@ public sealed partial class Match
     /// </summary>
     public OrderRejection CheckRemoval(SideId issuer, MatchOrderKind kind, EntityId building)
     {
-        OrderRejection rejection = ValidateOwnBuilding(issuer, building, out BuildingState? state);
+        OrderRejection rejection = ValidateOwnBuilding(issuer, CraneOf(building), out BuildingState? state);
         if (rejection != OrderRejection.None)
         {
             return rejection;
@@ -121,7 +121,7 @@ public sealed partial class Match
 
     private OrderOutcome SubmitRemoval(SideId issuer, MatchOrder order, OrderTag tag)
     {
-        EntityId id = order.Target;
+        EntityId id = CraneOf(order.Target);
         OrderRejection rejection = CheckRemoval(issuer, order.Kind, id);
         if (rejection != OrderRejection.None)
         {

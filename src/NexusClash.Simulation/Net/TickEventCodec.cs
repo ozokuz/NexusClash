@@ -71,6 +71,7 @@ public static class TickEventCodec
         LevyCalled = 110,
         TestHeard = 111,
         KnowledgeGained = 112,
+        RockBlownUp = 114,
         LeverPulled = 115,
         NetworkBurnedOut = 98,
     }
@@ -258,6 +259,7 @@ public static class TickEventCodec
                 break;
             case PitFellIn fell:
                 writer.Write(fell.Pit);
+                writer.Write(fell.WentCold);
                 break;
             case PostTaken taken:
                 writer.Write(taken.Post);
@@ -423,7 +425,8 @@ public static class TickEventCodec
             Kind.GroundStruck => new GroundStruck(tick, side, position, reader.ReadEntityId(), reader.ReadInt32(), reader.ReadSingle()),
             Kind.KnowledgeGained => new KnowledgeGained(tick, side, position, reader.ReadEnum<KnowledgeSource>(), reader.ReadBool() ? reader.ReadDefinitionId() : null, reader.ReadInt32()),
             Kind.TestHeard => new TestHeard(tick, side, position, reader.ReadEntityId(), reader.ReadBool() ? reader.ReadDefinitionId() : null),
-            Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
+            Kind.RockBlownUp => new RockBlownUp(tick, side, position),
+            Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
             Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
             Kind.TierReached => new TierReached(tick, side, position, reader.ReadEntityId(), reader.ReadInt32()),
@@ -492,6 +495,7 @@ public static class TickEventCodec
         TestHeard => Kind.TestHeard,
         LeverPulled => Kind.LeverPulled,
         PitFellIn => Kind.PitFellIn,
+        RockBlownUp => Kind.RockBlownUp,
         DriveInDanger => Kind.DriveInDanger,
         PostTaken => Kind.PostTaken,
         TierReached => Kind.TierReached,

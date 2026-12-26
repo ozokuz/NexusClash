@@ -229,6 +229,7 @@ public sealed partial class Match
             TickMood();
             TickStudies();
             TickSharedCrews();
+            TickLinks();
             TickOffers();
             TickEconomy();
         }
@@ -377,6 +378,9 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>The walls <see cref="_avoidance"/> knows.</summary>
+    private IReadOnlyList<NavWall>? _avoidedWalls;
+
     private void RunMovementPhaseCore()
     {
         MatchRulesRecord rules = Definitions.Rules;
@@ -389,7 +393,13 @@ public sealed partial class Match
                 rules.AvoidanceFootprintWallSlack,
                 rules.AvoidancePairClearanceShare,
                 rules.AvoidanceMaxNeighbours));
-            _avoidance.SetTerrainWalls(Pathfinder.TerrainWalls);
+        }
+
+        if (_avoidedWalls != Pathfinder.TerrainWalls)
+        {
+            // They change only when a rock is gone.
+            _avoidedWalls = Pathfinder.TerrainWalls;
+            _avoidance.SetTerrainWalls(_avoidedWalls);
         }
 
         PassThroughPortals();

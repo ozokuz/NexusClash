@@ -1347,6 +1347,10 @@ _Avoid_: Eureka, achievement, quest, **Oath** (that is a promise to the public)
 One crew that serves two buildings close to each other, once a **Side** knows Swing Crews. One of them works and the other rests; the crew goes over when it has nothing left to work on. Buildings that need no crew share their power in the same way.
 _Avoid_: Shift, swing shift, tied buildings
 
+**Everburning Furnace**:
+A furnace that makes Metal, Glass and Steel in one batch for the fuel of a single Smelter. Once lit it may not go without fuel for a minute, or it cracks and is gone.
+_Avoid_: Blast furnace, eternal furnace
+
 **Deep Pit**:
 A building over a used-up **Deposit** that goes on giving a little of its **Good** for ever, as long as Planks hold its roof up. When they stop coming it falls in, and nobody can dig there again.
 _Avoid_: Mine, second Deposit
@@ -1355,9 +1359,37 @@ _Avoid_: Mine, second Deposit
 A building that makes others close to it work without wires: the **Great Wheel**, which water, wind or steam turns, and the **Boiler House**, which burns something. A building on a drive takes nothing from its network.
 _Avoid_: Generator (that feeds a network), engine, belt
 
+**Powder Charge**:
+What Workers set beside a rock to blow it up for good. The rock leaves the Map, a passage and some Stone stay, and everybody hears it. Ridges and Cliffs are too big for it.
+_Avoid_: bomb, mine, dynamite
+
+**Standard Pattern**:
+How a **Side** builds more of a type that it has two of: for plain materials only, from a **kit** that one Worker puts up. All buildings of that type then share their faults, so one that is badly damaged stops them all.
+_Avoid_: Blueprint, template, clone
+
+**Master's**:
+The one workshop of its type where a **Side** has a master: slow, but each batch makes twice the pieces out of the same **Goods**. The master is one **Worker** of its crew, who first has to learn there.
+_Avoid_: Quality, masterpiece, expert
+
 **Waystation**:
 A small post that holds a little of up to three **Goods** on open **shelves**. It has no **Haulers** of its own: those of the **Depots** and posts close to it put loads down there and carry them on. Whoever stands there alone long enough takes it.
 _Avoid_: Depot, outpost, relay
+
+**Link**:
+What brings **Goods** from one end to the other without a road and without anybody who walks: a **Hoist**, a **Balloon** or a **Pipe**. The two ends of a Hoist or a Balloon have **shelves** with the same Goods, and a load goes from the fuller one to the emptier one.
+_Avoid_: Line (that is a route for **Carts**), connection, conveyor
+
+**Hoist**:
+A crane at the edge of a Cliff with a landing at its foot, which is built and falls with it. It lifts and lowers **Goods** between two **Elevation levels**.
+_Avoid_: Lift, elevator, crane
+
+**Balloon**:
+What flies between two **Masts** with a few **Goods** below it. It stays down from the **Omen** to the end of the **Storm**. In the air anyone with a ranged weapon can shoot it down, and its load falls to the ground there.
+_Avoid_: Airship, blimp, zeppelin
+
+**Pipe**:
+A **Link** under the ground between two buildings, for one **Good** that flows, for ever. Its trench is open for all to see while it is dug; after that rivals see only its two ends.
+_Avoid_: Tunnel, conduit
 
 **Track**:
 A way for **Carts** over open ground that costs nothing and is there at once. It is the slowest kind of **Road**, grows over when nobody uses it, and holds every Cart on it fast from a **Storm** until the ground is dry.

@@ -18,9 +18,19 @@ public sealed partial class Match
     private void TickKnowHow(BuildingState building)
     {
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
+        if (building.KnowHow.IsMasters)
+        {
+            TickMaster(building);
+        }
+
         if (record.KnowHow?.Pit is PitRecord pit)
         {
-            TickPit(building, pit);
+            TickPit(building, pit.Props, pit.FallsInAfterSeconds);
+        }
+
+        if (record.KnowHow?.Furnace is FurnaceRecord furnace)
+        {
+            TickPit(building, KeptBy(building), furnace.CracksAfterSeconds);
         }
 
         if (record.Power?.Drive is DriveRecord drive && building.IsAlive)
@@ -32,6 +42,16 @@ public sealed partial class Match
         if (record.Shelf is ShelfRecord shelf)
         {
             TickPost(building, shelf);
+        }
+
+        if (record.KnowHow?.Link is LinkRecord link)
+        {
+            TickLinkEnd(building, link);
+        }
+
+        if (record.KnowHow?.RockCharge is RockChargeRecord charge && building.IsStanding)
+        {
+            BlowUpRock(building, charge);
         }
 
         if (record.KnowHow?.Catcher is CatcherRecord catcher)
@@ -68,6 +88,8 @@ public sealed partial class Match
         SideWeather.WalkIds(walker, _sentOut);
         SideWeather.WalkIds(walker, _dugOpen);
 
+        WalkGoneRocks(walker);
+        WalkLinks(walker);
         foreach (RushState rush in _rushes)
         {
             rush.Walk(walker);
@@ -75,5 +97,11 @@ public sealed partial class Match
     }
 
     /// <summary>Ends what <paramref name="building"/> had to do with others of its Side, as it leaves that or the match.</summary>
-    private void LeaveKnowHow(BuildingState building) => Untie(building);
+    private void LeaveKnowHow(BuildingState building)
+    {
+        Untie(building);
+        building.KnowHow.FaultAt = EntityId.None;
+        DropMaster(building);
+        DropLink(LinkAt(building.Id));
+    }
 }

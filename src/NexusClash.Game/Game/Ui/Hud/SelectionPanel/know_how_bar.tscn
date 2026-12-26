@@ -3,18 +3,20 @@
 [ext_resource type="Script" path="res://Game/Ui/Hud/SelectionPanel/KnowHowBar.cs" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_button.tscn" id="2"]
 
-[node name="KnowHowBar" type="VBoxContainer" node_paths=PackedStringArray("_status", "_crewRow", "_partner", "_shelf", "_buttons", "_lockButton", "_pressureButton", "_rushButton")]
+[node name="KnowHowBar" type="VBoxContainer" node_paths=PackedStringArray("_status", "_crewRow", "_crewTitle", "_partner", "_shelf", "_buttons", "_lockButton", "_pressureButton", "_rushButton", "_masterButton")]
 visible = false
 theme_override_constants/separation = 4
 script = ExtResource("1")
 _status = NodePath("Status")
 _crewRow = NodePath("Crew")
+_crewTitle = NodePath("Crew/Title")
 _partner = NodePath("Crew/Partner")
 _shelf = NodePath("Shelf")
 _buttons = NodePath("Buttons")
 _lockButton = NodePath("Buttons/LockButton")
 _pressureButton = NodePath("Buttons/PressureButton")
 _rushButton = NodePath("Buttons/RushButton")
+_masterButton = NodePath("Buttons/MasterButton")
 
 [node name="Status" type="Label" parent="."]
 layout_mode = 2
@@ -87,11 +89,23 @@ theme_type_variation = &"HudSmallButton"
 theme_type_variation = &"ButtonLabelSmall"
 text = "Rush Order"
 
+[node name="MasterButton" parent="Buttons" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudSmallButton"
+
+[node name="Label" parent="Buttons/MasterButton/Content" index="1"]
+theme_type_variation = &"ButtonLabelSmall"
+text = "Name it the Master's"
+
 [connection signal="item_selected" from="Crew/Partner" to="." method="OnPartnerSelected"]
 [connection signal="pressed" from="Buttons/LockButton" to="." method="OnLockPressed"]
 [connection signal="pressed" from="Buttons/PressureButton" to="." method="OnPressurePressed"]
 [connection signal="pressed" from="Buttons/RushButton" to="." method="OnRushPressed"]
+[connection signal="pressed" from="Buttons/MasterButton" to="." method="OnMasterPressed"]
 
 [editable path="Buttons/LockButton"]
 [editable path="Buttons/PressureButton"]
 [editable path="Buttons/RushButton"]
+[editable path="Buttons/MasterButton"]

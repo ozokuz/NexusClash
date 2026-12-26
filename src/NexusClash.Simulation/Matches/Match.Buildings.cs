@@ -85,7 +85,8 @@ public sealed partial class Match
             return room;
         }
 
-        if (!HasSiteBills && !ChargeForBuilding(side, GoodsContext.At(check.Position), record.Cost))
+        GoodAmounts bill = BillFor(side, record);
+        if (!HasSiteBills && !ChargeForBuilding(side, GoodsContext.At(check.Position), bill))
         {
             return PlacementRejection.InsufficientResources;
         }
@@ -93,8 +94,9 @@ public sealed partial class Match
         // CheckPlacement found that it can.
         Pay(side, Economy.Credits.Of(record.Credits));
 
-        BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
-        NoteBuiltIn(side, site.Id, HasSiteBills ? [] : record.Cost);
+        BuildingState site = CreateBuilding(side, record, placement, underConstruction: true, bill);
+        site.KnowHow.IsCopy = ResearchOf(side)?.Patterns is StandardPatterns patterns && BuildBill.IsCopy(record, patterns, CountForPattern(side, definition));
+        NoteBuiltIn(side, site.Id, HasSiteBills ? [] : bill);
         BuildOverStakes(site);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
@@ -268,7 +270,7 @@ public sealed partial class Match
         return ids;
     }
 
-    private BuildingState CreateBuilding(SideId side, BuildingRecord record, BuildPlacement placement, bool underConstruction)
+    private BuildingState CreateBuilding(SideId side, BuildingRecord record, BuildPlacement placement, bool underConstruction, GoodAmounts? bill = null)
     {
         if (side == SideId.Neutral && (record.IsHq || record.HeroHome != null))
         {
@@ -277,6 +279,7 @@ public sealed partial class Match
 
         BuildingState building = new(AllocateId(), side, record, placement, GroundCenterOf(record, placement), underConstruction);
         building.KnowHow.PlacedAt = _tick;
+        building.KnowHow.Bill = bill == record.Cost ? null : bill;
         _buildings.Add(building);
         ForgetBuildingIndex();
         _buildingsById.Add(building.Id, building);
@@ -298,6 +301,7 @@ public sealed partial class Match
             Pathfinder.SetFootprint(building.Id, building.NavFootprint);
         }
 
+        OpenFootOf(building);
         return building;
     }
 

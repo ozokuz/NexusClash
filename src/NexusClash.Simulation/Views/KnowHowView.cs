@@ -15,7 +15,7 @@ public sealed partial record KnowHowView
     /// <summary>True while that crew is over there.</summary>
     public bool RestsForPartner { get; init; }
 
-    /// <summary>How long until a pit falls in that nothing holds up; null while something does, and for any other building.</summary>
+    /// <summary>How long until a pit falls in that nothing holds up, or a furnace cracks that has no fuel; null while there is some, and for any other building.</summary>
     public int? SecondsToFallIn { get; init; }
 
     /// <summary>How fast the drive beside it makes it go, in percent; 0 while none drives it.</summary>
@@ -32,6 +32,18 @@ public sealed partial record KnowHowView
 
     /// <summary>For how much longer everybody of its Side serves it alone (<see cref="Definitions.RushOrders"/>), in seconds; null for any other building.</summary>
     public int? RushSeconds { get; init; }
+
+    /// <summary>True for one built after a pattern, or for a site where that is done from a kit.</summary>
+    public bool IsCopy { get; init; }
+
+    /// <summary>The badly damaged building of its type that stops them all, for its own Team; none for anybody else.</summary>
+    public EntityId FaultAt { get; init; }
+
+    /// <summary>For the Master's of its type, how much of the skill is there, in percent; null for any other building.</summary>
+    public int? MasterPercent { get; init; }
+
+    /// <summary>True for one where a master is at work now.</summary>
+    public bool HasMaster { get; init; }
 
     /// <summary>The pressure of a boiler; null for any other building.</summary>
     public PressureView? Pressure { get; init; }

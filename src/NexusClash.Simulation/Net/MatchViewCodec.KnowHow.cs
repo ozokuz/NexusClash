@@ -13,8 +13,14 @@ public static partial class MatchViewCodec
     private const byte Turns = 16;
     private const byte HasPressure = 32;
     private const byte Rushed = 64;
+    private const byte HasMore = 128;
 
-    private const byte HasSettlement = 128;
+    // In the second byte.
+    private const byte IsCopy = 1;
+    private const byte HasFault = 2;
+    private const byte IsMasters = 4;
+    private const byte HasMaster = 8;
+    private const byte HasSettlement = 16;
 
     // With the kind of spot.
     private const byte IsLocked = 64;
@@ -28,8 +34,14 @@ public static partial class MatchViewCodec
             return;
         }
 
+        int more = (view.IsCopy ? IsCopy : 0) | (view.FaultAt.IsNone ? 0 : HasFault) | (view.MasterPercent != null ? IsMasters : 0) | (view.HasMaster ? HasMaster : 0) | (SettlementFlagsOf(view) != 0 ? HasSettlement : 0);
         writer.Write((byte)((view.IsTied ? Tied : 0) | (view.RestsForPartner ? RestsForPartner : 0) | (view.SecondsToFallIn != null ? Shakes : 0)
-            | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0) | (view.RushSeconds != null ? Rushed : 0) | (SettlementFlagsOf(view) != 0 ? HasSettlement : 0)));
+            | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0) | (view.RushSeconds != null ? Rushed : 0) | (more != 0 ? HasMore : 0)));
+        if (more != 0)
+        {
+            WriteMoreKnowHow(writer, view, (byte)more);
+        }
+
         if (view.IsTied)
         {
             writer.Write(view.Partner);
@@ -60,11 +72,38 @@ public static partial class MatchViewCodec
             writer.Write((byte)pressure.Percent);
             writer.Write((byte)((pressure.IsRed ? 1 : 0) | (pressure.WantsRed ? 2 : 0) | (pressure.HasCracked ? 4 : 0)));
         }
+    }
 
-        if (SettlementFlagsOf(view) != 0)
+    private static void WriteMoreKnowHow(PacketWriter writer, KnowHowView view, byte more)
+    {
+        writer.Write(more);
+        if (!view.FaultAt.IsNone)
+        {
+            writer.Write(view.FaultAt);
+        }
+
+        if (view.MasterPercent is int percent)
+        {
+            writer.Write((byte)percent);
+        }
+
+        if ((more & HasSettlement) != 0)
         {
             WriteSettlement(writer, view);
         }
+    }
+
+    private static KnowHowView ReadMoreKnowHow(PacketReader reader)
+    {
+        byte more = reader.ReadByte();
+        var view = new KnowHowView
+        {
+            IsCopy = (more & IsCopy) != 0,
+            FaultAt = (more & HasFault) != 0 ? reader.ReadEntityId() : default,
+            MasterPercent = (more & IsMasters) != 0 ? reader.ReadByte() : null,
+            HasMaster = (more & HasMaster) != 0,
+        };
+        return (more & HasSettlement) != 0 ? ReadSettlement(reader, view) : view;
     }
 
     private static bool IsWheel(KnowHowView view) => view.Spot != DriveSpot.None || view.IsLocked || view.RunsWild;
@@ -77,7 +116,8 @@ public static partial class MatchViewCodec
             return null;
         }
 
-        KnowHowView view = new()
+        KnowHowView view = (flags & HasMore) != 0 ? ReadMoreKnowHow(reader) : new KnowHowView();
+        view = view with
         {
             IsTied = (flags & Tied) != 0,
             Partner = (flags & Tied) != 0 ? reader.ReadEntityId() : default,
@@ -99,6 +139,6 @@ public static partial class MatchViewCodec
             view = view with { Pressure = new PressureView(percent, (needle & 1) != 0, (needle & 2) != 0, (needle & 4) != 0) };
         }
 
-        return (flags & HasSettlement) != 0 ? ReadSettlement(reader, view) : view;
+        return view;
     }
 }

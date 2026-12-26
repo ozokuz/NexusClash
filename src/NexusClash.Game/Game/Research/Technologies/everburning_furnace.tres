@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/everburning_furnace.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/OpenContentDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Keep one production building at work without a pause for {Seconds} s, a whole turn of the Weather"
+Kind = 8
+Span = 2
+Seconds = 600
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Content = PackedStringArray("everburning_furnace")
+
+[resource]
+script = ExtResource("1")
+Id = "everburning_furnace"
+DisplayName = "Everburning Furnace"
+Description = "One huge furnace makes Metal, Glass and Steel at once, for the fuel of a single Smelter. If its fuel is a minute late, it cracks and you have to build it anew."
+Icon = ExtResource("2")
+Tier = 3
+Knowledge = 200
+Goods = Dictionary[String, int]({"instruments": 4})
+Needs = PackedStringArray("blasting_powder", "common_store")
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

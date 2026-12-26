@@ -85,7 +85,7 @@ public static partial class Observer
             return unit.Side;
         }
 
-        return match.TryGetBuilding(id, out BuildingState building) ? building.Side : match.Fleet?.Find(id)?.Side;
+        return match.TryGetBuilding(id, out BuildingState building) ? building.Side : match.Fleet?.Find(id)?.Side ?? match.FlyingBalloon(id)?.Side;
     }
 
     /// <summary>
