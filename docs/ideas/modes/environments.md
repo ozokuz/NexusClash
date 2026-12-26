@@ -385,7 +385,7 @@ Each world has one or two special Deposits that change your plan when you find t
 ![Standing and fallen stone tree trunks with crystal in the middle](art/environments/petrified_grove.webp)
 
 - **Found on:** Mineral Planet and The Restless Dunes.
-- **Gives:** Petrified Wood, cut into Planks at a third of the usual speed.
+- **Gives:** Petrified Wood, cut into Planks more slowly than Wood, and with a quarter lost.
 - **The catch:** every trunk has a little Crystal at its heart. Split it for the Crystal and the Planks are ruined. Early on you need Planks. Everyone splits them anyway.
 
 ### Keel Crystal

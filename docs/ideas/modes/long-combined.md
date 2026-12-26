@@ -146,10 +146,10 @@ The hall has walls, a bell and an opinion about noise. The old tent is now the s
 
 There is a clock, so people can now be late. A Town no longer fits into your head. You look at the flow view more often than at the houses.
 
-- **Bill:** 60 Bricks, 30 Glass, 20 Tools.
-- **Needs:** one comfort delivered for a whole Weather cycle, and half of all Houses upgraded.
+- **Bill:** 40 Bricks, 20 Glass, 15 Tools.
+- **Needs:** one comfort delivered for a whole Weather cycle (three quarters of it is enough), and half of all Houses upgraded.
 - **Opens:** Rail-bed, large Generators, High Pylons, the *Bigger* and *Cleaner* upgrades of [Production chains](production-chains.md), Parts, Steel, Engines, Instruments and Clothes.
-- **The choice:** the Glass must travel, and one in five breaks on a Dirt road. So you pay in Stone for a Paved road first, or pay for 36 Glass and use 30.
+- **The choice:** the Glass must travel, and one in five breaks on a Dirt road. So you pay in Stone for a Paved road first, or pay for 24 Glass and use 20.
 - **Rivals see:** the bell, and from now on your clock tower through the Fog of war, on High ground or not. A Town can't hide.
 - **As built:** the Minimap shows the HQ of a Town or a Capital to everybody from the moment it is one, wherever it stands. In the world its tower looks out of the Fog too, as a dark shape. It says nothing else: not what is around it, nor what the building is doing.
 
@@ -159,10 +159,10 @@ There is a clock, so people can now be late. A Town no longer fits into your hea
 
 It has columns. Nobody asked for columns, and everyone is proud of them. From here on you aren't growing, you are finishing.
 
-- **Bill:** 20 Steel, 4 Engines, and 20 Clothes **or** 10 Instruments.
+- **Bill:** 15 Steel, 3 Engines, and 12 Clothes **or** 6 Instruments.
 - **Needs:** two comforts for a whole Weather cycle, and no Grumbling when the last Storm ended.
 - **Opens:** Nexus Cores, the Nexus itself, Tier IV research, Discovery and Prosperity.
-- **The choice:** those four Engines could be a large Generator now, and Instruments are what research and Cores want next. Whatever you pay with is what you will be short of when you get there.
+- **The choice:** those three Engines could be a large Generator now, and Instruments are what research and Cores want next. Whatever you pay with is what you will be short of when you get there.
 - **Rivals see:** a bell for you, and a new line on everybody's screen: which Victory conditions you have progress in. The polite part of the match is over.
 
 ## Hauling and roads
@@ -395,7 +395,7 @@ The shared buildings that don't make a Good. Each Faction may give them another 
 
 A roof, a floor and a person with a list. It is the most common building in your colony and the first thing raiders look for.
 
-- **Does:** stores 200 Goods of any kind, sends out up to six haulers, and is the end of every line. Fighters fill their Packs here.
+- **Does:** stores 200 Goods of any kind (an HQ stores 800), sends out up to eight haulers, and is the end of every line. Fighters fill their Packs here.
 - **Costs:** 15 Planks, 10 Stone. It may be placed anywhere you can see, in enemy country too.
 - **Choice:** many small stores or few full ones. A Depot can't burn what isn't in it. A colony with six half-empty Depots is robbed often and never badly.
 - **Raided:** half of what was inside lies around it as crates for two minutes. You can save some. So can they.
