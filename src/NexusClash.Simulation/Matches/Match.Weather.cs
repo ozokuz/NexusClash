@@ -151,8 +151,9 @@ public sealed partial class Match
             SideWeather own = weather.Sides[(int)side];
             if (!IsOutOfPlay(side) && UnitCountOf(side) > 0)
             {
-                own.SafeStorms += own.Caught.Count == 0 ? 1 : 0;
-                _tickEvents.Add(new StormPassed(_tick, side, HqPlaceOf(side), weather.Number, own.Caught.Count));
+                bool couldHarm = CanStormHarm(side);
+                own.SafeStorms += couldHarm && own.Caught.Count == 0 ? 1 : 0;
+                _tickEvents.Add(new StormPassed(_tick, side, HqPlaceOf(side), weather.Number, own.Caught.Count, couldHarm));
             }
 
             SoundAllClear(side, own);
