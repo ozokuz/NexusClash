@@ -251,7 +251,7 @@ public static partial class MatchViewCodec
         writer.Write(unit.Hp);
         writer.Write(unit.MaxHp);
         writer.Write(unit.IsMoving);
-        writer.Write((uint)unit.Conditions);
+        writer.Write((ulong)unit.Conditions);
         writer.Write(unit.Armour);
         WriteOptionalByte(writer, unit.Goal is NeutralGoalKind goal ? (byte)goal : null);
         if (unit.Conditions.HasFlag(UnitConditionFlags.SeesLess))
@@ -330,7 +330,7 @@ public static partial class MatchViewCodec
         int hp = reader.ReadInt32();
         int maxHp = reader.ReadInt32();
         bool moving = reader.ReadBool();
-        var conditions = (UnitConditionFlags)reader.ReadUInt32();
+        var conditions = (UnitConditionFlags)reader.ReadUInt64();
         int armour = reader.ReadInt32();
         NeutralGoalKind? goal = reader.ReadBool() ? reader.ReadEnum<NeutralGoalKind>() : null;
         float? sightLimit = conditions.HasFlag(UnitConditionFlags.SeesLess) ? reader.ReadSingle() : null;

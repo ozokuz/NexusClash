@@ -8,7 +8,7 @@ namespace NexusClash.Simulation.Views;
 
 /// <summary>What is done to a Unit now, for everyone who sees it.</summary>
 [System.Flags]
-public enum UnitConditionFlags : uint
+public enum UnitConditionFlags : ulong
 {
     None = 0,
     MovesFaster = 1,
