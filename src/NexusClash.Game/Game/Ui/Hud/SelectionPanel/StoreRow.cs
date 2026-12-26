@@ -70,6 +70,7 @@ public sealed partial class StoreRow : VBoxContainer
         StoreRole.InTray => "In-tray",
         StoreRole.OutTray => "Out-tray",
         StoreRole.Site => "Brought so far",
+        StoreRole.Bill => "Brought for the Bill",
         StoreRole.Heap => $"Waste here {store.Held.Total}/{store.Room}",
         _ when WasteIn(store) is > 0 and int waste => $"Goods here {store.Held.Total}/{store.Room}, waste {waste}/{store.Limits.Max(limit => limit.Amount)}",
         _ => store.Room > 0 ? $"Goods here {store.Held.Total}/{store.Room}" : "Goods here",

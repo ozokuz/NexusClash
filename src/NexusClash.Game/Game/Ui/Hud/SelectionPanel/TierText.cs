@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Views;
+using NexusClash.Systems.Construction;
+
+namespace NexusClash.Ui.Hud.SelectionPanel;
+
+/// <summary>The words for the Tiers of an HQ. A new kind of need adds its line to <see cref="Of(TierNeedView)"/>.</summary>
+public static class TierText
+{
+    /// <summary>"A bed for everyone who sleeps: 12 of 20"; the count only where the match keeps one.</summary>
+    public static string Of(TierNeedView need)
+    {
+        string text = need.Kind switch
+        {
+            TierNeedKind.Beds => "A bed for everyone who sleeps",
+            TierNeedKind.Meals => "A meal for everyone who eats",
+            TierNeedKind.StormsWithNobodyOutside => need.Amount == 1 ? "A Storm with nobody outside" : $"{need.Amount} Storms with nobody outside",
+            TierNeedKind.Comforts => "Comforts for a whole Weather cycle",
+            TierNeedKind.UpgradedHouses => $"{need.Amount}% of the Houses upgraded",
+            TierNeedKind.NoGrumbling => "Nobody Grumbling after the last Storm",
+            TierNeedKind.Charge => "Charge for everyone who runs on it",
+            TierNeedKind.DryPlaces => "A dry place for everyone who rusts",
+            TierNeedKind.Maintenance => $"{need.Amount}% of the Units maintained",
+            _ => need.Kind.ToString(),
+        };
+        return $"{(need.IsMet ? "Met" : "Missing")}: {text}{(!need.IsMet && need.Provided is int provided && need.Amount > 0 ? $" ({provided} of {need.Amount})" : string.Empty)}";
+    }
+
+    /// <summary>Where the way to the next Tier is held up or how long it still takes; empty while nothing is under way.</summary>
+    public static string Status(SideTierView tier, bool isPaid, string next) => tier switch
+    {
+        { ClosedSeconds: > 0f } => $"Closed for {System.MathF.Ceiling(tier.ClosedSeconds)}s, then {next}",
+        { Upgrade: { IsRunning: true } upgrade } when isPaid && upgrade.Needs.Any(need => !need.IsMet) => "The Bill is paid. The HQ waits for what is missing",
+        { Upgrade.IsRunning: true } => "Haulers bring what the Bill asks for",
+        _ => string.Empty,
+    };
+
+    /// <summary>What <paramref name="side"/> can build and make from Tier number <paramref name="tier"/> on, by name: "Brickworks, Farm, Paved road".</summary>
+    public static string Opens(MatchController match, SideId side, int tier)
+    {
+        if (match.Definitions is not MatchDefinitions definitions)
+        {
+            return string.Empty;
+        }
+
+        BuildRights rights = definitions.RightsOf(match.Config.FactionOf(side).Id, match.Config.Mode);
+        IReadOnlyList<DefinitionId> buildings = match.Config.PlayedFactionOf(side).Buildings;
+        return string.Join(", ", rights.OpensAt.Where(opened => opened.Value == tier).Select(opened => NameOf(opened.Key)).OfType<string>().Distinct());
+
+        string? NameOf(DefinitionId id)
+        {
+            if (id == BuildRights.Bigger || id == BuildRights.Cleaner)
+            {
+                return id == BuildRights.Bigger ? "Bigger buildings" : "Cleaner buildings";
+            }
+
+            if (RoadTools.IsTool(id))
+            {
+                return RoadTools.ShownAs(id, match.Config)?.DisplayName;
+            }
+
+            if (match.Config.Buildings.Find(id) is { } building)
+            {
+                return buildings.Contains(id) ? building.DisplayName : null;
+            }
+
+            if (match.Config.Units.Find(id) is { } unit)
+            {
+                return unit.DisplayName;
+            }
+
+            return definitions.Recipes.FirstOrDefault(recipe => recipe.Id == id && buildings.Contains(recipe.Factory)) is { Outputs.Count: > 0 } made
+                ? match.Config.Goods.GetDisplayName(made.Outputs[0].Good)
+                : null;
+        }
+    }
+}

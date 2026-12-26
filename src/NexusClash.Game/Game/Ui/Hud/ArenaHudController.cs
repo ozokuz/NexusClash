@@ -205,6 +205,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindFences(match);
         _deals.Bind(match);
         _theftNotice.Bind(match);
+        _tierNotice.Bind(match);
         BindBuyouts(match);
         BindHints(match);
         BindReasons(match);

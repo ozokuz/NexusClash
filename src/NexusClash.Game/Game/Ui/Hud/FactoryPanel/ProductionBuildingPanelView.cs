@@ -269,6 +269,8 @@ public sealed partial class ProductionBuildingPanelView : VBoxContainer
                     content.Warning = $"It will wait for {missing}";
                 }
             }
+
+            content.Warning = _match?.LockTextOf(_side.Side, type) ?? content.Warning;
         }
 
         return content;

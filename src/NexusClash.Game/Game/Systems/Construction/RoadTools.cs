@@ -13,9 +13,9 @@ namespace NexusClash.Systems.Construction;
 /// </summary>
 public static class RoadTools
 {
-    public static readonly DefinitionId Dirt = new("road_dirt");
-    public static readonly DefinitionId Paved = new("road_paved");
-    public static readonly DefinitionId RailBed = new("road_rail_bed");
+    public static readonly DefinitionId Dirt = BuildRights.DirtRoad;
+    public static readonly DefinitionId Paved = BuildRights.PavedRoad;
+    public static readonly DefinitionId RailBed = BuildRights.RailBed;
     public static readonly DefinitionId TearUp = new("road_tear_up");
 
     /// <summary>Draws a line for Carts from one Depot to another.</summary>

@@ -47,6 +47,7 @@ public sealed partial class SelectionPanelView
                 _linesBar.Clear();
                 _powerBar.Clear();
                 _workshopBar.Clear();
+                _tierBar.Clear();
                 _reasonBar.Clear();
                 Hide();
                 return;
@@ -82,6 +83,7 @@ public sealed partial class SelectionPanelView
             _linesBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _powerBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _workshopBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
+            _tierBar.Refresh(building, _match, _side != null && !building.IsRemembered && _match?.ControlledSide == building.Side);
             _reasonBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -102,6 +104,7 @@ public sealed partial class SelectionPanelView
         _linesBar.Clear();
         _powerBar.Clear();
         _workshopBar.Clear();
+        _tierBar.Clear();
         _reasonBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)

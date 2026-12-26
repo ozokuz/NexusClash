@@ -54,6 +54,12 @@ public sealed partial class StoreBar : VBoxContainer
     /// <summary>Shows the stores of <paramref name="building"/>, with the choice of size when the player <paramref name="controls"/> it; hides without any.</summary>
     public void Refresh(BuildingView building, MatchController? match, bool controls)
     {
+        // The Bill has rows of its own (TierBar) for whoever knows what it asks for.
+        if (match?.LastView?.SideOf(building.Side)?.Tier?.Upgrade != null)
+        {
+            building = building with { Stores = [.. building.Stores.Where(store => store.Role != StoreRole.Bill)] };
+        }
+
         if (building.IsRemembered || building.Stores.Count == 0)
         {
             Clear();

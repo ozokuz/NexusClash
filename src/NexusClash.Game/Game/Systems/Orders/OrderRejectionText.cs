@@ -59,7 +59,8 @@ public static class OrderRejectionText
                 MatchOrderKind.CastAbility => "Pick a friendly building",
                 MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.SetTraySize
                     or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator
-                    or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools => BuildingGone,
+                    or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools
+                    or MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
@@ -127,7 +128,8 @@ public static class OrderRejectionText
             OrderRejection.CrewClosed => "Evacuated: nobody can go in yet",
             OrderRejection.NotInCrew => "Not in its crew",
             OrderRejection.NotOperational when kind is MatchOrderKind.Retrain or MatchOrderKind.Crew or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger => "Building not operational",
+                or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger
+                or MatchOrderKind.StartUpgrade => "Building not operational",
             OrderRejection.NotOperational when kind == MatchOrderKind.Steal => "Still under construction",
             OrderRejection.NotOperational => "Factory not operational",
             OrderRejection.CannotCrank => "That building can't be Cranked",
@@ -210,6 +212,12 @@ public static class OrderRejectionText
             OrderRejection.NotACartYard => "Only a finished Cart Yard makes Carts",
             OrderRejection.TooManyCarts => "You have as many Carts as you can",
             OrderRejection.CannotPull => "Needs a Worker",
+            OrderRejection.NotTheMainHq => "Only your main HQ grows",
+            OrderRejection.HighestTier => "Your HQ can't grow any further",
+            OrderRejection.AlreadyUpgrading => "Its Bill is there already",
+            OrderRejection.NotUpgrading => "No Bill to take back",
+            OrderRejection.HqIsClosed => "Your HQ is closed until it has grown",
+            OrderRejection.NotOnTheBill => "The Bill doesn't take that",
             OrderRejection.UsesNoPower => "That building uses no power",
             OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",

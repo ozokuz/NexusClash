@@ -124,7 +124,7 @@ public sealed partial class MatchController
 
     /// <summary>
     /// Plays one moment the local viewer saw, the same on the Host and a Guest: shots and unseen
-    /// shots, hits, a Hero's ability and what it blew up, an explosion, a Combat unit's stop note, stolen Goods, a spoiled batch, a finished construction and the HQ alert. Destructions play as their views
+    /// shots, hits, a Hero's ability and what it blew up, an explosion, a Combat unit's stop note, stolen Goods, a spoiled batch, news of a Tier, a finished construction and the HQ alert. Destructions play as their views
     /// go; defeats and the end play on their own.
     /// </summary>
     private void PlayEvent(TickEvent tickEvent)
@@ -169,6 +169,9 @@ public sealed partial class MatchController
                 break;
             case FinalCallStarted or FinalCallStopped or SideBoughtOut:
                 BuyoutNews?.Invoke(tickEvent);
+                break;
+            case TierUpgradeBegan or TierReached or TierTakenOver:
+                TierNews?.Invoke(tickEvent);
                 break;
             case CombatStopped stopped:
                 if (_nodes.Entities.TryGetUnit(stopped.Unit, out Unit? unit) && unit.Combat != null)
