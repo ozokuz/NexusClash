@@ -64,7 +64,7 @@ public enum DeedKind
     /// <summary>Those who eat found nothing to eat.</summary>
     RunOutOfFood = 18,
 
-    /// <summary>A Side that lives on power had none anywhere.</summary>
+    /// <summary>The battery of one of its Units ran flat (different: the Unit).</summary>
     RunOutOfPower = 19,
 
     /// <summary>It lost a Unit, however that happened.</summary>

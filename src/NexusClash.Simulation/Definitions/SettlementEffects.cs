@@ -1,0 +1,47 @@
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>
+/// The Side chooses between <paramref name="Steps"/> of what its people get, and may change that only in the Calm (Match.Rations.cs). For those who eat it is food, for those with a battery what their
+/// pads give. It means nothing to a Side with neither.
+/// </summary>
+/// <param name="Usual">The number of the step it begins with, which changes nothing.</param>
+public sealed record SetRations(ValueList<RationStepRecord> Steps, int Usual) : CardEffect
+{
+    internal override bool IsOfUse(MatchFacts match)
+    {
+        foreach (FactionRecord faction in match.Factions)
+        {
+            if ((match.Mode.People != null && faction.NeedFor(NeedKind.Food) != null) || (match.Mode.Batteries != null && faction.NeedFor(NeedKind.Charge) != null))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal override void RequireSane(string owner, CardTargetKind target)
+    {
+        Require(target == CardTargetKind.OwnSide && Usual >= 0 && Usual < Steps.Count && Steps[Usual] == new RationStepRecord(), owner);
+        foreach (RationStepRecord step in Steps)
+        {
+            Require(step is { UsePerMille: > 0, ChargePerMille: > 0, FullPerMille: > 0 and <= 1000 }, owner);
+        }
+    }
+}
+
+/// <summary>What a Side gives its people at one step of its rations. As it is made it changes nothing.</summary>
+public sealed record RationStepRecord
+{
+    /// <summary>How fast they use up a meal, in thousandths: at 500 what is in store lasts twice as long. Pads take as much of their usual power.</summary>
+    public int UsePerMille { get; init; } = 1000;
+
+    /// <summary>How fast a pad fills a battery, in thousandths.</summary>
+    public int ChargePerMille { get; init; } = 1000;
+
+    /// <summary>How far a pad fills a battery, in thousandths.</summary>
+    public int FullPerMille { get; init; } = 1000;
+
+    /// <summary>How many steps the mood moves. One that lifts it does so only until the next Omen.</summary>
+    public int Mood { get; init; }
+}

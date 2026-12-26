@@ -226,7 +226,7 @@ public sealed partial class Match
         if (IsCharger(building))
         {
             // For each pad somebody stands on.
-            return amount * CountChargingAt(building).Charging;
+            return amount * CountChargingAt(building).Charging * RationsOf(building.Side).UsePerMille / 1000;
         }
 
         if (CrewOf(building) is not CrewRecord crew)

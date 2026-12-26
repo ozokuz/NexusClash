@@ -760,4 +760,7 @@ public enum OrderRejection : ushort
 
     /// <summary>Nothing there would turn it: it goes beside certain Deposits or above a Cliff.</summary>
     NeedsDriveSpot = 717,
+
+    /// <summary>It can be changed only in the Calm.</summary>
+    OnlyInTheCalm = 718,
 }

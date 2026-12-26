@@ -13,6 +13,8 @@ public static partial class MatchViewCodec
     private const byte Turns = 16;
     private const byte HasPressure = 32;
 
+    private const byte HasSettlement = 128;
+
     // With the kind of spot.
     private const byte IsLocked = 64;
     private const byte RunsWild = 128;
@@ -26,7 +28,7 @@ public static partial class MatchViewCodec
         }
 
         writer.Write((byte)((view.Partner.IsNone ? 0 : Tied) | (view.RestsForPartner ? RestsForPartner : 0) | (view.SecondsToFallIn != null ? Shakes : 0)
-            | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0)));
+            | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0) | (SettlementFlagsOf(view) != 0 ? HasSettlement : 0)));
         if (!view.Partner.IsNone)
         {
             writer.Write(view.Partner);
@@ -51,6 +53,11 @@ public static partial class MatchViewCodec
         {
             writer.Write((byte)pressure.Percent);
             writer.Write((byte)((pressure.IsRed ? 1 : 0) | (pressure.WantsRed ? 2 : 0) | (pressure.HasCracked ? 4 : 0)));
+        }
+
+        if (SettlementFlagsOf(view) != 0)
+        {
+            WriteSettlement(writer, view);
         }
     }
 
@@ -84,6 +91,6 @@ public static partial class MatchViewCodec
             view = view with { Pressure = new PressureView(percent, (needle & 1) != 0, (needle & 2) != 0, (needle & 4) != 0) };
         }
 
-        return view;
+        return (flags & HasSettlement) != 0 ? ReadSettlement(reader, view) : view;
     }
 }

@@ -92,6 +92,7 @@ public sealed partial class Match
         battery.Leave();
         battery.GoesOn = false;
         battery.Trouble = ChargeTrouble.None;
+        NoteDeed(unit.Side, DeedKind.RunOutOfPower, what: unit.Id.Value);
         _tickEvents.Add(new RobotFlat(_tick, unit.Side, unit.Position, unit.Id));
     }
 

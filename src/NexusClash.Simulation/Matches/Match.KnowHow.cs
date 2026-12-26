@@ -22,6 +22,8 @@ public sealed partial class Match
         {
             building.KnowHow.Walk(walker);
         }
+
+        WalkCustoms(walker);
     }
 
     /// <summary>Ends what <paramref name="building"/> had to do with others of its Side, as it leaves that or the match.</summary>

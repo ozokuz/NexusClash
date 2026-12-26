@@ -42,6 +42,8 @@ public sealed partial class Match
     private bool CanHappen(SideId side, DeedRecord deed) => deed.Kind switch
     {
         DeedKind.StandWithoutGoods or DeedKind.LoseUnit => true,
+        DeedKind.RunOutOfFood => Eats(side),
+        DeedKind.RunOutOfPower => Mode.Batteries != null && FactionOf(side).NeedFor(NeedKind.Charge) != null,
         DeedKind.CarryFar => _stores != null,
         DeedKind.EmptyDeposit => Environment.RawResources.Any(raw => DepositKindOf(raw.Good) == DepositKind.Finite && (deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good))),
         DeedKind.WorkWithoutGenerators => Mode.Power != null && CanPlaceAny(side, building => building.Power is { Uses.Amount: > 0 }),

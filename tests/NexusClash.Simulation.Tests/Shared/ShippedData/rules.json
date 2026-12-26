@@ -3021,6 +3021,45 @@
             "Goods": { "tools": 4 },
             "Needs": ["waystations"],
             "Effects": [{ "$type": "OpenContent", "Content": ["convoy"] }]
+          },
+          {
+            "Id": "ration_cards",
+            "Branch": "Survival",
+            "Knowledge": 20,
+            "Goods": { "planks": 2 },
+            "Breakthrough": [
+              {
+                "Kind": "RunOutOfFood",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "RunOutOfPower",
+                "Amount": 3,
+                "Tally": "Different",
+                "Span": "Within",
+                "Seconds": 120,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [
+              {
+                "$type": "SetRations",
+                "Steps": [
+                  { "UsePerMille": 500, "FullPerMille": 500, "Mood": -1 },
+                  {},
+                  { "UsePerMille": 2000, "ChargePerMille": 2000, "Mood": 1 }
+                ],
+                "Usual": 1
+              }
+            ]
           }
         ],
         "AnnouncedFromTier": 3,

@@ -356,6 +356,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Units walk along with the convoy of line or Cart Target, and fight whoever comes near.</summary>
     EscortConvoy = 413,
+
+    /// <summary>The Side gives its people the rations of step Value.</summary>
+    ChooseRations = 415,
 }
 
 /// <summary>

@@ -17,7 +17,7 @@ public sealed partial class Match
     /// What anybody who sees <paramref name="building"/> sees that its Side has learned. Here belongs whatever a technology changes that shows on a building. What a Side does with an
     /// effect that opens nothing is asked with <see cref="ResearchTree.With{T}"/>, only while it does it there.
     /// </summary>
-    private static TechnologySet ShownBy(BuildingState building, ResearchTree tree) => tree.OpenersOf(building.Definition);
+    private TechnologySet ShownBy(BuildingState building, ResearchTree tree) => tree.OpenersOf(building.Definition).Or(CustomsShownBy(building, tree));
 
     /// <summary>The same for a Unit.</summary>
     private static TechnologySet ShownBy(UnitState unit, ResearchTree tree) => tree.OpenersOf(unit.Definition);

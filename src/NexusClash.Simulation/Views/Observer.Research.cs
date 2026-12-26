@@ -55,6 +55,7 @@ public static partial class Observer
             Broken = research.Broken.And(shown),
             OutOfReach = match.OutOfReachOf(side),
             Notes = [.. notes],
+            Rations = match.RationStepOf(side),
         };
     }
 

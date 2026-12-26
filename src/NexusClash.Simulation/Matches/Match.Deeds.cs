@@ -97,6 +97,11 @@ public sealed partial class Match
                 research.CounterOf(number)?.EndSecond(_tick);
             }
 
+            if (research.Wants(DeedKind.RunOutOfFood) && Eats(side) && UnitCountOf(side) > 0 && !HasFood(side))
+            {
+                NoteDeed(side, DeedKind.RunOutOfFood);
+            }
+
             TickHearsay(side, research);
         }
     }

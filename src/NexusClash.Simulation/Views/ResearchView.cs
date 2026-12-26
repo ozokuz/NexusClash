@@ -33,6 +33,9 @@ public sealed record ResearchNotesView(TechnologySet Shown, TechnologySet Known,
     /// <summary>Those it can never learn, as it went the other way at a fork.</summary>
     public TechnologySet OutOfReach { get; init; }
 
+    /// <summary>The number of the step of its rations (<see cref="SetRations.Steps"/>); null when it has no choice.</summary>
+    public int? Rations { get; init; }
+
     /// <summary>What there is to say of single technologies. One that costs what the tree says, whose first deed counts and that nothing has happened for isn't listed (<see cref="Of"/>).</summary>
     public ValueList<TechnologyNoteView> Notes { get; init; } = [];
 
