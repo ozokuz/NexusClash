@@ -3164,6 +3164,7 @@
           },
           {
             "Id": "every_hand_carries",
+            "Branch": "Logistics",
             "Tier": 1,
             "Knowledge": 45,
             "Goods": { "tools": 4 },
@@ -3182,48 +3183,6 @@
               }
             ],
             "Effects": [{ "$type": "CarryAlong", "Load": 4, "DetourMetres": 6 }, { "$type": "LimitCarts", "Most": 3 }]
-          },
-          {
-            "Id": "common_store",
-            "Branch": "Logistics",
-            "Tier": 2,
-            "Knowledge": 100,
-            "Goods": { "glass": 4, "parts": 4 },
-            "Needs": ["waystations"],
-            "Breakthrough": [
-              {
-                "Kind": "HoldGoods",
-                "Amount": 10,
-                "Tally": "Most",
-                "Span": "Match",
-                "Seconds": 0,
-                "IsOfOne": false,
-                "SecondsApart": 0,
-                "Goods": []
-              }
-            ],
-            "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
-          },
-          {
-            "Id": "rush_order",
-            "Branch": "Logistics",
-            "Tier": 3,
-            "Knowledge": 200,
-            "Goods": { "instruments": 4 },
-            "Needs": ["common_store"],
-            "Breakthrough": [
-              {
-                "Kind": "BuildQuickly",
-                "Amount": 4,
-                "Tally": "Most",
-                "Span": "Within",
-                "Seconds": 180,
-                "IsOfOne": false,
-                "SecondsApart": 0,
-                "Goods": []
-              }
-            ],
-            "Effects": [{ "$type": "RushOrders", "Seconds": 120, "CycleSeconds": 600 }]
           },
           {
             "Id": "ration_cards",
@@ -3263,6 +3222,48 @@
                 "Usual": 1
               }
             ]
+          },
+          {
+            "Id": "common_store",
+            "Branch": "Logistics",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["waystations", "ration_cards"],
+            "Breakthrough": [
+              {
+                "Kind": "HoldGoods",
+                "Amount": 10,
+                "Tally": "Most",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenContent", "Content": ["common_store"] }]
+          },
+          {
+            "Id": "rush_order",
+            "Branch": "Logistics",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["common_store"],
+            "Breakthrough": [
+              {
+                "Kind": "BuildQuickly",
+                "Amount": 4,
+                "Tally": "Most",
+                "Span": "Within",
+                "Seconds": 180,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "RushOrders", "Seconds": 120, "CycleSeconds": 600 }]
           },
           {
             "Id": "storm_cellars",

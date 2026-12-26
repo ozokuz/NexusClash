@@ -87,13 +87,8 @@ public sealed partial class Match
         building.KnowHow.Caught = SimMath.Min(CatcherOf(building)!.Room, building.KnowHow.Caught + amount);
 
     /// <summary>One tick of a catcher: it fills in a Storm, somebody at it empties it, and what is still in it when the Storm ends is lost.</summary>
-    private void TickCatcher(BuildingState building)
+    private void TickCatcher(BuildingState building, CatcherRecord catcher)
     {
-        if (CatcherOf(building) is not CatcherRecord catcher)
-        {
-            return;
-        }
-
         KnowHowState now = building.KnowHow;
         if (!IsStormOn)
         {

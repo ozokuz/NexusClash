@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
 using NexusClash.Simulation.Research;
@@ -29,7 +30,14 @@ public sealed partial class Match
     {
         TechnologySet shown = tree.OpenersOf(unit.Definition);
         shown = CarriesAlong(unit) ? shown.Or(tree.With<CarryAlong>()) : shown;
-        return _fleet?.CartOf(unit.Id) is { Line: var line } && _fleet.LineOf(line) is { IsConvoy: true } ? shown.Or(tree.OpenersOf(BuildRights.Convoy)) : shown;
+        if (_fleet?.CartOf(unit.Id) is not CartState cart)
+        {
+            return shown;
+        }
+
+        // Anybody may drive on a Track, so it says something only of a Side that can draw one.
+        shown = IsOnTrack(cart) ? shown.Or(tree.OpenersOf(BuildRights.Track).And(ResearchOf(unit.Side)!.Known)) : shown;
+        return _fleet.LineOf(cart.Line) is { IsConvoy: true } ? shown.Or(tree.OpenersOf(BuildRights.Convoy)) : shown;
     }
 
     /// <summary>What <paramref name="viewer"/> can still learn by looking.</summary>
@@ -58,7 +66,7 @@ public sealed partial class Match
         {
             foreach (BuildingState building in _buildings)
             {
-                if (building.IsStanding && ResearchOf(building.Side) is SideResearch theirs)
+                if (building.Side != viewer && building.IsStanding && ResearchOf(building.Side) is SideResearch theirs)
                 {
                     Watch(building.Id, building.Side, ShownBy(building, theirs.Tree));
                 }
@@ -66,7 +74,7 @@ public sealed partial class Match
 
             foreach (UnitState unit in _units)
             {
-                if (unit.IsAlive && ResearchOf(unit.Side) is SideResearch theirs)
+                if (unit.Side != viewer && unit.IsAlive && ResearchOf(unit.Side) is SideResearch theirs)
                 {
                     Watch(unit.Id, unit.Side, ShownBy(unit, theirs.Tree));
                 }
@@ -90,7 +98,7 @@ public sealed partial class Match
         // Everybody's technologies have the same numbers in every tree of the match.
         void Watch(EntityId entity, SideId from, TechnologySet shown)
         {
-            shown = from == viewer ? default : shown.And(open);
+            shown = shown.And(open);
             for (int number = 0; !shown.IsEmpty; number++)
             {
                 if (!shown.Contains(number))

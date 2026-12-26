@@ -146,14 +146,9 @@ public sealed partial class Match
         {
             Remove(building);
         }
-        else
+        else if (HasKnowHow)
         {
-            TickPit(building);
-            TickDrive(building);
-            TickPost(building);
-            TickCellar(building);
-            TickCatcher(building);
-            TickSounder(building);
+            TickKnowHow(building);
         }
     }
 }

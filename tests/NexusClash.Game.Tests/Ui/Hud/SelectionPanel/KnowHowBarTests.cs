@@ -38,19 +38,24 @@ public sealed class KnowHowBarTests
         match.RunTicks(1);
         nav.PlayerInput.Selection.SelectSingleBuilding(match.GetBuildings(SideId.Cyan).First(building => building.Id == mill));
         KnowHowBar bar = nav.Hud!.SelectionView.KnowHowBar;
+        Refresh();
         AssertThat(bar.Visible).IsFalse();
 
         match.Simulation!.StageTechnologies(SideId.Cyan, new DefinitionId("swing_crews"), new DefinitionId("rush_order"));
         match.RunTicks(1);
+        Refresh();
         AssertThat(bar.Partners.Contains(other)).IsTrue();
         bar.OnPartnerSelected(bar.Partners.ToList().IndexOf(other) + 1);
         bar.RushButton.InvokeClick();
         match.RunTicks(1);
+        Refresh();
 
         AssertThat(match.LastView!.TryGetBuilding(mill, out BuildingView shown)).IsTrue();
         AssertThat(shown.KnowHow!.Partner).IsEqual(other);
         AssertThat(shown.KnowHow.RushSeconds).IsNotNull();
         AssertThat(bar.RushButton.Visible).IsFalse();
         AssertThat(bar.StatusText).IsNotEmpty();
+
+        void Refresh() => nav.Hud!.SelectionView.Refresh(nav.PlayerInput.Selection, match.GetSide(SideId.Cyan), match);
     }
 }

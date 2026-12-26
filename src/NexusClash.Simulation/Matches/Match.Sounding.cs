@@ -107,9 +107,9 @@ public sealed partial class Match
     }
 
     /// <summary>One tick of a sounder: its crew digs what it was told to, else it makes the next strike.</summary>
-    private void TickSounder(BuildingState building)
+    private void TickSounder(BuildingState building, SounderRecord sounder)
     {
-        if (SounderOf(building) is not SounderRecord sounder || !building.IsOperational)
+        if (!building.IsOperational)
         {
             return;
         }

@@ -16,11 +16,16 @@ public static partial class Observer
         view = state.PartnerOrNull is EntityId partner ? view with { Partner = partner, RestsForPartner = state.RestsForPartner } : view;
         view = match.SecondsToFallIn(building) is int left ? view with { SecondsToFallIn = left } : view;
         view = state.DrivenPercent > 0 ? view with { DrivenPercent = state.DrivenPercent } : view;
-        view = match.DriveSpotOf(building) is var spot && (spot != DriveSpot.None || state.IsLocked || state.TicksWild > 0) ? view with { Spot = spot, IsLocked = state.IsLocked, RunsWild = state.TicksWild > 0 } : view;
         view = match.SecondsOfRush(building) is int rush ? view with { RushSeconds = rush } : view;
+        view = SettlementOf(match, building, view, team);
+        if (match.DriveOf(building) == null)
+        {
+            return ReferenceEquals(view, _noKnowHow) ? null : view;
+        }
+
+        view = match.DriveSpotOf(building) is var spot && (spot != DriveSpot.None || state.IsLocked || state.TicksWild > 0) ? view with { Spot = spot, IsLocked = state.IsLocked, RunsWild = state.TicksWild > 0 } : view;
         view = match.PressurePercentOf(building) is int pressure
             ? view with { Pressure = new PressureView(pressure, match.IsInTheRed(building), state.WantsRed, state.TicksToBurst > 0) } : view;
-        view = SettlementOf(match, building, view, team);
         return ReferenceEquals(view, _noKnowHow) ? null : view;
     }
 }

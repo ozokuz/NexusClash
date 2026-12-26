@@ -10,8 +10,6 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>Posts by the road (<see cref="ShelfRecord"/>): what lies on their shelves, and how an army takes one. How Goods get there and on is in <see cref="LocalStores"/>.</summary>
 public sealed partial class Match
 {
-    private ShelfRecord? ShelfOf(EntityId building) => _buildingsById.TryGetValue(building, out BuildingState? post) ? ShelfOf(post) : null;
-
     private ShelfRecord? ShelfOf(BuildingState building) => Definitions.GetBuilding(building.Definition).Shelf;
 
     /// <summary>True for a post that stands: whoever could have it doesn't shoot it down on the way.</summary>
@@ -52,9 +50,9 @@ public sealed partial class Match
     }
 
     /// <summary>Once a second: enemy fighters at a post with nobody there to defend it get hold of it, and after a while it is theirs.</summary>
-    private void TickPost(BuildingState post)
+    private void TickPost(BuildingState post, ShelfRecord rule)
     {
-        if (ShelfOf(post) is not ShelfRecord rule || _stores == null || !IsThereToTake(post) || (_tick + post.Id.Value) % TickRate.TicksPerSecond != 0)
+        if ((_tick + post.Id.Value) % TickRate.TicksPerSecond != 0 || !IsThereToTake(post))
         {
             return;
         }

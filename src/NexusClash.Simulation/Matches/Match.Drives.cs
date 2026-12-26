@@ -69,15 +69,6 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    private void TickDrive(BuildingState building)
-    {
-        if (building.IsAlive && DriveOf(building) is DriveRecord drive)
-        {
-            TickRunaway(building, drive);
-            TickPressure(building, drive);
-        }
-    }
-
     /// <summary>A drive left unlocked in a Storm shakes itself and its neighbours to pieces.</summary>
     private void TickRunaway(BuildingState building, DriveRecord drive)
     {
