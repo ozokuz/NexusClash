@@ -101,9 +101,10 @@ public sealed partial class MatchDefinitions
             AddGoods(reach.Goods, upgrade.Cost);
         }
 
+        PeopleRecord? living = chosen.People;
         if (chosen.People is PeopleRecord people)
         {
-            chosen = chosen with { People = people with { OpeningFood = OfTheMatch(people.OpeningFood), FreshFood = OfTheMatch(people.FreshFood), RawFood = OfTheMatch(people.RawFood) } };
+            chosen = chosen with { People = people with { OpeningFood = OfTheMatch(people.OpeningFood), FreshFood = OfTheMatch(people.FreshFood), RawFood = OfTheMatch(people.RawFood), Mood = null } };
         }
 
         if (chosen.Workshops is WorkshopsRecord workshops)
@@ -133,7 +134,7 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, chosen.People, reach.Goods)).Select(WithTiers)],
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods)).Select(WithTiers)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }

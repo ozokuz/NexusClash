@@ -184,3 +184,19 @@ public sealed record AccumulatorBurst(long Tick, SideId Side, Vector3 Position, 
 /// <summary>What lay in <paramref name="Side"/>'s <paramref name="Building"/> went up in flames when it was destroyed, which hurt everything within <paramref name="Radius"/> of its edge; each it hit has an <see cref="EntityDamaged"/> event of its own.</summary>
 public sealed record BuildingBurned(long Tick, SideId Side, Vector3 Position, EntityId Building, float Radius)
     : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Count"/> people of a Side left their work and stand at its HQ. They ask for <paramref name="Amount"/> of <paramref name="Good"/>, null when there is nothing they could.</summary>
+public sealed record PeopleWalkedOut(long Tick, SideId Side, Vector3 Position, int Count, DefinitionId? Good, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>What <paramref name="Count"/> people who walked out asked for was brought to them, and they went back to work.</summary>
+public sealed record WishGranted(long Tick, SideId Side, Vector3 Position, int Count)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Count"/> people who walked out left their Side for good, and <paramref name="Joined"/> of them went to rivals.</summary>
+public sealed record PeopleLeft(long Tick, SideId Side, Vector3 Position, int Count, int Joined)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Count"/> people who left <paramref name="From"/> arrived at this Side.</summary>
+public sealed record PeopleJoined(long Tick, SideId Side, Vector3 Position, SideId From, int Count)
+    : TickEvent(Tick, Side, Position);

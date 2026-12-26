@@ -364,6 +364,15 @@ public sealed record MatchOrder(
             (to.X & RoadCellMask) | ((to.Z & RoadCellMask) << RoadCellBits) | ((alongXFirst ? 1 : 0) << (2 * RoadCellBits)) | ((int)kind << ((2 * RoadCellBits) + 1)));
 
     /// <summary><paramref name="side"/> has the Goods to make <paramref name="home"/> a <paramref name="kind"/> brought there.</summary>
+    public static MatchOrder SetShelf(SideId side, EntityId commons, DefinitionId comfort, bool isOn) =>
+        ForBuilding(MatchOrderKind.SetShelf, side, commons, isOn ? 1 : 0) with { Definition = comfort };
+
+    /// <summary>Hides the shelf of <paramref name="commons"/> from rivals behind a locked door, or shows it again.</summary>
+    public static MatchOrder LockCommons(SideId side, EntityId commons, bool isLocked) => ForBuilding(MatchOrderKind.LockCommons, side, commons, isLocked ? 1 : 0);
+
+    /// <summary>Has what those who walked out ask for brought to the HQ, or takes that back.</summary>
+    public static MatchOrder AnswerWish(SideId side, bool isGranted) => new(MatchOrderKind.AnswerWish, side, Array.Empty<EntityId>()) { Value = isGranted ? 1 : 0 };
+
     public static MatchOrder UpgradeHome(SideId side, EntityId home, Buildings.UpgradeKind kind) => ForBuilding(MatchOrderKind.UpgradeHome, side, home, (int)kind);
 
     /// <summary><paramref name="side"/> calls the upgrade of <paramref name="home"/> off while its Goods are still being brought.</summary>

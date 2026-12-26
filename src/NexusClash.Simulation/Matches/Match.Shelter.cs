@@ -20,6 +20,9 @@ public sealed partial class Match
     /// <summary>How often the bell looks for places for those it found none for, in ticks.</summary>
     private const int ShelterLookTicks = 15;
 
+    /// <summary>How much longer than the straight line a way inside is taken to be.</summary>
+    private const float DetourFactor = 1.5f;
+
     /// <summary>How many people <paramref name="building"/> keeps safe in a Storm besides its crew; 0 where there is no Weather cycle.</summary>
     internal int ShelterPlacesOf(BuildingState building) =>
         _weather == null || building.Side == SideId.Neutral ? 0
@@ -158,6 +161,13 @@ public sealed partial class Match
             }
         }
 
+        own.Staying.Clear();
+        if (MoodStepOf(side) is { LastCallSeconds: > 0 })
+        {
+            own.Staying.AddRange(called.Where(unit => !IsUnitIdle(unit.Id)).Select(unit => unit.Id));
+            called.RemoveAll(unit => own.Staying.Contains(unit.Id));
+        }
+
         SendInside(side, called, own);
         _tickEvents.Add(new BellRung(_tick, side, HqPlaceOf(side)));
     }
@@ -289,6 +299,7 @@ public sealed partial class Match
                 }
             }
 
+            waiting.AddRange(LastCalled(side, own).Where(unit => !waiting.Contains(unit)));
             if (waiting.Count > 0)
             {
                 SendInside(side, waiting, own);
@@ -296,11 +307,42 @@ public sealed partial class Match
         }
     }
 
+    /// <summary>Those of <paramref name="side"/> who went on with their work after the bell and have to go now to be inside before the Storm. They stay no longer.</summary>
+    private List<UnitState> LastCalled(SideId side, SideWeather own)
+    {
+        List<UnitState> called = [];
+        if (own.Staying.Count == 0)
+        {
+            return called;
+        }
+
+        int spare = MoodStepOf(side)?.LastCallSeconds ?? 0;
+        List<BuildingState> shelters = [.. SheltersFor(side).Where(building => FreeShelterIn(building) > 0)];
+        for (int i = own.Staying.Count - 1; i >= 0; i--)
+        {
+            if (!_unitsById.TryGetValue(own.Staying[i], out UnitState? unit) || !unit.Crewing.IsNone || unit.Refuge != null)
+            {
+                own.Staying.RemoveAt(i);
+                continue;
+            }
+
+            float distance = shelters.Count == 0 ? 0f : shelters.Min(building => DistanceToEdge(building, unit.Position));
+            if (SecondsToStorm <= spare + (DetourFactor * distance / Definitions.GetUnit(unit.Definition).Speed))
+            {
+                own.Staying.RemoveAt(i);
+                called.Add(unit);
+            }
+        }
+
+        return called;
+    }
+
     /// <summary>The bell is off: everyone comes out and goes back to what they did. Where hurt people rest first (#184), they stay behind here.</summary>
     private void SoundAllClear(SideId side, SideWeather own)
     {
         own.IsBellOn = false;
         own.WithoutPlace.Clear();
+        own.Staying.Clear();
         foreach (UnitState unit in new List<UnitState>(_unitsInside))
         {
             if (unit.Side == side && unit.IsAlive && unit.Refuge != null)
