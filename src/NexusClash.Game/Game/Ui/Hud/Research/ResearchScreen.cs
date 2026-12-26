@@ -186,7 +186,7 @@ public sealed partial class ResearchScreen : PanelContainer
             return;
         }
 
-        TechnologyStatus status = TechnologyStatus.Of(tree, notes, _shown!.SideOf(side)!.Progress.Tier, number);
+        var status = TechnologyStatus.Of(tree, notes, _shown!.SideOf(side)!.Progress.Tier, number);
         if (status.State == TechnologyState.Studied)
         {
             Give(MatchOrder.StopStudy(side, status.Building));

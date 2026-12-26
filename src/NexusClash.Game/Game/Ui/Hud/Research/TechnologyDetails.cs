@@ -59,7 +59,7 @@ public sealed partial class TechnologyDetails : HBoxContainer
             return;
         }
 
-        TechnologyStatus status = TechnologyStatus.Of(tree, notes, side.Progress.Tier, number);
+        var status = TechnologyStatus.Of(tree, notes, side.Progress.Tier, number);
         bool mayStudy = status.State is TechnologyState.Open or TechnologyState.Begun or TechnologyState.Studied;
         UiKit.SetText(_state, isPlayer && mayStudy && hall == null ? "Build a Study Hall to study it" : ResearchText.Of(status, technology, notes, tree, side.Side, config));
         _state.ThemeTypeVariation = (status.State switch
