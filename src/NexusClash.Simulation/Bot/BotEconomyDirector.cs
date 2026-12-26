@@ -39,6 +39,11 @@ internal sealed partial class BotEconomyDirector
             return;
         }
 
+        if (CareBuildingDue(w) is BuildingRecord care && _placement.TryPlaceNearHq(w, care.Id, w.Hq))
+        {
+            return;
+        }
+
         if (TryPlaceFoodStation(w))
         {
             return;

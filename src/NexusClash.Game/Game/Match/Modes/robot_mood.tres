@@ -33,5 +33,5 @@ LastCallSeconds = 10
 [resource]
 script = ExtResource("1")
 Steps = Array[Resource]([SubResource("seized"), SubResource("worn"), SubResource("fair"), SubResource("tuned")])
-LossesPerStep = 5
+LossesPerStep = 0
 WholePercent = 90
