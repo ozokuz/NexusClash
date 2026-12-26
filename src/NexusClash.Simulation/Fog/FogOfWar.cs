@@ -27,7 +27,6 @@ public sealed partial class FogOfWar
     private readonly TeamFog?[] _teamOfSide = new TeamFog?[SideIds.All.Count];
     private readonly HashSet<SideId> _sidesKnowingEnemyHqs;
     private readonly List<SightSource> _sources = new();
-    private readonly List<SightSource> _buildingSources = new();
 
     /// <summary>The Team <see cref="_sources"/> already holds while nothing moves (<see cref="WhileNothingMoves"/>).</summary>
     private TeamFog? _gatheredTeam;
@@ -271,8 +270,6 @@ public sealed partial class FogOfWar
 
         using (WhileNothingMoves())
         {
-            _sources.AddRange(_buildingSources);
-            KeepWhileStill(team);
             RememberSeen(team, viewer);
         }
     }

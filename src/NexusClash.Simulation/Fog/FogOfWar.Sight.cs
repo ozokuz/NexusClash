@@ -22,11 +22,6 @@ public sealed partial class FogOfWar
         }
 
         List<SightSource> sources = TeamSources(viewer);
-        if (!MayReach(position, default))
-        {
-            return false;
-        }
-
         foreach (SightSource source in sources)
         {
             if (WithinRange(source, position, source.Range) && HasLineOfSight(source.Position, position, source.LevelsUp))
@@ -172,11 +167,6 @@ public sealed partial class FogOfWar
     private bool AnySourceSees(SideId viewer, Vector3 center, Vector2 half, UnitState? body = null)
     {
         List<SightSource> sources = TeamSources(viewer);
-        if (!MayReach(center, body == null ? half : new Vector2(body.CollisionRadius)))
-        {
-            return false;
-        }
-
         foreach (SightSource source in sources)
         {
             if (WithinRange(source, body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half), source.Range) && HasLineOfSight(source.Position, center, source.LevelsUp))
@@ -204,7 +194,6 @@ public sealed partial class FogOfWar
         {
             fog._isStill = false;
             fog._gatheredTeam = null;
-            fog._knowsReach = false;
         }
     }
 
@@ -218,7 +207,7 @@ public sealed partial class FogOfWar
         }
 
         TeamId side = team?.Team ?? TeamId.Neutral;
-        _knowsReach = false;
+        _gatheredTeam = _isStill ? team : null;
         _sources.Clear();
         AddMovingSources(side, _sources);
         foreach (BuildingState building in _match.Buildings)
@@ -229,18 +218,7 @@ public sealed partial class FogOfWar
             }
         }
 
-        KeepWhileStill(team);
         return _sources;
-    }
-
-    /// <summary>While nothing moves, what is gathered of <paramref name="team"/> now answers all that is asked about it.</summary>
-    private void KeepWhileStill(TeamFog? team)
-    {
-        _gatheredTeam = _isStill ? team : null;
-        if (_gatheredTeam != null)
-        {
-            MarkReach(_sources);
-        }
     }
 
     private void AddMovingSources(TeamId team, List<SightSource> sources)
@@ -303,10 +281,9 @@ public sealed partial class FogOfWar
         center.Y,
         SimMath.Clamp(from.Z, center.Z - half.Y, center.Z + half.Y));
 
-    /// <summary>Stamps what the Team's buildings see and gathers them as sources; the cells are worked out again only when one of its buildings or their sight changed.</summary>
+    /// <summary>Stamps the Team's building sight, worked out again only when one of its buildings or their sight changed.</summary>
     private void StampBuildingSight(TeamFog team, VisibilityState[] cells)
     {
-        _buildingSources.Clear();
         ulong fingerprint = 14695981039346656037UL;
         const ulong prime = 1099511628211UL;
         foreach (BuildingState building in _match.Buildings)
@@ -316,10 +293,8 @@ public sealed partial class FogOfWar
                 continue;
             }
 
-            SightSource source = SourceOf(building);
-            _buildingSources.Add(source);
             fingerprint = (fingerprint ^ (uint)building.Id.Value) * prime;
-            fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(source.Range)) * prime;
+            fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(SightRangeOf(building))) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.X)) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.Z)) * prime;
         }
@@ -341,9 +316,12 @@ public sealed partial class FogOfWar
                 Array.Clear(_scratch);
             }
 
-            foreach (SightSource source in _buildingSources)
+            foreach (BuildingState building in _match.Buildings)
             {
-                StampCircle(_scratch, source.Position, source.Range, source.LevelsUp);
+                if (building.IsAlive && _match.TeamOf(building.Side) == team.Team)
+                {
+                    StampCircle(_scratch, building.Position, SightRangeOf(building), LevelsUpOf(building));
+                }
             }
 
             List<int> visible = new();
