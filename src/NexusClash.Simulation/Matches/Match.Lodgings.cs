@@ -100,12 +100,12 @@ public sealed partial class Match
                     continue;
                 }
 
-                BuildingState building = _buildingsById[refuge.Building];
+                // Whoever is only on the way there is among the people of the Host as well.
+                lodging.Leaving.Remove(unit.Id);
+                lodging.Leaving.Add(unit.Id);
                 refuge.Building = EntityId.None;
-                if (!unit.Inside.IsNone)
+                if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
                 {
-                    lodging.Leaving.Remove(unit.Id);
-                    lodging.Leaving.Add(unit.Id);
                     LeaveBuilding(unit, building);
                 }
             }
@@ -172,6 +172,18 @@ public sealed partial class Match
                     unit.Refuge = null;
                     WalkPlanned(unit, point, path);
                 }
+            }
+        }
+    }
+
+    /// <summary><paramref name="id"/> hurt or robbed something of <paramref name="victim"/>: if it was on its way home from there, nobody leaves it in peace any more.</summary>
+    private void ForfeitPassage(EntityId id, SideId victim)
+    {
+        foreach (LodgingState lodging in _offers?.Lodgings ?? [])
+        {
+            if (AreAllies(lodging.Host, victim))
+            {
+                lodging.Leaving.Remove(id);
             }
         }
     }

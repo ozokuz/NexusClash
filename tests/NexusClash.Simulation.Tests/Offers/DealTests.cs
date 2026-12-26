@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
@@ -29,6 +30,23 @@ public sealed class DealTests
         Assert.Equal((wood - 60, theirWood + 60), (trade.Has(SideId.Cyan, TestCarts.Wood), trade.Has(SideId.Orange, TestCarts.Wood)));
         Assert.Equal((ore - 50, ourOre + 50), (trade.Has(SideId.Orange, TestCarts.Ore), trade.Has(SideId.Cyan, TestCarts.Ore)));
         Assert.Equal(1, trade.OffersOf(SideId.Orange).Partners.Single().Kept);
+    }
+
+    /// <summary>What comes from a neighbour gets its part of a full Depot and no more: with no part it would wait for ever, and with all of it a workshop there could never clear its tray.</summary>
+    [Fact]
+    public void WhatADealBringsHomeLeavesRoomForWhatIsMadeThere()
+    {
+        var trade = TestOffers.Begin();
+        Match match = trade.Match;
+        match.AddBuilding(SideId.Cyan, TestColonies.Sawmill, new Vector3(-10f, 0f, 22f));
+        GoodsStore depot = match.Stores!.At(trade.Store)!.Depot!;
+        match.StageGoods(trade.Store, StoreRole.Depot, [new GoodAmount(TestCarts.Wood, depot.FreeRoom - 10)]);
+        trade.Agree(TestOffers.WoodForOre(20, 60));
+
+        TestMatches.RunTicks(match, 150 * TickRate.TicksPerSecond);
+
+        Assert.InRange(TestCarts.HeldAt(match, trade.Store, TestCarts.Ore), 1, 29);
+        Assert.InRange(match.RoomToBring(trade.Store, TestColonies.Planks), 1, 29);
     }
 
     /// <summary>Carts of both Sides meet on the one road between them and in each other's yards, three each way, and none locks the others.</summary>

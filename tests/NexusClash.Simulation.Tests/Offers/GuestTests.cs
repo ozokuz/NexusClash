@@ -73,6 +73,29 @@ public sealed class GuestTests
         Assert.Equal([(Orange, DealEnd.PlaceLost), (Cyan, DealEnd.PlaceLost)], heard.Select(ended => (ended.Side, ended.End)));
     }
 
+    /// <summary>A Host can't call people in to have them shot: also those who are only on their way are left in peace when it sends them off. But a guest who fights its Host is a guest no more.</summary>
+    [Fact]
+    public void WhoeverIsSentAwayIsLeftInPeaceUntilItFights()
+    {
+        (Match match, EntityId shelter) = Begin();
+        match.StageWeather(WeatherPhase.Omen);
+        Agree(match, 4);
+        EntityId fighter = TestCaster.Shooter(match, Cyan, new Vector3(-12f, 0f, 2f));
+        Assert.True(TestMatches.Order(match, Cyan, MatchOrder.TakeShelter(Cyan, [fighter], shelter)).Succeeded);
+        TestMatches.RunTicks(match, 1);
+        match.Submit(Orange, MatchOrder.DebugDestroy(Orange, shelter));
+        match.Submit(Orange, MatchOrder.EndDeal(Orange, OffersOf(match, Orange).Lodgings.Single().Id));
+        TestMatches.RunTicks(match, 1);
+        Assert.False(match.IsHostile(match.GetUnit(fighter), Orange));
+
+        BuildingState hq = match.Buildings.First(building => building.Side == Orange);
+        TestMatches.Order(match, Cyan, MatchOrder.ForUnits(MatchOrderKind.Attack, Cyan, [fighter], hq.Id));
+        Assert.True(TestMatches.RunUntil(match, () => hq.Hp < hq.MaxHp, 30f));
+        TestMatches.Order(match, Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, Cyan, [fighter], new Vector3(-12f, 0f, 2f), 0f, 0.5f));
+        TestMatches.RunTicks(match, 1);
+        Assert.True(match.IsHostile(match.GetUnit(fighter), Orange));
+    }
+
     /// <summary>An offer of places is for the Omen: when the Storm breaks, it is gone.</summary>
     [Fact]
     public void TheStormEndsAnOfferOfPlaces()

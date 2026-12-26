@@ -60,7 +60,7 @@ public sealed partial class Match
             {
                 TickDeal(book, deal);
             }
-            else if (deal.Patience > 0)
+            else if (deal.Patience > 0 && !IsStormOn)
             {
                 deal.Patience -= OfferLookTicks;
             }
@@ -295,7 +295,7 @@ public sealed partial class Match
 
     /// <summary>
     /// <paramref name="robber"/> took something from the Market Post <paramref name="building"/>. That stops every deal there, and both sides of each
-    /// remember who it was. What is gone of the Goods of guests is gone for them: the last to come finds less.
+    /// remember who it was. What is gone of the Goods of guests is gone for them: the last to come finds less, but whoever loads already gets that.
     /// </summary>
     private void NoteMarketRobbed(EntityId building, SideId robber)
     {
@@ -335,10 +335,11 @@ public sealed partial class Match
                     continue;
                 }
 
-                int bought = deal.Fetches?.Good == good ? SimMath.Min(missing, deal.Bought) : 0;
+                int loading = LoadingAtPost(deal, good);
+                int bought = deal.Fetches?.Good == good ? SimMath.Min(missing, deal.Bought - loading) : 0;
                 deal.Bought -= bought;
                 missing -= bought;
-                int back = deal.Brings.Good == good ? SimMath.Min(missing, deal.ToReturn) : 0;
+                int back = deal.Brings.Good == good ? SimMath.Min(missing, deal.ToReturn - loading) : 0;
                 deal.ToReturn -= back;
                 missing -= back;
             }

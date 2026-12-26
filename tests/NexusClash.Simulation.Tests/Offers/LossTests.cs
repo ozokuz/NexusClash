@@ -100,6 +100,32 @@ public sealed class LossTests
         Assert.Equal(0, match.Stores!.HeldAt(trade.Post, StoreRole.Guests, TestCarts.Wood));
     }
 
+    /// <summary>Of two deals over the same Good the one whose Cart is loading gets that much, and the other finds less: the two never count on more than lies there.</summary>
+    [Fact]
+    public void WhatIsRobbedWhileACartLoadsIsMissedByTheDealThatWaits()
+    {
+        var trade = TestOffers.Begin(changes: ["modes.long_combined.Carts.LoadSeconds=15", "modes.long_combined.Offers.MostCarts=1"]);
+        Match match = trade.Match;
+        EntityId waiting = trade.Agree(TestOffers.WoodForOre(20, 40));
+        trade.RunUntil(() => Deal(waiting).Bought > 0, 200f);
+        trade.CartState.IsBroken = true;
+        match.AddCart(SideId.Cyan, trade.Store);
+        TestColonies.WorkerBeside(match, trade.Store, new Vector3(-2f, 0f, 3f));
+        Assert.True(trade.Make(TestOffers.WoodForOre(20, 20)) is { Succeeded: true } made && trade.Answer(made.Created).Succeeded);
+        trade.SetOut(20);
+        DealState loading = match.Dealings!.Deals[^1];
+        trade.RunUntil(() => match.Stores!.HeldAt(trade.Post, StoreRole.Guests, TestCarts.Ore) == 60 && match.CartsOn(loading).Exists(cart => match.Stores.HaulOf(cart.Id) is { FromRole: StoreRole.Guests }), 200f);
+        EntityId raider = Raider(match, SideId.Cyan, new Vector3(8f, 0f, 17f));
+        match.Submit(SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Steal, SideId.Cyan, [raider], trade.Post));
+        trade.RunUntil(() => match.Stores!.HeldAt(trade.Post, StoreRole.Guests, TestCarts.Ore) < 60, 14f);
+        Assert.Contains(match.CartsOn(loading), cart => match.Stores!.HaulOf(cart.Id) is { FromRole: StoreRole.Guests });
+
+        trade.RunUntil(() => loading.Bought == 0, 60f);
+        Assert.Equal(match.Stores!.HeldAt(trade.Post, StoreRole.Guests, TestCarts.Ore), Deal(waiting).Bought);
+
+        DealState Deal(EntityId id) => match.Dealings!.DealOf(id)!;
+    }
+
     private static DealEnded Heard(Match match)
     {
         List<DealEnded> heard = [];

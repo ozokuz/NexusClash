@@ -409,6 +409,7 @@ public sealed partial class Match
         }
 
         cart.Hp = SimMath.Max(0, cart.Hp - amount);
+        ForfeitPassage(source, cart.Side);
         _tickEvents.Add(new EntityDamaged(_tick, cart.Side, cart.Position, id, source, amount, cart.Hp));
         if (!cart.IsAlive)
         {

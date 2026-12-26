@@ -63,12 +63,40 @@ public sealed partial class Match
             return null;
         }
 
+        goods = goods with { Amount = goods.Amount - LoadingAtPost(deal, goods.Good) };
+        return goods.Amount > 0 ? goods : null;
+    }
+
+    /// <summary>How much of the <paramref name="good"/> that lies there for the Driver its Carts are loading.</summary>
+    private int LoadingAtPost(DealState deal, DefinitionId good)
+    {
+        int loading = 0;
         foreach (CartState cart in CartsOn(deal))
         {
-            goods = goods with { Amount = goods.Amount - (_stores!.HaulOf(cart.Id) is { FromRole: StoreRole.Guests, IsPickedUp: false } haul && haul.Good == goods.Good ? haul.Amount : 0) };
+            loading += _stores!.HaulOf(cart.Id) is { FromRole: StoreRole.Guests, IsPickedUp: false } haul && haul.Good == good ? haul.Amount : 0;
         }
 
-        return goods.Amount > 0 ? goods : null;
+        return loading;
+    }
+
+    /// <summary>
+    /// What running deals bring to a Depot, as lines: each Good they bring has its part of the room there like what any line brings, so that a deal
+    /// neither fills a Depot nor waits for room that is kept for others.
+    /// </summary>
+    private IEnumerable<CartLine> DealsAsLines()
+    {
+        foreach (DealState deal in _offers?.Deals ?? [])
+        {
+            if (deal is { End: null, Fetches: null } && !deal.Place.IsNone)
+            {
+                yield return new CartLine(EntityId.None, deal.Host, EntityId.None, deal.Place, deal.Brings.Good, wanted: 0);
+            }
+            else if (deal.Fetches is GoodAmount part && (deal.End == null || deal.Bought + deal.ToReturn > 0) && _buildingsById.TryGetValue(deal.Place, out BuildingState? post)
+                && NearestDepotWhere(deal.Driver, post.Position, _ => true) is { IsNone: false } home)
+            {
+                yield return new CartLine(EntityId.None, deal.Driver, EntityId.None, home, deal.ToReturn > 0 ? deal.Brings.Good : part.Good, wanted: 0);
+            }
+        }
     }
 
     /// <summary>True for a Cart that brings a part of <paramref name="deal"/>. Once it is over everything on its Carts goes home.</summary>
@@ -115,7 +143,7 @@ public sealed partial class Match
             }
 
             EntityId home = NearestDepotWithRoom(cart, waits.Good);
-            if (home.IsNone || stores.Reserve(cart.Id, waits.Good, cart.At, home, SimMath.Min(fleet.Rules.Capacity, waits.Amount), outOf: StoreRole.Guests) == 0)
+            if (home.IsNone || stores.Reserve(cart.Id, waits.Good, cart.At, home, SimMath.Min(RoomToBring(home, waits.Good), SimMath.Min(fleet.Rules.Capacity, waits.Amount)), outOf: StoreRole.Guests) == 0)
             {
                 cart.Activity = CartActivity.WaitsForRoom;
                 return true;
@@ -139,7 +167,8 @@ public sealed partial class Match
             return lies > 0;
         }
 
-        if (stores.Reserve(cart.Id, deal.Brings.Good, cart.At, deal.Place, lies, into: IntoAt(deal)) == 0)
+        int fits = deal.Fetches == null ? SimMath.Min(lies, RoomToBring(deal.Place, deal.Brings.Good)) : lies;
+        if (stores.Reserve(cart.Id, deal.Brings.Good, cart.At, deal.Place, fits, into: IntoAt(deal)) == 0)
         {
             cart.Activity = CartActivity.WaitsForRoom;
             return true;
@@ -171,20 +200,22 @@ public sealed partial class Match
         return WaitsAtPost(deal) != null ? deal.Place : IsAbroad(cart) ? NearestDepotWhere(cart, _ => true) : EntityId.None;
     }
 
-    private EntityId NearestDepotWithRoom(CartState cart, DefinitionId good) => NearestDepotWhere(cart, at => _stores!.RoomAt(at.Building, good) > 0);
+    private EntityId NearestDepotWithRoom(CartState cart, DefinitionId good) => NearestDepotWhere(cart, at => RoomToBring(at.Building, good) > 0);
 
-    private EntityId NearestDepotWhere(CartState cart, System.Func<BuildingStores, bool> isFit)
+    private EntityId NearestDepotWhere(CartState cart, System.Func<BuildingStores, bool> isFit) => NearestDepotWhere(cart.Side, cart.Position, isFit);
+
+    private EntityId NearestDepotWhere(SideId side, System.Numerics.Vector3 from, System.Func<BuildingStores, bool> isFit)
     {
         EntityId nearest = EntityId.None;
         float closest = float.PositiveInfinity;
         foreach (BuildingStores at in _stores!.Buildings)
         {
-            if (at.Side != cart.Side || at.Depot == null || !IsOpenForGoods(at.Building))
+            if (at.Side != side || at.Depot == null || !IsOpenForGoods(at.Building))
             {
                 continue;
             }
 
-            float distance = UnitMover.FlatDistance(at.Position, cart.Position);
+            float distance = UnitMover.FlatDistance(at.Position, from);
             if (distance < closest && isFit(at) && _roads!.DoorsOf(_buildingsById[at.Building].NavFootprint).Count > 0)
             {
                 (nearest, closest) = (at.Building, distance);
