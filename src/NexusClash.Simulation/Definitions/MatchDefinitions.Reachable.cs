@@ -103,7 +103,14 @@ public sealed partial class MatchDefinitions
 
         if (chosen.Events is { Open: not null } events)
         {
-            chosen = chosen with { Events = events with { Catalogue = [.. events.Catalogue.Where(each => each.Contest.CanBeMet(reach.Goods))] } };
+            // A story needs all its steps, and none of them means anything without the others.
+            HashSet<DefinitionId> fit = [.. events.Catalogue.Where(each => each.Contest.CanBeMet(reach.Goods)).Select(each => each.Id)];
+            StoryRules[] broken = [.. events.Stories.Where(story => !story.Later.Append(story.First).All(fit.Contains))];
+            fit.ExceptWith(broken.SelectMany(story => story.Later.Append(story.First)));
+            chosen = chosen with
+            {
+                Events = events with { Catalogue = [.. events.Catalogue.Where(each => fit.Contains(each.Id))], Stories = [.. events.Stories.Except(broken)] },
+            };
         }
 
         foreach (MapEventRecord each in chosen.Events?.Catalogue ?? [])

@@ -324,6 +324,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         _idleFinder.Bind(_boundMatch, _boundInput);
         _eventCard.Bind(_boundMatch, _boundInput);
         _gladeCard.Bind(_boundMatch, _boundInput);
+        _peoples.Bind(_boundMatch, _boundInput);
     }
 
     public void BindPlacementController(BuildingPlacementController controller)

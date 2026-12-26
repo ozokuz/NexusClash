@@ -62,7 +62,7 @@ public sealed class PeoplesPanelTests
         AssertThat(places.Flags[people.Id]).IsEqual(SideId.Cyan);
         AssertThat(places.Rivers.Single().Tiles).IsGreater(0);
 
-        EntityId worker = MatchStaging.SpawnUnit(_match, SideId.Cyan, new DefinitionId("human_worker"), _match.GetHq(SideId.Cyan)!.GlobalPosition + new Vector3(6f, 0f, 6f));
+        EntityId worker = MatchStaging.SpawnUnit(_match, SideId.Cyan, _match.Definitions!.Units.First(unit => unit is { Gathering: not null, Hero: null }).Id, _match.GetHq(SideId.Cyan)!.GlobalPosition + new Vector3(6f, 0f, 6f));
         _match.RunTicks(1);
         _nav.PlayerInput.Selection.SelectSingleUnit(_match.GetUnits(SideId.Cyan).Single(unit => unit.Id == worker));
         Panel._Process(0.0);
@@ -81,5 +81,5 @@ public sealed class PeoplesPanelTests
         return people;
     }
 
-    private EventRow Row(string title) => Panel.Rows.First(row => row.Title == title);
+    private EventRow Row(string title) => Panel.Rows.FirstOrDefault(row => row.Title == title) ?? throw new System.InvalidOperationException($"No row \"{title}\" among: {string.Join(", ", Panel.Rows.Select(row => row.Title))}");
 }
