@@ -158,7 +158,10 @@ public sealed partial class Match
 
     /// <summary>Buys for no more than <paramref name="most"/> in all, 0 for whatever it costs: who saw another price, true or not, is asked again.</summary>
     private OrderRejection BuyByHand(SideId side, Market market, DefinitionId good, int amount, Credits most) =>
-        most > default(Credits) && amount <= market.ShelfOf(good) && market.CostOf(good, amount) > most ? OrderRejection.PriceChanged : Buy(side, market, good, amount, isByHand: true);
+        most > default(Credits) && amount <= market.ShelfOf(good) && PriceToBuy(side, market, good, amount) > most ? OrderRejection.PriceChanged : Buy(side, market, good, amount, isByHand: true);
+
+    /// <summary>What <paramref name="side"/> pays for <paramref name="amount"/> of <paramref name="good"/>, with what its cards change about that.</summary>
+    private Credits PriceToBuy(SideId side, Market market, DefinitionId good, int amount) => Lowered(market.CostOf(good, amount), CostPerMilleOf(side, LoweredCost.Purchases));
 
     private OrderRejection Buy(SideId side, Market market, DefinitionId good, int amount, bool isByHand = false)
     {
@@ -172,14 +175,14 @@ public sealed partial class Match
             return OrderRejection.StockpileFull;
         }
 
-        Credits cost = market.CostOf(good, amount);
+        Credits cost = PriceToBuy(side, market, good, amount);
         OrderRejection rejection = Pay(side, cost);
         if (rejection != OrderRejection.None)
         {
             return rejection;
         }
 
-        NoteBought(side, good, amount, cost, market.IsMoved(good));
+        NoteBought(side, good, amount, cost, market.IsMoved(good) || cost < market.CostOf(good, amount));
         market.Take(good, amount);
         Report(side, good, amount, isPurchase: true, isByHand);
         Goods.Deposit(side, GoodsContext.SideWide, good, amount);

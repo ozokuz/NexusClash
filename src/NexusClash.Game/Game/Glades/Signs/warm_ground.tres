@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GladeSignDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeSignDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/KettleSpring/warm_ground_sign.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+Id = "warm_ground"
+DisplayName = "Warm ground"
+Meaning = "Heat from below. Nothing there needs a fire."
+Look = ExtResource("2")

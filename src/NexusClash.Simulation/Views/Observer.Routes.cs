@@ -93,6 +93,7 @@ public static partial class Observer
             return new RoutePoint(errand.Kind switch
             {
                 Glades.GladeErrandKind.Open => MatchOrderKind.OpenGlade,
+                Glades.GladeErrandKind.Shut => MatchOrderKind.ShutGladeGate,
                 Glades.GladeErrandKind.Force => MatchOrderKind.ForceGlade,
                 Glades.GladeErrandKind.Called => MatchOrderKind.Move,
                 _ => MatchOrderKind.ListenAtGlade,

@@ -351,6 +351,9 @@ public enum MatchOrderKind : ushort
     /// <summary>A Worker goes to the called Glade in Target with Value of the Good in Definition on its cart. What the Side lacks of it is bought at today's price.</summary>
     SendSurvey = 458,
 
+    /// <summary>A Worker shuts the open gate in the Cover of the Glade in Target, from the side it is on.</summary>
+    ShutGladeGate = 470,
+
     /// <summary>One of the Units carries the thing in Target, which came out of a Glade, to the building with the id in Value, or home for 0.</summary>
     CarryBurden = 475,
 

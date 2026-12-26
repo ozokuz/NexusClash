@@ -44,6 +44,8 @@ Effects = [SubResource("names_effect_0"), SubResource("names_effect_1"), SubReso
 script = ExtResource("price")
 Good = "tools"
 Amount = 12
+OtherwiseGood = "planks"
+OtherwiseAmount = 20
 
 [sub_resource type="Resource" id="work_effect_0"]
 script = ExtResource("GivePeople")

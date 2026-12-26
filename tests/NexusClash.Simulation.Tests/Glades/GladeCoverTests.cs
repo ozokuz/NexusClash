@@ -2,9 +2,11 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Fog;
+using NexusClash.Simulation.Glades;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
@@ -15,6 +17,8 @@ namespace NexusClash.Simulation.Tests.Glades;
 /// <summary>The Cover of a Glade: nobody walks or sees through it until somebody opens it, and then everybody can.</summary>
 public sealed class GladeCoverTests
 {
+    private static readonly DefinitionId _tools = new("tools");
+
     [Fact]
     public void ACutLaneOpensTheWayAndTheSight()
     {
@@ -70,15 +74,16 @@ public sealed class GladeCoverTests
         Assert.Null(match.FindGoodsError());
     }
 
-    /// <summary>Whoever lives beside a Perilous Glade has time to come and see: no crew, fire or blast is through sooner.</summary>
+    /// <summary>Whoever lives beside a Perilous Glade has time to come and see: no crew, fire, blast or gate lets anybody through sooner.</summary>
     [Theory]
     [InlineData("thicket", "fell")]
     [InlineData("thicket", "burn")]
     [InlineData("rockfall", "blast")]
+    [InlineData("old_wall", "gate")]
     public void NoWayIntoAPerilousGladeIsQuick(string cover, string opening)
     {
         Match match = TestGlades.BeginWith(new DefinitionId("weaver"), cover: new DefinitionId(cover), faction: new DefinitionId("clankers"));
-        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(ShippedGoods.Ammo, 10)]);
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(ShippedGoods.Ammo, 10), new GoodAmount(_tools, 1)]);
         Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, TestGlades.Workers(match, SideId.Cyan, 4), new DefinitionId(opening)));
         Assert.False(TestMatches.RunUntil(match, () => TestGlades.Seen(match).IsOpen, 119f));
         Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).IsOpen, 60f));
@@ -99,4 +104,79 @@ public sealed class GladeCoverTests
         Assert.True(TestWeather.AllClear(match).Succeeded);
         Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).IsOpen, 60f));
     }
+
+    /// <summary>People cross it as if nothing was there, which opens the Glade; it still hides what is inside, and no road can lie on it.</summary>
+    [Fact]
+    public void PeopleWalkOverASaltCrustWhereNoRoadGoes()
+    {
+        Match match = TestColonies.Begin(fogOfWar: true, world: TestColonies.MineralPlanet);
+        match.AddGlade(TestGlades.Middle, new DefinitionId("star_floor"), new DefinitionId("salt_crust"));
+        EntityId[] workers = TestGlades.Workers(match, SideId.Cyan, 1);
+        TestMatches.RunTicks(match, 30);
+        Assert.False(TestGlades.Seen(match).IsOpen);
+        Assert.Equal(VisibilityState.Unexplored, match.Fog.CellAt(SideId.Cyan, TestGlades.Middle));
+        Assert.NotEqual(OrderRejection.None, TestRoads.Place(match, RoadKind.Dirt, TestGlades.Middle + new Vector3(-6.5f, 0f, -3f), TestGlades.Middle + new Vector3(-6.5f, 0f, 3f)).Rejection);
+
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, workers, TestGlades.Middle + new Vector3(-3f, 0f, 0f), 1f, 0.5f));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).IsOpen, 20f));
+        TestMatches.RunTicks(match, 30);
+        Assert.Empty(TestGlades.Seen(match).Gone);
+        Assert.Equal((true, false), (TestGlades.Seen(match, SideId.Cyan).IsOpen, TestGlades.Seen(match, SideId.Orange).IsOpen));
+        Assert.NotNull(TestGlades.Seen(match, SideId.Cyan).Content);
+    }
+
+    /// <summary>Cyan opens it with Tools, and Orange walks through and shuts it. Cyan believes it open until it looks, and a Worker of its that is still inside gets out for nothing.</summary>
+    [Fact]
+    public void AnybodyShutsTheGateOfAnOldWall()
+    {
+        Match match = TestGlades.Begin(fogOfWar: true, cover: new DefinitionId("old_wall"));
+        DefinitionId gate = new("gate");
+        EntityId[] cyan = TestGlades.Workers(match, SideId.Cyan, 1);
+        EntityId inside = TestGlades.Workers(match, SideId.Cyan, 1)[0];
+        TestColonies.Empty(match, TestColonies.HqOf(match), _tools);
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(_tools, 1)]);
+        Assert.Equal(OrderRejection.GateIsShut, Shut(match, SideId.Cyan, cyan));
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, cyan, gate));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Open, 60f));
+        Assert.Equal(OrderRejection.None, Shut(match, SideId.Cyan, cyan));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Shut, 10f), $"{match.Units.First(unit => unit.Id == cyan[0]).Position}");
+        match.StageGoods(TestColonies.HqOf(match), StoreRole.Depot, [new GoodAmount(_tools, 1)]);
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, cyan, gate));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Open, 60f));
+        Send(match, inside, TestGlades.Middle + new Vector3(2f, 0f, 0f));
+        Send(match, cyan[0], new Vector3(-28f, 0f, 0f));
+        TestMatches.RunTicks(match, 20 * TickRate.TicksPerSecond);
+
+        EntityId[] orange = [match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), TestGlades.Edge(SideId.Cyan))];
+        TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
+        Assert.Equal(OrderRejection.None, Shut(match, SideId.Orange, orange));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Shut, 30f));
+        Assert.False(match.Pathfinder.FindPath(TestGlades.Edge(SideId.Cyan), TestGlades.Middle).IsComplete);
+        Assert.Equal((true, GladeGate.Shut), (TestGlades.Seen(match, SideId.Orange).IsOpen, TestGlades.Seen(match, SideId.Orange).Gate));
+        Assert.Equal(GladeGate.Open, TestGlades.Seen(match, SideId.Cyan).Gate);
+
+        // The one Tool is used up.
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, [inside], gate));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Gate == GladeGate.Open, 30f));
+        Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>Taking the wall down where the gate is leaves nothing to shut.</summary>
+    [Fact]
+    public void AGateThatWasTakenDownStaysOpen()
+    {
+        Match match = TestGlades.Begin(cover: new DefinitionId("old_wall"));
+        EntityId[] workers = TestGlades.Workers(match, SideId.Cyan, 3);
+        Assert.Equal(OrderRejection.None, TestGlades.Open(match, SideId.Cyan, workers));
+        Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).IsOpen, 90f));
+        Assert.Equal(GladeGate.Broken, TestGlades.Seen(match).Gate);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        Assert.Equal(OrderRejection.NoGateThere, Shut(match, SideId.Orange, TestGlades.Workers(match, SideId.Orange, 1)));
+    }
+
+    private static OrderRejection Shut(Match match, SideId side, EntityId[] workers) =>
+        TestMatches.Order(match, side, MatchOrder.ShutGladeGate(side, workers, TestGlades.Seen(match).Id)).Rejection;
+
+    private static void Send(Match match, EntityId unit, Vector3 to) =>
+        Assert.True(TestMatches.Order(match, SideId.Cyan, MatchOrder.GroupMove(MatchOrderKind.Move, SideId.Cyan, [unit], to, 1f, 0.5f)).Succeeded);
 }

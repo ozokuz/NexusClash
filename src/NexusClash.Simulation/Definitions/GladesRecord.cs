@@ -56,6 +56,9 @@ public sealed record GladesRecord
 
     public GladeCoverRecord GetCover(DefinitionId id) => Covers.FirstOrDefault(each => each.Id == id) ?? throw new ArgumentException($"The mode has no Glade Cover \"{id}\".", nameof(id));
 
+    /// <summary>The card <paramref name="id"/> that a Choice plays; null when none does.</summary>
+    public CardRecord? FindCard(DefinitionId id) => Catalogue.SelectMany(glade => glade.AllEffects).SelectMany(effect => effect.Cards).FirstOrDefault(card => card.Id == id);
+
     /// <summary>The least time it takes to get into a Glade as dangerous as <paramref name="danger"/>, in seconds.</summary>
     public int LeastOpenSecondsOf(GladeDanger danger) => Sets.Where(set => set.Danger == danger).Select(set => set.LeastOpenSeconds).DefaultIfEmpty().Max();
 
@@ -131,6 +134,12 @@ public sealed record GladeCoverRecord
 
     /// <summary>The ways to open it, the plain one first.</summary>
     public ValueList<GladeOpening> Openings { get; init; } = [];
+
+    /// <summary>True when people walk over it and only hide behind it from eyes: whoever goes in opens the Glade. No road can lie on it, so no Cart gets in.</summary>
+    public bool CarriesPeople { get; init; }
+
+    /// <summary>True when there is a gate in it (<see cref="GladeWay.GateCells"/>) that anybody can shut again once it was opened.</summary>
+    public bool HasGate { get; init; }
 
     public GladeOpening? Find(DefinitionId? opening) => opening is DefinitionId id ? Openings.FirstOrDefault(each => each.Id == id) : Openings.FirstOrDefault();
 }

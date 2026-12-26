@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
@@ -27,6 +28,8 @@ internal sealed class GladeState
     private bool _isOver;
     private int _surveyWork;
     private bool _hasCentre = true;
+    private bool _hasWay;
+    private bool _isGateBroken;
     private int _shutCuts;
     private long _shutUntil;
     private bool _needsCreature;
@@ -60,6 +63,18 @@ internal sealed class GladeState
 
     /// <summary>What is inside: a secret.</summary>
     public DefinitionId Content => _content;
+
+    /// <summary>The cells of the gate in its Cover, from outside to inside; empty without one.</summary>
+    public ValueList<int> Gate { get; init; } = [];
+
+    /// <summary>True once some of the gate was taken down with the Cover: nobody shuts it any more.</summary>
+    public bool IsGateBroken { get => _isGateBroken; set => _isGateBroken = value; }
+
+    /// <summary>True while there is a gate that somebody opened.</summary>
+    public bool IsGateOpen => Gate.Count > 0 && !_isGateBroken && !Screen[Gate[0]];
+
+    /// <summary>The cells of which somebody may believe that they are gone: those that are, and those of a gate that was shut again.</summary>
+    public IEnumerable<int> CellsEverGone => Gate.Count == 0 ? Cuts : Cuts.Concat(Gate.Where(cell => !Cuts.Contains(cell)));
 
     /// <summary>The cells taken away, in the order they were.</summary>
     public List<int> Cuts { get; } = [];
@@ -104,6 +119,9 @@ internal sealed class GladeState
 
     /// <summary>True while what stands in its middle stands there.</summary>
     public bool HasCentre { get => _hasCentre; set => _hasCentre = value; }
+
+    /// <summary>True once a straight way leads through all of it (<see cref="GladeWay"/>): then what stands in its middle stands beside or over that.</summary>
+    public bool HasWay { get => _hasWay; set => _hasWay = value; }
 
     /// <summary>How far fighters are with an answer by force, in the order they began.</summary>
     public List<GladeForce> Forces { get; } = [];
@@ -179,6 +197,8 @@ internal sealed class GladeState
         walker.Walk(ref _isOver);
         walker.Walk(ref _surveyWork);
         walker.Walk(ref _hasCentre);
+        walker.Walk(ref _hasWay);
+        walker.Walk(ref _isGateBroken);
         walker.Walk(ref _shutCuts);
         walker.Walk(ref _shutUntil);
         walker.Walk(ref _needsCreature);
@@ -200,14 +220,15 @@ internal sealed class GladeState
             Cuts.ForEach(cell => Screen.Set(cell, false));
         }
 
+        int[] ever = [.. CellsEverGone];
         for (int side = 0; side < KnownCuts.Length; side++)
         {
             bool knows = KnownCuts[side] != null;
             walker.Walk(ref knows);
             KnownCuts[side] = knows ? KnownCuts[side] ?? new bool[Screen.Count] : null;
-            for (int i = 0; knows && i < Cuts.Count; i++)
+            for (int i = 0; knows && i < ever.Length; i++)
             {
-                walker.Walk(ref KnownCuts[side]![Cuts[i]]);
+                walker.Walk(ref KnownCuts[side]![ever[i]]);
             }
         }
 

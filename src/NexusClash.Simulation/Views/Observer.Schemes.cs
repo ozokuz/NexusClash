@@ -47,6 +47,12 @@ public static partial class Observer
             return true;
         }
 
+        // What a Side did in a Glade is its own business.
+        if (match.Mode.Glades?.FindCard(card.Card) != null && card.Target.Side is SideId owner)
+        {
+            return match.AreAllies(viewer, owner);
+        }
+
         TellPlace? place = match.SchemePlaceOf(card.Card);
         if (match.TryGetBuilding(card.Target.Building, out BuildingState building))
         {

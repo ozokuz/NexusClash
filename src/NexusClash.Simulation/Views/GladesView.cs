@@ -49,6 +49,9 @@ public sealed record GladeView(EntityId Id, Vector3 Position, int Cells, int Rin
     /// <summary>The Camps in it, for whoever sees them now.</summary>
     public ValueList<GladeCampView> Camps { get; init; } = [];
 
+    /// <summary>How the gate in its Cover is, as far as the viewer knows.</summary>
+    public GladeGate Gate { get; init; }
+
     /// <summary>Its call for Survey parties; null while it isn't called and in a mode without them.</summary>
     public GladeCallView? Call { get; init; }
 
@@ -81,7 +84,11 @@ public sealed record GladeView(EntityId Id, Vector3 Position, int Cells, int Rin
 /// <param name="KeepsPerMille">What Choices still give here, in thousandths.</param>
 /// <param name="IsOver">True once nothing is left to choose.</param>
 public sealed record GladeContentView(
-    DefinitionId Id, ValueList<GladeChoiceView> Choices, ValueList<GladeAnswer> Answers, float? SecondsLeft, bool HasClockRun, bool HasCentre, int KeepsPerMille, bool IsOver);
+    DefinitionId Id, ValueList<GladeChoiceView> Choices, ValueList<GladeAnswer> Answers, float? SecondsLeft, bool HasClockRun, bool HasCentre, int KeepsPerMille, bool IsOver)
+{
+    /// <summary>The Perilous Glade that what is inside shows the way to; none when it shows none.</summary>
+    public EntityId PointsTo { get; init; }
+}
 
 /// <summary>A Choice as it is on this Map.</summary>
 /// <param name="Price">What it costs for a Side alone.</param>
@@ -117,8 +124,12 @@ public readonly record struct GladeCampView(EntityId Building, SideId Side, Defi
 /// <param name="SecondsToCall">Until parties set off; 0 from then on.</param>
 /// <param name="SecondsLeft">Until the last can arrive.</param>
 /// <param name="OpenedPerMille">How far the first there is with opening it.</param>
+/// <param name="Way">The shorter way a party the viewer sends now would take; null without one.</param>
 /// <param name="Parties">Those on their way or there: who is there first, in the order they came.</param>
-public sealed record GladeCallView(float SecondsToCall, float SecondsLeft, int OpenedPerMille, ValueList<SurveyPartyView> Parties);
+public sealed record GladeCallView(float SecondsToCall, float SecondsLeft, int OpenedPerMille, SurveyWayView? Way, ValueList<SurveyPartyView> Parties);
+
+/// <summary>A way of <paramref name="Side"/> on which a Survey party goes <paramref name="PerMille"/> thousandths as fast, for <paramref name="Toll"/> Credits.</summary>
+public sealed record SurveyWayView(SideId Side, int PerMille, int Toll);
 
 /// <summary>A Survey party. Everybody sees what is on its cart.</summary>
 /// <param name="TurnSeconds">How long it has left to choose; null while it isn't its turn.</param>

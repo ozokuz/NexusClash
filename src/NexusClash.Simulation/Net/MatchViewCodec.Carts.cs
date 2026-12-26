@@ -27,6 +27,7 @@ public static partial class MatchViewCodec
             writer.Write(cart.IsBroken);
             writer.Write(cart.IsWaiting);
             writer.Write(cart.Puller);
+            writer.Write(cart.HasBeast);
             writer.Write(cart.Deal);
             writer.Write(cart.Detail != null);
             if (cart.Detail is CartDetail detail)
@@ -81,6 +82,7 @@ public static partial class MatchViewCodec
                 ReadLoad(reader), reader.ReadBool(), reader.ReadBool())
             {
                 Puller = reader.ReadEntityId(),
+                HasBeast = reader.ReadBool(),
                 Deal = reader.ReadEntityId(),
                 Detail = reader.ReadBool()
                     ? new CartDetail(reader.ReadEntityId(), reader.ReadEnum<CartActivity>(), reader.ReadEntityId(), (int)reader.ReadCompact(), reader.ReadSingle())

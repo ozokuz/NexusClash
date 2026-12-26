@@ -1,12 +1,17 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/World/Glades/GladeGateLook.cs" id="look"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/old_wall_gate.glb" id="1"]
 [ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/old_wall_leaf.glb" id="2"]
 
 [sub_resource type="BoxShape3D" id="hit"]
 size = Vector3(3, 2.3, 1)
 
-[node name="OldWallGate" type="Node3D"]
+[node name="OldWallGate" type="Node3D" node_paths=PackedStringArray("_left", "_right")]
+scale = Vector3(1.6, 1.6, 1.6)
+script = ExtResource("look")
+_left = NodePath("LeafLeft")
+_right = NodePath("LeafRight")
 
 [node name="HitBody" type="StaticBody3D" parent="."]
 position = Vector3(0, 1.15, 0)

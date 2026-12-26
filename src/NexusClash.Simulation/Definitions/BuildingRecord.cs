@@ -104,6 +104,9 @@ public sealed record BuildingRecord
     /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
     public int ShelfBatch { get; init; }
 
+    /// <summary>For how many people it is a comfort that never runs out, for as long as it stands; 0 for none.</summary>
+    public int BathPlaces { get; init; }
+
     /// <summary>How many of what is used on its Side's Units (<see cref="NeedKind.Care"/>) it keeps for each batch its In-tray is sized for; 0 for all but such as a Charging Station.</summary>
     public int CareBatch { get; init; }
 

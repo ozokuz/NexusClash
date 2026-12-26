@@ -277,6 +277,9 @@ public enum UnitActivityKind
     /// <summary>The Survey party of its Side, at the Glade.</summary>
     WaitingAtGlade = 234,
 
+    /// <summary>On its way to shut the gate of a Glade.</summary>
+    ShuttingGladeGate = 235,
+
     /// <summary>Giving an answer by force in a Glade, or on its way there.</summary>
     ForcingGlade = 236,
 

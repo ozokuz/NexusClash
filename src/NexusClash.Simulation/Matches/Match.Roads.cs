@@ -51,7 +51,7 @@ public sealed partial class Match
 
     /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as what it carries and the road under it or the lack of one change it.</summary>
     internal float PaceOf(UnitState unit) => IsShorted(unit) ? 0f
-        : MoodSpeedOf(unit) * LoadFactorOf(unit) * HurtPaceOf(unit) * (_roads is not RoadNetwork roads ? unit.Speed : unit.Speed * GroundSpeed(roads, unit.Side, roads.At(unit.Position)));
+        : MoodSpeedOf(unit) * LoadFactorOf(unit) * HurtPaceOf(unit) * SurveyPaceOf(unit.Id) * (_roads is not RoadNetwork roads ? unit.Speed : unit.Speed * GroundSpeed(roads, unit.Side, roads.At(unit.Position)));
 
     private float GroundSpeed(RoadNetwork roads, SideId side, RoadCell road) =>
         road.IsForFeet ? roads.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side);

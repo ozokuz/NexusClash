@@ -105,7 +105,7 @@ internal static partial class PlacesStaging
         for (int i = 0; i < 9; i++)
         {
             float a = i * Mathf.Tau / 9f;
-            Node3D spire = Piece("salt_crust", i == 4 ? "Broken" : "Spire");
+            Node3D spire = Piece("salt_crust", i == 4 ? "Rest" : "Spire");
             container.AddChild(spire);
             spire.GlobalPosition = spot + new Vector3(7f + (5f * Mathf.Cos(a)), 0f, 5f * Mathf.Sin(a)).Round();
         }

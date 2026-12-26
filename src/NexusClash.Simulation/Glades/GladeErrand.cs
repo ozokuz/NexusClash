@@ -20,12 +20,15 @@ internal enum GladeErrandKind
 
     /// <summary>A Worker that something in the Glade called. It stands there until it is let go or ordered away.</summary>
     Called = 4,
+
+    /// <summary>It shuts the gate.</summary>
+    Shut = 5,
 }
 
 /// <summary>
 /// A Worker that is sent to <paramref name="Glade"/>. It ends with the Order. What it carries for the lane, <paramref name="Load"/> of a Good, isn't lost then.
 /// </summary>
-/// <param name="Lane">The number of its lane in <see cref="GladeState.Lanes"/>.</param>
+/// <param name="Lane">The number of its lane in <see cref="GladeState.Lanes"/>; for one that shuts the gate 1 from inside, else 0.</param>
 /// <param name="Work">For how many ticks it has listened.</param>
 internal readonly record struct GladeErrand(EntityId Unit, SideId Side, EntityId Glade, GladeErrandKind Kind, int Lane, int Load, int Work)
 {
@@ -54,9 +57,10 @@ internal readonly record struct GladeErrand(EntityId Unit, SideId Side, EntityId
 /// </summary>
 /// <param name="ArrivedAt">When it got there; <see cref="UnderWay"/> before.</param>
 /// <param name="TurnEndsAt">Until when it can choose; 0 while it isn't its turn.</param>
-internal readonly record struct SurveyParty(EntityId Unit, SideId Side, EntityId Glade, DefinitionId Good, int Load, long ArrivedAt, long TurnEndsAt)
+internal readonly record struct SurveyParty(EntityId Unit, SideId Side, EntityId Glade, DefinitionId Good, int Load, long ArrivedAt, long TurnEndsAt, int PerMille)
 {
     public const long UnderWay = long.MaxValue;
+    public const int UsualPace = 1000;
 
     public bool HasArrived => ArrivedAt != UnderWay;
 
@@ -69,6 +73,7 @@ internal readonly record struct SurveyParty(EntityId Unit, SideId Side, EntityId
         int load = party.Load;
         long arrivedAt = party.ArrivedAt;
         long turnEndsAt = party.TurnEndsAt;
+        int perMille = party.PerMille;
         walker.Walk(ref unit);
         walker.Walk(ref side);
         walker.Walk(ref glade);
@@ -76,6 +81,7 @@ internal readonly record struct SurveyParty(EntityId Unit, SideId Side, EntityId
         walker.Walk(ref load);
         walker.Walk(ref arrivedAt);
         walker.Walk(ref turnEndsAt);
-        return new SurveyParty(new EntityId(unit), (SideId)side, new EntityId(glade), good, load, arrivedAt, turnEndsAt);
+        walker.Walk(ref perMille);
+        return new SurveyParty(new EntityId(unit), (SideId)side, new EntityId(glade), good, load, arrivedAt, turnEndsAt, perMille);
     }
 }

@@ -28,6 +28,9 @@ public enum UnitOrderKind : byte
     /// <summary>Listens at the Glade, or names what is inside with the Good. Nobody queues it: a Unit that is called away remembers it.</summary>
     ListenAtGlade = 232,
 
+    /// <summary>Shuts the gate of the Glade, remembered in the same way.</summary>
+    ShutGladeGate = 235,
+
     /// <summary>Goes on with an answer by force in the Glade. Nobody queues it either.</summary>
     ForceGlade = 236,
 

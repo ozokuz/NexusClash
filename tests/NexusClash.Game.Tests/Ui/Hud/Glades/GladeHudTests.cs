@@ -7,6 +7,7 @@ using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
@@ -84,11 +85,31 @@ public sealed class GladeHudTests
         AssertThat(Card.CampHint).IsNotEmpty();
     }
 
+    /// <summary>The card shuts the gate of an Old wall that it opened, and the leaves stand there again.</summary>
+    [TestCase]
+    public void AButtonShutsTheGateOfAnOldWall()
+    {
+        Begin("long_combined");
+        GladeView glade = GladeStaging.AddNearCyan(_match, new DefinitionId("warm_stove"), new DefinitionId("old_wall"));
+        MatchStaging.AddGoods(_match, _match.GetHq(SideId.Cyan)!.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("tools"), 1)]);
+        Unit[] workers = Workers(GladeStaging.SpawnAtEdge(_match, SideId.Cyan, glade, 1));
+        _nav.PlayerInput.PickGlade(glade.Id);
+        _nav.PlayerInput.Selection.SelectSingleUnit(workers[0]);
+        Play(1);
+        AssertThat(Card.ShutButton.Visible).IsFalse();
+
+        Card.OpeningButtons.Single(button => button.Text.StartsWith("Open the gate")).InvokeClick();
+        PlayUntil(() => Card.ShutButton.Visible);
+        Card.ShutButton.InvokeClick();
+        PlayUntil(() => GladeStaging.Find(_match, glade).Gate == GladeGate.Shut);
+        AssertThat(Card.ShutButton.Visible).IsFalse();
+    }
+
     [TestCase]
     public void TheCardSharesAChoiceWithTheOtherCampAndTheOfferSaysWhich()
     {
         Begin("long_combined");
-        GladeView glade = GladeStaging.NearestTo(_match, SideId.Cyan);
+        GladeView glade = GladeStaging.AddNearCyan(_match, new DefinitionId("warm_stove"), new DefinitionId("thicket"));
         EntityId[] ours = GladeStaging.SpawnAtEdge(_match, SideId.Cyan, glade, 2);
         GladeStaging.OpenUp(_match, SideId.Cyan, glade, ours);
         GladeStaging.StageCamp(_match, SideId.Cyan, glade, ours);
