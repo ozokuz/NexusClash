@@ -12,13 +12,14 @@ namespace NexusClash.Ui.Hud.IdleFinder;
 
 /// <summary>
 /// The Idle finder on the HUD, authored in idle_finder.tscn: how many of each Unit the
-/// local Side's Faction has are Idle. Clicking a count selects those Units. Local UI only; hidden for Spectators.
+/// local Side's Faction has are Idle. Clicking a count selects those Units. The wounded who wait for somebody are counted beside them. Local UI only; hidden for Spectators.
 /// </summary>
 public sealed partial class IdleFinderView : Node
 {
     [Export] private Control _root = null!;
     [Export] private Control _countRow = null!;
     [Export] private PackedScene _countScene = null!;
+    [Export] private WoundedButton _wounded = null!;
 
     /// <summary>How often the counts are recomputed while the match runs.</summary>
     [Export] private float _refreshSeconds = 0.25f;
@@ -30,6 +31,8 @@ public sealed partial class IdleFinderView : Node
     private float _untilRefresh;
 
     public bool IsShown => _root.Visible;
+
+    public WoundedButton Wounded => _wounded;
 
     /// <summary>The Units with a count, in order.</summary>
     public IReadOnlyList<UnitDefinition> ShownUnits => _shownUnits;
@@ -107,6 +110,7 @@ public sealed partial class IdleFinderView : Node
             return;
         }
 
+        _wounded.ShowFor(_match!);
         ShowUnits([.. _match!.Config.UnitsOf(_match.LocalSide).Where(unit => !unit.IsHero)]);
         foreach (UnitDefinition unit in _shownUnits)
         {

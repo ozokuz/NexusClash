@@ -49,7 +49,7 @@ public sealed partial class Match
     public EntityId AddCart(SideId side, EntityId building)
     {
         CartFleet fleet = _fleet ?? throw new InvalidOperationException("No Carts in this Match mode.");
-        (Vector3 spot, float yaw) = YardSpotOf(fleet, _buildingsById[building], doorCell: -1);
+        (Vector3 spot, float yaw) = YardSpotOf(fleet, StopAt(building, side), doorCell: -1);
         CartState cart = new(AllocateId(), side, fleet.Rules.MaxHp, building, spot, yaw, NextBreak(fleet.Rules));
         fleet.Add(cart);
         return cart.Id;
@@ -96,6 +96,8 @@ public sealed partial class Match
 
         fleet.Traffic.Mud = MudNow;
         fleet.Traffic.Gates = GateSpeeds();
+        TickConvoys(fleet);
+        TickTakenCarts(fleet);
         HoldUpCarts(fleet);
         TickDealCarts(fleet);
         TickLines(fleet);
@@ -106,7 +108,8 @@ public sealed partial class Match
         }
 
         LookForFlatUnits(fleet);
-        fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick), IsStormOn ? WaitsOutStorm : null);
+        fleet.Traffic.Tick(fleet.Carts, fleet.Signs.Count > 0, (cart, crossing) => fleet.NotePassed(crossing, cart.Side, cart.Stood * TickRate.TickSeconds, _tick),
+            IsStormOn || MudNow != null ? WaitsOutStorm : null, CartLimits());
         PushFlatUnits(fleet);
         foreach (CartState cart in fleet.Carts)
         {
@@ -214,8 +217,8 @@ public sealed partial class Match
 
     /// <summary>Looks for the way from the last cell a Cart on the road holds to its goal, into <see cref="_way"/>.</summary>
     private bool TryFindWayOnRoad(CartFleet fleet, CartState cart, int avoid = -1) =>
-        _buildingsById.TryGetValue(cart.Goal, out BuildingState? goal)
-        && fleet.Roads.TryFindRoute(StartOf(fleet, cart), fleet.Roads.DoorsOf(goal.NavFootprint), _way, avoid, ShutCellsFor(ClosedTo(cart)));
+        IsStop(cart.Goal)
+        && fleet.Roads.TryFindRoute(StartOf(fleet, cart), fleet.Roads.DoorsOf(StopAt(cart.Goal, cart.Side).Ground), _way, avoid, ShutCellsFor(ClosedTo(cart)));
 
     /// <summary>A Cart on the road goes on along <see cref="_way"/>, which begins at the last cell it holds. One that has to turn round for it pulls over first, once it stands still; false until then.</summary>
     private bool TakeWay(CartFleet fleet, CartState cart)
@@ -282,21 +285,21 @@ public sealed partial class Match
         cart.Waited = cart.Stood = 0;
         cart.Filling = 0f;
         cart.LookAgainAt = _tick;
-        (cart.Spot, cart.SpotYaw) = YardSpotOf(fleet, _buildingsById[cart.At], door, except: cart);
+        (cart.Spot, cart.SpotYaw) = YardSpotOf(fleet, StopAt(cart.At, cart.Side), door, except: cart);
     }
 
-    /// <summary>Where a Cart stands at <paramref name="building"/>: at its wall, as near to the road it came by as there is room, facing out. When it is full they stand in each other.</summary>
-    private (Vector3 Spot, float Yaw) YardSpotOf(CartFleet fleet, BuildingState building, int doorCell, CartState? except = null)
+    /// <summary>Where a Cart stands at <paramref name="stop"/>: at its wall, as near to the road it came by as there is room, facing out. When it is full they stand in each other.</summary>
+    private (Vector3 Spot, float Yaw) YardSpotOf(CartFleet fleet, CartStop stop, int doorCell, CartState? except = null)
     {
         const float width = 0.7f;
         if (doorCell < 0)
         {
-            List<int> doors = fleet.Roads.DoorsOf(building.NavFootprint);
+            List<int> doors = fleet.Roads.DoorsOf(stop.Ground);
             doorCell = doors.Count > 0 ? doors[0] : -1;
         }
 
-        Vector2 half = building.Footprint * 0.5f;
-        Vector3 door = doorCell >= 0 ? fleet.Roads.CenterOf(doorCell) : building.Position + new Vector3(0f, 0f, half.Y);
+        Vector2 half = stop.Footprint * 0.5f;
+        Vector3 door = doorCell >= 0 ? fleet.Roads.CenterOf(doorCell) : stop.Position + new Vector3(0f, 0f, half.Y);
         (Vector3 Spot, float Yaw) nearest = default;
         float closest = float.PositiveInfinity;
         foreach (bool evenIfTaken in new[] { false, true })
@@ -309,7 +312,7 @@ public sealed partial class Match
                 for (float along = -reach; along <= reach; along += width)
                 {
                     Vector3 offset = isAlongX ? new Vector3(along, 0f, half.Y * away) : new Vector3(half.X * away, 0f, along);
-                    Vector3 spot = building.Position + offset;
+                    Vector3 spot = stop.Position + offset;
                     float distance = Movement.UnitMover.FlatDistance(spot, door);
                     if (distance < closest && (evenIfTaken || !HasCartAt(fleet, spot, except)))
                     {
@@ -360,7 +363,7 @@ public sealed partial class Match
             (puller, pullerYaw) = (CartPath.PullerBeside(cart.Position, cart.Yaw), cart.Yaw);
         }
 
-        if (cart.IsHarnessed)
+        if (cart.IsHarnessed && !cart.Puller.IsNone)
         {
             Units.UnitState unit = _unitsById[cart.Puller];
             unit.Position = puller with { Y = GroundHeightAt(puller) };
@@ -398,6 +401,7 @@ public sealed partial class Match
 
         cart.Hp = SimMath.Max(0, cart.Hp - amount);
         ForfeitPassage(source, cart.Side);
+        NoteHarmOnRoad(SideOf(source), cart.Side);
         _tickEvents.Add(new EntityDamaged(_tick, cart.Side, cart.Position, id, source, amount, cart.Hp));
         if (!cart.IsAlive)
         {
@@ -411,6 +415,7 @@ public sealed partial class Match
     private void LoseCart(CartFleet fleet, CartState cart, SideId? by = null)
     {
         NoteLostOnTheWay(cart, cart.Amount, by);
+        NoteCartLost(cart, by);
         fleet.Stores.Cancel(cart.Id);
         if (cart.Load is GoodAmount load)
         {
@@ -419,6 +424,7 @@ public sealed partial class Match
         }
 
         fleet.Remove(cart);
+        _cartBeasts.RemoveAll(beast => beast.Cart == cart.Id);
         _tickEvents.Add(new EntityDestroyed(_tick, cart.Side, cart.Position, cart.Id));
     }
 

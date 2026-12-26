@@ -5,7 +5,7 @@ using NexusClash.Simulation.Tiers;
 
 namespace NexusClash.Simulation.Matches;
 
-/// <summary>The Orders of a Match mode with Tiers: to put a Bill on the main HQ, to take it off again, and what to pay a line of it with.</summary>
+/// <summary>The Orders of a Match mode with Tiers: to put a Bill on the main HQ or that of a colony, to take it off again, and what to pay a line of it with.</summary>
 public sealed partial class Match
 {
     private OrderOutcome SubmitTierOrder(SideId issuer, MatchOrder order, OrderTag tag)
@@ -20,16 +20,16 @@ public sealed partial class Match
         {
             case MatchOrderKind.StartUpgrade:
                 state.IsUpgrading = true;
-                SizeHqBill(issuer);
+                SizeBill(issuer, state);
                 break;
             case MatchOrderKind.CancelUpgrade:
                 DropFirstCall(_buildingsById[state.Hq]);
                 CancelUpgradeOf(state);
-                SizeHqBill(issuer);
+                SizeBill(issuer, state);
                 break;
             default:
                 state.Choose(order.Value, choice);
-                SizeHqBill(issuer);
+                SizeBill(issuer, state);
                 break;
         }
 
@@ -39,19 +39,20 @@ public sealed partial class Match
     private OrderRejection CheckTierOrder(SideId issuer, MatchOrder order, out SideTier? state, out int choice)
     {
         choice = 0;
-        state = TierStateOf(issuer);
+        state = null;
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? hq);
         if (rejection != OrderRejection.None)
         {
             return rejection;
         }
 
-        if (state == null || state.Hq != hq!.Id)
+        state = GrowthAt(hq!);
+        if (state == null)
         {
             return OrderRejection.NotTheMainHq;
         }
 
-        if (NextTierOf(issuer) is not TierRecord next)
+        if (NextTierOf(issuer, state) is not TierRecord next)
         {
             return OrderRejection.HighestTier;
         }
@@ -64,7 +65,7 @@ public sealed partial class Match
         switch (order.Kind)
         {
             case MatchOrderKind.StartUpgrade:
-                return state.IsUpgrading ? OrderRejection.AlreadyUpgrading : !hq.IsStanding ? OrderRejection.NotOperational : OrderRejection.None;
+                return state.IsUpgrading ? OrderRejection.AlreadyUpgrading : !hq!.IsStanding ? OrderRejection.NotOperational : OrderRejection.None;
             case MatchOrderKind.CancelUpgrade:
                 return state.IsUpgrading ? OrderRejection.None : OrderRejection.NotUpgrading;
             default:

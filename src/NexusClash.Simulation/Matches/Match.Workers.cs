@@ -179,7 +179,7 @@ public sealed partial class Match
     /// </summary>
     private bool IsInBuildReach(UnitState worker, BuildingState site) =>
         IsWithinReach(worker, ClosestEdgePoint(site.Position, site.Footprint, worker.Position), InteractionReachOf(worker))
-        && !IsOnFootprint(worker, SiteArea.Of(site, 0f));
+        && !(site.IsSolid && IsOnFootprint(worker, SiteArea.Of(site, 0f)));
 
     /// <summary>The Good a Resource Station takes; false for any other building.</summary>
     internal bool TryGetStationGood(EntityId building, out DefinitionId good)
@@ -204,11 +204,19 @@ public sealed partial class Match
         DropStakeErrand(unit.Id);
         _roads?.EndJob(unit.Id);
         LetCartGo(unit);
+        _fleet?.EndEscort(unit.Id);
         DropWheelJob(unit.Id);
         DropRobotErrand(unit);
+        DropLaboratory(unit);
         StopCharging(unit);
         StopGettingAir(unit);
         LeaveRace(unit.Id);
+        DropDelivery(unit.Id);
+        DropPost(unit.Id);
+        DropFetch(unit.Id);
+        DropGladeErrand(unit.Id);
+        DropSurvey(unit.Id);
+        DropBurden(unit.Id);
         unit.Retraining = null;
         unit.Crewing = EntityId.None;
         unit.NeedTrip = null;

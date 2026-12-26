@@ -220,6 +220,15 @@ public enum UnitActivityKind
     /// <summary>Turning the wheel of a Generator that is cold, or on its way to it.</summary>
     StartingGenerator = 180,
 
+    /// <summary>Emptying a catcher in a Storm, or on its way to it.</summary>
+    EmptyingCatcher = 223,
+
+    /// <summary>On its way to somebody wounded, or beside one and without a free bed to carry it to.</summary>
+    FetchingWounded = 220,
+
+    /// <summary>Carries somebody wounded to a bed.</summary>
+    CarryingWounded = 224,
+
     /// <summary>Stands about after a long shift, as long as that was.</summary>
     Resting = 170,
 
@@ -261,6 +270,54 @@ public enum UnitActivityKind
 
     /// <summary>There, until its tank is full.</summary>
     FillingTank = 215,
+
+    /// <summary>Bringing Goods to a Map event, or on its way back for more.</summary>
+    DeliveringToEvent = 230,
+
+    /// <summary>Opening the Cover of a Glade, or on its way there.</summary>
+    OpeningGlade = 231,
+
+    /// <summary>Finding out at the edge of a Glade what is inside, or on its way there.</summary>
+    ListeningAtGlade = 232,
+
+    /// <summary>The Survey party of its Side, waiting for the call or on its way.</summary>
+    Surveying = 233,
+
+    /// <summary>The Survey party of its Side, at the Glade.</summary>
+    WaitingAtGlade = 234,
+
+    /// <summary>It walks along with a convoy.</summary>
+    Escorting = 221,
+
+    /// <summary>It carries something along on its way to its work, or fetches it.</summary>
+    CarryingAlong = 222,
+
+    /// <summary>It carries a packed Field Laboratory with another.</summary>
+    CarryingLaboratory = 225,
+
+    /// <summary>On its way to shut the gate of a Glade.</summary>
+    ShuttingGladeGate = 235,
+
+    /// <summary>Giving an answer by force in a Glade, or on its way there.</summary>
+    ForcingGlade = 236,
+
+    /// <summary>Carrying something out of a Glade in both arms, or on its way to pick it up.</summary>
+    CarryingBurden = 237,
+
+    /// <summary>Listening to something in a Glade that called it, or on its way there.</summary>
+    Called = 238,
+
+    /// <summary>On its way to a spot of a Map event, or with a Good on its way home from one.</summary>
+    MovingToEvent = 242,
+
+    /// <summary>Staying at a spot of a Map event.</summary>
+    AttendingEvent = 243,
+
+    /// <summary>On its way to an enemy Cart it is to take, or holding it up.</summary>
+    TakingCart = 228,
+
+    /// <summary>It drives a Cart home that it took.</summary>
+    DrivingTakenCart = 229,
 }
 
 /// <summary>

@@ -61,7 +61,7 @@ internal static class SupplyReasons
         foreach (BuildingStores each in stores.Buildings)
         {
             // Where people eat already, food doesn't lack.
-            if (each.Side != taker.Side || (each == taker && taker.Bill == null) || (question.Kind == QuestionKind.Unfed && each.Table != null) || (each.Depot ?? each.OutTray ?? each.Heap ?? each.Larder) is not GoodsStore store || store.Fetchable(good) <= 0)
+            if (each.Side != taker.Side || (each == taker && taker.Bill == null) || (question.Kind == QuestionKind.Unfed && each.Table != null) || (each.Depot ?? each.OutTray ?? each.Heap ?? each.Larder ?? each.OnShelf) is not GoodsStore store || store.Fetchable(good) <= 0)
             {
                 continue;
             }

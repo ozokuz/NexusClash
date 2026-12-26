@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/SealedBidDefinition.cs" id="2"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SellLotDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LotToMarketDefinition.cs" id="4"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/locked_crate.svg" id="5"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/sealed_bid_board.tscn" id="6"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/LotContentDefinition.cs" id="7"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/locked_crate_prop.tscn" id="8"]
+
+[sub_resource type="Resource" id="rations"]
+script = ExtResource("7")
+Good = "rations"
+Amount = 20
+Signs = PackedInt32Array(0, 2)
+
+[sub_resource type="Resource" id="engines"]
+script = ExtResource("7")
+Good = "engines"
+Amount = 10
+Signs = PackedInt32Array(1, 2)
+
+[sub_resource type="Resource" id="medicine"]
+script = ExtResource("7")
+Good = "medicine"
+Amount = 14
+Signs = PackedInt32Array(0, 1)
+
+[sub_resource type="Resource" id="glass"]
+script = ExtResource("7")
+Good = "glass"
+Amount = 28
+Signs = PackedInt32Array(2)
+
+[sub_resource type="Resource" id="clothes"]
+script = ExtResource("7")
+Good = "clothes"
+Amount = 14
+Signs = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="instruments"]
+script = ExtResource("7")
+Good = "instruments"
+Amount = 14
+Signs = PackedInt32Array(1)
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Contents = [SubResource("rations"), SubResource("engines"), SubResource("medicine"), SubResource("glass"), SubResource("clothes"), SubResource("instruments")]
+TestNames = PackedStringArray("Smell", "Listen", "Weigh")
+Yes = PackedStringArray("smells", "rattles", "is heavy")
+No = PackedStringArray("doesn't smell", "makes no sound", "is light")
+TestSeconds = 40
+LeastBid = 20
+Board = ExtResource("6")
+
+[sub_resource type="Resource" id="sell"]
+script = ExtResource("3")
+LosersPerMille = 500
+
+[sub_resource type="Resource" id="market"]
+script = ExtResource("4")
+
+[resource]
+script = ExtResource("1")
+Id = "locked_crate"
+DisplayName = "The Locked Crate"
+Icon = ExtResource("5")
+Prop = ExtResource("8")
+RumourText = "A sealed crate goes to the highest hidden bid. It may hold {Contest.Contents.1.Amount} Engines, or {Contest.Contents.0.Amount} Rations. A Worker of yours has to be there."
+TaskText = "Test the crate, then bid in secret. Only a Side with a Worker there can bid."
+PrizeText = "The highest bid gets the crate. Every other bidder pays {Rewards.0.LosersPerMille:permille} of theirs for nothing."
+NobodyText = "All of it goes to the Market, and its price falls."
+ScoreText = "Credits bid"
+NobodyCameText = "Nobody bid."
+Kind = 0
+RumourSeconds = 45
+StaySeconds = 130
+Places = Array[int]([0, 1])
+Contest = SubResource("contest")
+Rewards = [SubResource("sell")]
+Unanswered = [SubResource("market")]
+RoughWorth = 500
+RoughWorkers = 1
+RoughCost = 400

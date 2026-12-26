@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 using System.Numerics;
 
@@ -21,7 +22,8 @@ public sealed class GeneratedMap
         IReadOnlyList<GeneratedCluster> clusters,
         FairnessReport? fairness = null,
         IReadOnlyList<GeneratedObstacle>? obstacles = null,
-        IReadOnlyList<Vector3>? extraHqs = null)
+        IReadOnlyList<Vector3>? extraHqs = null,
+        IReadOnlyList<ReservedPlace>? reserved = null)
     {
         Settings = settings;
         Seed = seed;
@@ -32,8 +34,52 @@ public sealed class GeneratedMap
         Clusters = clusters;
         Obstacles = obstacles ?? System.Array.Empty<GeneratedObstacle>();
         ExtraHqs = extraHqs ?? System.Array.Empty<Vector3>();
+        Reserved = reserved ?? System.Array.Empty<ReservedPlace>();
         Fairness = fairness;
         Fingerprint = MapFingerprint.Compute(this);
+    }
+
+    private GeneratedMap(GeneratedMap whole, IReadOnlyCollection<int> gone)
+    {
+        Settings = whole.Settings;
+        Seed = whole.Seed;
+        Attempt = whole.Attempt;
+        Terrain = whole.Terrain.With(gone.Select(number => whole.Obstacles[number]));
+        PlayerHq = whole.PlayerHq;
+        OrangeHq = whole.OrangeHq;
+        Clusters = whole.Clusters;
+        Obstacles = [.. whole.Obstacles.Where((_, number) => !gone.Contains(number))];
+        ExtraHqs = whole.ExtraHqs;
+        Reserved = whole.Reserved;
+        Fairness = whole.Fairness;
+        Fingerprint = whole.Fingerprint;
+    }
+
+    /// <summary>What <see cref="Without"/> gave last, as a match and its views ask for the same again and again.</summary>
+    private volatile Opened? _lastOpened;
+
+    private sealed record Opened(int[] Gone, GeneratedMap Map);
+
+    /// <summary>
+    /// This Map as it is once the Obstacles numbered <paramref name="gone"/> are, with open ground where they stood; itself when none is. It keeps the
+    /// <see cref="Fingerprint"/> of the whole Map, which tells what was generated. Numbers always count the Obstacles of the whole Map.
+    /// </summary>
+    public GeneratedMap Without(IReadOnlyCollection<int> gone)
+    {
+        System.ArgumentNullException.ThrowIfNull(gone);
+        if (gone.Count == 0)
+        {
+            return this;
+        }
+
+        if (_lastOpened is Opened last && last.Gone.SequenceEqual(gone))
+        {
+            return last.Map;
+        }
+
+        GeneratedMap opened = new(this, gone);
+        _lastOpened = new Opened([.. gone], opened);
+        return opened;
     }
 
     public MapSettings Settings { get; }
@@ -56,10 +102,13 @@ public sealed class GeneratedMap
     public IReadOnlyList<GeneratedCluster> Clusters { get; }
     public IReadOnlyList<GeneratedObstacle> Obstacles { get; }
 
+    /// <summary>The places the Map keeps free, set by set (<see cref="MapGenerationRules.Reserved"/>).</summary>
+    public IReadOnlyList<ReservedPlace> Reserved { get; }
+
     /// <summary>The fairness measurements the Map passed, or null for an authored map.</summary>
     public FairnessReport? Fairness { get; }
 
-    /// <summary>A hex hash of the settings, terrain, Obstacles, HQs and Clusters.</summary>
+    /// <summary>A hex hash of the settings, terrain, Obstacles, HQs, Clusters and the places kept free.</summary>
     public string Fingerprint { get; }
 
     /// <summary>Width (X) and Depth (Z) of the Map's bounds in metres, centred on the origin.</summary>

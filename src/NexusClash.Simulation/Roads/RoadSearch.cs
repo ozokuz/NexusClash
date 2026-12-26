@@ -41,7 +41,7 @@ internal sealed class RoadSearch
         for (int code = 1; code < RoadCell.Codes; code++)
         {
             RoadCell cell = new((byte)code);
-            if (cell.Kind == RoadKind.None)
+            if (cell.Kind == RoadKind.None || (cell.Kind == RoadKind.Track && roads.Rules.Track == null))
             {
                 continue;
             }

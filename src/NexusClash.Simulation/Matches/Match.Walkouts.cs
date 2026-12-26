@@ -21,7 +21,7 @@ public sealed partial class Match
         List<UnitState> workers =
         [
             .. EveryUnit().Where(unit => unit.Side == side && unit.IsAlive
-                && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null } && !IsAwayForItself(unit)),
+                && unit is { Gathering: not null, Hero: null, Retraining: null, Muster: null, Refuge: null, Protest: null, Hurt: null or { IsWounded: false, NeedsRemedy: false } } && !IsAwayForItself(unit)),
         ];
         if (percent == 0 || workers.Count < 2)
         {
@@ -46,40 +46,7 @@ public sealed partial class Match
         _tickEvents.Add(new PeopleWalkedOut(_tick, side, HqPlaceOf(side), count, wish?.Good, mood.WishAmount));
     }
 
-    /// <summary><paramref name="unit"/> puts down what it does, comes out if it is in a crew, and remembers both.</summary>
-    private void WalkOut(UnitState unit)
-    {
-        if (unit.NeedTrip is { Crew.IsNone: false } trip)
-        {
-            EndNeedTrip(unit, trip); // It is out of its crew only to eat.
-        }
-
-        InterruptedWork work;
-        if (unit.Hurt is { } hurt && (unit.IsPatient || hurt.Work != null))
-        {
-            // The building it lies in is not where it works.
-            work = hurt.Work ?? new InterruptedWork([]);
-            hurt.Work = null;
-            if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? bed))
-            {
-                LeaveBuilding(unit, bed);
-            }
-        }
-        else if (_buildingsById.TryGetValue(unit.Inside, out BuildingState? building))
-        {
-            work = new InterruptedWork([new QueuedOrder(UnitOrderKind.Crew, building.Position, building.Id, ResolveMoveStoppingDistance(-1f))]);
-            LeaveBuilding(unit, building);
-        }
-        else
-        {
-            work = RememberWork(unit);
-        }
-
-        ClearOrders(unit);
-        unit.Queue.Clear();
-        unit.Mover.Stop(this);
-        unit.Protest = new ProtestState(work);
-    }
+    private void WalkOut(UnitState unit) => unit.Protest = new ProtestState(CallOut(unit));
 
     /// <summary>One tick of somebody who walked out: to the HQ, and after a while on to a Commons if there is one.</summary>
     private void TickProtest(UnitState unit, ProtestState protest)

@@ -71,7 +71,7 @@ public sealed partial class LocalStores
     {
         List<GoodAmount> left = [];
         SetLimits(bill, due);
-        for (int good = 0; good < _goods.Length; good++)
+        for (int good = 0; good < Ledger.InPlay; good++)
         {
             if (bill.Held(good) + bill.Coming(good) <= bill.LimitOf(good))
             {
@@ -109,7 +109,7 @@ public sealed partial class LocalStores
     internal void UseBill(EntityId building)
     {
         BuildingStores at = At(building)!;
-        for (int good = 0; at.Bill is GoodsStore bill && good < _goods.Length; good++)
+        for (int good = 0; at.Bill is GoodsStore bill && good < Ledger.InPlay; good++)
         {
             Ledger.Note(GoodsFlow.Used, good, bill.Held(good));
             Change(at, bill, good, held: -bill.Held(good));
@@ -136,7 +136,7 @@ public sealed partial class LocalStores
     internal bool IsBillPaid(EntityId building)
     {
         GoodsStore? bill = At(building)?.Bill;
-        for (int good = 0; bill != null && good < _goods.Length; good++)
+        for (int good = 0; bill != null && good < Ledger.InPlay; good++)
         {
             if (bill.Held(good) < bill.LimitOf(good))
             {
@@ -159,7 +159,7 @@ public sealed partial class LocalStores
         int side = IndexOf(at.Side);
         foreach (GoodsStore store in at.All)
         {
-            for (int good = 0; !store.IsSpokenFor && good < _goods.Length; good++)
+            for (int good = 0; !store.IsSpokenFor && good < Ledger.InPlay; good++)
             {
                 _usable[side][good] += isShut ? -store.Usable(good) : store.Usable(good);
             }

@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="GladesDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladesDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeSetDefinition.cs" id="set"]
+[ext_resource type="Script" path="res://Game/MapEvents/PlaceSetDefinition.cs" id="places"]
+[ext_resource type="Script" path="res://Game/Glades/GladeSurveyDefinition.cs" id="answer"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/thicket.tres" id="thicket"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/rockfall.tres" id="rockfall"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/warm_stove_short.tres" id="warm_stove_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/kettle_spring_short.tres" id="kettle_spring_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/stuck_merchant_short.tres" id="stuck_merchant_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/quiet_herd_short.tres" id="quiet_herd_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/star_floor_short.tres" id="star_floor_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/orchard_short.tres" id="orchard_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/unfinished_bridge_short.tres" id="unfinished_bridge_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/salt_crust.tres" id="salt_crust"]
+[ext_resource type="Resource" path="res://Game/Glades/Covers/old_wall.tres" id="old_wall"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/lamp_mother_short.tres" id="lamp_mother_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/weaver_short.tres" id="weaver_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/old_foundry_short.tres" id="old_foundry_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/penned_storm_short.tres" id="penned_storm_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/roll_call_short.tres" id="roll_call_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/mushroom_choir_short.tres" id="mushroom_choir_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/toll_king_short.tres" id="toll_king_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/answering_well_short.tres" id="answering_well_short"]
+[ext_resource type="Resource" path="res://Game/Glades/Contents/courier_ship_short.tres" id="courier_ship_short"]
+
+[sub_resource type="Resource" id="places_0"]
+script = ExtResource("places")
+Use = "quiet_glade_near"
+Sharing = 1
+Sets = 1
+LeastSets = 1
+Cells = 10
+ClearCells = 2
+UnfairPerMille = 150
+LeastWayPerMille = 250
+MostWayPerMille = 700
+LeastSpacing = 14
+IsClosed = true
+
+[sub_resource type="Resource" id="set_0"]
+script = ExtResource("set")
+Danger = 1
+Places = SubResource("places_0")
+Ring = 2
+Few = 1
+Many = 2
+
+[sub_resource type="Resource" id="places_1"]
+script = ExtResource("places")
+Use = "quiet_glade_between"
+Sharing = 0
+Sets = 3
+LeastSets = 0
+Cells = 10
+ClearCells = 2
+UnfairPerMille = 200
+LeastWayPerMille = 250
+MostWayPerMille = 1000
+LeastSpacing = 14
+IsClosed = true
+
+[sub_resource type="Resource" id="set_1"]
+script = ExtResource("set")
+Danger = 1
+Places = SubResource("places_1")
+Ring = 2
+Few = 1
+Many = 5
+
+[sub_resource type="Resource" id="places_2"]
+script = ExtResource("places")
+Use = "perilous_glade_near"
+Sharing = 1
+Sets = 1
+LeastSets = 1
+Cells = 10
+ClearCells = 2
+UnfairPerMille = 150
+LeastWayPerMille = 250
+MostWayPerMille = 800
+LeastSpacing = 14
+IsClosed = true
+
+[sub_resource type="Resource" id="set_2"]
+script = ExtResource("set")
+Danger = 2
+Places = SubResource("places_2")
+Ring = 2
+Few = 1
+Many = 2
+
+[sub_resource type="Resource" id="answer"]
+script = ExtResource("answer")
+FirstSeconds = 120
+EverySeconds = 120
+NoticeSeconds = 60
+StaySeconds = 90
+OpenSeconds = 20
+TurnSeconds = 20
+MostAnswers = 2
+CartLoad = 20
+QuietSeconds = 10
+ClearBeforeBellSeconds = 60
+
+[resource]
+script = ExtResource("1")
+Sets = [SubResource("set_2"), SubResource("set_0"), SubResource("set_1")]
+Covers = [ExtResource("thicket"), ExtResource("rockfall"), ExtResource("salt_crust"), ExtResource("old_wall")]
+Catalogue = [ExtResource("warm_stove_short"), ExtResource("lamp_mother_short"), ExtResource("weaver_short"), ExtResource("old_foundry_short"), ExtResource("penned_storm_short"), ExtResource("roll_call_short"), ExtResource("mushroom_choir_short"), ExtResource("toll_king_short"), ExtResource("answering_well_short"), ExtResource("courier_ship_short"), ExtResource("kettle_spring_short"), ExtResource("stuck_merchant_short"), ExtResource("quiet_herd_short"), ExtResource("star_floor_short"), ExtResource("orchard_short"), ExtResource("unfinished_bridge_short")]
+Survey = SubResource("answer")

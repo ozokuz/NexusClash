@@ -14,4 +14,7 @@ public enum DepositYouth : byte
 
     /// <summary>Somebody planted it, and it is grown.</summary>
     PlantedAndGrown = 3,
+
+    /// <summary>A pit fell in there: nothing grows back, and nobody can dig there again.</summary>
+    FallenIn = 4,
 }

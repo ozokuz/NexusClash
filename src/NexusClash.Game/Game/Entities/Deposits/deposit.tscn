@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Entities/Deposits/Deposit.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/DeepPit/deep_pit_fallen.tscn" id="2"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(2, 2, 2)
@@ -12,6 +13,7 @@ _visualRoot = NodePath("Visuals")
 _prop = NodePath("Visuals/Prop")
 _hitBody = NodePath("HitBody")
 _hitShape = NodePath("HitBody/CollisionShape3D")
+_fallenIn = ExtResource("2")
 
 [node name="HitBody" type="StaticBody3D" parent="."]
 position = Vector3(0, 1, 0)

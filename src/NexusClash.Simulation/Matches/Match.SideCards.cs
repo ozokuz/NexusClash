@@ -9,13 +9,15 @@ using NexusClash.Simulation.Units;
 namespace NexusClash.Simulation.Matches;
 
 /// <summary>
-/// Cards that work for a whole Side and its Branches, whatever they came from, and the one place that says how several effects on the same thing combine:
+/// Cards that work for a whole Side and its Branches, whatever they came from, the technologies it knows, which do the same things, and the one place that says how several effects on the same thing combine:
 /// <list type="bullet">
 /// <item>Thousandths of a cost, of Heroes and cards alike, are multiplied: two that halve it leave a quarter (<see cref="CostPerMilleOf"/>).</item>
 /// <item>Goods that aren't needed add up (<see cref="InputsOf"/>).</item>
+/// <item>What buildings make beside the rest adds up (<see cref="OutputsOf"/>).</item>
 /// <item>Of several that let a Side do something, such as to go on at an empty Deposit, the best one counts: the fastest work at an empty Deposit (<see cref="EmptyDepositSpeedOf"/>), the shortest folding, the longest head start, the longest delay of a sale.</item>
 /// <item>What the holder of a Share gets for it is raised by each card in turn, as costs are (<see cref="SharePriceOf"/>).</item>
 /// <item>Brands on the same Good each take their part of the sale, together no more than all of it (<see cref="BrandShareOf"/>).</item>
+/// <item>Of several medals for a Good the best one counts (<see cref="MedalPerMilleOf"/>).</item>
 /// <item>Of several named Raw resources that could stand in, that of the card played first goes first.</item>
 /// <item>Rival neighbours either count or don't, and each card that runs factories without a crew has places of its own.</item>
 /// </list>
@@ -39,13 +41,21 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>Every effect of type <typeparamref name="T"/> of the cards that work for <paramref name="side"/> now, in the order they were played.</summary>
+    /// <summary>Every effect of type <typeparamref name="T"/> that works for <paramref name="side"/> now: of cards in the order they were played, then of the technologies it knows.</summary>
     private IEnumerable<T> EffectsFor<T>(SideId side)
         where T : CardEffect
     {
         foreach (CardInPlay card in _cards)
         {
             if (WorksFor(card, side) && CardRecordOf(card.Card).EffectOf<T>() is T effect)
+            {
+                yield return effect;
+            }
+        }
+
+        foreach (CardEffect learned in LearnedBy(side))
+        {
+            if (learned is T effect)
             {
                 yield return effect;
             }
@@ -69,6 +79,11 @@ public sealed partial class Match
             }
         }
 
+        foreach (CardEffect effect in LearnedBy(side))
+        {
+            perMille = effect is LowerSideCost lower ? lower.Lower(cost, perMille) : perMille;
+        }
+
         return perMille;
     }
 
@@ -84,13 +99,18 @@ public sealed partial class Match
             inputs = WorksFor(card, side) ? CardRecordOf(card.Card).InputsLeftOf(recipe, inputs) : inputs;
         }
 
+        foreach (CardEffect effect in LearnedBy(side))
+        {
+            inputs = effect is WaiveInputs waive ? waive.LeftOf(recipe, inputs) : inputs;
+        }
+
         return inputs;
     }
 
     /// <summary>How fast Workers of <paramref name="side"/> go on at a Deposit that is empty, as a share of their speed there; 0 when they don't.</summary>
     internal float EmptyDepositSpeedOf(SideId side)
     {
-        int best = 0;
+        int best = ResearchOf(side)?.EmptyDepositPerMille ?? 0;
         foreach (CardInPlay card in _cards)
         {
             if (WorksFor(card, side) && CardRecordOf(card.Card).EffectOf<DigEmptyDeposits>() is DigEmptyDeposits dig)
@@ -105,10 +125,20 @@ public sealed partial class Match
     /// <summary>Whether <paramref name="card"/> does anything for anybody with the rules, the Map and the Factions of this match.</summary>
     internal bool IsOfUse(CardRecord card)
     {
-        MatchFacts facts = new(
-            Definitions, Mode, [.. MatchFormats.Sides(Settings.Format).Select(FactionOf)], _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady), _landings.Count > 0, HasShocks);
+        MatchFacts facts = FactsFor([.. MatchFormats.Sides(Settings.Format).Select(FactionOf)]);
         return card.Effects.Any(effect => effect.IsOfUse(facts));
     }
+
+    private bool HasDepositsThatRunOut => _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady);
+
+    private MatchFacts FactsFor(IReadOnlyList<FactionRecord> factions) =>
+        new(Definitions, Mode, factions, Settings.Map, HasDepositsThatRunOut, _landings.Count > 0, HasShocks, _sides.Count, HasGlades, HasSettlements);
+
+    /// <summary>No Map has Glades yet. What is about them is defined all the same and hidden until this says otherwise (#134), which has to go into the key of <see cref="ShownTo"/> if it can change during a match.</summary>
+    private static bool HasGlades => false;
+
+    /// <summary>No Map has settlements that belong to nobody yet, which hides envoys in the same way (#134).</summary>
+    private static bool HasSettlements => false;
 
     /// <summary>Has the Workers of <paramref name="side"/> and its Branches that stand idle at their Station look for a Deposit again, as a card may let them go on at an empty one.</summary>
     private void SendIdleWorkersBack(SideId side)

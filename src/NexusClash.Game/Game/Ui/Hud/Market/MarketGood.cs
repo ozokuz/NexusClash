@@ -23,6 +23,9 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
     /// <summary>The rivals of the player's own Side, in Seat order; empty for a Spectator.</summary>
     public IReadOnlyList<SideView> Rivals { get; init; } = [];
 
+    /// <summary>The Map events of the mode, whose medals change what a Good brings; null without any.</summary>
+    public MapEventsRecord? Events { get; init; }
+
     /// <summary>What the viewer knew when this was made.</summary>
     public MatchView? View { get; init; }
 
@@ -52,11 +55,17 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
     /// <summary>The lines <paramref name="side"/> has on it; null for none.</summary>
     public GoodLines? LinesOf(SideView side) => side.MarketLines?.FirstOrDefault(lines => lines.Good == Id);
 
-    public Credits CostOf(int amount) => MarketPrices.CostOf(Good, Shown.PricedShelf, amount);
+    /// <summary>What the player pays for its purchases, in thousandths of the price.</summary>
+    public int PurchasePerMille { get; init; } = 1000;
+
+    public Credits CostOf(int amount) => new(PlainCostOf(amount).Hundredths * PurchasePerMille / 1000);
+
+    /// <summary>What anybody would pay whom no card makes it cheaper or dearer.</summary>
+    public Credits PlainCostOf(int amount) => MarketPrices.CostOf(Good, Shown.PricedShelf, amount);
 
     /// <summary>What the player gets for selling <paramref name="amount"/>, with what the Patents of everybody change about it. A Spectator reads what anybody without one would.</summary>
     public Credits EarnedBy(int amount) => IsOwn && View is MatchView view && Sides.Count > 0
-        ? SideCards.EarnedBy(view, Economy, Sides[0].Side, Good, Shown.PricedShelf, amount)
+        ? SideCards.EarnedBy(view, Economy, Sides[0].Side, Good, Shown.PricedShelf, amount, Events)
         : MarketPrices.EarnedBy(Good, Shown.PricedShelf, amount, Economy.SaleFeePerMille);
 
     /// <summary>Whether <paramref name="side"/> could buy <paramref name="amount"/> now, on Debt if need be.</summary>
@@ -67,7 +76,7 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
     public static IReadOnlyList<MarketGood> AllOf(MatchController match)
     {
         if (match.Definitions is not MatchDefinitions definitions || match.LastView is not { Market: MarketView market } view
-            || definitions.ModeOrDefault(match.Config.Mode).Economy is not EconomyRecord economy)
+            || definitions.ModeOrDefault(match.Config.Mode) is not { Economy: EconomyRecord economy } mode)
         {
             return [];
         }
@@ -76,6 +85,7 @@ public sealed record MarketGood(MarketGoodView Shown, GoodRecord Good, GoodDefin
         SideView[] sides = [.. view.Sides.Where(side => isOwn ? side.Side == match.LocalSide : side.Goods != null)];
         TeamId? team = isOwn && sides.Length > 0 ? sides[0].Team : null;
         SideView[] rivals = [.. view.Sides.Where(side => team != null && side.Team != team && !side.IsDefeated)];
-        return [.. market.Goods.Select(good => new MarketGood(good, definitions.GetGood(good.Good), match.Config.GetGoodDefinition(good.Good), economy, sides, isOwn) { View = view, Rivals = rivals, Partner = match.PartnerToSendTo })];
+        int perMille = isOwn && sides.Length > 0 ? SideCards.CostPerMilleOf(view, mode, sides[0].Side, LoweredCost.Purchases) : 1000;
+        return [.. market.Goods.Select(good => new MarketGood(good, definitions.GetGood(good.Good), match.Config.GetGoodDefinition(good.Good), economy, sides, isOwn) { View = view, PurchasePerMille = perMille, Events = mode.Events, Rivals = rivals, Partner = match.PartnerToSendTo })];
     }
 }

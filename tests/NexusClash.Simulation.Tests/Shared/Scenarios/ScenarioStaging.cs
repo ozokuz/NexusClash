@@ -8,6 +8,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Units;
+using NexusClash.Simulation.Weather;
 
 namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 
@@ -25,6 +26,28 @@ internal static class ScenarioStaging
     private const float RingStep = 1f;
     private const int AngleSteps = 24;
     private const float UnitSpacing = 1.4f;
+
+    /// <summary>Plays <paramref name="match"/> with a Weather cycle on until its next Map event is open, with as little waiting between its Rumour and its Call as there can be.</summary>
+    public static void CallNextEvent(Match match)
+    {
+        match.StageWeather(WeatherPhase.Omen, 60f, match.Weather!.Number);
+        RunUntil(match, () => match.CurrentEvent is { } next && match.Tick >= next.RumourAt, 400);
+        match.StageWeather(WeatherPhase.Storm, 2f, match.Weather.Number);
+        RunUntil(match, () => match.CurrentEvent?.Contest != null, 700);
+    }
+
+    private static void RunUntil(Match match, Func<bool> isThere, int seconds)
+    {
+        for (int tick = 0; !isThere(); tick++)
+        {
+            if (tick == seconds * TickRate.TicksPerSecond)
+            {
+                throw new InvalidOperationException("No Map event came.");
+            }
+
+            match.Step();
+        }
+    }
 
     public static void SetGoods(Match match, SideId side, GoodAmounts goods)
     {
@@ -208,7 +231,7 @@ internal static class ScenarioStaging
         }
     }
 
-    private static bool KeepsClear(Match match, BuildingRecord record, Vector3 at)
+    internal static bool KeepsClear(Match match, BuildingRecord record, Vector3 at)
     {
         foreach (BuildingState other in match.Buildings)
         {
@@ -232,7 +255,7 @@ internal static class ScenarioStaging
     /// No Unit, Deposit or Obstacle within the footprint and the placement padding: what
     /// <see cref="Match.CheckPlacement"/> checks past the fog, here for everything, seen or not.
     /// </summary>
-    private static bool HasRoom(Match match, BuildingRecord record, Vector3 at)
+    internal static bool HasRoom(Match match, BuildingRecord record, Vector3 at)
     {
         MatchRulesRecord rules = match.Definitions.Rules;
         float halfX = record.WidthCells * 0.5f;

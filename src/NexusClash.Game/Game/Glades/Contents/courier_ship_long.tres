@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/trench.tres" id="trench"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/CourierShip/courier_ship_prop.tscn" id="courier_ship_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HandOutDefinition.cs" id="HandOut"]
+[ext_resource type="Resource" path="res://Game/Glades/Burdens/ship_engine.tres" id="ship_engine"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenDepositDefinition.cs" id="OpenDeposit"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/BlastDefinition.cs" id="Blast"]
+
+[sub_resource type="Resource" id="people_price_0"]
+script = ExtResource("price")
+Good = "tools"
+Amount = 3
+OtherwiseGood = "planks"
+OtherwiseAmount = 6
+
+[sub_resource type="Resource" id="people_effect_0"]
+script = ExtResource("GivePeople")
+Count = 5
+
+[sub_resource type="Resource" id="people"]
+script = ExtResource("choice")
+Id = "people"
+DisplayName = "Cut the people out"
+Description = "{Effects.0.Count} people join you. The engine takes the cargo with it."
+Crew = 3
+Seconds = 90
+Price = [SubResource("people_price_0")]
+Effects = [SubResource("people_effect_0")]
+
+[sub_resource type="Resource" id="cool_price_0"]
+script = ExtResource("price")
+Good = "water"
+Amount = 25
+OtherwiseGood = "ice"
+OtherwiseAmount = 25
+
+[sub_resource type="Resource" id="cool_effect_0"]
+script = ExtResource("GivePeople")
+Count = 5
+AreHurt = true
+
+[sub_resource type="Resource" id="cool_effect_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"tools": 10, "parts": 10, "medicine": 5})
+
+[sub_resource type="Resource" id="cool"]
+script = ExtResource("choice")
+Id = "cool"
+DisplayName = "Cool the engine first"
+Description = "Time for both: {Effects.0.Count} people, who are hurt and need a bed, and {Effects.1.Goods.tools} Tools, {Effects.1.Goods.parts} Parts and {Effects.1.Goods.medicine} Medicine."
+Crew = 4
+Seconds = 60
+Price = [SubResource("cool_price_0")]
+Effects = [SubResource("cool_effect_0"), SubResource("cool_effect_1")]
+
+[sub_resource type="Resource" id="engine_effect_0"]
+script = ExtResource("HandOut")
+Burden = ExtResource("ship_engine")
+Count = 1
+
+[sub_resource type="Resource" id="engine_effect_1"]
+script = ExtResource("GivePeople")
+Count = 5
+Whose = 3
+
+[sub_resource type="Resource" id="engine"]
+script = ExtResource("choice")
+Id = "engine"
+DisplayName = "Take the engine"
+Description = "One of the crew carries it to your HQ in both arms, where it makes power and burns nothing. The {Effects.1.Count} get out by themselves and join your nearest rival."
+Crew = 2
+Seconds = 40
+Effects = [SubResource("engine_effect_0"), SubResource("engine_effect_1")]
+
+[sub_resource type="Resource" id="push_effect_0"]
+script = ExtResource("OpenDeposit")
+Good = "crystal"
+Yield = 225
+TakesCentre = true
+
+[sub_resource type="Resource" id="push"]
+script = ExtResource("choice")
+Id = "push"
+DisplayName = "Push it off the edge"
+Description = "It bursts below and opens a Crystal Deposit with {Effects.0.Yield}. The people stand on the grass with nothing, and go their own way."
+Crew = 6
+Seconds = 30
+Effects = [SubResource("push_effect_0")]
+
+[sub_resource type="Resource" id="clock_end_0"]
+script = ExtResource("Blast")
+Cells = 5
+Damage = 100
+
+[sub_resource type="Resource" id="clock_end_1"]
+script = ExtResource("GivePeople")
+Count = 5
+Whose = 4
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("clock")
+Seconds = 180
+AtEnd = [SubResource("clock_end_0"), SubResource("clock_end_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "courier_ship"
+DisplayName = "The Long Walk Home"
+FootprintCells = Vector2i(6, 4)
+Danger = 2
+Description = "A courier ship that came down here, with its cargo and five of its crew still inside. The engine ticks, a little faster than before."
+Sign = ExtResource("trench")
+Prop = ExtResource("courier_ship_prop")
+ClockText = "The engine bursts: {Clock.AtEnd.0.Damage} damage within {Clock.AtEnd.0.Cells} cells. The {Clock.AtEnd.1.Count} got out in time and walk to the nearest base that isn't of who opened the Glade."
+Choices = [SubResource("people"), SubResource("cool"), SubResource("engine"), SubResource("push")]
+Clock = SubResource("clock")

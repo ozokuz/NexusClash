@@ -3,6 +3,7 @@ using System.Linq;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -11,20 +12,28 @@ namespace NexusClash.Simulation.Tests.Bot;
 /// <summary>How a Bot of a living Faction gets on where its people carry their air.</summary>
 public sealed class BotAirTests
 {
-    /// <summary>Two minutes are the first trip of whoever builds or gathers out there, and its way back.</summary>
+    /// <summary>Two minutes are the first trip of whoever builds or gathers out there, and its way back. Not all leave at once, so each is followed by itself.</summary>
     [Fact]
     public void ItsPeopleComeBackForAirInTimeFromTheirFirstTrip()
     {
         StagedMatch stage = OutOfTheAir();
         int lowest = 1000;
         bool isBack = false;
+        HashSet<EntityId> low = [];
         List<TickEvent> events = [];
-        stage.RunFor(150f, result =>
+        stage.RunFor(170f, result =>
         {
             events.AddRange(result.Events.Where(each => each is OutOfAir or AirLow or EntityDestroyed));
-            int least = stage.Match.Units.Where(unit => unit.Air != null).Min(unit => unit.Air!.PerMille);
-            lowest = System.Math.Min(lowest, least);
-            isBack |= lowest < 500 && least > 500;
+            foreach (UnitState unit in stage.Match.Units.Where(unit => unit.Air != null))
+            {
+                lowest = System.Math.Min(lowest, unit.Air!.PerMille);
+                if (unit.Air.PerMille < 500)
+                {
+                    low.Add(unit.Id);
+                }
+
+                isBack |= unit.Air.PerMille > 500 && low.Contains(unit.Id);
+            }
         });
 
         Assert.Empty(events);

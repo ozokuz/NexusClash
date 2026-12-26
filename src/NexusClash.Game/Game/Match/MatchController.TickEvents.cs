@@ -35,6 +35,9 @@ public sealed partial class MatchController
     /// <summary>Raised when the local viewer saw an Accumulator burst, while the views still hold it.</summary>
     public event Action<AccumulatorBurst>? AccumulatorBurstSeen;
 
+    /// <summary>Raised when somebody blew up a rock, which everybody hears.</summary>
+    public event Action<RockBlownUp>? RockBlastSeen;
+
     /// <summary>Raised when the local viewer saw a destroyed building go up with what lay in it, while the views still hold it.</summary>
     public event Action<BuildingBurned>? BurningSeen;
 
@@ -64,6 +67,12 @@ public sealed partial class MatchController
 
     /// <summary>An auction began, or somebody won one.</summary>
     public event Action<TickEvent>? AuctionNews;
+
+    /// <summary>Raised at the Call and at the Close of a Map event, which everybody hears.</summary>
+    public event Action<TickEvent>? MapEventNews;
+
+    /// <summary>Raised for news of a Glade: it is called, opened, blown open or answered.</summary>
+    public event Action<TickEvent>? GladeNews;
 
     /// <summary>Raised when the local viewer sees Lightning strike, hears its bell or how a Storm went for its people, and when somebody breaks a Shelter open, which everybody hears.</summary>
     public event Action<TickEvent>? WeatherNews;
@@ -185,6 +194,10 @@ public sealed partial class MatchController
             case BuildingBurned burned:
                 BurningSeen?.Invoke(burned);
                 break;
+            case RockBlownUp blast:
+                RockBlastSeen?.Invoke(blast);
+                ResearchNews?.Invoke(blast);
+                break;
             case GoodsStolen stolen:
                 GoodsStolenSeen?.Invoke(stolen);
                 break;
@@ -209,6 +222,9 @@ public sealed partial class MatchController
             case TierUpgradeBegan or TierReached or TierTakenOver:
                 TierNews?.Invoke(tickEvent);
                 break;
+            case TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or GroundStruck or BorderCrossed or LevyCalled or LeverPulled or DriveInDanger or PostTaken or TestHeard or KnowledgeGained or EarNews or CartTaken or StatecraftNews:
+                ResearchNews?.Invoke(tickEvent);
+                break;
             case PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn:
                 PeopleNews?.Invoke(tickEvent);
                 break;
@@ -217,6 +233,12 @@ public sealed partial class MatchController
                 break;
             case LightningStruck or BellRung or ShelterBroken or StormPassed:
                 WeatherNews?.Invoke(tickEvent);
+                break;
+            case MapEventTurned:
+                MapEventNews?.Invoke(tickEvent);
+                break;
+            case GladeCalled or GladeOpened or GladeBlasted or GladeAnswered or GladeGoodsBrought or GladeAsked:
+                GladeNews?.Invoke(tickEvent);
                 break;
             case EnemySighted sighted:
                 EnemySightedSeen?.Invoke(sighted);

@@ -98,7 +98,7 @@ public sealed partial class Match
             return;
         }
 
-        List<NavFootprint> taken = [.. _buildings.Select(building => building.NavFootprint), .. _deposits.Select(FootprintOf)];
+        List<NavFootprint> taken = [.. _buildings.Select(building => building.NavFootprint), .. _deposits.Select(FootprintOf), .. map.Reserved.Select(place => place.Footprint)];
         if (Exchange.FindSpot(map, BuildGrid, economy, Settings.RampBuildClearance, taken) is Vector3 spot)
         {
             _exchange = new Exchange(AllocateId(), spot, new Vector2(economy.ExchangeCells * BuildGrid.CellSize));
@@ -158,7 +158,10 @@ public sealed partial class Match
 
     /// <summary>Buys for no more than <paramref name="most"/> in all, 0 for whatever it costs: who saw another price, true or not, is asked again.</summary>
     private OrderRejection BuyByHand(SideId side, Market market, DefinitionId good, int amount, Credits most) =>
-        most > default(Credits) && amount <= market.ShelfOf(good) && market.CostOf(good, amount) > most ? OrderRejection.PriceChanged : Buy(side, market, good, amount, isByHand: true);
+        most > default(Credits) && amount <= market.ShelfOf(good) && PriceToBuy(side, market, good, amount) > most ? OrderRejection.PriceChanged : Buy(side, market, good, amount, isByHand: true);
+
+    /// <summary>What <paramref name="side"/> pays for <paramref name="amount"/> of <paramref name="good"/>, with what its cards change about that.</summary>
+    private Credits PriceToBuy(SideId side, Market market, DefinitionId good, int amount) => Lowered(market.CostOf(good, amount), CostPerMilleOf(side, LoweredCost.Purchases));
 
     private OrderRejection Buy(SideId side, Market market, DefinitionId good, int amount, bool isByHand = false)
     {
@@ -172,14 +175,14 @@ public sealed partial class Match
             return OrderRejection.StockpileFull;
         }
 
-        Credits cost = market.CostOf(good, amount);
+        Credits cost = PriceToBuy(side, market, good, amount);
         OrderRejection rejection = Pay(side, cost);
         if (rejection != OrderRejection.None)
         {
             return rejection;
         }
 
-        NoteBought(side, good, amount, cost, market.IsMoved(good));
+        NoteBought(side, good, amount, cost, market.IsMoved(good) || cost < market.CostOf(good, amount));
         market.Take(good, amount);
         Report(side, good, amount, isPurchase: true, isByHand);
         Goods.Deposit(side, GoodsContext.SideWide, good, amount);
@@ -211,6 +214,7 @@ public sealed partial class Match
 
         BooksOf(side)!.ReceiveForGoods(earned - BrandShareOf(side, good, earned, isPaid: true));
         Report(side, good, amount, isPurchase: false, isByHand);
+        TellEventOfSale(side, good);
         return OrderRejection.None;
     }
 
@@ -251,6 +255,7 @@ public sealed partial class Match
                 PayUpkeep(_sides[(int)((first + i) % _sides.Count)], market);
             }
 
+            PayTolls();
             ChargeInterest();
             PayDividends();
             foreach (SideBooks books in _books)

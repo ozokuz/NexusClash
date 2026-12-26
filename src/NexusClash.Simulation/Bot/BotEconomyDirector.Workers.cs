@@ -60,7 +60,7 @@ internal sealed partial class BotEconomyDirector
                 continue;
             }
 
-            if (IsGoingInside(w, unit) || _placement.IsActiveStationScout(w, unit.Id))
+            if (w.Match.IsAtMapEvent(unit.Id) || IsGoingInside(w, unit) || _placement.IsActiveStationScout(w, unit.Id))
             {
                 continue;
             }
@@ -109,6 +109,7 @@ internal sealed partial class BotEconomyDirector
             CountStaff(w, assigned!);
         }
 
+        SendWorkersToHelp(w);
         LeaveHaulersFree(w);
         if (_constructionSitesBuffer.Count > 0)
         {

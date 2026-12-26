@@ -217,6 +217,7 @@ public sealed partial class Match
             Control.PassTo(branch, buyer);
         }
 
+        LeaveMapEvent(group);
         MoveInWithPartner(side);
         foreach (BuildingState building in _buildings)
         {
@@ -272,6 +273,8 @@ public sealed partial class Match
                 unit.Mover.Stop(this);
             }
         }
+
+        LeaveGlades(group);
     }
 
     /// <summary>

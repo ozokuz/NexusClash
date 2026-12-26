@@ -72,6 +72,11 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
+        if (terms.IsPromise && LearnedEffect<PromiseGoods>(from) == null)
+        {
+            return OrderRejection.NeedsTechnology;
+        }
+
         if (IsOutOfPlay(terms.To) || book.Of(terms.To, from).IsMuted)
         {
             return OrderRejection.TakesNoOffers;
@@ -109,10 +114,10 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        // An offer nobody made comes from an event, which says itself what a yes does (#134).
+        // An offer nobody made comes from an event that needs help (Match.EventHelp.cs).
         if (card.From is not SideId from)
         {
-            return OrderRejection.InvalidOrder;
+            return AcceptEvent(book, card, side);
         }
 
         OffersRecord rules = Mode.Offers!;
@@ -128,7 +133,14 @@ public sealed partial class Match
             return OrderRejection.CannotBeKept;
         }
 
+        if (card.Terms.SharedChoice is (DefinitionId choice, EntityId glade))
+        {
+            ShareChoice(from, side, choice, glade);
+        }
+
+        TakePromises(from, card.Terms);
         BeginDeal(book, rules, from, card.Terms, BeginLodging(book, from, card.Terms));
+        NoteAgreed(from, side);
         EndOffer(book, card, OfferEnd.Accepted);
         return OrderRejection.None;
     }
@@ -172,7 +184,7 @@ public sealed partial class Match
 
     /// <summary>Why <paramref name="side"/> can't say yes to <paramref name="card"/> as things are; none when it can.</summary>
     internal OrderRejection CanAccept(OfferCard card, SideId side) =>
-        card.From is SideId from ? CanKeep(_offers!, Mode.Offers!, side, from, card.Terms) : OrderRejection.InvalidOrder;
+        card.From is SideId from ? CanKeep(_offers!, Mode.Offers!, side, from, card.Terms) : CheckHelp(side, card.Terms.Asks);
 
     /// <summary>What ends <paramref name="card"/> without an answer now; null while it stays open. That the one it is for can't keep it isn't said: that one finds out by its yes.</summary>
     private OfferEnd? FateOf(OfferCard card)
@@ -181,12 +193,12 @@ public sealed partial class Match
         return _tick >= card.EndsAt ? OfferEnd.Lapsed
             : isForStorm && IsStormOn ? OfferEnd.StormBegan
             : IsOutOfPlay(card.Terms.To) || (card.From is SideId from && (IsOutOfPlay(from) || CanKeep(_offers!, Mode.Offers!, from, from, card.Terms) != OrderRejection.None)) ? OfferEnd.CannotBeKept
-            : null;
+            : HelpFate(card);
     }
 
     private bool IsTradePartner(SideId side, SideId other) => side != other && other != SideId.Neutral && Contains(_sides, other) && !IsBranch(other);
 
-    /// <summary>True for an offer that says something the rules know: one Good on each side at most, and no Good for itself; places on one side at most, and those only once.</summary>
+    /// <summary>True for an offer that says something the rules know: one Good on each side at most, and no Good for itself; places on one side at most, and those only once. A promise is one Good for more than one piece of another, once.</summary>
     private bool IsProperOffer(OffersRecord rules, SideId from, OfferTerms terms)
     {
         if (!IsTradePartner(from, terms.To) || terms.Times < 1 || terms.Times > rules.MostTimes || !Enum.IsDefined(terms.Risk) || terms.Gives.Count + terms.Asks.Count == 0)
@@ -194,8 +206,14 @@ public sealed partial class Match
             return false;
         }
 
+        if (terms.IsPromise && (terms.Times != 1 || _weather == null || terms.Gives.Count != 1 || terms.Asks.Count != 1 || OfferTerms.GoodOf(terms.Gives) == null || OfferTerms.GoodOf(terms.Asks) is not { Amount: > 1 }))
+        {
+            return false;
+        }
+
         List<DefinitionId> goods = [];
         int places = 0;
+        int shares = 0;
         foreach (ValueList<OfferItem> items in new[] { terms.Gives, terms.Asks })
         {
             int goodsHere = 0;
@@ -205,6 +223,8 @@ public sealed partial class Match
                 {
                     OfferItemKind.Goods => item.Good is DefinitionId good && _stores!.Has(good) && item.Amount >= 1 && item.Amount <= rules.MostGoods && goodsHere++ == 0,
                     OfferItemKind.Shelter => _weather != null && item.Good == null && item.Amount is >= 1 and <= byte.MaxValue && terms.Times == 1 && places++ == 0,
+                    OfferItemKind.SharedChoice => _glades.Count > 0 && item is { Good: not null, Amount: >= 1 } && terms.Times == 1 && shares++ == 0,
+                    OfferItemKind.Help => item.Good == null && AskerOf(new EntityId(item.Amount)) != null && terms.Times == 1,
                     _ => false,
                 };
                 if (!isProper || (item.Good is DefinitionId named && goods.Contains(named)))
@@ -237,6 +257,16 @@ public sealed partial class Match
             }
         }
 
+        if (terms.SharedChoice is (DefinitionId choice, EntityId glade) && CheckShare(side, other, choice, glade) is not OrderRejection.None and OrderRejection unshared)
+        {
+            return unshared;
+        }
+
+        if (CheckHelp(side, own) is not OrderRejection.None and OrderRejection noHelp)
+        {
+            return noHelp;
+        }
+
         GoodAmount? gives = OfferTerms.GoodOf(terms.Gives);
         GoodAmount? asks = OfferTerms.GoodOf(terms.Asks);
         if (gives == null && asks == null)
@@ -244,14 +274,31 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        if (book.Deals.FindAll(deal => deal.End == null && deal.Has(side)).Count >= rules.MostDeals)
+        if (book.Deals.FindAll(deal => deal.End == null && (deal.IsAtPort ? deal.Driver == side : deal.Has(side))).Count >= rules.MostDeals)
         {
             return OrderRejection.TooManyDeals;
         }
 
-        if (OfferTerms.GoodOf(own) is GoodAmount due && Goods.Available(side, GoodsContext.SideWide, due.Good) < due.Amount)
+        if (terms.IsPromise && IsStormOn)
+        {
+            return OrderRejection.OnlyInTheCalm;
+        }
+
+        if (terms.IsPromise && Distrusts(terms.To, from))
+        {
+            return OrderRejection.WordIsBroken;
+        }
+
+        // What somebody promises it needn't have yet, and who pays for it only the first part.
+        if (OfferTerms.GoodOf(own) is GoodAmount due && !(terms.IsPromise && side == from)
+            && Goods.Available(side, GoodsContext.SideWide, due.Good) < (terms.IsPromise ? AdvanceOf(from, due) : due.Amount))
         {
             return OrderRejection.LacksOffered;
+        }
+
+        if (PortFor(from, terms) != null)
+        {
+            return HasCart(side) ? OrderRejection.None : OrderRejection.HasNoCart;
         }
 
         if (RoutePlanOf(from, terms) is not (SideId driver, EntityId place))

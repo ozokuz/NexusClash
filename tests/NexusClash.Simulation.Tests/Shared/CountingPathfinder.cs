@@ -36,6 +36,8 @@ internal sealed class CountingPathfinder(IPathfinder inner) : IPathfinder
 
     public bool RemoveFootprint(EntityId entityId) => inner.RemoveFootprint(entityId);
 
+    public void SetOpened(IReadOnlyList<NavFootprint> grounds) => inner.SetOpened(grounds);
+
     public void ApplyChanges() => inner.ApplyChanges();
 
     public void Restore(

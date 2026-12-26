@@ -100,7 +100,7 @@ public sealed partial class PresetLibrary
         string trimmed = RequireNewName(PresetKind.Match, name, renaming: null);
         MapPreset map = FindMap(settings.MapPresetName)
             ?? throw new InvalidOperationException("Save the Map settings as a Map preset first.");
-        MatchPreset preset = new(trimmed, settings.Mode, settings.Environment, settings.PlayedStartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false) { Economy = settings.PlayedEconomy };
+        MatchPreset preset = new(trimmed, settings.Mode, settings.Environment, settings.PlayedStartingResources, settings.DepositYield, settings.HiddenMap, map.Name, IsBuiltIn: false) { Economy = settings.PlayedEconomy, Glades = settings.PlayedGlades };
         return new PresetLibrary(_maps, _matches.Append(preset));
     }
 
@@ -188,6 +188,7 @@ public sealed partial class PresetLibrary
             DepositYield = preset.DepositYield,
             HiddenMap = preset.HiddenMap,
             Economy = preset.Economy,
+            Glades = preset.Glades,
             MapPresetName = map.Name,
             MatchPresetName = preset.Name,
         };
@@ -221,7 +222,8 @@ public sealed partial class PresetLibrary
         && preset.StartingResources == settings.PlayedStartingResources
         && preset.DepositYield == settings.DepositYield
         && preset.HiddenMap == settings.HiddenMap
-        && preset.Economy == settings.PlayedEconomy;
+        && preset.Economy == settings.PlayedEconomy
+        && preset.Glades == settings.PlayedGlades;
 
     private string RequireNewName(PresetKind kind, string name, string? renaming)
     {

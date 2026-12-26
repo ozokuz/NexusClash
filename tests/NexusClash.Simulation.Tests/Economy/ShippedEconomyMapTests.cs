@@ -78,7 +78,7 @@ public sealed class ShippedEconomyMapTests
 
     private static Match Create(EnvironmentRecord world, MapSettings settings, MatchFormat format, int seed)
     {
-        GeneratedMap map = MapGenerator.Generate(settings, seed, world.ApplyTo(TestMapRules.Shipped()) with { Format = format }).Map!;
+        GeneratedMap map = MapGenerator.Generate(settings, seed, _mode.ApplyTo(world.ApplyTo(TestMapRules.Shipped())) with { Format = format }).Map!;
         return new Match(
             new MatchStartSettings(format, map.Seed) { Mode = _mode.Id, Environment = world.Id, Map = map, FogOfWar = false },
             _shipped.ReachableBy([], world.RawResources.Select(raw => raw.Good), _mode.Id),

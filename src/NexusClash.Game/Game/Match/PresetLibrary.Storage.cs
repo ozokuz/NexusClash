@@ -51,6 +51,7 @@ public sealed partial class PresetLibrary
             file.SetValue(section, DepositYieldKey, (int)preset.DepositYield);
             file.SetValue(section, HiddenMapKey, preset.HiddenMap);
             MatchSettings.WriteEconomy(file, section, preset.Economy);
+            MatchSettings.WriteGlades(file, section, preset.Glades);
             file.SetValue(section, MapPresetKey, preset.MapPresetName);
         }
     }
@@ -88,6 +89,7 @@ public sealed partial class PresetLibrary
                 Environment = MatchSettings.ReadEnvironment(file, section),
                 HiddenMap = file.GetValue(section, HiddenMapKey, false) is { VariantType: Variant.Type.Bool } hidden && hidden.AsBool(),
                 Economy = MatchSettings.ReadEconomy(file, section),
+                Glades = MatchSettings.ReadGlades(file, section),
                 MapPresetName = mapName,
             };
             library = library.SaveMatch(name, settings);

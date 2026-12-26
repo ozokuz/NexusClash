@@ -20,8 +20,8 @@ namespace NexusClash.Tests.Data;
 [TestSuite]
 public sealed class EveryFieldReachesItsRecordTests
 {
-    /// <summary>What no Resource authors, as <see cref="MatchDefinitions.PlayedIn"/> and <see cref="EnvironmentRecord.PlayedIn"/> work it out from the Match mode.</summary>
-    private const string SetByTheMode = "BuildingRecord.Credits, EnvironmentRecord.Air, EnvironmentRecord.CostSwaps, UnitRecord.Pack, WeaponRecord.Stick";
+    /// <summary>What no Resource authors, as <see cref="MatchDefinitions.PlayedIn"/> and <see cref="EnvironmentRecord.PlayedIn"/> work it out from the Match mode, or as a Host picks it (<see cref="MapEventSettings.Apply"/>).</summary>
+    private const string SetByTheMode = "BuildingRecord.Credits, EnvironmentRecord.Air, EnvironmentRecord.CostSwaps, GoodRecord.PaperOn, MapEventsRecord.IsCallOnly, UnitRecord.Pack, WeaponRecord.Stick";
 
     [TestCase]
     [RequireGodotRuntime]
@@ -69,14 +69,20 @@ public sealed class EveryFieldReachesItsRecordTests
         GoodCounts => new GoodCounts { ["unusual"] = 7 },
         GoodSwaps => new GoodSwaps { ["unusual"] = "other" },
         Array => OneOf(type.GetElementType()!, around),
+        _ when type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Godot.Collections.Array<>) => Activator.CreateInstance(type, OneOf(type.GetGenericArguments()[0], around)),
         _ when type.IsAssignableTo(typeof(Resource)) && DefinitionOf(type) is { } definition && around.Count(outer => outer == definition) < 2 => Filled(definition, around),
         _ => null,
     };
 
     private static Array OneOf(Type element, Type[] around)
     {
-        var array = Array.CreateInstance(element, 1);
-        array.SetValue(Unusual(element, element == typeof(string) ? string.Empty : element.IsValueType ? Activator.CreateInstance(element) : null, around), 0);
+        object? one = Unusual(element, element == typeof(string) ? string.Empty : element.IsValueType ? Activator.CreateInstance(element) : null, around);
+        var array = Array.CreateInstance(element, one == null ? 0 : 1);
+        if (one != null)
+        {
+            array.SetValue(one, 0);
+        }
+
         return array;
     }
 

@@ -4,6 +4,7 @@ using NexusClash.Data;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
@@ -13,25 +14,43 @@ using NexusClash.Ui.Hud.Shocks;
 
 namespace NexusClash.Ui.Hud.Trade;
 
-/// <summary>The words for offers, deals and guests. A new kind of thing to offer adds its line to <see cref="Of(OfferItem, MatchGoods, int)"/>.</summary>
+/// <summary>The words for offers, deals and guests. A new kind of thing to offer adds its line to <see cref="Of(OfferItem, MatchGoods, int, MatchView?)"/>.</summary>
 public static class OffersText
 {
-    private const string NoPost = "Goods for Goods needs a Market Post of one of you. Without it you can only give something away";
+    private const string NoPost = "Goods for Goods needs a Market Post of one of you, or a rival's port that roads lead to. Without it you can only give something away";
 
     /// <summary>"30 Wood", or for more than one round "30 Wood, 5 times (150)".</summary>
-    public static string Of(OfferItem item, MatchGoods goods, int times = 1)
+    /// <param name="view">Where an event that needs help is looked up.</param>
+    public static string Of(OfferItem item, MatchGoods goods, int times = 1, MatchView? view = null)
     {
-        string text = item.Kind == OfferItemKind.Shelter ? $"{item.Amount} {(item.Amount == 1 ? "place" : "places")} in a Shelter until the Storm is over"
+        string text = item.Kind == OfferItemKind.Help ? $"help at {NameOf(new EntityId(item.Amount), view)}"
+            : item.Kind == OfferItemKind.SharedChoice ? "half of a Choice in a Glade, for half its price: both crews fill one bar"
+            : item.Kind == OfferItemKind.Shelter ? $"{item.Amount} {(item.Amount == 1 ? "place" : "places")} in a Shelter until the Storm is over"
             : $"{item.Amount} {(item.Good is { } good ? goods.GetDisplayName(good) : string.Empty)}";
         return times > 1 ? $"{text}, {times} times ({item.Amount * times})" : text;
     }
 
     /// <summary>All of one side of an offer; "nothing" when that is what it is.</summary>
-    public static string Of(IEnumerable<OfferItem> items, MatchGoods goods, int times = 1)
+    public static string Of(IEnumerable<OfferItem> items, MatchGoods goods, int times = 1, MatchView? view = null)
     {
-        string text = string.Join(" and ", items.Select(item => Of(item, goods, times)));
+        string text = string.Join(" and ", items.Select(item => Of(item, goods, times, view)));
         return text.Length > 0 ? text : "nothing";
     }
+
+    /// <summary>What the Map event <paramref name="mapEvent"/> is called.</summary>
+    public static string NameOf(EntityId mapEvent, MatchView? view) =>
+        new[] { view?.Events?.Current, view?.Events?.LeftOpen }.FirstOrDefault(each => each?.Id == mapEvent) is MapEventView known ? MatchConfig.GetMapEventDisplayName(known.Event) : "a Map event";
+
+    /// <summary>The Map event that Sides can promise to help at now; null when there is none.</summary>
+    public static MapEventView? AskerOf(MatchController match)
+    {
+        MapEventsRecord? rules = match.Definitions?.ModeOrDefault(match.Config.Mode).Events;
+        return new[] { match.LastView?.Events?.Current, match.LastView?.Events?.LeftOpen }.FirstOrDefault(each => each is { Contest: FieldView { Phase: 0 } } && rules?.Get(each.Event).Contest.AsksForHelp == true);
+    }
+
+    /// <summary>What a promise of help means.</summary>
+    public static string Promise(MatchController match) =>
+        $"Everybody hears the promise. Whoever gives no help until the event closes loses {match.Definitions?.ModeOrDefault(match.Config.Mode).Events?.Open?.BrokenPledgeRenown ?? 0} Renown";
 
     /// <summary>"30 Wood for 40 Bread, 5 times", what the reader gives first.</summary>
     public static string Short(GoodAmount gives, GoodAmount? gets, int times, MatchGoods goods) =>
@@ -39,10 +58,12 @@ public static class OffersText
 
     /// <summary>Whose Carts drive, and where to; empty for an offer without Goods.</summary>
     /// <param name="driver">Whose Carts drive; null when nobody has a Market Post for it.</param>
-    public static string Drives(OfferTerms terms, SideId? driver, SideId reader, SideId other)
+    /// <param name="port">Whose port both drive to; null for a trade without one.</param>
+    public static string Drives(OfferTerms terms, SideId? driver, SideId reader, SideId other, SideId? port = null)
     {
         bool isTrade = OfferTerms.GoodOf(terms.Gives) != null && OfferTerms.GoodOf(terms.Asks) != null;
         return OfferTerms.GoodOf(terms.Gives) == null && OfferTerms.GoodOf(terms.Asks) == null ? string.Empty
+            : isTrade && port is SideId host ? $"Your Carts and {SideNames.Of(other)}'s meet at {SideNames.Of(host)}'s port, where one piece in ten stays"
             : driver is not SideId by ? NoPost
             : (by == reader, isTrade) switch
             {
@@ -66,10 +87,10 @@ public static class OffersText
             { End: not null } => string.Empty,
             { IsDriver: false, Owed: > 0, Fetches: GoodAmount again } => $"set out {deal.Owed} {goods.GetDisplayName(again.Good)} again",
             { IsDriver: false, Stage: DealStage.SetsOut, Fetches: GoodAmount part } => $"set out {part.Amount} {goods.GetDisplayName(part.Good)}",
-            { IsDriver: true, Stage: DealStage.Brings, OnCarts: 0 } => $"bring {deal.Brings.Amount - deal.Brought} {goods.GetDisplayName(deal.Brings.Good)}",
+            { IsDriver: true, Stage: DealStage.Brings, OnCarts: 0 } when deal.Brought < deal.Brings.Amount => $"bring {deal.Brings.Amount - deal.Brought} {goods.GetDisplayName(deal.Brings.Good)}",
             _ => string.Empty,
         };
-        return what.Length == 0 ? string.Empty : $"The deal with {SideNames.Of(deal.Other)} waits for you to {what}, {ShockText.Clock(deal.SecondsLeft)} left";
+        return what.Length == 0 ? string.Empty : $"The deal with {SideNames.Of(deal.Other)} waits for you to {what}, {(deal is { PromisedBy: not null, Rest: 0 } ? "before the Storm" : $"{ShockText.Clock(deal.SecondsLeft)} left")}";
     }
 
     /// <summary>How far a deal is, with what it waits for.</summary>
@@ -81,6 +102,7 @@ public static class OffersText
         string owed = deal.Owed > 0 && deal.Fetches is GoodAmount again ? $"{host} out {deal.Owed} {goods.GetDisplayName(again.Good)} again" : string.Empty;
         string state = deal.Stage switch
         {
+            DealStage.Brings when deal.Port is SideId port => $"At {SideNames.Of(port)}'s port. {(deal.Brought < deal.Brings.Amount ? $"{carts} bring {goods.GetDisplayName(deal.Brings.Good)}: {deal.Brought}/{deal.Brings.Amount} there{OnTheWay(deal)}" : $"{SideNames.Of(deal.Other)}'s Carts aren't there yet")}",
             DealStage.SetsOut when deal.Fetches is GoodAmount part => $"{host} out {part.Amount} {goods.GetDisplayName(part.Good)} first",
             DealStage.Brings => $"{carts} bring {goods.GetDisplayName(deal.Brings.Good)}: {deal.Brought}/{deal.Brings.Amount} there{OnTheWay(deal)}",
             DealStage.Fetches when owed.Length > 0 => owed,
@@ -88,8 +110,14 @@ public static class OffersText
             DealStage.IsOff => $"Off: {Why(deal.End ?? DealEnd.CalledOff)}. {carts} fetch what is theirs{(deal.Waiting > 0 ? $", {deal.Waiting} still there" : string.Empty)}",
             _ => string.Empty,
         };
+        state = Promised(deal) + state;
         return deal.Times > 1 && deal.Stage != DealStage.IsOff ? $"{deal.Rounds}/{deal.Times} done. {state}" : state;
     }
+
+    /// <summary>What was promised before the next Storm, and what of the pay is out; empty for any other deal.</summary>
+    private static string Promised(DealView deal) => deal.PromisedBy is null || deal.Stage is DealStage.IsOff or DealStage.Fetches ? string.Empty
+        : deal.Rest > 0 ? $"In advance, {deal.Rest} more follow once the Goods are there. "
+        : deal.PromisedBy == deal.Other ? "Paid in part, the Goods are due before the Storm. " : "You were paid in part: due before the Storm. ";
 
     private static string OnTheWay(DealView deal) => deal.OnCarts > 0 ? $", {deal.OnCarts} on Carts" : string.Empty;
 
@@ -102,6 +130,7 @@ public static class OffersText
         DealEnd.SideOut => "a Side is out of the match",
         DealEnd.Robbed => "one robbed the other",
         DealEnd.PostRobbed => "the Market Post was robbed",
+        DealEnd.Late => "the Storm came first",
         _ => "called off",
     };
 
@@ -121,6 +150,11 @@ public static class OffersText
         if (partner.Broken > 0)
         {
             parts.Add($"{partner.Broken} broken by it");
+        }
+
+        if (partner.HasCrossed || partner.WasCrossed)
+        {
+            parts.Add(partner.HasCrossed ? "its fighters crossed your border first" : "your fighters crossed its border first");
         }
 
         return string.Join(", ", parts) + (partner.HasRobbed ? ". It robbed you lately" : string.Empty);
@@ -159,6 +193,7 @@ public static class OffersText
                 DealEnd.SideOut => "a Side is out of the match",
                 DealEnd.Robbed => $"{by} robbed the other",
                 DealEnd.PostRobbed => $"{by} robbed the Market Post",
+                DealEnd.Late => $"the Storm is here, and {by} broke the promise",
                 _ => "it can't be kept",
             };
     }

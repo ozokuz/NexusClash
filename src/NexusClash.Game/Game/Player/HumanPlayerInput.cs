@@ -1,15 +1,16 @@
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using Godot;
-using NexusClash.Simulation.Views;
 using NexusClash.Data;
+using NexusClash.Entities;
 using NexusClash.Entities.Buildings;
 using NexusClash.Entities.Piles;
 using NexusClash.Entities.Units;
-using NexusClash.Entities;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
 using NexusClash.Systems.Construction;
 using NexusClash.Systems.FogOfWar;
 using NexusClash.Systems.Lan;
@@ -17,9 +18,11 @@ using NexusClash.Systems.Orders;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
 using NexusClash.World.Carts;
+using NexusClash.World.Links;
 using NexusClash.World.Stakes;
+using NexusClash.World.MapEvents;
 using NexusClash.World.Traders;
-using NexusClash.Simulation.Orders;
+using NexusClash.World.Wounded;
 
 namespace NexusClash.Player;
 
@@ -151,7 +154,7 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
-        if (HandleSchemeInput(@event) || HandleAimInput(@event))
+        if (HandleAnswerInput(@event) || HandleSchemeInput(@event) || HandleAimInput(@event))
         {
             GetViewport()?.SetInputAsHandled();
             return;
@@ -264,58 +267,6 @@ public sealed partial class HumanPlayerInput : Node
         }
     }
 
-    private ProductionBuilding? GetSelectedPlayerProductionBuilding()
-    {
-        if (_selection.HasUnitSelection)
-        {
-            return null;
-        }
-
-        Building? building = _selection.SelectedBuilding;
-        if (building == null || !building.IsAlive || !building.IsOperational || building.Side != SelectableSide)
-        {
-            return null;
-        }
-
-        return building.ProductionBuilding;
-    }
-
-    /// <summary>Queues the Unit <paramref name="key"/> stands for on the selected factory; false when none is selected or it makes no such Unit.</summary>
-    private bool QueueUnitOnSelectedFactory(Key key, MatchController match)
-    {
-        var lan = LanSession.From(this);
-        if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
-        {
-            return false;
-        }
-
-        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
-        if (factory == null || !ControlBindings.TryGetUnitForKey(key, factory.ProducedIn(match), out DefinitionId type))
-        {
-            return false;
-        }
-
-        return factory.EnqueueUnit(type, match);
-    }
-
-    private bool TogglePauseOnSelectedFactory(MatchController match)
-    {
-        var lan = LanSession.From(this);
-        if (lan != null && lan.IsLanMatch && !lan.IsGameplayReady)
-        {
-            return false;
-        }
-
-        ProductionBuilding? factory = GetSelectedPlayerProductionBuilding();
-        if (factory == null)
-        {
-            return false;
-        }
-
-        factory.TogglePaused(match);
-        return true;
-    }
-
     public void HandleLeftMouseButton(bool pressed, Vector2 screenPos, bool shiftHeld)
     {
         if (pressed)
@@ -382,7 +333,7 @@ public sealed partial class HumanPlayerInput : Node
 
         if (PlayerWorldPicking.TryIntersectGround(_mainCamera, screenPos, ActiveMatch?.Map?.Terrain, out Vector3 groundPoint))
         {
-            if (ctrlHeld || shiftHeld || !TryRightClickRoad(groundPoint))
+            if (ctrlHeld || shiftHeld || !(TryRightClickGlade(groundPoint) || TryRightClickRoad(groundPoint)))
             {
                 IssueRightClickOrder(ctrlHeld ? MatchOrderKind.AttackMove : MatchOrderKind.Move, null, groundPoint, shiftHeld, screenPos);
             }
@@ -429,7 +380,27 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
+        if (PlayerWorldPicking.FindAncestor<BalloonVisual>(hitNode) is BalloonVisual balloon && TryRightClickBalloon(balloon))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<WoundedVisual>(hitNode) is WoundedVisual wounded && TryRightClickWounded(wounded))
+        {
+            return;
+        }
+
         if (PlayerWorldPicking.FindAncestor<TraderLanding>(hitNode) is TraderLanding landing && TryRightClickLanding(landing))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<EventPlace>(hitNode) is EventPlace place && TryRightClickEvent(place, hitPoint))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<Unit>(hitNode) is Unit { Side: SideId.Neutral } beast && TryRightClickBeast(beast))
         {
             return;
         }
@@ -466,7 +437,7 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
-            if (!altHeld && !shiftHeld && TryRightClickColdGenerator(hitBuilding))
+            if (!altHeld && !shiftHeld && TryRightClickHandWork(hitBuilding))
             {
                 return;
             }
@@ -505,13 +476,13 @@ public sealed partial class HumanPlayerInput : Node
                 return;
             }
 
-            if (TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
+            if ((!shiftHeld && TryRightClickPost(hitBuilding)) || TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
             {
                 return;
             }
         }
 
-        if (hitEntity == null && !shiftHeld && TryRightClickRoad(hitPoint))
+        if (hitEntity == null && !shiftHeld && (TryRightClickGlade(hitPoint) || TryRightClickRoad(hitPoint)))
         {
             return;
         }
@@ -538,6 +509,11 @@ public sealed partial class HumanPlayerInput : Node
     public void PerformClickSelection(Vector2 screenPos, bool shiftHeld)
     {
         if (_mainCamera != null && PlayerWorldPicking.TryRaycastWorld(_mainCamera, screenPos, out Node? clicked, out _) && TryClickTell(clicked))
+        {
+            return;
+        }
+
+        if (!shiftHeld && TryClickGladeAt(screenPos))
         {
             return;
         }

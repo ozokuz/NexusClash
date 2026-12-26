@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Combat;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Movement;
 using NexusClash.Simulation.Orders;
@@ -345,6 +346,17 @@ public sealed partial class Match
                 return StartCrew(unit, order.Target) == OrderRejection.None;
             case UnitOrderKind.WorkOnRoads:
                 return _roads is Roads.RoadNetwork roads && BuildGrid.TryCellAt(order.Point, out int x, out int z) && SendToRoads(roads, unit.Side, [unit], roads.IndexOf(x, z));
+            case UnitOrderKind.DeliverToEvent:
+                return TakerOf(order.Target) is { } taker && order.Definition is DefinitionId brought && SendWithGoods(unit, taker, brought) == OrderRejection.None;
+            case UnitOrderKind.AttendEvent:
+                return SpotsOf(order.Target) is { Contest: IHasSpots spots } attended && Hosted(attended, () => spots.MayGoTo(this, unit.Side, order.Spot)) == OrderRejection.None && SendToSpot(unit, attended, order.Spot) == OrderRejection.None;
+            case UnitOrderKind.FetchFromEvent:
+                return _event?.Id == order.Target && _event.Contest is IHandsOut hands && hands.MayFetch(this, unit.Side, order.Spot) == OrderRejection.None && SendToFetch(unit, order.Spot) == OrderRejection.None;
+            case UnitOrderKind.CarryBurden:
+                return _burdens.Find(burden => burden.Id == order.Target) is { Id.IsNone: false, Carrier.IsNone: true, IsThere: false } left && _buildingsById.TryGetValue(order.From, out BuildingState? goal)
+                    && TakeBurden(unit, left, goal) == OrderRejection.None;
+            case UnitOrderKind.OpenGlade or UnitOrderKind.ListenAtGlade or UnitOrderKind.ForceGlade or UnitOrderKind.ShutGladeGate:
+                return GoOnAtGlade(unit, order);
             case UnitOrderKind.AttackMove:
                 if (TryValidateDestination(id, order.Point, out Vector3 attackPoint, out Vector3[]? attackPath, waitsAtGates: true))
                 {

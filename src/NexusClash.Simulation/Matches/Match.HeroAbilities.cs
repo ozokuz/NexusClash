@@ -48,6 +48,11 @@ public sealed partial class Match
             return OrderRejection.NotCastable;
         }
 
+        if (IsInPort(unit.Position))
+        {
+            return OrderRejection.InFreePort;
+        }
+
         if (unit.Conditions.IsStunned || unit.Conditions.IsSilenced)
         {
             return unit.Conditions.IsStunned ? OrderRejection.Stunned : OrderRejection.Silenced;
@@ -245,7 +250,7 @@ public sealed partial class Match
         foreach (UnitState other in _units)
         {
             if (other.CanBeForced && !AreAllies(other.Side, hero.Side)
-                && UnitEdgeDistance(other, hero.Position) <= pull.Radius && IsVisibleTo(hero.Side, other.Id))
+                && UnitEdgeDistance(other, hero.Position) <= pull.Radius && IsVisibleTo(hero.Side, other.Id) && MayHarm(hero.Id, null, other))
             {
                 other.Forced.Drag(hero.Id, pull.Speed, pull.Seconds);
                 any = true;
@@ -346,7 +351,7 @@ public sealed partial class Match
         List<EntityId> hit = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.CanBeHit && !AreAllies(unit.Side, side)
+            if (CanHarm(side, unit)
                 && UnitMover.FlatDistanceToSegment(unit.Position, from, to) <= (width * 0.5f) + unit.CollisionRadius)
             {
                 hit.Add(unit.Id);

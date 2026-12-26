@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Units/unit.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/PackTrain/pack_beast.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/PackTrain/pack_beast_legs_a.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/PackTrain/pack_beast_legs_b.glb" id="4"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/PackTrain/pack_beast_load.glb" id="5"]
+
+[sub_resource type="CapsuleShape3D" id="hit"]
+radius = 0.4
+height = 0.9
+
+[node name="PackBeast" instance=ExtResource("1")]
+
+[node name="MoveToTarget" parent="." index="0"]
+_radius = 0.25
+_height = 0.9
+
+[node name="HitBody" parent="." index="1"]
+position = Vector3(0, 0.45, 0)
+
+[node name="CollisionShape3D" parent="HitBody" index="0"]
+shape = SubResource("hit")
+
+[node name="HealthBarAnchor" parent="Visuals" index="2"]
+position = Vector3(0, 1.05, 0)
+
+[node name="Model" parent="Visuals" instance=ExtResource("2")]
+
+[node name="LegsA" type="Node3D" parent="Visuals"]
+position = Vector3(0, 0.28, 0)
+
+[node name="Model" parent="Visuals/LegsA" instance=ExtResource("3")]
+position = Vector3(0, -0.28, 0)
+
+[node name="LegsB" type="Node3D" parent="Visuals"]
+position = Vector3(0, 0.28, 0)
+
+[node name="Model" parent="Visuals/LegsB" instance=ExtResource("4")]
+position = Vector3(0, -0.28, 0)
+
+[node name="Load" type="Node3D" parent="Visuals"]
+
+[node name="Model" parent="Visuals/Load" instance=ExtResource("5")]

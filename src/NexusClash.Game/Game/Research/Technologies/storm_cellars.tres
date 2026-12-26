@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TechnologyDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Research/TechnologyDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Research/Icons/storm_cellars.svg" id="2"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/DigCellarsDefinition.cs" id="3"]
+[ext_resource type="Script" path="res://Game/Research/DeedDefinition.cs" id="deed"]
+
+[sub_resource type="Resource" id="deed_1"]
+script = ExtResource("deed")
+Text = "Lose {Amount} Units in one Storm"
+Kind = 20
+Amount = 2
+Span = 3
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("3")
+Places = 4
+Cost = Dictionary[String, int]({"stone": 12})
+Seconds = 30
+
+[resource]
+script = ExtResource("1")
+Id = "storm_cellars"
+DisplayName = "Storm Cellars"
+Description = "You can dig a cellar under your buildings for some Stone: four neighbours hide there in a Storm, and the crew above has its meals brought from below. Nobody gets out before the Storm is over, even if the building falls."
+Icon = ExtResource("2")
+Branch = 2
+Knowledge = 20
+Goods = Dictionary[String, int]({"planks": 2})
+Breakthrough = [SubResource("deed_1")]
+Effects = [SubResource("effect_1")]

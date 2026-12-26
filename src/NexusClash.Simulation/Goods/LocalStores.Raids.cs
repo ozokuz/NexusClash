@@ -15,7 +15,7 @@ public sealed partial class LocalStores
 {
     /// <summary>
     /// Takes up to <paramref name="most"/> of the Good <paramref name="building"/> holds most of, the first of equals in the match's order, out
-    /// of its Out-tray, its Depot, heap, Granary or counter and last its In-tray; waste only where there is nothing better, and null when they are empty. What nobody was promised goes first. The caller has it in hand then.
+    /// of its Out-tray, its Depot, heap, Granary or counter and last its In-tray; a paper before anything else, waste only where there is nothing better, and null when they are empty. What nobody was promised goes first. The caller has it in hand then.
     /// </summary>
     internal GoodAmount? Rob(EntityId building, int most)
     {
@@ -24,13 +24,13 @@ public sealed partial class LocalStores
             return null;
         }
 
-        GoodsStore[] stores = [.. new[] { at.OutTray, at.Depot, at.Heap, at.Larder, at.Counter, at.Guests, at.InTray }.OfType<GoodsStore>()];
+        GoodsStore[] stores = [.. new[] { at.OutTray, at.Depot, at.Heap, at.Larder, at.OnShelf, at.Counter, at.Guests, at.InTray }.OfType<GoodsStore>()];
         int good = -1;
         int held = 0;
-        for (int i = 0; i < _goods.Length; i++)
+        for (int i = 0; i < Ledger.InPlay; i++)
         {
             int lies = stores.Sum(store => store.Held(i));
-            bool isBetter = good < 0 || _isWaste[good] == _isWaste[i] ? lies > held : lies > 0 && _isWaste[good];
+            bool isBetter = lies > 0 && (good < 0 || WorthOf(i) > WorthOf(good) || (WorthOf(i) == WorthOf(good) && lies > held));
             (good, held) = isBetter ? (i, lies) : (good, held);
         }
 
@@ -53,6 +53,8 @@ public sealed partial class LocalStores
         }
 
         return new GoodAmount(_goods[good], amount);
+
+        int WorthOf(int which) => which >= _firstPaper ? 2 : _isWaste[which] ? 0 : 1;
     }
 
     /// <summary><paramref name="carrier"/> lost <paramref name="amount"/> of what it brings: it needs that much less room where it goes.</summary>
@@ -99,9 +101,9 @@ public sealed partial class LocalStores
 
         CancelHaulsAt(building);
         LetHaulersGo(building);
-        foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Heap, at.Larder })
+        foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Heap, at.Larder, at.OnShelf })
         {
-            for (int good = 0; store != null && good < _goods.Length; good++)
+            for (int good = 0; store != null && good < Ledger.InPlay; good++)
             {
                 _usable[IndexOf(at.Side)][good] -= store.Usable(good);
                 _usable[IndexOf(side)][good] += store.Usable(good);

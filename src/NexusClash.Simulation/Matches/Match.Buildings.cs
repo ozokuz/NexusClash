@@ -85,7 +85,8 @@ public sealed partial class Match
             return room;
         }
 
-        if (!HasSiteBills && !ChargeForBuilding(side, GoodsContext.At(check.Position), record.Cost))
+        GoodAmounts bill = BillFor(side, record);
+        if (!HasSiteBills && !ChargeForBuilding(side, GoodsContext.At(check.Position), bill))
         {
             return PlacementRejection.InsufficientResources;
         }
@@ -93,8 +94,9 @@ public sealed partial class Match
         // CheckPlacement found that it can.
         Pay(side, Economy.Credits.Of(record.Credits));
 
-        BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
-        NoteBuiltIn(side, site.Id, HasSiteBills ? [] : record.Cost);
+        BuildingState site = CreateBuilding(side, record, placement, underConstruction: true, bill);
+        site.KnowHow.IsCopy = ResearchOf(side)?.Patterns is StandardPatterns patterns && BuildBill.IsCopy(record, patterns, CountForPattern(side, definition));
+        NoteBuiltIn(side, site.Id, HasSiteBills ? [] : bill);
         BuildOverStakes(site);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
@@ -138,6 +140,11 @@ public sealed partial class Match
         if (!_buildingsById.TryGetValue(id, out BuildingState? building))
         {
             return false;
+        }
+
+        if (isAttack && by is SideId enemy && enemy != building.Side)
+        {
+            NoteAttacked(building);
         }
 
         if (!building.TakeDamage(amount, isAttack ? Definitions.Rules.RemovalUnderAttackSeconds : 0f))
@@ -247,63 +254,6 @@ public sealed partial class Match
         return count;
     }
 
-    /// <summary>
-    /// Rebuilds the navmesh after a restore from the Map's terrain, then every live building's and
-    /// undepleted Deposit's footprint and every Hero's wall under its id, and puts the navigation version back, so Units
-    /// repath exactly as they did when the keyframe was taken. Footprints that were waiting to leave
-    /// the navmesh wait again.
-    /// </summary>
-    private void RestoreNavigation(int navigationVersion, List<EntityId> pendingRemovals)
-    {
-        List<KeyValuePair<EntityId, NavFootprint>> obstacles = new();
-        List<KeyValuePair<EntityId, NavFootprint>> removing = new();
-        foreach (DepositState deposit in _deposits)
-        {
-            KeyValuePair<EntityId, NavFootprint> entry = new(deposit.Id, FootprintOf(deposit));
-            if (!deposit.IsDepleted)
-            {
-                obstacles.Add(entry);
-            }
-            else if (pendingRemovals.Contains(deposit.Id))
-            {
-                removing.Add(entry);
-            }
-        }
-
-        foreach (BuildingState building in _buildings)
-        {
-            KeyValuePair<EntityId, NavFootprint> entry = new(building.Id, building.NavFootprint);
-            if (building.IsAlive)
-            {
-                obstacles.Add(entry);
-            }
-            else if (pendingRemovals.Contains(building.Id))
-            {
-                removing.Add(entry);
-            }
-        }
-
-        foreach (UnitState unit in _units)
-        {
-            if (unit.Hero is { IsWall: true } hero)
-            {
-                obstacles.Add(new(unit.Id, hero.Wall));
-            }
-        }
-
-        if (_exchange is Economy.Exchange exchange)
-        {
-            obstacles.Add(new(exchange.Id, exchange.NavFootprint));
-        }
-
-        if (_roads is Roads.RoadNetwork roads)
-        {
-            obstacles.AddRange(roads.WallFootprints(GroundHeightAt));
-        }
-
-        Pathfinder.Restore(obstacles, removing, navigationVersion);
-    }
-
     internal bool IsHq(BuildingState building) => Definitions.GetBuilding(building.Definition).IsHq;
 
     private List<EntityId> BuildingIdsOf(SideId side)
@@ -320,7 +270,7 @@ public sealed partial class Match
         return ids;
     }
 
-    private BuildingState CreateBuilding(SideId side, BuildingRecord record, BuildPlacement placement, bool underConstruction)
+    private BuildingState CreateBuilding(SideId side, BuildingRecord record, BuildPlacement placement, bool underConstruction, GoodAmounts? bill = null)
     {
         if (side == SideId.Neutral && (record.IsHq || record.HeroHome != null))
         {
@@ -328,6 +278,8 @@ public sealed partial class Match
         }
 
         BuildingState building = new(AllocateId(), side, record, placement, GroundCenterOf(record, placement), underConstruction);
+        building.KnowHow.PlacedAt = _tick;
+        building.KnowHow.Bill = bill == record.Cost ? null : bill;
         _buildings.Add(building);
         ForgetBuildingIndex();
         _buildingsById.Add(building.Id, building);
@@ -343,15 +295,21 @@ public sealed partial class Match
         }
 
         NoteHqStands(building);
-        BuildOverRoads(building.NavFootprint);
-        Pathfinder.SetFootprint(building.Id, building.NavFootprint);
+        if (building.IsSolid)
+        {
+            BuildOverRoads(building.NavFootprint);
+            Pathfinder.SetFootprint(building.Id, building.NavFootprint);
+        }
+
+        NoteCamp(building);
+        OpenFootOf(building);
         return building;
     }
 
     private void CompleteDeconstruct(BuildingState building)
     {
         Remove(building); // Before the refund, which would else go into stores that are about to close.
-        Refund(building, Definitions.Rules.DeconstructRefundFraction);
+        Refund(building, Definitions.GetBuilding(building.Definition).KnowHow is { PacksUp: true } ? 1f : Definitions.Rules.DeconstructRefundFraction);
     }
 
     private void Remove(BuildingState building)
@@ -406,40 +364,6 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>
-    /// The buildings whose footprints were taken out of the navmesh but wait for the next
-    /// <see cref="ApplyBuildingRemovals"/> (or other rebuild), in id order: until then paths still go round them.
-    /// </summary>
-    private List<EntityId> WalkPendingRemovals(IStateWalker walker)
-    {
-        List<EntityId> pending = new();
-        if (!walker.IsReading)
-        {
-            foreach (EntityId id in Pathfinder.PendingRemovals)
-            {
-                // Positive ids are the match's buildings and Deposits; Rail-bed, below zero, never waits.
-                if (id.Value > 0)
-                {
-                    pending.Add(id);
-                }
-            }
-        }
-
-        int count = pending.Count;
-        walker.Walk(ref count);
-        for (int i = 0; i < count; i++)
-        {
-            int id = walker.IsReading ? 0 : pending[i].Value;
-            walker.Walk(ref id);
-            if (walker.IsReading)
-            {
-                pending.Add(new EntityId(id));
-            }
-        }
-
-        return pending;
-    }
-
     private void WalkBuildings(IStateWalker walker)
     {
         for (int i = 0; i < _startingHqs.Length; i++)
@@ -460,6 +384,7 @@ public sealed partial class Match
             {
                 BuildingState building = new();
                 building.Walk(walker);
+                building.IsSolid = !IsRoof(Definitions.GetBuilding(building.Definition));
                 _buildings.Add(building);
                 _buildingsById.Add(building.Id, building);
             }

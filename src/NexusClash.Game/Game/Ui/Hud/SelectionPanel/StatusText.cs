@@ -28,6 +28,14 @@ public static class StatusText
         return activity.Kind switch
         {
             UnitActivityKind.Moving => "Moving",
+            UnitActivityKind.OpeningGlade => "Opening a Glade",
+            UnitActivityKind.ShuttingGladeGate => "Shutting a gate",
+            UnitActivityKind.ListeningAtGlade => "Listening at a Glade",
+            UnitActivityKind.Surveying => $"Survey party with {cargo ?? "a cart"}",
+            UnitActivityKind.ForcingGlade => "Using force in a Glade",
+            UnitActivityKind.Called => "Listening to something in a Glade. Any Order brings it back",
+            UnitActivityKind.CarryingBurden => "Carrying something heavy out of a Glade",
+            UnitActivityKind.WaitingAtGlade => "Survey party at the Glade",
             UnitActivityKind.AttackMoving => "Attack-moving",
             UnitActivityKind.MovingToDeposit => cargo != null ? $"Moving to {cargo} Deposit" : "Moving to Deposit",
             UnitActivityKind.MovingToPile => cargo != null ? $"Moving to gather {cargo}" : "Moving to a pile",
@@ -41,8 +49,11 @@ public static class StatusText
             UnitActivityKind.MovingToBuild => subject != null ? $"Moving to build {subject}" : "Moving to build",
             UnitActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
             UnitActivityKind.PullingCart => "Pulling a Cart",
+            UnitActivityKind.TakingCart => "Taking a Cart",
+            UnitActivityKind.DrivingTakenCart => "Driving a taken Cart home",
             UnitActivityKind.MovingToCart => "Moving to a Cart",
             UnitActivityKind.WorkingOnRoad => "Working on the road",
+            UnitActivityKind.EmptyingCatcher => subject != null ? $"Emptying the {subject}" : "Emptying a catcher",
             UnitActivityKind.StartingGenerator => subject != null ? $"Starting the {subject} by its wheel" : "Starting a Generator",
             UnitActivityKind.Attacking => subject != null ? $"Attacking {subject}" : "Attacking",
             UnitActivityKind.Rearming => "Rearming",
@@ -57,6 +68,9 @@ public static class StatusText
             UnitActivityKind.MovingToStake => subject != null ? $"Going to stake ground for {subject}" : "Going to stake ground",
             UnitActivityKind.PullingStake => "Going to pull out a stake",
             UnitActivityKind.Racing => "Running to the Trader with a bill",
+            UnitActivityKind.DeliveringToEvent => cargo != null ? $"Bringing {cargo} to a Map event" : "Fetching Goods for a Map event",
+            UnitActivityKind.MovingToEvent => cargo != null ? $"Carrying {cargo} home from a Map event" : "Going to a Map event",
+            UnitActivityKind.AttendingEvent => "Staying at a Map event",
             UnitActivityKind.WaitingInLine => "Waiting for its turn at the Trader",
             UnitActivityKind.MovingToSteal => subject != null ? $"Moving to steal from {subject}" : "Moving to steal",
             UnitActivityKind.Stealing => subject != null ? $"Stealing from {subject}" : "Stealing",
@@ -83,6 +97,11 @@ public static class StatusText
             UnitActivityKind.Seized => "Stopped here for lack of care: goes on by itself once its Side does better",
             UnitActivityKind.MovingToBed => subject != null ? $"Hurt, on the way to a bed in the {subject}" : "Hurt, on the way to a bed",
             UnitActivityKind.RestingHurt => "Hurt, and rests here: no bed to go to",
+            UnitActivityKind.FetchingWounded => "Running to one of the wounded",
+            UnitActivityKind.CarryingWounded => subject != null ? $"Carrying one of the wounded to the {subject}" : "Carrying one of the wounded",
+            UnitActivityKind.CarryingLaboratory => "Carries the Field Laboratory with another",
+            UnitActivityKind.Escorting => "Walking along with a convoy",
+            UnitActivityKind.CarryingAlong => subject != null ? $"Taking a load along to the {subject}" : "Taking a load along",
             UnitActivityKind.MovingToAir => subject != null ? $"Going back to the {subject} for air" : "Going back for air",
             UnitActivityKind.FillingTank => "Filling its tank with air",
             _ => "Idle",
@@ -99,6 +118,10 @@ public static class StatusText
         NeutralGoalKind.Flee => "Runs away from who comes near",
         NeutralGoalKind.Carry => "Carries Goods and drops them when it dies",
         NeutralGoalKind.Retaliate => "Attacks only who attacks it",
+        NeutralGoalKind.Return => "On its way home into its Glade",
+        NeutralGoalKind.Follow => "Goes after what was taken out of its Glade, and strikes who has it",
+        NeutralGoalKind.Visit => "On a visit: the buildings beside it stand still while it stays",
+        NeutralGoalKind.GuardFor => "Guards this area against everybody but those it is grateful to",
         _ => string.Empty,
     };
 
@@ -174,6 +197,7 @@ public static class StatusText
             (UnitConditionFlags.Leaping, "Leaping"),
             (UnitConditionFlags.Flat, "Flat battery"),
             (UnitConditionFlags.Seized, "Seized: standing still"),
+            (UnitConditionFlags.Posted, "Has a post: eats for two and can't Retrain"),
             (UnitConditionFlags.Hurt, "Hurt: walks slowly and does no work until it has rested"),
         ];
         UnitConditionFlags left = unit.Conditions;
@@ -207,6 +231,11 @@ public static class StatusText
         if (conditions.HasFlag(BuildingConditionFlags.Broken))
         {
             parts.Add("Broken: does no work until it is back at full HP");
+        }
+
+        if (conditions.HasFlag(BuildingConditionFlags.HeldUp))
+        {
+            parts.Add("Something out of a Glade keeps it from working for a while");
         }
 
         if (conditions.HasFlag(BuildingConditionFlags.ClosedForTier))
@@ -337,6 +366,11 @@ public static class StatusText
         if (factory.Block == ProductionBlock.CrewResting)
         {
             return factory.IsProducing ? $"The crew rests ({pct}%)" : "The crew rests";
+        }
+
+        if (factory.Block == ProductionBlock.CrewNextDoor)
+        {
+            return factory.IsProducing ? $"The crew is next door ({pct}%)" : "The crew is next door";
         }
 
         if (factory.Block is ProductionBlock.NoPower or ProductionBlock.FireOut)

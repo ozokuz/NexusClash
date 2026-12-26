@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/MendDamDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/cracked_dam.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Dam/dam.tscn" id="dam"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Dam/flood_mud.tscn" id="flood_mud"]
+
+[sub_resource type="Resource" id="dam"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("dam")
+Part = -1
+Nodes = Dictionary[String, Array]({"Model": Array[int]([0, 1]), "Lake": Array[int]([0, 1]), "Crack1": Array[int]([0]), "Crack2": Array[int]([0]), "Scaffold1": Array[int]([0]), "Scaffold2": Array[int]([0]), "Broken": Array[int]([2, 3])})
+FacesWay = true
+
+[sub_resource type="Resource" id="mud"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("flood_mud")
+Part = -3
+States = Array[int]([2])
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Cracks = 2
+Apart = 5.0
+Good = "stone"
+Amount = 30
+PerTrip = 5
+LeastHelp = 10
+MendRenown = 1
+Lake = "water"
+FloodRadius = 5.0
+Damage = 120
+MudSeconds = 240
+MudFactor = 0.6
+Fresh = "herbs"
+FreshCount = 2
+PhaseTexts = PackedStringArray("it leaks, and the next Storm will be too much", "it holds", "the water came, and everything is mud", "the valley is dry again")
+PartNames = PackedStringArray("First crack", "Second crack")
+StateTexts = PackedStringArray("leaks", "mended")
+PointsText = "Stone"
+SaidTexts = PackedStringArray("", "will help", "broke its word")
+TakesGoods = true
+Looks = [SubResource("dam"), SubResource("mud")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "cracked_dam"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Cracked Dam"
+RumourText = "The old dam has {Contest.Cracks} cracks, and the next Storm will be too much for it. Each takes {Contest.Amount} Stone."
+TaskText = "Bring Stone before the Storm breaks. One Team mends only one crack, so two rivals have to do it together. The line on the ground is the way the water would take."
+PrizeText = "{Contest.MendRenown} Renown to everybody who brought {Contest.LeastHelp} Stone or more, and the lake becomes a Deposit of Water for anybody."
+NobodyText = "The water comes down its way. It takes roads, crates and what grows on the fields, damages buildings and leaves mud. Afterwards Herbs grow in the valley."
+ScoreText = "Stone"
+Kind = 3
+RumourSeconds = 60
+StaySeconds = 460
+Ends = 2
+StaysOpen = true
+Use = "cracked_dam"
+Places = Array[int]([0])
+Environments = PackedStringArray("forest_world")
+RoughWorth = 400
+RoughWorkers = 4
+RoughCost = 300
+Contest = SubResource("contest")

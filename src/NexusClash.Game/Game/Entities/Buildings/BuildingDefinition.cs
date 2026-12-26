@@ -3,6 +3,7 @@ using NexusClash.Data;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Goods;
 using NexusClash.Systems.Goods;
+using NexusClash.Research;
 using NexusClash.Simulation.Definitions;
 using NexusClash.World.Environments;
 
@@ -110,14 +111,26 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public int HeapRoom { get; set; }
     /// <summary>How much food it holds for people to eat from; 0 for all but a Granary.</summary>
     [Export] public int FoodRoom { get; set; }
+
+    /// <summary>The shelf of a post by the road; null for all but one.</summary>
+    [Export] public ShelfDefinition? Shelf { get; set; }
+
+    /// <summary>How a Depot shares what it holds with all that stands close around it; null for all but a Common Store.</summary>
+    [Export] public SharingDefinition? Sharing { get; set; }
+
     /// <summary>How many kinds of comfort have a row on its shelf at once, in a Match mode with people; 0 for all but a Commons.</summary>
     [Export] public int ShelfRows { get; set; }
     /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
     [Export] public int ShelfBatch { get; set; }
+
+    /// <summary>For how many people it is a comfort that never runs out.</summary>
+    [Export] public int BathPlaces { get; set; }
     /// <summary>How many of what is used on its Side's Units, such as Maintenance Kits, it keeps for each batch its tray is sized for; 0 for none.</summary>
     [Export] public int CareBatch { get; set; }
     /// <summary>On for a Cart Yard, which makes and mends Carts in a Match mode that has them.</summary>
     [Export] public bool IsCartYard { get; set; }
+    /// <summary>On for a Camp, whose crew answers a Glade in a Match mode that has them.</summary>
+    [Export] public bool IsCamp { get; set; }
 
     /// <summary>True for a Market Post, where Sides trade Goods with each other.</summary>
     [Export] public bool IsMarketPost { get; set; }
@@ -175,6 +188,22 @@ public sealed partial class BuildingDefinition : Resource
     [Export] public ChargingDefinition? Charging { get; set; }
     /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null without any.</summary>
     [Export] public CareDefinition? Care { get; set; }
+    /// <summary>What its crew learns there in a minute, in a Match mode with research; 0 for a building nobody studies in.</summary>
+    [Export] public float KnowledgePerMinute { get; set; }
+    /// <summary>What it can be made in place; null when it stays as it is.</summary>
+    [Export] public GreatStudyDefinition? GreatStudy { get; set; }
+    /// <summary>What can be tested there. With those, all that its crew learns comes from tests.</summary>
+    [Export] public TestDefinition[] Tests { get; set; } = [];
+    /// <summary>What its crew learns from the Weather; null for any but an Observatory.</summary>
+    [Export] public SkyDefinition? Sky { get; set; }
+    /// <summary>How much Knowledge it keeps besides its copies; 0 for any but an Archive Vault.</summary>
+    [Export] public int ArchiveKnowledge { get; set; }
+    /// <summary>How it gets to strange places; null for any but a Field Laboratory.</summary>
+    [Export] public ExpeditionDefinition? Expedition { get; set; }
+    /// <summary>On when it stands only on High ground, on a Map that has some.</summary>
+    [Export] public bool NeedsHighGround { get; set; }
+    /// <summary>What makes it work in a way of its own, such as a pit under an empty Deposit; null for most buildings.</summary>
+    [Export] public KnowHowDefinition? KnowHow { get; set; }
     /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
     [Export] public WatchDefinition? Watch { get; set; }
     /// <summary>The gate in it; null when there is no way through.</summary>
@@ -239,10 +268,14 @@ public sealed partial class BuildingDefinition : Resource
         IsFrontDepot = FrontDepot,
         HeapRoom = HeapRoom,
         FoodRoom = FoodRoom,
+        Shelf = Shelf?.ToRecord(),
+        Sharing = Sharing?.ToRecord(),
         ShelfRows = ShelfRows,
+        BathPlaces = BathPlaces,
         ShelfBatch = ShelfBatch,
         CareBatch = CareBatch,
         IsCartYard = IsCartYard,
+        IsCamp = IsCamp,
         IsMarketPost = IsMarketPost,
         IsBrokersOffice = IsBrokersOffice,
         ForecastSeconds = ForecastSeconds,
@@ -264,7 +297,15 @@ public sealed partial class BuildingDefinition : Resource
         Exposure = Height > 0f ? new ExposureRecord(Height, IsMetal, IsGrounded) : null,
         Charging = Charging?.ToRecord(),
         Care = Care?.ToRecord(),
+        KnowHow = KnowHow?.ToRecord(),
         Watch = Watch?.ToRecord(),
+        Study = KnowledgePerMinute > 0f || Tests.Length > 0
+            ? new StudyRecord(KnowledgePerMinute) { Greater = GreatStudy?.ToRecord(), Tests = [.. System.Array.ConvertAll(Tests, test => test.ToRecord())] }
+            : null,
+        Sky = Sky?.ToRecord(),
+        Archive = ArchiveKnowledge > 0 ? new ArchiveRecord(ArchiveKnowledge) : null,
+        Expedition = Expedition?.ToRecord(),
+        NeedsHighGround = NeedsHighGround,
         Gate = Gate?.ToRecord(),
     };
 }

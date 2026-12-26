@@ -22,6 +22,9 @@ public sealed class ViewFog
     private readonly MatchDefinitions _definitions;
     private readonly TeamFog _fog;
 
+    /// <summary>The Cover of the Glades in the last view.</summary>
+    private List<Glades.CoverScreen> _screens = [];
+
     /// <param name="format">The match's format, which says who is on <paramref name="side"/>'s Team.</param>
     /// <param name="side">The viewer's Side.</param>
     /// <param name="mapSize">The Map's size in metres, X by Z (the match's Map size).</param>
@@ -73,6 +76,7 @@ public sealed class ViewFog
         }
 
         // A Watchtower's own range comes with its view; the rest is as short as the Weather makes it.
+        _screens = view.Glades is GladesView glades ? [.. glades.All.Select(glade => glade.Screen())] : [];
         float clear = (view.Weather?.SightPercent ?? 100) / 100f;
         foreach (BuildingView building in view.Buildings)
         {
@@ -125,7 +129,7 @@ public sealed class ViewFog
     }
 
     private void Stamp(VisibilityState[] cells, Vector3 center, float range, int levelsUp = 0) =>
-        SightStamp.StampCircle(cells, Width, Height, Origin, _terrain, center, range, levelsUp);
+        SightStamp.StampCircle(cells, Width, Height, Origin, _terrain, center, range, levelsUp, _screens);
 
     /// <summary>Whether <paramref name="side"/> is on the Team now. One the view doesn't list is on the Team it started on.</summary>
     private bool IsOnTeam(MatchView view, SideId side) => view.SideOf(side) is SideView listed ? listed.Team == _fog.Team : _fog.Sides.Contains(side);

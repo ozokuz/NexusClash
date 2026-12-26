@@ -37,7 +37,7 @@ public sealed partial class Match
         int away = 0;
         foreach (UnitState unit in EveryUnit())
         {
-            if (unit.Side != side || !unit.IsAlive)
+            if (unit.Side != side || !unit.IsAlive || unit.IsWounded)
             {
                 continue;
             }
@@ -113,12 +113,12 @@ public sealed partial class Match
     /// <summary>True for a Worker outside that can take a break: it stands idle or does a job it can go back to. One that was sent somewhere gets there first.</summary>
     private bool CanLeaveWork(UnitState unit) =>
         unit is { Gathering: not null, Hero: null, Muster: null, Retraining: null, Refuge: null, Hurt: null or { Bed.IsNone: true }, Crewing.IsNone: true, CanWork: true, Stealing: null or { IsUnderWay: false }, Weapon: null or { Order: Combat.CombatOrder.Idle } }
-        && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsAwayForItself(unit) && !IsRacing(unit.Id) && WheelOf(unit.Id).IsNone
+        && (!IsPuller(unit.Id) || WaitsWithCart(unit)) && !HasStakeErrand(unit.Id) && !IsAwayForItself(unit) && !IsRacing(unit.Id) && !IsAtMapEvent(unit.Id) && !IsAtGlade(unit.Id) && WheelOf(unit.Id).IsNone
         && (!unit.Mover.IsMoving || unit.IsWorking || IsHauler(unit.Id) || HasRoadJob(unit.Id));
 
     /// <summary>True for one that pulls a Cart which stands and waits: somebody else takes it on.</summary>
     private bool WaitsWithCart(UnitState unit) =>
-        _fleet?.CartOf(unit.Id)?.Activity is CartActivity.WaitsForGoods or CartActivity.WaitsForKeep or CartActivity.WaitsForRoom or CartActivity.NoRoad or CartActivity.WaitsOutStorm;
+        _fleet?.CartOf(unit.Id)?.Activity is CartActivity.WaitsForGoods or CartActivity.WaitsForKeep or CartActivity.WaitsForRoom or CartActivity.NoRoad or CartActivity.WaitsOutStorm or CartActivity.WaitsForConvoy;
 
     /// <summary>What it does counts as not begun at its place, so that it walks back there before it goes on.</summary>
     private static void PutWorkDown(UnitState unit)

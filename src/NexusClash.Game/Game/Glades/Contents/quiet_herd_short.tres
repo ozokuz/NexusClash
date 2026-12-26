@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/birds.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/QuietHerd/quiet_herd_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LeadHomeDefinition.cs" id="LeadHome"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DeliverGoodsDefinition.cs" id="DeliverGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/ClearMiddleDefinition.cs" id="ClearMiddle"]
+
+[sub_resource type="Resource" id="lead_price_0"]
+script = ExtResource("price")
+Good = "salt"
+Amount = 10
+OtherwiseGood = "grain"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="lead_effect_0_home_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"fibre": 20})
+
+[sub_resource type="Resource" id="lead_effect_0"]
+script = ExtResource("LeadHome")
+Unit = "mosshorn"
+Count = 3
+HomeReach = 7.0
+SecondsApart = 4.0
+AtHome = [SubResource("lead_effect_0_home_0")]
+
+[sub_resource type="Resource" id="lead"]
+script = ExtResource("choice")
+Id = "lead"
+DisplayName = "Lead them home"
+Description = "{Effects.0.Count} Mosshorns walk to your HQ, very slowly. Each one that arrives brings {Effects.0.AtHome.0.Goods.fibre} Fibre. The next party can choose this as well, and then they follow that one."
+Crew = 0
+Times = 2
+Price = [SubResource("lead_price_0")]
+Effects = [SubResource("lead_effect_0")]
+
+[sub_resource type="Resource" id="fence_price_0"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 12
+OtherwiseGood = "stone"
+OtherwiseAmount = 15
+
+[sub_resource type="Resource" id="fence_effect_0"]
+script = ExtResource("DeliverGoods")
+Good = "fibre"
+Amount = 10
+EverySeconds = 60
+Times = 8
+
+[sub_resource type="Resource" id="fence"]
+script = ExtResource("choice")
+Id = "fence"
+DisplayName = "Fence them in"
+Description = "You get {Effects.0.Amount} Fibre every {Effects.0.EverySeconds} seconds, {Effects.0.Times} times."
+Crew = 0
+Price = [SubResource("fence_price_0")]
+Effects = [SubResource("fence_effect_0")]
+
+[sub_resource type="Resource" id="hunt_price_0"]
+script = ExtResource("price")
+Good = "tools"
+Amount = 2
+
+[sub_resource type="Resource" id="hunt_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"rations": 18})
+
+[sub_resource type="Resource" id="hunt_effect_1"]
+script = ExtResource("ClearMiddle")
+
+[sub_resource type="Resource" id="hunt"]
+script = ExtResource("choice")
+Id = "hunt"
+DisplayName = "Hunt"
+Description = "{Effects.0.Goods.rations} Rations at once."
+Crew = 0
+Price = [SubResource("hunt_price_0")]
+Effects = [SubResource("hunt_effect_0"), SubResource("hunt_effect_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "quiet_herd"
+DisplayName = "The Quiet Herd"
+FootprintCells = Vector2i(4, 4)
+Danger = 1
+Description = "Animals the size of houses. They have stood still for so long that each has moss, mushrooms and two small trees."
+Sign = ExtResource("sign")
+Prop = ExtResource("prop")
+Choices = [SubResource("lead"), SubResource("fence"), SubResource("hunt")]

@@ -25,6 +25,10 @@ internal sealed partial class BotEconomyDirector
             {
                 w.Submit(MatchOrder.AnswerOffer(w.Side, card.Id, isYes: IsWorthIt(w, card, from)));
             }
+            else if (card.Terms.To == w.Side && OfferTerms.HelpIn(card.Terms.Asks) is EntityId mapEvent)
+            {
+                w.Submit(MatchOrder.AnswerOffer(w.Side, card.Id, isYes: CanHelp(w, mapEvent)));
+            }
         }
     }
 
@@ -36,6 +40,11 @@ internal sealed partial class BotEconomyDirector
         }
 
         if (OfferTerms.PlacesIn(card.Terms.Asks) is > 0 and int places && SparePlaces(w, isPlanned: false) < places)
+        {
+            return false;
+        }
+
+        if (OfferTerms.HelpIn(card.Terms.Asks) is EntityId mapEvent && !CanHelp(w, mapEvent))
         {
             return false;
         }

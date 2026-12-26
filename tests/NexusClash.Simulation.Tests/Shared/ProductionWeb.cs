@@ -37,6 +37,7 @@ internal sealed class ProductionWeb
         do
         {
             before = _goods.Count;
+            _goods.UnionWith(Crops);
             foreach (FactoryRecipeRecord recipe in Recipes.Where(CanRun))
             {
                 _goods.UnionWith(Ids(recipe.Outputs));
@@ -49,10 +50,17 @@ internal sealed class ProductionWeb
     public IReadOnlyCollection<DefinitionId> Goods => _goods;
 
     /// <summary>Every Good that is gathered or made here, and so never runs out.</summary>
-    public IReadOnlyCollection<DefinitionId> Made => [.. _raw, .. Recipes.Where(CanRun).SelectMany(recipe => Ids(recipe.Outputs))];
+    public IReadOnlyCollection<DefinitionId> Made => [.. _raw, .. Crops, .. Recipes.Where(CanRun).SelectMany(recipe => Ids(recipe.Outputs))];
+
+    /// <summary>What grows in the fields that can be placed, where there is a Storm for it.</summary>
+    private IEnumerable<DefinitionId> Crops => _mode.Weather == null ? [] : _buildings.Where(CanPlace).Select(building => _definitions.GetBuilding(building).KnowHow?.Crop?.Good).OfType<DefinitionId>();
 
     /// <summary>The recipes that can run.</summary>
     public IEnumerable<DefinitionId> Runnable => Recipes.Where(CanRun).Select(recipe => recipe.Id);
+
+    /// <summary>The recipes that could run in <paramref name="buildings"/> that a Side is given, such as in a Glade, and so never pays for.</summary>
+    public IEnumerable<DefinitionId> RunnableIn(IEnumerable<DefinitionId> buildings) =>
+        buildings.SelectMany(_definitions.RecipesOf).Where(recipe => recipe.IsPartOf(_mode) && StandsHere(recipe) && Missing(recipe.Inputs).Length == 0).Select(recipe => recipe.Id);
 
     /// <summary>
     /// The buildings and recipes that need a Good nothing here makes. A recipe that takes another world's Raw

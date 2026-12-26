@@ -14,25 +14,22 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    private void Muster(UnitState unit, TemporaryJob job)
+    private void Muster(UnitState unit, TemporaryJob job) => Muster(unit, job.To, job.Seconds, RememberWork(unit));
+
+    /// <summary>Makes <paramref name="unit"/> a <paramref name="to"/> for so many <paramref name="seconds"/>, and gives it back <paramref name="work"/> then.</summary>
+    private void Muster(UnitState unit, DefinitionId to, float seconds, InterruptedWork work)
     {
-        List<QueuedOrder> orders = [];
-        if (CurrentOrderOf(unit) is QueuedOrder current)
+        GatheringState? carrier = unit.Gathering is { HasCargo: true } gathering ? gathering : null;
+        MusterState muster = new(unit.Definition, seconds, work.Orders, carrier?.CargoType, carrier?.CargoAmount ?? 0, work.RepairHpPerSecond);
+        ChangeJob(unit, to);
+        if (_stores != null && unit.Weapon is WeaponState weapon && WeaponGoodOf(unit) != null)
         {
-            orders.Add(current);
+            // Its shots come out of a store, like those of any other fighter.
+            weapon.Ammo = 0;
         }
 
-        orders.AddRange(unit.Queue.Entries);
-        GatheringState? carrier = unit.Gathering is { HasCargo: true } gathering ? gathering : null;
-        MusterState muster = new(
-            unit.Definition,
-            job.Seconds,
-            orders,
-            carrier?.CargoType,
-            carrier?.CargoAmount ?? 0,
-            unit.Builder?.RepairHpPerSecond ?? 0f);
-        ChangeJob(unit, job.To);
         unit.Muster = muster;
+        unit.Served = work.Served;
     }
 
     private void TickMuster(UnitState unit)
@@ -52,15 +49,9 @@ public sealed partial class Match
 
         KeepStolen(unit);
 
-        // Its Order queue starts them in turn, skipping what no longer applies. A repair isn't a queued Order: a Hero called it.
-        List<QueuedOrder> orders = [.. muster.Orders];
-        if (muster.RepairHpPerSecond > 0f && orders.Count > 0)
-        {
-            Build(unit.Id, orders[0].Target, muster.RepairHpPerSecond);
-            orders.RemoveAt(0);
-        }
-
-        unit.Queue.Restore(orders);
+        EntityId served = unit.Served;
+        unit.Served = EntityId.None;
+        TakeUp(unit, new InterruptedWork(muster.Orders, served, muster.RepairHpPerSecond));
     }
 
     private void ChangeJob(UnitState unit, DefinitionId to)
@@ -68,7 +59,11 @@ public sealed partial class Match
         ClearOrders(unit);
         unit.Queue.Clear();
         unit.Mover.Stop(this);
-        HandInMeals(unit);
+        if (_stores != null)
+        {
+            HandInMagazine(unit, GoodsContext.At(unit.Position));
+        }
+
         unit.Become(Definitions.GetUnit(to));
     }
 
@@ -102,6 +97,31 @@ public sealed partial class Match
         if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
         {
             return new QueuedOrder(UnitOrderKind.Build, unit.Position, builder.ConstructionSite, stopping);
+        }
+
+        if (DeliveryOf(unit.Id) is { } errand)
+        {
+            return new QueuedOrder(UnitOrderKind.DeliverToEvent, unit.Position, errand.Event, stopping, errand.Good);
+        }
+
+        if (_event is { } open && FetchOf(unit.Id) is { } fetch)
+        {
+            return new QueuedOrder(UnitOrderKind.FetchFromEvent, unit.Position, open.Id, stopping) { Spot = fetch.Spot };
+        }
+
+        if (PostOf(unit.Id) is { } post)
+        {
+            return new QueuedOrder(UnitOrderKind.AttendEvent, unit.Position, post.Event, stopping) { Spot = post.Spot };
+        }
+
+        if (_gladeErrands.Count > 0 && GladeErrandOf(unit.Id) is Glades.GladeErrand glade)
+        {
+            return OrderOf(glade, unit.Position, stopping);
+        }
+
+        if (_burdens.Count > 0 && BurdenOf(unit.Id) is Glades.GladeBurden burden)
+        {
+            return new QueuedOrder(UnitOrderKind.CarryBurden, unit.Position, burden.Id, stopping) { From = burden.To };
         }
 
         if (_stores?.AskOf(unit.Id) is CarryAsk ask)

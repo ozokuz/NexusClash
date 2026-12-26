@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/MapEvents/LockedCrateProp.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/LockedCrate/locked_crate.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/People/clerk.glb" id="3"]
+
+[node name="LockedCrateProp" type="Node3D" node_paths=PackedStringArray("_crate", "_opened")]
+script = ExtResource("1")
+_crate = NodePath("LockedCrate/Crate")
+_opened = NodePath("LockedCrate/Opened")
+
+[node name="LockedCrate" parent="." instance=ExtResource("2")]
+
+[node name="Clerk" parent="LockedCrate/AuctioneerPoint" instance=ExtResource("3")]
+
+[editable path="LockedCrate"]

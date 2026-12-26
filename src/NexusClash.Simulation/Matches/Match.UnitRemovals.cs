@@ -5,6 +5,28 @@ namespace NexusClash.Simulation.Matches;
 /// <summary>What happens to dead Units at the end of a tick, and to what they carried.</summary>
 public sealed partial class Match
 {
+    /// <summary>Deals <paramref name="amount"/> damage to Unit <paramref name="id"/> at once. True when the hit killed it.</summary>
+    /// <param name="mayLieWounded">True when one whose Side carries off its wounded doesn't die of it yet.</param>
+    private bool DamageUnit(EntityId id, int amount, bool mayLieWounded = false)
+    {
+        if (!_unitsById.TryGetValue(id, out UnitState? unit) || !unit.TakeDamage(IsSparedInArena(unit, amount) ? unit.Hp - 1 : amount))
+        {
+            return false;
+        }
+
+        if (mayLieWounded)
+        {
+            FallWounded(unit);
+        }
+
+        unit.Mover.Disable(this);
+        DropWall(unit);
+        DropCargoOf(unit);
+        ClearWork(unit);
+        unit.Queue.Clear();
+        return true;
+    }
+
     /// <summary>Drops dead Units from <see cref="Units"/> in entity-id order, each with an <see cref="EntityDestroyed"/> event.</summary>
     private void ApplyUnitRemovals()
     {
@@ -18,8 +40,19 @@ public sealed partial class Match
                 continue;
             }
 
+            DropDelivery(unit.Id);
+            DropPost(unit.Id);
+            DropFetch(unit.Id);
+            DropGladeErrand(unit.Id);
+            DropSurvey(unit.Id);
             _unitsById.Remove(unit.Id);
             ReturnStolen(unit);
+            if (unit.IsWounded)
+            {
+                LayDown(unit);
+                continue;
+            }
+
             NoteHeroLost(unit);
             bool leavesSomething = !WasBroughtIn(unit);
             if (leavesSomething)

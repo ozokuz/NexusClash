@@ -96,14 +96,15 @@ public sealed partial class Match
             return;
         }
 
-        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !AnyUnitOnFootprint(building) && HasGoodsToBuild(building)
+        if (building.IsUnderConstruction && !building.IsDeconstructing && !building.Conditions.IsBraced && !(building.IsSolid && AnyUnitOnFootprint(building)) && HasGoodsToBuild(building)
             && !IsHeld(building.Id))
         {
-            if (building.AdvanceConstruction(tickSeconds * PaceOfBuilders(building), CountActiveBuilders(building), rules))
+            if (building.AdvanceConstruction(tickSeconds * PaceOfBuilders(building), BuildersFor(building), rules))
             {
                 FinishStores(building);
                 ReleaseBuildersOf(building.Id);
                 NoteFinished(building.Side);
+                NoteBuilt(building);
                 _tickEvents.Add(new ConstructionFinished(_tick, building.Side, building.Position, building.Id));
             }
         }
@@ -144,6 +145,10 @@ public sealed partial class Match
         if (building.Conditions.Tick(tickSeconds))
         {
             Remove(building);
+        }
+        else if (HasKnowHow)
+        {
+            TickKnowHow(building);
         }
     }
 }

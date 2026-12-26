@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/HoldKeepDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/keep_in_the_weather.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Resource" path="res://Game/World/Events/People/bandit.tres" id="bandit"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Keep/keep.tscn" id="keep"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+
+[sub_resource type="Resource" id="keep"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("keep")
+Part = -1
+Nodes = Dictionary[String, Array]({"Flag": Array[int]([2])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Radius = 2.6
+DryPlaces = 12
+HoldRenown = 2
+Toll = Dictionary[String, int]({"rations": 2, "parts": 1})
+TollSeconds = 30
+Bandit = ExtResource("bandit")
+Bandits = 4
+RobRadius = 20.0
+Crate = 5
+PhaseTexts = PackedStringArray("the Storm is coming, and it is dry in there", "whoever is inside alone when the sky clears holds it", "it is held, and travellers leave a toll", "bandits live there", "the door stands open")
+PartNames = PackedStringArray("Dry places")
+PointsText = "inside"
+SaidTexts = PackedStringArray("", "there when it broke")
+Looks = [SubResource("keep")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "keep_in_the_weather"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Keep in the Weather"
+RumourText = "A ruined keep with a good roof. It will be dry in there for {Contest.DryPlaces} people, and for nobody else."
+TaskText = "Have somebody inside when the Storm breaks and when it is over, and no other Team with you then. The first {Contest.DryPlaces} are dry. The Storm harms everybody else as anywhere."
+PrizeText = "{Contest.HoldRenown} Renown. Until the next Storm travellers leave food and Parts there every {Contest.TollSeconds} seconds, for whoever fetches them."
+NobodyText = "Bandits move in. They take {Contest.Crate} pieces from every Cart that passes, until somebody throws them out. What they took lies there then."
+ScoreText = "inside"
+Kind = 2
+RumourSeconds = 60
+StaySeconds = 460
+Opens = 1
+Ends = 3
+StaysOpen = true
+Places = Array[int]([0, 2])
+RoughWorth = 350
+RoughWorkers = 6
+RoughCost = 0
+Contest = SubResource("contest")

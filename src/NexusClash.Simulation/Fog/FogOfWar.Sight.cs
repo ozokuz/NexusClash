@@ -21,16 +21,7 @@ public sealed partial class FogOfWar
             return true;
         }
 
-        List<SightSource> sources = TeamSources(viewer);
-        foreach (SightSource source in sources)
-        {
-            if (WithinRange(source, position, source.Range) && HasLineOfSight(source.Position, position, source.LevelsUp))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return AnySourceSees(viewer, position, default);
     }
 
     /// <summary>
@@ -56,6 +47,10 @@ public sealed partial class FogOfWar
         else if (_match.Fleet?.Find(target) is Carts.CartState cart)
         {
             return !Enabled || AreAllies(cart.Side, viewer) || IsVisible(viewer, cart.Position);
+        }
+        else if (_match.FlyingBalloon(target) is Links.GoodsLink balloon)
+        {
+            return !Enabled || AreAllies(balloon.Side, viewer) || IsVisible(viewer, _match.PlaceOf(balloon));
         }
         else if (_match.TryGetBuilding(target, out BuildingState building) && building.IsAlive)
         {
@@ -163,9 +158,23 @@ public sealed partial class FogOfWar
     private bool AnySourceSees(SideId viewer, Vector3 center, Vector2 half, UnitState? body = null)
     {
         List<SightSource> sources = TeamSources(viewer);
-        foreach (SightSource source in sources)
+        if (_gatheredTeam == null)
         {
-            if (WithinRange(source, body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half), source.Range) && HasLineOfSight(source.Position, center, source.LevelsUp))
+            foreach (SightSource source in sources)
+            {
+                if (Sees(source, center, half, body))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        _index.Find(center, body == null ? half : new Vector2(body.CollisionRadius), _nearSources);
+        foreach (int near in _nearSources)
+        {
+            if (Sees(sources[near], center, half, body))
             {
                 return true;
             }
@@ -173,6 +182,9 @@ public sealed partial class FogOfWar
 
         return false;
     }
+
+    private bool Sees(SightSource source, Vector3 center, Vector2 half, UnitState? body) =>
+        WithinRange(source, body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half), source.Range) && HasLineOfSight(source.Position, center, source.LevelsUp);
 
     /// <summary>
     /// Until the result is disposed, what a Team sees with is gathered once for all sight questions about it in a row. Nothing may
@@ -212,6 +224,11 @@ public sealed partial class FogOfWar
             {
                 _sources.Add(SourceOf(building));
             }
+        }
+
+        if (_gatheredTeam != null)
+        {
+            _index.Fill(_sources, SightSlack);
         }
 
         return _sources;
@@ -261,7 +278,22 @@ public sealed partial class FogOfWar
     private bool HasLineOfSight(Vector3 eyes, Vector3 target, int levelsUp = 0)
     {
         MapTerrain? terrain = _match.Map?.Terrain;
-        return terrain == null || !terrain.CrossesCliffUpward(eyes, terrain.HeightAt(eyes) + (levelsUp * MapTerrain.LevelHeight), target);
+        return (terrain == null || !terrain.CrossesCliffUpward(eyes, terrain.HeightAt(eyes) + (levelsUp * MapTerrain.LevelHeight), target)) && !IsBehindCover(eyes, target);
+    }
+
+    /// <summary>True when the Cover of a Glade stands between them. No height helps: it is closed from above as well.</summary>
+    private bool IsBehindCover(Vector3 eyes, Vector3 target)
+    {
+        List<Glades.CoverScreen> screens = _match.CoverScreens;
+        for (int i = 0; i < screens.Count; i++)
+        {
+            if (screens[i].Blocks(eyes, target))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool WithinRange(SightSource source, Vector3 point, float range)
@@ -280,7 +312,7 @@ public sealed partial class FogOfWar
     /// <summary>Stamps the Team's building sight, worked out again only when one of its buildings or their sight changed.</summary>
     private void StampBuildingSight(TeamFog team, VisibilityState[] cells)
     {
-        ulong fingerprint = 14695981039346656037UL;
+        ulong fingerprint = 14695981039346656037UL + (ulong)_match.CoverVersion;
         const ulong prime = 1099511628211UL;
         foreach (BuildingState building in _match.Buildings)
         {
@@ -291,6 +323,7 @@ public sealed partial class FogOfWar
 
             fingerprint = (fingerprint ^ (uint)building.Id.Value) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(SightRangeOf(building))) * prime;
+            fingerprint = (fingerprint ^ (uint)LevelsUpOf(building)) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.X)) * prime;
             fingerprint = (fingerprint ^ (uint)BitConverter.SingleToInt32Bits(building.Position.Z)) * prime;
         }
@@ -303,42 +336,53 @@ public sealed partial class FogOfWar
 
         if (cache.Fingerprint != fingerprint)
         {
-            if (_scratch == null || _scratch.Length != cells.Length)
-            {
-                _scratch = new VisibilityState[cells.Length];
-            }
-            else
-            {
-                Array.Clear(_scratch);
-            }
-
-            foreach (BuildingState building in _match.Buildings)
-            {
-                if (building.IsAlive && _match.TeamOf(building.Side) == team.Team)
-                {
-                    StampCircle(_scratch, building.Position, SightRangeOf(building), LevelsUpOf(building));
-                }
-            }
-
-            List<int> visible = new();
-            for (int i = 0; i < _scratch.Length; i++)
-            {
-                if (_scratch[i] == VisibilityState.Visible)
-                {
-                    visible.Add(i);
-                }
-            }
-
-            cache.VisibleCells = [.. visible];
+            cache.VisibleCells = CellsSeenByBuildings(team, cells.Length);
             cache.Fingerprint = fingerprint;
         }
 
-        foreach (int index in cache.VisibleCells)
+        MarkVisible(cells, cache.VisibleCells);
+    }
+
+    /// <summary>The loop over so many cells has a method of its own: .NET compiles one that runs long anew while it runs, and the tick waits longer the more there is around it.</summary>
+    private static void MarkVisible(VisibilityState[] cells, int[] visible)
+    {
+        foreach (int index in visible)
         {
             cells[index] = VisibilityState.Visible;
         }
     }
 
+    private int[] CellsSeenByBuildings(TeamFog team, int cellCount)
+    {
+        if (_scratch == null || _scratch.Length != cellCount)
+        {
+            _scratch = new VisibilityState[cellCount];
+        }
+        else
+        {
+            Array.Clear(_scratch);
+        }
+
+        foreach (BuildingState building in _match.Buildings)
+        {
+            if (building.IsAlive && _match.TeamOf(building.Side) == team.Team)
+            {
+                StampCircle(_scratch, building.Position, SightRangeOf(building), LevelsUpOf(building));
+            }
+        }
+
+        List<int> visible = new();
+        for (int i = 0; i < _scratch.Length; i++)
+        {
+            if (_scratch[i] == VisibilityState.Visible)
+            {
+                visible.Add(i);
+            }
+        }
+
+        return [.. visible];
+    }
+
     private void StampCircle(VisibilityState[] grid, Vector3 center, float radius, int levelsUp = 0) =>
-        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, center, radius, levelsUp);
+        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, center, radius, levelsUp, _match.CoverScreens);
 }

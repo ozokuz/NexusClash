@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/World/Events/Colossus/colossus.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Colossus/colossus_legs_a.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/Colossus/colossus_legs_b.glb" id="3"]
+[ext_resource type="Script" path="res://Game/World/Glades/WalkingLegs.cs" id="4"]
+
+[node name="Colossus" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="LegsA" type="Node3D" parent="."]
+position = Vector3(0, 2.3, -0.3)
+
+[node name="Model" parent="LegsA" instance=ExtResource("2")]
+position = Vector3(0, -2.3, 0)
+
+[node name="LegsB" type="Node3D" parent="."]
+position = Vector3(0, 2.3, -0.3)
+
+[node name="Model" parent="LegsB" instance=ExtResource("3")]
+position = Vector3(0, -2.3, 0)
+
+[node name="Walking" type="Node" parent="." node_paths=PackedStringArray("_legsA", "_legsB")]
+script = ExtResource("4")
+_legsA = NodePath("../LegsA")
+_legsB = NodePath("../LegsB")
+_stride = 4.0

@@ -58,4 +58,31 @@ public enum PlacementRejection
 
     /// <summary>A Weather Vane needs High ground, or no trees close by. The number is that of <see cref="Orders.OrderRejection.NeedsOpenGround"/>.</summary>
     NeedsOpenGround = 623,
+
+    /// <summary>A Glade is there, and only a Camp stands in one. The number is that of <see cref="Orders.OrderRejection.InGlade"/>.</summary>
+    InGlade = 755,
+
+    /// <summary>A Camp stands inside an open Glade with something left to choose. The number is that of <see cref="Orders.OrderRejection.NeedsOpenGlade"/>.</summary>
+    NeedsOpenGlade = 756,
+
+    /// <summary>A technology the Side doesn't know opens it. The number is that of <see cref="Orders.OrderRejection.NeedsTechnology"/>.</summary>
+    NeedsTechnology = 705,
+
+    /// <summary>A pit goes only over a used-up Deposit of a Good it digs for, all of it under itself. The number is that of <see cref="Orders.OrderRejection.NeedsUsedUpDeposit"/>.</summary>
+    NeedsUsedUpDeposit = 716,
+
+    /// <summary>Nothing there would turn it (<see cref="Definitions.DriveRecord.Spots"/>). The number is that of <see cref="Orders.OrderRejection.NeedsDriveSpot"/>.</summary>
+    NeedsDriveSpot = 717,
+
+    /// <summary>An Observatory goes only on High ground, on a Map that has some. The number is that of <see cref="Orders.OrderRejection.NeedsHighGround"/>.</summary>
+    NeedsHighGround = 727,
+
+    /// <summary>A charge goes only beside a rock that it can blow up. The number is that of <see cref="Orders.OrderRejection.NeedsRock"/>.</summary>
+    NeedsRock = 733,
+
+    /// <summary>A hoist goes only where its front is at the edge of a Cliff, over level ground for its foot. The number is that of <see cref="Orders.OrderRejection.NeedsCliff"/>.</summary>
+    NeedsCliff = 735,
+
+    /// <summary>The end of a pipe goes only right beside a building of its Side that holds Goods. The number is that of <see cref="Orders.OrderRejection.CannotJoin"/>.</summary>
+    NeedsHost = 736,
 }

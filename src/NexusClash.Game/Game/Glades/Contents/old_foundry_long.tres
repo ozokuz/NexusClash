@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/hum.tres" id="hum"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/OldFoundry/old_foundry_prop.tscn" id="old_foundry_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/HurtCrewDefinition.cs" id="HurtCrew"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/BlastDefinition.cs" id="Blast"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/OpenDepositDefinition.cs" id="OpenDeposit"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+
+[sub_resource type="Resource" id="valves_price_0"]
+script = ExtResource("price")
+Good = "tools"
+Amount = 4
+OtherwiseGood = "planks"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="valves_effect_0"]
+script = ExtResource("SettleInGlade")
+Building = "smelter"
+
+[sub_resource type="Resource" id="valves"]
+script = ExtResource("choice")
+Id = "valves"
+DisplayName = "Shut the valves"
+Description = "It cools down and is your Smelter."
+Crew = 4
+Seconds = 90
+Price = [SubResource("valves_price_0")]
+Effects = [SubResource("valves_effect_0")]
+
+[sub_resource type="Resource" id="feed_price_0"]
+script = ExtResource("price")
+Good = "coal"
+Amount = 20
+OtherwiseGood = "wood"
+OtherwiseAmount = 30
+
+[sub_resource type="Resource" id="feed_price_1"]
+script = ExtResource("price")
+Good = "water"
+Amount = 20
+OtherwiseGood = "ice"
+OtherwiseAmount = 20
+
+[sub_resource type="Resource" id="feed_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"metal": 160})
+
+[sub_resource type="Resource" id="feed"]
+script = ExtResource("choice")
+Id = "feed"
+DisplayName = "Feed it well"
+Description = "{Effects.0.Goods.metal} Metal before it dies in peace."
+Crew = 2
+Seconds = 60
+Price = [SubResource("feed_price_0"), SubResource("feed_price_1")]
+Effects = [SubResource("feed_effect_0")]
+
+[sub_resource type="Resource" id="door_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"metal": 60})
+
+[sub_resource type="Resource" id="door"]
+script = ExtResource("choice")
+Id = "door"
+DisplayName = "Break the door"
+Description = "It stops at once and leaves the pile: {Effects.0.Goods.metal} Metal."
+Crew = 0
+Seconds = 60
+Fighters = 1
+Effects = [SubResource("door_effect_0")]
+
+[sub_resource type="Resource" id="burst_price_0"]
+script = ExtResource("price")
+Good = "ammo"
+Amount = 10
+OtherwiseGood = "coal"
+OtherwiseAmount = 10
+
+[sub_resource type="Resource" id="burst_effect_0"]
+script = ExtResource("HurtCrew")
+
+[sub_resource type="Resource" id="burst_effect_1"]
+script = ExtResource("Blast")
+Cells = 4
+Damage = 40
+
+[sub_resource type="Resource" id="burst_effect_2"]
+script = ExtResource("OpenDeposit")
+Good = "ore"
+Yield = 400
+TakesCentre = true
+
+[sub_resource type="Resource" id="burst"]
+script = ExtResource("choice")
+Id = "burst"
+DisplayName = "Help it burst"
+Description = "The blast takes the pile and hurts whoever is within {Effects.1.Cells} cells, but opens a Deposit with {Effects.2.Yield} Ore under the floor."
+Crew = 1
+Seconds = 20
+Price = [SubResource("burst_price_0")]
+Effects = [SubResource("burst_effect_0"), SubResource("burst_effect_1"), SubResource("burst_effect_2")]
+
+[sub_resource type="Resource" id="clock_end_0"]
+script = ExtResource("Blast")
+Cells = 6
+Damage = 120
+BurnsCover = true
+
+[sub_resource type="Resource" id="clock_end_1"]
+script = ExtResource("OpenDeposit")
+Good = "ore"
+Yield = 400
+TakesCentre = true
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("clock")
+Seconds = 240
+AtEnd = [SubResource("clock_end_0"), SubResource("clock_end_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "old_foundry"
+DisplayName = "Nobody Turned It Off"
+FootprintCells = Vector2i(4, 4)
+Danger = 2
+Description = "A foundry that makes plates for an order from long ago. The needle on its gauge went past red some years back."
+Sign = ExtResource("hum")
+Prop = ExtResource("old_foundry_prop")
+ClockText = "The boiler bursts: {Clock.AtEnd.0.Damage} damage within {Clock.AtEnd.0.Cells} cells, and all of the Cover burns. A rich Ore Deposit with {Clock.AtEnd.1.Yield} lies open then."
+Choices = [SubResource("valves"), SubResource("feed"), SubResource("door"), SubResource("burst")]
+Clock = SubResource("clock")

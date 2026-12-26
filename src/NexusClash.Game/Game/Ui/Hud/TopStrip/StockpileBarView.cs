@@ -306,8 +306,9 @@ public sealed partial class StockpileBarView : Node
         bool isNew = false;
         foreach ((DefinitionId good, Label amount) in _amounts)
         {
-            isNew |= goods[good] > 0 && !_onMarket.Contains(good) && _shown.Add(good);
-            UiKit.SetText(amount, goods[good].ToString());
+            int held = good == _goods?.Paper ? MatchGoods.PapersIn(goods).Sum(paper => goods[paper]) : goods[good];
+            isNew |= held > 0 && !_onMarket.Contains(good) && _shown.Add(good);
+            UiKit.SetText(amount, held.ToString());
         }
 
         if (isNew)
@@ -321,7 +322,8 @@ public sealed partial class StockpileBarView : Node
     public TooltipContent GoodTooltip(DefinitionId good)
     {
         MatchGoods goods = _goods ?? MatchGoods.Shipped;
-        string where = WhereText(good);
+        string where = good != goods.Paper ? WhereText(good)
+            : string.Join("\n", MatchGoods.PapersIn(CurrentGoods() ?? []).Select(paper => $"{goods.GetDisplayName(paper)}: {WhereText(paper)}"));
         string use = goods.GetUse(good);
         return new TooltipContent { Title = goods.GetDisplayName(good), Body = where.Length > 0 ? $"{use}\n\n{where}" : use };
     }
@@ -342,7 +344,7 @@ public sealed partial class StockpileBarView : Node
 
         (StoreRole Role, string Place)[] places =
         [
-            (StoreRole.Depot, "at the HQ and Depots"), (StoreRole.OutTray, "in Out-trays"), (StoreRole.InTray, "in In-trays"), (StoreRole.Site, "at Construction sites"), (StoreRole.Bill, "brought for a Bill or a House"), (StoreRole.Larder, "in Granaries"), (StoreRole.Counter, "on the counter of a Market Post"),
+            (StoreRole.Depot, "at the HQ and Depots"), (StoreRole.OutTray, "in Out-trays"), (StoreRole.InTray, "in In-trays"), (StoreRole.Site, "at Construction sites"), (StoreRole.Bill, "brought for a Bill or a House"), (StoreRole.Larder, "in Granaries"), (StoreRole.Shelf, "in Waystations"), (StoreRole.Counter, "on the counter of a Market Post"),
         ];
         string[] parts = [.. places.Where(place => held.GetValueOrDefault(place.Role) > 0).Select(place => $"{held[place.Role]} {place.Place}")];
         return parts.Length > 0 ? string.Join(", ", parts) + "." : string.Empty;

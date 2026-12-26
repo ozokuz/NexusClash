@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Game/Entities/Crops/stormweed_sown.glb" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Crops/stormweed_growing.glb" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Crops/stormweed_ripe.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Crops/stormweed_rotten.glb" id="4"]
+
+[node name="Stormweed" type="Node3D"]
+
+[node name="Sown" parent="." instance=ExtResource("1")]
+
+[node name="Growing" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0)
+
+[node name="Ripe" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+
+[node name="Rotten" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 0)

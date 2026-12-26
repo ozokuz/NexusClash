@@ -1,0 +1,136 @@
+using System.Numerics;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Glades;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>The Glades as a viewer knows them; a match without any has none of this.</summary>
+/// <param name="All">Every Glade of the Map, in entity-id order: where they are is no secret.</param>
+/// <param name="Guests">Who lives on whose steps until there is one more home, as far as the viewer sees those steps.</param>
+/// <param name="Grudges">The kinds of people that don't talk to the viewer's Side any more; empty for a Spectator.</param>
+public sealed record GladesView(ValueList<GladeView> All, ValueList<GladeGuestView> Guests, ValueList<DefinitionId> Grudges)
+{
+    /// <summary>What was taken out of a Glade and lies or is carried where the viewer knows of it.</summary>
+    public ValueList<GladeBurdenView> Burdens { get; init; } = [];
+
+    public GladeView? Find(EntityId id)
+    {
+        foreach (GladeView glade in All)
+        {
+            if (glade.Id == id)
+            {
+                return glade;
+            }
+        }
+
+        return null;
+    }
+}
+
+/// <summary>Somebody from a Glade on the steps of <paramref name="Side"/>'s HQ.</summary>
+public readonly record struct GladeGuestView(SideId Side, DefinitionId Guest);
+
+/// <summary>One Glade. What the viewer doesn't know is null.</summary>
+/// <param name="Cells">How many Build grid cells it is wide and deep, with its Cover.</param>
+/// <param name="Ring">How many cells thick its Cover is.</param>
+/// <param name="Danger">How many white stones stand at its edge.</param>
+/// <param name="Sign">The second sign.</param>
+/// <param name="Content">What is inside, exactly.</param>
+/// <param name="Gone">The cells of the Cover the viewer knows to be gone, as <see cref="CoverScreen"/> numbers them.</param>
+/// <param name="IsOpen">True when the viewer knows a way in.</param>
+public sealed record GladeView(EntityId Id, Vector3 Position, int Cells, int Ring, DefinitionId Cover, GladeDanger? Danger, DefinitionId? Sign, GladeContentView? Content, ValueList<int> Gone, bool IsOpen)
+{
+    /// <summary>The lanes of the viewer's Team that aren't done.</summary>
+    public ValueList<GladeLaneView> Lanes { get; init; } = [];
+
+    /// <summary>The Camps in it, for whoever sees them now.</summary>
+    public ValueList<GladeCampView> Camps { get; init; } = [];
+
+    /// <summary>How the gate in its Cover is, as far as the viewer knows.</summary>
+    public GladeGate Gate { get; init; }
+
+    /// <summary>Its call for Survey parties; null while it isn't called and in a mode without them.</summary>
+    public GladeCallView? Call { get; init; }
+
+    /// <summary>How long nobody gets through its lanes at most; 0 while they are free.</summary>
+    public float ShutSeconds { get; init; }
+
+    /// <summary>The Sides that answer with force now, for whoever sees it.</summary>
+    public ValueList<GladeForceView> Forces { get; init; } = [];
+
+    public Vector2 Size => new(Cells * BuildGrid.CellSize);
+
+    /// <summary>The Cover as the viewer knows it.</summary>
+    public CoverScreen Screen()
+    {
+        CoverScreen screen = new(Position, Cells, Ring);
+        foreach (int cell in Gone)
+        {
+            screen.Set(cell, false);
+        }
+
+        return screen;
+    }
+}
+
+/// <summary>What is inside a Glade.</summary>
+/// <param name="Answers">What was chosen, and by whom.</param>
+/// <param name="SecondsLeft">Until its clock runs out; null without one.</param>
+/// <param name="HasClockRun">True once it did.</param>
+/// <param name="HasCentre">True while what stood in its middle still does.</param>
+/// <param name="KeepsPerMille">What Choices still give here, in thousandths.</param>
+/// <param name="IsOver">True once nothing is left to choose.</param>
+public sealed record GladeContentView(
+    DefinitionId Id, ValueList<GladeChoiceView> Choices, ValueList<GladeAnswer> Answers, float? SecondsLeft, bool HasClockRun, bool HasCentre, int KeepsPerMille, bool IsOver)
+{
+    /// <summary>The Perilous Glade that what is inside shows the way to; none when it shows none.</summary>
+    public EntityId PointsTo { get; init; }
+}
+
+/// <summary>A Choice as it is on this Map.</summary>
+/// <param name="Price">What it costs for a Side alone.</param>
+/// <param name="Blocked">Why the viewer's Side can't choose it whatever it brings; none when it can.</param>
+public readonly record struct GladeChoiceView(DefinitionId Id, ValueList<GoodAmount> Price, OrderRejection Blocked);
+
+/// <summary>An answer by force that is being given.</summary>
+/// <param name="FilledPerMille">How far it is.</param>
+/// <param name="Fighters">How many stand there.</param>
+public readonly record struct GladeForceView(SideId Side, DefinitionId Choice, int FilledPerMille, int Fighters);
+
+/// <summary>Something out of a Glade that takes both arms to carry.</summary>
+/// <param name="Side">Who has it or was the last to have it.</param>
+/// <param name="Carrier">Who carries it now; none while it lies somewhere.</param>
+/// <param name="At">The building it lies at; none when it lies anywhere else.</param>
+/// <param name="HatchSeconds">Until it hatches; null when it doesn't.</param>
+public readonly record struct GladeBurdenView(EntityId Id, DefinitionId Kind, EntityId Glade, SideId Side, EntityId Carrier, Vector3 Position, EntityId At, float? HatchSeconds);
+
+/// <summary>A lane somebody is opening.</summary>
+/// <param name="Cells">The cells left to take away, the next first.</param>
+/// <param name="Done">How many are gone already.</param>
+/// <param name="IsPaid">True once what it costs was brought.</param>
+public readonly record struct GladeLaneView(SideId Side, DefinitionId Opening, ValueList<int> Cells, int Done, bool IsPaid);
+
+/// <summary>The Camp of a Side.</summary>
+/// <param name="FilledPerMille">How full its bar is.</param>
+/// <param name="Crew">How many work there.</param>
+/// <param name="Needs">What has to lie there for the rest of the bar.</param>
+/// <param name="Partner">The Side it shares its Choice with.</param>
+public readonly record struct GladeCampView(EntityId Building, SideId Side, DefinitionId? Choice, int FilledPerMille, int Crew, ValueList<GoodAmount> Needs, SideId? Partner);
+
+/// <summary>A Glade that is called for Survey parties.</summary>
+/// <param name="SecondsToCall">Until parties set off; 0 from then on.</param>
+/// <param name="SecondsLeft">Until the last can arrive.</param>
+/// <param name="OpenedPerMille">How far the first there is with opening it.</param>
+/// <param name="Way">The shorter way a party the viewer sends now would take; null without one.</param>
+/// <param name="Parties">Those on their way or there: who is there first, in the order they came.</param>
+public sealed record GladeCallView(float SecondsToCall, float SecondsLeft, int OpenedPerMille, SurveyWayView? Way, ValueList<SurveyPartyView> Parties);
+
+/// <summary>A way of <paramref name="Side"/> on which a Survey party goes <paramref name="PerMille"/> thousandths as fast, for <paramref name="Toll"/> Credits.</summary>
+public sealed record SurveyWayView(SideId Side, int PerMille, int Toll);
+
+/// <summary>A Survey party. Everybody sees what is on its cart.</summary>
+/// <param name="TurnSeconds">How long it has left to choose; null while it isn't its turn.</param>
+public readonly record struct SurveyPartyView(SideId Side, EntityId Unit, DefinitionId Good, int Load, bool HasArrived, float? TurnSeconds);

@@ -27,7 +27,10 @@ public static partial class MatchViewCodec
             writer.Write(cart.IsBroken);
             writer.Write(cart.IsWaiting);
             writer.Write(cart.Puller);
+            writer.Write(cart.HasBeast);
             writer.Write(cart.Deal);
+            writer.Write(cart.IsInConvoy);
+            writer.Write(cart.IsTaken);
             writer.Write(cart.Detail != null);
             if (cart.Detail is CartDetail detail)
             {
@@ -54,6 +57,9 @@ public static partial class MatchViewCodec
             writer.WriteCompact(line.LastDelivered);
             writer.WriteCompact(line.Returned);
             writer.WriteCompact(line.LastReturned);
+            writer.WriteCompact(line.DepartEvery);
+            writer.WriteCompact(line.LeavesIn);
+            writer.WriteCompact(line.Escorts);
         }
 
         writer.WriteCount(view.Crossings.Count);
@@ -81,7 +87,10 @@ public static partial class MatchViewCodec
                 ReadLoad(reader), reader.ReadBool(), reader.ReadBool())
             {
                 Puller = reader.ReadEntityId(),
+                HasBeast = reader.ReadBool(),
                 Deal = reader.ReadEntityId(),
+                IsInConvoy = reader.ReadBool(),
+                IsTaken = reader.ReadBool(),
                 Detail = reader.ReadBool()
                     ? new CartDetail(reader.ReadEntityId(), reader.ReadEnum<CartActivity>(), reader.ReadEntityId(), (int)reader.ReadCompact(), reader.ReadSingle())
                     : null,
@@ -99,6 +108,9 @@ public static partial class MatchViewCodec
                 LastDelivered = (int)reader.ReadCompact(),
                 Returned = (int)reader.ReadCompact(),
                 LastReturned = (int)reader.ReadCompact(),
+                DepartEvery = (int)reader.ReadCompact(),
+                LeavesIn = (int)reader.ReadCompact(),
+                Escorts = (int)reader.ReadCompact(),
             };
         }
 

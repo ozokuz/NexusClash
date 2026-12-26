@@ -22,6 +22,7 @@ public sealed partial class MatchDefinitions
     /// can't be placed, and a Good that only they name goes.</item>
     /// <item>What a Bot plan, a Worker's gathering or a crew names besides is dropped from it. Upkeep counts only in a mode with an
     /// economy, or as food in one with supply, and is dropped in any other when nothing else needs its Goods.</item>
+    /// <item>Glades and their Cover stay only in their <paramref name="world"/>, with what they give; a Choice asks for its second Good where nothing makes the first, and what else needs a Good nobody has goes.</item>
     /// <item>Every Match mode and Environment stays, the other modes without their content.</item>
     /// </list>
     /// Narrow a whole catalogue, never one already narrowed: without a Market, what can be bought depends on the Factions that aren't in the match.
@@ -38,7 +39,7 @@ public sealed partial class MatchDefinitions
     private MatchDefinitions NarrowedTo(HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, MatchModeRecord chosen, EnvironmentRecord? world)
     {
         bool someoneBreathes = played.Any(id => HasFaction(id) && GetFaction(id).NeedFor(NeedKind.Air) != null);
-        Reach reach = new(this, mapGoods, RunnableRecipes(chosen, played, mapGoods));
+        Reach reach = new(this, mapGoods, RunnableRecipes(chosen with { Glades = GladesIn(chosen.Glades, world) }, played, mapGoods));
         foreach (DefinitionId good in reach.MapGoods)
         {
             RequireGood(good, "the Map");
@@ -70,7 +71,10 @@ public sealed partial class MatchDefinitions
         // The Factions already list the mode's buildings, as these definitions are as it plays them.
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
             || (GetBuilding(id).Plants is PlantingRecord plants && !reach.MapGoods.Contains(plants.Good))
-            || (GetBuilding(id).Care != null && chosen.Hurt == null)
+            || (GetBuilding(id).Care is { OnlyWounded: false } && chosen.Hurt == null)
+            || (GetBuilding(id).IsForLearning && chosen.Research == null)
+            || ((GetBuilding(id).KnowHow?.Engine != null || GetBuilding(id).KnowHow?.Roof != null) && (chosen.Weather == null || chosen.Power == null))
+            || (GetBuilding(id).KnowHow?.Crop != null && (chosen.Weather == null || chosen.Stores == null))
             || IsUselessIn(world, GetBuilding(id), someoneBreathes)
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
@@ -85,6 +89,7 @@ public sealed partial class MatchDefinitions
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
             AddGoods(reach.Goods, chosen.Roads == null ? [] : GetFaction(id).Roads?.DirtPrice?.Goods ?? []);
             AddBills(reach.Goods, chosen.Tiers, GetFaction(id));
+            AddGoods(reach.Goods, [.. GoodsStudied(chosen.Research, GetFaction(id))]);
             AddOpeningFood(reach.Goods, chosen.People, GetFaction(id));
             UpkeepRecord? eaten = hasEconomy ? GetFaction(id).Upkeep : chosen.Supply != null ? GetFaction(id).Food : null;
             AddGood(reach.Goods, eaten?.Good);
@@ -96,6 +101,20 @@ public sealed partial class MatchDefinitions
             reach.AddBuilding(building);
         }
 
+        if (chosen.Events is { Open: not null } events)
+        {
+            chosen = chosen with { Events = events with { Catalogue = [.. events.Catalogue.Where(each => each.Contest.CanBeMet(reach.Goods))] } };
+        }
+
+        foreach (MapEventRecord each in chosen.Events?.Catalogue ?? [])
+        {
+            AddGoods(reach.Goods, [.. each.Contest.Goods, .. each.Rewards.Concat(each.Unanswered).SelectMany(effect => effect.Goods)]);
+            foreach (DefinitionId walker in each.Contest.Walkers)
+            {
+                reach.AddUnit(walker);
+            }
+        }
+
         foreach (CharterRecord charter in chosen.Economy?.Land?.Charters ?? [])
         {
             AddGoods(reach.Goods, charter.Goods);
@@ -104,6 +123,18 @@ public sealed partial class MatchDefinitions
         foreach (HomeUpgradeRecord upgrade in chosen.People?.HomeUpgrades ?? [])
         {
             AddGoods(reach.Goods, upgrade.Cost);
+        }
+
+        chosen = chosen with { Glades = GladesIn(chosen.Glades, world) };
+        AddGoods(reach.Goods, [.. GoodsOfGlades(chosen.Glades)]);
+        foreach (DefinitionId building in BuildingsOfGlades(chosen.Glades))
+        {
+            reach.AddBuilding(building);
+        }
+
+        foreach (DefinitionId unit in UnitsOfGlades(chosen.Glades))
+        {
+            reach.AddUnit(unit);
         }
 
         // What is paid there instead, even where the Map has no Deposit of it: a Side starts with some.
@@ -133,24 +164,30 @@ public sealed partial class MatchDefinitions
             chosen = chosen with { Supply = supply with { MendGoods = [.. supply.MendGoods.Where(reach.Goods.Contains)] } };
         }
 
+        chosen = chosen with { Glades = GladesWith(chosen.Glades, reach.Goods) };
+
         GoodAmounts OfTheMatch(GoodAmounts goods) => [.. goods.Where(amount => reach.Goods.Contains(amount.Good))];
 
         DefinitionId? OnlyIfThere(DefinitionId? good) => good is DefinitionId named && reach.Goods.Contains(named) ? good : null;
 
         bool IsHeld(DefinitionId id) => reach.Units.Contains(id) || reach.Buildings.Contains(id) || BuildRights.IsWord(id)
             || (TryGetRecipe(id, out FactoryRecipeRecord? recipe) && reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe));
+        AddGood(reach.Goods, chosen.Research?.Samples?.Good);
         chosen = chosen with { Tiers = chosen.Tiers is TiersRecord tiers ? TrimTiers(tiers, IsHeld, reach.Goods.Contains) : null };
+        chosen = chosen with { Research = chosen.Research is ResearchRecord research ? research with { Technologies = TrimTechnologies(research.Technologies, IsHeld) } : null };
+        FactionRecord WithTechnologies(FactionRecord faction) =>
+            faction with { Technologies = chosen.Research == null ? [] : TrimTechnologies(faction.Technologies, IsHeld) };
         FactionRecord WithTiers(FactionRecord faction) =>
             chosen.Tiers == null ? faction : faction with { Tiers = [.. faction.Tiers.Select(tier => tier with { Opens = [.. tier.Opens.Where(IsHeld)] })] };
 
         return new MatchDefinitions(
             Rules,
             BotTuning,
-            [.. Goods.Where(good => reach.Goods.Contains(good.Id))],
+            [.. Goods.Where(good => reach.Goods.Contains(good.Id) && !good.IsPaper), .. PapersOf(chosen.Research, played)],
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
-            [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
+            [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew).Select(reach.TrimPowders).Select(reach.TrimTests)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods, hasAir: world?.Air == null)).Select(WithTiers)],
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods, hasAir: world?.Air == null)).Select(WithTiers).Select(WithTechnologies)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }
@@ -169,12 +206,15 @@ public sealed partial class MatchDefinitions
         Carts = null,
         Power = null,
         Tiers = null,
+        Research = null,
         Workshops = null,
         People = null,
         Batteries = null,
         Hurt = null,
         Supply = null,
+        Events = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
+        Glades = null,
     };
 
     /// <summary>
@@ -258,10 +298,19 @@ public sealed partial class MatchDefinitions
             return members.Length > 0 ? building with { Crew = crew with { Members = [.. members] } } : building with { Crew = null, Places = 0 };
         }
 
+        /// <summary><paramref name="building"/> testing only what was found: what no Faction here has for itself isn't brought into the match for that.</summary>
+        public BuildingRecord TrimTests(BuildingRecord building) => building.Study is not { Tests.Count: > 0 } study ? building
+            : building with { Study = study with { Tests = [.. study.Tests.Where(test => Goods.Contains(test.Good))] } };
+
+        /// <summary><paramref name="building"/> with only the powders that were found: they are what a Side has anyway, and bring no Good into the match.</summary>
+        public BuildingRecord TrimPowders(BuildingRecord building) => building.KnowHow is { RockCharge: RockChargeRecord charge } knowHow
+            ? building with { KnowHow = knowHow with { RockCharge = charge with { Powders = [.. charge.Powders.Where(powder => Goods.Contains(powder.Good))] } } }
+            : building;
+
         /// <summary>False for a factory none of whose recipes can run in the match.</summary>
         public bool HasWork(DefinitionId building) => all.RecipesOf(building) is not { Count: > 0 } recipes || recipes.Any(CanRun);
 
-        private void AddUnit(DefinitionId id)
+        public void AddUnit(DefinitionId id)
         {
             if (!Units.Add(id))
             {
@@ -300,12 +349,16 @@ public sealed partial class MatchDefinitions
 
             BuildingRecord building = all.GetBuilding(id);
             AddGoods(Goods, building.Cost);
+            AddGoods(Goods, building.Study?.Greater?.Cost ?? []);
             AddGood(Goods, building.StationGood);
+            AddGood(Goods, building.KnowHow?.Catcher?.Good);
+            AddGood(Goods, building.KnowHow?.Crop?.Good);
             AddGood(Goods, building.DeliveryGood);
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);
             AddGood(Goods, building.Care?.Remedy?.Good);
             AddGood(Goods, building.AirSupply?.Good);
+            AddGood(Goods, building.KnowHow?.RockCharge?.Leaves.Good);
             foreach (FactoryRecipeRecord recipe in all.RecipesOf(id).Where(CanRun))
             {
                 AddGoods(Goods, recipe.Outputs);

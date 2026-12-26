@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/rumble.tres" id="rumble"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/PennedStorm/penned_storm_prop.tscn" id="penned_storm_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SettleInGladeDefinition.cs" id="SettleInGlade"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/BringWeatherDefinition.cs" id="BringWeather"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/BlastDefinition.cs" id="Blast"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="task"]
+
+[sub_resource type="Resource" id="ground_price_0"]
+script = ExtResource("price")
+Good = "metal"
+Amount = 12
+OtherwiseGood = "ore"
+OtherwiseAmount = 24
+
+[sub_resource type="Resource" id="ground_effect_0"]
+script = ExtResource("SettleInGlade")
+Building = "storm_ground"
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("choice")
+Id = "ground"
+DisplayName = "Ground it"
+Description = "It makes 60 power for you, and burns nothing."
+Crew = 3
+Seconds = 90
+Price = [SubResource("ground_price_0")]
+Effects = [SubResource("ground_effect_0")]
+
+[sub_resource type="Resource" id="run_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"crystal": 15})
+
+[sub_resource type="Resource" id="run"]
+script = ExtResource("choice")
+Id = "run"
+DisplayName = "Run between the strikes"
+Description = "{Effects.0.Goods.crystal} Crystal each time. One at a time: anybody else in the Camp comes out hurt."
+Crew = 1
+Seconds = 10
+Times = 4
+MostCrew = 1
+Effects = [SubResource("run_effect_0")]
+
+[sub_resource type="Resource" id="let_out_effect_0"]
+script = ExtResource("BringWeather")
+PerMille = 500
+
+[sub_resource type="Resource" id="let_out"]
+script = ExtResource("choice")
+Id = "let_out"
+DisplayName = "Let it out"
+Description = "The Storm begins now, for everybody, at {Effects.0.PerMille:permille} of its usual length."
+Crew = 1
+Seconds = 20
+Effects = [SubResource("let_out_effect_0")]
+
+[sub_resource type="Resource" id="masts_effect_0"]
+script = ExtResource("Blast")
+Cells = 4
+Damage = 60
+
+[sub_resource type="Resource" id="masts_effect_1"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"crystal": 60})
+
+[sub_resource type="Resource" id="masts"]
+script = ExtResource("choice")
+Id = "masts"
+DisplayName = "Pull down the masts"
+Description = "From up to 6 metres outside the Glade. It bursts, leaves {Effects.1.Goods.crystal} Crystal, and hits everything within {Effects.0.Cells} cells."
+Crew = 0
+Seconds = 20
+Fighters = 1
+FightersReach = 6.0
+Effects = [SubResource("masts_effect_0"), SubResource("masts_effect_1")]
+
+[sub_resource type="Resource" id="clock_end_0_task"]
+script = ExtResource("task")
+Kind = 5
+At = 4
+Radius = 2.0
+Seconds = 60
+
+[sub_resource type="Resource" id="clock_end_0"]
+script = ExtResource("SendCreature")
+Unit = "storm_cloud"
+Task = SubResource("clock_end_0_task")
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("clock")
+Seconds = 300
+AtEnd = [SubResource("clock_end_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "penned_storm"
+DisplayName = "The Penned Storm"
+FootprintCells = Vector2i(4, 4)
+Danger = 2
+Description = "Somebody caught a storm and built a fence around it. Crystals grow where the lightning hits."
+Sign = ExtResource("rumble")
+Prop = ExtResource("penned_storm_prop")
+ClockText = "It escapes, drifts to the tallest building nearby and stays there for {Clock.AtEnd.0.Task.Seconds} seconds. What is that near it stands still."
+Choices = [SubResource("ground"), SubResource("run"), SubResource("let_out"), SubResource("masts")]
+Clock = SubResource("clock")

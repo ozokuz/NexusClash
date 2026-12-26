@@ -60,4 +60,16 @@ public enum MoodCauseKind : byte
 
     /// <summary>Everybody has all they want, where nobody asks for comforts.</summary>
     AllCaredFor = 14,
+
+    /// <summary>Somebody from a Glade lives on the steps of the HQ and complains, until there is one more home.</summary>
+    Guest = 15,
+
+    /// <summary>The Side gives its people less or more than usual (<see cref="SetRations"/>).</summary>
+    Rations = 16,
+
+    /// <summary>People are glad of what was done in a Glade.</summary>
+    Thanks = 17,
+
+    /// <summary>There are baths for <see cref="MoodCause.Amount"/> of the <see cref="MoodCause.OutOf"/> people, which is a comfort.</summary>
+    Baths = 18,
 }

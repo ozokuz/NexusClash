@@ -44,7 +44,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     [Export] private float _hqAlertDurationSeconds = DefaultHqAlertDuration;
     [Export] private Control _hudRoot = null!;
     [Export] private StockpileBarView _stockpileBar = null!;
-    [Export] private HBoxContainer _topLeftButtons = null!;
+    [Export] private GridContainer _topLeftButtons = null!;
     [Export] private Control _matchTimer = null!;
     [Export] private Label _matchTimerText = null!;
     [Export] private BuildBarView _buildBar = null!;
@@ -78,7 +78,7 @@ public sealed partial class ArenaHudController : CanvasLayer
     public StockpileBarView StockpileBar => _stockpileBar;
     public BuildBarView BuildBar => _buildBar;
     public PlacementHintChip PlacementHint => _placementHint;
-    public HBoxContainer TopLeftButtons => _topLeftButtons;
+    public GridContainer TopLeftButtons => _topLeftButtons;
     public UiButton PauseButton => _hudPauseButton;
     public UiButton ControlsButton => _hudControlsButton;
     public SelectionPanelView SelectionView => _selectionView;
@@ -112,6 +112,9 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForHints();
         MakeRoomForAlarms();
         MakeRoomForTrade();
+        MakeRoomForMapEvents();
+        MakeRoomForGlades();
+        MakeRoomForResearch();
         ListenForLines();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
@@ -147,6 +150,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         RefreshGoods();
         RefreshPlacementSpot();
         RefreshTrade();
+        RefreshMapEvents();
+        RefreshResearch();
 
         ulong now = Time.GetTicksUsec();
         float unscaledDt = _lastTicksUsec > 0 ? (float)((now - _lastTicksUsec) / 1_000_000.0) : (float)delta;
@@ -216,9 +221,12 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindWeather(match);
         BindMood(match);
         BindTrade(match);
+        BindResearch(match);
         BindBuyouts(match);
         BindHints(match);
         BindReasons(match);
+        BindMapEvents(match);
+        BindGlades(match);
         _flow.Bind(match);
         if (_boundMatch != null)
         {
@@ -311,6 +319,8 @@ public sealed partial class ArenaHudController : CanvasLayer
         }
 
         _idleFinder.Bind(_boundMatch, _boundInput);
+        _eventCard.Bind(_boundMatch, _boundInput);
+        _gladeCard.Bind(_boundMatch, _boundInput);
     }
 
     public void BindPlacementController(BuildingPlacementController controller)
@@ -437,7 +447,7 @@ public sealed partial class ArenaHudController : CanvasLayer
             else if (isPlacing)
             {
                 _placementHint.Show(_placementController!.ActiveBuildingType, _placementController!.MissingGoods, config,
-                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(config.GetBuildingCost(_placementController!.ActiveBuildingType)),
+                    config == null || _placementController!.IsMoving ? string.Empty : match!.DescribePurchase(match.BillFor(match.LocalSide, _placementController!.ActiveBuildingType)),
                     _shownSpot = PlacementSpotText(),
                     _placementController!.SetsStake, _placementController!.FreightText, _placementController!.IsMoving);
             }

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ui/Hud/MapEvents/FillHoldsBoard.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/hold_row.tscn" id="2"]
+
+[node name="FillHoldsBoard" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 0
+script = ExtResource("1")
+_rowScene = ExtResource("2")

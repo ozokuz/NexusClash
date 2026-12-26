@@ -51,7 +51,7 @@ public sealed partial class Match
 
     /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as what it carries and the road under it or the lack of one change it.</summary>
     internal float PaceOf(UnitState unit) => IsShorted(unit) ? 0f
-        : MoodSpeedOf(unit) * LoadFactorOf(unit) * HurtPaceOf(unit) * (_roads is not RoadNetwork roads ? unit.Speed : unit.Speed * GroundSpeed(roads, unit.Side, roads.At(unit.Position)));
+        : MoodSpeedOf(unit) * LoadFactorOf(unit) * HurtPaceOf(unit) * SurveyPaceOf(unit.Id) * (_roads is not RoadNetwork roads ? unit.Speed : unit.Speed * GroundSpeed(roads, unit.Side, roads.At(unit.Position)));
 
     private float GroundSpeed(RoadNetwork roads, SideId side, RoadCell road) =>
         road.IsForFeet ? roads.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side);
@@ -161,6 +161,7 @@ public sealed partial class Match
             return;
         }
 
+        TickTracks(roads);
         if (Fog.Enabled)
         {
             // One Team a tick: what somebody saw of a road isn't out of date after a few of them.
@@ -180,7 +181,7 @@ public sealed partial class Match
     /// </summary>
     private HashSet<int> WallsThatShutIn(RoadNetwork roads, List<int> rising)
     {
-        List<NavFootprint> places = [.. _buildings.Where(building => building.IsAlive).Select(building => building.NavFootprint)];
+        List<NavFootprint> places = [.. _buildings.Where(building => building.IsAlive && building.IsSolid).Select(building => building.NavFootprint)];
         places.AddRange(_deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf));
         foreach (UnitState unit in _units)
         {
@@ -197,7 +198,7 @@ public sealed partial class Match
     {
         List<KeyValuePair<EntityId, NavFootprint>> walls = roads.WallFootprints(GroundHeightAt);
         HashSet<EntityId> standing = [.. walls.Select(wall => wall.Key)];
-        foreach (EntityId id in Pathfinder.Footprints.Keys.Where(id => id.Value < 0 && !standing.Contains(id)).ToArray())
+        foreach (EntityId id in Pathfinder.Footprints.Keys.Where(id => id.Value < 0 && !IsCoverId(id) && !standing.Contains(id)).ToArray())
         {
             Pathfinder.RemoveFootprint(id);
         }

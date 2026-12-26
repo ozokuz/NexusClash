@@ -1,0 +1,198 @@
+[gd_resource type="Resource" script_class="RecipeCatalogResource" format=3]
+
+[ext_resource type="Script" path="res://Game/Data/RecipeCatalogResource.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Match/FactoryRecipeDefinition.cs" id="2"]
+
+[sub_resource type="Resource" id="deep_pit_ore"]
+script = ExtResource("2")
+Id = "deep_pit_ore"
+Factory = "deep_pit"
+OutputGood = "ore"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "ore"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_stone"]
+script = ExtResource("2")
+Id = "deep_pit_stone"
+Factory = "deep_pit"
+OutputGood = "stone"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "stone"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_coal"]
+script = ExtResource("2")
+Id = "deep_pit_coal"
+Factory = "deep_pit"
+OutputGood = "coal"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "coal"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_clay"]
+script = ExtResource("2")
+Id = "deep_pit_clay"
+Factory = "deep_pit"
+OutputGood = "clay"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "clay"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_salt"]
+script = ExtResource("2")
+Id = "deep_pit_salt"
+Factory = "deep_pit"
+OutputGood = "salt"
+OutputAmount = 4
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "salt"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="deep_pit_crystal"]
+script = ExtResource("2")
+Id = "deep_pit_crystal"
+Factory = "deep_pit"
+OutputGood = "crystal"
+OutputAmount = 2
+Inputs = Dictionary[String, int]({"planks": 1})
+CycleSeconds = 20.0
+OnDeposit = "crystal"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_coal"]
+script = ExtResource("2")
+Id = "boiler_coal"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"coal": 1})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_gas"]
+script = ExtResource("2")
+Id = "boiler_gas"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"gas": 1})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_sulphur"]
+script = ExtResource("2")
+Id = "boiler_sulphur"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"sulphur": 1})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_wood"]
+script = ExtResource("2")
+Id = "boiler_wood"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"wood": 2})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_sawdust"]
+script = ExtResource("2")
+Id = "boiler_sawdust"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"sawdust": 3})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="boiler_manure"]
+script = ExtResource("2")
+Id = "boiler_manure"
+Factory = "boiler_house"
+Inputs = Dictionary[String, int]({"manure": 4})
+CycleSeconds = 30.0
+BlastRadius = 4.5
+BlastDamage = 160
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="everburning_furnace_coal"]
+script = ExtResource("2")
+Id = "everburning_furnace_coal"
+Factory = "everburning_furnace"
+OutputGood = "metal"
+OutputAmount = 2
+ByProducts = Dictionary[String, int]({"glass": 2, "steel": 1, "slag": 2})
+Inputs = Dictionary[String, int]({"ore": 4, "stone": 2, "coal": 1})
+CycleSeconds = 6.0
+Fuel = "coal"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="everburning_furnace_gas"]
+script = ExtResource("2")
+Id = "everburning_furnace_gas"
+Factory = "everburning_furnace"
+OutputGood = "metal"
+OutputAmount = 2
+ByProducts = Dictionary[String, int]({"glass": 2, "steel": 1, "slag": 2})
+Inputs = Dictionary[String, int]({"ore": 4, "stone": 2, "gas": 1})
+CycleSeconds = 6.0
+Fuel = "gas"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="everburning_furnace_sulphur"]
+script = ExtResource("2")
+Id = "everburning_furnace_sulphur"
+Factory = "everburning_furnace"
+OutputGood = "metal"
+OutputAmount = 2
+ByProducts = Dictionary[String, int]({"glass": 2, "steel": 1, "slag": 2})
+Inputs = Dictionary[String, int]({"ore": 4, "stone": 2, "sulphur": 1})
+CycleSeconds = 6.0
+Fuel = "sulphur"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="everburning_furnace_wood"]
+script = ExtResource("2")
+Id = "everburning_furnace_wood"
+Factory = "everburning_furnace"
+OutputGood = "metal"
+OutputAmount = 2
+ByProducts = Dictionary[String, int]({"glass": 2, "steel": 1, "slag": 2})
+Inputs = Dictionary[String, int]({"ore": 4, "stone": 2, "wood": 2})
+CycleSeconds = 6.0
+Fuel = "wood"
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="generator_stormweed"]
+script = ExtResource("2")
+Id = "generator_stormweed"
+Factory = "generator"
+Inputs = Dictionary[String, int]({"stormweed": 1})
+CycleSeconds = 30.0
+Modes = PackedStringArray("long_combined")
+
+[sub_resource type="Resource" id="generator_large_stormweed"]
+script = ExtResource("2")
+Id = "generator_large_stormweed"
+Factory = "generator_large"
+Inputs = Dictionary[String, int]({"stormweed": 4})
+CycleSeconds = 30.0
+Modes = PackedStringArray("long_combined")
+
+[resource]
+script = ExtResource("1")
+Recipes = Array[Resource]([SubResource("deep_pit_ore"), SubResource("deep_pit_stone"), SubResource("deep_pit_coal"), SubResource("deep_pit_clay"), SubResource("deep_pit_salt"), SubResource("deep_pit_crystal"), SubResource("boiler_coal"), SubResource("boiler_gas"), SubResource("boiler_sulphur"), SubResource("boiler_wood"), SubResource("boiler_sawdust"), SubResource("boiler_manure"), SubResource("everburning_furnace_coal"), SubResource("everburning_furnace_gas"), SubResource("everburning_furnace_sulphur"), SubResource("everburning_furnace_wood"), SubResource("generator_stormweed"), SubResource("generator_large_stormweed")])

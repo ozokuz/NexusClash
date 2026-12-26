@@ -34,8 +34,17 @@ internal sealed record LargeLongMatchSize
     /// <summary>True when every Capital has Generators with fuel for the whole measurement, a net of Pylons and an Accumulator.</summary>
     public bool HasPower { get; init; }
 
+    /// <summary>The Map event that comes first, where it matters which one does.</summary>
+    public DefinitionId? FirstEvent { get; init; }
+
     /// <summary>True when every fighter attacks towards the middle of the Map; else they stand by their HQ.</summary>
     public bool IsBattle { get; init; }
+
+    /// <summary>True when every Side studies and works in all the ways that research opens. Its Study Hall needs power.</summary>
+    public bool HasResearch { get; init; }
+
+    /// <summary>The same buildings and Units as with <see cref="HasResearch"/> on the same places, but no Side knows or studies anything, and nothing that research opens is asked for or supplied.</summary>
+    public bool IsResearchIdle { get; init; }
 }
 
 /// <summary>
@@ -43,7 +52,7 @@ internal sealed record LargeLongMatchSize
 /// each Side's Units haul for its HQ and Depots, which have room and Goods without end, a few gather and the others fight.
 /// Carts bring Goods from the HQ to every Depot and others back.
 /// </summary>
-internal static class LargeLongMatch
+internal static partial class LargeLongMatch
 {
     public static readonly DefinitionId Mode = new("long_combined");
     public static readonly DefinitionId Forest = new("forest_world");
@@ -81,6 +90,12 @@ internal static class LargeLongMatch
             builder.WithFactions([.. builder.Sides.Select(_ => faction)]);
         }
 
+        if (size.FirstEvent is DefinitionId mapEvent)
+        {
+            builder.WithFirstEvent(mapEvent);
+        }
+
+        Lazy<Match>? atWork = size.IsResearchIdle ? new(() => Declare(format, seed, size with { IsResearchIdle = false, HasResearch = true }, world).Build().Match) : null;
         return builder.WithMapSettings(Map).InMode(Mode).InWorld(world ?? Forest)
             .ForEachSide((b, side) => b
                 .AtTier(side, LongTiers.Capital)
@@ -90,7 +105,9 @@ internal static class LargeLongMatch
                 .WithStep(match => AddWorkers(match, side, Gatherers + size.Carts))
                 .WithStep(match => AddHaulers(match, side, size.Units / 2))
                 .WithStep(match => AddCrews(match, side, size.Crews))
-                .WithStep(match => AddCarts(match, side, size.Carts)))
+                .WithStep(match => AddCarts(match, side, size.Carts))
+                .WithStep(match => AddResearch(match, side, size.HasResearch))
+                .WithStep(match => AddIdleResearch(match, side, atWork?.Value)))
             .WithDriver(() => new Traffic(size));
     }
 

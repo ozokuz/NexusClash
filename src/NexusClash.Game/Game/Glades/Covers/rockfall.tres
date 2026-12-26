@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="GladeCoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeCoverDefinition.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/Covers/rockfall.tscn" id="2"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/BlastLaneDefinition.cs" id="BlastLane"]
+[ext_resource type="Script" path="res://Game/Glades/Openings/CutLaneDefinition.cs" id="CutLane"]
+
+[sub_resource type="Resource" id="dig"]
+script = ExtResource("CutLane")
+Id = "dig"
+DisplayName = "Dig"
+Description = "Each cell takes one Worker {SecondsPerCell} seconds and gives {YieldAmount} Stone."
+SecondsPerCell = 30
+YieldGood = "stone"
+YieldAmount = 2
+
+[sub_resource type="Resource" id="blast"]
+script = ExtResource("BlastLane")
+Id = "blast"
+DisplayName = "Blast"
+Description = "One Worker brings {PriceAmount} Ammo, and {FuseSeconds} seconds later the whole lane is open. Everybody hears it."
+PriceGood = "ammo"
+PriceAmount = 10
+FuseSeconds = 5
+
+[resource]
+script = ExtResource("1")
+Id = "rockfall"
+DisplayName = "Rockfall"
+Openings = [SubResource("dig"), SubResource("blast")]
+Look = ExtResource("2")
+MapColor = Color(0.36, 0.34, 0.33, 1)

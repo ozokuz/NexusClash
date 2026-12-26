@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/smoke.tres" id="sign"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/WarmStove/warm_stove_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveClaimsDefinition.cs" id="GiveClaims"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/TellOfGladesDefinition.cs" id="TellOfGlades"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/TurnAwayPeopleDefinition.cs" id="TurnAwayPeople"]
+
+[sub_resource type="Resource" id="gift_price_0"]
+script = ExtResource("price")
+Good = "rations"
+Amount = 5
+OtherwiseGood = "planks"
+OtherwiseAmount = 5
+
+[sub_resource type="Resource" id="gift_effect_0"]
+script = ExtResource("TellOfGlades")
+Count = 2
+
+[sub_resource type="Resource" id="gift"]
+script = ExtResource("choice")
+Id = "gift"
+DisplayName = "Leave a gift"
+Description = "You learn exactly what is inside the next {Effects.0.Count} Glades, before anybody else."
+Crew = 0
+TalksTo = "trappers"
+Price = [SubResource("gift_price_0")]
+Effects = [SubResource("gift_effect_0")]
+
+[sub_resource type="Resource" id="move_in_price_0"]
+script = ExtResource("price")
+Good = "planks"
+Amount = 10
+OtherwiseGood = "stone"
+OtherwiseAmount = 12
+
+[sub_resource type="Resource" id="move_in_effect_0"]
+script = ExtResource("GiveClaims")
+Claims = 1
+
+[sub_resource type="Resource" id="move_in"]
+script = ExtResource("choice")
+Id = "move_in"
+DisplayName = "Move in"
+Description = "{Effects.0.Claims} Claim for nothing."
+Crew = 0
+Price = [SubResource("move_in_price_0")]
+Effects = [SubResource("move_in_effect_0")]
+
+[sub_resource type="Resource" id="strip_price_0"]
+script = ExtResource("price")
+Good = "tools"
+Amount = 2
+
+[sub_resource type="Resource" id="strip_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"planks": 20, "stone": 10})
+
+[sub_resource type="Resource" id="strip_effect_1"]
+script = ExtResource("TurnAwayPeople")
+People = "trappers"
+PeopleName = "trapper"
+
+[sub_resource type="Resource" id="strip"]
+script = ExtResource("choice")
+Id = "strip"
+DisplayName = "Strip it"
+Description = "{Effects.0.Goods.planks} Planks and {Effects.0.Goods.stone} Stone. No trapper talks to you again."
+Crew = 0
+Price = [SubResource("strip_price_0")]
+Effects = [SubResource("strip_effect_0"), SubResource("strip_effect_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "warm_stove"
+DisplayName = "The Warm Stove"
+FootprintCells = Vector2i(4, 3)
+Danger = 1
+Description = "The house of Old Pell, a trapper who knows every Glade around here and hates company."
+Sign = ExtResource("sign")
+Prop = ExtResource("prop")
+Choices = [SubResource("gift"), SubResource("move_in"), SubResource("strip")]

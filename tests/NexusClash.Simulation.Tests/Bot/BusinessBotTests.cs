@@ -23,7 +23,7 @@ public sealed class BusinessBotTests
     [Fact]
     public void EveryStakeIsSoonBuiltOnOrPulledOut()
     {
-        MatchRunner runner = BotMatches.Create(5, mode: _mode, characters: [_miller, _shark]);
+        MatchRunner runner = BotMatches.Create(6, mode: _mode, characters: [_miller, _shark]);
         Dictionary<EntityId, long> first = [];
         while (runner.Match.Tick < 4 * 60 * TickRate.TicksPerSecond)
         {

@@ -98,11 +98,20 @@ public sealed record BuildingRecord
     /// <summary>How much food it holds for people to eat from, whatever they eat; 0 for all but a Granary.</summary>
     public int FoodRoom { get; init; }
 
+    /// <summary>The shelf of a post by the road; null for all but one.</summary>
+    public ShelfRecord? Shelf { get; init; }
+
+    /// <summary>How a Depot shares what it holds with all that stands close around it; null for all but a Common Store.</summary>
+    public SharingRecord? Sharing { get; init; }
+
     /// <summary>How many kinds of comfort have a row on its shelf at once; 0 for all but a Commons. It counts only where the Match mode has people (<see cref="PeopleRecord"/>).</summary>
     public int ShelfRows { get; init; }
 
     /// <summary>How many of each kind it keeps for each batch its trays are sized for.</summary>
     public int ShelfBatch { get; init; }
+
+    /// <summary>For how many people it is a comfort that never runs out, for as long as it stands; 0 for none.</summary>
+    public int BathPlaces { get; init; }
 
     /// <summary>How many of what is used on its Side's Units (<see cref="NeedKind.Care"/>) it keeps for each batch its In-tray is sized for; 0 for all but such as a Charging Station.</summary>
     public int CareBatch { get; init; }
@@ -115,6 +124,9 @@ public sealed record BuildingRecord
 
     /// <summary>True for a Cart Yard, which makes and mends its Side's Carts where the Match mode has those (<see cref="CartsRecord"/>).</summary>
     public bool IsCartYard { get; init; }
+
+    /// <summary>True for a Camp, whose crew answers a Glade where the Match mode has those (<see cref="GladeCampRecord"/>).</summary>
+    public bool IsCamp { get; init; }
 
     /// <summary>True for the Broker's Office, which does for its Side what the mode's <see cref="BrokerageRecord"/> says once it is finished.</summary>
     public bool IsBrokersOffice { get; init; }
@@ -170,8 +182,29 @@ public sealed record BuildingRecord
     /// <summary>How its Side's Units charge there, in a Match mode with batteries; null when they can't.</summary>
     public ChargingRecord? Charging { get; init; }
 
+    /// <summary>What makes it work in a way of its own; null for most buildings.</summary>
+    public KnowHowRecord? KnowHow { get; init; }
+
     /// <summary>Its beds for the hurt, in a Match mode where people get hurt; null when it has none.</summary>
     public CareRecord? Care { get; init; }
+
+    /// <summary>What its crew learns there, in a Match mode with research; null for a building nobody studies in.</summary>
+    public StudyRecord? Study { get; init; }
+
+    /// <summary>What its crew learns from the Weather, in a Match mode with research; null for any but an Observatory.</summary>
+    public SkyRecord? Sky { get; init; }
+
+    /// <summary>What an Archive Vault keeps, in a Match mode with research; null for any other building.</summary>
+    public ArchiveRecord? Archive { get; init; }
+
+    /// <summary>How it looks for samples at strange places, in a Match mode with research; null for any but a Field Laboratory.</summary>
+    public ExpeditionRecord? Expedition { get; init; }
+
+    /// <summary>True when somebody learns, looks for something to learn from, or keeps what was learned in it.</summary>
+    public bool IsForLearning => Study != null || Sky != null || Archive != null || Expedition != null;
+
+    /// <summary>True when it stands only on High ground, above the lowest level of the Map.</summary>
+    public bool NeedsHighGround { get; init; }
 
     /// <summary>What somebody who keeps watch there does; null for any other building.</summary>
     public WatchRecord? Watch { get; init; }

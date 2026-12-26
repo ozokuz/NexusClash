@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/powder_charge.png" id="picture"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/PowderCharge/powder_charge.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/KnowHowDefinition.cs" id="4"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/RockChargeDefinition.cs" id="5"]
+
+[sub_resource type="Resource" id="rock_charge"]
+script = ExtResource("5")
+Reach = 0.5
+LargestRock = 4.0
+Powders = Dictionary[String, int]({"sulphur": 6, "ammo": 12, "mana": 12, "embers": 12, "scrap": 12, "coal": 20})
+LeavesGood = "stone"
+LeavesAmount = 30
+
+[sub_resource type="Resource" id="know_how"]
+script = ExtResource("4")
+RockCharge = SubResource("rock_charge")
+
+[resource]
+script = ExtResource("1")
+Id = "powder_charge"
+DisplayName = "Powder Charge"
+Description = "A Worker sets it beside a rock in {ConstructionSeconds} s. Then the rock is gone for good, {KnowHow.RockCharge.LeavesAmount} Stone lie in its place, and anybody can walk through. It takes Sulphur, or else whatever burns that you have more of. Ridges and Cliffs are too large for it."
+Buildable = true
+ConstructionSeconds = 60.0
+MaxHp = 60
+SightRange = 4.0
+FootprintCells = Vector2i(1, 1)
+BuildGroup = 7
+KnowHow = SubResource("know_how")
+PreviewIcon = ExtResource("picture")
+Scene = ExtResource("3")

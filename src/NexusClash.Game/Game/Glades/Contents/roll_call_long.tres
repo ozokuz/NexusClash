@@ -1,0 +1,179 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/bell.tres" id="bell"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/RollCall/roll_call_prop.tscn" id="roll_call_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/EndRepeatsDefinition.cs" id="EndRepeats"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/DirectCreaturesDefinition.cs" id="DirectCreatures"]
+[ext_resource type="Script" path="res://Game/Glades/CreatureTaskDefinition.cs" id="task"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GivePeopleDefinition.cs" id="GivePeople"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/LiftMoodDefinition.cs" id="LiftMood"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/SendCreatureDefinition.cs" id="SendCreature"]
+[ext_resource type="Script" path="res://Game/Glades/GladeClockDefinition.cs" id="clock"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/RepeatDefinition.cs" id="Repeat"]
+
+[sub_resource type="Resource" id="names_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="names_effect_1_task"]
+script = ExtResource("task")
+Kind = 8
+
+[sub_resource type="Resource" id="names_effect_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("names_effect_1_task")
+
+[sub_resource type="Resource" id="names_effect_2"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"instruments": 4, "jewels": 4})
+
+[sub_resource type="Resource" id="names"]
+script = ExtResource("choice")
+Id = "names"
+DisplayName = "Read the names"
+Description = "They lie down for good and leave you {Effects.2.Goods.instruments} Instruments and {Effects.2.Goods.jewels} Jewels. One and the same person has to read from start to end."
+Crew = 1
+Seconds = 180
+KeepsCrew = true
+Effects = [SubResource("names_effect_0"), SubResource("names_effect_1"), SubResource("names_effect_2")]
+
+[sub_resource type="Resource" id="work_price_0"]
+script = ExtResource("price")
+Good = "tools"
+Amount = 12
+OtherwiseGood = "planks"
+OtherwiseAmount = 20
+
+[sub_resource type="Resource" id="work_effect_0"]
+script = ExtResource("GivePeople")
+Count = 6
+UntilStorm = true
+
+[sub_resource type="Resource" id="work"]
+script = ExtResource("choice")
+Id = "work"
+DisplayName = "Give them work"
+Description = "{Effects.0.Count} Workers for you, until the next Storm begins."
+Crew = 1
+Seconds = 10
+Price = [SubResource("work_price_0")]
+Effects = [SubResource("work_effect_0")]
+
+[sub_resource type="Resource" id="bury_price_0"]
+script = ExtResource("price")
+Good = "stone"
+Amount = 15
+
+[sub_resource type="Resource" id="bury_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="bury_effect_1_task"]
+script = ExtResource("task")
+Kind = 8
+
+[sub_resource type="Resource" id="bury_effect_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("bury_effect_1_task")
+
+[sub_resource type="Resource" id="bury_effect_2"]
+script = ExtResource("LiftMood")
+Steps = 1
+WeatherCycles = 3
+
+[sub_resource type="Resource" id="bury"]
+script = ExtResource("choice")
+Id = "bury"
+DisplayName = "Bury them well"
+Description = "They lie down for good. Your people are glad of it: {Effects.2.Steps} step of mood for {Effects.2.WeatherCycles} Weather cycles."
+Crew = 4
+Seconds = 90
+Price = [SubResource("bury_price_0")]
+Effects = [SubResource("bury_effect_0"), SubResource("bury_effect_1"), SubResource("bury_effect_2")]
+
+[sub_resource type="Resource" id="bell_effect_0"]
+script = ExtResource("EndRepeats")
+
+[sub_resource type="Resource" id="bell_effect_1_task"]
+script = ExtResource("task")
+Kind = 8
+
+[sub_resource type="Resource" id="bell_effect_1"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("bell_effect_1_task")
+
+[sub_resource type="Resource" id="bell_effect_2"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"metal": 30})
+
+[sub_resource type="Resource" id="bell_effect_3_task"]
+script = ExtResource("task")
+Kind = 2
+Radius = 8.0
+Reach = 14.0
+
+[sub_resource type="Resource" id="bell_effect_3"]
+script = ExtResource("SendCreature")
+Unit = "standing_dead"
+Count = 6
+Task = SubResource("bell_effect_3_task")
+
+[sub_resource type="Resource" id="bell"]
+script = ExtResource("choice")
+Id = "bell"
+DisplayName = "Break the bell"
+Description = "{Effects.2.Goods.metal} Metal. Half of them never rise again. The other {Effects.3.Count} are angry about it."
+Crew = 0
+Seconds = 30
+Fighters = 1
+Effects = [SubResource("bell_effect_0"), SubResource("bell_effect_1"), SubResource("bell_effect_2"), SubResource("bell_effect_3")]
+
+[sub_resource type="Resource" id="clock_end_0_task"]
+script = ExtResource("task")
+Kind = 0
+
+[sub_resource type="Resource" id="clock_end_0"]
+script = ExtResource("SendCreature")
+Unit = "standing_dead"
+Count = 6
+Task = SubResource("clock_end_0_task")
+
+[sub_resource type="Resource" id="clock_end_1_part_0_task"]
+script = ExtResource("task")
+Kind = 5
+At = 3
+Whose = 1
+Radius = 3.0
+Seconds = 60
+ComesBack = true
+
+[sub_resource type="Resource" id="clock_end_1_part_0"]
+script = ExtResource("DirectCreatures")
+Task = SubResource("clock_end_1_part_0_task")
+
+[sub_resource type="Resource" id="clock_end_1"]
+script = ExtResource("Repeat")
+On = 2
+Parts = [SubResource("clock_end_1_part_0")]
+
+[sub_resource type="Resource" id="clock"]
+script = ExtResource("clock")
+Seconds = 120
+AtStorm = true
+Leaves = PackedStringArray("names", "bury", "bell")
+AtEnd = [SubResource("clock_end_0"), SubResource("clock_end_1")]
+
+[resource]
+script = ExtResource("1")
+Id = "roll_call"
+DisplayName = "Roll Call"
+FootprintCells = Vector2i(4, 5)
+Danger = 2
+Description = "A small graveyard with a large bell and a list of names. Nobody has read it for some time."
+Sign = ExtResource("bell")
+Prop = ExtResource("roll_call_prop")
+ClockText = "With the first Storm after {Clock.Seconds} seconds the bell rings. From then on {Clock.AtEnd.0.Count} dead stand in the doors of the nearest base for {Clock.AtEnd.1.Parts.0.Task.Seconds} seconds after each Storm. They don't fight."
+Choices = [SubResource("names"), SubResource("work"), SubResource("bury"), SubResource("bell")]
+Clock = SubResource("clock")

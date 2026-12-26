@@ -19,7 +19,7 @@ public sealed partial class MatchDefinitions
         bool hasMarket = mode.Economy != null;
         HashSet<DefinitionId> goods = [.. mapGoods, .. Goods.Where(good => hasMarket && good.IsOnMarket).Select(good => good.Id)];
         AddGoods(goods, mode.OpeningGoods);
-        HashSet<DefinitionId> placeable = [.. mode.Buildings];
+        HashSet<DefinitionId> placeable = [.. mode.Buildings, .. BuildingsOfGlades(mode.Glades)];
         foreach (FactionRecord faction in Factions.Where(faction => !hasMarket || played.Contains(faction.Id)))
         {
             AddGoods(goods, faction.OpeningGoods);
@@ -39,6 +39,7 @@ public sealed partial class MatchDefinitions
             foreach (BuildingRecord building in buildings.Where(building => HasAll(goods, building.Cost)))
             {
                 AddGood(goods, building.GathersAroundDeposits ? building.StationGood : null);
+                AddGood(goods, mode.Weather != null ? building.KnowHow?.Crop?.Good : null);
                 foreach (FactoryRecipeRecord recipe in RecipesOf(building.Id))
                 {
                     if (recipe.IsPartOf(mode)

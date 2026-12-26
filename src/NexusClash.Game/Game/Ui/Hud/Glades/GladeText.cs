@@ -1,0 +1,162 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NexusClash.Glades;
+using NexusClash.Match;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.Weather;
+using NexusClash.Ui.Hud.Shocks;
+
+namespace NexusClash.Ui.Hud.Glades;
+
+/// <summary>The words about Glades that the card, the Map and the news share. What the viewer doesn't know it isn't told here either.</summary>
+public static class GladeText
+{
+    /// <summary>The name of what is inside, or of the Cover for who doesn't know.</summary>
+    public static string Title(GladeView glade, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(glade);
+        ArgumentNullException.ThrowIfNull(config);
+        return glade.Content is { } content ? config.FindGlade(content.Id)?.DisplayName ?? content.Id.Value : $"Glade behind a {config.FindGladeCover(glade.Cover)?.DisplayName ?? glade.Cover.Value}";
+    }
+
+    /// <summary>What stands above it on the Map: its name once that is known, and its call; empty for a Glade nobody has been to.</summary>
+    public static string Label(GladeView glade, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(glade);
+        string clock = CallClock(glade);
+        return clock.Length > 0 ? $"{Title(glade, config)}\n{clock}" : glade.Content is { IsOver: false } ? Title(glade, config) : string.Empty;
+    }
+
+    /// <summary>"north-east": which way it is from one place to another.</summary>
+    public static string WayTo(System.Numerics.Vector3 from, System.Numerics.Vector3 to) => WeatherText.Compass(Godot.Mathf.Atan2(to.X - from.X, to.Z - from.Z));
+
+    /// <summary>What the white stones at its edge say.</summary>
+    public static string Stones(GladeDanger? danger, int leastOpenSeconds = 0) => (danger switch
+    {
+        GladeDanger.Quiet => "One white stone: quiet. Nothing in there fights",
+        GladeDanger.Perilous => "Two white stones: perilous. Something begins once it is open",
+        GladeDanger.Forbidden => "Three white stones: forbidden. Bring an army, or stay away",
+        _ => "Go to its edge to see the white stones, which tell how dangerous it is",
+    }) + (leastOpenSeconds > 0 ? $". No way in takes less than {leastOpenSeconds} seconds" : string.Empty);
+
+    /// <summary>When it is called, or how long its clock still runs; empty without either.</summary>
+    public static string Clock(GladeView glade)
+    {
+        ArgumentNullException.ThrowIfNull(glade);
+        return CallClock(glade) is { Length: > 0 } call ? call
+            : glade.ShutSeconds > 0f ? $"nobody gets through for {ShockText.Clock(glade.ShutSeconds)}"
+            : glade.Content is { IsOver: true } ? "over"
+            : glade.Content?.SecondsLeft is float left ? $"{ShockText.Clock(left)} left" : string.Empty;
+    }
+
+    private static string CallClock(GladeView glade) => glade.Call switch
+    {
+        { SecondsToCall: > 0f } soon => $"called in {ShockText.Clock(soon.SecondsToCall)}",
+        { SecondsLeft: > 0f } now when glade.Content is not { IsOver: true } => $"arrive within {ShockText.Clock(now.SecondsLeft)}",
+        _ => string.Empty,
+    };
+
+    /// <summary>"5 Bread, 2 people for 20 s".</summary>
+    public static string Takes(GladeChoiceDefinition choice, ValueList<GoodAmount> price, bool hasCrew, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        ArgumentNullException.ThrowIfNull(config);
+        List<string> parts = price.Count > 0 ? [config.Goods.Format([.. price])] : [];
+        if (choice.BeatsCreatures)
+        {
+            return "a fight";
+        }
+
+        if (choice.Fighters > 0)
+        {
+            parts.Add($"{choice.Fighters} {(choice.Fighters == 1 ? "fighter" : "fighters")} for {choice.Seconds} s");
+        }
+        else if (hasCrew)
+        {
+            parts.Add($"{choice.Crew} {(choice.Crew == 1 ? "person" : "people")} {(choice.HoldsToClock ? "until the clock runs out" : $"for {choice.Seconds} s")}");
+        }
+
+        return parts.Count > 0 ? string.Join(", ", parts) : "free";
+    }
+
+    /// <summary>What another Side offers with its half of a Choice.</summary>
+    public static string Shared(DefinitionId choice, GladeView glade, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(glade);
+        ArgumentNullException.ThrowIfNull(config);
+        string name = glade.Content is { } content ? config.FindGlade(content.Id)?.Find(choice)?.DisplayName ?? choice.Value : choice.Value;
+        return $"half of \"{name}\" at {Title(glade, config)} for half its price: both crews fill one bar";
+    }
+
+    /// <summary>Why nobody of the viewer's Side can choose it; empty when somebody can.</summary>
+    public static string Blocked(OrderRejection why, GladeChoiceDefinition choice) => why switch
+    {
+        OrderRejection.None => string.Empty,
+        OrderRejection.TheyWontTalk => "They don't talk to you any more",
+        OrderRejection.ChoiceGone => "Not possible any more",
+        OrderRejection.NeedsSecondLane => "Needs a second lane into the Glade",
+        _ => "Not possible",
+    };
+
+    /// <summary>"Your Camp: 40 %, 2 inside. Needs 3 Bread more".</summary>
+    public static string Of(GladeCampView camp, SideId? reader, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        string whose = camp.Side == reader ? "Your Camp" : $"{SideNames.Of(camp.Side)}'s Camp";
+        string partner = camp.Partner is SideId with ? $" with {(with == reader ? "you" : SideNames.Of(with))}" : string.Empty;
+        string needs = camp.Side == reader && camp.Needs.Any(need => need.Amount > 0) ? $". Has to lie there: {config.Goods.Format([.. camp.Needs.Where(need => need.Amount > 0)])}" : string.Empty;
+        return $"{whose}{partner}: {camp.FilledPerMille / 10} %, {camp.Crew} at work{needs}";
+    }
+
+    /// <summary>"Your fighters: 40 %, 6 there".</summary>
+    public static string Of(GladeForceView force, SideId? reader) =>
+        $"{(force.Side == reader ? "Your" : $"{SideNames.Of(force.Side)}'s")} fighters: {force.FilledPerMille / 10} %, {force.Fighters} there";
+
+    /// <summary>"Warm egg: hatches in 1:20", or where it is.</summary>
+    public static string Of(GladeBurdenView burden, string name, SideId? reader)
+    {
+        string whose = burden.Side == reader ? "yours" : SideNames.Of(burden.Side);
+        return burden.HatchSeconds is float left ? $"{name} ({whose}): hatches in {ShockText.Clock(left)}"
+            : !burden.At.IsNone ? $"{name} ({whose}): at a building"
+            : !burden.Carrier.IsNone ? $"{name} ({whose}): is being carried" : $"{name}: lies there";
+    }
+
+    /// <summary>"Orange: 20 Bread, on its way".</summary>
+    public static string Of(SurveyPartyView party, int place, SideId? reader, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        string state = party.TurnSeconds is float turn ? $"chooses, {ShockText.Clock(turn)} left" : party.HasArrived ? $"waits as number {place}" : "on its way";
+        return $"{(party.Side == reader ? "You" : SideNames.Of(party.Side))}: {party.Load} {config.Goods.GetDisplayName(party.Good)}, {state}";
+    }
+
+    /// <summary>"Over Orange's bridge: 50 % faster, for 30 Credits".</summary>
+    public static string Of(SurveyWayView way, SideId? reader)
+    {
+        ArgumentNullException.ThrowIfNull(way);
+        return $"Over {(way.Side == reader ? "your" : $"{SideNames.Of(way.Side)}'s")} bridge: {(way.PerMille - 1000) / 10} % faster{(way.Toll > 0 ? $", for {way.Toll} Credits" : string.Empty)}";
+    }
+
+    /// <summary>What happened at a Glade, for the notice; empty when it needs no words.</summary>
+    public static string News(TickEvent news, GladeView? glade, SideId? reader, MatchConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        string who = news.Side == reader ? "You" : SideNames.Of(news.Side);
+        return news switch
+        {
+            GladeCalled when glade != null => $"{Title(glade, config)} is called next. Load a cart",
+            GladeOpened { Side: SideId.Neutral } when glade != null => $"{Title(glade, config)} is open",
+            GladeOpened when glade != null => $"{who} opened {(glade.Content == null ? "a Glade" : Title(glade, config))}",
+            GladeAnswered answered => $"{who} chose \"{(glade?.Content is { } content ? config.FindGlade(content.Id)?.Find(answered.Choice)?.DisplayName : null) ?? answered.Choice.Value}\"{(glade == null ? string.Empty : $": {Title(glade, config)}")}",
+            GladeGoodsBrought brought => $"{brought.Amount} {config.Goods.GetDisplayName(brought.Good)} came to your HQ from a Glade",
+            GladeAsked asked when glade != null => $"{Title(glade, config)}: {(asked.IsPaid ? "you gave" : "you had no")} {asked.Amount} {config.Goods.GetDisplayName(asked.Good)}",
+            GladeBlasted { Side: SideId.Neutral } => "Something burst in a Glade",
+            GladeBlasted => $"{who} blew a way into a Glade",
+            _ => string.Empty,
+        };
+    }
+}

@@ -44,9 +44,9 @@ public sealed partial class Match
             return OrderRejection.HomeAlreadyUpgraded;
         }
 
-        if (!MayMake(home.Side, BuildRights.IdOf(kind)).IsAllowed)
+        if (MayMake(home.Side, BuildRights.IdOf(kind), place: home.Position) is { IsAllowed: false } locked)
         {
-            return OrderRejection.NeedsTier;
+            return OrderRejections.Of(locked);
         }
 
         if (!home.IsOperational || home.Works.IsClosed)

@@ -99,6 +99,8 @@ public sealed class DepositState
     {
         switch (_kind)
         {
+            case var _ when _youth == DepositYouth.FallenIn:
+                return false;
             case DepositKind.Steady:
                 // It saves up no more than the next one, so nobody finds a stock after a quiet while.
                 float ready = _maxYield / growth.SteadySeconds * seconds;
@@ -113,6 +115,13 @@ public sealed class DepositState
             default:
                 return false;
         }
+    }
+
+    /// <summary>Gives it back <paramref name="yield"/>, up to what it held at first; an empty one is there again.</summary>
+    internal void Refill(int yield)
+    {
+        _remainingYield = SimMath.Min(_maxYield, _remainingYield + yield);
+        _secondsUntilReturn = _remainingYield > 0 ? 0f : _secondsUntilReturn;
     }
 
     /// <summary>Puts an empty Deposit back, small.</summary>

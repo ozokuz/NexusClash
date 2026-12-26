@@ -96,6 +96,12 @@ public sealed record MapGenerationRules
     /// <summary>How many HQs to place: one per Side of <see cref="Format"/>.</summary>
     public int HqCount => MatchFormats.SideCount(Format);
 
+    /// <summary>The places Maps keep free for what the match puts on them; none in a mode that needs none.</summary>
+    public ValueList<PlaceSetRules> Reserved { get; init; } = [];
+
+    /// <summary>The Ramp that begins the match closed; null in a mode that opens none.</summary>
+    public ClosedRampRules? ClosedRamp { get; init; }
+
     // ---- Clusters ----
 
     /// <summary>Starter Clusters sit this far from their HQ by ground path, in metres.</summary>
@@ -281,6 +287,11 @@ public sealed record MapGenerationRules
         if (RawResources.Select(resource => resource.Good).Distinct().Count() != RawResources.Count)
         {
             return "A Raw resource is listed more than once.";
+        }
+
+        if (Reserved.Any(places => !places.IsSound) || ClosedRamp is { IsSound: false })
+        {
+            return "The places to keep free have a number that makes no sense.";
         }
 
         return string.Empty;

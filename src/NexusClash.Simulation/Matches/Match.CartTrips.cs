@@ -4,6 +4,7 @@ using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Navigation;
 using NexusClash.Simulation.Offers;
@@ -24,7 +25,7 @@ public sealed partial class Match
     private void TickCart(CartFleet fleet, CartState cart)
     {
         TickPuller(fleet, cart);
-        if (cart is { CanDrive: true, Route.Count: > 0, NeedsRoute: false } && IsStormOn && WaitsOutStorm(cart))
+        if (cart is { CanDrive: true, Route.Count: > 0, NeedsRoute: false } && WaitsOutStorm(cart))
         {
             cart.Activity = CartActivity.WaitsOutStorm;
             return;
@@ -82,7 +83,7 @@ public sealed partial class Match
         }
 
         _waysLeft--;
-        if (cart.Goal.IsNone || !IsOpenForGoods(cart.Goal))
+        if (cart.Goal.IsNone || !IsOpenFor(cart, cart.Goal))
         {
             cart.Goal = NextGoalOf(fleet, cart);
         }
@@ -99,7 +100,7 @@ public sealed partial class Match
     /// <summary>A Cart that stands in a yard or beside the road does the next thing it can: put down, take on, or set off.</summary>
     private void Decide(CartFleet fleet, CartState cart)
     {
-        if (!cart.At.IsNone && IsOpenForGoods(cart.At) && TryHandleHere(fleet, cart))
+        if (!cart.At.IsNone && IsOpenFor(cart, cart.At) && TryHandleHere(fleet, cart))
         {
             return;
         }
@@ -124,6 +125,14 @@ public sealed partial class Match
             return;
         }
 
+        if (RushedOf(cart.Side) == null && WaitsForConvoy(fleet, cart))
+        {
+            cart.Goal = EntityId.None;
+            cart.NeedsRoute = false;
+            cart.Activity = CartActivity.WaitsForConvoy;
+            return;
+        }
+
         SetOffOnRoad(fleet, cart);
     }
 
@@ -135,10 +144,29 @@ public sealed partial class Match
             return TryHandleForDeal(fleet, cart, deal);
         }
 
+        if (AskOf(cart) is EventCarts ask)
+        {
+            return TryHandleForEvent(fleet, cart, ask);
+        }
+
         // Another Side takes nothing from it but for a deal.
         if (IsAbroad(cart))
         {
             return false;
+        }
+
+        if (RushedOf(cart.Side) is BuildingState rushed)
+        {
+            if (TryHandleForRush(fleet, cart, rushed))
+            {
+                return true;
+            }
+
+            // On to where it is wanted, not back down here.
+            if (cart.Load == null || BringsToRush(fleet, cart, rushed))
+            {
+                return false;
+            }
         }
 
         LocalStores stores = fleet.Stores;
@@ -180,9 +208,9 @@ public sealed partial class Match
         EntityId to = line.OtherEnd(cart.At);
         int lies = stores.FetchableAt(cart.At, good);
         int spare = SimMath.Max(0, lies - here.KeepOf(stores.IndexOf(good)));
-        int amount = SimMath.Min(fleet.Rules.Capacity, SimMath.Min(spare, RoomToBring(to, good)));
+        int amount = SimMath.Min(LoadOf(fleet, cart), SimMath.Min(spare, RoomToBring(to, good)));
         cart.Filling += CartLookTicks * TickRate.TickSeconds;
-        if (amount >= fleet.Rules.Capacity || (amount > 0 && (!goesThere || cart.Filling >= fleet.Rules.FillSeconds)))
+        if (amount >= LoadOf(fleet, cart) || (amount > 0 && (!goesThere || cart.Filling >= fleet.Rules.FillSeconds)))
         {
             stores.Reserve(cart.Id, good, cart.At, to, amount);
             BeginHandling(fleet, cart);
@@ -232,6 +260,7 @@ public sealed partial class Match
                 cart.SetLoad(haul.Good, cart.Amount - haul.Amount);
                 fleet.LineOf(cart.Line)?.NoteDelivered(cart.At, haul.Good, haul.Amount);
                 NoteHandled(cart, haul, isLoaded: false);
+                NoteBroughtOtherwise(cart.Side, haul.To, haul.Good);
             }
         }
 
@@ -246,6 +275,16 @@ public sealed partial class Match
             return NextGoalFor(fleet, cart, deal);
         }
 
+        if (AskOf(cart) is EventCarts ask)
+        {
+            return NextGoalFor(fleet, cart, ask);
+        }
+
+        if (RushedOf(cart.Side) is BuildingState rushed && (cart.Load == null || BringsToRush(fleet, cart, rushed)))
+        {
+            return NextGoalFor(fleet, cart, rushed);
+        }
+
         CartLine? line = fleet.LineOf(cart.Line);
         if (cart.Load is GoodAmount load)
         {
@@ -253,7 +292,7 @@ public sealed partial class Match
             return !end.IsNone && IsOpenForGoods(end) ? end : NearestDepotFor(fleet, cart, load.Good);
         }
 
-        return line == null ? (IsAbroad(cart) ? NearestDepotWhere(fleet, cart, _ => true) : EntityId.None) : cart.At == line.From ? line.To : line.From;
+        return line == null ? (IsAbroad(cart) || IsTaken(cart.Id) || (IsHomeward(cart) && cart.At.IsNone) ? NearestDepotWhere(fleet, cart, _ => true) : EntityId.None) : cart.At == line.From ? line.To : line.From;
     }
 
     /// <summary>
@@ -331,7 +370,7 @@ public sealed partial class Match
         }
 
         _waysLeft--;
-        IReadOnlyList<int>? way = cart.At.IsNone ? WayFromVerge(fleet, cart) : CartWay(fleet, ClosedTo(cart), cart.At, cart.Goal);
+        IReadOnlyList<int>? way = cart.At.IsNone || IsAtEvent(cart) ? WayTo(fleet, cart) : CartWay(fleet, ClosedTo(cart), cart.At, cart.Goal);
         if (way == null)
         {
             // Others may have the room it can't get to, and next time it looks for a Depot anew.
@@ -348,12 +387,12 @@ public sealed partial class Match
         if (!cart.At.IsNone)
         {
             // It drives off from the side it leaves by, not through the building.
-            (cart.Spot, cart.SpotYaw) = YardSpotOf(fleet, _buildingsById[cart.At], way[0], except: cart);
+            (cart.Spot, cart.SpotYaw) = YardSpotOf(fleet, StopAt(cart.At, cart.Side), way[0], except: cart);
         }
     }
 
-    private List<int>? WayFromVerge(CartFleet fleet, CartState cart) =>
-        fleet.Roads.TryFindRoute(StartOf(fleet, cart), fleet.Roads.DoorsOf(_buildingsById[cart.Goal].NavFootprint), _way, shut: ShutCellsFor(ClosedTo(cart))) ? _way : null;
+    private List<int>? WayTo(CartFleet fleet, CartState cart) =>
+        fleet.Roads.TryFindRoute(StartOf(fleet, cart), fleet.Roads.DoorsOf(StopAt(cart.Goal, cart.Side).Ground), _way, shut: ShutCellsFor(ClosedTo(cart))) ? _way : null;
 
     /// <summary>The cells from which <paramref name="cart"/> can set off: the last it holds on the road, those at the building it stands at, or those nearest to it beside the road.</summary>
     private List<int> StartOf(CartFleet fleet, CartState cart)
@@ -365,7 +404,7 @@ public sealed partial class Match
 
         if (!cart.At.IsNone)
         {
-            return fleet.Roads.DoorsOf(_buildingsById[cart.At].NavFootprint);
+            return fleet.Roads.DoorsOf(StopAt(cart.At, cart.Side).Ground);
         }
 
         foreach (float reach in RoadLookouts)

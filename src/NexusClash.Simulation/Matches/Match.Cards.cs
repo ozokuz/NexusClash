@@ -16,14 +16,14 @@ public sealed partial class Match
     private readonly List<CardInPlay> _cards = new();
 
     /// <summary>True in a match that has any kind of card. What a card can start is only kept and walked then, so that the hashes of other modes don't know of it.</summary>
-    private bool HasCards => SchemeRules != null || PatentRules != null || HasShocks;
+    private bool HasCards => SchemeRules != null || PatentRules != null || HasShocks || EventRules is { Open: null };
 
     /// <summary>The cards that work or are about to, in the order they were played.</summary>
     public IReadOnlyList<CardInPlay> CardsInPlay => _cards;
 
     /// <summary>What card <paramref name="id"/> does. The one place that knows every catalogue a card can come from.</summary>
     internal CardRecord CardRecordOf(DefinitionId id) =>
-        Mode.Economy?.FindCard(id) ?? _shockCards.GetValueOrDefault(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
+        Mode.Economy?.FindCard(id) ?? _shockCards.GetValueOrDefault(id) ?? _eventCards.GetValueOrDefault(id) ?? throw new KeyNotFoundException($"The match has no card \"{id}\".");
 
     /// <summary>
     /// Plays <paramref name="card"/> on <paramref name="target"/> now. It begins to work after its notice and ends by itself unless its time is 0. One without a notice works at once, in the same tick.
@@ -52,6 +52,12 @@ public sealed partial class Match
     {
         CardInPlay card = _cards[index];
         CardRecord record = CardRecordOf(card.Card);
+        if (record.EffectOf<AddByProduct>() is AddByProduct more)
+        {
+            // Room for it in the trays.
+            _buildings.FindAll(building => building.Definition == more.Building).ForEach(SizeTrays);
+        }
+
         if (record.EffectOf<MovePrice>() is MovePrice price)
         {
             MovePriceBy(index, price.PerMille);
@@ -168,10 +174,10 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The cards in play, in a mode that has any kind of them.</summary>
+    /// <summary>The cards in play, in a mode that has any kind of them. Where only Glades have some, nothing else of the economy goes with them.</summary>
     private void WalkCards(IStateWalker walker)
     {
-        if (HasCards)
+        if (HasCards || GladeRules != null)
         {
             WalkList<CardInPlay>(walker, _cards, card => CardInPlay.Walk(walker, card));
             WalkCardEffects(walker);

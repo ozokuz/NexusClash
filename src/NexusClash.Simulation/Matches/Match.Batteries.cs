@@ -56,12 +56,12 @@ public sealed partial class Match
 
         if (!unit.IsFlat)
         {
-            battery.Charge -= DrainOf(unit, battery, rules);
+            battery.Charge -= UsedAtPost(unit, DrainOf(unit, battery, rules));
             if (battery.IsFlat)
             {
                 GoFlat(unit, battery);
             }
-            else if (!unit.Served.IsNone && !battery.IsCharging && unit.Refuge == null && !IsAboutToCharge(unit))
+            else if (!unit.Served.IsNone && !battery.IsCharging && unit is { Refuge: null, Muster: null } && !IsAboutToCharge(unit))
             {
                 ServeAgain(unit);
             }
@@ -90,6 +90,7 @@ public sealed partial class Match
         battery.Leave();
         battery.GoesOn = false;
         battery.Trouble = ChargeTrouble.None;
+        NoteDeed(unit.Side, DeedKind.RunOutOfPower, what: unit.Id.Value);
         _tickEvents.Add(new RobotFlat(_tick, unit.Side, unit.Position, unit.Id));
     }
 
@@ -101,7 +102,7 @@ public sealed partial class Match
     {
         EntityId served = ServedBy(unit);
         List<QueuedOrder> orders = [];
-        if (unit.Battery is not { IsCharging: true } && unit.Air is not { IsAway: true } && unit.Refuge == null && JobOf(unit) is QueuedOrder job)
+        if (unit.Battery is not { IsCharging: true } && unit.Air is not { IsAway: true } && unit.Refuge == null && ConvoyOf(unit).IsNone && JobOf(unit) is QueuedOrder job)
         {
             orders.Add(job);
         }
@@ -177,7 +178,7 @@ public sealed partial class Match
     {
         foreach (BuildingState building in _buildings)
         {
-            if (building is { IsAlive: true, IsUnderConstruction: true } && IsOnFootprint(unit, SiteArea.Of(building, 0f)))
+            if (building is { IsAlive: true, IsUnderConstruction: true, IsSolid: true } && IsOnFootprint(unit, SiteArea.Of(building, 0f)))
             {
                 return true;
             }
@@ -274,11 +275,11 @@ public sealed partial class Match
         return left <= step * step;
     }
 
-    /// <summary>True for a Unit that charges or goes to, gets air, or does something about another's battery: it neither fights nor counts as idle.</summary>
-    private bool IsAwayForItself(UnitState unit) => unit.Air is { IsAway: true } || unit.Battery is { IsCharging: true } || (_robotErrands.Count > 0 && RobotErrandOf(unit.Id) != null);
+    /// <summary>True for a Unit that charges or goes to, gets air, does something about another's battery or carries a laboratory: it neither fights nor counts as idle.</summary>
+    private bool IsAwayForItself(UnitState unit) => IsCarryingLaboratory(unit) || unit.Air is { IsAway: true } || unit.Battery is { IsCharging: true } || (_robotErrands.Count > 0 && RobotErrandOf(unit.Id) != null);
 
     /// <summary>True for a Unit that something else moves, or that stands inside a building on a pad: avoidance knows nothing of it.</summary>
-    private bool IsOffItsFeet(UnitState unit) => IsHarnessed(unit)
+    private bool IsOffItsFeet(UnitState unit) => IsHarnessed(unit) || IsSecondCarrier(unit)
         || (Mode.Batteries != null && (unit.Battery is { IsOnPad: true } or { Carrier.IsNone: false } or { IsSliding: true } || IsCarryingBehind(unit)));
 
     /// <summary>What Units keep about their batteries, in entity-id order, then who gives charge, pushes and carries. Nothing at all in a mode without batteries.</summary>

@@ -141,6 +141,7 @@ public sealed partial class Match
             DropContractOf(side);
             CloseDeskOf(side);
             LeaveAuctionHouse(side);
+            LeaveMapEvent(GroupOf(side));
             _tickEvents.Add(new SideDefeated(_tick, side, Vector3.Zero, standingAfter + 1, reason));
         }
     }
@@ -190,6 +191,14 @@ public sealed partial class Match
             if (unit.Side == side && unit.IsAlive)
             {
                 DealDamage(unit.Id, unit.Hp, EntityId.None);
+            }
+        }
+
+        foreach (UnitState wounded in Wounded)
+        {
+            if (wounded.Side == side)
+            {
+                wounded.TakeDamage(wounded.Hp);
             }
         }
 

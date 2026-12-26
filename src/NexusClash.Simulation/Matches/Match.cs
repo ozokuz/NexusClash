@@ -65,6 +65,7 @@ public sealed partial class Match
         }
 
         _tiers = CreateTiers();
+        _research = CreateResearch();
         _weather = CreateWeather();
         _moods = CreateMoods();
         _cover = CreateCover();
@@ -74,13 +75,18 @@ public sealed partial class Match
         _offRoadSpeeds = [.. Factions.Select(faction => faction.Roads?.OffRoadSpeed ?? 1f)];
         Control = new SideControl(_sides);
         OpenEconomy();
+        _long = Mode.Events?.Open != null ? new Events.LongEventState(_sides.Count) : null;
+        OpenMapEvents();
+        HoldGladeCards();
         if (settings.Map != null)
         {
             // HQs first, in Seat order, so their ids are 1 to the Side count; then the Deposits.
             SpawnHqs(settings.Map);
             SpawnDeposits(settings.Map);
+            OpenGlades(settings.Map);
             StandExchange(settings.Map);
             ChooseLandings(settings.Map);
+            PlanGladeCalls();
             Pathfinder.ApplyChanges();
         }
 
@@ -95,6 +101,8 @@ public sealed partial class Match
             SpawnStartingCarts();
             BuildOpeningPosts();
         }
+
+        StartCountingDeeds();
 
         // A view taken before the first tick shows what each Team sees from the start.
         Fog.Refresh();
@@ -137,8 +145,8 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The generated Map the match is played on, if it has one.</summary>
-    public GeneratedMap? Map => Settings.Map;
+    /// <summary>The Map the match is played on as it is now, without the rocks that are gone, if it has one. <see cref="MatchStartSettings.Map"/> is the one it began on.</summary>
+    public GeneratedMap? Map => _openedMap ?? Settings.Map;
 
     /// <summary>The Faction <paramref name="side"/> plays: what it may place and grow to.</summary>
     public FactionRecord FactionOf(SideId side)
@@ -214,6 +222,7 @@ public sealed partial class Match
         if (extracted > 0 && deposit.IsDepleted)
         {
             Pathfinder.RemoveFootprint(deposit.Id);
+            AddStrangePlace(StrangePlaceKind.EmptyDeposit, deposit.Position);
         }
 
         return extracted;
@@ -271,7 +280,7 @@ public sealed partial class Match
     /// The one walk over the match state. Order: tick, RNG, event RNG, next entity id, the navigation version, every Side's Goods (Sides
     /// in Seat order, Goods in their authored order, or every store and load on its way), the roads and Carts of a mode that has them, the Deposits in entity-id order, then
     /// the starting HQs (Seat order), the buildings in entity-id order and the Units in entity-id
-    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell, which Seats give Orders for which Sides in a mode where that changes, the economy of a mode that has one, the power of one that has that, the Tiers of one that has those, the rest that long shifts take, the meals, the batteries, the Weather and the moods of one that has them, which Deposits are young where they grow up,
+    /// order (place, HP, movement and path, Order queue, Worker Order and cargo), then the Units inside buildings alike, then each Side's Hero and respawn timer, the storms and portals, the Piles, the Oaths of each Side whose Faction swears them, the deliveries a Hero may still smell, which Seats give Orders for which Sides in a mode where that changes, the economy of a mode that has one, the power of one that has that, the Tiers of one that has those, the rest that long shifts take, the meals, the batteries, the Weather and the moods of one that has them, which Deposits are young where they grow up, the offers, the Map events and the Glades of a mode that has them,
     /// then each Team's Fog of war in Team order (cells as runs,
     /// found Deposits, last-seen Yields, found enemy buildings, timed reveals; all in entity-id order),
     /// then the <see cref="Victory.MatchOutcome"/> with the HQ losses and Surrenders not yet evaluated,
@@ -321,6 +330,8 @@ public sealed partial class Match
             WalkEconomy(walker);
             WalkPower(walker);
             WalkTiers(walker);
+            WalkResearch(walker);
+            WalkKnowHow(walker);
             WalkWorkshops(walker);
             WalkMeals(walker);
             WalkBatteries(walker);
@@ -334,6 +345,8 @@ public sealed partial class Match
             WalkCare(walker);
             WalkYouth(walker);
             WalkOffers(walker);
+            WalkMapEvents(walker);
+            WalkGlades(walker);
             RestoreNavigation(navigationVersion, pendingRemovals);
             FindShutGates();
             Fog.Walk(walker);
@@ -359,6 +372,8 @@ public sealed partial class Match
         WalkEconomy(walker);
         WalkPower(walker);
         WalkTiers(walker);
+        WalkResearch(walker);
+        WalkKnowHow(walker);
         WalkWorkshops(walker);
         WalkMeals(walker);
         WalkBatteries(walker);
@@ -372,6 +387,8 @@ public sealed partial class Match
         WalkCare(walker);
         WalkYouth(walker);
         WalkOffers(walker);
+        WalkMapEvents(walker);
+        WalkGlades(walker);
         Fog.Walk(walker);
         WalkOutcome(walker);
         WalkPendingOrders(walker);
@@ -387,7 +404,7 @@ public sealed partial class Match
                 SideStockpiles stockpiles = new(_sides, Definitions.Goods, [.. Factions.Select(OpeningGoodsOf)]);
                 return (stockpiles, stockpiles, null);
             case LogisticsKind.LocalStores when Mode.Stores is LocalStoresRecord rules:
-                LocalStores stores = new(_sides, Definitions.Goods, rules, hasFronts: Mode.Supply != null, hasOffers: Mode.Offers != null);
+                LocalStores stores = new(_sides, Definitions.Goods, rules, hasFronts: Mode.Supply != null, hasOffers: Mode.Offers != null, hasShelves: HasKnowHow, hasResearch: Mode.Research != null, building => _buildingsById.TryGetValue(building, out BuildingState? state) ? Definitions.GetBuilding(state.Definition) : null);
                 return (stores, null, stores);
             default:
                 throw new InvalidOperationException($"Unknown logistics {Mode.Logistics}.");

@@ -15,6 +15,12 @@ public enum OfferItemKind
 
     /// <summary>Places in a Shelter or HQ until the next Storm is over.</summary>
     Shelter = 2,
+
+    /// <summary>The Choice named instead of a Good, which both answer a Glade with together: half the price and half of what it gives for each. The amount is the entity id of the Glade.</summary>
+    SharedChoice = 3,
+
+    /// <summary>Help at a Map event that nobody can answer alone: a promise everybody hears, and that costs Renown when it isn't kept. The amount is the entity id of the event.</summary>
+    Help = 4,
 }
 
 /// <summary>Who bears it when Goods are lost on their way. Sent over LAN and kept in Replays and Keyframes: append only.</summary>
@@ -35,6 +41,10 @@ public readonly record struct OfferItem(OfferItemKind Kind, DefinitionId? Good, 
     public static OfferItem Of(DefinitionId good, int amount) => new(OfferItemKind.Goods, good, amount);
 
     public static OfferItem Places(int amount) => new(OfferItemKind.Shelter, null, amount);
+
+    public static OfferItem Share(DefinitionId choice, EntityId glade) => new(OfferItemKind.SharedChoice, choice, glade.Value);
+
+    public static OfferItem HelpAt(EntityId mapEvent) => new(OfferItemKind.Help, null, mapEvent.Value);
 }
 
 /// <summary>What an offer says: this for that, so many times, and who bears a loss on the way. Whoever reads it knows all there is to the deal.</summary>
@@ -43,6 +53,14 @@ public readonly record struct OfferItem(OfferItemKind Kind, DefinitionId? Good, 
 /// <param name="Asks">What that one asks for each time.</param>
 public sealed record OfferTerms(SideId To, ValueList<OfferItem> Gives, ValueList<OfferItem> Asks, int Times = 1, OfferRisk Risk = OfferRisk.Sender)
 {
+    /// <summary>In what an offer keeps of its risk, the bit of a promise.</summary>
+    private const int PromiseBit = 16;
+
+    /// <summary>
+    /// True when whoever makes it promises what it gives before the next Storm breaks, and gets part of what it asks for at once (<see cref="PromiseGoods"/>).
+    /// </summary>
+    public bool IsPromise { get; init; }
+
     /// <summary>The most things on one side of an offer that anybody reads from the wire or a file.</summary>
     private const int MostItems = 8;
 
@@ -85,18 +103,52 @@ public sealed record OfferTerms(SideId To, ValueList<OfferItem> Gives, ValueList
         return places;
     }
 
+    /// <summary>The Choice to share, on whichever side of the offer it is; null when there is none.</summary>
+    public (DefinitionId Choice, EntityId Glade)? SharedChoice
+    {
+        get
+        {
+            foreach (ValueList<OfferItem> items in new[] { Gives, Asks })
+            {
+                foreach (OfferItem item in items)
+                {
+                    if (item is { Kind: OfferItemKind.SharedChoice, Good: DefinitionId choice })
+                    {
+                        return (choice, new EntityId(item.Amount));
+                    }
+                }
+            }
+
+            return null;
+        }
+    }
+
+    /// <summary>The event at which the one who gives <paramref name="items"/> promises to help; null when it doesn't.</summary>
+    public static EntityId? HelpIn(ValueList<OfferItem> items)
+    {
+        foreach (OfferItem item in items)
+        {
+            if (item.Kind == OfferItemKind.Help)
+            {
+                return new EntityId(item.Amount);
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>One form for the state of a match, the wire and Replays.</summary>
     internal static OfferTerms Walk(IStateWalker walker, OfferTerms? terms)
     {
         int to = (int)(terms?.To ?? default);
         int times = terms?.Times ?? 0;
-        int risk = (int)(terms?.Risk ?? default);
+        int risk = (int)(terms?.Risk ?? default) | (terms is { IsPromise: true } ? PromiseBit : 0);
         walker.Walk(ref to);
         ValueList<OfferItem> gives = Walk(walker, terms?.Gives ?? []);
         ValueList<OfferItem> asks = Walk(walker, terms?.Asks ?? []);
         walker.Walk(ref times);
         walker.Walk(ref risk);
-        return walker.IsReading ? new OfferTerms((SideId)to, gives, asks, times, (OfferRisk)risk) : terms!;
+        return walker.IsReading ? new OfferTerms((SideId)to, gives, asks, times, (OfferRisk)(risk & ~PromiseBit)) { IsPromise = (risk & PromiseBit) != 0 } : terms!;
     }
 
     private static ValueList<OfferItem> Walk(IStateWalker walker, ValueList<OfferItem> items)

@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="GladeDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Glades/GladeDefinition.cs" id="1"]
+[ext_resource type="Resource" path="res://Game/Glades/Signs/rumble.tres" id="rumble"]
+[ext_resource type="PackedScene" path="res://Game/World/Glades/PennedStorm/penned_storm_prop.tscn" id="penned_storm_prop"]
+[ext_resource type="Script" path="res://Game/Glades/GladeChoiceDefinition.cs" id="choice"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/BringWeatherDefinition.cs" id="BringWeather"]
+[ext_resource type="Script" path="res://Game/Glades/GladePriceDefinition.cs" id="price"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/PlayCardForDefinition.cs" id="PlayCardFor"]
+[ext_resource type="Script" path="res://Game/Cards/CardDefinition.cs" id="card"]
+[ext_resource type="Texture2D" path="res://Game/Cards/Icons/flare.svg" id="flare"]
+[ext_resource type="Script" path="res://Game/Cards/Effects/ChangeSpeedDefinition.cs" id="ChangeSpeed"]
+[ext_resource type="Script" path="res://Game/MapEvents/Effects/GiveGoodsDefinition.cs" id="GiveGoods"]
+
+[sub_resource type="Resource" id="let_out_effect_0"]
+script = ExtResource("BringWeather")
+
+[sub_resource type="Resource" id="let_out"]
+script = ExtResource("choice")
+Id = "let_out"
+DisplayName = "Let it out"
+Description = "The next shock hits now, for everybody."
+Crew = 0
+Effects = [SubResource("let_out_effect_0")]
+
+[sub_resource type="Resource" id="ground_price_0"]
+script = ExtResource("price")
+Good = "metal"
+Amount = 10
+OtherwiseGood = "stone"
+OtherwiseAmount = 14
+
+[sub_resource type="Resource" id="ground_effect_0_card_effect_0"]
+script = ExtResource("ChangeSpeed")
+PerMille = 1500
+
+[sub_resource type="Resource" id="ground_effect_0_card"]
+script = ExtResource("card")
+Id = "grounded_storm"
+DisplayName = "Grounded storm"
+Description = "Works {Effects.0.PerMille:change} faster."
+StatusText = "Grounded storm: works faster"
+Icon = ExtResource("flare")
+Target = 1
+Effects = [SubResource("ground_effect_0_card_effect_0")]
+Seconds = 240
+
+[sub_resource type="Resource" id="ground_effect_0"]
+script = ExtResource("PlayCardFor")
+Whose = 0
+Card = SubResource("ground_effect_0_card")
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("choice")
+Id = "ground"
+DisplayName = "Ground it"
+Description = "Your nearest building that makes something is {Effects.0.Card.Effects.0.PerMille:change} faster for {Effects.0.Card.Seconds} seconds."
+Crew = 0
+Price = [SubResource("ground_price_0")]
+Effects = [SubResource("ground_effect_0")]
+
+[sub_resource type="Resource" id="run_effect_0"]
+script = ExtResource("GiveGoods")
+Goods = Dictionary[String, int]({"crystal": 12})
+
+[sub_resource type="Resource" id="run"]
+script = ExtResource("choice")
+Id = "run"
+DisplayName = "Run between the strikes"
+Description = "{Effects.0.Goods.crystal} Crystal."
+Crew = 0
+Times = 2
+Effects = [SubResource("run_effect_0")]
+
+[resource]
+script = ExtResource("1")
+Id = "penned_storm"
+DisplayName = "The Penned Storm"
+FootprintCells = Vector2i(4, 4)
+Danger = 2
+Description = "Somebody caught a storm and built a fence around it. Crystals grow where the lightning hits."
+Sign = ExtResource("rumble")
+Prop = ExtResource("penned_storm_prop")
+Choices = [SubResource("let_out"), SubResource("ground"), SubResource("run")]

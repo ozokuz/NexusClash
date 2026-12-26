@@ -72,7 +72,7 @@ public sealed partial class MatchDefinitions
     private bool HasItsOwnFor(FactionRecord faction, DefinitionId shared, MatchModeRecord mode)
     {
         HashSet<DefinitionId> made = MadeIn([shared], mode);
-        return GetBuilding(shared).IsAutomaticFactory && made.Count > 0 && made.IsSubsetOf(MadeIn(faction.Buildings.Except(mode.Buildings), mode));
+        return GetBuilding(shared) is { IsAutomaticFactory: true, KnowHow: null } && made.Count > 0 && made.IsSubsetOf(MadeIn(faction.Buildings.Except(mode.Buildings), mode));
     }
 
     /// <summary>What <paramref name="factories"/> are for in <paramref name="mode"/>, by-products aside.</summary>
@@ -139,7 +139,7 @@ public sealed partial class MatchDefinitions
         return new HeroRecord([.. abilities]);
     }
 
-    private static BuildingRecord WithoutCombat(BuildingRecord building, HashSet<DefinitionId> fighters, MatchModeRecord mode)
+    private BuildingRecord WithoutCombat(BuildingRecord building, HashSet<DefinitionId> fighters, MatchModeRecord mode)
     {
         BuildingRecord peaceful = WithoutCombat(building, fighters);
         return building.HeroHome is HeroHomeRecord home && mode.Economy?.Heroes is HeroRulesRecord rules
@@ -147,7 +147,7 @@ public sealed partial class MatchDefinitions
             : peaceful;
     }
 
-    private static BuildingRecord WithoutCombat(BuildingRecord building, HashSet<DefinitionId> fighters) => building with
+    private BuildingRecord WithoutCombat(BuildingRecord building, HashSet<DefinitionId> fighters) => building with
     {
         WeaponDamage = 0,
         WeaponGood = null,
@@ -157,7 +157,7 @@ public sealed partial class MatchDefinitions
         Retrains = [.. building.Retrains.Where(change => !fighters.Contains(change.From) && !fighters.Contains(change.To))],
 
         // A crew that only served a weapon has nothing left to do.
-        Crew = building.IsAutomaticFactory || building.ForecastSeconds > 0 ? building.Crew : null,
+        Crew = building.IsAutomaticFactory || building.ForecastSeconds > 0 || building.IsCamp ? building.Crew : null,
         Arrivals = building.Arrivals is ArrivalRecord arrivals && fighters.Contains(arrivals.Unit) ? null : building.Arrivals,
     };
 

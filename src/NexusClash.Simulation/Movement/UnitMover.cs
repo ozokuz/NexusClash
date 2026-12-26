@@ -65,7 +65,7 @@ public sealed partial class UnitMover
 
     public float StoppingDistance => _stoppingDistance;
 
-    /// <summary>False once the Unit died: it no longer moves or takes moves.</summary>
+    /// <summary>False once the Unit fell: it no longer moves or takes moves.</summary>
     public bool NavigationEnabled => _navigationEnabled;
 
     /// <summary>True while moving along a path.</summary>
@@ -117,6 +117,9 @@ public sealed partial class UnitMover
         _navigationEnabled = false;
         Stop(match);
     }
+
+    /// <summary>The Unit didn't die after all: it can walk again once it is up.</summary>
+    internal void Enable() => _navigationEnabled = true;
 
     internal void ResetPriority(Match match)
     {
@@ -221,7 +224,7 @@ public sealed partial class UnitMover
         float pace = match.PaceOf(_owner);
         _agent.MaxSpeed = pace;
         _agent.Priority = _avoidancePriority;
-        _agent.Team = match.TeamOf(_owner.Side).Index;
+        _agent.Team = match.TeamOf(match.WalksFor(_owner)).Index;
         _agent.PreferredVelocity = Vector2.Zero;
         _agent.IsMoving = false;
         _agent.IsRooted = _owner.Conditions.IsStunned || _owner.Hero is { IsStripping: true };
