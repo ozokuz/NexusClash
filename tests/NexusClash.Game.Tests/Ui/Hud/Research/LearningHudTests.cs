@@ -137,7 +137,11 @@ public sealed class LearningHudTests
         AssertThat(_nav.PlacementController.IsCarried).IsTrue();
         _nav.PlacementController.CancelPlacement();
 
-        PlacementValidationResult there = BuildingPlacementService.ValidatePlacement(SideId.Cyan, laboratory.Type, _match.BesideHq(18f, 4f), _match, purpose: PlacementPurpose.Carry);
+        // What stands near the HQ depends on the Map, so take the first free place beside the strange one.
+        PlacementValidationResult there = new[] { 4f, 7f, -6f, -9f, 10f }
+            .Select(z => BuildingPlacementService.ValidatePlacement(SideId.Cyan, laboratory.Type, _match.BesideHq(18f, z), _match, purpose: PlacementPurpose.Carry))
+            .OrderBy(each => each.Message.Length > 0)
+            .First();
         AssertThat(there.Message).IsEmpty();
         Give(MatchOrder.MoveLaboratory(SideId.Cyan, laboratory.Id, there.Placement));
         Run(_match.Definitions!.GetBuilding(laboratory.Type).Expedition!.PackSeconds + 1);
