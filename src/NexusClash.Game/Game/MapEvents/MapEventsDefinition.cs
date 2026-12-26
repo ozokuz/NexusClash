@@ -1,0 +1,66 @@
+using System;
+using Godot;
+using NexusClash.Simulation.Definitions;
+
+namespace NexusClash.MapEvents;
+
+/// <summary>Editor-authored Map events of a Match mode: which there are, how often they come and where. <see cref="MapEventsRecord"/> has the rules in full.</summary>
+[GlobalClass]
+public sealed partial class MapEventsDefinition : Resource
+{
+    [Export] public PlaceSetDefinition[] Grounds { get; set; } = [];
+
+    /// <summary>What a Map keeps free for the first landing of Traders, before the grounds; null in a mode without Traders.</summary>
+    [Export] public PlaceSetDefinition? LandingRoom { get; set; }
+
+
+    /// <summary>When the first Call comes, in seconds.</summary>
+    [Export] public int FirstSeconds { get; set; }
+
+    /// <summary>How long from one Call to the next, in seconds.</summary>
+    [Export] public int EverySeconds { get; set; }
+
+    /// <summary>The same two when events are rare.</summary>
+    [Export] public int RareFirstSeconds { get; set; }
+
+    /// <summary>See <see cref="RareFirstSeconds"/>.</summary>
+    [Export] public int RareEverySeconds { get; set; }
+
+    /// <summary>The same two in a restless match.</summary>
+    [Export] public int RestlessFirstSeconds { get; set; }
+
+    /// <summary>See <see cref="RestlessFirstSeconds"/>.</summary>
+    [Export] public int RestlessEverySeconds { get; set; }
+
+    /// <summary>The most cards in the deck of a match.</summary>
+    [Export] public int DeckSize { get; set; } = 20;
+
+    /// <summary>How far a Rumour, a Call and a Close stay from other news, in seconds.</summary>
+    [Export] public int QuietSeconds { get; set; }
+
+    /// <summary>How long before the Closing Bell the last event is over, in seconds.</summary>
+    [Export] public int ClearBeforeBellSeconds { get; set; }
+
+    /// <summary>What prizes are worth beyond the plain price when they are small, in thousandths.</summary>
+    [Export] public int SmallPrizePerMille { get; set; } = 1000;
+
+    /// <summary>The same when they are large.</summary>
+    [Export] public int LargePrizePerMille { get; set; } = 1000;
+
+    [Export] public MapEventDefinition[] Catalogue { get; set; } = [];
+
+    public MapEventsRecord ToRecord() => new()
+    {
+        Grounds = [.. Array.ConvertAll(Grounds, grounds => grounds.ToRecord())],
+        LandingRoom = LandingRoom?.ToRecord(),
+        Times = new CallTimesRecord(FirstSeconds, EverySeconds),
+        RareTimes = new CallTimesRecord(RareFirstSeconds, RareEverySeconds),
+        RestlessTimes = new CallTimesRecord(RestlessFirstSeconds, RestlessEverySeconds),
+        DeckSize = DeckSize,
+        QuietSeconds = QuietSeconds,
+        ClearBeforeBellSeconds = ClearBeforeBellSeconds,
+        SmallPrizePerMille = SmallPrizePerMille,
+        LargePrizePerMille = LargePrizePerMille,
+        Catalogue = [.. Array.ConvertAll(Catalogue, each => each.ToRecord())],
+    };
+}

@@ -49,8 +49,8 @@ public sealed class MapDraft
     /// <summary>The number of the next set of <see cref="Reserved"/> places.</summary>
     public int NextReservedSet { get; private set; }
 
-    /// <summary>True when there are few tries left to make this Map, so that it is taken with fewer <see cref="Reserved"/> places than it should have.</summary>
-    public bool IsLastResort { get; init; }
+    /// <summary>How far this Map falls short of the <see cref="Reserved"/> places it should have. One that does is only taken when no try brings a better one.</summary>
+    public PlaceShortage Shortage { get; set; }
 
     /// <summary>
     /// Optional override of each cell's Elevation level (0 = base, higher = High ground), for

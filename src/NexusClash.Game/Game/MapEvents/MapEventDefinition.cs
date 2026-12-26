@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using NexusClash.Cards;
+using NexusClash.Data;
+using NexusClash.MapEvents.Contests;
+using NexusClash.MapEvents.Effects;
+using NexusClash.Simulation;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.MapGeneration;
+
+namespace NexusClash.MapEvents;
+
+/// <summary>Editor-authored Map event: what players read and see of it, and the parts it is made of. <see cref="MapEventRecord"/> has the rules in full.</summary>
+[GlobalClass]
+public sealed partial class MapEventDefinition : Resource
+{
+    /// <summary>The event's stable id in lowercase snake_case.</summary>
+    [Export] public string Id { get; set; } = string.Empty;
+    [Export] public string DisplayName { get; set; } = string.Empty;
+    [Export] public Texture2D? Icon { get; set; }
+
+    /// <summary>The one line everybody reads at the Rumour.</summary>
+    [Export] public string RumourText { get; set; } = string.Empty;
+
+    /// <summary>What to do, on its card. Its numbers go in as <see cref="DataText"/> says, as in the two below.</summary>
+    [Export] public string TaskText { get; set; } = string.Empty;
+
+    /// <summary>What that brings.</summary>
+    [Export] public string PrizeText { get; set; } = string.Empty;
+
+    /// <summary>What happens when nobody does it.</summary>
+    [Export] public string NobodyText { get; set; } = string.Empty;
+
+    /// <summary>What stands on its ground from the Call to the Close, a <see cref="MapEventProp"/>; null for nothing.</summary>
+    [Export] public PackedScene? Prop { get; set; }
+
+    [Export] public MapEventKind Kind { get; set; }
+
+    /// <summary>How long before the Call the Rumour goes round, in seconds.</summary>
+    [Export] public int RumourSeconds { get; set; }
+
+    /// <summary>How long after the Call it closes at the latest, in seconds.</summary>
+    [Export] public int StaySeconds { get; set; }
+
+    /// <summary>For whom its places are fair: the first of these the Map has. Empty for an event without a place.</summary>
+    [Export] public Godot.Collections.Array<PlaceSharing> Places { get; set; } = [];
+
+    [Export] public ContestDefinition? Contest { get; set; }
+    [Export] public EventEffectDefinition[] Rewards { get; set; } = [];
+    [Export] public EventEffectDefinition[] Unanswered { get; set; } = [];
+
+    /// <summary>The ids of the Environments it happens in; empty for all.</summary>
+    [Export] public string[] Environments { get; set; } = [];
+
+    /// <summary>The Formats it happens in; empty for all.</summary>
+    [Export] public Godot.Collections.Array<MatchFormat> Formats { get; set; } = [];
+
+    /// <summary>What winning it is worth, in Credits and roughly: for Bots.</summary>
+    [Export] public int RoughWorth { get; set; }
+
+    /// <summary>How many Workers an answer takes, roughly: for Bots.</summary>
+    [Export] public int RoughWorkers { get; set; }
+
+    /// <summary>What an answer costs besides, in Credits and roughly: for Bots.</summary>
+    [Export] public int RoughCost { get; set; }
+
+    /// <summary>The cards its effects play.</summary>
+    public IEnumerable<CardDefinition> Cards => Rewards.Concat(Unanswered).SelectMany(effect => effect.Cards);
+
+    /// <summary><paramref name="text"/>, one of its texts, with its numbers.</summary>
+    public string Fill(string text) => DataText.Fill(text, this);
+
+    public MapEventRecord ToRecord() => new()
+    {
+        Id = new DefinitionId(Id),
+        Kind = Kind,
+        RumourSeconds = RumourSeconds,
+        StaySeconds = StaySeconds,
+        Places = [.. Places],
+        Contest = Contest?.ToRecord() ?? throw new InvalidOperationException($"Map event \"{Id}\" has no Contest."),
+        Rewards = [.. Array.ConvertAll(Rewards, effect => effect.ToRecord())],
+        Unanswered = [.. Array.ConvertAll(Unanswered, effect => effect.ToRecord())],
+        Environments = AuthoredIds.ToIds(Environments),
+        Formats = [.. Formats],
+        RoughWorth = RoughWorth,
+        RoughWorkers = RoughWorkers,
+        RoughCost = RoughCost,
+    };
+}

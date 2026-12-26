@@ -54,6 +54,7 @@
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/paid_up_policy.tres" id="paid_up_policy"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/lights_on.tres" id="lights_on"]
 [ext_resource type="Resource" path="res://Game/Cards/Schemes/open_day.tres" id="open_day"]
+[ext_resource type="Resource" path="res://Game/MapEvents/short_economy_events.tres" id="events"]
 
 [sub_resource type="Resource" id="charter_1"]
 script = ExtResource("4")
@@ -344,6 +345,7 @@ TradersCanBeOff = true
 SchemesCanBeOff = true
 PatentsCanBeOff = true
 ShocksCanBeOff = true
+EventsCanChange = true
 
 [resource]
 script = ExtResource("1")
@@ -361,4 +363,5 @@ CombatOff = true
 Buildings = PackedStringArray("warehouse", "brokers_office", "weather_vane", "sawmill", "smelter", "toolmaker", "glassworks", "parts_workshop", "instrument_maker", "engine_works", "core_foundry", "stone_saw", "gas_rig", "farm", "cookhouse", "weaver", "apothecary", "paste_vats", "hothouse", "still", "fizz_works", "jeweller", "stone_station", "coal_station", "berries_station", "herbs_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station")
 BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_stations"), SubResource("page_industry"), SubResource("page_household")])
 Economy = SubResource("economy")
+Events = ExtResource("events")
 BusinessBot = ExtResource("21")

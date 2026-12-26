@@ -27,4 +27,7 @@ public sealed partial class ModeSettingsDefinition : Resource
 
     /// <summary>On when the Host can play without shocks to the Market.</summary>
     [Export] public bool ShocksCanBeOff { get; set; }
+
+    /// <summary>On when the Host picks how often Map events come, what they pay and whether there are Rumours.</summary>
+    [Export] public bool EventsCanChange { get; set; }
 }

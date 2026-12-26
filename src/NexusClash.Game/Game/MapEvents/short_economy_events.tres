@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="MapEventsDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventsDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/PlaceSetDefinition.cs" id="2"]
+[ext_resource type="Resource" path="res://Game/MapEvents/long_barge.tres" id="long_barge"]
+
+[sub_resource type="Resource" id="landing"]
+script = ExtResource("2")
+Use = "landing"
+Sharing = 0
+Sets = 1
+LeastSets = 1
+Cells = 8
+ClearCells = 0
+UnfairPerMille = 400
+LeastWayPerMille = 250
+MostWayPerMille = 4000
+LeastSpacing = 14
+
+[sub_resource type="Resource" id="for_everyone"]
+script = ExtResource("2")
+Use = "event_ground"
+Sharing = 0
+Sets = 4
+LeastSets = 1
+Cells = 8
+ClearCells = 1
+UnfairPerMille = 150
+LeastWayPerMille = 250
+MostWayPerMille = 900
+LeastSpacing = 16
+
+[sub_resource type="Resource" id="one_per_side"]
+script = ExtResource("2")
+Use = "event_ground"
+Sharing = 1
+Sets = 1
+LeastSets = 0
+Cells = 8
+ClearCells = 1
+UnfairPerMille = 150
+LeastWayPerMille = 300
+MostWayPerMille = 650
+LeastSpacing = 16
+
+[sub_resource type="Resource" id="one_per_pair"]
+script = ExtResource("2")
+Use = "event_ground"
+Sharing = 2
+Sets = 1
+LeastSets = 0
+Cells = 8
+ClearCells = 1
+UnfairPerMille = 150
+LeastWayPerMille = 250
+MostWayPerMille = 900
+LeastSpacing = 16
+
+[resource]
+script = ExtResource("1")
+Grounds = [SubResource("for_everyone"), SubResource("one_per_side"), SubResource("one_per_pair")]
+LandingRoom = SubResource("landing")
+FirstSeconds = 240
+EverySeconds = 240
+RareFirstSeconds = 360
+RareEverySeconds = 480
+RestlessFirstSeconds = 150
+RestlessEverySeconds = 180
+DeckSize = 20
+QuietSeconds = 10
+ClearBeforeBellSeconds = 60
+SmallPrizePerMille = 500
+LargePrizePerMille = 1500
+Catalogue = [ExtResource("long_barge")]

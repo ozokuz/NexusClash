@@ -32,7 +32,7 @@ public sealed record PlaceSetRules
     /// <summary>How many sets are looked for. A Map may have fewer.</summary>
     public int Sets { get; init; }
 
-    /// <summary>With how many a Map has enough. One with fewer is made again while there are tries to spare.</summary>
+    /// <summary>With how many a Map has enough. One with fewer is made again while there are tries to spare (<see cref="PlaceShortage"/>).</summary>
     public int LeastSets { get; init; }
 
     /// <summary>How many cells each place covers along x and along z.</summary>
@@ -70,4 +70,12 @@ public sealed record ReservedPlace(DefinitionId Use, int Set, PlaceSharing Shari
 
     /// <summary>True when a footprint of these half-extents round <paramref name="center"/> would share ground with it.</summary>
     internal bool Overlaps(Vector3 center, float halfX, float halfZ) => PlacementPreview.FootprintsOverlap(center, halfX, halfZ, Position, Size);
+}
+
+/// <summary>How far a Map falls short of the places it should keep free: not at all, by some, or by all there should be for one use.</summary>
+public enum PlaceShortage
+{
+    None,
+    Some,
+    All,
 }

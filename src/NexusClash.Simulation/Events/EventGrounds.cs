@@ -30,14 +30,15 @@ internal static class EventGrounds
     /// <param name="terrain">The Map's ground; null when it is flat.</param>
     /// <param name="homes">The HQs of each Team.</param>
     /// <param name="blocked">What stands on the Map, which the places keep clear of.</param>
+    /// <param name="kept">A place the Map kept free for the first of them; null when it kept none. With it there are enough, so none less fair than usual is added.</param>
     public static List<Vector3> Choose(
-        EventGroundsRecord rules, WalkingGround ground, BuildGrid grid, MapTerrain? terrain, float rampClearance, IReadOnlyList<NavFootprint[]> homes, NavFootprint[] blocked)
+        EventGroundsRecord rules, WalkingGround ground, BuildGrid grid, MapTerrain? terrain, float rampClearance, IReadOnlyList<NavFootprint[]> homes, NavFootprint[] blocked, Vector3? kept = null)
     {
         int[][][] ways = [.. homes.Select(team => team.Select(home => ground.DistancesFrom([home])).ToArray())];
         Vector2 footprint = new(rules.Cells * BuildGrid.CellSize);
         float reach = (footprint.X * 0.5f) + (rules.ClearCells * BuildGrid.CellSize);
         List<(Vector3 Spot, int Unfair)> open = [];
-        int most = SimMath.Max(rules.UnfairPerMille, rules.MostUnfairPerMille);
+        int most = kept != null ? rules.UnfairPerMille : SimMath.Max(rules.UnfairPerMille, rules.MostUnfairPerMille);
 
         // Every other cell is near enough, and a quarter of the work.
         for (int z = 0; z < grid.CellsZ; z += 2)
@@ -54,20 +55,20 @@ internal static class EventGrounds
         }
 
         int limit = rules.UnfairPerMille;
-        List<Vector3> chosen = Spread(rules, [.. open.Where(each => each.Unfair <= limit)]);
+        List<Vector3> chosen = Spread(rules, [.. open.Where(each => each.Unfair <= limit)], kept);
         while (chosen.Count < rules.LeastCount && limit < most)
         {
             limit = SimMath.Min(limit + UnfairStep, most);
-            chosen = Spread(rules, [.. open.Where(each => each.Unfair <= limit)]);
+            chosen = Spread(rules, [.. open.Where(each => each.Unfair <= limit)], kept);
         }
 
         return chosen;
     }
 
     /// <summary>Up to as many of the <paramref name="fair"/> places as <paramref name="rules"/> asks for, as far apart as they can be.</summary>
-    private static List<Vector3> Spread(EventGroundsRecord rules, List<(Vector3 Spot, int Unfair)> fair)
+    private static List<Vector3> Spread(EventGroundsRecord rules, List<(Vector3 Spot, int Unfair)> fair, Vector3? kept)
     {
-        List<Vector3> chosen = [];
+        List<Vector3> chosen = kept is Vector3 first ? [first] : [];
         while (chosen.Count < rules.Count && fair.Count > 0)
         {
             // The fairest first; then always the one furthest from those there are, the fairer of two alike, the first found of two still alike.

@@ -2328,6 +2328,91 @@
           "CoverPrices": [{ "Good": "planks", "Amount": 6 }, { "Good": "stone", "Amount": 6 }]
         }
       },
+      "Events": {
+        "Grounds": [
+          {
+            "Use": "event_ground",
+            "Sets": 4,
+            "LeastSets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 150,
+            "LeastWayPerMille": 250,
+            "MostWayPerMille": 900,
+            "LeastSpacing": 16
+          },
+          {
+            "Use": "event_ground",
+            "Sharing": "OnePerSide",
+            "Sets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 150,
+            "LeastWayPerMille": 300,
+            "MostWayPerMille": 650,
+            "LeastSpacing": 16
+          },
+          {
+            "Use": "event_ground",
+            "Sharing": "OnePerPair",
+            "Sets": 1,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 150,
+            "LeastWayPerMille": 250,
+            "MostWayPerMille": 900,
+            "LeastSpacing": 16
+          }
+        ],
+        "LandingRoom": {
+          "Use": "landing",
+          "Sets": 1,
+          "LeastSets": 1,
+          "Cells": 8,
+          "UnfairPerMille": 400,
+          "LeastWayPerMille": 250,
+          "MostWayPerMille": 4000,
+          "LeastSpacing": 14
+        },
+        "Times": { "FirstSeconds": 240, "EverySeconds": 240 },
+        "RareTimes": { "FirstSeconds": 360, "EverySeconds": 480 },
+        "RestlessTimes": { "FirstSeconds": 150, "EverySeconds": 180 },
+        "DeckSize": 20,
+        "QuietSeconds": 10,
+        "ClearBeforeBellSeconds": 60,
+        "SmallPrizePerMille": 500,
+        "LargePrizePerMille": 1500,
+        "Catalogue": [
+          {
+            "Id": "long_barge",
+            "Kind": "Goods",
+            "RumourSeconds": 45,
+            "StaySeconds": 180,
+            "Places": ["Everyone", "OnePerSide"],
+            "Contest": { "$type": "FillHolds", "Holds": 3, "Room": 30, "PerTrip": 5, "LeastPrice": 8, "MostPrice": 40 },
+            "Rewards": [
+              {
+                "$type": "PayPerCrate",
+                "Steps": [{ "Crates": 10, "PerMille": 1000 }, { "Crates": 10, "PerMille": 2000 }, { "Crates": 10, "PerMille": 4000 }]
+              }
+            ],
+            "Unanswered": [
+              {
+                "$type": "PlayCardOnGoods",
+                "Card": {
+                  "Id": "long_barge_price",
+                  "Target": "Good",
+                  "Effects": [{ "$type": "MovePrice", "PerMille": 1200, "AfterPerMille": 1000 }],
+                  "Seconds": 180
+                }
+              }
+            ],
+            "RoughWorth": 900,
+            "RoughWorkers": 4,
+            "RoughCost": 300
+          }
+        ]
+      },
       "BusinessBot": {
         "DecisionSeconds": 0.5,
         "OutlookMinutes": 6,

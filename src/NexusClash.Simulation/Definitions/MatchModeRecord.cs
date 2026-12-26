@@ -87,6 +87,19 @@ public sealed record MatchModeRecord
     /// <summary>How Bots play the mode when it is won on the Market; null when they fight.</summary>
     public BusinessBotRecord? BusinessBot { get; init; }
 
+    /// <summary><paramref name="rules"/> for a Map this mode is played on: with the places it keeps free for something. The same ones when it needs none.</summary>
+    public MapGeneration.MapGenerationRules ApplyTo(MapGeneration.MapGenerationRules rules)
+    {
+        System.ArgumentNullException.ThrowIfNull(rules);
+        if (Events is not MapEventsRecord events)
+        {
+            return rules;
+        }
+
+        ValueList<MapGeneration.PlaceSetRules> landings = Economy?.Traders != null && events.LandingRoom is MapGeneration.PlaceSetRules room ? [room] : [];
+        return rules with { Reserved = [.. rules.Reserved, .. landings, .. events.Grounds] };
+    }
+
     /// <summary>
     /// True when a Hero can use <paramref name="ability"/> from <paramref name="slot"/> in this mode: not what is for combat when nobody can
     /// fight, and with an economy not one that brings in Goods nobody made, gathered or paid for.

@@ -56,15 +56,27 @@ public static class MapGenerator
         }
 
         MapFailure lastFailure = MapFailure.None;
+        (GeneratedMap Map, PlaceShortage Shortage)? best = null;
         int budget = SimMath.Max(1, rules.RetryBudget);
         for (int attempt = 0; attempt < budget; attempt++)
         {
             MapRandom random = new(MapRandom.DeriveAttemptSeed(seed, attempt));
-            GeneratedMap? map = TryAttempt(settings, seed, attempt, rules, random, attempt * 2 >= budget, out lastFailure);
-            if (map != null)
+            GeneratedMap? map = TryAttempt(settings, seed, attempt, rules, random, out PlaceShortage shortage, out lastFailure);
+            if (map != null && (best == null || shortage < best.Value.Shortage))
             {
-                return MapGenerationResult.Success(map, attempt + 1);
+                best = (map, shortage);
             }
+
+            // A Map with too few places kept free is good enough once half the tries are used up; one with none is only when all are.
+            if (best is { } found && (found.Shortage == PlaceShortage.None || (found.Shortage == PlaceShortage.Some && (attempt + 1) * 2 >= budget)))
+            {
+                break;
+            }
+        }
+
+        if (best != null)
+        {
+            return MapGenerationResult.Success(best.Value.Map, best.Value.Map.Attempt + 1);
         }
 
         return MapGenerationResult.Failure(lastFailure with { Reason = $"No valid Map in {budget} tries. {lastFailure.Reason}" }, budget);
@@ -76,10 +88,11 @@ public static class MapGenerator
         int attempt,
         MapGenerationRules rules,
         MapRandom random,
-        bool isLastResort,
+        out PlaceShortage shortage,
         out MapFailure failure)
     {
-        MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random)) { IsLastResort = isLastResort };
+        MapDraft draft = new(settings, rules, MapOutline.Rasterize(settings, rules, random));
+        shortage = PlaceShortage.None;
         foreach (Stage stage in _stages)
         {
             if (!stage(draft, random, out failure))
@@ -95,6 +108,7 @@ public static class MapGenerator
             return null;
         }
 
+        shortage = draft.Shortage;
         return new GeneratedMap(
             settings,
             seed,

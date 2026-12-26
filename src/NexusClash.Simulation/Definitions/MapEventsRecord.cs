@@ -28,6 +28,9 @@ public sealed record MapEventsRecord
     /// <summary>The places a Map keeps free for events (<see cref="MapGenerationRules.Reserved"/>).</summary>
     public ValueList<PlaceSetRules> Grounds { get; init; } = [];
 
+    /// <summary>The place a Map keeps free for the first landing of Traders, before the <see cref="Grounds"/>, so that these don't take the last ground that is fair for everyone; null where none come.</summary>
+    public PlaceSetRules? LandingRoom { get; init; }
+
     /// <summary>When Calls come usually, and in a match as it is played.</summary>
     public required CallTimesRecord Times { get; init; }
 

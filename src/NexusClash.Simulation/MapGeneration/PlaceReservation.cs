@@ -73,11 +73,15 @@ internal static class PlaceReservation
                 }
             }
 
-            if (kept < rules.LeastSets && !draft.IsLastResort && SlotsFor(draft, ways, rules.Sharing).Count > 0)
+            if (kept < rules.LeastSets && SlotsFor(draft, ways, rules.Sharing).Count > 0)
             {
-                failure = $"There is no fair place left for \"{rules.Use}\".";
-                return false;
+                draft.Shortage = PlaceShortage.Some;
             }
+        }
+
+        if (draft.Rules.Reserved.Any(rules => rules.LeastSets > 0 && !draft.Reserved.Any(place => place.Use == rules.Use)))
+        {
+            draft.Shortage = PlaceShortage.All;
         }
 
         return true;
