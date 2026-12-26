@@ -195,6 +195,7 @@ public static partial class MatchViewCodec
         WriteBroker(writer, side.Broker);
         WriteLines(writer, side.MarketLines);
         WriteTotals(writer, side.Power);
+        WriteTier(writer, side.Tier);
     }
 
     private static SideView ReadSide(PacketReader reader)
@@ -216,6 +217,7 @@ public static partial class MatchViewCodec
             Broker = ReadBroker(reader),
             MarketLines = ReadLines(reader),
             Power = ReadTotals(reader),
+            Tier = ReadTier(reader),
         };
     }
 
@@ -389,6 +391,7 @@ public static partial class MatchViewCodec
         WriteOptional(writer, building.Bigger?.SecondsLeft);
         WriteStores(writer, building.Stores);
         WritePower(writer, building.Power);
+        writer.Write((byte)(building.Tier is int tier ? tier + 1 : 0));
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -438,6 +441,7 @@ public static partial class MatchViewCodec
         BiggerView? bigger = ReadOptionalFloat(reader) is float closed ? new BiggerView(closed) : null;
         ValueList<StoreView> stores = ReadStores(reader);
         BuildingPowerView? power = ReadPower(reader);
+        int tier = reader.ReadByte() - 1;
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -460,6 +464,7 @@ public static partial class MatchViewCodec
         {
             Stores = stores,
             Power = power,
+            Tier = tier < 0 ? null : tier,
         };
     }
 

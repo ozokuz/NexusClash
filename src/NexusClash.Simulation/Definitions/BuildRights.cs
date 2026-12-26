@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+using NexusClash.Simulation.Roads;
+
+namespace NexusClash.Simulation.Definitions;
+
+/// <summary>How far a Side has come, as far as that decides what it may build. Research adds to it.</summary>
+/// <param name="Tier">The number of its Tier, 0 for the first and in a Match mode without Tiers.</param>
+public readonly record struct SideProgress(int Tier);
+
+/// <summary>Why a Side may not build or make something. Research adds a reason.</summary>
+public enum LockReason : byte
+{
+    None = 0,
+
+    /// <summary>Its Faction doesn't have the building.</summary>
+    NotInFaction = 1,
+
+    /// <summary>It is for a higher Tier, <see cref="Permission.Tier"/>.</summary>
+    NeedsTier = 2,
+}
+
+/// <summary>Whether a Side may build or make something, and what it lacks when not.</summary>
+/// <param name="Lock">Why not; none when it may.</param>
+/// <param name="Tier">The number of the Tier that opens it.</param>
+public readonly record struct Permission(LockReason Lock, int Tier = 0)
+{
+    public bool IsAllowed => Lock == LockReason.None;
+}
+
+/// <summary>
+/// The one place that answers whether a Side may build or make something, for one Faction in one Match mode: the match asks it when an
+/// Order starts something, and a player's own game before it. Nothing that stands already is ever asked again. It also holds the Tiers as they are for the
+/// Faction, its own changes included.
+/// </summary>
+public sealed class BuildRights
+{
+    /// <summary>What a Tier names to let its Sides make a building Bigger.</summary>
+    public static readonly DefinitionId Bigger = new("bigger");
+
+    /// <summary>What a Tier names to let its Sides make a building Cleaner.</summary>
+    public static readonly DefinitionId Cleaner = new("cleaner");
+
+    public static readonly DefinitionId DirtRoad = new("road_dirt");
+    public static readonly DefinitionId PavedRoad = new("road_paved");
+    public static readonly DefinitionId RailBed = new("road_rail_bed");
+
+    private readonly FactionRecord _faction;
+    private readonly Dictionary<DefinitionId, int> _opensAt = [];
+
+    internal BuildRights(MatchDefinitions definitions, MatchModeRecord mode, FactionRecord faction)
+    {
+        _faction = faction;
+        List<TierRecord> tiers = [];
+        List<TierNeedRecord> needs = [];
+        for (int i = 0; i < (mode.Tiers?.Steps.Count ?? 0); i++)
+        {
+            TierRecord shared = mode.Tiers!.Steps[i];
+            FactionTierRecord? own = OwnOf(faction, shared.Id);
+            foreach (TierNeedRecord need in own?.Needs ?? shared.Needs)
+            {
+                needs.RemoveAll(each => each.Kind == need.Kind);
+                needs.Add(need);
+            }
+
+            tiers.Add(shared with { UnitCap = own?.UnitCap ?? shared.UnitCap, Bill = own?.Bill ?? shared.Bill, Needs = [.. needs] });
+            Open(definitions, shared, i);
+        }
+
+        // What the Faction names itself counts, wherever the mode opens it.
+        for (int i = 0; i < tiers.Count; i++)
+        {
+            FactionTierRecord? own = OwnOf(faction, tiers[i].Id);
+            foreach (DefinitionId id in own?.Opens ?? [])
+            {
+                _opensAt[id] = i;
+            }
+        }
+
+        Tiers = [.. tiers];
+    }
+
+    /// <summary>The Tiers as they are for the Faction, each with all needs that count at it; empty in a Match mode without any.</summary>
+    public ValueList<TierRecord> Tiers { get; }
+
+    /// <summary>Everything that some Tier but the first opens, with the number of that Tier.</summary>
+    public IReadOnlyDictionary<DefinitionId, int> OpensAt => _opensAt;
+
+    /// <summary>Whether a Side that has come as far as <paramref name="progress"/> may build or make <paramref name="id"/>: a building, a Unit, a recipe, a kind of road or a way to improve a building.</summary>
+    /// <param name="isBuilding">True when it is a building to be placed, which the Faction has to have.</param>
+    public Permission Of(DefinitionId id, SideProgress progress, bool isBuilding = false) =>
+        isBuilding && !_faction.CanPlace(id) ? new Permission(LockReason.NotInFaction)
+        : _opensAt.TryGetValue(id, out int tier) && tier > progress.Tier ? new Permission(LockReason.NeedsTier, tier)
+        : new Permission(LockReason.None);
+
+    /// <summary>What a Tier names to open roads of <paramref name="kind"/>.</summary>
+    public static DefinitionId IdOf(RoadKind kind) => kind switch
+    {
+        RoadKind.Dirt => DirtRoad,
+        RoadKind.Paved => PavedRoad,
+        RoadKind.RailBed => RailBed,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No Tier opens that."),
+    };
+
+    /// <summary>True for an id that names something other than a building, a Unit or a recipe.</summary>
+    internal static bool IsWord(DefinitionId id) => id == Bigger || id == Cleaner || id == DirtRoad || id == PavedRoad || id == RailBed;
+
+    private void Open(MatchDefinitions definitions, TierRecord tier, int number)
+    {
+        foreach (DefinitionId id in tier.Opens)
+        {
+            _opensAt[id] = number;
+        }
+
+        foreach (DefinitionId id in _faction.Buildings)
+        {
+            BuildingRecord building = definitions.GetBuilding(id);
+            if ((tier.OpensHqs && building.IsHq) || (tier.OpensHeroHomes && building.HeroHome != null))
+            {
+                _opensAt[id] = number;
+            }
+        }
+    }
+
+    private static FactionTierRecord? OwnOf(FactionRecord faction, DefinitionId tier)
+    {
+        foreach (FactionTierRecord own in faction.Tiers)
+        {
+            if (own.Tier == tier)
+            {
+                return own;
+            }
+        }
+
+        return null;
+    }
+}

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using NexusClash.Simulation.Matches;
 
@@ -14,6 +15,7 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     private int _haulers;
     private long _unreachableUntil;
     private int[]? _keeps;
+    private bool _isShut;
 
     public EntityId Building => _building;
     public SideId Side => _side;
@@ -39,11 +41,33 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
     public GoodsStore? Depot { get; set; }
     public GoodsStore? Site { get; set; }
 
+    /// <summary>What an HQ was brought for its next Tier; null while its Side pays no Bill.</summary>
+    public GoodsStore? Bill { get; set; }
+
+    /// <summary>True while an HQ is closed for its next Tier: nothing is brought to it, fetched from it or paid out of it.</summary>
+    public bool IsShut { get => _isShut; set => _isShut = value; }
+
+    /// <summary>Every store it has.</summary>
+    public IEnumerable<GoodsStore> All
+    {
+        get
+        {
+            foreach (GoodsStore? store in new[] { InTray, OutTray, Depot, Site, Bill })
+            {
+                if (store != null)
+                {
+                    yield return store;
+                }
+            }
+        }
+    }
+
     public GoodsStore? this[StoreRole role] => role switch
     {
         StoreRole.InTray => InTray,
         StoreRole.OutTray => OutTray,
         StoreRole.Depot => Depot,
+        StoreRole.Bill => Bill,
         _ => Site,
     };
 
@@ -67,6 +91,8 @@ internal sealed class BuildingStores(EntityId building, SideId side, Vector3 pos
         OutTray = Walk(walker, OutTray, StoreRole.OutTray, goodCount);
         Depot = Walk(walker, Depot, StoreRole.Depot, goodCount);
         Site = Walk(walker, Site, StoreRole.Site, goodCount);
+        Bill = Walk(walker, Bill, StoreRole.Bill, goodCount);
+        walker.Walk(ref _isShut);
     }
 
     private void WalkKeeps(IStateWalker walker, int goodCount)

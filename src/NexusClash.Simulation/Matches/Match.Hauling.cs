@@ -202,7 +202,7 @@ public sealed partial class Match
         if (rejection == OrderRejection.None)
         {
             bool has = _stores != null && _stores.FirstCallOf(issuer) == order.Target;
-            rejection = _stores?.At(order.Target) is not ({ InTray: not null } or { Site: not null }) ? OrderRejection.TakesNoGoods
+            rejection = _stores?.At(order.Target) is not ({ InTray: not null } or { Site: not null } or { Bill: not null }) ? OrderRejection.TakesNoGoods
                 : order.Value is not (0 or 1) ? OrderRejection.InvalidOrder
                 : has == (order.Value == 1) ? OrderRejection.AlreadySet
                 : OrderRejection.None;

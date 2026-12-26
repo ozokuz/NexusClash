@@ -52,10 +52,13 @@ internal sealed class GoodsStore(StoreRole role, int goodCount)
     /// <summary>What can be used here: all but what somebody will fetch.</summary>
     public int Usable(int good) => _held[good] - _leaving[good];
 
-    /// <summary>What somebody could still be sent to fetch: of an In-tray only what is over its limit, of a site nothing.</summary>
+    /// <summary>True for what is brought here for good, to be built in or to pay a Bill: no rule takes from it and nobody carries it off.</summary>
+    public bool IsSpokenFor => role is StoreRole.Site or StoreRole.Bill;
+
+    /// <summary>What somebody could still be sent to fetch: of an In-tray only what is over its limit, of a site or a Bill nothing.</summary>
     public int Fetchable(int good) => role switch
     {
-        StoreRole.Site => 0,
+        StoreRole.Site or StoreRole.Bill => 0,
         StoreRole.InTray => SimMath.Max(0, Usable(good) - _limits[good]),
         _ => Usable(good),
     };

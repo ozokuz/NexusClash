@@ -20,7 +20,7 @@ public sealed partial class LocalStores : ILogistics
     private readonly List<BuildingStores> _buildings = [];
     private readonly Dictionary<EntityId, BuildingStores> _buildingsById = [];
 
-    /// <summary>What each Side can use of each Good over all its stores but the sites. Worked out from them, so not walked.</summary>
+    /// <summary>What each Side can use of each Good over all its stores but the sites, the Bills and an HQ that is closed. Worked out from them, so not walked.</summary>
     private readonly int[][] _usable;
     private readonly GoodAmounts?[] _available;
 
@@ -175,7 +175,7 @@ public sealed partial class LocalStores : ILogistics
         }
 
         int left = amount;
-        while (left > 0 && NearestDepot(side, context, here, with: depot => depot.RoomFor(index) > 0) is { Depot: GoodsStore depot } roomy)
+        while (left > 0 && NearestDepot(side, context, here, with: (at, depot) => !at.IsShut && depot.RoomFor(index) > 0) is { Depot: GoodsStore depot } roomy)
         {
             int put = SimMath.Min(left, depot.RoomFor(index));
             Change(roomy, depot, index, held: put);
@@ -187,7 +187,8 @@ public sealed partial class LocalStores : ILogistics
             return;
         }
 
-        if (NearestDepot(side, context, here, with: _ => true) is { Depot: GoodsStore full } fallback)
+        // An HQ that is closed for its next Tier only takes what would be lost otherwise.
+        if ((NearestDepot(side, context, here, with: (at, _) => !at.IsShut) ?? NearestDepot(side, context, here, with: (_, _) => true)) is { Depot: GoodsStore full } fallback)
         {
             Change(fallback, full, index, held: left);
         }
@@ -243,9 +244,9 @@ public sealed partial class LocalStores : ILogistics
         CancelHaulsAt(building);
         LetHaulersGo(building);
         List<GoodAmount> held = [];
-        foreach (GoodsStore? store in new[] { stores.InTray, stores.OutTray, stores.Depot, stores.Site })
+        foreach (GoodsStore store in stores.All)
         {
-            for (int good = 0; store != null && good < _goods.Length; good++)
+            for (int good = 0; good < _goods.Length; good++)
             {
                 held.Add(new GoodAmount(_goods[good], store.Held(good)));
                 Change(stores, store, good, held: -store.Held(good));
@@ -326,9 +327,9 @@ public sealed partial class LocalStores : ILogistics
         foreach (BuildingStores stores in _buildings)
         {
             _buildingsById.Add(stores.Building, stores);
-            foreach (GoodsStore? store in new[] { stores.InTray, stores.OutTray, stores.Depot })
+            foreach (GoodsStore store in stores.All)
             {
-                for (int good = 0; store != null && good < _goods.Length; good++)
+                for (int good = 0; !store.IsSpokenFor && !stores.IsShut && good < _goods.Length; good++)
                 {
                     _usable[IndexOf(stores.Side)][good] += store.Usable(good);
                 }
@@ -340,7 +341,7 @@ public sealed partial class LocalStores : ILogistics
     private void Change(BuildingStores at, GoodsStore store, int good, int held = 0, int leaving = 0, int coming = 0)
     {
         store.Change(good, held, leaving, coming);
-        if (store.Role != StoreRole.Site && held != leaving)
+        if (!store.IsSpokenFor && !at.IsShut && held != leaving)
         {
             int side = IndexOf(at.Side);
             _usable[side][good] += held - leaving;
@@ -402,16 +403,16 @@ public sealed partial class LocalStores : ILogistics
 
     private void AddSource(BuildingStores at, StoreRole role)
     {
-        if (at[role] is GoodsStore store)
+        if (!at.IsShut && at[role] is GoodsStore store)
         {
             _sources.Add((at, store));
         }
     }
 
     /// <summary>The Depot <paramref name="here"/> itself is, else the nearest to the context among those <paramref name="with"/> says yes to; side-wide the first.</summary>
-    private BuildingStores? NearestDepot(SideId side, GoodsContext context, BuildingStores? here, Func<GoodsStore, bool> with)
+    private BuildingStores? NearestDepot(SideId side, GoodsContext context, BuildingStores? here, Func<BuildingStores, GoodsStore, bool> with)
     {
-        if (here is { Depot: GoodsStore own } && with(own))
+        if (here is { Depot: GoodsStore own } && with(here, own))
         {
             return here;
         }
@@ -420,7 +421,7 @@ public sealed partial class LocalStores : ILogistics
         float closest = float.PositiveInfinity;
         foreach (BuildingStores each in _buildings)
         {
-            if (each.Side != side || each.Depot is not GoodsStore depot || !with(depot))
+            if (each.Side != side || each.Depot is not GoodsStore depot || !with(each, depot))
             {
                 continue;
             }

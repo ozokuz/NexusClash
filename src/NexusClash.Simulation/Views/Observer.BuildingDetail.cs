@@ -108,16 +108,13 @@ public static partial class Observer
         }
 
         List<StoreView> views = [];
-        foreach (GoodsStore? store in new[] { at.InTray, at.OutTray, at.Depot, at.Site })
+        foreach (GoodsStore store in at.All)
         {
-            if (store != null)
+            views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0)
             {
-                views.Add(new StoreView(store.Role, stores.HeldIn(store), team ? stores.LimitsOf(store) : default, team ? store.Room : 0)
-                {
-                    Coming = team ? stores.ComingTo(store) : [],
-                    Keeps = team && store.Role == StoreRole.Depot ? KeepsOf(stores, at) : [],
-                });
-            }
+                Coming = team ? stores.ComingTo(store) : [],
+                Keeps = team && store.Role == StoreRole.Depot ? KeepsOf(stores, at) : [],
+            });
         }
 
         return [.. views];

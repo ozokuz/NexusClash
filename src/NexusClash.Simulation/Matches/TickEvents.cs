@@ -84,6 +84,18 @@ public sealed record GoodsStolen(long Tick, SideId Side, Vector3 Position, Entit
 public sealed record BatchSpoiled(long Tick, SideId Side, Vector3 Position, EntityId Building, DefinitionId Good, int Amount)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>The Bill on <paramref name="Side"/>'s main HQ <paramref name="Hq"/> is paid: it is closed until tick <paramref name="EndsAt"/> and has Tier number <paramref name="Tier"/> then. Everybody hears it and sees where.</summary>
+public sealed record TierUpgradeBegan(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Tier, long EndsAt)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/>'s main HQ <paramref name="Hq"/> is open again and has Tier number <paramref name="Tier"/>. Everybody hears it.</summary>
+public sealed record TierReached(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Tier)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary><paramref name="Side"/> lost its main HQ, and <paramref name="Hq"/> took over at Tier number <paramref name="Tier"/>. Only its own Team is told.</summary>
+public sealed record TierTakenOver(long Tick, SideId Side, Vector3 Position, EntityId Hq, int Tier)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>Construction site <paramref name="Building"/> of <paramref name="Side"/> finished and became its building.</summary>
 public sealed record ConstructionFinished(long Tick, SideId Side, Vector3 Position, EntityId Building)
     : TickEvent(Tick, Side, Position);

@@ -77,6 +77,7 @@ public sealed partial class MatchDefinitions
         {
             reach.AddFaction(HasFaction(id) ? Offered(GetFaction(id)) : throw new ArgumentException($"The match has no Faction \"{id}\".", nameof(played)));
             AddGoods(reach.Goods, chosen.Roads == null ? [] : GetFaction(id).Roads?.DirtPrice?.Goods ?? []);
+            AddBills(reach.Goods, chosen.Tiers, GetFaction(id));
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.Good : null);
             AddGood(reach.Goods, hasEconomy ? GetFaction(id).Upkeep?.OtherGood : null);
         }
@@ -91,6 +92,12 @@ public sealed partial class MatchDefinitions
             AddGoods(reach.Goods, charter.Goods);
         }
 
+        bool IsHeld(DefinitionId id) => reach.Units.Contains(id) || reach.Buildings.Contains(id) || BuildRights.IsWord(id)
+            || (TryGetRecipe(id, out FactoryRecipeRecord? recipe) && reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe));
+        chosen = chosen with { Tiers = chosen.Tiers is TiersRecord tiers ? TrimTiers(tiers, IsHeld, reach.Goods.Contains) : null };
+        FactionRecord WithTiers(FactionRecord faction) =>
+            chosen.Tiers == null ? faction : faction with { Tiers = [.. faction.Tiers.Select(tier => tier with { Opens = [.. tier.Opens.Where(IsHeld)] })] };
+
         return new MatchDefinitions(
             Rules,
             BotTuning,
@@ -98,7 +105,7 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction)],
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(WithTiers)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }
@@ -116,6 +123,7 @@ public sealed partial class MatchDefinitions
         Roads = null,
         Carts = null,
         Power = null,
+        Tiers = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

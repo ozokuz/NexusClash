@@ -130,6 +130,7 @@ public sealed partial class LocalStores
     {
         BuildingStores? stores = At(building);
         return gathered && stores is { IsStation: true, OutTray: GoodsStore tray } && tray.LimitOf(good) > 0 ? tray
+            : stores?.Bill is GoodsStore bill && bill.RoomFor(good) > 0 ? bill
             : stores?.Site ?? stores?.Depot ?? stores?.InTray;
     }
 

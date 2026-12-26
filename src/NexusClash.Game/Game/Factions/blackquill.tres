@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://Game/Factions/OpeningUnitsDefinition.cs" id="5"]
 [ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/blackquill.png" id="guide_picture"]
+[ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
 
 [sub_resource type="Resource" id="more_nests"]
 script = ExtResource("3")
@@ -58,6 +59,26 @@ Crow's Nests add room for Workers, and see far. A Boarding School Retrains them.
 Heroes: Captain Jackdaw Finch swings over Cliffs and breaks buildings. Madam Corvina marks enemies and spoils what they make. Weakness: victims learn where they were robbed, and thieves don't win fights."
 Picture = ExtResource("guide_picture")
 
+[sub_resource type="Resource" id="tier_outpost"]
+script = ExtResource("faction_tier")
+Tier = "outpost"
+DisplayName = "Nest"
+
+[sub_resource type="Resource" id="tier_settlement"]
+script = ExtResource("faction_tier")
+Tier = "settlement"
+DisplayName = "Wharf"
+
+[sub_resource type="Resource" id="tier_town"]
+script = ExtResource("faction_tier")
+Tier = "town"
+DisplayName = "Company"
+
+[sub_resource type="Resource" id="tier_capital"]
+script = ExtResource("faction_tier")
+Tier = "capital"
+DisplayName = "Exchange"
+
 [resource]
 script = ExtResource("1")
 Id = "blackquill"
@@ -75,4 +96,5 @@ UpkeepGood = "rations"
 OtherUpkeepGood = "paste"
 UnitsPerUpkeepGood = 3
 UnusedGoodsBecome = "shinies"
+Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])
 BotPlan = SubResource("bot_plan")

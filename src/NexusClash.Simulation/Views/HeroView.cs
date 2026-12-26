@@ -122,6 +122,11 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>Its field is tired and gives less until it has rested.</summary>
     TiredField = 512,
+
+    // 1024 belongs to a building nobody rests in (#176).
+
+    /// <summary>An HQ that is closed until it has its next Tier: it stores nothing, heals nobody and shelters nobody.</summary>
+    ClosedForTier = 2048,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

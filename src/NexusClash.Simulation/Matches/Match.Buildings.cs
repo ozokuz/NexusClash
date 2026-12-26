@@ -463,6 +463,8 @@ public sealed partial class Match
             Fog?.DiscoverKnownEnemyHqs();
         }
 
+        NoteHqStands(building);
+
         BuildOverRoads(building.NavFootprint);
         Pathfinder.SetFootprint(building.Id, building.NavFootprint);
         return building;
@@ -483,6 +485,7 @@ public sealed partial class Match
     private void ReleaseFootprint(BuildingState building)
     {
         NoteHqLost(building);
+        NoteTierLost(building);
         WithdrawOffer(building.Id);
         if (IsHq(building) && !building.IsUnderConstruction)
         {

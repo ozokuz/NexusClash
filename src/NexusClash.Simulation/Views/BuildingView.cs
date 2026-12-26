@@ -39,6 +39,9 @@ public sealed record BuildingView(
     /// <summary>Its lamps, its fire and its part in a network; null for one that has none, is being built or is only remembered, and in a mode without power.</summary>
     public BuildingPowerView? Power { get; init; }
 
+    /// <summary>The number of the Tier it looks like, 0 for the first: that of its Side for a main HQ, the first for any other. Null for anything but an HQ and in a mode without Tiers.</summary>
+    public int? Tier { get; init; }
+
     /// <summary>Its store for <paramref name="role"/>; null when it has none.</summary>
     public StoreView? StoreFor(StoreRole role)
     {
@@ -55,7 +58,7 @@ public sealed record BuildingView(
 }
 
 /// <summary>One of the places at a building that hold Goods.</summary>
-/// <param name="Limits">The most of each Good it takes, or a site's bill; empty for a Depot, and for another Team's building.</param>
+/// <param name="Limits">The most of each Good it takes, or a site's bill or that of a Tier; empty for a Depot, and for another Team's building.</param>
 /// <param name="Room">How many Goods of any kind a Depot holds; 0 for a tray or a site, and for another Team's Depot.</param>
 public sealed record StoreView(StoreRole Role, GoodAmounts Held, GoodAmounts Limits = default, int Room = 0)
 {

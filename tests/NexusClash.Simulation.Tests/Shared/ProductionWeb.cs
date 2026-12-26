@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Simulation.Definitions;
@@ -14,6 +15,7 @@ internal sealed class ProductionWeb
     private readonly MatchDefinitions _definitions;
     private readonly MatchModeRecord _mode;
     private readonly DefinitionId[] _buildings;
+    private readonly Func<DefinitionId, bool> _isOpen;
     private readonly HashSet<DefinitionId> _raw;
     private readonly HashSet<DefinitionId> _goods;
 
@@ -22,10 +24,12 @@ internal sealed class ProductionWeb
     /// <param name="mode">The Match mode.</param>
     /// <param name="raw">The Raw resources of the world.</param>
     /// <param name="bought">The Goods it buys.</param>
-    public ProductionWeb(MatchDefinitions definitions, FactionRecord faction, MatchModeRecord mode, IEnumerable<DefinitionId> raw, IEnumerable<DefinitionId> bought)
+    /// <param name="isOpen">Which buildings and recipes count; all of them when null.</param>
+    public ProductionWeb(MatchDefinitions definitions, FactionRecord faction, MatchModeRecord mode, IEnumerable<DefinitionId> raw, IEnumerable<DefinitionId> bought, Func<DefinitionId, bool>? isOpen = null)
     {
         _definitions = definitions;
         _mode = mode;
+        _isOpen = isOpen ?? (_ => true);
         _buildings = [.. faction.Buildings.Union(mode.Buildings)];
         _raw = [.. raw];
         _goods = [.. _raw, .. bought];
@@ -43,6 +47,9 @@ internal sealed class ProductionWeb
 
     /// <summary>Every Good that can be had.</summary>
     public IReadOnlyCollection<DefinitionId> Goods => _goods;
+
+    /// <summary>Every Good that is gathered or made here, and so never runs out.</summary>
+    public IReadOnlyCollection<DefinitionId> Made => [.. _raw, .. Recipes.Where(CanRun).SelectMany(recipe => Ids(recipe.Outputs))];
 
     /// <summary>The recipes that can run.</summary>
     public IEnumerable<DefinitionId> Runnable => Recipes.Where(CanRun).Select(recipe => recipe.Id);
@@ -69,9 +76,9 @@ internal sealed class ProductionWeb
 
     private IEnumerable<FactoryRecipeRecord> Recipes => _buildings.SelectMany(_definitions.RecipesOf).Where(recipe => recipe.IsPartOf(_mode));
 
-    private bool CanRun(FactoryRecipeRecord recipe) => CanPlace(recipe.Factory) && StandsHere(recipe) && Missing(recipe.Inputs).Length == 0;
+    private bool CanRun(FactoryRecipeRecord recipe) => CanPlace(recipe.Factory) && _isOpen(recipe.Id) && StandsHere(recipe) && Missing(recipe.Inputs).Length == 0;
 
-    private bool CanPlace(DefinitionId building) => Missing(_definitions.GetBuilding(building).Cost).Length == 0;
+    private bool CanPlace(DefinitionId building) => _isOpen(building) && Missing(_definitions.GetBuilding(building).Cost).Length == 0;
 
     private bool StandsHere(FactoryRecipeRecord recipe) => recipe.OnDeposit is not DefinitionId good || _raw.Contains(good);
 

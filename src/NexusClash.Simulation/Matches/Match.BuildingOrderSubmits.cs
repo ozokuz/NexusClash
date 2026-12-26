@@ -70,6 +70,11 @@ public sealed partial class Match
                     return OrderRejection.UnitNotProducedHere;
                 }
 
+                if (!MayMake(building.Side, unit).IsAllowed)
+                {
+                    return OrderRejection.NeedsTier;
+                }
+
                 if (building.ProductionBuilding!.Waiting.Count >= Definitions.Rules.MaxWaitingUnits)
                 {
                     return OrderRejection.QueueFull;
@@ -149,6 +154,11 @@ public sealed partial class Match
         if (building.UnderAttackRemaining > 0f)
         {
             return OrderRejection.UnderAttack;
+        }
+
+        if (building.IsShut)
+        {
+            return OrderRejection.HqIsClosed;
         }
 
         return IsHq(building) && !HasAnotherStandingHq(building) ? OrderRejection.HqNeedsAnotherHq : OrderRejection.None;

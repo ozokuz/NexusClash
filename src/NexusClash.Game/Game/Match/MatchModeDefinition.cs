@@ -41,6 +41,12 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>Who uses power and how it is spread; null for a mode without any.</summary>
     [Export] public PowerDefinition? Power { get; set; }
 
+    /// <summary>The Tiers its HQs grow through; null for a mode without any.</summary>
+    [Export] public TiersDefinition? Tiers { get; set; }
+
+    /// <summary>How many Workers each Side starts with; 0 to leave that to its Faction.</summary>
+    [Export] public int OpeningWorkers { get; set; }
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods, by Good id.</summary>
     [Export] public Godot.Collections.Dictionary<string, int> OpeningGoods { get; set; } = new();
 
@@ -80,6 +86,8 @@ public sealed partial class MatchModeDefinition : Resource
         Roads = Roads?.ToRecord(),
         Carts = Carts?.ToRecord(),
         Power = Power?.ToRecord(),
+        Tiers = Tiers?.ToRecord(),
+        OpeningWorkers = OpeningWorkers,
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),
         RecipeSwitchSeconds = RecipeSwitchSeconds,
         IsCombatOff = CombatOff,

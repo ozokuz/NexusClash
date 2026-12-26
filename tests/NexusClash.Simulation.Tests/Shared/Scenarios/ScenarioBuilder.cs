@@ -109,6 +109,16 @@ internal sealed class ScenarioBuilder
     public ScenarioBuilder WithGoods(SideId side, GoodAmounts goods) => Stage(match => ScenarioStaging.SetGoods(match, side, goods));
 
     /// <summary>
+    /// Has <paramref name="side"/> start at Tier number <paramref name="tier"/> of a Match mode with Tiers, 0 for the first (<see cref="Match.StageTier"/>).
+    /// It counts from the start, so what is staged may be of that Tier wherever this is declared.
+    /// </summary>
+    public ScenarioBuilder AtTier(SideId side, int tier)
+    {
+        _steps.Insert(0, match => match.StageTier(side, tier));
+        return this;
+    }
+
+    /// <summary>
     /// Stands a <paramref name="building"/> of <paramref name="side"/>'s beside its starting HQ, on its
     /// level; finished unless <paramref name="finished"/> is false, when it is a Construction site.
     /// </summary>

@@ -55,6 +55,9 @@ public sealed record FactionRecord
     /// <summary>What power means for it in a Match mode that has it; null when its buildings only work faster for it.</summary>
     public FactionPowerRecord? Power { get; init; }
 
+    /// <summary>What Tiers are for it where that differs from the Match mode's (<see cref="TiersRecord"/>); empty when nothing does.</summary>
+    public ValueList<FactionTierRecord> Tiers { get; init; } = [];
+
     /// <summary>How a Bot plays it; an empty plan builds nothing.</summary>
     public BotPlanRecord BotPlan { get; init; } = new();
 

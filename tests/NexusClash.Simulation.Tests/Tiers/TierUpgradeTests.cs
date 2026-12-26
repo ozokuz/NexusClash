@@ -1,0 +1,183 @@
+using System.Linq;
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Net;
+using NexusClash.Simulation.Production;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Views;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Tiers;
+
+/// <summary>
+/// An HQ that grows through its Tiers: the Bill is hauled to it, it closes, and it is lost and taken over. After every tick all Goods must be accounted for, and
+/// a match restored from a Keyframe goes on alike (<see cref="ScenarioKeyframes"/>).
+/// </summary>
+public sealed class TierUpgradeTests
+{
+    [Fact]
+    public void TheHqClosesWhenTheLastGoodsArriveAndOpensAsTheNextTier()
+    {
+        Match match = TestTiers.Begin(TestTiers.SettlementGoods);
+        EntityId hq = TestColonies.HqOf(match);
+
+        Assert.Equal(OrderRejection.None, TestTiers.Start(match));
+        TestTiers.RunUntilClosed(match);
+
+        Assert.Equal([new GoodAmount(ShippedGoods.Metal, 20)], TestColonies.In(match, hq, StoreRole.Depot)); // The choice it didn't pay with.
+        Assert.False(match.GetBuilding(hq).IsOperational);
+        Assert.Equal(0, TestMatches.GoodsOf(match, SideId.Cyan).Total); // What lies in it is out of reach.
+        Assert.Equal(OrderRejection.HqIsClosed, TestTiers.Give(match, MatchOrder.CancelUpgrade(SideId.Cyan, hq)));
+        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+
+        TestMatches.RunUntil(match, () => !TestTiers.IsClosed(match), 100f);
+
+        Assert.Equal(TestColonies.Settlement, TestTiers.TierOf(match));
+        Assert.True(match.GetBuilding(hq).IsOperational);
+        Assert.Equal(20, TestMatches.GoodsOf(match, SideId.Cyan).Total);
+    }
+
+    [Fact]
+    public void AChangedChoiceSendsBackWhatWasBroughtForTheOther()
+    {
+        Match match = TestTiers.Begin(TestTiers.SettlementGoods);
+        TestTiers.Start(match);
+        Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match)[TestColonies.Planks] >= 8, 60f));
+
+        Assert.Equal(OrderRejection.NotOnTheBill, TestTiers.Choose(match, 0, ShippedGoods.Wood));
+        Assert.Equal(OrderRejection.None, TestTiers.Choose(match, 0, ShippedGoods.Metal));
+
+        Assert.Equal(0, TestTiers.Paid(match)[TestColonies.Planks]);
+        TestTiers.RunUntilClosed(match);
+        TestMatches.RunUntil(match, () => !TestTiers.IsClosed(match), 100f);
+        Assert.Equal([new GoodAmount(TestColonies.Planks, 40)], TestMatches.GoodsOf(match, SideId.Cyan));
+    }
+
+    [Fact]
+    public void AnUpgradeCalledOffGivesEverythingBack()
+    {
+        Match match = TestTiers.Begin(TestTiers.SettlementGoods);
+        TestTiers.Start(match);
+        TestMatches.RunUntil(match, () => TestTiers.Paid(match).Total >= 12, 60f);
+
+        Assert.Equal(OrderRejection.None, TestTiers.Give(match, MatchOrder.CancelUpgrade(SideId.Cyan, TestColonies.HqOf(match))));
+
+        TestMatches.RunTicks(match, 5 * TickRate.TicksPerSecond);
+        Assert.Equal(TestTiers.SettlementGoods.Total, TestMatches.GoodsOf(match, SideId.Cyan).Total);
+        Assert.False(TestTiers.SideAsSeenBy(match, SideId.Cyan).Tier!.Upgrade!.IsRunning);
+    }
+
+    /// <summary>What was on the Bill is lost with the building. The second HQ takes over with an empty Bill of its own.</summary>
+    [Fact]
+    public void AnHqLostWhileItsBillIsPaidTakesTheGoodsAndTheUpgradeWithIt()
+    {
+        Match match = TestTiers.Begin([new(TestColonies.Stone, 120)], TestColonies.Settlement);
+        EntityId second = TestTiers.SecondHq(match);
+        TestTiers.Choose(match, 0, TestColonies.Stone);
+        TestTiers.Start(match);
+        Assert.True(TestMatches.RunUntil(match, () => TestTiers.Paid(match).Total >= 12, 60f));
+
+        TestTiers.Destroy(match, TestColonies.HqOf(match));
+
+        UpgradeView upgrade = TestTiers.SideAsSeenBy(match, SideId.Cyan).Tier!.Upgrade!;
+        Assert.Equal((second, false), (upgrade.Hq, upgrade.IsRunning));
+        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+        Assert.Equal(OrderRejection.None, TestTiers.Start(match, second));
+        Assert.Equal(0, TestTiers.Paid(match, second).Total);
+    }
+
+    [Fact]
+    public void AClosedHqThatIsLostNeverReachesTheTier()
+    {
+        Match match = TestTiers.Begin(TestTiers.SettlementGoods);
+        EntityId second = TestTiers.SecondHq(match);
+        TestTiers.Start(match);
+        TestTiers.RunUntilClosed(match);
+
+        TestTiers.Destroy(match, TestColonies.HqOf(match));
+        TestMatches.RunTicks(match, 95 * TickRate.TicksPerSecond);
+
+        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+        Assert.True(match.GetBuilding(second).IsOperational);
+        Assert.False(match.IsDefeated(SideId.Cyan));
+    }
+
+    /// <summary>The second HQ has no Tier of its own while the first one stands: it is a Depot, and takes no Bill.</summary>
+    [Fact]
+    public void TheSecondHqTakesOverOneTierLowerAndWhatStandsKeepsWorking()
+    {
+        DefinitionId brickworks = new("brickworks");
+        Match match = TestTiers.Begin([], TestColonies.Settlement);
+        EntityId second = TestTiers.SecondHq(match);
+        EntityId works = match.AddBuilding(SideId.Cyan, brickworks, new Vector3(-8f, 0f, 20f));
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.ForUnits(MatchOrderKind.Crew, SideId.Cyan, TestColonies.WorkersOf(match), works));
+        FactoryRecipeRecord recipe = match.Definitions.RecipesOf(brickworks)[0];
+        match.StageGoods(works, StoreRole.InTray, [.. recipe.Inputs, .. recipe.Inputs]);
+        Assert.Equal(OrderRejection.NotTheMainHq, TestTiers.Start(match, second));
+        Assert.NotNull(match.Stores!.At(second)!.Depot);
+
+        TestTiers.Destroy(match, TestColonies.HqOf(match));
+
+        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.In(match, works, StoreRole.OutTray).Total > 0, 60f));
+        Assert.Equal(OrderRejection.NeedsTier, TestMatches.Place(match, SideId.Cyan, brickworks, new Vector3(-8f, 0f, 8f)).Rejection);
+    }
+
+    [Fact]
+    public void AMatchStartsAtTheFirstTierWithTheModesWorkersAndOneCart()
+    {
+        Match match = TestColonies.BeginOnMap(TestColonies.ForestWorld, ShippedElarans.Id, TestColonies.Outpost);
+
+        Assert.Equal(match.Mode.OpeningWorkers, TestColonies.WorkersOf(match).Length);
+        Assert.Single(match.Fleet!.Carts, cart => cart.Side == SideId.Cyan);
+        Assert.Equal(TestColonies.Outpost, TestTiers.TierOf(match));
+    }
+
+    [Fact]
+    public void AllHearTheUpgradeAndOnlyTheOwnSideKnowsWhatItPays()
+    {
+        Match match = TestTiers.Begin(TestTiers.SettlementGoods, fogOfWar: true);
+        TestTiers.Start(match);
+        TestMatches.RunTicks(match, 1);
+        SideView before = TestTiers.SideAsSeenBy(match, SideId.Orange);
+        Assert.Null(before.Tier!.Upgrade);
+        Assert.Null(before.Tier.ClosedAt);
+
+        TickResult last = ScenarioKeyframes.Step(match);
+        while (!last.Events.OfType<TierUpgradeBegan>().Any() && match.Tick < 90 * TickRate.TicksPerSecond)
+        {
+            last = ScenarioKeyframes.Step(match);
+        }
+
+        Vector3 at = match.GetBuilding(TestColonies.HqOf(match)).Position;
+        MatchView rival = Observer.Observe(match, Viewer.Of(SideId.Orange));
+        Assert.Equal(at, rival.SideOf(SideId.Cyan)!.Tier!.ClosedAt);
+        Assert.Single(Observer.FilterEvents(last.Events, null, match, Viewer.Of(SideId.Orange)).OfType<TierUpgradeBegan>());
+        MatchView own = Observer.Observe(match, Viewer.Of(SideId.Cyan));
+        Assert.Equal(own with { Fog = null }, MatchSnapshot.Decode(MatchSnapshot.Encode(own, [])).View);
+        Assert.Equal(rival with { Fog = null }, MatchSnapshot.Decode(MatchSnapshot.Encode(rival, [])).View);
+    }
+
+    [Theory]
+    [InlineData(TestColonies.Settlement, false)]
+    [InlineData(TestColonies.Town, true)]
+    public void ATownIsSeenThroughTheFogAndItsLossToo(int tier, bool isSeen)
+    {
+        Match match = TestTiers.Begin([], tier, fogOfWar: true);
+        EntityId hq = TestColonies.HqOf(match);
+        TestTiers.SecondHq(match);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+
+        Assert.Equal(isSeen, Seen(out BuildingView town));
+        Assert.True(!isSeen || (town.IsRemembered && town.Tier == tier));
+
+        TestTiers.Destroy(match, hq);
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+        Assert.False(Seen(out _));
+
+        bool Seen(out BuildingView building) => Observer.Observe(match, Viewer.Of(SideId.Orange)).TryGetBuilding(hq, out building!);
+    }
+}

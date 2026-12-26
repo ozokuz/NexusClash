@@ -1,0 +1,44 @@
+using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Tiers;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>What a viewer knows of the Tiers of a Side.</summary>
+public static partial class Observer
+{
+    private static SideTierView? TierViewOf(Match match, SideId side, bool mine)
+    {
+        if (match.TierStateOf(side) is not SideTier state)
+        {
+            return null;
+        }
+
+        return new SideTierView(mine ? state.Tier : state.Heard)
+        {
+            ClosedSeconds = state.TicksClosed * TickRate.TickSeconds,
+            ClosedAt = state.IsClosed && match.TryGetBuilding(state.Hq, out BuildingState hq) ? hq.Position : null,
+            Upgrade = mine ? UpgradeOf(match, side, state) : null,
+        };
+    }
+
+    private static UpgradeView UpgradeOf(Match match, SideId side, SideTier state)
+    {
+        TierRecord? next = match.NextTierOf(side);
+        List<int> choices = [];
+        for (int line = 0; line < (next?.Bill.Count ?? 0); line++)
+        {
+            choices.Add(state.ChoiceOf(line));
+        }
+
+        List<TierNeedView> needs = [];
+        foreach (TierNeedRecord need in next?.Needs ?? [])
+        {
+            needs.Add(new TierNeedView(need.Kind, need.Amount, match.ProvidedFor(side, need), match.IsMet(side, need)));
+        }
+
+        return new UpgradeView(state.Hq, state.IsUpgrading, [.. choices], [.. needs]);
+    }
+}

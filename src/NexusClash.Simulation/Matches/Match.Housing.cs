@@ -13,14 +13,15 @@ public sealed partial class Match
 {
     /// <summary>
     /// The most Units <paramref name="side"/> may have now: the Housing of its finished buildings added
-    /// up, at most its Faction's <see cref="FactionRecord.UnitCap"/>. A Faction without Housing has that cap always.
+    /// up, at most its Faction's <see cref="FactionRecord.UnitCap"/>, or that of its Tier in a Match mode with those. A Faction without Housing has that cap always.
     /// </summary>
     public int UnitCapOf(SideId side)
     {
         FactionRecord faction = FactionOf(side);
+        int most = TierOf(side)?.UnitCap ?? faction.UnitCap;
         if (!Definitions.HasHousing(faction))
         {
-            return faction.UnitCap;
+            return most;
         }
 
         int housing = 0;
@@ -32,8 +33,11 @@ public sealed partial class Match
             }
         }
 
-        return SimMath.Min(housing, faction.UnitCap);
+        return SimMath.Min(housing, most);
     }
+
+    /// <summary>The highest cap <paramref name="side"/> can have as far as everyone knows: that of its Faction, or of the Tier it was last heard to reach.</summary>
+    internal int HeardUnitCapOf(SideId side) => TierStateOf(side) is { } state ? RightsOf(side).Tiers[state.Heard].UnitCap : FactionOf(side).UnitCap;
 
     private void TickArrivals(BuildingState building)
     {

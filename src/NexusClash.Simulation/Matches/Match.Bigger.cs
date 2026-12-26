@@ -35,6 +35,11 @@ public sealed partial class Match
             return OrderRejection.AlreadyBigger;
         }
 
+        if (!MayMake(building.Side, BuildRights.Bigger).IsAllowed)
+        {
+            return OrderRejection.NeedsTier;
+        }
+
         if (!building.IsOperational)
         {
             return OrderRejection.NotOperational;

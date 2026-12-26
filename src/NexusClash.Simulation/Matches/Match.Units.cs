@@ -111,7 +111,7 @@ public sealed partial class Match
             double baseAngle = SimMath.Atan2(forward.Z, forward.X);
             float yaw = (float)SimMath.Atan2(forward.X, forward.Z);
             float spawnRadius = (SimMath.Max(hq.Footprint.X, hq.Footprint.Y) * 0.5f) + Definitions.Rules.OpeningWorkerSpacing;
-            DefinitionId[] units = [.. FactionOf(side).OpeningUnits.SelectMany(opening => Enumerable.Repeat(opening.Unit, SimMath.Max(0, opening.Count)))];
+            DefinitionId[] units = [.. OpeningUnitsOf(FactionOf(side))];
             int count = units.Length;
             for (int i = 0; i < count; i++)
             {
@@ -124,6 +124,15 @@ public sealed partial class Match
                 SpawnUnit(side, units[i], at, yaw);
             }
         }
+    }
+
+    /// <summary>The Units <paramref name="faction"/> opens with, one by one: as many Workers as the Match mode says, if it does, in place of the Faction's own.</summary>
+    private IEnumerable<DefinitionId> OpeningUnitsOf(FactionRecord faction)
+    {
+        bool IsWorker(OpeningUnits opening) => Definitions.GetUnit(opening.Unit) is { Gathering: not null, Hero: null };
+        OpeningUnits? first = Mode.OpeningWorkers > 0 ? faction.OpeningUnits.FirstOrDefault(IsWorker) : null;
+        return faction.OpeningUnits.SelectMany(opening => Enumerable.Repeat(
+            opening.Unit, first == null || !IsWorker(opening) ? SimMath.Max(0, opening.Count) : opening == first ? Mode.OpeningWorkers : 0));
     }
 
     /// <summary>Turns Unit <paramref name="id"/> to face <paramref name="point"/> (attacking it).</summary>
@@ -144,7 +153,7 @@ public sealed partial class Match
 
     /// <summary>
     /// The Side phase of a tick: what auras, taunts and broken Oaths do to Units (<see cref="TickAuras"/>), then each Side in Seat order takes back a Hero that was away and fits it to its Hoard, runs its Units in entity-id order, shares out its power (<see cref="TickPower"/>), then its
-    /// buildings (<see cref="TickBuildingsOf"/>) and its Depots (<see cref="TickHaulers"/>); then what is neutral, in the same way; then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
+    /// buildings (<see cref="TickBuildingsOf"/>) and its Depots (<see cref="TickHaulers"/>) and the upgrade of its HQ (<see cref="TickTier"/>); then what is neutral, in the same way; then come the storms, bombs and the like (<see cref="TickAbilityAreas"/>), the explosions (<see cref="ResolveExplosions"/>) and the victory rule (<see cref="EvaluateVictory"/>).
     /// <paramref name="matchEnded"/> stops Orders, healing and construction.
     /// </summary>
     private void RunSidePhase(bool matchEnded)
@@ -182,6 +191,7 @@ public sealed partial class Match
             if (!matchEnded)
             {
                 TickHaulers(side);
+                TickTier(side);
             }
         }
 

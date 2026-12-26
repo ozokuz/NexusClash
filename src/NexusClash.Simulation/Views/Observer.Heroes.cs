@@ -119,7 +119,8 @@ public static partial class Observer
         | ((viewer is SideId side ? match.KnowsSpoiled(side, building) : building.AutomaticFactory is { IsSpoiled: true }) ? BuildingConditionFlags.Spoiled : 0)
         | (match.IsStripped(building) ? BuildingConditionFlags.Stripped : 0)
         | (building.Conditions.IsBroken ? BuildingConditionFlags.Broken : 0)
-        | (building.AutomaticFactory is { IsTired: true } ? BuildingConditionFlags.TiredField : 0);
+        | (building.AutomaticFactory is { IsTired: true } ? BuildingConditionFlags.TiredField : 0)
+        | (building.IsShut ? BuildingConditionFlags.ClosedForTier : 0);
 
     /// <summary>
     /// The storms, portal mouths, barrels and burning ground <paramref name="side"/>'s Team made or sees now, in the order they were cast. A bomb or a swarm shows with

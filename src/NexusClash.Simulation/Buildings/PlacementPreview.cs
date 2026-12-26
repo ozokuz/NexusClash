@@ -51,9 +51,10 @@ public static class PlacementPreview
             position = terrain.OnGround(position);
         }
 
-        if (record.Buildable && view.SideOf(side) is SideView own && !definitions.GetFaction(own.Faction).CanPlace(definition))
+        if (record.Buildable && view.SideOf(side) is SideView own
+            && definitions.RightsOf(own.Faction, settings.Mode).Of(definition, own.Progress, isBuilding: true) is { IsAllowed: false } locked)
         {
-            return new PlacementCheck(PlacementRejection.NotInFaction, position, placement);
+            return new PlacementCheck(RejectionOf(locked), position, placement);
         }
 
         List<EntityId> moving = new();
@@ -63,6 +64,14 @@ public static class PlacementPreview
             UnitsToMove = rejection is PlacementRejection.None or PlacementRejection.InsufficientResources ? [.. moving] : [],
         };
     }
+
+    /// <summary>What a placement that <paramref name="permission"/> doesn't allow is refused with.</summary>
+    public static PlacementRejection RejectionOf(Permission permission) => permission.Lock switch
+    {
+        LockReason.None => PlacementRejection.None,
+        LockReason.NeedsTier => PlacementRejection.NeedsTier,
+        _ => PlacementRejection.NotInFaction,
+    };
 
     /// <summary>
     /// <see cref="Check(MatchView, MatchDefinitions, MatchStartSettings, SideId, DefinitionId, BuildPlacement, PlacementPurpose)"/>

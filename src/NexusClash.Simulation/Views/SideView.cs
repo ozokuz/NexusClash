@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Views;
 /// <param name="Faction">The Faction it plays.</param>
 /// <param name="Goods">Its side-wide Goods; null when hidden.</param>
 /// <param name="UnitCount">How many Units count against its Unit cap; null when hidden.</param>
-/// <param name="UnitCap">Its Unit cap. With Housing this follows what the Side has built, so another Side sees its Faction's maximum instead.</param>
+/// <param name="UnitCap">Its Unit cap. With Housing this follows what the Side has built, so another Side sees the maximum of its Faction, or of the Tier it was heard to reach, instead.</param>
 /// <param name="Hero">Its Hero, or the time until it gets one; null when hidden.</param>
 /// <param name="HalfPlacesUsed">The room those Units take, in half places of its Unit cap; null when hidden.</param>
 public sealed record SideView(
@@ -44,4 +44,10 @@ public sealed record SideView(
 
     /// <summary>What its networks make, use and store together; null when hidden, and in a Match mode without power.</summary>
     public PowerTotalsView? Power { get; init; }
+
+    /// <summary>How far it has grown; null in a Match mode without Tiers.</summary>
+    public SideTierView? Tier { get; init; }
+
+    /// <summary>How far it has come, for the question what it may build and make (<see cref="BuildRights.Of"/>).</summary>
+    public SideProgress Progress => new(Tier?.Tier ?? 0);
 }

@@ -185,6 +185,15 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Workers turn the wheel of a Generator whose fire went out.</summary>
     StartGenerator = 206,
+
+    /// <summary>The Side puts the Bill of its next Tier on its main HQ. Haulers bring what it asks for.</summary>
+    StartUpgrade = 300,
+
+    /// <summary>The Side calls the upgrade of its HQ off before that closes. What was brought goes back into its stores.</summary>
+    CancelUpgrade = 301,
+
+    /// <summary>What the Side pays a line of the next Bill with: the line's number in Value, and one of its Goods. It may choose before it starts and until the HQ closes.</summary>
+    ChooseBillLine = 302,
 }
 
 /// <summary>
