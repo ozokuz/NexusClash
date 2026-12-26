@@ -66,6 +66,9 @@ public sealed class CellarTests
         if (isStorm)
         {
             Assert.Equal(OrderRejection.HatchShut, TestOrders.Submit(match, MatchOrderKind.ReleaseCrew, SideId.Cyan, [], mill).Rejection);
+            match.StageTechnologies(SideId.Cyan, new DefinitionId("citizen_levy"));
+            TestMatches.Order(match, SideId.Cyan, MatchOrder.CallLevy(SideId.Cyan));
+            Assert.True(TestColonies.AreInside(match, mill, crew));
         }
 
         // A hit at so little HP lets everybody out, and the last one kills whoever is still inside.

@@ -85,7 +85,7 @@ public static partial class Observer
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
                 Power = mine ? PowerTotalsOf(match, each) : null,
                 Tier = TierViewOf(match, each, mine),
-                Research = ResearchViewOf(match, each, mine),
+                Research = ResearchViewOf(match, each, mine, side),
                 Food = mine ? match.FoodOf(each) : null,
                 Mood = mine ? MoodViewOf(match, each) : null,
                 Shelter = mine ? ShelterViewOf(match, each) : null,
@@ -164,7 +164,8 @@ public static partial class Observer
                     Guests = GuestsAt(match, building),
                     Tier = match.TierShownAt(building),
                     Post = PostOf(match, building),
-                    KnowHow = KnowHowOf(match, building, team),
+                    KnowHow = KnowHowOf(match, building, team, side),
+                    Learning = LearningOf(match, building),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -232,6 +233,8 @@ public static partial class Observer
             Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
             BrokenBeams = BrokenBeamsFor(match, side),
             Weather = WeatherViewOf(match, side),
+            StrangePlaces = StrangePlacesFor(match, side),
+            CarriedBuildings = CarriedBuildingsFor(match, side),
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -301,13 +304,17 @@ public static partial class Observer
                     }
 
                     break;
-                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained:
+                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained or KnowledgeGained:
                     // A Stockpile is private and so is what a Side agrees with another or learns, so not even an ally hears of it.
                     if (tickEvent.Side == viewer.Side)
                     {
                         visible.Add(tickEvent);
                     }
 
+                    break;
+                case TestHeard heard:
+                    // Everybody hears where it is; what it is, who sees the building.
+                    visible.Add(isTeam(heard.Side) || Saw(heard.Range) ? heard : heard with { Range = EntityId.None, Good = null });
                     break;
                 case TechnologyFinished finished:
                     visible.Add(finished.Side == viewer.Side ? finished : AsRivalsHear(finished));
@@ -463,134 +470,5 @@ public static partial class Observer
         return viewer is not SideId side || !fog.Enabled || fog.IsDepositVisible(side, id) || fog.TeamOf(side).HasDiscoveredDeposit(id)
             ? id
             : EntityId.None;
-    }
-
-    /// <summary>What <paramref name="unit"/> is doing and on what, naming only what the viewer may know.</summary>
-    private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
-    {
-        DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if ((BatteryActivityOf(match, unit) ?? AirActivityOf(match, unit) ?? HurtActivityOf(match, unit, viewer) ?? StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
-        {
-            return atPost;
-        }
-
-        if (match.CarriesAlong(unit))
-        {
-            return new UnitActivity(UnitActivityKind.CarryingAlong, Subject(match.EndOfHaul(unit.Id)), match.GoodHauledBy(unit.Id));
-        }
-
-        if (unit.NeedTrip is NeedTrip trip)
-        {
-            return trip.Need == NeedKind.Care
-                ? new UnitActivity(trip.IsServed ? UnitActivityKind.GettingCare : UnitActivityKind.MovingToCare, Subject(trip.At))
-                : new UnitActivity(trip.IsServed ? UnitActivityKind.Eating : UnitActivityKind.MovingToMeal, Subject(trip.At));
-        }
-
-        if (match.RoadWorkOf(unit.Id) != null)
-        {
-            return new UnitActivity(UnitActivityKind.WorkingOnRoad);
-        }
-
-        if (match.WheelOf(unit.Id) is { IsNone: false } generator)
-        {
-            return new UnitActivity(match.IsCatcher(generator) ? UnitActivityKind.EmptyingCatcher : UnitActivityKind.StartingGenerator, Subject(generator));
-        }
-
-        if (match.RaceOf(unit.Id) is Events.RaceEntry race)
-        {
-            return new UnitActivity(race.HasArrived ? UnitActivityKind.WaitingInLine : UnitActivityKind.Racing);
-        }
-
-        if (unit.Gathering is { Phase: not GatheringPhase.Idle } gathering)
-        {
-            DefinitionId? pileGood = match.TryGetPile(gathering.Pile, out GroundPile? pile) ? pile.Good : null;
-            DefinitionId? depositGood = match.TryGetDeposit(gathering.Deposit, out DepositState deposit) ? deposit.Good : null;
-            return gathering.Phase switch
-            {
-                GatheringPhase.MovingToDeposit when !gathering.Pile.IsNone => new UnitActivity(UnitActivityKind.MovingToPile, null, pileGood),
-                GatheringPhase.Gathering when !gathering.Pile.IsNone => new UnitActivity(UnitActivityKind.Gathering, null, pileGood),
-                GatheringPhase.MovingToDeposit => new UnitActivity(UnitActivityKind.MovingToDeposit, null, depositGood),
-                GatheringPhase.Gathering => new UnitActivity(UnitActivityKind.Gathering, null, depositGood == null ? null : match.GoodGatheredAt(gathering.Station, deposit)),
-                GatheringPhase.FetchingGoods => new UnitActivity(UnitActivityKind.FetchingGoods, Subject(match.EndOfHaul(unit.Id)), match.GoodHauledBy(unit.Id)),
-                GatheringPhase.BringingGoods => new UnitActivity(UnitActivityKind.BringingGoods, Subject(match.EndOfHaul(unit.Id)), gathering.CargoType),
-                GatheringPhase.Unloading => new UnitActivity(UnitActivityKind.Unloading, Subject(match.DropOffOf(unit.Id, gathering))),
-                _ => gathering.IsOneTimeDelivery
-                    ? new UnitActivity(UnitActivityKind.DeliveringCargo, Subject(gathering.Station), gathering.CargoType)
-                    : new UnitActivity(UnitActivityKind.ReturningCargo, Subject(match.DropOffOf(unit.Id, gathering))),
-            };
-        }
-
-        if (unit.Builder is { Phase: not BuilderPhase.Idle } builder)
-        {
-            return new UnitActivity(
-                builder.RepairHpPerSecond > 0f ? UnitActivityKind.Repairing
-                    : builder.Phase == BuilderPhase.Building ? UnitActivityKind.Building : UnitActivityKind.MovingToBuild,
-                Subject(builder.ConstructionSite));
-        }
-
-        if (StealingActivityOf(match, unit, viewer) is UnitActivity stealing)
-        {
-            return stealing;
-        }
-
-        if (unit.Retraining is RetrainState retraining)
-        {
-            return new UnitActivity(
-                retraining.Phase == RetrainPhase.Moving ? UnitActivityKind.MovingToRetrain : UnitActivityKind.WaitingToRetrain,
-                Subject(retraining.Building),
-                Job: retraining.To);
-        }
-
-        if (!unit.Crewing.IsNone)
-        {
-            return new UnitActivity(UnitActivityKind.MovingToCrew, Subject(unit.Crewing));
-        }
-
-        if (unit is { Protest: People.ProtestState protest, Refuge: null })
-        {
-            return new UnitActivity(protest.TicksThere > 0 ? UnitActivityKind.Protesting : UnitActivityKind.GoingToProtest, Subject(protest.At));
-        }
-
-        if (unit.Refuge is Weather.RefugeState refuge)
-        {
-            return refuge.Building.IsNone ? new UnitActivity(UnitActivityKind.WaitingForPlace) : new UnitActivity(UnitActivityKind.GoingInside, Subject(refuge.Building));
-        }
-
-        if (unit.Hero is { IsStripping: true } hero)
-        {
-            return new UnitActivity(UnitActivityKind.Stripping, Subject(hero.StrippedSite));
-        }
-
-        if (match.Fleet?.Escorts.ContainsKey(unit.Id) == true && unit.Weapon is not { Target.IsLive: true })
-        {
-            return new UnitActivity(UnitActivityKind.Escorting);
-        }
-
-        if (unit.Weapon is { Order: not CombatOrder.Idle } combat)
-        {
-            return combat.Order switch
-            {
-                CombatOrder.Attacking => new UnitActivity(
-                    UnitActivityKind.Attacking,
-                    combat.Target.IsLive ? Subject(combat.Target.Id) : null),
-                CombatOrder.Rearming => new UnitActivity(combat.IsMagazineFull ? UnitActivityKind.FetchingSupply : UnitActivityKind.Rearming),
-                CombatOrder.WaitingForAmmo => new UnitActivity(UnitActivityKind.WaitingForAmmo),
-                CombatOrder.AttackMoving => new UnitActivity(UnitActivityKind.AttackMoving),
-                CombatOrder.Charging when combat.Charge is { Target.IsNone: false } charge => new UnitActivity(UnitActivityKind.Attacking, Subject(charge.Target)),
-                _ => new UnitActivity(UnitActivityKind.Moving),
-            };
-        }
-
-        if (unit.Escort is { IsUnderWay: true })
-        {
-            return new UnitActivity(UnitActivityKind.AttackMoving);
-        }
-
-        if (match.Stores?.DepotOfHauler(unit.Id) is { IsNone: false } depot)
-        {
-            return new UnitActivity(UnitActivityKind.WaitingToHaul, Subject(depot));
-        }
-
-        return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : unit.TicksToRest > 0 ? UnitActivityKind.Resting : UnitActivityKind.Idle);
     }
 }

@@ -1328,7 +1328,7 @@ Something a **Side** can learn once, in a **Match mode** with research. It lets 
 _Avoid_: Tech, upgrade (that is done to a building), perk, Patent (that is bought at an auction)
 
 **Knowledge**:
-What the crew of a **Study Hall** makes of its time. It goes straight into the one **Technology** they are studying and can't be saved up, sold or moved to another. It lies in the building where it was made, and is lost with it.
+What a **Side** has to learn for a **Technology**. The crew of a **Study Hall** makes it of its time, and it comes from the sky, from tests and from **Samples** as well. It goes straight into what is being studied. It can't be sold or moved to another technology, and only an **Archive Vault** saves some up. It lies in the building where that is studied, and is lost with it.
 _Avoid_: Science, research points, insight
 
 **Branch of research**:
@@ -1420,8 +1420,40 @@ All **Workers** at home as fighters for two minutes, once in each **Weather cycl
 _Avoid_: Militia, draft, **Muster** (that is what a Hero does to a few)
 
 **Hearsay**:
-What a **Side** learns by keeping something that another Side got from a **Technology** in **Current sight** for a full minute: the technology costs it a quarter less. Two Sides are worth as much each, a third nothing. Allies count, and what a Faction has for itself doesn't.
+What a **Side** learns by keeping something that another Side got from a **Technology** in **Current sight** for a full minute: the technology costs it a quarter less. Two Sides are worth as much each, a third nothing. A **Paper** counts as one Side. Allies count, and what a Faction has for itself doesn't.
 _Avoid_: Spying, leak, tech stealing
+
+**Paper**:
+A **Good** with all that is written down about one **Technology**. The crew of a study building copies it from what its **Side** knows, or from the notes that lie there. It is carried, kept, traded and stolen like any other Good. Whoever reads one at its own desks uses it up and has as much from it as from **Hearsay** of one more Side.
+_Avoid_: Blueprint, book, document, scroll; "paper" for the technology that is being studied
+
+**Sample**:
+A **Good** that an expedition finds at a **Strange place** and brings home. A study building uses it up for some **Knowledge**.
+_Avoid_: "sample" for the Goods that a technology costs (those are its Goods), specimen, artefact
+
+**Strange place**:
+A spot on the Map where a **Field Laboratory** finds **Samples**: once, and only for the first **Side** that looks. Each world has its own kinds, such as the scar of a lightning strike or a used-up **Deposit**. A Side knows of one once it has seen it.
+_Avoid_: Anomaly, point of interest, ruin
+
+**Great Study Hall**:
+A **Study Hall** that was made greater in place. Its crew studies two **Technologies** at once, with **Power** and as long as it has comforts.
+_Avoid_: University, academy
+
+**Observatory**:
+A building whose crew learns from each **Omen** and each **Storm** while its dome is open. A Storm may hit an open dome.
+_Avoid_: Telescope, weather station
+
+**Field Laboratory**:
+A tent beside a **Strange place** in which two people look for **Samples**. The same two pack it and carry it on.
+_Avoid_: Camp, expedition (that is the trip)
+
+**Testing Range**:
+A building that uses up **Ammo**, **Mana** or Engines for **Knowledge**. Everybody hears each test and sees where it was.
+_Avoid_: Proving ground, shooting range
+
+**Archive Vault**:
+A building that keeps a **Paper** on whatever its **Side** has begun, so that the notes go on from there when the building with them is lost. It also keeps some **Knowledge** while nobody has chosen what to study.
+_Avoid_: Library, archive, bank
 
 ## Trade between Sides
 

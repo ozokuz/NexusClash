@@ -117,7 +117,7 @@ public sealed partial class CartVisual : Node3D
         string shown = kind switch
         {
             null => string.Empty,
-            ParcelKind.Crate => "Crates",
+            ParcelKind.Crate or ParcelKind.Paper or ParcelKind.Sample => "Crates",
             ParcelKind.Sack => "Sacks",
             ParcelKind.Barrel => "Barrels",
             _ => kind.Value.ToString(),

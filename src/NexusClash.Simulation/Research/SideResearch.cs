@@ -11,6 +11,9 @@ internal sealed partial class SideResearch(ResearchTree tree)
     private ulong _known;
     private ulong _heard;
 
+    /// <summary>Seat by Seat.</summary>
+    private readonly ulong[] _seen = new ulong[SideIds.All.Count];
+
     public ResearchTree Tree => tree;
 
     /// <summary>The technologies it knows, for good.</summary>
@@ -18,6 +21,11 @@ internal sealed partial class SideResearch(ResearchTree tree)
 
     /// <summary>What everybody has heard by name that it studies or knows (<see cref="ResearchTree.Announced"/>).</summary>
     public TechnologySet Heard { get => new(_heard); set => _heard = value.Bits; }
+
+    /// <summary>What it has seen that <paramref name="other"/> uses, and so knows of it by name.</summary>
+    public TechnologySet SeenOf(SideId other) => new(_seen[(int)other]);
+
+    public void See(SideId other, TechnologySet used) => _seen[(int)other] |= used.Bits;
 
     /// <summary>What it studies next, in this order, wherever a crew has nothing to study. Each is neither known nor open.</summary>
     public List<int> Queue { get; } = [];
@@ -46,19 +54,22 @@ internal sealed partial class SideResearch(ResearchTree tree)
 
     public Study? StudyOf(int technology) => Studies.Find(study => study.Technology == technology);
 
-    /// <summary>What the crew of <paramref name="building"/> studies; null for nothing.</summary>
-    public Study? OpenAt(EntityId building)
+    /// <summary>What the crew of <paramref name="building"/> studies, in the order it was begun; hardly ever more than one.</summary>
+    public List<Study> OpenAt(EntityId building)
     {
+        List<Study> open = [];
         foreach (Study study in Studies)
         {
             if (study.IsOpen && study.Building == building)
             {
-                return study;
+                open.Add(study);
             }
         }
 
-        return null;
+        return open;
     }
+
+    public bool IsOpenAt(EntityId building, int technology) => StudyOf(technology) is { IsOpen: true } study && study.Building == building;
 
     /// <summary>What it will know one day without another Order: what it knows, studies or has in its queue.</summary>
     public TechnologySet Expected
@@ -84,6 +95,11 @@ internal sealed partial class SideResearch(ResearchTree tree)
     {
         walker.Walk(ref _known);
         walker.Walk(ref _heard);
+        for (int seat = 0; seat < _seen.Length; seat++)
+        {
+            walker.Walk(ref _seen[seat]);
+        }
+
         int queued = Queue.Count;
         walker.Walk(ref queued);
         int begun = Studies.Count;
@@ -112,6 +128,7 @@ internal sealed partial class SideResearch(ResearchTree tree)
         }
 
         WalkPrices(walker);
+        WalkPapers(walker);
         if (walker.IsReading)
         {
             CollectEffects();

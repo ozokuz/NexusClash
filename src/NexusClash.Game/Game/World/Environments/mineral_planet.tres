@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_wind.tscn" id="dust_wind"]
 [ext_resource type="PackedScene" path="res://Game/World/Environments/Weather/dust_storm.tscn" id="dust_storm"]
 [ext_resource type="Material" path="res://Game/World/Roads/dusty_road.tres" id="dusty_road"]
+[ext_resource type="Script" path="res://Game/World/Environments/StrangePlaceDefinition.cs" id="strange"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -277,6 +278,42 @@ CostSwaps = Dictionary[String, String]({
 "wood": "petrified_wood"
 })
 
+[sub_resource type="Resource" id="strange_burnt"]
+script = ExtResource("strange")
+Kind = 2
+DisplayName = "Burnt network"
+Description = "A Flare burnt out a power network here, and not all of it has cooled."
+Samples = 4
+Most = 2
+Spacing = 12.0
+
+[sub_resource type="Resource" id="strange_empty"]
+script = ExtResource("strange")
+Kind = 3
+DisplayName = "Used-up Deposit"
+Description = "What lay here is gone, and what was under it lies open."
+Samples = 2
+Most = 3
+Spacing = 15.0
+
+[sub_resource type="Resource" id="strange_high"]
+script = ExtResource("strange")
+Kind = 4
+DisplayName = "Far height"
+Description = "High ground far from every HQ, where nobody has looked closely yet."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
+[sub_resource type="Resource" id="strange_far"]
+script = ExtResource("strange")
+Kind = 5
+DisplayName = "Far Deposit"
+Description = "One of the Deposits furthest from every HQ. It isn't quite like those at home."
+Samples = 3
+Most = 2
+Spacing = 30.0
+
 [resource]
 script = ExtResource("1")
 Id = "mineral_planet"
@@ -288,4 +325,5 @@ Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combine
 Shocks = [ExtResource("flare")]
 Storm = SubResource("storm")
 Covers = [SubResource("shade")]
+StrangePlaces = [SubResource("strange_burnt"), SubResource("strange_empty"), SubResource("strange_high"), SubResource("strange_far")]
 Look = ExtResource("3")

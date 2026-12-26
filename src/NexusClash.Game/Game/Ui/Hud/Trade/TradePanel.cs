@@ -12,6 +12,7 @@ using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
+using NexusClash.Ui.Hud.Research;
 using NexusClash.Ui.Hud.Shocks;
 using NexusClash.Ui.Kit;
 
@@ -184,8 +185,10 @@ public sealed partial class TradePanel : PanelContainer
         _muteButton.ThemeTypeVariation = partner.IsMuted ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
 
         bool hasPlaces = _match!.LastView!.Weather is { Phase: WeatherPhase.Omen };
-        _gives.Bind(_match.Config.Goods, hasPlaces, rules.MostGoods);
-        _asks.Bind(_match.Config.Goods, hasPlaces, rules.MostGoods);
+        MatchGoods goods = _match.Config.Goods;
+        SideView? own = _match.ControlledSide is SideId side ? _match.LastView.SideOf(side) : null;
+        _gives.Bind(goods, [.. goods.ButPapers, .. MatchGoods.PapersIn(own?.Goods ?? [])], hasPlaces, rules.MostGoods);
+        _asks.Bind(goods, [.. goods.ButPapers, .. PapersToAskFor(own, partner.Side)], hasPlaces, rules.MostGoods);
         OfferTerms terms = Terms(partner.Side);
         UiKit.SetText(_timesLabel, terms.Times == 1 ? "Once" : $"{terms.Times} times");
         _riskButton.Text = _risk == OfferRisk.Sender ? "Loss: whoever sends" : "Loss: whoever gets";
@@ -196,6 +199,18 @@ public sealed partial class TradePanel : PanelContainer
         UiKit.SetText(_plan, PlanOf(terms, partner, offers));
         _offerButton.Interactable = terms.Gives.Count + terms.Asks.Count > 0;
         _offerButton.Text = $"Offer it to {SideNames.Of(partner.Side)}";
+    }
+
+    /// <summary>The papers that would teach the player something, on what <paramref name="partner"/> is known to know.</summary>
+    private IEnumerable<DefinitionId> PapersToAskFor(SideView? own, SideId partner)
+    {
+        if (own?.Research?.Notes is not ResearchNotesView notes || _match!.LastView!.SideOf(partner)?.Research is not ResearchView theirs || _match.TreeOf(own.Side) is not ResearchTree tree)
+        {
+            return [];
+        }
+
+        TechnologySet known = theirs.Seen.Or(theirs.Heard).Or(theirs.Notes?.Known ?? default);
+        return ResearchText.Numbers(notes.Readable.And(known)).Select(number => MatchDefinitions.PaperOn(tree[number].Id));
     }
 
     /// <summary>Connected in trade_panel.tscn, bound to -1 and 1.</summary>

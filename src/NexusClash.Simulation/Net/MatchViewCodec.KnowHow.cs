@@ -28,9 +28,9 @@ public static partial class MatchViewCodec
             return;
         }
 
-        writer.Write((byte)((view.Partner.IsNone ? 0 : Tied) | (view.RestsForPartner ? RestsForPartner : 0) | (view.SecondsToFallIn != null ? Shakes : 0)
+        writer.Write((byte)((view.IsTied ? Tied : 0) | (view.RestsForPartner ? RestsForPartner : 0) | (view.SecondsToFallIn != null ? Shakes : 0)
             | (view.DrivenPercent > 0 ? Driven : 0) | (IsWheel(view) ? Turns : 0) | (view.Pressure != null ? HasPressure : 0) | (view.RushSeconds != null ? Rushed : 0) | (SettlementFlagsOf(view) != 0 ? HasSettlement : 0)));
-        if (!view.Partner.IsNone)
+        if (view.IsTied)
         {
             writer.Write(view.Partner);
         }
@@ -79,6 +79,7 @@ public static partial class MatchViewCodec
 
         KnowHowView view = new()
         {
+            IsTied = (flags & Tied) != 0,
             Partner = (flags & Tied) != 0 ? reader.ReadEntityId() : default,
             RestsForPartner = (flags & RestsForPartner) != 0,
             SecondsToFallIn = (flags & Shakes) != 0 ? reader.ReadUInt16() : null,

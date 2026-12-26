@@ -10,7 +10,7 @@ using NexusClash.Simulation.Views;
 
 namespace NexusClash.World.Depots;
 
-/// <summary>Draws the circle of the player's own HQ or Depot that is selected, or how far a selected Charging Station reaches.</summary>
+/// <summary>Draws the circle of the player's own HQ or Depot that is selected, or how far a selected Charging Station or Field Laboratory reaches.</summary>
 public sealed partial class SelectedDepotCircle : Node3D
 {
     [Export] private MatchController? _matchController;
@@ -61,13 +61,14 @@ public sealed partial class SelectedDepotCircle : Node3D
     {
         if (SelectedOwn(view) is { Detail: { Charging: not null, Haulers: null } } station && _matchController!.Definitions is MatchDefinitions definitions)
         {
-            _drawn = EntityId.None;
             float reach = definitions.ChargeReachOf(_matchController.Config.PlayedFactionOf(station.Side), definitions.ModeOrDefault(_matchController.Config.Mode));
-            if (!_circle.Visible || !_circle.IsRingAt(station.Position.ToGodot(), reach))
-            {
-                _circle.Show(station.Position.ToGodot(), reach, [], _matchController.Map?.Terrain);
-            }
+            DrawReach(station, reach);
+            return;
+        }
 
+        if (SelectedOwn(view) is BuildingView laboratory && _matchController!.Config.Buildings.Find(laboratory.Definition)?.Expedition is { } expedition)
+        {
+            DrawReach(laboratory, expedition.Reach + (Mathf.Min(laboratory.Footprint.X, laboratory.Footprint.Y) * 0.5f));
             return;
         }
 
@@ -96,6 +97,15 @@ public sealed partial class SelectedDepotCircle : Node3D
         DepotForecast forecast = new(view, at.Side, rules.DepotReach, _matchController.Definitions!.SharesWithin);
         float shares = _matchController.Definitions!.SharesWithin(at.Definition);
         _circle.Show(at.Position.ToGodot(), shares > 0f ? shares : rules.DepotReach, [.. forecast.ServedBy(depot).Select(each => each.Position.ToGodot())], _matchController.Map?.Terrain);
+    }
+
+    private void DrawReach(BuildingView building, float reach)
+    {
+        _drawn = EntityId.None;
+        if (!_circle.Visible || !_circle.IsRingAt(building.Position.ToGodot(), reach))
+        {
+            _circle.Show(building.Position.ToGodot(), reach, [], _matchController!.Map?.Terrain);
+        }
     }
 
     private BuildingView? SelectedOwn(MatchView view) =>

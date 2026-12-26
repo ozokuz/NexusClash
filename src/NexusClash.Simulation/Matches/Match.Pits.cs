@@ -50,12 +50,12 @@ public sealed partial class Match
         Remove(pit);
     }
 
-    /// <summary>True when a building at <paramref name="position"/> has a used-up Deposit all under itself that one of its recipes is for.</summary>
-    private bool StandsOnUsedUp(DefinitionId building, System.Numerics.Vector3 position, System.Numerics.Vector2 footprint)
+    /// <summary>True when a building at <paramref name="position"/> has a used-up Deposit all under itself that one of its recipes is for, and that <paramref name="side"/> knows of: nobody finds one by trying.</summary>
+    private bool StandsOnUsedUp(SideId side, DefinitionId building, System.Numerics.Vector3 position, System.Numerics.Vector2 footprint)
     {
         foreach (FactoryRecipeRecord recipe in Definitions.RecipesOf(building))
         {
-            if (CanRunAt(building, position, footprint, recipe))
+            if (CanRunAt(building, position, footprint, recipe, deposit => KnowsUsedUp(side, deposit)))
             {
                 return true;
             }

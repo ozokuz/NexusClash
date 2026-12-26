@@ -25,12 +25,19 @@
 [ext_resource type="Resource" path="res://Game/Research/Technologies/careful_hands.tres" id="careful_hands"]
 [ext_resource type="Resource" path="res://Game/Research/Technologies/crowbars.tres" id="crowbars"]
 [ext_resource type="Script" path="res://Game/Research/HearsayDefinition.cs" id="hearsay"]
+[ext_resource type="Script" path="res://Game/Research/SampleDefinition.cs" id="sample"]
 
 [sub_resource type="Resource" id="hearsay_1"]
 script = ExtResource("hearsay")
 Seconds = 60
 PerMille = 250
 Sides = 2
+
+[sub_resource type="Resource" id="samples"]
+script = ExtResource("sample")
+Good = "sample"
+Knowledge = 5
+Room = 2
 
 [resource]
 script = ExtResource("1")
@@ -40,3 +47,5 @@ BreakthroughPerMille = 500
 Hearsay = SubResource("hearsay_1")
 OldAfterTiers = 2
 OldSpeedPerMille = 2000
+CopySeconds = 30
+Samples = SubResource("samples")

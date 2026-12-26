@@ -10,7 +10,7 @@ namespace NexusClash.Simulation.Views;
 /// <summary>What a viewer knows of the research of a Side.</summary>
 public static partial class Observer
 {
-    private static ResearchView? ResearchViewOf(Match match, SideId side, bool mine)
+    private static ResearchView? ResearchViewOf(Match match, SideId side, bool mine, SideId? viewer)
     {
         if (match.ResearchOf(side) is not SideResearch research)
         {
@@ -27,6 +27,7 @@ public static partial class Observer
 
         return new ResearchView([.. totals], research.Heard)
         {
+            Seen = viewer is SideId other && other != side && match.ResearchOf(other) is SideResearch theirs ? theirs.SeenOf(side) : default,
             Notes = mine ? NotesOf(match, side, research) : null,
         };
     }
@@ -58,13 +59,29 @@ public static partial class Observer
             OutOfReach = match.OutOfReachOf(side),
             Notes = [.. notes],
             Rations = match.RationStepOf(side),
+            Written = research.Written,
+            Readable = match.ReadableBy(side, research),
+            Kept = KeptIn(research),
+            Banked = (int)research.Banked,
+            BankRoom = (int)match.BankOf(side),
         };
+    }
+
+    private static TechnologySet KeptIn(SideResearch research)
+    {
+        TechnologySet kept = default;
+        for (int number = 0; number < research.Tree.Technologies.Count; number++)
+        {
+            kept = research.KeptOf(number) > 0f ? kept.With(number) : kept;
+        }
+
+        return kept;
     }
 
     private static StudyView StudyViewOf(Match match, Study study)
     {
         float speed = study.IsOpen && match.TryGetBuilding(study.Building, out BuildingState building) && building.IsStanding
-            ? match.StudySpeedOf(building, match.ResearchOf(building.Side)!, study.Technology) * match.Definitions.GetBuilding(building.Definition).Study!.KnowledgePerMinute
+            ? match.PerMinuteOf(building, match.ResearchOf(building.Side)!, study)
             : 0f;
         return new StudyView(study.Technology, study.Knowledge, study.Building, study.IsOpen, speed);
     }

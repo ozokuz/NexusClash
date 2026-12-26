@@ -13,9 +13,9 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>True for a building that people go into or keep things in: only there does anybody dig.</summary>
+    /// <summary>True for a building that people go into or keep things in: only there does anybody dig, and not under a laboratory, which they carry on.</summary>
     public static bool CanHaveCellar(BuildingRecord building) =>
-        building != null && building.KnowHow?.Pit == null && building.Power?.Drive == null && (building.IsHq || building.Places > 0 || building.Housing > 0 || building.DepotRoom > 0 || building.FoodRoom > 0);
+        building is { Expedition: null } && building.KnowHow?.Pit == null && building.Power?.Drive == null && (building.IsHq || building.Places > 0 || building.Housing > 0 || building.DepotRoom > 0 || building.FoodRoom > 0);
 
     /// <summary>True while nobody gets out of <paramref name="building"/>.</summary>
     internal bool IsHatchShut(BuildingState building) => building.KnowHow.HasCellar && PhaseFor(building.Side) == WeatherPhase.Storm;

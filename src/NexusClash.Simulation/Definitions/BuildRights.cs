@@ -45,6 +45,9 @@ public sealed class BuildRights
     /// <summary>What a Tier names to let its Sides make a building Bigger.</summary>
     public static readonly DefinitionId Bigger = new("bigger");
 
+    /// <summary>What a Tier names to let its Sides make a building to study in greater (<see cref="StudyRecord.Greater"/>).</summary>
+    public static readonly DefinitionId GreatStudyHall = new("great_study_hall");
+
     /// <summary>What a Tier names to let its Sides make a building Cleaner.</summary>
     public static readonly DefinitionId Cleaner = new("cleaner");
 
@@ -149,7 +152,7 @@ public sealed class BuildRights
     };
 
     /// <summary>True for an id that names something other than a building, a Unit or a recipe.</summary>
-    internal static bool IsWord(DefinitionId id) => id == Bigger || id == Cleaner || id == UpperFloor || id == Stove || id == DirtRoad || id == PavedRoad || id == RailBed || id == Track || id == Convoy;
+    internal static bool IsWord(DefinitionId id) => id == Bigger || id == GreatStudyHall || id == Cleaner || id == UpperFloor || id == Stove || id == DirtRoad || id == PavedRoad || id == RailBed || id == Track || id == Convoy;
 
     private void Open(MatchDefinitions definitions, TierRecord tier, int number)
     {
