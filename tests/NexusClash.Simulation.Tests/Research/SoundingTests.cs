@@ -62,6 +62,22 @@ public sealed class SoundingTests
         Assert.Contains(Observer.Observe(match, Viewer.Of(SideId.Cyan)).Deposits, seen => seen.Id == deposit.Id);
     }
 
+    /// <summary>A match leaves out what its Map doesn't have and nobody in it uses, though its world has that elsewhere, and so does its ground.</summary>
+    [Fact]
+    public void TheGroundHoldsOnlyWhatTheMatchHas()
+    {
+        EnvironmentRecord world = ShippedDefinitions.Create().EnvironmentOrDefault(TestColonies.ForestWorld).PlayedIn(TestColonies.Mode);
+        MatchStartSettings settings = new(MatchFormat.OneVsOne, 7) { Mode = TestColonies.Mode, Environment = world.Id, Factions = [TestFactions.Clankers, TestFactions.Clankers], MapSize = new Vector2(64f, 64f) };
+        MatchDefinitions few = ShippedDefinitions.Create().ReachableBy(settings.Factions, [ShippedGoods.Wood], TestColonies.Mode, world);
+        Match match = new(settings, DefinitionOverrides.With(few, ["buildings.sounding_line.KnowHow.Sounder.ChancePercent=100"]), TestMaps.FlatPathfinder(64, 64));
+        Assert.Contains(match.Environment.RawResources, raw => !match.Definitions.HasGood(raw.Good));
+        EntityId line = match.AddBuilding(SideId.Cyan, _line, new Vector3(-10f, 0f, 9f));
+        match.GetBuilding(line).KnowHow.Strikes = 3;
+
+        Assert.NotEmpty(Heard(match, line));
+        Assert.All(Heard(match, line), buried => Assert.True(match.Definitions.HasGood(buried.Good)));
+    }
+
     private static EntityId Crewed(Match match)
     {
         EntityId line = match.AddBuilding(SideId.Cyan, _line, new Vector3(-10f, 0f, 9f));

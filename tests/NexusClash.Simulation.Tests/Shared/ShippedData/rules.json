@@ -1247,7 +1247,7 @@
       "Cost": { "stone": 3 },
       "ConstructionSeconds": 6,
       "MaxHp": 150,
-      "SightRange": 9,
+      "SightRange": 6,
       "WidthCells": 1,
       "DepthCells": 1,
       "KnowHow": { "Border": { "Reach": 40, "QuietSeconds": 20 } }

@@ -20,27 +20,66 @@ public sealed partial class Match
     /// <summary>Where each Unit of <see cref="_movingUnits"/> stood before it moved this tick; empty while nobody has a border.</summary>
     private readonly List<Vector3> _placesBefore = [];
 
-    /// <summary>The border of <paramref name="side"/>, stretch by stretch; empty without one.</summary>
-    internal List<BorderStretch> BorderOf(SideId side)
+    /// <summary>What <see cref="BordersNow"/> found, and when: every viewer and the rules ask in every tick. It follows from the buildings, so it is no state.</summary>
+    private readonly List<Border> _borders = [];
+    private (long Tick, int Buildings) _bordersAt = (-1, 0);
+
+    /// <summary>The border of one Side, with the box round it, out of which nobody can cross it.</summary>
+    private sealed class Border(SideId side)
     {
-        List<BorderStretch> stretches = [];
-        BuildingState? last = null;
-        foreach (BuildingState building in _buildings)
+        public readonly List<BorderStretch> Stretches = [];
+
+        public SideId Side => side;
+        public Vector2 Low { get; private set; } = new(float.MaxValue);
+        public Vector2 High { get; private set; } = new(float.MinValue);
+        public BuildingState? Last { get; private set; }
+
+        public void Add(BuildingState stone, float reach)
         {
-            if (building.Side != side || !building.IsOperational || Definitions.GetBuilding(building.Definition).KnowHow?.Border is not BorderRecord border)
+            if (Last != null && UnitMover.FlatDistance(Last.Position, stone.Position) <= reach)
+            {
+                Stretches.Add(new BorderStretch(Last.Position, stone.Position));
+            }
+
+            Last = stone;
+            Vector2 at = new(stone.Position.X, stone.Position.Z);
+            (Low, High) = (Vector2.Min(Low, at), Vector2.Max(High, at));
+        }
+
+        /// <summary>True when both <paramref name="from"/> and <paramref name="to"/> are on the same outer side of the box.</summary>
+        public bool IsFarFrom(Vector3 from, Vector3 to) =>
+            (from.X < Low.X && to.X < Low.X) || (from.X > High.X && to.X > High.X) || (from.Z < Low.Y && to.Z < Low.Y) || (from.Z > High.Y && to.Z > High.Y);
+    }
+
+    /// <summary>The border of <paramref name="side"/>, stretch by stretch; empty without one.</summary>
+    internal IReadOnlyList<BorderStretch> BorderOf(SideId side) => BordersNow().Find(border => border.Side == side)?.Stretches ?? [];
+
+    private List<Border> BordersNow()
+    {
+        if (_bordersAt == (_tick, _buildings.Count))
+        {
+            return _borders;
+        }
+
+        _bordersAt = (_tick, _buildings.Count);
+        _borders.Clear();
+        foreach (BuildingState building in HasKnowHow ? _buildings : [])
+        {
+            if (!building.IsOperational || Definitions.GetBuilding(building.Definition).KnowHow?.Border is not BorderRecord record)
             {
                 continue;
             }
 
-            if (last != null && UnitMover.FlatDistance(last.Position, building.Position) <= border.Reach)
+            Border? border = _borders.Find(each => each.Side == building.Side);
+            if (border == null)
             {
-                stretches.Add(new BorderStretch(last.Position, building.Position));
+                _borders.Add(border = new Border(building.Side));
             }
 
-            last = building;
+            border.Add(building, record.Reach);
         }
 
-        return stretches;
+        return _borders;
     }
 
     /// <summary>True for a while after <paramref name="side"/> was warned.</summary>
@@ -61,7 +100,7 @@ public sealed partial class Match
     private void RememberPlaces()
     {
         _placesBefore.Clear();
-        if (!HasBorders())
+        if (BordersNow().Count == 0)
         {
             return;
         }
@@ -72,31 +111,17 @@ public sealed partial class Match
         }
     }
 
-    private bool HasBorders()
-    {
-        foreach (BuildingState building in HasKnowHow ? _buildings : [])
-        {
-            if (Definitions.GetBuilding(building.Definition).KnowHow?.Border != null)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private void WatchBorders()
     {
-        foreach (SideId side in _placesBefore.Count == 0 ? [] : _sides)
+        foreach (Border border in _placesBefore.Count == 0 ? [] : _borders)
         {
-            List<BorderStretch> border = BorderOf(side);
-            for (int i = 0; i < _placesBefore.Count && border.Count > 0; i++)
+            for (int i = 0; i < _placesBefore.Count && border.Stretches.Count > 0; i++)
             {
                 UnitState unit = _movingUnits[i];
-                if (unit.IsAlive && unit.Side != SideId.Neutral && !AreAllies(side, unit.Side) && unit.Position != _placesBefore[i] && Crosses(border, _placesBefore[i], unit.Position)
-                    && IsNearerHome(side, unit.Side, unit.Position) && Fog.IsVisibleTo(side, unit.Id))
+                if (!border.IsFarFrom(_placesBefore[i], unit.Position) && unit.IsAlive && unit.Side != SideId.Neutral && !AreAllies(border.Side, unit.Side) && unit.Position != _placesBefore[i]
+                    && Crosses(border.Stretches, _placesBefore[i], unit.Position) && IsNearerHome(border.Side, unit.Side, unit.Position) && Fog.IsVisibleTo(border.Side, unit.Id))
                 {
-                    CrossBorder(side, unit);
+                    CrossBorder(border.Side, unit);
                 }
             }
         }

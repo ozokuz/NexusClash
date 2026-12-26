@@ -6,7 +6,7 @@ using NexusClash.Simulation.Orders;
 
 namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 
-/// <summary>What the same Capitals use of Survival, Exploration and Statecraft: a border, posts or a levy, cellars, rations, catchers or Lee Walls, a camp and a Sounding Line.</summary>
+/// <summary>What the same Capitals use of Survival, Exploration and Statecraft: a border, posts, cellars, rations, catchers or Lee Walls, a camp and a Sounding Line. Nobody calls a levy: with all Workers in arms no work would be left to measure.</summary>
 internal static partial class LargeLongMatch
 {
     private static readonly string[] _settled = ["ration_cards", "storm_cellars", "field_camps", "sounding_line", "standing_contracts", "border_stones"];
@@ -37,7 +37,6 @@ internal static partial class LargeLongMatch
         else
         {
             ScenarioStaging.AddNearHq(match, side, new("lee_wall"), finished: true, Reach);
-            match.Submit(side, MatchOrder.CallLevy(side));
         }
     }
 }

@@ -96,7 +96,8 @@ public static class SettlementActions
         {
             bool isDug = sounding.Digs == buried.Cell;
             actions.Add(new BarAction($"{buried.Yield} {match.Config.Goods.GetDisplayName(buried.Good)}", isDug ? "The crew is digging it open." : "The crew digs it open. Then it is a Deposit like any other, for everybody who finds it.",
-                MatchOrder.DigUp(building.Side, building.Id, buried.Cell)) { IsOn = isDug });
+                MatchOrder.DigUp(building.Side, building.Id, buried.Cell))
+            { IsOn = isDug });
         }
     }
 

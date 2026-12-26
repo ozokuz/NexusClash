@@ -421,3 +421,19 @@ four Waystations, a Common Store, convoys or Workers who carry along, and one Ru
 
 So it costs 0.25 of its budget of 0.3, and less than half of that is the rules: the rest is that more buildings see and are walked around. The
 view of the match, which isn't part of a tick, takes 0.91 instead of 0.74.
+
+With the rest of #190, Survival, Exploration and Statecraft, which adds 38 more buildings (cellars, catchers, walls, camps, Sounding Lines and
+Border Stones) and fighters at posts to `long_4_research`. Measured on agents-saturn, the best of four runs:
+
+| Part of a tick | `long_4_power` | `long_4_research` |
+| --- | --- | --- |
+| All of it | 2.07 | 2.60 |
+| Fog of war | 0.85 | 1.10 |
+| Movement | 0.44 | 0.51 |
+| Paths | 0.09 | 0.20 |
+| Combat | 0.18 | 0.24 |
+| Buildings and production | 0.09 | 0.11 |
+
+That is 0.53 for all of #190, **over the budget of 0.3**. Buildings' sight is already worked out only when one of them changes, so what the Fog
+takes more needs a closer look before anybody changes it. The view takes 0.90 instead of 0.76. The scenario leaves the Citizen Levy out: on
+titan it took about 0.6 more, but only during the two minutes in which all Workers at home are fighters.

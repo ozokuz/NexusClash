@@ -1379,6 +1379,46 @@ _Avoid_: Priority, boost, **First call**
 Two **Technologies** of which a **Side** can have only one. To begin with one closes the other for the rest of the match, with everything that needs it, even if the notes on the first are lost. A queue closes nothing until its turn comes. Everybody hears which way a Side has learned.
 _Avoid_: Branch, choice, exclusive technology
 
+**Rations**:
+How much a **Side** gives all its people: short, normal or a feast. It is chosen at the **HQ** in the **Calm**, once a Side knows Ration Cards. Robots get more or less charge instead.
+_Avoid_: Diet, allowance
+
+**Cellar**:
+Places for a **Storm** under a building that stands already. Whoever is in it gets meals from the stores of the Side, but nobody comes out before the Storm is over: the hatch is shut.
+_Avoid_: Basement, bunker, **Shelter** (that is a building of its own)
+
+**Catcher**:
+A building that a **Storm** fills with something: a Storm Pole with **Power**, a Storm Basin with Water. A **Worker** has to empty it before the Storm is over, or it is lost.
+_Avoid_: Collector, harvester, trap
+
+**Lee Wall**:
+A wall that keeps a **Storm** off what stands behind it. It has a **lee** as trees and high ground have.
+_Avoid_: Windbreak, fence, barrier
+
+**Field Camp**:
+A tent anywhere on the **Map** that shelters eight and holds a little food. Taken apart, it gives back all it cost.
+_Avoid_: Tent, outpost, base
+
+**Sounding Line**:
+A building whose crew strikes the ground and hears where a **buried Deposit** lies, farther away with each strike. Everybody hears the strikes. The crew can dig one of them open.
+_Avoid_: Drill, seismograph, radar
+
+**Promise**:
+An **Offer** of **Goods** that are due before the next **Storm**: half of the price is paid at once, and a Side that is late has broken its word. The technology for it is called Standing Contracts.
+_Avoid_: **Contract** (that is a Short Economy job), order, debt
+
+**Border**:
+The line from each Border Stone of a **Side** to the next it placed. Everybody has it on the **Map** and nobody is kept out. The Side is told who crosses it where it can see that, and of two Sides the one whose fighters cross first is remembered for it.
+_Avoid_: Frontier, wall, territory
+
+**Post**:
+The building that a fighter comes back to whenever it has nothing else to do, once a **Side** knows Standing Army: a **Road Gate**, a **Waystation** or a Front Depot. What it uses is brought there. Whoever has one eats for two and can't **Retrain**.
+_Avoid_: Garrison, station, guard duty
+
+**Levy**:
+All **Workers** at home as fighters for two minutes, once in each **Weather cycle**. Then they go back to the work they had.
+_Avoid_: Militia, draft, **Muster** (that is what a Hero does to a few)
+
 **Hearsay**:
 What a **Side** learns by keeping something that another Side got from a **Technology** in **Current sight** for a full minute: the technology costs it a quarter less. Two Sides are worth as much each, a third nothing. Allies count, and what a Faction has for itself doesn't.
 _Avoid_: Spying, leak, tech stealing

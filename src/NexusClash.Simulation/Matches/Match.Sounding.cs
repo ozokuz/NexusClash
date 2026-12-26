@@ -71,8 +71,8 @@ public sealed partial class Match
     /// <summary>Rolls what lies under square <paramref name="cell"/>: a Good that runs out in this world, away from what the Map began with. Only what never changes in a match may be asked here.</summary>
     private BuriedDeposit? RollGround(SounderRecord sounder, int cell)
     {
-        DefinitionId[] goods = [.. Environment.RawResources.Select(raw => raw.Good).Where(good => DepositKindOf(good) == DepositKind.Finite)];
-        MatchRandom random = MatchRandom.ForGround(Settings.MapSeed, cell);
+        DefinitionId[] goods = [.. Environment.RawResources.Select(raw => raw.Good).Where(good => Definitions.HasGood(good) && DepositKindOf(good) == DepositKind.Finite)];
+        var random = MatchRandom.ForGround(Settings.MapSeed, cell);
         if (goods.Length == 0 || random.NextDouble() * 100.0 >= sounder.ChancePercent)
         {
             return null;

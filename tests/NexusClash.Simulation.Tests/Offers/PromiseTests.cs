@@ -22,7 +22,7 @@ public sealed class PromiseTests
     [InlineData(SideId.Orange)]
     public void WhoeverPromisesIsPaidInPartBeforeItHasTheGoods(SideId by)
     {
-        (var trade, DefinitionId promised, DefinitionId pay) = Begin(by);
+        (TestOffers? trade, DefinitionId promised, DefinitionId pay) = Begin(by);
         SideId payer = by == SideId.Cyan ? SideId.Orange : SideId.Cyan;
         (int before, int had) = (trade.Has(by, pay), trade.Has(payer, promised));
         EntityId store = by == SideId.Cyan ? trade.Store : trade.TheirStore;
@@ -48,7 +48,7 @@ public sealed class PromiseTests
     [Fact]
     public void ABrokenPromiseKeepsItsAdvanceAndCostsTheTrustOfWhoeverPaidIt()
     {
-        (var trade, DefinitionId promised, DefinitionId pay) = Begin(SideId.Cyan);
+        (TestOffers? trade, DefinitionId promised, DefinitionId pay) = Begin(SideId.Cyan);
         int before = trade.Has(SideId.Cyan, pay);
         TestColonies.Empty(trade.Match, trade.Store);
         Agree(trade, SideId.Cyan, promised, pay);

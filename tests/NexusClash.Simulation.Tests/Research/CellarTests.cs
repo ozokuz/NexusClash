@@ -5,6 +5,7 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Weather;
 using Xunit;
 
@@ -38,7 +39,7 @@ public sealed class CellarTests
 
         // The HQ with all the food is far beyond what people bring to a crew.
         match.StageWeather(WeatherPhase.Storm);
-        foreach (var unit in match.UnitsInsideOf(mill))
+        foreach (UnitState unit in match.UnitsInsideOf(mill))
         {
             unit.TicksToMeal = 1;
         }
