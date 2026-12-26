@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
@@ -60,6 +61,7 @@ public sealed class HazardTests
         TestMatches.RunTicks(match, 2);
         Assert.Equal(0, TestPower.ShareOf(match, factory));
         match.StageWeather(WeatherPhase.Calm);
+        match.StageGoods(pylon, StoreRole.InTray, [new GoodAmount(new DefinitionId("planks"), 2)]);
         Assert.True(TestMatches.RunUntil(match, () => TestPower.ShareOf(match, factory) > 0, 120f), "The Pylon never came back.");
     }
 
