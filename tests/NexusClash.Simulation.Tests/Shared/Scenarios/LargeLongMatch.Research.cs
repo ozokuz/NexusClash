@@ -12,7 +12,7 @@ using NexusClash.Simulation.Units;
 
 namespace NexusClash.Simulation.Tests.Shared.Scenarios;
 
-/// <summary>The same Capitals with research (#190): every Side studies, and uses what it knows of Industry and Logistics. Half of them go each way at a fork.</summary>
+/// <summary>The same Capitals with research (#190, #191): every Side studies, and uses what it knows of Industry and Logistics. Half of them go each way at a fork.</summary>
 internal static partial class LargeLongMatch
 {
     private static readonly DefinitionId _mill = new("sawmill");
@@ -38,6 +38,7 @@ internal static partial class LargeLongMatch
         EntityId hall = ScenarioStaging.AddNearHq(match, side, new("study_hall"), finished: true, Reach);
         match.Submit(side, MatchOrder.Study(side, hall, new(Studied)));
         AddPit(match, side);
+        AddLearning(match, side, hall);
 
         if (isEven)
         {
@@ -69,6 +70,22 @@ internal static partial class LargeLongMatch
             // Only one, as it leaves everything else of its Side alone.
             match.Submit(side, MatchOrder.Rush(side, ScenarioStaging.AddNearHq(match, side, new("steelworks"), finished: false, Reach)));
         }
+    }
+
+    /// <summary>Everything else that a Side learns from (#191), at work: a paper being written, an open dome, a test, an expedition, and a vault with papers of its own.</summary>
+    private static void AddLearning(Match match, SideId side, EntityId hall)
+    {
+        DefinitionId[] papers = [.. _known.Select(id => MatchDefinitions.PaperOn(new DefinitionId(id)))];
+        match.Submit(side, MatchOrder.CopyPaper(side, hall, new DefinitionId(_known[0])));
+        ScenarioStaging.AddNearHq(match, side, new("observatory"), finished: true, Reach);
+        EntityId range = ScenarioStaging.AddNearHq(match, side, new("testing_range"), finished: true, Reach);
+        match.Submit(side, MatchOrder.Study(side, range, new(Studied)));
+        TestRecord test = match.Definitions.GetBuilding(new("testing_range")).Study!.Tests[0];
+        match.StageGoods(range, StoreRole.InTray, [new GoodAmount(test.Good, test.Amount)]);
+        EntityId vault = ScenarioStaging.AddNearHq(match, side, new("archive_vault"), finished: true, Reach);
+        match.StageGoods(vault, StoreRole.InTray, [.. papers.Select(paper => new GoodAmount(paper, 1))]);
+        EntityId laboratory = ScenarioStaging.AddNearHq(match, side, new("field_laboratory"), finished: true, Reach);
+        match.StageStrangePlace(StrangePlaceKind.EmptyDeposit, match.GetBuilding(laboratory).Position + new Vector3(3f, 0f, 0f));
     }
 
     /// <summary>Has two buildings that stand close enough to each other share their crew, or their power where no people work.</summary>
