@@ -311,15 +311,23 @@ _Avoid_: Geyser, gas node
 How much **Raw resource** a **Deposit** holds. It runs down as **Workers** gather from it, and refills over time where the Deposit grows back: slowly while less than a third is left, faster above that.
 
 **Pile**:
-An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from.
+An amount of one **Good** lying on the ground, such as **Scrap** from a wreck. **Workers** whose **Faction** gathers that Good carry it off to the building that takes it. A Pile that nobody empties disappears after a while. Anyone who has it in sight sees it, whichever **Side** it came from. In a **Match mode** without a **Stockpile** most Piles are **Crates**.
 _Avoid_: Deposit (that is a source of a **Raw resource** placed with the map), loot, drop, corpse
 
+**Crate**:
+A **Pile** in a **Match mode** without a **Stockpile**: **Goods** that fell out of a building, a **Cart** or somebody's hands. A destroyed building or Cart leaves a part of what it held; a building taken down and whoever dies carrying something leave all of it. **Haulers** fetch those in their **Depot circle** by themselves, and any **Worker** or fighter of any **Side** takes an armful by **Order**. What nobody takes is gone after a while.
+_Avoid_: Loot, drop
+
+**Raid**:
+Fighters sent to **Steal** in a **Match mode** without a **Stockpile**, where every one of them can. Each takes one armful from a tray, a **Depot**, a **Waste heap** or a **Cart** of an enemy, or a **Crate**, and brings it to the nearest Depot of its own **Side** by itself, slower than it came. It doesn't go back for more. The owner's **Team** is warned when a robbery begins.
+_Avoid_: Theft, heist; attack (that is meant to destroy)
+
 **Steal**:
-A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once. Nobody can steal in a **Match mode** without combat.
+A looping **Order** for a **Unit** that can: it takes **Goods** out of an enemy **Side**'s **Stockpile** at one of its buildings and carries them home, again and again. At a **Resource Station** it takes the **Raw resource** gathered there, at a factory its product, and at an **HQ** whatever the Side has most of. It has to stand beside the building for a few seconds without being hit first, and only a few Units can rob one building at once. Nobody can steal in a **Match mode** without combat. Without a **Stockpile** it is the Order for a **Raid**, and only a **Unit** that lives by stealing goes again and again.
 _Avoid_: Loot, raid (when meaning the Order), pickpocket, capture
 
 **Stolen Goods**:
-**Goods** a **Unit** took with a **Steal** Order and still carries. They belong to neither **Stockpile** until it brings them to an **HQ** of its own **Side**, or to another building that takes them. If it dies on the way they go back to the Side they were stolen from. A Good its **Faction** doesn't use is delivered as another one instead, one for one.
+**Goods** a **Unit** took with a **Steal** Order and still carries. They belong to neither **Stockpile** until it brings them to an **HQ** of its own **Side**, or to another building that takes them. If it dies on the way they go back to the Side they were stolen from. A Good its **Faction** doesn't use is delivered as another one instead, one for one. In a **Match mode** without a **Stockpile** they stay what they are, and fall as a **Crate** when the Unit dies.
 _Avoid_: Loot, plunder, booty, cargo (when meaning Goods that were stolen)
 
 **Scrap**:
@@ -563,8 +571,27 @@ A trade between two **Sides** whose buildings touch: one makes a **Good** the ot
 _Avoid_: Fence trade (in text for players), contract, direct deal
 
 **Bigger**:
-Said of a factory or **Resource Station** that was upgraded once, in a **Match mode** with this rule. It takes in and gives out twice as much with the same **Crew**. The building is closed while it is made Bigger, and everyone who sees it sees the scaffolding.
+Said of a factory or **Resource Station** that was upgraded once, in a **Match mode** with this rule. It takes in and gives out twice as much. In a mode with an **Exchange** it does so with the same **Crew**; in one with **Tools** it has twice the places and needs **Power**. The building is closed while it is made Bigger, and everyone who sees it sees the scaffolding.
 _Avoid_: Level 2, upgraded, large
+
+**Cleaner**:
+What a factory can be made in place of **Bigger**, in a **Match mode** with this rule. It leaves no **Waste** and needs one fuel less now and then, as fast as before and without **Power**.
+_Avoid_: Eco, green, filter
+
+**Waste**:
+A **Good** that comes out of a recipe beside what it is made for: Slag, Sawdust or Manure. It fills the **Out-tray** like any other Good. **Haulers** bring it to a **Waste heap** in the circle, or to the **Depot**, which takes waste only up to a share of its room. Some recipes use it.
+_Avoid_: Trash, garbage, by-product (that may be wanted)
+
+**Waste heap**:
+A cell its player marks for one kind of **Waste** at a time. It costs nothing and is there at once. Haulers fill it and take from it for recipes that want the waste. It can't be taken away while anything lies on it, and a heap of Sawdust that is destroyed burns what stands beside it.
+_Avoid_: Dump, landfill, tip
+
+**Long shift**:
+What a **Crew** works until its player ends it: the building is faster, and each Unit owes as much rest as it overworked. It takes that rest inside a building on a normal shift, where it does nothing meanwhile, or while it is idle.
+_Avoid_: Overtime, double shift, crunch
+
+**Tools**:
+A **Good** that makes a factory faster while its player gives it some. They wait in its **In-tray**, and one lasts for a number of batches.
 
 ## Units
 
@@ -1013,6 +1040,33 @@ The **Elaran** building that spawns, revives, and shelters **Archmage Ysolde Tar
 The **Humans**, **Goblins**, **Orcs**, **Kobolds**, **Crows** or **Bees** working inside a building, and the **Order** that sends them in. The more there are, the faster it works. A **Smelter**, **Mana Well**, **Scrap Workshop**, **Forge**, **Melting Pit**, **Ember Shrine**, **Smithy**, **Fence's Stall** or **Wax Smelter** stops without one; an **Arcane Tower** fires without one, and faster with a **Mage** inside.
 _Avoid_: Garrison, staff, operator
 
+**Power**:
+What machines and **Turrets** use in a **Match mode** that has it. It is made in **Generators**, carried by **Pylons** and used the moment it is made. It is no **Good**: nobody carries it, and what isn't used is lost unless an **Accumulator** stores it. A **Clanker** building without it stands still; for a **Crew** it stands in for half of the people.
+_Avoid_: Electricity, energy
+
+**Generator**:
+A building that burns fuel from its **In-tray** and makes **Power** while its fire burns, whether anybody uses it or not. Its smoke shows through the **Fog of war**, roughly where it is.
+
+**Cold start**:
+What a **Generator** needs after its fire went out: two **Workers** who turn its wheel for a while. A new one lights by itself with its first fuel.
+
+**Pylon**:
+Carries **Power** to the next Pylon and feeds the buildings near it. The **Clanker HQ** does the same work.
+
+**Island**:
+The **Pylons** of one **Side** that hang together, with all they feed. Each Island lives from what it makes and stores itself.
+_Avoid_: Grid, subnet
+
+**Circuit**:
+Which of three a building gets its **Power** by: Vital, then Work, then Rest. What is short goes to the first ones.
+
+**Brownout**:
+Too little **Power** for a **Circuit**, so that everything on it slows down alike.
+_Avoid_: Blackout (that is no power at all: the building is dark)
+
+**Accumulator**:
+Stores **Power** when there is too much and gives it back when there is too little. The fuller it is, the harder it goes up when it is destroyed.
+
 **Evacuate**:
 What the **Units** inside a building do when it is close to destruction, or is about to be **Deconstructed** or **Demolished**: they all come out next to it. Nobody can go in again until it has recovered.
 
@@ -1067,8 +1121,27 @@ The **Road** for Carts alone. Nobody can walk across it or build on it, so it ne
 _Avoid_: Railway, rails, track
 
 **Crossing**:
-A cell where a **Dirt road** or a **Paved road** leads straight over **Rail-bed**. The only place to walk across it.
-_Avoid_: Junction (where **Roads** meet), level crossing
+A cell where three or four **Roads** meet, or where a **Dirt road** or a **Paved road** leads straight over **Rail-bed**. One **Cart** at a time goes over it. Over Rail-bed it is also the only place to walk across. A right-of-way sign lets the Carts of one direction go first.
+_Avoid_: Junction, intersection, level crossing
+
+**Cart**:
+What carries twenty **Goods** at once between **Depots**, on **Roads** only. A **Worker** has to pull it. It isn't a **Unit**: it takes no **Orders** and drives for its **Line**. Without one it waits in a yard. A broken Cart is mended with Goods from a **Cart Yard**.
+_Avoid_: Wagon, truck, vehicle
+
+**Line**:
+A standing instruction: this **Good** goes from this **HQ** or **Depot** to that one, on this many **Carts**, and perhaps another Good on the way back. It says nothing about which **Roads** they take.
+_Avoid_: Route (that is the way one Cart takes), trade route, connection
+
+**Keep**:
+How much of a **Good** a **Depot** holds back from its **Lines**. Haulers and builders may still take it.
+_Avoid_: Reserve (a Bot's fighters), minimum, limit
+
+**Cart Yard**:
+The building that makes **Carts** and has the Goods to mend broken ones.
+
+**Flow view**:
+What the player sees while holding one key: the buildings grey, the **Lines** with what they delivered, the Goods on the **Carts** as coloured dots, and each **Crossing** coloured by how long Carts wait there.
+_Avoid_: Overlay, logistics mode
 
 **Minimap**:
 A top-down view of the map that shares the player's **Fog of war** and shows the area covered by the gameplay camera. It is turned so that its top is roughly the player's **Start heading**, and it stays that way for the whole match. A **Spectator**'s Minimap is not turned.

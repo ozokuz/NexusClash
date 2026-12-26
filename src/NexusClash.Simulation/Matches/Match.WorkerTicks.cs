@@ -369,7 +369,7 @@ public sealed partial class Match
     {
         if (_unitsById.TryGetValue(unit, out UnitState? worker) && worker.Gathering != null)
         {
-            LoseCargoOf(worker);
+            _stores?.Note(GoodsFlow.Used, [new GoodAmount(worker.Gathering.CargoType ?? good, worker.Gathering.CargoAmount)]);
             worker.Gathering.CargoType = good;
             worker.Gathering.CargoAmount = SimMath.Max(0, amount);
             NoteGathered(good, worker.Gathering.CargoAmount);

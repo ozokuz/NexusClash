@@ -54,7 +54,7 @@ public sealed partial class Match
             }
         }
 
-        return order.Target != order.CarryFrom && _stores?.At(order.Target) is { } at && (at.Site ?? at.Depot ?? at.InTray) != null
+        return order.Target != order.CarryFrom && _stores?.At(order.Target) is { } at && (at.Site ?? at.Depot ?? at.Heap ?? at.InTray) != null
             ? OrderRejection.None
             : OrderRejection.TakesNoGoods;
     }
@@ -98,7 +98,7 @@ public sealed partial class Match
     {
         if (before is Haul kept)
         {
-            _stores!.Reserve(kept.Carrier, kept.Good, kept.From, kept.To, kept.Amount, kept.ToRole == StoreRole.OutTray);
+            _stores!.Reserve(kept.Carrier, kept.Good, kept.From, kept.To, kept.Amount, kept.ToRole == StoreRole.OutTray, kept.IsFromGround);
         }
     }
 
@@ -118,7 +118,7 @@ public sealed partial class Match
     /// <summary>Reserves <paramref name="trip"/> and sends <paramref name="hands"/> on its first leg.</summary>
     private void SetOff(GatheringState hands, Haul trip)
     {
-        _stores!.Reserve(trip.Carrier, trip.Good, trip.From, trip.To, trip.Amount, gathered: trip.IsPickedUp);
+        _stores!.Reserve(trip.Carrier, trip.Good, trip.From, trip.To, trip.Amount, gathered: trip.IsPickedUp, fromGround: trip.IsFromGround);
         hands.Phase = trip.IsPickedUp ? GatheringPhase.BringingGoods : GatheringPhase.FetchingGoods;
         hands.UnloadTimer = 0f;
     }
@@ -196,6 +196,12 @@ public sealed partial class Match
         {
             // The building at the other end is gone, and what was reserved with it.
             CarryOn(unit);
+            return;
+        }
+
+        if (haul.IsFromGround)
+        {
+            TickFetchingCrate(unit, haul);
             return;
         }
 
@@ -295,7 +301,7 @@ public sealed partial class Match
         return true;
     }
 
-    /// <summary>The building <paramref name="unit"/> heads for with its load, or to fetch it; none when it has nothing reserved.</summary>
+    /// <summary>The building <paramref name="unit"/> heads for with its load, or the building or crate it fetches it from; none when it has nothing reserved.</summary>
     internal EntityId EndOfHaul(EntityId unit) => _stores?.HaulOf(unit) is Haul haul ? (haul.IsPickedUp ? haul.To : haul.From) : EntityId.None;
 
     internal DefinitionId? GoodHauledBy(EntityId unit) => _stores?.HaulOf(unit)?.Good;
@@ -441,10 +447,10 @@ public sealed partial class Match
             && (!isHauler || _tick >= _stores.At(building)!.UnreachableUntil), out BuildingState? taker) ? taker.Id : EntityId.None;
     }
 
-    /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot comes from trays, never from another Depot.</summary>
+    /// <summary>The nearest place to fetch <paramref name="good"/> for <paramref name="to"/>. What goes to a Depot or a heap comes from trays, waste for a heap also from a Depot.</summary>
     private EntityId NearestSourceOf(UnitState unit, DefinitionId good, EntityId to, bool evenWithoutRoad) =>
         TryFindNearestStore(unit, building => building != to && _stores!.FetchableAt(building, good) > 0
-            && (_stores.At(to)?.Depot == null || _stores.At(building)?.Depot == null)
+            && (_stores.At(to), _stores.At(building)) is not (({ Depot: not null }, { Depot: not null } or { Heap: not null }) or ({ Heap: not null }, { Heap: not null }))
             && (evenWithoutRoad || !LacksRoad(unit.Side, building, to)), out BuildingState? source) ? source.Id : EntityId.None;
 
     private bool TryFindNearestStore(UnitState unit, System.Func<EntityId, bool> counts, [NotNullWhen(true)] out BuildingState? nearest)

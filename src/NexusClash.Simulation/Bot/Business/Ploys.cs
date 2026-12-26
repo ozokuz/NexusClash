@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
@@ -301,7 +302,7 @@ internal sealed class Ploys
 
     /// <summary>What the building of a rival is thought to earn a minute.</summary>
     private static double EarningsOf(IDesk desk, BuildingView building) =>
-        EarningsOf(desk, desk.Definitions.GetBuilding(building.Definition), building.Detail?.AutomaticFactory?.Recipe, building.Bigger?.IsClosed == false ? desk.Economy.Bigger?.Times ?? 1 : 1);
+        EarningsOf(desk, desk.Definitions.GetBuilding(building.Definition), building.Detail?.AutomaticFactory?.Recipe, building.WorkingUpgrade == UpgradeKind.Bigger ? desk.Economy.Bigger?.Times ?? 1 : 1);
 
     private static double EarningsOf(IDesk desk, BuildingRecord record, DefinitionId? known, int times)
     {

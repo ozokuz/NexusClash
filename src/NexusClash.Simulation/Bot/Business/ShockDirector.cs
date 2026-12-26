@@ -144,7 +144,7 @@ internal sealed class ShockDirector
     {
         foreach (BuildingView building in desk.View.Buildings)
         {
-            if (!desk.View.Controlled.Contains(building.Side) || building.Bigger?.IsClosed == true || building.IsDeconstructing == true || !ShockSources.MayHit(shock, building, desk.Definitions) || BuildingEffects.IsCovered(desk.View, desk.Economy, building.Id)
+            if (!desk.View.Controlled.Contains(building.Side) || building.Upgrade?.IsClosed == true || building.IsDeconstructing == true || !ShockSources.MayHit(shock, building, desk.Definitions) || BuildingEffects.IsCovered(desk.View, desk.Economy, building.Id)
                 || ShockSources.GoodOf(building, desk.Definitions) is not DefinitionId good)
             {
                 continue;

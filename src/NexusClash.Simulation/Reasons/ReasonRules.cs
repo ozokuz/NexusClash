@@ -13,14 +13,19 @@ internal static class ReasonRules
     [
         // Is it at work at all, and has it what it needs?
         .. WorkReasons.Rules,
+        .. PowerReasons.LastRules,
+        .. WorkshopReasons.LastRules,
 
         // Where is what it lacks?
+        .. LineReasons.UnderWay,
         .. SupplyReasons.Rules,
 
-        // Why doesn't anybody carry it? Lines between Depots (#171) go before the circles.
+        // Why doesn't anybody carry it? A line goes from one circle to another, so it comes before them.
+        .. LineReasons.Rules,
         .. CircleReasons.Rules,
 
         .. RoadReasons.Rules,
+        .. WorkshopReasons.WasteRules,
         .. HaulerReasons.Rules,
     ];
 }

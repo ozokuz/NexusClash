@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 111;
+    public const int Current = 116;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -105,9 +105,14 @@ public static class SimulationVersion
         "105: Bots play and answer Schemes, look for Tells, doubt prices, prepare for shocks, and bid on Patents and use them, each with random delays of its own (#164)",
         "106: the Host may play Short Economy without Schemes, Patents or shocks, which Match settings over LAN and Replays carry (#165)",
         "107: what was bought or is sold while a card moves its price brings no more than it cost, and Bots no longer buy for that; a licence that is ended works for the time it was paid for; tolls and an empty Inspector show in Worth from the next settlement on; a Share bought during a rumour sells for that part of its price; a Watchman catches a Forged Claim on a site it touches, and a site keeps the Tell of its stake; a load pays one Toll Gate at most; the buyer of a building finds the Tell on it, and a Paid-up Policy covers no Strike announced before it (#129)",
-        "108: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
-        "109: idle Workers haul by themselves for an HQ or Depot, as many as their Side says, and one building of a Side may have First call (#168)",
-        "110: a Match mode may have Dirt and Paved roads and Rail-bed, which change how fast Units go, and a Faction may carry on roads only (#170)",
-        "111: what a viewer sees of a building without a Stockpile says why it stands still (#169)",
+        "108: Goods bought at a price a card moved stay marked in a building when it is sold, looking into news names what it is about, and a Keyframe brings back an auction as it was (#129)",
+        "109: a Match mode may keep Goods in trays, Depots and at Construction sites, which Workers carry between them, and give more opening Goods (#167)",
+        "110: idle Workers haul by themselves for an HQ or Depot, as many as their Side says, and one building of a Side may have First call (#168)",
+        "111: a Match mode may have Dirt and Paved roads and Rail-bed, which change how fast Units go, and a Faction may carry on roads only (#170)",
+        "112: what a viewer sees of a building without a Stockpile says why it stands still (#169)",
+        "113: a Match mode may have power, which Generators make out of fuel, Pylons carry and Accumulators store (#174)",
+        "114: a Match mode may have Carts that Workers pull on roads along lines between HQs and Depots, Cart Yards that make them, and signs at crossings (#171)",
+        "115: a Match mode may have long shifts and the rest after them, Tools that wear out, heaps for waste, which burn, and factories made Bigger or Cleaner (#176)",
+        "116: where Goods lie in stores every fighter can take an armful from an enemy's tray, Depot or Cart, and what a dead carrier or a lost building or Cart held lies on the ground as crates (#172)",
     ];
 }

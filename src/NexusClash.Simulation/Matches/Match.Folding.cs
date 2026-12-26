@@ -129,13 +129,17 @@ public sealed partial class Match
             && TryFindStepOffPlaces(building.Side, area);
     }
 
-    private void MoveTo(BuildingState building, BuildPlacement placement)
+    /// <summary>Stands <paramref name="building"/> at <paramref name="placement"/>, with everything in it: its Goods, its lines, its part in the power network and its people.</summary>
+    internal void MoveTo(BuildingState building, BuildPlacement placement)
     {
+        SendCartsOff(building.Id);
         BuildingRecord record = Definitions.GetBuilding(building.Definition);
         building.MoveTo(placement, GroundCenterOf(record, placement), BuildGrid.FootprintOf(record, placement.Rotation));
         ForgetBuildingIndex();
+        _stores?.MoveTo(building.Id, building.Position);
         Fog.ForgetWhere(building);
         BuildOverStakes(building);
+        BuildOverRoads(building.NavFootprint);
         Pathfinder.SetFootprint(building.Id, building.NavFootprint);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();

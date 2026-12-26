@@ -213,10 +213,13 @@ public sealed partial class Match
         return ExposeHit(side, index) ? OrderRejection.None : OrderRejection.TellGone;
     }
 
-    /// <summary>Looks for a Scheme behind the news of tick <paramref name="tick"/>. True news gets the same answer as false news about somebody else.</summary>
-    private OrderRejection LookIntoNews(SideId side, long tick)
+    /// <summary>Whether <paramref name="hit"/> made up the news of tick <paramref name="tick"/> about <paramref name="subject"/>. Two Sides may spread news in one tick, but nobody can play a Scheme on what was just hit.</summary>
+    internal bool IsBehind(SchemeHit hit, long tick, CardTarget subject) => hit.StartsAt == tick && hit.Target == subject && TellPlaceOf(hit) == TellPlace.News;
+
+    /// <summary>Looks for a Scheme behind the news of tick <paramref name="tick"/> about <paramref name="subject"/>. True news gets the same answer as false news about somebody else.</summary>
+    private OrderRejection LookIntoNews(SideId side, long tick, CardTarget subject)
     {
-        int index = _schemeHits.FindIndex(hit => hit.StartsAt == tick && TellPlaceOf(hit) == TellPlace.News && MayLookInto(side, hit));
+        int index = _schemeHits.FindIndex(hit => IsBehind(hit, tick, subject) && MayLookInto(side, hit));
         return ExposeHit(side, index) ? OrderRejection.None : OrderRejection.NewsHolds;
     }
 

@@ -30,9 +30,9 @@
     { "Id": "clothes", "HoardWeight": 6, "Price": 60, "NormalShelf": 16 },
     { "Id": "engines", "HoardWeight": 16, "Price": 190, "NormalShelf": 14 },
     { "Id": "nexus_cores", "HoardWeight": 60, "Price": 480, "NormalShelf": 12 },
-    { "Id": "slag" },
-    { "Id": "sawdust" },
-    { "Id": "manure" },
+    { "Id": "slag", "IsWaste": true },
+    { "Id": "sawdust", "IsWaste": true },
+    { "Id": "manure", "IsWaste": true },
     { "Id": "brandy", "HoardWeight": 5, "Price": 35, "NormalShelf": 20 },
     { "Id": "fizz", "HoardWeight": 5, "Price": 18, "NormalShelf": 20 },
     { "Id": "jewels", "HoardWeight": 12, "Price": 130, "NormalShelf": 8 }
@@ -724,50 +724,112 @@
       "WidthCells": 4,
       "DepthCells": 3,
       "DepotRoom": 200
+    },
+    {
+      "Id": "generator",
+      "Buildable": true,
+      "Cost": { "stone": 20, "metal": 10 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 250,
+      "SightRange": 8,
+      "WidthCells": 3,
+      "DepthCells": 2,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Power": { "Makes": 50 }
+    },
+    {
+      "Id": "generator_large",
+      "Buildable": true,
+      "Cost": { "engines": 2, "stone": 20, "metal": 10 },
+      "ConstructionSeconds": 40,
+      "MaxHp": 600,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 4,
+      "IsAutomaticFactory": true,
+      "HasChimney": true,
+      "Power": { "Makes": 250 }
+    },
+    {
+      "Id": "pylon",
+      "Buildable": true,
+      "Cost": { "planks": 4, "metal": 1 },
+      "ConstructionSeconds": 5,
+      "MaxHp": 80,
+      "SightRange": 5,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "Power": { "WireReach": 8, "FeedReach": 4 }
+    },
+    {
+      "Id": "pylon_high",
+      "Buildable": true,
+      "Cost": { "parts": 2 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 160,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "WireReach": 16, "FeedReach": 8, "StandsOnCliffs": true }
+    },
+    {
+      "Id": "accumulator",
+      "Buildable": true,
+      "Cost": { "metal": 10, "crystal": 5, "bricks": 10 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 200,
+      "SightRange": 5,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "Stores": 12000 }
+    },
+    {
+      "Id": "clanker_accumulator",
+      "Buildable": true,
+      "Cost": { "metal": 10, "crystal": 5 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 200,
+      "SightRange": 5,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Power": { "Stores": 12000 }
+    },
+    {
+      "Id": "cart_yard",
+      "Buildable": true,
+      "Cost": { "planks": 20, "stone": 10, "tools": 4 },
+      "ConstructionSeconds": 20,
+      "MaxHp": 350,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "IsCartYard": true
+    },
+    {
+      "Id": "charcoal_clamp",
+      "Buildable": true,
+      "Cost": { "stone": 10 },
+      "ConstructionSeconds": 10,
+      "MaxHp": 120,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "IsAutomaticFactory": true,
+      "BurnsByItself": true
+    },
+    {
+      "Id": "waste_heap",
+      "Buildable": true,
+      "MaxPerSide": 16,
+      "MaxHp": 60,
+      "SightRange": 3,
+      "WidthCells": 1,
+      "DepthCells": 1,
+      "HeapRoom": 40
     }
   ],
   "Recipes": [
-    {
-      "Id": "smelter_vent",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2 },
-      "CycleSeconds": 6,
-      "OnDeposit": "gas",
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_wood",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "wood": 2 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_coal",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "coal": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_gas",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "gas": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
-    {
-      "Id": "smelter_sulphur",
-      "Factory": "smelter",
-      "Outputs": { "metal": 2, "slag": 1 },
-      "Inputs": { "ore": 2, "sulphur": 1 },
-      "CycleSeconds": 6,
-      "Modes": ["long_combined"]
-    },
     {
       "Id": "smelter_coal_economy",
       "Factory": "smelter",
@@ -934,6 +996,7 @@
       "Outputs": { "bricks": 3 },
       "Inputs": { "clay": 2, "coal": 1 },
       "CycleSeconds": 6,
+      "Fuel": "coal",
       "Modes": ["long_combined"]
     },
     {
@@ -950,6 +1013,7 @@
       "Outputs": { "bricks": 2 },
       "Inputs": { "slag": 3, "coal": 1 },
       "CycleSeconds": 12,
+      "Fuel": "coal",
       "Modes": ["long_combined"]
     },
     {
@@ -958,6 +1022,7 @@
       "Outputs": { "bricks": 2 },
       "Inputs": { "slag": 3, "gas": 1 },
       "CycleSeconds": 12,
+      "Fuel": "gas",
       "Modes": ["long_combined"]
     },
     {
@@ -966,6 +1031,7 @@
       "Outputs": { "bricks": 2 },
       "Inputs": { "slag": 3, "sulphur": 1 },
       "CycleSeconds": 12,
+      "Fuel": "sulphur",
       "Modes": ["long_combined"]
     },
     {
@@ -982,6 +1048,7 @@
       "Outputs": { "glass": 2 },
       "Inputs": { "stone": 2, "coal": 1 },
       "CycleSeconds": 6,
+      "Fuel": "coal",
       "Modes": ["short_economy", "long_combined"]
     },
     {
@@ -990,6 +1057,7 @@
       "Outputs": { "glass": 2 },
       "Inputs": { "stone": 2, "gas": 1 },
       "CycleSeconds": 6,
+      "Fuel": "gas",
       "Modes": ["short_economy", "long_combined"]
     },
     {
@@ -998,6 +1066,7 @@
       "Outputs": { "glass": 2 },
       "Inputs": { "stone": 2, "sulphur": 1 },
       "CycleSeconds": 6,
+      "Fuel": "sulphur",
       "Modes": ["short_economy", "long_combined"]
     },
     {
@@ -1022,6 +1091,7 @@
       "Outputs": { "steel": 1, "slag": 1 },
       "Inputs": { "metal": 2, "coal": 2 },
       "CycleSeconds": 6,
+      "Fuel": "coal",
       "Modes": ["long_combined"]
     },
     {
@@ -1030,6 +1100,7 @@
       "Outputs": { "steel": 1, "slag": 1 },
       "Inputs": { "metal": 2, "gas": 2 },
       "CycleSeconds": 6,
+      "Fuel": "gas",
       "Modes": ["long_combined"]
     },
     {
@@ -1038,6 +1109,7 @@
       "Outputs": { "steel": 1, "slag": 1 },
       "Inputs": { "metal": 2, "sulphur": 2 },
       "CycleSeconds": 6,
+      "Fuel": "sulphur",
       "Modes": ["long_combined"]
     },
     {
@@ -1094,6 +1166,7 @@
       "Outputs": { "water": 4 },
       "Inputs": { "ice": 4, "gas": 1 },
       "CycleSeconds": 6,
+      "Fuel": "gas",
       "Modes": ["long_combined"]
     },
     {
@@ -1111,6 +1184,382 @@
       "Inputs": { "petrified_wood": 3 },
       "CycleSeconds": 9,
       "Modes": ["short_economy", "long_combined"]
+    },
+    { "Id": "generator_coal", "Factory": "generator", "Inputs": { "coal": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_gas", "Factory": "generator", "Inputs": { "gas": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_sulphur", "Factory": "generator", "Inputs": { "sulphur": 1 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_wood", "Factory": "generator", "Inputs": { "wood": 2 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_sawdust", "Factory": "generator", "Inputs": { "sawdust": 3 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_manure", "Factory": "generator", "Inputs": { "manure": 4 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_large_coal", "Factory": "generator_large", "Inputs": { "coal": 4 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    { "Id": "generator_large_gas", "Factory": "generator_large", "Inputs": { "gas": 4 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    {
+      "Id": "generator_large_sulphur",
+      "Factory": "generator_large",
+      "Inputs": { "sulphur": 4 },
+      "CycleSeconds": 30,
+      "Modes": ["long_combined"]
+    },
+    { "Id": "generator_large_wood", "Factory": "generator_large", "Inputs": { "wood": 8 }, "CycleSeconds": 30, "Modes": ["long_combined"] },
+    {
+      "Id": "generator_large_sawdust",
+      "Factory": "generator_large",
+      "Inputs": { "sawdust": 12 },
+      "CycleSeconds": 30,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "generator_large_manure",
+      "Factory": "generator_large",
+      "Inputs": { "manure": 16 },
+      "CycleSeconds": 30,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "munitions_sulphur",
+      "Factory": "munitions_factory",
+      "Outputs": { "ammo": 20 },
+      "Inputs": { "metal": 1, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "BlastRadius": 3,
+      "BlastDamage": 80,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "ice_melter_power",
+      "Factory": "ice_melter",
+      "Outputs": { "water": 4 },
+      "Inputs": { "ice": 4 },
+      "CycleSeconds": 6,
+      "NeedsPower": true,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "charcoal_clamp",
+      "Factory": "charcoal_clamp",
+      "Outputs": { "coal": 2 },
+      "Inputs": { "wood": 3 },
+      "CycleSeconds": 60,
+      "SmokesFar": true,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_vent",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_wood",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_coal",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_gas",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_sulphur",
+      "Factory": "smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_vent",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_wood",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_coal",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_gas",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_sulphur",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_vent",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_wood",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_coal",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_gas",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_sulphur",
+      "Factory": "forge",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_vent",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_wood",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_coal",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_gas",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_sulphur",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_vent",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_wood",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_coal",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_gas",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_sulphur",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_vent",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2 },
+      "CycleSeconds": 6,
+      "OnDeposit": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_wood",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "wood": 2 },
+      "CycleSeconds": 6,
+      "Fuel": "wood",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_coal",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "coal": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "coal",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_gas",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "gas": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "gas",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_sulphur",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 2, "slag": 1 },
+      "Inputs": { "ore": 2, "sulphur": 1 },
+      "CycleSeconds": 6,
+      "Fuel": "sulphur",
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smelter_tools",
+      "Factory": "smelter",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "metal_factory_tools",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "forge_tools",
+      "Factory": "forge",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "melting_pit_tools",
+      "Factory": "melting_pit",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "smithy_tools",
+      "Factory": "smithy",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
+    },
+    {
+      "Id": "wax_smelter_tools",
+      "Factory": "wax_smelter",
+      "Outputs": { "metal": 1 },
+      "Inputs": { "tools": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
     },
     {
       "Id": "farm",
@@ -1296,6 +1745,7 @@
       "Outputs": { "brandy": 2 },
       "Inputs": { "berries": 4, "coal": 1 },
       "CycleSeconds": 6,
+      "Fuel": "coal",
       "Modes": ["short_economy", "long_combined"]
     },
     {
@@ -1321,6 +1771,14 @@
       "Inputs": { "metal": 1, "crystal": 2 },
       "CycleSeconds": 6,
       "Modes": ["short_economy", "long_combined"]
+    },
+    {
+      "Id": "apothecary_brandy",
+      "Factory": "apothecary",
+      "Outputs": { "medicine": 1 },
+      "Inputs": { "brandy": 1, "herbs": 1 },
+      "CycleSeconds": 6,
+      "Modes": ["long_combined"]
     }
   ],
   "Modes": [
@@ -1870,7 +2328,8 @@
         "HoardBatches": 15,
         "StationBatch": 10,
         "TurretBatch": 4,
-        "HqRoom": 300,
+        "HqRoom": 400,
+        "WasteShare": 0.5,
         "DepotReach": 12,
         "HandLoad": 4,
         "MaxHaulers": 6,
@@ -1878,7 +2337,12 @@
         "DepotHaulers": 2,
         "HaulerLookSeconds": 0.5,
         "LowTrayShare": 0.5,
-        "UnreachableSeconds": 10
+        "UnreachableSeconds": 10,
+        "RaidSeconds": 5,
+        "RaidersPerTarget": 6,
+        "LoadedSpeed": 0.6,
+        "CrateShare": 0.5,
+        "CrateSeconds": 120
       },
       "Roads": {
         "Dirt": { "DigSeconds": 1, "FootSpeed": 1.25 },
@@ -1894,6 +2358,49 @@
         "DoorReach": 1.5,
         "WorkReach": 15,
         "RailBatchSeconds": 5
+      },
+      "Carts": {
+        "Capacity": 20,
+        "Speed": 2.5,
+        "MaxHp": 80,
+        "StartingCarts": 1,
+        "MaxPerSide": 60,
+        "MaxLines": 24,
+        "LoadSeconds": 3,
+        "FillSeconds": 30,
+        "PatienceSeconds": 60,
+        "PushSeconds": 10,
+        "GiveWaySeconds": 10,
+        "PullerReach": 60,
+        "BreakMetres": 2000,
+        "CycleSeconds": 60,
+        "CrossingMemorySeconds": 60,
+        "Price": { "planks": 8, "tools": 1 },
+        "BuildSeconds": 20,
+        "RepairPrice": { "planks": 2 },
+        "RepairSeconds": 10
+      },
+      "Power": {
+        "Machines": { "Amount": 10 },
+        "Turrets": { "Amount": 2, "Circuit": "Vital" },
+        "WheelWorkers": 2,
+        "WheelSeconds": 30,
+        "SmokeCells": 6,
+        "BurstRadius": 2,
+        "BurstDamage": 120,
+        "Accumulator": "accumulator"
+      },
+      "Workshops": {
+        "LongShiftSpeed": 1.5,
+        "Tools": "tools",
+        "ToolsSpeed": 1.5,
+        "BatchesPerTools": 10,
+        "ToolsKept": 1,
+        "Bigger": { "Times": 2, "CostPerMille": 1000, "Seconds": 60, "CrewTimes": 2, "PowerTimes": 2 },
+        "Cleaner": { "CostPerMille": 500, "Seconds": 60, "FuelSavedEvery": 2 },
+        "BurningWaste": "sawdust",
+        "FireRadius": 2,
+        "FireDamage": 80
       },
       "OpeningGoods": { "wood": 60, "ore": 50, "planks": 20, "stone": 20 },
       "RecipeSwitchSeconds": 20,
@@ -1932,7 +2439,15 @@
         "hothouse",
         "still",
         "fizz_works",
-        "jeweller"
+        "jeweller",
+        "generator",
+        "generator_large",
+        "pylon",
+        "pylon_high",
+        "accumulator",
+        "cart_yard",
+        "charcoal_clamp",
+        "waste_heap"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

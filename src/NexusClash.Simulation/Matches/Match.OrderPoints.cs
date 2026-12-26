@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Carts;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Units;
 
@@ -207,7 +208,7 @@ public sealed partial class Match
         return false;
     }
 
-    /// <summary>A live Unit or building by id, as a shape to reach or hit; false for a Unit nothing can hit now.</summary>
+    /// <summary>A live Unit, building or Cart by id, as a shape to reach or hit; false for a Unit nothing can hit now.</summary>
     private bool TryGetTarget(EntityId id, out TargetShape shape)
     {
         if (_unitsById.TryGetValue(id, out UnitState? unit) && unit.CanBeHit)
@@ -219,6 +220,12 @@ public sealed partial class Match
         if (_buildingsById.TryGetValue(id, out BuildingState? building) && building.IsAlive)
         {
             shape = new TargetShape(building.Side, building.Position, true, building.Footprint, 0f);
+            return true;
+        }
+
+        if (_fleet?.Find(id) is CartState cart)
+        {
+            shape = new TargetShape(cart.Side, cart.Position, false, Vector2.Zero, CartRadius);
             return true;
         }
 

@@ -24,6 +24,18 @@ public sealed record MatchModeRecord
     /// <summary>The roads one can build; null in a mode without any.</summary>
     public RoadsRecord? Roads { get; init; }
 
+    /// <summary>The Carts that drive on them between Depots; null in a mode without any.</summary>
+    public CartsRecord? Carts { get; init; }
+
+    /// <summary>Who uses power and how it is spread; null in a mode without any, where nothing needs it.</summary>
+    public PowerRecord? Power { get; init; }
+
+    /// <summary>Long shifts, Tools and upgrades of buildings with trays; null in a mode without them.</summary>
+    public WorkshopsRecord? Workshops { get; init; }
+
+    /// <summary>What making a building Bigger takes, whether the mode has a Market or trays; null when nobody can.</summary>
+    public BiggerRecord? Bigger => Economy?.Bigger ?? Workshops?.Bigger;
+
     /// <summary>What each Side starts with besides its Faction's own opening Goods.</summary>
     public GoodAmounts OpeningGoods { get; init; } = [];
 

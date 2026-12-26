@@ -94,6 +94,7 @@ public sealed partial class Match
         Pay(side, Economy.Credits.Of(record.Credits));
 
         BuildingState site = CreateBuilding(side, record, placement, underConstruction: true);
+        NoteBuiltIn(side, site.Id, HasSiteBills ? [] : record.Cost);
         BuildOverStakes(site);
         Pathfinder.ApplyChanges();
         SendUnitsOffSite();
@@ -341,6 +342,7 @@ public sealed partial class Match
             }
 
             _buildingsById.Remove(building.Id);
+            _sales?.ForgetBuilt(building.Id);
             if (building.IsDestroyed)
             {
                 LeaveWreckOf(building);
@@ -456,6 +458,7 @@ public sealed partial class Match
         _buildingsById.Add(building.Id, building);
         ChooseFirstRecipe(building);
         OpenStores(building);
+        OpenPower(building);
         if (record.IsHq && _startingHqs[(int)side].IsNone)
         {
             _startingHqs[(int)side] = building.Id;
@@ -471,8 +474,8 @@ public sealed partial class Match
 
     private void CompleteDeconstruct(BuildingState building)
     {
+        Remove(building); // Before the refund, which would else go into stores that are about to close.
         Refund(building, Definitions.Rules.DeconstructRefundFraction);
-        Remove(building);
     }
 
     private void Remove(BuildingState building)

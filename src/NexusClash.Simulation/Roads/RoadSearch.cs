@@ -136,7 +136,7 @@ internal sealed class RoadSearch
     /// <summary>The least the rest of a walk from <paramref name="cell"/> can take.</summary>
     private float Left(int cell, Vector3 to) => Flat(_roads.CenterOf(cell), to) / _fastestFoot;
 
-    public bool TryFindCartRoute(IReadOnlyList<int> from, IReadOnlyList<int> to, List<int> route)
+    public bool TryFindCartRoute(IReadOnlyList<int> from, IReadOnlyList<int> to, List<int> route, int avoid)
     {
         if (to.Count == 0)
         {
@@ -199,6 +199,11 @@ internal sealed class RoadSearch
                 }
 
                 int next = _roads.NextTo(cell, side);
+                if (next == avoid)
+                {
+                    continue;
+                }
+
                 float reached = cost + ((_cartCost[_roads.Codes[cell]] + _cartCost[_roads.Codes[next]]) * 0.5f);
                 int lane = _roads.At(next).IsCrossing && (side & RoadSides.AlongZ) != 0 ? 1 : 0;
                 Reach((next * 2) + lane, reached, reached + Rest(next), state);

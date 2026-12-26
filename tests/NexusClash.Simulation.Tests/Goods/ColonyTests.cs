@@ -130,7 +130,7 @@ public sealed class ColonyTests
     }
 
     [Fact]
-    public void TakenDownABuildingsGoodsGoToTheNearestDepotAndDestroyedTheyAreGone()
+    public void ABuildingThatGoesLeavesItsGoodsToWhoeverPicksThemUp()
     {
         Match match = TestColonies.Begin();
         EntityId hq = TestColonies.HqOf(match);
@@ -148,12 +148,21 @@ public sealed class ColonyTests
         int planks = TestColonies.In(match, hq, StoreRole.Depot)[TestColonies.Planks];
         TestMatches.RunUntil(match, () => !match.TryGetBuilding(mills[0], out _), 60f);
         TestMatches.RunUntil(match, () => TestColonies.WorkersOf(match).All(match.IsUnitIdle), 20f);
-        Assert.Equal(planks + 7, TestColonies.In(match, hq, StoreRole.Depot)[TestColonies.Planks]);
+        Assert.Equal([7, 12], new[] { TestColonies.Planks, ShippedGoods.Wood }.Select(good => match.Piles.Where(crate => crate.Good == good).Sum(crate => crate.Amount)));
+
+        // The HQ has haulers again: they bring all of it in.
+        match.Stores!.At(hq)!.Haulers = 4;
+        Assert.True(TestMatches.RunUntil(match, () => match.Piles.Count == 0, 60f));
+        match.Stores.At(hq)!.Haulers = 0;
+        TestMatches.RunUntil(match, () => TestColonies.WorkersOf(match).All(match.IsUnitIdle), 20f);
+        int inHq = TestColonies.In(match, hq, StoreRole.Depot)[TestColonies.Planks];
+        Assert.Equal(planks + 14, inHq + TestColonies.In(match, mills[1], StoreRole.OutTray)[TestColonies.Planks]); // They served the other Mill meanwhile.
 
         TestColonies.Carry(match, TestColonies.WorkersOf(match)[..1], mills[1], hq, ShippedGoods.Wood);
         TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, mills[1]));
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);
-        Assert.Equal(planks + 7, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Planks]);
+        Assert.Equal(inHq, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Planks]);
+        Assert.Empty(match.Stores.Hauls);
     }
 
     [Fact]

@@ -52,6 +52,12 @@ public sealed partial class MatchDefinitions
             }
         }
 
+        if (chosen.Carts is CartsRecord carts)
+        {
+            AddGoods(reach.Goods, carts.Price);
+            AddGoods(reach.Goods, carts.RepairPrice);
+        }
+
         bool hasEconomy = chosen.Economy != null;
         if (hasEconomy)
         {
@@ -62,6 +68,11 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
+        if (chosen.Power is { Accumulator: DefinitionId shared } power && !chosen.Buildings.Contains(shared))
+        {
+            chosen = chosen with { Power = power with { Accumulator = null } };
+        }
+
         FactionRecord Offered(FactionRecord faction) => faction with { Buildings = [.. faction.Buildings.Except(withoutWork)] };
         foreach (DefinitionId id in played)
         {
@@ -80,6 +91,13 @@ public sealed partial class MatchDefinitions
         {
             AddGoods(reach.Goods, charter.Goods);
         }
+
+        if (chosen.Workshops is WorkshopsRecord workshops)
+        {
+            chosen = chosen with { Workshops = workshops with { Tools = OnlyIfThere(workshops.Tools), BurningWaste = OnlyIfThere(workshops.BurningWaste) } };
+        }
+
+        DefinitionId? OnlyIfThere(DefinitionId? good) => good is DefinitionId named && reach.Goods.Contains(named) ? good : null;
 
         return new MatchDefinitions(
             Rules,
@@ -104,6 +122,9 @@ public sealed partial class MatchDefinitions
         Buildings = [],
         OpeningGoods = [],
         Roads = null,
+        Carts = null,
+        Power = null,
+        Workshops = null,
         Economy = mode.Economy is EconomyRecord economy ? economy with { Land = null } : null,
     };
 

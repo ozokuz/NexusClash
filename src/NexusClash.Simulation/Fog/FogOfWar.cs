@@ -384,6 +384,12 @@ public sealed partial class FogOfWar
             return true;
         }
 
+        if (_match.Fleet?.Find(id) is Carts.CartState cart)
+        {
+            side = cart.Side;
+            return true;
+        }
+
         side = default;
         return false;
     }

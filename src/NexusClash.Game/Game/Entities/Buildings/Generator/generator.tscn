@@ -2,13 +2,18 @@
 
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Generator/generator.glb" id="2"]
+[ext_resource type="Script" path="res://Game/Systems/Production/AutomaticFactory.cs" id="3"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(3, 1.8, 2)
 
-[node name="Generator" node_paths=PackedStringArray("_sideMaterialSlots") instance=ExtResource("1")]
+[node name="Generator" node_paths=PackedStringArray("_sideMaterialSlots", "_automaticFactory", "_powerLamp", "_wirePoint", "_smokePoint") instance=ExtResource("1")]
 _footprintSize = Vector2(3, 2)
 _sideMaterialSlots = [NodePath("OperationalVisuals/Model/SideColor")]
+_automaticFactory = NodePath("AutomaticFactory")
+_powerLamp = NodePath("OperationalVisuals/Model/Lamp")
+_wirePoint = NodePath("OperationalVisuals/WirePoint")
+_smokePoint = NodePath("OperationalVisuals/SmokePoint")
 
 [node name="HitBody" parent="." index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -18,6 +23,10 @@ shape = SubResource("BoxShape3D_hit")
 
 [node name="HealthBarAnchor" parent="." index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+
+[node name="AutomaticFactory" type="Node" parent="." node_paths=PackedStringArray("_building")]
+script = ExtResource("3")
+_building = NodePath("..")
 
 [node name="Model" parent="OperationalVisuals" instance=ExtResource("2")]
 

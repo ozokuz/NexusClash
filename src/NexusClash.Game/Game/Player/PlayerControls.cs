@@ -82,6 +82,9 @@ public static class ControlBindings
     /// <summary>G bids for the lot under the hammer what it asks for next, whatever the player is doing.</summary>
     public const Key Bid = Key.G;
 
+    /// <summary>Held, F shows what flows: grey buildings, the lines with their Goods, and the crossings by how long Carts wait there.</summary>
+    public const Key ShowFlow = Key.F;
+
     public const string ActionSelectHero = "select_hero";
 
     /// <summary>H selects the Side's Hero; Shift+H adds it to the selection.</summary>
@@ -311,6 +314,7 @@ public static class ControlBindings
         new ControlsSection("Worker Orders",
             new ControlsEntry("Assign to Station", "RMB"),
             new ControlsEntry("Build / resume a Construction site", "RMB"),
+            new ControlsEntry("Pull a Cart", "RMB"),
             new ControlsEntry("Deliver Cargo (once), or carry Goods in Long Combined", "Alt", "RMB")),
         new ControlsSection("Hero",
             new ControlsEntry("Select your Hero", KeyLabel(SelectHero)),
@@ -347,6 +351,7 @@ public static class ControlBindings
             new ControlsEntry("Next field of a line", "Tab"),
             new ControlsEntry("Bid at the auction", KeyLabel(Bid))),
         new ControlsSection("Other",
+            new ControlsEntry("What flows on the roads (hold)", KeyLabel(ShowFlow)),
             new ControlsEntry("This screen", KeyLabel(ToggleControls)),
             new ControlsEntry("Pause menu", "Esc"))
     };

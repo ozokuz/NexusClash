@@ -57,12 +57,13 @@ public static class OrderRejectionText
             OrderRejection.InvalidTarget => kind switch
             {
                 MatchOrderKind.CastAbility => "Pick a friendly building",
-                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger
-                    or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding or MatchOrderKind.SetTraySize
-                    or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall => BuildingGone,
+                MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
+                    or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine or MatchOrderKind.SetCircuit or MatchOrderKind.StartGenerator
+                    or MatchOrderKind.MakeCleaner or MatchOrderKind.SetLongShift or MatchOrderKind.SetTools => BuildingGone,
                 MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
                     or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Invalid Factory",
                 MatchOrderKind.PullStake => "That stake is gone",
+                MatchOrderKind.PullCart => "That Cart is gone",
                 _ => "Invalid target",
             },
             OrderRejection.FriendlyTarget when kind == MatchOrderKind.Steal => "Can't steal from your own Team",
@@ -78,6 +79,11 @@ public static class OrderRejectionText
             OrderRejection.NothingOverTheFence => "Nothing to trade over that fence any more",
             OrderRejection.CannotBeBigger => "That building can't be made Bigger",
             OrderRejection.AlreadyBigger => "Already made Bigger",
+            OrderRejection.CannotBeCleaner => "That building can't be made Cleaner",
+            OrderRejection.AlreadyCleaner => "Already made Cleaner",
+            OrderRejection.NoCrewToOverwork => "Nobody works in that building",
+            OrderRejection.UsesNoTools => "Tools don't make that building faster",
+            OrderRejection.HeapNotEmpty => "Waste still lies on that heap",
             OrderRejection.ShareNotHeld => "That Share has just changed hands",
             OrderRejection.ShareWait => "Wait before you buy another Share of that Side",
             OrderRejection.TargetNotVisible when kind == MatchOrderKind.GatherPile => PileGone,
@@ -230,7 +236,17 @@ public static class OrderRejectionText
             OrderRejection.NoRoadThere => "No road to tear up there",
             OrderRejection.NoRoadWork => "No road to work on there",
             OrderRejection.HasNoTrays => "That building has no trays",
-            OrderRejection.NotADepot => "Only an HQ or a Depot has haulers",
+            OrderRejection.NotADepot => kind == MatchOrderKind.SetHaulers ? "Only an HQ or a Depot has haulers" : "Only at a finished HQ or Depot",
+            OrderRejection.SameLineEnds => "A line needs two buildings",
+            OrderRejection.LineIsThere => "There is a line for that Good already",
+            OrderRejection.TooManyLines => "You have as many lines as you can",
+            OrderRejection.NoSuchLine => "That line is gone",
+            OrderRejection.NoCrossingThere => "Only where roads cross",
+            OrderRejection.NotACartYard => "Only a finished Cart Yard makes Carts",
+            OrderRejection.TooManyCarts => "You have as many Carts as you can",
+            OrderRejection.CannotPull => "Needs a Worker",
+            OrderRejection.UsesNoPower => "That building uses no power",
+            OrderRejection.NeedsNoColdStart => "Nobody has to turn its wheel now",
             _ => PlacementRejectionText.OfGround(OrderRejections.ToPlacement(rejection)) ?? "Can't do that",
         };
 
@@ -248,9 +264,9 @@ public static class OrderRejectionText
         MatchOrderKind.EnqueueUnit or MatchOrderKind.CancelWaitingUnit or MatchOrderKind.PauseProductionBuilding
             or MatchOrderKind.PauseAutomaticFactory or MatchOrderKind.SwitchRecipe => "Cannot control enemy Factory",
         MatchOrderKind.Deconstruct or MatchOrderKind.CancelDeconstruct or MatchOrderKind.Demolish or MatchOrderKind.ReleaseCrew or MatchOrderKind.ReviveHero
-            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger
-            or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding or MatchOrderKind.SetTraySize
-            or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall => "Cannot control an enemy building",
+            or MatchOrderKind.SetCranked or MatchOrderKind.SetPaidArrivals or MatchOrderKind.OfferBuilding or MatchOrderKind.MakeBigger or MatchOrderKind.MoveBuilding or MatchOrderKind.ChooseBuilding
+            or MatchOrderKind.SetTraySize or MatchOrderKind.SetHaulers or MatchOrderKind.SetFirstCall or MatchOrderKind.SetCartQueue or MatchOrderKind.SetKeep or MatchOrderKind.DrawLine => "Cannot control an enemy building",
+        MatchOrderKind.PullCart => "Cannot pull a rival's Cart",
         _ => "Cannot command enemy Units",
     };
 }

@@ -81,6 +81,7 @@ public static partial class Observer
                 Broker = mine ? BrokerViewOf(match, each) : null,
                 Pocket = readsBooks ? PocketViewOf(match, each) : null,
                 MarketLines = readsBooks || match.ReadsLinesOf(seat!.Value, each) ? match.MarketLinesOf(each)?.Set : null,
+                Power = mine ? PowerTotalsOf(match, each) : null,
             });
         }
 
@@ -106,14 +107,14 @@ public static partial class Observer
                 unit.Yaw,
                 unit.Hp,
                 unit.MaxHp,
-                unit.Mover.IsMoving && unit.CanAct,
+                (unit.Mover.IsMoving && unit.CanAct) || match.PullsNow(unit),
                 team ? DetailOf(match, unit, Mine(unit.Side), side) : null,
                 ConditionsOf(match, unit, team),
                 unit.Conditions.Armour,
                 unit.Conditions.SightLimit)
             {
                 Goal = unit.Neutral?.Goal.Kind,
-                Load = match.Stores != null && unit.Gathering is { HasCargo: true, CargoType: DefinitionId carried } hands ? new GoodAmount(carried, hands.CargoAmount) : null,
+                Load = match.Stores == null ? null : LoadOf(unit),
             });
         }
 
@@ -146,10 +147,11 @@ public static partial class Observer
                     team ? DetailOf(match, building, ownGoods: building.Side != SideId.Neutral && Mine(building.Side), side) : null,
                     ConditionsOf(match, building, side),
                     SwitchOf(building),
-                    BiggerOf(match, building),
+                    UpgradeOf(match, building),
                     FoldingOf(match, building, team))
                 {
                     Stores = StoresOf(match, building, team),
+                    Power = PowerOf(match, building, team),
                 });
             }
             else if (teamFog != null && teamFog.TryGetRememberedBuilding(building.Id, out RememberedBuilding memory))
@@ -212,6 +214,8 @@ public static partial class Observer
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
             Roads = RoadsFor(match, side),
+            Carts = CartsFor(match, side),
+            Smokes = side is SideId watching ? match.SmokeSeenBy(watching) : [],
             Market = MarketOf(match, seat),
             Land = LandOf(match, side),
             Fences = FencesOf(match, seat),
@@ -223,82 +227,6 @@ public static partial class Observer
             AuctionHouse = AuctionHouseOf(match, seat),
             Shocks = ShocksOf(match, seat),
         };
-    }
-
-    /// <summary>
-    /// The events of a tick <paramref name="after"/>'s viewer may know, judged by what it saw during
-    /// the tick: an entity counts as seen when it was in <paramref name="before"/> (the view taken
-    /// before the tick) or is in <paramref name="after"/> (the view taken after). A shot from an
-    /// unseen shooter at a seen target becomes an <see cref="UnseenShot"/>, which keeps only its
-    /// target end and the target's Side; a destroyed entity plays only when it was seen, so
-    /// leaving sight never looks like a destruction. Combat stops, HQ alerts, produced Units and cards that begin to work are only
-    /// for the owner's Team, and stolen Goods and spoiled batches for the Side that lost them alone; a finished building also for whoever sees it. A view can't tell which ground is seen,
-    /// so an ability's blast shows only to its own Team here.
-    /// </summary>
-    public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, MatchView after)
-    {
-        System.ArgumentNullException.ThrowIfNull(after);
-        SideId? viewer = after.Viewer.Side;
-        TeamId? team = viewer is SideId side ? TeamSeenWith(after, side) : null;
-        return Filter(
-            events,
-            after.Viewer,
-            before,
-            after.Epoch,
-            after.Sees,
-            _ => after.Fog == null,
-            owner => after.SideOf(owner)?.Team == team,
-            id => SideIn(after, id) ?? (before != null && before.Epoch == after.Epoch ? SideIn(before, id) : null));
-    }
-
-    /// <summary>
-    /// As <see cref="FilterEvents(IEnumerable{TickEvent}, MatchView?, MatchView)"/>, judging what
-    /// <paramref name="viewer"/> sees now straight from <paramref name="match"/>'s fog: for events
-    /// played inside a tick, before its view is taken.
-    /// </summary>
-    public static IReadOnlyList<TickEvent> FilterEvents(IEnumerable<TickEvent> events, MatchView? before, Match match, Viewer viewer)
-    {
-        System.ArgumentNullException.ThrowIfNull(match);
-        System.ArgumentNullException.ThrowIfNull(viewer);
-        if (SightOf(match, viewer) is not SideId side)
-        {
-            return Filter(events, Viewer.Spectator, before, match.ViewEpoch, static _ => true, static _ => true, static _ => true, static _ => null);
-        }
-
-        using FogOfWar.StillScope still = match.Fog.WhileNothingMoves();
-        return Filter(
-            events,
-            viewer,
-            before,
-            match.ViewEpoch,
-            id => match.TryGetUnit(id, out UnitState unit) ? match.KnowsWhere(side, unit) : match.Fog.IsVisibleTo(side, id),
-            at => match.Fog.IsVisible(side, at),
-            owner => match.AreAllies(owner, side),
-            id => SideIn(match, id) ?? (before != null && before.Epoch == match.ViewEpoch ? SideIn(before, id) : null));
-    }
-
-    /// <summary>The Team <paramref name="seat"/> sees with in <paramref name="view"/>: the one it still controls a Side of, else its own.</summary>
-    private static TeamId? TeamSeenWith(MatchView view, SideId seat) =>
-        view.SideOf(view.Controlled.Count > 0 ? view.Controlled[0] : seat)?.Team;
-
-    private static SideId? SideIn(MatchView view, EntityId id)
-    {
-        if (view.TryGetUnit(id, out UnitView unit))
-        {
-            return unit.Side;
-        }
-
-        return view.TryGetBuilding(id, out BuildingView building) ? building.Side : null;
-    }
-
-    private static SideId? SideIn(Match match, EntityId id)
-    {
-        if (match.TryGetUnit(id, out UnitState unit))
-        {
-            return unit.Side;
-        }
-
-        return match.TryGetBuilding(id, out BuildingState building) ? building.Side : null;
     }
 
     private static List<TickEvent> Filter(
@@ -350,7 +278,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -369,6 +297,13 @@ public static partial class Observer
                     if (isTeam(exploded.Side) || Saw(exploded.Building))
                     {
                         visible.Add(exploded);
+                    }
+
+                    break;
+                case AccumulatorBurst or BuildingBurned:
+                    if (isTeam(tickEvent.Side) || Saw(tickEvent is BuildingBurned burned ? burned.Building : ((AccumulatorBurst)tickEvent).Building))
+                    {
+                        visible.Add(tickEvent);
                     }
 
                     break;
@@ -485,14 +420,19 @@ public static partial class Observer
     private static UnitActivity ActivityOf(Match match, UnitState unit, SideId? viewer)
     {
         DefinitionId? Subject(EntityId id) => TryLocate(match, id, viewer, out _) ? DefinitionOf(match, id) : null;
-        if (StakeActivityOf(match, unit) is UnitActivity atStake)
+        if ((StakeActivityOf(match, unit) ?? CartActivityOf(match, unit)) is UnitActivity atPost)
         {
-            return atStake;
+            return atPost;
         }
 
         if (match.RoadWorkOf(unit.Id) != null)
         {
             return new UnitActivity(UnitActivityKind.WorkingOnRoad);
+        }
+
+        if (match.WheelOf(unit.Id) is { IsNone: false } generator)
+        {
+            return new UnitActivity(UnitActivityKind.StartingGenerator, Subject(generator));
         }
 
         if (match.RaceOf(unit.Id) is Events.RaceEntry race)
@@ -575,7 +515,7 @@ public static partial class Observer
             return new UnitActivity(UnitActivityKind.WaitingToHaul, Subject(depot));
         }
 
-        return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : UnitActivityKind.Idle);
+        return new UnitActivity(unit.Mover.IsMoving ? UnitActivityKind.Moving : unit.TicksToRest > 0 ? UnitActivityKind.Resting : UnitActivityKind.Idle);
     }
 
     private static DefinitionId? DefinitionOf(Match match, EntityId id)

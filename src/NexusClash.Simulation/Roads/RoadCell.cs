@@ -99,6 +99,10 @@ public static class RoadLinks
         return links;
     }
 
+    /// <summary>True where Carts have to take turns: three roads or more meet, or a road crosses rails.</summary>
+    public static bool IsJunction(System.ReadOnlySpan<byte> codes, RoadCells cells, int cell) =>
+        new RoadCell(codes[cell]).IsCrossing || System.Numerics.BitOperations.PopCount((uint)Of(codes, cells, cell)) >= 3;
+
     /// <summary>The sides on which more Rail-bed lies that <paramref name="cell"/>'s rails could run on to.</summary>
     public static RoadSides RailsBeside(System.ReadOnlySpan<byte> codes, RoadCells cells, int cell) => Beside(codes, cells, cell, isRail: true);
 

@@ -42,7 +42,18 @@ public sealed partial class Match
             return OrderRejection.RecipeNeedsDeposit;
         }
 
+        bool usedNone = PowerUseOf(building).Amount == 0;
+        if (IsGenerator(building))
+        {
+            // The fire burns on, and takes the other fuel next.
+            cycle.GoOnWith(named);
+            ForgetPowerUse(building, usedNone);
+            SizeTrays(building);
+            return OrderRejection.None;
+        }
+
         cycle.SwitchTo(named, Mode.RecipeSwitchSeconds * CostPerMilleOf(building.Side, LoweredCost.RecipeSwitch, building) / 1000f);
+        ForgetPowerUse(building, usedNone);
         SizeTrays(building);
         return OrderRejection.None;
     }

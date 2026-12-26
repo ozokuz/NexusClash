@@ -29,7 +29,7 @@ public sealed partial class ArenaHudController
                 ReasonPlaces.JumpTo(this, building.GlobalPosition);
             }
         };
-        foreach (Control panel in new[] { _ruleStatesRoot, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _stockpileBar.Panel })
+        foreach (Control panel in new[] { _ruleStatesRoot, _ruleStates.OwnPanel, _ruleStates.OthersPanel, _stockpileBar.Panel, _power })
         {
             panel.ItemRectChanged += PlaceAlarms;
             panel.VisibilityChanged += PlaceAlarms;
@@ -59,7 +59,7 @@ public sealed partial class ArenaHudController
     private void PlaceAlarms()
     {
         float top = _alarmsCorner.Y;
-        foreach (Control panel in new[] { _stockpileBar.Panel, _ruleStates.OwnPanel, _ruleStates.OthersPanel })
+        foreach (Control panel in new[] { _stockpileBar.Panel, _power, _ruleStates.OwnPanel, _ruleStates.OthersPanel })
         {
             top = panel.Visible ? Mathf.Max(top, panel.GetGlobalRect().End.Y + RuleStatesGap) : top;
         }

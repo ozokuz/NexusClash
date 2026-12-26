@@ -72,9 +72,21 @@ internal static class TestColonies
     /// <summary>A Worker of Cyan's Faction standing <paramref name="aside"/> of <paramref name="building"/>'s middle.</summary>
     public static EntityId WorkerBeside(Match match, EntityId building, Vector3 aside)
     {
-        DefinitionId worker = match.Definitions.Units.First(unit => unit.Gathering != null && unit.Hero == null).Id;
-        return match.SpawnUnit(SideId.Cyan, worker, match.GetBuilding(building).Position + aside);
+        return match.SpawnUnit(SideId.Cyan, WorkerOf(match), match.GetBuilding(building).Position + aside);
     }
+
+    /// <summary>Two more Workers stand beside <paramref name="building"/> and go in as its crew.</summary>
+    public static EntityId[] Crew(Match match, EntityId building)
+    {
+        EntityId[] crew = [.. Enumerable.Range(0, 2).Select(i => WorkerBeside(match, building, new Vector3(3.5f, 0f, i)))];
+        Assert.True(TestOrders.For(match, MatchOrderKind.Crew, crew, building).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => AreInside(match, building, crew), 15f));
+        return crew;
+    }
+
+    public static bool AreInside(Match match, EntityId building, EntityId[] units) => units.All(match.UnitsInsideOf(building).Select(unit => unit.Id).Contains);
+
+    public static DefinitionId WorkerOf(Match match) => match.Definitions.Units.First(unit => unit.Gathering != null && unit.Hero == null).Id;
 
     /// <summary>What lies in the <paramref name="role"/> store of <paramref name="building"/>; nothing when it has none.</summary>
     public static GoodAmounts In(Match match, EntityId building, StoreRole role) =>

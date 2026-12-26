@@ -266,6 +266,10 @@ public sealed partial class Match
                 _tickEvents.Add(new HqDamaged(_tick, building.Side, building.Position, target, amount));
             }
         }
+        else
+        {
+            DamageCart(target, amount, source);
+        }
 
         return true;
     }
@@ -300,7 +304,7 @@ public sealed partial class Match
 
     private SideId? SideOf(EntityId source) =>
         _unitsById.TryGetValue(source, out UnitState? unit) ? unit.Side
-            : _buildingsById.TryGetValue(source, out BuildingState? building) ? building.Side : null;
+            : _buildingsById.TryGetValue(source, out BuildingState? building) ? building.Side : _fleet?.Find(source)?.Side;
 
     /// <summary>One shot: who fires it, from where they stand and where it leaves the weapon, and what at.</summary>
     private readonly record struct Shot

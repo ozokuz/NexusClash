@@ -42,6 +42,15 @@ internal sealed class SalesLedger
     /// <summary>The pieces of <paramref name="good"/> that somebody didn't make; null for a Good that isn't on the Market.</summary>
     public BoughtGoods? Of(DefinitionId good) => Array.FindIndex(_goods, each => each.Id == good) is int index and >= 0 ? _bought[index] : null;
 
+    /// <summary>Forgets what is in <paramref name="building"/>, which is gone.</summary>
+    public void ForgetBuilt(EntityId building)
+    {
+        foreach (BoughtGoods bought in _bought)
+        {
+            bought.ForgetBuilt(building);
+        }
+    }
+
     public void Walk(IStateWalker walker)
     {
         foreach (BoughtGoods bought in _bought)

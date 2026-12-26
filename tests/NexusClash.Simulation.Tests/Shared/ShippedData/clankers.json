@@ -19,6 +19,7 @@
     "UnitCap": 24,
     "Upkeep": { "Good": "wood", "UnitsPerGood": 2 },
     "Roads": { "OffRoadSpeed": 0.6, "CarriesOnRoadsOnly": true, "LaysAtOnce": true, "DirtPrice": { "Goods": { "ore": 1 }, "Cells": 4 } },
+    "Power": { "StandsStillWithout": true, "Accumulator": "clanker_accumulator" },
     "BotPlan": {
       "Opening": ["wood_station", "ore_station", "metal_factory", "crystal_station", "robot_factory", "munitions_factory"],
       "Expansions": [
@@ -288,7 +289,8 @@
       "SightRange": 18,
       "WidthCells": 4,
       "DepthCells": 4,
-      "IsHq": true
+      "IsHq": true,
+      "Power": { "Makes": 40, "WireReach": 8, "FeedReach": 8 }
     },
     {
       "Id": "switch_room",
@@ -333,9 +335,17 @@
       "Outputs": { "metal": 2 },
       "Inputs": { "ore": 2 },
       "CycleSeconds": 6,
-      "OnDeposit": "gas"
+      "OnDeposit": "gas",
+      "Modes": ["short_combat", "short_economy"]
     },
-    { "Id": "metal_factory", "Factory": "metal_factory", "Outputs": { "metal": 2 }, "Inputs": { "wood": 1, "ore": 2 }, "CycleSeconds": 6 },
+    {
+      "Id": "metal_factory",
+      "Factory": "metal_factory",
+      "Outputs": { "metal": 2 },
+      "Inputs": { "wood": 1, "ore": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_combat", "short_economy"]
+    },
     { "Id": "munitions_factory", "Factory": "munitions_factory", "Outputs": { "ammo": 12 }, "Inputs": { "metal": 1 }, "CycleSeconds": 6 }
   ]
 }

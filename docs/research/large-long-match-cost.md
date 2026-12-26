@@ -7,8 +7,8 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 
 ## In short
 
-- **The Unit cap can stay at 80 for two, three and four Sides.** Four Sides of 80, with 60 stand-ins for Carts, now play at 4x at about
-  68 frames a second. Before #166 it was 13.
+- **The Unit cap can stay at 80 for two, three and four Sides.** Four Sides of 80, with 60 stand-ins for Carts, played at 4x at about
+  68 frames a second after #166, and 13 before it. The tree with all systems up to #171 plays at [39 to 50](#the-whole-tree-with-real-carts-171).
 - **All systems still to come share 0.8 ms per tick** ([the split](#the-budget-for-the-systems-to-come)). With that spent, four Sides
   should still draw nearly 60 frames a second at 4x.
 - **The game draws once a frame**, however many ticks fall in it. Until then it redrew every Unit, building and fog cell for ticks nobody
@@ -25,9 +25,59 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 | A frame at 1x | 16.4 | 7.7 | 8.0 |
 | A frame at 4x | 78.8 | 19.4 | 14.7 |
 
+## The whole tree with real Carts (#171)
+
+Measured on 26 December 2026 on titan as above, at simulation version 114 (104 before a renumbering): haulers, roads, reasons, power and Carts together. The simulation is the
+median of three runs. In `long_4` the 60 stand-ins are gone. Each Side has 15 real Carts with pullers instead, on roads of their own from
+the HQ to its Depots. All 60 are at work: after 90 s, 23 were driving and 37 loading, and none waited in a queue.
+
+| Scenario | Tick, mean | p95 | p99 | Longest | View | Tick + view | Movement | Path queries | Fog | Carts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `long_4` | 1.88 | 2.17 | 2.35 | 3.0 | 0.48 | **2.41** | 0.50 | 0.08 | 0.70 | 0.017 |
+| `long_4_no_carts` | 1.62 | 1.71 | 1.83 | 2.1 | 0.38 | **2.02** | 0.43 | 0.07 | 0.62 | 0.001 |
+| `long_4_half` | 0.92 | 1.00 | 1.36 | 1.5 | 0.25 | **1.18** | 0.17 | 0.06 | 0.46 | 0.010 |
+| `long_4_roads` | 1.95 | 2.15 | 2.85 | 15.8 | 0.47 | **2.44** | 0.52 | 0.09 | 0.72 | 0.014 |
+| `long_4_power` | 2.34 | 2.48 | 2.76 | 3.0 | 0.65 | **3.01** | 0.50 | 0.11 | 1.04 | 0.012 |
+| `long_4_battle` | 2.44 | 2.49 | 7.99 | 50.7 | 0.43 | **2.89** | 0.33 | 0.33 | 1.03 | 0.012 |
+| `long_4_mineral` | 1.97 | 2.12 | 2.49 | 2.7 | 0.48 | **2.47** | 0.48 | 0.07 | 0.83 | 0.012 |
+| `long_3` | 1.28 | 1.39 | 1.61 | 1.9 | 0.37 | **1.66** | 0.32 | 0.06 | 0.51 | 0.009 |
+| `long_3_battle` | 1.75 | 1.63 | 7.55 | 52.9 | 0.33 | **2.09** | 0.24 | 0.36 | 0.69 | 0.009 |
+| `long_2` | 0.75 | 1.02 | 1.11 | 1.3 | 0.27 | **1.03** | 0.19 | 0.06 | 0.29 | 0.006 |
+| `long_2_battle` | 1.06 | 1.11 | 3.98 | 30.0 | 0.26 | **1.32** | 0.15 | 0.20 | 0.47 | 0.006 |
+| `bot_ffa4` | 0.10 | 0.33 | 0.52 | 3.6 | 0.01 | **0.11** | 0.01 | 0.00 | 0.03 | 0.000 |
+
+**The Carts take 0.017 of their 0.15.** The same day's tree without #171 (version 103, one run) needed 2.00 for a tick of `long_4` with its
+stand-ins, so real Carts are 0.12 cheaper: they ask the navmesh for no paths. With their pullers, who are Units to fight and see, 15 Carts a
+Side cost 0.26 more than none. Queues don't make
+them dearer: the full ring of `CartJamTests`, where 45 of 72 Carts stand and wait on average, takes 0.020 a tick for its Carts.
+
+The longest ticks of the battles (30 to 60) are not from Carts: without #171 they were 59 and 60. They were not looked into.
+The Longest column of `long_4_battle` differed from 50 to 99 between runs.
+
+| Scenario | Keyframe | Size | Compress | Restore | View sent | Navmesh change | The tick after it |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `long_4` | 1.7 | 295 KiB | 1.2 | 1.9 | 25.7 KiB | 2.1 | 1.9 |
+| `long_4_no_carts` | 1.8 | 262 KiB | 0.9 | 2.1 | 22.8 KiB | 2.0 | 1.7 |
+| `long_3` | 1.1 | 227 KiB | 1.0 | 1.2 | 26.1 KiB | 2.8 | 1.4 |
+| `long_2` | 0.8 | 153 KiB | 0.7 | 0.9 | 25.6 KiB | 2.2 | 0.8 |
+| `bot_ffa4` | 0.2 | 14 KiB | 0.1 | 0.1 | 1.7 KiB | 1.6 | 0.1 |
+
+Carts, lines and waits add 14 KiB to the Keyframe of `long_4` (280 before) and 1 KiB to a view.
+
+Drawing `long_4`, 12 s for each speed, two runs with #171 and two without it, as single runs differ by a quarter:
+
+| Speed | A frame, without #171 | with #171 | Its p95, without | with | GPU, without | with |
+| --- | --- | --- | --- | --- | --- | --- |
+| paused | 6.6 and 7.9 | 6.5 and 7.7 | 9.5 and 12.7 | 8.7 and 11.8 | 1.9 and 2.3 | 2.0 and 2.3 |
+| 1x | 9.8 and 12.7 | 11.0 and 13.8 | 19.2 and 24.8 | 21.8 and 25.0 | 2.5 and 3.4 | 2.7 and 3.7 |
+| 4x | 19.9 and 24.7 | 20.1 and 25.5 | 27.1 and 33.6 | 27.6 and 35.0 | 5.8 and 6.5 | 5.8 and 6.6 |
+
+Carts add 3340 nodes and 150 draw calls, and at 1x about 1 ms a frame. At 4x the game now draws 39 to 50 frames a second, not the 60 this budget was made for.
+That was so before #171. Since the 14.7 of version 89 the stage got 24 more buildings and a view that costs 0.1 more; what else made a frame dearer isn't known.
+
 ## With real haulers (#168)
 
-Measured at simulation version 100 (94 before a renumbering) on the same machine, one run each. `long_4` now has 6 Depots a Side with real haulers in place of the 40
+Measured at simulation version 110 (100 before a renumbering) on the same machine, one run each. `long_4` now has 6 Depots a Side with real haulers in place of the 40
 Units that walked between doors, which makes it 144 buildings in place of 120. Its numbers can't be compared with the tables below, so the
 stand-ins were measured again on the same day.
 
@@ -46,13 +96,13 @@ from the 24 extra buildings and the pallets of #167.
 ## What was measured
 
 `long_4` is the stage `LargeLongMatch` of the scenario catalogue: Long Combined on a raised 192 x 192 m Forest World, four Sides with 30
-buildings and 80 Units each (what follows was so until #168). Of those 80, 40 walk between building doors as haulers, 14 gather and 26 stand guard. On top, each Side has
-15 Workers that get a new Move every cell, as stand-ins for Carts. No Bot thinks in it, so nothing here counts Bots.
+buildings and 80 Units each (what follows was so until #168). Of those 80, 40 walk between building doors as haulers, 14 gather and 26 stand guard. On top, each Side had
+15 Workers that got a new Move every cell, as stand-ins for Carts until #171. No Bot thinks in it, so nothing here counts Bots.
 
 | Name | Differs from `long_4` in |
 | --- | --- |
 | `long_2`, `long_3` | two or three Sides |
-| `long_4_no_carts` | no stand-ins for Carts |
+| `long_4_no_carts` | no Carts |
 | `long_4_half` | 40 Units a Side |
 | `long_4_battle` and the like | the 26 fighters meet in the middle |
 | `long_4_mineral` | the Mineral Planet |
@@ -74,7 +124,7 @@ Milliseconds per tick, mean, for the whole match of four Sides. Measure with `lo
 | System | Budget | Notes |
 | --- | --- | --- |
 | Hauler jobs | 0.20 | Uses 0.008 ([#168](#with-real-haulers-168)). Choosing jobs only: the walking of 160 haulers is in the numbers already. That is one new job every few ticks; never search all jobs for each hauler on each tick. |
-| Carts | 0.15 | On top of the 0.39 that the 60 stand-ins cost (0.0065 each, as Units with navmesh paths and avoidance). Carts that walk from cell to cell over roads need neither, so they should cost less than the stand-ins and give time back. |
+| Carts | 0.15 | Uses 0.017 for 60 Carts ([#171](#the-whole-tree-with-real-carts-171)). They go from cell to cell with cached paths over the roads, without navmesh or avoidance. Their pullers cost as much as other Units do. |
 | Roads and path cost | 0.15 | Spread over many ticks. Each navmesh change costs 2 to 4 ms, and in the next tick everybody who moves looks for a new path (3.1 ms in all). Lay a dragged road as one change, and don't cut the navmesh for roads at all if a cost by cell can do it. |
 | Reason chain | 0.10 | Work out reasons when a building's state changes, or a few buildings per tick. 120 buildings each tick leave 0.8 microseconds for each. |
 | Power | 0.05 | Recompute a grid only when it changes. |
@@ -239,3 +289,16 @@ Placing a road takes about 1 ms once, and Rail-bed 5 to 12 ms, as it is checked 
 batches of up to 48 cells every few seconds, and the tick of a batch is the longest: about 14 ms. It was up to 22 ms until its tiles of the
 navmesh were built side by side on several threads and Units took turns looking for new paths over 8 ticks. About 2 ms of it checks that
 the batch shuts no Unit, building or Deposit in. The test that a drawn line of 41 cells goes in as one change keeps the batch from being smaller.
+
+## Power
+
+Measured with #174 on titan as above. `long_4_power` is `long_4` with a Generator, a line of Pylons and an Accumulator for every Side's
+buildings, 140 more buildings in all (284 instead of 144):
+
+| Scenario | The power section of a tick |
+| --- | --- |
+| `long_4`, with the HQs' own power only | 0.003 |
+| `long_4_power` | 0.007 |
+
+The budget is 0.05. A tick of `long_4_power` takes 2.5 where one of `long_4` takes 2.0. Nearly all of that is the Fog and the views of the
+140 more buildings, not the power.

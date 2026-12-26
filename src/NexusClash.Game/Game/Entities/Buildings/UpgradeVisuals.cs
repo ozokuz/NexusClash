@@ -1,0 +1,65 @@
+using Godot;
+using NexusClash.App;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Views;
+
+namespace NexusClash.Entities.Buildings;
+
+/// <summary>
+/// What tells a building that was made Bigger or Cleaner from others, authored in upgrade_visuals.tscn: scaffolding around it while it is
+/// closed, then a dark tower with two stacks for a Bigger one and a white drum for a Cleaner one. In a Match mode with a Market, where there is
+/// only Bigger, it stands taller with a band round its foot instead. A folded building lies low in the same scaffolding. Everyone who sees the building sees it.
+/// </summary>
+public sealed partial class UpgradeVisuals : Node3D
+{
+    private const string ScenePath = "res://Game/Entities/Buildings/upgrade_visuals.tscn";
+
+    [Export] private Node3D _scaffold = null!;
+    [Export] private Node3D _band = null!;
+    [Export] private Node3D _bigger = null!;
+    [Export] private Node3D _cleaner = null!;
+
+    /// <summary>How much taller a building with a band stands.</summary>
+    [Export] private float _heightFactor = 1.25f;
+
+    /// <summary>How tall a folded building is.</summary>
+    [Export] private float _foldedHeightFactor = 0.4f;
+
+    /// <summary>How far the middle of the tower or the drum is from both edges of the footprint.</summary>
+    [Export] private float _fromEdge = 0.7f;
+
+    public bool ShowsScaffold => _scaffold.Visible;
+
+    /// <summary>True while it can be told from afar which of the two it is.</summary>
+    public bool Shows(UpgradeKind kind) => (kind == UpgradeKind.Bigger ? _bigger : _cleaner).Visible;
+
+    /// <summary>Puts the visuals round a building of <paramref name="footprint"/>. Scaffold and band are authored for a footprint of one metre.</summary>
+    public static UpgradeVisuals Create(Node3D building, Vector2 footprint)
+    {
+        UpgradeVisuals visuals = ResourceCache.Load<PackedScene>(ScenePath).Instantiate<UpgradeVisuals>();
+        building.AddChild(visuals);
+        visuals._scaffold.Scale = new Vector3(footprint.X, 1f, footprint.Y);
+        visuals._band.Scale = new Vector3(footprint.X, 1f, footprint.Y);
+        Vector3 corner = new((footprint.X * 0.5f) - visuals._fromEdge, 0f, visuals._fromEdge - (footprint.Y * 0.5f));
+        visuals._cleaner.Position = corner;
+        visuals._bigger.Position = corner with { X = -corner.X };
+        return visuals;
+    }
+
+    /// <summary>
+    /// Shows how far <paramref name="upgrade"/> is, null for a building without one. The meshes under <paramref name="operational"/> lie low while it is folded; with
+    /// <paramref name="stretches"/> they grow once the upgrade is done.
+    /// </summary>
+    public void Show(UpgradeView? upgrade, bool isFolded, Node3D? operational, bool stretches)
+    {
+        bool isDone = upgrade is { IsClosed: false };
+        _scaffold.Visible = isFolded || upgrade is { IsClosed: true };
+        _band.Visible = isDone && stretches;
+        _bigger.Visible = isDone && !isFolded && !stretches && upgrade!.Kind == UpgradeKind.Bigger;
+        _cleaner.Visible = isDone && !isFolded && !stretches && upgrade!.Kind == UpgradeKind.Cleaner;
+        if (operational != null)
+        {
+            operational.Scale = new Vector3(1f, isFolded ? _foldedHeightFactor : isDone && stretches ? _heightFactor : 1f, 1f);
+        }
+    }
+}

@@ -197,6 +197,48 @@ public enum MatchOrderKind : byte
 
     /// <summary>Workers lay and tear up the roads their Side has planned, from the named cell on.</summary>
     WorkOnRoads = 174,
+
+    /// <summary>The Side draws a line: its Carts bring a Good from one of its HQs and Depots (Target) to another (Value).</summary>
+    DrawLine = 185,
+
+    /// <summary>How many Carts the Side wants on a line, in Value.</summary>
+    SetLineCarts = 186,
+
+    /// <summary>What the Carts of a line bring back; without a Good they come back empty.</summary>
+    SetLineReturn = 187,
+
+    /// <summary>The Side takes a line away. Its Carts bring in what is on them and are free.</summary>
+    RemoveLine = 188,
+
+    /// <summary>How much of a Good an HQ or a Depot keeps: Carts take only what is over that.</summary>
+    SetKeep = 189,
+
+    /// <summary>Which way goes first over a crossing (<see cref="MatchOrder.RightOfWay"/>), or neither.</summary>
+    SetRightOfWay = 190,
+
+    /// <summary>How many more Carts a Cart Yard is to make, in Value.</summary>
+    SetCartQueue = 191,
+
+    /// <summary>The nearest of the named Workers pulls a Cart of its Side, in place of whoever does.</summary>
+    PullCart = 192,
+
+    /// <summary>What the Carts of a line bring there. What is on them already goes to the nearest Depot with room.</summary>
+    SetLineGood = 193,
+
+    /// <summary>The Side puts a building on one of the three circuits of its network.</summary>
+    SetCircuit = 205,
+
+    /// <summary>Workers turn the wheel of a Generator whose fire went out.</summary>
+    StartGenerator = 206,
+
+    /// <summary>The crew of a building works a long shift (Value 1), or no longer does (0).</summary>
+    SetLongShift = 236,
+
+    /// <summary>A factory keeps Tools in its In-tray and works faster with them (Value 1), or no longer does (0).</summary>
+    SetTools = 237,
+
+    /// <summary>A factory is made Cleaner, in place of <see cref="MakeBigger"/>.</summary>
+    MakeCleaner = 238,
 }
 
 /// <summary>

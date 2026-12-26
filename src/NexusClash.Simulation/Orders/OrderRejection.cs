@@ -477,4 +477,55 @@ public enum OrderRejection : ushort
 
     /// <summary>A building can't be placed on Rail-bed.</summary>
     OnRailBed = 427,
+
+    // Carts and lines.
+
+    /// <summary>A line begins and ends at two different Depots.</summary>
+    SameLineEnds = 440,
+
+    /// <summary>The Side has such a line already.</summary>
+    LineIsThere = 441,
+
+    /// <summary>The Side has as many lines as it may.</summary>
+    TooManyLines = 442,
+
+    /// <summary>The Side has no such line.</summary>
+    NoSuchLine = 443,
+
+    /// <summary>No roads cross there, as far as the Side sees.</summary>
+    NoCrossingThere = 444,
+
+    /// <summary>The building is no finished Cart Yard.</summary>
+    NotACartYard = 445,
+
+    /// <summary>The Side would have more Carts than it may.</summary>
+    TooManyCarts = 446,
+
+    /// <summary>None of the Units can pull a Cart.</summary>
+    CannotPull = 447,
+
+    // Power.
+
+    /// <summary>Power does nothing for the building, so it is on no circuit.</summary>
+    UsesNoPower = 460,
+
+    /// <summary>The building is no Generator, or its fire didn't go out.</summary>
+    NeedsNoColdStart = 461,
+
+    // Long shifts, Tools, waste and upgrades.
+
+    /// <summary>Nobody works in the building whose shift could be longer.</summary>
+    NoCrewToOverwork = 500,
+
+    /// <summary>Nothing about the building could be made Cleaner.</summary>
+    CannotBeCleaner = 501,
+
+    /// <summary>The building was made Cleaner already, which it is for good.</summary>
+    AlreadyCleaner = 502,
+
+    /// <summary>The heap holds waste, which has to go somewhere first.</summary>
+    HeapNotEmpty = 503,
+
+    /// <summary>Tools don't make the building faster.</summary>
+    UsesNoTools = 504,
 }

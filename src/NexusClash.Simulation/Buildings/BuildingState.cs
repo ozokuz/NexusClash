@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Heroes;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Navigation;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Production;
 
 namespace NexusClash.Simulation.Buildings;
@@ -133,6 +134,9 @@ public sealed class BuildingState
 
     /// <summary>What it keeps for the rules of a mode with an economy.</summary>
     public WorksState Works { get; } = new();
+
+    /// <summary>What it keeps for the rules of a mode with power.</summary>
+    public PowerState Power { get; } = new();
 
     /// <summary>What Heroes' abilities do to it for now.</summary>
     public BuildingConditions Conditions { get; } = new();
@@ -340,6 +344,7 @@ public sealed class BuildingState
     {
         _side = side;
         _builders.Clear();
+        Power.Use = null; // Its new Side's Faction may use another amount, or none.
         ShownReason = null; // It named the people of the Side that had it.
     }
 

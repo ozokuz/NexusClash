@@ -74,7 +74,7 @@
       "MaxHp": 60,
       "Speed": 4.2,
       "SightRange": 12,
-      "Stealing": { "Amount": 8, "Seconds": 3, "ThievesPerBuilding": 3 },
+      "Stealing": { "Amount": 8, "Seconds": 3, "ThievesPerBuilding": 3, "GoesBack": true, "LoadedSpeed": 1 },
       "Weapon": { "Damage": 6, "Interval": 1, "Range": 1.25, "PicksTargets": true },
       "InteractionReach": 1.25
     },
@@ -367,9 +367,17 @@
       "Outputs": { "metal": 3 },
       "Inputs": { "ore": 2 },
       "CycleSeconds": 6,
-      "OnDeposit": "gas"
+      "OnDeposit": "gas",
+      "Modes": ["short_combat", "short_economy"]
     },
-    { "Id": "smithy", "Factory": "smithy", "Outputs": { "metal": 3 }, "Inputs": { "wood": 2, "ore": 2 }, "CycleSeconds": 6 },
+    {
+      "Id": "smithy",
+      "Factory": "smithy",
+      "Outputs": { "metal": 3 },
+      "Inputs": { "wood": 2, "ore": 2 },
+      "CycleSeconds": 6,
+      "Modes": ["short_combat", "short_economy"]
+    },
     { "Id": "fences_stall", "Factory": "fences_stall", "Outputs": { "shinies": 3 }, "Inputs": { "crystal": 1 }, "CycleSeconds": 10 }
   ]
 }

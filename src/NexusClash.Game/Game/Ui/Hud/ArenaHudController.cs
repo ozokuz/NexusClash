@@ -111,6 +111,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         MakeRoomForPlacementHint();
         MakeRoomForHints();
         MakeRoomForAlarms();
+        ListenForLines();
         _stockpileBar.Panel.Resized += PlaceUnderStockpileBar;
 
         _buildBar.SetAvailableProvider(PlayerStockpileAmounts);
@@ -212,6 +213,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindBuyouts(match);
         BindHints(match);
         BindReasons(match);
+        _flow.Bind(match);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged += HandleHqDamaged;
@@ -240,35 +242,10 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         _shownGoods = null;
         _stockpileBar?.Bind(_playerSide, GoodsMatch());
+        _power.Bind(GoodsMatch(), _playerSide?.Side);
         RefreshGoods();
         RefreshBuildMenuVisuals();
     }
-
-    /// <summary>
-    /// Shows the Spectator's HUD for <paramref name="match"/>: the side panel and fog switcher in
-    /// place of the own Side's Stockpile bar and build bar.
-    /// </summary>
-    public void BindSpectating(MatchController match)
-    {
-        _stockpileBar.Panel.Visible = false;
-        _buildBar.Panel.Visible = false;
-        _spectatorPanel.Bind(match);
-    }
-
-    /// <summary>A Defeated player switches to the Spectator's HUD; a later defeat may open more fog views.</summary>
-    private void HandleSideDefeated(SideId side)
-    {
-        if (_boundMatch != null && _boundMatch.HoldsSeat && _boundMatch.IsSpectating && !_boundMatch.HasMatchEnded)
-        {
-            BindSpectating(_boundMatch);
-        }
-    }
-
-    /// <summary>Shows the playback bar when no human holds a Seat of <paramref name="match"/>; hides it otherwise.</summary>
-    public void BindPlayback(MatchController match) => _playbackBar.Bind(match);
-
-    /// <summary>Adds the Replay controls (Restart, timeline) for <paramref name="player"/> to the playback bar.</summary>
-    public void BindReplay(ReplayPlayer player) => _playbackBar.BindReplay(player);
 
     public void BindSelection(SelectionManager selection)
     {
@@ -443,9 +420,13 @@ public sealed partial class ArenaHudController : CanvasLayer
 
         if (_placementHint != null)
         {
-            if (_placementController is { IsDrawingRoad: true })
+            if (_placementController is { IsDrawingRoad: true, CartToolText.Length: > 0 })
             {
-                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config?.Roads)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
+                _placementHint.ShowCartTool(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.CartToolText, _shownSpot = PlacementSpotText());
+            }
+            else if (_placementController is { IsDrawingRoad: true })
+            {
+                _placementHint.ShowRoad(RoadTools.ShownAs(_placementController.ActiveBuildingType, config)?.DisplayName ?? string.Empty, _placementController.MissingGoods, _shownSpot = PlacementSpotText());
             }
             else if (isPlacing)
             {
@@ -468,6 +449,7 @@ public sealed partial class ArenaHudController : CanvasLayer
         BindBuyouts(null);
         BindHints(null);
         BindReasons(null);
+        _flow.Bind(null);
         if (_boundMatch != null)
         {
             _boundMatch.HqDamaged -= HandleHqDamaged;

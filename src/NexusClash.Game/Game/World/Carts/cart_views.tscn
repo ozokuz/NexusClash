@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/World/Carts/CartViews.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Game/World/Carts/cart_visual.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Game/World/Roads/right_of_way.tscn" id="3"]
+
+[node name="Carts" type="Node3D"]
+script = ExtResource("1")
+_cartScene = ExtResource("2")
+_signScene = ExtResource("3")
+_signOffset = Vector3(0.42, 0, 0.42)

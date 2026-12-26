@@ -110,6 +110,7 @@ public sealed partial class BuildingPlacementController
         ClearUnitsToMove();
         ClearNeighbours();
         ClearDepotCircle();
+        ClearPower();
         SiteRecipe = null;
     }
 }

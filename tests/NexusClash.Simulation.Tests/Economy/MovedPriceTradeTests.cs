@@ -106,6 +106,38 @@ public sealed class MovedPriceTradeTests
     public void ASiteThatIsTakenBackDoesNotMakeCheapGoodsDear()
     {
         Match match = TestMarketSchemes.OnFlatGround(economy: TestMarketSchemes.Economy with { ShelfDriftPerMille = 0 });
+        (EntityId site, int wood, Credits cost) = SiteOfCheapWood(match);
+
+        TestMatches.RunUntil(match, () => match.CardsInPlay.Count == 0, 30f);
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, site).Succeeded);
+
+        Assert.Equal(wood, TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Wood]);
+        Assert.InRange(match.EarnedBy(SideId.Orange, ShippedGoods.Wood, wood).Hundredths, 1, cost.Hundredths);
+    }
+
+    /// <summary>Who buys a building built with cheap Goods gets them back as what they were too, and the seller keeps no memory of them for its other buildings.</summary>
+    [Fact]
+    public void ABuildingThatIsSoldDoesNotMakeCheapGoodsDear()
+    {
+        Match match = TestMarketSchemes.OnFlatGround(economy: TestMarketSchemes.Economy with { ShelfDriftPerMille = 0 });
+        (EntityId site, int wood, Credits cost) = SiteOfCheapWood(match);
+        TestMatches.RunUntil(match, () => match.CardsInPlay.Count == 0, 30f);
+        Assert.True(match.FinishConstruction(site));
+        TestMatches.SetGoods(match, SideId.Lime, ShippedGoods.Of());
+        TestMatches.Order(match, SideId.Orange, MatchOrder.OfferBuilding(SideId.Orange, site, 1));
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Lime, MatchOrder.BuyBuilding(SideId.Lime, site, 1)).Rejection);
+
+        Assert.True(TestMatches.Order(match, SideId.Lime, MatchOrder.ForUnits(MatchOrderKind.Deconstruct, SideId.Lime, [], site)).Succeeded);
+        TestLand.RunSeconds(match, TestLand.TakeDownSeconds + 1);
+
+        int back = TestMatches.GoodsOf(match, SideId.Lime)[ShippedGoods.Wood];
+        Assert.InRange(back, 1, wood);
+        Assert.InRange(match.EarnedBy(SideId.Lime, ShippedGoods.Wood, back).Hundredths, 1, cost.Hundredths * back / wood);
+    }
+
+    /// <summary>Has Orange buy the Wood of a Warehouse at half its price and use it all for the site.</summary>
+    private static (EntityId Site, int Wood, Credits Cost) SiteOfCheapWood(Match match)
+    {
         TestMatches.SetGoods(match, SideId.Orange, ShippedGoods.Of());
         Vector3 at = new(6f, 0f, 6f);
         EntityId worker = TestLand.WorkerAt(match, SideId.Orange, at);
@@ -118,12 +150,7 @@ public sealed class MovedPriceTradeTests
         Assert.Equal(OrderRejection.None, TestEconomy.Buy(match, ShippedGoods.Wood, wood, SideId.Orange));
         Credits cost = had - TestLand.CreditsOf(match, SideId.Orange);
         Assert.Equal(OrderRejection.None, TestMatches.Place(match, SideId.Orange, TestLand.Warehouse, at).Rejection);
-
-        TestMatches.RunUntil(match, () => match.CardsInPlay.Count == 0, 30f);
-        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, match.Buildings.Single(site => site.Side == SideId.Orange).Id).Succeeded);
-
-        Assert.Equal(wood, TestMatches.GoodsOf(match, SideId.Orange)[ShippedGoods.Wood]);
-        Assert.InRange(match.EarnedBy(SideId.Orange, ShippedGoods.Wood, wood).Hundredths, 1, cost.Hundredths);
+        return (match.Buildings.Single(site => site.Side == SideId.Orange).Id, wood, cost);
     }
 
     private static void SellAll(Match match, SideId[] sides)

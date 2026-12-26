@@ -21,6 +21,8 @@ internal static class WorkReasons
         new(QuestionKind.StandsStill, Broken),
         new(QuestionKind.StandsStill, NotReady),
         new(QuestionKind.StandsStill, Paused),
+        .. PowerReasons.Rules,
+        .. WorkshopReasons.Rules,
         new(QuestionKind.StandsStill, NoCrew),
         new(QuestionKind.StandsStill, OutTrayFull),
         new(QuestionKind.StandsStill, UnitCapReached),
@@ -65,7 +67,7 @@ internal static class WorkReasons
             ? new Answer(new ReasonStep(ReasonKind.Broken, question.At), Weight: StandstillWeight.Mild)
             : null;
 
-    /// <summary>It gets ready for another recipe or is being made Bigger, which other icons over it say already.</summary>
+    /// <summary>It gets ready for another recipe or is being upgraded, which other icons over it say already.</summary>
     private static Answer? NotReady(ReasonSearch search, Question question)
     {
         if (search.BuildingAt(question.At) is not { IsOperational: true } building)
@@ -119,7 +121,7 @@ internal static class WorkReasons
     }
 
     /// <summary>A crew has something to do in a factory with a recipe, in a Turret and in a Production building with something in its queue.</summary>
-    private static bool HasWork(ReasonSearch search, BuildingState building) =>
+    internal static bool HasWork(ReasonSearch search, BuildingState building) =>
         building.AutomaticFactory != null ? search.Match.ActiveRecipeOf(building) != null
             : building.ProductionBuilding is ProductionBuildingState queue ? queue.HasActiveBuild || queue.Waiting.Count > 0
             : building.Turret != null;
@@ -132,7 +134,7 @@ internal static class WorkReasons
         }
 
         GoodAmounts batch = search.Match.Definitions.GetBuilding(building.Definition).StationGood is DefinitionId gathered ? [new GoodAmount(gathered, 1)]
-            : building.AutomaticFactory is { IsProducing: false } && search.Match.ActiveRecipeOf(building) is FactoryRecipeRecord recipe ? recipe.Outputs
+            : building.AutomaticFactory is { IsProducing: false } && search.Match.ActiveRecipeOf(building) is FactoryRecipeRecord recipe ? search.Match.OutputsOf(building, recipe)
             : [];
         foreach (GoodAmount output in batch)
         {

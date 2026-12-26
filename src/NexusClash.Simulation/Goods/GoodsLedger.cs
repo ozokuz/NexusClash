@@ -5,23 +5,26 @@ namespace NexusClash.Simulation.Goods;
 /// <summary>Why the Goods in a match became more or fewer. Kept in Keyframes: append only, and give each new way to lose Goods its own.</summary>
 internal enum GoodsFlow
 {
-    /// <summary>Put into a store by a rule: opening Goods, what a building made, refunds and gifts.</summary>
+    /// <summary>Put into a store or onto the ground by a rule: opening Goods, what a building made, refunds, gifts and what a wreck left.</summary>
     Deposited = 0,
 
-    /// <summary>Taken out of a Deposit or a Pile by hand.</summary>
+    /// <summary>Taken out of a Deposit by hand.</summary>
     Gathered = 1,
 
     /// <summary>Taken out of a store by a rule: made into something else, built with, fired or paid.</summary>
     Used = 2,
 
-    /// <summary>Lost with the building it lay in.</summary>
+    /// <summary>Lost with the building it lay in: what didn't fall out of it.</summary>
     LostWithBuilding = 3,
 
-    /// <summary>Lost with the Unit that carried it.</summary>
-    LostWithCarrier = 4,
+    /// <summary>It lay on the ground until its time was up.</summary>
+    LostOnGround = 4,
 
     /// <summary>Its Side had no place left at all to put it.</summary>
     LostWithoutStore = 5,
+
+    /// <summary>Lost with the Cart it was on: what didn't fall off it.</summary>
+    LostWithCart = 6,
 }
 
 /// <summary>What came into a match and left it, by <see cref="GoodsFlow"/> and Good. What came less what left must lie somewhere: the conservation check counts it.</summary>

@@ -7,6 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Production;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.SelectionPanel;
 
 namespace NexusClash.Systems.Production;
 
@@ -83,7 +84,7 @@ public sealed partial class AutomaticFactory : Node
         if (IsProducing && ActiveRecipe(match) is FactoryRecipeRecord recipe)
         {
             int pct = Mathf.RoundToInt(Progress * 100f);
-            return $"Producing {GoodsOf(match ?? MatchController.FindFor(this)).Format(recipe.Outputs)}  {pct}% ({RemainingSeconds:0.0}s left)";
+            return $"{StatusText.Working(recipe, GoodsOf(match ?? MatchController.FindFor(this)))}  {pct}% ({RemainingSeconds:0.0}s left)";
         }
 
         string reason = BlockReason;

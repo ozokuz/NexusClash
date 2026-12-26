@@ -151,7 +151,9 @@ public sealed partial class Match
             return OrderRejection.UnderAttack;
         }
 
-        return IsHq(building) && !HasAnotherStandingHq(building) ? OrderRejection.HqNeedsAnotherHq : OrderRejection.None;
+        return IsHq(building) && !HasAnotherStandingHq(building) ? OrderRejection.HqNeedsAnotherHq
+            : HoldsWaste(building) ? OrderRejection.HeapNotEmpty
+            : OrderRejection.None;
     }
 
     private OrderRejection CanDemolish(BuildingState building)
@@ -161,7 +163,9 @@ public sealed partial class Match
             return OrderRejection.CannotDemolishHq;
         }
 
-        return building.UnderAttackRemaining > 0f ? OrderRejection.UnderAttack : OrderRejection.None;
+        return building.UnderAttackRemaining > 0f ? OrderRejection.UnderAttack
+            : HoldsWaste(building) ? OrderRejection.HeapNotEmpty
+            : OrderRejection.None;
     }
 
     /// <summary>True when <paramref name="hq"/>'s Side has another live, finished HQ that is not being Deconstructed.</summary>

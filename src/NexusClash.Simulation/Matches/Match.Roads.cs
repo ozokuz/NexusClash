@@ -36,8 +36,8 @@ public sealed partial class Match
         && _buildingsById.TryGetValue(from, out BuildingState? source) && _buildingsById.TryGetValue(to, out BuildingState? target)
         && !roads.Joins(source.NavFootprint, target.NavFootprint);
 
-    /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as the road under it or the lack of one changes it.</summary>
-    internal float PaceOf(UnitState unit) => _roads == null ? unit.Speed : unit.Speed * GroundSpeed(unit.Side, _roads.At(unit.Position));
+    /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as what it carries and the road under it or the lack of one change it.</summary>
+    internal float PaceOf(UnitState unit) => LoadFactorOf(unit) * (_roads == null ? unit.Speed : unit.Speed * GroundSpeed(unit.Side, _roads.At(unit.Position)));
 
     private float GroundSpeed(SideId side, RoadCell road) =>
         road.IsForFeet ? _roads!.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side);
@@ -198,7 +198,7 @@ public sealed partial class Match
         HashSet<int> cells = [];
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive)
+            if (unit.IsAlive && !IsHarnessed(unit))
             {
                 cells.UnionWith(RoadGround.CellsUnder(BuildGrid, new NavFootprint(unit.Position, new Vector2(2f * unit.Radius))));
             }

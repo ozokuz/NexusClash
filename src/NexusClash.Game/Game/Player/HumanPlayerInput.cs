@@ -16,6 +16,7 @@ using NexusClash.Systems.Lan;
 using NexusClash.Systems.Orders;
 using NexusClash.Ui.Screens;
 using NexusClash.World;
+using NexusClash.World.Carts;
 using NexusClash.World.Stakes;
 using NexusClash.World.Traders;
 using NexusClash.Simulation.Orders;
@@ -407,6 +408,11 @@ public sealed partial class HumanPlayerInput : Node
             return;
         }
 
+        if (altHeld && TryRightClickRaid(hitNode, hitPoint, shiftHeld, cursorPos))
+        {
+            return;
+        }
+
         // A Pile sends those who gather its Good; for anyone else it is only ground.
         if (PlayerWorldPicking.FindAncestor<Pile>(hitNode) is Pile pile && TryRightClickPile(pile, shiftHeld, cursorPos))
         {
@@ -414,6 +420,11 @@ public sealed partial class HumanPlayerInput : Node
         }
 
         if (PlayerWorldPicking.FindAncestor<ClaimStake>(hitNode) is ClaimStake stake && TryRightClickStake(stake))
+        {
+            return;
+        }
+
+        if (PlayerWorldPicking.FindAncestor<CartVisual>(hitNode) is CartVisual cart && TryRightClickCart(cart))
         {
             return;
         }
@@ -446,6 +457,11 @@ public sealed partial class HumanPlayerInput : Node
             // A friendly Construction site is built, a Resource Station worked, a Munitions Factory rearmed at.
             // A job picked in the selection panel comes before what the building is otherwise clicked for.
             if (PickedRetrainJob != null && !altHeld && !hitBuilding.IsUnderConstruction && TryRightClickRetrain(hitBuilding, shiftHeld, cursorPos))
+            {
+                return;
+            }
+
+            if (!altHeld && !shiftHeld && TryRightClickColdGenerator(hitBuilding))
             {
                 return;
             }

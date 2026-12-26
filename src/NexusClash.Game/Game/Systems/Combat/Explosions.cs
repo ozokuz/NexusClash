@@ -15,6 +15,7 @@ public sealed partial class Explosions : Node3D
     [Export] private MatchController? _matchController;
     [Export] private PackedScene _explosionScene = null!;
     [Export] private PackedScene _shotBurstScene = null!;
+    [Export] private PackedScene _accumulatorBurstScene = null!;
     /// <summary>How far an explosion is drawn when the viewer no longer has the building, in metres.</summary>
     [Export] private float _unknownReach = 4f;
 
@@ -33,6 +34,8 @@ public sealed partial class Explosions : Node3D
             _matchController.ExplosionSeen += Show;
             _matchController.ShotBurstSeen += ShowShotBurst;
             _matchController.AbilityBlastSeen += ShowBlast;
+            _matchController.AccumulatorBurstSeen += ShowAccumulatorBurst;
+            _matchController.BurningSeen += ShowBurning;
             _matchController.EffectsCleared += Clear;
         }
     }
@@ -44,6 +47,8 @@ public sealed partial class Explosions : Node3D
             _matchController.ExplosionSeen -= Show;
             _matchController.ShotBurstSeen -= ShowShotBurst;
             _matchController.AbilityBlastSeen -= ShowBlast;
+            _matchController.AccumulatorBurstSeen -= ShowAccumulatorBurst;
+            _matchController.BurningSeen -= ShowBurning;
             _matchController.EffectsCleared -= Clear;
         }
     }
@@ -56,6 +61,23 @@ public sealed partial class Explosions : Node3D
         Begin(_explosionScene, exploded.Position.ToGodot(), reach);
         NexusClashAudio.PlayCue(this, AudioCue.Hit);
     }
+
+    /// <summary>What was stored in it goes off at once.</summary>
+    private void ShowAccumulatorBurst(AccumulatorBurst burst)
+    {
+        Begin(_accumulatorBurstScene, burst.Position.ToGodot(), burst.Radius + EdgeOf(burst.Building));
+        NexusClashAudio.PlayCue(this, AudioCue.Hit);
+    }
+
+    /// <summary>A heap of Sawdust or a tray of blasting powder goes up.</summary>
+    private void ShowBurning(BuildingBurned burned)
+    {
+        Begin(_explosionScene, burned.Position.ToGodot(), burned.Radius + EdgeOf(burned.Building));
+        NexusClashAudio.PlayCue(this, AudioCue.Hit);
+    }
+
+    /// <summary>How far the edge of a building is from its middle, about.</summary>
+    private float EdgeOf(EntityId id) => _matchController!.TryGetBuilding(id, out Building? building) ? Mathf.Min(building.FootprintSize.X, building.FootprintSize.Y) * 0.5f : 1f;
 
     /// <summary>What the shot hits sounds by itself, so the burst stays silent.</summary>
     private void ShowShotBurst(Vector3 at, float radius) => Begin(_shotBurstScene, at, radius);

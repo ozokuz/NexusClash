@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/generator.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Generator/generator.tscn" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingPowerDefinition.cs" id="4"]
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("4")
+Makes = 50
+
+[resource]
+script = ExtResource("1")
+Id = "generator"
+DisplayName = "Small Generator"
+Description = "Burns fuel and makes {Power.Makes} power, whether anybody uses it or not. When its fire goes out, Workers have to turn its wheel."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 20, "metal": 10})
+ConstructionSeconds = 20.0
+MaxHp = 250
+SightRange = 8.0
+FootprintCells = Vector2i(3, 2)
+IsAutomaticFactory = true
+HasChimney = true
+BuildGroup = 6
+Power = SubResource("power")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

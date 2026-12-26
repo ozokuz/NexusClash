@@ -201,6 +201,9 @@ public sealed class UnitState
     /// <summary>The building it is inside; none while it stands on the ground.</summary>
     public EntityId Inside { get => new(_inside); internal set => _inside = value.Value; }
 
+    /// <summary>How long it still has to rest after long shifts, in ticks: as long as it overworked. The match walks it only in a mode with long shifts.</summary>
+    public int TicksToRest { get; internal set; }
+
     /// <summary>True when it fights by itself.</summary>
     public bool PicksTargets => Weapon is { PicksTargets: true };
 

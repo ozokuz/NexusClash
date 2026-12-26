@@ -25,6 +25,7 @@ public sealed partial class Match
 
             int left = pile.Amount;
             pile.Take(left);
+            _stores?.Note(GoodsFlow.Used, [new GoodAmount(pile.Good, left)]);
             if (HeroRecordOf(unit).EffectOf<LeaveBody>()?.Good == pile.Good)
             {
                 left -= hero.Rebuild(left);

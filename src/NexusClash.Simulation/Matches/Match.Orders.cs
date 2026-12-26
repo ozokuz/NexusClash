@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Profiling;
 using NexusClash.Simulation.Units;
@@ -168,7 +169,10 @@ public sealed partial class Match
             MatchOrderKind.OfferBuilding => SubmitOfferBuilding(issuer, order, tag),
             MatchOrderKind.BuyBuilding => SubmitBuyBuilding(issuer, order, tag),
             MatchOrderKind.AgreeFence or MatchOrderKind.EndFence => SubmitFence(issuer, order, tag),
-            MatchOrderKind.MakeBigger => SubmitMakeBigger(issuer, order, tag),
+            MatchOrderKind.MakeBigger => SubmitUpgrade(issuer, order, tag, UpgradeKind.Bigger),
+            MatchOrderKind.MakeCleaner => SubmitUpgrade(issuer, order, tag, UpgradeKind.Cleaner),
+            MatchOrderKind.SetLongShift => SubmitBuildingSwitch(issuer, order, tag, SetLongShift),
+            MatchOrderKind.SetTools => SubmitBuildingSwitch(issuer, order, tag, SetTools),
             MatchOrderKind.BorrowGood or MatchOrderKind.ReturnLoan or MatchOrderKind.WatchRival => SubmitBrokerOrder(issuer, order, tag),
             MatchOrderKind.JoinRace => SubmitJoinRace(issuer, order, tag),
             MatchOrderKind.SignContract or MatchOrderKind.DeliverContract => SubmitContractOrder(issuer, order, tag),
@@ -188,7 +192,10 @@ public sealed partial class Match
             MatchOrderKind.SetTraySize => SubmitSetTraySize(issuer, order, tag),
             MatchOrderKind.SetHaulers => SubmitSetHaulers(issuer, order, tag),
             MatchOrderKind.SetFirstCall => SubmitSetFirstCall(issuer, order, tag),
+            MatchOrderKind.SetCircuit => SubmitSetCircuit(issuer, order, tag),
+            MatchOrderKind.StartGenerator => SubmitStartGenerator(issuer, order, tag),
             MatchOrderKind.PlaceRoad or MatchOrderKind.TearUpRoad or MatchOrderKind.WorkOnRoads => SubmitRoadOrder(issuer, order, tag),
+            >= MatchOrderKind.DrawLine and <= MatchOrderKind.SetLineGood => SubmitCartOrder(issuer, order, tag),
             MatchOrderKind.Surrender => SubmitSurrender(issuer, tag),
             _ when order.Kind.IsDebug() => SubmitDebugOrder(issuer, order, tag),
             _ => OrderOutcome.Refuse(tag, order.Kind, OrderRejection.InvalidOrder),

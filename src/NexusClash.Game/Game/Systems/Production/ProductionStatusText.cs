@@ -20,6 +20,9 @@ public static class ProductionStatusText
         ProductionBlock.Closed => "Closed",
         ProductionBlock.Stopped => "Work has stopped",
         ProductionBlock.OutTrayFull => "Out-tray is full",
+        ProductionBlock.NoPower => "No power",
+        ProductionBlock.CrewResting => "The crew rests after a long shift",
+        ProductionBlock.FireOut => "Workers have to turn its wheel",
         _ => string.Empty,
     };
 

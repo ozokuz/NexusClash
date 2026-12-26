@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Power;
+
+/// <summary>
+/// The Pylons of one Side with what hangs on them, in islands. It holds only what follows from where the buildings stand and which Pylons
+/// work, so it is worked out anew when one of those changes and is no part of the state. Everything in it goes by place and nothing by entity id:
+/// two Sides that build the same network in another order have the same.
+/// </summary>
+internal sealed class PowerNetwork
+{
+    private readonly List<(BuildingState Building, bool Works)> _wired = [];
+    private readonly Dictionary<EntityId, PowerIsland> _byBuilding = [];
+
+    /// <param name="buildings">Every live building of the Side.</param>
+    /// <param name="useOf">What a building uses; an amount of 0 for one that uses nothing.</param>
+    public PowerNetwork(IEnumerable<BuildingState> buildings, MatchDefinitions definitions, Func<BuildingState, PowerUseRecord> useOf)
+    {
+        List<(PowerGround Ground, BuildingState Building, BuildingPowerRecord? Power)> placed = [];
+        foreach (BuildingState building in buildings)
+        {
+            BuildingPowerRecord? power = definitions.GetBuilding(building.Definition).Power;
+            if (power != null || useOf(building).Amount > 0)
+            {
+                placed.Add((PowerGround.Of(building.Position, building.Footprint), building, power));
+            }
+        }
+
+        placed.Sort(static (a, b) => a.Ground.CompareTo(b.Ground));
+        List<PowerNode> nodes = [];
+        foreach ((PowerGround ground, BuildingState building, BuildingPowerRecord? power) in placed)
+        {
+            if (power is { HasWires: true })
+            {
+                _wired.Add((building, building.IsOperational));
+                if (building.IsOperational)
+                {
+                    nodes.Add(new PowerNode(ground, power.WireReach, power.FeedReach));
+                }
+            }
+        }
+
+        int[] islandOf = PowerWires.IslandsOf(nodes);
+        foreach (int number in islandOf)
+        {
+            if (number == Islands.Count)
+            {
+                Islands.Add(new PowerIsland());
+            }
+        }
+
+        foreach ((PowerGround ground, BuildingState building, BuildingPowerRecord? power) in placed)
+        {
+            int feeder = PowerWires.FeederOf(ground, nodes);
+            PowerIsland? island = feeder < 0 ? null : Islands[islandOf[feeder]];
+            if (island != null)
+            {
+                _byBuilding.Add(building.Id, island);
+            }
+
+            if (useOf(building) is { Amount: > 0 })
+            {
+                (island?.Users ?? CutOff).Add(building);
+            }
+
+            if (power is { Makes: > 0 })
+            {
+                island?.Makers.Add((building, power.Makes));
+            }
+
+            if (power is { Stores: > 0 })
+            {
+                island?.Stores.Add((building, power.Stores * TickRate.TicksPerSecond));
+            }
+        }
+    }
+
+    /// <summary>The parts that hang together.</summary>
+    public List<PowerIsland> Islands { get; } = [];
+
+    /// <summary>What wants power and stands near no working Pylon.</summary>
+    public List<BuildingState> CutOff { get; } = [];
+
+    /// <summary>The island <paramref name="building"/> hangs on; null for none.</summary>
+    public PowerIsland? IslandOf(EntityId building) => _byBuilding.GetValueOrDefault(building);
+
+    /// <summary>False once a Pylon began or stopped to work, as this no longer says what hangs together.</summary>
+    public bool IsCurrent
+    {
+        get
+        {
+            foreach ((BuildingState building, bool works) in _wired)
+            {
+                if (building.IsOperational != works)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+}
+
+/// <summary>A part of a network that hangs together: it lives from what it has. Each list goes by place.</summary>
+internal sealed class PowerIsland
+{
+    /// <summary>What makes power, and how much while it does.</summary>
+    public List<(BuildingState Building, int Makes)> Makers { get; } = [];
+
+    /// <summary>The Accumulators, and how much each holds: units of power for one tick.</summary>
+    public List<(BuildingState Building, int Room)> Stores { get; } = [];
+
+    public List<BuildingState> Users { get; } = [];
+
+    /// <summary>What views last showed of it, and at which tick (<see cref="Match.ShownBalanceOf"/>): many buildings show the same island. Nothing in play reads it.</summary>
+    public (long At, PowerBalance Balance)? Shown { get; set; }
+}
+
+/// <summary>What each circuit gets of what it wants, in thousandths.</summary>
+internal readonly record struct PowerShares(int Vital, int Work, int Rest);
+
+/// <summary>What an island, or a whole Side, makes, wants and uses this tick, and how much its Accumulators hold. <see cref="Shares"/> is what each circuit gets of what it wants, in thousandths.</summary>
+internal readonly record struct PowerBalance(long Made, long Wanted, long Used, long Stored, long Room, PowerShares Shares)
+{
+    public int ShareOf(PowerCircuit circuit) => circuit switch
+    {
+        PowerCircuit.Vital => Shares.Vital,
+        PowerCircuit.Work => Shares.Work,
+        _ => Shares.Rest,
+    };
+
+    /// <summary>
+    /// Shares out what there is: Vital first, then Work, then Rest. A circuit that can't have all it wants gets the same share of it everywhere,
+    /// and the ones after it get nothing.
+    /// </summary>
+    public static PowerBalance Of(long made, long stored, long room, long vital, long work, long rest)
+    {
+        long left = made + stored;
+        int vitalShare = Serve(vital, ref left);
+        int workShare = Serve(work, ref left);
+        int restShare = Serve(rest, ref left);
+        return new PowerBalance(made, vital + work + rest, made + stored - left, stored, room, new PowerShares(vitalShare, workShare, restShare));
+    }
+
+    private static int Serve(long wanted, ref long left)
+    {
+        if (left <= 0)
+        {
+            return 0;
+        }
+
+        if (left >= wanted)
+        {
+            left -= wanted;
+            return PowerState.Full;
+        }
+
+        int share = (int)(left * PowerState.Full / wanted);
+        left = 0;
+        return share;
+    }
+}

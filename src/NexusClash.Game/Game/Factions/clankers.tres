@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FactionDefinition" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="FactionDefinition" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://Game/Factions/FactionDefinition.cs" id="1"]
 [ext_resource type="Script" path="res://Game/Factions/BotPlanDefinition.cs" id="2"]
@@ -9,6 +9,12 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/production.png" id="guide_picture"]
 [ext_resource type="Script" path="res://Game/Factions/FactionRoadsDefinition.cs" id="roads"]
 [ext_resource type="Script" path="res://Game/Match/RoadPriceDefinition.cs" id="road_price"]
+[ext_resource type="Script" path="res://Game/Factions/FactionPowerDefinition.cs" id="power"]
+
+[sub_resource type="Resource" id="power"]
+script = ExtResource("power")
+StandsStillWithout = true
+Accumulator = "clanker_accumulator"
 
 [sub_resource type="Resource" id="dirt_price"]
 script = ExtResource("road_price")
@@ -93,4 +99,5 @@ UnitCap = 24
 UpkeepGood = "wood"
 UnitsPerUpkeepGood = 2
 Roads = SubResource("roads")
+Power = SubResource("power")
 BotPlan = SubResource("bot_plan")

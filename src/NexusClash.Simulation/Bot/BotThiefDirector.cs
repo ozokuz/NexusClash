@@ -34,7 +34,7 @@ internal sealed class BotThiefDirector
         List<UnitState> thieves = [];
         foreach (UnitState unit in w.Units)
         {
-            if (unit.IsAlive && unit.Stealing != null && !BotEconomyDirector.IsGoingInside(w, unit))
+            if (unit.IsAlive && w.IsThief(unit) && !BotEconomyDirector.IsGoingInside(w, unit))
             {
                 thieves.Add(unit);
             }
@@ -271,7 +271,7 @@ internal sealed class BotThiefDirector
         w.GetVisibleEnemyUnits(_enemies);
         foreach (UnitState enemy in _enemies)
         {
-            if (enemy.PicksTargets && enemy.Stealing == null)
+            if (enemy.PicksTargets && !w.IsThief(enemy))
             {
                 _dangers.Add(enemy.Position);
             }

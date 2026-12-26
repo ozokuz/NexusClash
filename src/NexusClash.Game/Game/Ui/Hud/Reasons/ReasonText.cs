@@ -5,8 +5,10 @@ using NexusClash.Match;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Power;
 using NexusClash.Simulation.Reasons;
 using NexusClash.Simulation.Views;
+using NexusClash.Ui.Hud.SelectionPanel;
 
 namespace NexusClash.Ui.Hud.Reasons;
 
@@ -30,7 +32,7 @@ public static class ReasonText
         [ReasonKind.NobodyBuilds] = told => $"Nobody builds the {told.At}",
         [ReasonKind.Broken] = told => $"The {told.At} is broken until it is back at full HP",
         [ReasonKind.SwitchesRecipe] = told => $"The {told.At} switches its recipe for {told.Amount} s more",
-        [ReasonKind.Closed] = told => $"The {told.At} is closed while it is made Bigger",
+        [ReasonKind.Closed] = told => $"The {told.At} is closed while it is upgraded",
         [ReasonKind.Paused] = told => $"The {told.At} is paused",
         [ReasonKind.NoCrew] = told => told.Amount > 0 ? $"The crew of the {told.At} is on its way" : $"Nobody works in the {told.At}",
         [ReasonKind.Rests] = told => $"The {told.At} rests for a while",
@@ -48,7 +50,7 @@ public static class ReasonText
         [ReasonKind.WaitsInACircle] = told => $"They wait for each other: bring the {told.At} its first Goods from elsewhere",
         [ReasonKind.BeingFetched] = told => $"Somebody is coming for {told.Amount} {told.Good}",
         [ReasonKind.InNoCircle] = told => $"The {told.At} is in no Depot's circle, so nobody hauls for it",
-        [ReasonKind.BetweenCircles] = told => $"Haulers of the {told.At} don't go as far as the circle of the {told.Other}",
+        [ReasonKind.BetweenCircles] = told => $"Haulers of the {told.At} don't go as far as the circle of the {told.Other}: that takes a line",
         [ReasonKind.DepotFull] = told => $"The {told.At} is full: {told.Amount} of {told.Step.OutOf} Goods",
         [ReasonKind.NoHaulersWanted] = told => $"The {told.At} has 0 haulers",
         [ReasonKind.NoHaulers] = told => $"The {told.At} looks for {told.Amount} {(told.Amount == 1 ? "hauler" : "haulers")}, but no Worker near it is idle",
@@ -56,7 +58,27 @@ public static class ReasonText
         [ReasonKind.HaulersBusy] = told => $"The {told.At} has {(told.Amount == 1 ? "1 hauler, who is" : $"{told.Amount} haulers, all")} busy{(told.Step.Other.IsNone ? string.Empty : $" carrying to the {told.Other}")}",
         [ReasonKind.WaitsForLoad] = told => $"Haulers wait there for a whole load of {told.Good}",
         [ReasonKind.NoRoad] = told => $"No road joins the {told.At} and the {told.Other}",
+        [ReasonKind.CrossingJammed] = told => $"Carts jam at the crossing by the {told.Other}",
+        [ReasonKind.LineWithoutCarts] = told => $"The line from the {told.At} to the {told.Other} has no Cart",
+        [ReasonKind.CartWithoutPuller] = _ => "A Cart has no Worker to pull it",
+        [ReasonKind.CartBroken] = _ => "A Cart is broken: it takes a Worker and a Cart Yard with the Goods to mend it",
+        [ReasonKind.CartInTheWay] = _ => "A Cart that can't go on blocks the road",
+        [ReasonKind.KeepReached] = told => $"The {told.At} keeps its last {told.Amount} {told.Good}",
+        [ReasonKind.CartComes] = told => $"A Cart brings {told.Good} next",
+        [ReasonKind.GoesByLine] = told => $"{told.Good} goes on a line from the {told.At} to the {told.Other}",
+        [ReasonKind.CartFindsNoRoad] = _ => "A Cart finds no road to where it has to go",
         [ReasonKind.HaulerComes] = told => $"A hauler of the {told.At} takes it next",
+        [ReasonKind.NoPower] = told => $"The {told.At} has no power",
+        [ReasonKind.NoPylonNear] = told => $"No Pylon near enough to the {told.At}",
+        [ReasonKind.CircuitIsOff] = told => $"The {PowerText.NameOf((PowerCircuit)told.Amount)} circuit is off: the circuits before it take all the power",
+        [ReasonKind.GeneratorStopped] = told => $"The {told.At} makes no power",
+        [ReasonKind.CutFromGenerator] = told => $"No wires lead from the {told.Other} to the {told.At}",
+        [ReasonKind.NoGenerator] = _ => "You have no Generator that runs",
+        [ReasonKind.NeedsColdStart] = told => $"The {told.At} is out: {told.Amount} of {told.Step.OutOf} Workers sent to its wheel",
+        [ReasonKind.Brownout] = told => $"The {told.At} gets {told.Amount}% of its power, like all on the {PowerText.NameOf((PowerCircuit)told.Step.OutOf)} circuit",
+        [ReasonKind.WasteUnwanted] = told => $"The {told.At} takes no more waste ({told.Amount} of {told.Step.OutOf}): use the {told.Good}, or mark a Waste heap near it",
+        [ReasonKind.CrewRests] = told => $"The crew of the {told.At} rests for {told.Amount} s more after a long shift",
+        [ReasonKind.NoTools] = told => $"The {told.At} works without {told.Good}: none came to its In-tray",
     };
 
     private static readonly Dictionary<MatchOrderKind, string> _helps = new()
@@ -68,8 +90,14 @@ public static class ReasonText
         [MatchOrderKind.AssignWorker] = "Send a Worker",
         [MatchOrderKind.Move] = "Send a Worker",
         [MatchOrderKind.Carry] = "Carry some over",
+        [MatchOrderKind.SetLineCarts] = "Add a Cart",
+        [MatchOrderKind.SetCartQueue] = "Make a Cart",
+        [MatchOrderKind.PullCart] = "Send a Worker",
+        [MatchOrderKind.SetKeep] = "Keep none",
         [MatchOrderKind.PauseAutomaticFactory] = "Resume",
         [MatchOrderKind.PauseProductionBuilding] = "Resume",
+        [MatchOrderKind.SetCircuit] = "Move to the Vital circuit",
+        [MatchOrderKind.StartGenerator] = "Send Workers to the wheel",
     };
 
     public static bool HasTextFor(ReasonKind kind) => _texts.ContainsKey(kind);

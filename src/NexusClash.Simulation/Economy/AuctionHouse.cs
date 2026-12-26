@@ -123,7 +123,7 @@ public sealed class AuctionHouse
     {
         bool isOpen = Current != null;
         walker.Walk(ref isOpen);
-        Current = isOpen ? Auction.Walk(walker, Current) : null;
+        Current = isOpen ? Auction.Walk(walker, walker.IsReading ? null : Current) : null;
         Match.WalkList(walker, _upcoming, lot => UpcomingLot.Walk(walker, lot));
         Match.WalkList<PatentHolding>(walker, _patents, held => PatentHolding.Walk(walker, held));
         walker.Walk(ref _lotsAnnounced);

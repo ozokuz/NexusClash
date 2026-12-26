@@ -96,6 +96,14 @@ public sealed partial class PlacementHintChip : Node
         _panel.Visible = true;
     }
 
+    /// <summary>Shows a tool for Carts, which needs one click or a drag from one building to another: <paramref name="how"/>, and what letting go would do.</summary>
+    public void ShowCartTool(string tool, string how, string effect)
+    {
+        ShowRoad(tool, string.Empty, effect);
+        ShowFirstKey("RMB", "put it down");
+        UiKit.SetText(_actionLabel, how);
+    }
+
     private void ShowFirstKey(string key, string meaning)
     {
         UiKit.SetText(_firstKeyLabel, key);

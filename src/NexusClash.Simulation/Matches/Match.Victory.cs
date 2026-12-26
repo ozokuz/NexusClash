@@ -207,6 +207,7 @@ public sealed partial class Match
             }
         }
 
+        LoseCartsOf(side);
         RemoveTrapsOf(side);
     }
 

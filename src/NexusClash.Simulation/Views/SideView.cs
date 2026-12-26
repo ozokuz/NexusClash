@@ -44,4 +44,7 @@ public sealed record SideView(
 
     /// <summary>Its automatic lines on the Market, for each Good that has one, which a rival's Broker's Office may read; null when hidden, and in a Match mode without an economy.</summary>
     public ValueList<GoodLines>? MarketLines { get; init; }
+
+    /// <summary>What its networks make, use and store together; null when hidden, and in a Match mode without power.</summary>
+    public PowerTotalsView? Power { get; init; }
 }

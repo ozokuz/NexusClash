@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
@@ -226,7 +227,7 @@ public sealed class OfficeSchemeTests
                 Assert.True(TestLand.CreditsOf(match, SideId.Lime) > before);
                 break;
             case "made bigger":
-                match.GetBuilding(factory).Works.Enlarge(TestSchemes.StopSeconds / 2);
+                match.GetBuilding(factory).Works.Begin(UpgradeKind.Bigger, TestSchemes.StopSeconds / 2);
                 break;
             case "switched":
                 match.GetBuilding(factory).AutomaticFactory!.SwitchTo(match.ActiveRecipeOf(match.GetBuilding(factory))!.Id, 2f);

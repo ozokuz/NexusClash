@@ -125,7 +125,7 @@ public sealed partial class Match
     /// Gives <paramref name="building"/> to <paramref name="side"/> as it stands, with its Claim if it uses one: what it is making goes on, its
     /// HP and its recipe stay. Everyone inside comes out and goes home, whoever of the old Side worked for it stops, and its Production queue empties.
     /// </summary>
-    private void ChangeOwner(BuildingState building, SideId side)
+    internal void ChangeOwner(BuildingState building, SideId side)
     {
         SideId before = building.Side;
         if (before == side)
@@ -154,7 +154,12 @@ public sealed partial class Match
             LandOf(side)?.AddClaims(1);
         }
 
+        DropFirstCall(building);
+        TakeCartsFrom(building.Id);
         building.PassTo(side);
+        _stores?.PassTo(building.Id, side);
+        ForgetBuildingIndex(); // It hangs in the network of its new Side now.
+        OpenPower(building);
         Fog.NoteNewOwner(building, before);
         PassHits(building.Id, side);
         foreach (UnitState unit in people)
@@ -164,8 +169,9 @@ public sealed partial class Match
     }
 
     /// <summary>True when the Order <paramref name="unit"/> carries out is about building <paramref name="building"/>.</summary>
-    private static bool WorksFor(UnitState unit, EntityId building) =>
+    private bool WorksFor(UnitState unit, EntityId building) =>
         unit.Crewing == building
+        || WheelOf(unit.Id) == building
         || unit.Retraining?.Building == building
         || unit.Builder?.ConstructionSite == building
         || (unit.Gathering is { } job && (job.Station == building || job.StationAfterUnload == building));

@@ -85,7 +85,7 @@ public sealed partial class CardBar : VBoxContainer
             && definitions.ModeOrDefault(match.Config.Mode).Economy is EconomyRecord economy)
         {
             BuildingRecord record = definitions.GetBuilding(building.Definition);
-            canMove = view.Land != null && record.NeedsClaim && building.Folding == null && building.Bigger?.IsClosed != true && SideCards.Has<FoldBuildings>(view, economy, building.Side);
+            canMove = view.Land != null && record.NeedsClaim && building.Folding == null && building.Upgrade?.IsClosed != true && SideCards.Has<FoldBuildings>(view, economy, building.Side);
             if (RunWithoutCrew.MayRun(record))
             {
                 ShowRun(building, match, view, economy);
