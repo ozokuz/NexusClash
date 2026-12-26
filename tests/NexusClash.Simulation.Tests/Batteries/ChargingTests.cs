@@ -130,7 +130,7 @@ public sealed class ChargingTests
             {
                 UnitState unit = TestBatteries.Unit(match, robot);
                 Assert.False(unit.Battery!.Phase == ChargePhase.Waiting && !unit.Mover.IsMoving && match.Roads!.At(unit.Position).Kind != RoadKind.None
-                    && UnitMover.FlatDistance(unit.Position, unit.Battery.Place) < 0.6f, $"{robot} waits on the road at {unit.Position}.");
+                    && unit.Battery.Place is Vector3 place && UnitMover.FlatDistance(unit.Position, place) < 0.6f, $"{robot} waits on the road at {unit.Position}.");
             }
 
             return robots.All(robot => TestBatteries.Of(match, robot) is { IsCharging: false, PerMille: > 500 });

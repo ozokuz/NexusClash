@@ -15,12 +15,6 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
-    /// <summary>How fast a Unit rolls onto a pad or is pushed aside, in metres a second.</summary>
-    private const float SlideSpeed = 2.5f;
-
-    /// <summary>How far away, in cells, a place is looked for that a flat Unit is pushed to.</summary>
-    private const int PushReach = 5;
-
     /// <summary>The flat Units somebody pushed in this tick.</summary>
     private readonly HashSet<EntityId> _pushed = [];
 
@@ -48,7 +42,7 @@ public sealed partial class Match
             return battery.IdleDrain;
         }
 
-        bool isLoaded = moves && (unit.Gathering is { HasCargo: true } || unit.Stolen != null || (pulls && _fleet!.CartOf(unit.Id)!.Load != null));
+        bool isLoaded = moves && (unit.Gathering is { HasCargo: true } || unit.Stolen != null || (pulls && _fleet?.CartOf(unit.Id) is { Load: not null }));
         return isLoaded ? battery.WorkDrain * rules.LoadFactor : battery.WorkDrain;
     }
 
@@ -68,9 +62,9 @@ public sealed partial class Match
                 GoFlat(unit, battery);
             }
         }
-        else if (battery.IsSliding)
+        else if (battery is { IsSliding: true, Place: Vector3 aside })
         {
-            battery.Place = SlideTo(unit, battery.Place) ? Vector3.Zero : battery.Place;
+            battery.Place = SlideTo(unit, aside, rules) ? null : aside;
         }
         else if (battery is { IsAside: false, Carrier.IsNone: true })
         {
@@ -78,7 +72,7 @@ public sealed partial class Match
             battery.Pushed += (_tick + unit.Id.Value) % CartLookTicks == 0 && StandsOnSite(unit) ? CartLookTicks : 0;
             if (battery.Pushed >= PushTicks(rules))
             {
-                PushAside(unit, battery);
+                PushAside(unit, battery, rules);
             }
         }
     }
@@ -122,7 +116,7 @@ public sealed partial class Match
     private QueuedOrder? JobOf(UnitState unit)
     {
         float stopping = Definitions.Rules.MoveStoppingDistance;
-        return RoadWorkOf(unit.Id) is int cell ? new QueuedOrder(UnitOrderKind.WorkOnRoads, _roads!.CenterOf(cell), EntityId.None, stopping)
+        return _roads is Roads.RoadNetwork roads && RoadWorkOf(unit.Id) is int cell ? new QueuedOrder(UnitOrderKind.WorkOnRoads, roads.CenterOf(cell), EntityId.None, stopping)
             : unit.Weapon is { Order: CombatOrder.AttackMoving } weapon ? new QueuedOrder(UnitOrderKind.AttackMove, weapon.AttackMovePoint, EntityId.None, weapon.AttackMoveStoppingDistance)
             : IsPuller(unit.Id) ? null
             : CurrentOrderOf(unit);
@@ -141,7 +135,7 @@ public sealed partial class Match
         {
             if (unit is { IsAlive: true, Battery: { IsFlat: true, IsAside: false, Carrier.IsNone: true } } && BuildGrid.TryCellAt(unit.Position, out int x, out int z))
             {
-                fleet.Traffic.AddFlat(_roads!.IndexOf(x, z), unit.Id);
+                fleet.Traffic.AddFlat(fleet.Roads.IndexOf(x, z), unit.Id);
             }
         }
     }
@@ -157,9 +151,9 @@ public sealed partial class Match
         _pushed.Clear();
         foreach (Carts.CartState cart in fleet.Carts)
         {
-            if (!cart.BehindRobot.IsNone && _pushed.Add(cart.BehindRobot))
+            if (!cart.BehindRobot.IsNone && _pushed.Add(cart.BehindRobot) && _unitsById[cart.BehindRobot].Battery is BatteryState battery)
             {
-                _unitsById[cart.BehindRobot].Battery!.Pushed++;
+                battery.Pushed++;
             }
         }
     }
@@ -178,10 +172,10 @@ public sealed partial class Match
     }
 
     /// <summary>A flat <paramref name="unit"/> goes to the nearest free place off the road. Without one it stays, but blocks no road any more all the same.</summary>
-    private void PushAside(UnitState unit, BatteryState battery)
+    private void PushAside(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
         battery.IsAside = true;
-        battery.Place = TryFindGroundOffRoad(unit, unit.Position, 1, PushReach, out Vector3 place) ? place : Vector3.Zero;
+        battery.Place = TryFindGroundOffRoad(unit, unit.Position, 1, rules.PushCells, out Vector3 place) ? place : null;
     }
 
     /// <summary>
@@ -239,7 +233,7 @@ public sealed partial class Match
         foreach (UnitState other in _units)
         {
             if (other != unit && other.IsAlive
-                && (UnitMover.FlatDistance(other.Position, middle) < 0.8f || (other.Battery is { Phase: ChargePhase.Waiting } waiting && UnitMover.FlatDistance(waiting.Place, middle) < 0.8f)))
+                && (UnitMover.FlatDistance(other.Position, middle) < 0.8f || (other.Battery is { Phase: ChargePhase.Waiting, Place: Vector3 taken } && UnitMover.FlatDistance(taken, middle) < 0.8f)))
             {
                 return false;
             }
@@ -249,11 +243,11 @@ public sealed partial class Match
     }
 
     /// <summary>Moves <paramref name="unit"/> straight to <paramref name="place"/>, over whatever is there; true once it is there.</summary>
-    private bool SlideTo(UnitState unit, Vector3 place)
+    private bool SlideTo(UnitState unit, Vector3 place, BatteriesRecord rules)
     {
         Vector3 way = place - unit.Position;
         way.Y = 0f;
-        const float step = SlideSpeed * TickRate.TickSeconds;
+        float step = rules.SlideSpeed * TickRate.TickSeconds;
         float left = SimMath.LengthSquared(way);
         if (left == 0f)
         {

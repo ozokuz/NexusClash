@@ -162,7 +162,7 @@ public sealed partial class Match
         }
 
         if (WeaponGoodOf(unit) is DefinitionId good
-            && (unit.Pack != null ? _stores!.SupplyAt(combat.RearmStation, good) : Goods.Available(unit.Side, RearmPlaceOf(unit, combat), good)) > 0)
+            && (unit.Pack != null && _stores is LocalStores stores ? stores.SupplyAt(combat.RearmStation, good) : Goods.Available(unit.Side, RearmPlaceOf(unit, combat), good)) > 0)
         {
             TryReload(unit, combat);
         }

@@ -27,8 +27,27 @@ public sealed partial class Match
         foreach (GoodAmount amount in cost)
         {
             NoteBroughtBack(side, building, amount.Good, RoundDown(amount.Amount * fraction));
-            Goods.Deposit(side, at, amount.Good, RoundDown(amount.Amount * fraction));
+            LeaveAt(side, at, amount.Good, RoundDown(amount.Amount * fraction));
         }
+    }
+
+    /// <summary>Gives <paramref name="amount"/> of <paramref name="good"/> to <paramref name="side"/> where it is: into its Stockpile or the Depot that serves the place, or as a crate on the ground when none does.</summary>
+    private void LeaveAt(SideId side, GoodsContext at, DefinitionId good, int amount)
+    {
+        if (_stores is not LocalStores stores)
+        {
+            Goods.Deposit(side, at, good, amount);
+            return;
+        }
+
+        if (amount <= 0 || (stores.DepotServing(side, at.Location) is BuildingStores depot && stores.TryPayBack(side, depot.Building, good, amount)))
+        {
+            return;
+        }
+
+        GoodAmounts left = [new GoodAmount(good, amount)];
+        stores.Note(GoodsFlow.Deposited, left);
+        Spill(left, at.Location);
     }
 
     private static int RoundDown(float value) => (int)SimMath.Floor(value);

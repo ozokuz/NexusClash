@@ -17,7 +17,7 @@ public sealed class BatteryState
     private int _phase;
     private int _station;
     private int _pad = -1;
-    private Vector3 _place;
+    private Vector3? _place;
     private bool _isOnPad;
     private long _since;
     private long _lookAgainAt;
@@ -67,8 +67,8 @@ public sealed class BatteryState
     /// <summary>The pad it has; -1 for none.</summary>
     internal int Pad { get => _pad; set => _pad = value; }
 
-    /// <summary>Where it waits, the middle of its pad, or where a flat one is pushed to.</summary>
-    internal Vector3 Place { get => _place; set => _place = value; }
+    /// <summary>Where it waits, the middle of its pad, or where a flat one is pushed to; null without such a place.</summary>
+    internal Vector3? Place { get => _place; set => _place = value; }
 
     /// <summary>True from when it rolls onto a pad inside a building until it is off it again: nobody is in its way there, nor is it in theirs.</summary>
     internal bool IsOnPad { get => _isOnPad; set => _isOnPad = value; }
@@ -91,7 +91,7 @@ public sealed class BatteryState
     public bool IsAside { get => _isAside; internal set => _isAside = value; }
 
     /// <summary>True while it is on its way aside.</summary>
-    internal bool IsSliding => _isAside && _carrier == 0 && _place != Vector3.Zero;
+    internal bool IsSliding => _isAside && _carrier == 0 && _place != null;
 
     /// <summary>The Unit of an enemy that carries a flat one off, with another behind; none while it lies on the ground.</summary>
     public EntityId Carrier { get => new(_carrier); internal set => _carrier = value.Value; }
@@ -105,7 +105,7 @@ public sealed class BatteryState
         Phase = ChargePhase.None;
         _station = 0;
         _pad = -1;
-        _place = Vector3.Zero;
+        _place = null;
         _isOnPad = false;
         _since = 0;
     }

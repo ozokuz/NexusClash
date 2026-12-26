@@ -48,7 +48,7 @@ public sealed class WorkshopBarTests
     [TestCase]
     public void TheButtonsTurnALongShiftAndToolsOnAndMakeTheFactoryCleaner()
     {
-        Building mill = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("sawmill"), Beside(9f)));
+        Building mill = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("sawmill"), _match.BesideHq(9f)));
         Select(mill);
         WorkshopBar bar = _panel.WorkshopBar;
         AssertThat(bar.Visible).IsTrue();
@@ -72,11 +72,12 @@ public sealed class WorkshopBarTests
     [TestCase]
     public void AHeapGrowsWithItsWasteAndTheHqSaysHowMuchWasteItHolds()
     {
-        Building heap = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("waste_heap"), Beside(6f)));
+        Building heap = BuildingOf(MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("waste_heap"), _match.BesideHq(6f)));
         Select(heap);
         WasteHeapVisuals visuals = heap.GetNode<WasteHeapVisuals>("HeapVisuals");
         AssertThat(visuals.Fill).IsEqual(0f);
-        MatchStaging.AddGoods(_match, heap.Id, StoreRole.Heap, [new GoodAmount(_sawdust, 20)]);
+        int room = _match.Simulation!.Definitions.GetBuilding(new DefinitionId("waste_heap")).HeapRoom;
+        MatchStaging.AddGoods(_match, heap.Id, StoreRole.Heap, [new GoodAmount(_sawdust, room / 2)]);
         _match.RunTicks(1);
         AssertThat(visuals.Fill).IsEqual(0.5f);
 
@@ -88,12 +89,6 @@ public sealed class WorkshopBarTests
         Select(_match.PlayerHq!);
         AssertThat(row.AmountText(_sawdust)).IsEqual("30");
         AssertThat(row.TitleText).Contains("waste 30/");
-    }
-
-    private Vector3 Beside(float distance)
-    {
-        Vector3 hq = _match.PlayerHq!.GlobalPosition;
-        return hq + new Vector3(hq.X < 0f ? distance : -distance, 0f, 0f);
     }
 
     private Building BuildingOf(EntityId id) => _match.GetBuildings(SideId.Cyan).First(building => building.Id == id);

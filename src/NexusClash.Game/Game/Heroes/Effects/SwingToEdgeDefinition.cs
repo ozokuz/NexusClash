@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -12,7 +13,7 @@ public sealed partial class SwingToEdgeDefinition : AbilityEffectDefinition
     [Export] public float EdgeReach { get; set; }
     /// <summary>How near its way an enemy Unit is hit.</summary>
     [Export] public float PathRadius { get; set; }
-    [Export] public int Damage { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int Damage { get; set; }
     [Export] public float PushMetres { get; set; }
     [Export] public float PushSpeed { get; set; }
 

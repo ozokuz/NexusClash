@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Linq;
 using NexusClash.Simulation.Buildings;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Power;
@@ -78,12 +79,13 @@ internal static class PowerReasons
 
     private static Answer? NeedsColdStart(ReasonSearch search, Question question)
     {
-        if (search.BuildingAt(question.At) is not { IsOperational: true, Power.IsCold: true, AutomaticFactory: { IsPaused: false, Block: ProductionBlock.FireOut } } generator)
+        if (search.BuildingAt(question.At) is not { IsOperational: true, Power.IsCold: true, AutomaticFactory: { IsPaused: false, Block: ProductionBlock.FireOut } } generator
+            || search.Match.Mode.Power is not PowerRecord rules)
         {
             return null;
         }
 
-        int wanted = search.Match.Mode.Power!.WheelWorkers;
+        int wanted = rules.WheelWorkers;
         int coming = search.Match.CountAtWheel(generator, withComing: true);
         ReasonStep step = new(ReasonKind.NeedsColdStart, generator.Id) { Amount = coming, OutOf = wanted };
         if (coming >= wanted)

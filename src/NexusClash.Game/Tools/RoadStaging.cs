@@ -28,20 +28,18 @@ internal static class RoadStaging
     public const string RampShot = "hud_long_roads_ramp";
     public const string DrawingShot = "hud_long_roads_drawing";
 
-    private const int MapSeed = 4242;
     private const int LogisticsPage = 6;
 
     /// <summary>Has the next match scene play Long Combined where <paramref name="shotId"/> is.</summary>
     public static void ChooseMatch(string shotId)
     {
-        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined")) with { MapSeed = MapSeed };
+        MatchSettings settings = LongCombinedStaging.SettingsFor(onMineralPlanet: shotId == MineralShot);
         if (shotId == MineralShot)
         {
-            settings = settings with { Environment = new DefinitionId("mineral_planet"), Factions = [new DefinitionId("elarans"), new DefinitionId("clankers")] };
+            settings = settings with { Factions = [new DefinitionId("elarans"), new DefinitionId("clankers")] };
         }
 
-        MapSettings map = settings.Fit(settings.Map);
-        SceneRoutes.UseMatchSettings(settings with { Map = shotId == RampShot ? map with { ElevationLevels = 1, ElevationCoverage = 30 } : map });
+        LongCombinedStaging.Play(settings, map => shotId == RampShot ? map with { ElevationLevels = 1, ElevationCoverage = 30 } : map);
     }
 
     /// <summary>Lays the roads of <paramref name="shotId"/> in <paramref name="arena"/> and returns the point to look at.</summary>
@@ -49,7 +47,7 @@ internal static class RoadStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
         MatchStaging.SetGoods(match, SideId.Cyan, Goods(("ore", 60), ("stone", 90), ("bricks", 40), ("steel", 40), ("planks", 80)));
         if (shotId == RampShot)
         {
@@ -91,7 +89,7 @@ internal static class RoadStaging
 
         ArenaBuildResult arena = nav.Arena!;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
         BuildingPlacementController placement = arena.PlacementController;
         placement.BeginPlacement(RoadTools.Paved);
         placement.DrawRoad(hq + (inward * new Vector3(12f, 0f, 11f)), hq + (inward * new Vector3(5f, 0f, 6f)), letGo: false);

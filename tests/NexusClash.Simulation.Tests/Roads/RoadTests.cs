@@ -50,17 +50,18 @@ public sealed class RoadTests
         Match match = TestColonies.Begin();
         EntityId[] workers = TestColonies.WorkersOf(match);
         GoodAmounts before = TestMatches.GoodsOf(match, SideId.Cyan);
+        RoadPriceRecord price = match.Mode.Roads!.Paved.Prices.First(price => price.Goods[TestColonies.Stone] > 0);
 
         Assert.True(TestRoads.Place(match, RoadKind.Paved, new(-14.5f, 0f, 0.5f), new(-9.5f, 0f, 4.5f), workers).Succeeded);
-        Assert.Equal(before[TestColonies.Stone] - 10, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
+        Assert.Equal(before[TestColonies.Stone] - price.For(10)[TestColonies.Stone], TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
         Assert.True(TestMatches.RunUntil(match, () => TestRoads.LaidOf(match, RoadKind.Paved) >= 4, 30f));
         int laid = TestRoads.LaidOf(match, RoadKind.Paved);
         int inWork = match.Roads!.PlansOf(SideId.Cyan).Count;
         Assert.Equal(10, laid + inWork);
         Assert.True(TestRoads.TearUp(match, new(-14.5f, 0f, 0.5f), new(-9.5f, 0f, 4.5f), workers).Succeeded);
-        Assert.Equal(before[TestColonies.Stone] - laid, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
+        Assert.Equal(before[TestColonies.Stone] - price.For(laid)[TestColonies.Stone], TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
         Assert.True(TestMatches.RunUntil(match, () => match.Roads.Count == 0 && workers.All(match.IsUnitIdle), 40f));
-        Assert.Equal(before[TestColonies.Stone] - laid, TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
+        Assert.Equal(before[TestColonies.Stone] - price.For(laid)[TestColonies.Stone], TestMatches.GoodsOf(match, SideId.Cyan)[TestColonies.Stone]);
     }
 
     /// <summary>One price is for four cells: who takes them back one at a time gets all of it, and no more.</summary>
@@ -76,6 +77,56 @@ public sealed class RoadTests
 
         Assert.All(cells, cell => Assert.True(TestRoads.TearUp(match, cell, cell).Succeeded));
         Assert.Equal(before, TestMatches.GoodsOf(match, SideId.Cyan));
+    }
+
+    /// <summary>A road takes from the nearest Depot first, and what is taken back lies again where it came from: planning one carries no Goods across the Map.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WhatWasPaidComesBackToTheDepotItCameFrom(bool depotFalls)
+    {
+        Match match = TestColonies.Begin();
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId far = TestCarts.AddDepot(match, new Vector3(20f, 0f, 0f), TestColonies.Stone, 4);
+        int atHq = StoneAt(hq);
+        (Vector3 from, Vector3 to) = (new(20.5f, 0f, 4.5f), new(20.5f, 0f, 9.5f));
+
+        Assert.True(TestRoads.Place(match, RoadKind.Paved, from, to).Succeeded);
+        Assert.Equal((0, atHq - 2), (StoneAt(far), StoneAt(hq)));
+        TestMatches.RunTicks(match, 1); // Through a Keyframe.
+        if (depotFalls)
+        {
+            TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, far));
+        }
+
+        Assert.True(TestRoads.TearUp(match, from, to).Succeeded);
+        Assert.Equal((depotFalls ? 0 : 4, atHq), (StoneAt(far), StoneAt(hq)));
+        Assert.Equal(depotFalls ? (int)(4 * match.Mode.Stores!.CrateShare) : 0, match.Piles.Sum(crate => crate.Amount));
+        TestMatches.RunTicks(match, 1);
+
+        int StoneAt(EntityId depot) => TestCarts.HeldAt(match, depot, TestColonies.Stone);
+    }
+
+    [Fact]
+    public void ARoadIsPaidOnlyFromADepotOneCanWalkFrom()
+    {
+        Match match = TestColonies.Begin();
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId far = TestCarts.AddDepot(match, new Vector3(20f, 0f, 0f), TestCarts.Ore, 1);
+        for (float z = -32f; z <= 32f; z += 2f)
+        {
+            match.AddBuilding(SideId.Orange, TestColonies.Sawmill, new Vector3(0f, 0f, z));
+        }
+
+        TestMatches.RunTicks(match, 1);
+        int atHq = TestCarts.HeldAt(match, hq, TestColonies.Stone);
+        (Vector3 from, Vector3 to) = (new(20.5f, 0f, 4.5f), new(20.5f, 0f, 9.5f));
+
+        Assert.Equal(OrderRejection.NoDepotForRoad, TestRoads.Place(match, RoadKind.Paved, from, to).Rejection);
+
+        match.StageGoods(far, StoreRole.Depot, [new GoodAmount(TestColonies.Stone, 6)]);
+        Assert.True(TestRoads.Place(match, RoadKind.Paved, from, to).Succeeded);
+        Assert.Equal((0, atHq), (TestCarts.HeldAt(match, far, TestColonies.Stone), TestCarts.HeldAt(match, hq, TestColonies.Stone)));
     }
 
     [Fact]

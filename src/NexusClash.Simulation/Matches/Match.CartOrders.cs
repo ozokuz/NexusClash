@@ -27,7 +27,7 @@ public sealed partial class Match
         {
             MatchOrderKind.DrawLine => DrawLine(fleet, issuer, order, out created),
             MatchOrderKind.SetLineCarts or MatchOrderKind.SetLineReturn or MatchOrderKind.SetLineGood or MatchOrderKind.RemoveLine => ChangeLine(fleet, issuer, order),
-            MatchOrderKind.SetKeep => SetKeep(issuer, order),
+            MatchOrderKind.SetKeep => SetKeep(fleet, issuer, order),
             MatchOrderKind.SetRightOfWay => SetRightOfWay(fleet, issuer, order),
             MatchOrderKind.SetCartQueue => SetCartQueue(fleet, issuer, order),
             MatchOrderKind.PullCart => PullCart(fleet, issuer, order),
@@ -106,7 +106,7 @@ public sealed partial class Match
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, id, out BuildingState? building);
         return rejection != OrderRejection.None ? rejection
-            : building!.IsUnderConstruction || _stores!.At(id)?.Depot == null ? OrderRejection.NotADepot
+            : building is not { IsUnderConstruction: false } || _stores?.At(id)?.Depot == null ? OrderRejection.NotADepot
             : OrderRejection.None;
     }
 
@@ -132,10 +132,10 @@ public sealed partial class Match
             case MatchOrderKind.SetLineCarts when order.Value == line.Wanted:
             case MatchOrderKind.SetLineReturn when order.Definition == line.ReturnGood:
                 return OrderRejection.AlreadySet;
-            case MatchOrderKind.SetLineGood when HasLine(fleet, issuer, line.From, line.To, order.Definition!.Value):
+            case MatchOrderKind.SetLineGood when order.Definition is DefinitionId wanted && HasLine(fleet, issuer, line.From, line.To, wanted):
                 return OrderRejection.LineIsThere;
-            case MatchOrderKind.SetLineGood:
-                line.Good = order.Definition!.Value;
+            case MatchOrderKind.SetLineGood when order.Definition is DefinitionId wanted:
+                line.Good = wanted;
                 return OrderRejection.None;
             case MatchOrderKind.SetLineCarts:
                 line.Wanted = order.Value;
@@ -146,7 +146,7 @@ public sealed partial class Match
         }
     }
 
-    private OrderRejection SetKeep(SideId issuer, MatchOrder order)
+    private OrderRejection SetKeep(CartFleet fleet, SideId issuer, MatchOrder order)
     {
         OrderRejection rejection = ValidateLineEnd(issuer, order.Target);
         if (rejection != OrderRejection.None)
@@ -154,32 +154,31 @@ public sealed partial class Match
             return rejection;
         }
 
-        BuildingStores depot = _stores!.At(order.Target)!;
-        if (order.Definition is not DefinitionId good || !Definitions.HasGood(good) || order.Value < 0 || order.Value > depot.Depot!.Room)
+        if (fleet.Stores.At(order.Target) is not { Depot: GoodsStore store } depot || order.Definition is not DefinitionId good || !Definitions.HasGood(good) || order.Value < 0 || order.Value > store.Room)
         {
             return OrderRejection.InvalidOrder;
         }
 
-        int index = _stores.IndexOf(good);
+        int index = fleet.Stores.IndexOf(good);
         if (depot.KeepOf(index) == order.Value)
         {
             return OrderRejection.AlreadySet;
         }
 
-        depot.SetKeep(index, order.Value, _stores.Goods.Count);
+        depot.SetKeep(index, order.Value, fleet.Stores.Goods.Count);
         return OrderRejection.None;
     }
 
     /// <summary>A sign says which way goes first over a crossing; anyone who sees it may put one up or take it down, as anyone may drive there.</summary>
     private OrderRejection SetRightOfWay(CartFleet fleet, SideId issuer, MatchOrder order)
     {
-        if (!_roads!.Contains(order.Placement.GridX, order.Placement.GridZ) || order.Value is < 0 or > 2)
+        if (!fleet.Roads.Contains(order.Placement.GridX, order.Placement.GridZ) || order.Value is < 0 or > 2)
         {
             return OrderRejection.InvalidOrder;
         }
 
-        int cell = _roads.IndexOf(order.Placement.GridX, order.Placement.GridZ);
-        if ((Fog.Enabled && !Fog.IsVisible(issuer, _roads.CenterOf(cell))) || !_roads.IsJunction(cell))
+        int cell = fleet.Roads.IndexOf(order.Placement.GridX, order.Placement.GridZ);
+        if ((Fog.Enabled && !Fog.IsVisible(issuer, fleet.Roads.CenterOf(cell))) || !fleet.Roads.IsJunction(cell))
         {
             return OrderRejection.NoCrossingThere;
         }
@@ -197,7 +196,7 @@ public sealed partial class Match
     private OrderRejection SetCartQueue(CartFleet fleet, SideId issuer, MatchOrder order)
     {
         OrderRejection rejection = ValidateOwnBuilding(issuer, order.Target, out BuildingState? building);
-        if (rejection != OrderRejection.None)
+        if (rejection != OrderRejection.None || building == null)
         {
             return rejection;
         }
@@ -223,7 +222,7 @@ public sealed partial class Match
         }
 
         yard.Wanted = order.Value;
-        SizeTrays(building!);
+        SizeTrays(building);
         return OrderRejection.None;
     }
 

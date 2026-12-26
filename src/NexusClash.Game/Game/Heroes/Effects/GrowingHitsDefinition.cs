@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -7,9 +8,9 @@ namespace NexusClash.Heroes.Effects;
 [GlobalClass]
 public sealed partial class GrowingHitsDefinition : AbilityEffectDefinition
 {
-    [Export] public int BonusPerHit { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int BonusPerHit { get; set; }
     /// <summary>The most a hit does on top.</summary>
-    [Export] public int MaxBonus { get; set; }
+    [Export, Paced(PacedBy.Damage)] public int MaxBonus { get; set; }
     /// <summary>How long without a hit starts it anew.</summary>
     [Export] public float ResetSeconds { get; set; }
 

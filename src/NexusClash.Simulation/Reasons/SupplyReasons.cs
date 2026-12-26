@@ -14,10 +14,10 @@ internal static class SupplyReasons
 {
     public static ImmutableArray<ReasonRule> Rules { get; } =
     [
-        new(QuestionKind.Lacks, OnItsWay),
-        new(QuestionKind.Lacks, LiesElsewhere),
-        new(QuestionKind.Lacks, MadeSomewhere),
-        new(QuestionKind.Lacks, NoStation),
+        ReasonRule.OfGood(QuestionKind.Lacks, OnItsWay),
+        ReasonRule.OfGood(QuestionKind.Lacks, LiesElsewhere),
+        ReasonRule.OfGood(QuestionKind.Lacks, MadeSomewhere),
+        ReasonRule.OfGood(QuestionKind.Lacks, NoStation),
         new(QuestionKind.Lacks, NobodyMakes),
     ];
 
@@ -40,13 +40,13 @@ internal static class SupplyReasons
         return nearest;
     }
 
-    private static Answer? OnItsWay(ReasonSearch search, Question question) =>
-        search.Stores.At(question.At) is { } at && (at.Site ?? at.InTray)?.Coming(search.Stores.IndexOf(question.Good!.Value)) is int coming and > 0
+    private static Answer? OnItsWay(ReasonSearch search, Question question, DefinitionId good) =>
+        search.Stores.At(question.At) is { } at && (at.Site ?? at.InTray)?.Coming(search.Stores.IndexOf(good)) is int coming and > 0
             ? new Answer(new ReasonStep(ReasonKind.OnItsWay, question.At) { Good = question.Good, Amount = coming }, Weight: StandstillWeight.Passing)
             : null;
 
     /// <summary>The store its haulers would fetch it from: its Depot, then the fullest Out-tray or heap in its circle, then the nearest anywhere.</summary>
-    private static Answer? LiesElsewhere(ReasonSearch search, Question question)
+    private static Answer? LiesElsewhere(ReasonSearch search, Question question, DefinitionId wanted)
     {
         LocalStores stores = search.Stores;
         if (stores.At(question.At) is not BuildingStores taker)
@@ -54,9 +54,9 @@ internal static class SupplyReasons
             return null;
         }
 
-        int good = stores.IndexOf(question.Good!.Value);
+        int good = stores.IndexOf(wanted);
         LocalStores.Circle? circle = stores.CircleOf(taker.Building);
-        BuildingStores? best = null;
+        (EntityId Building, int Fetchable)? best = null;
         (int Rank, float Order) lowest = (int.MaxValue, 0f);
         foreach (BuildingStores each in stores.Buildings)
         {
@@ -70,14 +70,14 @@ internal static class SupplyReasons
                 : (2, UnitMover.FlatDistance(each.Position, taker.Position));
             if (order.CompareTo(lowest) < 0)
             {
-                (best, lowest) = (each, order);
+                (best, lowest) = ((each.Building, store.Fetchable(good)), order);
             }
         }
 
-        return best is BuildingStores source
+        return best is (EntityId source, int fetchable)
             ? new Answer(
-                new ReasonStep(ReasonKind.LiesAt, source.Building) { Good = question.Good, Amount = (source.Depot ?? source.OutTray ?? source.Heap)!.Fetchable(good) },
-                new Question(QuestionKind.NotCarried, taker.Building, question.Good, source.Building))
+                new ReasonStep(ReasonKind.LiesAt, source) { Good = question.Good, Amount = fetchable },
+                new Question(QuestionKind.NotCarried, taker.Building, question.Good, source))
             : null;
     }
 
@@ -85,14 +85,13 @@ internal static class SupplyReasons
     /// The building that makes it: the nearest that stands still, since that is where something can be done; else one that works, and last
     /// one this chain has been at already, which closes a circle.
     /// </summary>
-    private static Answer? MadeSomewhere(ReasonSearch search, Question question)
+    private static Answer? MadeSomewhere(ReasonSearch search, Question question, DefinitionId good)
     {
         if (search.BuildingAt(question.At) is not BuildingState taker)
         {
             return null;
         }
 
-        DefinitionId good = question.Good!.Value;
         List<(float Distance, BuildingState Maker)> makers = [];
         foreach (BuildingState building in search.Match.Buildings)
         {
@@ -151,9 +150,8 @@ internal static class SupplyReasons
         return false;
     }
 
-    private static Answer? NoStation(ReasonSearch search, Question question)
+    private static Answer? NoStation(ReasonSearch search, Question question, DefinitionId good)
     {
-        DefinitionId good = question.Good!.Value;
         if (search.Match.Definitions.GetGood(good).DepositYield <= 0 || search.BuildingAt(question.At) is not BuildingState taker)
         {
             return null;

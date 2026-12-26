@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -11,7 +12,7 @@ internal static class CircleReasons
 {
     public static ImmutableArray<ReasonRule> Rules { get; } =
     [
-        new(QuestionKind.NotCarried, BeingFetched),
+        ReasonRule.OfGood(QuestionKind.NotCarried, BeingFetched),
         new(QuestionKind.NotCarried, InNoCircle),
         new(QuestionKind.NotCarried, BetweenCircles),
     ];
@@ -32,8 +33,8 @@ internal static class CircleReasons
         return worker.IsNone ? null : MatchOrder.Carry(search.Side, [worker], question.At, question.From, question.Good);
     }
 
-    private static Answer? BeingFetched(ReasonSearch search, Question question) =>
-        search.Stores.At(question.From)?.OutTray?.Leaving(search.Stores.IndexOf(question.Good!.Value)) is int leaving and > 0
+    private static Answer? BeingFetched(ReasonSearch search, Question question, DefinitionId good) =>
+        search.Stores.At(question.From)?.OutTray?.Leaving(search.Stores.IndexOf(good)) is int leaving and > 0
             ? new Answer(new ReasonStep(ReasonKind.BeingFetched, question.From) { Good = question.Good, Amount = leaving }, Weight: StandstillWeight.Passing)
             : null;
 
@@ -47,8 +48,7 @@ internal static class CircleReasons
 
     private static Answer? BetweenCircles(ReasonSearch search, Question question)
     {
-        (BuildingStores from, BuildingStores to) = (DepotOf(search, question.From)!, DepotOf(search, question.At)!);
-        return from == to ? null
+        return DepotOf(search, question.From) is not BuildingStores from || DepotOf(search, question.At) is not BuildingStores to || from == to ? null
             : new Answer(new ReasonStep(ReasonKind.BetweenCircles, from.Building) { Other = to.Building, Good = question.Good }) { Helps = [CarryByHand(search, question)] };
     }
 }

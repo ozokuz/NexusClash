@@ -23,22 +23,13 @@ internal static class WorkshopStaging
     public const string WasteShot = "hud_long_workshop_waste";
     public const string MineralShot = "hud_long_workshop_mineral_planet";
 
-    private const int MapSeed = 4242;
     private static readonly DefinitionId _smelter = new("smelter");
     private static readonly DefinitionId _sawmill = new("sawmill");
 
     /// <summary>Has the next match scene play Long Combined where <paramref name="shotId"/> is.</summary>
     public static void ChooseMatch(string shotId)
     {
-        MatchSettings settings = PresetLibrary.BuiltIn.ApplyMode(MatchSettings.Default, new DefinitionId("long_combined")) with { MapSeed = MapSeed };
-        if (shotId == MineralShot)
-        {
-            settings = settings with { Environment = new DefinitionId("mineral_planet") };
-        }
-
-        DefinitionId elarans = new("elarans");
-        settings = settings with { Factions = [elarans, elarans] };
-        SceneRoutes.UseMatchSettings(settings with { Map = settings.Fit(settings.Map) });
+        LongCombinedStaging.Play(LongCombinedStaging.SettingsFor(onMineralPlanet: shotId == MineralShot) with { Factions = [ElaranStaging.Elarans, ElaranStaging.Elarans] });
     }
 
     /// <summary>Stands what <paramref name="shotId"/> is about beside the HQ of <paramref name="arena"/> and returns the point to look at.</summary>
@@ -46,7 +37,7 @@ internal static class WorkshopStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
         Vector3 At(float x, float z) => hq + (inward * new Vector3(x, 0f, z));
 
         EntityId Add(DefinitionId building, float x, float z, int crew = 0)
@@ -71,7 +62,10 @@ internal static class WorkshopStaging
 
         MatchStaging.AddGoods(match, arena.PlayerHq.Id, StoreRole.Depot, [new GoodAmount(new DefinitionId("stone"), 80), new GoodAmount(new DefinitionId("metal"), 40)]);
         EntityId depot = Add(new DefinitionId("depot"), 19f, 11f);
-        MatchStaging.AddGoods(match, depot, StoreRole.Depot, [new GoodAmount(new DefinitionId("wood"), 100), new GoodAmount(new DefinitionId("ore"), 45), new GoodAmount(new DefinitionId("stone"), 10)]);
+
+        // What a Bigger or Cleaner one costs there.
+        DefinitionId wood = new(shotId == MineralShot ? "petrified_wood" : "wood");
+        MatchStaging.AddGoods(match, depot, StoreRole.Depot, [new GoodAmount(wood, 100), new GoodAmount(new DefinitionId("ore"), 45), new GoodAmount(new DefinitionId("stone"), 10)]);
         Add(new DefinitionId("pylon"), 19f, 5f);
         MatchStaging.AddGoods(match, Add(new DefinitionId("generator"), 25f, 6f), StoreRole.InTray, [new GoodAmount(new DefinitionId("wood"), 40)]);
         Add(_smelter, 10f, 2f, crew: 2);

@@ -15,9 +15,6 @@ namespace NexusClash.Simulation.Carts;
 /// </summary>
 internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
 {
-    /// <summary>How many half cells before a crossing with a sign a Cart that has right of way keeps the others out.</summary>
-    private const int GivesWayAt = 6;
-
     /// <summary>Half a cell, in metres.</summary>
     private const float StepLength = Buildings.BuildGrid.CellSize * 0.5f;
 
@@ -284,7 +281,7 @@ internal sealed class CartTraffic(RoadNetwork roads, CartsRecord rules)
                 continue;
             }
 
-            int last = SimMath.Min(other.LastStep, other.Front + GivesWayAt);
+            int last = SimMath.Min(other.LastStep, other.Front + rules.GiveWayHalfCells);
             for (int i = (other.Reserved + 1) / 2; i <= last / 2; i++)
             {
                 if (other.Route[i] == crossing && HasRightOfWay(other, i))

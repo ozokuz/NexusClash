@@ -35,6 +35,33 @@ public sealed record BatteriesRecord
 
     /// <summary>How much longer than the straight line a way counts as, when a player is shown how far a station reaches.</summary>
     public float DetourFactor { get; init; } = 1f;
+
+    /// <summary>With less than this many thousandths left a right-click on a Unit gives it some charge, and those selected charge at an HQ that is clicked.</summary>
+    public int HelpPerMille { get; init; }
+
+    /// <summary>How near one has to be to another Unit to do something about its battery, in metres from edge to edge.</summary>
+    public float HelpReach { get; init; }
+
+    /// <summary>How many it takes to carry a flat Unit.</summary>
+    public int Carriers { get; init; }
+
+    /// <summary>How far away, in cells, a place is looked for that a flat Unit is pushed to.</summary>
+    public int PushCells { get; init; }
+
+    /// <summary>How fast a Unit rolls onto a pad or is pushed aside, in metres a second.</summary>
+    public float SlideSpeed { get; init; }
+
+    /// <summary>How near a station a Unit takes a pad or a place to wait, in metres.</summary>
+    public float StationReach { get; init; }
+
+    /// <summary>How far from a station the first places to wait are, in cells, so that nobody stands in its yard.</summary>
+    public int WaitFromCells { get; init; }
+
+    /// <summary>How far the last ones are.</summary>
+    public int WaitToCells { get; init; }
+
+    /// <summary>For how many stations a Unit looks for a way before it gives up for a while.</summary>
+    public int StationsTried { get; init; }
 }
 
 /// <summary>A Unit's battery: how long it lasts from full to flat.</summary>

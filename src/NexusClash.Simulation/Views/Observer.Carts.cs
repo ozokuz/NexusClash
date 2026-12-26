@@ -33,7 +33,7 @@ public static partial class Observer
         foreach (CartState cart in fleet.Carts)
         {
             bool team = IsTeam(match, viewer, cart.Side);
-            if (!team && !match.Fog.IsVisibleTo(viewer!.Value, cart.Id))
+            if (!team && viewer is SideId eyes && !match.Fog.IsVisibleTo(eyes, cart.Id))
             {
                 continue;
             }
@@ -54,7 +54,7 @@ public static partial class Observer
 
         foreach ((int cell, RoadSides axis) in fleet.Signs)
         {
-            if (viewer == null || match.Fog.IsVisible(viewer.Value, match.Roads!.CenterOf(cell)))
+            if (viewer == null || match.Fog.IsVisible(viewer.Value, fleet.Roads.CenterOf(cell)))
             {
                 CrossingView known = crossings.GetValueOrDefault(cell) ?? new CrossingView(cell, 0, 0f, null);
                 crossings[cell] = known with { FirstAlongX = (axis & RoadSides.East) != 0 };

@@ -49,6 +49,25 @@ public sealed class RaidTests
         Assert.Equal((4, 0, 6), (PlanksIn(match, depot), PlanksIn(match, hq) - planks, PlanksIn(match, mill, StoreRole.OutTray)));
     }
 
+    /// <summary>A Hero whose hits steal takes only what lies where he hits, and it falls at his feet: neither leaves another Depot nor comes to one.</summary>
+    [Fact]
+    public void AHeroWhoStealsWithHitsMovesNoGoodsAcrossTheMap()
+    {
+        Match match = TestColonies.Begin(ShippedBlackquill.Id);
+        EntityId hq = OrangeHq(match);
+        EntityId mill = Mill(match, planks: 3);
+        int atHq = match.Stores!.HeldIn(match.Stores.At(TestColonies.HqOf(match))!.Depot!).Total;
+        int atHome = match.Stores.HeldIn(match.Stores.At(hq)!.Depot!).Total;
+        EntityId jackdaw = match.SpawnUnit(SideId.Orange, ShippedHeroes.JackdawFinch, match.GetBuilding(mill).Position + new Vector3(3f, 0f, 0f));
+        TestMatches.Order(match, SideId.Orange, MatchOrder.ForUnits(MatchOrderKind.Attack, SideId.Orange, [jackdaw], mill));
+
+        Assert.True(TestMatches.RunUntil(match, () => match.Piles.Sum(crate => crate.Amount) == 4, 30f));
+        TestMatches.RunTicks(match, 2 * TickRate.TicksPerSecond);
+
+        Assert.Equal((0, 4), (PlanksIn(match, mill, StoreRole.OutTray), match.Piles.Sum(crate => crate.Amount)));
+        Assert.Equal((atHq, atHome), (match.Stores.HeldIn(match.Stores.At(TestColonies.HqOf(match))!.Depot!).Total, match.Stores.HeldIn(match.Stores.At(hq)!.Depot!).Total));
+    }
+
     [Fact]
     public void ALoadedRaiderGoesWhereItIsToldInstead()
     {
@@ -251,14 +270,17 @@ public sealed class RaidTests
         Assert.True(TestMatches.RunUntil(match, () => state.Load != null && state.Position.X > 0f, 60f), TestCarts.Describe(state));
         EntityId raider = Raider(match, state.Position + new Vector3(5f, 0f, 3f));
         Assert.Equal(OrderRejection.None, Raid(match, raider, cart));
+        int loaded = state.Amount;
 
         Assert.True(TestMatches.RunUntil(match, () => state.IsHeldUp, 10f), TestCarts.Describe(state));
         Assert.True(TestMatches.RunUntil(match, () => match.GetUnit(raider).Stolen != null, 10f), TestCarts.Describe(state));
-        Assert.Equal(16, state.Amount);
-        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) == 16, 90f), TestCarts.Describe(state));
+        int left = loaded - match.GetUnit(raider).Stolen!.Value.Amount;
+        Assert.InRange(left, 1, loaded - 1);
+        Assert.Equal(left, state.Amount);
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, east, TestCarts.Wood) == left, 90f), TestCarts.Describe(state));
     }
 
-    /// <summary>A destroyed building leaves a part of what it held, one taken down all of it.</summary>
+    /// <summary>A destroyed building leaves a part of what it held, one taken down all of it, and beside it what comes back of its price.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -278,8 +300,9 @@ public sealed class RaidTests
         }
 
         int left = match.Piles.Where(pile => pile.Good == TestColonies.Planks).Sum(pile => pile.Amount);
-        Assert.Equal(40 - left, match.Stores!.Ledger[GoodsFlow.LostWithBuilding, match.Stores.IndexOf(TestColonies.Planks)]);
-        Assert.True(destroyed ? left is > 0 and < 40 : left == 40, $"{left} planks are left.");
+        int back = destroyed ? 0 : (int)(match.Definitions.GetBuilding(TestColonies.Depot).Cost[TestColonies.Planks] * match.Definitions.Rules.DeconstructRefundFraction);
+        Assert.Equal(40 + back - left, match.Stores!.Ledger[GoodsFlow.LostWithBuilding, match.Stores.IndexOf(TestColonies.Planks)]);
+        Assert.True(destroyed ? left is > 0 and < 40 : left == 40 + back, $"{left} planks are left.");
     }
 
     /// <summary>The Blackquill's own thieves take more, at full speed, and go back for more by themselves.</summary>

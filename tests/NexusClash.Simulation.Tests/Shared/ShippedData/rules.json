@@ -2368,7 +2368,9 @@
         "RaidersPerTarget": 6,
         "LoadedSpeed": 0.6,
         "CrateShare": 0.5,
-        "CrateSeconds": 120
+        "CrateSeconds": 120,
+        "RobReach": 1.6,
+        "StationWaitReach": 3
       },
       "Roads": {
         "Dirt": { "DigSeconds": 1, "FootSpeed": 1.25 },
@@ -2383,7 +2385,8 @@
         "TearUpSeconds": 1,
         "DoorReach": 1.5,
         "WorkReach": 15,
-        "RailBatchSeconds": 5
+        "RailBatchSeconds": 5,
+        "StandReach": 0.8
       },
       "Carts": {
         "Capacity": 20,
@@ -2401,6 +2404,16 @@
         "BreakMetres": 2000,
         "CycleSeconds": 60,
         "CrossingMemorySeconds": 60,
+        "Radius": 0.4,
+        "VergeSpeed": 2.5,
+        "MostOnVerge": 9,
+        "ShaftReach": 1.6,
+        "NobodyComesSeconds": 10,
+        "NoWaySeconds": 5,
+        "BreakSpread": 0.5,
+        "GiveWayHalfCells": 6,
+        "NewestWaitShare": 0.4,
+        "JamSeconds": 10,
         "Price": { "planks": 8, "tools": 1 },
         "BuildSeconds": 20,
         "RepairPrice": { "planks": 2 },
@@ -2437,7 +2450,16 @@
         "PushSeconds": 10,
         "CarrySpeed": 0.5,
         "Prize": { "metal": 2, "parts": 1 },
-        "DetourFactor": 1.5
+        "DetourFactor": 1.5,
+        "HelpPerMille": 500,
+        "HelpReach": 0.6,
+        "Carriers": 2,
+        "PushCells": 5,
+        "SlideSpeed": 2.5,
+        "StationReach": 7,
+        "WaitFromCells": 2,
+        "WaitToCells": 8,
+        "StationsTried": 3
       },
       "Supply": {
         "Meals": 2,
@@ -2453,7 +2475,8 @@
         "HpPerGood": 40,
         "MendTray": 2,
         "FrontShots": 0.5,
-        "FrontFood": 0.25
+        "FrontFood": 0.25,
+        "FrontReach": 24
       },
       "Pace": { "Speed": 0.8, "Hp": 1.25, "Damage": 0.8, "Healing": 0.8 },
       "OpeningGoods": { "wood": 60, "ore": 50, "planks": 20, "stone": 20 },

@@ -38,4 +38,9 @@ internal readonly record struct Answer(ReasonStep Step, Question? Next = null, S
 /// One reason: the question it answers, and how it is found out. <see cref="Find"/> only reads the match and returns null when it isn't the
 /// reason. Rules are tried in the order of <see cref="ReasonRules.All"/>, and the first answer counts.
 /// </summary>
-internal sealed record ReasonRule(QuestionKind Question, Func<ReasonSearch, Question, Answer?> Find);
+internal sealed record ReasonRule(QuestionKind Question, Func<ReasonSearch, Question, Answer?> Find)
+{
+    /// <summary>A rule for questions about a Good, which it is handed.</summary>
+    public static ReasonRule OfGood(QuestionKind question, Func<ReasonSearch, Question, DefinitionId, Answer?> find) =>
+        new(question, (search, asked) => asked.Good is DefinitionId good ? find(search, asked, good) : null);
+}

@@ -47,6 +47,9 @@ public sealed record SupplyRecord
 
     /// <summary>What share they fill with food. Everything else has to do with the rest.</summary>
     public float FrontFood { get; init; }
+
+    /// <summary>How far away, in metres, the HQ or Depot may stand from which the haulers of a Depot at the front fetch that.</summary>
+    public float FrontReach { get; init; }
 }
 
 /// <summary>What a Unit carries for itself: so many meals, each of which lasts so many ticks.</summary>

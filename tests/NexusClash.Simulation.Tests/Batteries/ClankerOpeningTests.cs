@@ -71,6 +71,7 @@ public sealed class ClankerOpeningTests
 
     /// <summary>Bots don't build Charging Stations yet (#133), so all their Robots live from the pads of their HQ: those are enough for as many as they can have.</summary>
     [Theory]
+    [Trait("Category", "Soak")]
     [InlineData("forest_world")]
     [InlineData("mineral_planet")]
     public void ClankerBotsGetByWithThePadsOfTheirHq(string world)

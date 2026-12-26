@@ -41,7 +41,7 @@ internal static class LongStoresStaging
     {
         MatchController match = arena.MatchController;
         Vector3 hq = arena.PlayerHq.GlobalPosition;
-        Vector3 inward = new(hq.X < 0f ? 1f : -1f, 0f, hq.Z < 0f ? 1f : -1f);
+        Vector3 inward = LongCombinedStaging.InwardFromHq(arena);
         if (shotId is HaulersShot or PlacingShot)
         {
             return StageHaulers(arena, hq, inward, shotId == PlacingShot);

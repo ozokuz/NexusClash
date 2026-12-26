@@ -1,4 +1,5 @@
 using Godot;
+using NexusClash.Data;
 using NexusClash.Simulation.Definitions;
 
 namespace NexusClash.Heroes.Effects;
@@ -7,7 +8,7 @@ namespace NexusClash.Heroes.Effects;
 [GlobalClass]
 public sealed partial class HoardHealthDefinition : AbilityEffectDefinition
 {
-    [Export] public int HpPerLevel { get; set; }
+    [Export, Paced(PacedBy.Hp)] public int HpPerLevel { get; set; }
 
     /// <summary>How large it is drawn without a level, as a share of its model.</summary>
     [Export] public float DrawnAtFirst { get; set; } = 1f;

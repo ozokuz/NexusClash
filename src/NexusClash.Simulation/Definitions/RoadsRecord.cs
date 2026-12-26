@@ -27,6 +27,9 @@ public sealed record RoadsRecord
     /// <summary>How often new Rail-bed starts to stand in the way, in seconds: all that was laid since then at once.</summary>
     public float RailBatchSeconds { get; init; }
 
+    /// <summary>How close to the middle of a cell a Worker walks to work on it, in metres.</summary>
+    public float StandReach { get; init; }
+
     /// <summary>The numbers of <paramref name="kind"/>.</summary>
     public RoadKindRecord Of(RoadKind kind) => kind switch
     {
@@ -62,13 +65,12 @@ public sealed record RoadPriceRecord
     public int Cells { get; init; } = 1;
 
     /// <summary>What <paramref name="cells"/> laid by one Order cost.</summary>
-    public GoodAmounts For(int cells) => cells <= 0 ? [] : Goods.Times((cells + Cells - 1) / Cells);
+    public GoodAmounts For(int cells) => Goods.Times(LotsFor(cells));
 
-    /// <summary>What comes back for <paramref name="cells"/> that were paid and never laid: never more than they cost.</summary>
-    public GoodAmounts Back(int cells) => cells < Cells ? [] : Goods.Times(LotsIn(cells));
+    /// <summary>What comes back when an Order that paid for <paramref name="cells"/> only lays <paramref name="left"/> of them.</summary>
+    public GoodAmounts Back(int cells, int left) => Goods.Times(LotsFor(cells) - LotsFor(left));
 
-    /// <summary>How many whole lots <paramref name="cells"/> are.</summary>
-    public int LotsIn(int cells) => cells / Cells;
+    private int LotsFor(int cells) => cells <= 0 ? 0 : (cells + Cells - 1) / Cells;
 }
 
 /// <summary>How the Units of a Faction treat roads, in a Match mode that has them.</summary>

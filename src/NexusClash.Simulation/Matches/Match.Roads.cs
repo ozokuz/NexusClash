@@ -50,10 +50,10 @@ public sealed partial class Match
         && !roads.Joins(source.NavFootprint, target.NavFootprint);
 
     /// <summary>How fast <paramref name="unit"/> goes where it stands, in metres a second: its own speed, as what it carries and the road under it or the lack of one change it.</summary>
-    internal float PaceOf(UnitState unit) => LoadFactorOf(unit) * (_roads == null ? unit.Speed : unit.Speed * GroundSpeed(unit.Side, _roads.At(unit.Position)));
+    internal float PaceOf(UnitState unit) => LoadFactorOf(unit) * (_roads is not RoadNetwork roads ? unit.Speed : unit.Speed * GroundSpeed(roads, unit.Side, roads.At(unit.Position)));
 
-    private float GroundSpeed(SideId side, RoadCell road) =>
-        road.IsForFeet ? _roads!.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side);
+    private float GroundSpeed(RoadNetwork roads, SideId side, RoadCell road) =>
+        road.IsForFeet ? roads.Rules.Of(road.IsCrossing ? RoadKind.Dirt : road.Kind).FootSpeed : OffRoadSpeedOf(side);
 
     private float OffRoadSpeedOf(SideId side) => side == SideId.Neutral ? 1f : _offRoadSpeeds[(int)side];
 
@@ -81,7 +81,7 @@ public sealed partial class Match
 
         float offRoad = OffRoadSpeedOf(unit.Side);
         Vector3 end = direct[^1];
-        float time = WalkTime(unit.Side, from, direct);
+        float time = WalkTime(roads, unit.Side, from, direct);
         IReadOnlyList<int> over = roads.WalkOver(from, end, time, offRoad);
         if (over.Count < 2)
         {
@@ -95,7 +95,7 @@ public sealed partial class Match
         {
             way.Add(from);
         }
-        else if (!TryAddLeg(way, from, OnRoad(over[0])))
+        else if (!TryAddLeg(way, from, OnRoad(roads, over[0])))
         {
             return direct;
         }
@@ -104,17 +104,17 @@ public sealed partial class Match
         {
             if (over[i] - over[i - 1] != over[i + 1] - over[i])
             {
-                way.Add(OnRoad(over[i]));
+                way.Add(OnRoad(roads, over[i]));
             }
         }
 
-        way.Add(OnRoad(over[^1]));
-        return TryAddLeg(way, way[^1], end) && WalkTime(unit.Side, from, way) < time ? [.. way] : direct;
+        way.Add(OnRoad(roads, over[^1]));
+        return TryAddLeg(way, way[^1], end) && WalkTime(roads, unit.Side, from, way) < time ? [.. way] : direct;
     }
 
-    private Vector3 OnRoad(int cell)
+    private Vector3 OnRoad(RoadNetwork roads, int cell)
     {
-        Vector3 center = _roads!.CenterOf(cell);
+        Vector3 center = roads.CenterOf(cell);
         return center with { Y = GroundHeightAt(center) };
     }
 
@@ -132,7 +132,7 @@ public sealed partial class Match
     }
 
     /// <summary>How long a Unit of <paramref name="side"/> takes along <paramref name="way"/>, in metres at full speed on open ground. Looks at the ground once a metre.</summary>
-    private float WalkTime(SideId side, Vector3 from, IReadOnlyList<Vector3> way)
+    private float WalkTime(RoadNetwork roads, SideId side, Vector3 from, IReadOnlyList<Vector3> way)
     {
         float time = 0f;
         foreach (Vector3 to in way)
@@ -142,7 +142,7 @@ public sealed partial class Match
             int parts = SimMath.Max(1, (int)SimMath.Ceiling(length));
             for (int i = 0; i < parts; i++)
             {
-                time += length / parts / GroundSpeed(side, _roads!.At(Vector3.Lerp(from, to, (i + 0.5f) / parts)));
+                time += length / parts / GroundSpeed(roads, side, roads.At(Vector3.Lerp(from, to, (i + 0.5f) / parts)));
             }
 
             from = to;
@@ -166,7 +166,7 @@ public sealed partial class Match
         }
 
         int batch = SimMath.Max(1, (int)SimMath.Round(roads.Rules.RailBatchSeconds * TickRate.TicksPerSecond));
-        if (roads.AreWallsBehind && _tick % batch == 0 && roads.RaiseWalls(CellsUnderUnits(), WallsThatShutIn))
+        if (roads.AreWallsBehind && _tick % batch == 0 && roads.RaiseWalls(CellsUnderUnits(), rising => WallsThatShutIn(roads, rising)))
         {
             PushRailWalls(roads);
         }
@@ -176,15 +176,15 @@ public sealed partial class Match
     /// Those of <paramref name="rising"/> that would shut in a Unit, a building or a Deposit, whoever's it is and whether or not the Side that
     /// drew them knew of it. They stay open to walk over until that is no longer so.
     /// </summary>
-    private HashSet<int> WallsThatShutIn(List<int> rising)
+    private HashSet<int> WallsThatShutIn(RoadNetwork roads, List<int> rising)
     {
         List<NavFootprint> places = [.. _buildings.Where(building => building.IsAlive).Select(building => building.NavFootprint)];
         places.AddRange(_deposits.Where(deposit => !deposit.IsDepleted).Select(FootprintOf));
         foreach (UnitState unit in _units)
         {
-            if (unit.IsAlive && _roads!.Grid.TryCellAt(unit.Position, out int x, out int z))
+            if (unit.IsAlive && roads.Grid.TryCellAt(unit.Position, out int x, out int z))
             {
-                places.Add(CellGround(_roads.IndexOf(x, z)));
+                places.Add(CellGround(roads, roads.IndexOf(x, z)));
             }
         }
 
@@ -237,7 +237,7 @@ public sealed partial class Match
         // Plans in the fog stay, or their loss would tell that somebody built there: a Worker finds out.
         foreach (SideId side in _sides.Where(side => roads.PlansOf(side).Count > 0))
         {
-            CancelPlans(side, cells.FindAll(cell => Fog.IsVisible(side, roads.CenterOf(cell))));
+            CancelPlans(roads, side, cells.FindAll(cell => Fog.IsVisible(side, roads.CenterOf(cell))));
         }
     }
 
@@ -268,10 +268,10 @@ public sealed partial class Match
     /// True when Rail-bed on <paramref name="cells"/> would shut a building or a Deposit off from the rest, as far as <paramref name="side"/>
     /// knows. The Rail-bed that lies there and that it has planned counts too.
     /// </summary>
-    private bool ShutsSomethingIn(SideId side, IEnumerable<int> cells)
+    private bool ShutsSomethingIn(RoadNetwork roads, SideId side, IEnumerable<int> cells)
     {
         HashSet<int> rails = [.. cells];
-        foreach ((int cell, RoadPlan plan) in _roads!.PlansOf(side))
+        foreach ((int cell, RoadPlan plan) in roads.PlansOf(side))
         {
             if (plan.Becomes.IsBarrier)
             {
@@ -281,18 +281,18 @@ public sealed partial class Match
 
         List<NavFootprint> known = [.. KnownSolids(side)];
         List<NavFootprint> before = [.. known];
-        for (int cell = 0; cell < _roads.Codes.Length; cell++)
+        for (int cell = 0; cell < roads.Codes.Length; cell++)
         {
-            if (new RoadCell(KnownRoads(side)[cell]).IsBarrier)
+            if (new RoadCell(KnownRoads(roads, side)[cell]).IsBarrier)
             {
-                before.Add(CellGround(cell));
+                before.Add(CellGround(roads, cell));
             }
         }
 
-        return new Economy.WalkingGround(GroundCorners, before).ShutsIn([.. rails.Order().Select(CellGround)], known);
+        return new Economy.WalkingGround(GroundCorners, before).ShutsIn([.. rails.Order().Select(cell => CellGround(roads, cell))], known);
     }
 
-    private NavFootprint CellGround(int cell) => new(_roads!.CenterOf(cell), new Vector2(BuildGrid.CellSize));
+    private NavFootprint CellGround(RoadNetwork roads, int cell) => new(roads.CenterOf(cell), new Vector2(BuildGrid.CellSize));
 
     private void WalkRoads(IStateWalker walker) => _roads?.Walk(walker);
 }

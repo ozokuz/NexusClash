@@ -103,6 +103,33 @@ public sealed class CartTests
         Assert.True(TestMatches.RunUntil(match, () => state.Load == null, 1f));
     }
 
+    /// <summary>
+    /// A Cart that lost its Depot brings its load where its road leads: not to a nearer one with a road of its own, and to another when the
+    /// road to the first is cut under way.
+    /// </summary>
+    [Fact]
+    public void ALoadedCartGoesOnlyToADepotItsRoadLeadsTo()
+    {
+        (Match match, EntityId west, EntityId east, EntityId cart) = TestCarts.TwoDepots();
+        EntityId apart = TestCarts.AddDepot(match, new Vector3(4f, 0f, 6f), TestCarts.Ore, 1);
+        EntityId joined = TestCarts.AddDepot(match, new Vector3(12f, 0f, 20f), TestCarts.Ore, 1);
+        TestMatches.RunTicks(match, 1);
+        TestRoads.Lay(match, Simulation.Roads.RoadKind.Dirt, new Vector3(0.5f, 0f, 2.5f), new Vector3(7.5f, 0f, 2.5f));
+        TestRoads.Lay(match, Simulation.Roads.RoadKind.Dirt, new Vector3(12.5f, 0f, 15.5f), new Vector3(12.5f, 0f, 17.5f));
+        TestCarts.Draw(match, west, east, TestCarts.Wood);
+        CartState state = TestCarts.CartOf(match, cart);
+        Assert.True(TestMatches.RunUntil(match, () => state.Load != null && state.Position.X > 5f, 60f), TestCarts.Describe(state));
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, east));
+        Assert.True(TestMatches.RunUntil(match, () => state.Goal == joined && match.Stores!.HaulOf(cart)?.To == joined, 10f), TestCarts.Describe(state));
+
+        (int x, int z) = TestRoads.CellOf(match, new Vector3(12.5f, 0f, 16.5f));
+        match.Roads!.Set(match.Roads.IndexOf(x, z), default);
+
+        int before = TestCarts.HeldAt(match, west, TestCarts.Wood);
+        Assert.True(TestMatches.RunUntil(match, () => TestCarts.HeldAt(match, west, TestCarts.Wood) == before + 20, 90f), TestCarts.Describe(state));
+        Assert.Equal((0, 0), (TestCarts.HeldAt(match, apart, TestCarts.Wood), match.Stores!.At(joined)!.Depot!.Coming(match.Stores.IndexOf(TestCarts.Wood))));
+    }
+
     /// <summary>A Cart that lost its Worker and its line while it was loaded doesn't keep the Goods and the room reserved for ever.</summary>
     [Fact]
     public void ACartWithoutALineLetsGoOfWhatItWasLoading()

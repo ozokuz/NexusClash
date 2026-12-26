@@ -1,4 +1,6 @@
+using System;
 using System.Linq;
+using System.Reflection;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
@@ -71,7 +73,7 @@ public sealed class SupplyHudTests
     [TestCase]
     public void ADepotIsSetToFrontAndBackAndAnHqIsNot()
     {
-        EntityId id = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("depot"), Beside(9f));
+        EntityId id = MatchStaging.AddFinished(_match, SideId.Cyan, new DefinitionId("depot"), _match.OnGround(_match.BesideHq(9f)));
         Building depot = _match.GetBuildings(SideId.Cyan).First(building => building.Id == id);
         foreach (bool expected in new[] { true, false })
         {
@@ -92,22 +94,18 @@ public sealed class SupplyHudTests
         PaceDefinition pace = _match.Config.Pace!;
         MatchDefinitions authored = _match.Config.BuildDefinitions();
         MatchDefinitions played = authored.PlayedIn(authored.ModeOrDefault(_match.Config.Mode));
-        string[] scaled = ["Damage", "PulseDamage", "WeakestDamage", "DamagePerMetre", "DamagePerSecond", "BonusPerHit", "MaxBonus", "HpPerLevel"];
         int compared = 0;
         foreach (UnitDefinition hero in _match.Config.Units.All.Where(unit => unit.Abilities.Length > 0))
         {
             for (int i = 0; i < hero.Abilities.Length; i++)
             {
+                AbilityEffect before = authored.GetUnit(hero.DefinitionId).Hero!.Abilities[i].Effect;
                 AbilityEffect effect = played.GetUnit(hero.DefinitionId).Hero!.Abilities[i].Effect;
-                foreach (string name in scaled.Where(name => hero.Abilities[i].Description.Contains($"{{Effect.{name}}}")))
+                foreach (PropertyInfo number in effect.GetType().GetProperties().Where(property => property.PropertyType == typeof(int) || property.PropertyType == typeof(float)))
                 {
-                    if (effect.GetType().GetProperty(name)?.GetValue(effect) is not { } number)
-                    {
-                        continue;
-                    }
-
-                    AssertThat(pace.AsPlayed(name, hero.Abilities[i].Effect!.Get(name).AsDouble())).IsEqualApprox(System.Convert.ToDouble(number), 0.001);
-                    compared++;
+                    (double now, double was) = (Convert.ToDouble(number.GetValue(effect)), Convert.ToDouble(number.GetValue(before)));
+                    AssertThat(pace.AsPlayed(hero.Abilities[i].Effect!, number.Name, was)).OverrideFailureMessage($"{hero.DefinitionId} {number.Name}").IsEqualApprox(now, 0.001);
+                    compared += now != was ? 1 : 0;
                 }
             }
         }
@@ -115,20 +113,14 @@ public sealed class SupplyHudTests
         AssertThat(compared).IsGreater(8);
         foreach (UnitDefinition unit in _match.Config.Units.All.Where(unit => unit.HasWeapon))
         {
-            AssertThat((int)pace.AsPlayed(nameof(UnitDefinition.WeaponDamage), unit.WeaponDamage)).IsEqual(played.GetUnit(unit.DefinitionId).Weapon!.Damage);
+            AssertThat((int)pace.AsPlayed(unit, nameof(UnitDefinition.WeaponDamage), unit.WeaponDamage)).IsEqual(played.GetUnit(unit.DefinitionId).Weapon!.Damage);
         }
     }
 
     private Unit Guard(float distance)
     {
-        EntityId id = MatchStaging.SpawnUnit(_match, SideId.Cyan, new DefinitionId("guard"), Beside(distance));
+        EntityId id = MatchStaging.SpawnUnit(_match, SideId.Cyan, new DefinitionId("guard"), _match.OnGround(_match.BesideHq(distance)));
         return _match.TryGetUnit(id, out Unit? unit) ? unit : throw new System.InvalidOperationException("The guard isn't there.");
-    }
-
-    private Vector3 Beside(float distance)
-    {
-        Vector3 hq = _match.PlayerHq!.GlobalPosition;
-        return _match.OnGround(hq + new Vector3(hq.X < 0f ? distance : -distance, 0f, 0f));
     }
 
     private void Select(Building building)
