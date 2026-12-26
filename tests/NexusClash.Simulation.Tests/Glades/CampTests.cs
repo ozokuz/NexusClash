@@ -120,7 +120,7 @@ public sealed class CampTests
     [Fact]
     public void WhoeverMovesInHasTheOwnerOnTheStepsUntilItBuildsAHome()
     {
-        Match match = TestGlades.Begin();
+        Match match = TestGlades.Begin(fogOfWar: true);
         EntityId[] cyan = TestGlades.Workers(match, Cyan, 2);
         TestGlades.CutIn(match, Cyan, cyan);
         EntityId camp = TestGlades.AddCamp(match, Cyan);
@@ -129,7 +129,10 @@ public sealed class CampTests
         Assert.True(TestMatches.RunUntil(match, () => TestGlades.Seen(match).Content!.IsOver, 40f));
         BuildingState house = match.Buildings.Single(building => building.Definition == new DefinitionId("trapper_house"));
         Assert.Equal((Cyan, true), (house.Side, Vector3.Distance(house.Position, TestGlades.Middle) < 1f));
-        Assert.Equal([new GladeGuestView(Cyan, new DefinitionId("old_pell"))], TestDeals.Seen(match, Orange).Glades!.Guests);
+        Assert.Equal([new GladeGuestView(Cyan, new DefinitionId("old_pell"))], TestDeals.Seen(match, Cyan).Glades!.Guests);
+
+        // It would tell a rival what was inside.
+        Assert.Empty(TestDeals.Seen(match, Orange).Glades!.Guests);
         TestMatches.RunTicks(match, TickRate.TicksPerSecond);
         Assert.Contains(match.MoodOf(Cyan)!.Causes!, cause => cause.Kind == MoodCauseKind.Guest);
 
