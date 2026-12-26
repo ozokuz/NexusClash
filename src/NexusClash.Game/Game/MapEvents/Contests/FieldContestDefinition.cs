@@ -48,6 +48,9 @@ public abstract partial class FieldContestDefinition : ContestDefinition
     /// <summary>True when the Good of part <paramref name="number"/> is brought there.</summary>
     public virtual bool TakesAt(int number) => TakesGoods;
 
+    /// <summary>True when somebody can be sent to part <paramref name="number"/>.</summary>
+    public virtual bool DoesAt(int number) => Does.Length > 0;
+
     /// <summary>What one can say there now.</summary>
     public virtual IEnumerable<FieldAnswerDefinition> AnswersFor(FieldView view, MatchController match) => Answers.Where(answer => answer.Phase < 0 || answer.Phase == view.Phase);
 

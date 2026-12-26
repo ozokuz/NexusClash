@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://Game/MapEvents/question_machine.tres" id="question_machine"]
 [ext_resource type="Resource" path="res://Game/MapEvents/truce_fair.tres" id="truce_fair"]
 [ext_resource type="Resource" path="res://Game/MapEvents/walking_oak.tres" id="walking_oak"]
+[ext_resource type="Resource" path="res://Game/MapEvents/boar_year.tres" id="boar_year"]
 
 [sub_resource type="Resource" id="open"]
 script = ExtResource("open_country")
@@ -95,4 +96,4 @@ DeckSize = 20
 QuietSeconds = 10
 SmallPrizePerMille = 1000
 LargePrizePerMille = 1000
-Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys"), ExtResource("stalled_colossus"), ExtResource("cracked_dam"), ExtResource("road_eater"), ExtResource("keep_in_the_weather"), ExtResource("champions_ring"), ExtResource("refugee_column"), ExtResource("question_machine"), ExtResource("truce_fair"), ExtResource("walking_oak")]
+Catalogue = [ExtResource("paymasters_wagon"), ExtResource("two_keys"), ExtResource("stalled_colossus"), ExtResource("cracked_dam"), ExtResource("road_eater"), ExtResource("keep_in_the_weather"), ExtResource("champions_ring"), ExtResource("refugee_column"), ExtResource("question_machine"), ExtResource("truce_fair"), ExtResource("walking_oak"), ExtResource("boar_year")]

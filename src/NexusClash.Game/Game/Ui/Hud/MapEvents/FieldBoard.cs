@@ -58,7 +58,7 @@ public sealed partial class FieldBoard : RowsBoard
             string name = match.Config.Goods.GetDisplayName(wanted);
             button = new EventRowButton("Bring", $"The selected Workers carry {name} there from your nearest building that has some, trip after trip.", () => input.DoAtEvent(new BringWork(wanted, mapEvent.Id)));
         }
-        else if (input != null && words.Does.Length > 0)
+        else if (input != null && words.DoesAt(number))
         {
             button = new EventRowButton("Send", $"The selected Units go there and {words.Does}.", () => input.DoAtEvent(new AttendWork(number, words.Does, TakesFighters: true) { At = mapEvent.Id }));
         }

@@ -162,10 +162,10 @@ public sealed partial class FieldProp : MapEventProp
             return null;
         }
 
-        int nearest = Enumerable.Range(0, view.Parts.Count).Where(part => !_words.TakesGoods || (_words.TakesAt(part) && (view.Parts[part].Good == null || view.Parts[part].Most == 0 || view.Parts[part].Count < view.Parts[part].Most)))
+        int nearest = Enumerable.Range(0, view.Parts.Count).Where(part => (!_words.TakesGoods && (_words.Does.Length == 0 || _words.DoesAt(part))) || (_words.TakesAt(part) && (view.Parts[part].Good == null || view.Parts[part].Most == 0 || view.Parts[part].Count < view.Parts[part].Most)))
             .OrderBy(part => view.Parts[part].Place.ToGodot().DistanceSquaredTo(point)).FirstOrDefault(-1);
         return nearest < 0 ? null
             : _words.TakesAt(nearest) && view.Parts[nearest].Good is Simulation.Definitions.DefinitionId good ? new BringWork(good)
-            : _words.Does.Length > 0 ? new AttendWork(nearest, _words.Does, TakesFighters: true) : null;
+            : _words.DoesAt(nearest) ? new AttendWork(nearest, _words.Does, TakesFighters: true) : null;
     }
 }
