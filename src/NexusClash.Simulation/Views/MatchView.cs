@@ -68,6 +68,9 @@ public sealed record MatchView(
     /// <summary>The border of each Side that has marked one, in Seat order.</summary>
     public ValueList<BorderView> Borders { get; init; } = [];
 
+    /// <summary>The open ports the viewer's Team knows of, in the order they opened.</summary>
+    public ValueList<PortView> Ports { get; init; } = [];
+
     /// <summary>The ears the viewer's Side pays for, and those it has found in its own buildings, in the order they were bought.</summary>
     public ValueList<EarView> Ears { get; init; } = [];
 

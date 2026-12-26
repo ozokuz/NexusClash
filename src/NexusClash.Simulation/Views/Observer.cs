@@ -229,6 +229,7 @@ public static partial class Observer
             Piles = PilesFor(match, side),
             Borders = BordersFor(match, side),
             Ears = EarsFor(match, Mine),
+            Ports = PortsFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
             Links = LinksFor(match, side),

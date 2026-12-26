@@ -69,7 +69,7 @@ public sealed partial class Match
         foreach (UnitState unit in _units)
         {
             float distance = DistanceToEdge(post, unit.Position);
-            if (!unit.IsAlive || unit.Weapon == null || unit.Side == SideId.Neutral || distance > rule.Reach)
+            if (!unit.IsAlive || unit.Weapon == null || unit.Side == SideId.Neutral || distance > rule.Reach || IsInPort(unit.Position))
             {
                 continue;
             }

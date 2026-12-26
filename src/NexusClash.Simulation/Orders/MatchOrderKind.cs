@@ -410,6 +410,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Units take enemy Cart Target, and whoever has it first drives it home.</summary>
     TakeCart = 442,
+
+    /// <summary>Market Post Target is a port for all from now on (Value 1), or no more (0).</summary>
+    SetPort = 443,
 }
 
 /// <summary>

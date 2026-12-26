@@ -149,6 +149,22 @@ public sealed record TestHeard(long Tick, SideId Side, Vector3 Position, EntityI
 public sealed record CartTaken(long Tick, SideId Side, Vector3 Position, EntityId Cart, SideId By)
     : TickEvent(Tick, Side, Position);
 
+/// <summary>What a <see cref="StatecraftNews"/> tells of. On the wire: append only.</summary>
+public enum StatecraftNewsKind : byte
+{
+    /// <summary>A Market Post of the Side is a port for all now.</summary>
+    PortOpened = 0,
+
+    /// <summary>It is none any more: closed, taken or gone.</summary>
+    PortClosed = 1,
+}
+
+/// <summary>Something that <paramref name="Side"/> did about all the others (Match.Ports.cs). Everybody hears of it.</summary>
+/// <param name="Other">The Side it is about; null for none.</param>
+/// <param name="About">What it is about, by id; null for nothing.</param>
+public sealed record StatecraftNews(long Tick, SideId Side, Vector3 Position, StatecraftNewsKind What, SideId? Other, DefinitionId? About)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>What an <see cref="EarNews"/> tells of. On the wire: append only.</summary>
 public enum EarNewsKind : byte
 {

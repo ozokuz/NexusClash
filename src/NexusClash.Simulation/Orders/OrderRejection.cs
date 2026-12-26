@@ -827,6 +827,12 @@ public enum OrderRejection : ushort
     /// <summary>The Side pays for as many ears as it can have.</summary>
     TooManyEars = 742,
 
+    /// <summary>It is in the circle of a port, where nobody does harm.</summary>
+    InFreePort = 743,
+
+    /// <summary>Enemy fighters stand in the circle of that Market Post, or somebody has just hit it.</summary>
+    FightersAtPort = 747,
+
     /// <summary>Nobody can drive that Cart away: it is broken.</summary>
     CannotTakeCart = 746,
 }

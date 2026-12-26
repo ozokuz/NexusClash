@@ -31,3 +31,18 @@ public sealed record TakeCarts(float Seconds, int SpeedPercent, int ShelfArmful)
     internal override void RequireSane(string owner, CardTargetKind target) =>
         Require(target == CardTargetKind.OwnSide && Seconds > 0f && SpeedPercent is > 0 and <= 100 && ShelfArmful > 0, owner);
 }
+
+/// <summary>
+/// The Side can make a Market Post of its own a port for all (Match.Ports.cs): nobody is hurt or robbed in its circle, whoever they are, and any two other Sides whose roads lead there can trade with
+/// each other at it.
+/// </summary>
+/// <param name="Reach">The radius of the circle in metres, from the middle of the Market Post.</param>
+/// <param name="KeepsPercent">What part of what others trade there stays with its owner.</param>
+/// <param name="QuietSeconds">How long nobody must have hit the Market Post before it can open.</param>
+public sealed record OpenPorts(float Reach, int KeepsPercent, int QuietSeconds) : CardEffect
+{
+    internal override bool IsOfUse(MatchFacts match) => match.Mode.Offers != null && match.Sides > 1;
+
+    internal override void RequireSane(string owner, CardTargetKind target) =>
+        Require(target == CardTargetKind.OwnSide && Reach > 0f && KeepsPercent is >= 0 and < 100 && QuietSeconds >= 0, owner);
+}

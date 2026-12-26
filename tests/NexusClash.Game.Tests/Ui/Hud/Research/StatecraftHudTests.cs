@@ -56,6 +56,26 @@ public sealed class StatecraftHudTests
         AssertThat(Select(own).StatusText).EndsWith("nothing");
     }
 
+    [TestCase]
+    public void AMarketPostOpensAsAPortAndClosesAgain()
+    {
+        Begin("free_port");
+        Building post = Add(SideId.Cyan, "market_post");
+        Press(post, "Open the port");
+        AssertThat(Ports.Shown).ContainsExactly(post.Id);
+        Press(post, "Close the port");
+        AssertThat(Ports.Shown).IsEmpty();
+    }
+
+    private void Press(Building building, string text)
+    {
+        SettlementBar bar = Select(building);
+        bar.ButtonOf(bar.Actions.Select(action => action.Text).ToList().IndexOf(text)).InvokeClick();
+        _match.RunTicks(1);
+    }
+
+    private PortViews Ports => UiTestHelper.FindAllOfType<PortViews>(_nav).Single();
+
     private EarViews Ears => UiTestHelper.FindAllOfType<EarViews>(_nav).Single();
 
     private Building Add(SideId side, string building, float x = 9f, float z = 0f)

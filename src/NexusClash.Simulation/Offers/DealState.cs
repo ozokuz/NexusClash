@@ -52,6 +52,7 @@ internal sealed class DealState
     private EntityId _lodging;
     private int _promisedBy = -1;
     private int _rest;
+    private EntityId _twin;
 
     internal DealState()
     {
@@ -95,6 +96,12 @@ internal sealed class DealState
         (_fetchesAmount, _bringsAmount) = PromisedBy == _driver ? (_rest, _bringsAmount) : (_fetchesAmount, _rest);
         _rest = 0;
     }
+
+    /// <summary>For a deal at the port of a third Side, the one in which the Host drives in turn (Match.PortDeals.cs); none for any other.</summary>
+    public EntityId Twin { get => _twin; set => _twin = value; }
+
+    /// <summary>True for a deal at the port of a third Side: nothing of it lies on a counter, both bring their part.</summary>
+    public bool IsAtPort => !_twin.IsNone;
 
     /// <summary>The Side whose Carts are on the road for it.</summary>
     public SideId Driver => _driver;
@@ -150,7 +157,7 @@ internal sealed class DealState
     public bool TakesMore => _end == 0 && _rounds < _times;
 
     /// <summary>True when the Carts may load: the part of the Host is there, or it has none, or they bring the first part of the pay for a promise.</summary>
-    public bool IsReady => TakesMore && (_rest > 0 ? PromisedBy == _host : _isSetOut || _fetches == null);
+    public bool IsReady => TakesMore && (_rest > 0 ? PromisedBy == _host : _isSetOut || _fetches == null || IsAtPort);
 
     public SideId OtherThan(SideId side) => side == _driver ? _host : _driver;
 
@@ -181,6 +188,7 @@ internal sealed class DealState
         _lodging = CartState.WalkId(walker, _lodging);
         walker.Walk(ref _promisedBy);
         walker.Walk(ref _rest);
+        _twin = CartState.WalkId(walker, _twin);
     }
 
     internal static SideId WalkSide(IStateWalker walker, SideId side)

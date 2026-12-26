@@ -34,6 +34,11 @@ public sealed partial class Match
     /// </summary>
     private OrderRejection ValidateRaidTarget(SideId issuer, EntityId target)
     {
+        if (IsAtPeace(target) && Fog.HasDiscovered(issuer, target))
+        {
+            return OrderRejection.InFreePort;
+        }
+
         if (_fleet?.Find(target) is CartState cart)
         {
             return AreAllies(cart.Side, issuer) ? OrderRejection.FriendlyTarget
@@ -109,7 +114,7 @@ public sealed partial class Match
     /// <summary>One tick of a raider that has nothing in its hands yet.</summary>
     private void TickRaid(UnitState unit, StealingState theft)
     {
-        if (!TryFindRaided(unit, theft.Building, out bool isThere, out bool isInReach))
+        if (!TryFindRaided(unit, theft.Building, out bool isThere, out bool isInReach) || (isInReach && isThere && IsRobberyKeptByPort(unit, theft.Building)))
         {
             EndStealing(unit, theft);
             return;
@@ -223,6 +228,9 @@ public sealed partial class Match
             FireShot(unit, combat, enemy.Id);
         }
     }
+
+    /// <summary>True when nobody robs <paramref name="target"/> now, for a port. A crate in its circle is still for whoever comes first.</summary>
+    private bool IsRobberyKeptByPort(UnitState unit, EntityId target) => IsKeptByPort(unit.Id, target) && !TryGetPile(target, out _);
 
     private bool TryKeepGoingTo(UnitState unit, EntityId target)
     {

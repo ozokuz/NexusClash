@@ -4005,6 +4005,7 @@
             "Knowledge": 100,
             "Goods": { "glass": 4, "parts": 4 },
             "Needs": ["paid_ears"],
+            "ForkPartner": "free_port",
             "Breakthrough": [
               {
                 "Kind": "DestroyLoadedCart",
@@ -4018,6 +4019,48 @@
               }
             ],
             "Effects": [{ "$type": "TakeCarts", "Seconds": 8, "SpeedPercent": 60, "ShelfArmful": 8 }]
+          },
+          {
+            "Id": "free_port",
+            "Branch": "Statecraft",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["envoys"],
+            "ForkPartner": "letters_of_marque",
+            "Breakthrough": [
+              {
+                "Kind": "TradeWith",
+                "Amount": 3,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "TradeWith",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "TradeGood",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenPorts", "Reach": 7, "KeepsPercent": 10, "QuietSeconds": 20 }]
           }
         ],
         "AnnouncedFromTier": 3,

@@ -8,9 +8,30 @@ namespace NexusClash.Simulation.Net;
 /// <summary>What Sides do about each other with what research opened.</summary>
 public static partial class MatchViewCodec
 {
-    private static void WriteStatecraft(PacketWriter writer, MatchView view) => WriteEars(writer, view.Ears);
+    private static void WriteStatecraft(PacketWriter writer, MatchView view)
+    {
+        WriteEars(writer, view.Ears);
+        writer.WriteCount(view.Ports.Count);
+        foreach (PortView port in view.Ports)
+        {
+            writer.Write(port.Building);
+            writer.Write(port.Side);
+            writer.Write(port.Reach);
+        }
+    }
 
-    private static MatchView ReadStatecraft(PacketReader reader, MatchView view) => view with { Ears = ReadEars(reader) };
+    private static MatchView ReadStatecraft(PacketReader reader, MatchView view) => view with { Ears = ReadEars(reader), Ports = ReadPorts(reader) };
+
+    private static ValueList<PortView> ReadPorts(PacketReader reader)
+    {
+        var ports = new PortView[reader.ReadCount()];
+        for (int i = 0; i < ports.Length; i++)
+        {
+            ports[i] = new PortView(reader.ReadEntityId(), reader.ReadSide(), reader.ReadSingle());
+        }
+
+        return [.. ports];
+    }
 
     private static void WriteEars(PacketWriter writer, ValueList<EarView> ears)
     {

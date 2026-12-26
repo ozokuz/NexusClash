@@ -254,7 +254,7 @@ public sealed partial class Match
             return OrderRejection.None;
         }
 
-        if (book.Deals.FindAll(deal => deal.End == null && deal.Has(side)).Count >= rules.MostDeals)
+        if (book.Deals.FindAll(deal => deal.End == null && (deal.IsAtPort ? deal.Driver == side : deal.Has(side))).Count >= rules.MostDeals)
         {
             return OrderRejection.TooManyDeals;
         }
@@ -274,6 +274,11 @@ public sealed partial class Match
             && Goods.Available(side, GoodsContext.SideWide, due.Good) < (terms.IsPromise ? AdvanceOf(from, due) : due.Amount))
         {
             return OrderRejection.LacksOffered;
+        }
+
+        if (PortFor(from, terms) != null)
+        {
+            return HasCart(side) ? OrderRejection.None : OrderRejection.HasNoCart;
         }
 
         if (RoutePlanOf(from, terms) is not (SideId driver, EntityId place))

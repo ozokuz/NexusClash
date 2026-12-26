@@ -21,6 +21,7 @@ ShelfArmful = 8
 [resource]
 script = ExtResource("1")
 Id = "letters_of_marque"
+ForkPartner = "free_port"
 DisplayName = "Letters of Marque"
 Description = "Your fighters can take an enemy Cart and drive it home with everything on it, slowly and while its owner sees where it goes. They also carry more away from shelves by the road."
 Icon = ExtResource("2")

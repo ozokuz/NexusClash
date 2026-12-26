@@ -23,8 +23,23 @@ public static class StatecraftText
         _ => "One of your ears has nothing left to listen to",
     };
 
+    /// <summary>What a notice says of <paramref name="news"/>, which everybody hears.</summary>
+    public static string News(StatecraftNews news, bool isMine)
+    {
+        string who = isMine ? "You" : SideNames.Of(news.Side);
+        return news.What switch
+        {
+            StatecraftNewsKind.PortOpened => $"{who} {(isMine ? "have" : "has")} opened a port for all: nobody does harm there",
+            _ => isMine ? "Your port is closed" : $"The port of {who} is closed",
+        };
+    }
+
     /// <summary>One line for each thing there is to say about <paramref name="building"/>, which may be a rival's or only be remembered.</summary>
-    public static string Of(BuildingView building, MatchController match) => EarsAt(building, match);
+    public static string Of(BuildingView building, MatchController match) =>
+        string.Join("\n", new[] { PortAt(building, match), EarsAt(building, match) }.Where(line => line.Length > 0));
+
+    private static string PortAt(BuildingView building, MatchController match) => match.LastView?.Ports.Any(port => port.Building == building.Id) == true
+        ? "A free port: any two Sides trade here, one piece in ten stays, and nobody does harm in the circle" : string.Empty;
 
     /// <summary>What an ear of the player's in <paramref name="building"/> says, and which ears they have found there; a line for each. Empty without any.</summary>
     private static string EarsAt(BuildingView building, MatchController match)

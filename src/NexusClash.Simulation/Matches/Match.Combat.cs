@@ -270,7 +270,8 @@ public sealed partial class Match
             return;
         }
 
-        if (!Fog.CanTarget(unit.Side, target))
+        bool isInRange = shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat);
+        if (!Fog.CanTarget(unit.Side, target) || IsAtPeace(target) || (isInRange && IsInPort(unit.Position)))
         {
             combat.Target = CombatTarget.None;
             unit.Mover.Stop(this);
@@ -285,7 +286,7 @@ public sealed partial class Match
             return;
         }
 
-        if (shape.DistanceToEdge(unit.Position) <= combat.WeaponRange + RangeToleranceOf(combat))
+        if (isInRange)
         {
             if (unit.Mover.IsMoving)
             {
@@ -409,6 +410,12 @@ public sealed partial class Match
         int bestPriority = int.MaxValue;
         float bestDistance = float.MaxValue;
         Vector3 bestCenter = Vector3.Zero;
+        if (IsInPort(unit.Position))
+        {
+            center = bestCenter;
+            return best;
+        }
+
         foreach (UnitState candidate in _units)
         {
             if (candidate.CanBeHit && IsHostile(candidate, unit.Side))

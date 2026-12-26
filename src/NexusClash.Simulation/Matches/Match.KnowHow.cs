@@ -87,6 +87,7 @@ public sealed partial class Match
 
         WalkCustoms(walker);
         WalkEars(walker);
+        WalkPorts(walker);
         WalkList(walker, _takenCarts, taken => TakenCart.Walked(walker, taken));
         SideWeather.WalkIds(walker, _sentOut);
         SideWeather.WalkIds(walker, _dugOpen);
@@ -102,6 +103,7 @@ public sealed partial class Match
     /// <summary>Ends what <paramref name="building"/> had to do with others of its Side, as it leaves that or the match.</summary>
     private void LeaveKnowHow(BuildingState building)
     {
+        ClosePortAt(building);
         Untie(building);
         building.KnowHow.FaultAt = EntityId.None;
         DropMaster(building);
