@@ -110,7 +110,9 @@
       "Height": 1.1
     },
     { "Id": "refugee_a", "MaxHp": 60, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
-    { "Id": "refugee_b", "MaxHp": 60, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 }
+    { "Id": "refugee_b", "MaxHp": 60, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
+    { "Id": "walking_oak", "MaxHp": 1200, "Speed": 1.2, "SightRange": 6, "InteractionReach": 1.25, "Height": 5 },
+    { "Id": "boar", "MaxHp": 140, "Speed": 1.8, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.8 }
   ],
   "Buildings": [
     {
@@ -4395,6 +4397,80 @@
             "RoughWorth": 400,
             "RoughWorkers": 4,
             "RoughCost": 150
+          },
+          {
+            "Id": "walking_oak",
+            "Kind": "World",
+            "RumourSeconds": 60,
+            "StaySeconds": 420,
+            "Places": ["Everyone"],
+            "StaysOpen": true,
+            "Contest": {
+              "$type": "TendWalker",
+              "Walker": "walking_oak",
+              "Gifts": ["water", "herbs"],
+              "PerTrip": 5,
+              "ListenSeconds": 150,
+              "Stops": 3,
+              "Near": 15,
+              "Grows": "wood",
+              "Radius": 18,
+              "PerMille": 333,
+              "Under": "herbs",
+              "Grove": 3,
+              "Felled": { "wood": 200 }
+            },
+            "Environments": ["forest_world"],
+            "RoughWorth": 350,
+            "RoughWorkers": 3,
+            "RoughCost": 120
+          },
+          {
+            "Id": "boar_year",
+            "Kind": "World",
+            "RumourSeconds": 60,
+            "StaySeconds": 360,
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "TurnHerd",
+              "Beast": "boar",
+              "Count": 7,
+              "Food": "berries",
+              "EatSeconds": 20,
+              "SharePerMille": 333,
+              "BareSeconds": 300,
+              "Line": 4,
+              "DriveMetres": 35,
+              "DriveSeconds": 12,
+              "HomeRadius": 24,
+              "CatchSeconds": 5,
+              "Catch": { "meat": 60 },
+              "Carcass": { "meat": 4 }
+            },
+            "Environments": ["forest_world"],
+            "RoughWorth": 300,
+            "RoughWorkers": 4
+          },
+          {
+            "Id": "singing_seam",
+            "Kind": "World",
+            "RumourSeconds": 45,
+            "StaySeconds": 360,
+            "Places": ["Everyone", "OnePerPair"],
+            "Contest": {
+              "$type": "CutSeam",
+              "Good": "crystal",
+              "Pieces": 40,
+              "CutSeconds": 10,
+              "Heap": 5,
+              "BreaksFrom": 25,
+              "BreaksTo": 40,
+              "QuietSeconds": 60,
+              "Yield": 400
+            },
+            "Environments": ["mineral_planet"],
+            "RoughWorth": 500,
+            "RoughWorkers": 3
           }
         ]
       },
