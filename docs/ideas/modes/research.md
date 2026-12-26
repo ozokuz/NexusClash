@@ -866,13 +866,13 @@ Colonies in code follow the three paths with nothing but Orders. Each Tier was p
 
 | Path | Tier I | Tier II | Tier III | Tier IV |
 | --- | ---: | ---: | ---: | ---: |
-| The Storm Eaters | 34 to 52 | 66 to 73 | 82 to 90 | 123 to 149 |
-| The Long Fist | 35 to 39 | 78 to 85 | 105 to 106 | 118 to 126 |
-| The Good Neighbour | 39 to 53 | 53 to 60 | 99 to 117 | 124 |
+| The Storm Eaters | 35 to 43 | 62 to 74 | 80 to 88 | 123 to 128 |
+| The Long Fist | 36 to 45 | 77 to 85 | 105 to 108 | 118 to 122 |
+| The Good Neighbour | 35 to 53 | 54 to 62 | 99 to 115 | 123 to 129, on one Map not at all |
 
 - **What stands in for hidden ones:** nobody can study Waking the Ruins, Read the Edge, Envoys, Careful Hands and Tame Guardians before there are Glades. The paths leave them out, and what needs them counts them as known.
 - **What a whole match lacks:** left to itself, a colony in code learns the first two Tiers on time, but becomes a Town late and a Capital hardly ever, and makes too few Parts for the third Tier. That is a matter of the economy and not of what research costs. The Tier III row starts with the workshops for Parts and some Parts in store.
-- **What waits longest:** a Great Study Hall without power. A cold Generator after each Storm costs the living colonies about ten minutes in the Town.
+- **What waits longest:** a Great Study Hall without power. On eight Maps, two of the 24 Capitals had theirs dark for so long that they never learned their last technology. A cold Generator after each Storm costs the living colonies about ten minutes in the Town.
 
 ## Open questions
 
