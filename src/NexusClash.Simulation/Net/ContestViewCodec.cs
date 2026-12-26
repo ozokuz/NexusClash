@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Events;
@@ -11,15 +12,20 @@ internal static class ContestViewCodec
 {
     private sealed record Kind(Type View, Action<PacketWriter, ContestView> Write, Func<PacketReader, ContestView> Read);
 
-    private static readonly Kind[] _kinds =
+    private static readonly ImmutableArray<Kind> _kinds =
     [
         Of<FillHoldsView>(WriteHolds, ReadHolds),
     ];
 
     public static void Write(PacketWriter writer, ContestView contest)
     {
-        int kind = Array.FindIndex(_kinds, each => each.View == contest.GetType());
-        if (kind < 0)
+        int kind = 0;
+        while (kind < _kinds.Length && _kinds[kind].View != contest.GetType())
+        {
+            kind++;
+        }
+
+        if (kind == _kinds.Length)
         {
             throw new ArgumentException($"No wire form for {contest.GetType().Name}.", nameof(contest));
         }

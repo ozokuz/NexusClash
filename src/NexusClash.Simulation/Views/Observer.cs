@@ -366,6 +366,10 @@ public static partial class Observer
                     }
 
                     break;
+                case MapEventTurned:
+                    // The Call and the Close are for everybody. A Rumour is no event: who may hear it is up to MapEventsOf.
+                    visible.Add(tickEvent);
+                    break;
                 default:
                     // Defeats, the bells of an upgrade, a Shelter somebody broke open and the match's end are public.
                     visible.Add(tickEvent);

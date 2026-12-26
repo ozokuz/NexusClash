@@ -127,6 +127,35 @@ public sealed class MapEventTests
         Assert.Equal(40 - TestMapEvents.Room, match.Goods.Available(SideId.Cyan, GoodsContext.SideWide, ShippedGoods.Wood));
     }
 
+    /// <summary>Its Workers drop what they are at, so no load goes missing, and what it brought before pays into the one purse there is now.</summary>
+    [Fact]
+    public void WhatASideBroughtBeforeItWasBoughtOutPaysItsBuyer()
+    {
+        Match match = TestMapEvents.OnFlatGround(format: MatchFormat.FreeForAllThree, edit: economy => economy with
+        {
+            Buyouts = TestBuyouts.Buyouts,
+            Shares = TestBuyouts.Economy.Shares,
+            Worth = TestBuyouts.Economy.Worth,
+            Debt = TestBuyouts.Economy.Debt,
+        });
+        EntityId[] orange = TestMapEvents.Workers(match, SideId.Orange, 2);
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 5);
+        TestMapEvents.RunTo(match, TestMapEvents.FirstCall + 1);
+        TestMapEvents.Deliver(match, SideId.Orange, ShippedGoods.Wood, orange);
+        TestBuyouts.Hold(match, SideId.Cyan, SideId.Orange, 6);
+        Assert.True(TestMatches.RunUntil(match, () => match.IsBranch(SideId.Orange), TestBuyouts.FinalCallSeconds + 1));
+        Assert.All(orange, unit => Assert.Null(match.DeliveryOf(unit)));
+        int brought = HoldOf(match, ShippedGoods.Wood).Count;
+        Assert.True(brought > 0);
+        Assert.Equal(40 - brought, match.Goods.Available(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Wood));
+        Credits before = TestLand.CreditsOf(match, SideId.Cyan);
+
+        Assert.True(TestMatches.RunUntil(match, () => match.LastEvent != null, TestMapEvents.Stay));
+        MapEventShare share = Assert.Single(match.LastEvent!.Sides);
+        Assert.Equal((SideId.Orange, brought), (share.Side, share.Score));
+        Assert.Equal(before + share.Paid, TestLand.CreditsOf(match, SideId.Cyan));
+    }
+
     [Fact]
     public void WhatNobodyBroughtCostsMoreForAWhile()
     {
