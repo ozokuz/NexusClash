@@ -108,6 +108,7 @@ internal sealed partial class SideResearch(ResearchTree tree)
         }
 
         WalkPrices(walker);
+        WalkPapers(walker);
         if (walker.IsReading)
         {
             CollectEffects();

@@ -90,6 +90,7 @@ public sealed partial class Match
         }
 
         LookForDeeds();
+        TickPapers();
         foreach (BuildingState building in _buildings)
         {
             if (Definitions.GetBuilding(building.Definition).Study is not StudyRecord place || !building.IsStanding || ResearchOf(building.Side) is not SideResearch research
@@ -99,7 +100,7 @@ public sealed partial class Match
             }
 
             float speed = StudySpeedOf(building, research, study.Technology);
-            if (speed <= 0f)
+            if (speed <= 0f || research.CopyAt(building.Id) != null)
             {
                 continue;
             }
@@ -143,6 +144,7 @@ public sealed partial class Match
         }
 
         SendIdleWorkersBack(side);
+        SizeStudies(side);
     }
 
     /// <summary>The crew of <paramref name="building"/>, which studies nothing, begins with the first of the queue that it may; null when there is none.</summary>
@@ -194,6 +196,7 @@ public sealed partial class Match
         if (research.Tree.OtherWayOf(technology) is int other && !research.Closed.Contains(other) && ShownTo(side).Contains(other))
         {
             research.Close(other);
+            SizeStudies(side);
         }
     }
 
@@ -222,6 +225,7 @@ public sealed partial class Match
     /// </summary>
     private void LeaveStudies(BuildingState building, bool isTaken)
     {
+        ResearchOf(building.Side)?.Copies.RemoveAll(copy => copy.Building == building.Id);
         if (ResearchOf(building.Side) is not SideResearch research || !research.Studies.Exists(study => study.Building == building.Id))
         {
             return;

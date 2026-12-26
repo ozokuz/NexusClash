@@ -204,6 +204,7 @@ public sealed partial class Match
             MatchOrderKind.StartUpgrade or MatchOrderKind.CancelUpgrade or MatchOrderKind.ChooseBillLine => SubmitTierOrder(issuer, order, tag),
             MatchOrderKind.Study or MatchOrderKind.QueueStudy or MatchOrderKind.UnqueueStudy or MatchOrderKind.MoveStudy or MatchOrderKind.StopStudy
                 => OrderOutcome.Of(tag, order.Kind, SubmitResearchOrder(issuer, order)),
+            MatchOrderKind.CopyPaper => OrderOutcome.Of(tag, order.Kind, SubmitLearningOrder(issuer, order)),
             MatchOrderKind.ShareCrew => OrderOutcome.Of(tag, order.Kind, ShareCrew(issuer, order)),
             MatchOrderKind.LockDrive or MatchOrderKind.SetPressure => OrderOutcome.Of(tag, order.Kind, SetDrive(issuer, order)),
             MatchOrderKind.StockShelf => OrderOutcome.Of(tag, order.Kind, StockShelf(issuer, order)),

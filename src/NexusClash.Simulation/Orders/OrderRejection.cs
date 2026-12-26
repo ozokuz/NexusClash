@@ -760,4 +760,7 @@ public enum OrderRejection : ushort
 
     /// <summary>Nothing there would turn it: it goes beside certain Deposits or above a Cliff.</summary>
     NeedsDriveSpot = 717,
+
+    /// <summary>The Side neither knows that technology nor has notes on it in that building.</summary>
+    NothingToCopy = 726,
 }

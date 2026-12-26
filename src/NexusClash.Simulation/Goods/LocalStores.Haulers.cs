@@ -166,8 +166,14 @@ public sealed partial class LocalStores
 
             if (at.Taker is GoodsStore taker)
             {
-                for (int good = 0; good < _goods.Length; good++)
+                for (int good = 0; good < Ledger.InPlay; good++)
                 {
+                    if (good >= _firstPaper && _usable[IndexOf(at.Side)][good] <= 0)
+                    {
+                        // A building wants every paper there could be; hardly any is there.
+                        continue;
+                    }
+
                     JobRank rank = at.Building == firstCall ? JobRank.FirstCall : JobRank.EmptyTray;
                     int room = taker.RoomFor(good);
                     if (room <= 0)
@@ -198,7 +204,7 @@ public sealed partial class LocalStores
             if (circle.Beside.Contains(at))
             {
                 BuildingStores post = _postOf[at.Building];
-                for (int good = 0; at.OutTray != null && good < _goods.Length; good++)
+                for (int good = 0; at.OutTray != null && good < Ledger.InPlay; good++)
                 {
                     float filled = -at.OutTray.Fetchable(good) / (float)SimMath.Max(1, at.OutTray.LimitOf(good));
                     if (at.OutTray.Fetchable(good) > 0 && post.OnShelf!.RoomFor(good) > 0 && Beats((JobRank.FullTray, filled), best)
@@ -213,7 +219,7 @@ public sealed partial class LocalStores
 
             bool reachesHub = !now.LacksRoad(at.Building, circle.Depot.Building);
 
-            for (int good = 0; good < _goods.Length; good++)
+            for (int good = 0; good < Ledger.InPlay; good++)
             {
                 bool hasHubRoom = reachesHub && hubRooms[good] > 0 && front?.Has(_goods[good]) != true;
 
@@ -251,7 +257,7 @@ public sealed partial class LocalStores
             return new Haul(carrier, _goods[shelved], load, start, default, end, default);
         }
 
-        for (int good = 0; best.Rank == JobRank.None && good < _goods.Length; good++)
+        for (int good = 0; best.Rank == JobRank.None && good < Ledger.InPlay; good++)
         {
             if (hub.Fetchable(good) > 0 && front?.Has(_goods[good]) != true && KeeperFor(circle, circle.Depot, good, now) is { IsNone: false } keeper
                 && (_isWaste[good] || hub.Fetchable(good) > now.KeptAtHub(_goods[good])))

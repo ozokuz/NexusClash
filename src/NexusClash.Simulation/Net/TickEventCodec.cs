@@ -66,6 +66,7 @@ public static class TickEventCodec
         PitFellIn = 105,
         DriveInDanger = 106,
         PostTaken = 107,
+        KnowledgeGained = 112,
         NetworkBurnedOut = 98,
     }
 
@@ -212,6 +213,16 @@ public static class TickEventCodec
             case HearsayGained heard:
                 writer.Write(heard.Technology);
                 writer.Write((byte)heard.From);
+                break;
+            case KnowledgeGained gained:
+                writer.Write((byte)gained.Source);
+                writer.Write(gained.Technology != null);
+                if (gained.Technology is DefinitionId about)
+                {
+                    writer.Write(about);
+                }
+
+                writer.Write(gained.Amount);
                 break;
             case PitFellIn fell:
                 writer.Write(fell.Pit);
@@ -374,6 +385,7 @@ public static class TickEventCodec
             Kind.StudiesLost => new StudiesLost(tick, side, position, reader.ReadInt32()),
             Kind.BreakthroughMade => new BreakthroughMade(tick, side, position, reader.ReadDefinitionId()),
             Kind.HearsayGained => new HearsayGained(tick, side, position, reader.ReadDefinitionId(), reader.ReadEnum<SideId>()),
+            Kind.KnowledgeGained => new KnowledgeGained(tick, side, position, reader.ReadEnum<KnowledgeSource>(), reader.ReadBool() ? reader.ReadDefinitionId() : null, reader.ReadInt32()),
             Kind.PitFellIn => new PitFellIn(tick, side, position, reader.ReadEntityId()),
             Kind.PostTaken => new PostTaken(tick, side, position, reader.ReadEntityId(), (SideId)reader.ReadByte()),
             Kind.DriveInDanger => new DriveInDanger(tick, side, position, reader.ReadEntityId(), reader.ReadBool()),
@@ -436,6 +448,7 @@ public static class TickEventCodec
         StudiesLost => Kind.StudiesLost,
         BreakthroughMade => Kind.BreakthroughMade,
         HearsayGained => Kind.HearsayGained,
+        KnowledgeGained => Kind.KnowledgeGained,
         PitFellIn => Kind.PitFellIn,
         DriveInDanger => Kind.DriveInDanger,
         PostTaken => Kind.PostTaken,

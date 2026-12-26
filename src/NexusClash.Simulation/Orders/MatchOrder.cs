@@ -449,6 +449,10 @@ public sealed record MatchOrder(
     /// <summary><paramref name="building"/> stops with what it studies.</summary>
     public static MatchOrder StopStudy(SideId side, EntityId building) => ForBuilding(MatchOrderKind.StopStudy, side, building);
 
+    /// <summary>Those who study in <paramref name="building"/> copy the paper on <paramref name="technology"/>, or with null stop copying.</summary>
+    public static MatchOrder CopyPaper(SideId side, EntityId building, DefinitionId? technology) =>
+        new(MatchOrderKind.CopyPaper, side, Array.Empty<EntityId>(), building, Definition: technology);
+
     /// <summary><paramref name="building"/> shares one crew with <paramref name="partner"/>, or with none has its own again.</summary>
     public static MatchOrder ShareCrew(SideId side, EntityId building, EntityId partner) => ForBuilding(MatchOrderKind.ShareCrew, side, building, partner.Value);
 

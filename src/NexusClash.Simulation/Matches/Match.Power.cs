@@ -243,7 +243,7 @@ public sealed partial class Match
     {
         { AutomaticFactory: AutomaticFactoryState cycle } => cycle is { IsPaused: false, IsSwitching: false } && (cycle.IsProducing || IsReady(cycle.Block)) && ActiveRecipeOf(building) != null,
         { ProductionBuilding: ProductionBuildingState queue } => !queue.IsPaused && (queue.HasActiveBuild || (queue.Waiting.Count > 0 && IsReady(queue.Block))),
-        _ => !IsStudyBuilding(building) || StudyAt(building) != null,
+        _ => !IsLearningBuilding(building) || IsLearningAt(building),
     };
 
     private static bool IsReady(ProductionBlock block) => block is ProductionBlock.None or ProductionBlock.NoPower;

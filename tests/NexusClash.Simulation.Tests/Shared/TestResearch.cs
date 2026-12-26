@@ -33,7 +33,11 @@ internal static class TestResearch
         Hearsay = new HearsayRecord(Seconds: 5, PerMille: 250, Sides: 2),
         OldAfterTiers = 2,
         OldSpeedPerMille = 2000,
+        CopySeconds = 5,
     };
+
+    /// <summary>What every paper is like.</summary>
+    private static readonly GoodRecord _paper = new() { Id = new DefinitionId("paper"), IsPaper = true };
 
     /// <summary>Two ways at a fork, which open a Granary and a Shelter, and a third that needs the second.</summary>
     public static TechnologyRecord[] Fork() =>
@@ -52,14 +56,15 @@ internal static class TestResearch
         TestColonies.BeginWith(whole => With(whole, technologies, own), tier: tier, fogOfWar: fogOfWar);
 
     public static MatchDefinitions With(MatchDefinitions whole, IReadOnlyList<TechnologyRecord> technologies, IReadOnlyList<TechnologyRecord>? own = null) => whole.With(
+        goods: [.. whole.Goods.Where(good => !good.IsPaper), _paper],
         buildings: [.. whole.Buildings.Select(building => building.Id == Hall ? building with { Study = new StudyRecord(60f) } : building)],
         modes: [.. whole.Modes.Select(mode => mode.Id == TestColonies.Mode ? mode with { Research = Rules with { Technologies = [.. technologies] } } : mode)],
         factions: [.. whole.Factions.Select(faction => faction.Id == ShippedElarans.Id ? faction with { Technologies = [.. own ?? []] } : faction)]);
 
     /// <summary>A finished hall of Cyan's with a whole crew in it.</summary>
-    public static EntityId CrewedHall(Match match, float z = 0f)
+    public static EntityId CrewedHall(Match match, float z = 0f, float x = -4f)
     {
-        EntityId hall = match.AddBuilding(SideId.Cyan, Hall, new Vector3(-4f, 0f, z));
+        EntityId hall = match.AddBuilding(SideId.Cyan, Hall, new Vector3(x, 0f, z));
         TestColonies.Crew(match, hall);
         return hall;
     }

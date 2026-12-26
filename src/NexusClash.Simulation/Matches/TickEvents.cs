@@ -133,6 +133,32 @@ public sealed record BreakthroughMade(long Tick, SideId Side, Vector3 Position, 
 public sealed record HearsayGained(long Tick, SideId Side, Vector3 Position, DefinitionId Technology, SideId From)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="Side"/> has something new to learn from, or has learned from it. Nobody but the Side is told.</summary>
+/// <param name="Source">What it was.</param>
+/// <param name="Technology">What that is about; null for what is about none.</param>
+/// <param name="Amount">How many, or how much Knowledge it gave.</param>
+public sealed record KnowledgeGained(long Tick, SideId Side, Vector3 Position, KnowledgeSource Source, DefinitionId? Technology, int Amount)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>What a <see cref="KnowledgeGained"/> tells of. On the wire: append only.</summary>
+public enum KnowledgeSource : byte
+{
+    /// <summary>A copy of a paper is finished and lies in the Out-tray.</summary>
+    PaperCopied = 0,
+
+    /// <summary>A paper of somebody else was read, which is worth as much as Hearsay from one Side.</summary>
+    PaperRead = 1,
+
+    /// <summary>An expedition has found samples. They lie where it stands.</summary>
+    SamplesFound = 2,
+
+    /// <summary>An Observatory has watched an Omen.</summary>
+    Omen = 3,
+
+    /// <summary>An Observatory has watched a Storm.</summary>
+    Storm = 4,
+}
+
 /// <summary><paramref name="Side"/>'s <paramref name="Pit"/> had nothing to hold its roof up and fell in. Its own Team is told, and who sees it.</summary>
 public sealed record PitFellIn(long Tick, SideId Side, Vector3 Position, EntityId Pit)
     : TickEvent(Tick, Side, Position);

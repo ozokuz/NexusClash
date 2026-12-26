@@ -56,7 +56,7 @@ public sealed partial class LocalStores
         }
 
         int there = hub.TotalHeld();
-        for (int each = 0; each < _goods.Length; each++)
+        for (int each = 0; each < Ledger.InPlay; each++)
         {
             there += hub.Coming(each) - (needs.Has(_goods[each]) ? hub.Held(each) + hub.Coming(each) : 0);
         }

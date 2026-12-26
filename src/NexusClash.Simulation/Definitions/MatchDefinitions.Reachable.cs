@@ -141,6 +141,7 @@ public sealed partial class MatchDefinitions
 
         bool IsHeld(DefinitionId id) => reach.Units.Contains(id) || reach.Buildings.Contains(id) || BuildRights.IsWord(id)
             || (TryGetRecipe(id, out FactoryRecipeRecord? recipe) && reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe));
+        AddGood(reach.Goods, chosen.Research?.Samples?.Good);
         chosen = chosen with { Tiers = chosen.Tiers is TiersRecord tiers ? TrimTiers(tiers, IsHeld, reach.Goods.Contains) : null };
         chosen = chosen with { Research = chosen.Research is ResearchRecord research ? research with { Technologies = TrimTechnologies(research.Technologies, IsHeld) } : null };
         FactionRecord WithTechnologies(FactionRecord faction) =>
@@ -151,7 +152,7 @@ public sealed partial class MatchDefinitions
         return new MatchDefinitions(
             Rules,
             BotTuning,
-            [.. Goods.Where(good => reach.Goods.Contains(good.Id))],
+            [.. Goods.Where(good => reach.Goods.Contains(good.Id) && !good.IsPaper), .. PapersOf(chosen.Research, played)],
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
