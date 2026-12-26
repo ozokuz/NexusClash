@@ -32,11 +32,11 @@ public sealed partial class Match
         {
             tally.Add(order.Kind == MatchOrderKind.GoOn && unit is { Battery: null, Air: AirState air } ? GoOn(unit, air)
                 : unit.Battery is not BatteryState battery || Mode.Batteries is not BatteriesRecord rules ? OrderRejection.HasNoBattery : order.Kind switch
-            {
-                MatchOrderKind.SetAutoCharge => SetAutoCharge(unit, battery, order.Value != 0),
-                MatchOrderKind.GoOn => GoOn(unit, battery),
-                _ => GoCharge(unit, battery, rules, order.Target),
-            });
+                {
+                    MatchOrderKind.SetAutoCharge => SetAutoCharge(unit, battery, order.Value != 0),
+                    MatchOrderKind.GoOn => GoOn(unit, battery),
+                    _ => GoCharge(unit, battery, rules, order.Target),
+                });
         }
 
         return tally.Outcome();
