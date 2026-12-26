@@ -83,6 +83,7 @@ public sealed class ShelterTests
         Assert.True(TestOrders.Move(match, SideId.Cyan, [called], new Vector3(-5f, 0f, 0f)).Succeeded);
         Assert.True(match.TryGetUnit(called, out UnitState unit));
         Assert.True(TestMatches.RunUntil(match, () => Vector3.Distance(unit.Position, new Vector3(-5f, 0f, 0f)) < 1.5f, 20f), "It never went where it was sent.");
+        unit.TakeDamage(1); // Nobody recovers at the HQ in a Storm, so that doesn't keep it outside.
         Assert.True(TestMatches.RunUntil(match, () => unit.Inside == hq, 20f), "It stayed out.");
     }
 
@@ -105,6 +106,34 @@ public sealed class ShelterTests
         Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 60f), "The Builder didn't go back to its site.");
         Assert.Empty(match.UnitsInsideOf(TestColonies.HqOf(match)));
         Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>All without a bell: it moves to another building, loses its place there, finds the next, and builds on after the Storm.</summary>
+    [Fact]
+    public void SomebodySentInKeepsItsWorkThroughEveryPlaceItHas()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers);
+        EntityId hq = TestColonies.HqOf(match);
+        EntityId shelter = TestWeather.AddShelter(match, new Vector3(-10f, 0f, 10f));
+        EntityId builder = TestColonies.WorkersOf(match)[0];
+        EntityId site = TestMatches.Place(match, SideId.Cyan, TestColonies.Depot, new Vector3(-8f, 0f, -12f)).Created;
+        match.StageGoods(site, StoreRole.Site, match.Definitions.GetBuilding(TestColonies.Depot).Cost);
+        TestOrders.For(match, MatchOrderKind.Build, [builder], site);
+        match.StageWeather(WeatherPhase.Storm);
+        SendInto(hq);
+        SendInto(shelter);
+
+        Assert.True(TestOrders.OnBuilding(match, MatchOrderKind.Deconstruct, shelter).Succeeded);
+        Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, hq, [builder]), 30f), "It found no other place.");
+
+        match.StageWeather(WeatherPhase.Storm, secondsLeft: 1f);
+        Assert.True(TestMatches.RunUntil(match, () => !match.GetBuilding(site).IsUnderConstruction, 60f), "The Builder forgot its site.");
+
+        void SendInto(EntityId building)
+        {
+            Assert.True(TestOrders.Submit(match, MatchOrderKind.TakeShelter, SideId.Cyan, [builder], building).Succeeded);
+            Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, building, [builder]), 30f), "It never got in.");
+        }
     }
 
     [Fact]
@@ -164,7 +193,10 @@ public sealed class ShelterTests
         EntityId watcher = TestColonies.WorkersOf(match)[0];
         TestOrders.For(match, MatchOrderKind.Crew, [watcher], vane);
         Assert.True(TestMatches.RunUntil(match, () => TestColonies.AreInside(match, vane, [watcher]), 20f));
-        match.StageWeather(WeatherPhase.Calm, secondsLeft: match.Definitions.GetBuilding(TestWeather.Vane).ForecastSeconds - 1);
+        int ahead = match.Definitions.GetBuilding(TestWeather.Vane).ForecastSeconds;
+        match.StageWeather(WeatherPhase.Calm, secondsLeft: ahead + 10);
+        Assert.Equal(ahead, SecondsSeenBy(SideId.Orange) - SecondsSeenBy(SideId.Cyan), 0.01f);
+        match.StageWeather(WeatherPhase.Calm, secondsLeft: ahead - 1);
 
         // The Vane tells its Side alone, which may ring its bell now.
         Assert.Equal((WeatherPhase.Omen, WeatherPhase.Calm), (PhaseSeenBy(SideId.Cyan), PhaseSeenBy(SideId.Orange)));
@@ -179,6 +211,7 @@ public sealed class ShelterTests
         Assert.Equal((own.Weather, own.SideOf(SideId.Cyan)!.Shelter), (sent.Weather, sent.SideOf(SideId.Cyan)!.Shelter));
         Assert.Equal(own.Units, sent.Units);
 
+        float SecondsSeenBy(SideId side) => Observer.Observe(match, Viewer.Of(side)).Weather!.SecondsLeft;
         WeatherPhase PhaseSeenBy(SideId side) => Observer.Observe(match, Viewer.Of(side)).Weather!.Phase;
     }
 

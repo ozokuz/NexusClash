@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Definitions;
@@ -251,7 +252,7 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>Now and then, lets those out whose building can't shelter them any more, and finds places for whoever has none while the bell is on.</summary>
+    /// <summary>Now and then, lets those out whose building can't shelter them any more, and finds places for them, and while the bell is on for whoever else has none.</summary>
     private void TickShelters(WeatherState weather)
     {
         if (_tick % ShelterLookTicks != 0)
@@ -261,7 +262,7 @@ public sealed partial class Match
 
         foreach (UnitState unit in new List<UnitState>(_unitsInside))
         {
-            if (unit.Refuge is RefugeState refuge && _buildingsById.TryGetValue(unit.Inside, out BuildingState? building) && !building.IsOperational)
+            if (unit is { IsAlive: true, Refuge: RefugeState refuge } && _buildingsById.TryGetValue(unit.Inside, out BuildingState? building) && !building.IsOperational)
             {
                 refuge.Building = EntityId.None;
                 LeaveBuilding(unit, building);
@@ -270,17 +271,13 @@ public sealed partial class Match
 
         foreach (SideId side in _sides)
         {
+            // Whoever was sent in without the bell and lost its place gets another one too.
             SideWeather own = weather.Sides[(int)side];
-            if (!own.IsBellOn)
-            {
-                continue;
-            }
-
             List<UnitState> waiting = [];
             foreach (UnitState unit in _units)
             {
                 if (unit.Side == side && unit.IsAlive && MindsStorm(unit)
-                    && (unit.Refuge is { Building.IsNone: true } || own.WithoutPlace.Contains(unit.Id) || IsUnitIdle(unit.Id)))
+                    && (unit.Refuge is { Building.IsNone: true } || (own.IsBellOn && (own.WithoutPlace.Contains(unit.Id) || IsUnitIdle(unit.Id)))))
                 {
                     waiting.Add(unit);
                 }
@@ -300,7 +297,7 @@ public sealed partial class Match
         own.WithoutPlace.Clear();
         foreach (UnitState unit in new List<UnitState>(_unitsInside))
         {
-            if (unit.Side == side && unit.Refuge != null)
+            if (unit.Side == side && unit.IsAlive && unit.Refuge != null)
             {
                 LeaveBuilding(unit, _buildingsById[unit.Inside]);
             }
@@ -349,7 +346,6 @@ public sealed partial class Match
         List<(UnitState Unit, RefugeState Refuge)> called = [];
         foreach (EntityId id in order.Units)
         {
-            own.WithoutPlace.Remove(id);
             if (_unitsInside.Find(unit => unit.Id == id) is { IsAlive: true, Refuge: RefugeState refuge } inside && inside.Side == side)
             {
                 called.Add((inside, refuge));
@@ -359,11 +355,22 @@ public sealed partial class Match
         }
 
         OrderOutcome outcome = ValidateAndApply(side, order, tag);
+        if (outcome.Applied)
+        {
+            own.WithoutPlace.RemoveAll(id => order.Units.Contains(id));
+        }
+
         foreach ((UnitState unit, RefugeState refuge) in called)
         {
             if (unit.IsAlive && unit.Queue.Count == 0 && !HasCurrentOrder(unit) && _buildingsById.TryGetValue(refuge.Building, out BuildingState? building))
             {
                 EnterBuilding(unit, building);
+                unit.Refuge = refuge;
+            }
+            else if (unit.Refuge is RefugeState next)
+            {
+                // It only changes places, and still knows what it did before the first one.
+                refuge.Building = next.Building;
                 unit.Refuge = refuge;
             }
         }

@@ -28,7 +28,7 @@ public static partial class Observer
         return new WeatherView(
             phase,
             weather.Number,
-            isEarly ? match.SecondsToStormOrEnd : left,
+            isEarly ? match.SecondsToStormOrEnd : phase == WeatherPhase.Calm ? left - ahead : left,
             phase switch
             {
                 WeatherPhase.Calm => cycle.CalmSeconds - ahead,

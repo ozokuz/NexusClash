@@ -495,7 +495,7 @@ public sealed partial class Match
             return false;
         }
 
-        return !(unit.IsDamaged && !IsHungry(unit) && IsWithinHealRange(unit));
+        return !(unit.IsDamaged && !IsStormOn && !IsHungry(unit) && IsWithinHealRange(unit));
     }
 
     /// <summary>
