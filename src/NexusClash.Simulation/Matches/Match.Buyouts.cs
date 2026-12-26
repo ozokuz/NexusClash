@@ -290,7 +290,7 @@ public sealed partial class Match
         {
             while (holder != side && own.HeldBy(holder) > 0)
             {
-                BooksOf(holder)!.Receive(SharePricesOf(side)!.Value.Sale);
+                BooksOf(holder)!.Receive(new Credits(SharePricesOf(side)!.Value.Sale.Hundredths * own.BoughtPerMilleOf(holder) / 1000));
                 own.TryPass(holder, null);
             }
         }

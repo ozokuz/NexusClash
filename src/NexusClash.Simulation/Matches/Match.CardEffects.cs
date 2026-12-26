@@ -121,7 +121,7 @@ public sealed partial class Match
 
         foreach (SideShares shares in _shares)
         {
-            shares.WalkDisguises(walker);
+            shares.WalkSchemes(walker);
         }
     }
 }

@@ -385,7 +385,7 @@ A **Scheme** that announces a **Trader** who never comes, which makes one **Good
 _Avoid_: Fake Trader
 
 **Planted Rumour**:
-A **Scheme** that has a paper write that a rival is in trouble. Its **Shares** cost less for everyone, but its **Worth** stays. The rival can end it by opening its books: everyone reads its **Stockpile** for a while. Its **Tell** is the date of the paper, and only that rival can find it.
+A **Scheme** that has a paper write that a rival is in trouble. Its **Shares** cost less for everyone, but its **Worth** stays, and one bought then brings only that part of its price when it is sold. The rival can end it by opening its books: everyone reads its **Stockpile** for a while. Its **Tell** is the date of the paper, and only that rival can find it.
 _Avoid_: Slander
 
 **Leaked Books**:

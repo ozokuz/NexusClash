@@ -480,7 +480,7 @@ You read everything a rival has written down.
 
 A newspaper writes that a Side is in trouble. It is printed very nicely.
 
-- **Does:** the Shares of one Side cost a quarter less for 45 seconds, for **everybody**. Its Worth doesn't change.
+- **Does:** the Shares of one Side cost a quarter less for 45 seconds, for **everybody**. Its Worth doesn't change. A Share bought for three quarters of its price sells for three quarters of whatever that is later, so the discount pays in a buyout and in dividends, not by selling again.
 - **Costs:** 200.
 - **Tell:** the paper has tomorrow's date. Only the Side it writes about can find out who paid for it, by clicking the news.
 - **Answer:** buy your own Shares at a discount. Or **open your books**: everyone sees your Stockpile for a minute, and the rumour ends at once.
