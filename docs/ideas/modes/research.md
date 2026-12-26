@@ -90,10 +90,10 @@ The table shows proportions, not balance.
 | --- | --- | ---: | ---: | --- |
 | I | Outpost | 10 | 20 | 2 Planks |
 | II | Settlement | 15 | 45 | 4 Tools |
-| III | Town | 11 | 100 | 4 Glass and 4 Parts |
+| III | Town | 11 | 150 | 4 Glass and 4 Parts |
 | IV | Capital | 6 | 200 | 4 Instruments |
 
-One Study Hall makes about 2 Knowledge a minute, and a Great Study Hall about 5. Twenty technologies cost roughly 1,100 at full price, and 800 with a fair share of Breakthroughs.
+One Study Hall makes about 2 Knowledge a minute, and a Great Study Hall about 5. Twenty technologies cost roughly 1,300 at full price, and 950 with a fair share of Breakthroughs. A Side has at most two halls, great or not: with six, and the prices this page began with, a Side that did nothing but study knew all it could reach after two hours. With two it knows 23 by then, whatever it brings to its desks, and 27 of the 42 after two hours and a half.
 
 **One more rule: research never locks a Good.** Recipes come with the Tier of your HQ. A technology changes how you make, move or use Goods, so nobody loses because they forgot to research bread.
 
@@ -109,7 +109,7 @@ The first study building. A few desks, one stove and a lamp that somebody keeps 
 
 - **Opens at:** Outpost.
 - **Knowledge:** slow and steady, with one technology at a time and a crew of two.
-- **What it asks:** Workers you don't have yet. It works anywhere, which makes it the only safe one.
+- **What it asks:** Workers you don't have yet. It works anywhere, which makes it the only safe one. A Side can have two, and that counts great ones.
 - **What a rival does:** nothing, early on. Later, burn it while a big technology is half finished.
 
 ### Great Study Hall
@@ -121,7 +121,7 @@ A Study Hall upgraded in place. While the builders are inside, it makes no Knowl
 - **Opens at:** Settlement.
 - **Knowledge:** much faster, with two technologies at a time and a crew of five. The two share what the crew learns.
 - **What it asks:** power, and comforts for the crew: any that its Faction likes. If they run out, everybody goes back to reading old newspapers. They learn at less than half speed, and the second technology stops. Machines read no newspapers.
-- **What a rival does:** cut the Pylon line. A dark hall is a slow hall.
+- **What a rival does:** cut the Pylon line. A dark hall learns nothing until the light is back.
 
 ### Observatory
 
@@ -823,9 +823,9 @@ Three ways through the tree. All of them can be finished in about two hours, and
 
 | Path | Forks taken | Technologies | Full price | Aims at |
 | --- | --- | ---: | ---: | --- |
-| The Storm Eaters | Wind and Water, Storm Catchers | 14 | 800 | Prosperity, or making everyone else miserable |
-| The Long Fist | Convoys, Standing Army, Letters of Marque | 15 | 845 | Conquest |
-| The Good Neighbour | Every Hand Carries, Careful Hands, Citizen Levy, Master Works, Free Port | 17 | 965 | Renown |
+| The Storm Eaters | Wind and Water, Storm Catchers | 14 | 950 | Prosperity, or making everyone else miserable |
+| The Long Fist | Convoys, Standing Army, Letters of Marque | 15 | 995 | Conquest |
+| The Good Neighbour | Every Hand Carries, Careful Hands, Citizen Levy, Master Works, Free Port | 17 | 1,165 | Renown |
 
 ### The Storm Eaters
 
@@ -859,6 +859,20 @@ You own the port, the peace and the gossip. Your walls are low, and it would be 
 - **Tier IV:** The Assembly.
 - **Plays like:** a slow start, then more visitors than you can count. A tame beast sits at the gate. One master makes gifts that count double, and each goes to a settlement with an envoy. When an army gathers on the border, you call a vote about it.
 - **Falls to:** someone who doesn't care about being liked. The Citizen Levy holds for two minutes, and the law holds only for those who mind.
+
+### As built
+
+Colonies in code follow the three paths with nothing but Orders. Each Tier was played by itself on three Maps, from the colony a Side would have by then, at the times [Long Combined](long-combined.md) wants for the Tiers: 20, 50 and 90 minutes. Minutes of the match at which the last technology of each Tier was learned:
+
+| Path | Tier I | Tier II | Tier III | Tier IV |
+| --- | ---: | ---: | ---: | ---: |
+| The Storm Eaters | 34 to 52 | 66 to 73 | 82 to 90 | 123 to 149 |
+| The Long Fist | 35 to 39 | 78 to 85 | 105 to 106 | 118 to 126 |
+| The Good Neighbour | 39 to 53 | 53 to 60 | 99 to 117 | 124 |
+
+- **What stands in for hidden ones:** nobody can study Waking the Ruins, Read the Edge, Envoys, Careful Hands and Tame Guardians before there are Glades. The paths leave them out, and what needs them counts them as known.
+- **What a whole match lacks:** left to itself, a colony in code learns the first two Tiers on time, but becomes a Town late and a Capital hardly ever, and makes too few Parts for the third Tier. That is a matter of the economy and not of what research costs. The Tier III row starts with the workshops for Parts and some Parts in store.
+- **What waits longest:** a Great Study Hall without power. A cold Generator after each Storm costs the living colonies about ten minutes in the Town.
 
 ## Open questions
 
