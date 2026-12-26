@@ -38,7 +38,9 @@ taken out of its mode. Its 320 Clankers all have one. Medians, in milliseconds.
 
 So a battery costs next to nothing until its Robot goes to charge. No Robot looks for a station before it is low, and then once, or every 5 s when it
 found none. The last row is a worst case that a match hardly reaches: all 320 leave their posts for the HQs at once, and what it costs is walks and ways for them.
-It was measured with two Robots looking for a way in each tick. Since then it is one, which spreads the same work over twice the time.
+It was measured with two Robots looking for a way in each tick. Since then it is one, and a place to wait is looked up in the navmesh only when no
+Robot stands there. The new worst case was measured only in a busy container, where numbers are far higher than on titan: 4.7 to 6.2 ms in three
+runs, 8.2 before the change to the places to wait, and 2.6 with full batteries.
 
 ## The whole tree with real Carts (#171)
 
