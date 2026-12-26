@@ -124,8 +124,7 @@ public sealed partial class LocalStores
     internal Haul? NextJob(EntityId carrier, Circle circle, IReadOnlyList<GroundPile> crates, LocalStoresRecord rules, FrontNeeds? front, IReadOnlyList<CartLine> lines, Func<EntityId, int, int> mends, long tick, Func<EntityId, bool> isOpen, Func<EntityId, EntityId, bool> lacksRoad)
     {
         GoodsStore hub = circle.Depot.Depot!;
-        int[] hubRooms = RoomsToBring(circle, rules, lines);
-        int mostOfTheRest = front == null ? int.MaxValue : RoomForTheRest(hub, front);
+        int[] hubRooms = RoomsForHaulers(circle, rules, front, lines);
         EntityId firstCall = FirstCallOf(circle.Depot.Side);
         (JobRank Rank, float Order) best = (JobRank.None, 0f);
         (EntityId From, EntityId To, int Good) job = default;
@@ -156,9 +155,7 @@ public sealed partial class LocalStores
                     float filled = 1f - (room / (float)taker.LimitOf(good));
                     if (Beats((rank, filled), best) && SourceIn(circle, at, good, tick, isOpen, lacksRoad) is BuildingStores source)
                     {
-                        // A walk with one plank to a tray that is nearly full would keep hands from the rest.
-                        bool isWorthIt = rank < JobRank.EmptyTray || taker.Role == StoreRole.Site || filled < rules.LowTrayShare
-                            || SimMath.Min(room, FetchableAt(source.Building, _goods[good])) >= rules.HandLoad;
+                        bool isWorthIt = rank < JobRank.EmptyTray || taker.Role == StoreRole.Site || IsWorthTheWalk(taker, good, FetchableAt(source.Building, _goods[good]), rules);
                         (best, job) = isWorthIt ? ((rank, filled), (source.Building, at.Building, good)) : (best, job);
                     }
                 }
@@ -173,7 +170,7 @@ public sealed partial class LocalStores
 
             for (int good = 0; good < _goods.Length; good++)
             {
-                bool hasHubRoom = reachesHub && SimMath.Min(hubRooms[good], mostOfTheRest) > 0 && front?.Has(_goods[good]) != true;
+                bool hasHubRoom = reachesHub && hubRooms[good] > 0 && front?.Has(_goods[good]) != true;
 
                 // Fullest first, so the order counts down.
                 if (at.OutTray is GoodsStore full && full.Fetchable(good) > 0
@@ -212,6 +209,13 @@ public sealed partial class LocalStores
         }
 
         return best.Rank == JobRank.None ? null : new Haul(carrier, _goods[job.Good], rules.HandLoad, job.From, default, job.To, default);
+    }
+
+    /// <summary>Whether <paramref name="fetchable"/> of a Good are worth a walk to a <paramref name="tray"/> that gets nothing before others: one with a single plank to a tray that is nearly full would keep hands from the rest.</summary>
+    internal static bool IsWorthTheWalk(GoodsStore tray, int good, int fetchable, LocalStoresRecord rules)
+    {
+        int room = tray.RoomFor(good);
+        return 1f - (room / (float)tray.LimitOf(good)) < rules.LowTrayShare || SimMath.Min(room, fetchable) >= rules.HandLoad;
     }
 
     /// <summary>The crate nearest to the Depot that it has room for and that isn't promised to its Side's haulers already; null without one.</summary>

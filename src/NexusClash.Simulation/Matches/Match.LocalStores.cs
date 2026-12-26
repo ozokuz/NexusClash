@@ -38,6 +38,9 @@ public sealed partial class Match
     /// <summary>How much more of <paramref name="good"/> haulers, Carts and gatherers may bring to <paramref name="depot"/> (<see cref="LocalStores.RoomsToBring"/>).</summary>
     internal int RoomToBring(EntityId depot, DefinitionId good, bool gathered = false) => _stores?.RoomToBring(depot, good, Mode.Stores!, CartLines, gathered) ?? 0;
 
+    /// <summary>How much more of <paramref name="good"/> the haulers of <paramref name="circle"/> bring to its Depot (<see cref="LocalStores.RoomsForHaulers"/>).</summary>
+    internal int RoomForHaulers(LocalStores.Circle circle, DefinitionId good) => _stores!.RoomsForHaulers(circle, Mode.Stores!, FrontNeedsOf(circle.Depot), CartLines)[_stores.IndexOf(good)];
+
     private IReadOnlyList<Carts.CartLine> CartLines => _fleet?.Lines ?? [];
 
     /// <summary>What <paramref name="side"/> starts with: its Faction's own opening Goods and those of the Match mode, which are what buildings cost in its world.</summary>

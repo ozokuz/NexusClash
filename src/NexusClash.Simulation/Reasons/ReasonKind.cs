@@ -102,6 +102,9 @@ public enum ReasonKind : ushort
     /// <summary>The Depot has <see cref="ReasonStep.Amount"/> of the Good and keeps the rest of its room for others.</summary>
     EnoughThere = 42,
 
+    /// <summary>The Depot is at the front and keeps its room for what fighters need: what may lie there beside that has its whole share, <see cref="ReasonStep.Amount"/> of <see cref="ReasonStep.OutOf"/>.</summary>
+    FrontShareFull = 43,
+
     /// <summary>Carts stand and wait at the crossing at <see cref="ReasonStep.Place"/>, by <see cref="ReasonStep.Other"/>.</summary>
     CrossingJammed = 50,
 

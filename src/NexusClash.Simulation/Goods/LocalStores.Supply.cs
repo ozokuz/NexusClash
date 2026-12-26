@@ -39,8 +39,27 @@ public sealed partial class LocalStores
         return most - left;
     }
 
-    /// <summary>How much more of <paramref name="goods"/> together a Depot at the front takes before they have their <paramref name="share"/> of its room.</summary>
-    private int RoomForShare(GoodsStore hub, ValueList<DefinitionId> goods, float share)
+    /// <summary>What part of the room of a Depot at the front some Goods have together: <paramref name="There"/> of <paramref name="Most"/> are there or on their way, and <paramref name="Left"/> more fit.</summary>
+    internal readonly record struct ShareOfFront(int There, int Most, int Left);
+
+    /// <summary>The share that <paramref name="good"/> has at a Depot at the front: that of the shots, that of the food, or the rest for everything its fighters don't need.</summary>
+    internal ShareOfFront ShareOf(GoodsStore hub, FrontNeeds needs, DefinitionId good)
+    {
+        if (needs.Has(good))
+        {
+            return needs.Shots.Contains(good) ? RoomForShare(hub, needs.Shots, needs.ShotShare) : RoomForShare(hub, needs.Food, needs.FoodShare);
+        }
+
+        int there = hub.TotalHeld();
+        for (int each = 0; each < _goods.Length; each++)
+        {
+            there += hub.Coming(each) - (needs.Has(_goods[each]) ? hub.Held(each) + hub.Coming(each) : 0);
+        }
+
+        return ShareWith(hub, there, 1f - needs.ShotShare - needs.FoodShare);
+    }
+
+    private ShareOfFront RoomForShare(GoodsStore hub, ValueList<DefinitionId> goods, float share)
     {
         int there = 0;
         foreach (DefinitionId good in goods)
@@ -48,19 +67,13 @@ public sealed partial class LocalStores
             there += hub.Held(IndexOf(good)) + hub.Coming(IndexOf(good));
         }
 
-        return SimMath.Clamp((int)(hub.Room * share) - there, 0, hub.FreeRoom);
+        return ShareWith(hub, there, share);
     }
 
-    /// <summary>How much more a Depot at the front takes of everything its fighters don't need.</summary>
-    private int RoomForTheRest(GoodsStore hub, FrontNeeds needs)
+    private static ShareOfFront ShareWith(GoodsStore hub, int there, float share)
     {
-        int there = hub.TotalHeld();
-        for (int good = 0; good < _goods.Length; good++)
-        {
-            there += hub.Coming(good) - (needs.Has(_goods[good]) ? hub.Held(good) + hub.Coming(good) : 0);
-        }
-
-        return SimMath.Clamp((int)(hub.Room * (1f - needs.ShotShare - needs.FoodShare)) - there, 0, hub.FreeRoom);
+        int most = (int)(hub.Room * share);
+        return new ShareOfFront(there, most, SimMath.Clamp(most - there, 0, hub.FreeRoom));
     }
 
     /// <summary>
@@ -72,7 +85,7 @@ public sealed partial class LocalStores
     {
         foreach ((ValueList<DefinitionId> goods, float share) in new[] { (needs.Shots, needs.ShotShare), (needs.Food, needs.FoodShare) })
         {
-            int most = SimMath.Min(rules.HandLoad, RoomForShare(circle.Depot.Depot!, goods, share));
+            int most = SimMath.Min(rules.HandLoad, RoomForShare(circle.Depot.Depot!, goods, share).Left);
             foreach (DefinitionId wanted in most > 0 ? goods : [])
             {
                 int good = IndexOf(wanted);

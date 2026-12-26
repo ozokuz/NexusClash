@@ -45,6 +45,22 @@ public sealed partial class LocalStores
         int Lacking(int good) => comes[good] ? SimMath.Max(0, each - hub.Held(good) - hub.Coming(good)) : 0;
     }
 
+    /// <summary>
+    /// How much more of each Good the haulers of <paramref name="circle"/> bring to its Depot. At the front, <paramref name="front"/>, what fighters need
+    /// has its share of the room, and everything else together gets only the rest.
+    /// </summary>
+    internal int[] RoomsForHaulers(Circle circle, LocalStoresRecord rules, FrontNeeds? front, IReadOnlyList<CartLine> lines)
+    {
+        int[] rooms = RoomsToBring(circle, rules, lines);
+        for (int good = 0; front != null && good < rooms.Length; good++)
+        {
+            ShareOfFront share = ShareOf(circle.Depot.Depot!, front, _goods[good]);
+            rooms[good] = front.Has(_goods[good]) ? share.Left : SimMath.Min(rooms[good], share.Left);
+        }
+
+        return rooms;
+    }
+
     /// <summary>The same for one Good at <paramref name="building"/>; what any other building than an HQ or a Depot takes, it takes from everybody.</summary>
     internal int RoomToBring(EntityId building, DefinitionId good, LocalStoresRecord rules, IReadOnlyList<CartLine> lines, bool gathered = false) =>
         Circles.Find(circle => circle.Depot.Building == building) is Circle circle ? RoomsToBring(circle, rules, lines)[IndexOf(good)] : RoomAt(building, good, gathered);

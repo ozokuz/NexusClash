@@ -330,7 +330,7 @@ public sealed partial class Match
     }
 
     /// <summary>What haulers bring first to <paramref name="depot"/>; null when it isn't at the front.</summary>
-    private LocalStores.FrontNeeds? FrontNeedsOf(BuildingStores depot)
+    internal LocalStores.FrontNeeds? FrontNeedsOf(BuildingStores depot)
     {
         if (!depot.IsFront || Mode.Supply is not SupplyRecord rules)
         {
