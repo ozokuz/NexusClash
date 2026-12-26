@@ -578,7 +578,7 @@ At 5:00, 9:00, 13:00, 17:00 and 21:00 the bell rings. The game doesn't pause.
 - **The bidding:** open, in steps of 20. After each bid there are at least eight seconds for the next. An auction takes 20 to 40 seconds. You bid with one key, so you can go on working. If two bid at once, the first counts, and the other pays nothing and can bid again.
 - **On Debt:** you may bid Credits you don't have, up to your limit. While you lead you can't spend what you bid on anything else. It is only paid when the lot is sold, so a bid doesn't change your Worth before that. The bid of a Side that is bought meanwhile falls, and the others start again.
 - **Where the money goes:** half leaves the match. The other half is split evenly between the Sides that didn't win. A partner of the winner gets nothing, and a Branch has no share of its own. Driving up the price is therefore a job, and a dangerous one, because sometimes the others stop.
-- **Licences:** the owner of a Patent can offer it to one rival for up to 100 Credits each minute, the first time when it is taken. Only the two know of an offer. Everybody sees a licence. Both can end it at any time. It is lovely to earn from a rival, and lovely for them to know when to stop paying.
+- **Licences:** the owner of a Patent can offer it to one rival for up to 100 Credits each minute, the first time when it is taken. Only the two know of an offer. Everybody sees a licence. Either can end it at any time, and then it works until the next payment would be due: a paid minute is a minute. The owner can offer it again only after that. It is lovely to earn from a rival, and lovely for them to know when to stop paying.
 - **After a buyout:** Patents go to the buyer. Licences of both end.
 
 ### Cold Crucible

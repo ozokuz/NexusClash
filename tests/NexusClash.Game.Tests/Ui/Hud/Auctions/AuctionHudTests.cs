@@ -115,7 +115,9 @@ public sealed class AuctionHudTests
         AssertThat(Bar.Licence.ActButton.Visible).IsFalse();
         Bar.Licence.EndButton.InvokeClick();
         _match.RunTicks(1);
-        AssertThat(_match.LastView!.AuctionHouse!.Patents.Single().Licensee).IsNull();
+        Refresh();
+        AssertThat(_match.LastView!.AuctionHouse!.Patents.Single().IsLicenceEnding).IsTrue();
+        AssertThat(Bar.Licence.EndButton.Visible).IsFalse();
     }
 
     /// <summary>A rival's Patent is written on those of its buildings that have to do with it, so that whoever scouts them learns of it.</summary>
