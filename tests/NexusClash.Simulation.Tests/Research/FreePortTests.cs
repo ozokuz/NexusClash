@@ -28,6 +28,9 @@ public sealed class FreePortTests
         Assert.Equal(OrderRejection.NeedsMarketPost, Offer(match, terms).Rejection);
 
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, host, MatchOrder.SetPort(host, post, opens: true)).Rejection);
+        match.GetBuilding(post).Conditions.Break();
+        Assert.Equal(OrderRejection.NeedsMarketPost, Offer(match, terms).Rejection);
+        match.GetBuilding(post).Conditions.Mend();
         OrderOutcome made = Offer(match, terms);
         Assert.True(made.Succeeded, $"No offer: {made.Rejection}.");
         Assert.True(TestMatches.Order(match, SideId.Orange, MatchOrder.AnswerOffer(SideId.Orange, made.Created, isYes: true)).Succeeded);
