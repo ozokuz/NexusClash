@@ -129,7 +129,7 @@ public sealed class GladeCoverTests
     [Fact]
     public void AnybodyShutsTheGateOfAnOldWall()
     {
-        Match match = TestGlades.Begin(fogOfWar: true, cover: new DefinitionId("old_wall"));
+        Match match = TestGlades.Begin(fogOfWar: true, cover: new DefinitionId("old_wall"), ring: 3); // As thick as in Long Combined.
         DefinitionId gate = new("gate");
         EntityId[] cyan = TestGlades.Workers(match, SideId.Cyan, 1);
         EntityId inside = TestGlades.Workers(match, SideId.Cyan, 1)[0];
