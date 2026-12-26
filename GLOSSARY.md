@@ -936,7 +936,7 @@ A **Good** that makes life nicer without anybody needing it, in Long Combined: B
 _Avoid_: Amenity, entertainment, happiness Good
 
 **Habit**:
-A **Comfort** people have had for two whole **Weather cycles** in a row. They expect it for the rest of the match, and it costs a step of **Morale** whenever it is missing.
+A **Comfort** people have had for two whole **Weather cycles** in a row. From then on it costs a step of **Morale** whenever it is missing, until people leave in a **Walkout** and take one missing Habit along.
 _Avoid_: Addiction, need
 
 **Need**:
@@ -953,7 +953,7 @@ How the people of a **Side** feel, as one of four steps. Those of living people 
 _Avoid_: Happiness, loyalty, satisfaction
 
 **Walkout**:
-The lowest step of **Morale**, after a whole cycle with too much missing. One in five leaves work, stands at the **HQ**, takes no **Orders** and names one **Good**: the **wish**. If it is brought in time they go back to work. If not they leave the match, and may arrive at a rival whose people are at their best step.
+The lowest step of **Morale**, after a whole cycle with too much missing. One in five, but never the last Worker, leaves work, stands at the **HQ**, takes no **Orders** and names one **Good**: the **wish**. If it is brought in time they go back to work. If not they leave the match, and may arrive at a rival whose people are at their best step.
 _Avoid_: Strike (that is what a **Storm** does to a building), riot, desertion
 
 **Seized**:

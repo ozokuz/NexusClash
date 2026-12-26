@@ -1,0 +1,46 @@
+using System;
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
+using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
+using Xunit;
+
+namespace NexusClash.Simulation.Tests.Bot;
+
+/// <summary>What a Bot does for its Construction sites where no hauler brings anything.</summary>
+public sealed class BotFarSiteTests
+{
+    /// <summary>The site beside its HQ wants a Good the Bot doesn't have, so that one waits. The other one needn't.</summary>
+    [Fact]
+    public void ABotCarriesToAFarSiteWhileOneNearItsHqCannotBeFinished()
+    {
+        StagedMatch stage = ScenarioBuilder.OnGeneratedMap(StageScenarios.DefaultSeed).InMode(TestColonies.Mode).InWorld(TestColonies.ForestWorld)
+            .WithFactions(ShippedElarans.Id, TestFactions.Clankers).AtTier(SideId.Cyan, LongTiers.Town).WithGoods(SideId.Cyan, [new(TestColonies.Planks, 200), new(TestColonies.Stone, 200)]).WithBot(SideId.Cyan).Build();
+        Match match = stage.Match;
+        Vector3 hq = match.GetBuilding(TestColonies.HqOf(match)).Position;
+        EntityId near = Place(new DefinitionId("market_post"), 8f, 12f, isFar: false);
+        EntityId far = Place(TestColonies.Depot, 16f, 60f, isFar: true);
+
+        Assert.True(stage.RunUntil(() => TestColonies.In(match, far, StoreRole.Site).Total > 0 || !match.GetBuilding(far).IsUnderConstruction, 120f), "Nobody carries anything there.");
+        Assert.True(match.GetBuilding(near).IsUnderConstruction);
+
+        EntityId Place(DefinitionId building, float from, float to, bool isFar)
+        {
+            for (float distance = from; distance <= to; distance += 2f)
+            {
+                for (int turn = 0; turn < 16; turn++)
+                {
+                    Vector3 at = hq + Vector3.Transform(new Vector3(distance, 0f, 0f), Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn * MathF.PI / 8f));
+                    if (TestMatches.Place(match, SideId.Cyan, building, at) is { Succeeded: true } placed && match.Stores!.CircleOf(placed.Created) == null == isFar)
+                    {
+                        return placed.Created;
+                    }
+                }
+            }
+
+            throw new InvalidOperationException($"There is no room for a {building}.");
+        }
+    }
+}

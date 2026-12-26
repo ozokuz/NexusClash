@@ -121,6 +121,17 @@ FormsStarterClusters = false
 PrefersHighGround = false
 MaxClusters = 12
 
+[sub_resource type="Resource" id="colony_ice"]
+script = ExtResource("2")
+Good = "ice"
+DefaultClusters = 8
+DepositsPerClusterMin = 1
+DepositsPerClusterMax = 3
+ClusterRadius = 3.8
+FormsStarterClusters = false
+PrefersHighGround = false
+MaxClusters = 20
+
 [sub_resource type="Resource" id="many_sulphur"]
 script = ExtResource("2")
 Good = "sulphur"
@@ -270,7 +281,7 @@ Hazards = Array[Resource]([SubResource("flare"), SubResource("dust")])
 script = ExtResource("9")
 Mode = "long_combined"
 Description = "Grey dust without air, Wood, Water or Coal: the living carry their air, buildings cost Petrified Wood, which also gives Planks, Ice gives Water, and Gas and Sulphur burn in every furnace."
-RawResources = Array[Resource]([SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_salt"), SubResource("many_ice"), SubResource("many_gas_gathered"), SubResource("many_sulphur"), SubResource("many_petrified_wood")])
+RawResources = Array[Resource]([SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_salt"), SubResource("colony_ice"), SubResource("many_gas_gathered"), SubResource("many_sulphur"), SubResource("many_petrified_wood")])
 ClusterSpacing = 9.0
 Air = SubResource("air")
 Covers = [SubResource("air_kind")]

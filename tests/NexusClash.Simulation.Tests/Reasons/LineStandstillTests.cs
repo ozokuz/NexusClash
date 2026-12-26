@@ -80,6 +80,20 @@ public sealed class LineStandstillTests
         Assert.Equal((ReasonKind.WaitsOutStorm, StandstillWeight.Passing), (Why(match, mill)!.Cause.Kind, Why(match, mill)!.Weight));
     }
 
+    /// <summary>The Carts that somebody ordered wait for Goods without a word otherwise, and all lines with them.</summary>
+    [Fact]
+    public void ACartYardSaysWhatItLacksForTheCartsOrderedThere()
+    {
+        (Match match, EntityId west, _, _) = TestCarts.TwoDepots();
+        EntityId yard = match.AddBuilding(SideId.Cyan, TestCarts.CartYard, match.GetBuilding(west).Position + new Vector3(0f, 0f, 8f));
+        Assert.Null(Why(match, yard));
+
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.ForBuilding(MatchOrderKind.SetCartQueue, SideId.Cyan, yard, 1));
+        TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+
+        Assert.Equal(ReasonKind.LacksGood, Why(match, yard)!.Steps[0].Kind);
+    }
+
     private static Standstill? Why(Match match, EntityId building) => match.WhyStopped(match.GetBuilding(building));
 
     private static void Help(Match match, EntityId building, ReasonKind cause)

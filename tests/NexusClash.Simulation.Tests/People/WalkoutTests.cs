@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.People;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Units;
@@ -117,6 +118,60 @@ public sealed class WalkoutTests
         Assert.Equal(0, match.MoodOf(SideId.Cyan)!.Lost);
         Assert.Equal(MoodStep.Low, match.MoodStepIs());
         Assert.Null(match.FindGoodsError());
+    }
+
+    /// <summary>All would go, but somebody has to bring what they ask for, and one who is hurt can't.</summary>
+    [Fact]
+    public void TheLastWorkerWhoCanWorkNeverWalksOut()
+    {
+        (Match match, _) = TestMoods.Begin(LongTiers.Capital, people: 0, changes: "factions.elarans.Mood.Steps.0.WalkoutPercent=100");
+        foreach (EntityId hurt in TestColonies.WorkersOf(match).Take(3))
+        {
+            TestInfirmaries.Wound(match, hurt);
+        }
+
+        TestMoods.RunCycle(match);
+
+        UnitState atWork = Assert.Single(match.Units.Concat(match.UnitsInside), unit => unit is { Side: SideId.Cyan, Gathering: not null, Protest: null });
+        Assert.Null(atWork.Hurt);
+        Assert.Equal(MoodStep.Worst, match.MoodStepIs());
+        Assert.True(TestOrders.Move(match, [atWork.Id], Vector3.Zero).Succeeded);
+    }
+
+    /// <summary>Otherwise two missing habits, which cost two steps for the rest of the match, would drive people out in every cycle of it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WhoLeavesForWantOfAHabitTakesItAlong(bool canBeHad)
+    {
+        (Match match, EntityId commons) = TestMoods.Begin(people: 20);
+        if (canBeHad)
+        {
+            TestMoods.Stock(match, commons, TestMoods.Bread, TestMoods.Brandy);
+            TestMoods.RunCycle(match);
+            TestMoods.RunCycle(match);
+            TestMoods.SetRow(match, commons, TestMoods.Bread, isOn: false);
+            TestMoods.SetRow(match, commons, TestMoods.Brandy, isOn: false);
+        }
+        else
+        {
+            // Nothing here to make them from, and none left: they ask for something else.
+            MoodRecord rules = match.FactionOf(SideId.Cyan).Mood!;
+            match.MoodOf(SideId.Cyan)!.Comforts[rules.ComfortOf(TestMoods.Bread)].IsHabit = true;
+            match.MoodOf(SideId.Cyan)!.Comforts[rules.ComfortOf(TestMoods.Brandy)].IsHabit = true;
+        }
+
+        TestMoods.RunCycle(match);
+        Assert.NotEmpty(TestMoods.WhoWalkedOut(match));
+        Assert.Equal(canBeHad, match.WishOf(SideId.Cyan)!.Value.Good is var wish && (wish == TestMoods.Bread || wish == TestMoods.Brandy));
+
+        match.MoodOf(SideId.Cyan)!.WishTicks = 1;
+        match.Step();
+        TestMoods.RunCycle(match);
+
+        Assert.Empty(TestMoods.WhoWalkedOut(match));
+        Assert.Equal(MoodStep.Low, match.MoodStepIs());
+        Assert.Single(match.MoodCausesOf(SideId.Cyan), cause => cause.Kind == MoodCauseKind.HabitMissing);
     }
 
     [Fact]

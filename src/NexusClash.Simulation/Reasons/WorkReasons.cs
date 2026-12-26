@@ -173,10 +173,27 @@ internal static class WorkReasons
             { ProductionBuilding: { HasActiveBuild: false, Block: ProductionBlock.MissingGoods, Waiting.Count: > 0 } queue } => queue.Missing,
             _ when search.Match.IsOutOfAir(building) => [new GoodAmount(search.Match.Definitions.GetBuilding(building.Definition).AirSupply!.Good, 1)],
             _ when search.Match.IsStudyBuilding(building) => search.Match.GoodsStudyWaitsFor(building),
+            _ when search.Match.Fleet?.YardOf(building.Id) is { IsBuilding: false, Wanted: > 0 } => LackingForCart(search, building),
             { Turret: TurretState } when EmptyTurretsGood(search, building) is DefinitionId shot => [new GoodAmount(shot, 1)],
             _ => [],
         };
         return Lacking(search, building, missing);
+    }
+
+    /// <summary>What the In-tray of a Cart Yard still lacks for the next Cart.</summary>
+    private static GoodAmounts LackingForCart(ReasonSearch search, BuildingState yard)
+    {
+        List<GoodAmount> missing = [];
+        foreach (GoodAmount price in search.Match.Mode.Carts!.Price)
+        {
+            int held = search.Stores.At(yard.Id)?.InTray?.Held(search.Stores.IndexOf(price.Good)) ?? 0;
+            if (held < price.Amount)
+            {
+                missing.Add(price with { Amount = price.Amount - held });
+            }
+        }
+
+        return [.. missing];
     }
 
     /// <summary>What a Turret with nothing left to fire fires; null for one that can still shoot or loads another way.</summary>

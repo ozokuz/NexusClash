@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 145;
+    public const int Current = 146;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -143,5 +143,6 @@ public static class SimulationVersion
         "143: a Weather Engine brings the next Storm on, holds it back or makes it worse in one half of the Map, and a Great Dome on posts keeps every Storm off what stands under it, and stormweed grows only in a Storm, is ripe when it ends and rots soon after, and Units at zero health lie wounded until a Worker has carried them to a bed (#192)",
         "144: ears in rivals' buildings, letters of marque, free ports, an Assembly whose laws hold until the next Storm, and a second HQ that is a colony with a Tier and a way of its own (#193)",
         "145: fighters with a post at one building each have a spot of their own round it, whoever is a fighter for a while takes its shots from a store and leaves the rest there, papers count as one traded Good, and what a Storm Pole draws leaves nothing to study (#194)",
+        "146: a Walkout leaves one Worker at work and a habit goes with those who leave, the badly hurt run inside in a Storm without a bell, rain harms Robots less, a broken building gets the Goods it mends with, the fire of a struck tree goes over to those beside it, and an HQ of Long Combined has more room and haulers, Bills of a Town and a Capital are smaller, bricks need less slag, and the Mineral Planet has more ice and a quicker stone saw, whoever turned the wheel of a Generator goes back to its hauling or its Cart, and Bots carry Goods by hand to sites no hauler serves (#187)",
     ];
 }

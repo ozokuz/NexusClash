@@ -12,7 +12,7 @@ public sealed record MoodView(MoodStep Step, ValueList<MoodCause> Causes, ValueL
 /// <summary>What one comfort is to the people of a Side.</summary>
 /// <param name="IsHad">True while it reaches enough of them.</param>
 /// <param name="Cycles">For how many whole cycles in a row they had it.</param>
-/// <param name="IsHabit">True once they expect it for good.</param>
+/// <param name="IsHabit">True once they expect it, until some leave for want of it.</param>
 public readonly record struct ComfortView(DefinitionId Good, bool IsHad, int Cycles, bool IsHabit);
 
 /// <summary>People who walked out, and what would bring them back.</summary>
