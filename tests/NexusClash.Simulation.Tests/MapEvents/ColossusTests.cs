@@ -5,6 +5,7 @@ using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Contests;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
+using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Tests.Shared;
 using Xunit;
@@ -45,7 +46,7 @@ public sealed class ColossusTests
     public void WhoeverPromisedToHelpAndGaveNothingLosesRenown()
     {
         Match match = Open(seconds: 30);
-        var card = match.Dealings!.Cards.Single(each => each.Terms.To == SideId.Orange);
+        OfferCard card = match.Dealings!.Cards.Single(each => each.Terms.To == SideId.Orange);
         Assert.Null(card.From);
         Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.AnswerOffer(SideId.Orange, card.Id, isYes: true)).Rejection);
         Assert.Equal(FieldContest.WillHelp, Seen(match).Sides.Single(side => side.Side == SideId.Orange).Said);

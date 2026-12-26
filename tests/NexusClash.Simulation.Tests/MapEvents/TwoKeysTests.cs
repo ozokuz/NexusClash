@@ -27,7 +27,7 @@ public sealed class TwoKeysTests
         Assert.Equal(0, TestLongEvents.OnGround(match)[TestColonies.Stone]);
         Assert.Equal(OrderRejection.None, Pull(match, SideId.Orange, orange));
         TestLongEvents.Run(match, 0.2f);
-        var shown = Assert.IsType<FieldView>(match.LastEvent!.Contest);
+        FieldView shown = Assert.IsType<FieldView>(match.LastEvent!.Contest);
         Assert.Equal([(cyan, forCyan), (orange, forOrange)], shown.Sides.Select(side => (side.Said, side.Score)));
         Assert.Equal(forCyan + forOrange, TestLongEvents.OnGround(match)[TestColonies.Stone]);
     }

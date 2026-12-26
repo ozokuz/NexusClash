@@ -110,13 +110,24 @@ internal static class LongEventStaging
     {
         nav.Hud!.EventCard.Refresh();
         nav.Hud.OfferCard.Refresh();
+        nav.Hud.Mood.Refresh();
+        if (nav.Hud.Mood.Visible)
+        {
+            nav.Hud.Mood.Toggle(); // A Walkout of the staged people is not what the shot is of.
+        }
     }
 
     /// <summary>Plays the Weather on until the first event is open.</summary>
     public static void CallFirst(MatchController match)
     {
-        MatchStaging.SetWeather(match, WeatherPhase.Omen, 60f, match.LastView!.Weather!.Number);
-        RunUntil(match, () => match.LastView!.Events!.Current != null, 400);
+        int first = match.LastView!.Weather!.Number;
+        for (int storm = first; storm < first + 4 && match.LastView!.Events!.Current == null; storm++)
+        {
+            // Of a Storm before the Rumour nothing: it would catch the people of the shot outside.
+            MatchStaging.SetWeather(match, WeatherPhase.Omen, 60f, storm);
+            RunUntil(match, () => match.LastView!.Events!.Current != null || match.LastView!.Weather!.Phase == WeatherPhase.Storm, 62);
+        }
+
         MatchStaging.SetWeather(match, WeatherPhase.Storm, 2f, match.LastView!.Weather!.Number);
         RunUntil(match, () => ContestOf(match) != null, 900);
         match.RunTicks(2);
@@ -235,7 +246,9 @@ internal static class LongEventStaging
         Attend(match, SideId.Cyan, 1, ContestOf(match)!.Parts[1].Place.ToGodot(), 4);
         RunUntil(match, () => ContestOf(match)!.Parts[0].State == 1, 90);
         match.RunTicks(TickRate.TicksPerSecond);
-        return ContestOf(match)!.Parts[0].Place.ToGodot();
+        // Past the worm, seen from the HQ, so that it stands below the offer card and not behind it.
+        Vector3 worm = ContestOf(match)!.Parts[0].Place.ToGodot();
+        return worm + ((worm - match.GetHq(SideId.Cyan)!.GlobalPosition) with { Y = 0f }).Normalized() * 9f;
     }
 
     private static Vector3 PlaySeam(MatchController match, Vector3 place)

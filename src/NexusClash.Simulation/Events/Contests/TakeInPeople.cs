@@ -35,7 +35,6 @@ public sealed record TakeInPeople(
 /// <summary>Its parts are the camp, with those who have a promise of all, and the two Goods, with what was brought of what the promises need. A Side said how many it takes, and its score is how many of those have what they need.</summary>
 internal sealed class TakeInPeopleContest(TakeInPeople rules) : FieldContest, ITakesDeliveries, ITakesChoices
 {
-    private const int Camps = 0;
     private const int WentOn = 1;
 
     /// <summary>How far before an HQ the gifts lie, in metres.</summary>

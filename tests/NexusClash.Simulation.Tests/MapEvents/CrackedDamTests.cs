@@ -42,7 +42,7 @@ public sealed class CrackedDamTests
     {
         Match match = Open(20);
         ValueList<Vector3> way = Seen(match).Way;
-        Vector3 wet = Vector3.Lerp(way[0], way[1], 0.5f);
+        var wet = Vector3.Lerp(way[0], way[1], 0.5f);
         EntityId hut = match.AddBuilding(SideId.Cyan, TestColonies.Depot, wet);
         Assert.True(match.BuildGrid.TryCellAt(wet + new Vector3(3.2f, 0f, 0f), out int x, out int z));
         match.StageRoad(RoadKind.Dirt, (x, z), (x, z));

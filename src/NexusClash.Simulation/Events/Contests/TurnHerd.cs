@@ -46,6 +46,7 @@ public enum HerdPhase
     Gone = 4,
 }
 
+/// <summary>The herd as it goes from one field to the next, and the Workers who stand in line to turn or catch it.</summary>
 internal sealed class TurnHerdContest(TurnHerd rules) : FieldContest, IHasSpots, ITakesChoices
 {
     private const float Arrival = 2.5f;

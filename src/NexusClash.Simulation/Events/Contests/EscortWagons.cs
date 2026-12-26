@@ -39,6 +39,7 @@ public enum WagonState
     Robbed = 4,
 }
 
+/// <summary>Its parts are the wagons: who walks beside each, and whether it got through or was robbed.</summary>
 internal sealed class EscortWagonsContest(EscortWagons rules) : FieldContest
 {
     /// <summary>How far a wagon rolls before its guards are told where it is now, in metres.</summary>

@@ -49,6 +49,7 @@ public enum HulkPhase
     Fallen = 3,
 }
 
+/// <summary>The Colossus as it goes: its fuel, whoever is at the ladder, and its walk in a straight line to where that Side sends it.</summary>
 internal sealed class DriveHulkContest(DriveHulk rules) : FieldContest, ITakesDeliveries, ITakesChoices, IAsksForHelp
 {
     private int _leg;
