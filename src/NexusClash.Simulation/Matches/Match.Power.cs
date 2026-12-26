@@ -46,8 +46,19 @@ public sealed partial class Match
         try
         {
             PowerNetwork network = PowerNetworkOf(side);
+            bool isOff = IsSwitchedOff(side);
             foreach (PowerIsland island in network.Islands)
             {
+                if (isOff)
+                {
+                    foreach (BuildingState user in island.Users)
+                    {
+                        user.Power.Share = 0;
+                    }
+
+                    continue;
+                }
+
                 PowerBalance balance = BalanceOf(island);
                 foreach (BuildingState user in island.Users)
                 {

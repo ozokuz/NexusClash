@@ -410,7 +410,7 @@ Look = ExtResource("look_town")
 UnitCap = 60
 Bill = Array[Resource]([SubResource("town_pay_1"), SubResource("town_pay_2"), SubResource("town_pay_3")])
 Needs = Array[Resource]([SubResource("town_need_comforts"), SubResource("town_need_houses")])
-Opens = PackedStringArray("road_rail_bed", "generator_large", "pylon_high", "bigger", "cleaner", "parts_workshop", "steelworks", "engine_works", "instrument_maker", "weaver_clothes", "jeweller")
+Opens = PackedStringArray("road_rail_bed", "generator_large", "pylon_high", "bigger", "cleaner", "parts_workshop", "steelworks", "engine_works", "instrument_maker", "weaver_clothes", "jeweller", "hothouse_fibre", "hothouse_herbs")
 IsSeenThroughFog = true
 
 [sub_resource type="Resource" id="capital_pay_1"]
@@ -483,6 +483,6 @@ Supply = SubResource("supply")
 Pace = SubResource("pace")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
-Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap", "granary", "shelter", "weather_vane", "lightning_rod", "sapling", "commons", "infirmary", "service_bay", "watchtower", "road_gate")
+Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap", "granary", "shelter", "weather_vane", "lightning_rod", "sapling", "commons", "infirmary", "service_bay", "watchtower", "road_gate", "air_post")
 BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power")])
 DepositGrowth = SubResource("deposit_growth")

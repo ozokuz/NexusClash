@@ -288,7 +288,7 @@ public static partial class Observer
                     }
 
                     break;
-                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
+                case CombatStopped or HqDamaged or UnitProduced or CardStarted or ClosingInsured or RobberyStarted or TierTakenOver or BatteryLow or RobotFlat or AirLow or OutOfAir or BellRung or StormPassed or PeopleWalkedOut or WishGranted or PeopleLeft or PeopleJoined or UnitsSeized or UnitsGoOn or EnemySighted:
                     if (isTeam(tickEvent.Side))
                     {
                         visible.Add(tickEvent);
@@ -314,6 +314,13 @@ public static partial class Observer
                     if (isTeam(tickEvent.Side) || Saw(tickEvent is BuildingBurned burned ? burned.Building : ((AccumulatorBurst)tickEvent).Building))
                     {
                         visible.Add(tickEvent);
+                    }
+
+                    break;
+                case NetworkBurnedOut network:
+                    if (isTeam(network.Side) || Saw(network.Building))
+                    {
+                        visible.Add(network);
                     }
 
                     break;

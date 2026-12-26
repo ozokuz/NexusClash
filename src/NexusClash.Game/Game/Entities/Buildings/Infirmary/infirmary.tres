@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Infirmary/infirmary.tscn" id="3"]
 [ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/CareDefinition.cs" id="caredefinition"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
 
 [sub_resource type="Resource" id="care"]
 script = ExtResource("caredefinition")
@@ -30,3 +31,4 @@ SharedCrew = ExtResource("crew")
 Care = SubResource("care")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
+Covers = [ExtResource("air")]

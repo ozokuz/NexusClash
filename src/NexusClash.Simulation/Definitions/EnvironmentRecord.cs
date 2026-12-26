@@ -28,6 +28,9 @@ public sealed record EnvironmentRecord
     /// <summary>What its Storms do in a Match mode with a Weather cycle (<see cref="WeatherRecord"/>); null when it has none.</summary>
     public StormRecord? Storm { get; init; }
 
+    /// <summary>What its air is like in the Match mode it is played in (<see cref="EnvironmentModeRecord.Air"/>); null where everybody breathes everywhere.</summary>
+    public AirRecord? Air { get; init; }
+
     /// <summary>The kinds of cover that count in it; empty in a world where nothing does.</summary>
     public ValueList<CoverKindRecord> Covers { get; init; } = [];
 
@@ -42,7 +45,7 @@ public sealed record EnvironmentRecord
     /// that asks an Environment what its Maps hold asks this one.
     /// </summary>
     public EnvironmentRecord PlayedIn(DefinitionId mode) => Modes.FirstOrDefault(own => own.Mode == mode) is EnvironmentModeRecord played
-        ? this with { RawResources = played.RawResources, ClusterSpacing = played.ClusterSpacing, Modes = [] }
+        ? this with { RawResources = played.RawResources, ClusterSpacing = played.ClusterSpacing, Air = played.Air, Covers = [.. Covers, .. played.Covers], Modes = [] }
         : this;
 
     /// <summary>How fast Workers gather <paramref name="good"/> from its Deposits here, as a share of their usual speed; 0 when they can't.</summary>

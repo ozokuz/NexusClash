@@ -102,7 +102,7 @@ public sealed partial class Match
     private void RememberJob(UnitState unit, bool comesBack)
     {
         List<QueuedOrder> orders = [];
-        if (unit.Battery is not { IsCharging: true } && unit.Refuge == null && JobOf(unit) is QueuedOrder job)
+        if (unit.Battery is not { IsCharging: true } && unit.Air is not { IsAway: true } && unit.Refuge == null && JobOf(unit) is QueuedOrder job)
         {
             orders.Add(job);
         }
@@ -271,8 +271,8 @@ public sealed partial class Match
         return left <= step * step;
     }
 
-    /// <summary>True for a Unit that charges or goes to, or does something about another's battery: it neither fights nor counts as idle.</summary>
-    private bool IsBusyWithBattery(UnitState unit) => unit.Battery is { IsCharging: true } || (_robotErrands.Count > 0 && RobotErrandOf(unit.Id) != null);
+    /// <summary>True for a Unit that charges or goes to, gets air, or does something about another's battery: it neither fights nor counts as idle.</summary>
+    private bool IsAwayForItself(UnitState unit) => unit.Air is { IsAway: true } || unit.Battery is { IsCharging: true } || (_robotErrands.Count > 0 && RobotErrandOf(unit.Id) != null);
 
     /// <summary>True for a Unit that something else moves, or that stands inside a building on a pad: avoidance knows nothing of it.</summary>
     private bool IsOffItsFeet(UnitState unit) => IsHarnessed(unit)

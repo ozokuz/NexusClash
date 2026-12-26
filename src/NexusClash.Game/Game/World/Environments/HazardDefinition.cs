@@ -21,6 +21,21 @@ public sealed partial class HazardDefinition : Resource
     /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP.</summary>
     [Export] public int HarmPerMinute { get; set; }
 
+    /// <summary>In which Storms of a round it comes, from 1; empty for in all of them.</summary>
+    [Export] public int[] Turns { get; set; } = [];
+
+    /// <summary>What a minute takes off, on top of that, the living in a world where they carry air.</summary>
+    [Export] public int LivingHarmPerMinute { get; set; }
+
+    /// <summary>How far everybody still sees in it, in percent.</summary>
+    [Export(PropertyHint.Range, "1,100,1")] public int SightPercent { get; set; } = 100;
+
+    [ExportGroup("Surge")]
+    /// <summary>The time between two overloads of every running power network, in seconds; 0 for none.</summary>
+    [Export] public int SurgeEverySeconds { get; set; }
+    /// <summary>What one takes off the weakest point of a network in a full Storm, in percent of its full HP.</summary>
+    [Export] public int SurgeHarm { get; set; }
+
     [ExportGroup("Wet")]
     /// <summary>What a minute takes off, on top of that, somebody who wants a dry place.</summary>
     [Export] public int WetHarmPerMinute { get; set; }
@@ -57,6 +72,10 @@ public sealed partial class HazardDefinition : Resource
         CoveredBy = CoveredBy.Length > 0 ? new DefinitionId(CoveredBy) : null,
         HarmPerMinute = HarmPerMinute,
         WetHarmPerMinute = WetHarmPerMinute,
+        Turns = [.. Turns],
+        LivingHarmPerMinute = LivingHarmPerMinute,
+        SightPercent = SightPercent,
+        Surge = SurgeEverySeconds > 0 ? new SurgeRecord(SurgeEverySeconds, SurgeHarm) : null,
         ShortSeconds = ShortSeconds,
         ShortEverySeconds = ShortEverySeconds,
         WatchPercent = WatchPercent,

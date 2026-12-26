@@ -18,6 +18,7 @@ public sealed partial class Match
 
     /// <summary>The Storm that is on or comes next. Worked out from the Map seed, so not walked.</summary>
     private StormPlan? _stormPlan;
+    private (int Number, StormRecord? Storm) _stormNow;
 
     /// <summary>The clock; null where no Storm ever comes.</summary>
     internal WeatherState? Weather => _weather;
@@ -36,6 +37,20 @@ public sealed partial class Match
             }
 
             return _stormPlan;
+        }
+    }
+
+    /// <summary>The Storm that is on or comes next, with the Hazards whose turn it is. Worked out from its number, so not walked.</summary>
+    internal StormRecord StormNow
+    {
+        get
+        {
+            if (_stormNow.Number != _weather!.Number)
+            {
+                _stormNow = (_weather.Number, Environment.Storm!.OfNumber(_weather.Number));
+            }
+
+            return _stormNow.Storm!;
         }
     }
 

@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Deposits/petrified_wood_deposit.tscn" id="4"]
 [ext_resource type="Script" path="res://Game/World/Environments/EnvironmentModeDefinition.cs" id="9"]
 [ext_resource type="Resource" path="res://Game/Cards/Shocks/flare.tres" id="flare"]
+[ext_resource type="Script" path="res://Game/World/Environments/AirDefinition.cs" id="air"]
+[ext_resource type="Script" path="res://Game/World/Environments/CoverKindDefinition.cs" id="cover"]
+[ext_resource type="Script" path="res://Game/World/Environments/StormDefinition.cs" id="storm"]
+[ext_resource type="Script" path="res://Game/World/Environments/HazardDefinition.cs" id="hazard"]
 
 [sub_resource type="Resource" id="raw_wood"]
 script = ExtResource("2")
@@ -152,12 +156,66 @@ Description = "Grey dust without Wood or Coal: Petrified Wood gives Planks, and 
 RawResources = Array[Resource]([SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_salt"), SubResource("many_ice"), SubResource("many_gas_gathered"), SubResource("many_sulphur"), SubResource("many_petrified_wood")])
 ClusterSpacing = 9.0
 
+[sub_resource type="Resource" id="air_kind"]
+script = ExtResource("cover")
+Id = "air"
+
+[sub_resource type="Resource" id="air"]
+script = ExtResource("air")
+Kind = "air"
+TankSeconds = 120
+FillSeconds = 8
+SpareSeconds = 8
+HarmPerMinute = 150
+OpeningPost = "air_post"
+
+[sub_resource type="Resource" id="shade"]
+script = ExtResource("cover")
+Id = "shade"
+YawDegrees = 35.0
+GroundReach = 8.0
+
+[sub_resource type="Resource" id="flare"]
+script = ExtResource("hazard")
+Id = "flare"
+DisplayName = "Flare"
+Description = "Its light burns everyone in the open, the living most. The shade behind high ground is safe, and always falls the same way. Every power network that runs burns out at its weakest point: switch your power off until it is over."
+CoveredBy = "shade"
+Turns = PackedInt32Array(1, 2)
+HarmPerMinute = 20
+LivingHarmPerMinute = 25
+SurgeEverySeconds = 50
+SurgeHarm = 40
+
+[sub_resource type="Resource" id="dust"]
+script = ExtResource("hazard")
+Id = "dust"
+DisplayName = "Dust"
+Description = "Nobody sees further than a few steps, and it fills Dirt roads. A Watchtower sees through it while its lamp is lit, and everybody sees the lamp."
+Turns = PackedInt32Array(3)
+SightPercent = 35
+WatchPercent = 35
+MudRoad = 1
+MudCartSpeed = 0.6
+MudDrySeconds = 30
+
+[sub_resource type="Resource" id="storm"]
+script = ExtResource("storm")
+DisplayName = "Storm"
+FirstPercent = 50
+StepPercent = 10
+MostPercent = 150
+Round = 3
+Hazards = Array[Resource]([SubResource("flare"), SubResource("dust")])
+
 [sub_resource type="Resource" id="long_combined"]
 script = ExtResource("9")
 Mode = "long_combined"
-Description = "Grey dust without Wood, Water or Coal: Petrified Wood gives Planks, Ice gives Water, and Gas and Sulphur burn in every furnace."
+Description = "Grey dust without air, Wood, Water or Coal: the living carry their air, Petrified Wood gives Planks, Ice gives Water, and Gas and Sulphur burn in every furnace."
 RawResources = Array[Resource]([SubResource("many_ore"), SubResource("many_crystal"), SubResource("many_stone"), SubResource("many_salt"), SubResource("many_ice"), SubResource("many_gas_gathered"), SubResource("many_sulphur"), SubResource("many_petrified_wood")])
 ClusterSpacing = 9.0
+Air = SubResource("air")
+Covers = [SubResource("air_kind")]
 
 [resource]
 script = ExtResource("1")
@@ -168,4 +226,6 @@ RawResources = Array[Resource]([SubResource("raw_wood"), SubResource("raw_ore"),
 MaxElevationLevels = 3
 Modes = Array[Resource]([SubResource("short_economy"), SubResource("long_combined")])
 Shocks = [ExtResource("flare")]
+Storm = SubResource("storm")
+Covers = [SubResource("shade")]
 Look = ExtResource("3")

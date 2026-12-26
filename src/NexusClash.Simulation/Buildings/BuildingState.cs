@@ -150,6 +150,9 @@ public sealed class BuildingState
     /// <summary>What it keeps for its watch.</summary>
     public PostState Post { get; } = new();
 
+    /// <summary>For how many more ticks of breathing the last Good it made air of lasts. The match walks it only in a world without air, for a building that makes some.</summary>
+    public int AirTicks { get; internal set; }
+
     /// <summary>What it keeps for the rules of a mode with power.</summary>
     public PowerState Power { get; } = new();
 

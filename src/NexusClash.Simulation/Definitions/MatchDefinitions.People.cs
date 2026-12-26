@@ -30,13 +30,13 @@ public sealed partial class MatchDefinitions
         }
     }
 
-    /// <summary><paramref name="faction"/> with what its Units want where the mode has <paramref name="people"/>, as far as the match has <paramref name="goods"/> for it.</summary>
-    private static FactionRecord WithNeeds(FactionRecord faction, PeopleRecord? people, HashSet<DefinitionId> goods) => faction with
+    /// <summary><paramref name="faction"/> with what its Units want where the mode has <paramref name="people"/>, as far as the match has <paramref name="goods"/> for it, and air only where the world has none.</summary>
+    private static FactionRecord WithNeeds(FactionRecord faction, PeopleRecord? people, HashSet<DefinitionId> goods, bool hasAir) => faction with
     {
         Needs = people == null ? [] :
         [
             .. faction.Food is not UpkeepRecord food ? Array.Empty<NeedRecord>() : [new NeedRecord(NeedKind.Food) { Choices = [.. MealsAtHome(people, food).Where(choice => goods.Contains(choice.Good))] }],
-            .. faction.Needs.Select(need => need with { Choices = [.. need.Choices.Where(choice => goods.Contains(choice.Good))] }).Where(need => need.Kind != NeedKind.Care || need.Choices.Count > 0),
+            .. faction.Needs.Select(need => need with { Choices = [.. need.Choices.Where(choice => goods.Contains(choice.Good))] }).Where(need => (need.Kind != NeedKind.Care || need.Choices.Count > 0) && !(need.Kind == NeedKind.Air && hasAir)),
         ],
         Mood = people == null || (faction.Mood ?? (faction.Food != null ? people.Mood : null)) is not MoodRecord mood ? null : mood with
         {

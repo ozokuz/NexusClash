@@ -17,6 +17,7 @@ public sealed partial class MatchDefinitions
     /// <item>The <paramref name="mapGoods"/>, the Raw resources the Map's Deposits hold, stay whoever uses them.</item>
     /// <item>The mode's own buildings stay, of which a Resource Station only for one of the <paramref name="mapGoods"/> and a Weather Vane only where shocks or Storms come, and so do the
     /// Goods its Charters cost. With a Market every Good that can be traded stays, and can be gathered, though nobody here makes or uses it.</item>
+    /// <item>What makes air stays only where <paramref name="world"/> has none for one of the Factions, and what takes strikes only where some come down.</item>
     /// <item>Only recipes that can ever run in that mode on that Map stay (<see cref="RunnableRecipes"/>). A factory without any
     /// can't be placed, and a Good that only they name goes.</item>
     /// <item>What a Bot plan, a Worker's gathering or a crew names besides is dropped from it. Upkeep counts only in a mode with an
@@ -25,17 +26,18 @@ public sealed partial class MatchDefinitions
     /// </list>
     /// Narrow a whole catalogue, never one already narrowed: without a Market, what can be bought depends on the Factions that aren't in the match.
     /// </summary>
-    public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods, DefinitionId? mode = null)
+    public MatchDefinitions ReachableBy(IReadOnlyCollection<DefinitionId> factions, IEnumerable<DefinitionId> mapGoods, DefinitionId? mode = null, EnvironmentRecord? world = null)
     {
         ArgumentNullException.ThrowIfNull(factions);
         ArgumentNullException.ThrowIfNull(mapGoods);
         MatchModeRecord chosen = ModeOrDefault(mode);
         MatchDefinitions played = PlayedIn(chosen).WithBatteriesOf(chosen);
-        return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods], played.ModeOrDefault(chosen.Id));
+        return played.NarrowedTo([.. factions.Count > 0 ? factions : [Factions[0].Id]], [.. mapGoods], played.ModeOrDefault(chosen.Id), world?.PlayedIn(chosen.Id));
     }
 
-    private MatchDefinitions NarrowedTo(HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, MatchModeRecord chosen)
+    private MatchDefinitions NarrowedTo(HashSet<DefinitionId> played, HashSet<DefinitionId> mapGoods, MatchModeRecord chosen, EnvironmentRecord? world)
     {
+        bool someoneBreathes = played.Any(id => HasFaction(id) && GetFaction(id).NeedFor(NeedKind.Air) != null);
         Reach reach = new(this, mapGoods, RunnableRecipes(chosen, played, mapGoods));
         foreach (DefinitionId good in reach.MapGoods)
         {
@@ -69,6 +71,7 @@ public sealed partial class MatchDefinitions
         HashSet<DefinitionId> withoutWork = [.. chosen.Buildings.Where(id => (GetBuilding(id).StationGood is DefinitionId good && !reach.MapGoods.Contains(good)) || !reach.HasWork(id)
             || (GetBuilding(id).Plants is PlantingRecord plants && !reach.MapGoods.Contains(plants.Good))
             || (GetBuilding(id).Care != null && chosen.Hurt == null)
+            || IsUselessIn(world, GetBuilding(id), someoneBreathes)
             || (GetBuilding(id).ForecastSeconds > 0 && chosen.Economy?.Shocks == null && chosen.Weather == null))];
         chosen = chosen with { Buildings = [.. chosen.Buildings.Except(withoutWork)] };
         if (chosen.Power is { Accumulator: DefinitionId shared } power && !chosen.Buildings.Contains(shared))
@@ -141,7 +144,7 @@ public sealed partial class MatchDefinitions
             [.. Units.Where(unit => reach.Units.Contains(unit.Id)).Select(reach.TrimGathering).Select(WithoutSecondMeanings)],
             [.. Buildings.Where(building => reach.Buildings.Contains(building.Id)).Select(reach.TrimCrew)],
             [.. Recipes.Where(recipe => reach.Buildings.Contains(recipe.Factory) && reach.CanRun(recipe))],
-            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods)).Select(WithTiers)],
+            [.. Factions.Where(faction => played.Contains(faction.Id)).Select(Offered).Select(reach.TrimFaction).Select(faction => WithNeeds(faction, living, reach.Goods, hasAir: world?.Air == null)).Select(WithTiers)],
             [.. Modes.Select(each => each.Id == chosen.Id ? chosen : WithoutContent(each))],
             Environments);
     }
@@ -296,6 +299,7 @@ public sealed partial class MatchDefinitions
             AddGood(Goods, building.RearmGood);
             AddGood(Goods, building.WeaponGood);
             AddGood(Goods, building.Care?.Remedy?.Good);
+            AddGood(Goods, building.AirSupply?.Good);
             foreach (FactoryRecipeRecord recipe in all.RecipesOf(id).Where(CanRun))
             {
                 AddGoods(Goods, recipe.Outputs);

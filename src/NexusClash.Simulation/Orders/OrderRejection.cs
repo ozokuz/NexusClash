@@ -658,4 +658,9 @@ public enum OrderRejection : ushort
 
     /// <summary>The building has no gate.</summary>
     IsNoGate = 663,
+
+    // Worlds without air.
+
+    /// <summary>No Storm of this world overloads power networks, so there is no reason to switch them off.</summary>
+    NothingSurges = 685,
 }

@@ -21,10 +21,18 @@ public sealed partial class EnvironmentModeDefinition : Resource
     /// <summary>How far apart the centres of two Clusters stay in that mode, in metres; 0 for the Map generator's own distance. Closer Clusters leave room for more of them.</summary>
     [Export] public float ClusterSpacing { get; set; }
 
+    /// <summary>What its air is like in that mode; null where everybody breathes everywhere.</summary>
+    [Export] public AirDefinition? Air { get; set; }
+
+    /// <summary>The kinds of cover that count in that mode besides those of the Environment.</summary>
+    [Export] public CoverKindDefinition[] Covers { get; set; } = [];
+
     public EnvironmentModeRecord ToRecord() => new()
     {
         Mode = new DefinitionId(Mode),
         RawResources = [.. RawResources.Select(raw => raw.ToRecord())],
         ClusterSpacing = ClusterSpacing,
+        Air = Air?.ToRecord(),
+        Covers = [.. Covers.Select(kind => kind.ToRecord())],
     };
 }

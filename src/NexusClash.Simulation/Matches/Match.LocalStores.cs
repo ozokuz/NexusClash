@@ -66,7 +66,7 @@ public sealed partial class Match
 
         LocalStoresRecord rules = Mode.Stores!;
         int depotRoom = record.IsHq ? rules.HqRoom : record.DepotRoom;
-        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || !RemediesKeptAt(record).IsEmpty);
+        bool hasInTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.IsProductionBuilding || (record.WeaponGood != null && record.Magazine <= 0) || (record.IsCartYard && _fleet != null) || CommonsOf(building) != null || KeepsCare(building) || (record.AirSupply != null && Environment.Air != null) || !RemediesKeptAt(record).IsEmpty);
         bool hasOutTray = depotRoom <= 0 && (record.IsAutomaticFactory || record.StationGood != null);
         if (depotRoom <= 0 && record.HeapRoom <= 0 && record.FoodRoom <= 0 && !hasInTray && !hasOutTray)
         {
@@ -172,6 +172,10 @@ public sealed partial class Match
             limits.AddRange(CartYardNeeds(building.Id, batches));
             limits.AddRange(ShelfNeedsOf(building, batches));
             limits.AddRange(CareKeptAt(building, batches));
+            if (record.AirSupply is AirSupplyRecord air && Environment.Air != null)
+            {
+                limits.Add(new GoodAmount(air.Good, air.Batch * batches));
+            }
             stores.SetLimits(inTray, [.. limits]);
         }
 

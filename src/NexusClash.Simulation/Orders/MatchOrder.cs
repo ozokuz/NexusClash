@@ -392,6 +392,9 @@ public sealed record MatchOrder(
     /// <summary><paramref name="side"/> rings its bell, or sounds the all-clear.</summary>
     public static MatchOrder Bell(SideId side, bool rings) => new(rings ? MatchOrderKind.RingBell : MatchOrderKind.SoundAllClear, side, Array.Empty<EntityId>());
 
+    /// <summary><paramref name="side"/> switches all its power on or off.</summary>
+    public static MatchOrder SwitchPower(SideId side, bool on) => new(MatchOrderKind.SwitchPower, side, Array.Empty<EntityId>(), Value: on ? 1 : 0);
+
     /// <summary><paramref name="units"/> go into <paramref name="building"/> until the Storm is over.</summary>
     public static MatchOrder TakeShelter(SideId side, IReadOnlyList<EntityId> units, EntityId building) => new(MatchOrderKind.TakeShelter, side, units, building);
 

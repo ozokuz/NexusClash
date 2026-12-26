@@ -302,6 +302,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>Road Gate Target stays open for everybody from now on, or with Value 0 is shut for enemies while somebody is in it.</summary>
     HoldGate = 362,
+
+    /// <summary>The Side has its power on from now on, or with Value 0 nowhere, where Storms overload what runs.</summary>
+    SwitchPower = 385,
 }
 
 /// <summary>

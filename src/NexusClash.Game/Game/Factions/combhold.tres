@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Game/Factions/FieldGuidePageDefinition.cs" id="guide"]
 [ext_resource type="Texture2D" path="res://Game/Ui/Dialogs/FieldGuide/combhold.png" id="guide_picture"]
 [ext_resource type="Script" path="res://Game/Factions/FactionTierDefinition.cs" id="faction_tier"]
+[ext_resource type="Resource" path="res://Game/Factions/need_air.tres" id="need_air"]
 
 [sub_resource type="Resource" id="fits_honey_press_hex_hive"]
 script = ExtResource("7")
@@ -152,4 +153,5 @@ UnitsPerUpkeepGood = 2
 Heroes = PackedStringArray("Queen Amberlyn IV", "Sir Bumble of the Wax Gate")
 Neighbours = SubResource("neighbours")
 Tiers = Array[Resource]([SubResource("tier_outpost"), SubResource("tier_settlement"), SubResource("tier_town"), SubResource("tier_capital")])
+Needs = [ExtResource("need_air")]
 BotPlan = SubResource("bot_plan")

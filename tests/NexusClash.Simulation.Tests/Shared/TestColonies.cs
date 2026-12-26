@@ -74,7 +74,7 @@ internal static class TestColonies
     };
 
     private static MatchDefinitions DefinitionsOf(EnvironmentRecord world, DefinitionId faction) =>
-        ShippedDefinitions.Create().ReachableBy([faction], world.RawResources.Select(raw => raw.Good), Mode);
+        ShippedDefinitions.Create().ReachableBy([faction], world.RawResources.Select(raw => raw.Good), Mode, world);
 
     public static EntityId HqOf(Match match) => match.StartingHqOf(SideId.Cyan);
 

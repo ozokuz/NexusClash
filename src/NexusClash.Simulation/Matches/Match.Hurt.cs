@@ -175,7 +175,7 @@ public sealed partial class Match
         }
 
         QueuedOrder? job = JobOf(unit);
-        if ((hurt.IsNew || job != null) && !IsBusyWithBattery(unit) && !IsBusyWithLoad(unit) && job is not { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove })
+        if ((hurt.IsNew || job != null) && !IsAwayForItself(unit) && !IsBusyWithLoad(unit) && job is not { Kind: UnitOrderKind.Move or UnitOrderKind.Attack or UnitOrderKind.AttackMove })
         {
             // Work may come back to it later too: after a Walkout, or a while as a fighter.
             // It still gets to where it was sent, and drops the work it was to do there. A Cart it pulls it doesn't leave on the road, nor before the load is where it belongs.

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/hovel.png" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Hovel/hovel.tscn" id="3"]
 [ext_resource type="Script" path="res://Game/Entities/Buildings/CrankDefinition.cs" id="4"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_door.tres" id="air"]
 
 [sub_resource type="Resource" id="crank"]
 script = ExtResource("4")
@@ -29,3 +30,4 @@ ArrivalSeconds = 60.0
 Crank = SubResource("crank")
 PreviewIcon = ExtResource("2")
 Scene = ExtResource("3")
+Covers = [ExtResource("air")]

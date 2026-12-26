@@ -18,8 +18,9 @@ public sealed partial class Match
     {
         NeedKind.Food => FoodOf(side) is FoodState food ? new NeedState(food.Eaters - food.Hungry, food.Eaters) : null,
         NeedKind.Charge => Mode.Batteries != null ? CountCharge(side) : null,
-        NeedKind.DryPlace => _weather != null ? CountDryPlaces(side) : null,
+        NeedKind.DryPlace => _weather != null && IsEverWet(Environment.Storm!) ? CountDryPlaces(side) : null,
         NeedKind.Care => CountCare(side, need),
+        NeedKind.Air => Environment.Air != null ? CountAir(side) : null,
         _ => null,
     };
 
@@ -82,6 +83,20 @@ public sealed partial class Match
         return new NeedState(SimMath.Min(robots - flat, (int)kept), robots);
     }
 
+    /// <summary>True when some Hazard of <paramref name="storm"/> does more to those who want a dry place than to others.</summary>
+    private static bool IsEverWet(StormRecord storm)
+    {
+        foreach (HazardRecord hazard in storm.Hazards)
+        {
+            if (hazard.WetHarmPerMinute > 0 || hazard.ShortEverySeconds > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>For how many people of <paramref name="side"/> there is a place inside: those of a crew have theirs where they work.</summary>
     private NeedState CountDryPlaces(SideId side)
     {
@@ -121,7 +136,7 @@ public sealed partial class Match
                 continue;
             }
 
-            hasAll = true;
+            hasAll |= !need.IsTakenForGranted;
             lacks |= !IsNeedOn(side, need) || state.Missing > 0;
             if (IsNeedOn(side, need) && state.Missing > 0)
             {

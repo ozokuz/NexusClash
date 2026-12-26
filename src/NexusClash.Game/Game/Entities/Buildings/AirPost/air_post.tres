@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/air_post.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/AirPost/air_post.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/World/Environments/air_of_a_post.tres" id="air"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/AirSupplyDefinition.cs" id="supply"]
+
+[sub_resource type="Resource" id="supply"]
+script = ExtResource("supply")
+Good = "ice"
+Seconds = 120
+Batch = 3
+
+[resource]
+script = ExtResource("1")
+Id = "air_post"
+DisplayName = "Air Post"
+Description = "A small box that lets your people breathe around it. It uses up one Ice every {AirSupply.Seconds} seconds that somebody breathes there, and gives no air without any."
+Buildable = true
+Cost = Dictionary[String, int]({"stone": 10, "ore": 5})
+ConstructionSeconds = 10.0
+MaxHp = 160
+SightRange = 6.0
+FootprintCells = Vector2i(2, 2)
+BuildGroup = 6
+AirSupply = SubResource("supply")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")
+Covers = [ExtResource("air")]

@@ -24,7 +24,7 @@ public sealed partial class Match
         }
 
         NeedRecord? care = CareOf(side);
-        List<UnitState> able = _units.FindAll(unit => unit.Side == side && unit.IsAlive && !unit.IsFlat && unit is { Hero: null, Hurt: null, Refuge: null, Muster: null, Retraining: null, Forced.IsActive: false } && !IsBusyWithBattery(unit));
+        List<UnitState> able = _units.FindAll(unit => unit.Side == side && unit.IsAlive && !unit.IsFlat && unit is { Hero: null, Hurt: null, Refuge: null, Muster: null, Retraining: null, Forced.IsActive: false } && !IsAwayForItself(unit));
         if (able.Count == 0)
         {
             return;

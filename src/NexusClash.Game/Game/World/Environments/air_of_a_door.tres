@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CoverDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/World/Environments/CoverDefinition.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+Kind = "air"
+Shape = 1
+Share = 100
+Reach = 8.0
+IsForTeam = true

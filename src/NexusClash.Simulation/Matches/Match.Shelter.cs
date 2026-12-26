@@ -293,7 +293,7 @@ public sealed partial class Match
             List<UnitState> waiting = [];
             foreach (UnitState unit in _units)
             {
-                if (unit.Side == side && unit.IsAlive && !IsOnWayToBed(unit) && MindsStorm(unit)
+                if (unit.Side == side && unit.IsAlive && unit.Air is not { IsAway: true } && !IsOnWayToBed(unit) && MindsStorm(unit)
                     && (unit.Refuge is { Building.IsNone: true } || (own.IsBellOn && (own.WithoutPlace.Contains(unit.Id) || IsUnitIdle(unit.Id)))))
                 {
                     waiting.Add(unit);

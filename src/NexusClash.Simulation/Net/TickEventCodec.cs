@@ -53,6 +53,9 @@ public static class TickEventCodec
         UnitsSeized = 86,
         UnitsGoOn = 87,
         EnemySighted = 88,
+        AirLow = 96,
+        OutOfAir = 97,
+        NetworkBurnedOut = 98,
     }
 
     public static void WriteAll(PacketWriter writer, IReadOnlyCollection<TickEvent> events)
@@ -205,6 +208,16 @@ public static class TickEventCodec
                 writer.Write(low.Unit);
                 writer.Write((byte)low.Trouble);
                 break;
+            case AirLow air:
+                writer.Write(air.Unit);
+                writer.Write((byte)air.Trouble);
+                break;
+            case OutOfAir empty:
+                writer.Write(empty.Unit);
+                break;
+            case NetworkBurnedOut burnedOut:
+                writer.Write(burnedOut.Building);
+                break;
             case RobotFlat flat:
                 writer.Write(flat.Unit);
                 break;
@@ -304,6 +317,9 @@ public static class TickEventCodec
             Kind.BuildingExploded => new BuildingExploded(tick, side, position, reader.ReadEntityId()),
             Kind.BuildingBurned => new BuildingBurned(tick, side, position, reader.ReadEntityId(), reader.ReadSingle()),
             Kind.BatteryLow => new BatteryLow(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<Units.ChargeTrouble>()),
+            Kind.AirLow => new AirLow(tick, side, position, reader.ReadEntityId(), reader.ReadEnum<Units.AirTrouble>()),
+            Kind.OutOfAir => new OutOfAir(tick, side, position, reader.ReadEntityId()),
+            Kind.NetworkBurnedOut => new NetworkBurnedOut(tick, side, position, reader.ReadEntityId()),
             Kind.RobotFlat => new RobotFlat(tick, side, position, reader.ReadEntityId()),
             Kind.AccumulatorBurst => new AccumulatorBurst(tick, side, position, reader.ReadEntityId(), reader.ReadSingle()),
             Kind.RobberyStarted => new RobberyStarted(tick, side, position, reader.ReadEntityId()),
@@ -352,6 +368,9 @@ public static class TickEventCodec
         BuildingExploded => Kind.BuildingExploded,
         BuildingBurned => Kind.BuildingBurned,
         BatteryLow => Kind.BatteryLow,
+        AirLow => Kind.AirLow,
+        OutOfAir => Kind.OutOfAir,
+        NetworkBurnedOut => Kind.NetworkBurnedOut,
         RobotFlat => Kind.RobotFlat,
         AccumulatorBurst => Kind.AccumulatorBurst,
         GoodsStolen => Kind.GoodsStolen,
