@@ -127,8 +127,10 @@ public sealed partial class Match
         return card.Effects.Any(effect => effect.IsOfUse(facts));
     }
 
+    private bool HasDepositsThatRunOut => _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady);
+
     private MatchFacts FactsFor(IReadOnlyList<FactionRecord> factions) =>
-        new(Definitions, Mode, factions, Settings.Map, _deposits.Exists(deposit => deposit.Kind != DepositKind.Steady), _landings.Count > 0, HasShocks, _sides.Count, HasGlades);
+        new(Definitions, Mode, factions, Settings.Map, HasDepositsThatRunOut, _landings.Count > 0, HasShocks, _sides.Count, HasGlades);
 
     /// <summary>No Map has Glades yet. What is about them is defined all the same and hidden until this says otherwise (#134), which has to go into the key of <see cref="ShownTo"/> if it can change during a match.</summary>
     private static bool HasGlades => false;

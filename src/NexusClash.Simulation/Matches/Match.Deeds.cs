@@ -106,12 +106,21 @@ public sealed partial class Match
         return HqPlaceOf(side);
     }
 
-    /// <summary>Once a second: what every Side has or holds now, and what has ended since.</summary>
+    /// <summary>Once a second for each Side, each in a tick of its own: what it has or holds now, what has ended since, and what it sees others use.</summary>
     private void LookForDeeds()
     {
-        ForgetLoads();
+        if (_tick % TickRate.TicksPerSecond == 0)
+        {
+            ForgetLoads();
+        }
+
         foreach (SideId side in _sides)
         {
+            if ((_tick + (int)side) % TickRate.TicksPerSecond != 0)
+            {
+                continue;
+            }
+
             SideResearch research = ResearchOf(side)!;
             if (research.Patterns is StandardPatterns patterns)
             {

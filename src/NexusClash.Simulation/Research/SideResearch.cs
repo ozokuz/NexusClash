@@ -39,6 +39,12 @@ internal sealed partial class SideResearch(ResearchTree tree)
     /// <summary>The fastest work at an empty Deposit among them, in thousandths; each Worker at one asks for it in every tick.</summary>
     public int EmptyDepositPerMille { get; private set; }
 
+    /// <summary>The most Carts it may have on the road; null for as many as it likes.</summary>
+    public int? MostCarts { get; private set; }
+
+    /// <summary>How its Workers take loads along on their way; null while they don't.</summary>
+    public CarryAlong? Along { get; private set; }
+
     /// <summary>How it builds after patterns; null while it doesn't.</summary>
     public StandardPatterns? Patterns { get; private set; }
 
@@ -145,6 +151,8 @@ internal sealed partial class SideResearch(ResearchTree tree)
     {
         Effects = [.. tree.EffectsOf(Known)];
         Patterns = Effects.OfType<StandardPatterns>().FirstOrDefault();
+        Along = Effects.OfType<CarryAlong>().FirstOrDefault();
+        MostCarts = Effects.OfType<LimitCarts>().Select(limit => (int?)limit.Most).Min();
         Masters = Effects.OfType<MasterWorks>().FirstOrDefault();
         EmptyDepositPerMille = Effects.OfType<DigEmptyDeposits>().Select(dig => dig.SpeedPerMille).DefaultIfEmpty().Max();
     }
