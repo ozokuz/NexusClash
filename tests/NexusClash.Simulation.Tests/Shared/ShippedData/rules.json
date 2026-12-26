@@ -2042,7 +2042,7 @@
         "HoardBatches": 15,
         "StationBatch": 10,
         "TurretBatch": 4,
-        "HqRoom": 300,
+        "HqRoom": 400,
         "WasteShare": 0.5,
         "DepotReach": 12,
         "HandLoad": 4,

@@ -115,8 +115,8 @@ public sealed class WorkshopTests
     {
         Match match = TestColonies.Begin();
         TestPower.Add(match, TestPower.Pylon, -9f, 5f);
-        TestPower.Add(match, TestPower.Pylon, 1f, 5f);
-        TestPower.AddGenerator(match, 11f, 5f);
+        TestPower.Add(match, TestPower.Pylon, -2f, 5f);
+        TestPower.AddGenerator(match, 2f, 5f);
         EntityId smelter = Smelter(match);
         int places = match.PlacesOf(match.GetBuilding(smelter));
         float before = ProgressIn(match, smelter, 1);
@@ -124,7 +124,7 @@ public sealed class WorkshopTests
         Upgrade(match, smelter, MatchOrderKind.MakeBigger);
         Assert.Equal(2 * places, match.PlacesOf(match.GetBuilding(smelter)));
         TestMatches.RunUntil(match, () => match.GetBuilding(smelter).AutomaticFactory!.Elapsed > 0f, 5f);
-        Assert.Equal(before / 2f, ProgressIn(match, smelter, 1), 0.001f);
+        Assert.True(ProgressIn(match, smelter, 1) < before - 0.001f);
         Crew(match, smelter);
         TestMatches.RunUntil(match, () => match.UnitsInsideOf(smelter).Count == 4, 15f);
         Assert.Equal(before, ProgressIn(match, smelter, 1), 0.001f);

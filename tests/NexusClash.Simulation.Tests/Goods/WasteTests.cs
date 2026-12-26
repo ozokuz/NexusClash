@@ -44,6 +44,33 @@ public sealed class WasteTests
         Assert.Null(match.WhyStopped(match.GetBuilding(hq)));
     }
 
+    /// <summary>A new player meets waste only later: a Sawmill and a Smelter that never lack anything run for ten minutes before their HQ takes no more of it.</summary>
+    [Fact]
+    public void TheHqTakesTheWasteOfTheFirstTenMinutes()
+    {
+        Match match = TestColonies.Begin(haulers: null);
+        EntityId[] makers = [Crewed(match, TestColonies.Sawmill, new Vector3(-13f, 0f, -8f)), Crewed(match, ShippedElarans.Smelter, new Vector3(-13f, 0f, 8f))];
+        GoodAmounts opening = TestMatches.GoodsOf(match, SideId.Cyan);
+
+        for (int second = 0; second < 600; second++)
+        {
+            foreach (EntityId maker in makers)
+            {
+                GoodAmounts needs = match.ActiveRecipeOf(match.GetBuilding(maker))!.Inputs;
+                match.StageGoods(maker, StoreRole.InTray, [.. needs.Where(need => TestColonies.In(match, maker, StoreRole.InTray)[need.Good] < need.Amount)]);
+            }
+
+            // What was made is put to use.
+            GoodAmounts now = TestMatches.GoodsOf(match, SideId.Cyan);
+            match.Goods.TryCharge(SideId.Cyan, GoodsContext.SideWide, [.. now.Where(made => made.Good == TestColonies.Planks || made.Good == ShippedGoods.Metal)
+                .Select(made => made with { Amount = SimMath.Max(0, made.Amount - opening[made.Good]) })]);
+            TestMatches.RunTicks(match, TickRate.TicksPerSecond);
+            Assert.All(makers, maker => Assert.NotEqual(ReasonKind.WasteUnwanted, match.WhyStopped(match.GetBuilding(maker))?.Cause.Kind));
+        }
+
+        Assert.True(TestMatches.GoodsOf(match, SideId.Cyan)[_slag] > 50);
+    }
+
     /// <summary>One heap takes one kind of waste, and nobody can wish it away.</summary>
     [Fact]
     public void AHeapOfSlagBecomesBricksAndThenTakesOtherWaste()

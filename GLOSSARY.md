@@ -463,8 +463,27 @@ A trade between two **Sides** whose buildings touch: one makes a **Good** the ot
 _Avoid_: Fence trade (in text for players), contract, direct deal
 
 **Bigger**:
-Said of a factory or **Resource Station** that was upgraded once, in a **Match mode** with this rule. It takes in and gives out twice as much with the same **Crew**. The building is closed while it is made Bigger, and everyone who sees it sees the scaffolding.
+Said of a factory or **Resource Station** that was upgraded once, in a **Match mode** with this rule. It takes in and gives out twice as much. In a mode with an **Exchange** it does so with the same **Crew**; in one with **Tools** it has twice the places and needs **Power**. The building is closed while it is made Bigger, and everyone who sees it sees the scaffolding.
 _Avoid_: Level 2, upgraded, large
+
+**Cleaner**:
+What a factory can be made in place of **Bigger**, in a **Match mode** with this rule. It leaves no **Waste** and needs one fuel less now and then, as fast as before and without **Power**.
+_Avoid_: Eco, green, filter
+
+**Waste**:
+A **Good** that comes out of a recipe beside what it is made for: Slag, Sawdust or Manure. It fills the **Out-tray** like any other Good. **Haulers** bring it to a **Waste heap** in the circle, or to the **Depot**, which takes waste only up to a share of its room. Some recipes use it.
+_Avoid_: Trash, garbage, by-product (that may be wanted)
+
+**Waste heap**:
+A cell its player marks for one kind of **Waste** at a time. It costs nothing and is there at once. Haulers fill it and take from it for recipes that want the waste. It can't be taken away while anything lies on it, and a heap of Sawdust that is destroyed burns what stands beside it.
+_Avoid_: Dump, landfill, tip
+
+**Long shift**:
+What a **Crew** works until its player ends it: the building is faster, and each Unit owes as much rest as it overworked. It takes that rest inside a building on a normal shift, where it does nothing meanwhile, or while it is idle.
+_Avoid_: Overtime, double shift, crunch
+
+**Tools**:
+A **Good** that makes a factory faster while its player gives it some. They wait in its **In-tray**, and one lasts for a number of batches.
 
 ## Units
 
