@@ -88,7 +88,7 @@ public static partial class MatchViewCodec
 
     private static ValueList<SideId> ReadGuests(PacketReader reader)
     {
-        SideId[] guests = new SideId[reader.ReadByte()];
+        var guests = new SideId[reader.ReadByte()];
         for (int i = 0; i < guests.Length; i++)
         {
             guests[i] = reader.ReadSide();

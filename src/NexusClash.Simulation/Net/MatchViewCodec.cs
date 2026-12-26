@@ -74,6 +74,7 @@ public static partial class MatchViewCodec
         WriteRoads(writer, view.Roads);
         WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
+        WriteBeams(writer, view.BrokenBeams);
         WriteWeather(writer, view.Weather);
     }
 
@@ -136,6 +137,7 @@ public static partial class MatchViewCodec
             Roads = ReadRoads(reader),
             Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),
+            BrokenBeams = ReadBeams(reader),
             Weather = ReadWeather(reader),
         };
     }
@@ -255,7 +257,7 @@ public static partial class MatchViewCodec
         writer.Write(unit.Hp);
         writer.Write(unit.MaxHp);
         writer.Write(unit.IsMoving);
-        writer.Write((uint)unit.Conditions);
+        writer.Write((ulong)unit.Conditions);
         writer.Write(unit.Armour);
         WriteOptionalByte(writer, unit.Goal is NeutralGoalKind goal ? (byte)goal : null);
         if (unit.Conditions.HasFlag(UnitConditionFlags.SeesLess))
@@ -334,7 +336,7 @@ public static partial class MatchViewCodec
         int hp = reader.ReadInt32();
         int maxHp = reader.ReadInt32();
         bool moving = reader.ReadBool();
-        var conditions = (UnitConditionFlags)reader.ReadUInt32();
+        var conditions = (UnitConditionFlags)reader.ReadUInt64();
         int armour = reader.ReadInt32();
         NeutralGoalKind? goal = reader.ReadBool() ? reader.ReadEnum<NeutralGoalKind>() : null;
         float? sightLimit = conditions.HasFlag(UnitConditionFlags.SeesLess) ? reader.ReadSingle() : null;
@@ -426,6 +428,7 @@ public static partial class MatchViewCodec
         WriteCommons(writer, building.Commons);
         WriteGuests(writer, building.Guests);
         writer.Write((byte)(building.Tier is int tier ? tier + 1 : 0));
+        WritePost(writer, building.Post);
         writer.Write(building.Detail != null);
         if (building.Detail is BuildingDetail detail)
         {
@@ -454,6 +457,8 @@ public static partial class MatchViewCodec
             WriteStoresDetail(writer, detail);
             WriteWorkshop(writer, detail.Workshop);
             WriteCharging(writer, detail.Charging);
+            WriteCare(writer, detail.Care);
+            WriteOptionalBool(writer, detail.PostSwitch);
         }
     }
 
@@ -481,6 +486,7 @@ public static partial class MatchViewCodec
         CommonsView? commons = ReadCommons(reader);
         ValueList<SideId> guests = ReadGuests(reader);
         int tier = reader.ReadByte() - 1;
+        PostView? post = ReadPost(reader);
         BuildingDetail? detail = null;
         if (reader.ReadBool())
         {
@@ -494,7 +500,7 @@ public static partial class MatchViewCodec
             detail = new BuildingDetail(
                 builders, secondsLeft, productionBuilding, automaticFactory, turret, reader.ReadSingle(), ArrivalViewCodec.Read(reader), ReadInterior(reader),
                 ReadHeroHome(reader), ReadOptionalFloat(reader), ReadNeighbours(reader), reader.ReadSingle(), ReadNeighbourhood(reader));
-            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader), Charging = ReadCharging(reader) };
+            detail = ReadStoresDetail(reader, detail) with { Workshop = ReadWorkshop(reader), Charging = ReadCharging(reader), Care = ReadCare(reader), PostSwitch = ReadOptionalBool(reader) };
         }
 
         return new BuildingView(
@@ -506,6 +512,7 @@ public static partial class MatchViewCodec
             Commons = commons,
             Guests = guests,
             Tier = tier < 0 ? null : tier,
+            Post = post,
         };
     }
 

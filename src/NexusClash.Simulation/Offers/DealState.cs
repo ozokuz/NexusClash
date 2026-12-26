@@ -16,7 +16,7 @@ internal sealed record OfferCard(EntityId Id, SideId? From, OfferTerms Terms, lo
         int from = (int?)card?.From ?? -1;
         long endsAt = card?.EndsAt ?? 0;
         walker.Walk(ref from);
-        OfferTerms terms = OfferTerms.Walk(walker, card?.Terms);
+        var terms = OfferTerms.Walk(walker, card?.Terms);
         walker.Walk(ref endsAt);
         return walker.IsReading ? new OfferCard(id, from < 0 ? null : (SideId)from, terms, endsAt) : card!;
     }

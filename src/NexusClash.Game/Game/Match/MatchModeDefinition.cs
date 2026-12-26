@@ -62,6 +62,9 @@ public sealed partial class MatchModeDefinition : Resource
     /// <summary>How batteries work; null in a mode where no Unit has any.</summary>
     [Export] public BatteriesDefinition? Batteries { get; set; }
 
+    /// <summary>How Units get hurt and well again; null for a mode where they only lose HP.</summary>
+    [Export] public HurtDefinition? Hurt { get; set; }
+
     /// <summary>The Packs of fighters, what buildings mend with and how a Depot at the front is filled; null for a mode without those.</summary>
     [Export] public SupplyDefinition? Supply { get; set; }
 
@@ -114,6 +117,7 @@ public sealed partial class MatchModeDefinition : Resource
         Workshops = Workshops?.ToRecord(),
         People = People?.ToRecord(),
         Batteries = Batteries?.ToRecord(),
+        Hurt = Hurt?.ToRecord(),
         Supply = Supply?.ToRecord(),
         Pace = Pace?.ToRecord(),
         OpeningGoods = AuthoredGoods.ToAmounts(OpeningGoods),

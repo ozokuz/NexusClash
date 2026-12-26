@@ -235,6 +235,13 @@ public static class MatchStaging
         match.RunTicks(1);
     }
 
+    /// <summary>Leaves Unit <paramref name="unit"/> hurt with <paramref name="hp"/> HP, in a Match mode where people can be.</summary>
+    public static void Hurt(MatchController match, EntityId unit, int hp)
+    {
+        SimulationOf(match).StageHurt(unit, hp);
+        match.RedrawStaged();
+    }
+
     /// <summary>Gives <paramref name="side"/> Tier number <paramref name="tier"/> at once, in a Match mode with Tiers.</summary>
     public static void SetTier(MatchController match, SideId side, int tier)
     {

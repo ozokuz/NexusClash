@@ -128,7 +128,7 @@ public sealed partial class Match
             for (int i = 0; i < steps; i++)
             {
                 if (TrySampleNavMesh(ground + (Heading(i, steps) * ring), StepAsideOnNavMesh, out Vector3 place)
-                    && Pathfinder.IsStraightWalkable(ground, place) && IsBodyClear(place, RadiusOf(unit))
+                    && Pathfinder.IsStraightWalkable(ground, place, ClosedTo(unit)) && IsBodyClear(place, RadiusOf(unit))
                     && IsFreeOfUnits(unit, place, RadiusOf(unit), [], null))
                 {
                     return place;

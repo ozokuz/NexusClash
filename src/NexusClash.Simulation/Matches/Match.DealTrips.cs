@@ -32,6 +32,9 @@ public sealed partial class Match
     /// <summary>True while a Cart has something for <paramref name="deal"/> on it, or loads it.</summary>
     private bool HasLoadUnderWay(DealState deal) => CartsOn(deal).Exists(cart => cart.Load != null || _stores!.HaulOf(cart.Id) != null);
 
+    /// <summary>True while a Cart of <paramref name="deal"/> isn't back in a yard of its own Side. Until then it is under the roof of the deal, also when that is over.</summary>
+    private bool HasCartsOut(DealState deal) => CartsOn(deal).Exists(cart => cart is not { Load: null, Handling: <= 0f } || cart.At.IsNone || IsAbroad(cart));
+
     /// <summary>What of this round nobody has brought or loaded yet.</summary>
     private int LacksOf(DealState deal)
     {

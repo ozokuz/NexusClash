@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/TierLooks/capital.tscn" id="look_capital"]
 [ext_resource type="Script" path="res://Game/Match/BatteriesDefinition.cs" id="batteries"]
 [ext_resource type="Script" path="res://Game/Match/SupplyDefinition.cs" id="supply"]
+[ext_resource type="Script" path="res://Game/Match/HurtDefinition.cs" id="hurt"]
 [ext_resource type="Script" path="res://Game/Match/PaceDefinition.cs" id="pace"]
 [ext_resource type="Script" path="res://Game/Match/OffersDefinition.cs" id="offers"]
 
@@ -133,6 +134,16 @@ RawFood = Dictionary[String, int]({"berries": 2, "meat": 2})
 OpeningFood = Dictionary[String, int]({"rations": 40})
 HomeUpgrades = Array[Resource]([SubResource("upper_floor"), SubResource("stove")])
 Mood = ExtResource("living_mood")
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("hurt")
+Causes = PackedInt32Array(1, 2, 3)
+WalkSpeed = 0.5
+RestSeconds = 60
+OpenSpeed = 0.5
+FightPercent = 40
+QuietSeconds = 5.0
+LookSeconds = 2.0
 
 [sub_resource type="Resource" id="batteries"]
 script = ExtResource("batteries")
@@ -378,7 +389,7 @@ Look = ExtResource("look_settlement")
 UnitCap = 40
 Bill = Array[Resource]([SubResource("settlement_pay_1"), SubResource("settlement_pay_2"), SubResource("settlement_pay_3")])
 Needs = Array[Resource]([SubResource("settlement_need_storms")])
-Opens = PackedStringArray("cart_yard", "road_paved", "generator", "pylon", "accumulator", "brickworks", "glassworks", "farm", "boar_pen", "bakery", "apothecary", "weaver", "still", "fizz_works", "hothouse", "commons", "upper_floor", "stove", "market_post")
+Opens = PackedStringArray("cart_yard", "road_paved", "generator", "pylon", "accumulator", "brickworks", "glassworks", "farm", "boar_pen", "bakery", "apothecary", "weaver", "still", "fizz_works", "hothouse", "commons", "upper_floor", "stove", "infirmary", "service_bay", "market_post")
 OpensHqs = true
 OpensHeroHomes = true
 
@@ -480,11 +491,12 @@ OpeningWorkers = 8
 Workshops = SubResource("workshops")
 People = SubResource("people")
 Batteries = SubResource("batteries")
+Hurt = SubResource("hurt")
 Supply = SubResource("supply")
 Pace = SubResource("pace")
 Offers = SubResource("offers")
 OpeningGoods = Dictionary[String, int]({"wood": 60, "ore": 50, "planks": 20, "stone": 20})
 RecipeSwitchSeconds = 20.0
-Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap", "granary", "shelter", "weather_vane", "lightning_rod", "sapling", "commons", "market_post")
+Buildings = PackedStringArray("depot", "front_depot", "stone_station", "clay_station", "coal_station", "berries_station", "herbs_station", "water_station", "ice_station", "salt_station", "sulphur_station", "gas_station", "petrified_wood_station", "sawmill", "stone_saw", "gas_rig", "ice_melter", "brickworks", "toolmaker", "farm", "boar_pen", "cookhouse", "bakery", "paste_vats", "glassworks", "apothecary", "weaver", "parts_workshop", "instrument_maker", "steelworks", "engine_works", "core_foundry", "hothouse", "still", "fizz_works", "jeweller", "generator", "generator_large", "pylon", "pylon_high", "accumulator", "cart_yard", "charcoal_clamp", "waste_heap", "granary", "shelter", "weather_vane", "lightning_rod", "sapling", "commons", "infirmary", "service_bay", "watchtower", "road_gate", "market_post")
 BuildPages = Array[Resource]([SubResource("page_base"), SubResource("page_gathering"), SubResource("page_mines"), SubResource("page_materials"), SubResource("page_machines"), SubResource("page_household"), SubResource("page_logistics"), SubResource("page_power")])
 DepositGrowth = SubResource("deposit_growth")

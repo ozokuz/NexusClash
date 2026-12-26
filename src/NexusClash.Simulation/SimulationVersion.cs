@@ -121,6 +121,7 @@ public static class SimulationVersion
         "121: a Match mode may have people who eat one meal at a time from HQs, Depots and Granaries, work slower and stay away without, and whose homes can be upgraded once; Tiers count beds, meals and upgraded homes (#179)",
         "122: a world may have cover by area, which trees, halls and High ground give from the wind of a Storm: it spares who and what stands in it, and Carts go on there; felled trees come back young, and saplings can be planted (#181)",
         "123: people may have a mood of four steps, which follows from meals, beds, losses and the comforts on the shelf of a Commons, and sets how fast others arrive, when crews start and who walks out with a wish; Tiers count comforts and the mood (#182)",
-        "124: a Match mode may have offers between Sides: Goods for Goods over a Market Post, which Carts bring, and places in a Shelter during the Omen (#185)",
+        "124: a Match mode may have hurt people, who walk home slowly and rest in a bed, sooner in an Infirmary or Service Bay with its remedy; a Watchtower with somebody in it sees far and warns, and a Road Gate keeps enemies off a road (#184)",
+        "125: a Match mode may have offers between Sides: Goods for Goods over a Market Post, which Carts bring, and places in a Shelter during the Omen (#185)",
     ];
 }

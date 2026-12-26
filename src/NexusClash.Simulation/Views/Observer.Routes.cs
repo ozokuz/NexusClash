@@ -129,6 +129,11 @@ public static partial class Observer
             target = refuge.Building;
             kind = MatchOrderKind.TakeShelter;
         }
+        else if (unit.Hurt is { Bed.IsNone: false } hurt)
+        {
+            target = hurt.Bed;
+            kind = MatchOrderKind.TakeShelter;
+        }
 
         if (TryLocate(match, target, viewer, out Vector3 point))
         {

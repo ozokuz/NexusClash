@@ -237,6 +237,12 @@ public enum UnitActivityKind
 
     /// <summary>It walked out, stands there and waits for its wish.</summary>
     Protesting = 198,
+
+    /// <summary>Hurt, and on its way to a bed.</summary>
+    MovingToBed = 205,
+
+    /// <summary>Hurt, and without a bed: it rests where it stands.</summary>
+    RestingHurt = 206,
 }
 
 /// <summary>

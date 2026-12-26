@@ -24,7 +24,7 @@ public sealed partial class FogOfWar
         List<SightSource> sources = TeamSources(viewer);
         foreach (SightSource source in sources)
         {
-            if (WithinRange(source, position, source.Range) && HasLineOfSight(source.Position, position))
+            if (WithinRange(source, position, source.Range) && HasLineOfSight(source.Position, position, source.LevelsUp))
             {
                 return true;
             }
@@ -60,6 +60,11 @@ public sealed partial class FogOfWar
         else if (_match.TryGetBuilding(target, out BuildingState building) && building.IsAlive)
         {
             if (!Enabled || AreAllies(building.Side, viewer))
+            {
+                return true;
+            }
+
+            if (_match.IsLampLit(building))
             {
                 return true;
             }
@@ -160,7 +165,7 @@ public sealed partial class FogOfWar
         List<SightSource> sources = TeamSources(viewer);
         foreach (SightSource source in sources)
         {
-            if (WithinRange(source, body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half), source.Range) && HasLineOfSight(source.Position, center))
+            if (WithinRange(source, body?.ClosestEdgePoint(source.Position) ?? ClampToRect(source.Position, center, half), source.Range) && HasLineOfSight(source.Position, center, source.LevelsUp))
             {
                 return true;
             }
@@ -205,7 +210,7 @@ public sealed partial class FogOfWar
         {
             if (building.IsAlive && _match.TeamOf(building.Side) == side)
             {
-                _sources.Add(new SightSource(building.Position, SightRangeOf(building)));
+                _sources.Add(SourceOf(building));
             }
         }
 
@@ -239,12 +244,24 @@ public sealed partial class FogOfWar
 
     private float SightRangeOf(BuildingState building) => building.IsUnderConstruction
         ? _match.Definitions.Rules.ConstructionSiteSightRange
-        : _match.Definitions.GetBuilding(building.Definition).SightRange;
+        : _match.WatchRangeOf(building) ?? _match.Definitions.GetBuilding(building.Definition).SightRange;
 
-    private bool HasLineOfSight(Vector3 eyes, Vector3 target)
+    private int LevelsUpOf(BuildingState building) =>
+        _match.WatchRangeOf(building) == null ? 0 : _match.Definitions.GetBuilding(building.Definition).Watch!.LevelsUp;
+
+    private SightSource SourceOf(BuildingState building) => new(building.Position, SightRangeOf(building), LevelsUpOf(building));
+
+    /// <summary>True when <paramref name="building"/> itself has <paramref name="unit"/> in sight, whoever else sees it, with Fog of war or without.</summary>
+    internal bool IsInSightOf(BuildingState building, UnitState unit)
+    {
+        SightSource source = SourceOf(building);
+        return WithinRange(source, unit.ClosestEdgePoint(source.Position), source.Range) && HasLineOfSight(source.Position, unit.Position, source.LevelsUp);
+    }
+
+    private bool HasLineOfSight(Vector3 eyes, Vector3 target, int levelsUp = 0)
     {
         MapTerrain? terrain = _match.Map?.Terrain;
-        return terrain == null || !terrain.CrossesCliffUpward(eyes, target);
+        return terrain == null || !terrain.CrossesCliffUpward(eyes, terrain.HeightAt(eyes) + (levelsUp * MapTerrain.LevelHeight), target);
     }
 
     private static bool WithinRange(SightSource source, Vector3 point, float range)
@@ -299,7 +316,7 @@ public sealed partial class FogOfWar
             {
                 if (building.IsAlive && _match.TeamOf(building.Side) == team.Team)
                 {
-                    StampCircle(_scratch, building.Position, SightRangeOf(building));
+                    StampCircle(_scratch, building.Position, SightRangeOf(building), LevelsUpOf(building));
                 }
             }
 
@@ -322,6 +339,6 @@ public sealed partial class FogOfWar
         }
     }
 
-    private void StampCircle(VisibilityState[] grid, Vector3 center, float radius) =>
-        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, center, radius);
+    private void StampCircle(VisibilityState[] grid, Vector3 center, float radius, int levelsUp = 0) =>
+        SightStamp.StampCircle(grid, Width, Height, Origin, _match.Map?.Terrain, center, radius, levelsUp);
 }

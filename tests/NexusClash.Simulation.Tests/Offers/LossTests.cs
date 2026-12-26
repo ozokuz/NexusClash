@@ -23,7 +23,7 @@ public sealed class LossTests
     [InlineData(OfferRisk.Receiver, true, -20, 20, 0, -20)]
     public void TheDealSaysWhoBearsTheLoss(OfferRisk risk, bool isHomeward, int ourWood, int theirWood, int ourOre, int theirOre)
     {
-        TestOffers trade = TestOffers.Begin();
+        var trade = TestOffers.Begin();
         Match match = trade.Match;
         match.AddCart(SideId.Cyan, trade.Store);
         TestColonies.WorkerBeside(match, trade.Store, new Vector3(-2f, 0f, 3f));
@@ -58,7 +58,7 @@ public sealed class LossTests
     [InlineData(Robbery.DestroysTheCart)]
     public void APartnerWhoRobsTheCartEndsTheDealAsARobber(Robbery robbery)
     {
-        TestOffers trade = TestOffers.Begin(changes: "modes.long_combined.Carts.MaxHp=5");
+        var trade = TestOffers.Begin(changes: "modes.long_combined.Carts.MaxHp=5");
         Match match = trade.Match;
         trade.Agree(TestOffers.WoodForOre(20, 20, risk: OfferRisk.Receiver));
         trade.RunUntil(() => trade.CartState is { Load: not null, IsOnRoad: true }, 90f);
@@ -85,7 +85,7 @@ public sealed class LossTests
     [Fact]
     public void ARobbedMarketPostStopsItsDeals()
     {
-        TestOffers trade = TestOffers.Begin();
+        var trade = TestOffers.Begin();
         Match match = trade.Match;
         trade.Agree(TestOffers.WoodForOre(40, 40));
         trade.RunUntil(() => trade.OffersOf(SideId.Cyan).Deals[0].Brought == 20 && trade.CartState.Load == null && trade.CartState.Position.X < 0f, 120f);

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/Entities/Buildings/BuildingDefinition.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Game/Ui/Hud/BuildBar/Previews/infirmary.png" id="2"]
+[ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Infirmary/infirmary.tscn" id="3"]
+[ext_resource type="Resource" path="res://Game/Entities/Buildings/shared_crew.tres" id="crew"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/CareDefinition.cs" id="caredefinition"]
+
+[sub_resource type="Resource" id="care"]
+script = ExtResource("caredefinition")
+Beds = 8
+Speed = 2.0
+Remedy = "medicine"
+RemedyKept = 5
+
+[resource]
+script = ExtResource("1")
+Id = "infirmary"
+DisplayName = "Infirmary"
+Description = "{Care.Beds} beds for the hurt. With a nurse in it they are well in half the time, and with a Medicine at once."
+Buildable = true
+Cost = Dictionary[String, int]({"bricks": 15, "glass": 10, "medicine": 5})
+ConstructionSeconds = 25.0
+MaxHp = 300
+SightRange = 8.0
+FootprintCells = Vector2i(4, 4)
+BuildGroup = 3
+Places = 1
+SharedCrew = ExtResource("crew")
+Care = SubResource("care")
+PreviewIcon = ExtResource("2")
+Scene = ExtResource("3")

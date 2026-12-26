@@ -23,7 +23,7 @@ public sealed class OfferTests
     [Fact]
     public void WithoutAMarketPostGoodsCanBeGivenAwayButNothingComesBack()
     {
-        TestOffers trade = TestOffers.Begin();
+        var trade = TestOffers.Begin();
         Match match = trade.Match;
         Assert.True(TestMatches.Order(match, Orange, MatchOrder.DebugDestroy(Orange, trade.Post)).Succeeded);
         int wood = trade.Has(Cyan, TestCarts.Wood);
@@ -39,7 +39,7 @@ public sealed class OfferTests
     [Fact]
     public void AnOfferIsOpenUntilItsTimeIsUpOrItCannotBeKept()
     {
-        TestOffers trade = TestOffers.Begin(changes: "modes.long_combined.Offers.AnswerSeconds=5");
+        var trade = TestOffers.Begin(changes: "modes.long_combined.Offers.AnswerSeconds=5");
         Match match = trade.Match;
         EntityId first = trade.Make(TestOffers.WoodForOre(80, 10)).Created;
         Assert.Equal(OrderRejection.OfferIsOpen, trade.Make(TestOffers.WoodForOre(10, 10)).Rejection);
@@ -58,7 +58,7 @@ public sealed class OfferTests
     [Fact]
     public void AMutedSideCannotOfferUntilItIsHeardAgain()
     {
-        TestOffers trade = TestOffers.Begin();
+        var trade = TestOffers.Begin();
         trade.Make(TestOffers.WoodForOre(10, 10));
 
         Assert.True(TestMatches.Order(trade.Match, Orange, MatchOrder.MuteOffers(Orange, Cyan, true)).Succeeded);
@@ -73,7 +73,7 @@ public sealed class OfferTests
     [Fact]
     public void AnOfferForMoreThanTheOtherHasDoesNotSaySo()
     {
-        TestOffers trade = TestOffers.Begin();
+        var trade = TestOffers.Begin();
         OrderOutcome made = trade.Make(TestOffers.WoodForOre(10, 200));
         Assert.True(made.Succeeded);
         TestMatches.RunTicks(trade.Match, 60);
@@ -86,7 +86,7 @@ public sealed class OfferTests
     [Fact]
     public void OnlyTheTwoSidesAndSpectatorsSeeOffersAndDeals()
     {
-        TestOffers trade = TestOffers.Begin();
+        var trade = TestOffers.Begin();
         trade.Agree(TestOffers.WoodForOre(20, 20));
         trade.Make(TestOffers.WoodForOre(10, 10));
 
@@ -104,7 +104,7 @@ public sealed class OfferTests
     [Fact]
     public void AReplayKeepsWhatWasOffered()
     {
-        MatchOrder order = MatchOrder.MakeOffer(Cyan, TestOffers.WoodForOre(30, 40, times: 5, risk: OfferRisk.Receiver));
+        var order = MatchOrder.MakeOffer(Cyan, TestOffers.WoodForOre(30, 40, times: 5, risk: OfferRisk.Receiver));
         ReplayHeader header = new(SimulationVersion.Current, MapGenerator.Version, "test", 0, [], 30, false, null, MatchEndReason.None);
 
         Replay read = ReplayCodec.Decode(ReplayCodec.Encode(new Replay(header, [new AppliedOrder(5, MatchOrderPhase.BetweenTicks, order)], 30, [new StateHashEntry(30, 1)])));

@@ -51,6 +51,9 @@ public sealed record MatchModeRecord
     /// <summary>How long batteries last and what one does about a flat one; null in a mode where no Unit has any.</summary>
     public BatteriesRecord? Batteries { get; init; }
 
+    /// <summary>How Units get hurt and well again; null in a mode where they only lose HP.</summary>
+    public HurtRecord? Hurt { get; init; }
+
     /// <summary>What fighters live on and buildings mend with; null in a mode where a Magazine is all a fighter needs and buildings mend for nothing.</summary>
     public SupplyRecord? Supply { get; init; }
 

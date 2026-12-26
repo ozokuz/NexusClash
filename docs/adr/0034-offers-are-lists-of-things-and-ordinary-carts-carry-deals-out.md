@@ -23,5 +23,5 @@ We looked at sharing the offers of Short Economy (races, **Contracts**, **Licenc
 ## Consequences
 
 - Goods on the counter and Goods of guests at a Post lie in store roles of their own, `Counter` and `Guests`, and count for nobody's Stockpile. The Post can't be taken down until the other Side fetched what is its own.
-- `Match.HasSafePassage(unit, side)` says whether somebody of one Side is on a deal or a lodging with another. A gate, a wall or a Turret of a partner asks that.
+- `Match.HasSafePassage(unit, side)` says whether somebody of one Side is on a deal or a lodging with another. Turrets and fighters ask it through `IsHostile`, and the Road Gates of a partner open for them (`Match.ClosedTo`, ADR 0032). A deal goes on for its Carts until they are home, also when both Sides have what they agreed.
 - What a Side did is kept in `SideTies` for each pair of Sides: deals kept and broken, when it robbed the other, and whether it is muted.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.MapGeneration;
@@ -58,7 +59,7 @@ public sealed class RoadGround
         _covered = new bool[grid.CellsX * grid.CellsZ];
         foreach (NavFootprint solid in solids)
         {
-            foreach (int cell in CellsUnder(grid, solid))
+            foreach (int cell in solid.Parts().SelectMany(part => CellsUnder(grid, part)))
             {
                 _covered[cell] = true;
             }

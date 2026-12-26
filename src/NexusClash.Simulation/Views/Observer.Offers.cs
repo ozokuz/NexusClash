@@ -30,7 +30,8 @@ public static partial class Observer
         List<DealView> deals = [];
         foreach (DealState deal in book.Deals)
         {
-            if (deal.Has(side))
+            // Over, and nothing left of it but Carts on their way home: nobody has to know of that.
+            if (deal.Has(side) && deal is { End: null } or { Bought: > 0 } or { ToReturn: > 0 })
             {
                 deals.Add(DealViewOf(match, deal, side));
             }

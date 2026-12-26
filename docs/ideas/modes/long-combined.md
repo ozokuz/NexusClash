@@ -412,6 +412,7 @@ A beam across the road, a hut, and a person who wants to know where you are goin
 - **Costs:** 10 Planks, 5 Stone. One Worker inside.
 - **Choice:** closed gates slow your own Carts too, by a few seconds each. Behind a gate at the front you sleep well. With a gate at each corner you have built the jam yourself.
 - **Raided:** the beam lies on the road and blocks it until somebody clears it away. A clever attacker breaks the gate *behind* your army.
+- **As built:** a gate stands over a straight road and is shut only while somebody is in it; the Clankers' gates mind themselves. It stops enemies and nobody else: allies and whoever is neutral always get through, so it can't lock them in. Your own Carts wait three seconds for the beam and never lose their way because of it. You can leave it open with a click. Whoever is told to go past a shut gate walks up to it and waits; on Attack-move they break it. A broken beam takes the road under it along: no Cart gets through until your Workers have laid that cell again, which they plan by themselves. The right of way at a crossing is set with the signs on the road, as everywhere.
 
 ### Accumulator
 
@@ -475,6 +476,7 @@ Eight beds, one nurse, and a smell that you remember.
 - **Costs:** 15 Bricks, 10 Glass, 5 Medicine.
 - **Choice:** who gets the Medicine. *Fighters first:* back to the wall within the same battle; *Workers first:* the harvest comes in. The switch is one click, and in a bad hour you will press it four times.
 - **Raided:** Medicine is light and worth a lot, so thieves know this door. The patients Evacuate on foot, slowly, and are the easiest hostages in the game. Nobody has built a rule for that, and nobody should.
+- **As built:** a fight hurts whoever is left with two fifths of their HP or less, and a Storm whoever it catches outside. The hurt walk at half speed and do no work. They go to the bed where they are well soonest: at home, in the HQ, which has room for all, or here. At home it takes a minute. Whoever finds no bed rests where they stand, for twice as long. A place in a crew is free at once, and they get it back if nobody has taken it. Half the time needs a nurse in the building. The Service Bay needs power instead of a nurse, and 2 Metal instead of a Medicine; it costs 15 Metal and 5 Glass.
 
 ### Market Post
 
@@ -487,7 +489,7 @@ A counter with scales, and a flag for each guest. Without it you can still give 
 - **Choice:** *Inside your walls:* safe, and every guest's driver sees your whole Town on the way in; *At the edge of the Map:* Traders find it first, and so do robbers. The road to it is always the busiest and the least yours.
 - **Raided:** open deals stop. Goods on the counter belong to two Sides, and both will be angry with whoever did it. That is its real wall.
 - **As built:** it opens at Settlement, and one Market Post for the two of you is enough. The one who owns it puts its part on the counter first, the Carts of the other bring theirs over a real road, and both change hands at once, round by round. If both have a Post, the one who made the offer drives. Each round is one Good for one Good. A gift goes straight to the nearest Depot. The price board, Traders and Credits come later.
-- **As built:** the card says who bears a loss on the way *before* you say yes: whoever sends the Goods sends them again, or whoever was to get them goes without. A deal that can't be kept is called off with the reason, and everybody's Goods go home. A partner who robs your Cart or your counter has broken the deal, and the game remembers it for thirty minutes. When a third Side robs the Post, both of you remember. You can mute a Side, and call off any deal.
+- **As built:** the card says who bears a loss on the way *before* you say yes: whoever sends the Goods sends them again, or whoever was to get them goes without. A deal that can't be kept is called off with the reason, and everybody's Goods go home. A partner who robs your Cart or your counter has broken the deal, and the game remembers it for thirty minutes. When a third Side robs the Post, both of you remember. You can mute a Side, and call off any deal. Nobody attacks a Cart on a deal, and the partner's Road Gates open for it.
 - **As built:** a Bot says yes when it gets a tenth more than it gives, by what the Goods are worth to it, and never to a Side that robbed it lately. It gives places it doesn't need away for nothing. It makes no offers of its own yet.
 
 ### Watchtower
@@ -500,6 +502,7 @@ A ladder with a view. The person on top has seen everything, and is bored of mos
 - **Costs:** 15 Planks, 5 Stone, and one Worker who does nothing else.
 - **Choice:** at the edge it gives you a minute to react, and falls first. At home it lives longer and tells you what you already know. Many players build it at the *middle* of their longest road, and they are right.
 - **Raided:** you lose a cheap tower and a person, and you know exactly where they are. A rival who leaves your tower standing and walks around it has a plan. Look at the other side.
+- **As built:** it sees 36 m far, and warns of fighters and Heroes, not of Workers. The warning is a notice, the bell and a mark on the Minimap with an arrow for the way they go. It warns once for an attack and is quiet for 20 seconds after it. There is no night, so the lamp has a use only in worlds where something hides the land, like Dust; elsewhere the tower has no switch for it. With the lamp lit, everybody sees the tower from anywhere.
 
 ## Victory conditions
 

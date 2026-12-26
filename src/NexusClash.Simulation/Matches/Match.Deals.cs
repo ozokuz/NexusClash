@@ -65,7 +65,7 @@ public sealed partial class Match
                 deal.Patience -= OfferLookTicks;
             }
 
-            if (deal is { End: not null, Bought: 0, ToReturn: 0 })
+            if (deal is { End: not null, Bought: 0, ToReturn: 0 } && (deal.Patience <= 0 || !HasCartsOut(deal)))
             {
                 book.Deals.Remove(deal);
                 foreach (CartState cart in CartsOn(deal))

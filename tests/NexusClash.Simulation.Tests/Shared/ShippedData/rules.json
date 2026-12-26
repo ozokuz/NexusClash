@@ -915,6 +915,96 @@
       "ShelfBatch": 4
     },
     {
+      "Id": "infirmary",
+      "Buildable": true,
+      "Cost": { "bricks": 15, "glass": 10, "medicine": 5 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Care": { "Beds": 8, "Speed": 2, "Remedy": { "Good": "medicine", "Amount": 1 }, "RemedyKept": 5 }
+    },
+    {
+      "Id": "service_bay",
+      "Buildable": true,
+      "Cost": { "metal": 15, "glass": 5 },
+      "ConstructionSeconds": 25,
+      "MaxHp": 300,
+      "SightRange": 8,
+      "WidthCells": 4,
+      "DepthCells": 4,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Power": { "Uses": { "Amount": 5, "Circuit": "Vital" } },
+      "Care": { "ForRobots": true, "Beds": 8, "Speed": 2, "Remedy": { "Good": "metal", "Amount": 2 }, "RemedyKept": 5 }
+    },
+    {
+      "Id": "watchtower",
+      "Buildable": true,
+      "Cost": { "planks": 15, "stone": 5 },
+      "ConstructionSeconds": 15,
+      "MaxHp": 150,
+      "SightRange": 6,
+      "WidthCells": 2,
+      "DepthCells": 2,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Exposure": { "Height": 5.6, "IsMetal": false, "IsGrounded": false },
+      "Watch": { "SightRange": 36, "LevelsUp": 1, "WarnSeconds": 20, "HasLamp": true }
+    },
+    {
+      "Id": "road_gate",
+      "Buildable": true,
+      "Cost": { "planks": 10, "stone": 5 },
+      "ConstructionSeconds": 12,
+      "MaxHp": 300,
+      "SightRange": 6,
+      "WidthCells": 3,
+      "DepthCells": 1,
+      "Places": 1,
+      "Crew": {
+        "Members": [
+          { "Unit": "human_worker", "Speed": 0.5 },
+          { "Unit": "goblin_worker", "Speed": 0.5 },
+          { "Unit": "orc_worker", "Speed": 0.5 },
+          { "Unit": "kobold_worker", "Speed": 0.5 },
+          { "Unit": "bee_worker", "Speed": 0.5 },
+          { "Unit": "crow_worker", "Speed": 0.5 }
+        ]
+      },
+      "Gate": { "PassWidth": 1.5, "CartSeconds": 3 }
+    },
+    {
       "Id": "market_post",
       "Buildable": true,
       "Cost": { "planks": 20, "stone": 10, "glass": 5 },
@@ -2518,6 +2608,8 @@
               "commons",
               "upper_floor",
               "stove",
+              "infirmary",
+              "service_bay",
               "market_post"
             ],
             "OpensHqs": true,
@@ -2651,6 +2743,15 @@
         "Prize": { "metal": 2, "parts": 1 },
         "DetourFactor": 1.5
       },
+      "Hurt": {
+        "Causes": ["Storm", "Fight", "Event"],
+        "WalkSpeed": 0.5,
+        "RestSeconds": 60,
+        "OpenSpeed": 0.5,
+        "FightPercent": 40,
+        "QuietSeconds": 5,
+        "LookSeconds": 2
+      },
       "Supply": {
         "Meals": 2,
         "MealSeconds": 300,
@@ -2721,6 +2822,10 @@
         "lightning_rod",
         "sapling",
         "commons",
+        "infirmary",
+        "service_bay",
+        "watchtower",
+        "road_gate",
         "market_post"
       ],
       "DepositGrowth": {

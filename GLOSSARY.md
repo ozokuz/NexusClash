@@ -947,9 +947,29 @@ _Avoid_: Happiness, loyalty, satisfaction
 The lowest step of **Morale**, after a whole cycle with too much missing. One in five leaves work, stands at the **HQ**, takes no **Orders** and names one **Good**: the **wish**. If it is brought in time they go back to work. If not they leave the match, and may arrive at a rival whose people are at their best step.
 _Avoid_: Strike (that is what a **Storm** does to a building), riot, desertion
 
+**Hurt**:
+What a **Unit** of Long Combined is that a **Storm** caught outside or that lost most of its HP in a fight: it walks slowly and does no work until it has rested. It rests in a bed at home, in the **HQ**, or sooner in an **Infirmary** or a **Service Bay**. It keeps no place in a crew meanwhile. **Heroes** are never hurt.
+_Avoid_: Wounded, injured, sick, damaged (that is only a loss of HP)
+
+**Infirmary**:
+A building with beds where the **Hurt** are well in half the time while somebody works there, and at once with a Medicine. Its player says whether fighters or **Workers** get that first.
+_Avoid_: Hospital, clinic, healing station
+
+**Service Bay**:
+What an **Infirmary** is for Robots: it runs on **Power**, and what puts them on their feet is Metal.
+_Avoid_: Repair shop, garage, Charging Station (that fills batteries)
+
 **Commons**:
 A building of Long Combined with a shelf for up to five kinds of **Comfort**, for everybody who lives near it. Every rival who sees it can read the shelf, unless its door is locked.
 _Avoid_: Tavern, pub, market
+
+**Watchtower**:
+A tower of Long Combined with a place for one. While somebody is in it, it sees far and onto **High ground** of the next level, and warns its **Team** when enemy fighters come into sight. A lit lamp lets it see through what hides the land, and everybody sees the tower.
+_Avoid_: Lookout, scout tower, Crow's Nest (that is the **Blackquill**'s building)
+
+**Road Gate**:
+A beam over a road with a hut beside it. While somebody is in it, it stops the enemies of its **Team** and nobody else, until it is broken or its player leaves it open. **Carts** of its own **Side** slow down for it.
+_Avoid_: Barrier, checkpoint, toll gate, wall
 
 **Hovel**:
 A **Snaggletooth** building that provides **Housing** and that new **Workers** arrive at.

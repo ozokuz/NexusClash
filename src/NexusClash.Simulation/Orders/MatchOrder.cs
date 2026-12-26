@@ -419,6 +419,16 @@ public sealed record MatchOrder(
     /// <summary><paramref name="units"/> go into <paramref name="building"/> until the Storm is over.</summary>
     public static MatchOrder TakeShelter(SideId side, IReadOnlyList<EntityId> units, EntityId building) => new(MatchOrderKind.TakeShelter, side, units, building);
 
+    /// <summary>In <paramref name="building"/> the remedy goes to Workers first, or to fighters.</summary>
+    public static MatchOrder TreatFirst(SideId side, EntityId building, bool workers) =>
+        new(MatchOrderKind.SetTreatFirst, side, Array.Empty<EntityId>(), building, Value: workers ? 1 : 0);
+
+    /// <summary>The lamp of <paramref name="tower"/> is lit from now on, or put out.</summary>
+    public static MatchOrder LightLamp(SideId side, EntityId tower, bool lit) => ForBuilding(MatchOrderKind.LightLamp, side, tower, lit ? 1 : 0);
+
+    /// <summary>Road Gate <paramref name="gate"/> stays open for everybody, or is shut for enemies while somebody is in it.</summary>
+    public static MatchOrder HoldGate(SideId side, EntityId gate, bool open) => ForBuilding(MatchOrderKind.HoldGate, side, gate, open ? 1 : 0);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

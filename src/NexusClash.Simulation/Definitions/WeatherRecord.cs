@@ -55,6 +55,9 @@ public sealed record HazardRecord
     /// <summary>What a minute in the open takes off a Unit in a full Storm, in percent of its full HP. The answer is to be inside.</summary>
     public int HarmPerMinute { get; init; }
 
+    /// <summary>How far a building that keeps watch without a lit lamp still sees in it (<see cref="WatchRecord"/>), in percent.</summary>
+    public int WatchPercent { get; init; } = 100;
+
     /// <summary>What it does to roads; null for nothing.</summary>
     public MudRecord? Mud { get; init; }
 

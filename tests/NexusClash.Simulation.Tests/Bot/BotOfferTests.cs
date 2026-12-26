@@ -19,7 +19,7 @@ public sealed class BotOfferTests
     [InlineData(30, 10, 1, true, OfferEnd.Refused)]
     public void ABotSaysYesToWhatIsWorthMoreThanItGivesFromWhoeverDidNotRobIt(int wood, int ore, int times, bool hasRobbed, OfferEnd answer)
     {
-        TestOffers trade = TestOffers.Begin();
+        var trade = TestOffers.Begin();
         MatchRunner runner = new(trade.Match, [new MatchBot(SideId.Orange)], record: false);
         trade.Match.Dealings!.Of(SideId.Orange, SideId.Cyan).RobbedAt = hasRobbed ? trade.Match.Tick : -1;
         trade.Match.Submit(SideId.Cyan, MatchOrder.MakeOffer(SideId.Cyan, TestOffers.WoodForOre(wood, ore, times)));

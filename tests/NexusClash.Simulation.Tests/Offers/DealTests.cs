@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using NexusClash.Simulation.Buildings;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Offers;
@@ -18,7 +19,7 @@ public sealed class DealTests
     [Fact]
     public void BothGetWhatWasAgreedEachTime()
     {
-        TestOffers trade = TestOffers.Begin(haulers: 2);
+        var trade = TestOffers.Begin(haulers: 2);
         (int wood, int ore) = (trade.Has(SideId.Cyan, TestCarts.Wood), trade.Has(SideId.Orange, TestCarts.Ore));
         (int theirWood, int ourOre) = (trade.Has(SideId.Orange, TestCarts.Wood), trade.Has(SideId.Cyan, TestCarts.Ore));
         trade.Agree(TestOffers.WoodForOre(30, 25, times: 2), hauled: true);
@@ -34,7 +35,7 @@ public sealed class DealTests
     [Fact]
     public void CartsOfBothSidesPassEachOther()
     {
-        TestOffers trade = TestOffers.Begin();
+        var trade = TestOffers.Begin();
         Match match = trade.Match;
         for (int i = 0; i < 2; i++)
         {
@@ -59,6 +60,26 @@ public sealed class DealTests
         Assert.Equal(ore + 80, trade.Has(SideId.Cyan, TestCarts.Ore));
     }
 
+    /// <summary>The only road leads through a gate that its keepers have shut. It opens for the Carts of a deal with them, and until those are home nobody attacks their pullers, though a gift is done the moment it is brought.</summary>
+    [Fact]
+    public void TheGateOfAPartnerOpensForTheCartsOfADealUntilTheyAreHome()
+    {
+        var trade = TestOffers.Begin();
+        Match match = trade.Match;
+        EntityId gate = match.AddBuilding(SideId.Orange, TestWatches.RoadGate, new Vector3(-1.5f, 0f, 14.5f), BuildRotation.Deg90);
+        EntityId guard = match.SpawnUnit(SideId.Orange, TestColonies.WorkerOf(match), new Vector3(-1.5f, 0f, 17f));
+        TestOrders.Submit(match, MatchOrderKind.Crew, SideId.Orange, [guard], gate);
+        Assert.True(TestMatches.RunUntil(match, () => match.GetBuilding(gate).Post.Keeper > 0, 15f));
+
+        trade.Agree(new OfferTerms(SideId.Orange, [OfferItem.Of(TestCarts.Wood, 10)], []));
+        trade.RunUntil(() => trade.OffersOf(SideId.Cyan).Deals.Count == 0, 90f);
+        Assert.NotEqual(trade.Store, trade.CartState.At);
+        Assert.False(match.IsHostile(match.GetUnit(trade.CartState.Puller), SideId.Orange));
+
+        trade.RunUntil(() => trade.CartState.At == trade.Store, 60f);
+        Assert.True(match.GetBuilding(gate).Post.Keeper > 0);
+    }
+
     public enum Trouble
     {
         CalledOffByDriver,
@@ -77,7 +98,7 @@ public sealed class DealTests
     [InlineData(Trouble.RoadCut, DealEnd.NoCartCame, SideId.Cyan)]
     public void ADealThatCannotBeKeptIsCalledOffAndNobodyLosesGoods(Trouble trouble, DealEnd end, SideId by)
     {
-        TestOffers trade = TestOffers.Begin(changes: "modes.long_combined.Offers.PatienceSeconds=40");
+        var trade = TestOffers.Begin(changes: "modes.long_combined.Offers.PatienceSeconds=40");
         Match match = trade.Match;
         (int wood, int ore) = (trade.Has(SideId.Cyan, TestCarts.Wood), trade.Has(SideId.Orange, TestCarts.Ore));
         EntityId deal = trade.Agree(TestOffers.WoodForOre(30, 25, times: 2), hauled: trouble == Trouble.PartGone);

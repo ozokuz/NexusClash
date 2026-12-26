@@ -310,12 +310,13 @@ public sealed partial class Match
         return nearest;
     }
 
-    /// <summary>True when a road leads from an HQ or Depot of <paramref name="side"/> to <paramref name="place"/>.</summary>
+    /// <summary>True when a road leads from an HQ or Depot of <paramref name="side"/> to <paramref name="place"/>. The gates of whose place that is open for its Carts.</summary>
     private bool HasRoadTo(SideId side, EntityId place)
     {
+        ushort closed = _buildingsById.TryGetValue(place, out BuildingState? goal) ? OpenedBy(ClosedTo(side), goal.Side) : ClosedTo(side);
         foreach (BuildingStores at in _stores!.Buildings)
         {
-            if (at.Side == side && at.Depot != null && CartWay(at.Building, place) != null)
+            if (at.Side == side && at.Depot != null && CartWay(closed, at.Building, place) != null)
             {
                 return true;
             }
