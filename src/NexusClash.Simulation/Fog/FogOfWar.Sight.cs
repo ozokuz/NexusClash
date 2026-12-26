@@ -316,40 +316,51 @@ public sealed partial class FogOfWar
 
         if (cache.Fingerprint != fingerprint)
         {
-            if (_scratch == null || _scratch.Length != cells.Length)
-            {
-                _scratch = new VisibilityState[cells.Length];
-            }
-            else
-            {
-                Array.Clear(_scratch);
-            }
-
-            foreach (BuildingState building in _match.Buildings)
-            {
-                if (building.IsAlive && _match.TeamOf(building.Side) == team.Team)
-                {
-                    StampCircle(_scratch, building.Position, SightRangeOf(building), LevelsUpOf(building));
-                }
-            }
-
-            List<int> visible = new();
-            for (int i = 0; i < _scratch.Length; i++)
-            {
-                if (_scratch[i] == VisibilityState.Visible)
-                {
-                    visible.Add(i);
-                }
-            }
-
-            cache.VisibleCells = [.. visible];
+            cache.VisibleCells = CellsSeenByBuildings(team, cells.Length);
             cache.Fingerprint = fingerprint;
         }
 
-        foreach (int index in cache.VisibleCells)
+        MarkVisible(cells, cache.VisibleCells);
+    }
+
+    /// <summary>The loop over so many cells has a method of its own: .NET compiles one that runs long anew while it runs, and the tick waits longer the more there is around it.</summary>
+    private static void MarkVisible(VisibilityState[] cells, int[] visible)
+    {
+        foreach (int index in visible)
         {
             cells[index] = VisibilityState.Visible;
         }
+    }
+
+    private int[] CellsSeenByBuildings(TeamFog team, int cellCount)
+    {
+        if (_scratch == null || _scratch.Length != cellCount)
+        {
+            _scratch = new VisibilityState[cellCount];
+        }
+        else
+        {
+            Array.Clear(_scratch);
+        }
+
+        foreach (BuildingState building in _match.Buildings)
+        {
+            if (building.IsAlive && _match.TeamOf(building.Side) == team.Team)
+            {
+                StampCircle(_scratch, building.Position, SightRangeOf(building), LevelsUpOf(building));
+            }
+        }
+
+        List<int> visible = new();
+        for (int i = 0; i < _scratch.Length; i++)
+        {
+            if (_scratch[i] == VisibilityState.Visible)
+            {
+                visible.Add(i);
+            }
+        }
+
+        return [.. visible];
     }
 
     private void StampCircle(VisibilityState[] grid, Vector3 center, float radius, int levelsUp = 0) =>
