@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.Match;
+using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
@@ -60,7 +61,7 @@ public static class StatecraftText
     private static string PortAt(BuildingView building, MatchController match) => match.LastView?.Ports.Any(port => port.Building == building.Id) == true
         ? "A free port: any two Sides trade here, one piece in ten stays, and nobody does harm in the circle" : string.Empty;
 
-    /// <summary>What an ear of the player's in <paramref name="building"/> says, and which ears they have found there; a line for each. Empty without any.</summary>
+    /// <summary>What an ear of the player's in <paramref name="building"/> says, and which ears they have found there; a line for each. Empty without any. A Spectator reads both, with the Sides named.</summary>
     private static string EarsAt(BuildingView building, MatchController match)
     {
         List<string> lines = [];
@@ -73,21 +74,21 @@ public static class StatecraftText
 
             if (ear.News is EarReportView news)
             {
-                lines.Add(Report(news, match));
+                lines.Add(Report(ear.Owner, news, match));
             }
 
             if (ear.Story is EarStory story)
             {
-                lines.Add($"{SideNames.Of(ear.Owner)} has an ear here. It hears {Of(story, match)}");
+                lines.Add($"{SideNames.Of(ear.Owner)} has an ear here. It hears {Of(ear.Of, story, match)}");
             }
         }
 
         return string.Join("\n", lines);
     }
 
-    private static string Report(EarReportView news, MatchController match)
+    private static string Report(SideId owner, EarReportView news, MatchController match)
     {
-        List<string> parts = [$"Your ear: {(news.Stores.IsEmpty ? "nothing lies there" : string.Join(", ", news.Stores.Select(amount => $"{amount.Amount} {match.Config.Goods.GetDisplayName(amount.Good)}")))}"];
+        List<string> parts = [$"{(owner == match.ControlledSide ? "Your ear" : $"The ear of {SideNames.Of(owner)}")}: {(news.Stores.IsEmpty ? "nothing lies there" : string.Join(", ", news.Stores.Select(amount => $"{amount.Amount} {match.Config.Goods.GetDisplayName(amount.Good)}")))}"];
         if (news.Makes is DefinitionId made)
         {
             parts.Add($"It makes {NameOf(made, match)}");
@@ -106,10 +107,10 @@ public static class StatecraftText
         return string.Join("\n", parts);
     }
 
-    private static string Of(EarStory story, MatchController match) => story switch
+    private static string Of(SideId owner, EarStory story, MatchController match) => story switch
     {
         { Kind: EarStoryKind.Good, What: DefinitionId good } => $"of {story.Amount} {match.Config.Goods.GetDisplayName(good)}",
-        { Kind: EarStoryKind.Study, What: DefinitionId technology } => $"that you study {match.Config.TechnologyNameOf(technology)}",
+        { Kind: EarStoryKind.Study, What: DefinitionId technology } => $"that {(owner == match.ControlledSide ? "you study" : $"{SideNames.Of(owner)} studies")} {match.Config.TechnologyNameOf(technology)}",
         { Kind: EarStoryKind.Nothing } => "nothing",
         _ => "the truth",
     };

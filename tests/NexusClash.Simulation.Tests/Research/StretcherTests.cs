@@ -105,6 +105,19 @@ public sealed class StretcherTests
         Assert.True(TestMatches.RunUntil(match, () => match.Units.Any(unit => unit.Id == fallen && unit is { Hurt: null, IsDamaged: false }), 60f), "It was never repaired.");
     }
 
+    /// <summary>A Defeated Side leaves nobody behind: neither those who lay there already nor those who fall with it.</summary>
+    [Fact]
+    public void NobodyLiesWoundedOnceTheirSideIsDefeated()
+    {
+        Match match = Begin();
+        Fall(match, _field);
+        match.SpawnUnit(SideId.Cyan, TestColonies.WorkerOf(match), _field);
+        TestMatches.Order(match, SideId.Cyan, MatchOrder.DebugDestroy(SideId.Cyan, TestColonies.HqOf(match)));
+        TestMatches.RunTicks(match, 2);
+        Assert.True(match.IsDefeated(SideId.Cyan));
+        Assert.DoesNotContain(match.EveryUnit(), unit => unit.Side == SideId.Cyan);
+    }
+
     /// <summary>Its Breakthrough: only those an enemy kills count.</summary>
     [Fact]
     public void ManyLostToAnEnemyInOneFightTeachIt()

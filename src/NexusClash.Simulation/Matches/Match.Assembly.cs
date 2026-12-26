@@ -103,6 +103,7 @@ public sealed partial class Match
         {
             assembly.Pass(null);
             LayLawOnAll();
+            SendAllBackForLaw();
             NoteMotion(law, StatecraftNewsKind.LawEnded);
         }
 
@@ -140,20 +141,26 @@ public sealed partial class Match
         Motion passed = new() { Law = open.Law, By = open.By, Named = open.Named, EndsAt = _tick + TicksOf(EffectOfMode<CallAssembly>()!.CycleSeconds) };
         assembly.Pass(passed);
         LayLawOnAll();
+        SendAllBackForLaw();
         NoteMotion(passed, StatecraftNewsKind.LawPassed);
     }
 
-    /// <summary>Has every Side do what the law in force says, or none of it any more.</summary>
+    /// <summary>Has every Side do what the law in force says, or none of it any more. A Keyframe is restored with it too, so nobody gets anything to do here.</summary>
     private void LayLawOnAll()
     {
         CardEffect[] effects = [.. LawNow?.Effects ?? []];
         foreach (SideId side in _sides)
         {
-            if (ResearchOf(side) is SideResearch research)
-            {
-                research.LayOn(effects);
-                SendIdleWorkersBack(side);
-            }
+            ResearchOf(side)?.LayOn(effects);
+        }
+    }
+
+    /// <summary>Another law may let those go on who stand idle at an empty Deposit.</summary>
+    private void SendAllBackForLaw()
+    {
+        foreach (SideId side in _sides)
+        {
+            SendIdleWorkersBack(side);
         }
     }
 

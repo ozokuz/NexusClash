@@ -76,13 +76,16 @@ public sealed partial class Match
         if (weather.Phase == WeatherPhase.Calm || left <= omen)
         {
             weather.TicksLeft = left;
-            return;
+        }
+        else
+        {
+            weather.Turn(WeatherPhase.Calm, left - omen);
         }
 
-        weather.Turn(WeatherPhase.Calm, left - omen);
+        // Whoever was warned early may have rung its bell in the Calm.
         foreach (SideId side in _sides)
         {
-            if (weather.Sides[(int)side] is { IsBellOn: true } own)
+            if (PhaseFor(side) == WeatherPhase.Calm && weather.Sides[(int)side] is { IsBellOn: true } own)
             {
                 SoundAllClear(side, own, isStormOver: false);
             }
