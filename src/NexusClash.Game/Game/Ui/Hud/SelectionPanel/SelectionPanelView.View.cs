@@ -57,6 +57,7 @@ public sealed partial class SelectionPanelView
                 _marketPostBar.Clear();
                 _studyBar.Clear();
                 _knowHowBar.Clear();
+                _learningBar.Clear();
                 _reasonBar.Clear();
                 Hide();
                 return;
@@ -107,6 +108,7 @@ public sealed partial class SelectionPanelView
             _marketPostBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _studyBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _knowHowBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
+            _learningBar.Refresh(building, _match, isWorking && _side != null && _match?.ControlledSide == building.Side);
             _reasonBar.Refresh(building, _match, _side != null && _match?.ControlledSide == building.Side);
             _removalBar.Refresh(
                 _selection.SelectedBuilding,
@@ -136,6 +138,7 @@ public sealed partial class SelectionPanelView
         _marketPostBar.Clear();
         _studyBar.Clear();
         _knowHowBar.Clear();
+        _learningBar.Clear();
         _reasonBar.Clear();
         _selectedViews.Clear();
         foreach (EntityId id in _selection.SelectedUnitIds)

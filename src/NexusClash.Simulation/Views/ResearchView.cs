@@ -14,6 +14,9 @@ public sealed record ResearchView(ValueList<int> Totals, TechnologySet Heard)
     /// <summary>What the viewer has seen it use, and so knows by name. Empty for its own research and for a Spectator, who read all of it.</summary>
     public TechnologySet Seen { get; init; }
 
+    /// <summary>All that a viewer who doesn't read its notes knows by name.</summary>
+    public TechnologySet Named => Heard.Or(Seen);
+
     /// <summary>What only the Side knows; null when hidden.</summary>
     public ResearchNotesView? Notes { get; init; }
 

@@ -38,6 +38,9 @@ public sealed partial class Match
         return null;
     }
 
+    /// <summary>For staging and tests: <paramref name="position"/> is strange, if the world has that <paramref name="kind"/> and no other is close. Who sees it learns of it as of any other.</summary>
+    public void StageStrangePlace(StrangePlaceKind kind, Vector3 position) => AddStrangePlace(kind, position);
+
     /// <summary>
     /// <paramref name="position"/> is strange from now on, unless it is close to another: a place pays once. Where there are enough that nobody has been to, the oldest is strange no more.
     /// </summary>

@@ -98,7 +98,7 @@ public sealed partial class NewsNotice : Node
             StormPassed passed when IsMine(passed.Side) => (passed.Side, passed.Position, WeatherText.Passed(passed)),
             ShelterBroken broken => (broken.Side, broken.Position, WeatherText.Broken(broken, _match)),
             OfferMade or OfferEnded or DealEnded => (news.Side, news.Position, IsMine(news.Side) ? OffersText.News(news) : string.Empty),
-            TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or DriveInDanger or PostTaken => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),
+            TechnologyFinished or StudyBegan or StudiesLost or BreakthroughMade or HearsayGained or PitFellIn or DriveInDanger or PostTaken or TestHeard or KnowledgeGained => (news.Side, news.Position, ResearchText.News(news, config, IsMine(news.Side))),
             _ when IsMine(news.Side) => (news.Side, news.Position, MoodText.News(news, config)),
             _ => (SideId.Neutral, default, string.Empty),
         };
@@ -127,6 +127,7 @@ public sealed partial class NewsNotice : Node
     {
         TierUpgradeBegan or TierReached when !isMine => AudioCue.RivalTier,
         TierReached => AudioCue.TierGrown,
+        TestHeard => AudioCue.TestBang,
         TierTakenOver or ShelterBroken or StudiesLost or PitFellIn or DriveInDanger or PostTaken or PeopleWalkedOut or PeopleLeft or UnitsSeized or DealEnded { End: not Simulation.Offers.DealEnd.Kept } => AudioCue.Alert,
         _ => AudioCue.Bell,
     };

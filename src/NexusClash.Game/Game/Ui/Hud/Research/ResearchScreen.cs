@@ -314,7 +314,7 @@ public sealed partial class ResearchScreen : PanelContainer
     /// <summary>The number of the picked technology in <paramref name="tree"/>; at first what is studied now, or the first that shows.</summary>
     private int? PickedIn(ResearchTree tree, ResearchView research)
     {
-        TechnologySet shown = research.Notes?.Shown ?? research.Heard;
+        TechnologySet shown = research.Notes?.Shown ?? research.Named;
         if (_picked is DefinitionId id && tree.NumberOf(id) is int number && shown.Contains(number))
         {
             return number;
@@ -326,13 +326,12 @@ public sealed partial class ResearchScreen : PanelContainer
         return first;
     }
 
-    /// <summary>Where the player's Orders go: to the hall chosen, else to where the technology is studied, to one that does nothing, or to the first.</summary>
+    /// <summary>Where the player's Orders go: to the hall chosen, else to where the technology is studied, to one with a desk free, or to the first.</summary>
     private BuildingView? HallFor(int? technology, ResearchNotesView? notes, BuildingView[] halls)
     {
-        bool Studies(BuildingView hall, int? what) => notes?.Studies.Any(study => study.IsOpen && study.Building == hall.Id && (what == null || study.Technology == what)) == true;
         return halls.FirstOrDefault(hall => hall.Id == _hall)
-            ?? halls.FirstOrDefault(hall => technology != null && Studies(hall, technology))
-            ?? halls.FirstOrDefault(hall => !Studies(hall, null))
+            ?? halls.FirstOrDefault(hall => technology != null && notes?.Studies.Any(study => study.IsOpen && study.Building == hall.Id && study.Technology == technology) == true)
+            ?? halls.FirstOrDefault(hall => notes?.Studies.Count(study => study.IsOpen && study.Building == hall.Id) < (hall.Detail?.Learning?.Desks ?? 1))
             ?? halls.FirstOrDefault();
     }
 

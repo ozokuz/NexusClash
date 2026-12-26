@@ -55,7 +55,7 @@ public static class ResearchText
 
         if (rules.Hearsay is HearsayDefinition hearsay && (status.Note.HeardFrom > 0 || status.Note.SecondsWatched > 0))
         {
-            string heard = status.Note.HeardFrom > 0 ? $"Hearsay from {(status.Note.HeardFrom == 1 ? "another Side" : $"{status.Note.HeardFrom} Sides")}" : string.Empty;
+            string heard = status.Note.HeardFrom > 0 ? $"Hearsay or a paper from {(status.Note.HeardFrom == 1 ? "another Side" : $"{status.Note.HeardFrom} Sides")}" : string.Empty;
             string watched = status.Note.SecondsWatched > 0 ? $"{(heard.Length > 0 ? ", watching one more" : "Hearsay: watching what another Side has of it")} ({status.Note.SecondsWatched} of {hearsay.Seconds} s)" : string.Empty;
             lines.Add(heard + watched);
         }
@@ -100,9 +100,26 @@ public static class ResearchText
         DriveInDanger { HasCracked: true } danger => $"{SideNames.Of(danger.Side)}'s Boiler House has cracked",
         DriveInDanger when isMine => "The Storm turns your Great Wheel too fast. Lock it",
         DriveInDanger danger => $"{SideNames.Of(danger.Side)}'s Great Wheel runs wild",
+        TestHeard heard when !isMine => heard.Good is DefinitionId good ? $"{SideNames.Of(heard.Side)} tests {config.Goods.GetDisplayName(good)}" : $"You hear {SideNames.Of(heard.Side)} testing something",
+        KnowledgeGained gained when isMine => Gained(gained, config),
         StudiesLost lost => $"{(isMine ? "You" : SideNames.Of(lost.Side))} lost all notes on {(lost.Count == 1 ? "a technology" : $"{lost.Count} technologies")} with that building",
         _ => string.Empty,
     };
+
+    private static string Gained(KnowledgeGained gained, MatchConfig config)
+    {
+        string name = gained.Technology is DefinitionId technology ? config.TechnologyNameOf(technology) : string.Empty;
+        return gained.Source switch
+        {
+            KnowledgeSource.PaperCopied => $"A paper on {name} is written",
+            KnowledgeSource.PaperRead => $"Your people have read a paper on {name}: it costs you less now",
+            KnowledgeSource.SamplesFound => $"Your laboratory has found {gained.Amount} samples. Have them carried to a Study Hall",
+            KnowledgeSource.Omen => $"Your Observatory has watched the Omen: {gained.Amount} Knowledge",
+            KnowledgeSource.Storm => $"Your Observatory has watched the Storm: {gained.Amount} Knowledge",
+            KnowledgeSource.SavedByCopy => $"Your notes on {name} are safe: a copy was in the Archive Vault",
+            _ => string.Empty,
+        };
+    }
 
     /// <summary>The names of <paramref name="numbers"/>, "Swing Crews and Waystations".</summary>
     public static string Names(ResearchTree tree, IEnumerable<int> numbers, MatchConfig config)

@@ -51,5 +51,7 @@ public enum AudioCue
     /// <summary>The player's HQ has grown to its next Tier.</summary>
     TierGrown = 26,
     /// <summary>The HQ of another Side closes for its next Tier, or has grown to it.</summary>
-    RivalTier = 27
+    RivalTier = 27,
+    /// <summary>Another Side tests a weapon or a machine somewhere: everybody hears it from afar.</summary>
+    TestBang = 28
 }
