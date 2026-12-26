@@ -8,6 +8,7 @@ using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Events;
 using NexusClash.Simulation.Events.Contests;
+using NexusClash.Simulation.Events.Contests.Egg;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
@@ -37,6 +38,12 @@ internal static class LongEventStaging
     {
         ["boar_year"] = PlayHerd,
         ["champions_ring"] = PlayRing,
+        ["egg_hatches_at_home"] = (match, place) => BringTo(match, place, "meat", 25, "meat", 10, 40),
+        ["egg_hatches_in_crater"] = (_, place) => place,
+        ["egg_mother_and_owners"] = (match, place) => MeetMother(match, place, 20),
+        ["egg_mother_at_crater"] = (match, place) => MeetMother(match, place, 5),
+        ["egg_mother_in_town"] = (match, place) => MeetMother(match, place, 40),
+        ["egg_offered_back"] = (match, place) => BringTo(match, place, "planks", 5, "planks", 5, 20),
         ["cracked_dam"] = (match, place) => BringTo(match, place, "stone", 25, "stone", 10, 40),
         ["keep_in_the_weather"] = PlayKeep,
         ["paymasters_wagon"] = PlayWagons,
@@ -45,6 +52,7 @@ internal static class LongEventStaging
         [RoadEater] = PlayRoadEater,
         ["singing_seam"] = PlaySeam,
         ["stalled_colossus"] = PlayColossus,
+        ["the_egg"] = PlayEgg,
         ["truce_fair"] = PlayFair,
         ["two_keys"] = PlayKeys,
         ["walking_oak"] = PlayOak,
@@ -59,12 +67,21 @@ internal static class LongEventStaging
 
     private const string RoadEater = "road_eater";
 
-    /// <summary>An Event seed with which <paramref name="mapEvent"/> is the first card of a match of two.</summary>
+    /// <summary>An Event seed with which <paramref name="mapEvent"/> is the first card of a match of two; any for a step of a story, which is never first.</summary>
     public static int SeedFor(string mapEvent, DefinitionId environment)
     {
-        MapEventsRecord events = MatchConfig.FindMode(LongCombinedStaging.Mode)!.Events!.ToRecord();
+        MapEventsRecord events = Events;
+        if (IsOfStory(new DefinitionId(mapEvent)))
+        {
+            return 1;
+        }
+
         return Enumerable.Range(1, 5000).First(seed => events.Shuffled(environment, MatchFormat.OneVsOne, seed)[0].Id.Value == mapEvent);
     }
+
+    private static MapEventsRecord Events => MatchConfig.FindMode(LongCombinedStaging.Mode)!.Events!.ToRecord();
+
+    private static bool IsOfStory(DefinitionId mapEvent) => Events.Stories.Any(story => story.First == mapEvent || story.Later.Contains(mapEvent));
 
     public static void ChooseMatch(string shotId) => Choose(EventOf(shotId));
 
@@ -91,6 +108,12 @@ internal static class LongEventStaging
         if (id == RoadEater)
         {
             LayRoad(match);
+        }
+
+        DefinitionId mapEvent = new(id);
+        if (IsOfStory(mapEvent))
+        {
+            match.Simulation!.StageStory(mapEvent, SideId.Cyan, match.LastView!.Events!.Grounds[0].Position);
         }
 
         CallFirst(match);
@@ -269,6 +292,20 @@ internal static class LongEventStaging
         match.RunTicks(1);
         Say(match, SideId.Cyan, DriveHulk.SetOut);
         match.RunTicks(6 * TickRate.TicksPerSecond);
+        return ContestOf(match)!.Parts[0].Place.ToGodot();
+    }
+
+    private static Vector3 PlayEgg(MatchController match, Vector3 place)
+    {
+        Attend(match, SideId.Cyan, LieInCrater.Ropes, place, 8);
+        match.RunTicks(20 * TickRate.TicksPerSecond);
+        return ContestOf(match)!.Parts[0].Place.ToGodot();
+    }
+
+    /// <summary>Lets the mother walk for so many seconds, and looks at her.</summary>
+    private static Vector3 MeetMother(MatchController match, Vector3 place, int seconds)
+    {
+        match.RunTicks(seconds * TickRate.TicksPerSecond);
         return ContestOf(match)!.Parts[0].Place.ToGodot();
     }
 

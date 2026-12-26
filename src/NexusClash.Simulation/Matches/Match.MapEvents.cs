@@ -127,6 +127,7 @@ public sealed partial class Match
         TickDeliveries();
         TickEventCountry();
         TickPeoples();
+        TickStory();
         if (_event is not MapEventRun run || _tick < run.CallAt)
         {
             return;
@@ -136,6 +137,7 @@ public sealed partial class Match
         Contest contest = run.Contest ??= rules.Get(run.Event).Contest.Create();
         if (isCall)
         {
+            BeginStory(run);
             Hosted(run, () => contest.Open(this));
             _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: false));
             AskForHelp(run);
@@ -181,6 +183,11 @@ public sealed partial class Match
             EventGain gain = _eventGains.GetValueOrDefault(standing.Side);
             return new MapEventShare(standing.Side, standing.Score, standing.Rank, gain.Paid, gain.Goods, gain.Claims, gain.Renown + contest.RenownOf(standing.Side));
         })], shown);
+        if (!goesOn)
+        {
+            TurnStory(run);
+        }
+
         _eventGains.Clear();
         EndDeliveries();
         _tickEvents.Add(new MapEventTurned(_tick, SideId.Neutral, PlaceOf(run), run.Event, IsOver: true));
@@ -262,6 +269,11 @@ public sealed partial class Match
                     Hosted(run, () => contest.Leave(this, side));
                 }
             }
+
+            if (IsOutOfPlay(side))
+            {
+                _story?.Leave(this, side);
+            }
         }
     }
 
@@ -269,7 +281,18 @@ public sealed partial class Match
     private MapEventRun? PlanEvent(MapEventsRecord rules)
     {
         var random = MatchRandom.ForMapEvent(Settings.EventSeed, _playedEvents.Count + 1);
-        foreach (MapEventRecord record in _deck.OrderByDescending(TurnOf).ThenByDescending(IsBack))
+        IEnumerable<MapEventRecord> cards = _deck.OrderByDescending(TurnOf).ThenByDescending(IsBack);
+        if (StepOfStory(_playedEvents.Count) is MapEventRecord step)
+        {
+            cards = cards.Prepend(step);
+        }
+        else if (StepOfStory(int.MaxValue) is MapEventRecord later)
+        {
+            // When nothing else is left to come, the story doesn't wait for it.
+            cards = cards.Append(later);
+        }
+
+        foreach (MapEventRecord record in cards)
         {
             if (MayCome(record) && record.Contest.CanOpen(this) && CallAtOf(rules, record) is long callAt && ChooseGrounds(record, random) is List<int> grounds)
             {
@@ -427,6 +450,7 @@ public sealed partial class Match
         WalkList<FetchErrand>(walker, _fetchErrands, errand => FetchErrand.Walk(walker, errand));
         WalkLongEvents(walker);
         WalkPeoples(walker);
+        WalkStory(walker);
     }
 
     private MapEventEnd WalkEventEnd(IStateWalker walker, MapEventEnd? end)

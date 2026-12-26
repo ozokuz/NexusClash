@@ -40,6 +40,7 @@ public static partial class MatchViewCodec
             });
         }
 
+        WriteStory(writer, events.Story);
         writer.Write(events.Last != null);
         if (events.Last is MapEventEnd last)
         {
@@ -106,6 +107,7 @@ public static partial class MatchViewCodec
         ClosedRampView? ramp = reader.ReadBool()
             ? new ClosedRampView(reader.ReadInt32(), reader.ReadBool(), new Credits(reader.ReadInt64()), ReadAll(reader, () => new WorkShare(reader.ReadSide(), reader.ReadInt32())))
             : null;
+        StoryView? story = ReadStory(reader);
         MapEventEnd? last = reader.ReadBool()
             ? new MapEventEnd(
                 reader.ReadDefinitionId(),
@@ -117,6 +119,7 @@ public static partial class MatchViewCodec
         {
             LeftOpen = leftOpen,
             Ramp = ramp,
+            Story = story,
             SpareClaims = reader.ReadInt32(),
             SpareClaimPrice = new Credits(reader.ReadInt64()),
             EventSeed = reader.ReadBool() ? reader.ReadInt32() : null,
@@ -126,6 +129,39 @@ public static partial class MatchViewCodec
                 ReadAll(reader, () => new EventCartsView(reader.ReadSide(), reader.ReadEntityId(), reader.ReadDefinitionId(), reader.ReadInt32()))),
         };
     }
+
+    private static void WriteStory(PacketWriter writer, StoryView? story)
+    {
+        writer.Write(story != null);
+        if (story == null)
+        {
+            return;
+        }
+
+        writer.Write(story.Id);
+        writer.Write(story.Step);
+        WriteAll(writer, story.Steps, writer.Write);
+        WriteAll(writer, story.Notes, note =>
+        {
+            writer.Write(note.Event);
+            writer.Write((int)note.Deed);
+            writer.Write(note.By ?? SideId.Neutral);
+        });
+        writer.Write(story.Owner ?? SideId.Neutral);
+        writer.Write(story.Unit);
+        writer.Write(story.Hungry);
+    }
+
+    private static StoryView? ReadStory(PacketReader reader) => !reader.ReadBool() ? null : new StoryView(
+        reader.ReadDefinitionId(),
+        reader.ReadInt32(),
+        ReadAll(reader, reader.ReadDefinitionId),
+        ReadAll(reader, () => new StoryNote(reader.ReadDefinitionId(), (StoryDeed)reader.ReadInt32(), SideOrNobody(reader.ReadOwner()))),
+        SideOrNobody(reader.ReadOwner()),
+        reader.ReadEntityId(),
+        reader.ReadInt32());
+
+    private static SideId? SideOrNobody(SideId side) => side == SideId.Neutral ? null : side;
 
     private static void WriteMapEvent(PacketWriter writer, MapEventView? mapEvent)
     {

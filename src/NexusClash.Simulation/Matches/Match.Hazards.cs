@@ -214,7 +214,7 @@ public sealed partial class Match
         {
             float distance = UnitMover.FlatDistance(building.Position, place);
             if (distance <= radius && building.IsAlive && !building.IsUnderConstruction && Definitions.GetBuilding(building.Definition).Exposure is ExposureRecord exposure
-                && (exposure.IsGrounded || !IsCovered(coveredBy, building)))
+                && (exposure.IsGrounded || (!IsCovered(coveredBy, building) && !IsInShelteredTown(building.Position, building.Side))))
             {
                 found.Add(new Tall(building.Id, building.Position, exposure.Height, exposure.IsMetal, distance));
             }

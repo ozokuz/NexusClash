@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Egg/TakeHomeDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_egg.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_crater.tscn" id="egg_crater"]
+[ext_resource type="Resource" path="res://Game/World/Events/TheEgg/egg_mother.tres" id="egg_mother"]
+
+[sub_resource type="Resource" id="crater"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("egg_crater")
+Part = -1
+Nodes = Dictionary[String, Array]({"Egg": Array[int]([9]), "Shell": Array[int]([0, 1]), "Scales": Array[int]([1])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+LookSeconds = 40
+Scales = "steel"
+ScalesAmount = 10
+PerTrip = 5
+Renown = 1
+PhaseTexts = PackedStringArray("she looks at everybody", "she is gone, and scales lie in the crater")
+PartNames = PackedStringArray("The mother")
+StateTexts = PackedStringArray("looks", "gone")
+PointsText = "Steel"
+Does = "pick up scales"
+Mother = ExtResource("egg_mother")
+Looks = [SubResource("crater")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "egg_mother_at_crater"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Mother Lands"
+RumourText = "A shadow goes over the Map, once, and comes back."
+TaskText = "She looks at everybody for {Contest.LookSeconds} seconds, and takes her child home. Then send Workers here: each Side that left the child alone finds {Contest.ScalesAmount} Steel worth of scales in the crater."
+PrizeText = "The scales, and {Contest.Renown} Renown for every Side that left it alone."
+NobodyText = "The scales stay where they are, and sink in."
+ScoreText = "Steel"
+Kind = 6
+RumourSeconds = 60
+StaySeconds = 360
+Places = Array[int]([0])
+RoughWorth = 300
+RoughWorkers = 4
+RoughCost = 80
+Contest = SubResource("contest")

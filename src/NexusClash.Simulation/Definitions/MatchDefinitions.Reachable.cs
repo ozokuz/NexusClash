@@ -111,6 +111,11 @@ public sealed partial class MatchDefinitions
             }
         }
 
+        foreach (DefinitionId unit in (chosen.Events?.Stories ?? []).SelectMany(story => story.Units))
+        {
+            reach.AddUnit(unit);
+        }
+
         if (chosen.Events is { Peoples: PeoplesRecord peoples } withPeoples)
         {
             peoples = peoples with { Catalogue = [.. peoples.Catalogue.Where(each => each.Wishes.All(wish => wish.CanBeMet(reach.Goods)))] };

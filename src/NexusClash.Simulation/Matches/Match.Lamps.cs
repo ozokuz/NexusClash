@@ -20,7 +20,19 @@ public sealed partial class Match
     private readonly record struct Light(PeopleState People, SideId Side, Vector3 Place, float Reach);
 
     /// <summary>True for a lamp of a people that burns now.</summary>
-    internal bool IsLampBurning(BuildingState building) => _lights.Exists(light => light.Side == building.Side && light.Place == building.Position);
+    internal bool IsLampBurning(BuildingState building)
+    {
+        // Asked for every building in every view.
+        foreach (Light light in _lights)
+        {
+            if (light.Side == building.Side && light.Place == building.Position)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Works out which lamps burn; with <see cref="RefreshCover"/>, and for the same reasons only then.</summary>
     private void RefreshLights()

@@ -112,7 +112,16 @@
     { "Id": "refugee_a", "MaxHp": 60, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
     { "Id": "refugee_b", "MaxHp": 60, "Speed": 1.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.1 },
     { "Id": "walking_oak", "MaxHp": 1200, "Speed": 1.2, "SightRange": 6, "InteractionReach": 1.25, "Height": 5 },
-    { "Id": "boar", "MaxHp": 140, "Speed": 1.8, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.8 }
+    { "Id": "boar", "MaxHp": 140, "Speed": 1.8, "SightRange": 6, "InteractionReach": 1.25, "Height": 0.8 },
+    { "Id": "the_egg", "MaxHp": 900, "Speed": 0.9, "SightRange": 6, "InteractionReach": 1.25, "Height": 2.3 },
+    { "Id": "egg_child", "MaxHp": 900, "Speed": 2, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.5 },
+    { "Id": "egg_mother", "MaxHp": 6000, "Speed": 2.4, "SightRange": 6, "InteractionReach": 1.25, "Height": 4.6 },
+    { "Id": "ferryman", "MaxHp": 100, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25 },
+    { "Id": "ferry_lighter", "MaxHp": 160, "Speed": 3.75, "SightRange": 6, "InteractionReach": 1.25, "Height": 1.2 },
+    { "Id": "long_wick", "MaxHp": 100, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25, "Height": 2 },
+    { "Id": "moth_monk", "MaxHp": 100, "Speed": 1.5, "SightRange": 6, "InteractionReach": 1.25 },
+    { "Id": "veteran", "MaxHp": 100, "Speed": 2.5, "SightRange": 6, "InteractionReach": 1.25 },
+    { "Id": "acrobat", "MaxHp": 100, "Speed": 1.8, "SightRange": 6, "InteractionReach": 1.25 }
   ],
   "Buildings": [
     {
@@ -1204,7 +1213,23 @@
           { "Unit": "crow_worker", "Speed": 0.5 }
         ]
       }
-    }
+    },
+    { "Id": "dry_ferry_settlement", "MaxHp": 900, "WidthCells": 8, "DepthCells": 7 },
+    { "Id": "long_wicks_hut", "MaxHp": 600, "WidthCells": 3, "DepthCells": 3 },
+    {
+      "Id": "crossing_lamp",
+      "Buildable": true,
+      "Cost": { "planks": 2, "stone": 1 },
+      "ConstructionSeconds": 4,
+      "MaxHp": 60,
+      "SightRange": 2,
+      "WidthCells": 1,
+      "DepthCells": 1
+    },
+    { "Id": "moth_abbey_house", "MaxHp": 900, "WidthCells": 5, "DepthCells": 4 },
+    { "Id": "slow_court_seats", "MaxHp": 1200, "WidthCells": 6, "DepthCells": 3 },
+    { "Id": "regiment_valley", "MaxHp": 900, "WidthCells": 8, "DepthCells": 6 },
+    { "Id": "circus_ground", "MaxHp": 700, "WidthCells": 4, "DepthCells": 4 }
   ],
   "Recipes": [
     {
@@ -4080,7 +4105,8 @@
         "trapper_house",
         "herd_pen",
         "steam_pipe",
-        "spring_bathhouse"
+        "spring_bathhouse",
+        "crossing_lamp"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,
@@ -4144,6 +4170,126 @@
         "SmallPrizePerMille": 1000,
         "LargePrizePerMille": 1000,
         "Open": { "PrizeSeconds": 480, "TruceSeconds": 20, "StonesSeconds": 30, "MostCarts": 3, "BrokenPledgeRenown": 1 },
+        "Peoples": {
+          "Places": {
+            "Use": "people",
+            "Sets": 3,
+            "Cells": 8,
+            "ClearCells": 1,
+            "UnfairPerMille": 550,
+            "LeastWayPerMille": 200,
+            "MostWayPerMille": 1200,
+            "LeastSpacing": 14,
+            "IsLast": true
+          },
+          "Count": 3,
+          "MostLiking": 5,
+          "FlagLiking": 3,
+          "FlagRenown": 3,
+          "GrudgeCycles": 3,
+          "AttackRenown": 2,
+          "NotesKept": 6,
+          "Catalogue": [
+            {
+              "Id": "long_wicks",
+              "Settlement": "long_wicks_hut",
+              "Folk": "long_wick",
+              "FolkCount": 3,
+              "Wishes": [
+                { "$type": "BringGoods", "AnyOf": ["coal"], "Amount": 3, "PerTrip": 5 },
+                { "$type": "LightCrossings", "Lamp": "crossing_lamp", "Reach": 7 }
+              ],
+              "Gifts": [{ "$type": "WorkInLight", "SeesFrom": 1 }],
+              "Crates": { "coal": 15 }
+            },
+            {
+              "Id": "moth_abbey",
+              "Settlement": "moth_abbey_house",
+              "Folk": "moth_monk",
+              "FolkCount": 3,
+              "Wishes": [
+                { "$type": "BringGoods", "AnyOf": ["cloth"], "Amount": 5, "PerTrip": 5 },
+                {
+                  "$type": "KeepDark",
+                  "Lights": [
+                    "crossing_lamp",
+                    "watchtower",
+                    "charcoal_clamp",
+                    "brickworks",
+                    "glassworks",
+                    "steelworks",
+                    "core_foundry",
+                    "generator",
+                    "generator_large"
+                  ],
+                  "Range": 24
+                }
+              ],
+              "Gifts": [{ "$type": "SeeAhead", "Storms": 2 }],
+              "Crates": { "cloth": 15 }
+            },
+            {
+              "Id": "dry_ferry",
+              "Settlement": "dry_ferry_settlement",
+              "Folk": "ferryman",
+              "FolkCount": 3,
+              "Wishes": [{ "$type": "BringGoods", "AnyOf": ["planks"], "Amount": 5, "PerTrip": 5 }, { "$type": "LeaveRiverEmpty" }],
+              "Gifts": [
+                { "$type": "HaulAcross", "Lighter": "ferry_lighter", "Count": 3, "Load": 10 },
+                { "$type": "KnowRiver", "Cycles": 1 }
+              ],
+              "Crates": { "planks": 20 },
+              "River": { "Width": 12, "KeepsFrom": 18, "FirstCycle": 5, "LastCycle": 10, "Harm": 500 }
+            },
+            {
+              "Id": "slow_court",
+              "Settlement": "slow_court_seats",
+              "Wishes": [
+                { "$type": "BringGoods", "AnyOf": ["stone"], "Amount": 10, "PerTrip": 5 },
+                { "$type": "BringCase", "Cycles": 2, "Remembers": 3, "Good": "stone", "Damage": 10, "Times": 2, "VerdictRenown": 1 }
+              ],
+              "Gifts": [{ "$type": "HearSooner", "Cycles": 1 }],
+              "Crates": { "stone": 25 }
+            },
+            {
+              "Id": "retired_regiment",
+              "Settlement": "regiment_valley",
+              "Folk": "veteran",
+              "FolkCount": 6,
+              "Wishes": [
+                { "$type": "BringGoods", "AnyOf": ["bread", "clothes", "medicine"], "Amount": 5, "PerTrip": 5 },
+                { "$type": "KeepQuiet", "Range": 22 }
+              ],
+              "Gifts": [{ "$type": "StandBetween", "DelaySeconds": 120, "StaySeconds": 120, "Radius": 9 }],
+              "Crates": { "bread": 10, "medicine": 5 }
+            },
+            {
+              "Id": "unpacked_circus",
+              "Settlement": "circus_ground",
+              "Folk": "acrobat",
+              "FolkCount": 3,
+              "Wishes": [{ "$type": "FillHouse", "PerMille": 250, "Seconds": 60, "Range": 6, "TownRange": 18, "StaysCycles": 3 }],
+              "Gifts": [{ "$type": "BringJoy", "WorkSpeed": 1.1, "GuestLiking": 1 }],
+              "Crates": { "clothes": 10 }
+            }
+          ]
+        },
+        "Stories": [
+          {
+            "$type": "EggStoryRules",
+            "Egg": "the_egg",
+            "Child": "egg_child",
+            "Meal": { "Good": "meat", "Amount": 10 },
+            "Hatches": { "Hauled": "egg_hatches_at_home", "Sold": "egg_offered_back", "LeftAlone": "egg_hatches_in_crater" },
+            "Returns": { "Hauled": "egg_mother_in_town", "Sold": "egg_mother_and_owners", "LeftAlone": "egg_mother_at_crater" },
+            "FollowSeconds": 20,
+            "MostHungry": 1,
+            "Id": "the_egg",
+            "First": "the_egg",
+            "LeastBetween": 2,
+            "MostBetween": 3
+          }
+        ],
         "Catalogue": [
           {
             "Id": "paymasters_wagon",
@@ -4471,6 +4617,105 @@
             "Environments": ["mineral_planet"],
             "RoughWorth": 500,
             "RoughWorkers": 3
+          },
+          {
+            "Id": "the_egg",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 360,
+            "Places": ["Everyone"],
+            "StaysOpen": true,
+            "Contest": { "$type": "LieInCrater", "Crew": 8, "RopeReach": 5, "HomeReach": 7, "Payment": { "Good": "planks", "Amount": 20 } },
+            "RoughWorth": 300,
+            "RoughWorkers": 8,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_hatches_at_home",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "LureChild", "Food": "meat", "Least": 10, "PerTrip": 5 },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_offered_back",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 300,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "BuyBack", "Price": { "Good": "planks", "Amount": 10 }, "CheaperAfterSeconds": 120, "PerTrip": 5 },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_hatches_in_crater",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 240,
+            "Places": ["Everyone"],
+            "Contest": { "$type": "KeepAway", "Radius": 8, "Renown": 1 },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_mother_in_town",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 900,
+            "Opens": "Omen",
+            "Ends": "WithStorm",
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "LieRoundTown",
+              "Mother": "egg_mother",
+              "Reach": 9,
+              "Scales": { "Good": "steel", "Amount": 40 },
+              "Renown": 3,
+              "Felled": 4
+            },
+            "RoughWorth": 300
+          },
+          {
+            "Id": "egg_mother_and_owners",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 420,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "VisitOwners",
+              "Mother": "egg_mother",
+              "Reach": 9,
+              "LookSeconds": 6,
+              "Apology": { "Good": "meat", "Amount": 15 },
+              "PerTrip": 5
+            },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
+          },
+          {
+            "Id": "egg_mother_at_crater",
+            "Kind": "Chain",
+            "RumourSeconds": 60,
+            "StaySeconds": 360,
+            "Places": ["Everyone"],
+            "Contest": {
+              "$type": "TakeHome",
+              "Mother": "egg_mother",
+              "LookSeconds": 40,
+              "Scales": { "Good": "steel", "Amount": 10 },
+              "PerTrip": 5,
+              "Renown": 1
+            },
+            "RoughWorth": 300,
+            "RoughWorkers": 4,
+            "RoughCost": 80
           }
         ]
       },

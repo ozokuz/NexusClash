@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NexusClash.MapEvents;
+using NexusClash.MapEvents.Stories;
 using NexusClash.Match;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
@@ -19,6 +20,17 @@ public static class MapEventText
     {
         ArgumentNullException.ThrowIfNull(each);
         return $"If nobody comes: {LowerFirst(each.Fill(each.NobodyText))}";
+    }
+
+    /// <summary>What was done at the steps before <paramref name="mapEvent"/>, and how it stands now; empty for an event without history.</summary>
+    public static string History(StoryView? story, DefinitionId mapEvent)
+    {
+        if (story == null || !story.Steps.Contains(mapEvent) || MatchConfig.FindStory(story.Id) is not StoryDefinition words)
+        {
+            return string.Empty;
+        }
+
+        return string.Join(" ", story.Notes.Where(note => note.Event != mapEvent).Select(words.TextOf).Append(words.StateText(story)).Where(line => line.Length > 0));
     }
 
     public static string PaceName(EventPace pace) => pace switch

@@ -124,6 +124,7 @@ public static class MapGenerator
         }
 
         shortage = draft.Shortage;
+        PlaceReservation.PlaceLast(draft);
         return new GeneratedMap(
             settings,
             seed,

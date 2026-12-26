@@ -16,6 +16,23 @@ namespace NexusClash.Simulation.Matches;
 /// </summary>
 public sealed partial class Match
 {
+    /// <summary>True for a boat of a people with Goods aboard.</summary>
+    internal bool IsLadenLighter(EntityId unit)
+    {
+        foreach (PeopleState people in _peoples)
+        {
+            foreach (Lighter lighter in people.Lighters)
+            {
+                if (lighter.Unit == unit)
+                {
+                    return lighter.Load != null;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>How long one that found nothing to do waits before it looks again.</summary>
     private const int LighterLookTicks = TickRate.TicksPerSecond;
 

@@ -170,6 +170,7 @@ public sealed partial class Match
         weather.Number++;
         weather.Turn(WeatherPhase.Calm, TicksOf(WeatherPhase.Calm));
         JudgePeoples();
+        _story?.EndCycle(this);
     }
 
     internal Vector3 HqPlaceOf(SideId side)

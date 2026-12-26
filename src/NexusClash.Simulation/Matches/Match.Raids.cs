@@ -446,6 +446,8 @@ public sealed partial class Match
                 robbed.IsHeldUp = true;
             }
         }
+
+        HoldUpCartsForStory(fleet);
     }
 
     /// <summary>What a Unit took and still carries when its new job has no way to bring it home: into its hands when they are free, else onto the ground.</summary>

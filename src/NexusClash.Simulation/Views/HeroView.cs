@@ -97,6 +97,9 @@ public enum UnitConditionFlags : ulong
 
     /// <summary>It stopped for lack of care, not for its battery, and goes on once its Side does better.</summary>
     Seized = 1ul << 33,
+
+    /// <summary>It is one of the boats of a people and has Goods aboard.</summary>
+    Laden = 1ul << 50,
 }
 
 /// <summary>What goes on at a building now for everyone who sees it: what Heroes' abilities do to it, its Crank and its field.</summary>
@@ -146,6 +149,9 @@ public enum BuildingConditionFlags : uint
 
     /// <summary>Something out of a Glade keeps it from working for a while.</summary>
     HeldUp = 1 << 24,
+
+    /// <summary>It is a lamp that a people wanted, and it burns.</summary>
+    Shines = 1 << 27,
 }
 
 /// <summary>A Side's Hero as the Side itself (or a spectator) knows it.</summary>

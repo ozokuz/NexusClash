@@ -25,6 +25,9 @@ internal static class PlaceReservation
     /// <summary>How much of the ground closed places and the ways round them take at most, in thousandths.</summary>
     private const int MostClosedPerMille = 220;
 
+    /// <summary>By how much less fair the next try for a place that comes last may be, in thousandths.</summary>
+    private const int FairnessStep = 110;
+
     /// <summary>From one length of the way that is tried for a set to the next, in tenths of a metre.</summary>
     private const int WayStep = 20;
 
@@ -36,6 +39,11 @@ internal static class PlaceReservation
         failure = MapFailure.None;
         foreach (PlaceSetRules rules in draft.Rules.Reserved)
         {
+            if (rules.IsLast)
+            {
+                continue;
+            }
+
             int sets = SetsFor(draft, rules);
             if (sets == 0)
             {
@@ -69,7 +77,7 @@ internal static class PlaceReservation
         }
 
         Ways ways = new(draft, [.. draft.Sides.Select(side => GroundDistanceField.From(draft.Terrain, draft.HqCell(side), MapFairness.SolidFootprints(draft, side)))]);
-        foreach (PlaceSetRules rules in draft.Rules.Reserved)
+        foreach (PlaceSetRules rules in draft.Rules.Reserved.Where(rules => !rules.IsLast))
         {
             IGrouping<int, ReservedPlace>[] sets = [.. draft.Reserved.Where(place => place.Use == rules.Use && place.Sharing == rules.Sharing).GroupBy(place => place.Set)];
             int kept = 0;
@@ -97,6 +105,47 @@ internal static class PlaceReservation
         }
 
         return true;
+    }
+
+    /// <summary>Takes the places that come last (<see cref="PlaceSetRules.IsLast"/>), on what ground is still free on a Map that is good without them.</summary>
+    public static void PlaceLast(MapDraft draft)
+    {
+        Ways? ways = null;
+        NavFootprint[] deposits = [];
+        foreach (PlaceSetRules rules in draft.Rules.Reserved.Where(rules => rules.IsLast))
+        {
+            if (ways == null)
+            {
+                ways = new(draft, [.. draft.Sides.Select(side => GroundDistanceField.From(draft.Terrain, draft.HqCell(side), MapFairness.SolidFootprints(draft, side)))]);
+                deposits = [.. draft.Clusters.SelectMany(cluster => cluster.Deposits).Select(deposit => new NavFootprint(deposit, draft.Rules.DepositFootprint))];
+            }
+
+            float reach = (rules.Cells * MapTerrain.CellSize * 0.5f) + (rules.ClearCells * MapTerrain.CellSize);
+            List<Vector3> open = OpenSpots(draft, rules);
+            open.RemoveAll(spot => Array.Exists(deposits, deposit => PlacementPreview.Overlaps(deposit, spot, reach, reach)));
+            for (int found = 0; found < rules.Sets && FindFairSet(draft, ways, rules, open, found == 0) is List<ReservedPlace> set; found++)
+            {
+                draft.Reserve(set);
+                open.RemoveAll(spot => set.Exists(place => place.Overlaps(spot, reach, reach) || IsNear(place, spot, rules)));
+            }
+        }
+    }
+
+    /// <summary>The next set of <paramref name="rules"/>, as fair as the ground that is left lets it be.</summary>
+    private static List<ReservedPlace>? FindFairSet(MapDraft draft, Ways ways, PlaceSetRules rules, List<Vector3> open, bool isFirst)
+    {
+        for (int unfair = SimMath.Min(FairnessStep, rules.UnfairPerMille); ; unfair = SimMath.Min(unfair + FairnessStep, rules.UnfairPerMille))
+        {
+            if (FindSet(draft, ways, rules with { UnfairPerMille = unfair }, open, isFirst) is List<ReservedPlace> set)
+            {
+                return set;
+            }
+
+            if (unfair == rules.UnfairPerMille)
+            {
+                return null;
+            }
+        }
     }
 
     /// <summary>True when the closed places with <paramref name="set"/> and the ways round them would leave too little for all the rest.</summary>

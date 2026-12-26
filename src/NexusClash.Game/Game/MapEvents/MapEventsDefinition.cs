@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using NexusClash.MapEvents.Stories;
 using NexusClash.Peoples;
 using NexusClash.Simulation.Definitions;
 
@@ -74,6 +75,9 @@ public sealed partial class MapEventsDefinition : Resource
     /// <summary>The same when they are large.</summary>
     [Export] public int LargePrizePerMille { get; set; } = 1000;
 
+    /// <summary>The chains of events, whose steps are all in the <see cref="Catalogue"/>.</summary>
+    [Export] public StoryDefinition[] Stories { get; set; } = [];
+
     [Export] public MapEventDefinition[] Catalogue { get; set; } = [];
 
     public MapEventsRecord ToRecord() => new()
@@ -91,6 +95,7 @@ public sealed partial class MapEventsDefinition : Resource
         ClearBeforeBellSeconds = ClearBeforeBellSeconds,
         SmallPrizePerMille = SmallPrizePerMille,
         LargePrizePerMille = LargePrizePerMille,
+        Stories = [.. Array.ConvertAll(Stories, story => story.ToRecord())],
         Catalogue = [.. Array.ConvertAll(Catalogue, each => each.ToRecord())],
     };
 }

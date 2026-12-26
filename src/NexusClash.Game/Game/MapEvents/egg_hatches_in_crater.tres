@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="MapEventDefinition" format=3]
+
+[ext_resource type="Script" path="res://Game/MapEvents/MapEventDefinition.cs" id="1"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/Egg/KeepAwayDefinition.cs" id="2"]
+[ext_resource type="Texture2D" path="res://Game/MapEvents/Icons/the_egg.svg" id="icon"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/MapEvents/field_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://Game/World/MapEvents/field_prop.tscn" id="prop"]
+[ext_resource type="Script" path="res://Game/MapEvents/Contests/FieldLookDefinition.cs" id="FieldLookDefinition"]
+[ext_resource type="PackedScene" path="res://Game/World/Events/TheEgg/egg_crater.tscn" id="egg_crater"]
+
+[sub_resource type="Resource" id="crater"]
+script = ExtResource("FieldLookDefinition")
+Scene = ExtResource("egg_crater")
+Part = -1
+Nodes = Dictionary[String, Array]({"Egg": Array[int]([9]), "Shell": Array[int]([0, 1]), "Scales": Array[int]([9])})
+
+[sub_resource type="Resource" id="contest"]
+script = ExtResource("2")
+Radius = 8.0
+Renown = 1
+PhaseTexts = PackedStringArray("nobody has gone near it", "it has had a visitor")
+PartNames = PackedStringArray("The child")
+StateTexts = PackedStringArray("alone", "it had a visitor")
+Looks = [SubResource("crater")]
+Board = ExtResource("board")
+
+[resource]
+script = ExtResource("1")
+Id = "egg_hatches_in_crater"
+Icon = ExtResource("icon")
+Prop = ExtResource("prop")
+DisplayName = "The Child in the Crater"
+RumourText = "There are cracks in the Egg. It is still where it fell."
+TaskText = "The child has hatched, and is alone. Nobody knows what will come for it. Whoever is the first to go within {Contest.Radius} metres of it loses {Contest.Renown} Renown."
+PrizeText = "Whoever stays away finds something when its mother was here. Whoever went first finds nothing."
+NobodyText = "Everybody looks at it from afar. That is all it wants."
+Kind = 6
+RumourSeconds = 60
+StaySeconds = 240
+Places = Array[int]([0])
+RoughWorth = 300
+RoughWorkers = 4
+RoughCost = 80
+Contest = SubResource("contest")

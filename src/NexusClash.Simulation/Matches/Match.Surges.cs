@@ -101,7 +101,7 @@ public sealed partial class Match
         {
             if (building.Side == side && building.IsStanding && !IsHq(building) && Definitions.GetBuilding(building.Definition).Power is { } power
                 && (power.HasWires || power.Makes > 0 || power.Stores > 0) && PowerNetworkOf(side).IslandOf(building.Id) == island
-                && !IsCovered(hazard.CoveredBy, building)
+                && !IsCovered(hazard.CoveredBy, building) && !IsInShelteredTown(building.Position, building.Side)
                 && (weakest == null || building.Hp < weakest.Hp
                     || (building.Hp == weakest.Hp && PowerGround.Of(building.Position, building.Footprint).CompareTo(PowerGround.Of(weakest.Position, weakest.Footprint)) < 0)))
             {

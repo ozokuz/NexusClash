@@ -30,6 +30,12 @@ public sealed partial class MatchDefinitions
         }
 
         ValidatePeoples(mode, events);
+        foreach (StoryRules story in events.Stories)
+        {
+            story.RequireSane(owner, events);
+            RequireSane(story.Units.All(unit => Units.Any(known => known.Id == unit && known.Hero == null)), $"{owner}, with a unit of story \"{story.Id}\",");
+        }
+
         HashSet<DefinitionId> named = [];
         foreach (MapEventRecord each in events.Catalogue)
         {
