@@ -9,7 +9,7 @@ namespace NexusClash.Simulation.Views;
 
 /// <summary>The Glades as a viewer knows them; a match without any has none of this.</summary>
 /// <param name="All">Every Glade of the Map, in entity-id order: where they are is no secret.</param>
-/// <param name="Guests">Who lives on whose steps until there is one more home.</param>
+/// <param name="Guests">Who lives on whose steps until there is one more home, as far as the viewer sees those steps.</param>
 /// <param name="Grudges">The kinds of people that don't talk to the viewer's Side any more; empty for a Spectator.</param>
 public sealed record GladesView(ValueList<GladeView> All, ValueList<GladeGuestView> Guests, ValueList<DefinitionId> Grudges)
 {

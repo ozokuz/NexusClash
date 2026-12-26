@@ -29,7 +29,7 @@ public sealed partial class Match : IGladeHost
     private int _coverVersion;
 
     /// <summary>What still stands round each Glade, in entity-id order.</summary>
-    internal IReadOnlyList<CoverScreen> CoverScreens => _screens;
+    internal List<CoverScreen> CoverScreens => _screens;
 
     internal int CoverVersion => _coverVersion;
 

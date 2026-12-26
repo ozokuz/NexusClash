@@ -267,9 +267,10 @@ public sealed partial class FogOfWar
     /// <summary>True when the Cover of a Glade stands between them. No height helps: it is closed from above as well.</summary>
     private bool IsBehindCover(Vector3 eyes, Vector3 target)
     {
-        foreach (Glades.CoverScreen screen in _match.CoverScreens)
+        List<Glades.CoverScreen> screens = _match.CoverScreens;
+        for (int i = 0; i < screens.Count; i++)
         {
-            if (screen.Blocks(eyes, target))
+            if (screens[i].Blocks(eyes, target))
             {
                 return true;
             }

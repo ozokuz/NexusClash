@@ -23,7 +23,7 @@ public sealed class ViewFog
     private readonly TeamFog _fog;
 
     /// <summary>The Cover of the Glades in the last view.</summary>
-    private IReadOnlyList<Glades.CoverScreen> _screens = [];
+    private List<Glades.CoverScreen> _screens = [];
 
     /// <param name="format">The match's format, which says who is on <paramref name="side"/>'s Team.</param>
     /// <param name="side">The viewer's Side.</param>
