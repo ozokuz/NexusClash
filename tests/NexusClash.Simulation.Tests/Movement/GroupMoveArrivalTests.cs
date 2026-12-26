@@ -2,9 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.MapGeneration;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Roads;
+using NexusClash.Simulation.Tests.Shared.Scenarios;
 using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Tests.Shared;
 using NexusClash.Simulation.Views;
@@ -80,6 +83,46 @@ public sealed class GroupMoveArrivalTests
 
         // One more for a Unit that the others push off its path at once.
         Assert.InRange(paths.Searches, 1, army.Count * 3 / 2);
+    }
+
+    /// <summary>What a group's Order takes from the parts of the navmesh is what a search for each Unit finds, with roads to prefer and a yard that Rail-bed closes.</summary>
+    [Fact]
+    public void AGroupGetsTheWaysASearchForEachUnitFinds()
+    {
+        Match match = TestRoads.BeginAtOnce();
+        match.Goods.Deposit(SideId.Cyan, GoodsContext.SideWide, [new(TestRoads.Steel, 1000), new(TestColonies.Planks, 1000)]);
+        TestRoads.Lay(match, RoadKind.Dirt, new Vector3(-25f, 0f, -12f), new Vector3(25f, 0f, -12f));
+        TestRoads.Lay(match, RoadKind.RailBed, new Vector3(0f, 0f, 0f), new Vector3(8f, 0f, 8f));
+        TestRoads.Lay(match, RoadKind.RailBed, new Vector3(8f, 0f, 8f), new Vector3(0f, 0f, 0f));
+        TestRoads.WaitForRails(match);
+        UnitState[] units = [.. new[] { new Vector3(4f, 0f, 4f), new Vector3(5f, 0f, 3f), new Vector3(-20f, 0f, -11f), new Vector3(14f, 0f, 6f) }
+            .Select(at => match.GetUnit(match.SpawnUnit(SideId.Cyan, StageScenarios.CombatRobot, at)))];
+        GroupWalk walk = new(match);
+        System.Random random = new(3);
+        (int reached, int unreached) = (0, 0);
+        for (int i = 0; i < 300; i++)
+        {
+            bool isNear = i % 3 == 0;
+            Vector3 target = isNear ? new Vector3(random.NextSingle() * 10f - 1f, 0f, random.NextSingle() * 10f - 1f)
+                : new Vector3((random.NextSingle() * 70f) - 35f, 0f, (random.NextSingle() * 70f) - 35f);
+            foreach (UnitState unit in units)
+            {
+                bool expected = unit.Mover.TryValidateDestination(match, target, out Vector3 place, out Vector3[]? path);
+
+                Assert.Equal(expected, walk.CanReach(unit, target, out Vector3 found));
+                if (expected)
+                {
+                    Assert.Equal((place, path!), (found, walk.PathTo(unit, found)), (a, b) => a.Item1 == b.Item1 && a.Item2.SequenceEqual(b.Item2));
+                    reached++;
+                }
+                else
+                {
+                    unreached++;
+                }
+            }
+        }
+
+        Assert.True(reached > 100 && unreached > 100, $"{reached} reached, {unreached} not.");
     }
 
     [Fact]

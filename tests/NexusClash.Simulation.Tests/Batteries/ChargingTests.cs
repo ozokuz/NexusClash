@@ -137,6 +137,26 @@ public sealed class ChargingTests
         }
     }
 
+    /// <summary>Those on its pads, those who wait and those on their way all find another place to charge, though only one looks in each tick.</summary>
+    [Fact]
+    public void WhenAStationFallsItsRobotsChargeElsewhere()
+    {
+        Match match = TestColonies.Begin(TestFactions.Clankers);
+        EntityId station = match.AddBuilding(SideId.Cyan, TestBatteries.Station, new Vector3(20f, 0f, 0f));
+        TestPower.AddGenerator(match, 12f, 8f);
+        TestPower.Add(match, TestPower.Pylon, 16f, 5f);
+        TestMatches.RunTicks(match, 1);
+        EntityId[] robots = [.. Enumerable.Range(0, 6).Select(i => TestBatteries.Robot(match, 15f, -6f + (i * 2f), perMille: 150))];
+        TestOrders.For(match, MatchOrderKind.GoCharge, robots, station);
+        Assert.True(TestMatches.RunUntil(match, () => robots.Count(robot => TestBatteries.Of(match, robot).Phase == ChargePhase.Charging) == 2, 30f));
+
+        TestPower.Destroy(match, station);
+        TestMatches.RunTicks(match, 30);
+
+        Assert.All(robots, robot => Assert.Equal((TestColonies.HqOf(match), false), (TestBatteries.Of(match, robot).Station, TestBatteries.Of(match, robot).IsOnPad)));
+        Assert.True(TestMatches.RunUntil(match, () => robots.All(robot => TestBatteries.Of(match, robot) is { IsCharging: false, PerMille: > 500 }), 240f));
+    }
+
     [Fact]
     public void AStationWithoutPowerChargesNobodyAndSaysWhy()
     {

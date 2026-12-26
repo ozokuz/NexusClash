@@ -195,13 +195,19 @@ public sealed partial class Match
         return ChargeTrouble.NoWay;
     }
 
-    /// <summary>The station <paramref name="unit"/> goes to or stands at, while one can charge there. When it is gone, or has no power and another has, the Unit looks for another.</summary>
+    /// <summary>The station <paramref name="unit"/> goes to or stands at, while one can charge there. When it is gone, or has no power and another has, the Unit looks for another, once it is its turn; null until then too.</summary>
     private BuildingState? StationOf(UnitState unit, BatteryState battery, BatteriesRecord rules)
     {
         bool isThere = _buildingsById.TryGetValue(battery.Station, out BuildingState? station) && station.IsOperational;
         if (isThere && (ChargeShareOf(station!) > 0 || _tick < battery.LookAgainAt || _chargeLooksLeft <= 0))
         {
             return station;
+        }
+
+        if (_chargeLooksLeft <= 0)
+        {
+            // It is gone, for everybody who was there: they look one after the other.
+            return null;
         }
 
         _chargeLooksLeft--;
