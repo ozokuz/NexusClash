@@ -71,6 +71,7 @@ public static partial class MatchViewCodec
         WriteTells(writer, view.Tells);
         WriteAuctionHouse(writer, view.AuctionHouse);
         WriteShocks(writer, view.Shocks);
+        WriteMapEvents(writer, view.Events);
         WriteRoads(writer, view.Roads);
         WriteCarts(writer, view.Carts);
         WriteSmokes(writer, view.Smokes);
@@ -134,6 +135,7 @@ public static partial class MatchViewCodec
             Tells = ReadTells(reader),
             AuctionHouse = ReadAuctionHouse(reader),
             Shocks = ReadShocks(reader),
+            Events = ReadMapEvents(reader),
             Roads = ReadRoads(reader),
             Carts = ReadCarts(reader),
             Smokes = ReadSmokes(reader),

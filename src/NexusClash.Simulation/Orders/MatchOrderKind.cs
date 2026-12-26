@@ -323,6 +323,9 @@ public enum MatchOrderKind : ushort
 
     /// <summary>The Side has its power on from now on, or with Value 0 nowhere, where Storms overload what runs.</summary>
     SwitchPower = 385,
+
+    /// <summary>The Units bring the Good in Definition to the open Map event in Target, trip after trip.</summary>
+    DeliverToEvent = 450,
 }
 
 /// <summary>

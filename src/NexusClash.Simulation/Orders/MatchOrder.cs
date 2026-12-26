@@ -432,6 +432,10 @@ public sealed record MatchOrder(
     /// <summary>Road Gate <paramref name="gate"/> stays open for everybody, or is shut for enemies while somebody is in it.</summary>
     public static MatchOrder HoldGate(SideId side, EntityId gate, bool open) => ForBuilding(MatchOrderKind.HoldGate, side, gate, open ? 1 : 0);
 
+    /// <summary><paramref name="units"/> bring <paramref name="good"/> to the open Map event <paramref name="mapEvent"/>.</summary>
+    public static MatchOrder DeliverToEvent(SideId side, IReadOnlyList<EntityId> units, EntityId mapEvent, DefinitionId good) =>
+        new(MatchOrderKind.DeliverToEvent, side, units, mapEvent, Definition: good);
+
     public static MatchOrder Surrender(SideId side) => new(MatchOrderKind.Surrender, side, Array.Empty<EntityId>());
 
     /// <summary>Debug: a Unit of definition <paramref name="unit"/> appears beside <paramref name="side"/>'s building <paramref name="building"/>.</summary>

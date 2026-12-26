@@ -69,7 +69,7 @@ public sealed partial class Match
             return;
         }
 
-        NavFootprint[] blocked = [.. AllSolids(), .. map.Obstacles.Select(obstacle => new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)))];
+        NavFootprint[] blocked = [.. AllSolids(), .. EventGroundFootprints(), .. map.Obstacles.Select(obstacle => new NavFootprint(obstacle.GroundCenter, new Vector2(obstacle.Size.X, obstacle.Size.Z)))];
         NavFootprint[][] homes = [.. _buildings.Where(IsHq).GroupBy(hq => MatchFormats.TeamOf(Settings.Format, hq.Side)).Select(team => team.Select(hq => hq.NavFootprint).ToArray())];
         Vector2 footprint = new(rules.Landings.Cells * BuildGrid.CellSize);
         foreach (Vector3 spot in EventGrounds.Choose(

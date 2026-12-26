@@ -81,6 +81,9 @@ public sealed record MatchModeRecord
     /// <summary>The Market and the Credits of each Side; null when the mode has neither.</summary>
     public EconomyRecord? Economy { get; init; }
 
+    /// <summary>The Map events; null when none happen.</summary>
+    public MapEventsRecord? Events { get; init; }
+
     /// <summary>How Bots play the mode when it is won on the Market; null when they fight.</summary>
     public BusinessBotRecord? BusinessBot { get; init; }
 

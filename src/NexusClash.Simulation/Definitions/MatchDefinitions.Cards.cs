@@ -19,7 +19,8 @@ public sealed partial class MatchDefinitions
         IEnumerable<CardRecord> cards = (economy.Schemes?.Catalogue ?? []).Select(scheme => scheme.Card)
             .Concat(economy.Patents?.Catalogue ?? [])
             .Concat(economy.Shocks is ShocksRecord shocks ? [shocks.Cover] : [])
-            .Concat(Environments.SelectMany(environment => environment.Shocks).SelectMany(shock => shock.AllCards()).Select(each => each.Card));
+            .Concat(Environments.SelectMany(environment => environment.Shocks).SelectMany(shock => shock.AllCards()).Select(each => each.Card))
+            .Concat((mode.Events?.Catalogue ?? []).SelectMany(each => each.Rewards.Concat(each.Unanswered)).SelectMany(effect => effect.Cards));
         foreach (CardRecord card in cards)
         {
             if (!named.Add(card.Id))

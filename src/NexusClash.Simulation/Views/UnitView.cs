@@ -261,6 +261,9 @@ public enum UnitActivityKind
 
     /// <summary>There, until its tank is full.</summary>
     FillingTank = 215,
+
+    /// <summary>Bringing Goods to a Map event, or on its way back for more.</summary>
+    DeliveringToEvent = 230,
 }
 
 /// <summary>

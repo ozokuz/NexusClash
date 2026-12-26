@@ -17,6 +17,8 @@ public sealed class MatchRandom
     private const ulong BotSeedSalt = 0x626F74736D6E6447UL;
     private const ulong StormSeedSalt = 0x53746F726D524E47UL;
 
+    private const ulong MapEventSeedSalt = 0x4D617045766E7447UL;
+
     private ulong _state;
 
     /// <summary>Starts the stream for a match on the Map with <paramref name="seed"/>.</summary>
@@ -41,6 +43,11 @@ public sealed class MatchRandom
 
     /// <summary>Starts a stream of its own for Storm number <paramref name="number"/> on the Map with <paramref name="mapSeed"/>: what else is drawn in the match never changes it.</summary>
     public static MatchRandom ForStorm(int mapSeed, int number) => new(mapSeed, StormSeedSalt * (ulong)(uint)number);
+
+    /// <summary>
+    /// Starts a stream of its own for the deck of Map events (<paramref name="number"/> 0) or for the event numbered so, from 1: what else is drawn in the match never changes it. It comes from the Event seed, which is a secret.
+    /// </summary>
+    internal static MatchRandom ForMapEvent(int eventSeed, int number) => new(eventSeed, MapEventSeedSalt + ((ulong)(uint)number * 0xD6E8FEB86659FD93UL));
 
     /// <summary>The generator's whole state; the state hash covers it.</summary>
     public ulong State => _state;

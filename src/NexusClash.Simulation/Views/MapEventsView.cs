@@ -1,0 +1,48 @@
+using System.Numerics;
+using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Economy;
+using NexusClash.Simulation.Events;
+using NexusClash.Simulation.Matches;
+
+namespace NexusClash.Simulation.Views;
+
+/// <summary>The Map events as a viewer knows them; a match without any has none of this.</summary>
+/// <param name="Deck">Which events can come, by their ids in the order of the mode's catalogue: that is no hint of when.</param>
+/// <param name="Grounds">The places kept free for events, which everybody knows from the start.</param>
+/// <param name="Played">Those that are over, in the order they came.</param>
+/// <param name="Current">The event that is coming or open; null while the viewer has heard of none.</param>
+/// <param name="Last">How the last one ended; null before the first did.</param>
+public sealed record MapEventsView(ValueList<DefinitionId> Deck, ValueList<EventGroundView> Grounds, ValueList<DefinitionId> Played, MapEventView? Current, MapEventEnd? Last)
+{
+    /// <summary>The Event seed once the match is over; null before, for everybody.</summary>
+    public int? EventSeed { get; init; }
+}
+
+/// <summary>A place kept free for events.</summary>
+/// <param name="Cells">How many Build grid cells it covers along x and along z.</param>
+public readonly record struct EventGroundView(Vector3 Position, int Cells)
+{
+    /// <summary>X by Z, in metres.</summary>
+    public Vector2 Size => new(Cells * Buildings.BuildGrid.CellSize);
+}
+
+/// <summary>A Map event the viewer has heard of.</summary>
+/// <param name="Id">What an Order names.</param>
+/// <param name="Grounds">Where it is, as numbers in <see cref="MapEventsView.Grounds"/>; none for one that is nowhere in particular.</param>
+/// <param name="SecondsLeft">Until its Call, or from then on until its Close.</param>
+/// <param name="Contest">How the contest stands; null before the Call.</param>
+public sealed record MapEventView(EntityId Id, DefinitionId Event, ValueList<int> Grounds, float SecondsLeft, ContestView? Contest)
+{
+    public bool IsOpen => Contest != null;
+}
+
+/// <summary>What everybody hears when an event closes.</summary>
+/// <param name="ClosedAt">The tick in which it did.</param>
+/// <param name="Sides">Everybody who took part, best first; empty when nobody did.</param>
+public sealed record MapEventEnd(DefinitionId Event, long ClosedAt, ValueList<MapEventShare> Sides);
+
+/// <summary>How a Side did and what it was paid.</summary>
+public readonly record struct MapEventShare(SideId Side, int Score, int Rank, Credits Paid);
+
+/// <summary>What a viewer may know of an open contest. Each kind has its own, beside its rules in Events/Contests, and a line in <see cref="Net.ContestViewCodec"/>.</summary>
+public abstract record ContestView;
