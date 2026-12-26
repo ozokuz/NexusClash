@@ -69,7 +69,7 @@ public sealed class TierHudTests
         _match.RunTicks(2);
         AssertThat(Select().Lines).IsEmpty();
         AssertThat(bar.StartButton.IsVisibleInTree()).IsFalse();
-        AssertThat(_nav.Hud!.TierNotice.IsVisible).IsTrue();
+        AssertThat(_nav.Hud!.NewsNotice.IsVisible).IsTrue();
         AssertThat(_hq.ShowsTierScaffold).IsTrue();
 
         MatchStaging.SetTier(_match, SideId.Cyan, 1);

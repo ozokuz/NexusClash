@@ -1,4 +1,3 @@
-using System.Linq;
 using Godot;
 using NexusClash.Match;
 using NexusClash.Simulation;
@@ -67,7 +66,7 @@ public sealed partial class PowerPanel : PanelContainer
         }
 
         _isOff = power.IsSwitchedOff;
-        _surge = _match!.Config.PlayedEnvironment.Storm?.Hazards.FirstOrDefault(hazard => hazard.SurgeEverySeconds > 0)?.DisplayName;
+        _surge = _match!.Config.PlayedEnvironment.Storm?.SurgeName;
         UiKit.SetActive(_switch, _match.ControlledSide == _side && _surge != null);
         _switch.Text = _isOff ? "Switch on" : "Switch off";
         _switch.ThemeTypeVariation = _isOff ? UiStyles.HudSmallAmberButton : UiStyles.HudSmallButton;
