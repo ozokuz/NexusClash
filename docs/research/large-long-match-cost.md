@@ -8,7 +8,8 @@ Drawing was measured again at version 89, once the game [drew once a frame](#dra
 ## In short
 
 - **The Unit cap can stay at 80 for two, three and four Sides.** Four Sides of 80, with 60 stand-ins for Carts, played at 4x at about
-  68 frames a second after #166, and 13 before it. The tree with all systems up to #171 plays at [39 to 50](#the-whole-tree-with-real-carts-171).
+  68 frames a second after #166, and 13 before it. The tree with all systems up to #171 played at
+  [39 to 50](#the-whole-tree-with-real-carts-171), and at [87](#leaving-what-stands-still-alone-171) at version 118.
 - **All systems still to come share 0.8 ms per tick** ([the split](#the-budget-for-the-systems-to-come)). With that spent, four Sides
   should still draw nearly 60 frames a second at 4x.
 - **The game draws once a frame**, however many ticks fall in it. Until then it redrew every Unit, building and fog cell for ticks nobody
@@ -192,8 +193,28 @@ LAN runs at 1x. There a Host's tick has 33 ms and each Guest costs it one more v
 1. **Repathing after a navmesh change.** Everybody who moves repaths in the same tick. Spread it over ticks, or only repath those whose path crosses the
    changed tiles. This changes play, so it needs a new simulation version. Do it before roads.
 2. **The fog's stamping** is now the largest part of a tick (0.67). Only Units that changed cell need a new stamp.
-3. **Drawing each Unit** (about 27 nodes each): 384 health bars turn to the camera each frame even when hidden (0.8 ms), and the drawn position of
-   Units that stand still is set again (1.6 ms a frame with all Units).
+3. **Drawing each Unit** (about 27 nodes each): done, see [below](#leaving-what-stands-still-alone-171).
+
+## Leaving what stands still alone (#171)
+
+Moving a node moves all its parts, on the CPU and in the renderer, even when it is moved to where it is. The game did that to every Unit in
+every frame and to every Cart, though most of them stand still. Now it leaves those alone. It also asks the engine less for health
+bars, pallets, standstill signs and the match a node belongs to. `long_4` at version 118 on titan, two alternating runs each, in ms a frame:
+
+| Speed | Before | After | p95, before | after | GPU, before | after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Paused | 6.7 | 3.5 | 8.3 | 4.0 | 2.0 | 1.2 |
+| 1x | 10.8 | 5.8 | 19.1 | 10.7 | 2.7 | 1.8 |
+| 4x | 20.1 | **11.5** | 26.7 | 15.2 | 6.0 | 2.8 |
+
+Pictures of fixed ticks are the same, for a Spectator and for a player with Fog, in both worlds. In a big battle, where most Units move, less is won.
+
+What a frame at 4x is made of now, by a headless profile: more than half is the tick itself, above all Fog of war, then each Unit's own tick,
+then movement. Not done yet:
+
+- Fog of war stamps every Unit's sight again each tick, also of those that stand still: 0.7 to 1.0 ms a tick.
+- `StandstillSigns` sets the theme of a sign anew when signs change places: about 3% of the script time.
+- An Enlarged Unit doesn't look larger on the Host: drawing it between two ticks sets its size back. That was so before.
 
 ## Drawing once a frame
 
