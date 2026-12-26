@@ -332,6 +332,7 @@ public sealed class BuildingState
     {
         _side = side;
         _builders.Clear();
+        ShownReason = null; // It named the people of the Side that had it.
     }
 
     internal void MarkRemoved()
