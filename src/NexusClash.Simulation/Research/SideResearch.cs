@@ -10,6 +10,7 @@ internal sealed partial class SideResearch(ResearchTree tree)
 {
     private ulong _known;
     private ulong _heard;
+    private CardEffect[] _law = [];
     private bool _isHarmedByStorm;
 
     /// <summary>Seat by Seat.</summary>
@@ -34,7 +35,7 @@ internal sealed partial class SideResearch(ResearchTree tree)
     /// <summary>What it has begun, in the order it did.</summary>
     public List<Study> Studies { get; } = [];
 
-    /// <summary>All that its technologies do, in the order of the tree. Filled when one is finished, as rules ask for them all the time.</summary>
+    /// <summary>All that its technologies do, in the order of the tree, and what the law of the Assembly adds. Filled when one is finished, as rules ask for them all the time.</summary>
     public CardEffect[] Effects { get; private set; } = [];
 
     /// <summary>The fastest work at an empty Deposit among them, in thousandths; each Worker at one asks for it in every tick.</summary>
@@ -152,9 +153,16 @@ internal sealed partial class SideResearch(ResearchTree tree)
         }
     }
 
+    /// <summary>It has <paramref name="law"/> too from now on, until it gets another. No part of its own state: it follows from the law in force.</summary>
+    public void LayOn(CardEffect[] law)
+    {
+        _law = law;
+        CollectEffects();
+    }
+
     private void CollectEffects()
     {
-        Effects = [.. tree.EffectsOf(Known)];
+        Effects = [.. tree.EffectsOf(Known), .. _law];
         Patterns = Effects.OfType<StandardPatterns>().FirstOrDefault();
         Along = Effects.OfType<CarryAlong>().FirstOrDefault();
         MostCarts = Effects.OfType<LimitCarts>().Select(limit => (int?)limit.Most).Min();

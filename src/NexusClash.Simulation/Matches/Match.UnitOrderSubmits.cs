@@ -235,6 +235,7 @@ public sealed partial class Match
 
         return !Fog.CanTarget(issuer, target) ? OrderRejection.TargetNotVisible
             : IsInFlight(target) ? OrderRejection.TargetInFlight
+            : IsAtPeace(target) ? OrderRejection.InFreePort
             : OrderRejection.None;
     }
 

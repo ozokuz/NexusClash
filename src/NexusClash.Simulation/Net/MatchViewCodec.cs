@@ -86,6 +86,7 @@ public static partial class MatchViewCodec
 
         WriteLinks(writer, view.Links);
         WriteStrangePlaces(writer, view);
+        WriteStatecraft(writer, view);
     }
 
     /// <summary>Reads a view written by <see cref="Write"/>; throws <see cref="System.IO.InvalidDataException"/> on a bad packet.</summary>
@@ -154,7 +155,7 @@ public static partial class MatchViewCodec
             GoneRocks = ReadGoneRocks(reader),
             Links = ReadLinks(reader),
         };
-        return ReadStrangePlaces(reader, view);
+        return ReadStatecraft(reader, ReadStrangePlaces(reader, view));
     }
 
     private static ValueList<int> ReadGoneRocks(PacketReader reader)
@@ -238,7 +239,7 @@ public static partial class MatchViewCodec
         WriteLines(writer, side.MarketLines);
         WritePocket(writer, side.Pocket);
         WriteTotals(writer, side.Power);
-        WriteTier(writer, side.Tier);
+        WriteTiers(writer, side.Tier);
         WriteResearch(writer, side.Research);
         WriteFood(writer, side.Food);
         WriteMood(writer, side.Mood);
@@ -266,7 +267,7 @@ public static partial class MatchViewCodec
             MarketLines = ReadLines(reader),
             Pocket = ReadPocket(reader),
             Power = ReadTotals(reader),
-            Tier = ReadTier(reader),
+            Tier = ReadTiers(reader),
             Research = ReadResearch(reader),
             Food = ReadFood(reader),
             Mood = ReadMood(reader),

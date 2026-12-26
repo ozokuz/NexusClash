@@ -41,6 +41,7 @@ public sealed record MatchOrder(
 
     private const int ChoiceShift = 8;
     private const int HolderShift = 8;
+    private const int StoryAmountShift = 16;
 
     /// <summary>Bits for one coordinate of a cell: no Map is 4096 cells wide.</summary>
     private const int RoadCellBits = 12;
@@ -55,6 +56,13 @@ public sealed record MatchOrder(
     /// <summary>The Side a MuteOffers order is about, and whether it is muted from now on.</summary>
     public SideId OffersFrom => (SideId)(Value & ((1 << HolderShift) - 1));
     public bool IsMuting => Value >> HolderShift != 0;
+
+    /// <summary>Whose ear a TellEar order is about, and what it is to say.</summary>
+    public SideId EarOwner => (SideId)(Value & ((1 << HolderShift) - 1));
+    public Statecraft.EarStory Story => new((Statecraft.EarStoryKind)((Value >> HolderShift) & byte.MaxValue), Definition, Value >> StoryAmountShift);
+
+    /// <summary>The Side that the law of a CallAssembly order is against; null for none.</summary>
+    public SideId? Named => Value > 0 ? (SideId)(Value - 1) : null;
 
     /// <summary>The building a Carry order fetches from; none for the nearest that has something.</summary>
     public EntityId CarryFrom => new(Value & ~QueuedFlag);
@@ -448,6 +456,33 @@ public sealed record MatchOrder(
 
     /// <summary><paramref name="building"/> stops with what it studies.</summary>
     public static MatchOrder StopStudy(SideId side, EntityId building) => ForBuilding(MatchOrderKind.StopStudy, side, building);
+
+    /// <summary><paramref name="side"/> pays for an ear in <paramref name="building"/> of a rival.</summary>
+    public static MatchOrder BuyEar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.BuyEar, side, building);
+
+    /// <summary><paramref name="side"/> pays no longer for its ear in <paramref name="building"/>.</summary>
+    public static MatchOrder EndEar(SideId side, EntityId building) => ForBuilding(MatchOrderKind.EndEar, side, building);
+
+    /// <summary><paramref name="side"/> has its own <paramref name="building"/> looked through for ears.</summary>
+    public static MatchOrder SearchForEars(SideId side, EntityId building) => ForBuilding(MatchOrderKind.SearchForEars, side, building);
+
+    /// <summary><paramref name="side"/> opens its Market Post <paramref name="building"/> to all, or closes it to them.</summary>
+    public static MatchOrder SetPort(SideId side, EntityId building, bool opens) => ForBuilding(MatchOrderKind.SetPort, side, building, opens ? 1 : 0);
+
+    /// <summary><paramref name="side"/> calls all to a vote on <paramref name="law"/> at its <paramref name="building"/>, against <paramref name="named"/> if the law is against somebody.</summary>
+    public static MatchOrder CallAssembly(SideId side, EntityId building, DefinitionId law, SideId? named = null) =>
+        ForBuilding(MatchOrderKind.CallAssembly, side, building, named is SideId against ? (int)against + 1 : 0) with { Definition = law };
+
+    /// <summary><paramref name="side"/> votes on the law that is put to all.</summary>
+    public static MatchOrder Vote(SideId side, bool isYes) => new(MatchOrderKind.Vote, side, Array.Empty<EntityId>(), Value: isYes ? 1 : 0);
+
+    /// <summary>Makes <paramref name="hq"/>, a second one, a colony with a Tier of its own.</summary>
+    /// <param name="open">The closed way of a fork that is open there; null for none.</param>
+    public static MatchOrder FoundColony(SideId side, EntityId hq, DefinitionId? open = null) => ForBuilding(MatchOrderKind.FoundColony, side, hq) with { Definition = open };
+
+    /// <summary>The ear that <paramref name="owner"/> has in <paramref name="building"/> of <paramref name="side"/> tells <paramref name="story"/> from now on.</summary>
+    public static MatchOrder TellEar(SideId side, EntityId building, SideId owner, Statecraft.EarStory story) =>
+        ForBuilding(MatchOrderKind.TellEar, side, building, (int)owner | ((int)story.Kind << HolderShift) | (story.Amount << StoryAmountShift)) with { Definition = story.What };
 
     /// <summary>Those who study in <paramref name="building"/> copy the paper on <paramref name="technology"/>, or with null stop copying.</summary>
     public static MatchOrder CopyPaper(SideId side, EntityId building, DefinitionId? technology) =>

@@ -228,6 +228,9 @@ public static partial class Observer
             Areas = AreasFor(match, fog, side),
             Piles = PilesFor(match, side),
             Borders = BordersFor(match, side),
+            Ears = EarsFor(match, Mine),
+            Ports = PortsFor(match, side),
+            Assembly = AssemblyOf(match),
             Wounded = WoundedFor(match, side),
             Roads = RoadsFor(match, side),
             Carts = CartsFor(match, side),
@@ -307,7 +310,7 @@ public static partial class Observer
                     }
 
                     break;
-                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained or KnowledgeGained:
+                case GoodsStolen or BatchSpoiled or OfferMade or OfferEnded or DealEnded or BreakthroughMade or HearsayGained or KnowledgeGained or EarNews:
                     // A Stockpile is private and so is what a Side agrees with another or learns, so not even an ally hears of it.
                     if (tickEvent.Side == viewer.Side)
                     {
@@ -336,6 +339,13 @@ public static partial class Observer
                     if (isTeam(taken.Side) || isTeam(taken.By) || Saw(taken.Post))
                     {
                         visible.Add(taken);
+                    }
+
+                    break;
+                case CartTaken robbed:
+                    if (isTeam(robbed.Side) || isTeam(robbed.By) || Saw(robbed.Cart))
+                    {
+                        visible.Add(robbed);
                     }
 
                     break;

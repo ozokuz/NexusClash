@@ -497,14 +497,14 @@ public sealed partial class Match
     /// The building of its Side nearest to the edge of which <paramref name="unit"/> stands, among those <paramref name="counts"/> says yes to; the first of
     /// equally near ones, null without any. Asked <paramref name="withWay"/>, one it finds no way to doesn't count, and it says the way.
     /// </summary>
-    private BuildingState? NearestBuilding(UnitState unit, System.Func<BuildingState, bool> counts, bool withWay, out Vector3 point, out Vector3[]? path)
+    private BuildingState? NearestBuilding(UnitState unit, System.Func<BuildingState, bool> counts, bool withWay, out Vector3 point, out Vector3[]? path, SideId? of = null)
     {
         BuildingState? nearest = null;
         (point, path) = (unit.Position, null);
         float closest = float.PositiveInfinity;
         foreach (BuildingState candidate in _buildings)
         {
-            if (candidate.Side != unit.Side || !counts(candidate))
+            if (candidate.Side != (of ?? unit.Side) || !counts(candidate))
             {
                 continue;
             }

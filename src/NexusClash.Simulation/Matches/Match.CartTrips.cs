@@ -281,7 +281,7 @@ public sealed partial class Match
             return !end.IsNone && IsOpenForGoods(end) ? end : NearestDepotFor(fleet, cart, load.Good);
         }
 
-        return line == null ? (IsAbroad(cart) ? NearestDepotWhere(fleet, cart, _ => true) : EntityId.None) : cart.At == line.From ? line.To : line.From;
+        return line == null ? (IsAbroad(cart) || IsTaken(cart.Id) ? NearestDepotWhere(fleet, cart, _ => true) : EntityId.None) : cart.At == line.From ? line.To : line.From;
     }
 
     /// <summary>

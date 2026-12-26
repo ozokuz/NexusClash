@@ -832,4 +832,25 @@ public enum OrderRejection : ushort
 
     /// <summary>The building needs all its power for that and doesn't get it.</summary>
     LacksPower = 740,
+
+    /// <summary>Nothing lies, works or studies there that an ear could tell of, or it isn't a rival's.</summary>
+    NothingToHear = 741,
+
+    /// <summary>The Side pays for as many ears as it can have.</summary>
+    TooManyEars = 742,
+
+    /// <summary>It is in the circle of a port, where nobody does harm.</summary>
+    InFreePort = 743,
+
+    /// <summary>Nobody votes on anything now, or no vote can be called: another is open, or the Storm is on.</summary>
+    NoVoteNow = 744,
+
+    /// <summary>A colony needs a second finished HQ, and a Side has one colony at a time.</summary>
+    NeedsSecondHq = 745,
+
+    /// <summary>Enemy fighters stand in the circle of that Market Post, or somebody has just hit it.</summary>
+    FightersAtPort = 747,
+
+    /// <summary>Nobody can drive that Cart away: it is broken.</summary>
+    CannotTakeCart = 746,
 }

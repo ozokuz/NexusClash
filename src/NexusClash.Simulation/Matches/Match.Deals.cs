@@ -5,6 +5,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Offers;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Statecraft;
 
 namespace NexusClash.Simulation.Matches;
 
@@ -21,6 +22,12 @@ public sealed partial class Match
     {
         GoodAmount? gives = OfferTerms.GoodOf(terms.Gives);
         GoodAmount? asks = OfferTerms.GoodOf(terms.Asks);
+        if (PortFor(from, terms) is PortState port)
+        {
+            BeginPortDeals(book, port, from, terms);
+            return;
+        }
+
         if (RoutePlanOf(from, terms) is not (SideId driver, EntityId place) || (gives ?? asks) == null)
         {
             return;
@@ -49,7 +56,7 @@ public sealed partial class Match
         List<GoodAmount> due = [];
         foreach (DealState deal in book.Deals)
         {
-            if (deal.Place == place && deal.End == null && deal.Fetches is GoodAmount part)
+            if (deal.Place == place && deal is { End: null, IsAtPort: false, Fetches: GoodAmount part })
             {
                 due.Add(part with { Amount = (deal.TakesMore ? part.Amount : 0) + deal.Owed });
             }
@@ -102,7 +109,13 @@ public sealed partial class Match
         bool isPaused = IsStormOn || IsBellOn(deal.Driver) || IsBellOn(deal.Host) || (_buildingsById.TryGetValue(deal.Place, out BuildingState? place) && place.IsShut);
         if (!isPaused && !IsOpenForGoods(deal.Place) && !TryFindOtherPlace(deal))
         {
-            CallOff(book, deal, DealEnd.PlaceLost, deal.Host);
+            CallOff(book, deal, DealEnd.PlaceLost, deal.IsAtPort ? null : deal.Host);
+            return;
+        }
+
+        if (deal.IsAtPort)
+        {
+            TickPortDeal(book, deal, isPaused);
             return;
         }
 
@@ -296,6 +309,11 @@ public sealed partial class Match
                 cart.NeedsRoute = true;
             }
         }
+
+        if (deal.IsAtPort && book.DealOf(deal.Twin) is { End: null } twin)
+        {
+            CallOff(book, twin, end, by);
+        }
     }
 
     private void EndDeal(OfferBook book, DealState deal, DealEnd end, SideId? by)
@@ -313,11 +331,16 @@ public sealed partial class Match
             StopCartsAtGates(); // The gates of the other are shut for them from now on.
         }
 
-        foreach (SideId side in new[] { deal.Driver, deal.Host })
+        foreach (SideId side in IsToldAlready(book, deal) ? [] : new[] { deal.Driver, deal.Host })
         {
             SideId other = deal.OtherThan(side);
             SideTies ties = book.Of(side, other);
             ties.Kept += end == DealEnd.Kept ? 1 : 0;
+            if (end == DealEnd.Kept)
+            {
+                NoteDeed(side, DeedKind.TradeWith, what: (int)other + 1);
+            }
+
             ties.Broken += by == other && end != DealEnd.SideOut ? 1 : 0;
             ties.RobbedAt = by == other && end == DealEnd.Robbed ? _tick : ties.RobbedAt;
             _tickEvents.Add(new DealEnded(_tick, side, HqPlaceOf(side), deal.Id, other, end, by));
@@ -443,7 +466,7 @@ public sealed partial class Match
         {
             deal.Forgiven += deal.Risk == OfferRisk.Receiver ? amount : 0;
         }
-        else if (deal.Risk == OfferRisk.Sender)
+        else if (deal is { Risk: OfferRisk.Sender, IsAtPort: false })
         {
             deal.Owed += amount;
             SizeCounter(book, deal.Place);

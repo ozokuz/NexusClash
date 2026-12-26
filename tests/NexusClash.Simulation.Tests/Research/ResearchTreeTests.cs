@@ -51,12 +51,12 @@ public sealed class ResearchTreeTests
         TechnologySet glades = default;
         for (int number = 0; number < tree.Technologies.Count; number++)
         {
-            glades = tree.Technologies[number].Effects.Any(effect => effect is ReadClosedGlades or AddGladeWay) ? glades.With(number) : glades;
+            glades = tree.Technologies[number].Effects.Any(effect => effect is ReadClosedGlades or AddGladeWay or KeepGuardians or RebuildGlades or SendEnvoys) ? glades.With(number) : glades;
         }
 
-        Assert.Equal(3, glades.Count);
+        Assert.Equal(6, glades.Count);
         Assert.True(NotesOf(match).Shown.And(glades).IsEmpty);
-        MatchFacts facts = new(match.Definitions, match.Mode, [match.FactionOf(SideId.Cyan)], null, true, true, false, 2, HasGlades: true);
+        MatchFacts facts = new(match.Definitions, match.Mode, [match.FactionOf(SideId.Cyan)], null, true, true, false, 2, HasGlades: true, HasSettlements: true);
         Assert.Equal(glades, tree.UsefulIn(facts).And(glades));
     }
 

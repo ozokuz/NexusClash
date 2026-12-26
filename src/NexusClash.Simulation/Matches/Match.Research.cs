@@ -89,6 +89,7 @@ public sealed partial class Match
             return;
         }
 
+        TickEars();
         LookForDeeds();
         if (_tick % TickRate.TicksPerSecond != 0)
         {
@@ -96,6 +97,7 @@ public sealed partial class Match
         }
 
         TickStrangePlaces();
+        TickAssembly();
         TickPapers();
         foreach (BuildingState building in _buildings)
         {

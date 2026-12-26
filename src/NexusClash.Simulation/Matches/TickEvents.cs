@@ -145,6 +145,67 @@ public sealed record KnowledgeGained(long Tick, SideId Side, Vector3 Position, K
 public sealed record TestHeard(long Tick, SideId Side, Vector3 Position, EntityId Range, DefinitionId? Good)
     : TickEvent(Tick, Side, Position);
 
+/// <summary><paramref name="By"/> took <paramref name="Cart"/> from <paramref name="Side"/> and drives it home (<see cref="Definitions.TakeCarts"/>).</summary>
+public sealed record CartTaken(long Tick, SideId Side, Vector3 Position, EntityId Cart, SideId By)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>What a <see cref="StatecraftNews"/> tells of. On the wire: append only.</summary>
+public enum StatecraftNewsKind : byte
+{
+    /// <summary>A Market Post of the Side is a port for all now.</summary>
+    PortOpened = 0,
+
+    /// <summary>It is none any more: closed, taken or gone.</summary>
+    PortClosed = 1,
+
+    /// <summary>The Side calls all to a vote on a law.</summary>
+    VoteCalled = 2,
+
+    /// <summary>What it called them for is law now.</summary>
+    LawPassed = 3,
+
+    /// <summary>There weren't enough votes for it, or the vote came to nothing.</summary>
+    LawRefused = 4,
+
+    /// <summary>The law holds no longer.</summary>
+    LawEnded = 5,
+
+    /// <summary>The Side broke the law that is in force.</summary>
+    LawBroken = 6,
+
+    /// <summary>A second HQ of the Side is a colony now, which grows for itself.</summary>
+    ColonyFounded = 7,
+
+    /// <summary>That colony is gone.</summary>
+    ColonyLost = 8,
+}
+
+/// <summary>Something that <paramref name="Side"/> did about all the others (Match.Ports.cs, Match.Assembly.cs, Match.Colonies.cs). Everybody hears of it.</summary>
+/// <param name="Other">The Side it is about; null for none.</param>
+/// <param name="About">What it is about, by id; null for nothing.</param>
+public sealed record StatecraftNews(long Tick, SideId Side, Vector3 Position, StatecraftNewsKind What, SideId? Other, DefinitionId? About)
+    : TickEvent(Tick, Side, Position);
+
+/// <summary>What an <see cref="EarNews"/> tells of. On the wire: append only.</summary>
+public enum EarNewsKind : byte
+{
+    /// <summary>The Side found somebody else's ear in a building it had looked through.</summary>
+    Found = 0,
+
+    /// <summary>It had one looked through and there was no new ear in it.</summary>
+    NothingFound = 1,
+
+    /// <summary>Its own ear left, as it couldn't pay.</summary>
+    Unpaid = 2,
+
+    /// <summary>The building its own ear was in is gone, or no rival's any more.</summary>
+    BuildingLost = 3,
+}
+
+/// <summary>Something about an ear in <paramref name="Building"/> (<see cref="Definitions.BuyEars"/>). Only the Side it is about learns of it, not even an ally.</summary>
+public sealed record EarNews(long Tick, SideId Side, Vector3 Position, EntityId Building, EarNewsKind What)
+    : TickEvent(Tick, Side, Position);
+
 /// <summary>What a <see cref="KnowledgeGained"/> tells of. On the wire: append only.</summary>
 public enum KnowledgeSource : byte
 {

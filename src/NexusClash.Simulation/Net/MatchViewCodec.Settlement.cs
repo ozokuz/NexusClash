@@ -22,11 +22,12 @@ public static partial class MatchViewCodec
     private const ushort HasWholeGlass = 2048;
     private const ushort RoofHasPower = 4096;
     private const ushort HasCrop = 8192;
+    private const ushort IsColony = 16384;
 
     private static ushort SettlementFlagsOf(KnowHowView view) => (ushort)((view.Rations != null ? HasRations : 0) | (view.CellarPlaces > 0 ? HasCellar : 0) | (view.IsHatchShut ? HatchShut : 0)
         | (view.CaughtPercent != null ? IsACatcher : 0) | (view.Sounding != null ? Listens : 0) | (view.Promised != null ? HasPromise : 0) | (view.IsAlarmed ? IsAlarmed : 0)
         | (view.LevySeconds != null ? HasLevy : 0) | (view.Posted > 0 ? HasPosts : 0) | (view.Engine != null ? IsAnEngine : 0)
-        | (view.Roof != null ? IsARoof : 0) | (view.Roof is { IsWhole: true } ? HasWholeGlass : 0) | (view.Roof is { HasPower: true } ? RoofHasPower : 0) | (view.Crop != null ? HasCrop : 0));
+        | (view.Roof != null ? IsARoof : 0) | (view.Roof is { IsWhole: true } ? HasWholeGlass : 0) | (view.Roof is { HasPower: true } ? RoofHasPower : 0) | (view.Crop != null ? HasCrop : 0) | (view.IsColony ? IsColony : 0));
 
     private static void WriteSettlement(PacketWriter writer, KnowHowView view)
     {
@@ -95,7 +96,7 @@ public static partial class MatchViewCodec
     private static KnowHowView ReadSettlement(PacketReader reader, KnowHowView view)
     {
         ushort flags = reader.ReadUInt16();
-        view = view with { Rations = (flags & HasRations) != 0 ? reader.ReadByte() : null, IsHatchShut = (flags & HatchShut) != 0, IsAlarmed = (flags & IsAlarmed) != 0 };
+        view = view with { Rations = (flags & HasRations) != 0 ? reader.ReadByte() : null, IsHatchShut = (flags & HatchShut) != 0, IsAlarmed = (flags & IsAlarmed) != 0, IsColony = (flags & IsColony) != 0 };
         view = (flags & HasCellar) != 0 ? view with { CellarPlaces = reader.ReadByte(), DiggingSeconds = reader.ReadUInt16() } : view;
         view = (flags & IsACatcher) != 0 ? view with { CaughtPercent = reader.ReadByte(), Caught = reader.ReadUInt16() } : view;
         view = (flags & HasPromise) != 0 ? view with { Promised = reader.ReadDefinitionId() } : view;

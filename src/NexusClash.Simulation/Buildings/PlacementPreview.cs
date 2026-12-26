@@ -55,7 +55,7 @@ public static class PlacementPreview
         }
 
         if (record.Buildable && purpose is not (PlacementPurpose.Move or PlacementPurpose.Carry) && view.SideOf(side) is SideView own
-            && definitions.RightsOf(own.Faction, settings.Mode).Of(definition, own.Progress, isBuilding: true) is { IsAllowed: false } locked)
+            && definitions.RightsOf(own.Faction, settings.Mode) is var rights && rights.Of(definition, view.ProgressAt(own, rights, position), isBuilding: true) is { IsAllowed: false } locked)
         {
             return new PlacementCheck(RejectionOf(locked), position, placement);
         }

@@ -61,11 +61,14 @@ public sealed partial class Match
         DeedKind.StayInTheOpen or DeedKind.PassStormUnharmed => _weather != null && CanStormHarm(side),
         DeedKind.FindFarDeposit => Fog.Enabled && Environment.RawResources.Count > 0 && _sides.Any(other => !AreAllies(side, other)),
         DeedKind.TradeGood => _offers != null && _sides.Count > 1,
+        DeedKind.TradeWith => _offers != null && _sides.Count > deed.Amount,
+        DeedKind.SeeRivalColony => Fog.Enabled && _stores != null && _sides.Any(other => !AreAllies(side, other)),
         DeedKind.HoldFarPlace => HasEnemies(side) && _stores != null,
+        DeedKind.StayFarAway => HighestUnitCapOf(side) >= deed.Amount || Mode.Tiers != null,
         DeedKind.GatherOutside => _stores != null && Environment.RawResources.Any(raw => deed.Goods.Count == 0 || deed.Goods.Contains(raw.Good)),
         DeedKind.EmptyCatcher => CanPlaceAny(side, building => building.KnowHow?.Catcher != null),
         DeedKind.LoseBuildingToEnemy or DeedKind.SeeEnemyFromHq or DeedKind.LoseUnitInFight => HasEnemies(side),
-        DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
+        DeedKind.LoseLoadedCart or DeedKind.LoseLoadToRobbers or DeedKind.DestroyLoadedCart or DeedKind.BringLoad or DeedKind.HoldGoods or DeedKind.BuildQuickly => CanMoveGoods(side, deed),
         _ => false,
     };
 

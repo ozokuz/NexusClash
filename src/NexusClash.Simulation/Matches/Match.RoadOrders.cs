@@ -95,7 +95,8 @@ public sealed partial class Match
             return OrderRejection.InvalidOrder;
         }
 
-        if (MayMake(side, BuildRights.IdOf(kind)) is { IsAllowed: false } locked)
+        List<int> line = LineOf(order);
+        if (MayMake(side, BuildRights.IdOf(kind), place: line.Count > 0 ? roads.CenterOf(line[0]) : null) is { IsAllowed: false } locked)
         {
             return OrderRejections.Of(locked);
         }
@@ -106,7 +107,7 @@ public sealed partial class Match
             roads.Look(Fog.TeamOf(side));
         }
 
-        List<DraftCell> draft = DraftRoad(side, kind, LineOf(order));
+        List<DraftCell> draft = DraftRoad(side, kind, line);
         List<DraftCell> laid = draft.FindAll(cell => cell.Answer == RoadAnswer.Free);
         if (RoadGround.RefusalOf(draft) is var refusal and not OrderRejection.None)
         {

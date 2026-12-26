@@ -79,6 +79,7 @@ public sealed partial class SelectionPanelView : Node
     [Export] private StudyBar _studyBar = null!;
     [Export] private KnowHowBar _knowHowBar = null!;
     [Export] private SettlementBar _settlementBar = null!;
+    [Export] private SettlementBar _statecraftBar = null!;
     [Export] private LearningBar _learningBar = null!;
     [Export] private BatteryBar _batteryBar = null!;
     [Export] private AirBar _airBar = null!;
@@ -127,6 +128,9 @@ public sealed partial class SelectionPanelView : Node
     public StudyBar StudyBar => _studyBar;
     public KnowHowBar KnowHowBar => _knowHowBar;
     public SettlementBar SettlementBar => _settlementBar;
+
+    /// <summary>What Sides do about each other: its buttons and what it says.</summary>
+    public SettlementBar StatecraftBar => _statecraftBar;
     public LearningBar LearningBar => _learningBar;
     public BatteryBar BatteryBar => _batteryBar;
     public AirBar AirBar => _airBar;

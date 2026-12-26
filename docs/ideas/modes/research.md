@@ -652,7 +652,7 @@ They grow up so fast. They also never write.
 - **Tier:** IV
 - **Needs:** Waking the Ruins, Waystations
 - **Instead of:** None
-- **Does:** your second HQ becomes a colony with a Tier and Needs of its own. When it is founded, choose one closed side of a fork. That technology is open there, and *only* there. Your mother city runs Boiler Houses, and the daughter lives by Wind and Water.
+- **Does:** your second HQ becomes a colony with a Tier and Needs of its own. Everything nearer to it than to your main HQ goes by its Tier. When it is founded, choose one closed side of a fork that opens something to build. That technology is open there, and *only* there. Your mother city runs Boiler Houses, and the daughter lives by Wind and Water. Its Needs count the beds, Meals and homes around it, for at least six people. The Unit cap stays that of your main HQ. If that one is lost, the colony takes over, with the higher of the two Tiers.
 - **Breakthrough:** keep ten Units more than half the Map away from your HQ for a whole Weather cycle.
 - **The choice:** it starts as an Outpost, and it needs everything an Outpost needs, late in the match. Rivals hear about it at once. This is the only way around a fork, and it is as expensive as it should be.
 
@@ -721,9 +721,9 @@ He isn't a spy. He is a friend with expenses.
 - **Tier:** II
 - **Needs:** Standing Contracts
 - **Instead of:** None
-- **Does:** pay Credits to buy an **ear** in one rival building that you can see. You then see its inventory and what is being made or studied there, for as long as you pay. You can have three.
+- **Does:** pay in Goods (Planks) for an **ear** in one rival building that you can see. You then hear what lies there and what is being made or studied, for as long as you pay. You can have three.
 - **Breakthrough:** see the inside of a rival's colony at three different times.
-- **The choice:** the rival can pay for a search. If they find the ear, they don't have to tell you. From then on they decide what you hear. Never bet the match on one ear.
+- **The choice:** any rival can pay to have a building of theirs searched, whether they know this technology or not, and a search finds every ear in it. They don't have to tell you. From then on they decide what you hear: the truth, nothing, Goods that aren't there, or a study nobody is doing. Never bet the match on one ear.
 
 ### Envoys
 
@@ -747,7 +747,7 @@ Everyone is welcome. Please leave your war at the door.
 - **Tier:** III
 - **Needs:** Envoys
 - **Instead of:** Letters of Marque
-- **Does:** turns your Market Post into a port for all. Rivals can trade there with Traders and with each other, and you keep one crate in ten. Nobody can attack inside its small circle, not even you.
+- **Does:** you can open your Market Post as a port for all. Any two other Sides can agree on a deal there, Goods for Goods, whose Carts meet at your Post, and one piece in ten stays with you. Nobody can hurt or rob the Post, or any Unit or Cart in its small circle, not even you, and whoever stands inside hurts nobody outside. It can't be opened or closed while enemy fighters are in the circle. Traders come here too once there are any.
 - **Breakthrough:** trade with every other Side, or with four different Traders in a match without rivals who trade.
 - **The choice:** you are feeding your enemies and living from it. They can also look around while they shop. It only pays if somebody comes, so don't open a port that has nothing to sell.
 
@@ -760,7 +760,7 @@ It is not robbery if it is stamped.
 - **Tier:** III
 - **Needs:** Paid Ears
 - **Instead of:** Free Port
-- **Does:** your fighters can take a Cart instead of destroying it, and drive it home with everything on it. They can also empty a Waystation or a Trader's wagon.
+- **Does:** your fighters can take a Cart instead of destroying it, and drive it home with everything on it. One that is broken can't be taken. They also carry off twice as much from a Waystation at once. A Trader's wagon can be emptied once there are Traders.
 - **Breakthrough:** destroy three loaded Carts of one rival.
 - **The choice:** a captured Cart is slow, and its owner knows the way it went. Rob a Trader and none will visit you until two Storms have passed. A Side that lives on contracts should not even open this letter.
 
@@ -773,9 +773,9 @@ A long table, many speeches, and one very short law.
 - **Tier:** IV
 - **Needs:** Envoys, Paid Ears
 - **Instead of:** None
-- **Does:** once per Weather cycle, call all neutral settlements to a vote on one law that holds until the next Storm. Examples: no attacks on roads, no trade with one Side, every Side shares its food, all envoys go home. The settlements vote with the Side they like best.
-- **Breakthrough:** have more Renown than every other Side at the same time.
-- **The choice:** a law binds you too. Anyone may bring gifts before the vote, so you can call a meeting and lose it. A Side that breaks a law loses Renown and trade, but nobody stops its hand. If you are hated, don't invite people to a vote.
+- **Does:** you can build an Assembly Table. Once per Weather cycle, call all Sides to a vote there on one law that holds until the next Storm: no attacks on roads, no trade with one Side, everybody shares their food, six Carts each, or everybody digs on at empty Deposits. Every Side that isn't Defeated has one vote. It takes more yes than no: a tie is no law, and silence doesn't count. With neutral settlements on the Map, they vote as well, with the Side they like best, and "all envoys go home" is a law too.
+- **Breakthrough:** have more Renown than every other Side at the same time. Where there is no Renown, trade four different Goods away.
+- **The choice:** a law binds you too, and you can call a meeting and lose it. A Side that breaks a law is named to everybody, and it counts as a broken deal with every other Side, but nobody stops its hand. If you are hated, don't invite people to a vote.
 
 ## Discovery
 

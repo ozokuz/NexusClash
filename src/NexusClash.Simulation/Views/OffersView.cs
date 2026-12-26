@@ -55,6 +55,9 @@ public sealed record OfferCardView(EntityId Id, SideId? From, OfferTerms Terms, 
 {
     /// <summary>For a promise, how much of what it asks for has to be paid at once; 0 for any other offer.</summary>
     public int Advance { get; init; }
+
+    /// <summary>Whose port the two would trade at, each with their own Carts; null when they don't need one.</summary>
+    public SideId? Port { get; init; }
 }
 
 /// <summary>What a deal waits for. Sent over LAN: append only.</summary>
@@ -100,6 +103,9 @@ public sealed record DealView(
 
     /// <summary>With such a promise, how much of the pay follows once the Goods are there, while the first part is still to change hands. Until then the deal is about that part alone.</summary>
     public int Rest { get; init; }
+
+    /// <summary>Whose port it is at, when that is neither of the two: both bring their part there, and the viewer reads of its own Carts.</summary>
+    public SideId? Port { get; init; }
 }
 
 /// <summary>Places in a Shelter one Side keeps for another.</summary>
@@ -133,4 +139,7 @@ public sealed record PartnerView(SideId Side, bool HasMarketPost, bool IsMuted, 
 
     /// <summary>True when those of the viewer were.</summary>
     public bool WasCrossed { get; init; }
+
+    /// <summary>Whose port the two would trade Goods for Goods at, as neither has a Market Post that a road leads to; null when they don't need one, or there is none.</summary>
+    public SideId? Port { get; init; }
 }

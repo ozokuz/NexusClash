@@ -29,6 +29,7 @@ public static partial class MatchViewCodec
             writer.Write(cart.Puller);
             writer.Write(cart.Deal);
             writer.Write(cart.IsInConvoy);
+            writer.Write(cart.IsTaken);
             writer.Write(cart.Detail != null);
             if (cart.Detail is CartDetail detail)
             {
@@ -87,6 +88,7 @@ public static partial class MatchViewCodec
                 Puller = reader.ReadEntityId(),
                 Deal = reader.ReadEntityId(),
                 IsInConvoy = reader.ReadBool(),
+                IsTaken = reader.ReadBool(),
                 Detail = reader.ReadBool()
                     ? new CartDetail(reader.ReadEntityId(), reader.ReadEnum<CartActivity>(), reader.ReadEntityId(), (int)reader.ReadCompact(), reader.ReadSingle())
                     : null,

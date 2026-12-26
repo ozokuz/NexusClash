@@ -22,6 +22,9 @@ public sealed record KnowHowRecord
     /// <summary>How many fighters can have a post there (<see cref="PostFighters"/>); 0 for any other building.</summary>
     public int PostPlaces { get; init; }
 
+    /// <summary>True for a table where a Side calls all others to a vote (<see cref="CallAssembly"/>).</summary>
+    public bool HoldsAssembly { get; init; }
+
     /// <summary>True for a tent and the like: whoever takes it apart gets back all it cost.</summary>
     public bool PacksUp { get; init; }
 }

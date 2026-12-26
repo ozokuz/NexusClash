@@ -1490,6 +1490,18 @@
       "WidthCells": 3,
       "DepthCells": 3,
       "KnowHow": { "Crop": { "Good": "stormweed", "Yield": 30, "KeepsSeconds": 90 } }
+    },
+    {
+      "Id": "assembly_table",
+      "Buildable": true,
+      "MaxPerSide": 1,
+      "Cost": { "planks": 40, "stone": 40, "glass": 8 },
+      "ConstructionSeconds": 45,
+      "MaxHp": 400,
+      "SightRange": 8,
+      "WidthCells": 5,
+      "DepthCells": 5,
+      "KnowHow": { "HoldsAssembly": true }
     }
   ],
   "Recipes": [
@@ -4059,6 +4071,221 @@
               }
             ],
             "Effects": [{ "$type": "OpenContent", "Content": ["great_dome"] }]
+          },
+          {
+            "Id": "tame_guardians",
+            "Branch": "Exploration",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["careful_hands"],
+            "Breakthrough": [
+              {
+                "Kind": "FeedGlade",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "KeepGuardians", "Most": 2, "HungerCycles": 1 }]
+          },
+          {
+            "Id": "waking_the_ruins",
+            "Branch": "Exploration",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["sounding_line"],
+            "Breakthrough": [
+              {
+                "Kind": "EmptyGlade",
+                "Amount": 3,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "RebuildGlades" }]
+          },
+          {
+            "Id": "envoys",
+            "Branch": "Statecraft",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["standing_contracts"],
+            "Breakthrough": [
+              {
+                "Kind": "HelpSettlement",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "SendEnvoys", "Gift": 6, "Favours": 1 }]
+          },
+          {
+            "Id": "paid_ears",
+            "Branch": "Statecraft",
+            "Tier": 1,
+            "Knowledge": 45,
+            "Goods": { "tools": 4 },
+            "Needs": ["standing_contracts"],
+            "Breakthrough": [
+              {
+                "Kind": "SeeRivalColony",
+                "Amount": 3,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": true,
+                "SecondsApart": 300,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "BuyEars", "Most": 3, "Price": { "planks": 3 }, "EverySeconds": 60, "SearchCost": { "planks": 6 } }]
+          },
+          {
+            "Id": "letters_of_marque",
+            "Branch": "Statecraft",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["paid_ears"],
+            "ForkPartner": "free_port",
+            "Breakthrough": [
+              {
+                "Kind": "DestroyLoadedCart",
+                "Amount": 3,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": true,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "TakeCarts", "Seconds": 8, "SpeedPercent": 60, "ShelfArmful": 8 }]
+          },
+          {
+            "Id": "free_port",
+            "Branch": "Statecraft",
+            "Tier": 2,
+            "Knowledge": 100,
+            "Goods": { "glass": 4, "parts": 4 },
+            "Needs": ["envoys"],
+            "ForkPartner": "letters_of_marque",
+            "Breakthrough": [
+              {
+                "Kind": "TradeWith",
+                "Amount": 3,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "TradeWith",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "TradeGood",
+                "Amount": 2,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "OpenPorts", "Reach": 7, "KeepsPercent": 10, "QuietSeconds": 20 }]
+          },
+          {
+            "Id": "the_assembly",
+            "Branch": "Statecraft",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["envoys", "paid_ears"],
+            "Breakthrough": [
+              {
+                "Kind": "LeadRenown",
+                "Amount": 1,
+                "Tally": "Sum",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              },
+              {
+                "Kind": "TradeGood",
+                "Amount": 4,
+                "Tally": "Different",
+                "Span": "Match",
+                "Seconds": 0,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [
+              { "$type": "OpenContent", "Content": ["assembly_table"] },
+              {
+                "$type": "CallAssembly",
+                "Laws": [
+                  { "Id": "safe_roads", "Effects": [{ "$type": "KeepRoadsSafe" }], "NamesSide": false },
+                  { "Id": "no_trade", "Effects": [{ "$type": "ShunSide" }], "NamesSide": true },
+                  { "Id": "shared_food", "Effects": [{ "$type": "ShareTables" }], "NamesSide": false },
+                  { "Id": "empty_roads", "Effects": [{ "$type": "LimitCarts", "Most": 6 }], "NamesSide": false },
+                  { "Id": "dig_on", "Effects": [{ "$type": "DigEmptyDeposits", "SpeedPerMille": 400 }], "NamesSide": false }
+                ],
+                "VoteSeconds": 45,
+                "CycleSeconds": 600,
+                "BreachSeconds": 60
+              }
+            ]
+          },
+          {
+            "Id": "daughter_colony",
+            "Branch": "Exploration",
+            "Tier": 3,
+            "Knowledge": 200,
+            "Goods": { "instruments": 4 },
+            "Needs": ["waking_the_ruins", "waystations"],
+            "Breakthrough": [
+              {
+                "Kind": "StayFarAway",
+                "Amount": 10,
+                "Tally": "Sum",
+                "Span": "Held",
+                "Seconds": 600,
+                "IsOfOne": false,
+                "SecondsApart": 0,
+                "Goods": []
+              }
+            ],
+            "Effects": [{ "$type": "FoundColony", "People": 6 }]
           }
         ],
         "AnnouncedFromTier": 3,
@@ -4285,7 +4512,8 @@
         "pipe_end",
         "weather_engine",
         "great_dome",
-        "stormweed_field"
+        "stormweed_field",
+        "assembly_table"
       ],
       "DepositGrowth": {
         "HealthyShare": 0.33,

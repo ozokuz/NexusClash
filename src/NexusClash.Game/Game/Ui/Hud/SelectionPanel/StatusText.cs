@@ -41,6 +41,8 @@ public static class StatusText
             UnitActivityKind.MovingToBuild => subject != null ? $"Moving to build {subject}" : "Moving to build",
             UnitActivityKind.Building => subject != null ? $"Building {subject}" : "Building",
             UnitActivityKind.PullingCart => "Pulling a Cart",
+            UnitActivityKind.TakingCart => "Taking a Cart",
+            UnitActivityKind.DrivingTakenCart => "Driving a taken Cart home",
             UnitActivityKind.MovingToCart => "Moving to a Cart",
             UnitActivityKind.WorkingOnRoad => "Working on the road",
             UnitActivityKind.EmptyingCatcher => subject != null ? $"Emptying the {subject}" : "Emptying a catcher",

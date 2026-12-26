@@ -279,6 +279,12 @@ public enum UnitActivityKind
 
     /// <summary>It carries a packed Field Laboratory with another.</summary>
     CarryingLaboratory = 225,
+
+    /// <summary>On its way to an enemy Cart it is to take, or holding it up.</summary>
+    TakingCart = 228,
+
+    /// <summary>It drives a Cart home that it took.</summary>
+    DrivingTakenCart = 229,
 }
 
 /// <summary>

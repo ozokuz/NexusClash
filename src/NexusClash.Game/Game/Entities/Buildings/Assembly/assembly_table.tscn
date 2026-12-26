@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/building.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Assembly/assembly_table.glb" id="2"]
 [ext_resource type="PackedScene" path="res://Game/Entities/Buildings/Assembly/assembly_law.glb" id="3"]
+[ext_resource type="Script" path="res://Game/Entities/Buildings/Assembly/AssemblyVisuals.cs" id="4"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(5, 0.9, 5)
@@ -61,3 +62,7 @@ transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 5.5, 2.7, 0.06, 0)
 
 [node name="West" parent="SelectionOutline" index="3"]
 transform = Transform3D(0.16, 0, 0, 0, 0.08, 0, 0, 0, 5.5, -2.7, 0.06, 0)
+
+[node name="AssemblyVisuals" type="Node" parent="." node_paths=PackedStringArray("_law")]
+script = ExtResource("4")
+_law = NodePath("../OperationalVisuals/Law")
