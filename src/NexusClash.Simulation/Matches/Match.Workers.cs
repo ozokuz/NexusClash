@@ -376,7 +376,7 @@ public sealed partial class Match
         List<DepositState> candidates = new();
         foreach (DepositState deposit in _deposits)
         {
-            if (deposit.IsYoung || !IsGatherableBy(worker.Side, deposit) || !record.GathersAt(deposit.Good))
+            if (deposit.IsLeftAlone || !IsGatherableBy(worker.Side, deposit) || !record.GathersAt(deposit.Good))
             {
                 continue;
             }

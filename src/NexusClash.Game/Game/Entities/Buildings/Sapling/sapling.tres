@@ -8,7 +8,7 @@
 script = ExtResource("1")
 Id = "sapling"
 DisplayName = "Sapling"
-Description = "Grows into a tree in about ten minutes. Three trees or more between a building and the wind keep a Storm off it. Until it is grown it protects nothing."
+Description = "Grows into a tree in about ten minutes. Three trees or more between a building and the wind keep a Storm off it. Workers fell it only when you tell them to."
 Buildable = true
 Cost = Dictionary[String, int]({"wood": 5})
 ConstructionSeconds = 4.0

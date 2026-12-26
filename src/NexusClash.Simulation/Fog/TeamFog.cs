@@ -14,6 +14,7 @@ public sealed class TeamFog
     private readonly VisibilityState[] _cells;
     private readonly SortedSet<EntityId> _discoveredDeposits = new();
     private readonly SortedDictionary<EntityId, int> _lastSeenYields = new();
+    private readonly SortedDictionary<EntityId, int> _lastSeenYouths = new();
     private readonly SortedDictionary<EntityId, RememberedBuilding> _discoveredBuildings = new();
     private readonly SortedDictionary<EntityId, float> _reveals = new();
 
@@ -61,33 +62,32 @@ public sealed class TeamFog
     /// <summary>The Yield the Team last saw in <paramref name="deposit"/>; it stays as it was while the Deposit is out of sight.</summary>
     public bool TryGetLastSeenYield(EntityId deposit, out int yield) => _lastSeenYields.TryGetValue(deposit, out yield);
 
-    internal void Walk(IStateWalker walker, bool hasTiers)
+    /// <summary>How the Team last saw <paramref name="deposit"/>: young, planted or neither.</summary>
+    public DepositYouth LastSeenYouthOf(EntityId deposit) => _lastSeenYouths.TryGetValue(deposit, out int youth) ? (DepositYouth)youth : DepositYouth.None;
+
+    /// <summary>Remembers <paramref name="deposit"/> as it is now, for a Team that sees it.</summary>
+    internal void NoteDeposit(DepositState deposit)
     {
-        WalkCells(walker);
-        WalkIds(walker, _discoveredDeposits);
-        int yieldCount = _lastSeenYields.Count;
-        walker.Walk(ref yieldCount);
-        if (walker.IsReading)
+        _discoveredDeposits.Add(deposit.Id);
+        _lastSeenYields[deposit.Id] = deposit.RemainingYield;
+        if (deposit.Youth != DepositYouth.None)
         {
-            _lastSeenYields.Clear();
-            for (int i = 0; i < yieldCount; i++)
-            {
-                int id = 0;
-                int yield = 0;
-                walker.Walk(ref id);
-                walker.Walk(ref yield);
-                _lastSeenYields.Add(new EntityId(id), yield);
-            }
+            _lastSeenYouths[deposit.Id] = (int)deposit.Youth;
         }
         else
         {
-            foreach (KeyValuePair<EntityId, int> pair in _lastSeenYields)
-            {
-                int id = pair.Key.Value;
-                int yield = pair.Value;
-                walker.Walk(ref id);
-                walker.Walk(ref yield);
-            }
+            _lastSeenYouths.Remove(deposit.Id);
+        }
+    }
+
+    internal void Walk(IStateWalker walker, bool hasTiers, bool hasYoung)
+    {
+        WalkCells(walker);
+        WalkIds(walker, _discoveredDeposits);
+        WalkNumbers(walker, _lastSeenYields);
+        if (hasYoung)
+        {
+            WalkNumbers(walker, _lastSeenYouths);
         }
 
         WalkRemembered(walker, _discoveredBuildings, hasTiers);
@@ -186,6 +186,34 @@ public sealed class TeamFog
         foreach (KeyValuePair<EntityId, RememberedBuilding> pair in buildings)
         {
             RememberedBuilding.Walk(walker, pair.Value, out _, pair.Key, hasTiers);
+        }
+    }
+
+    private static void WalkNumbers(IStateWalker walker, SortedDictionary<EntityId, int> numbers)
+    {
+        int count = numbers.Count;
+        walker.Walk(ref count);
+        if (walker.IsReading)
+        {
+            numbers.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                int id = 0;
+                int number = 0;
+                walker.Walk(ref id);
+                walker.Walk(ref number);
+                numbers.Add(new EntityId(id), number);
+            }
+
+            return;
+        }
+
+        foreach (KeyValuePair<EntityId, int> pair in numbers)
+        {
+            int id = pair.Key.Value;
+            int number = pair.Value;
+            walker.Walk(ref id);
+            walker.Walk(ref number);
         }
     }
 

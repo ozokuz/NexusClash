@@ -20,7 +20,7 @@ public sealed record DepositGrowthRecord
 
     /// <summary>
     /// The share of its Yield from which a Deposit that <see cref="GoodRecord.GrowsUp"/> is grown; 0 where none is ever young. A young one gives no cover
-    /// and draws no strike, and Workers leave it alone unless they are told to take it.
+    /// and draws no strike, and Workers leave it alone unless they are told to take it, as they do with a planted one for good.
     /// </summary>
     public float GrownShare { get; init; }
 

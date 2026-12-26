@@ -182,8 +182,7 @@ public sealed partial class FogOfWar
         {
             if (!deposit.IsDepleted)
             {
-                team.MutableDiscoveredDeposits.Add(deposit.Id);
-                team.MutableLastSeenYields[deposit.Id] = deposit.RemainingYield;
+                team.NoteDeposit(deposit);
             }
         }
     }
@@ -247,7 +246,7 @@ public sealed partial class FogOfWar
     {
         foreach (TeamFog team in _teams)
         {
-            team.Walk(walker, _match.Mode.Tiers != null);
+            team.Walk(walker, _match.Mode.Tiers != null, _match.DepositsGrowUp);
         }
     }
 
@@ -282,13 +281,12 @@ public sealed partial class FogOfWar
         {
             if (!deposit.IsDepleted && IsDepositVisible(viewer, deposit.Id))
             {
-                team.MutableDiscoveredDeposits.Add(deposit.Id);
-                team.MutableLastSeenYields[deposit.Id] = deposit.RemainingYield;
+                team.NoteDeposit(deposit);
             }
             else if (deposit.IsDepleted && team.MutableDiscoveredDeposits.Contains(deposit.Id) && IsVisible(viewer, deposit.Position))
             {
                 // A found Deposit seen empty is remembered empty, so its memory never shows the old yield again.
-                team.MutableLastSeenYields[deposit.Id] = 0;
+                team.NoteDeposit(deposit);
             }
         }
 
