@@ -10,7 +10,7 @@ namespace NexusClash.Simulation;
 public static class SimulationVersion
 {
     /// <summary>The simulation version this build plays.</summary>
-    public const int Current = 148;
+    public const int Current = 150;
 
     /// <summary>
     /// Every bump since the ledger began, oldest first, as "number: what changed". Each bump adds
@@ -145,6 +145,8 @@ public static class SimulationVersion
         "145: fighters with a post at one building each have a spot of their own round it, whoever is a fighter for a while takes its shots from a store and leaves the rest there, papers count as one traded Good, and what a Storm Pole draws leaves nothing to study (#194)",
         "146: a Walkout leaves one Worker at work and a habit goes with those who leave, the badly hurt run inside in a Storm without a bell, rain harms Robots less, a broken building gets the Goods it mends with, the fire of a struck tree goes over to those beside it, and an HQ of Long Combined has more room and haulers, Bills of a Town and a Capital are smaller, bricks need less slag, and the Mineral Planet has more ice and a quicker stone saw, whoever turned the wheel of a Generator goes back to its hauling or its Cart, and Bots carry Goods by hand to sites no hauler serves (#187)",
         "147: Long Combined has thirteen Map events that go by the Weather: Goods are brought to them by Workers and Carts and lie on the ground until fetched, nobody fights among white stones, some end or go on with a Storm, some ask for help with an offer, and they give Renown, which wins nothing yet; a colossus walks over buildings, a flood runs down a valley, a worm eats roads, a machine teaches what another Side can build, and an oak, a herd and a seam change the land (#212)",
-        "148: Maps find room for more Glades, and judge the ways to them as people walk; one or two Forbidden Glades lie between the Sides, and everybody hears of them; a Relic is carried by hand, changes a rule for whoever has it in a building, can be stolen, and lies where its carrier fell; a Ruin turns Storms, shares Goods, makes one Good without its steps or lights a way; a giant walks straight through what stands there, Covers grow and thin, and the Empty Court makes a Side pay back what it took (#209)",
+        "148: kept for the last fixes of research (#132)",
+        "149: kept for the last fixes of research (#132)",
+        "150: Maps find room for more Glades, and judge the ways to them as people walk; one or two Forbidden Glades lie between the Sides, and everybody hears of them; a Relic is carried by hand, changes a rule for whoever has it in a building, can be stolen, and lies where its carrier fell; a Ruin turns Storms, shares Goods, makes one Good without its steps or lights a way; a giant walks straight through what stands there, Covers grow and thin, and the Empty Court makes a Side pay back what it took (#209)",
     ];
 }

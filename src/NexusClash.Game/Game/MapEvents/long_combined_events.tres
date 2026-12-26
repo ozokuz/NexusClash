@@ -35,7 +35,7 @@ Cells = 8
 ClearCells = 1
 UnfairPerMille = 200
 LeastWayPerMille = 250
-MostWayPerMille = 900
+MostWayPerMille = 1200
 LeastSpacing = 16
 
 [sub_resource type="Resource" id="one_per_pair"]

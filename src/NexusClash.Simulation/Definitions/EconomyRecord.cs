@@ -27,6 +27,8 @@ public sealed record EconomyRecord
     /// <summary>How many cells of open, level ground the Exchange leaves free all round it, so that it never closes a way.</summary>
     public int ExchangeClearCells { get; init; }
 
+    internal MapGeneration.MiddleRoomRules ExchangeRoom => new(ExchangeCells, ExchangeClearCells);
+
     /// <summary>The rules for Claims, stakes and Charters; null when Sides may build wherever there is room.</summary>
     public LandRecord? Land { get; init; }
 

@@ -64,8 +64,18 @@ internal static class PlaceReservation
             }
         }
 
+        if (draft.NeedsClosed && LacksGround(draft))
+        {
+            failure = "There is no fair ground of a kind that has to be free.";
+            return false;
+        }
+
         return true;
     }
+
+    /// <summary>True when there should be some open ground for a use and there is none.</summary>
+    private static bool LacksGround(MapDraft draft) =>
+        draft.Rules.Reserved.Any(rules => !rules.IsClosed && rules.LeastSets > 0 && !draft.Reserved.Any(place => place.Use == rules.Use));
 
     /// <summary>Takes sets of <paramref name="rules"/> until there are <paramref name="wanted"/> or no more fit, and says how many there are then.</summary>
     private static int Place(MapDraft draft, PlaceSetRules rules, int placed, int wanted, bool isFirstClosed)
@@ -137,7 +147,7 @@ internal static class PlaceReservation
             }
         }
 
-        if (draft.Rules.Reserved.Any(rules => !rules.IsClosed && rules.LeastSets > 0 && !draft.Reserved.Any(place => place.Use == rules.Use)))
+        if (LacksGround(draft))
         {
             draft.Shortage = PlaceShortage.All;
         }
