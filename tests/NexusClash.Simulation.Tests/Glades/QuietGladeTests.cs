@@ -9,7 +9,9 @@ using NexusClash.Simulation.Goods;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.People;
+using NexusClash.Simulation.Roads;
 using NexusClash.Simulation.Tests.Shared;
+using NexusClash.Simulation.Units;
 using NexusClash.Simulation.Views;
 using NexusClash.Simulation.Weather;
 using Xunit;
@@ -172,5 +174,49 @@ public sealed class QuietGladeTests
     {
         Match match = TestColonies.Begin(world: TestColonies.MineralPlanet);
         Assert.DoesNotContain(match.Definitions.Recipes, recipe => recipe.MainGood == _berries);
+    }
+
+    /// <summary>A finished bridge is a paved way straight through for everybody. With a gate that is manned it is one for its own Team alone.</summary>
+    [Theory]
+    [InlineData("finish", true)]
+    [InlineData("gate", false)]
+    public void AFinishedBridgeIsAWayStraightThrough(string choice, bool isForEverybody)
+    {
+        Match match = TestGlades.BeginWith(new("unfinished_bridge"));
+        TestGlades.Answer(match, new(choice));
+        foreach (BuildingState gate in match.Buildings.Where(building => match.Definitions.GetBuilding(building.Definition).Gate != null).ToArray())
+        {
+            TestGlades.Crew(match, Cyan, gate.Id, TestColonies.WorkerBeside(match, gate.Id, new Vector3(3f, 0f, 0f)));
+        }
+
+        TestMatches.RunTicks(match, 2);
+        Assert.Equal((true, isForEverybody), (GoesThrough(SideId.Cyan), GoesThrough(SideId.Orange)));
+        Assert.Equal(RoadKind.Paved, match.Roads!.At(TestGlades.Middle + new Vector3(8f, 0f, 0.5f)).Kind);
+
+        bool GoesThrough(SideId side)
+        {
+            UnitState unit = match.GetUnit(match.SpawnUnit(side, TestColonies.WorkerOf(match), TestGlades.Edge(SideId.Orange) + new Vector3(1f, 0f, 0.5f)));
+            Vector3[] way = match.FindPath(unit, unit.Position, TestGlades.Edge(SideId.Cyan) + new Vector3(-1f, 0f, 0.5f));
+            return way.Length > 0 && way.All(corner => System.Math.Abs(corner.Z - TestGlades.Middle.Z) < 3f);
+        }
+    }
+
+    /// <summary>A gate on the bridge lets every Survey party go the short way, and a rival's pays for that.</summary>
+    [Fact]
+    public void ARivalsSurveyPartyPaysAtTheBridge()
+    {
+        Match match = TestGlades.BeginShort(new("unfinished_bridge"));
+        TestGlades.AnswerShort(match, Cyan, new("gate"));
+        ShortenSurveys way = Assert.IsType<ShortenSurveys>(match.ContentOf(match.Glades[0]).Find(new("gate"))!.Effects[0]);
+        EntityId next = match.AddGlade(new Vector3(2f, 0f, 20f), new("orchard"), TestGlades.Thicket, cells: 10);
+        Assert.True(TestMatches.RunUntil(match, () => match.IsCalled(match.FindGlade(next)!), 400f));
+        match.Goods.Deposit(SideId.Orange, GoodsContext.SideWide, ShippedGoods.Wood, 1);
+        EntityId unit = match.SpawnUnit(SideId.Orange, match.Definitions.Units.First(each => each.Gathering != null && each.Hero == null).Id, new Vector3(20f, 0f, 20f));
+        float usual = match.PaceOf(match.GetUnit(unit));
+        (Credits mine, Credits theirs) = (match.BooksOf(Cyan)!.Credits, match.BooksOf(SideId.Orange)!.Credits);
+
+        Assert.Equal(OrderRejection.None, TestMatches.Order(match, SideId.Orange, MatchOrder.SendSurvey(SideId.Orange, unit, next, ShippedGoods.Wood, 1)).Rejection);
+        Assert.Equal((Credits.Of(way.Toll), Credits.Of(-way.Toll)), (match.BooksOf(Cyan)!.Credits - mine, match.BooksOf(SideId.Orange)!.Credits - theirs));
+        Assert.Equal(usual * way.PerMille / 1000f, match.PaceOf(match.GetUnit(unit)), 0.001f);
     }
 }

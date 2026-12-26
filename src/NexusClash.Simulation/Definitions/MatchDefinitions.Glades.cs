@@ -99,6 +99,11 @@ public sealed partial class MatchDefinitions
                     RequireGood(good.Good, name);
                 }
 
+                if (effect is Events.Effects.OpenWay { Gate: DefinitionId gate })
+                {
+                    RequireSane(GetBuilding(gate).Gate != null, name);
+                }
+
                 if (effect is Events.Effects.SettleInGlade settle)
                 {
                     BuildingRecord building = GetBuilding(settle.Building);
@@ -128,6 +133,7 @@ public sealed partial class MatchDefinitions
     [
         .. glades.Camp is GladeCampRecord camp ? [camp.Building] : Array.Empty<DefinitionId>(),
         .. glades.Catalogue.SelectMany(glade => glade.AllEffects).OfType<Events.Effects.SettleInGlade>().Select(settle => settle.Building),
+        .. glades.Catalogue.SelectMany(glade => glade.AllEffects).OfType<Events.Effects.OpenWay>().Select(way => way.Gate).OfType<DefinitionId>(),
     ];
 
     /// <summary>Who comes out of Glades.</summary>

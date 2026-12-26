@@ -48,9 +48,10 @@ internal readonly record struct GladeErrand(EntityId Unit, SideId Side, EntityId
 /// </summary>
 /// <param name="ArrivedAt">When it got there; <see cref="UnderWay"/> before.</param>
 /// <param name="TurnEndsAt">Until when it can choose; 0 while it isn't its turn.</param>
-internal readonly record struct SurveyParty(EntityId Unit, SideId Side, EntityId Glade, DefinitionId Good, int Load, long ArrivedAt, long TurnEndsAt)
+internal readonly record struct SurveyParty(EntityId Unit, SideId Side, EntityId Glade, DefinitionId Good, int Load, long ArrivedAt, long TurnEndsAt, int PerMille)
 {
     public const long UnderWay = long.MaxValue;
+    public const int UsualPace = 1000;
 
     public bool HasArrived => ArrivedAt != UnderWay;
 
@@ -63,6 +64,7 @@ internal readonly record struct SurveyParty(EntityId Unit, SideId Side, EntityId
         int load = party.Load;
         long arrivedAt = party.ArrivedAt;
         long turnEndsAt = party.TurnEndsAt;
+        int perMille = party.PerMille;
         walker.Walk(ref unit);
         walker.Walk(ref side);
         walker.Walk(ref glade);
@@ -70,6 +72,7 @@ internal readonly record struct SurveyParty(EntityId Unit, SideId Side, EntityId
         walker.Walk(ref load);
         walker.Walk(ref arrivedAt);
         walker.Walk(ref turnEndsAt);
-        return new SurveyParty(new EntityId(unit), (SideId)side, new EntityId(glade), good, load, arrivedAt, turnEndsAt);
+        walker.Walk(ref perMille);
+        return new SurveyParty(new EntityId(unit), (SideId)side, new EntityId(glade), good, load, arrivedAt, turnEndsAt, perMille);
     }
 }

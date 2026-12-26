@@ -91,7 +91,7 @@ public sealed partial class Match : IGladeHost
 
     /// <summary>The ground under what stands in the middle of <paramref name="glade"/>; null when nothing does. From outside nobody could tell, as no way leads there.</summary>
     private NavFootprint? CentreOf(GladeState glade) =>
-        glade.HasCentre && ContentOf(glade) is { WidthCells: > 0, DepthCells: > 0 } content
+        glade is { HasCentre: true, HasWay: false } && ContentOf(glade) is { WidthCells: > 0, DepthCells: > 0 } content
             ? GladeSites.CentreOf(BuildGrid, glade.Position, content.WidthCells, content.DepthCells)
             : null;
 

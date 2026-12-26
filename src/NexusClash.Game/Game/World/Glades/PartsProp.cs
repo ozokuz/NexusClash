@@ -11,6 +11,9 @@ public partial class PartsProp : GladeProp
 {
     [Export] private PropPart[] _parts = [];
 
+    /// <summary>What lies along the way through the Glade; null when nothing does.</summary>
+    [Export] private WayTurn? _way;
+
     public override void Show(GladeView glade, MatchController match)
     {
         if (glade.Content is not GladeContentView content)
@@ -18,6 +21,7 @@ public partial class PartsProp : GladeProp
             return;
         }
 
+        _way?.Show(glade);
         foreach (PropPart part in _parts)
         {
             GetNode<Node3D>(part.Path).Visible = (part.From.Length == 0 || IsAny(content, part.From)) && !IsAny(content, part.Until);

@@ -42,7 +42,7 @@ public static partial class Observer
             Lanes = glade.Lanes.Count == 0 ? [] : [.. glade.Lanes.Where(lane => lane.Front != null && (side is not SideId mine || match.AreAllies(mine, lane.Side)))
                 .Select(lane => new GladeLaneView(lane.Side, lane.Opening, [.. lane.Cells.Skip(lane.Next)], lane.Next, lane.IsPaid))],
             Camps = glade.Camps.Count > 0 && (side is not SideId visitor || match.SeesInto(visitor, glade)) ? [.. glade.Camps.Where(camp => match.TryGetBuilding(camp.Building, out _)).Select(camp => CampOf(match, glade, camp))] : [],
-            Call = rules.Survey is GladeSurveyRecord survey && match.IsCalled(glade) ? CallOf(match, survey, glade) : null,
+            Call = rules.Survey is GladeSurveyRecord survey && match.IsCalled(glade) ? CallOf(match, survey, glade, side) : null,
         };
     }
 
@@ -67,7 +67,7 @@ public static partial class Observer
         [.. match.CampNeedsOf(match.GetBuilding(camp.Building))],
         match.TryGetBuilding(camp.Partner, out Buildings.BuildingState partner) ? partner.Side : null);
 
-    private static GladeCallView CallOf(Match match, GladeSurveyRecord rules, GladeState glade)
+    private static GladeCallView CallOf(Match match, GladeSurveyRecord rules, GladeState glade, SideId? side)
     {
         SurveyParty[] there = [.. match.QueueAt(glade)];
         long callAt = glade.CallAt!.Value;
@@ -75,6 +75,7 @@ public static partial class Observer
             SimMath.Max(0f, SecondsUntil(match, callAt)),
             SimMath.Max(0f, SecondsUntil(match, callAt + (rules.StaySeconds * TickRate.TicksPerSecond))),
             glade.IsOpen || rules.OpenSeconds == 0 ? 1000 : SimMath.Min(1000, glade.SurveyWork * 1000 / (rules.OpenSeconds * TickRate.TicksPerSecond)),
+            side is SideId sender && match.SurveyWayOf(sender) is (SurveyWay way, var toll) ? new SurveyWayView(way.Side, way.PerMille, (int)toll.Whole) : null,
             [.. there.Concat(match.PartiesTo(glade).Where(party => !party.HasArrived)).Select(party =>
                 new SurveyPartyView(party.Side, party.Unit, party.Good, party.Load, party.HasArrived, party.TurnEndsAt > 0 ? SecondsUntil(match, party.TurnEndsAt) : null))]);
     }

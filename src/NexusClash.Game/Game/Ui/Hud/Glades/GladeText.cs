@@ -110,6 +110,13 @@ public static class GladeText
         return $"{(party.Side == reader ? "You" : SideNames.Of(party.Side))}: {party.Load} {config.Goods.GetDisplayName(party.Good)}, {state}";
     }
 
+    /// <summary>"Over Orange's bridge: 50 % faster, for 30 Credits".</summary>
+    public static string Of(SurveyWayView way, SideId? reader)
+    {
+        ArgumentNullException.ThrowIfNull(way);
+        return $"Over {(way.Side == reader ? "your" : $"{SideNames.Of(way.Side)}'s")} bridge: {(way.PerMille - 1000) / 10} % faster{(way.Toll > 0 ? $", for {way.Toll} Credits" : string.Empty)}";
+    }
+
     /// <summary>What happened at a Glade, for the notice; empty when it needs no words.</summary>
     public static string News(TickEvent news, GladeView? glade, SideId? reader, MatchConfig config)
     {

@@ -100,8 +100,12 @@ public readonly record struct GladeCampView(EntityId Building, SideId Side, Defi
 /// <param name="SecondsToCall">Until parties set off; 0 from then on.</param>
 /// <param name="SecondsLeft">Until the last can arrive.</param>
 /// <param name="OpenedPerMille">How far the first there is with opening it.</param>
+/// <param name="Way">The shorter way a party the viewer sends now would take; null without one.</param>
 /// <param name="Parties">Those on their way or there: who is there first, in the order they came.</param>
-public sealed record GladeCallView(float SecondsToCall, float SecondsLeft, int OpenedPerMille, ValueList<SurveyPartyView> Parties);
+public sealed record GladeCallView(float SecondsToCall, float SecondsLeft, int OpenedPerMille, SurveyWayView? Way, ValueList<SurveyPartyView> Parties);
+
+/// <summary>A way of <paramref name="Side"/> on which a Survey party goes <paramref name="PerMille"/> thousandths as fast, for <paramref name="Toll"/> Credits.</summary>
+public sealed record SurveyWayView(SideId Side, int PerMille, int Toll);
 
 /// <summary>A Survey party. Everybody sees what is on its cart.</summary>
 /// <param name="TurnSeconds">How long it has left to choose; null while it isn't its turn.</param>

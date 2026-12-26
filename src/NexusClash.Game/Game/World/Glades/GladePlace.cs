@@ -72,6 +72,7 @@ public sealed partial class GladePlace : Node3D
         {
             _sign = rises.Instantiate<Node3D>();
             AddChild(_sign);
+            (_sign as WayTurn)?.Show(glade);
         }
 
         if (_sign != null)

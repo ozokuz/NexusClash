@@ -133,6 +133,7 @@ public sealed partial class Match
     {
         WalkList<GladeDelivery>(walker, _gladeDeliveries, delivery => GladeDelivery.Walk(walker, delivery));
         WalkList<StormReader>(walker, _stormReaders, reader => StormReader.Walk(walker, reader));
+        WalkList<SurveyWay>(walker, _surveyWays, way => SurveyWay.Walk(walker, way));
         WalkHerds(walker);
     }
 }

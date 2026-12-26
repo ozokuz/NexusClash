@@ -27,6 +27,7 @@ internal sealed class GladeState
     private bool _isOver;
     private int _surveyWork;
     private bool _hasCentre = true;
+    private bool _hasWay;
 
     public GladeState(EntityId id, CoverScreen screen, DefinitionId cover, GladeDanger danger, ValueList<SideId> isFor, DefinitionId content, int sides)
     {
@@ -101,6 +102,9 @@ internal sealed class GladeState
     /// <summary>True while what stands in its middle stands there.</summary>
     public bool HasCentre { get => _hasCentre; set => _hasCentre = value; }
 
+    /// <summary>True once a straight way leads through all of it (<see cref="GladeWay"/>): then what stands in its middle stands beside or over that.</summary>
+    public bool HasWay { get => _hasWay; set => _hasWay = value; }
+
     public void Open(long tick, SideId by)
     {
         _openedAt = tick;
@@ -153,6 +157,7 @@ internal sealed class GladeState
         walker.Walk(ref _isOver);
         walker.Walk(ref _surveyWork);
         walker.Walk(ref _hasCentre);
+        walker.Walk(ref _hasWay);
         Match.WalkList(walker, Cuts, cell =>
         {
             walker.Walk(ref cell);

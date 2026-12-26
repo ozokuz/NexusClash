@@ -134,7 +134,7 @@ public sealed partial class Match
         TryTakeInHand(unit.Side, GoodsContext.SideWide, load);
         ClearOrders(unit);
         unit.Queue.Clear();
-        _surveys.Add(new SurveyParty(unit.Id, unit.Side, glade.Id, load.Good, load.Amount, SurveyParty.UnderWay, 0));
+        _surveys.Add(new SurveyParty(unit.Id, unit.Side, glade.Id, load.Good, load.Amount, SurveyParty.UnderWay, 0, TakeSurveyWay(unit.Side)));
         _surveys.Sort((a, b) => a.Side != b.Side ? a.Side.CompareTo(b.Side) : a.Unit.CompareTo(b.Unit));
         return OrderRejection.None;
     }

@@ -3002,6 +3002,29 @@
             ],
             "PointsToPeril": true,
             "Environments": ["forest_world"]
+          },
+          {
+            "Id": "unfinished_bridge",
+            "Sign": "old_road",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "finish",
+                "Price": [{ "Good": "planks", "Amount": 12 }],
+                "Effects": [{ "$type": "ShortenSurveys", "PerMille": 1500, "Toll": 0 }]
+              },
+              {
+                "Id": "gate",
+                "Price": [{ "Good": "planks", "Amount": 18 }],
+                "Effects": [{ "$type": "ShortenSurveys", "PerMille": 1500, "Toll": 60 }]
+              },
+              {
+                "Id": "sell",
+                "Price": [{ "Good": "tools", "Amount": 1 }],
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "stone": 25 } }, { "$type": "ClearMiddle" }]
+              }
+            ]
           }
         ],
         "Survey": {
@@ -3874,6 +3897,38 @@
             ],
             "PointsToPeril": true,
             "Environments": ["forest_world"]
+          },
+          {
+            "Id": "unfinished_bridge",
+            "Sign": "old_road",
+            "WidthCells": 4,
+            "DepthCells": 4,
+            "Choices": [
+              {
+                "Id": "finish",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [{ "Good": "planks", "Amount": 30 }, { "Good": "stone", "Amount": 10 }],
+                "Effects": [{ "$type": "OpenWay", "Road": "Paved", "Beyond": 10 }]
+              },
+              {
+                "Id": "gate",
+                "Crew": 4,
+                "Seconds": 120,
+                "Price": [
+                  { "Good": "planks", "Amount": 30 },
+                  { "Good": "stone", "Amount": 10 },
+                  { "Good": "bricks", "Amount": 15, "Otherwise": { "Good": "stone", "Amount": 25 } }
+                ],
+                "Effects": [{ "$type": "OpenWay", "Road": "Paved", "Beyond": 10, "Gate": "road_gate" }]
+              },
+              {
+                "Id": "sell",
+                "Crew": 4,
+                "Seconds": 60,
+                "Effects": [{ "$type": "GiveGoods", "Amounts": { "stone": 40 } }, { "$type": "ClearMiddle" }]
+              }
+            ]
           }
         ],
         "ListenSeconds": 30,

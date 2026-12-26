@@ -18,5 +18,9 @@ internal partial interface IEventHost
 
     void HarnessBeasts(SideId side, HarnessBeasts beasts);
 
+    void OpenWay(ContestResult result, SideId side, OpenWay way);
+
+    void ShortenSurveys(SideId side, ShortenSurveys way);
+
     void WakeGlade(ContestResult result, GladeDanger danger);
 }
