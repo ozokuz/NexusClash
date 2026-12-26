@@ -26,5 +26,6 @@ public readonly record struct UpcomingLotView(LotKind Kind, DefinitionId? Patent
 /// <summary>A Patent somebody owns.</summary>
 /// <param name="Licensee">The rival that has a licence for it; null when none has.</param>
 /// <param name="LicencePrice">What the licence costs that one each time.</param>
+/// <param name="IsLicenceEnding">True when the licence ends as soon as what was paid for is over.</param>
 /// <param name="Offer">A licence it is offered for: only for those who can give Orders for either of the two, and Spectators.</param>
-public sealed record PatentView(DefinitionId Patent, SideId Owner, SideId? Licensee, Credits LicencePrice, LicenceOffer? Offer);
+public sealed record PatentView(DefinitionId Patent, SideId Owner, SideId? Licensee, Credits LicencePrice, bool IsLicenceEnding, LicenceOffer? Offer);

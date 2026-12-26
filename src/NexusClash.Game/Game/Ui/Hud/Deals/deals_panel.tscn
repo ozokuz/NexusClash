@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://Game/Ui/Kit/ui_panel.tscn" id="panel"]
 [ext_resource type="Script" path="res://Game/Ui/Hud/Deals/DealsPanelView.cs" id="view"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Deals/deal_row.tscn" id="row"]
+[ext_resource type="PackedScene" path="res://Game/Ui/Hud/Deals/contract_brief.tscn" id="brief"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Schemes/back_market_bar.tscn" id="back_market"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Auctions/auction_bar.tscn" id="auction"]
 [ext_resource type="PackedScene" path="res://Game/Ui/Hud/Shocks/forecast_bar.tscn" id="forecast"]
@@ -33,7 +34,7 @@ mouse_filter = 2
 theme_override_constants/separation = 1
 
 [node name="Head" type="Button" parent="Margin/Content" index="2"]
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -50,6 +51,17 @@ mouse_filter = 2
 theme_type_variation = &"SmallMutedLabel"
 vertical_alignment = 1
 
+[node name="Brief" type="HBoxContainer" parent="Margin/Content/Head"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 118.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
 [node name="Board" type="VBoxContainer" parent="Margin/Content" index="3"]
 layout_mode = 2
 mouse_filter = 2
@@ -61,13 +73,15 @@ layout_mode = 2
 [node name="Auction" parent="Margin/Content" index="5" instance=ExtResource("auction")]
 layout_mode = 2
 
-[node name="DealsLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_urgent", "_head", "_headText", "_board", "_backMarket", "_auctionBar", "_forecast")]
+[node name="DealsLogic" type="Node" parent="." node_paths=PackedStringArray("_panel", "_urgent", "_head", "_headText", "_board", "_brief", "_backMarket", "_auctionBar", "_forecast")]
 script = ExtResource("view")
 _panel = NodePath("..")
 _urgent = NodePath("../Margin/Content/Urgent")
 _head = NodePath("../Margin/Content/Head")
 _headText = NodePath("../Margin/Content/Head/Text")
 _board = NodePath("../Margin/Content/Board")
+_brief = NodePath("../Margin/Content/Head/Brief")
+_briefScene = ExtResource("brief")
 _rowScene = ExtResource("row")
 _backMarket = NodePath("../Margin/Content/BackMarket")
 _auctionBar = NodePath("../Margin/Content/Auction")

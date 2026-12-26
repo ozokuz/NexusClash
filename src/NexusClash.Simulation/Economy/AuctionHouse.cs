@@ -52,7 +52,8 @@ public readonly record struct LicenceOffer(SideId To, Credits Each);
 /// <param name="Card">The <see cref="CardInPlay"/> that works for it.</param>
 /// <param name="Each">What it pays each time.</param>
 /// <param name="NextPaymentAt">The tick in which it pays again.</param>
-public readonly record struct Licence(SideId Side, EntityId Card, Credits Each, long NextPaymentAt);
+/// <param name="IsEnding">True when one of the two wants no more of it: then it ends in that tick instead.</param>
+public readonly record struct Licence(SideId Side, EntityId Card, Credits Each, long NextPaymentAt, bool IsEnding = false);
 
 /// <summary>A Patent that somebody owns.</summary>
 /// <param name="Card">The <see cref="CardInPlay"/> that works for the owner.</param>
@@ -69,6 +70,7 @@ public sealed record PatentHolding(DefinitionId Patent, SideId Owner, EntityId C
         int licenceCard = held?.Licence?.Card.Value ?? 0;
         long each = held?.Licence?.Each.Hundredths ?? 0;
         long nextPaymentAt = held?.Licence?.NextPaymentAt ?? 0;
+        bool isEnding = held?.Licence?.IsEnding ?? false;
         walker.Walk(ref patent);
         walker.Walk(ref owner);
         walker.Walk(ref card);
@@ -76,12 +78,13 @@ public sealed record PatentHolding(DefinitionId Patent, SideId Owner, EntityId C
         walker.Walk(ref licenceCard);
         walker.Walk(ref each);
         walker.Walk(ref nextPaymentAt);
+        walker.Walk(ref isEnding);
         return held ?? new PatentHolding(
             patent,
             (SideId)owner,
             new EntityId(card),
             offeredTo is SideId to ? new LicenceOffer(to, new Credits(asked)) : null,
-            licensee is SideId side ? new Licence(side, new EntityId(licenceCard), new Credits(each), nextPaymentAt) : null);
+            licensee is SideId side ? new Licence(side, new EntityId(licenceCard), new Credits(each), nextPaymentAt, isEnding) : null);
     }
 }
 

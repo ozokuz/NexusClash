@@ -58,6 +58,42 @@ public sealed class LandSchemeTests
         Assert.True(match.GetBuilding(site).ConstructionElapsed > before + 0.5f);
     }
 
+    /// <summary>The site is a building of its Side already. A stake is none.</summary>
+    [Fact]
+    public void AGuardAlsoCatchesOneOnAConstructionSiteThatTouchesItsBuilding()
+    {
+        Match match = TestLateSchemes.OnFlatGround();
+        EntityId guarded = match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, _spot);
+        EntityId site = match.AddBuilding(SideId.Orange, TestMatches.MetalFactory, _spot + new Vector3(match.GetBuilding(guarded).Footprint.X, 0f, 0f), underConstruction: true);
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayAt(match, SideId.Orange, TestSchemes.Guard, guarded));
+
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayAt(match, SideId.Cyan, TestLateSchemes.Forgery, site));
+
+        Assert.Empty(match.CardsInPlay);
+        Assert.IsType<SenderExposed>(TestDeals.Seen(match, SideId.Lime).Market!.Ticker[^1]);
+    }
+
+    /// <summary>To build at once is the best answer to it, and must not cost the victim the name. The site rests from the next one as the stake would have.</summary>
+    [Fact]
+    public void ItsTellGoesOnAtTheSiteThatTakesThePlaceOfTheStake()
+    {
+        Match match = TestLateSchemes.OnFlatGround();
+        StakeState stake = StakeOf(match, SideId.Orange, _spot);
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayAt(match, SideId.Cyan, TestLateSchemes.Forgery, stake.Id));
+        EntityId reader = TestLand.WorkerAt(match, SideId.Orange, _spot);
+        TestLand.RunSeconds(match, TestLateSchemes.WorkerSeconds + 1);
+        Leave(match, reader);
+        TestMatches.SetGoods(match, SideId.Orange, ShippedGoods.Of(wood: 90, ore: 90));
+
+        Assert.Equal(OrderRejection.None, Build(match, SideId.Orange, _spot));
+
+        Assert.Empty(match.Stakes);
+        EntityId site = Assert.Single(match.Buildings, building => building.Side == SideId.Orange && building.IsUnderConstruction).Id;
+        Assert.Equal(site, Assert.Single(TestDeals.Seen(match, SideId.Orange).Tells).Building);
+        Assert.Equal(OrderRejection.BuildingHitLately, TestLateSchemes.PlayAt(match, SideId.Lime, TestLateSchemes.Forgery, site));
+        Assert.Equal(OrderRejection.None, TestMarketSchemes.Expose(match, SideId.Orange));
+    }
+
     /// <summary>A Hero needs less time than a Worker, somebody else's people don't count, and neither does one that leaves again.</summary>
     [Theory]
     [InlineData(false, TestLateSchemes.WorkerSeconds)]
@@ -84,7 +120,7 @@ public sealed class LandSchemeTests
         Assert.Equal(OrderRejection.None, TestMarketSchemes.Expose(match, SideId.Orange));
     }
 
-    /// <summary>Every load that passes is charged twice, whoever's it is, and the sender gets the other half. The Credits only change hands.</summary>
+    /// <summary>Every load that passes is charged twice, whoever's it is, and the sender gets the other half. The Credits only change hands, and its Worth doesn't tell at once.</summary>
     [Fact]
     public void AGateTakesTheFreightOfEveryLoadThatPassesOnceMoreForItsSender()
     {
@@ -109,9 +145,32 @@ public sealed class LandSchemeTests
         Credits toll = TestLand.CreditsOf(match, SideId.Cyan) - sender;
         Assert.Equal(0, toll.Hundredths % usual.Hundredths);
         Assert.True(payer - TestLand.CreditsOf(match, SideId.Orange) >= toll + toll);
+        TestLand.RunSeconds(match, 1);
+        Assert.Equal(Credits.Of(5000), TestDeals.Seen(match, SideId.Lime).SideOf(SideId.Cyan)!.Worth!.Worth);
 
         TestLand.RunSeconds(match, TestLateSchemes.Seconds);
         Assert.Equal(usual, match.FreightOf(far));
+    }
+
+    /// <summary>However many stand on its way. Of two that cost the same it pays the first.</summary>
+    [Fact]
+    public void ALoadPaysOneGateAtMost()
+    {
+        Match match = TestLateSchemes.OnFlatGround();
+        match.AddBuilding(SideId.Orange, TestLand.Warehouse, new Vector3(-18f, 0f, 0f));
+        EntityId far = TestSchemes.Factory(match, SideId.Orange, new Vector3(18f, 0f, 0f));
+        TestLand.RunSeconds(match, 1);
+        Credits usual = match.FreightOf(far);
+        Credits[] before = [TestLand.CreditsOf(match, SideId.Cyan), TestLand.CreditsOf(match, SideId.Lime)];
+
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayOn(match, SideId.Cyan, TestLateSchemes.Gate, new Vector3(6f, 0f, 0f)));
+        Assert.Equal(OrderRejection.None, TestLateSchemes.PlayOn(match, SideId.Lime, TestLateSchemes.Gate, new Vector3(-6f, 0f, 0f)));
+
+        Assert.Equal(usual + usual, match.FreightOf(far));
+        MatchView seen = TestDeals.Seen(match, SideId.Orange);
+        Assert.Equal(usual + usual, LandPreview.FreightAt(seen, match.Definitions, match.Settings, SideId.Orange, seen.Buildings.Single(building => building.Id == far)));
+        TestMatches.RunUntil(match, () => TestLand.CreditsOf(match, SideId.Cyan) > before[0], TestLateSchemes.Seconds);
+        Assert.Equal(before[1], TestLand.CreditsOf(match, SideId.Lime));
     }
 
     /// <summary>A gate is no obstacle: in the only gap between the HQs every way stays open, for Units and for Goods. It isn't put where nobody walks, nor beside another.</summary>
@@ -169,18 +228,10 @@ public sealed class LandSchemeTests
         TestLateSchemes.PlayOn(match, SideId.Cyan, TestLateSchemes.Gate, new Vector3(-8f, 0f, 2f));
         TestLand.WorkerAt(match, SideId.Orange, _spot);
         TestLand.RunSeconds(match, TestLateSchemes.WorkerSeconds / 2);
-        SimulationKeyframe keyframe = match.CaptureKeyframe();
-        byte[] seen = MatchSnapshot.Encode(Observer.Observe(match, Viewer.Spectator), []);
 
-        Match restored = TestLateSchemes.OnFlatGround();
-        restored.RestoreKeyframe(keyframe);
-        Assert.Equal(keyframe.StateHash, restored.ComputeStateHash());
-        Assert.Equal(TestDeals.Seen(match: restored, null) with { Epoch = 0 }, MatchSnapshot.Decode(seen).View with { Epoch = 0 });
-        TestLand.RunSeconds(match, TestLateSchemes.WorkerSeconds - 1);
-        TestLand.RunSeconds(restored, TestLateSchemes.WorkerSeconds - 1);
+        Match restored = TestKeyframes.AssertPlaysOn(match, () => TestLateSchemes.OnFlatGround(), each => TestLand.RunSeconds(each, TestLateSchemes.WorkerSeconds - 1));
 
         Assert.Equal(TestLateSchemes.Gate, Assert.Single(restored.CardsInPlay).Card);
-        Assert.Equal(match.ComputeStateHash(), restored.ComputeStateHash());
     }
 
     private static StakeState StakeOf(Match match, SideId side, Vector3 at)

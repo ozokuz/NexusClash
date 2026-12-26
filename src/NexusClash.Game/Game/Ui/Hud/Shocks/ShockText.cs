@@ -26,7 +26,7 @@ public static class ShockText
         string strength = forecast.IsHard is bool isHard ? $"It will be {Strength(isHard)}." : "Mild or hard?";
         string readers = forecast.Readers.Count == 0 ? string.Empty
             : $" Read by {string.Join(" and ", forecast.Readers.Select(side => side == reader ? "you" : SideNames.Of(side)))}.";
-        return $"{strength}{readers}{(forecast.IsEarly ? " Only your Weather Vane shows this yet." : string.Empty)}";
+        return $"{strength}{readers}{(forecast.IsEarly ? " Not everybody has been told yet." : string.Empty)}";
     }
 
     /// <summary>"1:07".</summary>

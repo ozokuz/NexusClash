@@ -54,6 +54,20 @@ public sealed record CardRecord
     /// <summary>How long its aftermath lasts once it no longer works, in seconds. Only the effects that say so have one.</summary>
     public int AfterSeconds { get; init; }
 
+    /// <summary>Refuses a card that does nothing, has a time below 0 or an effect that can't work on its target. <paramref name="owner"/> names what it belongs to.</summary>
+    internal void RequireSane(string owner)
+    {
+        if (Effects.Count == 0 || !System.Enum.IsDefined(Target) || NoticeSeconds < 0 || Seconds < 0 || AfterSeconds < 0)
+        {
+            throw new System.ArgumentException($"Card \"{Id}\" of {owner} does nothing or has a number that makes no sense.");
+        }
+
+        foreach (CardEffect effect in Effects)
+        {
+            effect.RequireSane($"Card \"{Id}\"", Target);
+        }
+    }
+
     /// <summary>What <paramref name="recipe"/> still needs of <paramref name="inputs"/> on a Side this card works for.</summary>
     public GoodAmounts InputsLeftOf(FactoryRecipeRecord recipe, GoodAmounts inputs)
     {

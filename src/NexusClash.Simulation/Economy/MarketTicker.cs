@@ -20,6 +20,9 @@ public abstract record TickerEntry(long Tick, SideId? Side)
     /// <summary>True for a trade by a gentleman nobody knows (<see cref="HideTrades"/>): only the Side itself and Spectators are told who that was.</summary>
     public bool IsDisguised { get; init; }
 
+    /// <summary>True for news of a kind that a card can make up (<see cref="SpreadFalseNews"/>), so that looking into it may find something.</summary>
+    public virtual bool CanBeFalse => false;
+
     public abstract TickerEntryKind Kind { get; }
 }
 
@@ -92,6 +95,8 @@ public sealed record TraderAnnounced(long Tick, DefinitionId Good, int Amount, b
 {
     public override bool IsNamePublic => true;
 
+    public override bool CanBeFalse => true;
+
     public override TickerEntryKind Kind => TickerEntryKind.TraderAnnounced;
 }
 
@@ -157,6 +162,8 @@ public sealed record FalseNews(long Tick, SideId? Side, TickerEntry Shown) : Tic
 public sealed record SideInTrouble(long Tick, SideId Of) : TickerEntry(Tick, null)
 {
     public override bool IsNamePublic => true;
+
+    public override bool CanBeFalse => true;
 
     public override TickerEntryKind Kind => TickerEntryKind.SideInTrouble;
 }

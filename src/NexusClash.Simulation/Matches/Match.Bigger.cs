@@ -53,7 +53,7 @@ public sealed partial class Match
             return payment;
         }
 
-        Goods.TryCharge(building.Side, at, cost);
+        ChargeForBuilding(building.Side, at, cost);
         CloseFor(building, works => works.Enlarge(rule.Seconds));
         return OrderRejection.None;
     }

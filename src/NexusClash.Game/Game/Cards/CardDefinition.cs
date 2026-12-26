@@ -20,6 +20,9 @@ public sealed partial class CardDefinition : Resource
 
     /// <summary>What the Info card of a building says while the card works on it, such as "On strike".</summary>
     [Export] public string StatusText { get; set; } = string.Empty;
+
+    /// <summary>What it does, in one sentence to whoever has it on a building or a stake; empty when <see cref="Description"/> says it as well for them.</summary>
+    [Export] public string VictimText { get; set; } = string.Empty;
     [Export] public Texture2D? Icon { get; set; }
 
     /// <summary>What stands by its target, a <see cref="CardProp"/>; null for nothing.</summary>
@@ -38,6 +41,9 @@ public sealed partial class CardDefinition : Resource
 
     /// <summary>The <see cref="Description"/> with its numbers.</summary>
     public string Describe() => DataText.Fill(Description, this);
+
+    /// <summary>What it does for whoever has it on a building or a stake.</summary>
+    public string DescribeToVictim() => VictimText.Length > 0 ? DataText.Fill(VictimText, this) : Describe();
 
     public CardRecord ToRecord() => new()
     {

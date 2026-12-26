@@ -79,9 +79,6 @@ internal interface IDesk
     /// <summary>How many it has at home that nothing there needs.</summary>
     int SpareOf(int index);
 
-    /// <summary>How many more of it its own Stockpile has room for.</summary>
-    int RoomFor(int index);
-
     /// <summary>What the card does, as everybody can read.</summary>
     CardRecord CardOf(DefinitionId card);
 
@@ -90,6 +87,6 @@ internal interface IDesk
 
     bool Does(MatchOrder order);
 
-    /// <summary>Sends a Worker to stand at <paramref name="place"/> for a while; false when nobody can go.</summary>
+    /// <summary>Sends a Worker to stand at <paramref name="place"/> for a while, or to look and turn back for 0 seconds; false when nobody can go.</summary>
     bool SendReader(Vector3 place, double seconds);
 }

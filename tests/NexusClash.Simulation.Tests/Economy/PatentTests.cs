@@ -143,17 +143,27 @@ public sealed class PatentTests
         Assert.InRange(MetalOf(match, SideId.Orange), made, made + 1);
     }
 
+    /// <summary>What was paid for is delivered: a licence that is ended works until it would be paid for again, and nobody pays twice for that time.</summary>
     [Theory]
     [InlineData(SideId.Cyan)]
     [InlineData(SideId.Orange)]
-    public void EitherOfTheTwoEndsALicence(SideId ending)
+    public void EitherOfTheTwoEndsALicenceWhichThenWorksForAsLongAsItWasPaid(SideId ending)
     {
         Match match = With(_freeOre);
         DefinitionId patent = Licensed(match, SideId.Cyan, SideId.Orange);
+        Credits paid = TestLand.CreditsOf(match, SideId.Orange);
         Assert.Equal(OrderRejection.LicenceGone, End(SideId.Lime));
 
         Assert.Equal(OrderRejection.None, End(ending));
 
+        Assert.Equal((OrderRejection.AlreadySet, OrderRejection.PatentLicensed), (End(ending), TestPatents.OfferLicence(match, SideId.Cyan, patent, SideId.Orange, 10)));
+        TestLand.RunSeconds(match, TestPatents.LicenceSeconds - 1);
+        Assert.Equal(2, match.CardsInPlay.Count);
+        Assert.True(Sent(match, SideId.Lime).Patents[0].IsLicenceEnding);
+
+        TestLand.RunSeconds(match, 2);
+
+        Assert.Equal(paid, TestLand.CreditsOf(match, SideId.Orange));
         Assert.Equal((SideId.Cyan, null), (match.AuctionHouse!.Patents[0].Owner, match.AuctionHouse.Patents[0].Licence));
         Assert.Equal(SideId.Cyan, Assert.Single(match.CardsInPlay).Target.Side);
 
@@ -190,7 +200,7 @@ public sealed class PatentTests
 
         TestPatents.TakeLicence(match, SideId.Orange, patent, 30);
         PatentView seen = Sent(match, SideId.Lime).Patents[0];
-        Assert.Equal(new PatentView(patent, SideId.Cyan, SideId.Orange, Credits.Of(30), null), seen);
+        Assert.Equal(new PatentView(patent, SideId.Cyan, SideId.Orange, Credits.Of(30), IsLicenceEnding: false, null), seen);
         Assert.Equal(2, TestDeals.Seen(match, SideId.Lime).Cards.Count);
     }
 
@@ -210,6 +220,18 @@ public sealed class PatentTests
 
         Assert.Null(match.AuctionHouse!.Upcoming[0].Patent);
         Assert.Equal(LotKind.Claim, TestPatents.RunToAuction(match).Kind);
+
+        // One that never was a Patent's is of use unless it says otherwise.
+        Assert.True(match.IsOfUse(TestPatents.Card(new("test_patent_new"), new ChangeSpeed(1200))));
+    }
+
+    /// <summary>A card is found by its id alone, whatever kind it is.</summary>
+    [Fact]
+    public void TwoCardsOfDifferentKindsCantHaveOneId()
+    {
+        CardRecord patent = TestPatents.Card(TestSchemes.Stop, _freeOre);
+
+        Assert.Throws<System.ArgumentException>(() => TestLand.Definitions(economy: TestSchemes.Economy with { Patents = TestPatents.Patents(patent) }));
     }
 
     /// <summary>Goods are named by id, so a misspelt one would make a Patent that does nothing, and nothing else would tell.</summary>
@@ -235,16 +257,9 @@ public sealed class PatentTests
         Licensed(match, SideId.Cyan, SideId.Orange);
         TestPatents.RunToAuction(match);
         TestPatents.Bid(match, SideId.Lime);
-        SimulationKeyframe keyframe = match.CaptureKeyframe();
-        TestLand.RunSeconds(match, 20);
-        ulong expected = match.ComputeStateHash();
 
-        Match restored = TestPatents.OnFlatGround();
-        restored.RestoreKeyframe(keyframe);
-        Assert.Equal(keyframe.StateHash, restored.ComputeStateHash());
-        TestLand.RunSeconds(restored, 20);
+        Match restored = TestKeyframes.AssertPlaysOn(match, () => TestPatents.OnFlatGround(), each => TestLand.RunSeconds(each, 20));
 
-        Assert.Equal(expected, restored.ComputeStateHash());
         Assert.Equal([SideId.Cyan, SideId.Lime], restored.AuctionHouse!.Patents.Select(held => held.Owner));
     }
 

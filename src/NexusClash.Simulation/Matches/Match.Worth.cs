@@ -54,9 +54,10 @@ public sealed partial class Match
         Credits loan = LoanValueOf(side, gone);
         Credits owed = new(SimMath.Max(0, -loan.Hundredths));
 
-        // As if it had bought no Scheme that it may keep to itself: everybody sees the Worth and the Debt.
+        // As if it had paid and got nothing that would name the sender of a Scheme: everybody sees the Worth and the Debt.
         Credits debt = books.DebtInPublic;
-        Credits has = books.Credits + books.Debt;
+        Credits known = books.Credits + books.HeldBack + debt;
+        Credits has = new(SimMath.Min((books.Credits + books.Debt).Hundredths, known.Hundredths));
         return new WorthBreakdown(
             has + loan + owed,
             SaleValueOf(side, gone),
@@ -65,7 +66,7 @@ public sealed partial class Match
             debt,
             DebtTakenFrom(books.Side, debt, rules) + owed)
         {
-            Schemes = books.Credits + books.HeldBack + debt - has,
+            Schemes = known - has,
         };
     }
 

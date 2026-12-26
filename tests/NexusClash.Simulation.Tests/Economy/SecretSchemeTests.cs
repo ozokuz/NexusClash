@@ -42,6 +42,40 @@ public sealed class SecretSchemeTests
         Assert.Equal(before.Open, match.SharePricesOf(Victim)!.Value.Open);
     }
 
+    /// <summary>A Side that grew is worth more to whoever bought into it cheaply, but the discount itself earns nothing. One bought at the full price is sold first, and brings all of it.</summary>
+    [Fact]
+    public void AShareBoughtDuringARumourSellsForThatPartOfItsPriceOnly()
+    {
+        Match match = TestMarketSchemes.OnFlatGround();
+        Assert.Equal(OrderRejection.None, TestShares.Buy(match, Third, Victim));
+        TestMarketSchemes.PlayOn(match, Sender, TestMarketSchemes.Rumour, Victim);
+        Assert.Equal(OrderRejection.None, TestShares.Buy(match, Sender, Victim));
+        TestMatches.RunUntil(match, () => match.ShareWaitOf(Third, Victim) == 0, 60);
+        Assert.Equal(750, TestDeals.Seen(match, Victim).SideOf(Victim)!.Shares!.PricePerMille);
+        Assert.Equal(OrderRejection.None, TestShares.Buy(match, Third, Victim));
+        TestLand.RunSeconds(match, TestMarketSchemes.Seconds);
+
+        Assert.Equal((0.75d, 1d), (PartOf(Sender), PartOf(Third)));
+        TestDebt.Give(match, Victim, 10_000, []);
+        TestLand.RunSeconds(match, 1);
+        Assert.Equal(0.75d, PartOf(Sender));
+
+        Credits all = match.SharePricesOf(Victim)!.Value.Sale;
+        Assert.Equal(all, PaidFor(Third));
+        Assert.Equal(0.75d, PartOf(Third));
+        Credits part = match.SharePricesOf(Victim, Sender)!.Value.Sale;
+        Assert.Equal(part, PaidFor(Sender));
+
+        double PartOf(SideId seller) => System.Math.Round((double)TestDeals.Seen(match, seller).SideOf(Victim)!.Shares!.Prices.Sale.Hundredths / match.SharePricesOf(Victim)!.Value.Sale.Hundredths, 2);
+
+        Credits PaidFor(SideId seller)
+        {
+            Credits before = TestLand.CreditsOf(match, seller);
+            Assert.Equal(OrderRejection.None, TestShares.Sell(match, seller, Victim));
+            return TestLand.CreditsOf(match, seller) - before;
+        }
+    }
+
     /// <summary>The rumour is over at once, but its Tell is not: only the Side it was about finds anything in the paper.</summary>
     [Fact]
     public void ASideEndsARumourByShowingEverybodyItsStockpileForAWhile()

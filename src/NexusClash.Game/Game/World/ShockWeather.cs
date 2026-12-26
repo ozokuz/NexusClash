@@ -149,13 +149,14 @@ public sealed partial class ShockWeather : Node3D
     private void DrawMarks(MatchView view)
     {
         int used = 0;
-        if (view.Shocks is { } shocks and not { Forecast: null, Current: null } && _matchController?.Definitions is MatchDefinitions definitions)
+        if (view.Shocks is { } shocks and not { Forecast: null, Current: null } && _matchController?.Definitions is MatchDefinitions definitions
+            && definitions.ModeOrDefault(_matchController.Config.Mode).Economy is EconomyRecord economy)
         {
             EnvironmentRecord? world = definitions.Environments.FirstOrDefault(each => each.Id.Value == _matchController.Config.PlayedEnvironment.Id);
             foreach (BuildingView building in view.Buildings.Where(building => !building.IsRemembered))
             {
                 bool isOwn = _matchController.ControlledSeat == null || _matchController.Controls(building.Side);
-                if (world != null && !IsCovered(view, building) && ShockAt(building, world, definitions, shocks, isOwn) is { } hit && _matchController.TryGetBuilding(building.Id, out Entities.Buildings.Building? node))
+                if (world != null && !BuildingEffects.IsCovered(view, economy, building.Id) && ShockAt(building, world, definitions, shocks, isOwn) is { } hit && _matchController.TryGetBuilding(building.Id, out Entities.Buildings.Building? node))
                 {
                     Sprite3D mark = MarkAt(used++);
                     mark.Texture = hit.Shock.Icon;
@@ -185,9 +186,6 @@ public sealed partial class ShockWeather : Node3D
 
         return null;
     }
-
-    private bool IsCovered(MatchView view, BuildingView building) =>
-        view.Cards.Any(card => card.Target.Building == building.Id && _matchController!.Config.PlayedCover is CardDefinition cover && cover.Id == card.Card.Value);
 
     private Sprite3D MarkAt(int index)
     {

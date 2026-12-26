@@ -23,8 +23,19 @@ public sealed partial class Match
 
     private SharePrices? SharePricesOf(SideId side, SideId? trader, int perMille) =>
         SharesOf(side) is SideShares shares
-            ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open, perMille)
+            ? SharePrices.Of(Mode.Economy!.Shares!, HeldSharePricePerMille, WorthForTrade(side, trader, isPurchase: true), WorthForTrade(side, trader, isPurchase: false), shares.Open, perMille, SalePerMilleOf(shares, trader, perMille))
             : null;
+
+    /// <summary>
+    /// What a Share <paramref name="seller"/> puts back brings, in thousandths of the plain price, while cards make it <paramref name="perMille"/>. One that was bought cheaply because of a card brings no more than
+    /// the part that was paid then: growth of the Side earns something, a rumour alone doesn't.
+    /// </summary>
+    private static int SalePerMilleOf(SideShares shares, SideId? seller, int perMille)
+    {
+        const int Plain = 1000;
+        int bought = shares.BoughtPerMilleOf(seller);
+        return perMille < Plain ? SimMath.Min(bought, perMille) : perMille * bought / Plain;
+    }
 
     /// <summary>
     /// What <paramref name="buyer"/> pays for a Share of <paramref name="side"/> that <paramref name="holder"/> has, null for an open one: more when a card of the holder's makes it dearer.
@@ -135,21 +146,18 @@ public sealed partial class Match
             return rejection;
         }
 
+        // One that somebody held may still have cost all of its plain price, or more.
+        Credits plain = SharePricesOf(shares.Side, buyer, 1000)!.Value.Open;
+        int boughtPerMille = SharePricePerMilleOf(shares.Side) < 1000 ? (int)SimMath.Min(1000L, price.Hundredths * 1000 / plain.Hundredths) : 1000;
         ShareRecord rules = Mode.Economy!.Shares!;
         if (holder is SideId seller)
         {
             BooksOf(seller)!.Receive(new Credits(price.Hundredths * rules.HolderPerMille / 1000));
         }
 
-        bool isDisguised = HidesTrades(buyer);
-        shares.TryPass(holder, buyer, fromDisguised: isFromDisguised, isDisguised);
+        shares.TryPass(holder, buyer, fromDisguised: isFromDisguised, HidesTrades(buyer), boughtPerMille);
         shares.HoldBack(SeatOf(buyer), _tick + (rules.WaitSeconds * TickRate.TicksPerSecond));
-        _ticker!.Add(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true) { IsDisguised = isDisguised, IsFromDisguised = isFromDisguised });
-        if (isDisguised)
-        {
-            CountHiddenTrade(buyer);
-        }
-
+        ReportByHand(new ShareTraded(_tick, buyer, shares.Side, holder, IsPurchase: true) { IsFromDisguised = isFromDisguised });
         CheckFinalCalls(buyer);
         return OrderRejection.None;
     }
@@ -173,12 +181,7 @@ public sealed partial class Match
         BooksOf(seller)!.Receive(usual);
         PassCredits(BooksOf(shares.Side)!, BooksOf(seller)!, price - usual);
         shares.TryPass(seller, null);
-        _ticker!.Add(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false) { IsDisguised = HidesTrades(seller) });
-        if (HidesTrades(seller))
-        {
-            CountHiddenTrade(seller);
-        }
-
+        ReportByHand(new ShareTraded(_tick, seller, shares.Side, From: null, IsPurchase: false));
         CheckFinalCalls();
         return OrderRejection.None;
     }

@@ -21,7 +21,7 @@ internal static class PatentGains
             double[] own = new double[made.Length];
             foreach (BuildingView building in desk.View.Buildings)
             {
-                if (Sight.OwnerOf(desk.View, building.Side) == rival.Side)
+                if (desk.View.OwnerOf(building.Side) == rival.Side)
                 {
                     AddWork(desk, building, own);
                 }

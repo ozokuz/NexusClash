@@ -44,16 +44,16 @@ public static class LandPreview
         int[] ways = ground.DistancesFrom(StoresOf(view, definitions, side));
         Credits full = freight.CostOf(ground.WayFrom(ways, building));
         Credits usual = new(full.Hundredths * SideCards.CostPerMilleOf(view, definitions.ModeOrDefault(settings.Mode).Economy, side, LoweredCost.Freight) / 1000);
-        Credits all = usual;
+        Credits toll = default;
         foreach (CardView card in view.Cards)
         {
-            if (card.IsWorking && card.Target.Ground is Vector3 gate && EffectOf<TollFreight>(definitions, settings, card) is TollFreight toll && ground.WayPasses(ways, building, gate, toll.Width))
+            if (card.IsWorking && card.Target.Ground is Vector3 gate && EffectOf<TollFreight>(definitions, settings, card) is TollFreight rule && ground.WayPasses(ways, building, gate, rule.Width))
             {
-                all += new Credits(usual.Hundredths * toll.ExtraPerMille / 1000);
+                toll = rule.TollOn(usual) is Credits asked && asked > toll ? asked : toll;
             }
         }
 
-        return all;
+        return usual + toll;
     }
 
     /// <summary>

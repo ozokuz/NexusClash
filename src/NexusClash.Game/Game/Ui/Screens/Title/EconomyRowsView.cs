@@ -9,7 +9,7 @@ namespace NexusClash.Ui.Screens.Title;
 
 /// <summary>
 /// The Match settings only some Match modes have, shown as the chosen mode's data says (<see cref="MatchModeDefinition.OwnSettings"/>): when the Closing Bell
-/// rings, the opening Credits, and whether there are Claims and Traders. What the mode has by itself is always one of the choices. Authored in economy_rows.tscn.
+/// rings, the opening Credits, and whether there are Claims, Traders, Schemes, Patents and shocks. What the mode has by itself is always one of the choices. Authored in economy_rows.tscn.
 /// </summary>
 public sealed partial class EconomyRowsView : VBoxContainer
 {
@@ -17,6 +17,9 @@ public sealed partial class EconomyRowsView : VBoxContainer
     [Export] private MatchDropdownRow _creditsRow = null!;
     [Export] private MatchToggleRow _claimsRow = null!;
     [Export] private MatchToggleRow _tradersRow = null!;
+    [Export] private MatchToggleRow _schemesRow = null!;
+    [Export] private MatchToggleRow _patentsRow = null!;
+    [Export] private MatchToggleRow _shocksRow = null!;
 
     private EconomyDefinition? _economy;
     private EconomySettings _settings = null!;
@@ -30,12 +33,20 @@ public sealed partial class EconomyRowsView : VBoxContainer
     public MatchDropdownRow CreditsRow => _creditsRow;
     public MatchToggleRow ClaimsRow => _claimsRow;
     public MatchToggleRow TradersRow => _tradersRow;
+    public MatchToggleRow SchemesRow => _schemesRow;
+    public MatchToggleRow PatentsRow => _patentsRow;
+    public MatchToggleRow ShocksRow => _shocksRow;
 
     public override void _Ready()
     {
         _claimsRow.SetDescription(MatchSettingsDescriptions.Claims);
         _tradersRow.SetDescription(MatchSettingsDescriptions.Traders);
+        _schemesRow.SetDescription(MatchSettingsDescriptions.Schemes);
+        _patentsRow.SetDescription(MatchSettingsDescriptions.Patents);
+        _shocksRow.SetDescription(MatchSettingsDescriptions.Shocks);
     }
+
+    private MatchToggleRow[] ToggleRows => [_claimsRow, _tradersRow, _schemesRow, _patentsRow, _shocksRow];
 
     /// <summary>The chosen mode when it has an economy the Host can change.</summary>
     private static EconomyDefinition? EconomyOf(MatchModeDefinition? mode) => mode?.OwnSettings == null ? null : mode.Economy;
@@ -51,7 +62,10 @@ public sealed partial class EconomyRowsView : VBoxContainer
         _creditsRow.Visible = own is { OpeningCredits.Length: > 0 };
         _claimsRow.Visible = own is { ClaimsCanBeOff: true };
         _tradersRow.Visible = own is { TradersCanBeOff: true };
-        Visible = _lengthRow.Visible || _creditsRow.Visible || _claimsRow.Visible || _tradersRow.Visible;
+        _schemesRow.Visible = own is { SchemesCanBeOff: true };
+        _patentsRow.Visible = own is { PatentsCanBeOff: true };
+        _shocksRow.Visible = own is { ShocksCanBeOff: true };
+        Visible = _lengthRow.Visible || _creditsRow.Visible || ToggleRows.Any(row => row.Visible);
         if (_lengthRow.Visible)
         {
             _lengthChoices = Show(_lengthRow, own!.LengthMinutes.Select(minutes => minutes * 60), economy!.Buyouts!.ClosingBellSeconds, settings.LengthSeconds, MatchSettingsDescriptions.LengthName, MatchSettingsDescriptions.Length);
@@ -64,6 +78,9 @@ public sealed partial class EconomyRowsView : VBoxContainer
 
         _claimsRow.Display(settings.HasClaims);
         _tradersRow.Display(settings.HasTraders);
+        _schemesRow.Display(settings.HasSchemes);
+        _patentsRow.Display(settings.HasPatents);
+        _shocksRow.Display(settings.HasShocks);
     }
 
     /// <summary>Lists <paramref name="offered"/> with the mode's <paramref name="usual"/> number and the <paramref name="chosen"/> one, and selects the one that counts.</summary>
@@ -94,6 +111,12 @@ public sealed partial class EconomyRowsView : VBoxContainer
 
     private void OnTradersChosen(bool on) => SettingsChosen?.Invoke(_settings with { HasTraders = on });
 
+    private void OnSchemesChosen(bool on) => SettingsChosen?.Invoke(_settings with { HasSchemes = on });
+
+    private void OnPatentsChosen(bool on) => SettingsChosen?.Invoke(_settings with { HasPatents = on });
+
+    private void OnShocksChosen(bool on) => SettingsChosen?.Invoke(_settings with { HasShocks = on });
+
     public void SetReadOnly(bool readOnly)
     {
         foreach (MatchDropdownRow row in new[] { _lengthRow, _creditsRow })
@@ -102,7 +125,7 @@ public sealed partial class EconomyRowsView : VBoxContainer
             row.ClearHighlight();
         }
 
-        foreach (MatchToggleRow row in new[] { _claimsRow, _tradersRow })
+        foreach (MatchToggleRow row in ToggleRows)
         {
             row.SetReadOnly(readOnly);
             row.ClearHighlight();
@@ -130,6 +153,21 @@ public sealed partial class EconomyRowsView : VBoxContainer
         if (previous.HasTraders != received.HasTraders)
         {
             _tradersRow.Highlight();
+        }
+
+        if (previous.HasSchemes != received.HasSchemes)
+        {
+            _schemesRow.Highlight();
+        }
+
+        if (previous.HasPatents != received.HasPatents)
+        {
+            _patentsRow.Highlight();
+        }
+
+        if (previous.HasShocks != received.HasShocks)
+        {
+            _shocksRow.Highlight();
         }
     }
 }

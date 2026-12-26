@@ -262,7 +262,7 @@ internal sealed class ShareDirector
     {
         foreach (SideId rival in world.Rivals())
         {
-            if (rival != _target && world.Match.SharesOf(rival) is SideShares held && held.HeldBy(world.Seat) > 0 && world.Match.SharePricesOf(rival) is SharePrices prices)
+            if (rival != _target && world.Match.SharesOf(rival) is SideShares held && held.HeldBy(world.Seat) > 0 && world.Match.SharePricesOf(rival, world.Seat) is SharePrices prices)
             {
                 world.Submit(MatchOrder.SellShare(world.Seat, rival, new Credits(prices.Sale.Hundredths * 9 / 10)));
             }

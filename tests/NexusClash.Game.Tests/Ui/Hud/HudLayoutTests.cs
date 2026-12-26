@@ -10,6 +10,7 @@ using NexusClash.Match;
 using NexusClash.Player;
 using NexusClash.Simulation;
 using NexusClash.Simulation.Definitions;
+using NexusClash.Simulation.Orders;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
 using NexusClash.Ui.Dialogs.Controls;
@@ -180,11 +181,17 @@ public sealed class HudLayoutTests
         }
     }
 
+    /// <summary>The deals and the list of effects below them leave the middle of the Map free.</summary>
     [TestCase]
-    public async Task TheAlertsStandBelowTheDealsPanel()
+    public async Task TheAlertsStandBelowTheDealsPanelAndTheEffects()
     {
         NavSceneRoot nav = Start(_clankers, 1f, _shortEconomy);
-        nav.MatchController.RunTicks(1);
+        MatchController match = nav.MatchController;
+        DefinitionId watchman = new("watchman");
+        match.RunTicks(1);
+        match.Simulation!.GiveScheme(SideId.Cyan, watchman);
+        match.Submit(MatchOrder.PlayScheme(SideId.Cyan, watchman, match.PlayerHq!.Id));
+        match.RunTicks(TickRate.TicksPerSecond);
         Control[] alerts = [nav.Hud!.HqAlertPanel, nav.Hud.BuyoutNotice.Panel];
         foreach (Control alert in alerts)
         {
@@ -193,10 +200,13 @@ public sealed class HudLayoutTests
 
         await LayOut();
         Rect2 deals = nav.Hud.Deals.Panel.GetGlobalRect();
-        AssertThat(nav.Hud.Deals.Panel.IsVisibleInTree()).IsTrue();
+        Rect2 effects = nav.Hud.Effects.Panel.GetGlobalRect();
+        AssertThat(nav.Hud.Deals.Panel.IsVisibleInTree() && nav.Hud.Effects.Panel.IsVisibleInTree()).IsTrue();
+        AssertThat(effects.Position.Y).IsGreaterEqual(deals.End.Y);
+        AssertThat(effects.End.Y).IsLess(Screen().GetCenter().Y);
         foreach (Control alert in alerts)
         {
-            AssertThat(alert.GetGlobalRect().Position.Y).OverrideFailureMessage($"{alert.Name} {alert.GetGlobalRect()} covers the deals {deals}.").IsGreaterEqual(deals.End.Y);
+            AssertThat(alert.GetGlobalRect().Position.Y).OverrideFailureMessage($"{alert.Name} {alert.GetGlobalRect()} covers the effects {effects}.").IsGreaterEqual(effects.End.Y);
         }
     }
 

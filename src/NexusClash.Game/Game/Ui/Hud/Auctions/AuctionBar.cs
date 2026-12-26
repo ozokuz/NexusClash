@@ -26,7 +26,7 @@ public sealed partial class AuctionBar : VBoxContainer
     [Export] private Label _lotText = null!;
     [Export] private Label _timeText = null!;
     [Export] private UiButton _bidButton = null!;
-    [Export] private Label _noPatents = null!;
+    [Export] private Control _patentRow = null!;
     [Export] private Container _patents = null!;
     [Export] private LicenceRow _licence = null!;
     [Export] private NamingBar _naming = null!;
@@ -72,7 +72,7 @@ public sealed partial class AuctionBar : VBoxContainer
             return;
         }
 
-        ShowLot(match, view, house);
+        ShowLot(match, view, house, rules);
         ShowPatents(match, view, house, rules);
         if (before != null && before.Tick < view.Tick && !match.EffectsSuppressed && match.ControlledSeat is SideId player)
         {
@@ -89,7 +89,7 @@ public sealed partial class AuctionBar : VBoxContainer
         }
     }
 
-    private void ShowLot(MatchController match, MatchView view, AuctionHouseView house)
+    private void ShowLot(MatchController match, MatchView view, AuctionHouseView house, PatentsRecord rules)
     {
         AuctionView? auction = house.Current;
         UpcomingLotView? next = house.Upcoming.Count > 0 ? house.Upcoming[0] : null;
@@ -101,7 +101,7 @@ public sealed partial class AuctionBar : VBoxContainer
         _tooltip = new TooltipContent
         {
             Title = card?.DisplayName ?? "Auction House",
-            Body = $"{(card == null ? string.Empty : $"{card.Describe()}\n")}Everybody bids in the open. Half of what the winner pays leaves the match, the rest goes to its rivals. What you bid is spoken for while you lead.",
+            Body = $"{(card == null ? string.Empty : $"{card.Describe()}\n")}Everybody bids in the open. Rivals of the winner share {rules.LosersPerMille / 10}% of what it pays, the rest leaves the match. What you bid is spoken for while you lead.",
         };
 
         UiKit.SetActive(_bidButton, auction != null && match.ControlledSeat != null);
@@ -114,7 +114,7 @@ public sealed partial class AuctionBar : VBoxContainer
 
     private void ShowPatents(MatchController match, MatchView view, AuctionHouseView house, PatentsRecord rules)
     {
-        UiKit.SetActive(_noPatents, house.Patents.Count == 0);
+        UiKit.SetActive(_patentRow, house.Patents.Count > 0);
         for (int i = 0; i < Mathf.Max(house.Patents.Count, _patentButtons.Count); i++)
         {
             if (i == _patentButtons.Count)

@@ -79,7 +79,7 @@ public sealed partial class LicenceRow : HBoxContainer
         UiKit.SetActive(_actButton, canOffer || canTake);
         _actButton.Text = canTake ? "Take" : isOffered ? "Offered" : "Offer";
         _actButton.Interactable = canTake ? view.SideOf(reader!.Value)?.Books is SideBooksView books && books.SpendingRoom >= patent.Offer!.Value.Each : !isOffered;
-        UiKit.SetActive(_endButton, reader != null && (isOwner || canTake || patent.Licensee == reader) && (patent.Offer != null || patent.Licensee != null));
+        UiKit.SetActive(_endButton, reader != null && (isOwner || canTake || patent.Licensee == reader) && (patent.Offer != null || (patent.Licensee != null && !patent.IsLicenceEnding)));
         _endButton.Text = patent.Licensee != null ? "End" : isOwner ? "Take back" : "No";
     }
 

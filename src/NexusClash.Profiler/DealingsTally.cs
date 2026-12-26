@@ -7,6 +7,7 @@ using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Victory;
 
 namespace NexusClash.Profiler;
 
@@ -101,7 +102,7 @@ internal sealed class DealingsTally(SideId[] sides)
 
         TeamId TeamOf(SideId side) => MatchFormats.TeamOf(match.Settings.Format, side);
         string? scheme = null;
-        if (match.Outcome.EndReason.ToString() == "BoughtOut" && match.Buyouts.Count > 0)
+        if (match.Outcome.EndReason == MatchEndReason.BoughtOut && match.Buyouts.Count > 0)
         {
             Buyout last = match.Buyouts[^1];
             scheme = _hits.LastOrDefault(hit => TeamOf(hit.Sender) == winners && (hit.Victim == last.Side || hit.Victim == hit.Sender) && last.Tick - hit.Tick <= DecidedWithin * TickRate.TicksPerSecond).Scheme;

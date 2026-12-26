@@ -43,6 +43,7 @@ public static partial class MatchViewCodec
             writer.Write(patent.Owner);
             writer.Write(patent.Licensee);
             writer.Write(patent.LicencePrice.Hundredths);
+            writer.Write(patent.IsLicenceEnding);
             writer.Write(patent.Offer?.To);
             writer.Write(patent.Offer?.Each.Hundredths ?? 0L);
         }
@@ -69,7 +70,7 @@ public static partial class MatchViewCodec
         var patents = new PatentView[reader.ReadCount()];
         for (int i = 0; i < patents.Length; i++)
         {
-            PatentView patent = new(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide(), new Credits(reader.ReadInt64()), null);
+            PatentView patent = new(reader.ReadDefinitionId(), reader.ReadSide(), reader.ReadOptionalSide(), new Credits(reader.ReadInt64()), reader.ReadBool(), null);
             SideId? offeredTo = reader.ReadOptionalSide();
             Credits each = new(reader.ReadInt64());
             patents[i] = offeredTo is SideId to ? patent with { Offer = new LicenceOffer(to, each) } : patent;

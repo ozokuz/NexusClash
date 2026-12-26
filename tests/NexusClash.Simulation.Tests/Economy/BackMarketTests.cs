@@ -101,6 +101,23 @@ public sealed class BackMarketTests
         Assert.Null(Assert.IsType<SchemeSold>(Assert.Single(seen.Market!.Ticker, entry => entry is SchemeSold)).Side);
     }
 
+    /// <summary>Not even the interest on what nobody was to know of.</summary>
+    [Fact]
+    public void NothingIsKeptFromAnybodyOnceTheLastSchemeIsUsed()
+    {
+        Match match = TestSchemes.OnFlatGround();
+        EntityId target = TestSchemes.Factory(match, SideId.Orange, default);
+        TestDebt.Give(match, SideId.Cyan, -100, ShippedGoods.Of(ore: 50, wood: 50));
+        TestSchemes.Buy(match, SideId.Cyan, TestSchemes.Stop);
+        Assert.Equal(OrderRejection.None, TestSchemes.Play(match, SideId.Cyan, TestSchemes.Stop, target));
+
+        TestEconomy.RunToSettlement(match);
+        TestLand.RunSeconds(match, 1);
+
+        SideView cyan = TestDeals.Seen(match, SideId.Lime).SideOf(SideId.Cyan)!;
+        Assert.Equal(match.BooksOf(SideId.Cyan)!.Debt, cyan.Worth!.Debt);
+    }
+
     /// <summary>Once it is used up, what it cost leaves the Worth with the next settlement, when so much else changes.</summary>
     [Fact]
     public void WhatASchemeCostLeavesTheWorthWithTheSettlementAfterItWasPlayed()

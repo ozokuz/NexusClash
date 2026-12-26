@@ -20,8 +20,6 @@ internal readonly record struct Ploy(SchemeRecord Scheme, double Value, MatchOrd
 /// </summary>
 internal sealed class Ploys
 {
-    private const int GatePlaces = 6;
-    private const double GateSeconds = 10d;
     private readonly Doubts _doubts;
     private double _gateAt = double.NegativeInfinity;
     private (Vector3 Place, double Value)? _gate;
@@ -49,7 +47,7 @@ internal sealed class Ploys
     /// <summary>How much a loss of <paramref name="rival"/> counts for, as a share of what it loses.</summary>
     public static double HarmOf(IDesk desk, SideId rival)
     {
-        rival = Sight.OwnerOf(desk.View, rival);
+        rival = desk.View.OwnerOf(rival);
         List<SideView> rivals = RivalsOf(desk);
         if (rival == desk.Target || rivals.Count == 1)
         {
@@ -175,7 +173,7 @@ internal sealed class Ploys
             {
                 StopWork when !own => HarmOf(desk, building.Side) * EarningsOf(desk, building) * card.Seconds / 60d,
                 ChangeSpeed speed when own => earns * GainedMinutes(card, speed),
-                GuardBuilding when own && AroundOthers > 0 && !IsGuarded(desk, building.Id) => (earns + desk.Economy.Schemes!.Catalogue[0].Credits) * desk.Rules.GuardPerMille / 1000d,
+                GuardBuilding when own && AroundOthers > 0 && !IsGuarded(desk, building.Id) => (earns + MeanPrice(desk)) * desk.Rules.GuardPerMille / 1000d,
                 _ => 0d,
             };
         }
@@ -183,12 +181,10 @@ internal sealed class Ploys
         return value;
     }
 
-    /// <summary>What it gets out of a moved price: for what it makes and has to spare, and for a lot it buys while that is cheap. What rivals make of the Good counts against it.</summary>
+    /// <summary>What it gets out of a moved price: for what it makes and has to spare, or for what it has to buy. What rivals make of the Good counts against it. Nothing it buys to sell again earns it anything.</summary>
     private static double OnGood(IDesk desk, CardRecord card, MovePrice move, int good)
     {
         double factor = move.PerMille / 1000d;
-        double after = move.AfterPerMille / 1000d;
-        double kept = 1d - (desk.Economy.SaleFeePerMille / 1000d);
         double flow = desk.PaceOf(good);
         foreach (BuildingView building in desk.View.Buildings)
         {
@@ -198,10 +194,8 @@ internal sealed class Ploys
             }
         }
 
-        double lot = desk.CostOf(good, Stash.LotOf(desk, good, desk.Character.ShockCredits));
-        double trade = lot * (factor > 1d ? (factor * kept) - 1d : (after * kept) - factor);
         double spare = factor > 1d ? desk.SaleOf(good, desk.SpareOf(good)) * (factor - 1d) : 0d;
-        return (flow * desk.PriceOf(good) * (factor - 1d) * card.Seconds / 60d) + SimMath.Max(0d, trade) + spare;
+        return (flow * desk.PriceOf(good) * (factor - 1d) * card.Seconds / 60d) + spare;
     }
 
     private double OnRival(IDesk desk, CardRecord card, SideView rival)
@@ -266,7 +260,7 @@ internal sealed class Ploys
     /// <summary>The place for a gate that most of the rivals' Freight passes and least of its own: halfway between a building and its HQ, for a few of them.</summary>
     private (Vector3 Place, double Value)? BestGate(IDesk desk, TollFreight toll)
     {
-        if (desk.Seconds - _gateAt < GateSeconds)
+        if (desk.Seconds - _gateAt < desk.Rules.GateSeconds)
         {
             return _gate;
         }
@@ -282,7 +276,7 @@ internal sealed class Ploys
                 hq ??= building.Side == rival.Side && desk.Definitions.GetBuilding(building.Definition).IsHq ? building : null;
             }
 
-            int tries = GatePlaces;
+            int tries = desk.Rules.GatePlaces;
             foreach (BuildingView building in desk.View.Buildings)
             {
                 if (hq == null || tries == 0 || building.Side != rival.Side || building.Id == hq.Id || building.IsUnderConstruction == true || !desk.Definitions.GetBuilding(building.Definition).IsAutomaticFactory)

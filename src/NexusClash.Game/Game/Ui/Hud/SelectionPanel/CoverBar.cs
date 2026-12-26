@@ -35,8 +35,8 @@ public sealed partial class CoverBar : VBoxContainer
     public void Refresh(BuildingView building, MatchController? match)
     {
         if (match is not { Definitions: MatchDefinitions definitions, LastView: { Shocks: ShocksView shocks } view }
-            || definitions.ModeOrDefault(match.Config.Mode).Economy?.Shocks is not ShocksRecord rules
-            || view.Cards.Any(card => card.Target.Building == building.Id && card.Card == rules.Cover.Id))
+            || definitions.ModeOrDefault(match.Config.Mode).Economy is not { Shocks: ShocksRecord rules } economy
+            || BuildingEffects.IsCovered(view, economy, building.Id))
         {
             Clear();
             return;
@@ -92,9 +92,6 @@ public sealed partial class CoverBar : VBoxContainer
             {
                 int index = i;
                 UiButton added = _buttonScene.Instantiate<UiButton>();
-                added.ThemeTypeVariation = "HudSmallAmberButton";
-                added.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-                added.CustomMinimumSize = new Vector2(0f, 34f);
                 added.Pressed += () => CoverWith(index);
                 _prices.AddChild(added);
                 _buttons.Add(added);

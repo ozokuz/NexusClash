@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -30,20 +29,13 @@ public sealed partial class MatchDefinitions
             last = lot.AtSeconds;
         }
 
-        HashSet<DefinitionId> named = [];
         foreach (CardRecord card in patents.Catalogue)
         {
-            if (!named.Add(card.Id) || mode.Economy.Schemes?.Find(card.Id) != null)
+            card.RequireSane($"Match mode \"{mode.Id}\"");
+            if (card.Target != CardTargetKind.OwnSide || card.NoticeSeconds != 0 || card.Seconds != 0)
             {
-                throw new ArgumentException($"Match mode \"{mode.Id}\" has two cards named \"{card.Id}\".");
+                throw new ArgumentException($"Patent \"{card.Id}\" of Match mode \"{mode.Id}\" has to work on its owner's Side from the start and without end.");
             }
-
-            if (card.Target != CardTargetKind.OwnSide || card.NoticeSeconds != 0 || card.Seconds != 0 || card.Effects.Count == 0)
-            {
-                throw new ArgumentException($"Patent \"{card.Id}\" of Match mode \"{mode.Id}\" has to work on its owner's Side from the start and without end, and to do something.");
-            }
-
-            RequireSaneEffects(card);
         }
     }
 }

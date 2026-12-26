@@ -109,6 +109,9 @@ public sealed record MatchView(
     public bool CanSendOn(SideId side, AbilityRecord ability) =>
         ability is { Effect: DamageStorm { MoveSpeed: > 0f } } && Areas.Any(area => area.Side == side && area.Ability == ability.Id);
 
+    /// <summary>Whoever <paramref name="side"/> belongs to: itself unless somebody bought it.</summary>
+    public SideId OwnerOf(SideId side) => SideOf(side)?.Owner ?? side;
+
     public SideView? SideOf(SideId side)
     {
         foreach (SideView view in Sides)

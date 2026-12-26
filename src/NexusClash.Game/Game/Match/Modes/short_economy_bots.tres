@@ -30,7 +30,6 @@ SchemePauseSeconds = 240
 SchemeNervePerMille = 700
 SchemePursePerMille = 250
 BidPerMille = 900
-ShockCredits = 150
 
 [sub_resource type="Resource" id="shark"]
 script = ExtResource("2")
@@ -59,7 +58,6 @@ SchemePauseSeconds = 180
 SchemeNervePerMille = 1000
 SchemePursePerMille = 300
 BidPerMille = 700
-ShockCredits = 150
 
 [sub_resource type="Resource" id="gambler"]
 script = ExtResource("2")
@@ -89,7 +87,6 @@ SchemePauseSeconds = 150
 SchemeNervePerMille = 1200
 SchemePursePerMille = 500
 BidPerMille = 1400
-ShockCredits = 300
 
 [sub_resource type="Resource" id="gossip"]
 script = ExtResource("2")
@@ -121,7 +118,6 @@ SchemePauseSeconds = 90
 SchemeNervePerMille = 1500
 SchemePursePerMille = 500
 BidPerMille = 800
-ShockCredits = 350
 
 [resource]
 script = ExtResource("1")
@@ -209,6 +205,7 @@ GuardPerMille = 450
 SchemeMemorySeconds = 180
 SchemeHurrySeconds = 120
 VisitSeconds = 90
+VisitMeters = 8
 CoverGainPerMille = 1300
 ReadForecastTimes = 3
 ShockTradeSeconds = 25
@@ -217,4 +214,13 @@ SaveForLotSeconds = 45
 LicenceCredits = 40
 EarlyNewsCredits = 20
 SharesTaken = 2
+RefusedSchemeSeconds = 15
+LeastPausePerMille = 670
+MostPausePerMille = 1340
+GatePlaces = 6
+GateSeconds = 10
+ErrandWayPerMille = 1500
+NewChoicePerMille = 1500
+SpareClaimPerMille = 500
+ExpectedDebtPerMille = 500
 Characters = Array[Resource]([SubResource("miller"), SubResource("shark"), SubResource("gambler"), SubResource("gossip")])

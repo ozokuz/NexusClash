@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace NexusClash.Simulation.Definitions;
 
@@ -19,13 +18,13 @@ public sealed partial class MatchDefinitions
             throw new ArgumentException($"the Back Market of Match mode \"{mode.Id}\" has a number that makes no sense, or nothing to sell.");
         }
 
-        HashSet<DefinitionId> named = [];
         foreach (SchemeRecord scheme in schemes.Catalogue)
         {
             CardRecord card = scheme.Card;
-            if (!named.Add(card.Id) || scheme.Credits < 1 || scheme.BuyOffCredits < 0 || card.NoticeSeconds < 0 || card.Seconds < 0 || card.AfterSeconds < 0 || scheme.OpenBooksSeconds < 0 || !Enum.IsDefined(scheme.Tell) || card.Effects.Count == 0 || !Enum.IsDefined(card.Target))
+            card.RequireSane($"Match mode \"{mode.Id}\"");
+            if (scheme.Credits < 1 || scheme.BuyOffCredits < 0 || scheme.OpenBooksSeconds < 0 || !Enum.IsDefined(scheme.Tell))
             {
-                throw new ArgumentException($"Scheme \"{card.Id}\" of Match mode \"{mode.Id}\" is there twice, does nothing or has a number that makes no sense.");
+                throw new ArgumentException($"Scheme \"{card.Id}\" of Match mode \"{mode.Id}\" has a number that makes no sense.");
             }
 
             if (card.Seconds == 0 && card.EffectOf<GuardBuilding>() == null && card.EffectOf<HideTrades>() == null)
@@ -38,7 +37,6 @@ public sealed partial class MatchDefinitions
                 throw new ArgumentException($"Scheme \"{card.Id}\" would take what its victim holds before that can use it.");
             }
 
-            RequireSaneEffects(card);
             bool isOnBuilding = card.Target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding or CardTargetKind.RivalPlace;
             if (scheme.Tell switch
             {
@@ -73,14 +71,6 @@ public sealed partial class MatchDefinitions
                     throw new ArgumentException($"Scheme \"{insurance.Id}\" pays more than it and \"{closing.Id}\" cost together.");
                 }
             }
-        }
-    }
-
-    private static void RequireSaneEffects(CardRecord card)
-    {
-        foreach (CardEffect effect in card.Effects)
-        {
-            effect.RequireSane($"Card \"{card.Id}\"", card.Target);
         }
     }
 }

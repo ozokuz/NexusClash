@@ -101,8 +101,8 @@ internal sealed class Sight
                 }
 
                 bool isMeant = card.Target.Building == building.Id || card.Target.Side is SideId;
-                double factor = isMeant && (card.Target.Side is not SideId side || OwnerOf(view, side) == OwnerOf(view, building.Side)) ? speed
-                    : slow != null && ShockSources.GoodOf(building, desk.Definitions) is DefinitionId good && slow.Goods.Contains(good) && !IsCovered(desk, building.Id) ? slow.PerMille / 1000d : 1d;
+                double factor = isMeant && (card.Target.Side is not SideId side || view.OwnerOf(side) == view.OwnerOf(building.Side)) ? speed
+                    : slow != null && ShockSources.GoodOf(building, desk.Definitions) is DefinitionId good && slow.Goods.Contains(good) && !BuildingEffects.IsCovered(view, desk.Economy, building.Id) ? slow.PerMille / 1000d : 1d;
                 if (factor != 1d)
                 {
                     _speeds[building.Id] = SpeedOf(building.Id) * factor;
@@ -110,21 +110,4 @@ internal sealed class Sight
             }
         }
     }
-
-    /// <summary>True when a card has <paramref name="building"/> work on through a shock.</summary>
-    public static bool IsCovered(IDesk desk, EntityId building)
-    {
-        foreach (CardView card in desk.View.Cards)
-        {
-            if (card.Target.Building == building && desk.CardOf(card.Card).EffectOf<WorkThroughShocks>() != null)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Whoever <paramref name="side"/> belongs to: itself unless somebody bought it.</summary>
-    public static SideId OwnerOf(MatchView view, SideId side) => view.SideOf(side)?.Owner ?? side;
 }

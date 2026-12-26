@@ -405,7 +405,7 @@ The stall beside the **Exchange** that sells **Schemes**, a few at a time and th
 _Avoid_: Black market, shop
 
 **Scheme**:
-Something a **Side** buys at the **Back Market** and uses once, by an **Order**: on a building (**Strike**, **Watchman**), on a **Good** (**False Shortage**, **Phantom Ship**), on a rival (**Planted Rumour**, **Leaked Books**, **Inspector**), on a **Stake** or a **Construction site** (**Forged Claim**), on a place on the **Map** (**Toll Gate**), on any Side (**Lost Paperwork**) or for itself (**Straw Buyer**, **Paid-up Policy**, **Lights On**, **Open Day**). A Side holds only a few, and only a **Spectator** sees whose they are. What one makes players see can be false, but nobody ever trades at a false price. Most leave a **Tell**; those a Side plays openly leave none. A building or a Good that was hit is safe from others for a while, and a Side is safe from the same Scheme for longer.
+Something a **Side** buys at the **Back Market** and uses once, by an **Order**: on a building (**Strike**, **Watchman**), on a **Good** (**False Shortage**, **Phantom Ship**), on a rival (**Planted Rumour**, **Leaked Books**, **Inspector**), on a **Stake** or a **Construction site** (**Forged Claim**), on a place on the **Map** (**Toll Gate**), on any Side (**Lost Paperwork**) or for itself (**Straw Buyer**, **Paid-up Policy**, **Lights On**, **Open Day**). A Side holds only a few, and only a **Spectator** sees whose they are. What one makes players see can be false, but nobody ever trades at a false price. What was bought while a Scheme or a shock moved its price is sold for no more than it cost. Most leave a **Tell**; those a Side plays openly leave none. A building or a Good that was hit is safe from others for a while, and a Side is safe from the same Scheme for longer.
 _Avoid_: Card (when meaning only these), trick, **Ability** (that is a **Hero**'s)
 
 **Tell**:
@@ -421,7 +421,7 @@ A **Scheme** that stops one building of a rival that makes something. Its **Crew
 _Avoid_: Attack, sabotage
 
 **Watchman**:
-A **Scheme** that guards one's own building and those of the same **Team** touching it, until it has stopped one Scheme and had its sender **Exposed**. Rivals see its lantern only from near.
+A **Scheme** that guards one's own building and those of the same **Team** touching it, **Construction sites** too, until it has stopped one Scheme and had its sender **Exposed**. Rivals see its lantern only from near.
 _Avoid_: Guard, shield
 
 **False Shortage**:
@@ -433,7 +433,7 @@ A **Scheme** that announces a **Trader** who never comes, which makes one **Good
 _Avoid_: Fake Trader
 
 **Planted Rumour**:
-A **Scheme** that has a paper write that a rival is in trouble. Its **Shares** cost less for everyone, but its **Worth** stays. The rival can end it by opening its books: everyone reads its **Stockpile** for a while. Its **Tell** is the date of the paper, and only that rival can find it.
+A **Scheme** that has a paper write that a rival is in trouble. Its **Shares** cost less for everyone, but its **Worth** stays, and one bought then brings only that part of its price when it is sold. The rival can end it by opening its books: everyone reads its **Stockpile** for a while. Its **Tell** is the date of the paper, and only that rival can find it.
 _Avoid_: Slander
 
 **Leaked Books**:
@@ -481,7 +481,7 @@ A technology that only one **Side** owns, bought at the **Auction House**. It ch
 _Avoid_: Upgrade, research, card (when meaning only these)
 
 **Licence**:
-Leave to use a rival's **Patent**, for **Credits** that are paid when it is taken and again every minute. An owner has one at a time to give, only to a Side of another **Team**, and the offer is known only to the two. Either ends it at any time. It also ends when it isn't paid and when either Side is bought.
+Leave to use a rival's **Patent**, for **Credits** that are paid when it is taken and again every minute. An owner has one at a time to give, only to a Side of another **Team**, and the offer is known only to the two. When either wants no more of it, it works until the next payment would be due. It also ends when it isn't paid, and at once when either Side of it is bought.
 _Avoid_: Rent, lease, **Loan** (that is of **Goods**)
 
 **Shock**:

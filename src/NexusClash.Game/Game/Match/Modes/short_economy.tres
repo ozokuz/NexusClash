@@ -341,6 +341,9 @@ LengthMinutes = PackedInt32Array(15, 20, 30, 45)
 OpeningCredits = PackedInt32Array(250, 500, 1000, 2000)
 ClaimsCanBeOff = true
 TradersCanBeOff = true
+SchemesCanBeOff = true
+PatentsCanBeOff = true
+ShocksCanBeOff = true
 
 [resource]
 script = ExtResource("1")

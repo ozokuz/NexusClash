@@ -10,6 +10,7 @@ using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Orders;
 using NexusClash.Simulation.Views;
 using NexusClash.Systems.Goods;
+using NexusClash.Ui.Hud.Hints;
 using NexusClash.World;
 using NexusClash.World.Environments;
 using NexusClash.World.MapGeneration;
@@ -30,6 +31,7 @@ internal static class MarketStaging
     public const string DealsShot = "hud_deals";
     public const string TraderShot = "hud_trader";
     public const string StrikeShot = "hud_strike";
+    public const string TellHintShot = "hud_tell_hint";
     public const string BackMarketShot = "hud_back_market";
     public const string LiesShot = "hud_lies";
     public const string LiesSpectatorShot = "hud_lies_spectator";
@@ -53,7 +55,7 @@ internal static class MarketStaging
 
     public static readonly string[] Shots =
     [
-        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, BackMarketShot, LiesShot, LiesSpectatorShot, LandSchemesShot, OfficeSchemesShot, AuctionShot, PatentShot, EveryPatentShot, FoldedShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot,
+        OpenShot, StationsShot, SpectatorShot, WorthShot, DealsShot, TraderShot, StrikeShot, TellHintShot, BackMarketShot, LiesShot, LiesSpectatorShot, LandSchemesShot, OfficeSchemesShot, AuctionShot, PatentShot, EveryPatentShot, FoldedShot, ForecastShot, WetWeekShot, FlareShot, IndustryShot, HouseholdShot,
     ];
 
     /// <summary>Builds the match scene of <paramref name="shotId"/> under <paramref name="parent"/>.</summary>
@@ -80,7 +82,7 @@ internal static class MarketStaging
             settings = settings with { Map = settings.Fit(settings.Map) };
         }
 
-        if (shotId is WorthShot or DealsShot or StrikeShot or BackMarketShot or LiesShot or LandSchemesShot or OfficeSchemesShot or AuctionShot or PatentShot or EveryPatentShot or FoldedShot)
+        if (shotId is WorthShot or DealsShot or StrikeShot or TellHintShot or BackMarketShot or LiesShot or LandSchemesShot or OfficeSchemesShot or AuctionShot or PatentShot or EveryPatentShot or FoldedShot)
         {
             settings = settings with
             {
@@ -118,8 +120,15 @@ internal static class MarketStaging
             return DealsStaging.Stage(arena, sides[0], sides[1], lookAtLanding: shotId == TraderShot);
         }
 
-        if (shotId is StrikeShot or BackMarketShot)
+        if (shotId is StrikeShot or TellHintShot or BackMarketShot)
         {
+            if (shotId == TellHintShot)
+            {
+                // The capture starts with every hint seen.
+                GameSettings.From(match)?.ForgetHints();
+                GameSettings.From(match)?.SetHintSeen(FirstMatchHints.Claim);
+            }
+
             return SchemesStaging.Stage(arena, sides[0], sides[1], lookAtStall: shotId == BackMarketShot);
         }
 
@@ -188,7 +197,7 @@ internal static class MarketStaging
         {
             nav.Hud!.Market.Pick(StagedGoods.Ore);
         }
-        else if (shotId is TraderShot or StrikeShot or BackMarketShot or LiesShot or LiesSpectatorShot or LandSchemesShot or OfficeSchemesShot)
+        else if (shotId is TraderShot or StrikeShot or TellHintShot or BackMarketShot or LiesShot or LiesSpectatorShot or LandSchemesShot or OfficeSchemesShot)
         {
             nav.Hud!.Deals.Refresh();
         }

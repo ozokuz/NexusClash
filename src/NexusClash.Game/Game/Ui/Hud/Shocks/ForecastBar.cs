@@ -13,7 +13,7 @@ namespace NexusClash.Ui.Hud.Shocks;
 
 /// <summary>
 /// The board with the forecast in the deals panel, authored in forecast_bar.tscn: the shock that is on and the one that is coming, each with its icon, a sentence and a clock, and for the coming one
-/// what is known of its strength and the button that pays to read it. It takes no room while there is neither.
+/// what is known of its strength and the button that pays to read it. A sentence too long for its line is whole in the tooltip. It takes no room while there is neither.
 /// </summary>
 public sealed partial class ForecastBar : VBoxContainer
 {
@@ -30,6 +30,8 @@ public sealed partial class ForecastBar : VBoxContainer
 
     private MatchController? _match;
     private MatchView? _before;
+    private TooltipContent _currentTooltip = new();
+    private TooltipContent _forecastTooltip = new();
 
     /// <summary>Raised with what the player should be told in a word: a forecast is out, or a shock hits.</summary>
     public event Action<string>? NewsHeard;
@@ -40,11 +42,11 @@ public sealed partial class ForecastBar : VBoxContainer
     public string KnownText => _knownText.Text;
     public UiButton ReadButton => _readButton;
 
-    public override void _Ready() => UiKit.AddTooltip(_knownText, new TooltipContent
+    public override void _Ready()
     {
-        Title = "Forecast",
-        Body = "A shock is mild or hard, and nobody is told which before it hits. You can pay to read it. The others see that you did, but not what you read.",
-    });
+        UiKit.AddTooltip(_currentRow, () => _currentTooltip);
+        UiKit.AddTooltip(_forecastRow, () => _forecastTooltip);
+    }
 
     /// <summary>Shows what <paramref name="view"/> knows of shocks.</summary>
     public void Refresh(MatchController match, MatchView view)
@@ -64,6 +66,7 @@ public sealed partial class ForecastBar : VBoxContainer
         {
             _currentIcon.Texture = here.Icon;
             UiKit.SetText(_currentText, ShockText.Current(here, current!.IsHard));
+            _currentTooltip = new TooltipContent { Title = $"{here.DisplayName}, {ShockText.Strength(current!.IsHard)}", Body = here.DescribeStrength(current.IsHard) };
             UiKit.SetText(_currentClock, $"{ShockText.Clock(current.SecondsLeft)} left");
             if (isNews && before!.Current == null)
             {
@@ -85,6 +88,11 @@ public sealed partial class ForecastBar : VBoxContainer
     {
         _forecastIcon.Texture = coming.Icon;
         UiKit.SetText(_forecastText, ShockText.Forecast(coming));
+        _forecastTooltip = new TooltipContent
+        {
+            Title = $"Forecast: {coming.DisplayName}",
+            Body = $"{coming.Description}\nA shock is mild or hard, and nobody is told which before it hits. You can pay to read it. The others see that you did, but not what you read.",
+        };
         UiKit.SetText(_forecastClock, $"in {ShockText.Clock(forecast.HitsInSeconds)}");
         UiKit.SetText(_knownText, ShockText.Known(forecast, match.ControlledSeat));
         bool canRead = forecast.IsHard == null && match.ControlledSeat != null;

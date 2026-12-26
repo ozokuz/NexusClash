@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using GdUnit4;
 using Godot;
 using NexusClash.App;
+using NexusClash.Cards;
+using NexusClash.Cards.Effects;
 using NexusClash.Cards.Props;
 using NexusClash.Entities.Buildings;
 using NexusClash.Match;
@@ -14,6 +16,7 @@ using NexusClash.Simulation.Orders;
 using NexusClash.Systems.Construction;
 using NexusClash.Tests.Shared;
 using NexusClash.Tools;
+using NexusClash.Ui.Hud.Effects;
 using NexusClash.Ui.Hud.Market;
 using NexusClash.Ui.Hud.Rivals;
 using NexusClash.Ui.Hud.Schemes;
@@ -106,13 +109,20 @@ public sealed class SchemesHudTests
         AssertThat(_match.LastView!.Market!.Ticker.OfType<SenderExposed>().Single().Side).IsEqual(SideId.Orange);
 
         // It works all the same, until the crew is paid.
-        _match.RunTicks(10 * TickRate.TicksPerSecond);
+        _match.RunTicks(Card(_strike.Value).NoticeSeconds * TickRate.TicksPerSecond);
         AssertThat(prop.ShowsWorking).IsTrue();
-        _nav.PlayerInput.Selection.SelectSingleBuilding(factory!);
-        AssertThat(_nav.Hud!.SelectionView.CardBar.StatusText).StartsWith("On strike for ");
+        _nav.Hud!.Effects.Refresh();
+        EffectRow row = _nav.Hud.Effects.Rows.Single();
+        AssertThat(row.EffectText).Contains("Strike");
+        AssertThat(row.ClockText).IsNotEmpty();
+        row.EmitSignal(BaseButton.SignalName.Pressed);
+        AssertThat(_nav.PlayerInput.Selection.SelectedBuilding).IsEqual(factory);
+        AssertThat(_nav.Hud.SelectionView.CardBar.StatusText).StartsWith("On strike for ");
         _nav.Hud.SelectionView.CardBar.BuyOffButton.InvokeClick();
         _match.RunTicks(1);
         AssertThat(_match.Simulation.CardsInPlay.Count).IsEqual(0);
+        _nav.Hud.Effects.Refresh();
+        AssertThat(_nav.Hud.Effects.Rows.Count).IsEqual(0);
         SceneTree tree = _nav.GetTree();
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -164,7 +174,7 @@ public sealed class SchemesHudTests
         _match.Simulation!.GiveScheme(SideId.Orange, new DefinitionId("planted_rumour"));
         _match.Submit(MatchOrder.PlaySchemeOnSide(SideId.Orange, new DefinitionId("planted_rumour"), _match.LocalSide));
         Play(2);
-        AssertThat(own.RumourText).Contains("25% less");
+        AssertThat(own.RumourText).Contains($"{(1000 - Card("planted_rumour").Effects.OfType<MoveSharePriceDefinition>().Single().PerMille) / 10}% less");
         AssertThat(rival.BooksText).IsEmpty();
 
         own.OpenBooksButton.InvokeClick();
@@ -189,6 +199,8 @@ public sealed class SchemesHudTests
         CardProp lamp = Props().Props.Values.Single();
         AssertThat(lamp.GlobalPosition.DistanceTo(_nav.Arena!.PlayerHq.GlobalPosition)).IsLess(8f);
         AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).IsEmpty();
+        _nav.Hud.Effects.Refresh();
+        AssertThat(_nav.Hud.Effects.Rows.Count).IsEqual(0);
         CardBar bar = _nav.Hud.SelectionView.CardBar;
         bar.Refresh(_match.LastView!.Buildings.Single(building => building.Id == _nav.Arena.PlayerHq.Id), _match);
         AssertThat(bar.StatusText).IsEmpty();
@@ -204,7 +216,7 @@ public sealed class SchemesHudTests
         Pick("straw_buyer");
         Play(1);
         AssertThat(Props().Props.Count).IsEqual(0);
-        AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).IsEqual("Straw Buyer: 3 more trades");
+        AssertThat(_nav.Hud!.Deals.BackMarket.WorkingText).IsEqual($"Straw Buyer: {Card("straw_buyer").Effects.OfType<HideTradesDefinition>().Single().Trades} more trades");
 
         _match.Submit(MatchOrder.BuyShare(SideId.Orange, SideId.Orange, null, Credits.Of(9999)));
         Play(2);
@@ -285,16 +297,17 @@ public sealed class SchemesHudTests
         _match.Simulation.GiveScheme(SideId.Orange, new DefinitionId("inspector"));
         _match.Submit(MatchOrder.PlaySchemeOnSide(SideId.Orange, new DefinitionId("inspector"), _match.LocalSide));
         Play(2);
-        Node3D hat = Props().Props.Values.Single().GetNode<Node3D>("Walker");
-        float far = hat.Position.Z;
-        AssertThat(far).IsGreater(5f);
+        CardProp inspector = Props().Props.Values.Single();
+        AssertThat(inspector.WalkerMetersAway).IsGreater(5f);
 
-        Play(20 * TickRate.TicksPerSecond);
+        Play(Card("inspector").NoticeSeconds * TickRate.TicksPerSecond);
 
-        AssertThat(hat.Position.Z).IsEqualApprox(0f, 0.1f);
+        AssertThat(inspector.WalkerMetersAway).IsEqualApprox(0f, 0.1f);
         AssertThat(_nav.Hud!.Deals.BackMarket.PocketButtons.Count).IsEqual(0);
-        AssertThat(_nav.Hud.Ticker.Entries.Any(entry => entry.Text.EndsWith("an Inspector takes a Watchman from you"))).IsTrue();
+        AssertThat(_nav.Hud.Ticker.Entries.Any(entry => entry.Text.EndsWith("you lose a Watchman in a search"))).IsTrue();
     }
+
+    private static CardDefinition Card(string id) => MatchConfig.FindCard(new DefinitionId(id))!;
 
     /// <summary>Has the player hold <paramref name="scheme"/> and click it in the HUD.</summary>
     private void Pick(string scheme)

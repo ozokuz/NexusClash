@@ -145,6 +145,7 @@ class PatentTests(unittest.TestCase):
                 "sides": sides,
                 "patent": patent,
                 "patentSeat": 0,
+                "patentMinute": 5,
             }
 
         jobs = patent_matches.plan_patent_jobs([{"seed": 1, "factions": ["a", "b"]}], ["post"])

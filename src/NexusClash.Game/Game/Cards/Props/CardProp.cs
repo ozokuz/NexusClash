@@ -36,6 +36,9 @@ public sealed partial class CardProp : Node3D
 
     public bool ShowsWorking => _working is { Visible: true };
 
+    /// <summary>How far whoever comes walking still is from the building, in metres; 0 when nobody does.</summary>
+    public float WalkerMetersAway => _walker?.Position.Z ?? 0f;
+
     /// <summary>What a Spectator reads over it; empty for a player.</summary>
     public string SenderText => _senderLabel is { Visible: true } label ? label.Text : string.Empty;
 

@@ -7,8 +7,8 @@ namespace NexusClash.Simulation.Matches;
 
 /// <summary>
 /// Who owns which Patent, and licences for them. A Patent works for its owner as a card on its Side (Match.SideCards.cs), and a licence is the same card on a rival's, so a rule that
-/// a Patent changes never asks whose it is. A licence is for one rival at a time, costs Credits as it is taken and again and again after that, and ends when either wants it to,
-/// when it isn't paid, and when either is bought. The Credits only change hands.
+/// a Patent changes never asks whose it is. A licence is for one rival at a time, costs Credits as it is taken and again and again after that, and ends when it isn't paid,
+/// when either is bought, and, once what was paid for is over, when either wants it to. The Credits only change hands.
 /// </summary>
 public sealed partial class Match
 {
@@ -126,7 +126,7 @@ public sealed partial class Match
         return OrderRejection.None;
     }
 
-    /// <summary>The owner or the licensee ends the licence, or the owner takes an offer back, or the one it is for turns it down.</summary>
+    /// <summary>The owner or the licensee has the licence end when it would be paid again, or the owner takes an offer back, or the one it is for turns it down.</summary>
     private OrderRejection EndLicence(AuctionHouse house, SideId side, DefinitionId patent)
     {
         int index = house.MutablePatents.FindIndex(held => held.Patent == patent && (held.Owner == side || held.Offer?.To == side || held.Licence?.Side == side));
@@ -135,7 +135,19 @@ public sealed partial class Match
             return OrderRejection.LicenceGone;
         }
 
-        EndLicenceAt(house, index);
+        PatentHolding held = house.Patents[index];
+        if (held.Licence is not Licence licence)
+        {
+            house.MutablePatents[index] = held with { Offer = null };
+            return OrderRejection.None;
+        }
+
+        if (licence.IsEnding)
+        {
+            return OrderRejection.AlreadySet;
+        }
+
+        house.MutablePatents[index] = held with { Licence = licence with { IsEnding = true } };
         return OrderRejection.None;
     }
 
@@ -150,7 +162,7 @@ public sealed partial class Match
         house.MutablePatents[index] = held with { Offer = null, Licence = null };
     }
 
-    /// <summary>Whoever has a licence pays for it when it is due, on Debt if it must; one that would go past its limit loses it.</summary>
+    /// <summary>Whoever has a licence pays for it when it is due, on Debt if it must; one that would go past its limit loses it, as does one of which either wants no more.</summary>
     private void TickLicences()
     {
         if (_auctionHouse is not AuctionHouse house || _outcome.IsOver)
@@ -166,7 +178,7 @@ public sealed partial class Match
                 continue;
             }
 
-            if (Pay(licence.Side, licence.Each) == OrderRejection.None)
+            if (!licence.IsEnding && Pay(licence.Side, licence.Each) == OrderRejection.None)
             {
                 BooksOf(held.Owner)!.Receive(licence.Each);
                 house.MutablePatents[i] = held with { Licence = licence with { NextPaymentAt = licence.NextPaymentAt + TicksOf(PatentRules!.LicenceSeconds) } };

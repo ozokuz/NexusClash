@@ -110,7 +110,7 @@ public sealed partial class Match
                 target = new CardTarget(Good: _market.Goods[order.Value].Id);
                 return OrderRejection.None;
             case CardTargetKind.RivalPlace:
-                return FindRivalPlace(side, order.Target, out target, out victim);
+                return FindRivalPlace(side, order.Target, out target, out victim, out building);
             case CardTargetKind.Ground:
                 return FindGround(side, rules, card, order.Point, out target);
             case CardTargetKind.RivalSide or CardTargetKind.OwnSide or CardTargetKind.AnySide:
@@ -156,7 +156,7 @@ public sealed partial class Match
             return OrderRejection.NotOperational;
         }
 
-        if ((card.EffectOf<StopWork>() != null || card.EffectOf<ChangeSpeed>() != null) && found.AutomaticFactory == null && found.ProductionBuilding == null)
+        if (card.Effects.Any(effect => effect.NeedsWork) && found.AutomaticFactory == null && found.ProductionBuilding == null)
         {
             return OrderRejection.NothingToAffect;
         }
@@ -305,6 +305,15 @@ public sealed partial class Match
             }
 
             pocket.Clear();
+        }
+    }
+
+    /// <summary>The new owner of <paramref name="building"/> is the victim of what hit it: it bears that, and so the Tell and what it brings are its own.</summary>
+    private void PassHits(EntityId building, SideId owner)
+    {
+        for (int i = 0; i < _schemeHits.Count; i++)
+        {
+            _schemeHits[i] = _schemeHits[i].Target.Building == building ? _schemeHits[i] with { Victim = owner } : _schemeHits[i];
         }
     }
 

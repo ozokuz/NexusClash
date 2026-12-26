@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Numerics;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Economy;
 using NexusClash.Simulation.Matches;
@@ -10,10 +11,10 @@ namespace NexusClash.Simulation.Bot.Business;
 /// <summary>Buys Schemes at the Back Market, plays them where they are worth most, and answers those that hit the Bot.</summary>
 internal sealed class SchemeDirector
 {
-    private const double RefusedSeconds = 15d;
+    /// <summary>How much longer than it takes a Worker stands somewhere to read, in seconds, as decisions and steps are not that exact.</summary>
+    private const double ReadingMargin = 1d;
     private readonly MatchRandom _random;
     private readonly Doubts _doubts;
-    private readonly Stash _stash;
     private readonly Ploys _ploys;
     private readonly Delays<EntityId> _answers;
     private readonly Delays<long> _rumours;
@@ -26,11 +27,10 @@ internal sealed class SchemeDirector
     private double _nextPlayAt;
     private double _nextVisitAt;
 
-    public SchemeDirector(MatchRandom random, Doubts doubts, Stash stash)
+    public SchemeDirector(MatchRandom random, Doubts doubts)
     {
         _random = random;
         _doubts = doubts;
-        _stash = stash;
         _ploys = new Ploys(doubts);
         _answers = new Delays<EntityId>(random);
         _rumours = new Delays<long>(random);
@@ -126,12 +126,6 @@ internal sealed class SchemeDirector
         CardRecord card = ploy.Scheme.Card;
         MovePrice? move = card.EffectOf<MovePrice>();
         double until = desk.Seconds + card.NoticeSeconds + card.Seconds;
-        if (move is { PerMille: > 1000 })
-        {
-            // What it buys now it sells for the price that everybody else believes.
-            _stash.Buy(desk, ploy.Good, desk.Seconds, until - desk.Rules.LookSeconds);
-        }
-
         if (!desk.Does(ploy.Order))
         {
             _refused[ploy.Order] = desk.Seconds;
@@ -139,7 +133,7 @@ internal sealed class SchemeDirector
         }
 
         _heldSince.Remove(card.Id);
-        _nextPlayAt = desk.Seconds + (desk.Character.SchemePauseSeconds * (0.67d + (_random.NextDouble() * 0.67d)));
+        _nextPlayAt = desk.Seconds + (desk.Character.SchemePauseSeconds * (desk.Rules.LeastPausePerMille + (_random.NextDouble() * (desk.Rules.MostPausePerMille - desk.Rules.LeastPausePerMille))) / 1000d);
         if (move != null)
         {
             _doubts.Know(ploy.Good, move, desk.Seconds, until + card.AfterSeconds);
@@ -148,8 +142,8 @@ internal sealed class SchemeDirector
 
     private System.Predicate<MatchOrder> IsRefused(IDesk desk)
     {
-        double now = desk.Seconds;
-        return order => _refused.TryGetValue(order, out double at) && now - at < RefusedSeconds;
+        double since = desk.Seconds - desk.Rules.RefusedSchemeSeconds;
+        return order => _refused.TryGetValue(order, out double at) && at > since;
     }
 
     /// <summary>True when somebody is about to take one of its Schemes.</summary>
@@ -184,7 +178,7 @@ internal sealed class SchemeDirector
     }
 
     /// <summary>
-    /// Sends somebody past the HQ of a rival, as nobody can do anything to buildings they never found: the one the Bot buys out, or else the one nobody went to for longest.
+    /// Sends somebody to within sight of the HQ of a rival, as nobody can do anything to buildings they never found: the one the Bot buys out, or else the one nobody went to for longest.
     /// </summary>
     private void LookAround(IDesk desk)
     {
@@ -209,7 +203,14 @@ internal sealed class SchemeDirector
         }
 
         _nextVisitAt = desk.Seconds + desk.Rules.VisitSeconds;
-        if (goal != null && desk.SendReader(goal.Position, 0d))
+        if (goal == null)
+        {
+            return;
+        }
+
+        // On the side of the middle of the Map, where most come from.
+        Vector3 before = goal.Position - (Vector3.Normalize(goal.Position) * desk.Rules.VisitMeters);
+        if (desk.SendReader(before, 0d))
         {
             _visited[goal.Side] = desk.Seconds;
         }
@@ -261,8 +262,8 @@ internal sealed class SchemeDirector
     /// <summary>Sends a Worker to a stake of its own that is held up, or to a gate most of whose toll is its own.</summary>
     private static void Read(IDesk desk, SchemeRecord scheme, CardView card, EndWhenRead reading, double left)
     {
-        System.Numerics.Vector3? place = card.Target.Ground;
-        if (scheme.Card.EffectOf<TollFreight>() is TollFreight toll && place is System.Numerics.Vector3 gate)
+        Vector3? place = card.Target.Ground;
+        if (scheme.Card.EffectOf<TollFreight>() is TollFreight toll && place is Vector3 gate)
         {
             (int own, _) = desk.FreightPassing(gate, toll.Width);
             place = own * desk.Rules.TollGain * left / scheme.Card.Seconds > desk.EarningsOfAll / SimMath.Max(1, desk.View.SideOf(desk.Seat)?.UnitCount ?? 1) ? place : null;
@@ -278,9 +279,9 @@ internal sealed class SchemeDirector
             place = site.Position;
         }
 
-        if (place is System.Numerics.Vector3 point)
+        if (place is Vector3 point)
         {
-            desk.SendReader(point, reading.WorkerSeconds + 1d);
+            desk.SendReader(point, reading.WorkerSeconds + ReadingMargin);
         }
     }
 

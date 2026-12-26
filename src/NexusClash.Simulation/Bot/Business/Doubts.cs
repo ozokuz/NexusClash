@@ -7,13 +7,12 @@ using NexusClash.Simulation.Views;
 namespace NexusClash.Simulation.Bot.Business;
 
 /// <summary>
-/// What a Bot makes of prices that somebody or something moved. It goes by a new price at first, whatever is behind it, and only after a while thinks better of it: then it plans with the price from before, holds on to
-/// what is too cheap and buys some of it. Of a shock and of its own Schemes it knows at once.
+/// What a Bot makes of prices that somebody or something moved. It goes by a new price at first, whatever is behind it, and only after a while thinks better of it: then it plans with the price from before and
+/// holds on to what is too cheap. Of a shock and of its own Schemes it knows at once.
 /// </summary>
 internal sealed class Doubts
 {
     private readonly MarketOutlook _outlook;
-    private readonly Stash _stash;
     private readonly Delays<EntityId> _cards;
     private readonly Delays<long> _news;
     private readonly HashSet<EntityId> _seen = [];
@@ -21,10 +20,9 @@ internal sealed class Doubts
     private readonly Dictionary<int, Move> _moves = [];
     private readonly Dictionary<int, double> _movedAt = [];
 
-    public Doubts(MatchRandom random, MarketOutlook outlook, Stash stash)
+    public Doubts(MatchRandom random, MarketOutlook outlook)
     {
         _outlook = outlook;
-        _stash = stash;
         _cards = new Delays<EntityId>(random);
         _news = new Delays<long>(random);
     }
@@ -73,10 +71,6 @@ internal sealed class Doubts
             {
                 _moves[good] = move with { IsDoubted = true };
                 _outlook.Doubt(good, isTooCheap: !move.IsDear);
-                if (!move.IsDear)
-                {
-                    _stash.Buy(desk, good, from: now, until: move.Until + desk.Rules.DoubtMostSeconds);
-                }
             }
         }
     }

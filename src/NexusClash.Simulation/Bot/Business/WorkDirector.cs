@@ -22,6 +22,7 @@ internal sealed class WorkDirector
     private readonly HashSet<Vector3> _looked = [];
     private readonly Dictionary<EntityId, double> _toggled = [];
     private readonly Dictionary<EntityId, double> _readsUntil = [];
+    private readonly List<EntityId> _visitors = [];
     private WorkPlan? _plan;
     private WorkPlan? _now;
     private EntityId _scout;
@@ -79,6 +80,7 @@ internal sealed class WorkDirector
 
     public void Tick(BusinessWorld world, IReadOnlyList<Pace> always)
     {
+        BringBack(world);
         SendBuilders(world);
         SendScout(world);
         Look(world, always);
@@ -125,7 +127,7 @@ internal sealed class WorkDirector
         return nearest;
     }
 
-    /// <summary>Sends a Worker to stand at <paramref name="place"/> for <paramref name="seconds"/> besides the way there; false when nobody can go.</summary>
+    /// <summary>Sends a Worker to stand at <paramref name="place"/> for <paramref name="seconds"/> besides the way there, or only to look and turn back when that is 0; false when nobody can go.</summary>
     public bool SendReader(BusinessWorld world, Vector3 place, double seconds)
     {
         if (Nearest(world, world.Home, place, onlyUnladen: true) is not UnitState reader || !world.Does(MatchOrder.GroupMove(MatchOrderKind.Move, reader.Side, [reader.Id], place, -1f, 0.5f)))
@@ -133,8 +135,33 @@ internal sealed class WorkDirector
             return false;
         }
 
-        _readsUntil[reader.Id] = world.Seconds + seconds + (BotWorld.HorizontalDistance(reader.Position, place) * 1.5d / world.Home.WorkerSpeed);
+        _readsUntil[reader.Id] = world.Seconds + seconds + (BotWorld.HorizontalDistance(reader.Position, place) * world.Rules.ErrandWayPerMille / 1000d / world.Home.WorkerSpeed);
+        if (seconds <= 0d)
+        {
+            _visitors.Add(reader.Id);
+        }
+
         return true;
+    }
+
+    /// <summary>Calls back whoever has looked at what it was sent to see: one that stayed among a rival's buildings could be built in.</summary>
+    private void BringBack(BusinessWorld world)
+    {
+        for (int i = _visitors.Count - 1; i >= 0; i--)
+        {
+            if (world.Match.TryGetUnit(_visitors[i], out UnitState visitor) && visitor.IsAlive && visitor.Mover.IsMoving)
+            {
+                continue;
+            }
+
+            if (visitor is { IsAlive: true } && world.Home.Hq is BuildingState hq)
+            {
+                world.Does(MatchOrder.GroupMove(MatchOrderKind.Move, visitor.Side, [visitor.Id], hq.Position, -1f, 0.5f));
+            }
+
+            _readsUntil.Remove(_visitors[i]);
+            _visitors.RemoveAt(i);
+        }
     }
 
     /// <summary>True while <paramref name="worker"/> does something it should finish: a stake, a site, a race, something to read or a look around.</summary>

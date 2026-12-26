@@ -58,6 +58,12 @@ public sealed class Market
     /// <summary>How many of <paramref name="good"/> its price goes by: those on the Shelf, those lent from it and those a card makes everybody believe in.</summary>
     public int PricedShelfOf(DefinitionId good) => SimMath.Max(0, _shelves[Known(good)] + _imagined[Known(good)]);
 
+    /// <summary>How many of <paramref name="good"/> its price would go by without cards.</summary>
+    public int PlainShelfOf(DefinitionId good) => _shelves[Known(good)];
+
+    /// <summary>True while a card moves the price of <paramref name="good"/>.</summary>
+    public bool IsMoved(DefinitionId good) => _imagined[Known(good)] != 0;
+
     /// <summary>How many of <paramref name="good"/> there are that a card keeps from sale.</summary>
     public int HiddenOf(DefinitionId good) => SimMath.Max(0, -_imagined[Known(good)]);
 

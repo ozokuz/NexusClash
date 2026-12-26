@@ -73,7 +73,7 @@ public sealed partial class TickerView : Node
                 : i == 0 ? NoNews : string.Empty;
             UiKit.SetText(_entries[i], text);
             // Everything else on the strip lets a click through to the Map.
-            bool canLook = !match.IsSpectating && NewsAt(i) is TickerEntry news && TickerText.CanBeFalse(news);
+            bool canLook = !match.IsSpectating && NewsAt(i) is TickerEntry news && news.CanBeFalse;
             _entries[i].MouseFilter = canLook ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
             _entries[i].MouseDefaultCursorShape = canLook ? Control.CursorShape.PointingHand : Control.CursorShape.Arrow;
         }
@@ -84,7 +84,7 @@ public sealed partial class TickerView : Node
     /// <summary>Asks to look into entry number <paramref name="index"/>, the newest being 0; nothing for news that can only be true.</summary>
     public void LookInto(int index)
     {
-        if (_match is { IsSpectating: false } && NewsAt(index) is TickerEntry news && TickerText.CanBeFalse(news))
+        if (_match is { IsSpectating: false } && NewsAt(index) is TickerEntry news && news.CanBeFalse)
         {
             LookAsked?.Invoke(news.Tick);
         }

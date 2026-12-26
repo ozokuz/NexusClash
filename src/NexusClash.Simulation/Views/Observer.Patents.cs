@@ -23,7 +23,8 @@ public static partial class Observer
             [.. house.Upcoming.Select(lot => new UpcomingLotView(lot.Kind, lot.Patent, SecondsUntil(match, lot.OpensAt)))],
             [
                 .. house.Patents.Select(held => new PatentView(
-                    held.Patent, held.Owner, held.Licence?.Side, held.Licence?.Each ?? default, held.Offer is LicenceOffer offer && (Mine(held.Owner) || Mine(offer.To)) ? offer : null)),
+                    held.Patent, held.Owner, held.Licence?.Side, held.Licence?.Each ?? default, held.Licence?.IsEnding == true,
+                    held.Offer is LicenceOffer offer && (Mine(held.Owner) || Mine(offer.To)) ? offer : null)),
             ]);
     }
 }

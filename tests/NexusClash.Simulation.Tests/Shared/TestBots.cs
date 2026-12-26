@@ -5,6 +5,7 @@ using NexusClash.Simulation.Bot.Business;
 using NexusClash.Simulation.Definitions;
 using NexusClash.Simulation.Matches;
 using NexusClash.Simulation.Orders;
+using NexusClash.Simulation.Runner;
 
 namespace NexusClash.Simulation.Tests.Shared;
 
@@ -26,6 +27,14 @@ internal static class TestBots
     }
 
     public static MatchBot Bot(SideId side) => new(side, character: Schemer);
+
+    /// <summary>A match with Bots of <see cref="Definitions"/> in the Seats of <paramref name="bots"/>, and nobody in the others.</summary>
+    public static (Match Match, MatchRunner Runner) Start(
+        Func<BotCharacterRecord, BotCharacterRecord>? character = null, Func<EconomyRecord, EconomyRecord>? economy = null, params SideId[] bots)
+    {
+        Match match = BotMatches.CreateMatch(5, catalogue: Definitions(character, economy), mode: Mode);
+        return (match, new MatchRunner(match, [.. bots.Select(Bot)], record: false));
+    }
 
     /// <summary>What a Bot in the Seat of <paramref name="side"/> is given to decide by.</summary>
     public static BusinessWorld DeskOf(Match match, SideId side, MarketOutlook? outlook = null)

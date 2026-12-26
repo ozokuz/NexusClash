@@ -118,7 +118,7 @@ internal sealed class LotDirector
             desk.Does(MatchOrder.TakeLicence(desk.Seat, patent.Patent, offer.Each));
             _licences.Forget(patent.Patent);
         }
-        else if (patent.Licensee == desk.Seat && BusinessWorld.ToDouble(patent.LicencePrice) > each && IsDue(desk, patent.Patent))
+        else if (patent.Licensee == desk.Seat && !patent.IsLicenceEnding && BusinessWorld.ToDouble(patent.LicencePrice) > each && IsDue(desk, patent.Patent))
         {
             desk.Does(MatchOrder.EndLicence(desk.Seat, patent.Patent));
             _licences.Forget(patent.Patent);

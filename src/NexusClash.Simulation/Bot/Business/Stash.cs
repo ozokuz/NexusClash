@@ -11,7 +11,7 @@ namespace NexusClash.Simulation.Bot.Business;
 /// <param name="Until">When it sells them for whatever they bring.</param>
 internal readonly record struct StashLot(int Good, int Amount, double Paid, double From, double Until);
 
-/// <summary>What a Bot in business keeps because it will be dearer, whether a rumour, a shock or a false price made it buy.</summary>
+/// <summary>What a Bot in business keeps because a rumour says it will be dearer. A price that a Scheme or a shock moves is no reason to buy: what was bought brings no more than it cost then.</summary>
 internal sealed class Stash
 {
     private readonly List<StashLot> _lots = [];
@@ -58,30 +58,6 @@ internal sealed class Stash
                     world.Submit(MatchOrder.SellGood(world.Seat, id, amount));
                 }
             }
-        }
-    }
-
-    /// <summary>How many of the Good at <paramref name="good"/> it would buy for up to <paramref name="credits"/>: never so many that the Shelf runs low, nor more than there is room and Credits for.</summary>
-    public static int LotOf(IDesk desk, int good, double credits)
-    {
-        credits = SimMath.Min(credits, desk.Cash - desk.PutAside);
-        int amount = SimMath.Min(desk.ShelfOf(good) / SimMath.Max(1, desk.Rules.RumourShelfOneIn), desk.RoomFor(good));
-        while (amount > 0 && desk.CostOf(good, amount) > credits)
-        {
-            amount--;
-        }
-
-        return amount;
-    }
-
-    /// <summary>Buys as much of the Good at <paramref name="good"/> as the Bot puts into something like this, to sell it between <paramref name="from"/> and <paramref name="until"/>.</summary>
-    public void Buy(IDesk desk, int good, double from, double until)
-    {
-        int amount = LotOf(desk, good, desk.Character.ShockCredits - Spent);
-        double cost = desk.CostOf(good, amount);
-        if (amount > 0 && desk.Does(MatchOrder.BuyGood(desk.Seat, desk.GoodAt(good).Id, amount)))
-        {
-            Add(new StashLot(good, amount, cost, from, until));
         }
     }
 }

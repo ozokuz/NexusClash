@@ -83,20 +83,20 @@ public sealed partial class Match
     /// </summary>
     private Credits BrandShareOf(SideId seller, DefinitionId good, Credits earned, bool isPaid)
     {
-        long taken = 0;
+        Credits taken = default;
         foreach (CardInPlay card in _cards)
         {
             if (card.Named == good && card.Target.Side is SideId owner && card.WorksAt(_tick) && !AreAllies(owner, seller) && CardRecordOf(card.Card).EffectOf<BrandGood>() is BrandGood brand)
             {
-                long share = SimMath.Min(earned.Hundredths - taken, earned.Hundredths * brand.PerMille / 1000);
+                Credits share = brand.PartOf(earned, taken);
                 taken += share;
                 if (isPaid)
                 {
-                    BooksOf(owner)!.Receive(new Credits(share));
+                    BooksOf(owner)!.Receive(share);
                 }
             }
         }
 
-        return new Credits(taken);
+        return taken;
     }
 }

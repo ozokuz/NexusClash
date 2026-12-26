@@ -74,7 +74,7 @@ public sealed partial class Match
 
     private void WalkComingContracts(IStateWalker walker)
     {
-        if (PatentRules != null)
+        if (HasCards)
         {
             WalkList<ComingContract>(walker, _comingContracts, contract => ComingContract.Walk(walker, contract));
         }

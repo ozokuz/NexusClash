@@ -25,8 +25,9 @@ namespace NexusClash.Tests.Ui.Hud.Shocks;
 [RequireGodotRuntime]
 public sealed class ShockHudTests
 {
-    private const int MostSeconds = 700;
+    private const int MostSeconds = 120;
 
+    private IDisposable? _early;
     private Node3D? _host;
     private NavSceneRoot _nav = null!;
     private MatchController _match = null!;
@@ -44,6 +45,7 @@ public sealed class ShockHudTests
         }
 
         _host = null;
+        _early?.Dispose();
         TestSceneRoutes.Reset();
     }
 
@@ -73,7 +75,7 @@ public sealed class ShockHudTests
         _match.RunTicks(1);
         cover.Refresh(ViewOf(station), _match);
         AssertThat(cover.StatusText).IsEmpty();
-        AssertThat(_match.LastView!.Cards.Count(card => card.Target.Building == station.Id && card.Card.Value == _match.Config.PlayedCover!.Id)).IsEqual(1);
+        AssertThat(_match.LastView!.Cards.Count(card => card.Target.Building == station.Id && card.Card == _match.Definitions!.ModeOrDefault(_match.Config.Mode).Economy!.Shocks!.Cover.Id)).IsEqual(1);
     }
 
     /// <summary>Each world has light and weather of its own while its shock lasts, and an icon over each building it slows that isn't Covered; after it, all is as before.</summary>
@@ -108,6 +110,7 @@ public sealed class ShockHudTests
 
     private void Start(string world)
     {
+        _early = EarlyEvents.Install();
         MatchSettings settings = MatchSettings.Default with { MapSeed = 4242, Seats = MatchSeats.HostVsBot, Environment = new DefinitionId(world) };
         SceneRoutes.UseMatchSettings(PresetLibrary.BuiltIn.ApplyMode(settings, new DefinitionId("short_economy")));
         _nav = UiTestHelper.CreateMatchScene(out Node3D created, eventSeed: 2);

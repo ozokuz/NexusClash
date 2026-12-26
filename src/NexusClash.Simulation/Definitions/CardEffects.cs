@@ -13,8 +13,14 @@ public abstract record CardEffect
     /// <summary>Whether a card with this effect that is on a whole Side shows at <paramref name="building"/>, so that whoever looks at a rival's base learns of it. Nowhere unless the effect says so, as some Schemes work in secret.</summary>
     public virtual bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => false;
 
+    /// <summary>Whether it does nothing at a building that makes and gathers nothing, so that no card with it can be put there.</summary>
+    public virtual bool NeedsWork => false;
+
     /// <summary>Whether its aftermath (<see cref="CardRecord.AfterSeconds"/>) does something to the building or Side that whoever sees the card has to know of. That of a moved price is only a price.</summary>
     internal virtual bool ShowsAfter => false;
+
+    /// <summary>Whether it could ever do anything for a Side of <paramref name="match"/>. A Patent of which no effect could is never sold. An effect that needs a rule, a Good or a building which a match may lack says so here.</summary>
+    internal virtual bool IsOfUse(MatchFacts match) => true;
 
     /// <summary>Refuses a <paramref name="target"/> it can't work on and numbers with which it would do nothing or make no sense, in the name of its card, the <paramref name="owner"/>. An effect checks its own here.</summary>
     internal virtual void RequireSane(string owner, CardTargetKind target)
@@ -33,6 +39,8 @@ public abstract record CardEffect
 /// <summary>The people of the building do no work and can't leave it. What it was making keeps its progress. A building that runs without people (<see cref="RunWithoutCrew"/>) is safe from it; a card that closes a building in another way needs an effect of its own.</summary>
 public sealed record StopWork : CardEffect
 {
+    public override bool NeedsWork => true;
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target is CardTargetKind.RivalBuilding or CardTargetKind.OwnBuilding, owner);
 }
 
@@ -59,6 +67,8 @@ public sealed record MovePrice(int PerMille, int AfterPerMille = 1000) : CardEff
 /// <summary>Shares of the card's Side cost and bring this many thousandths of what they would, for everybody. Its Worth stays, and so does what a buyout pays for them.</summary>
 public sealed record MoveSharePrice(int PerMille) : CardEffect
 {
+    internal override bool IsOfUse(MatchFacts match) => match.Mode.Economy?.Shares != null;
+
     internal override void RequireSane(string owner, CardTargetKind target) => Require(target is CardTargetKind.RivalSide or CardTargetKind.OwnSide && PerMille is >= 1 and <= 10_000, owner);
 }
 
@@ -98,7 +108,20 @@ public enum FalseNewsKind
 /// <summary>The Side pays <paramref name="PerMille"/> thousandths of <paramref name="Cost"/>, at every building of its own.</summary>
 public sealed record LowerSideCost(LoweredCost Cost, int PerMille) : CardEffect
 {
+    /// <summary>What a Side pays of <paramref name="cost"/> with this card as well, when it pays <paramref name="perMille"/> thousandths without it.</summary>
+    public int Lower(LoweredCost cost, int perMille) => cost == Cost ? perMille * PerMille / 1000 : perMille;
+
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.IsHq == true;
+
+    internal override bool IsOfUse(MatchFacts match) => Cost switch
+    {
+        LoweredCost.Interest => match.Mode.Economy?.Debt != null,
+        LoweredCost.DebtInWorth => match.Mode.Economy is { Debt: not null, Worth: not null },
+        LoweredCost.Freight => match.Mode is { Logistics: LogisticsKind.FreightedStockpile, Economy.Freight: not null },
+        LoweredCost.ContractPenalty => match.Mode.Economy?.Contracts != null,
+        LoweredCost.Smoke => match.Mode.Economy?.Neighbourhood != null,
+        _ => true,
+    };
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(PerMille is >= 0 and <= 1000, owner);
 }
@@ -107,6 +130,8 @@ public sealed record LowerSideCost(LoweredCost Cost, int PerMille) : CardEffect
 public sealed record WaiveInputs(DefinitionId Making, ValueList<DefinitionId> Goods) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => definitions?.RecipesOf(building.Id).Any(Changes) == true;
+
+    internal override bool IsOfUse(MatchFacts match) => match.Definitions.Recipes.Any(Changes);
 
     /// <summary>True when <paramref name="recipe"/> needs less for it.</summary>
     public bool Changes(FactoryRecipeRecord recipe)
@@ -137,6 +162,8 @@ public sealed record WaiveInputs(DefinitionId Making, ValueList<DefinitionId> Go
 public sealed record DigEmptyDeposits(int SpeedPerMille) : CardEffect
 {
     public override bool ShowsAt(BuildingRecord building, MatchDefinitions definitions) => building?.StationGood != null;
+
+    internal override bool IsOfUse(MatchFacts match) => match.HasDepositsThatRunOut;
 
     internal override void RequireSane(string owner, CardTargetKind target) => Require(SpeedPerMille is >= 1 and <= 1000, owner);
 }

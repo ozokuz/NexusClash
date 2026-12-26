@@ -55,7 +55,9 @@ public static class AuctionText
     {
         string owner = patent.Owner == reader ? "yours" : $"{SideNames.Of(patent.Owner)}'s";
         string each = $"every {everySeconds} s";
-        return patent.Licensee is SideId licensee
+        return patent.IsLicenceEnding && patent.Licensee is SideId last
+                ? $"{owner}, {(last == reader ? "you use" : $"{SideNames.Of(last)} uses")} it until the time paid for is over"
+            : patent.Licensee is SideId licensee
                 ? $"{owner}, {(licensee == reader ? "you pay" : $"{SideNames.Of(licensee)} pays")} {CreditsText.Whole(patent.LicencePrice)} {each}"
             : patent.Offer is LicenceOffer offer && patent.Owner != reader
                 ? $"{owner}, {(offer.To == reader ? "yours to use" : $"{SideNames.Of(offer.To)}'s to use")} for {CreditsText.Whole(offer.Each)} {each}"

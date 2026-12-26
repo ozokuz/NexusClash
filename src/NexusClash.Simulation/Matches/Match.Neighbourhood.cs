@@ -110,7 +110,7 @@ public sealed partial class Match
     /// <summary>What each building keeps for these rules, in entity-id order, then the trades over the fence. Nothing at all in a mode without them.</summary>
     private void WalkWorks(IStateWalker walker)
     {
-        if (NeighbourhoodRules == null && Mode.Economy?.Bigger == null && PatentRules == null)
+        if (NeighbourhoodRules == null && Mode.Economy?.Bigger == null && !HasCards)
         {
             return;
         }

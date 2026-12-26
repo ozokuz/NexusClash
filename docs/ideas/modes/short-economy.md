@@ -142,6 +142,7 @@ Every Good has a shelf at the Exchange. Buying takes from it, selling puts somet
 
 - **You see:** the shelf as a bar with a mark at the normal amount. At the mark, the Good costs its usual price. At a quarter of normal it costs double. At four times normal it costs half. Wood has the largest normal amount, 160: every base needs it at the start, and the Mineral Planet has no trees.
 - **You decide:** when to sell, and how much at once. Ten Glass sold together earn less than ten sold one by one, because each piece makes the next one cheaper. The Exchange also keeps 5% of every sale, so buying and selling in a circle loses money.
+- **No free Credits from a moved price:** a Scheme or a shock can make a Good cheaper or dearer for a while. What you bought while that was so, or sell while it is dearer for that reason, brings no more than it cost you, and no more than it would without the card. The Market shows what a sale really brings. What you made yourself brings the full price. A sale takes bought pieces first. Goods keep this mark when a partner, a buyer or a Branch gets them.
 - **Goes wrong:** you wait for the top. The shelf drifts back towards normal by a tenth of the gap each minute, because the outside world also trades. High prices don't last.
 
 ### Upkeep
@@ -399,7 +400,7 @@ The **Back Market** is a stall in a gap between two walls. Schemes are the only 
 
 - **Four at a time.** The stall shows four Schemes. Bought ones are replaced after a while. All Sides see the same four and can take them from under your nose.
 - **Two in your pocket.** You can hold two Schemes at most, and nobody sees which.
-- **The ticker talks.** "A Strike was sold." It never says to whom. What it cost stays in the buyer's Worth until the first settlement after it was used, so that Worth doesn't say it either.
+- **The ticker talks.** "A Strike was sold." It never says to whom. What it cost stays in the buyer's Worth until the first settlement after it was used, so that Worth doesn't say it either. The same goes for both ends of a toll, and of what an Inspector pays who finds nothing.
 - **Every Scheme leaves a Tell.** If the victim finds it and clicks it in time, or any rival where the Scheme hit nobody in particular, the sender is **exposed**: everybody reads the name, and the sender pays the finder what the Scheme had cost, on Debt if need be. The Scheme itself goes on. A Tell stays until the Scheme would have ended.
 - **No piling on.** A building or a Good that was hit can't be hit again for 90 seconds, and a Side can't get the same Scheme twice within three minutes.
 
@@ -427,7 +428,7 @@ The Market believes that a shelf is nearly empty.
 - **Does:** one Good costs 60% more for 45 seconds, for everyone and their automatic lines. The missing pieces can't be bought. What is sold meanwhile fills the shelf and brings the price down. Then the crates are "found" and it costs a little less than before.
 - **Costs:** 170.
 - **Tell:** the number on the shelf falls, but the ticker shows no buyer. At the Exchange the painted crates are visible if you look. Any rival may click them, and the first is paid.
-- **Answer:** sell into it. The sender hoped to sell alone at the high price, and every piece you sell takes from their share. If you were about to buy, wait.
+- **Answer:** sell what you made into it. The sender hoped to sell alone at the high price, and every piece you sell takes from their share. If you were about to buy, wait.
 
 ### Phantom Ship
 
@@ -438,7 +439,7 @@ A rumour says that a ship full of one Good is about to land.
 - **Does:** that Good loses a third of its price for 60 seconds. When no ship comes, the price jumps above normal for a moment.
 - **Costs:** 130.
 - **Tell:** real ships are always announced with a landing. This one has none. Any rival who clicks the news in the ticker finds out who wrote it. True news is just true.
-- **Answer:** buy. If you are the one with a contract for that Good, you should send flowers.
+- **Answer:** buy what you will use. Selling it again brings only what it cost. If you are the one with a contract for that Good, you should send flowers.
 
 ### Forged Claim
 
@@ -446,7 +447,7 @@ A rumour says that a ship full of one Good is about to land.
 
 A second stake appears next to a rival's stake, with a very convincing seal.
 
-- **Does:** no work can start or go on there for 60 seconds. It works only on a stake or a Construction site, not on a finished building. Nobody can pull the real stake out meanwhile, and its own time stands still.
+- **Does:** no work can start or go on there for 60 seconds. It works only on a stake or a Construction site, not on a finished building. Nobody can pull the real stake out meanwhile, and its own time stands still. Once somebody builds there, the Tell stays with the site.
 - **Costs:** 90.
 - **Tell:** the seal is the wrong way round.
 - **Answer:** let one of your Workers stand at the stake for ten seconds, or a Hero for five, and read it aloud. The forged one falls over. More of them are no faster. Workers who are already near save you the whole minute.
@@ -457,7 +458,7 @@ A second stake appears next to a rival's stake, with a very convincing seal.
 
 A barrier appears on a path. It looks official.
 
-- **Does:** for 90 seconds, all Freight that passes it pays double, and the extra goes to you. Your own Freight counts too, but that only moves your Credits from one pocket to the other. The gate closes no way and stands in nobody's, and no second one stands within six metres of it.
+- **Does:** for 90 seconds, all Freight that passes it pays double, and the extra goes to you. Your own Freight counts too, but that only moves your Credits from one pocket to the other. The gate closes no way and stands in nobody's, and no second one stands within six metres of it. A load that passes several pays only the dearest.
 - **Costs:** 110.
 - **Tell:** a barrier on the Map, and a gatekeeper who doesn't know the name of the road.
 - **Answer:** ask for the gatekeeper's papers: a Worker of any rival beside the gate for fifteen seconds, or a Hero for five, opens it for everyone. Workers can walk through without paying. Only Goods pay.
@@ -479,7 +480,7 @@ You read everything a rival has written down.
 
 A newspaper writes that a Side is in trouble. It is printed very nicely.
 
-- **Does:** the Shares of one Side cost a quarter less for 45 seconds, for **everybody**. Its Worth doesn't change.
+- **Does:** the Shares of one Side cost a quarter less for 45 seconds, for **everybody**. Its Worth doesn't change. A Share bought for three quarters of its price sells for three quarters of whatever that is later, so the discount pays in a buyout and in dividends, not by selling again.
 - **Costs:** 200.
 - **Tell:** the paper has tomorrow's date. Only the Side it writes about can find out who paid for it, by clicking the news.
 - **Answer:** buy your own Shares at a discount. Or **open your books**: everyone sees your Stockpile for a minute, and the rumour ends at once.
@@ -523,7 +524,7 @@ A gentleman made mostly of straw buys things for you.
 
 An honest Scheme for honest people who have met the others.
 
-- **Does:** guards one building and everything that touches it, until it has worked once. The next Scheme against them fails, and the sender is exposed.
+- **Does:** guards one building and everything that touches it, until it has worked once. A Construction site counts, a stake doesn't: it is a stick in the ground, and nobody pays a Watchman for that. The next Scheme against them fails, and the sender is exposed.
 - **Costs:** 90.
 - **Tell:** a lantern by the door. Rivals see it only if they have a Unit or a building near.
 - **Answer:** look before you strike, or send something cheap first to use the Watchman up.
@@ -534,7 +535,7 @@ An honest Scheme for honest people who have met the others.
 
 You are insured. It is a strange feeling.
 
-- **Does:** for five minutes, the first time a Scheme or a shock closes one of your buildings, you get 180 Credits. What you close yourself doesn't count, and one that was closed before you paid doesn't either.
+- **Does:** for five minutes, the first time a Scheme or a shock closes one of your buildings, you get 180 Credits. What you close yourself doesn't count, and neither does one that was closed before you paid, or whose Strike had been announced by then.
 - **Costs:** 100, and it is lost if nothing happens.
 - **Tell:** a brass plate on your HQ that everyone can read.
 - **Answer:** leave them alone for five minutes. The policy then did its work by being boring. Two players can also agree on a small accident, and nobody can stop them, but it never pays: the policy and the cheapest Strike cost at least as much together.
@@ -577,8 +578,8 @@ At 5:00, 9:00, 13:00, 17:00 and 21:00 the bell rings. The game doesn't pause.
 - **The bidding:** open, in steps of 20. After each bid there are at least eight seconds for the next. An auction takes 20 to 40 seconds. You bid with one key, so you can go on working. If two bid at once, the first counts, and the other pays nothing and can bid again.
 - **On Debt:** you may bid Credits you don't have, up to your limit. While you lead you can't spend what you bid on anything else. It is only paid when the lot is sold, so a bid doesn't change your Worth before that. The bid of a Side that is bought meanwhile falls, and the others start again.
 - **Where the money goes:** half leaves the match. The other half is split evenly between the Sides that didn't win. A partner of the winner gets nothing, and a Branch has no share of its own. Driving up the price is therefore a job, and a dangerous one, because sometimes the others stop.
-- **Licences:** the owner of a Patent can offer it to one rival for up to 100 Credits each minute, the first time when it is taken. Only the two know of an offer. Everybody sees a licence. Both can end it at any time. It is lovely to earn from a rival, and lovely for them to know when to stop paying.
-- **After a buyout:** Patents go to the buyer. Licences of both end.
+- **Licences:** the owner of a Patent can offer it to one rival for up to 100 Credits each minute, the first time when it is taken. Only the two know of an offer. Everybody sees a licence. Either can end it at any time, and then it works until the next payment would be due: a paid minute is a minute. The owner can offer it again only after that. It is lovely to earn from a rival, and lovely for them to know when to stop paying.
+- **After a buyout:** Patents go to the buyer. The licences the bought Side gave or took end. The buyer's others go on.
 
 ### Cold Crucible
 
@@ -775,8 +776,8 @@ What it does with secrets, news and lots:
 
 - **It knows what you would know in its Seat.** It sees that something was sold at the Back Market, not to whom. It takes a false price or a rumour for true until it has had time to doubt it, 8 to 25 seconds, unless it finds the Tell first.
 - **It misses things.** Whether it finds a Tell is a throw of the dice for each one: the Gossip finds most, the Gambler few. What it finds and answers takes it a few seconds, as it would you.
-- **It goes and looks.** Now and then one of its Workers walks past a rival's HQ. That is how it learns what is worth a Strike.
-- **It trades before a shock.** It sells what will get cheaper, buys what will get dearer, covers what would stand still when that pays, and pays to read the forecast only when enough is at stake.
+- **It goes and looks.** Now and then one of its Workers walks to within sight of a rival's HQ. That is how it learns what is worth a Strike.
+- **It trades before a shock.** It sells what will get cheaper, covers what would stand still when that pays, and pays to read the forecast only when enough is at stake.
 - **It bids what a lot is worth to it now.** So a Patent for Debt goes to whoever owes the most. A licence goes to the poorest rival, and never to an only one.
 
 ### The Miller

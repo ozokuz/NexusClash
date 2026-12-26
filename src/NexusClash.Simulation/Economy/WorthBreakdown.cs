@@ -3,7 +3,7 @@ using NexusClash.Simulation.Matches;
 namespace NexusClash.Simulation.Economy;
 
 /// <summary>The Worth of a Side, line by line. Every line is zero or more; the last one comes off.</summary>
-/// <param name="Credits">Its Credits, zero while it is in Debt, and the deposit it gets back for a loan.</param>
+/// <param name="Credits">Its Credits, zero while it is in Debt and without what a Scheme brought it since the last settlement, and the deposit it gets back for a loan.</param>
 /// <param name="Stockpile">What its Goods would bring if it sold them all now, without what it borrowed.</param>
 /// <param name="Claims">Its Claims in use.</param>
 /// <param name="Buildings">The share of its buildings' cost that counts.</param>

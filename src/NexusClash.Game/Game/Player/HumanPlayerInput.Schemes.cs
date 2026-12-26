@@ -198,7 +198,7 @@ public sealed partial class HumanPlayerInput
 
         Building? building = PlayerWorldPicking.FindAncestor<SideEntity>(hit) is Building { IsAlive: true } found && found.Side != SideId.Neutral ? found : null;
         bool isRival = building != null && !MatchController.AreAllied(match, building.Side, player);
-        bool needsWork = Array.Exists(card.Effects, effect => effect is StopWorkDefinition or ChangeSpeedDefinition);
+        bool needsWork = Array.Exists(card.Effects, effect => effect.ToRecord().NeedsWork);
         return card.Target switch
         {
             CardTargetKind.Good => "Pick a Good in the Market",

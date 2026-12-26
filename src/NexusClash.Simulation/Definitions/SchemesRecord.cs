@@ -39,6 +39,9 @@ public sealed record SchemeRecord
     public int OpenBooksSeconds { get; init; }
 
     public TellPlace Tell { get; init; }
+
+    /// <summary>What it costs a Side that pays <paramref name="perMille"/> thousandths of the price.</summary>
+    public Economy.Credits PriceAt(int perMille) => new(Economy.Credits.Of(Credits).Hundredths * perMille / 1000);
 }
 
 /// <summary>The Back Market of an economy and the rules every Scheme goes by.</summary>

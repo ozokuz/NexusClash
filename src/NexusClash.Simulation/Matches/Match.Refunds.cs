@@ -25,8 +25,7 @@ public sealed partial class Match
     {
         foreach (GoodAmount amount in cost)
         {
-            // It may have been bought, and taking a building back must not make it the Side's own.
-            NoteArrival(side, amount.Good, RoundDown(amount.Amount * fraction), made: false);
+            NoteBroughtBack(side, amount.Good, RoundDown(amount.Amount * fraction));
             Goods.Deposit(side, at, amount.Good, RoundDown(amount.Amount * fraction));
         }
     }

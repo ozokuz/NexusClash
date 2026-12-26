@@ -1,5 +1,6 @@
 """What a Patent is worth to each Faction, for `balance.py --mode short_economy --patents ...`: the
-same matches with and without one Side being given it, and how much more it was worth with it."""
+same matches with and without one Side being given it, and how much more it was worth with it.
+Neither has any auctions, so that this is what that one Patent does by itself."""
 
 from __future__ import annotations
 
@@ -10,8 +11,6 @@ from typing import Any
 from business_matches import winners
 from profile_sim import render_table
 
-GIVEN_AT_MINUTE = 5
-"""When the first auction is, and so the Patent is given (BusinessMatches.cs)."""
 FACTIONS_NEEDED = 2
 """For how many Factions a Patent has to be worth its price."""
 
@@ -19,10 +18,10 @@ Match = dict[str, Any]
 
 
 def plan_patent_jobs(jobs: list[Match], patents: list[str]) -> list[Match]:
-    """Every match as it is, then once for each Patent and each Seat that gets it."""
+    """Every match without auctions, then once more for each Patent and each Seat that gets it."""
     given = [{}] + [{"patent": p, "patentSeat": seat} for p in patents for seat in range(4)]
     return [
-        job | gift
+        job | {"noAuctions": True} | gift
         for gift in given
         for job in jobs
         if gift.get("patentSeat", 0) < len(job["factions"])
@@ -33,7 +32,7 @@ def _compared(match: Match, without: Match) -> slice:
     """The minutes from when the Side got the Patent until somebody was bought out in either match.
     What a buyout brings would drown everything else."""
     bought = [m["buyoutSeconds"] // 60 for m in (match, without) if m["buyoutSeconds"] >= 0]
-    return slice(GIVEN_AT_MINUTE + 1, int(min(bought)) + 1 if bought else None)
+    return slice(match["patentMinute"] + 1, int(min(bought)) + 1 if bought else None)
 
 
 def gain_of(match: Match, without: Match) -> float:

@@ -34,9 +34,9 @@ public sealed partial class Match
     /// <summary>True while a card closes <paramref name="building"/>, whoever's.</summary>
     private bool IsClosedByCard(BuildingState building) => StopOn(building) != null || CardFactorOf(building) <= 0f;
 
-    /// <summary>True when a rival's card or a shock that began in tick <paramref name="since"/> or later closes <paramref name="building"/>, which would be open without it.</summary>
+    /// <summary>True when a rival's card that was announced, or a shock that began, in tick <paramref name="since"/> or later closes <paramref name="building"/>, which would be open without it.</summary>
     private bool WasClosedSince(BuildingState building, long since) => IsOpen(building)
-        && (StopOn(building) is CardInPlay stop ? stop.StartsAt >= since && CardRecordOf(stop.Card).Target == CardTargetKind.RivalBuilding
+        && (StopOn(building) is CardInPlay stop ? stop.StartsAt - TicksOf(CardRecordOf(stop.Card).NoticeSeconds) >= since && CardRecordOf(stop.Card).Target == CardTargetKind.RivalBuilding
             : WorldFactorOf(building) <= 0f && _cards.Exists(card => card.Target == default && card.StartsAt >= since && card.WorksAt(_tick)));
 
     /// <summary>Pays every Side that is insured for the first of its buildings that somebody else closed, by building id, which ends the insurance.</summary>
@@ -72,7 +72,7 @@ public sealed partial class Match
             SideId sender = _schemeHits.Find(hit => hit.Id == card.Id)!.Sender;
             if (!IsOutOfPlay(sender))
             {
-                PassCredits(BooksOf(sender)!, BooksOf(side)!, Credits.Of(rule.NoneCredits));
+                PassCreditsUnseen(BooksOf(sender)!, BooksOf(side)!, Credits.Of(rule.NoneCredits));
             }
 
             _ticker!.Add(new PocketSearched(card.StartsAt, side, null));
